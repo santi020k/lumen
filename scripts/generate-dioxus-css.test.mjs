@@ -80,13 +80,18 @@ test('embedded fonts preserve bytes and resolve relative to each owning styleshe
 
     await writeFile(join(directory, 'fonts/theme.woff2'), new Uint8Array([3, 4, 5]))
 
-    await writeFile(join(directory, 'entry.css'), [
-      '@import "./themes/optional.css";',
-      '@font-face { font-family: "Default"; src: url("./fonts/default.woff2") format("woff2"); }'
-    ].join('\n'))
+    await writeFile(
+      join(directory, 'entry.css'),
+      [
+        '@import "./themes/optional.css";',
+        '@font-face { font-family: "Default"; src: url("./fonts/default.woff2") format("woff2"); }'
+      ].join('\n')
+    )
 
-    await writeFile(join(directory, 'themes/optional.css'),
-      "@font-face { font-family: 'Optional'; src: url('../fonts/theme.woff2') format('woff2'); }")
+    await writeFile(
+      join(directory, 'themes/optional.css'),
+      "@font-face { font-family: 'Optional'; src: url('../fonts/theme.woff2') format('woff2'); }"
+    )
 
     const css = await inlineImports(join(directory, 'entry.css'))
     const encoded = Buffer.from([0, 1, 2, 253, 254, 255]).toString('base64')

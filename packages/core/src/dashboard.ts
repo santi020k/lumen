@@ -13,14 +13,24 @@ export interface LumenActiveFilter {
   value: string
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isChange = (value: unknown): value is LumenChangeSummaryItem => isRecord(value) && typeof value.id === 'string' && value.id.length > 0 &&
-  typeof value.label === 'string' && typeof value.before === 'string' &&
-  typeof value.after === 'string' && typeof value.changed === 'boolean'
+const isChange = (value: unknown): value is LumenChangeSummaryItem =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  value.id.length > 0 &&
+  typeof value.label === 'string' &&
+  typeof value.before === 'string' &&
+  typeof value.after === 'string' &&
+  typeof value.changed === 'boolean'
 
-const isFilter = (value: unknown): value is LumenActiveFilter => isRecord(value) && typeof value.id === 'string' && value.id.length > 0 &&
-  typeof value.label === 'string' && typeof value.value === 'string'
+const isFilter = (value: unknown): value is LumenActiveFilter =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  value.id.length > 0 &&
+  typeof value.label === 'string' &&
+  typeof value.value === 'string'
 
 const readItems = <T extends { id: string }>(value: unknown, guard: (item: unknown) => item is T): T[] => {
   if (!Array.isArray(value)) throw new TypeError('Dashboard items must be an array')

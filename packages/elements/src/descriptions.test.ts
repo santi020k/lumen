@@ -10,7 +10,8 @@ afterEach(() => {
 })
 
 test('exposes term and definition semantics while preserving rich child markup', () => {
-  document.body.innerHTML = '<lumen-descriptions role="group" aria-label="Record details"><lumen-description-item><lumen-description-term id="status-label">Status</lumen-description-term><lumen-description-detail aria-labelledby="status-label"><a href="/records/1">Active record</a></lumen-description-detail></lumen-description-item></lumen-descriptions>'
+  document.body.innerHTML =
+    '<lumen-descriptions role="group" aria-label="Record details"><lumen-description-item><lumen-description-term id="status-label">Status</lumen-description-term><lumen-description-detail aria-labelledby="status-label"><a href="/records/1">Active record</a></lumen-description-detail></lumen-description-item></lumen-descriptions>'
   const term = document.querySelector('lumen-description-term')
   const detail = document.querySelector('lumen-description-detail')
   expect(term?.getAttribute('role')).toBe('term')

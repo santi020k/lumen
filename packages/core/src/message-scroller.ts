@@ -1,4 +1,6 @@
-export interface LumenMessageScrollState { atEnd: boolean }
+export interface LumenMessageScrollState {
+  atEnd: boolean
+}
 
 export interface LumenMessageScrollerOptions {
   threshold?: number
@@ -12,7 +14,8 @@ export interface LumenMessageScrollerController {
 
 /** Opt-in follow behavior. The application owns message identity and pagination. */
 export const createLumenMessageScrollerController = (
-  viewport: HTMLElement, options: LumenMessageScrollerOptions = {}
+  viewport: HTMLElement,
+  options: LumenMessageScrollerOptions = {}
 ): LumenMessageScrollerController => {
   const view = viewport.ownerDocument.defaultView
 
@@ -20,10 +23,11 @@ export const createLumenMessageScrollerController = (
 
   const threshold = options.threshold ?? 32
 
-  if (!Number.isFinite(threshold) || threshold < 0) throw new RangeError('MessageScroller threshold must be a finite nonnegative distance.')
+  if (!Number.isFinite(threshold) || threshold < 0)
+    throw new RangeError('MessageScroller threshold must be a finite nonnegative distance.')
 
   let atEnd = true
-  let anchor: { element: HTMLElement, top: number } | undefined
+  let anchor: { element: HTMLElement; top: number } | undefined
   let frame: number | undefined
   let destroyed = false
   let programmaticTop: number | undefined
@@ -40,7 +44,9 @@ export const createLumenMessageScrollerController = (
 
   const captureAnchor = () => {
     const top = viewport.getBoundingClientRect().top
-    const item = [...viewport.querySelectorAll<HTMLElement>('[data-ui-message-item]')].find(element => element.getBoundingClientRect().bottom > top)
+    const item = [...viewport.querySelectorAll<HTMLElement>('[data-ui-message-item]')].find(
+      element => element.getBoundingClientRect().bottom > top
+    )
 
     anchor = item ? { element: item, top: item.getBoundingClientRect().top } : undefined
   }
@@ -52,7 +58,9 @@ export const createLumenMessageScrollerController = (
 
     options.onStateChange?.({ atEnd })
 
-    viewport.dispatchEvent(new view.CustomEvent<LumenMessageScrollState>('ui:message-scroll-state', { bubbles: true, detail: { atEnd } }))
+    viewport.dispatchEvent(
+      new view.CustomEvent<LumenMessageScrollState>('ui:message-scroll-state', { bubbles: true, detail: { atEnd } })
+    )
   }
 
   const scrollToEnd = () => {

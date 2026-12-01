@@ -1,6 +1,11 @@
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
-import { defineLumenMediaFilmstrip, defineLumenMediaThumbnail, LumenMediaFilmstripElement, LumenMediaThumbnailElement } from './components/media-selection.js'
+import {
+  defineLumenMediaFilmstrip,
+  defineLumenMediaThumbnail,
+  LumenMediaFilmstripElement,
+  LumenMediaThumbnailElement
+} from './components/media-selection.js'
 import { defineLumenMediaViewport, LumenMediaViewportElement } from './components/media-viewport.js'
 
 beforeAll(() => {

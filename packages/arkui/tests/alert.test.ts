@@ -1,11 +1,11 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import { lumenAlertPalette, LumenAlertVariant } from '../src/main/ets/components/Alert'
+import { LumenAlertVariant, lumenAlertPalette } from '../src/main/ets/components/Alert'
 import { lumenColorWithAlpha } from '../src/main/ets/components/Styles'
 import { LumenColors } from '../src/main/ets/tokens/Tokens.generated'
 
 describe('lumenAlertPalette', () => {
-  test.each([
+  it.each([
     { scheme: 'light', colors: LumenColors.light },
     { scheme: 'dark', colors: LumenColors.dark }
   ])('resolves all four alert variants in the $scheme palette', ({ colors }) => {

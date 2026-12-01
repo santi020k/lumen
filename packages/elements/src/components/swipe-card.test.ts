@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenSwipeCard, type LumenSwipeCardElement } from './swipe-card.js'
 
@@ -23,7 +23,13 @@ const query = (root: ParentNode, selector: string): HTMLElement => {
 
 const pointer = (target: Element, type: string, x: number, time: number): void => {
   const event = new PointerEvent(type, {
-    bubbles: true, button: 0, cancelable: true, clientX: x, clientY: 0, isPrimary: true, pointerId: 1
+    bubbles: true,
+    button: 0,
+    cancelable: true,
+    clientX: x,
+    clientY: 0,
+    isPrimary: true,
+    pointerId: 1
   })
 
   Object.defineProperty(event, 'timeStamp', { value: time })
@@ -52,8 +58,10 @@ afterEach(() => {
 })
 
 describe('lumen-swipe-card', () => {
-  test('wraps authored children in the card and renders cues, buttons, hint, and status', () => {
-    const element = mount('<lumen-swipe-card label="Article" start-label="Pass" end-label="Keep" end-tone="success"><h3>Title</h3></lumen-swipe-card>')
+  it('wraps authored children in the card and renders cues, buttons, hint, and status', () => {
+    const element = mount(
+      '<lumen-swipe-card label="Article" start-label="Pass" end-label="Keep" end-tone="success"><h3>Title</h3></lumen-swipe-card>'
+    )
     const card = query(element, '[data-slot="swipe-card-card"]')
     const hint = query(element, '[data-slot="swipe-card-hint"]')
 
@@ -67,11 +75,13 @@ describe('lumen-swipe-card', () => {
     expect(query(element, '[data-ui-swipe-card-action="start"]').textContent).toBe('Pass')
     expect(query(element, '[data-ui-swipe-card-action="start"]').dataset.tone).toBe('neutral')
     expect(query(element, '[data-ui-swipe-card-action="end"]').dataset.tone).toBe('success')
-    expect(query(element, '[data-slot="swipe-card-cue"][data-direction="end"]').getAttribute('aria-hidden')).toBe('true')
+    expect(query(element, '[data-slot="swipe-card-cue"][data-direction="end"]').getAttribute('aria-hidden')).toBe(
+      'true'
+    )
     expect(query(element, '[data-slot="swipe-card-status"]').getAttribute('aria-live')).toBe('polite')
   })
 
-  test('falls back to Skip and Save and reflects attribute changes', () => {
+  it('falls back to Skip and Save and reflects attribute changes', () => {
     const element = mount('<lumen-swipe-card>Body</lumen-swipe-card>')
 
     expect(query(element, '[data-ui-swipe-card-action="start"]').textContent).toBe('Skip')
@@ -92,7 +102,7 @@ describe('lumen-swipe-card', () => {
     expect(query(element, '[data-slot="swipe-card-status"]').textContent).toBe('Bookmarked')
   })
 
-  test('keeps an authored aria-label without a label attribute and restores it after label is removed', () => {
+  it('keeps an authored aria-label without a label attribute and restores it after label is removed', () => {
     const element = mount('<lumen-swipe-card aria-label="Suggested article" hint="Swipe it">Body</lumen-swipe-card>')
 
     expect(element.getAttribute('aria-label')).toBe('Suggested article')
@@ -110,7 +120,7 @@ describe('lumen-swipe-card', () => {
     expect(element.getAttribute('aria-label')).toBe('Suggested article')
   })
 
-  test('removes only the aria-label it derived from label', () => {
+  it('removes only the aria-label it derived from label', () => {
     const element = mount('<lumen-swipe-card label="Article">Body</lumen-swipe-card>')
 
     expect(element.getAttribute('aria-label')).toBe('Article')
@@ -120,7 +130,7 @@ describe('lumen-swipe-card', () => {
     expect(element.hasAttribute('aria-label')).toBe(false)
   })
 
-  test('dispatches ui:swipe once per commit from buttons, keys, drags, and methods', () => {
+  it('dispatches ui:swipe once per commit from buttons, keys, drags, and methods', () => {
     const element = mount('<lumen-swipe-card>Body</lumen-swipe-card>')
     const details = collect(element)
     const card = query(element, '[data-slot="swipe-card-card"]')
@@ -153,16 +163,18 @@ describe('lumen-swipe-card', () => {
     expect(details).toHaveLength(4)
   })
 
-  test('follows the writing direction for arrow keys', () => {
+  it('follows the writing direction for arrow keys', () => {
     const element = mount('<div dir="rtl"><lumen-swipe-card>Body</lumen-swipe-card></div>')
     const details = collect(element)
 
-    query(element, '[data-slot="swipe-card-card"]').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
+    query(element, '[data-slot="swipe-card-card"]').dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' })
+    )
 
     expect(details).toEqual([{ direction: 'start', source: 'keyboard' }])
   })
 
-  test('cleans up on disconnect and re-enhances without duplicating parts on reconnect', () => {
+  it('cleans up on disconnect and re-enhances without duplicating parts on reconnect', () => {
     const element = mount('<lumen-swipe-card>Body</lumen-swipe-card>')
     const details = collect(element)
     const button = query(element, '[data-ui-swipe-card-action="end"]')

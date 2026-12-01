@@ -3,6 +3,12 @@ import { Platform, type Pressable, type PressableProps } from 'react-native'
 
 type KeyEvent = Parameters<NonNullable<PressableProps['onKeyDown']>>[0]
 
+/**
+ * React Native Web can report an empty or missing `key` for some keyboards; fall back to the physical `code`.
+ * An event with neither resolves to an empty name, which matches no key action.
+ */
+export const resolveLumenKeyName = ({ nativeEvent }: KeyEvent): string => nativeEvent.key || nativeEvent.code || ''
+
 type RadioAction = 'current' | 'first' | 'last' | 1 | -1
 
 const keyActions = new Map<string, RadioAction>([
@@ -26,21 +32,24 @@ const nextEnabled = (index: number, direction: 1 | -1, disabled: readonly boolea
   return null
 }
 
-const resolveLumenRadioKey = (
-  key: string | undefined, index: number, disabled: readonly boolean[]
-): number | null => {
+const resolveLumenRadioKey = (key: string | undefined, index: number, disabled: readonly boolean[]): number | null => {
   const action = keyActions.get(key ?? '')
 
   switch (action) {
-    case 'current': return disabled[index] === false ? index : null
+    case 'current':
+      return disabled[index] === false ? index : null
 
-    case 'first': return nextEnabled(-1, 1, disabled)
+    case 'first':
+      return nextEnabled(-1, 1, disabled)
 
-    case 'last': return nextEnabled(0, -1, disabled)
+    case 'last':
+      return nextEnabled(0, -1, disabled)
 
-    case undefined: return null
+    case undefined:
+      return null
 
-    default: return nextEnabled(index, action, disabled)
+    default:
+      return nextEnabled(index, action, disabled)
   }
 }
 
@@ -55,7 +64,7 @@ export const useLumenRadioKeyboard = (disabled: readonly boolean[], select: (ind
   const onKeyDown = (index: number, event: KeyEvent): void => {
     if (Platform.OS !== 'web' || event.defaultPrevented) return
 
-    const target = resolveLumenRadioKey(event.nativeEvent.key || event.nativeEvent.code, index, disabled)
+    const target = resolveLumenRadioKey(resolveLumenKeyName(event), index, disabled)
 
     if (target === null || target < 0) return
 

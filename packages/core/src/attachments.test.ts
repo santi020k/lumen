@@ -16,7 +16,8 @@ afterEach(() => {
 const fixture = () => {
   const root = document.createElement('figure')
   root.setAttribute('data-ui-attachment-preview', '')
-  root.innerHTML = '<div data-slot="attachment-preview-media"><img data-ui-attachment-preview-image src="/synthetic.png" alt="Example document"></div><p data-ui-attachment-preview-message role="status"></p>'
+  root.innerHTML =
+    '<div data-slot="attachment-preview-media"><img data-ui-attachment-preview-image src="/synthetic.png" alt="Example document"></div><p data-ui-attachment-preview-message role="status"></p>'
   document.body.append(root)
   const image = root.querySelector('img')
   if (!image) throw new Error('Fixture image missing')

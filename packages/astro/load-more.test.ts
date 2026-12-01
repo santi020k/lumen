@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-
-import { runtimeFeatures } from './runtime/features.js'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 import { cleanupLoadMore, initLoadMore } from './runtime/features/load-more.js'
+import { runtimeFeatures } from './runtime/features.js'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -39,7 +38,10 @@ class MockIntersectionObserver {
 }
 
 // Mirrors the LoadMore.astro output so the runtime is exercised against the real contract.
-const rendered = (attributes = '', control = '<button class="ui-button ui-button--outline ui-load-more__button" data-slot="load-more-button" type="button">'): string => `
+const rendered = (
+  attributes = '',
+  control = '<button class="ui-button ui-button--outline ui-load-more__button" data-slot="load-more-button" type="button">'
+): string => `
 <ul id="feed"><li>One</li><li>Two</li></ul>
 <div class="ui-load-more" data-slot="load-more" data-ui-load-more data-state="idle" data-target="feed" data-label="Load more posts" ${attributes}>
   <span class="ui-load-more__sentinel" data-slot="load-more-sentinel" aria-hidden="true"></span>
@@ -97,7 +99,7 @@ afterEach(() => {
 })
 
 describe('LoadMore', () => {
-  test('renders a native button, a hidden message, a polite status, and a no-script link fallback', async () => {
+  it('renders a native button, a hidden message, a polite status, and a no-script link fallback', async () => {
     const source = await read('./components/LoadMore.astro')
 
     expect(source).toContain('data-ui-load-more\n')
@@ -105,18 +107,18 @@ describe('LoadMore', () => {
     expect(source).toContain('type="button"')
     expect(source).toContain('href={safeHref}')
     expect(source).toContain('resolveLumenPaginationHref(href)')
-    expect(source).toContain('aria-disabled={state === \'loading\' ? \'true\' : undefined}')
-    expect(source).toContain('hidden={state === \'done\'}')
+    expect(source).toContain("aria-disabled={state === 'loading' ? 'true' : undefined}")
+    expect(source).toContain("hidden={state === 'done'}")
     expect(source).toContain('data-slot="load-more-status" role="status" aria-live="polite" aria-atomic="true"')
     // Loading keeps the button focusable instead of disabling it.
     expect(source).not.toMatch(/(?<![\w-])disabled=\{/u)
   })
 
-  test('registers a lazy runtime feature', () => {
+  it('registers a lazy runtime feature', () => {
     expect(runtimeFeatures.find(feature => feature.name === 'load-more')?.selector).toBe('[data-ui-load-more]')
   })
 
-  test('click requests more, keeps focus on the button, and announces the added count', async () => {
+  it('click requests more, keeps focus on the button, and announces the added count', async () => {
     document.body.innerHTML = rendered()
 
     initLoadMore(document)
@@ -149,7 +151,7 @@ describe('LoadMore', () => {
     document.removeEventListener('ui:load-more', onRequest)
   })
 
-  test('moves focus to the first new item with data-focus-new-items', async () => {
+  it('moves focus to the first new item with data-focus-new-items', async () => {
     document.body.innerHTML = rendered('data-focus-new-items')
 
     initLoadMore(document)
@@ -166,7 +168,7 @@ describe('LoadMore', () => {
     expect(document.activeElement?.getAttribute('tabindex')).toBe('-1')
   })
 
-  test('shows an error with a retry that reports retry: true', async () => {
+  it('shows an error with a retry that reports retry: true', async () => {
     document.body.innerHTML = rendered()
 
     initLoadMore(document)
@@ -202,7 +204,7 @@ describe('LoadMore', () => {
     expect(retries).toEqual([false, true])
   })
 
-  test('done hides the button and moves focus to the end message', async () => {
+  it('done hides the button and moves focus to the end message', async () => {
     document.body.innerHTML = rendered()
 
     initLoadMore(document)
@@ -224,8 +226,11 @@ describe('LoadMore', () => {
     expect(document.activeElement).toBe(message)
   })
 
-  test('intercepts the fallback link with script', () => {
-    document.body.innerHTML = rendered('', '<a class="ui-button ui-load-more__button" data-slot="load-more-button" href="?page=2">')
+  it('intercepts the fallback link with script', () => {
+    document.body.innerHTML = rendered(
+      '',
+      '<a class="ui-button ui-load-more__button" data-slot="load-more-button" href="?page=2">'
+    )
 
     initLoadMore(document)
 
@@ -237,7 +242,7 @@ describe('LoadMore', () => {
     expect(root().dataset.state).toBe('loading')
   })
 
-  test('auto mode requests once per load, never retries an error, and disconnects on cleanup', async () => {
+  it('auto mode requests once per load, never retries an error, and disconnects on cleanup', async () => {
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
     document.body.innerHTML = rendered('data-auto')
@@ -271,7 +276,7 @@ describe('LoadMore', () => {
     expect(observer?.disconnected).toBe(true)
   })
 
-  test('skips markup owned by another adapter', () => {
+  it('skips markup owned by another adapter', () => {
     document.body.innerHTML = rendered('data-ui-owner="react"')
 
     initLoadMore(document)

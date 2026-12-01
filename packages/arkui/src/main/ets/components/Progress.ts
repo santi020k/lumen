@@ -11,6 +11,4 @@ export const lumenProgressValue = (value: number, max: number): LumenProgressVal
   return { max: safeMax, value: Math.min(safeMax, Math.max(0, finiteValue)) }
 }
 
-export const lumenProgressLabel = (label: string): string => (
-  label.trim().length > 0 ? label : 'Progress'
-)
+export const lumenProgressLabel = (label: string): string => (label.trim().length > 0 ? label : 'Progress')

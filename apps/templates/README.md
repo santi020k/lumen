@@ -34,13 +34,13 @@ Use the port printed by Astro if the preferred port is occupied.
 
 ## Source and ownership
 
-| Source | What to change |
-| --- | --- |
-| `src/pages/index.astro` | Gallery route |
-| `src/pages/[slug].astro` | Generated template detail routes |
-| `src/layouts/ShowcaseLayout.astro` | Shared styles, theme, and one Astro runtime mount |
-| [`packages/templates`](../../packages/templates/README.md) | Catalog, gallery, and preview renderer |
-| [`packages/lumen/templates`](../../packages/lumen/templates) | Installable consumer recipes |
+| Source                                                       | What to change                                    |
+| ------------------------------------------------------------ | ------------------------------------------------- |
+| `src/pages/index.astro`                                      | Gallery route                                     |
+| `src/pages/[slug].astro`                                     | Generated template detail routes                  |
+| `src/layouts/ShowcaseLayout.astro`                           | Shared styles, theme, and one Astro runtime mount |
+| [`packages/templates`](../../packages/templates/README.md)   | Catalog, gallery, and preview renderer            |
+| [`packages/lumen/templates`](../../packages/lumen/templates) | Installable consumer recipes                      |
 
 Keep shared template changes in the package rather than duplicating them in this app. Update
 previews and CLI recipes together. The auth preview keeps controls disabled until a consumer
@@ -51,7 +51,7 @@ connects a real authentication service; it never creates a session.
 ```bash
 pnpm --filter @santi020k/lumen-template-showcase run typecheck
 pnpm --filter @santi020k/lumen-template-showcase run test
-pnpm --filter @santi020k/lumen-template-showcase run lint
+pnpm run lint:affected
 pnpm exec turbo run build --filter=@santi020k/lumen-template-showcase
 ```
 

@@ -74,7 +74,9 @@ test('requests manual sorting from the authored header state without moving rows
   expect(table.querySelector('th')?.getAttribute('aria-sort')).toBe('descending')
 })
 
-const expandableMarkup = (selectable = false) => `<div data-ui-datatable data-layout="records" class="ui-data-table ui-table-wrap--records"${selectable ? ' data-ui-datatable-selectable="true"' : ''}>
+const expandableMarkup = (
+  selectable = false
+) => `<div data-ui-datatable data-layout="records" class="ui-data-table ui-table-wrap--records"${selectable ? ' data-ui-datatable-selectable="true"' : ''}>
   <table role="table">
     <thead role="rowgroup"><tr role="row"><th data-sortable data-ui-datatable-sort-key="invoice">Invoice</th><th>Total</th></tr></thead>
     <tbody role="rowgroup">
@@ -97,11 +99,14 @@ const mountExpandable = async (selectable = false) => {
 
   return table
 }
-const bodyRows = (table: HTMLTableElement) => [...(table.tBodies[0]?.rows ?? [])].map(row => row.dataset.value ?? `detail:${row.textContent.trim()}`)
+const bodyRows = (table: HTMLTableElement) =>
+  [...(table.tBodies[0]?.rows ?? [])].map(row => row.dataset.value ?? `detail:${row.textContent.trim()}`)
 
 test('server-rendered details stay readable until the runtime collapses them behind named disclosures', async () => {
   document.body.innerHTML = expandableMarkup()
-  expect([...document.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.hidden)).toEqual([false, false])
+  expect(
+    [...document.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.hidden)
+  ).toEqual([false, false])
 
   const table = await mountExpandable()
   const closed = table.querySelector<HTMLButtonElement>('[data-value="1043"] button')
@@ -110,7 +115,9 @@ test('server-rendered details stay readable until the runtime collapses them beh
   expect(closed?.hidden).toBe(false)
   expect(closed?.getAttribute('aria-expanded')).toBe('false')
   expect(open?.getAttribute('aria-expanded')).toBe('true')
-  expect([...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.hidden)).toEqual([true, false])
+  expect([...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.hidden)).toEqual(
+    [true, false]
+  )
   closed?.click()
   expect(closed?.getAttribute('aria-label')).toBe('Collapse record: Invoice 1043')
   expect(document.getElementById(closed?.getAttribute('aria-controls') ?? '')?.closest('tr')?.hidden).toBe(false)
@@ -130,7 +137,9 @@ test('selection skips detail rows and widens them for the inserted checkbox colu
   const checkboxes = table.querySelectorAll('[data-ui-datatable-row-select]')
 
   expect(checkboxes).toHaveLength(2)
-  expect([...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.cells[0]?.colSpan)).toEqual([3, 3])
+  expect(
+    [...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.cells[0]?.colSpan)
+  ).toEqual([3, 3])
   table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.click()
   expect([...table.querySelectorAll('tr[aria-selected]')]).toHaveLength(0)
   expect([...table.querySelectorAll('[data-ui-datatable-row][data-state="selected"]')]).toHaveLength(2)
@@ -138,11 +147,16 @@ test('selection skips detail rows and widens them for the inserted checkbox colu
 })
 
 test('names row checkboxes after the rendered record label, falling back to the position', async () => {
-  document.body.innerHTML = expandableMarkup(true).replace('data-value="1043"', 'data-value="1043" data-ui-datatable-row-label="Invoice 1043"')
+  document.body.innerHTML = expandableMarkup(true).replace(
+    'data-value="1043"',
+    'data-value="1043" data-ui-datatable-row-label="Invoice 1043"'
+  )
   const { initDataTables } = await import('./runtime/features/data-table.js')
 
   initDataTables(document)
-  const labels = [...document.querySelectorAll('[data-ui-datatable-row-select]')].map(checkbox => checkbox.getAttribute('aria-label'))
+  const labels = [...document.querySelectorAll('[data-ui-datatable-row-select]')].map(checkbox =>
+    checkbox.getAttribute('aria-label')
+  )
 
   expect(labels).toEqual(['Select row: Invoice 1043', 'Select row 2'])
 })
@@ -151,6 +165,6 @@ test('the component renders record labels and render-scoped detail ids instead o
   const source = await readFile(dataTableSource, 'utf8')
 
   expect(source).toContain('data-ui-datatable-row-label={record.label}')
-  expect(source).toContain('createLumenAstroRenderId(Astro.request, \'ui-datatable\')')
+  expect(source).toContain("createLumenAstroRenderId(Astro.request, 'ui-datatable')")
   expect(source).not.toContain('randomUUID')
 })

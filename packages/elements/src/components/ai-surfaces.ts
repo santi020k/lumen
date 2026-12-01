@@ -1,8 +1,17 @@
-import { bindLumenApprovalCard, createLumenPromptComposerController, normalizeLumenPromptLimit, resolveLumenCitationHref } from '@santi020k/lumen-core'
+import {
+  bindLumenApprovalCard,
+  createLumenPromptComposerController,
+  normalizeLumenPromptLimit,
+  resolveLumenCitationHref
+} from '@santi020k/lumen-core'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
 
-const node = <K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K, className = ''): HTMLElementTagNameMap[K] => {
+const node = <K extends keyof HTMLElementTagNameMap>(
+  root: HTMLElement,
+  tag: K,
+  className = ''
+): HTMLElementTagNameMap[K] => {
   const element = root.ownerDocument.createElement(tag)
 
   element.className = className
@@ -10,8 +19,10 @@ const node = <K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K, 
   return element
 }
 
-const booleanAttribute = (root: HTMLElement, name: string): boolean => root.hasAttribute(name) && root.getAttribute(name) !== 'false'
-const approvalDisabled = (root: HTMLElement): boolean => booleanAttribute(root, 'disabled') || root.dataset.status !== 'pending' || !root.dataset.requestId
+const booleanAttribute = (root: HTMLElement, name: string): boolean =>
+  root.hasAttribute(name) && root.getAttribute(name) !== 'false'
+const approvalDisabled = (root: HTMLElement): boolean =>
+  booleanAttribute(root, 'disabled') || root.dataset.status !== 'pending' || !root.dataset.requestId
 
 abstract class LumenAiSurfaceElement extends LumenElement {
   protected cleanup: (() => void) | undefined
@@ -42,7 +53,17 @@ abstract class LumenAiSurfaceElement extends LumenElement {
 export const lumenPromptComposerElementConfig = {
   baseClassName: 'ui-prompt-composer',
   defaults: { 'data-ui-prompt-composer': '' },
-  observedAttributes: ['action', 'disabled', 'label', 'max-length', 'pending', 'send-label', 'stop-label', 'submit-on-enter', 'value'],
+  observedAttributes: [
+    'action',
+    'disabled',
+    'label',
+    'max-length',
+    'pending',
+    'send-label',
+    'stop-label',
+    'submit-on-enter',
+    'value'
+  ],
   tagName: 'lumen-prompt-composer'
 } as const satisfies LumenElementConfig
 
@@ -91,8 +112,8 @@ export class LumenPromptComposerElement extends LumenAiSurfaceElement {
 
     const action = this.getAttribute('action')
 
-    if (action !== null) form.setAttribute('action', action)
-    else form.removeAttribute('action')
+    if (action === null) form.removeAttribute('action')
+    else form.setAttribute('action', action)
 
     input.maxLength = normalizeLumenPromptLimit(Number(this.getAttribute('max-length')))
 
@@ -110,7 +131,7 @@ export class LumenPromptComposerElement extends LumenAiSurfaceElement {
   }
 
   private elements() {
-    if (!this.form || !this.input || !this.label || !this.send || !this.stop) return undefined
+    if (!this.form || !this.input || !this.label || !this.send || !this.stop) return
 
     return { form: this.form, input: this.input, label: this.label, send: this.send, stop: this.stop }
   }
@@ -309,7 +330,8 @@ export class LumenToolActivityElement extends LumenAiSurfaceElement {
   }
 }
 
-const approvalStatusLabel = (root: HTMLElement): string => root.getAttribute('status-label') ?? `Decision: ${root.getAttribute('status') ?? 'pending'}`
+const approvalStatusLabel = (root: HTMLElement): string =>
+  root.getAttribute('status-label') ?? `Decision: ${root.getAttribute('status') ?? 'pending'}`
 
 export const lumenApprovalCardElementConfig = {
   baseClassName: 'ui-approval-card ui-card',
@@ -363,7 +385,7 @@ export class LumenApprovalCardElement extends LumenAiSurfaceElement {
   }
 
   private elements() {
-    if (!this.titleElement || !this.statusText || !this.approve || !this.reject) return undefined
+    if (!this.titleElement || !this.statusText || !this.approve || !this.reject) return
 
     return { title: this.titleElement, statusText: this.statusText, approve: this.approve, reject: this.reject }
   }

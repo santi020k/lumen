@@ -22,7 +22,12 @@ export interface LumenKanbanBoardProps extends Pick<ViewProps, 'style' | 'testID
   formatDrag?: ((card: string) => string) | undefined
 }
 
-interface BoardBounds { x: number, y: number, width: number, height: number }
+interface BoardBounds {
+  x: number
+  y: number
+  width: number
+  height: number
+}
 
 interface BoardLayout {
   columns: Map<string, BoardBounds>
@@ -30,7 +35,8 @@ interface BoardLayout {
   measures: Map<string, () => void>
 }
 
-const defaultMove = (card: string, column: string, position: number): string => `Move ${card} to ${column}, position ${position}`
+const defaultMove = (card: string, column: string, position: number): string =>
+  `Move ${card} to ${column}, position ${position}`
 const defaultDrag = (card: string): string => `Hold to drag ${card}`
 
 const contains = (bounds: BoardBounds, x: number, y: number): boolean => {
@@ -48,7 +54,12 @@ const refresh = (layout: BoardLayout): void => {
   for (const update of layout.measures.values()) update()
 }
 
-const register = (view: ComponentRef<typeof View> | null, layout: BoardLayout, kind: 'cards' | 'columns', id: string): void => {
+const register = (
+  view: ComponentRef<typeof View> | null,
+  layout: BoardLayout,
+  kind: 'cards' | 'columns',
+  id: string
+): void => {
   if (view === null) return
 
   const update = (): void => {
@@ -72,7 +83,15 @@ const statusLabel = (props: LumenKanbanBoardProps, valid: boolean): string | nul
   return null
 }
 
-const BoardCard = ({ card, column, index, props, model, layout, blocked }: {
+const BoardCard = ({
+  card,
+  column,
+  index,
+  props,
+  model,
+  layout,
+  blocked
+}: {
   card: LumenKanbanCard
   column: LumenKanbanColumnData
   index: number
@@ -120,9 +139,10 @@ const BoardCard = ({ card, column, index, props, model, layout, blocked }: {
   })
 
   const actions = props.columns.flatMap(target => {
-    const positions = target.id === column.id ?
-      [index - 1, index + 1].filter(position => position >= 0 && position < column.cards.length) :
-      [target.cards.length]
+    const positions =
+      target.id === column.id
+        ? [index - 1, index + 1].filter(position => position >= 0 && position < column.cards.length)
+        : [target.cards.length]
 
     return positions.map(position => ({ target, position }))
   })
@@ -175,7 +195,13 @@ const BoardCard = ({ card, column, index, props, model, layout, blocked }: {
   )
 }
 
-const BoardColumn = ({ column, props, model, layout, blocked }: {
+const BoardColumn = ({
+  column,
+  props,
+  model,
+  layout,
+  blocked
+}: {
   column: LumenKanbanColumnData
   props: LumenKanbanBoardProps
   model: LumenKanbanModel
@@ -228,29 +254,29 @@ export const LumenKanbanBoard = (props: LumenKanbanBoardProps): ReactElement => 
       style={[{ gap: theme.spacing.md }, props.style]}
     >
       <LumenText accessibilityRole="header">{props.label}</LumenText>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <ScrollView
-            horizontal
-            accessibilityLabel={props.label}
-            onScroll={() => {
-              refresh(layout)
-            }}
-            scrollEventThrottle={16}
-          >
-            {props.columns.map(column => (
-              <BoardColumn
-                key={column.id}
-                column={column}
-                props={props}
-                model={model}
-                layout={layout}
-                blocked={blocked}
-              />
-            ))}
-          </ScrollView>
-        )}
+      {status === null ? (
+        <ScrollView
+          horizontal
+          accessibilityLabel={props.label}
+          onScroll={() => {
+            refresh(layout)
+          }}
+          scrollEventThrottle={16}
+        >
+          {props.columns.map(column => (
+            <BoardColumn
+              key={column.id}
+              column={column}
+              props={props}
+              model={model}
+              layout={layout}
+              blocked={blocked}
+            />
+          ))}
+        </ScrollView>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

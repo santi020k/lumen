@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenSettingsRow } from './settings-row.js'
 
@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('lumen-settings-row', () => {
-  test('applies the shared class and slot without changing authored associations', () => {
+  it('applies the shared class and slot without changing authored associations', () => {
     document.body.innerHTML = `<lumen-settings-row>
       <div data-slot="settings-row-content">
         <label data-slot="settings-row-label" for="sync" id="sync-label">Sync over cellular</label>

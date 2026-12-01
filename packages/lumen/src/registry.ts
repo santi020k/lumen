@@ -16,8 +16,6 @@ import type {
   LumenRegistryLoadOptions
 } from './registry-types.js'
 
-export { lumenRegistry }
-
 export type {
   LumenRegistry,
   LumenRegistryComponent,
@@ -27,15 +25,12 @@ export type {
   LumenRegistryItem,
   LumenRegistryLoadOptions
 }
+export { lumenRegistry }
 
 const defaultRegistryTimeoutMs = 30_000
 const defaultRegistryMaxBytes = 5 * 1024 * 1024
 
-const resolvePositiveInteger = (
-  value: number | undefined,
-  fallback: number,
-  name: string
-): number => {
+const resolvePositiveInteger = (value: number | undefined, fallback: number, name: string): number => {
   const resolved = value ?? fallback
 
   if (!Number.isSafeInteger(resolved) || resolved <= 0) {
@@ -45,10 +40,11 @@ const resolvePositiveInteger = (
   return resolved
 }
 
-const normalizeRegistryEntryName = (name: string) => name
-  .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-  .replaceAll(/[\s_]+/g, '-')
-  .toLowerCase()
+const normalizeRegistryEntryName = (name: string) =>
+  name
+    .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replaceAll(/[\s_]+/g, '-')
+    .toLowerCase()
 
 export const getLumenRegistryEntries = (registry: LumenRegistry = lumenRegistry): LumenRegistryEntry[] => [
   ...(registry.components ?? []),
@@ -76,30 +72,27 @@ const isRegistryFile = (value: unknown): value is LumenRegistryFile | string => 
 
   const file = value as Partial<LumenRegistryFile>
 
-  return (
-    typeof file.path === 'string' &&
-    isSafeRegistryFilePath(file.path) &&
-    typeof file.source === 'string'
-  )
+  return typeof file.path === 'string' && isSafeRegistryFilePath(file.path) && typeof file.source === 'string'
 }
 
 const isString = (entry: unknown): entry is string => typeof entry === 'string'
 const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every(isString)
 const isRegistryFileArray = (value: unknown): boolean => Array.isArray(value) && value.every(isRegistryFile)
 
-const isRecipeDependencies = (value: unknown): boolean => (
+const isRecipeDependencies = (value: unknown): boolean =>
   isStringArray(value) && value.every(dependency => dependency.length > 0)
-)
 
 const isRecipeSetupValue = (value: unknown): boolean => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
 
-  const setup = value as { dependencies?: unknown, runtime?: unknown, instructions?: unknown }
+  const setup = value as { dependencies?: unknown; runtime?: unknown; instructions?: unknown }
 
-  return Object.keys(value).every(key => ['dependencies', 'runtime', 'instructions'].includes(key)) &&
+  return (
+    Object.keys(value).every(key => ['dependencies', 'runtime', 'instructions'].includes(key)) &&
     isRecipeDependencies(setup.instructions) &&
     (setup.dependencies === undefined || isRecipeDependencies(setup.dependencies)) &&
     (setup.runtime === undefined || (typeof setup.runtime === 'string' && setup.runtime.length > 0))
+  )
 }
 
 const isRecipeSetup = (value: unknown): boolean => {
@@ -107,20 +100,22 @@ const isRecipeSetup = (value: unknown): boolean => {
 
   const candidate = value as Record<string, unknown>
 
-  return Object.entries(candidate).every(([framework, setup]) => ['astro', 'react', 'elements'].includes(framework) && isRecipeSetupValue(setup))
+  return Object.entries(candidate).every(
+    ([framework, setup]) => ['astro', 'react', 'elements'].includes(framework) && isRecipeSetupValue(setup)
+  )
 }
 
-const isRecipeMetadata = (item: Partial<LumenRegistryItem>): boolean => (
+const isRecipeMetadata = (item: Partial<LumenRegistryItem>): boolean =>
   (item.dependencies === undefined || isRecipeDependencies(item.dependencies)) &&
   (item.setup === undefined || isRecipeSetup(item.setup))
-)
 
 const registryItemTypes = new Set(['component-set', 'documentation', 'recipe'])
 
-const isRegistryItemIdentity = (item: Partial<LumenRegistryItem>): boolean => (
-  typeof item.name === 'string' && item.name.trim().length > 0 &&
-  typeof item.type === 'string' && registryItemTypes.has(item.type)
-)
+const isRegistryItemIdentity = (item: Partial<LumenRegistryItem>): boolean =>
+  typeof item.name === 'string' &&
+  item.name.trim().length > 0 &&
+  typeof item.type === 'string' &&
+  registryItemTypes.has(item.type)
 
 const isRegistryItem = (value: unknown): value is LumenRegistryItem => {
   if (!value || typeof value !== 'object') return false
@@ -152,13 +147,11 @@ const isRegistryComponent = (value: unknown): value is LumenRegistryComponent =>
   )
 }
 
-const isRegistryComponents = (value: unknown): value is LumenRegistryComponent[] => (
+const isRegistryComponents = (value: unknown): value is LumenRegistryComponent[] =>
   Array.isArray(value) && value.every((component: unknown) => isRegistryComponent(component))
-)
 
-const isPositiveSafeInteger = (value: unknown): value is number => (
+const isPositiveSafeInteger = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0
-)
 
 const isLumenRegistry = (value: unknown): value is LumenRegistry => {
   if (!value || typeof value !== 'object') return false
@@ -172,8 +165,7 @@ const isLumenRegistry = (value: unknown): value is LumenRegistry => {
     isStringArray(registry.packages) &&
     Array.isArray(registry.items) &&
     registry.items.every(item => isRegistryItem(item)) &&
-    (registry.components === undefined ||
-      isRegistryComponents(registry.components))
+    (registry.components === undefined || isRegistryComponents(registry.components))
   )
 }
 
@@ -242,11 +234,7 @@ const fetchRegistrySource = async (
       ...options.headers,
       ...(options.token ? { authorization: `Bearer ${options.token}` } : {})
     },
-    signal: AbortSignal.timeout(resolvePositiveInteger(
-      options.timeoutMs,
-      defaultRegistryTimeoutMs,
-      'timeoutMs'
-    ))
+    signal: AbortSignal.timeout(resolvePositiveInteger(options.timeoutMs, defaultRegistryTimeoutMs, 'timeoutMs'))
   })
 
   if (!response.ok) {
@@ -297,16 +285,16 @@ export const loadLumenRegistry = async (
   const maxBytes = resolvePositiveInteger(options.maxBytes, defaultRegistryMaxBytes, 'maxBytes')
 
   const raw =
-    sourceValue.startsWith('http://') || sourceValue.startsWith('https://') ?
-      await fetchRegistrySource(sourceValue, options, maxBytes) :
-      await readRegistrySource(source, maxBytes)
+    sourceValue.startsWith('http://') || sourceValue.startsWith('https://')
+      ? await fetchRegistrySource(sourceValue, options, maxBytes)
+      : await readRegistrySource(source, maxBytes)
 
   let parsed: unknown
 
   try {
     parsed = JSON.parse(raw)
-  } catch {
-    throw new Error('Invalid Lumen registry JSON')
+  } catch (error) {
+    throw new Error('Invalid Lumen registry JSON', { cause: error })
   }
 
   if (!isLumenRegistry(parsed)) {

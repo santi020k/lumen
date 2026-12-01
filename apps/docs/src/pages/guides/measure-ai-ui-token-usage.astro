@@ -21,16 +21,19 @@ const approaches = [
   { id: 'skill-mcp', label: 'Lumen + skill/MCP' }
 ]
 
-const rows = tasks.flatMap(task => approaches.map(approach => {
-  const summary = report.summary.find(entry => entry.case === task.id && entry.mode === approach.id)
+const rows = tasks.flatMap(task =>
+  approaches.map(approach => {
+    const summary = report.summary.find(entry => entry.case === task.id && entry.mode === approach.id)
 
-  if (!summary) throw new Error(`Missing benchmark group: ${task.id}/${approach.id}`)
+    if (!summary) throw new Error(`Missing benchmark group: ${task.id}/${approach.id}`)
 
-  const firstPasses = report.runs.filter(run => run.case === task.id && run.mode === approach.id &&
-    run.attempts[0]?.status === 'passed').length
+    const firstPasses = report.runs.filter(
+      run => run.case === task.id && run.mode === approach.id && run.attempts[0]?.status === 'passed'
+    ).length
 
-  return { ...summary, task: task.label, approach: approach.label, firstPasses }
-}))
+    return { ...summary, task: task.label, approach: approach.label, firstPasses }
+  })
+)
 
 const passed = report.runs.filter(run => run.status === 'passed').length
 

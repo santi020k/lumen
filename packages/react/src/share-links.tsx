@@ -1,8 +1,5 @@
 'use client'
 
-import type { ComponentPropsWithoutRef } from 'react'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-
 import {
   canLumenShareNatively,
   composeClassName,
@@ -14,6 +11,7 @@ import {
   requestLumenNativeShare,
   resolveLumenShareUrl
 } from '@santi020k/lumen-core'
+import { type ComponentPropsWithoutRef, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { Button, CopyButton } from './components.js'
 
@@ -42,9 +40,8 @@ const readNativeShareSupport = (): boolean => typeof navigator !== 'undefined' &
 const readServerNativeShareSupport = (): boolean => false
 
 /** Server and hydration output stay hidden; the client snapshot reveals native share when supported. */
-const useNativeShareSupport = (): boolean => useSyncExternalStore(
-  subscribeToNothing, readNativeShareSupport, readServerNativeShareSupport
-)
+const useNativeShareSupport = (): boolean =>
+  useSyncExternalStore(subscribeToNothing, readNativeShareSupport, readServerNativeShareSupport)
 
 interface NativeShareItemProps {
   input: LumenShareInput
@@ -104,7 +101,7 @@ const NativeShareItem = ({ input, label, onShareResult }: NativeShareItemProps) 
   )
 }
 
-const ShareLinkItem = ({ link, newTabLabel }: { link: LumenShareLink, newTabLabel: string }) => (
+const ShareLinkItem = ({ link, newTabLabel }: { link: LumenShareLink; newTabLabel: string }) => (
   <li className="ui-share-links__item" data-slot="share-links-target" data-target={link.target}>
     <a
       className="ui-share-links__link"
@@ -114,11 +111,7 @@ const ShareLinkItem = ({ link, newTabLabel }: { link: LumenShareLink, newTabLabe
       target={link.newTab ? '_blank' : undefined}
     >
       {link.label}
-      {link.newTab && (
-        <span className="ui-sr-only">
-          {` ${newTabLabel}`}
-        </span>
-      )}
+      {link.newTab && <span className="ui-sr-only">{` ${newTabLabel}`}</span>}
     </a>
   </li>
 )
@@ -182,6 +175,7 @@ export const ShareLinks = ({
   const input: LumenShareInput = { text, title, url: shareUrl }
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a labelled group of links, not a form fieldset.
     <div
       {...props}
       aria-label={groupLabel(ariaLabel, label)}
@@ -190,6 +184,7 @@ export const ShareLinks = ({
       data-variant={variant}
       role="group"
     >
+      {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none. */}
       <ul className="ui-share-links__list" role="list">
         {copy && (
           <CopyLinkItem

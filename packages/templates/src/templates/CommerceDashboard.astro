@@ -1,14 +1,5 @@
 ---
-import {
-  Badge,
-  BarChart,
-  ButtonLink,
-  Card,
-  Icon,
-  PieChart,
-  Progress,
-  Stat
-} from '@santi020k/lumen-astro'
+import { Badge, BarChart, ButtonLink, Card, Icon, PieChart, Progress, Stat } from '@santi020k/lumen-astro'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
@@ -33,20 +24,22 @@ const metrics = [
 const salesValueFormatter = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 })
 const formatSalesValue = (value: number): string => salesValueFormatter.format(value)
 
-const salesSeries = [{
-  data: [
-    { x: 'Mon', y: 11200 },
-    { x: 'Tue', y: 13800 },
-    { x: 'Wed', y: 12600 },
-    { x: 'Thu', y: 15400 },
-    { x: 'Fri', y: 16800 },
-    { x: 'Sat', y: 14100 },
-    { x: 'Sun', y: 8940 }
-  ],
-  id: 'sales',
-  label: 'Sales',
-  tone: 'brand'
-}] as const
+const salesSeries = [
+  {
+    data: [
+      { x: 'Mon', y: 11200 },
+      { x: 'Tue', y: 13800 },
+      { x: 'Wed', y: 12600 },
+      { x: 'Thu', y: 15400 },
+      { x: 'Fri', y: 16800 },
+      { x: 'Sat', y: 14100 },
+      { x: 'Sun', y: 8940 }
+    ],
+    id: 'sales',
+    label: 'Sales',
+    tone: 'brand'
+  }
+] as const
 
 const orderSources = {
   data: [

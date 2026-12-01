@@ -2,7 +2,7 @@
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { Marquee, type MarqueeProps } from './marquee.js'
 
@@ -21,7 +21,7 @@ const required = <T extends Element>(element: T | null): T => {
 }
 
 describe('Marquee', () => {
-  test('renders a decorative band whose animated track is hidden from assistive technology', () => {
+  it('renders a decorative band whose animated track is hidden from assistive technology', () => {
     const root = required(render({ items: ['Build', 'Lead', 'Ship'] }))
 
     expect(root.hasAttribute('aria-hidden')).toBe(false)
@@ -42,7 +42,7 @@ describe('Marquee', () => {
     expect(root.querySelector('.ui-sr-only')).toBeNull()
   })
 
-  test('renders aria-hidden separators and omits them when empty', () => {
+  it('renders aria-hidden separators and omits them when empty', () => {
     const root = required(render({ items: ['One', 'Two'], separator: '✦' }))
     const separators = root.querySelectorAll('.ui-marquee__separator')
 
@@ -56,7 +56,7 @@ describe('Marquee', () => {
     expect(required(render({ items: ['One'], separator: '' })).querySelector('.ui-marquee__separator')).toBeNull()
   })
 
-  test('exposes one plain list and a group name when not decorative', () => {
+  it('exposes one plain list and a group name when not decorative', () => {
     const root = required(render({ decorative: false, items: ['Build', 'Lead'], label: 'Disciplines' }))
 
     expect(root.hasAttribute('aria-hidden')).toBe(false)
@@ -66,7 +66,7 @@ describe('Marquee', () => {
     expect(required(root.querySelector('.ui-marquee__track')).getAttribute('aria-hidden')).toBe('true')
   })
 
-  test('renders a native pause checkbox named by its label by default', () => {
+  it('renders a native pause checkbox named by its label by default', () => {
     const root = required(render({ items: ['Build'] }))
     const control = required(root.querySelector('label.ui-marquee__control'))
     const toggle = required(control.querySelector<HTMLInputElement>('input.ui-marquee__toggle'))
@@ -75,24 +75,32 @@ describe('Marquee', () => {
     expect(toggle.checked).toBe(false)
     expect(control.textContent.trim()).toBe('Pause animation')
     expect(required(root.querySelector('.ui-marquee__track')).contains(control)).toBe(false)
-    expect(required(render({ items: ['Build'], pauseLabel: 'Stop scrolling' })).querySelector('.ui-marquee__control')?.textContent)
-      .toBe('Stop scrolling')
+    expect(
+      required(render({ items: ['Build'], pauseLabel: 'Stop scrolling' })).querySelector('.ui-marquee__control')
+        ?.textContent
+    ).toBe('Stop scrolling')
   })
 
-  test('omits the pause control when pauseControl is false', () => {
+  it('omits the pause control when pauseControl is false', () => {
     expect(required(render({ items: ['Build'], pauseControl: false })).querySelector('.ui-marquee__control')).toBeNull()
   })
 
-  test('ignores the label while decorative', () => {
+  it('ignores the label while decorative', () => {
     const root = required(render({ items: ['Build'], label: 'Disciplines' }))
 
     expect(root.hasAttribute('aria-label')).toBe(false)
   })
 
-  test('maps speed, direction, pause, and alternate outline options', () => {
-    const root = required(render({
-      direction: 'end', items: ['A', 'B', 'C', 'D'], outline: 'alternate', pauseOnHover: false, speed: 'fast'
-    }))
+  it('maps speed, direction, pause, and alternate outline options', () => {
+    const root = required(
+      render({
+        direction: 'end',
+        items: ['A', 'B', 'C', 'D'],
+        outline: 'alternate',
+        pauseOnHover: false,
+        speed: 'fast'
+      })
+    )
 
     expect(root.dataset.speed).toBe('fast')
     expect(root.dataset.direction).toBe('end')
@@ -105,7 +113,7 @@ describe('Marquee', () => {
     expect(outlined).toEqual([false, true, false, true])
   })
 
-  test('drops blank items and renders nothing for an empty list', () => {
+  it('drops blank items and renders nothing for an empty list', () => {
     const root = required(render({ items: ['  Build  ', '', '   '], separator: '' }))
     const firstSet = required(root.querySelector('.ui-marquee__set'))
 
@@ -114,7 +122,7 @@ describe('Marquee', () => {
     expect(render({ items: [' '] })).toBeNull()
   })
 
-  test('escapes item text and keeps passthrough attributes', () => {
+  it('escapes item text and keeps passthrough attributes', () => {
     const root = required(render({ className: 'custom', id: 'band', items: ['<img src=x onerror=alert(1)>'] }))
 
     expect(root.id).toBe('band')
@@ -123,8 +131,10 @@ describe('Marquee', () => {
     expect(root.querySelector('.ui-marquee__item')?.textContent).toContain('<img')
   })
 
-  test('renders <li> children once in an exposed list and again in an inert clone without top-level ids', () => {
-    const items = ['North', 'Harbor'].map(name => createElement('li', { id: `partner-${name}`, key: name }, createElement('a', { href: `/${name}` }, name)))
+  it('renders <li> children once in an exposed list and again in an inert clone without top-level ids', () => {
+    const items = ['North', 'Harbor'].map(name =>
+      createElement('li', { id: `partner-${name}`, key: name }, createElement('a', { href: `/${name}` }, name))
+    )
     const root = required(render({ children: items, label: 'Partners' }))
     const track = required(root.querySelector('.ui-marquee__track'))
     const [list, clone] = [...track.querySelectorAll('ul.ui-marquee__list')]
@@ -135,7 +145,10 @@ describe('Marquee', () => {
     expect(root.getAttribute('aria-label')).toBe('Partners')
     expect(root.querySelector('.ui-sr-only')).toBeNull()
     expect(required(list ?? null).getAttribute('role')).toBe('list')
-    expect([...required(list ?? null).querySelectorAll('li')].map(item => item.id)).toEqual(['partner-North', 'partner-Harbor'])
+    expect([...required(list ?? null).querySelectorAll('li')].map(item => item.id)).toEqual([
+      'partner-North',
+      'partner-Harbor'
+    ])
 
     const copy = required(clone ?? null)
 
@@ -147,7 +160,7 @@ describe('Marquee', () => {
     expect(root.querySelectorAll('[id^="partner-"]')).toHaveLength(2)
   })
 
-  test('prefers items over children and hides decorative children with aria-hidden and inert', () => {
+  it('prefers items over children and hides decorative children with aria-hidden and inert', () => {
     const child = createElement('li', null, 'Child')
     const withItems = required(render({ children: child, items: ['Item'] }))
 
@@ -163,18 +176,24 @@ describe('Marquee', () => {
     expect(render({ children: [null, false, ''] })).toBeNull()
   })
 
-  test('maps vertical directions, gap and fade, and clamps duration into a custom property', () => {
-    const root = required(render({ direction: 'up', duration: 1, fade: true, gap: 'lg', items: ['A'], style: { color: 'red' } }))
+  it('maps vertical directions, gap and fade, and clamps duration into a custom property', () => {
+    const root = required(
+      render({ direction: 'up', duration: 1, fade: true, gap: 'lg', items: ['A'], style: { color: 'red' } })
+    )
 
     expect(root.dataset.direction).toBe('up')
     expect(root.dataset.gap).toBe('lg')
     expect(root.hasAttribute('data-fade')).toBe(true)
     expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('2s')
     expect(root.style.color).toBe('red')
-    expect(required(render({ direction: 'down', duration: 9000, items: ['A'] })).style.getPropertyValue('--ui-marquee-duration')).toBe('600s')
+    expect(
+      required(render({ direction: 'down', duration: 9000, items: ['A'] })).style.getPropertyValue(
+        '--ui-marquee-duration'
+      )
+    ).toBe('600s')
   })
 
-  test('keeps the release defaults when no extra option is set', () => {
+  it('keeps the release defaults when no extra option is set', () => {
     const root = required(render({ duration: Number.NaN, items: ['A'] }))
 
     expect(root.dataset.direction).toBe('start')
@@ -183,11 +202,15 @@ describe('Marquee', () => {
     expect(root.hasAttribute('style')).toBe(false)
   })
 
-  test('strips ids at every depth of the clone while the visible list keeps them', () => {
-    const nested = createElement('li', { id: 'outer', key: 'one' }, createElement('span', { id: 'middle' }, [
-      createElement('a', { href: '/a', id: 'inner', key: 'a' }, 'A'),
-      createElement('b', { key: 'b' }, 'B')
-    ]))
+  it('strips ids at every depth of the clone while the visible list keeps them', () => {
+    const nested = createElement(
+      'li',
+      { id: 'outer', key: 'one' },
+      createElement('span', { id: 'middle' }, [
+        createElement('a', { href: '/a', id: 'inner', key: 'a' }, 'A'),
+        createElement('b', { key: 'b' }, 'B')
+      ])
+    )
     const root = required(render({ children: [nested], label: 'Nested' }))
     const visible = required(root.querySelector('.ui-marquee__list:not([data-copy])'))
     const clone = required(root.querySelector('.ui-marquee__list[data-copy]'))
@@ -198,7 +221,7 @@ describe('Marquee', () => {
     expect(clone.textContent).toBe('AB')
   })
 
-  test('copies very deep item trees without unbounded recursion', () => {
+  it('copies very deep item trees without unbounded recursion', () => {
     let node: ReactElement = createElement('span', { id: 'leaf' }, 'Deep')
 
     for (let level = 0; level < 300; level += 1) node = createElement('span', null, node)
@@ -208,7 +231,7 @@ describe('Marquee', () => {
     expect(root.querySelectorAll('.ui-marquee__list')).toHaveLength(2)
   })
 
-  test('marks the items loop copy inert as well as aria-hidden', () => {
+  it('marks the items loop copy inert as well as aria-hidden', () => {
     const sets = required(render({ items: ['A'] })).querySelectorAll('.ui-marquee__set')
 
     expect(sets[0]?.hasAttribute('inert')).toBe(false)
@@ -217,7 +240,7 @@ describe('Marquee', () => {
 })
 
 describe('Marquee velocity', () => {
-  test('marks the band and adds one hidden client binder only when velocity is set', () => {
+  it('marks the band and adds one hidden client binder only when velocity is set', () => {
     const boosted = required(render({ items: ['Build', 'Ship'], velocity: 'follow' }))
 
     expect(boosted.dataset.velocity).toBe('follow')

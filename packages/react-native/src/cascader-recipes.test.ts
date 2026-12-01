@@ -1,15 +1,17 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { LumenCascaderModel } from './cascader-recipes.js'
 
-const nodes = [{ id: 'root', label: 'Root' },
+const nodes = [
+  { id: 'root', label: 'Root' },
   { id: 'leaf', parentId: 'root', label: 'Leaf' },
   { id: 'no', label: 'Unselectable', selectable: false },
   { id: 'locked', label: 'Locked', disabled: true },
-  { id: 'child', parentId: 'locked', label: 'Child' }]
+  { id: 'child', parentId: 'locked', label: 'Child' }
+]
 
 describe('controlled cascader paths', () => {
-  test('branches navigate; only selectable enabled leaves commit a canonical path', () => {
+  it('branches navigate; only selectable enabled leaves commit a canonical path', () => {
     const model = new LumenCascaderModel(nodes)
     const current = ['unknown']
 
@@ -21,7 +23,7 @@ describe('controlled cascader paths', () => {
     expect(model.selecting('leaf', current)).toEqual(['root', 'leaf'])
     expect(current).toEqual(['unknown'])
   })
-  test('checks full ancestry and retains unknown, reordered and partial host paths', () => {
+  it('checks full ancestry and retains unknown, reordered and partial host paths', () => {
     const model = new LumenCascaderModel(nodes)
 
     expect(model.isPathValid(['root', 'leaf'])).toBe(true)
@@ -29,7 +31,7 @@ describe('controlled cascader paths', () => {
 
     for (const path of [['leaf'], ['root', 'missing'], ['leaf', 'root']]) expect(model.isPathValid(path)).toBe(false)
   })
-  test('invalid graphs fail closed', () => {
+  it('invalid graphs fail closed', () => {
     const model = new LumenCascaderModel([{ id: 'a', label: '', parentId: 'a' }])
 
     expect(model.canSelect('a')).toBe(false)

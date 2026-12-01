@@ -23,20 +23,21 @@ const run = async (action: () => void): Promise<void> => {
   })
 }
 
-const render = (props: TourProps = {}, includeOpener = true) => run(() => {
-  root.render(
-    <>
-      {includeOpener && (
-        <button data-ui-tour-open={`#${props.id ?? 'tour:1'}`} id="opener" type="button">
-          Start tour
-        </button>
-      )}
-      <div id="first-target">First</div>
-      <div id="second-target">Second</div>
-      <Tour id="tour:1" steps={defaultSteps} {...props} />
-    </>
-  )
-})
+const render = (props: TourProps = {}, includeOpener = true) =>
+  run(() => {
+    root.render(
+      <>
+        {includeOpener && (
+          <button data-ui-tour-open={`#${props.id ?? 'tour:1'}`} id="opener" type="button">
+            Start tour
+          </button>
+        )}
+        <div id="first-target">First</div>
+        <div id="second-target">Second</div>
+        <Tour id="tour:1" steps={defaultSteps} {...props} />
+      </>
+    )
+  })
 
 const getElement = (selector: string): HTMLElement => {
   const found = container.querySelector(selector)
@@ -50,9 +51,10 @@ const tourRoot = () => getElement('[data-ui-tour]')
 const popover = () => getElement('[data-ui-tour-popover]')
 const stepsEls = () => [...container.querySelectorAll<HTMLDivElement>('[data-ui-tour-step]')]
 
-const click = (target: HTMLElement) => run(() => {
-  target.click()
-})
+const click = (target: HTMLElement) =>
+  run(() => {
+    target.click()
+  })
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -192,13 +194,7 @@ test('tolerates invalid target selectors, falls back focus to popover, and ignor
   closeBtn.disabled = true
 
   await run(() => {
-    root.render(
-      <Tour
-        defaultOpen
-        id="tour:fallback"
-        steps={[{ content: 'No buttons', target: '[' }]}
-      />
-    )
+    root.render(<Tour defaultOpen id="tour:fallback" steps={[{ content: 'No buttons', target: '[' }]} />)
   })
 
   const customStepRoot = getElement('[data-ui-tour]')
@@ -207,12 +203,14 @@ test('tolerates invalid target selectors, falls back focus to popover, and ignor
   if (customClose) customClose.setAttribute('disabled', '')
 
   await run(() => {
-    document.dispatchEvent(new KeyboardEvent('keydown', {
-      bubbles: true,
-      cancelable: true,
-      ctrlKey: true,
-      key: 'Escape'
-    }))
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+        key: 'Escape'
+      })
+    )
   })
 
   expect(customStepRoot.hidden).toBe(false)
@@ -229,16 +227,19 @@ test('tolerates invalid target selectors, falls back focus to popover, and ignor
 })
 
 test('falls back focus to popover when active step has no focusable controls and cleans up opener on unmount', async () => {
-  await run(() => {
-    root.render(
-      <>
-        <button data-ui-tour-open="#slotted-tour" id="slotted-opener" type="button">Open</button>
-        <Tour id="slotted-tour" steps={[]} />
-      </>
-    )
-  })
+  // The opener lives outside the React tree so the test can remove it without breaking reconciliation.
+  const opener = document.createElement('button')
 
-  const opener = getElement('#slotted-opener')
+  opener.dataset.uiTourOpen = '#slotted-tour'
+  opener.id = 'slotted-opener'
+  opener.type = 'button'
+  opener.textContent = 'Open'
+
+  document.body.append(opener)
+
+  await run(() => {
+    root.render(<Tour id="slotted-tour" steps={[]} />)
+  })
 
   await run(() => {
     opener.focus()
@@ -258,7 +259,11 @@ test('falls back focus to popover when active step has no focusable controls and
   expect(tourRoot().hidden).toBe(true)
 
   await run(() => {
-    root.render(<button data-ui-tour-open="#slotted-tour" id="stale-opener" type="button">Open</button>)
+    root.render(
+      <button data-ui-tour-open="#slotted-tour" id="stale-opener" type="button">
+        Open
+      </button>
+    )
   })
 
   await click(getElement('#stale-opener'))
@@ -337,10 +342,7 @@ test('uses trimmed step.id to preserve step DOM identity across copy updates', a
     { content: 'Duplicate id body', id: 'welcome-step', target: '#second-target', title: 'Second' }
   ]
 
-  expect(resolveTourStepKeys(initialSteps)).toEqual([
-    'id:welcome-step',
-    'id:welcome-step#2'
-  ])
+  expect(resolveTourStepKeys(initialSteps)).toEqual(['id:welcome-step', 'id:welcome-step#2'])
 
   await render({ defaultOpen: true, steps: initialSteps })
 

@@ -8,13 +8,17 @@ import { buildSnippets } from './snippets'
 
 test('type checks every generated React example against the public adapter', () => {
   const directory = new URL('../examples/', import.meta.url)
-  const sources = new Map(readdirSync(directory).filter(name => name.endsWith('.astro')).map(name => {
-    const raw = readFileSync(new URL(name, directory), 'utf8')
-    const code = buildSnippets(name.slice(0, -6), raw)[1]?.code ?? ''
-    const fileName = fileURLToPath(new URL(`generated-${name}.tsx`, directory))
+  const sources = new Map(
+    readdirSync(directory)
+      .filter(name => name.endsWith('.astro'))
+      .map(name => {
+        const raw = readFileSync(new URL(name, directory), 'utf8')
+        const code = buildSnippets(name.slice(0, -6), raw)[1]?.code ?? ''
+        const fileName = fileURLToPath(new URL(`generated-${name}.tsx`, directory))
 
-    return [fileName, code] as const
-  }))
+        return [fileName, code] as const
+      })
+  )
   const options: ts.CompilerOptions = {
     allowSyntheticDefaultImports: true,
     exactOptionalPropertyTypes: true,
@@ -33,9 +37,9 @@ test('type checks every generated React example against the public adapter', () 
   host.getSourceFile = (fileName, languageVersion, onError, shouldCreateNewSourceFile) => {
     const source = sources.get(fileName)
 
-    return source === undefined ?
-      getSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile) :
-      ts.createSourceFile(fileName, source, languageVersion, true, ts.ScriptKind.TSX)
+    return source === undefined
+      ? getSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile)
+      : ts.createSourceFile(fileName, source, languageVersion, true, ts.ScriptKind.TSX)
   }
 
   const program = ts.createProgram([...sources.keys()], options, host)

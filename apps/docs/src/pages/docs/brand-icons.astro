@@ -1,9 +1,7 @@
 ---
 import { CodeTabs, Link } from '@santi020k/lumen-astro'
 import { renderLumenIconSvg } from '@santi020k/lumen-core'
-import {
-  registerLumenBrandIcons
-} from '@santi020k/lumen-icons-brand'
+import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
@@ -16,17 +14,9 @@ registerLumenBrandIcons()
 
 const brandCount = brandEntries.length
 
-const featuredIcons = [
-  'github',
-  'apple',
-  'discord',
-  'figma',
-  'x',
-  'linkedin',
-  'youtube',
-  'whatsapp',
-  'medium'
-].map(name => renderLumenIconSvg(`brand:${name}`))
+const featuredIcons = ['github', 'apple', 'discord', 'figma', 'x', 'linkedin', 'youtube', 'whatsapp', 'medium'].map(
+  name => renderLumenIconSvg(`brand:${name}`)
+)
 
 const webSetup = [
   {

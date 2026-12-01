@@ -2,8 +2,13 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
-  bindLumenApprovalCard, canSubmitLumenPrompt, createLumenPromptComposerController,
-  normalizeLumenPromptLimit, readLumenApprovalResponseDetail, readLumenPromptSubmitDetail, resolveLumenCitationHref
+  bindLumenApprovalCard,
+  canSubmitLumenPrompt,
+  createLumenPromptComposerController,
+  normalizeLumenPromptLimit,
+  readLumenApprovalResponseDetail,
+  readLumenPromptSubmitDetail,
+  resolveLumenCitationHref
 } from './ai-surfaces.js'
 
 afterEach(() => {
@@ -14,7 +19,8 @@ afterEach(() => {
 const prompt = () => {
   const form = document.createElement('form')
   form.dataset.pending = 'false'
-  form.innerHTML = '<textarea data-ui-prompt-input maxlength="10"></textarea><button data-ui-prompt-send type="submit">Send</button><button data-ui-prompt-stop type="button">Stop</button>'
+  form.innerHTML =
+    '<textarea data-ui-prompt-input maxlength="10"></textarea><button data-ui-prompt-send type="submit">Send</button><button data-ui-prompt-stop type="button">Stop</button>'
   document.body.append(form)
   const input = form.querySelector('textarea')
   const send = form.querySelector<HTMLButtonElement>('[data-ui-prompt-send]')
@@ -32,12 +38,24 @@ test('prompt limits and payloads reject invalid input without changing domain ow
   expect(normalizeLumenPromptLimit(Number.MAX_SAFE_INTEGER)).toBe(2147483647)
   expect(readLumenPromptSubmitDetail({ text: 'Hello' })).toEqual({ text: 'Hello' })
   expect(readLumenPromptSubmitDetail({ text: 12 })).toBeUndefined()
-  expect(readLumenApprovalResponseDetail({ requestId: 'request', response: 'approve' })).toEqual({ requestId: 'request', response: 'approve' })
+  expect(readLumenApprovalResponseDetail({ requestId: 'request', response: 'approve' })).toEqual({
+    requestId: 'request',
+    response: 'approve'
+  })
   expect(readLumenApprovalResponseDetail({ requestId: 1, response: 'approve' })).toBeUndefined()
   expect(readLumenApprovalResponseDetail({ requestId: 'request', response: 'execute' })).toBeUndefined()
 })
 
-test.each(['javascript:alert(1)', 'data:text/html,hello', '//evil.example', '/\\evil.example', 'https://user:password@example.com', 'https://example.com\n', 'java\tscript:alert(1)', 'not a URL'])('rejects unsafe citation %s', value => {
+test.each([
+  'javascript:alert(1)',
+  'data:text/html,hello',
+  '//evil.example',
+  '/\\evil.example',
+  'https://user:password@example.com',
+  'https://example.com\n',
+  'java\tscript:alert(1)',
+  'not a URL'
+])('rejects unsafe citation %s', value => {
   expect(resolveLumenCitationHref(value)).toBeUndefined()
 })
 
@@ -144,7 +162,9 @@ test('approval emits only a decision for its own pending request and responds to
   root.addEventListener('ui:approval-response', listener)
   const cleanup = bindLumenApprovalCard(root)
   button.click()
-  expect(listener).toHaveBeenCalledWith(expect.objectContaining({ detail: { requestId: 'request-1', response: 'approve' } }))
+  expect(listener).toHaveBeenCalledWith(
+    expect.objectContaining({ detail: { requestId: 'request-1', response: 'approve' } })
+  )
   root.dataset.status = 'approved'
   await Promise.resolve()
   expect(button.disabled).toBe(true)

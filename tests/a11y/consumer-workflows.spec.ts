@@ -78,7 +78,9 @@ for (const width of [390, 1440]) {
 
     await form.screenshot({ path: testInfo.outputPath(`consumer-form-${width}.png`) })
 
-    await page.getByRole('region', { name: 'Registros sintéticos' }).screenshot({ path: testInfo.outputPath(`consumer-records-${width}.png`) })
+    await page
+      .getByRole('region', { name: 'Registros sintéticos' })
+      .screenshot({ path: testInfo.outputPath(`consumer-records-${width}.png`) })
   })
 }
 
@@ -93,7 +95,11 @@ test('Astro amount field submits an exact localized decimal', async ({ page }) =
 
   await expect(amount).toHaveValue('9,50')
 
-  expect(await amount.evaluate(input => input.parentElement?.querySelector<HTMLInputElement>('[data-ui-amount-value]')?.value)).toBe('9.50')
+  expect(
+    await amount.evaluate(
+      input => input.parentElement?.querySelector<HTMLInputElement>('[data-ui-amount-value]')?.value
+    )
+  ).toBe('9.50')
 })
 
 test('activity feeds follow updates and preserve a reader across prepended history', async ({ page }) => {
@@ -101,9 +107,12 @@ test('activity feeds follow updates and preserve a reader across prepended histo
 
   const viewport = page.getByLabel('Synthetic activity feed', { exact: true })
 
-  for (let index = 0; index < 20; index += 1) await page.getByRole('button', { name: 'Append event', exact: true }).click()
+  for (let index = 0; index < 20; index += 1)
+    await page.getByRole('button', { name: 'Append event', exact: true }).click()
 
-  await expect.poll(() => viewport.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
+  await expect
+    .poll(() => viewport.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop))
+    .toBeLessThan(2)
 
   await viewport.evaluate(element => {
     element.scrollTop = 0
@@ -111,12 +120,16 @@ test('activity feeds follow updates and preserve a reader across prepended histo
 
   await expect(viewport).toHaveAttribute('data-at-end', 'false')
 
-  const original = viewport.getByText('Synthetic activity feed. Scroll up to read without following new messages.', { exact: true })
+  const original = viewport.getByText('Synthetic activity feed. Scroll up to read without following new messages.', {
+    exact: true
+  })
   const before = await original.evaluate(element => element.getBoundingClientRect().top)
 
   await page.getByRole('button', { name: 'Load earlier', exact: true }).click()
 
-  await expect.poll(async () => Math.abs(await original.evaluate(element => element.getBoundingClientRect().top) - before)).toBeLessThan(2)
+  await expect
+    .poll(async () => Math.abs((await original.evaluate(element => element.getBoundingClientRect().top)) - before))
+    .toBeLessThan(2)
 
   await viewport.getByRole('button', { name: 'Jump to latest' }).click()
 

@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-
 import { bindLumenMarqueeVelocity, type LumenMarqueeVelocity } from '@santi020k/lumen-core'
+import { useEffect, useRef } from 'react'
 
 /**
  * Binds scroll velocity to the enclosing Marquee. Kept as its own client component so a Marquee

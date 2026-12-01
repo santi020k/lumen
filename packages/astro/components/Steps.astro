@@ -21,14 +21,7 @@ interface Props extends Omit<HTMLAttributes<'ol'>, 'start'> {
   start?: number
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  layout,
-  start,
-  style,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', layout, start, style, ...rest } = Astro.props
 
 const resolvedLayout = resolveLumenStepsLayout(layout)
 const resolvedStart = resolveLumenStepsStart(start)
@@ -37,12 +30,16 @@ const counterOffset = resolveLumenStepsCounterOffset(start)
 const stepsStyle = [
   typeof style === 'string' ? style : '',
   counterOffset === undefined ? '' : `--ui-steps-offset:${counterOffset}`
-].filter(Boolean).join(';')
+]
+  .filter(Boolean)
+  .join(';')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-steps',
-  `ui-steps--${resolvedLayout}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-steps', `ui-steps--${resolvedLayout}`],
+  classProp,
+  className
+)
 ---
 
 <ol

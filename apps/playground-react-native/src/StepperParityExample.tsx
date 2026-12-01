@@ -1,7 +1,6 @@
+import { LumenButton, LumenCheckbox, LumenStepper, LumenText } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenButton, LumenCheckbox, LumenStepper, LumenText } from '@santi020k/lumen-react-native'
 
 const english = {
   label: 'Example progress',
@@ -43,7 +42,11 @@ export const StepperParityExample = (): ReactElement => {
   const [invalid, setInvalid] = useState(false)
   const [localized, setLocalized] = useState(false)
   const copy = localized ? spanish : english
-  const steps = copy.titles.map((title, index) => ({ id: invalid ? 'duplicate' : `step-${index}`, title, description: copy.description }))
+  const steps = copy.titles.map((title, index) => ({
+    id: invalid ? 'duplicate' : `step-${index}`,
+    title,
+    description: copy.description
+  }))
 
   const move = (offset: number): void => {
     setCurrent(value => Math.min(3, Math.max(0, (Number.isFinite(value) ? value : 0) + offset)))
@@ -61,7 +64,14 @@ export const StepperParityExample = (): ReactElement => {
       </LumenButton>
       <LumenCheckbox label={copy.horizontal} checked={horizontal} onCheckedChange={setHorizontal} />
       <LumenCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
-      <LumenStepper label={copy.label} steps={steps} currentStep={current} orientation={horizontal ? 'horizontal' : 'vertical'} formatState={state => copy.states[state]} invalidText={copy.unavailable} />
+      <LumenStepper
+        label={copy.label}
+        steps={steps}
+        currentStep={current}
+        orientation={horizontal ? 'horizontal' : 'vertical'}
+        formatState={state => copy.states[state]}
+        invalidText={copy.unavailable}
+      />
       <LumenText>{copy.host(current)}</LumenText>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <LumenButton
@@ -72,9 +82,10 @@ export const StepperParityExample = (): ReactElement => {
         >
           <LumenText>{copy.back}</LumenText>
         </LumenButton>
-        <LumenButton onPress={() => {
-          move(1)
-        }}
+        <LumenButton
+          onPress={() => {
+            move(1)
+          }}
         >
           <LumenText>{copy.next}</LumenText>
         </LumenButton>

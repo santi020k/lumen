@@ -20,18 +20,11 @@ export interface Props extends HTMLAttributes<'div'> {
   placeholder?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  name,
-  options = [],
-  placeholder = 'Select…',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', name, options = [], placeholder = 'Select…', ...rest } = Astro.props
 
 interface RenderedColumn {
   id: string
-  options: { label: string, nextId?: string | undefined, value: string }[]
+  options: { label: string; nextId?: string | undefined; value: string }[]
   root: boolean
 }
 
@@ -67,9 +60,7 @@ if (options.length > 0) {
   buildColumn(options, true)
 }
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-cascader'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-cascader'], classProp, className)
 ---
 
 <div class:list={classList} data-surface="default" data-ui-cascader data-ui-popover {...passthrough}>

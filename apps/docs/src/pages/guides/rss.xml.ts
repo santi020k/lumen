@@ -20,12 +20,13 @@ const escapeXml = (value: string): string => {
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = site ?? new URL('https://lumen.santi020k.com')
 
-  const items = publishedGuides.map(guide => {
-    const url = new URL(guide.href, baseUrl).toString()
-    // Preserve published feed identities so a canonical link correction does not create new items.
-    const guid = new URL(`${guide.href}/`, baseUrl).toString()
+  const items = publishedGuides
+    .map(guide => {
+      const url = new URL(guide.href, baseUrl).toString()
+      // Preserve published feed identities so a canonical link correction does not create new items.
+      const guid = new URL(`${guide.href}/`, baseUrl).toString()
 
-    return `<item>
+      return `<item>
       <title>${escapeXml(guide.title)}</title>
       <link>${escapeXml(url)}</link>
       <guid isPermaLink="true">${escapeXml(guid)}</guid>
@@ -33,7 +34,8 @@ export const GET: APIRoute = ({ site }) => {
       <dc:creator>${escapeXml(guide.author)}</dc:creator>
       <pubDate>${new Date(`${guide.publishedAt}T00:00:00Z`).toUTCString()}</pubDate>
     </item>`
-  }).join('\n')
+    })
+    .join('\n')
 
   const body = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">

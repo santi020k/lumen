@@ -6,15 +6,10 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import {
-  classifyReleasePackages,
-  mergeReleasePackageNames,
-  selectPendingReleaseNames
-} from './release-scope.mjs'
+import { classifyReleasePackages, mergeReleasePackageNames, selectPendingReleaseNames } from './release-scope.mjs'
 
 const readPendingChangesetPlan = async root => {
-  const pending = (await readdir(join(root, '.changeset')))
-    .filter(name => name.endsWith('.md') && name !== 'README.md')
+  const pending = (await readdir(join(root, '.changeset'))).filter(name => name.endsWith('.md') && name !== 'README.md')
 
   // Version preparation consumes the notes; an empty directory is a valid release state.
   if (pending.length === 0) return []
@@ -62,20 +57,40 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     await mkdir(join(root, 'packages/private'), { recursive: true })
 
-    await writeFile(join(root, 'package.json'), JSON.stringify({
-      name: 'release-fixture', private: true, packageManager: 'pnpm@12.18.0'
-    }))
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({
+        name: 'release-fixture',
+        private: true,
+        packageManager: 'pnpm@12.18.0'
+      })
+    )
 
     await writeFile(join(root, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n")
 
-    await writeFile(join(root, 'packages/public/package.json'), JSON.stringify({ name: '@fixture/public', version: '1.0.0' }))
+    await writeFile(
+      join(root, 'packages/public/package.json'),
+      JSON.stringify({ name: '@fixture/public', version: '1.0.0' })
+    )
 
-    await writeFile(join(root, 'packages/private/package.json'), JSON.stringify({ name: '@fixture/private', version: '1.0.0', private: true }))
+    await writeFile(
+      join(root, 'packages/private/package.json'),
+      JSON.stringify({ name: '@fixture/private', version: '1.0.0', private: true })
+    )
 
-    await writeFile(join(root, '.changeset/config.json'), JSON.stringify({
-      changelog: false, commit: false, fixed: [], linked: [], access: 'public',
-      baseBranch: 'main', updateInternalDependencies: 'patch', ignore: []
-    }))
+    await writeFile(
+      join(root, '.changeset/config.json'),
+      JSON.stringify({
+        changelog: false,
+        commit: false,
+        fixed: [],
+        linked: [],
+        access: 'public',
+        baseBranch: 'main',
+        updateInternalDependencies: 'patch',
+        ignore: []
+      })
+    )
 
     await writeFile(join(root, '.changeset/README.md'), '# Changesets\n')
 
@@ -83,7 +98,16 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     runGit(['add', '.'])
 
-    runGit(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--no-gpg-sign', '-m', 'fixture'])
+    runGit([
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=fixture@example.invalid',
+      'commit',
+      '--no-gpg-sign',
+      '-m',
+      'fixture'
+    ])
 
     const note = join(root, '.changeset/release.md')
 
@@ -99,7 +123,10 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     await rm(note)
 
-    await writeFile(join(root, 'packages/public/package.json'), JSON.stringify({ name: '@fixture/public', version: '1.0.1' }))
+    await writeFile(
+      join(root, 'packages/public/package.json'),
+      JSON.stringify({ name: '@fixture/public', version: '1.0.1' })
+    )
 
     assert.deepEqual(await readPendingChangesetPlan(root), [])
   } finally {
@@ -113,11 +140,7 @@ test('release scope merges pending and unpublished packages deterministically', 
       pending: ['@santi020k/lumen-react', '@santi020k/lumen-core'],
       unpublished: ['@santi020k/lumen-react', '@santi020k/lumen-elements']
     }),
-    [
-      '@santi020k/lumen-core',
-      '@santi020k/lumen-elements',
-      '@santi020k/lumen-react'
-    ]
+    ['@santi020k/lumen-core', '@santi020k/lumen-elements', '@santi020k/lumen-react']
   )
 })
 
@@ -132,29 +155,41 @@ test('release scope ignores private packages Changesets reports as unchanged', (
 })
 
 test('an isolated React release selects web validation only', () => {
-  assert.deepEqual(
-    classifyReleasePackages(['@santi020k/lumen-react']),
-    { mcp: true, mcpPackage: false, native: false, reactNative: false, web: true }
-  )
+  assert.deepEqual(classifyReleasePackages(['@santi020k/lumen-react']), {
+    mcp: true,
+    mcpPackage: false,
+    native: false,
+    reactNative: false,
+    web: true
+  })
 })
 
 test('a React Native release selects native validation without Swift or Compose publication', () => {
-  assert.deepEqual(
-    classifyReleasePackages(['@santi020k/lumen-react-native']),
-    { mcp: false, mcpPackage: false, native: true, reactNative: true, web: false }
-  )
+  assert.deepEqual(classifyReleasePackages(['@santi020k/lumen-react-native']), {
+    mcp: false,
+    mcpPackage: false,
+    native: true,
+    reactNative: true,
+    web: false
+  })
 })
 
 test('shared tokens select every relevant release contract', () => {
-  assert.deepEqual(
-    classifyReleasePackages(['@santi020k/lumen-tokens']),
-    { mcp: true, mcpPackage: false, native: true, reactNative: true, web: false }
-  )
+  assert.deepEqual(classifyReleasePackages(['@santi020k/lumen-tokens']), {
+    mcp: true,
+    mcpPackage: false,
+    native: true,
+    reactNative: true,
+    web: false
+  })
 })
 
 test('an MCP release selects its packed package smoke', () => {
-  assert.deepEqual(
-    classifyReleasePackages(['@santi020k/lumen-mcp']),
-    { mcp: true, mcpPackage: true, native: false, reactNative: false, web: false }
-  )
+  assert.deepEqual(classifyReleasePackages(['@santi020k/lumen-mcp']), {
+    mcp: true,
+    mcpPackage: true,
+    native: false,
+    reactNative: false,
+    web: false
+  })
 })

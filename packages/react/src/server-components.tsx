@@ -1,20 +1,9 @@
 import {
-  type ComponentPropsWithoutRef,
-  type ComponentPropsWithRef,
-  createElement,
-  type CSSProperties,
-  type ElementType,
-  type ReactNode,
-  useId
-} from 'react'
-
-import {
   formatLumenNumber,
   isLumenStepsMarkerHidden,
   type LumenControlVisualSize,
   type LumenFeatureGridColumns,
   type LumenFeatureGridVariant,
-  lumenFormattedNumberFallback,
   type LumenHeadingLevel,
   type LumenHeroLayout,
   type LumenNumberFormatOptions,
@@ -22,6 +11,7 @@ import {
   type LumenPageNavLink,
   type LumenSettingsRowIds,
   type LumenStepsLayout,
+  lumenFormattedNumberFallback,
   resolveLumenFeatureGridColumns,
   resolveLumenFeatureGridVariant,
   resolveLumenHeadingLevel,
@@ -49,6 +39,15 @@ import {
   resolveLumenSkeletonSize
 } from '@santi020k/lumen-core/loading'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
+  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
+  type CSSProperties,
+  createElement,
+  type ElementType,
+  type ReactNode,
+  useId
+} from 'react'
 
 export { Label, type LabelProps } from './label.js'
 
@@ -63,12 +62,7 @@ type PrimitiveProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType
 }
 
-const Primitive = ({
-  as,
-  className,
-  uiClassName,
-  ...props
-}: PrimitiveProps & { uiClassName: string }) => {
+const Primitive = ({ as, className, uiClassName, ...props }: PrimitiveProps & { uiClassName: string }) => {
   const tag = as ?? 'div'
   const safeClassName = typeof className === 'string' ? className : undefined
 
@@ -78,38 +72,27 @@ const Primitive = ({
   })
 }
 
-const glassIntensityClass = (glass?: LumenGlassProp) => glass === 'subtle' ?
-  'ui-glass-subtle' :
-  glass === 'strong' && 'ui-glass-strong'
+const glassIntensityClass = (glass?: LumenGlassProp) =>
+  glass === 'subtle' ? 'ui-glass-subtle' : glass === 'strong' && 'ui-glass-strong'
 
-type BadgeVariant =
-  'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning'
+type BadgeVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning'
 
 export interface BadgeProps extends ComponentPropsWithRef<'span'> {
   variant?: BadgeVariant
 }
 
-export const Badge = ({
-  className,
-  variant = 'default',
-  ...props
-}: BadgeProps) => (
-  <span
-    className={composeClassName('ui-badge', `ui-badge--${variant}`, className)}
-    data-variant={variant}
-    {...props}
-  />
+export const Badge = ({ className, variant = 'default', ...props }: BadgeProps) => (
+  <span className={composeClassName('ui-badge', `ui-badge--${variant}`, className)} data-variant={variant} {...props} />
 )
 
 type CardVariant = 'default' | 'interactive' | 'muted' | 'unstyled'
 
-export type CardProps<T extends ElementType = 'div'> =
-  LumenPrimitiveProps<T> & {
-    'data-variant'?: CardVariant
-    density?: 'comfortable' | 'compact' | 'spacious'
-    glass?: LumenGlassProp
-    variant?: CardVariant
-  }
+export type CardProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T> & {
+  'data-variant'?: CardVariant
+  density?: 'comfortable' | 'compact' | 'spacious'
+  glass?: LumenGlassProp
+  variant?: CardVariant
+}
 
 export const Card = <T extends ElementType = 'div'>({
   as,
@@ -126,9 +109,7 @@ export const Card = <T extends ElementType = 'div'>({
       variant === 'muted' && 'ui-card--muted',
       variant === 'interactive' && 'ui-card--interactive',
       variant === 'unstyled' && 'ui-card--unstyled',
-      glass && composeClassName(
-        'ui-card--glass', glassIntensityClass(glass)
-      ),
+      glass && composeClassName('ui-card--glass', glassIntensityClass(glass)),
       className
     )}
     data-density={density}
@@ -141,72 +122,32 @@ export const Card = <T extends ElementType = 'div'>({
 
 export type CardHeaderProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardHeader = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardHeaderProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-header"
-    {...props}
-    uiClassName="ui-card__header"
-  />
+export const CardHeader = <T extends ElementType = 'div'>({ as, ...props }: CardHeaderProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-header" {...props} uiClassName="ui-card__header" />
 )
 
 export type CardTitleProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardTitle = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardTitleProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-title"
-    {...props}
-    uiClassName="ui-card__title"
-  />
+export const CardTitle = <T extends ElementType = 'div'>({ as, ...props }: CardTitleProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-title" {...props} uiClassName="ui-card__title" />
 )
 
 export type CardDescriptionProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardDescription = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardDescriptionProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-description"
-    {...props}
-    uiClassName="ui-card__description"
-  />
+export const CardDescription = <T extends ElementType = 'div'>({ as, ...props }: CardDescriptionProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-description" {...props} uiClassName="ui-card__description" />
 )
 
 export type CardContentProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardContent = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardContentProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-content"
-    {...props}
-    uiClassName="ui-card__content"
-  />
+export const CardContent = <T extends ElementType = 'div'>({ as, ...props }: CardContentProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-content" {...props} uiClassName="ui-card__content" />
 )
 
 export type CardFooterProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardFooter = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardFooterProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-footer"
-    {...props}
-    uiClassName="ui-card__footer"
-  />
+export const CardFooter = <T extends ElementType = 'div'>({ as, ...props }: CardFooterProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-footer" {...props} uiClassName="ui-card__footer" />
 )
 
 export interface ContainerProps extends ComponentPropsWithRef<'div'> {
@@ -214,25 +155,17 @@ export interface ContainerProps extends ComponentPropsWithRef<'div'> {
   size?: 'full' | 'lg' | 'md' | 'sm'
 }
 
-export const Container = ({
-  as = 'div',
-  className,
-  size = 'lg',
-  ...props
-}: ContainerProps) => createElement(as, {
-  className: composeClassName('ui-container', `ui-container--${size}`, className),
-  'data-size': size,
-  'data-ui-container': true,
-  ...props
-})
+export const Container = ({ as = 'div', className, size = 'lg', ...props }: ContainerProps) =>
+  createElement(as, {
+    className: composeClassName('ui-container', `ui-container--${size}`, className),
+    'data-size': size,
+    'data-ui-container': true,
+    ...props
+  })
 
 export type DirectionProps = ComponentPropsWithoutRef<'div'>
 
-export const Direction = ({
-  className,
-  dir = 'ltr',
-  ...props
-}: DirectionProps) => (
+export const Direction = ({ className, dir = 'ltr', ...props }: DirectionProps) => (
   <div className={composeClassName('ui-direction', className)} dir={dir} {...props} />
 )
 
@@ -243,8 +176,7 @@ export interface GridProps extends ComponentPropsWithRef<'div'> {
   minItemWidth?: string
 }
 
-type LumenCSSProperties = CSSProperties &
-  Record<`--ui-${string}`, number | string | undefined>
+type LumenCSSProperties = CSSProperties & Record<`--ui-${string}`, number | string | undefined>
 
 export const Grid = ({
   as = 'div',
@@ -261,9 +193,7 @@ export const Grid = ({
   }
 
   return createElement(as, {
-    className: composeClassName(
-      'ui-grid', `ui-grid--columns-${columns}`, `ui-grid--gap-${gap}`, className
-    ),
+    className: composeClassName('ui-grid', `ui-grid--columns-${columns}`, `ui-grid--gap-${gap}`, className),
     'data-columns': columns,
     'data-ui-grid': true,
     style: gridStyle,
@@ -275,13 +205,7 @@ export interface InputProps extends ComponentPropsWithRef<'input'> {
   visualSize?: LumenControlVisualSize
 }
 
-export const Input = ({
-  className,
-  ref,
-  type = 'text',
-  visualSize = 'default',
-  ...props
-}: InputProps) => (
+export const Input = ({ className, ref, type = 'text', visualSize = 'default', ...props }: InputProps) => (
   <input
     className={composeClassName(
       'ui-input',
@@ -302,12 +226,7 @@ export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
   value?: number
 }
 
-export const Progress = ({
-  className,
-  max = 100,
-  value = 0,
-  ...props
-}: ProgressProps) => {
+export const Progress = ({ className, max = 100, value = 0, ...props }: ProgressProps) => {
   const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)
 
   return (
@@ -319,11 +238,7 @@ export const Progress = ({
       role="progressbar"
       {...props}
     >
-      <span
-        className="ui-progress__bar"
-        data-slot="progress-indicator"
-        style={{ width: `${percentage}%` }}
-      />
+      <span className="ui-progress__bar" data-slot="progress-indicator" style={{ width: `${percentage}%` }} />
     </div>
   )
 }
@@ -332,16 +247,10 @@ export interface SeparatorProps extends ComponentPropsWithRef<'hr'> {
   orientation?: Orientation
 }
 
-export const Separator = ({
-  className,
-  orientation = 'horizontal',
-  ...props
-}: SeparatorProps) => (
+export const Separator = ({ className, orientation = 'horizontal', ...props }: SeparatorProps) => (
   <hr
     aria-orientation={orientation}
-    className={composeClassName(
-      'ui-separator', `ui-separator--${orientation}`, className
-    )}
+    className={composeClassName('ui-separator', `ui-separator--${orientation}`, className)}
     data-orientation={orientation}
     {...props}
   />
@@ -380,6 +289,7 @@ export const Skeleton = ({
   }
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets its loading role from a conditional role, which this rule can't resolve.
     <div
       aria-hidden={ariaHidden ?? (semantics.ariaHidden ? true : undefined)}
       aria-label={ariaLabel}
@@ -414,41 +324,36 @@ export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {
  * Website footer. Pass navigation groups as children, each a
  * `<div data-slot="site-footer-group">` with a heading followed by a list of links.
  */
-export const SiteFooter = ({
-  brand,
-  children,
-  className,
-  legal,
-  navLabel = 'Footer',
-  ...props
-}: SiteFooterProps) => {
+export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Footer', ...props }: SiteFooterProps) => {
   const hasBrand = hasSlotContent(brand)
   const hasNavigation = hasSlotContent(children)
 
   return (
     <footer className={composeClassName('ui-site-footer', className)} data-slot="site-footer" {...props}>
       <div className="ui-site-footer__inner" data-slot="site-footer-inner">
-        {hasBrand || hasNavigation ?
-          (
-            <div className="ui-site-footer__top" data-slot="site-footer-top">
-              {hasBrand ? <div className="ui-site-footer__brand" data-slot="site-footer-brand">{brand}</div> : null}
-              {hasNavigation ?
-                (
-                  <nav
-                    aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'}
-                    className="ui-site-footer__nav"
-                    data-slot="site-footer-nav"
-                  >
-                    {children}
-                  </nav>
-                ) :
-                null}
-            </div>
-          ) :
-          null}
-        {hasSlotContent(legal) ?
-          <div className="ui-site-footer__legal" data-slot="site-footer-legal">{legal}</div> :
-          null}
+        {hasBrand || hasNavigation ? (
+          <div className="ui-site-footer__top" data-slot="site-footer-top">
+            {hasBrand ? (
+              <div className="ui-site-footer__brand" data-slot="site-footer-brand">
+                {brand}
+              </div>
+            ) : null}
+            {hasNavigation ? (
+              <nav
+                aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'}
+                className="ui-site-footer__nav"
+                data-slot="site-footer-nav"
+              >
+                {children}
+              </nav>
+            ) : null}
+          </div>
+        ) : null}
+        {hasSlotContent(legal) ? (
+          <div className="ui-site-footer__legal" data-slot="site-footer-legal">
+            {legal}
+          </div>
+        ) : null}
       </div>
     </footer>
   )
@@ -481,16 +386,24 @@ export const AppHeader = ({
     data-sticky={sticky ? 'true' : 'false'}
     {...props}
   >
-    {hasSlotContent(leading) ?
-      <div className="ui-app-header__leading" data-slot="app-header-leading">{leading}</div> :
-      null}
-    <div className="ui-app-header__title" data-slot="app-header-title">{children}</div>
-    {hasSlotContent(status) ?
-      <div className="ui-app-header__status" data-slot="app-header-status">{status}</div> :
-      null}
-    {hasSlotContent(actions) ?
-      <div className="ui-app-header__actions" data-slot="app-header-actions">{actions}</div> :
-      null}
+    {hasSlotContent(leading) ? (
+      <div className="ui-app-header__leading" data-slot="app-header-leading">
+        {leading}
+      </div>
+    ) : null}
+    <div className="ui-app-header__title" data-slot="app-header-title">
+      {children}
+    </div>
+    {hasSlotContent(status) ? (
+      <div className="ui-app-header__status" data-slot="app-header-status">
+        {status}
+      </div>
+    ) : null}
+    {hasSlotContent(actions) ? (
+      <div className="ui-app-header__actions" data-slot="app-header-actions">
+        {actions}
+      </div>
+    ) : null}
   </header>
 )
 
@@ -535,9 +448,13 @@ export const PageNav = ({
       data-slot="page-nav"
       {...props}
     >
-      {positionText ? <p className="ui-page-nav__position" data-slot="page-nav-position">{positionText}</p> : null}
-      {sides.map(side => side.link ?
-        (
+      {positionText ? (
+        <p className="ui-page-nav__position" data-slot="page-nav-position">
+          {positionText}
+        </p>
+      ) : null}
+      {sides.map(side =>
+        side.link ? (
           <a
             className="ui-page-nav__link"
             data-direction={side.direction}
@@ -554,14 +471,13 @@ export const PageNav = ({
             </span>
             <span className="ui-page-nav__title">{side.link.title}</span>
           </a>
-        ) :
-        null)}
+        ) : null
+      )}
     </nav>
   )
 }
 
-export type StatusDotTone =
-  'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'
+export type StatusDotTone = 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'
 
 export interface StatusDotProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {
   /** Accessible name. Omit when nearby text already states the status. */
@@ -572,16 +488,11 @@ export interface StatusDotProps extends Omit<ComponentPropsWithRef<'span'>, 'chi
   tone?: StatusDotTone
 }
 
-export const StatusDot = ({
-  className,
-  label,
-  pulse = false,
-  tone = 'current',
-  ...props
-}: StatusDotProps) => {
+export const StatusDot = ({ className, label, pulse = false, tone = 'current', ...props }: StatusDotProps) => {
   const resolvedLabel = resolveLumenOptionalText(label)
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the dot gets role="img" whenever it is labelled, from a conditional role this rule can't resolve.
     <span
       aria-hidden={resolvedLabel ? undefined : true}
       aria-label={resolvedLabel}
@@ -598,9 +509,8 @@ export const StatusDot = ({
   )
 }
 
-const hasHeaderContent = (value: ReactNode): boolean => (
+const hasHeaderContent = (value: ReactNode): boolean =>
   typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null && value !== false
-)
 
 interface HeaderLayoutProps {
   actions?: ReactNode
@@ -660,34 +570,40 @@ const HeaderLayoutParts = ({
   return (
     <>
       {hasHeaderContent(leading) && (
-        <div className={classNames.leading} data-slot={`${part}-leading`}>{leading}</div>
+        <div className={classNames.leading} data-slot={`${part}-leading`}>
+          {leading}
+        </div>
       )}
       <div className={classNames.content} data-slot={`${part}-content`}>
         {hasHeaderContent(eyebrow) && (
-          <p className={classNames.eyebrow} data-slot={`${part}-eyebrow`}>{eyebrow}</p>
+          <p className={classNames.eyebrow} data-slot={`${part}-eyebrow`}>
+            {eyebrow}
+          </p>
         )}
-        {createElement(
-          `h${level}`,
-          { className: classNames.title, 'data-slot': `${part}-title` },
-          title,
-          count
-        )}
+        {createElement(`h${level}`, { className: classNames.title, 'data-slot': `${part}-title` }, title, count)}
         {hasHeaderContent(description) && (
-          <p className={classNames.description} data-slot={`${part}-description`}>{description}</p>
+          <p className={classNames.description} data-slot={`${part}-description`}>
+            {description}
+          </p>
         )}
       </div>
       {hasHeaderContent(actions) && (
-        <div className={classNames.actions} data-slot={`${part}-actions`}>{actions}</div>
+        <div className={classNames.actions} data-slot={`${part}-actions`}>
+          {actions}
+        </div>
       )}
       {hasHeaderContent(children) && (
-        <div className={classNames.body} data-slot={`${part}-body`}>{children}</div>
+        <div className={classNames.body} data-slot={`${part}-body`}>
+          {children}
+        </div>
       )}
     </>
   )
 }
 
 export interface PageHeaderProps
-  extends HeaderLayoutProps, Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'> {}
+  extends HeaderLayoutProps,
+    Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'> {}
 
 /** Top of a page or app view: eyebrow, title, description, actions, and optional leading tile. */
 export const PageHeader = ({
@@ -701,11 +617,7 @@ export const PageHeader = ({
   title,
   ...props
 }: PageHeaderProps) => (
-  <header
-    className={composeClassName('ui-page-header', className)}
-    data-slot="page-header"
-    {...props}
-  >
+  <header className={composeClassName('ui-page-header', className)} data-slot="page-header" {...props}>
     <HeaderLayoutParts
       actions={actions}
       description={description}
@@ -741,22 +653,18 @@ export const SectionHeader = ({
   const countText = count === undefined ? '' : String(count).trim()
 
   return (
-    <header
-      className={composeClassName('ui-section-header', className)}
-      data-slot="section-header"
-      {...props}
-    >
+    <header className={composeClassName('ui-section-header', className)} data-slot="section-header" {...props}>
       <HeaderLayoutParts
         actions={actions}
-        count={countText ?
-          (
+        count={
+          countText ? (
             <span className="ui-section-header__count" data-slot="section-header-count">
               <span className="ui-sr-only"> (</span>
               {countText}
               <span className="ui-sr-only">)</span>
             </span>
-          ) :
-          undefined}
+          ) : undefined
+        }
         description={description}
         eyebrow={eyebrow}
         leading={leading}
@@ -818,7 +726,9 @@ export const Hero = ({
     >
       <div className="ui-hero__content" data-slot="hero-content">
         {hasHeaderContent(eyebrow) && (
-          <p className="ui-eyebrow ui-hero__eyebrow" data-slot="hero-eyebrow">{eyebrow}</p>
+          <p className="ui-eyebrow ui-hero__eyebrow" data-slot="hero-eyebrow">
+            {eyebrow}
+          </p>
         )}
         {createElement(
           `h${resolveLumenHeadingLevel(headingLevel, 1)}`,
@@ -826,19 +736,31 @@ export const Hero = ({
           title
         )}
         {hasHeaderContent(description) && (
-          <p className="ui-hero__description" data-slot="hero-description">{description}</p>
+          <p className="ui-hero__description" data-slot="hero-description">
+            {description}
+          </p>
         )}
         {hasHeaderContent(actions) && (
-          <div className="ui-hero__actions" data-slot="hero-actions">{actions}</div>
+          <div className="ui-hero__actions" data-slot="hero-actions">
+            {actions}
+          </div>
         )}
         {hasHeaderContent(footnote) && (
-          <div className="ui-hero__footnote" data-slot="hero-footnote">{footnote}</div>
+          <div className="ui-hero__footnote" data-slot="hero-footnote">
+            {footnote}
+          </div>
         )}
         {hasHeaderContent(children) && (
-          <div className="ui-hero__body" data-slot="hero-body">{children}</div>
+          <div className="ui-hero__body" data-slot="hero-body">
+            {children}
+          </div>
         )}
       </div>
-      {hasHeaderContent(aside) && <div className="ui-hero__aside" data-slot="hero-aside">{aside}</div>}
+      {hasHeaderContent(aside) && (
+        <div className="ui-hero__aside" data-slot="hero-aside">
+          {aside}
+        </div>
+      )}
     </section>
   )
 }
@@ -851,13 +773,7 @@ export interface StepsProps extends Omit<ComponentPropsWithRef<'ol'>, 'start'> {
 }
 
 /** Numbered documentation or quick-start steps. Use Stepper for multi-step task progress. */
-export const Steps = ({
-  className,
-  layout,
-  start,
-  style,
-  ...props
-}: StepsProps) => {
+export const Steps = ({ className, layout, start, style, ...props }: StepsProps) => {
   const resolvedLayout = resolveLumenStepsLayout(layout)
   const resolvedStart = resolveLumenStepsStart(start)
   const counterOffset = resolveLumenStepsCounterOffset(start)
@@ -869,6 +785,7 @@ export const Steps = ({
       className={composeClassName('ui-steps', `ui-steps--${resolvedLayout}`, className)}
       data-layout={resolvedLayout}
       data-slot="steps"
+      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none.
       role="list"
       start={resolvedStart === 1 ? undefined : resolvedStart}
       style={stepsStyle}
@@ -911,12 +828,17 @@ export const StepsItem = ({
         {hasMarker ? marker : null}
       </span>
       <div className="ui-steps__content" data-slot="steps-content">
-        {hasHeaderContent(title) && createElement(
-          `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
-          { className: 'ui-steps__title', 'data-slot': 'steps-title' },
-          title
+        {hasHeaderContent(title) &&
+          createElement(
+            `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
+            { className: 'ui-steps__title', 'data-slot': 'steps-title' },
+            title
+          )}
+        {hasHeaderContent(children) && (
+          <div className="ui-steps__body" data-slot="steps-body">
+            {children}
+          </div>
         )}
-        {hasHeaderContent(children) && <div className="ui-steps__body" data-slot="steps-body">{children}</div>}
       </div>
     </li>
   )
@@ -930,12 +852,7 @@ export interface FeatureGridProps extends ComponentPropsWithRef<'ul'> {
 }
 
 /** Responsive list of product features. Each child should be a FeatureGridItem. */
-export const FeatureGrid = ({
-  className,
-  columns,
-  variant,
-  ...props
-}: FeatureGridProps) => {
+export const FeatureGrid = ({ className, columns, variant, ...props }: FeatureGridProps) => {
   const resolvedColumns = resolveLumenFeatureGridColumns(columns)
   const resolvedVariant = resolveLumenFeatureGridVariant(variant)
 
@@ -950,6 +867,7 @@ export const FeatureGrid = ({
       data-columns={resolvedColumns}
       data-slot="feature-grid"
       data-variant={resolvedVariant}
+      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none.
       role="list"
       {...props}
     />
@@ -988,21 +906,37 @@ export const FeatureGridItem = ({
 
   return (
     <li className={composeClassName('ui-feature-grid__item', className)} data-slot="feature-grid-item" {...props}>
-      {hasIcon && <span aria-hidden="true" className="ui-feature-grid__icon" data-slot="feature-grid-icon">{icon}</span>}
+      {hasIcon && (
+        <span aria-hidden="true" className="ui-feature-grid__icon" data-slot="feature-grid-icon">
+          {icon}
+        </span>
+      )}
       {!hasIcon && hasHeaderContent(index) && (
-        <span aria-hidden="true" className="ui-feature-grid__index" data-slot="feature-grid-index">{index}</span>
+        <span aria-hidden="true" className="ui-feature-grid__index" data-slot="feature-grid-index">
+          {index}
+        </span>
       )}
       {createElement(
         `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
         { className: 'ui-feature-grid__title', 'data-slot': 'feature-grid-title' },
-        href ?
-          <a className="ui-feature-grid__link" data-slot="feature-grid-link" href={href}>{title}</a> :
+        href ? (
+          <a className="ui-feature-grid__link" data-slot="feature-grid-link" href={href}>
+            {title}
+          </a>
+        ) : (
           title
+        )
       )}
       {hasHeaderContent(description) && (
-        <p className="ui-feature-grid__description" data-slot="feature-grid-description">{description}</p>
+        <p className="ui-feature-grid__description" data-slot="feature-grid-description">
+          {description}
+        </p>
       )}
-      {hasHeaderContent(children) && <div className="ui-feature-grid__body" data-slot="feature-grid-body">{children}</div>}
+      {hasHeaderContent(children) && (
+        <div className="ui-feature-grid__body" data-slot="feature-grid-body">
+          {children}
+        </div>
+      )}
     </li>
   )
 }
@@ -1023,15 +957,7 @@ export interface MeterProps extends ComponentPropsWithRef<'meter'> {
 }
 
 /** Native `<meter>` for a measurement in a known range, with optional quota segments. */
-export const Meter = ({
-  children,
-  className,
-  locale,
-  segments,
-  style,
-  valueLabel,
-  ...props
-}: MeterProps) => {
+export const Meter = ({ children, className, locale, segments, style, valueLabel, ...props }: MeterProps) => {
   const resolvedSegments = resolveLumenMeterSegments(segments)
 
   const valueText = resolveLumenMeterValueText({
@@ -1058,7 +984,9 @@ export const Meter = ({
   )
 }
 
-export interface FormattedNumberProps extends Omit<ComponentPropsWithoutRef<'data'>, 'children' | 'value'>, LumenNumberFormatOptions {
+export interface FormattedNumberProps
+  extends Omit<ComponentPropsWithoutRef<'data'>, 'children' | 'value'>,
+    LumenNumberFormatOptions {
   /** Text shown when `value` is not a finite number. */
   fallback?: string
   /** The number. Numeric strings are accepted; anything else renders the fallback. */
@@ -1087,37 +1015,48 @@ export const FormattedNumber = ({
   value,
   ...props
 }: FormattedNumberProps) => {
-  const formatted = formatLumenNumber(value, {
-    currency,
-    currencyDisplay,
-    currencyName,
-    format,
-    locale,
-    maximumFractionDigits,
-    minimumFractionDigits,
-    notation,
-    signDisplay,
-    unit,
-    unitDisplay
-  }, fallback)
+  const formatted = formatLumenNumber(
+    value,
+    {
+      currency,
+      currencyDisplay,
+      currencyName,
+      format,
+      locale,
+      maximumFractionDigits,
+      minimumFractionDigits,
+      notation,
+      signDisplay,
+      unit,
+      unitDisplay
+    },
+    fallback
+  )
 
-  const content = formatted.accessibleText === undefined ?
-    formatted.text :
-    (
+  const content =
+    formatted.accessibleText === undefined ? (
+      formatted.text
+    ) : (
       <>
-        <span aria-hidden="true" data-slot="formatted-number-text">{formatted.text}</span>
+        <span aria-hidden="true" data-slot="formatted-number-text">
+          {formatted.text}
+        </span>
         <span className="ui-sr-only">{formatted.accessibleText}</span>
       </>
     )
 
   // <data value> carries the machine-readable number; invalid input has none, so it renders a span.
-  return createElement(formatted.valid ? 'data' : 'span', {
-    className: composeClassName('ui-formatted-number', className),
-    'data-invalid': formatted.valid ? undefined : '',
-    'data-slot': 'formatted-number',
-    ...props,
-    value: formatted.value
-  }, content)
+  return createElement(
+    formatted.valid ? 'data' : 'span',
+    {
+      className: composeClassName('ui-formatted-number', className),
+      'data-invalid': formatted.valid ? undefined : '',
+      'data-slot': 'formatted-number',
+      ...props,
+      value: formatted.value
+    },
+    content
+  )
 }
 
 export interface StatGroupProps extends ComponentPropsWithRef<'div'> {
@@ -1127,6 +1066,7 @@ export interface StatGroupProps extends ComponentPropsWithRef<'div'> {
 
 /** A responsive row of Stats that wraps on narrow widths. Name the group with `aria-label` or `aria-labelledby`. */
 export const StatGroup = ({ className, dividers = false, ...props }: StatGroupProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: the group holds read-only stats, not form controls, matching the Astro StatGroup markup.
   <div
     className={composeClassName('ui-stat-group', dividers && 'ui-stat-group--dividers', className)}
     data-dividers={dividers ? '' : undefined}
@@ -1149,6 +1089,7 @@ export const Spinner = ({
   const semantics = resolveLumenLoadingSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role })
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets its loading role from a conditional role, which this rule can't resolve.
     <span
       aria-hidden={ariaHidden ?? (semantics.ariaHidden ? true : undefined)}
       aria-label={ariaLabel}
@@ -1178,35 +1119,26 @@ export const Stack = ({
   justify = 'start',
   wrap = false,
   ...props
-}: StackProps) => createElement(as, {
-  className: composeClassName(
-    'ui-stack',
-    `ui-stack--${direction}`,
-    `ui-stack--gap-${gap}`,
-    `ui-stack--align-${align}`,
-    `ui-stack--justify-${justify}`,
-    wrap && 'ui-stack--wrap',
-    className
-  ),
-  'data-direction': direction,
-  'data-ui-stack': true,
-  ...props
-})
+}: StackProps) =>
+  createElement(as, {
+    className: composeClassName(
+      'ui-stack',
+      `ui-stack--${direction}`,
+      `ui-stack--gap-${gap}`,
+      `ui-stack--align-${align}`,
+      `ui-stack--justify-${justify}`,
+      wrap && 'ui-stack--wrap',
+      className
+    ),
+    'data-direction': direction,
+    'data-ui-stack': true,
+    ...props
+  })
 
 export type TextareaProps = ComponentPropsWithRef<'textarea'>
 
-export const Textarea = ({
-  className,
-  ref,
-  rows = 4,
-  ...props
-}: TextareaProps) => (
-  <textarea
-    className={composeClassName('ui-textarea', className)}
-    ref={ref}
-    rows={rows}
-    {...props}
-  />
+export const Textarea = ({ className, ref, rows = 4, ...props }: TextareaProps) => (
+  <textarea className={composeClassName('ui-textarea', className)} ref={ref} rows={rows} {...props} />
 )
 
 export type TypographyProps = ComponentPropsWithoutRef<'div'>
@@ -1219,17 +1151,9 @@ export interface VisuallyHiddenProps extends ComponentPropsWithRef<'span'> {
   focusable?: boolean
 }
 
-export const VisuallyHidden = ({
-  className,
-  focusable = false,
-  ...props
-}: VisuallyHiddenProps) => (
+export const VisuallyHidden = ({ className, focusable = false, ...props }: VisuallyHiddenProps) => (
   <span
-    className={composeClassName(
-      'ui-visually-hidden',
-      focusable && 'ui-visually-hidden--focusable',
-      className
-    )}
+    className={composeClassName('ui-visually-hidden', focusable && 'ui-visually-hidden--focusable', className)}
     data-ui-visually-hidden
     {...props}
   />
@@ -1257,17 +1181,29 @@ export const DialogFooter = ({ className, ...props }: DialogFooterProps) => (
 
 export type DescriptionItemProps = ComponentPropsWithRef<'div'>
 export const DescriptionItem = ({ className, ...props }: DescriptionItemProps) => (
-  <div {...props} className={composeClassName('ui-description-item', 'ui-descriptions__item', className)} data-slot="description-item" />
+  <div
+    {...props}
+    className={composeClassName('ui-description-item', 'ui-descriptions__item', className)}
+    data-slot="description-item"
+  />
 )
 
 export type DescriptionTermProps = ComponentPropsWithRef<'dt'>
 export const DescriptionTerm = ({ className, ...props }: DescriptionTermProps) => (
-  <dt {...props} className={composeClassName('ui-description-term', 'ui-descriptions__term', className)} data-slot="description-term" />
+  <dt
+    {...props}
+    className={composeClassName('ui-description-term', 'ui-descriptions__term', className)}
+    data-slot="description-term"
+  />
 )
 
 export type DescriptionDetailProps = ComponentPropsWithRef<'dd'>
 export const DescriptionDetail = ({ className, ...props }: DescriptionDetailProps) => (
-  <dd {...props} className={composeClassName('ui-description-detail', 'ui-descriptions__detail', className)} data-slot="description-detail" />
+  <dd
+    {...props}
+    className={composeClassName('ui-description-detail', 'ui-descriptions__detail', className)}
+    data-slot="description-detail"
+  />
 )
 
 export type AttachmentListProps = ComponentPropsWithRef<'ul'>
@@ -1303,7 +1239,7 @@ const resolveSettingsRowControl = (
   ids: LumenSettingsRowIds,
   prefix: string,
   hasDescription: boolean
-): { control: ReactNode, controlId: string | undefined } => {
+): { control: ReactNode; controlId: string | undefined } => {
   if (typeof children !== 'function') return { control: children, controlId: ids.controlId }
 
   const controlId = ids.controlId ?? `${prefix}-control`
@@ -1338,20 +1274,30 @@ export const SettingsRow = ({
 
   return (
     <div className={composeClassName('ui-settings-row', className)} data-slot="settings-row" id={id} {...props}>
-      {hasSlotContent(leading) ?
-        <div className="ui-settings-row__leading" data-slot="settings-row-leading">{leading}</div> :
-        null}
+      {hasSlotContent(leading) ? (
+        <div className="ui-settings-row__leading" data-slot="settings-row-leading">
+          {leading}
+        </div>
+      ) : null}
       <div className="ui-settings-row__content" data-slot="settings-row-content">
-        {resolved.controlId ?
-          <label {...labelProps} htmlFor={resolved.controlId}>{label}</label> :
-          <span {...labelProps}>{label}</span>}
-        {hasDescription ?
-          <p className="ui-settings-row__description" data-slot="settings-row-description" id={ids.descriptionId}>{description}</p> :
-          null}
+        {resolved.controlId ? (
+          <label {...labelProps} htmlFor={resolved.controlId}>
+            {label}
+          </label>
+        ) : (
+          <span {...labelProps}>{label}</span>
+        )}
+        {hasDescription ? (
+          <p className="ui-settings-row__description" data-slot="settings-row-description" id={ids.descriptionId}>
+            {description}
+          </p>
+        ) : null}
       </div>
-      {hasHeaderContent(resolved.control) ?
-        <div className="ui-settings-row__control" data-slot="settings-row-control">{resolved.control}</div> :
-        null}
+      {hasHeaderContent(resolved.control) ? (
+        <div className="ui-settings-row__control" data-slot="settings-row-control">
+          {resolved.control}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -1396,24 +1342,28 @@ export const SidebarItem = ({
       role={link.role}
       {...props}
     >
-      {hasSlotContent(icon) ?
-        <span aria-hidden="true" className="ui-sidebar-item__icon" data-slot="sidebar-item-icon">{icon}</span> :
-        null}
+      {hasSlotContent(icon) ? (
+        <span aria-hidden="true" className="ui-sidebar-item__icon" data-slot="sidebar-item-icon">
+          {icon}
+        </span>
+      ) : null}
       <span className="ui-sidebar-item__text" data-slot="sidebar-item-text">
-        <span className="ui-sidebar-item__label" data-slot="sidebar-item-label">{label}</span>
-        {hasHeaderContent(description) ?
-          <span className="ui-sidebar-item__description" data-slot="sidebar-item-description">{description}</span> :
-          null}
-      </span>
-      {badgeText ?
-        (
-          <span className="ui-sidebar-item__badge" data-slot="sidebar-item-badge">
-            <span className="ui-sr-only"> (</span>
-            {badgeText}
-            <span className="ui-sr-only">)</span>
+        <span className="ui-sidebar-item__label" data-slot="sidebar-item-label">
+          {label}
+        </span>
+        {hasHeaderContent(description) ? (
+          <span className="ui-sidebar-item__description" data-slot="sidebar-item-description">
+            {description}
           </span>
-        ) :
-        null}
+        ) : null}
+      </span>
+      {badgeText ? (
+        <span className="ui-sidebar-item__badge" data-slot="sidebar-item-badge">
+          <span className="ui-sr-only"> (</span>
+          {badgeText}
+          <span className="ui-sr-only">)</span>
+        </span>
+      ) : null}
     </a>
   )
 }

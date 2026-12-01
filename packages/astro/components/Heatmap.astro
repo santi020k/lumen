@@ -4,7 +4,15 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/heatmap.css'
 
-import { createLumenHeatmapDatumActivation, createLumenHeatmapModel, getLumenHeatmapColor, type LumenChartLabels, type LumenHeatmapDatum, type LumenHeatmapOptions, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenHeatmapDatumActivation,
+  createLumenHeatmapModel,
+  getLumenHeatmapColor,
+  type LumenChartLabels,
+  type LumenHeatmapDatum,
+  type LumenHeatmapOptions,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import { createChartDatumAction } from '../runtime/chart-actions'
 
@@ -26,23 +34,41 @@ interface Props extends HTMLAttributes<'figure'>, LumenHeatmapOptions {
   summary?: string
 }
 
-const { colorScale = 'sequential', midpoint = 0, domain, showLegend = true, caption, class: classProp = '', className = '', data, description, drilldown = false, formatValue = String, heading, labels, showTable = true, summary: summaryProp, ...rest } = Astro.props
+const {
+  colorScale = 'sequential',
+  midpoint = 0,
+  domain,
+  showLegend = true,
+  caption,
+  class: classProp = '',
+  className = '',
+  data,
+  description,
+  drilldown = false,
+  formatValue = String,
+  heading,
+  labels,
+  showTable = true,
+  summary: summaryProp,
+  ...rest
+} = Astro.props
 const geometry = createLumenHeatmapModel(data, { colorScale, midpoint, ...(domain ? { domain } : {}) })
 const availableCells = geometry.cells.filter(cell => cell.value !== null && Number.isFinite(cell.value))
 const hasData = availableCells.length > 0
 const resolvedLabels = resolveLumenChartLabels(labels)
 const summary = summaryProp ?? resolvedLabels.formatHeatmapSummary(availableCells.length)
 
-const datumActions = drilldown ?
-availableCells.map(cell => createChartDatumAction(
-  createLumenHeatmapDatumActivation(cell),
-  `${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${cell.label ?? formatValue(cell.value ?? 0)}`,
-  resolvedLabels
-)) :
-[]
+const datumActions = drilldown
+  ? availableCells.map(cell =>
+      createChartDatumAction(
+        createLumenHeatmapDatumActivation(cell),
+        `${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${cell.label ?? formatValue(cell.value ?? 0)}`,
+        resolvedLabels
+      )
+    )
+  : []
 
 const datumActionByCell = new Map(availableCells.map((cell, index) => [cell, datumActions[index]]))
-
 ---
 
 <Chart class:list={['ui-heatmap', classProp, className]} {caption} {description} {heading} {summary} {...rest} data-ui-chart-activation={drilldown || undefined}>

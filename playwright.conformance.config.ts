@@ -1,12 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config'
+import { playwrightWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_FRAMEWORK_CONFORMANCE_PORT ?? '4331'
 const baseURL = `http://127.0.0.1:${port}`
 
-const requestedProjects = process.env.LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS
-  ?.split(',')
+const requestedProjects = process.env.LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS?.split(',')
   .map(project => project.trim())
   .filter(Boolean)
 
@@ -18,17 +17,15 @@ const projectDevices = {
   'mobile-webkit': devices['iPhone 15']
 } as const
 
-const projectNames = requestedProjects ?? (
-  process.platform === 'darwin' && !process.env.CI
+const projectNames =
+  requestedProjects ??
+  (process.platform === 'darwin' && !process.env.CI
     ? ['chromium', 'webkit', 'mobile-chromium', 'mobile-webkit']
-    : Object.keys(projectDevices)
-)
+    : Object.keys(projectDevices))
 
 const projects = projectNames.map(name => {
   if (!(name in projectDevices)) {
-    throw new Error(
-      `Unsupported LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS entry: ${name}`
-    )
+    throw new Error(`Unsupported LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS entry: ${name}`)
   }
 
   const projectName = name as keyof typeof projectDevices
@@ -49,7 +46,13 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   retries: process.env.CI ? 2 : 0,
   testDir: './tests/frameworks',
-  testMatch: ['framework-conformance.spec.ts', 'framework-appearance.spec.ts', 'adapter-ownership.spec.ts', 'date-picker-dialog.spec.ts', 'list-box.spec.ts'],
+  testMatch: [
+    'framework-conformance.spec.ts',
+    'framework-appearance.spec.ts',
+    'adapter-ownership.spec.ts',
+    'date-picker-dialog.spec.ts',
+    'list-box.spec.ts'
+  ],
   workers: playwrightWorkers,
   use: {
     baseURL

@@ -1,9 +1,10 @@
 'use client'
 
-import type { ComponentPropsWithoutRef } from 'react'
-import { useEffect, useRef, useState } from 'react'
-
-import { isLumenDateRangeValid as isCalendarRangeValid, parseLumenDate as parseCalendarDate } from '@santi020k/lumen-core'
+import {
+  isLumenDateRangeValid as isCalendarRangeValid,
+  parseLumenDate as parseCalendarDate
+} from '@santi020k/lumen-core'
+import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react'
 
 import { Button, Icon } from './components.js'
 import { useCalendar } from './hooks.js'
@@ -13,6 +14,10 @@ export interface CalendarRange {
   end: string
 }
 
+const laterIsoDate = (first: string, second: string): string => (first > second ? first : second)
+
+const earlierIsoDate = (first: string, second: string): string => (first < second ? first : second)
+
 export interface DateRangeCalendarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange'> {
   value: CalendarRange
   onValueChange: (value: CalendarRange) => void
@@ -21,12 +26,24 @@ export interface DateRangeCalendarProps extends Omit<ComponentPropsWithoutRef<'d
   max?: string
   disabled?: boolean
   readOnly?: boolean
-  labels: { start: string, end: string, presets: string, previousMonth?: string, nextMonth?: string }
-  presets?: readonly { label: string, value: CalendarRange }[]
+  labels: { start: string; end: string; presets: string; previousMonth?: string; nextMonth?: string }
+  presets?: readonly { label: string; value: CalendarRange }[]
   formatDate?: (value: string) => string
 }
 
-const RangeMonth = ({ part, value, onValueChange, locale, min, max, label, labels, disabled, readOnly, formatDate }: {
+const RangeMonth = ({
+  part,
+  value,
+  onValueChange,
+  locale,
+  min,
+  max,
+  label,
+  labels,
+  disabled,
+  readOnly,
+  formatDate
+}: {
   part: 'start' | 'end'
   value: CalendarRange
   onValueChange: (value: CalendarRange) => void
@@ -48,9 +65,10 @@ const RangeMonth = ({ part, value, onValueChange, locale, min, max, label, label
     disabled,
     readOnly,
     onValueChange: next => {
-      const range = part === 'start' ?
-        { start: next, end: next > value.end ? next : value.end } :
-        { start: next < value.start ? next : value.start, end: next }
+      const range =
+        part === 'start'
+          ? { start: next, end: laterIsoDate(next, value.end) }
+          : { start: earlierIsoDate(next, value.start), end: next }
 
       onValueChange(isCalendarRangeValid(range, min, max) ? range : { start: next, end: next })
     }
@@ -67,6 +85,7 @@ const RangeMonth = ({ part, value, onValueChange, locale, min, max, label, label
     }
   })
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus follows the roving gridcell after the focused date renders.
   useEffect(() => {
     const root = rootRef.current
     const activeElement = root?.ownerDocument.activeElement
@@ -84,22 +103,36 @@ const RangeMonth = ({ part, value, onValueChange, locale, min, max, label, label
       </div>
       <div {...calendar.rootProps}>
         <div className="ui-calendar__header">
-          <button {...calendar.previousProps} type="button"><Icon name="chevron-left" size="sm" /></button>
+          <button {...calendar.previousProps} type="button">
+            <Icon name="chevron-left" size="sm" />
+          </button>
           <strong {...calendar.labelProps}>{calendar.label}</strong>
-          <button {...calendar.nextProps} type="button"><Icon name="chevron-right" size="sm" /></button>
+          <button {...calendar.nextProps} type="button">
+            <Icon name="chevron-right" size="sm" />
+          </button>
         </div>
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: calendar.gridProps gives the table the grid role, which supports aria-multiselectable. */}
         <table {...calendar.gridProps} aria-multiselectable="true">
-          <thead><tr role="row">{calendar.weekdays.map(day => <th key={day} role="columnheader" scope="col">{day}</th>)}</tr></thead>
+          <thead>
+            <tr>
+              {calendar.weekdays.map(day => (
+                <th key={day} scope="col">
+                  {day}
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {calendar.weeks.map(week => (
-              <tr key={week[0]?.date} role="row">
+              <tr key={week[0]?.date}>
                 {week.map(day => {
-                  const inRange = isCalendarRangeValid(value, min, max) &&
-                    day.date >= value.start && day.date <= value.end
+                  const inRange =
+                    isCalendarRangeValid(value, min, max) && day.date >= value.start && day.date <= value.end
 
                   const endpoint = inRange && (day.date === value.start || day.date === value.end)
 
                   return (
+                    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: calendar.getDayProps gives the cell the gridcell role, which supports aria-selected.
                     <td
                       key={day.date}
                       {...calendar.getDayProps(day)}
@@ -124,14 +157,15 @@ const emptyPresets: NonNullable<DateRangeCalendarProps['presets']> = []
 
 type RangePreset = NonNullable<DateRangeCalendarProps['presets']>[number]
 
-const isPresetRecord = (value: unknown): value is Record<string, unknown> => (
+const isPresetRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
-const isPreset = (value: unknown): value is RangePreset => (
-  isPresetRecord(value) && typeof value.label === 'string' && isPresetRecord(value.value) &&
-  typeof value.value.start === 'string' && typeof value.value.end === 'string'
-)
+const isPreset = (value: unknown): value is RangePreset =>
+  isPresetRecord(value) &&
+  typeof value.label === 'string' &&
+  isPresetRecord(value.value) &&
+  typeof value.value.start === 'string' &&
+  typeof value.value.end === 'string'
 
 const validPresets = (value: unknown): NonNullable<DateRangeCalendarProps['presets']> => {
   if (!Array.isArray(value)) return emptyPresets
@@ -145,21 +179,34 @@ const isoDate = (value: string): string => value
 
 /** Inline range editor. Consumers own draft state and Apply/Cancel actions. */
 export const DateRangeCalendar = ({
-  value, onValueChange, locale, min, max, labels, presets: rawPresets = emptyPresets,
-  disabled = false, readOnly = false, formatDate = isoDate, className, ...props
+  value,
+  onValueChange,
+  locale,
+  min,
+  max,
+  labels,
+  presets: rawPresets = emptyPresets,
+  disabled = false,
+  readOnly = false,
+  formatDate = isoDate,
+  className,
+  ...props
 }: DateRangeCalendarProps) => {
   const presets = validPresets(rawPresets)
   const [selectedPreset, setSelectedPreset] = useState<string>()
 
-  const matchesRange = (preset: { value: CalendarRange }): boolean => (
+  const matchesRange = (preset: { value: CalendarRange }): boolean =>
     preset.value.start === value.start && preset.value.end === value.end
-  )
 
-  const activePreset = presets.find(preset => preset.label === selectedPreset && matchesRange(preset)) ??
-    presets.find(matchesRange)
+  const activePreset =
+    presets.find(preset => preset.label === selectedPreset && matchesRange(preset)) ?? presets.find(matchesRange)
 
   return (
-    <div {...props} aria-disabled={disabled || undefined} className={['ui-range-calendar', className].filter(Boolean).join(' ')}>
+    <div
+      {...props}
+      aria-disabled={disabled || undefined}
+      className={['ui-range-calendar', className].filter(Boolean).join(' ')}
+    >
       {presets.length > 0 && (
         <nav className="ui-range-calendar__presets" aria-label={labels.presets}>
           {presets.map(preset => (

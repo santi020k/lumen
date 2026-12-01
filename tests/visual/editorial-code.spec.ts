@@ -8,14 +8,18 @@ for (const width of [390, 1440]) {
       await page.addInitScript(() => {
         Object.defineProperty(navigator, 'clipboard', {
           configurable: true,
-          value: { writeText: (value: string) => {
-            document.body.dataset.copiedSource = value
-            return Promise.resolve()
-          } }
+          value: {
+            writeText: (value: string) => {
+              document.body.dataset.copiedSource = value
+              return Promise.resolve()
+            }
+          }
         })
       })
       await page.goto('/internal/editorial-code')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const code = page.locator('.docs-code-block').first()
       const summary = code.locator('summary')
       const preview = code.locator('.docs-code-block__preview')
@@ -70,10 +74,12 @@ test('clipboard failure exposes complete source and a successful retry clears re
     let attempts = 0
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: () => {
-        attempts += 1
-        return attempts === 1 ? Promise.reject(new Error('Permission denied')) : Promise.resolve()
-      } }
+      value: {
+        writeText: () => {
+          attempts += 1
+          return attempts === 1 ? Promise.reject(new Error('Permission denied')) : Promise.resolve()
+        }
+      }
     })
   })
   await page.goto('/internal/editorial-code')
@@ -101,7 +107,10 @@ for (const width of [240, 390, 1440]) {
   test(`code header keeps metadata and copy control separate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/internal/editorial-code')
-    if (width === 240) await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    if (width === 240)
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%'
+      })
     const code = page.locator('.docs-code-block').first()
     const title = code.locator('> figcaption .ui-code__label')
     const copy = code.locator('> figcaption button')

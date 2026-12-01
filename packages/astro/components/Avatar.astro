@@ -14,21 +14,12 @@ interface Props extends HTMLAttributes<'span'> {
   src?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  alt = '',
-  fallback,
-  src,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', alt = '', fallback, src, ...rest } = Astro.props
 
 const hasDefaultSlot = Astro.slots.has('default')
 const fallbackText = fallback ?? (!src && !hasDefaultSlot ? '?' : undefined)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-avatar'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-avatar'], classProp, className)
 ---
 
 <span

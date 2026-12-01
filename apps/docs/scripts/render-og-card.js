@@ -24,12 +24,13 @@ const componentsBadge = {
   text: '#0f766e'
 }
 
-const escapeHtml = value => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('\'', '&#39;')
+const escapeHtml = value =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
 const getTitleSize = title => {
   if (title.length <= 24) return 88
@@ -79,15 +80,15 @@ const wrapText = (value, maxLineLength, maxLines) => {
 
   const lastLine = lines.at(-1)
 
-  if (truncated && lastLine)
-    return [...lines.slice(0, -1), appendEllipsis(lastLine)]
+  if (truncated && lastLine) return [...lines.slice(0, -1), appendEllipsis(lastLine)]
 
   return lines
 }
 
-const renderTextLines = (lines, options) => lines
-  .map(
-    (line, index) => `
+const renderTextLines = (lines, options) =>
+  lines
+    .map(
+      (line, index) => `
     <text
       x="${options.x}"
       y="${options.y + index * options.lineHeight}"
@@ -97,8 +98,8 @@ const renderTextLines = (lines, options) => lines
       font-weight="${options.fontWeight}"
     >${escapeHtml(line)}</text>
   `
-  )
-  .join('')
+    )
+    .join('')
 
 const renderCard = ({ description, title, type }) => {
   const titleSize = getTitleSize(title)

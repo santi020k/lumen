@@ -10,7 +10,10 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const platform = vi.hoisted(() => ({ OS: 'ios' }))
 
 vi.mock('react-native', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
   return {
     KeyboardAvoidingView: host('KeyboardAvoidingView'),
@@ -72,7 +75,9 @@ const flatten = (style: unknown): Record<string, unknown> => {
 const styleOf = (instance: TestInstance, key = 'style'): Record<string, unknown> => flatten(read(instance, key))
 
 const containing = (root: Root, text: string): TestInstance => {
-  const match = all(root, 'View').filter(instance => read(instance, 'children') === text).at(-1)
+  const match = all(root, 'View')
+    .filter(instance => read(instance, 'children') === text)
+    .at(-1)
 
   if (!match) throw new Error(`Missing ${text}`)
 
@@ -108,8 +113,16 @@ test('moves edge insets to pinned header and footer slots', () => {
   const footerSlot = all(root, 'View').find(instance => styleOf(instance).paddingBottom === 34)
 
   expect(body).toMatchObject({ paddingBottom: 0, paddingTop: 0 })
-  expect(styleOf(containing(root, 'Header'))).toMatchObject({ maxWidth: 720, paddingHorizontal: 16, paddingVertical: 8 })
-  expect(styleOf(containing(root, 'Footer'))).toMatchObject({ maxWidth: 720, paddingHorizontal: 16, paddingVertical: 8 })
+  expect(styleOf(containing(root, 'Header'))).toMatchObject({
+    maxWidth: 720,
+    paddingHorizontal: 16,
+    paddingVertical: 8
+  })
+  expect(styleOf(containing(root, 'Footer'))).toMatchObject({
+    maxWidth: 720,
+    paddingHorizontal: 16,
+    paddingVertical: 8
+  })
   expect(headerSlot && styleOf(headerSlot).flexShrink).toBe(0)
   expect(footerSlot && styleOf(footerSlot).flexShrink).toBe(0)
   expect(one(root, 'ScrollView').queryAll(instance => read(instance, 'children') === 'Footer')).toHaveLength(0)
@@ -121,17 +134,24 @@ test('renders a static body when scrolling is disabled', () => {
   const root = render({ children: 'Body', safeAreaInsets: insets, scroll: false })
 
   expect(all(root, 'ScrollView')).toHaveLength(0)
-  expect(all(root, 'View').some(instance => {
-    const style = styleOf(instance)
+  expect(
+    all(root, 'View').some(instance => {
+      const style = styleOf(instance)
 
-    return style.flex === 1 && style.paddingTop === 20 && style.paddingBottom === 34
-  })).toBe(true)
+      return style.flex === 1 && style.paddingTop === 20 && style.paddingBottom === 34
+    })
+  ).toBe(true)
 })
 
 test('centers content at the readable width and allows full-width layouts', () => {
   const root = render({ children: 'Body' })
 
-  expect(styleOf(containing(root, 'Body'))).toMatchObject({ alignSelf: 'center', maxWidth: 720, padding: 16, width: '100%' })
+  expect(styleOf(containing(root, 'Body'))).toMatchObject({
+    alignSelf: 'center',
+    maxWidth: 720,
+    padding: 16,
+    width: '100%'
+  })
 
   const custom = render({ children: 'Custom', maxContentWidth: 560, padded: false })
 

@@ -89,7 +89,13 @@ test.each(['loading', 'error'] as const)('exposes %s thumbnails without acceptin
 
 test('filmstrip exposes host-formatted count and native ordered children', () => {
   act(() => {
-    root.render(createElement(MediaFilmstrip, { label: 'Photos', selectionLabel: '2 selected' }, createElement('li', null, 'Lake')))
+    root.render(
+      createElement(
+        MediaFilmstrip,
+        { label: 'Photos', selectionLabel: '2 selected' },
+        createElement('li', null, 'Lake')
+      )
+    )
   })
   expect(container.querySelector('section')?.getAttribute('aria-label')).toBe('Photos')
   expect(container.querySelector('ol > li')?.textContent).toBe('Lake')

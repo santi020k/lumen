@@ -43,9 +43,17 @@ export class LumenMotionGroupElement extends LumenElement {
 
     const value = this.getAttribute('duration')
     const duration: LumenWorkflowDuration = value === 'fast' || value === 'slow' ? value : 'standard'
-    const { maxDelay, stagger } = resolveLumenMotionGroupStagger(this.getAttribute('stagger'), this.getAttribute('max-delay'))
+    const { maxDelay, stagger } = resolveLumenMotionGroupStagger(
+      this.getAttribute('stagger'),
+      this.getAttribute('max-delay')
+    )
 
-    this.cleanup = bindLumenMotionGroup(this, { duration, enterExit: this.getAttribute('enter-exit') !== 'false', maxDelay, stagger })
+    this.cleanup = bindLumenMotionGroup(this, {
+      duration,
+      enterExit: this.getAttribute('enter-exit') !== 'false',
+      maxDelay,
+      stagger
+    })
   }
 }
 
@@ -125,7 +133,10 @@ export class LumenVisualEffectElement extends LumenElement {
 
     const raw = this.getAttribute('intensity')
 
-    this.style.setProperty('--ui-effect-intensity', String(normalizeLumenEffectIntensity(raw === null ? undefined : Number(raw))))
+    this.style.setProperty(
+      '--ui-effect-intensity',
+      String(normalizeLumenEffectIntensity(raw === null ? undefined : Number(raw)))
+    )
 
     if (this.dataset.uiVisualEffect === 'spotlight') this.cleanup = createLumenSpotlightController(this)
   }

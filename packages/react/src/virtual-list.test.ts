@@ -8,11 +8,21 @@ import { VirtualList } from './components.js'
 
 let container: HTMLDivElement
 let root: Root
-const rows = (count: number) => Array.from({ length: count }, (_, index) => createElement('div', { key: index }, createElement('button', {}, `Row ${index + 1}`)))
-const render = (count: number, itemSize = 40) => act(async () => {
-  root.render(createElement(StrictMode, {}, createElement(VirtualList, { 'aria-label': 'Records', itemSize, overscan: 0 }, rows(count))))
-  await Promise.resolve()
-})
+const rows = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    createElement('div', { key: index }, createElement('button', { type: 'button' }, `Row ${index + 1}`))
+  )
+const render = (count: number, itemSize = 40) =>
+  act(async () => {
+    root.render(
+      createElement(
+        StrictMode,
+        {},
+        createElement(VirtualList, { 'aria-label': 'Records', itemSize, overscan: 0 }, rows(count))
+      )
+    )
+    await Promise.resolve()
+  })
 const getList = () => {
   const list = container.querySelector<HTMLElement>('[data-ui-virtual-list]')
 

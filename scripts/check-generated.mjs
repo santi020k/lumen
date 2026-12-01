@@ -30,19 +30,24 @@ export const generatedChecks = [
   ['v5 migration', 'scripts/generate-v5-migration.mjs']
 ]
 
-const run = ([name, script]) => new Promise(resolve => {
-  const started = performance.now()
-  const child = spawn(process.execPath, [script, '--check'], { cwd: repositoryRoot })
-  let output = ''
+const run = ([name, script]) =>
+  new Promise(resolve => {
+    const started = performance.now()
+    const child = spawn(process.execPath, [script, '--check'], { cwd: repositoryRoot })
+    let output = ''
 
-  child.stdout.on('data', chunk => { output += chunk })
+    child.stdout.on('data', chunk => {
+      output += chunk
+    })
 
-  child.stderr.on('data', chunk => { output += chunk })
+    child.stderr.on('data', chunk => {
+      output += chunk
+    })
 
-  child.on('close', code => {
-    resolve({ code, name, output: output.trim(), seconds: (performance.now() - started) / 1000 })
+    child.on('close', code => {
+      resolve({ code, name, output: output.trim(), seconds: (performance.now() - started) / 1000 })
+    })
   })
-})
 
 const runAll = async (checks, concurrency) => {
   const results = []
@@ -54,7 +59,7 @@ const runAll = async (checks, concurrency) => {
 
       results.push(result)
 
-      console.log(`${result.code === 0 ? 'ok  ' : 'FAIL'} ${result.name} (${result.seconds.toFixed(1)}s)`)
+      process.stdout.write(`${result.code === 0 ? 'ok  ' : 'FAIL'} ${result.name} (${result.seconds.toFixed(1)}s)\n`)
     }
   }
 
@@ -68,14 +73,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const failures = (await runAll(generatedChecks, concurrency)).filter(result => result.code !== 0)
 
   for (const failure of failures) {
-    console.error(`\n--- ${failure.name} ---\n${failure.output}`)
+    process.stderr.write(`\n--- ${failure.name} ---\n${failure.output}\n`)
   }
 
   if (failures.length > 0) {
-    console.error(`\n${failures.length} generated output check(s) failed. Run the matching generate:* script.`)
+    process.stderr.write(`\n${failures.length} generated output check(s) failed. Run the matching generate:* script.\n`)
 
     process.exitCode = 1
   } else {
-    console.log(`\nAll ${generatedChecks.length} generated outputs are current.`)
+    process.stdout.write(`\nAll ${generatedChecks.length} generated outputs are current.\n`)
   }
 }

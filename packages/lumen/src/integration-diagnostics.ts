@@ -3,15 +3,32 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 
 import {
-  lumenComponentBehavior,
   type LumenComponentName,
+  type LumenStylingContract,
+  lumenComponentBehavior,
   lumenComponentNames,
   lumenGlobalBehaviors,
-  type LumenStylingContract,
   lumenStylingContracts
 } from '@santi020k/lumen-core'
 import { componentCssName } from '@santi020k/lumen-core/component-delivery'
-import { createSourceFile, forEachChild, type ImportDeclaration, type ImportSpecifier, isForOfStatement, isImportDeclaration, isJsxAttribute, isNamedImports, isStringLiteral, type JsxAttribute, type Node, ScriptKind, ScriptTarget, type SourceFile, type Statement, SyntaxKind } from 'typescript'
+import {
+  createSourceFile,
+  forEachChild,
+  type ImportDeclaration,
+  type ImportSpecifier,
+  isForOfStatement,
+  isImportDeclaration,
+  isJsxAttribute,
+  isNamedImports,
+  isStringLiteral,
+  type JsxAttribute,
+  type Node,
+  ScriptKind,
+  ScriptTarget,
+  type SourceFile,
+  type Statement,
+  SyntaxKind
+} from 'typescript'
 
 import { readComponentImports } from './component-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
@@ -58,22 +75,17 @@ const ignoredDirectories = new Set([
   'out'
 ])
 
-const stylingContracts: Partial<Readonly<Record<LumenComponentName, LumenStylingContract>>> =
-  lumenStylingContracts
+const stylingContracts: Partial<Readonly<Record<LumenComponentName, LumenStylingContract>>> = lumenStylingContracts
 
 const publicRootSlots: ReadonlySet<string> = new Set(
   Object.values(stylingContracts).flatMap(contract => [contract.rootSlot, ...contract.parts])
 )
 
-const componentClassName = (name: LumenComponentName): string => name
-  .replace(/([a-z\d])([A-Z])/gu, '$1-$2')
-  .toLowerCase()
+const componentClassName = (name: LumenComponentName): string =>
+  name.replace(/([a-z\d])([A-Z])/gu, '$1-$2').toLowerCase()
 
 const componentByClassName: ReadonlyMap<string, LumenComponentName> = new Map(
-  lumenComponentNames.map((name): readonly [string, LumenComponentName] => [
-    componentClassName(name),
-    name
-  ])
+  lumenComponentNames.map((name): readonly [string, LumenComponentName] => [componentClassName(name), name])
 )
 
 interface DiscoveredProject {
@@ -149,14 +161,11 @@ const packageNamePattern = String.raw`@santi020k\/lumen(?:-(?:astro|elements|rea
 
 const packageReferencePattern = new RegExp(
   String.raw`(?:^|\n)\s*(?:export|import)\s+(?:type\s+)?(?:[^'"\n]*?\s+from\s+)?['"]` +
-  String.raw`(${packageNamePattern})['"]`,
+    String.raw`(${packageNamePattern})['"]`,
   'g'
 )
 
-const dynamicPackageReferencePattern = new RegExp(
-  String.raw`import\(\s*['"](${packageNamePattern})['"]\s*\)`,
-  'g'
-)
+const dynamicPackageReferencePattern = new RegExp(String.raw`import\(\s*['"](${packageNamePattern})['"]\s*\)`, 'g')
 
 const cssPackageReferencePattern = new RegExp(
   String.raw`(?:^|\n)\s*@import\s+(?:url\(\s*)?['"](${packageNamePattern})['"]`,
@@ -194,7 +203,7 @@ const withoutComments = (source: string): string => {
       continue
     }
 
-    if (['\'', '"', '`'].includes(char)) {
+    if (["'", '"', '`'].includes(char)) {
       quote = char
 
       result += char
@@ -224,30 +233,32 @@ const getPackageReferences = (input: string): string[] => {
     ...source.matchAll(packageReferencePattern),
     ...source.matchAll(dynamicPackageReferencePattern),
     ...source.matchAll(cssPackageReferencePattern)
-  ].flatMap(match => match[1] ? [match[1]] : [])
+  ].flatMap(match => (match[1] ? [match[1]] : []))
 }
 
 const packageFramework = (packageName: string): LumenFramework | undefined => {
   const framework = /^@santi020k\/lumen-(astro|elements|react)(?:\/|$)/u.exec(packageName)?.[1]
 
-  return framework === 'astro' || framework === 'elements' || framework === 'react' ?
-    framework :
-    undefined
+  return framework === 'astro' || framework === 'elements' || framework === 'react' ? framework : undefined
 }
 
 const getFrameworks = (sources: SourceEntry[]): LumenFramework[] => [
-  ...new Set(sources.flatMap(item => getPackageReferences(item.source))
-    .filter(packageName => !packageName.endsWith('.css'))
-    .flatMap(packageName => {
-      const framework = packageFramework(packageName)
+  ...new Set(
+    sources
+      .flatMap(item => getPackageReferences(item.source))
+      .filter(packageName => !packageName.endsWith('.css'))
+      .flatMap(packageName => {
+        const framework = packageFramework(packageName)
 
-      return framework ? [framework] : []
-    }))
+        return framework ? [framework] : []
+      })
+  )
 ]
 
-const getBoundaryRoot = (file: string, packageRoots: string[], fallback: string): string => packageRoots
-  .filter(packageRoot => file === packageRoot || file.startsWith(`${packageRoot}${sep}`))
-  .sort((left, right) => right.length - left.length)[0] ?? fallback
+const getBoundaryRoot = (file: string, packageRoots: string[], fallback: string): string =>
+  packageRoots
+    .filter(packageRoot => file === packageRoot || file.startsWith(`${packageRoot}${sep}`))
+    .sort((left, right) => right.length - left.length)[0] ?? fallback
 
 const readPackageManifest = async (root: string): Promise<PackageManifest | undefined> => {
   try {
@@ -262,12 +273,8 @@ const isPublishablePackageBoundary = (
   manifest: PackageManifest | undefined
 ): boolean => repositoryPath.includes('packages') && manifest?.private !== true
 
-const hasApplicationSource = (
-  boundaryRoot: string,
-  sources: readonly SourceEntry[]
-): boolean => sources.some(item => /(?:^|\/)(?:app|pages|routes|layouts?)(?:\/|$)/iu.test(
-  relative(boundaryRoot, item.file)
-))
+const hasApplicationSource = (boundaryRoot: string, sources: readonly SourceEntry[]): boolean =>
+  sources.some(item => /(?:^|\/)(?:app|pages|routes|layouts?)(?:\/|$)/iu.test(relative(boundaryRoot, item.file)))
 
 const hasApplicationScript = (manifest: PackageManifest | undefined): boolean => {
   if (manifest?.private !== true) return false
@@ -275,15 +282,11 @@ const hasApplicationScript = (manifest: PackageManifest | undefined): boolean =>
   return Boolean(manifest.scripts?.dev ?? manifest.scripts?.start)
 }
 
-const isWorkspaceBoundary = (
-  repositoryRoot: string,
-  boundaryRoot: string,
-  packageRootCount: number
-): boolean => boundaryRoot === repositoryRoot && packageRootCount > 1
+const isWorkspaceBoundary = (repositoryRoot: string, boundaryRoot: string, packageRootCount: number): boolean =>
+  boundaryRoot === repositoryRoot && packageRootCount > 1
 
-const getFallbackBoundaryKind = (
-  manifest: PackageManifest | undefined
-): ApplicationBoundary['kind'] => manifest?.private === false ? 'library' : 'application'
+const getFallbackBoundaryKind = (manifest: PackageManifest | undefined): ApplicationBoundary['kind'] =>
+  manifest?.private === false ? 'library' : 'application'
 
 const classifyBoundary = (
   repositoryRoot: string,
@@ -327,37 +330,39 @@ const createBoundaries = async (
     grouped.set(boundaryRoot, entries)
   }
 
-  return Promise.all([...grouped].map(async ([boundaryRoot, boundarySources]) => {
-    const manifest = await readPackageManifest(boundaryRoot)
+  return Promise.all(
+    [...grouped].map(async ([boundaryRoot, boundarySources]) => {
+      const manifest = await readPackageManifest(boundaryRoot)
 
-    const dependencies = [
-      ...Object.keys(manifest?.dependencies ?? {}),
-      ...Object.keys(manifest?.devDependencies ?? {}),
-      ...Object.keys(manifest?.peerDependencies ?? {})
-    ]
+      const dependencies = [
+        ...Object.keys(manifest?.dependencies ?? {}),
+        ...Object.keys(manifest?.devDependencies ?? {}),
+        ...Object.keys(manifest?.peerDependencies ?? {})
+      ]
 
-    return {
-      dependencies,
-      deliveryVersions: {
-        astro: await getDeliveryVersion(boundaryRoot, '@santi020k/lumen-astro'),
-        elements: await getDeliveryVersion(boundaryRoot, '@santi020k/lumen-elements'),
-        react: await getDeliveryVersion(boundaryRoot, '@santi020k/lumen-react')
-      },
-      kind: classifyBoundary(root, boundaryRoot, manifest, boundarySources, packageRoots.length),
-      ...(manifest?.name ? { packageName: manifest.name } : {}),
-      root: boundaryRoot,
-      sources: boundarySources
-    }
-  }))
+      return {
+        dependencies,
+        deliveryVersions: {
+          astro: await getDeliveryVersion(boundaryRoot, '@santi020k/lumen-astro'),
+          elements: await getDeliveryVersion(boundaryRoot, '@santi020k/lumen-elements'),
+          react: await getDeliveryVersion(boundaryRoot, '@santi020k/lumen-react')
+        },
+        kind: classifyBoundary(root, boundaryRoot, manifest, boundarySources, packageRoots.length),
+        ...(manifest?.name ? { packageName: manifest.name } : {}),
+        root: boundaryRoot,
+        sources: boundarySources
+      }
+    })
+  )
 }
 
 const getApplicationSources = (
   application: ApplicationBoundary,
   boundaries: readonly ApplicationBoundary[]
 ): SourceEntry[] => {
-  const byName = new Map(boundaries.flatMap(boundary => boundary.packageName ?
-    [[boundary.packageName, boundary] as const] :
-    []))
+  const byName = new Map(
+    boundaries.flatMap(boundary => (boundary.packageName ? [[boundary.packageName, boundary] as const] : []))
+  )
 
   const sources = [...application.sources]
   const visited = new Set<string>()
@@ -384,7 +389,8 @@ const getApplicationSources = (
 }
 
 const coreExportFinding = (
-  file: string, removal: Extract<Lumen6Removal, { kind: 'core-export' }>
+  file: string,
+  removal: Extract<Lumen6Removal, { kind: 'core-export' }>
 ): LumenDiagnosticFinding => {
   const renamed = removal.replacement === removal.importName
   const aliased = removal.local !== removal.removed
@@ -406,16 +412,15 @@ const coreExportFinding = (
 
 const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagnosticFinding => {
   if (removal.kind === 'icon-export') {
-    const binding = removal.local === removal.removed ?
-      removal.replacement :
-      `${removal.replacement} as ${removal.local}`
+    const binding =
+      removal.local === removal.removed ? removal.replacement : `${removal.replacement} as ${removal.local}`
 
     return finding(
       file,
       'removed-icon-export',
       `The ${removal.removed} icon export was renamed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
       `Import ${removal.replacement} instead: import { ${binding} } from '${removal.module}'.` +
-      (removal.local === removal.removed ? ` Update references to ${removal.removed} as well.` : '')
+        (removal.local === removal.removed ? ` Update references to ${removal.removed} as well.` : '')
     )
   }
 
@@ -450,18 +455,17 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
   )
 }
 
-const collectCompatibilityFindings = (
-  root: string,
-  sources: SourceEntry[]
-): LumenDiagnosticFinding[] => sources.flatMap(item => {
-  const file = relative(root, item.file)
+const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
+  sources.flatMap(item => {
+    const file = relative(root, item.file)
 
-  return findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal))
-})
+    return findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal))
+  })
 
-const hasImportedPrimitive = (sources: SourceEntry[], names: readonly string[]): boolean => sources.some(item => (
-  names.some(name => item.imports.astro.rootNames.includes(name) || item.imports.react.rootNames.includes(name))
-))
+const hasImportedPrimitive = (sources: SourceEntry[], names: readonly string[]): boolean =>
+  sources.some(item =>
+    names.some(name => item.imports.astro.rootNames.includes(name) || item.imports.react.rootNames.includes(name))
+  )
 
 interface DuplicatedBehaviorRule {
   detects: (source: string, sourceLower: string) => boolean
@@ -473,15 +477,17 @@ interface DuplicatedBehaviorRule {
 
 const duplicatedBehaviorRules: readonly DuplicatedBehaviorRule[] = [
   {
-    detects: (_source, sourceLower) => sourceLower.includes('<details') &&
-      (sourceLower.includes('dropdown') || sourceLower.includes('menu')),
+    detects: (_source, sourceLower) =>
+      sourceLower.includes('<details') && (sourceLower.includes('dropdown') || sourceLower.includes('menu')),
     imports: ['Collapsible', 'DropdownMenu'],
     message: 'A details-based dropdown or menu may duplicate Lumen disclosure or menu behavior.',
-    remediation: 'Review DropdownMenu or Collapsible before maintaining a separate controller; keep the custom composition when its semantics differ.',
+    remediation:
+      'Review DropdownMenu or Collapsible before maintaining a separate controller; keep the custom composition when its semantics differ.',
     rule: 'hand-built-dropdown'
   },
   {
-    detects: (source, sourceLower) => source.includes('localStorage') &&
+    detects: (source, sourceLower) =>
+      source.includes('localStorage') &&
       sourceLower.includes('theme') &&
       (source.includes('classList') || sourceLower.includes('data-theme') || source.includes('dataset')),
     imports: ['ThemeToggle'],
@@ -490,64 +496,57 @@ const duplicatedBehaviorRules: readonly DuplicatedBehaviorRule[] = [
     rule: 'hand-built-theme-persistence'
   },
   {
-    detects: (source, sourceLower) => [
-      'role="dialog"',
-      'role=\'dialog\'',
-      'aria-modal'
-    ].some(value => sourceLower.includes(value)) &&
-    source.includes('Tab') &&
-    source.includes('focus') &&
-    (source.includes('keydown') || source.includes('onKeyDown')),
+    detects: (source, sourceLower) =>
+      ['role="dialog"', "role='dialog'", 'aria-modal'].some(value => sourceLower.includes(value)) &&
+      source.includes('Tab') &&
+      source.includes('focus') &&
+      (source.includes('keydown') || source.includes('onKeyDown')),
     imports: ['Dialog'],
     message: 'Custom dialog keyboard and focus management may duplicate Lumen Dialog behavior.',
-    remediation: 'Review Dialog before maintaining a separate focus trap; keep product-specific dialog content application-owned.',
+    remediation:
+      'Review Dialog before maintaining a separate focus trap; keep product-specific dialog content application-owned.',
     rule: 'hand-built-dialog-focus'
   },
   {
-    detects: (source, sourceLower) => [
-      'role="menu"',
-      'role=\'menu\''
-    ].some(value => sourceLower.includes(value)) &&
-    ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp'].some(key => source.includes(key)),
+    detects: (source, sourceLower) =>
+      ['role="menu"', "role='menu'"].some(value => sourceLower.includes(value)) &&
+      ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp'].some(key => source.includes(key)),
     imports: ['DropdownMenu', 'Menubar', 'NavigationMenu'],
     message: 'A raw menu with arrow-key handling may duplicate Lumen menu behavior.',
     remediation: 'Review DropdownMenu, Menubar, or NavigationMenu before maintaining a separate keyboard controller.',
     rule: 'hand-built-menu-keyboard'
   },
   {
-    detects: (source, sourceLower) => (
-      source.includes('scrollY') || sourceLower.includes('scrolltop')
-    ) && (
-      sourceLower.includes('scrollheight') || sourceLower.includes('scrollprogress')
-    ) && (
-      source.includes('addEventListener(\'scroll\'') || source.includes('addEventListener("scroll"') ||
-      sourceLower.includes('onscroll')
-    ),
+    detects: (source, sourceLower) =>
+      (source.includes('scrollY') || sourceLower.includes('scrolltop')) &&
+      (sourceLower.includes('scrollheight') || sourceLower.includes('scrollprogress')) &&
+      (source.includes("addEventListener('scroll'") ||
+        source.includes('addEventListener("scroll"') ||
+        sourceLower.includes('onscroll')),
     imports: ['ScrollProgress'],
     message: 'Custom document scroll progress may duplicate Lumen ScrollProgress behavior.',
     remediation: 'Review ScrollProgress before maintaining viewport measurement and progress synchronization.',
     rule: 'hand-built-scroll-progress'
   },
   {
-    detects: (_source, sourceLower) => (
-      sourceLower.includes('href="#main') || sourceLower.includes('href=\'#main')
-    ) && sourceLower.includes('skip'),
+    detects: (_source, sourceLower) =>
+      (sourceLower.includes('href="#main') || sourceLower.includes("href='#main")) && sourceLower.includes('skip'),
     imports: ['SkipLink'],
     message: 'A custom skip-to-content link may duplicate Lumen SkipLink behavior.',
     remediation: 'Review SkipLink for its stable slot and fixed-position accessibility contract.',
     rule: 'hand-built-skip-link'
   },
   {
-    detects: (source, sourceLower) => (
-      source.includes('@radix-ui/react-slot') || sourceLower.includes('<slot')
-    ) && sourceLower.includes('aschild'),
+    detects: (source, sourceLower) =>
+      (source.includes('@radix-ui/react-slot') || sourceLower.includes('<slot')) && sourceLower.includes('aschild'),
     imports: ['Button'],
     message: 'A Radix Slot or asChild branch may duplicate Lumen Button composition.',
     remediation: 'Review Button asChild before retaining a separate polymorphic action wrapper.',
     rule: 'hand-built-polymorphic-button'
   },
   {
-    detects: (source, sourceLower) => sourceLower.includes('<input') &&
+    detects: (source, sourceLower) =>
+      sourceLower.includes('<input') &&
       /\bsize\s*=\s*\{(?:size|props\.size)\}/u.test(source) &&
       !source.includes('visualSize'),
     imports: ['Input'],
@@ -556,37 +555,36 @@ const duplicatedBehaviorRules: readonly DuplicatedBehaviorRule[] = [
     rule: 'native-input-size-fallback'
   },
   {
-    detects: (source, sourceLower) => sourceLower.includes('card') &&
+    detects: (source, sourceLower) =>
+      sourceLower.includes('card') &&
       sourceLower.includes('card-header') &&
       sourceLower.includes('card-content') &&
       !source.includes('CardHeader'),
     imports: ['Card'],
     message: 'A hand-built card section hierarchy may duplicate Lumen Card compound parts.',
-    remediation: 'Review CardHeader, CardContent, and CardFooter while keeping domain-specific card content application-owned.',
+    remediation:
+      'Review CardHeader, CardContent, and CardFooter while keeping domain-specific card content application-owned.',
     rule: 'hand-built-card-structure'
   }
 ]
 
-const collectDuplicatedBehaviorFindings = (
-  root: string,
-  sources: SourceEntry[]
-): LumenDiagnosticFinding[] => sources.flatMap(item => {
-  const file = relative(root, item.file)
-  const source = item.source
-  const sourceLower = source.toLowerCase()
+const collectDuplicatedBehaviorFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
+  sources.flatMap(item => {
+    const file = relative(root, item.file)
+    const source = item.source
+    const sourceLower = source.toLowerCase()
 
-  return duplicatedBehaviorRules.flatMap(rule => (
-    rule.detects(source, sourceLower) && !hasImportedPrimitive(sources, rule.imports) ?
-      [finding(file, rule.rule, rule.message, rule.remediation, 'advisory')] :
-      []
-  ))
-})
+    return duplicatedBehaviorRules.flatMap(rule =>
+      rule.detects(source, sourceLower) && !hasImportedPrimitive(sources, rule.imports)
+        ? [finding(file, rule.rule, rule.message, rule.remediation, 'advisory')]
+        : []
+    )
+  })
 
 const getCatalogFingerprint = (sources: SourceEntry[]): string => {
-  const names = [...new Set(sources.flatMap(item => [
-    ...item.imports.astro.rootNames,
-    ...item.imports.react.rootNames
-  ]))]
+  const names = [
+    ...new Set(sources.flatMap(item => [...item.imports.astro.rootNames, ...item.imports.react.rootNames]))
+  ]
     .filter((name): name is LumenComponentName => Object.hasOwn(lumenComponentBehavior, name))
     .sort()
 
@@ -595,55 +593,47 @@ const getCatalogFingerprint = (sources: SourceEntry[]): string => {
   return createHash('sha256').update(JSON.stringify(contracts)).digest('hex')
 }
 
-const hasOnlyRuntimeBypassedComponents = (
-  source: string,
-  componentName: string,
-  bypassAttribute: string
-): boolean => {
+const hasOnlyRuntimeBypassedComponents = (source: string, componentName: string, bypassAttribute: string): boolean => {
   const tagPattern = new RegExp(`<${componentName}(?=\\s|/|>)([^>]*)>`, 'g')
   const tags = [...source.matchAll(tagPattern)]
 
-  const falsePattern = new RegExp(
-    String.raw`\b${bypassAttribute}\s*=\s*(?:\{false\}|["']false["'])`,
-    'u'
-  )
+  const falsePattern = new RegExp(String.raw`\b${bypassAttribute}\s*=\s*(?:\{false\}|["']false["'])`, 'u')
 
   const truePattern = new RegExp(
-    String.raw`\b${bypassAttribute}(?:\s|/|$)|` +
-    String.raw`\b${bypassAttribute}\s*=\s*(?:\{true\}|["']true["'])`,
+    String.raw`\b${bypassAttribute}(?:\s|/|$)|` + String.raw`\b${bypassAttribute}\s*=\s*(?:\{true\}|["']true["'])`,
     'u'
   )
 
-  return tags.length > 0 && tags.every(match => {
-    const attributes = match[1] ?? ''
+  return (
+    tags.length > 0 &&
+    tags.every(match => {
+      const attributes = match[1] ?? ''
 
-    if (falsePattern.test(attributes)) return false
+      if (falsePattern.test(attributes)) return false
 
-    return truePattern.test(attributes)
-  })
+      return truePattern.test(attributes)
+    })
+  )
 }
 
-const componentNeedsAstroRuntime = (
-  name: string,
-  importingSources: SourceEntry[]
-): boolean => {
+const componentNeedsAstroRuntime = (name: string, importingSources: SourceEntry[]): boolean => {
   if (!(name in lumenComponentBehavior)) return false
 
   const behavior = lumenComponentBehavior[name as LumenComponentName]
 
   if (behavior.astro !== 'ui-primitives') return false
 
-  if ('astroRuntimeBypass' in behavior && importingSources.length > 0 &&
-    importingSources.every(item => hasOnlyRuntimeBypassedComponents(
-      item.source,
-      name,
-      behavior.astroRuntimeBypass
-    ))) return false
+  if (
+    'astroRuntimeBypass' in behavior &&
+    importingSources.length > 0 &&
+    importingSources.every(item => hasOnlyRuntimeBypassedComponents(item.source, name, behavior.astroRuntimeBypass))
+  )
+    return false
 
   return true
 }
 
-const getRuntimeImports = (sources: SourceEntry[]): { file: string, name: string }[] => {
+const getRuntimeImports = (sources: SourceEntry[]): { file: string; name: string }[] => {
   const importingSources = new Map<string, SourceEntry[]>()
 
   for (const item of sources) {
@@ -655,28 +645,33 @@ const getRuntimeImports = (sources: SourceEntry[]): { file: string, name: string
     }
   }
 
-  const required = new Set([...importingSources]
-    .filter(([name, entries]) => componentNeedsAstroRuntime(name, entries))
-    .map(([name]) => name))
+  const required = new Set(
+    [...importingSources].filter(([name, entries]) => componentNeedsAstroRuntime(name, entries)).map(([name]) => name)
+  )
 
-  return sources.flatMap(item => item.imports.astro.components.filter(name => required.has(name))
-    .map(name => ({ file: item.file, name })))
+  return sources.flatMap(item =>
+    item.imports.astro.components.filter(name => required.has(name)).map(name => ({ file: item.file, name }))
+  )
 }
 
-const getGlobalRuntimeBehaviors = (sources: SourceEntry[]): string[] => lumenGlobalBehaviors
-  .filter(behavior => sources.some(item => {
-    if (behavior.name === 'form-validation') return item.source.includes('data-ui-form')
+const getGlobalRuntimeBehaviors = (sources: SourceEntry[]): string[] =>
+  lumenGlobalBehaviors
+    .filter(behavior =>
+      sources.some(item => {
+        if (behavior.name === 'form-validation') return item.source.includes('data-ui-form')
 
-    return behavior.authoredBy.split(',').some(eventName => item.source.includes(eventName.trim()))
-  }))
-  .map(behavior => behavior.name)
+        return behavior.authoredBy.split(',').some(eventName => item.source.includes(eventName.trim()))
+      })
+    )
+    .map(behavior => behavior.name)
 
-const isRuntimeImport = (statement: Statement): statement is ImportDeclaration => (
-  isImportDeclaration(statement) && isStringLiteral(statement.moduleSpecifier) &&
+const isRuntimeImport = (statement: Statement): statement is ImportDeclaration =>
+  isImportDeclaration(statement) &&
+  isStringLiteral(statement.moduleSpecifier) &&
   statement.moduleSpecifier.text === '@santi020k/lumen-astro/runtime'
-)
 
-const getDefaultRuntimeName = (binding: ImportSpecifier): string[] => !binding.isTypeOnly && (binding.propertyName?.text ?? binding.name.text) === 'default' ? [binding.name.text] : []
+const getDefaultRuntimeName = (binding: ImportSpecifier): string[] =>
+  !binding.isTypeOnly && (binding.propertyName?.text ?? binding.name.text) === 'default' ? [binding.name.text] : []
 
 const getImportRuntimeNames = (statement: ImportDeclaration): string[] => {
   const clause = statement.importClause
@@ -729,8 +724,42 @@ const skipRuntimeQuotedText = (source: string, start: number): number => {
   return source.length
 }
 
-const runtimeRegexPrefixes = new Set(['{', '(', '[', '=', ':', ',', ';', '!', '?', '&', '|', '+', '*', '%', '~', '^', '<', '>', '-'])
-const runtimeRegexKeywords = new Set(['return', 'throw', 'case', 'yield', 'typeof', 'void', 'delete', 'instanceof', 'in', 'new', 'await', 'else', 'do'])
+const runtimeRegexPrefixes = new Set([
+  '{',
+  '(',
+  '[',
+  '=',
+  ':',
+  ',',
+  ';',
+  '!',
+  '?',
+  '&',
+  '|',
+  '+',
+  '*',
+  '%',
+  '~',
+  '^',
+  '<',
+  '>',
+  '-'
+])
+const runtimeRegexKeywords = new Set([
+  'return',
+  'throw',
+  'case',
+  'yield',
+  'typeof',
+  'void',
+  'delete',
+  'instanceof',
+  'in',
+  'new',
+  'await',
+  'else',
+  'do'
+])
 
 const getForOfRegexStarts = (source: string): Set<number> => {
   const starts = new Set<number>()
@@ -786,7 +815,7 @@ const isRuntimeRegexStart = (source: string, start: number, forOfStarts: Readonl
   if (previous < 0 || runtimeRegexPrefixes.has(source[previous] ?? '')) return true
 
   const wordEnd = previous + 1
-  const wordStart = previousRuntimeCharacter(source, previous, /[$\u200c\u200d\p{ID_Continue}]/u) + 1
+  const wordStart = previousRuntimeCharacter(source, previous, /[$\p{ID_Continue}]|\u200c|\u200d/u) + 1
   const keyword = source.slice(wordStart, wordEnd)
 
   if (!runtimeRegexKeywords.has(keyword)) return false
@@ -815,7 +844,10 @@ const skipRuntimeRegex = (source: string, start: number): number => {
 }
 
 const skipRuntimeExpressionTrivia = (
-  source: string, start: number, depth: number, forOfStarts: ReadonlySet<number>
+  source: string,
+  start: number,
+  depth: number,
+  forOfStarts: ReadonlySet<number>
 ): number => {
   if (depth === 0) return start
 
@@ -922,14 +954,11 @@ const countRuntimeMounts = (entry: SourceEntry): number => {
 const collectRuntimeFindings = (
   repositoryRoot: string,
   boundary: ApplicationBoundary
-): { findings: LumenDiagnosticFinding[], runtimeComponents: string[] } => {
+): { findings: LumenDiagnosticFinding[]; runtimeComponents: string[] } => {
   const runtimeImports = getRuntimeImports(boundary.sources)
 
   const runtimeComponents = [
-    ...new Set([
-      ...runtimeImports.map(item => item.name),
-      ...getGlobalRuntimeBehaviors(boundary.sources)
-    ])
+    ...new Set([...runtimeImports.map(item => item.name), ...getGlobalRuntimeBehaviors(boundary.sources)])
   ]
 
   const mountSources = boundary.sources
@@ -941,19 +970,28 @@ const collectRuntimeFindings = (
   if (runtimeComponents.length > 0 && mountSources.length === 0) {
     const firstRuntimeImport = runtimeImports[0]
 
-    findings.push(finding(
-      firstRuntimeImport ? relative(repositoryRoot, firstRuntimeImport.file) : relative(repositoryRoot, boundary.root),
-      'astro-runtime-missing',
-      `Interactive Astro usage requires UIPrimitives: ${runtimeComponents.join(', ')}.`,
-      'Mount <UIPrimitives /> once in the application root, or use a documented controlled prop when application code owns the behavior.'
-    ))
+    findings.push(
+      finding(
+        firstRuntimeImport
+          ? relative(repositoryRoot, firstRuntimeImport.file)
+          : relative(repositoryRoot, boundary.root),
+        'astro-runtime-missing',
+        `Interactive Astro usage requires UIPrimitives: ${runtimeComponents.join(', ')}.`,
+        'Mount <UIPrimitives /> once in the application root, or use a documented controlled prop when application code owns the behavior.'
+      )
+    )
   }
 
   for (const mount of mountSources) {
     if (mount.mountCount > 1) {
-      findings.push(finding(
-        relative(repositoryRoot, mount.file), 'astro-runtime-duplicate', 'UIPrimitives is mounted more than once in this file.', 'Keep one mount in the application root layout.'
-      ))
+      findings.push(
+        finding(
+          relative(repositoryRoot, mount.file),
+          'astro-runtime-duplicate',
+          'UIPrimitives is mounted more than once in this file.',
+          'Keep one mount in the application root layout.'
+        )
+      )
     }
   }
 
@@ -961,9 +999,14 @@ const collectRuntimeFindings = (
 
   if (layoutMounts.length > 0) {
     for (const mount of mountSources.filter(item => !layoutMounts.includes(item))) {
-      findings.push(finding(
-        relative(repositoryRoot, mount.file), 'astro-runtime-duplicate', 'UIPrimitives is mounted in both a layout and a route within this application boundary.', 'Keep the layout mount and remove the route-level mount.'
-      ))
+      findings.push(
+        finding(
+          relative(repositoryRoot, mount.file),
+          'astro-runtime-duplicate',
+          'UIPrimitives is mounted in both a layout and a route within this application boundary.',
+          'Keep the layout mount and remove the route-level mount.'
+        )
+      )
     }
   }
 
@@ -1028,14 +1071,20 @@ const connectedStyleSources = (sources: SourceEntry[]): SourceEntry[] => {
 }
 
 const missingCriticalComponents = (sources: SourceEntry[], framework: LumenFramework): string[] => {
-  const names = framework === 'elements' ?
-    sources.flatMap(item => [...item.source.matchAll(/<lumen-([a-z][a-z0-9-]*)[\s/>]/gu)]
-      .map(match => componentByClassName.get(match[1] ?? ''))) :
-    sources.flatMap(item => item.imports[framework].components)
+  const names =
+    framework === 'elements'
+      ? sources.flatMap(item =>
+          [...item.source.matchAll(/<lumen-([a-z][a-z0-9-]*)[\s/>]/gu)].map(match =>
+            componentByClassName.get(match[1] ?? '')
+          )
+        )
+      : sources.flatMap(item => item.imports[framework].components)
 
-  return [...new Set(names)].filter((name): name is string => Boolean(
-    name && Object.hasOwn(lumenComponentBehavior, name) && !criticalStyleComponents.has(name)
-  )).sort()
+  return [...new Set(names)]
+    .filter((name): name is string =>
+      Boolean(name && Object.hasOwn(lumenComponentBehavior, name) && !criticalStyleComponents.has(name))
+    )
+    .sort()
 }
 
 const collectCriticalStyleFindings = (
@@ -1046,21 +1095,24 @@ const collectCriticalStyleFindings = (
 ): LumenDiagnosticFinding[] | undefined => {
   const styleImport = criticalStyleImport(framework)
 
-  const entry = connectedStyleSources(boundary.sources)
-    .find(item => getPackageReferences(item.source).includes(styleImport))
+  const entry = connectedStyleSources(boundary.sources).find(item =>
+    getPackageReferences(item.source).includes(styleImport)
+  )
 
   if (!entry) return undefined
 
   const missing = missingCriticalComponents(effectiveSources, framework)
 
-  return missing.length ?
-    [finding(
-      relative(repositoryRoot, entry.file),
-      'framework-critical-style-coverage',
-      `The ${framework} critical stylesheet does not cover these detected components: ${missing.join(', ')}.`,
-      `Replace ${styleImport} with ${styleImportByFramework[framework]} in the application stylesheet.`
-    )] :
-    []
+  return missing.length
+    ? [
+        finding(
+          relative(repositoryRoot, entry.file),
+          'framework-critical-style-coverage',
+          `The ${framework} critical stylesheet does not cover these detected components: ${missing.join(', ')}.`,
+          `Replace ${styleImport} with ${styleImportByFramework[framework]} in the application stylesheet.`
+        )
+      ]
+    : []
 }
 
 const countOccurrences = (source: string, value: string): number => source.split(value).length - 1
@@ -1105,7 +1157,7 @@ const consumerClassGuidance = (frameworks: readonly LumenFramework[]): string =>
   ].filter((value): value is string => Boolean(value))
 
   if (adapters.length === 0) {
-    return 'Pass a consumer-owned class through the adapter\'s public class API.'
+    return "Pass a consumer-owned class through the adapter's public class API."
   }
 
   return `Pass a consumer-owned class through ${adapters.join(', ')}.`
@@ -1118,13 +1170,9 @@ const internalSelectorFinding = (
 ): LumenDiagnosticFinding => {
   const contract = getInternalSelectorContract(selector)
 
-  const componentContext = contract.component ?
-    ` It most likely targets the ${contract.component} component.` :
-    ''
+  const componentContext = contract.component ? ` It most likely targets the ${contract.component} component.` : ''
 
-  const stableSlotGuidance = contract.slot ?
-    ` For a library-owned hook, use [data-slot="${contract.slot}"].` :
-    ''
+  const stableSlotGuidance = contract.slot ? ` For a library-owned hook, use [data-slot="${contract.slot}"].` : ''
 
   return finding(
     file,
@@ -1135,47 +1183,59 @@ const internalSelectorFinding = (
   )
 }
 
-const collectCssFindings = (
-  root: string,
-  boundaries: ApplicationBoundary[]
-): LumenDiagnosticFinding[] => boundaries.flatMap(boundary => {
-  const frameworks = getFrameworks(boundary.sources)
+const collectCssFindings = (root: string, boundaries: ApplicationBoundary[]): LumenDiagnosticFinding[] =>
+  boundaries.flatMap(boundary => {
+    const frameworks = getFrameworks(boundary.sources)
 
-  return boundary.sources.filter(item => item.file.endsWith('.css')).flatMap(item => {
-    const layerIndex = item.source.search(/^\s*@import\s+(?:url\(\s*)?["'][^"']*\/layers\.css["']/mu)
-    const tailwindIndex = item.source.search(/^\s*@import\s+(?:url\(\s*)?["']tailwindcss["']/mu)
+    return boundary.sources
+      .filter(item => item.file.endsWith('.css'))
+      .flatMap(item => {
+        const layerIndex = item.source.search(/^\s*@import\s+(?:url\(\s*)?["'][^"']*\/layers\.css["']/mu)
+        const tailwindIndex = item.source.search(/^\s*@import\s+(?:url\(\s*)?["']tailwindcss["']/mu)
 
-    const styleIndexes = getPackageReferences(item.source)
-      .filter(path => path.includes('/styles/') || path.endsWith('/styles.css'))
-      .map(path => item.source.indexOf(path))
+        const styleIndexes = getPackageReferences(item.source)
+          .filter(path => path.includes('/styles/') || path.endsWith('/styles.css'))
+          .map(path => item.source.indexOf(path))
 
-    const styleIndex = styleIndexes.reduce((earliest, index) => earliest < 0 ? index : Math.min(earliest, index), -1)
-    const findings: LumenDiagnosticFinding[] = []
+        const styleIndex = styleIndexes.reduce(
+          (earliest, index) => (earliest < 0 ? index : Math.min(earliest, index)),
+          -1
+        )
+        const findings: LumenDiagnosticFinding[] = []
 
-    if (
-      tailwindIndex >= 0 &&
-      styleIndex >= 0 &&
-      (layerIndex < 0 || !(layerIndex < tailwindIndex && tailwindIndex < styleIndex))
-    ) {
-      findings.push(finding(
-        relative(root, item.file), 'tailwind-layer-order', 'Tailwind and Lumen imports do not use the verified cascade order.', 'Import Lumen layers.css, then tailwindcss, then the matching Lumen foundation/component CSS or full styles.css.'
-      ))
-    }
+        if (
+          tailwindIndex >= 0 &&
+          styleIndex >= 0 &&
+          (layerIndex < 0 || !(layerIndex < tailwindIndex && tailwindIndex < styleIndex))
+        ) {
+          findings.push(
+            finding(
+              relative(root, item.file),
+              'tailwind-layer-order',
+              'Tailwind and Lumen imports do not use the verified cascade order.',
+              'Import Lumen layers.css, then tailwindcss, then the matching Lumen foundation/component CSS or full styles.css.'
+            )
+          )
+        }
 
-    for (const match of item.source.matchAll(/\.ui-([a-z0-9_-]+)/g)) {
-      const selector = match[1] ?? ''
+        for (const match of item.source.matchAll(/\.ui-([a-z0-9_-]+)/g)) {
+          const selector = match[1] ?? ''
 
-      if (!publicRootSlots.has(selector)) {
-        findings.push(internalSelectorFinding(relative(root, item.file), selector, frameworks))
-      }
-    }
+          if (!publicRootSlots.has(selector)) {
+            findings.push(internalSelectorFinding(relative(root, item.file), selector, frameworks))
+          }
+        }
 
-    return findings
+        return findings
+      })
   })
-})
 
 const namedAppearance = (name: string, value: string): string | undefined => {
-  if (name === 'data-lumen-preset' && ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic', 'studio', 'glass'].includes(value)) return value
+  if (
+    name === 'data-lumen-preset' &&
+    ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic', 'studio', 'glass'].includes(value)
+  )
+    return value
 
   if (name === 'data-theme' && value.startsWith('santi020k-')) return 'santi020k'
 
@@ -1187,7 +1247,8 @@ const namedAppearance = (name: string, value: string): string | undefined => {
 const attributeAppearance = (attribute: JsxAttribute, parsed: SourceFile): string | undefined => {
   const name = attribute.name.getText(parsed)
 
-  if (name === 'glass') return attribute.initializer?.getText(parsed).replaceAll(/\s/gu, '') === '{false}' ? undefined : 'glass'
+  if (name === 'glass')
+    return attribute.initializer?.getText(parsed).replaceAll(/\s/gu, '') === '{false}' ? undefined : 'glass'
 
   if (!attribute.initializer || !isStringLiteral(attribute.initializer)) return undefined
 
@@ -1253,19 +1314,25 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
 }
 
 const collectSelectiveStyleFindings = (
-  root: string, boundary: ApplicationBoundary, framework: LumenFramework
+  root: string,
+  boundary: ApplicationBoundary,
+  framework: LumenFramework
 ): LumenDiagnosticFinding[] => {
   const adapter = `@santi020k/lumen-${framework}`
   const components = [...new Set(boundary.sources.flatMap(item => item.imports[framework].components))]
   const references = new Set(boundary.sources.flatMap(item => getPackageReferences(item.source)))
 
-  const foundation = [adapter, '@santi020k/lumen', '@santi020k/lumen-core']
-    .some(packageName => references.has(`${packageName}/styles/foundation.css`))
+  const foundation = [adapter, '@santi020k/lumen', '@santi020k/lumen-core'].some(packageName =>
+    references.has(`${packageName}/styles/foundation.css`)
+  )
 
   const appearances = [...new Set(boundary.sources.flatMap(appearanceSignals))]
 
-  const appearancePaths = appearances.map(name => `styles/${name === 'glass' ? 'effects' : 'themes'}/${name}.css`)
-    .filter(path => ![adapter, '@santi020k/lumen', '@santi020k/lumen-core'].some(pkg => references.has(`${pkg}/${path}`)))
+  const appearancePaths = appearances
+    .map(name => `styles/${name === 'glass' ? 'effects' : 'themes'}/${name}.css`)
+    .filter(
+      path => ![adapter, '@santi020k/lumen', '@santi020k/lumen-core'].some(pkg => references.has(`${pkg}/${path}`))
+    )
     .map(path => `${adapter}/${path}`)
 
   const automatic = framework === 'astro' && components.length > 0
@@ -1273,18 +1340,21 @@ const collectSelectiveStyleFindings = (
   const required = [
     ...appearancePaths,
     ...(!automatic && !foundation ? [`${adapter}/styles/foundation.css`] : []),
-    ...components.filter(name => !automatic && !hasComponentCss(name, references, framework))
+    ...components
+      .filter(name => !automatic && !hasComponentCss(name, references, framework))
       .map(name => `${adapter}/styles/components/${componentCssName(name)}.css`)
   ]
 
-  return required.map(path => finding(
-    relative(root, boundary.root) || '.',
-    'framework-style-missing',
-    `The selective style setup is missing ${path}.`,
-    framework === 'astro' ?
-      'Framework components import CSS automatically. For manual markup, import the foundation and matching component CSS.' :
-      'Import the foundation and required component CSS, use an installed lumen add wrapper, or choose full styles.css.'
-  ))
+  return required.map(path =>
+    finding(
+      relative(root, boundary.root) || '.',
+      'framework-style-missing',
+      `The selective style setup is missing ${path}.`,
+      framework === 'astro'
+        ? 'Framework components import CSS automatically. For manual markup, import the foundation and matching component CSS.'
+        : 'Import the foundation and required component CSS, use an installed lumen add wrapper, or choose full styles.css.'
+    )
+  )
 }
 
 const collectFrameworkStyleFindings = (
@@ -1292,88 +1362,111 @@ const collectFrameworkStyleFindings = (
   boundary: ApplicationBoundary,
   frameworks: LumenFramework[],
   selectiveSources: SourceEntry[] = boundary.sources
-): LumenDiagnosticFinding[] => frameworks.flatMap(framework => {
-  const styleImport = styleImportByFramework[framework]
-  const references = boundary.sources.filter(item => getPackageReferences(item.source).includes(styleImport))
+): LumenDiagnosticFinding[] =>
+  frameworks.flatMap(framework => {
+    const styleImport = styleImportByFramework[framework]
+    const references = boundary.sources.filter(item => getPackageReferences(item.source).includes(styleImport))
 
-  if (references.length === 0 && boundary.deliveryVersions[framework] === 'selective') {
-    return collectSelectiveStyleFindings(repositoryRoot, { ...boundary, sources: selectiveSources }, framework)
-  }
+    if (references.length === 0 && boundary.deliveryVersions[framework] === 'selective') {
+      return collectSelectiveStyleFindings(repositoryRoot, { ...boundary, sources: selectiveSources }, framework)
+    }
 
-  if (references.length === 0) {
-    const critical = collectCriticalStyleFindings(repositoryRoot, boundary, selectiveSources, framework)
+    if (references.length === 0) {
+      const critical = collectCriticalStyleFindings(repositoryRoot, boundary, selectiveSources, framework)
 
-    if (critical) return critical
+      if (critical) return critical
 
-    return [finding(
-      relative(repositoryRoot, boundary.root) || '.',
-      'framework-style-missing',
-      `No ${styleImport} import was found in this application boundary.`,
-      'Load the matching adapter stylesheet once in the application root.'
-    )]
-  }
+      return [
+        finding(
+          relative(repositoryRoot, boundary.root) || '.',
+          'framework-style-missing',
+          `No ${styleImport} import was found in this application boundary.`,
+          'Load the matching adapter stylesheet once in the application root.'
+        )
+      ]
+    }
 
-  const repeatedInFile = references.flatMap(item => countOccurrences(item.source, styleImport) > 1 ?
-    [finding(
-      relative(repositoryRoot, item.file), 'framework-style-duplicate', `The ${framework} stylesheet is loaded more than once in this file.`, 'Keep one stylesheet import in the application root.'
-    )] :
-    [])
+    const repeatedInFile = references.flatMap(item =>
+      countOccurrences(item.source, styleImport) > 1
+        ? [
+            finding(
+              relative(repositoryRoot, item.file),
+              'framework-style-duplicate',
+              `The ${framework} stylesheet is loaded more than once in this file.`,
+              'Keep one stylesheet import in the application root.'
+            )
+          ]
+        : []
+    )
 
-  const orderedReferences = [...references].sort((left, right) => {
-    const layoutDifference = Number(layoutFilePattern.test(right.file)) - Number(layoutFilePattern.test(left.file))
+    const orderedReferences = [...references].sort((left, right) => {
+      const layoutDifference = Number(layoutFilePattern.test(right.file)) - Number(layoutFilePattern.test(left.file))
 
-    return layoutDifference || left.file.localeCompare(right.file)
+      return layoutDifference || left.file.localeCompare(right.file)
+    })
+
+    const repeatedAcrossBoundary = orderedReferences
+      .slice(1)
+      .map(item =>
+        finding(
+          relative(repositoryRoot, item.file),
+          'framework-style-duplicate',
+          `The ${framework} stylesheet is loaded from multiple files in this application boundary.`,
+          'Keep one stylesheet import in the application root.'
+        )
+      )
+
+    return [...repeatedInFile, ...repeatedAcrossBoundary]
   })
-
-  const repeatedAcrossBoundary = orderedReferences.slice(1).map(item => finding(
-    relative(repositoryRoot, item.file),
-    'framework-style-duplicate',
-    `The ${framework} stylesheet is loaded from multiple files in this application boundary.`,
-    'Keep one stylesheet import in the application root.'
-  ))
-
-  return [...repeatedInFile, ...repeatedAcrossBoundary]
-})
 
 const collectAdapterMismatchFindings = (
   repositoryRoot: string,
   boundary: ApplicationBoundary,
   frameworks: LumenFramework[]
 ): LumenDiagnosticFinding[] => {
-  const adapters = (Object.entries(styleImportByFramework) as [LumenFramework, string][])
-    .flatMap(([framework, styleImport]) => boundary.sources.some(item => getPackageReferences(item.source).some(path => path.startsWith(styleImport.slice(0, -'styles.css'.length)) && path.endsWith('.css'))) ?
-      [framework] :
-      [])
+  const adapters = (Object.entries(styleImportByFramework) as [LumenFramework, string][]).flatMap(
+    ([framework, styleImport]) =>
+      boundary.sources.some(item =>
+        getPackageReferences(item.source).some(
+          path => path.startsWith(styleImport.slice(0, -'styles.css'.length)) && path.endsWith('.css')
+        )
+      )
+        ? [framework]
+        : []
+  )
 
   return [...new Set(adapters)]
     .filter(adapter => !frameworks.includes(adapter))
-    .map(adapter => finding(
-      relative(repositoryRoot, boundary.root) || '.',
-      'adapter-style-mismatch',
-      `The ${adapter} stylesheet is loaded without matching ${adapter} imports in this application boundary.`,
-      'Load the stylesheet from the adapter used by this application boundary.'
-    ))
+    .map(adapter =>
+      finding(
+        relative(repositoryRoot, boundary.root) || '.',
+        'adapter-style-mismatch',
+        `The ${adapter} stylesheet is loaded without matching ${adapter} imports in this application boundary.`,
+        'Load the stylesheet from the adapter used by this application boundary.'
+      )
+    )
 }
 
 const collectSharedLibraryStyleFindings = (
   repositoryRoot: string,
   boundary: ApplicationBoundary
-): LumenDiagnosticFinding[] => Object.entries(styleImportByFramework)
-  .flatMap(([framework, styleImport]) => boundary.sources
-    .filter(item => item.source.includes(styleImport))
-    .map(item => finding(
-      relative(repositoryRoot, item.file),
-      'shared-library-adapter-style',
-      `A shared library loads the ${framework} adapter stylesheet, which can duplicate application-owned setup.`,
-      'Remove the adapter stylesheet from the shared package and load it once in each consuming application root.',
-      'advisory'
-    )))
+): LumenDiagnosticFinding[] =>
+  Object.entries(styleImportByFramework).flatMap(([framework, styleImport]) =>
+    boundary.sources
+      .filter(item => item.source.includes(styleImport))
+      .map(item =>
+        finding(
+          relative(repositoryRoot, item.file),
+          'shared-library-adapter-style',
+          `A shared library loads the ${framework} adapter stylesheet, which can duplicate application-owned setup.`,
+          'Remove the adapter stylesheet from the shared package and load it once in each consuming application root.',
+          'advisory'
+        )
+      )
+  )
 
 const uniqueFindings = (findings: LumenDiagnosticFinding[]): LumenDiagnosticFinding[] => [
-  ...new Map(findings.map(item => [
-    `${item.file}\u0000${item.rule}\u0000${item.message}`,
-    item
-  ])).values()
+  ...new Map(findings.map(item => [`${item.file}\u0000${item.rule}\u0000${item.message}`, item])).values()
 ]
 
 export const inspectLumenIntegration = async (repository: string): Promise<LumenDiagnosticReport> => {
@@ -1383,25 +1476,24 @@ export const inspectLumenIntegration = async (repository: string): Promise<Lumen
 
   const discovered = await discoverProject(root)
 
-  const sources = await Promise.all(discovered.sourceFiles.map(async file => {
-    const source = await readFile(file, 'utf8')
+  const sources = await Promise.all(
+    discovered.sourceFiles.map(async file => {
+      const source = await readFile(file, 'utf8')
 
-    return { file, imports: readComponentImports(source, file), source }
-  }))
+      return { file, imports: readComponentImports(source, file), source }
+    })
+  )
 
   const boundaries = await createBoundaries(root, discovered.packageRoots, sources)
   const applicationBoundaries = boundaries.filter(boundary => boundary.kind === 'application')
 
-  const frameworks = [...new Set(applicationBoundaries.flatMap(boundary => getFrameworks(
-    getApplicationSources(boundary, boundaries)
-  )))]
+  const frameworks = [
+    ...new Set(applicationBoundaries.flatMap(boundary => getFrameworks(getApplicationSources(boundary, boundaries))))
+  ]
 
   const runtimeComponents = new Set<string>()
 
-  const findings = [
-    ...collectCompatibilityFindings(root, sources),
-    ...collectCssFindings(root, boundaries)
-  ]
+  const findings = [...collectCompatibilityFindings(root, sources), ...collectCssFindings(root, boundaries)]
 
   for (const boundary of boundaries.filter(item => item.kind === 'library')) {
     findings.push(...collectSharedLibraryStyleFindings(root, boundary))
@@ -1416,7 +1508,7 @@ export const inspectLumenIntegration = async (repository: string): Promise<Lumen
     const boundaryFrameworks = getFrameworks(effectiveBoundary.sources)
     const runtime = collectRuntimeFindings(root, effectiveBoundary)
 
-    runtime.runtimeComponents.forEach(component => runtimeComponents.add(component))
+    for (const component of runtime.runtimeComponents) runtimeComponents.add(component)
 
     findings.push(
       ...collectDuplicatedBehaviorFindings(root, effectiveBoundary.sources),
@@ -1446,9 +1538,7 @@ export const formatLumenDiagnostics = (report: LumenDiagnosticReport): string =>
 
   return [
     heading,
-    ...report.findings.map(
-      item => `[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`
-    )
+    ...report.findings.map(item => `[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`)
   ].join('\n')
 }
 
@@ -1456,14 +1546,14 @@ export const createLumenSetup = (framework: 'astro' | 'elements' | 'react', tail
   const adapter = `@santi020k/lumen-${framework}`
   const foundation = `@import "${adapter}/styles/foundation.css";`
 
-  const styles = tailwind ?
-    [
-      '@import "' + adapter + '/layers.css";',
-      '@import "tailwindcss";',
-      foundation,
-      '@import "' + adapter + '/tailwind.css";'
-    ].join('\n') :
-    foundation
+  const styles = tailwind
+    ? [
+        `@import "${adapter}/layers.css";`,
+        '@import "tailwindcss";',
+        foundation,
+        `@import "${adapter}/tailwind.css";`
+      ].join('\n')
+    : foundation
 
   if (framework === 'astro') {
     const tailwindGuidance = tailwind ? `/* Global stylesheet, before importing the layout: */\n${styles}\n\n` : ''

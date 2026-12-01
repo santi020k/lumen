@@ -40,13 +40,20 @@ const deliver = (root: HTMLElement, ratio: number): void => {
   const record = records.at(-1)
 
   if (!record) throw new Error('Expected active reveal observer')
-  record.callback([{ target: root,
-    isIntersecting: ratio > 0,
-    intersectionRatio: ratio,
-    boundingClientRect: root.getBoundingClientRect(),
-    intersectionRect: root.getBoundingClientRect(),
-    rootBounds: null,
-    time: 0 }], record.observer)
+  record.callback(
+    [
+      {
+        target: root,
+        isIntersecting: ratio > 0,
+        intersectionRatio: ratio,
+        boundingClientRect: root.getBoundingClientRect(),
+        intersectionRect: root.getBoundingClientRect(),
+        rootBounds: null,
+        time: 0
+      }
+    ],
+    record.observer
+  )
 }
 
 beforeEach(() => {
@@ -67,7 +74,8 @@ test('preserves explicit thresholds, including zero, and normalizes nonfinite in
   expect(normalizeLumenRevealThreshold(0.8)).toBe(0.8)
   expect(normalizeLumenRevealThreshold(2)).toBe(1)
   expect(normalizeLumenRevealThreshold(-1)).toBe(0)
-  for (const value of [undefined, NaN, Infinity]) expect(normalizeLumenRevealThreshold(value)).toBe(0.15)
+  for (const value of [undefined, Number.NaN, Number.POSITIVE_INFINITY])
+    expect(normalizeLumenRevealThreshold(value)).toBe(0.15)
 })
 
 test('an intersecting entry below the requested ratio does not prematurely reveal', () => {

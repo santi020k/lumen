@@ -124,13 +124,13 @@
 }
 
 @media (max-width: 40rem) {
-.ui-stepper:not(.ui-stepper--vertical) {
+  .ui-stepper:not(.ui-stepper--vertical) {
     flex-direction: column;
   }
 }
 
 @media (max-width: 40rem) {
-.ui-stepper:not(.ui-stepper--vertical) .ui-stepper__step {
+  .ui-stepper:not(.ui-stepper--vertical) .ui-stepper__step {
     position: relative;
     flex: 0 0 auto;
     min-height: 3.5rem;
@@ -139,7 +139,7 @@
 }
 
 @media (max-width: 40rem) {
-.ui-stepper:not(.ui-stepper--vertical) .ui-stepper__step:not(:last-child)::after {
+  .ui-stepper:not(.ui-stepper--vertical) .ui-stepper__step:not(:last-child)::after {
     position: absolute;
     top: calc(var(--ui-stepper-marker-size) + 0.375rem);
     bottom: 0.375rem;

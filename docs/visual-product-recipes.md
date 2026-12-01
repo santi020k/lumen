@@ -37,8 +37,10 @@ transitions, Escape handling, focus containment, and return focus. Reduced motio
 public primitives.
 
 ```tsx
-<CardDetailRecipe title="Release overview" summary="Inspect the scope and evidence.">
-  <Typography><p>The application supplies these details.</p></Typography>
+;<CardDetailRecipe title="Release overview" summary="Inspect the scope and evidence.">
+  <Typography>
+    <p>The application supplies these details.</p>
+  </Typography>
 </CardDetailRecipe>
 ```
 
@@ -61,11 +63,19 @@ whether an increase or decrease is beneficial. Format the explanatory strings in
 locale. The numeric renderer accepts `locale`, `prefix`, `suffix`, and `decimals`.
 
 ```tsx
-<MetricCardRecipe label="Monthly revenue" prefix="$" snapshot={{
-  state: 'stale', value: 184320, values: [118, 126, 132, 148, 162, 184],
-  change: '+12.4%', comparison: 'versus the previous month', trend: 'positive',
-  updatedAt: 'Updated 12 minutes ago'
-}} />
+;<MetricCardRecipe
+  label="Monthly revenue"
+  prefix="$"
+  snapshot={{
+    state: 'stale',
+    value: 184320,
+    values: [118, 126, 132, 148, 162, 184],
+    change: '+12.4%',
+    comparison: 'versus the previous month',
+    trend: 'positive',
+    updatedAt: 'Updated 12 minutes ago'
+  }}
+/>
 ```
 
 Elements exports `renderMetricCard(root, options, onRetry?)`. Call it again with the next snapshot;
@@ -112,9 +122,11 @@ request is pending, handles errors, and re-enables them after the request settle
 updates directly to that same root:
 
 ```ts
-root.dispatchEvent(new CustomEvent('ui:task-update', {
-  detail: { status: 'running', completed: 1, total: 3, detail: 'Rendering the second file.' }
-}))
+root.dispatchEvent(
+  new CustomEvent('ui:task-update', {
+    detail: { status: 'running', completed: 1, total: 3, detail: 'Rendering the second file.' }
+  })
+)
 ```
 
 The controller validates unknown update payloads and ignores malformed values. Text is assigned as

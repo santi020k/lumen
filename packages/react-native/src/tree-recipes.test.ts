@@ -1,13 +1,21 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import { LumenTreeModel, type LumenTreeNode } from './tree-recipes.js'
 
 describe('tree hierarchy', () => {
-  test('rejects duplicate, dangling, empty and cyclic identities', () => {
-    for (const nodes of [[{ id: '', label: '' }],
-      [{ id: 'a', label: '' }, { id: 'a', label: '' }],
+  it('rejects duplicate, dangling, empty and cyclic identities', () => {
+    for (const nodes of [
+      [{ id: '', label: '' }],
+      [
+        { id: 'a', label: '' },
+        { id: 'a', label: '' }
+      ],
       [{ id: 'a', label: '', parentId: 'missing' }],
-      [{ id: 'a', label: '', parentId: 'b' }, { id: 'b', label: '', parentId: 'a' }]]) {
+      [
+        { id: 'a', label: '', parentId: 'b' },
+        { id: 'b', label: '', parentId: 'a' }
+      ]
+    ]) {
       const model = new LumenTreeModel(nodes)
 
       expect(model.valid).toBe(false)
@@ -15,19 +23,25 @@ describe('tree hierarchy', () => {
       expect(model.path('a')).toEqual([])
     }
   })
-  test('preserves graph order and unknown selected IDs, propagating disabled ancestors', () => {
-    const model = new LumenTreeModel([{ id: 'r', label: 'Root' },
+  it('preserves graph order and unknown selected IDs, propagating disabled ancestors', () => {
+    const model = new LumenTreeModel([
+      { id: 'r', label: 'Root' },
       { id: 'c', parentId: 'r', label: 'Child' },
       { id: 'd', label: 'Disabled', disabled: true },
-      { id: 'x', parentId: 'd', label: 'Blocked' }])
+      { id: 'x', parentId: 'd', label: 'Blocked' }
+    ])
 
-    expect(model.visibleRows(new Set(['r'])).map(row => [row.node.id, row.depth])).toEqual([['r', 0], ['c', 1], ['d', 0]])
+    expect(model.visibleRows(new Set(['r'])).map(row => [row.node.id, row.depth])).toEqual([
+      ['r', 0],
+      ['c', 1],
+      ['d', 0]
+    ])
     expect(model.path('c').map(node => node.id)).toEqual(['r', 'c'])
     expect([...model.togglingSelection('c', new Set(['missing', 'r']))]).toEqual(['missing', 'r', 'c'])
     expect([...model.togglingSelection('x', new Set(['missing']))]).toEqual(['missing'])
     expect([...model.togglingExpansion('d', new Set())]).toEqual([])
   })
-  test('bounds traversal when caller-owned nodes change after validation', () => {
+  it('bounds traversal when caller-owned nodes change after validation', () => {
     const child = { id: 'child', label: 'Child', parentId: 'root' }
     const model = new LumenTreeModel([{ id: 'root', label: 'Root' }, child])
 
@@ -51,7 +65,7 @@ describe('tree hierarchy', () => {
     expect(model.visibleRows(new Set(['root']))).toEqual([])
   })
 
-  test('handles adversarial wide and deep graphs without call-stack or argument limits', () => {
+  it('handles adversarial wide and deep graphs without call-stack or argument limits', () => {
     const wide: LumenTreeNode[] = [{ id: 'r', label: 'Root' }]
     const deep: LumenTreeNode[] = []
 
@@ -72,7 +86,8 @@ describe('tree hierarchy', () => {
 })
 
 test('rejects malformed decoded tree collections and nodes before traversal', () => {
-  const malformed: unknown[] = [null,
+  const malformed: unknown[] = [
+    null,
     undefined,
     42,
     'node',
@@ -82,7 +97,8 @@ test('rejects malformed decoded tree collections and nodes before traversal', ()
     { id: 'a', label: null },
     { id: 'a', label: '', parentId: 42 },
     { id: 'a', label: '', disabled: 'false' },
-    { id: 'a', label: '', selectable: 0 }]
+    { id: 'a', label: '', selectable: 0 }
+  ]
 
   for (const input of [...malformed.map(node => [node]), null, {}, 42, 'nodes', new Array<unknown>(1)]) {
     const model: unknown = Reflect.construct(LumenTreeModel, [input])
@@ -96,7 +112,10 @@ test('rejects malformed decoded tree collections and nodes before traversal', ()
 })
 
 test('rejects decoded expansion collections before traversal and toggling', () => {
-  const model = new LumenTreeModel([{ id: 'r', label: 'Root' }, { id: 'c', parentId: 'r', label: 'Child' }])
+  const model = new LumenTreeModel([
+    { id: 'r', label: 'Root' },
+    { id: 'c', parentId: 'r', label: 'Child' }
+  ])
 
   for (const value of [null, undefined, [], {}, new Set([7])]) {
     const input = { expanded: new Set<string>() }

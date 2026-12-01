@@ -11,11 +11,11 @@ Each example is a self-contained playground fragment with synthetic data. Keep t
 provider/theme at the consumer boundary. Copy only the host composition needed by your app;
 localization, accepted state changes, ordering and persistence remain application-owned.
 
-| Recipe | React Native | SwiftUI | Compose |
-| --- | --- | --- | --- |
-| Rating with clear and blocked states | [Rating example](../apps/playground-react-native/src/RatingParityExample.tsx) | [Rating example](../apps/playground-apple/Sources/LumenApplePlayground/RatingParityExample.swift) | [Rating example](../apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/RatingParityExample.kt) |
-| Step progression with host navigation | [Stepper example](../apps/playground-react-native/src/StepperParityExample.tsx) | [Stepper example](../apps/playground-apple/Sources/LumenApplePlayground/StepperParityExample.swift) | [Stepper example](../apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/StepperParityExample.kt) |
-| Timeline with reverse/empty states | [Timeline example](../apps/playground-react-native/src/TimelineParityExample.tsx) | [Timeline example](../apps/playground-apple/Sources/LumenApplePlayground/TimelineParityExample.swift) | [Timeline example](../apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/TimelineParityExample.kt) |
+| Recipe                                | React Native                                                                      | SwiftUI                                                                                               | Compose                                                                                                                            |
+| ------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Rating with clear and blocked states  | [Rating example](../apps/playground-react-native/src/RatingParityExample.tsx)     | [Rating example](../apps/playground-apple/Sources/LumenApplePlayground/RatingParityExample.swift)     | [Rating example](../apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/RatingParityExample.kt)     |
+| Step progression with host navigation | [Stepper example](../apps/playground-react-native/src/StepperParityExample.tsx)   | [Stepper example](../apps/playground-apple/Sources/LumenApplePlayground/StepperParityExample.swift)   | [Stepper example](../apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/StepperParityExample.kt)   |
+| Timeline with reverse/empty states    | [Timeline example](../apps/playground-react-native/src/TimelineParityExample.tsx) | [Timeline example](../apps/playground-apple/Sources/LumenApplePlayground/TimelineParityExample.swift) | [Timeline example](../apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/TimelineParityExample.kt) |
 
 ## Rating
 
@@ -44,7 +44,7 @@ and keep decorative markers out of accessible narration. See the
 
 ## Timeline
 
-The host supplies keyed item content and order. Set `isLast` on the last *visible* item so its
+The host supplies keyed item content and order. Set `isLast` on the last _visible_ item so its
 connector ends correctly after reverse/filter updates. Applications own date formatting, timezone
 policy, missing dates and chronological direction. Put actionable controls in the item body and
 keep markers decorative. Use an explicit empty state when no events remain.

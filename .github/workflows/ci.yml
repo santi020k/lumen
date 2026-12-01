@@ -500,11 +500,17 @@ jobs:
           fi
           # Type checking and linting do not depend on the runtime: the primary Node line
           # runs the full set and the compatibility line proves the build and tests.
-          tasks=(build typecheck lint test)
+          tasks=(build typecheck test)
           if [[ "$NODE_LINE" != "22.x" ]]; then
             tasks=(build test)
           fi
           pnpm exec turbo run "${tasks[@]}" "${scope[@]}" --concurrency=50%
+          # Release pull requests lint the whole repository once the packages are built, because the typed
+          # ESLint rules read the workspace packages' declarations. Other pull requests lint affected files in
+          # the Repository checks step.
+          if [[ "$NODE_LINE" == "22.x" && "$IS_RELEASE_PR" == "true" ]]; then
+            pnpm run lint
+          fi
 
       - name: Validate portable AI plugin and migration artifacts
         run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v5-migration

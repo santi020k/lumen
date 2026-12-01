@@ -12,12 +12,7 @@ interface Props extends HTMLAttributes<'p'> {
   message?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  message,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', message, ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-field-error'], classProp, className)
 ---

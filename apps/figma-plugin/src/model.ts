@@ -1,15 +1,14 @@
-import type { ExportTarget, Platform } from './targets.js'
-import { isPlatform, readTarget } from './targets.js'
+import { type ExportTarget, isPlatform, type Platform, readTarget } from './targets.js'
 
 export interface DesignNode {
   id: string
   name: string
   type: string
   text: string | null
-  component: { key: string, setKey: string | null, name: string } | null
+  component: { key: string; setKey: string | null; name: string } | null
   properties: Record<string, string | boolean>
-  layout: { direction: string, gap: number, padding: number[], wrap: boolean } | null
-  tokens: { name: string, field: string }[]
+  layout: { direction: string; gap: number; padding: number[]; wrap: boolean } | null
+  tokens: { name: string; field: string }[]
   unboundPaints: number
   children: DesignNode[]
 }
@@ -34,28 +33,39 @@ export interface Analysis {
 }
 
 export type PluginMessage =
-  | { type: 'selection', name: string | null } |
-  { type: 'result', result: PluginResult } |
-  { type: 'error', message: string }
+  | { type: 'selection'; name: string | null }
+  | { type: 'result'; result: PluginResult }
+  | { type: 'error'; message: string }
 
-export type PluginResult = Pick<Analysis, 'target' | 'code' | 'layout' | 'handoff' | 'findings' | 'lumenVersion'> & { selectionName: string }
+export type PluginResult = Pick<Analysis, 'target' | 'code' | 'layout' | 'handoff' | 'findings' | 'lumenVersion'> & {
+  selectionName: string
+}
 
 export interface PluginBridge {
   analyze: (target: ExportTarget) => void
   subscribe: (listener: (message: PluginMessage) => void) => () => void
 }
 
-export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isFinding = (value: unknown): value is Finding => isRecord(value) &&
-  typeof value.nodeId === 'string' && typeof value.name === 'string' &&
+const isFinding = (value: unknown): value is Finding =>
+  isRecord(value) &&
+  typeof value.nodeId === 'string' &&
+  typeof value.name === 'string' &&
   typeof value.message === 'string' &&
   ['verified', 'inferred', 'unsupported', 'review'].includes(String(value.status))
 
-const isResult = (value: unknown): value is PluginResult => isRecord(value) &&
-  typeof value.code === 'string' && typeof value.handoff === 'string' &&
-  typeof value.selectionName === 'string' && isPlatform(value.target) && readTarget(value.target, value.lumenVersion, 'project') !== null && typeof value.layout === 'string' &&
-  Array.isArray(value.findings) && value.findings.length <= 10_000 &&
+const isResult = (value: unknown): value is PluginResult =>
+  isRecord(value) &&
+  typeof value.code === 'string' &&
+  typeof value.handoff === 'string' &&
+  typeof value.selectionName === 'string' &&
+  isPlatform(value.target) &&
+  readTarget(value.target, value.lumenVersion, 'project') !== null &&
+  typeof value.layout === 'string' &&
+  Array.isArray(value.findings) &&
+  value.findings.length <= 10_000 &&
   value.findings.every(isFinding)
 
 export const isPluginMessage = (value: unknown): value is PluginMessage => {
@@ -68,7 +78,8 @@ export const isPluginMessage = (value: unknown): value is PluginMessage => {
   return value.type === 'result' && isResult(value.result)
 }
 
-export const resultMessage = (analysis: Analysis): PluginMessage => ({ type: 'result',
+export const resultMessage = (analysis: Analysis): PluginMessage => ({
+  type: 'result',
   result: {
     target: analysis.target,
     code: analysis.code,
@@ -77,4 +88,5 @@ export const resultMessage = (analysis: Analysis): PluginMessage => ({ type: 're
     findings: analysis.findings,
     lumenVersion: analysis.lumenVersion,
     selectionName: analysis.selection.name
-  } })
+  }
+})

@@ -1,8 +1,18 @@
 'use client'
 
+import {
+  Alert,
+  Button,
+  Calendar,
+  Card,
+  DatePicker,
+  InputOTP,
+  Label,
+  ListBox,
+  Stack,
+  Typography
+} from '@santi020k/lumen-react'
 import { useEffect, useState } from 'react'
-
-import { Alert, Button, Calendar, Card, DatePicker, InputOTP, Label, ListBox, Stack, Typography } from '@santi020k/lumen-react'
 
 const Islands = ({ prefix }: { prefix: string }) => {
   const [date, setDate] = useState('2026-09-10')
@@ -34,8 +44,15 @@ const Islands = ({ prefix }: { prefix: string }) => {
             {`${prefix} set March`}
           </Button>
         </Stack>
-        <Calendar aria-label={`${prefix} delivery`} locale="en" onValueChange={setCalendarValue} value={calendarValue} />
-        <Typography data-ownership-calendar-value><p>{calendarValue}</p></Typography>
+        <Calendar
+          aria-label={`${prefix} delivery`}
+          locale="en"
+          onValueChange={setCalendarValue}
+          value={calendarValue}
+        />
+        <Typography data-ownership-calendar-value>
+          <p>{calendarValue}</p>
+        </Typography>
         <InputOTP
           aria-label={`${prefix} code`}
           length={4}
@@ -44,7 +61,9 @@ const Islands = ({ prefix }: { prefix: string }) => {
           }}
           value={code}
         />
-        <Typography data-ownership-code><p>{code || 'empty'}</p></Typography>
+        <Typography data-ownership-code>
+          <p>{code || 'empty'}</p>
+        </Typography>
         <ListBox
           label={`${prefix} reviewers`}
           multiple
@@ -57,9 +76,15 @@ const Islands = ({ prefix }: { prefix: string }) => {
           options={['Amina', 'Bruno', 'Chen']}
           value={reviewers}
         />
-        <Typography data-ownership-reviewers><p>{reviewers.join(',') || 'empty'}</p></Typography>
-        <Typography data-ownership-reviewer-changes><p>{reviewerChanges}</p></Typography>
-        <Typography data-ownership-reviewer-inputs><p>{reviewerInputs}</p></Typography>
+        <Typography data-ownership-reviewers>
+          <p>{reviewers.join(',') || 'empty'}</p>
+        </Typography>
+        <Typography data-ownership-reviewer-changes>
+          <p>{reviewerChanges}</p>
+        </Typography>
+        <Typography data-ownership-reviewer-inputs>
+          <p>{reviewerInputs}</p>
+        </Typography>
       </Stack>
     </Card>
   )
@@ -72,20 +97,30 @@ export default function AdapterOwnershipPage() {
   const [elementsError, setElementsError] = useState(false)
 
   useEffect(() => {
-    void import('@santi020k/lumen-elements/define').then(({ defineLumenElements }) => {
-      defineLumenElements(['DatePicker', 'Calendar', 'InputOTP', 'ListBox'])
+    import('@santi020k/lumen-elements/define')
+      .then(({ defineLumenElements }) => {
+        defineLumenElements(['DatePicker', 'Calendar', 'InputOTP', 'ListBox'])
 
-      setRegistered(true)
+        setRegistered(true)
 
-      return true
-    }).catch(() => {
-      setElementsError(true)
-    })
+        return true
+      })
+      .catch(() => {
+        setElementsError(true)
+      })
   }, [])
 
   return (
-    <Stack as="main" className="visual-host" gap="section" data-elements-enhanced={enhanced} data-elements-registered={registered}>
-      <Typography><h1>Adapter ownership</h1></Typography>
+    <Stack
+      as="main"
+      className="visual-host"
+      gap="section"
+      data-elements-enhanced={enhanced}
+      data-elements-registered={registered}
+    >
+      <Typography>
+        <h1>Adapter ownership</h1>
+      </Typography>
       {elementsError && <Alert role="alert">Elements registration failed</Alert>}
       <Islands prefix="early" />
       <Button
@@ -99,15 +134,17 @@ export default function AdapterOwnershipPage() {
       {lateIslands && <Islands prefix="late" />}
       <Button
         onClick={() => {
-          void import('@santi020k/lumen-elements/define').then(({ enhanceLumenElements }) => {
-            enhanceLumenElements(document)
+          import('@santi020k/lumen-elements/define')
+            .then(({ enhanceLumenElements }) => {
+              enhanceLumenElements(document)
 
-            setEnhanced(true)
+              setEnhanced(true)
 
-            return true
-          }).catch(() => {
-            setElementsError(true)
-          })
+              return true
+            })
+            .catch(() => {
+              setElementsError(true)
+            })
         }}
       >
         Enhance controls

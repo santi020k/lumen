@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   createLumenPaginationModel,
@@ -9,47 +9,68 @@ import {
   resolveLumenPaginationTemplateHref
 } from './pagination.js'
 
-const compact = (items: LumenPaginationItem[]): (number | '…')[] => items.map(item => (item.type === 'page' ? item.page : '…'))
+const compact = (items: LumenPaginationItem[]): (number | '…')[] =>
+  items.map(item => (item.type === 'page' ? item.page : '…'))
 
 describe('getLumenPaginationItems', () => {
-  test('pins boundaries and a sibling window with ellipses', () => {
+  it('pins boundaries and a sibling window with ellipses', () => {
     expect(compact(getLumenPaginationItems({ current: 10, total: 20 }))).toEqual([1, '…', 9, 10, 11, '…', 20])
   })
 
-  test('marks only the current page and keys each ellipsis by side', () => {
+  it('marks only the current page and keys each ellipsis by side', () => {
     const items = getLumenPaginationItems({ current: 10, total: 20 })
 
-    expect(items.filter(item => item.type === 'page' && item.current)).toEqual([{ current: true, page: 10, type: 'page' }])
+    expect(items.filter(item => item.type === 'page' && item.current)).toEqual([
+      { current: true, page: 10, type: 'page' }
+    ])
     expect(items.filter(item => item.type === 'ellipsis')).toEqual([
       { key: 'ellipsis-start', type: 'ellipsis' },
       { key: 'ellipsis-end', type: 'ellipsis' }
     ])
   })
 
-  test('shows a single hidden page instead of an ellipsis', () => {
+  it('shows a single hidden page instead of an ellipsis', () => {
     expect(compact(getLumenPaginationItems({ current: 4, total: 10 }))).toEqual([1, 2, 3, 4, 5, '…', 10])
     expect(compact(getLumenPaginationItems({ current: 7, total: 10 }))).toEqual([1, '…', 6, 7, 8, 9, 10])
   })
 
-  test('lists every page when nothing would be hidden', () => {
+  it('lists every page when nothing would be hidden', () => {
     expect(compact(getLumenPaginationItems({ current: 3, total: 5 }))).toEqual([1, 2, 3, 4, 5])
     expect(compact(getLumenPaginationItems({ current: 1, total: 1 }))).toEqual([1])
   })
 
-  test('handles the first and last pages', () => {
+  it('handles the first and last pages', () => {
     expect(compact(getLumenPaginationItems({ current: 1, total: 10 }))).toEqual([1, 2, '…', 10])
     expect(compact(getLumenPaginationItems({ current: 10, total: 10 }))).toEqual([1, '…', 9, 10])
   })
 
-  test('respects sibling and boundary counts, including zero', () => {
-    expect(compact(getLumenPaginationItems({ boundaries: 2, current: 10, siblings: 2, total: 20 })))
-      .toEqual([1, 2, '…', 8, 9, 10, 11, 12, '…', 19, 20])
+  it('respects sibling and boundary counts, including zero', () => {
+    expect(compact(getLumenPaginationItems({ boundaries: 2, current: 10, siblings: 2, total: 20 }))).toEqual([
+      1,
+      2,
+      '…',
+      8,
+      9,
+      10,
+      11,
+      12,
+      '…',
+      19,
+      20
+    ])
     expect(compact(getLumenPaginationItems({ boundaries: 0, current: 10, siblings: 0, total: 20 }))).toEqual([10])
-    expect(compact(getLumenPaginationItems({ boundaries: 3, current: 10, siblings: 1, total: 10 })))
-      .toEqual([1, 2, 3, '…', 8, 9, 10])
+    expect(compact(getLumenPaginationItems({ boundaries: 3, current: 10, siblings: 1, total: 10 }))).toEqual([
+      1,
+      2,
+      3,
+      '…',
+      8,
+      9,
+      10
+    ])
   })
 
-  test('clamps and validates untrusted input', () => {
+  it('clamps and validates untrusted input', () => {
     expect(getLumenPaginationItems({ current: 1, total: 0 })).toEqual([])
     expect(getLumenPaginationItems({ current: 1, total: -4 })).toEqual([])
     expect(getLumenPaginationItems({ current: 1, total: Number.NaN })).toEqual([])
@@ -57,13 +78,30 @@ describe('getLumenPaginationItems', () => {
     expect(compact(getLumenPaginationItems({ current: 99, total: 5.9 }))).toEqual([1, '…', 4, 5])
     expect(getLumenPaginationItems({ current: 99, total: 5 }).at(-1)).toEqual({ current: true, page: 5, type: 'page' })
     expect(getLumenPaginationItems({ current: -3, total: 5 })[0]).toEqual({ current: true, page: 1, type: 'page' })
-    expect(getLumenPaginationItems({ current: Number.NaN, total: 5 })[0]).toEqual({ current: true, page: 1, type: 'page' })
-    expect(compact(getLumenPaginationItems({ current: 10.7, siblings: 1.9, total: 20 }))).toEqual([1, '…', 9, 10, 11, '…', 20])
-    expect(compact(getLumenPaginationItems({ boundaries: Number.NaN, current: 10, siblings: -2, total: 20 })))
-      .toEqual([1, '…', 10, '…', 20])
+    expect(getLumenPaginationItems({ current: Number.NaN, total: 5 })[0]).toEqual({
+      current: true,
+      page: 1,
+      type: 'page'
+    })
+    expect(compact(getLumenPaginationItems({ current: 10.7, siblings: 1.9, total: 20 }))).toEqual([
+      1,
+      '…',
+      9,
+      10,
+      11,
+      '…',
+      20
+    ])
+    expect(compact(getLumenPaginationItems({ boundaries: Number.NaN, current: 10, siblings: -2, total: 20 }))).toEqual([
+      1,
+      '…',
+      10,
+      '…',
+      20
+    ])
   })
 
-  test('stays proportional to the window for enormous totals', () => {
+  it('stays proportional to the window for enormous totals', () => {
     const started = performance.now()
     const items = getLumenPaginationItems({ current: 500_000_000, siblings: 1e9, total: 1e9 })
 
@@ -74,7 +112,7 @@ describe('getLumenPaginationItems', () => {
 })
 
 describe('pagination destinations', () => {
-  test('accepts relative references and web URLs', () => {
+  it('accepts relative references and web URLs', () => {
     expect(resolveLumenPaginationHref('?page=2')).toBe('?page=2')
     expect(resolveLumenPaginationHref('/blog/2/')).toBe('/blog/2/')
     expect(resolveLumenPaginationHref('2/')).toBe('2/')
@@ -83,7 +121,7 @@ describe('pagination destinations', () => {
     expect(resolveLumenPaginationHref('https://example.com/blog?page=2')).toBe('https://example.com/blog?page=2')
   })
 
-  test.each([
+  it.each([
     'javascript:alert(1)',
     'JAVASCRIPT:alert(1)',
     'data:text/html,hi',
@@ -99,7 +137,7 @@ describe('pagination destinations', () => {
     expect(resolveLumenPaginationHref(value)).toBeUndefined()
   })
 
-  test('expands every {page} placeholder and requires one', () => {
+  it('expands every {page} placeholder and requires one', () => {
     expect(resolveLumenPaginationTemplateHref('/blog/{page}/?p={page}', 3)).toBe('/blog/3/?p=3')
     expect(resolveLumenPaginationTemplateHref('/blog/', 3)).toBeUndefined()
     expect(resolveLumenPaginationTemplateHref('javascript:go({page})', 3)).toBeUndefined()
@@ -108,18 +146,33 @@ describe('pagination destinations', () => {
 })
 
 describe('pagination labels and model', () => {
-  test('resolves defaults and localized labels', () => {
+  it('resolves defaults and localized labels', () => {
     const defaults = resolveLumenPaginationLabels()
 
-    expect([defaults.navigation, defaults.previous, defaults.next, defaults.page(4)]).toEqual(['Pagination', 'Previous', 'Next', 'Page 4'])
+    expect([defaults.navigation, defaults.previous, defaults.next, defaults.page(4)]).toEqual([
+      'Pagination',
+      'Previous',
+      'Next',
+      'Page 4'
+    ])
 
-    const localized = resolveLumenPaginationLabels({ navigation: 'Results navigation', next: 'Forward', page: 'Go to page {page}', previous: ' ' })
+    const localized = resolveLumenPaginationLabels({
+      navigation: 'Results navigation',
+      next: 'Forward',
+      page: 'Go to page {page}',
+      previous: ' '
+    })
 
-    expect([localized.navigation, localized.previous, localized.next, localized.page(2)]).toEqual(['Results navigation', 'Previous', 'Forward', 'Go to page 2'])
+    expect([localized.navigation, localized.previous, localized.next, localized.page(2)]).toEqual([
+      'Results navigation',
+      'Previous',
+      'Forward',
+      'Go to page 2'
+    ])
     expect(resolveLumenPaginationLabels({ page: page => `p${page}` }).page(7)).toBe('p7')
   })
 
-  test('disables steps at the ends and validates every href', () => {
+  it('disables steps at the ends and validates every href', () => {
     const first = createLumenPaginationModel({ current: 1, href: page => `/blog/${page}/`, total: 3 })
 
     expect(first.previous).toEqual({ href: undefined, label: 'Previous', page: undefined, rel: 'prev' })
@@ -147,7 +200,7 @@ describe('pagination labels and model', () => {
     expect(throwing.next.href).toBeUndefined()
   })
 
-  test('returns an empty model for invalid totals', () => {
+  it('returns an empty model for invalid totals', () => {
     const model = createLumenPaginationModel({ current: 4, href: page => `?page=${page}`, total: 0 })
 
     expect(model.items).toEqual([])
@@ -157,7 +210,7 @@ describe('pagination labels and model', () => {
 })
 
 describe('pagination review regressions', () => {
-  test('falls back to the default page label when a label function throws or returns blank', () => {
+  it('falls back to the default page label when a label function throws or returns blank', () => {
     const model = createLumenPaginationModel({
       current: 2,
       href: page => `/p/${page}`,
@@ -171,15 +224,20 @@ describe('pagination review regressions', () => {
       total: 3
     })
 
-    expect(model.items.map(item => (item.type === 'page' ? item.label : item.key))).toEqual(['Page 1', 'Page 2', 'Label 3'])
+    expect(model.items.map(item => (item.type === 'page' ? item.label : item.key))).toEqual([
+      'Page 1',
+      'Page 2',
+      'Label 3'
+    ])
   })
 
-  test('keeps ellipsis keys unique across sibling and boundary windows', () => {
+  it('keeps ellipsis keys unique across sibling and boundary windows', () => {
     for (const siblings of [0, 1, 2, 5]) {
       for (const boundaries of [0, 1, 3]) {
         for (const current of [1, 4, 25, 49, 50]) {
-          const keys = getLumenPaginationItems({ boundaries, current, siblings, total: 50 })
-            .flatMap(item => (item.type === 'ellipsis' ? [item.key] : []))
+          const keys = getLumenPaginationItems({ boundaries, current, siblings, total: 50 }).flatMap(item =>
+            item.type === 'ellipsis' ? [item.key] : []
+          )
 
           expect(new Set(keys).size).toBe(keys.length)
         }

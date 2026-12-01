@@ -1,16 +1,10 @@
 ---
-import {
-  Badge,
-  Card,
-  Icon,
-  Input,
-  Link
-} from '@santi020k/lumen-astro'
+import { Badge, Card, Icon, Input, Link } from '@santi020k/lumen-astro'
 
 import {
   getNativeComponentsForPlatform,
-  nativeComponentCategories,
-  type NativePlatformId
+  type NativePlatformId,
+  nativeComponentCategories
 } from '../data/native-components'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
@@ -25,9 +19,9 @@ const { guide } = Astro.props
 const components = getNativeComponentsForPlatform(guide.id)
 const isAppleCatalog = guide.id === 'apple'
 
-const categories = nativeComponentCategories.filter(category => (
+const categories = nativeComponentCategories.filter(category =>
   components.some(component => component.category === category)
-))
+)
 ---
 
 <DocsLayout

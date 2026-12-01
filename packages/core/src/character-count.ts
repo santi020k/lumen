@@ -69,9 +69,10 @@ const getGraphemeSegmenter = (): GraphemeSegmenter | null => {
 
   try {
     // Older engines (and some embedded runtimes) do not implement Intl.Segmenter.
-    graphemeSegmenter = typeof Reflect.get(Intl, 'Segmenter') === 'function' ?
-      new Intl.Segmenter(undefined, { granularity: 'grapheme' }) :
-      null
+    graphemeSegmenter =
+      typeof Reflect.get(Intl, 'Segmenter') === 'function'
+        ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+        : null
   } catch {
     graphemeSegmenter = null
   }
@@ -134,9 +135,14 @@ export const resolveLumenCharacterCountThresholds = (
 ): readonly number[] => {
   if (value === null || value === undefined) return lumenCharacterCountDefaultThresholds
 
-  const entries: readonly unknown[] = typeof value === 'string' ?
-    value.slice(0, 200).split(/[\s,]+/).filter(Boolean).map(Number) :
-    value
+  const entries: readonly unknown[] =
+    typeof value === 'string'
+      ? value
+          .slice(0, 200)
+          .split(/[\s,]+/)
+          .filter(Boolean)
+          .map(Number)
+      : value
 
   const thresholds = new Set<number>()
 
@@ -156,9 +162,9 @@ const isPluralTemplate = (value: unknown): value is LumenCharacterCountPluralTem
 
   if (!entries.some(([key, message]) => key === 'other' && typeof message === 'string')) return false
 
-  return entries.every(([key, message]) => (
-    pluralCategories.some(category => category === key) && typeof message === 'string'
-  ))
+  return entries.every(
+    ([key, message]) => pluralCategories.some(category => category === key) && typeof message === 'string'
+  )
 }
 
 /**
@@ -210,9 +216,8 @@ export const formatLumenCharacterCountTemplate = (
 }
 
 /** The highest announcement threshold below the limit; at or below it the counter is `near`. */
-const getNearThreshold = (config: LumenCharacterCountConfig): number | undefined => (
+const getNearThreshold = (config: LumenCharacterCountConfig): number | undefined =>
   config.max === undefined ? undefined : config.announceAt.find(threshold => threshold < (config.max ?? 0))
-)
 
 export const getLumenCharacterCountSnapshot = (
   config: LumenCharacterCountConfig,
@@ -264,20 +269,19 @@ export const getLumenCharacterCountAnnouncement = (
 
   if (isOver) return undefined
 
-  const crossed = config.announceAt.some(threshold => (
-    threshold < limit && previous.remaining > threshold && next.remaining <= threshold
-  ))
+  const crossed = config.announceAt.some(
+    threshold => threshold < limit && previous.remaining > threshold && next.remaining <= threshold
+  )
 
   return crossed ? next.text : undefined
 }
 
 export type LumenCharacterCountControl = HTMLInputElement | HTMLTextAreaElement
 
-const isTextControl = (element: Element | null): element is LumenCharacterCountControl => (
+const isTextControl = (element: Element | null): element is LumenCharacterCountControl =>
   element !== null &&
   element.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
   (element.localName === 'textarea' || element.localName === 'input')
-)
 
 const isIdRoot = (node: Node): node is Document | DocumentFragment => node.nodeType === 9 || node.nodeType === 11
 const isElementNode = (node: Node): node is Element => node.nodeType === 1
@@ -290,7 +294,7 @@ const findById = (reference: Element, id: string): Element | null => {
 
   if (!isElementNode(tree)) return null
 
-  return tree.id === id ? tree : Array.from(tree.querySelectorAll('[id]')).find(element => element.id === id) ?? null
+  return tree.id === id ? tree : (Array.from(tree.querySelectorAll('[id]')).find(element => element.id === id) ?? null)
 }
 
 /**
@@ -332,7 +336,11 @@ export const addLumenDescribedBy = (control: Element, id: string): void => {
 
 /** Removes an ID token from `aria-describedby`, dropping the attribute when nothing remains. */
 export const removeLumenDescribedBy = (control: Element, id: string): void => {
-  const tokens = control.getAttribute('aria-describedby')?.split(' ').filter(token => token && token !== id) ?? []
+  const tokens =
+    control
+      .getAttribute('aria-describedby')
+      ?.split(' ')
+      .filter(token => token && token !== id) ?? []
 
   if (tokens.length) control.setAttribute('aria-describedby', tokens.join(' '))
   else control.removeAttribute('aria-describedby')
@@ -342,9 +350,8 @@ export const removeLumenDescribedBy = (control: Element, id: string): void => {
  * Sets live-region text so a repeated message is still announced: identical text would not mutate
  * the DOM, so it alternates a trailing no-break space.
  */
-export const getLumenCharacterCountLiveText = (current: string, message: string): string => (
+export const getLumenCharacterCountLiveText = (current: string, message: string): string =>
   current === message ? `${message}\u00A0` : message
-)
 
 export interface LumenCharacterCountControllerOptions extends LumenCharacterCountOptions {
   controlId?: string | null | undefined
@@ -383,10 +390,10 @@ export const createLumenCharacterCountController = (
   root: HTMLElement,
   options: LumenCharacterCountControllerOptions
 ): LumenCharacterCountController => {
-  const owned = (selector: string): HTMLElement | undefined => (
-    Array.from(root.querySelectorAll<HTMLElement>(selector))
-      .find(element => element.closest('[data-ui-character-count]') === root)
-  )
+  const owned = (selector: string): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>(selector)).find(
+      element => element.closest('[data-ui-character-count]') === root
+    )
 
   const value = owned('[data-slot="character-count-value"]')
   const announcer = owned('[data-slot="character-count-announcer"]')

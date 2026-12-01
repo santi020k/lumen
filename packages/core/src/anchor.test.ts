@@ -60,10 +60,13 @@ test('retains an explicit activation offset beyond the native landing line', () 
   expect(getLumenActiveAnchorIndex(targets, 200)).toBe(1)
 })
 
-test.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -100])('handles invalid or negative offset %s', offset => {
-  const targets = fixture()
-  expect(getLumenActiveAnchorIndex(targets, offset)).toBe(0)
-})
+test.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -100])(
+  'handles invalid or negative offset %s',
+  offset => {
+    const targets = fixture()
+    expect(getLumenActiveAnchorIndex(targets, offset)).toBe(0)
+  }
+)
 
 test('tolerates one CSS pixel of native fragment rounding without selecting the next heading early', () => {
   expect(getLumenActiveAnchorIndex(fixture([-200, 200.9, 202]), 200)).toBe(1)
@@ -110,7 +113,11 @@ test('activation focuses the destination without scrolling and cleans temporary 
   expect(target.hasAttribute('tabindex')).toBe(false)
 })
 
-test.each(['<h2 id="destination" tabindex="0">Title</h2>', '<h2 id="destination" tabindex="-1">Title</h2>', '<button id="destination">Action</button>'])('preserves authored tab order: %s', markup => {
+test.each([
+  '<h2 id="destination" tabindex="0">Title</h2>',
+  '<h2 id="destination" tabindex="-1">Title</h2>',
+  '<button id="destination">Action</button>'
+])('preserves authored tab order: %s', markup => {
   const { link, target } = activationFixture(markup)
   const original = target.getAttribute('tabindex')
   expect(activateLumenAnchor(link, new MouseEvent('click'))).toBe(true)
@@ -126,11 +133,14 @@ test('preserves tab order changed by the application while focused', () => {
   expect(target.tabIndex).toBe(0)
 })
 
-test.each([{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }, { button: 1 }])('ignores modified activation %j', options => {
-  const { link, target } = activationFixture()
-  expect(activateLumenAnchor(link, new MouseEvent('click', options))).toBe(false)
-  expect(target.hasAttribute('tabindex')).toBe(false)
-})
+test.each([{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }, { button: 1 }])(
+  'ignores modified activation %j',
+  options => {
+    const { link, target } = activationFixture()
+    expect(activateLumenAnchor(link, new MouseEvent('click', options))).toBe(false)
+    expect(target.hasAttribute('tabindex')).toBe(false)
+  }
+)
 
 test('ignores canceled activation, missing destinations, downloads, and other browsing targets', () => {
   const { link, target } = activationFixture()

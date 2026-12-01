@@ -1,9 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { rehypeReadableTables } from './rehype-readable-tables'
 
 describe('editable Markdown table integration', () => {
-  test('preserves caption and native table, adds named keyboard region, and survives a second pass', () => {
+  it('preserves caption and native table, adds named keyboard region, and survives a second pass', () => {
     const table = {
       type: 'element',
       tagName: 'table',
@@ -31,7 +31,7 @@ describe('editable Markdown table integration', () => {
     expect(JSON.stringify(tree)).toBe(first)
   })
 
-  test('numbers unnamed tables and supports application labels', () => {
+  it('numbers unnamed tables and supports application labels', () => {
     const tree: Parameters<ReturnType<typeof rehypeReadableTables>>[0] = {
       type: 'root',
       children: [
@@ -41,40 +41,42 @@ describe('editable Markdown table integration', () => {
     }
 
     rehypeReadableTables({ label: number => `Comparison ${number}`, cue: 'Scroll to read' })(tree)
-    expect(tree.children?.map(node => node.children?.[1]?.properties?.ariaLabel)).toEqual(['Comparison 1', 'Comparison 2'])
+    expect(tree.children?.map(node => node.children?.[1]?.properties?.ariaLabel)).toEqual([
+      'Comparison 1',
+      'Comparison 2'
+    ])
   })
 
-  test('numbers tables in document order across nested and root containers', () => {
+  it('numbers tables in document order across nested and root containers', () => {
     const table = (id: string) => ({
       type: 'element',
       tagName: 'table',
       properties: { id },
-      children: [
-        { type: 'element', tagName: 'caption', children: [{ type: 'text', value: id }] }
-      ]
+      children: [{ type: 'element', tagName: 'caption', children: [{ type: 'text', value: id }] }]
     })
     const tree: Parameters<ReturnType<typeof rehypeReadableTables>>[0] = {
       type: 'root',
       children: [
         { type: 'element', tagName: 'section', children: [table('first')] },
         table('second'),
-        { type: 'element',
+        {
+          type: 'element',
           tagName: 'section',
-          children: [
-            { type: 'element', tagName: 'div', children: [table('third')] },
-            table('fourth')
-          ] }
+          children: [{ type: 'element', tagName: 'div', children: [table('third')] }, table('fourth')]
+        }
       ]
     }
     const observed: string[] = []
 
-    rehypeReadableTables({ label: (number, caption) => {
-      const label = `Table ${number}: ${caption}`
+    rehypeReadableTables({
+      label: (number, caption) => {
+        const label = `Table ${number}: ${caption}`
 
-      observed.push(label)
+        observed.push(label)
 
-      return label
-    } })(tree)
+        return label
+      }
+    })(tree)
 
     expect(observed).toEqual(['Table 1: first', 'Table 2: second', 'Table 3: third', 'Table 4: fourth'])
   })

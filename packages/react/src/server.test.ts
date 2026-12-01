@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   Badge as ClientBadge,
@@ -35,8 +35,14 @@ import {
 } from './server.js'
 
 describe('@santi020k/lumen-react/server', () => {
-  test('renders content roles and surface density without forwarding presentation props', () => {
-    const html = renderToStaticMarkup(createElement(Stack, { gap: 'section' }, createElement(Grid, { gap: 'related' }, createElement(Card, { density: 'compact' }, 'Details'))))
+  it('renders content roles and surface density without forwarding presentation props', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        Stack,
+        { gap: 'section' },
+        createElement(Grid, { gap: 'related' }, createElement(Card, { density: 'compact' }, 'Details'))
+      )
+    )
 
     expect(html).toContain('ui-stack--gap-section')
     expect(html).toContain('ui-grid--gap-related')
@@ -47,7 +53,7 @@ describe('@santi020k/lumen-react/server', () => {
     expect(renderToStaticMarkup(createElement(Stack))).toContain('ui-stack--gap-group')
     expect(renderToStaticMarkup(createElement(Grid))).toContain('ui-grid--gap-group')
   })
-  test('shares implementations with the full client catalog', () => {
+  it('shares implementations with the full client catalog', () => {
     expect(Badge).toBe(ClientBadge)
     expect(Card).toBe(ClientCard)
     expect(Grid).toBe(ClientGrid)
@@ -56,7 +62,7 @@ describe('@santi020k/lumen-react/server', () => {
     expect(Stack).toBe(ClientStack)
   })
 
-  test('renders the stateless server-safe primitive set', () => {
+  it('renders the stateless server-safe primitive set', () => {
     const html = renderToStaticMarkup(
       createElement(
         'section',

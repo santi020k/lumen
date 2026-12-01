@@ -38,9 +38,12 @@ const {
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)
 const authoredLabel = resolveLumenOptionalText(label)
 const groupLabel = authoredLabel ?? 'Install command'
-const resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? (authoredLabel === undefined ? 'Copy install command' : `Copy ${authoredLabel}`)
+const resolvedCopyLabel =
+  resolveLumenOptionalText(copyLabel) ??
+  (authoredLabel === undefined ? 'Copy install command' : `Copy ${authoredLabel}`)
 const resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Command copied to clipboard'
-const resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy the command. Select and copy it manually.'
+const resolvedErrorLabel =
+  resolveLumenOptionalText(errorLabel) ?? 'Could not copy the command. Select and copy it manually.'
 const showCopy = resolveLumenOptionalText(command) !== undefined
 ---
 

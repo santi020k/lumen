@@ -26,10 +26,7 @@ import {
   type ViewStyle
 } from 'react-native'
 
-import {
-  type LumenMenuPosition,
-  resolveLumenMenuPosition
-} from './overlay-recipes.js'
+import { type LumenMenuPosition, resolveLumenMenuPosition } from './overlay-recipes.js'
 import { LumenButton } from './primitives.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
@@ -41,7 +38,7 @@ export interface LumenSafeAreaInsets {
   top?: number
 }
 
-const safeInset = (value: number | undefined): number => Number.isFinite(value) ? Math.max(0, value ?? 0) : 0
+const safeInset = (value: number | undefined): number => (Number.isFinite(value) ? Math.max(0, value ?? 0) : 0)
 const emptySafeAreaInsets: LumenSafeAreaInsets = Object.freeze({})
 
 const useOverlayReducedMotion = (visible: boolean): boolean => {
@@ -59,11 +56,15 @@ const useOverlayReducedMotion = (visible: boolean): boolean => {
       setReduced(value)
     })
 
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => {
-      if (active && !changed) setReduced(value)
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => {
+        if (active && !changed) setReduced(value)
 
-      return undefined
-    }).catch(() => { /* Keep the conservative no-animation fallback. */ })
+        return value
+      })
+      .catch(() => {
+        /* Keep the conservative no-animation fallback. */
+      })
 
     return () => {
       active = false
@@ -108,12 +109,7 @@ export const LumenAlertDialog = ({
   const reducedMotion = useOverlayReducedMotion(visible)
 
   return (
-    <Modal
-      animationType={reducedMotion ? 'none' : 'fade'}
-      onRequestClose={onDismiss}
-      transparent
-      visible={visible}
-    >
+    <Modal animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onDismiss} transparent visible={visible}>
       <View
         accessibilityViewIsModal
         style={{
@@ -154,13 +150,9 @@ export const LumenAlertDialog = ({
             >
               {title}
             </Text>
-            {description ?
-              (
-                <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.sm }}>
-                  {description}
-                </Text>
-              ) :
-              null}
+            {description ? (
+              <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.sm }}>{description}</Text>
+            ) : null}
           </View>
           <View
             style={{
@@ -214,7 +206,11 @@ export interface LumenSheetProps {
   visible: boolean
 }
 
-const getSheetContainerStyle = (centered: boolean, spacing: number, insets: LumenSheetProps['safeAreaInsets'] = {}): ViewStyle => {
+const getSheetContainerStyle = (
+  centered: boolean,
+  spacing: number,
+  insets: LumenSheetProps['safeAreaInsets'] = {}
+): ViewStyle => {
   const margin = centered ? spacing : 0
 
   return {
@@ -239,20 +235,27 @@ const SheetHeading = ({ title, description, titleRef }: SheetHeadingProps) => {
 
   return (
     <View style={{ gap: theme.spacing.sm, flexShrink: 0 }}>
-      {title ?
-        (
-          <Text ref={titleRef} accessibilityRole="header" accessible style={{ color: theme.colors.ink, fontSize: theme.fontSizes.lg, fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'] }}>
-            {title}
-          </Text>
-        ) :
-        null}
+      {title ? (
+        <Text
+          ref={titleRef}
+          accessibilityRole="header"
+          accessible
+          style={{
+            color: theme.colors.ink,
+            fontSize: theme.fontSizes.lg,
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          }}
+        >
+          {title}
+        </Text>
+      ) : null}
       {description ? <Text style={{ color: theme.colors.inkSoft }}>{description}</Text> : null}
     </View>
   )
 }
 
-const SheetBody = ({ children, scrollable }: Pick<LumenSheetProps, 'children' | 'scrollable'>) => scrollable ?
-  (
+const SheetBody = ({ children, scrollable }: Pick<LumenSheetProps, 'children' | 'scrollable'>) =>
+  scrollable ? (
     <ScrollView
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       keyboardShouldPersistTaps="handled"
@@ -260,10 +263,19 @@ const SheetBody = ({ children, scrollable }: Pick<LumenSheetProps, 'children' | 
     >
       {children}
     </ScrollView>
-  ) :
-  children
+  ) : (
+    children
+  )
 
-const SheetPanel = ({ actions, children, centered, safeAreaInsets, scrollAll, ...heading }: Pick<LumenSheetProps, 'actions' | 'children'> & SheetHeadingProps & { centered: boolean, safeAreaInsets: LumenSheetProps['safeAreaInsets'], scrollAll: boolean }) => {
+const SheetPanel = ({
+  actions,
+  children,
+  centered,
+  safeAreaInsets,
+  scrollAll,
+  ...heading
+}: Pick<LumenSheetProps, 'actions' | 'children'> &
+  SheetHeadingProps & { centered: boolean; safeAreaInsets: LumenSheetProps['safeAreaInsets']; scrollAll: boolean }) => {
   const theme = useLumenTheme()
   const bottomRadius = centered ? theme.radii.lg : 0
 
@@ -372,7 +384,14 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
   const reducedMotion = useOverlayReducedMotion(props.visible)
   const { actions, children, initialFocusRef, onDismiss, returnFocusRef, safeAreaInsets, visible, ...options } = props
   const onShow = useOverlayFocus(visible, initialFocusRef, returnFocusRef)
-  const { avoidKeyboard = false, dismissible = true, keyboardVerticalOffset = 0, presentation = 'sheet', scrollable = true, ...heading } = options
+  const {
+    avoidKeyboard = false,
+    dismissible = true,
+    keyboardVerticalOffset = 0,
+    presentation = 'sheet',
+    scrollable = true,
+    ...heading
+  } = options
   const { centered, scrollAll } = resolveSheetLayout(window, presentation, scrollable)
 
   const dismiss = () => {
@@ -422,10 +441,11 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
 /** A controlled sheet with optional keyboard avoidance and an independently scrolling body. */
 export const LumenSheet = (props: LumenSheetProps): ReactElement => <SheetModal {...props} />
 
-export interface LumenAdaptiveModalProps extends Omit<
-  LumenSheetProps,
-  'accessibilityLabel' | 'actions' | 'avoidKeyboard' | 'dismissible' | 'presentation' | 'title'
-> {
+export interface LumenAdaptiveModalProps
+  extends Omit<
+    LumenSheetProps,
+    'accessibilityLabel' | 'actions' | 'avoidKeyboard' | 'dismissible' | 'presentation' | 'title'
+  > {
   /** Defaults to true so editable content stays above the software keyboard. */
   avoidKeyboard?: boolean
   cancelLabel?: string
@@ -450,7 +470,12 @@ const AdaptiveModalActions = ({
   dismissible,
   onConfirm,
   onDismiss
-}: Required<Pick<LumenAdaptiveModalProps, 'cancelLabel' | 'confirmDisabled' | 'confirmLoading' | 'destructive' | 'dismissible' | 'onDismiss'>> & {
+}: Required<
+  Pick<
+    LumenAdaptiveModalProps,
+    'cancelLabel' | 'confirmDisabled' | 'confirmLoading' | 'destructive' | 'dismissible' | 'onDismiss'
+  >
+> & {
   confirmLabel: string | undefined
   onConfirm: (() => void) | undefined
 }): ReactElement => {
@@ -461,18 +486,16 @@ const AdaptiveModalActions = ({
       <LumenButton disabled={!dismissible} intent="quiet" onPress={onDismiss}>
         {cancelLabel}
       </LumenButton>
-      {confirmLabel && onConfirm ?
-        (
-          <LumenButton
-            disabled={confirmDisabled}
-            intent={destructive ? 'danger' : 'primary'}
-            loading={confirmLoading}
-            onPress={onConfirm}
-          >
-            {confirmLabel}
-          </LumenButton>
-        ) :
-        null}
+      {confirmLabel && onConfirm ? (
+        <LumenButton
+          disabled={confirmDisabled}
+          intent={destructive ? 'danger' : 'primary'}
+          loading={confirmLoading}
+          onPress={onConfirm}
+        >
+          {confirmLabel}
+        </LumenButton>
+      ) : null}
     </View>
   )
 }
@@ -505,7 +528,7 @@ export const LumenAdaptiveModal = ({
     <SheetModal
       {...props}
       accessibilityLabel={props.title}
-      actions={(
+      actions={
         <AdaptiveModalActions
           cancelLabel={cancelLabel}
           confirmDisabled={confirmDisabled}
@@ -516,7 +539,7 @@ export const LumenAdaptiveModal = ({
           onConfirm={onConfirm}
           onDismiss={dismiss}
         />
-      )}
+      }
       avoidKeyboard={avoidKeyboard}
       dismissible={canDismiss}
       initialFocusRef={initialFocusRef ?? titleRef}
@@ -565,21 +588,23 @@ export const LumenMenu = ({
 
   const open = (): void => {
     triggerRef.current?.measureInWindow((x, y, width, height) => {
-      setPosition(resolveLumenMenuPosition({
-        anchorHeight: height,
-        anchorWidth: width,
-        anchorX: x,
-        anchorY: y,
-        bottomInset: safeInset(safeAreaInsets.bottom),
-        itemCount: items.length,
-        leftInset: safeInset(safeAreaInsets.left),
-        margin: theme.spacing.lg,
-        menuWidth,
-        rightInset: safeInset(safeAreaInsets.right),
-        topInset: safeInset(safeAreaInsets.top),
-        windowHeight,
-        windowWidth
-      }))
+      setPosition(
+        resolveLumenMenuPosition({
+          anchorHeight: height,
+          anchorWidth: width,
+          anchorX: x,
+          anchorY: y,
+          bottomInset: safeInset(safeAreaInsets.bottom),
+          itemCount: items.length,
+          leftInset: safeInset(safeAreaInsets.left),
+          margin: theme.spacing.lg,
+          menuWidth,
+          rightInset: safeInset(safeAreaInsets.right),
+          topInset: safeInset(safeAreaInsets.top),
+          windowHeight,
+          windowWidth
+        })
+      )
 
       setVisible(true)
     })
@@ -681,14 +706,12 @@ export const LumenShareButton = ({
   onShared,
   options
 }: LumenShareButtonProps): ReactElement => {
+  // Calling share() runs Share.share synchronously within the press, which keeps the browser's transient user
+  // activation for navigator.share on react-native-web. Synchronous validation errors become rejections.
   const share = async (): Promise<void> => {
-    try {
-      const result = await Share.share(content, options)
+    const result = await Share.share(content, options)
 
-      if (result.action === Share.sharedAction) onShared?.()
-    } catch (error) {
-      onError?.(error)
-    }
+    if (result.action === Share.sharedAction) onShared?.()
   }
 
   return (
@@ -696,7 +719,9 @@ export const LumenShareButton = ({
       disabled={disabled}
       intent="secondary"
       onPress={() => {
-        void share()
+        share().catch((error: unknown) => {
+          onError?.(error)
+        })
       }}
     >
       {label}

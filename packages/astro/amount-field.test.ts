@@ -8,7 +8,8 @@ test('reinitialization rebinds adopted amount resets without duplicate edits or 
   const frame = document.createElement('iframe')
   const form = document.createElement('form')
 
-  form.innerHTML = '<span data-ui-amount-field default-value="1"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
+  form.innerHTML =
+    '<span data-ui-amount-field default-value="1"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
 
   document.body.append(form, frame)
 
@@ -42,9 +43,13 @@ test('reinitialization rebinds adopted amount resets without duplicate edits or 
 
     expect(changed).toHaveBeenCalledTimes(1)
 
-    form.addEventListener('reset', event => {
-      event.preventDefault()
-    }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
 
     form.reset()
 
@@ -123,7 +128,7 @@ test('AmountField rejects invalid bounds at render time with a clear message', (
   }).toThrow(RangeError)
 
   expect(() => {
-    assertLumenAmountFieldBounds({ max: '9'.repeat(10_000) + 'x' })
+    assertLumenAmountFieldBounds({ max: `${'9'.repeat(10_000)}x` })
   }).toThrow(/invalid max "9{64}…"/u)
 })
 
@@ -169,7 +174,9 @@ test('reports invalid bounds without reportError and keeps enhancing later field
       const [detail] = runtimeErrors
 
       expect(runtimeErrors).toHaveLength(1)
-      expect(typeof detail === 'object' && detail !== null && 'error' in detail && detail.error instanceof RangeError).toBe(true)
+      expect(
+        typeof detail === 'object' && detail !== null && 'error' in detail && detail.error instanceof RangeError
+      ).toBe(true)
       expect(() => vi.runAllTimers()).toThrow(RangeError)
     })
 

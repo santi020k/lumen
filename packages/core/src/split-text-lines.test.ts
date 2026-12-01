@@ -49,8 +49,10 @@ const mount = (tops: number[], offset = 0): HTMLElement => {
   return root
 }
 
-const indices = (root: HTMLElement): string[] => [...root.querySelectorAll<HTMLElement>('.ui-split-text__item')]
-  .map(item => item.style.getPropertyValue('--ui-split-index'))
+const indices = (root: HTMLElement): string[] =>
+  [...root.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item =>
+    item.style.getPropertyValue('--ui-split-index')
+  )
 
 test('gives every word on a rendered line the same index, continuing from the offset', () => {
   const root = mount([0, 0, 0, 24, 24, 49], 3)
@@ -137,11 +139,14 @@ test('observes the wrapping boxes because inline roots never report resizes', ()
 
   const observed: Element[] = []
 
-  vi.stubGlobal('ResizeObserver', class extends MockResizeObserver {
-    override observe = vi.fn<(target: Element) => void>(target => {
-      observed.push(target)
-    })
-  })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class extends MockResizeObserver {
+      override observe = vi.fn<(target: Element) => void>(target => {
+        observed.push(target)
+      })
+    }
+  )
 
   bindLumenSplitTextLines(root)
 

@@ -11,16 +11,21 @@ type Adapter = 'astro' | 'react' | 'elements'
 
 const imageRadii = ['none', 'sm', 'md', 'lg', 'full'] as const
 
-const radiusImages = (id: string) => imageRadii.map(radius => renderToStaticMarkup(
-  createElement(ReactImage, {
-    alt: `Image with ${radius} corners`,
-height: 50,
-width: 80,
-    id: `${id}-radius-${radius}`,
-radius,
-src: '/comparison-before.svg'
-  })
-)).join('')
+const radiusImages = (id: string) =>
+  imageRadii
+    .map(radius =>
+      renderToStaticMarkup(
+        createElement(ReactImage, {
+          alt: `Image with ${radius} corners`,
+          height: 50,
+          width: 80,
+          id: `${id}-radius-${radius}`,
+          radius,
+          src: '/comparison-before.svg'
+        })
+      )
+    )
+    .join('')
 
 // Static authored HTML represents already-rendered CMS content; Prose does not parse or sanitize it.
 const content = (adapter: Adapter) => `
@@ -41,12 +46,15 @@ const content = (adapter: Adapter) => `
 ${radiusImages(adapter)}
 ${renderToStaticMarkup(createElement(ReactCode, { code: 'const readable = true', id: `${adapter}-code`, label: 'Owned code caption', language: 'ts', variant: 'block' }))}`
 
-const reactMarkup = renderToStaticMarkup(createElement(ReactProse, {
-  appearance: 'editorial',
-className: 'reading-prose',
-id: 'react-prose',
-  dangerouslySetInnerHTML: { __html: content('react') }
-}))
+const reactMarkup = renderToStaticMarkup(
+  createElement(ReactProse, {
+    appearance: 'editorial',
+    className: 'reading-prose',
+    id: 'react-prose',
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: this fixture renders static authored HTML to match Astro set:html.
+    dangerouslySetInnerHTML: { __html: content('react') }
+  })
+)
 ---
 
 <!doctype html>

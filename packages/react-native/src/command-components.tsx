@@ -1,7 +1,14 @@
 import type { ReactElement } from 'react'
 import { ScrollView, type TextInputKeyPressEvent, View, type ViewProps } from 'react-native'
 
-import { type LumenCommandGroup, lumenCommandGroups, type LumenCommandItem, type LumenCommandNavigation, moveLumenCommandActive, resolveLumenCommandActive } from './command-recipes.js'
+import {
+  type LumenCommandGroup,
+  type LumenCommandItem,
+  type LumenCommandNavigation,
+  lumenCommandGroups,
+  moveLumenCommandActive,
+  resolveLumenCommandActive
+} from './command-recipes.js'
 import { LumenButton, LumenText, LumenTextField } from './primitives.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -131,90 +138,93 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
       >
         <LumenText>{props.closeLabel}</LumenText>
       </LumenButton>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <View style={{ gap: theme.spacing.sm }}>
-            <LumenTextField
-              value={props.query}
-              accessibilityLabel={props.searchLabel}
-              placeholder={props.searchLabel}
-              autoFocus={props.autoFocus && !locked}
-              editable={!locked}
-              returnKeyType="go"
-              autoCorrect={false}
-              autoCapitalize="none"
-              onKeyPress={keyPress}
-              onSubmitEditing={() => {
-                select(props.activeId)
-              }}
-              onChangeText={query => {
-                if (!locked) props.onQueryChange(query)
-              }}
-            />
-            <LumenText accessibilityLiveRegion="polite">{props.formatCount(count)}</LumenText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-              {(['previous', 'next'] as const).map(direction => (
-                <LumenButton
-                  key={direction}
-                  intent="secondary"
-                  accessibilityLabel={direction === 'previous' ? props.previousLabel : props.nextLabel}
-                  disabled={locked ||
-                    moveLumenCommandActive(props.groups, props.query, props.activeId, direction) === null}
-                  onPress={() => {
-                    navigate(direction)
-                  }}
-                >
-                  <LumenText>{direction === 'previous' ? props.previousLabel : props.nextLabel}</LumenText>
-                </LumenButton>
-              ))}
-            </View>
-            <LumenText accessibilityLiveRegion="polite">{active ? props.formatActive(active) : props.noActiveLabel}</LumenText>
-            {count === 0 && <LumenText>{props.emptyLabel}</LumenText>}
-            <ScrollView style={{ maxHeight: 240 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-              {groups?.map(group => (
-                <View key={group.id} style={{ gap: theme.spacing.xs, marginBottom: theme.spacing.sm }}>
-                  <LumenText accessibilityRole="header">{group.label || group.id}</LumenText>
-                  {group.items.map(item => (
-                    <LumenButton
-                      key={item.id}
-                      intent="quiet"
-                      accessibilityLabel={[item.label || item.id, item.detail, item.shortcut].filter(Boolean).join(', ')}
-                      accessibilityState={{ selected: item.id === active?.id }}
-                      disabled={locked || item.disabled === true}
-                      style={{
-                        minWidth: 44,
-                        minHeight: 44,
-                        backgroundColor: item.id === active?.id ? theme.colors.brandSoft : theme.colors.surface
-                      }}
-                      onFocus={() => {
-                        if (!locked && !item.disabled) props.onActiveIdChange(item.id)
-                      }}
-                      onPress={() => {
-                        select(item.id)
-                      }}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <LumenText>{item.label || item.id}</LumenText>
-                        {item.detail && <LumenText>{item.detail}</LumenText>}
-                        {item.shortcut && <LumenText>{item.shortcut}</LumenText>}
-                      </View>
-                    </LumenButton>
-                  ))}
-                </View>
-              ))}
-            </ScrollView>
-            <LumenButton
-              accessibilityLabel={props.selectLabel}
-              disabled={locked || !active}
-              onPress={() => {
-                select(props.activeId)
-              }}
-            >
-              <LumenText>{props.selectLabel}</LumenText>
-            </LumenButton>
+      {status === null ? (
+        <View style={{ gap: theme.spacing.sm }}>
+          <LumenTextField
+            value={props.query}
+            accessibilityLabel={props.searchLabel}
+            placeholder={props.searchLabel}
+            autoFocus={props.autoFocus && !locked}
+            editable={!locked}
+            returnKeyType="go"
+            autoCorrect={false}
+            autoCapitalize="none"
+            onKeyPress={keyPress}
+            onSubmitEditing={() => {
+              select(props.activeId)
+            }}
+            onChangeText={query => {
+              if (!locked) props.onQueryChange(query)
+            }}
+          />
+          <LumenText accessibilityLiveRegion="polite">{props.formatCount(count)}</LumenText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+            {(['previous', 'next'] as const).map(direction => (
+              <LumenButton
+                key={direction}
+                intent="secondary"
+                accessibilityLabel={direction === 'previous' ? props.previousLabel : props.nextLabel}
+                disabled={
+                  locked || moveLumenCommandActive(props.groups, props.query, props.activeId, direction) === null
+                }
+                onPress={() => {
+                  navigate(direction)
+                }}
+              >
+                <LumenText>{direction === 'previous' ? props.previousLabel : props.nextLabel}</LumenText>
+              </LumenButton>
+            ))}
           </View>
-        )}
+          <LumenText accessibilityLiveRegion="polite">
+            {active ? props.formatActive(active) : props.noActiveLabel}
+          </LumenText>
+          {count === 0 && <LumenText>{props.emptyLabel}</LumenText>}
+          <ScrollView style={{ maxHeight: 240 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+            {groups?.map(group => (
+              <View key={group.id} style={{ gap: theme.spacing.xs, marginBottom: theme.spacing.sm }}>
+                <LumenText accessibilityRole="header">{group.label || group.id}</LumenText>
+                {group.items.map(item => (
+                  <LumenButton
+                    key={item.id}
+                    intent="quiet"
+                    accessibilityLabel={[item.label || item.id, item.detail, item.shortcut].filter(Boolean).join(', ')}
+                    accessibilityState={{ selected: item.id === active?.id }}
+                    disabled={locked || item.disabled === true}
+                    style={{
+                      minWidth: 44,
+                      minHeight: 44,
+                      backgroundColor: item.id === active?.id ? theme.colors.brandSoft : theme.colors.surface
+                    }}
+                    onFocus={() => {
+                      if (!locked && !item.disabled) props.onActiveIdChange(item.id)
+                    }}
+                    onPress={() => {
+                      select(item.id)
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <LumenText>{item.label || item.id}</LumenText>
+                      {item.detail && <LumenText>{item.detail}</LumenText>}
+                      {item.shortcut && <LumenText>{item.shortcut}</LumenText>}
+                    </View>
+                  </LumenButton>
+                ))}
+              </View>
+            ))}
+          </ScrollView>
+          <LumenButton
+            accessibilityLabel={props.selectLabel}
+            disabled={locked || !active}
+            onPress={() => {
+              select(props.activeId)
+            }}
+          >
+            <LumenText>{props.selectLabel}</LumenText>
+          </LumenButton>
+        </View>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

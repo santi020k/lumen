@@ -47,15 +47,25 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
 
         const fits = await installer.evaluate(element => {
           const bounds = element.getBoundingClientRect()
-          const content = element.querySelectorAll('[role="tab"], [role="tabpanel"]:not([hidden]) pre, [role="tabpanel"]:not([hidden]) button')
+          const content = element.querySelectorAll(
+            '[role="tab"], [role="tabpanel"]:not([hidden]) pre, [role="tabpanel"]:not([hidden]) button'
+          )
 
-          return bounds.left >= 0 && bounds.right <= window.innerWidth && [...content].every(child => {
-            const rect = child.getBoundingClientRect()
+          return (
+            bounds.left >= 0 &&
+            bounds.right <= window.innerWidth &&
+            [...content].every(child => {
+              const rect = child.getBoundingClientRect()
 
-            return rect.left >= bounds.left && rect.right <= bounds.right
-              && rect.top >= bounds.top && rect.bottom <= bounds.bottom
-              && child.scrollWidth <= child.clientWidth + 1
-          })
+              return (
+                rect.left >= bounds.left &&
+                rect.right <= bounds.right &&
+                rect.top >= bounds.top &&
+                rect.bottom <= bounds.bottom &&
+                child.scrollWidth <= child.clientWidth + 1
+              )
+            })
+          )
         })
 
         expect(fits, `${framework} command and Copied feedback fit at ${width}px`).toBe(true)

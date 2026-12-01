@@ -52,11 +52,7 @@ try {
 
   await writeFile(
     join(consumerDirectory, 'package.json'),
-    `${JSON.stringify(
-      { name: 'lumen-react-native-consumer-smoke', private: true, type: 'module' },
-      null,
-      2
-    )}\n`
+    `${JSON.stringify({ name: 'lumen-react-native-consumer-smoke', private: true, type: 'module' }, null, 2)}\n`
   )
 
   run(
@@ -77,22 +73,13 @@ try {
     consumerDirectory
   )
 
-  const installedPackageDirectory = join(
-    consumerDirectory,
-    'node_modules',
-    '@santi020k',
-    'lumen-react-native'
-  )
+  const installedPackageDirectory = join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-react-native')
 
   const installedCoreDirectory = join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-core')
 
-  const installedManifest = JSON.parse(
-    await readFile(join(installedPackageDirectory, 'package.json'), 'utf8')
-  )
+  const installedManifest = JSON.parse(await readFile(join(installedPackageDirectory, 'package.json'), 'utf8'))
 
-  const installedCoreManifest = JSON.parse(
-    await readFile(join(installedCoreDirectory, 'package.json'), 'utf8')
-  )
+  const installedCoreManifest = JSON.parse(await readFile(join(installedCoreDirectory, 'package.json'), 'utf8'))
 
   assert.equal(installedManifest.version, sourceManifest.version)
 
@@ -102,10 +89,7 @@ try {
 
   assert.deepEqual(installedManifest.peerDependenciesMeta, sourceManifest.peerDependenciesMeta)
 
-  assert.equal(
-    installedManifest.exports['./datetime'].import,
-    './dist/datetime.js'
-  )
+  assert.equal(installedManifest.exports['./datetime'].import, './dist/datetime.js')
 
   await Promise.all([
     access(join(installedPackageDirectory, 'dist', 'datetime.d.ts')),
@@ -239,11 +223,7 @@ export function PackedConsumer(): ReactElement {
 `
   )
 
-  run(
-    process.execPath,
-    [join(consumerDirectory, 'node_modules', 'typescript', 'bin', 'tsc')],
-    consumerDirectory
-  )
+  run(process.execPath, [join(consumerDirectory, 'node_modules', 'typescript', 'bin', 'tsc')], consumerDirectory)
 
   process.stdout.write(
     `Packed @santi020k/lumen-react-native@${sourceManifest.version} passed clean install, peer, ` +

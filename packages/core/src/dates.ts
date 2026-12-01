@@ -11,23 +11,30 @@ export const parseLumenDate = (value: unknown): Date | null => {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null
 }
 
-export const isLumenDateBoundsValid = (min?: string, max?: string): boolean => (
+export const isLumenDateBoundsValid = (min?: string, max?: string): boolean =>
   (min === undefined || parseLumenDate(min) !== null) &&
   (max === undefined || parseLumenDate(max) !== null) &&
   !(min && max && min > max)
-)
 
-const isDateRangeRecord = (range: unknown): range is { start: string, end: string } => (
-  typeof range === 'object' && range !== null && 'start' in range && 'end' in range &&
-  typeof range.start === 'string' && typeof range.end === 'string'
-)
+const isDateRangeRecord = (range: unknown): range is { start: string; end: string } =>
+  typeof range === 'object' &&
+  range !== null &&
+  'start' in range &&
+  'end' in range &&
+  typeof range.start === 'string' &&
+  typeof range.end === 'string'
 
 export const isLumenDateRangeValid = (range: unknown, min?: string, max?: string): boolean => {
   if (!isDateRangeRecord(range)) return false
 
-  return parseLumenDate(range.start) !== null && parseLumenDate(range.end) !== null &&
-    isLumenDateBoundsValid(min, max) && range.start <= range.end &&
-    !(min && range.start < min) && !(max && range.end > max)
+  return (
+    parseLumenDate(range.start) !== null &&
+    parseLumenDate(range.end) !== null &&
+    isLumenDateBoundsValid(min, max) &&
+    range.start <= range.end &&
+    !(min && range.start < min) &&
+    !(max && range.end > max)
+  )
 }
 
 export interface LumenDateLabels {
@@ -38,17 +45,40 @@ export interface LumenDateLabels {
 }
 
 const dateLabels: Record<LumenLocale, Readonly<LumenDateLabels>> = {
-  en: { previousMonth: 'Previous month', nextMonth: 'Next month', chooseDate: 'Choose date', invalidRange: 'Select a valid date range.' },
-  es: { previousMonth: 'Mes anterior', nextMonth: 'Mes siguiente', chooseDate: 'Elegir fecha', invalidRange: 'Selecciona un intervalo de fechas válido.' },
-  fr: { previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', chooseDate: 'Choisir une date', invalidRange: 'Sélectionnez une plage de dates valide.' },
-  pt: { previousMonth: 'Mês anterior', nextMonth: 'Próximo mês', chooseDate: 'Escolher data', invalidRange: 'Selecione um intervalo de datas válido.' },
-  ar: { previousMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', chooseDate: 'اختيار تاريخ', invalidRange: 'اختر نطاق تواريخ صالحًا.' }
+  en: {
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    chooseDate: 'Choose date',
+    invalidRange: 'Select a valid date range.'
+  },
+  es: {
+    previousMonth: 'Mes anterior',
+    nextMonth: 'Mes siguiente',
+    chooseDate: 'Elegir fecha',
+    invalidRange: 'Selecciona un intervalo de fechas válido.'
+  },
+  fr: {
+    previousMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant',
+    chooseDate: 'Choisir une date',
+    invalidRange: 'Sélectionnez une plage de dates valide.'
+  },
+  pt: {
+    previousMonth: 'Mês anterior',
+    nextMonth: 'Próximo mês',
+    chooseDate: 'Escolher data',
+    invalidRange: 'Selecione um intervalo de datas válido.'
+  },
+  ar: {
+    previousMonth: 'الشهر السابق',
+    nextMonth: 'الشهر التالي',
+    chooseDate: 'اختيار تاريخ',
+    invalidRange: 'اختر نطاق تواريخ صالحًا.'
+  }
 }
 
 /** Regional tags use their language pack; callers retain ownership of product-specific copy. */
-export const resolveLumenDateLabels = (
-  locale?: string, overrides: Partial<LumenDateLabels> = {}
-): LumenDateLabels => {
+export const resolveLumenDateLabels = (locale?: string, overrides: Partial<LumenDateLabels> = {}): LumenDateLabels => {
   const language = new Intl.Locale(resolveLumenLocale(locale)).language
   const matched = lumenLocales.find(candidate => candidate === language) ?? 'en'
   const labels = { ...dateLabels[matched] }

@@ -3,31 +3,23 @@ import { resolve } from 'node:path'
 
 import { auditLumenTheme } from '@santi020k/lumen-core'
 
-import { parseCliOptions, type ParsedCliOptions, resolveAuditRenderedCwd } from './cli-options.js'
-import {
-  consumerRolloutSucceeded,
-  formatConsumerRollout,
-  runConsumerRollout
-} from './consumer-rollout.js'
+import { type ParsedCliOptions, parseCliOptions, resolveAuditRenderedCwd } from './cli-options.js'
+import { consumerRolloutSucceeded, formatConsumerRollout, runConsumerRollout } from './consumer-rollout.js'
 import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
 import { createLumenConfig } from './create.js'
 import { createLumenProject, readLumenCreateConfig } from './create-project.js'
-import {
-  createLumenSetup,
-  formatLumenDiagnostics,
-  inspectLumenIntegration
-} from './integration-diagnostics.js'
+import { createLumenSetup, formatLumenDiagnostics, inspectLumenIntegration } from './integration-diagnostics.js'
 import { formatNativeAdoptionAudit, inspectNativeAdoption } from './native-audit.js'
 import {
   addLumenRegistryItem,
   getLumenRegistryEntries,
   getLumenRegistryItem,
-  loadLumenRegistry,
   type LumenAddTarget,
   type LumenRegistry,
-  lumenRegistry,
   type LumenRegistryComponentContract,
-  type LumenRegistryEntry
+  type LumenRegistryEntry,
+  loadLumenRegistry,
+  lumenRegistry
 } from './registry.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
 import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
@@ -53,11 +45,13 @@ const getFramework = (value: string | undefined): LumenAddTarget => {
   throw new Error('Missing or invalid framework. Use --framework astro, react, or elements.')
 }
 
-const formatList = (registry: LumenRegistry = lumenRegistry) => getLumenRegistryEntries(registry)
-  .map(item => `${item.name} (${item.type})`)
-  .join('\n')
+const formatList = (registry: LumenRegistry = lumenRegistry) =>
+  getLumenRegistryEntries(registry)
+    .map(item => `${item.name} (${item.type})`)
+    .join('\n')
 
-const getRegistryFilePath = (file: NonNullable<LumenRegistryEntry['files']>[number]): string => typeof file === 'string' ? file : file.path
+const getRegistryFilePath = (file: NonNullable<LumenRegistryEntry['files']>[number]): string =>
+  typeof file === 'string' ? file : file.path
 
 const getRegistryItemFiles = (item: LumenRegistryEntry): string | undefined => {
   if (!item.files?.length) return undefined
@@ -65,26 +59,27 @@ const getRegistryItemFiles = (item: LumenRegistryEntry): string | undefined => {
   return item.files.map(getRegistryFilePath).join(', ')
 }
 
-const getRegistryItemDescription = (item: LumenRegistryEntry): string | undefined => 'description' in item ? item.description : undefined
-const getRegistryItemCategory = (item: LumenRegistryEntry): string | undefined => 'category' in item ? `category: ${item.category}` : undefined
+const getRegistryItemDescription = (item: LumenRegistryEntry): string | undefined =>
+  'description' in item ? item.description : undefined
+const getRegistryItemCategory = (item: LumenRegistryEntry): string | undefined =>
+  'category' in item ? `category: ${item.category}` : undefined
 
-const getRegistryItemComponents = (item: LumenRegistryEntry): string | undefined => 'components' in item && Array.isArray(item.components) && item.components.length > 0 ?
-  `components: ${item.components.join(', ')}` :
-  undefined
+const getRegistryItemComponents = (item: LumenRegistryEntry): string | undefined =>
+  'components' in item && Array.isArray(item.components) && item.components.length > 0
+    ? `components: ${item.components.join(', ')}`
+    : undefined
 
-const getRegistryItemDependencies = (item: LumenRegistryEntry): string | undefined => 'dependencies' in item && item.dependencies.length > 0 ?
-  `dependencies: ${item.dependencies.join(', ')}` :
-  undefined
+const getRegistryItemDependencies = (item: LumenRegistryEntry): string | undefined =>
+  'dependencies' in item && item.dependencies.length > 0 ? `dependencies: ${item.dependencies.join(', ')}` : undefined
 
-const formatContractProp = (
-  prop: NonNullable<LumenRegistryComponentContract['props']>[number]
-): string => `${prop.name}: ${prop.type}${prop.required ? ' (required)' : ''}${prop.default ? ` = ${prop.default}` : ''}`
+const formatContractProp = (prop: NonNullable<LumenRegistryComponentContract['props']>[number]): string =>
+  `${prop.name}: ${prop.type}${prop.required ? ' (required)' : ''}${prop.default ? ` = ${prop.default}` : ''}`
 
 const formatContractList = (
   label: string,
   values: readonly string[] | undefined,
   separator: string
-): string | undefined => values?.length ? `${label}: ${values.join(separator)}` : undefined
+): string | undefined => (values?.length ? `${label}: ${values.join(separator)}` : undefined)
 
 const getRegistryItemContract = (item: LumenRegistryEntry): string[] => {
   if (item.type !== 'component') return []
@@ -111,8 +106,7 @@ const getRegistryItemContract = (item: LumenRegistryEntry): string[] => {
 }
 
 const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) => {
-  const item: LumenRegistryEntry | undefined =
-    getLumenRegistryItem(itemName, registry)
+  const item: LumenRegistryEntry | undefined = getLumenRegistryItem(itemName, registry)
 
   if (!item) {
     process.exitCode = 1
@@ -168,9 +162,11 @@ const getCssFiles = async (path: string): Promise<string[]> => {
 
   const entries = await readdir(path, { withFileTypes: true })
 
-  const nested = await Promise.all(entries
-    .filter(entry => entry.name !== 'node_modules' && !entry.name.startsWith('.'))
-    .map(entry => getCssFiles(resolve(path, entry.name))))
+  const nested = await Promise.all(
+    entries
+      .filter(entry => entry.name !== 'node_modules' && !entry.name.startsWith('.'))
+      .map(entry => getCssFiles(resolve(path, entry.name)))
+  )
 
   return nested.flat()
 }
@@ -190,9 +186,9 @@ const formatTokenAudit = async (inputPath: string): Promise<string> => {
 
   return [
     `Found ${findings.length} incompatible Lumen semantic token declaration${findings.length === 1 ? '' : 's'}:`,
-    ...findings.map(finding => (
-      `${finding.file}:${finding.line}:${finding.column} --${finding.token}: ${finding.value}`
-    )),
+    ...findings.map(
+      finding => `${finding.file}:${finding.line}:${finding.column} --${finding.token}: ${finding.value}`
+    ),
     '',
     'Lumen semantic colors must be HSL channels such as "220 13% 96%", not complete colors such as "#fff" or "hsl(...)".',
     'Rename legacy variables during incremental migration or convert their values to channels before importing Lumen.'
@@ -245,7 +241,6 @@ const help = [
   ''
 ].join('\n')
 
-// eslint-disable-next-line complexity -- Command dispatch keeps CLI exit behavior and output in one place.
 const run = async () => {
   if (command === 'audit-rendered') {
     const renderedCwd = resolveAuditRenderedCwd(args)
@@ -254,7 +249,7 @@ const run = async () => {
 
     process.exitCode = result.exitCode
 
-    process.stdout.write(result.output + '\n')
+    process.stdout.write(`${result.output}\n`)
 
     return
   }
@@ -283,13 +278,13 @@ const run = async () => {
 
   let output = help
 
-  const registry = registrySource ?
-    await loadLumenRegistry(registrySource, registryToken ? { token: registryToken } : {}) :
-    lumenRegistry
+  const registry = registrySource
+    ? await loadLumenRegistry(registrySource, registryToken ? { token: registryToken } : {})
+    : lumenRegistry
 
   switch (command) {
     case 'audit-consumer': {
-      const repository = cwd ?? (name ?? process.cwd())
+      const repository = cwd ?? name ?? process.cwd()
       const report = await inspectLumenConsumerUpgrade(repository, versionValue, manifestPath)
 
       output = json ? JSON.stringify(report, undefined, 2) : formatLumenConsumerUpgradeAudit(report)
@@ -302,12 +297,14 @@ const run = async () => {
 
       const value: unknown = JSON.parse(await readFile(resolve(cwd ?? process.cwd(), name), 'utf8'))
 
-      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length === 0) throw new Error('Theme audit requires a nonempty scope-to-palette object.')
+      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length === 0)
+        throw new Error('Theme audit requires a nonempty scope-to-palette object.')
 
       const palettes: [string, unknown][] = Object.entries(value)
 
       const scopes = palettes.map(([scope, palette]) => {
-        if (!palette || typeof palette !== 'object' || Array.isArray(palette)) throw new Error(`Invalid palette for ${scope}.`)
+        if (!palette || typeof palette !== 'object' || Array.isArray(palette))
+          throw new Error(`Invalid palette for ${scope}.`)
 
         const entries: [string, unknown][] = Object.entries(palette)
 
@@ -320,7 +317,14 @@ const run = async () => {
         return { scope, ...auditLumenTheme(tokens) }
       })
 
-      output = json ? JSON.stringify(scopes, undefined, 2) : scopes.map(scope => `${scope.scope}: ${scope.healthy ? 'passed' : 'needs review'}\n${scope.findings.map(item => `  [${item.rule}] ${item.message}`).join('\n')}`).join('\n')
+      output = json
+        ? JSON.stringify(scopes, undefined, 2)
+        : scopes
+            .map(
+              scope =>
+                `${scope.scope}: ${scope.healthy ? 'passed' : 'needs review'}\n${scope.findings.map(item => `  [${item.rule}] ${item.message}`).join('\n')}`
+            )
+            .join('\n')
 
       if (scopes.some(scope => !scope.healthy)) process.exitCode = 1
 
@@ -366,7 +370,8 @@ const run = async () => {
     }
 
     case 'create': {
-      if (options.force || options.conflict === 'merge') throw new Error('Lumen Create never overwrites files. Choose a new directory.')
+      if (options.force || options.conflict === 'merge')
+        throw new Error('Lumen Create never overwrites files. Choose a new directory.')
 
       const { configPath, choices } = options.create
       const fromFile = configPath ? await readLumenCreateConfig(configPath) : {}
@@ -374,14 +379,14 @@ const run = async () => {
       const result = await createLumenProject({ config, ...(cwd ? { cwd } : {}), dryRun })
       const summary = { ...result, plan: { ...result.plan, files: result.plan.files.map(file => file.path) } }
 
-      output = json ?
-        JSON.stringify(summary, null, 2) :
-        [
-          `${dryRun ? 'Preview' : 'Created'}: ${result.plan.kind} for ${config.framework}.`,
-          ...result.files.map(file => `${dryRun ? 'Would create' : 'Created'} ${file}`),
-          '',
-          ...result.plan.instructions
-        ].join('\n')
+      output = json
+        ? JSON.stringify(summary, null, 2)
+        : [
+            `${dryRun ? 'Preview' : 'Created'}: ${result.plan.kind} for ${config.framework}.`,
+            ...result.files.map(file => `${dryRun ? 'Would create' : 'Created'} ${file}`),
+            '',
+            ...result.plan.instructions
+          ].join('\n')
 
       break
     }
@@ -400,7 +405,9 @@ const run = async () => {
 
     case 'migrate': {
       if (name === 'v2' || name === 'v3' || name === 'v4') {
-        throw new Error(`lumen migrate ${name} was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${name} --dry-run`)
+        throw new Error(
+          `lumen migrate ${name} was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${name} --dry-run`
+        )
       }
 
       if (name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v5.')
@@ -408,7 +415,11 @@ const run = async () => {
       if (applyRollout && dryRun) throw new Error('Choose either --dry-run or --apply for lumen migrate.')
 
       const report = await migrateLumenVersion({
-        allowDirty, apply: applyRollout, ...(cwd ? { cwd } : {}), dependencies, version: name
+        allowDirty,
+        apply: applyRollout,
+        ...(cwd ? { cwd } : {}),
+        dependencies,
+        version: name
       })
 
       output = json ? JSON.stringify(report, undefined, 2) : formatLumenVersionMigration(report)

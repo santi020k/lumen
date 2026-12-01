@@ -4,7 +4,7 @@ name: Apple native checks
 on:
   pull_request:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -63,8 +63,8 @@ jobs:
         check: [swift, react-native, visual, framework-visual]
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
-      LUMEN_NATIVE_SETUP_READY: '1'
-      LUMEN_PLAYWRIGHT_READY: '1'
+      LUMEN_NATIVE_SETUP_READY: "1"
+      LUMEN_PLAYWRIGHT_READY: "1"
     steps:
       - name: Require a valid Apple scope
         env:

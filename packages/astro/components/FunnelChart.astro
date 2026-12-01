@@ -4,7 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/funnel-chart.css'
 
-import { createLumenFunnelGeometry, getLumenChartToneClassName, type LumenChartLabels, type LumenFunnelDatum, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenFunnelGeometry,
+  getLumenChartToneClassName,
+  type LumenChartLabels,
+  type LumenFunnelDatum,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import Chart from './Chart.astro'
 
@@ -21,12 +27,24 @@ interface Props extends HTMLAttributes<'figure'> {
   showTable?: boolean
 }
 
-const { data, formatValue = String, labels, showTable = true, summary, class: classProp, className, ...props } = Astro.props
+const {
+  data,
+  formatValue = String,
+  labels,
+  showTable = true,
+  summary,
+  class: classProp,
+  className,
+  ...props
+} = Astro.props
 const text = resolveLumenChartLabels(labels)
 const model = createLumenFunnelGeometry(data)
-const format = (value: number | null) => value === null ? text.notAvailable : formatValue(value)
+const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
 const fallback = model.valid ? text.empty : text.invalidData
-const factual = !model.valid || model.rows.length === 0 ? fallback : model.rows.map(row => `${row.label}: ${format(row.value)}`).join('. ')
+const factual =
+  !model.valid || model.rows.length === 0
+    ? fallback
+    : model.rows.map(row => `${row.label}: ${format(row.value)}`).join('. ')
 ---
 <Chart {...props} class:list={['ui-funnel-chart', classProp, className]} summary={summary ?? factual}>
   {!model.valid || model.rows.length === 0 ?

@@ -5,11 +5,11 @@ import { defineLumenElements } from './index.js'
 
 const requireElement = <ElementType extends Element>(
   selector: string,
-  constructor: new () => ElementType
+  elementClass: new () => ElementType
 ): ElementType => {
   const element = document.querySelector(selector)
 
-  if (!(element instanceof constructor)) throw new Error(`Missing fixture element: ${selector}`)
+  if (!(element instanceof elementClass)) throw new Error(`Missing fixture element: ${selector}`)
 
   return element
 }
@@ -146,9 +146,13 @@ test.each(['disabled', 'aria-disabled', 'hidden', 'inert', 'prevented'])('ignore
   trigger.click()
 
   if (state === 'prevented') {
-    confirm.addEventListener('click', event => {
-      event.preventDefault()
-    }, { capture: true })
+    confirm.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true }
+    )
   } else {
     confirm.setAttribute(state, state === 'aria-disabled' ? 'true' : '')
   }

@@ -1,31 +1,40 @@
 import { matchesScope } from '../scope.js'
 
+const initMediaWorkspace = async (scope: ParentNode): Promise<void> => {
+  const { initMediaWorkspaceControllers } = await import('./media-workspace.js')
+
+  initMediaWorkspaceControllers(scope)
+}
+
+const initImageComparison = async (scope: ParentNode): Promise<void> => {
+  const { initImageComparisonControllers } = await import('./image-comparison.js')
+
+  initImageComparisonControllers(scope)
+}
+
+const initFileUpload = async (scope: ParentNode): Promise<void> => {
+  const { initFileUploadControllers } = await import('./file-upload.js')
+
+  initFileUploadControllers(scope)
+}
+
+const initWorldMap = async (scope: ParentNode): Promise<void> => {
+  const { initWorldMapControllers } = await import('./world-map.js')
+
+  initWorldMapControllers(scope)
+}
+
 export const initOptionalMediaControllers = async (scope: ParentNode): Promise<void> => {
   const pending: Promise<void>[] = []
 
-  if (matchesScope(scope, '[data-ui-media-thumbnail], [data-ui-media-viewport]')) pending.push(import('./media-workspace.js').then(module => {
-    module.initMediaWorkspaceControllers(scope)
+  if (matchesScope(scope, '[data-ui-media-thumbnail], [data-ui-media-viewport]'))
+    pending.push(initMediaWorkspace(scope))
 
-    return undefined
-  }))
+  if (matchesScope(scope, '[data-ui-image-comparison]')) pending.push(initImageComparison(scope))
 
-  if (matchesScope(scope, '[data-ui-image-comparison]')) pending.push(import('./image-comparison.js').then(module => {
-    module.initImageComparisonControllers(scope)
+  if (matchesScope(scope, '[data-ui-file-upload]')) pending.push(initFileUpload(scope))
 
-    return undefined
-  }))
-
-  if (matchesScope(scope, '[data-ui-file-upload]')) pending.push(import('./file-upload.js').then(module => {
-    module.initFileUploadControllers(scope)
-
-    return undefined
-  }))
-
-  if (matchesScope(scope, '[data-ui-world-map]')) pending.push(import('./world-map.js').then(module => {
-    module.initWorldMapControllers(scope)
-
-    return undefined
-  }))
+  if (matchesScope(scope, '[data-ui-world-map]')) pending.push(initWorldMap(scope))
 
   await Promise.all(pending)
 }

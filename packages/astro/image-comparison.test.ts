@@ -75,9 +75,13 @@ test('resets the current form after reassignment and adoption, preserving cancel
   expect(input.ariaValueText).toContain('50')
   input.value = '80'
   input.dispatchEvent(new Event('input', { bubbles: true }))
-  destination.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  destination.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   destination.reset()
   await vi.runAllTimersAsync()
   expect(frame.style.getPropertyValue('--ui-image-comparison-position')).toBe('80%')

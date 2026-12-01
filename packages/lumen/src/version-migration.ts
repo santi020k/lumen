@@ -3,7 +3,11 @@ import { resolve } from 'node:path'
 
 import { bundledV5ReleaseVersions, consumerPackageVersion } from './consumer-release-versions.js'
 import { formatConsumerRollout, inspectLumenConsumer } from './consumer-rollout.js'
-import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade, type LumenConsumerUpgradeAudit } from './consumer-upgrade-audit.js'
+import {
+  formatLumenConsumerUpgradeAudit,
+  inspectLumenConsumerUpgrade,
+  type LumenConsumerUpgradeAudit
+} from './consumer-upgrade-audit.js'
 import { discoverSourceFiles } from './source-parsing.js'
 import {
   applyLumenVersionMigrationDependencies,
@@ -40,7 +44,21 @@ export interface LumenVersionMigrationReport extends Omit<LumenVersionSourceMigr
   version: LumenMigrationVersion
 }
 
-const extensions = new Set(['.astro', '.htm', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.swift', '.kt', '.kts', '.gradle', '.css'])
+const extensions = new Set([
+  '.astro',
+  '.htm',
+  '.html',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.ts',
+  '.tsx',
+  '.swift',
+  '.kt',
+  '.kts',
+  '.gradle',
+  '.css'
+])
 
 /** V5 input is already v4: the v5 migration never rewrites source, so every file is returned unchanged. */
 export const migrateLumenVersionSource = (
@@ -50,7 +68,9 @@ export const migrateLumenVersionSource = (
 ): LumenVersionSourceMigration => ({ changes: [], manualReview: [], source })
 
 const createReport = async (
-  options: LumenVersionMigrationOptions, root: string, filesScanned: number
+  options: LumenVersionMigrationOptions,
+  root: string,
+  filesScanned: number
 ): Promise<LumenVersionMigrationReport> => {
   const packageVersions = await bundledV5ReleaseVersions()
 
@@ -122,11 +142,12 @@ export const migrateLumenVersion = async (
   return report
 }
 
-export const formatLumenVersionMigration = (report: LumenVersionMigrationReport): string => [
-  `Lumen ${report.version} migration ${report.applied ? 'apply' : 'dry run'}: ${report.root}`,
-  `Scanned ${report.filesScanned} source files.`,
-  ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
-  ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
-  'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The candidate contract does not establish publication availability.',
-  'Use --dependencies to inventory or upgrade npm packages to their individual bundled release-manifest versions through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.'
-].join('\n')
+export const formatLumenVersionMigration = (report: LumenVersionMigrationReport): string =>
+  [
+    `Lumen ${report.version} migration ${report.applied ? 'apply' : 'dry run'}: ${report.root}`,
+    `Scanned ${report.filesScanned} source files.`,
+    ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
+    ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
+    'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The candidate contract does not establish publication availability.',
+    'Use --dependencies to inventory or upgrade npm packages to their individual bundled release-manifest versions through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.'
+  ].join('\n')

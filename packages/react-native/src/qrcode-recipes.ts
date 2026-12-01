@@ -2,15 +2,18 @@ import { encode } from 'uqr'
 
 export type LumenQRCodeCorrection = 'L' | 'M' | 'Q' | 'H'
 export type LumenQRCodeResult =
-  | { status: 'ready', modules: readonly (readonly boolean[])[], dimension: number } |
-  { status: 'error', reason: 'empty' | 'capacity' | 'options' }
+  | { status: 'ready'; modules: readonly (readonly boolean[])[]; dimension: number }
+  | { status: 'error'; reason: 'empty' | 'capacity' | 'options' }
 
-const validQRCodeOptions = (correction: LumenQRCodeCorrection, quietZone: number): boolean => (
+const validQRCodeOptions = (correction: LumenQRCodeCorrection, quietZone: number): boolean =>
   Number.isInteger(quietZone) && quietZone >= 4 && quietZone <= 32 && ['L', 'M', 'Q', 'H'].includes(correction)
-)
 
 /** Offline UTF-8 QR encoding. Quiet zone is measured in modules, not pixels. */
-export const encodeLumenQRCode = (value: string, correction: LumenQRCodeCorrection = 'M', quietZone = 4): LumenQRCodeResult => {
+export const encodeLumenQRCode = (
+  value: string,
+  correction: LumenQRCodeCorrection = 'M',
+  quietZone = 4
+): LumenQRCodeResult => {
   if (!validQRCodeOptions(correction, quietZone)) return { status: 'error', reason: 'options' }
 
   if (typeof value !== 'string') return { status: 'error', reason: 'options' }
@@ -29,4 +32,5 @@ export const encodeLumenQRCode = (value: string, correction: LumenQRCodeCorrecti
   }
 }
 
-export const lumenQRCodePath = (modules: readonly (readonly boolean[])[]): string => modules.flatMap((row, y) => row.flatMap((dark, x) => dark ? [`M${x} ${y}h1v1h-1z`] : [])).join('')
+export const lumenQRCodePath = (modules: readonly (readonly boolean[])[]): string =>
+  modules.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x} ${y}h1v1h-1z`] : []))).join('')

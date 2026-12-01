@@ -1,8 +1,5 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   createLumenWorldMapSelectDetail,
@@ -23,29 +20,46 @@ import {
   type LumenWorldMapZoomLabels,
   lumenWorldMapZoomLabels
 } from '@santi020k/lumen-core/world-map-zoom'
+import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { Button } from './components.js'
 
-const ZoomControls = ({ enabled, labels }: { enabled: boolean, labels: LumenWorldMapZoomLabels }) => enabled && (
-  <div
-    data-slot="world-map-zoom-controls"
-    className="ui-world-map__zoom-controls"
-  >
-    <Button aria-label={labels.zoomOut} data-ui-world-map-zoom="out" disabled size="icon" variant="outline">−</Button>
-    <output aria-label={labels.level} aria-live="polite" data-ui-world-map-zoom-status>100%</output>
-    <Button aria-label={labels.zoomIn} data-ui-world-map-zoom="in" disabled size="icon" variant="outline">+</Button>
-    <Button data-ui-world-map-zoom="fit" disabled size="sm" variant="outline">{labels.fit}</Button>
-    <Button data-ui-world-map-zoom="reset" disabled size="sm" variant="outline">{labels.reset}</Button>
-  </div>
-)
+const ZoomControls = ({ enabled, labels }: { enabled: boolean; labels: LumenWorldMapZoomLabels }) =>
+  enabled && (
+    <div data-slot="world-map-zoom-controls" className="ui-world-map__zoom-controls">
+      <Button aria-label={labels.zoomOut} data-ui-world-map-zoom="out" disabled size="icon" variant="outline">
+        −
+      </Button>
+      <output aria-label={labels.level} aria-live="polite" data-ui-world-map-zoom-status>
+        100%
+      </output>
+      <Button aria-label={labels.zoomIn} data-ui-world-map-zoom="in" disabled size="icon" variant="outline">
+        +
+      </Button>
+      <Button data-ui-world-map-zoom="fit" disabled size="sm" variant="outline">
+        {labels.fit}
+      </Button>
+      <Button data-ui-world-map-zoom="reset" disabled size="sm" variant="outline">
+        {labels.reset}
+      </Button>
+    </div>
+  )
 
-const MapViewport = ({ children, label, zoomable }: { children: ReactNode, label: string, zoomable: boolean }) => (
-  <div aria-label={label} className="ui-world-map__viewport" data-ui-world-map-viewport role="region" tabIndex={zoomable ? 0 : undefined}>
+const MapViewport = ({ children, label, zoomable }: { children: ReactNode; label: string; zoomable: boolean }) => (
+  // biome-ignore lint/a11y/useSemanticElements: the viewport keeps the div element shared with the Astro world map markup.
+  <div
+    aria-label={label}
+    className="ui-world-map__viewport"
+    data-ui-world-map-viewport
+    role="region"
+    tabIndex={zoomable ? 0 : undefined}
+  >
     {children}
   </div>
 )
 
 const SelectionOutline = ({ country }: { country: LumenWorldMapCountryGeometry | undefined }) => (
+  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG paths are not focusable.
   <path aria-hidden="true" className="ui-world-map__selection" d={country?.path ?? ''} />
 )
 
@@ -63,9 +77,18 @@ interface CountryPathProps {
 }
 
 const CountryPath = ({
-  country, highlightPatternId, interactive, isHighlighted, isSelected,
-  label, neutralPatternId, onHoverChange, onSelect, variant
+  country,
+  highlightPatternId,
+  interactive,
+  isHighlighted,
+  isSelected,
+  label,
+  neutralPatternId,
+  onHoverChange,
+  onSelect,
+  variant
 }: CountryPathProps) => (
+  // biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; keyboard users choose countries from the country select.
   <path
     className={composeClassName(
       'ui-world-map__country',
@@ -107,17 +130,24 @@ interface MarkerLayerProps {
   markers: readonly LumenWorldMapMarker[]
 }
 
-const MarkerLayer = ({ markers }: MarkerLayerProps) => markers.length > 0 && (
-  <g aria-hidden="true" className="ui-world-map__markers">
-    {markers.map(marker => <MarkerPoint key={marker.id} marker={marker} />)}
-  </g>
-)
+const MarkerLayer = ({ markers }: MarkerLayerProps) =>
+  markers.length > 0 && (
+    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG groups are not focusable.
+    <g aria-hidden="true" className="ui-world-map__markers">
+      {markers.map(marker => (
+        <MarkerPoint key={marker.id} marker={marker} />
+      ))}
+    </g>
+  )
 
-const MarkerList = ({ markers }: MarkerLayerProps) => markers.length > 0 && (
-  <ul aria-label="Map markers" className="ui-sr-only">
-    {markers.map(marker => <li key={marker.id}>{marker.label}</li>)}
-  </ul>
-)
+const MarkerList = ({ markers }: MarkerLayerProps) =>
+  markers.length > 0 && (
+    <ul aria-label="Map markers" className="ui-sr-only">
+      {markers.map(marker => (
+        <li key={marker.id}>{marker.label}</li>
+      ))}
+    </ul>
+  )
 
 interface DotPatternsProps {
   highlightPatternId: string
@@ -135,12 +165,13 @@ const DotPatterns = ({ highlightPatternId, neutralPatternId }: DotPatternsProps)
   </defs>
 )
 
-const Inspection = ({ country, labels }: {
+const Inspection = ({
+  country,
+  labels
+}: {
   country: LumenWorldMapCountryGeometry | undefined
   labels: Readonly<Record<string, string>> | undefined
-}) => country && (
-  <span className="ui-world-map__inspection">{resolveLumenWorldMapCountryLabel(country, labels)}</span>
-)
+}) => country && <span className="ui-world-map__inspection">{resolveLumenWorldMapCountryLabel(country, labels)}</span>
 
 const MapCaption = ({ caption }: { caption: string | undefined }) => caption && <figcaption>{caption}</figcaption>
 
@@ -178,34 +209,32 @@ interface HighlightedListProps {
   labelOverrides?: Readonly<Record<string, string>> | undefined
 }
 
-const HighlightedList = (
-  { countries, highlightedIds, labelOverrides }: HighlightedListProps
-) => highlightedIds.length > 0 && (
-  <ul aria-label="Highlighted countries" className="ui-world-map__highlights">
-    {highlightedIds.map(id => {
-      const country = findLumenWorldMapCountry(countries, id)
+const HighlightedList = ({ countries, highlightedIds, labelOverrides }: HighlightedListProps) =>
+  highlightedIds.length > 0 && (
+    <ul aria-label="Highlighted countries" className="ui-world-map__highlights">
+      {highlightedIds.map(id => {
+        const country = findLumenWorldMapCountry(countries, id)
 
-      return country && <li key={id}>{resolveLumenWorldMapCountryLabel(country, labelOverrides)}</li>
-    })}
-  </ul>
-)
+        return country && <li key={id}>{resolveLumenWorldMapCountryLabel(country, labelOverrides)}</li>
+      })}
+    </ul>
+  )
 
 interface MapHeadingProps {
   description?: string | undefined
   heading?: string | undefined
 }
 
-const MapHeading = ({ description, heading }: MapHeadingProps) => (heading || description) && (
-  <header className="ui-world-map__heading">
-    {heading && <h3>{heading}</h3>}
-    {description && <p>{description}</p>}
-  </header>
-)
+const MapHeading = ({ description, heading }: MapHeadingProps) =>
+  heading || description ? (
+    <header className="ui-world-map__heading">
+      {heading && <h3>{heading}</h3>}
+      {description && <p>{description}</p>}
+    </header>
+  ) : null
 
-const isCurrentCountry = (
-  country: LumenWorldMapCountryGeometry | undefined,
-  id: string | undefined
-): boolean => country?.id === id
+const isCurrentCountry = (country: LumenWorldMapCountryGeometry | undefined, id: string | undefined): boolean =>
+  country?.id === id
 
 export interface WorldMapProps extends Omit<ComponentPropsWithoutRef<'figure'>, 'label'> {
   initialView?: 'world' | 'highlighted'
@@ -256,6 +285,7 @@ export const WorldMap = ({
   const rootRef = useRef<HTMLElement>(null)
   const zoomText = { ...lumenWorldMapZoomLabels, ...zoomLabels }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: zoom reads these settings from the rendered map, so it is set up again when they change.
   useEffect(() => {
     const root = rootRef.current
     const abort = new AbortController()
@@ -282,6 +312,7 @@ export const WorldMap = ({
 
   const highlightedSet = useMemo(() => new Set(highlightedIds), [highlightedIds])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the fit button renders only while zoom is enabled.
   useEffect(() => {
     const button = rootRef.current?.querySelector<HTMLButtonElement>('[data-ui-world-map-zoom="fit"]')
 
@@ -333,6 +364,7 @@ export const WorldMap = ({
             {variant === 'dotted' && (
               <DotPatterns highlightPatternId={highlightPatternId} neutralPatternId={neutralPatternId} />
             )}
+            {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG groups are not focusable. */}
             <g aria-hidden="true" className="ui-world-map__countries">
               {countries.map(country => (
                 <CountryPath

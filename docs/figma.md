@@ -37,11 +37,11 @@ GitHub Actions prepares the versioned ZIP, revision and checksum for desktop ver
 
 Open a Community listing to get your own copy, or use the working file to inspect the source.
 
-| Community resource | What you can do | Working file |
-| --- | --- | --- |
-| [Lumen UI Library v5](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5) | Explore reusable components, variables and [theme specimens](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3). | [Library source](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9) |
-| [Lumen Templates](https://www.figma.com/community/file/1700607667944072280) | Adapt one of six desktop and mobile layouts from the [template gallery](https://lumen.santi020k.com/templates). | [Templates source](https://www.figma.com/design/DX5clPFAvKTjrSe4wyfMe3) |
-| [Lumen Playgrounds](https://www.figma.com/community/file/1700608473577262170) | Compare web and native screens with the [running playgrounds](playgrounds.md). | [Playgrounds source](https://www.figma.com/design/G0NjJ4eAci1013PaLmseXI) |
+| Community resource                                                                                  | What you can do                                                                                                                  | Working file                                                              |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Lumen UI Library v5](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5) | Explore reusable components, variables and [theme specimens](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3). | [Library source](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9)     |
+| [Lumen Templates](https://www.figma.com/community/file/1700607667944072280)                         | Adapt one of six desktop and mobile layouts from the [template gallery](https://lumen.santi020k.com/templates).                  | [Templates source](https://www.figma.com/design/DX5clPFAvKTjrSe4wyfMe3)   |
+| [Lumen Playgrounds](https://www.figma.com/community/file/1700608473577262170)                       | Compare web and native screens with the [running playgrounds](playgrounds.md).                                                   | [Playgrounds source](https://www.figma.com/design/G0NjJ4eAci1013PaLmseXI) |
 
 The [Community artwork](../apps/docs/src/assets/figma-community/README.md) contains each cover and its four gallery screenshots.
 
@@ -74,10 +74,7 @@ Use `@santi020k/lumen-core/figma` to export the shared semantic colors in format
 tools can consume.
 
 ```ts
-import {
-  exportThemeDesignTokens,
-  exportThemeFigmaVariables
-} from '@santi020k/lumen-core/figma'
+import { exportThemeDesignTokens, exportThemeFigmaVariables } from '@santi020k/lumen-core/figma'
 import { createThemePalette } from '@santi020k/lumen-core'
 
 const theme = createThemePalette('221 83% 53%', '168 76% 36%')

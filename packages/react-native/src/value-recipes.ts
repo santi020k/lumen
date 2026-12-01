@@ -6,16 +6,9 @@ export interface LumenSliderValue {
   value: number
 }
 
-const finiteOr = (value: number, fallback: number): number => (
-  Number.isFinite(value) ? value : fallback
-)
+const finiteOr = (value: number, fallback: number): number => (Number.isFinite(value) ? value : fallback)
 
-export const resolveLumenSliderValue = (
-  value: number,
-  min: number,
-  max: number,
-  step?: number
-): LumenSliderValue => {
+export const resolveLumenSliderValue = (value: number, min: number, max: number, step?: number): LumenSliderValue => {
   const safeMin = finiteOr(min, 0)
   const candidateMax = finiteOr(max, safeMin + 100)
   const safeMax = candidateMax > safeMin ? candidateMax : safeMin + 100
@@ -35,11 +28,7 @@ export const resolveLumenSliderValue = (
   }
 }
 
-export const resolveLumenSliderPosition = (
-  position: number,
-  width: number,
-  value: LumenSliderValue
-): number => {
+export const resolveLumenSliderPosition = (position: number, width: number, value: LumenSliderValue): number => {
   if (!Number.isFinite(width) || width <= 0) return value.value
 
   const safePosition = Math.min(width, Math.max(0, finiteOr(position, 0)))
@@ -48,15 +37,13 @@ export const resolveLumenSliderPosition = (
   return resolveLumenSliderValue(rawValue, value.min, value.max, value.step).value
 }
 
-export const stepLumenSliderValue = (
-  value: LumenSliderValue,
-  direction: 'decrement' | 'increment'
-): number => resolveLumenSliderValue(
-  value.value + (direction === 'increment' ? value.step : -value.step),
-  value.min,
-  value.max,
-  value.step
-).value
+export const stepLumenSliderValue = (value: LumenSliderValue, direction: 'decrement' | 'increment'): number =>
+  resolveLumenSliderValue(
+    value.value + (direction === 'increment' ? value.step : -value.step),
+    value.min,
+    value.max,
+    value.step
+  ).value
 
 /** Reject unusable bounds before constructing native controls. Never mutate caller state. */
 export const resolveLumenRangeValue = (

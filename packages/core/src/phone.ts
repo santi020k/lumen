@@ -3,11 +3,12 @@ import {
   type CountryCode,
   getCountries,
   getCountryCallingCode,
-  isSupportedCountry } from 'libphonenumber-js/max'
+  isSupportedCountry
+} from 'libphonenumber-js/max'
 
 import { lumenPhoneFlagSources } from './phone-flags.generated.js'
 
-const regionalIndicatorA = 0x1F1E6
+const regionalIndicatorA = 0x1f1e6
 
 export interface LumenPhoneCountry {
   callingCode: `+${string}`
@@ -28,9 +29,7 @@ export interface LumenPhoneCountryOptions {
   locale?: string | readonly string[]
 }
 
-const getRegionDisplayNames = (
-  locale: string | readonly string[] | undefined
-): Intl.DisplayNames | null => {
+const getRegionDisplayNames = (locale: string | readonly string[] | undefined): Intl.DisplayNames | null => {
   if (typeof Intl.DisplayNames !== 'function') return null
 
   try {
@@ -73,9 +72,7 @@ export const getLumenPhoneCountry = (
   }
 }
 
-const createPhoneCollator = (
-  locale: string | readonly string[] | undefined
-): Intl.Collator => {
+const createPhoneCollator = (locale: string | readonly string[] | undefined): Intl.Collator => {
   try {
     return new Intl.Collator(locale)
   } catch {
@@ -83,9 +80,7 @@ const createPhoneCollator = (
   }
 }
 
-export const getLumenPhoneCountries = (
-  options: LumenPhoneCountryOptions = {}
-): readonly LumenPhoneCountry[] => {
+export const getLumenPhoneCountries = (options: LumenPhoneCountryOptions = {}): readonly LumenPhoneCountry[] => {
   const collator = createPhoneCollator(options.locale)
 
   return getCountries()
@@ -94,9 +89,7 @@ export const getLumenPhoneCountries = (
     .sort((left, right) => collator.compare(left.displayName, right.displayName))
 }
 
-export const createEmptyLumenPhoneNumber = (
-  country: LumenPhoneCountry
-): LumenPhoneNumber => ({
+export const createEmptyLumenPhoneNumber = (country: LumenPhoneCountry): LumenPhoneNumber => ({
   country,
   e164: null,
   isValid: false,
@@ -117,10 +110,7 @@ export const sanitizeLumenPhoneInput = (input: string): string => {
   return normalized
 }
 
-const createLumenPhoneFormatter = (
-  country: LumenPhoneCountry,
-  normalized: string
-): AsYouType => {
+const createLumenPhoneFormatter = (country: LumenPhoneCountry, normalized: string): AsYouType => {
   if (normalized.startsWith('+')) return new AsYouType()
 
   return new AsYouType(country.regionCode)
@@ -161,12 +151,7 @@ export const resolveLumenPhoneNumber = (
   const parsedNumber = formatter.getNumber()
   const isValid = formatter.isValid() && parsedNumber !== undefined
 
-  const parsedCountry = resolveParsedLumenPhoneCountry(
-    country,
-    normalized,
-    parsedNumber?.country,
-    options
-  )
+  const parsedCountry = resolveParsedLumenPhoneCountry(country, normalized, parsedNumber?.country, options)
 
   const formattedNationalNumber = isValid ? parsedNumber.formatNational() : undefined
 
@@ -174,20 +159,14 @@ export const resolveLumenPhoneNumber = (
     country: parsedCountry,
     e164: isValid ? parsedNumber.number : null,
     isValid,
-    nationalNumber: resolveLumenNationalPhoneNumber(
-      formattedInput,
-      formattedNationalNumber,
-      normalized
-    )
+    nationalNumber: resolveLumenNationalPhoneNumber(formattedInput, formattedNationalNumber, normalized)
   }
 }
 
 /** Bundled, offline flag artwork shared by the web and React Native adapters. */
-export const getLumenPhoneFlagSource = (regionCode: string): string | null => (
+export const getLumenPhoneFlagSource = (regionCode: string): string | null =>
   lumenPhoneFlagSources[regionCode.toUpperCase()] ?? null
-)
 
 /** A complete number for read-only presentation; incomplete input stays editable. */
-export const formatLumenPhoneNumber = (value: LumenPhoneNumber): string => (
+export const formatLumenPhoneNumber = (value: LumenPhoneNumber): string =>
   value.isValid && value.e164 ? value.e164 : value.nationalNumber
-)

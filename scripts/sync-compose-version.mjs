@@ -4,10 +4,7 @@ import process from 'node:process'
 const checkOnly = process.argv.includes('--check')
 const gradlePropertiesPath = new URL('../packages/compose/gradle.properties', import.meta.url)
 
-const consumerGradlePropertiesPath = new URL(
-  '../apps/playground-android/gradle.properties',
-  import.meta.url
-)
+const consumerGradlePropertiesPath = new URL('../apps/playground-android/gradle.properties', import.meta.url)
 
 const documentationPaths = [
   '../apps/docs/src/data/platforms.ts',
@@ -46,10 +43,7 @@ if (!consumerVersionPattern.test(consumerGradleProperties)) {
   if (checkOnly) {
     stalePaths.push(consumerGradlePropertiesPath.pathname)
   } else {
-    await writeFile(
-      consumerGradlePropertiesPath,
-      `${consumerGradleProperties.trimEnd()}\n${expectedConsumerVersion}\n`
-    )
+    await writeFile(consumerGradlePropertiesPath, `${consumerGradleProperties.trimEnd()}\n${expectedConsumerVersion}\n`)
   }
 } else if (!consumerGradleProperties.includes(expectedConsumerVersion)) {
   if (checkOnly) {
@@ -87,11 +81,7 @@ const synchronize = async (paths, pattern, coordinate) => {
 
 await synchronize(documentationPaths, coordinatePattern, 'com.santi020k:lumen-compose')
 
-await synchronize(
-  wearableDocumentationPaths,
-  wearableCoordinatePattern,
-  'com.santi020k:lumen-compose-wear'
-)
+await synchronize(wearableDocumentationPaths, wearableCoordinatePattern, 'com.santi020k:lumen-compose-wear')
 
 if (stalePaths.length > 0) {
   throw new Error(
@@ -99,6 +89,6 @@ if (stalePaths.length > 0) {
   )
 }
 
-console.log(
-  `Compose documentation uses com.santi020k:lumen-compose:${version} and com.santi020k:lumen-compose-wear:${version}.`
+process.stdout.write(
+  `Compose documentation uses com.santi020k:lumen-compose:${version} and com.santi020k:lumen-compose-wear:${version}.\n`
 )

@@ -1,17 +1,17 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { normalizeLumenElementId, resolveLumenSettingsRowIds } from './settings-row.js'
 
 describe('normalizeLumenElementId', () => {
-  test('trims valid ids', () => {
+  it('trims valid ids', () => {
     expect(normalizeLumenElementId('  sync  ')).toBe('sync')
   })
 
-  test.each([undefined, null, 4, '', '   ', 'two words', 'tab\tid', 'x'.repeat(257)])('rejects %j', value => {
+  it.each([undefined, null, 4, '', '   ', 'two words', 'tab\tid', 'x'.repeat(257)])('rejects %j', value => {
     expect(normalizeLumenElementId(value)).toBeUndefined()
   })
 
-  test('scans adversarial input in linear time', () => {
+  it('scans adversarial input in linear time', () => {
     const started = performance.now()
 
     expect(normalizeLumenElementId(`${'a'.repeat(255)} `)).toBe('a'.repeat(255))
@@ -21,7 +21,7 @@ describe('normalizeLumenElementId', () => {
 })
 
 describe('resolveLumenSettingsRowIds', () => {
-  test('derives label and description ids from the control id', () => {
+  it('derives label and description ids from the control id', () => {
     expect(resolveLumenSettingsRowIds('sync', 'row-1')).toEqual({
       controlId: 'sync',
       descriptionId: 'sync-description',
@@ -29,7 +29,7 @@ describe('resolveLumenSettingsRowIds', () => {
     })
   })
 
-  test('falls back to the prefix without a control id', () => {
+  it('falls back to the prefix without a control id', () => {
     expect(resolveLumenSettingsRowIds(undefined, 'row-1')).toEqual({
       controlId: undefined,
       descriptionId: 'row-1-description',
@@ -37,7 +37,7 @@ describe('resolveLumenSettingsRowIds', () => {
     })
   })
 
-  test('ignores an invalid control id and an invalid prefix', () => {
+  it('ignores an invalid control id and an invalid prefix', () => {
     expect(resolveLumenSettingsRowIds('has space', 'bad prefix')).toEqual({
       controlId: undefined,
       descriptionId: 'ui-settings-row-description',

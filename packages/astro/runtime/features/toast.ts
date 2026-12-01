@@ -14,13 +14,7 @@ const getToastVariantClass = (variant: string | undefined): string => {
   return ''
 }
 
-type ToastPlacement =
-  | 'bottom-center' |
-  'bottom-left' |
-  'bottom-right' |
-  'top-center' |
-  'top-left' |
-  'top-right'
+type ToastPlacement = 'bottom-center' | 'bottom-left' | 'bottom-right' | 'top-center' | 'top-left' | 'top-right'
 
 interface ToastAction {
   event?: string
@@ -51,19 +45,24 @@ const defaultToastMax = 5
 const noop = (): void => undefined
 let toastDocumentApiDocument: Document | null = null
 
-const toastTimers = new WeakMap<HTMLElement, {
-  cleanup: () => void
-  timer: number
-}>()
+const toastTimers = new WeakMap<
+  HTMLElement,
+  {
+    cleanup: () => void
+    timer: number
+  }
+>()
 
-const isToastPlacement = (placement: string | undefined): placement is ToastPlacement => placement === 'top-left' ||
+const isToastPlacement = (placement: string | undefined): placement is ToastPlacement =>
+  placement === 'top-left' ||
   placement === 'top-center' ||
   placement === 'top-right' ||
   placement === 'bottom-left' ||
   placement === 'bottom-center' ||
   placement === 'bottom-right'
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 const isActionCallback = (value: unknown): value is NonNullable<ToastAction['onClick']> => typeof value === 'function'
 
 const readToastAction = (value: unknown): ToastAction | undefined => {
@@ -104,19 +103,18 @@ export const readToastDetail = (value: unknown): ToastDetail => {
   return detail
 }
 
-const detailFromEvent = (event: Event): ToastDetail => (
+const detailFromEvent = (event: Event): ToastDetail =>
   readToastDetail(event instanceof CustomEvent ? event.detail : undefined)
-)
 
-const getToastPlacement = (placement: string | undefined): ToastPlacement => (
+const getToastPlacement = (placement: string | undefined): ToastPlacement =>
   isToastPlacement(placement) ? placement : 'bottom-right'
-)
 
 const getToastViewport = (placement: string | undefined): HTMLElement => {
   const resolvedPlacement = getToastPlacement(placement)
   const shouldUseAnyViewport = placement === undefined
 
-  const existing = document.querySelector<HTMLElement>(`[data-ui-toast-viewport][data-placement="${resolvedPlacement}"]`) ??
+  const existing =
+    document.querySelector<HTMLElement>(`[data-ui-toast-viewport][data-placement="${resolvedPlacement}"]`) ??
     (shouldUseAnyViewport ? document.querySelector<HTMLElement>('[data-ui-toast-viewport]') : null)
 
   if (existing) {
@@ -125,6 +123,10 @@ const getToastViewport = (placement: string | undefined): HTMLElement => {
     existing.setAttribute('aria-live', existing.getAttribute('aria-live') ?? 'polite')
 
     existing.setAttribute('aria-atomic', existing.getAttribute('aria-atomic') ?? 'false')
+
+    existing.setAttribute('role', existing.getAttribute('role') ?? 'region')
+
+    existing.setAttribute('aria-label', existing.getAttribute('aria-label') ?? 'Notifications')
 
     return existing
   }
@@ -142,6 +144,8 @@ const getToastViewport = (placement: string | undefined): HTMLElement => {
   viewport.setAttribute('aria-atomic', 'false')
 
   viewport.setAttribute('aria-label', 'Notifications')
+
+  viewport.setAttribute('role', 'region')
 
   document.body.append(viewport)
 
@@ -315,10 +319,12 @@ const setToastContent = (toast: HTMLElement, detail: ToastDetail): void => {
     action.addEventListener('click', event => {
       detail.action?.onClick?.(event, toast)
 
-      toast.dispatchEvent(new CustomEvent(detail.action?.event ?? 'ui:toast-action', {
-        bubbles: true,
-        detail: { id: toast.id, value: detail.action?.value }
-      }))
+      toast.dispatchEvent(
+        new CustomEvent(detail.action?.event ?? 'ui:toast-action', {
+          bubbles: true,
+          detail: { id: toast.id, value: detail.action?.value }
+        })
+      )
 
       dismissToast(toast)
     })
@@ -426,7 +432,7 @@ const bindToastDocumentApi = (): void => {
     update: updateToast
   }
 
-    ;(window as Window & { LumenToast?: ToastApi }).LumenToast = api
+  ;(window as Window & { LumenToast?: ToastApi }).LumenToast = api
 
   document.addEventListener('ui:toast', event => {
     createToast(detailFromEvent(event))
@@ -458,6 +464,10 @@ export const initToasts = (scope: ParentNode): void => {
     viewport.setAttribute('aria-live', viewport.getAttribute('aria-live') ?? 'polite')
 
     viewport.setAttribute('aria-atomic', viewport.getAttribute('aria-atomic') ?? 'false')
+
+    viewport.setAttribute('role', viewport.getAttribute('role') ?? 'region')
+
+    viewport.setAttribute('aria-label', viewport.getAttribute('aria-label') ?? 'Notifications')
   }
 
   for (const toast of queryScope(scope, '[data-ui-toast], .ui-toast')) {

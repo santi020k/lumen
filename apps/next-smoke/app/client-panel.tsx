@@ -1,10 +1,6 @@
 'use client'
 
-import {
-  ProductButton,
-  ProductButtonLink,
-  ProductInput
-} from './lumen-wrappers'
+import { ProductButton, ProductButtonLink, ProductInput } from './lumen-wrappers'
 
 export const ClientPanel = () => (
   <section aria-label="Client wrapper boundary">

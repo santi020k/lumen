@@ -26,14 +26,20 @@ export interface LumenTreeProps extends Omit<ViewProps, 'children'> {
 
 const emptyTreeSelection: ReadonlySet<string> = new Set()
 
-const validTreeContent = function (model: LumenTreeModel, selection: unknown): boolean {
-  return model.valid && (selection === undefined || isLumenTreeIdSet(selection))
-}
+const validTreeContent = (model: LumenTreeModel, selection: unknown): boolean =>
+  model.valid && (selection === undefined || isLumenTreeIdSet(selection))
 
-const formatTreeDisclosure = (label: string, expanded: boolean): string => `${expanded ? 'Collapse' : 'Expand'} ${label}`
+const formatTreeDisclosure = (label: string, expanded: boolean): string =>
+  `${expanded ? 'Collapse' : 'Expand'} ${label}`
 const formatTreeLevel = (depth: number): string => `Level ${depth + 1}`
 
-const TreeSelection = ({ row, model, props, selectedIds, disabled }: {
+const TreeSelection = ({
+  row,
+  model,
+  props,
+  selectedIds,
+  disabled
+}: {
   row: LumenTreeRow
   model: LumenTreeModel
   props: LumenTreeProps
@@ -55,7 +61,11 @@ const TreeSelection = ({ row, model, props, selectedIds, disabled }: {
   )
 }
 
-const TreeRow = ({ row, model, props }: {
+const TreeRow = ({
+  row,
+  model,
+  props
+}: {
   row: LumenTreeRow
   model: LumenTreeModel
   props: LumenTreeProps
@@ -69,20 +79,18 @@ const TreeRow = ({ row, model, props }: {
 
   return (
     <View style={{ marginStart: Math.min(row.depth, 8) * theme.spacing.md, gap: theme.spacing.xs }}>
-      {row.hasChildren ?
-        (
-          <LumenButton
-            accessibilityLabel={formatDisclosure(row.node.label, expanded)}
-            accessibilityState={{ expanded }}
-            disabled={disabled}
-            onPress={() => {
-              if (!disabled) props.onExpandedChange(model.togglingExpansion(row.node.id, props.expandedIds))
-            }}
-          >
-            {formatDisclosure(row.node.label, expanded)}
-          </LumenButton>
-        ) :
-        null}
+      {row.hasChildren ? (
+        <LumenButton
+          accessibilityLabel={formatDisclosure(row.node.label, expanded)}
+          accessibilityState={{ expanded }}
+          disabled={disabled}
+          onPress={() => {
+            if (!disabled) props.onExpandedChange(model.togglingExpansion(row.node.id, props.expandedIds))
+          }}
+        >
+          {formatDisclosure(row.node.label, expanded)}
+        </LumenButton>
+      ) : null}
       <TreeSelection row={row} model={model} props={props} selectedIds={selectedIds} disabled={disabled} />
       <LumenText>{formatLevel(row.depth)}</LumenText>
     </View>
@@ -105,7 +113,8 @@ const TreeContent = (props: LumenTreeProps): ReactElement => {
 
   const rows = model.visibleRows(props.expandedIds)
 
-  if (rows.length === 0) return <LumenText accessibilityRole="alert">{props.invalidLabel ?? 'Invalid tree data'}</LumenText>
+  if (rows.length === 0)
+    return <LumenText accessibilityRole="alert">{props.invalidLabel ?? 'Invalid tree data'}</LumenText>
 
   return (
     <View style={{ gap: theme.spacing.md }}>
@@ -116,9 +125,25 @@ const TreeContent = (props: LumenTreeProps): ReactElement => {
   )
 }
 
-export const LumenTree = ({ label, nodes, expandedIds, onExpandedChange, selectedIds, onSelectionChange,
-  disabled, readOnly, loading, error, loadingLabel, emptyLabel, invalidLabel, formatDisclosure, formatLevel,
-  style, ...props }: LumenTreeProps): ReactElement => (
+export const LumenTree = ({
+  label,
+  nodes,
+  expandedIds,
+  onExpandedChange,
+  selectedIds,
+  onSelectionChange,
+  disabled,
+  readOnly,
+  loading,
+  error,
+  loadingLabel,
+  emptyLabel,
+  invalidLabel,
+  formatDisclosure,
+  formatLevel,
+  style,
+  ...props
+}: LumenTreeProps): ReactElement => (
   <View {...props} accessibilityLabel={label} style={style}>
     <LumenText>{label}</LumenText>
     <TreeContent

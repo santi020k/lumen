@@ -7,7 +7,6 @@
   "scripts": {
     "bundle": "node scripts/bundle-harmony.mjs",
     "bundle:check": "react-native bundle-harmony --dev false --entry-file index.ts --bundle-output .harmony-check/bundle.harmony.js --assets-dest .harmony-check/assets",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
     "start": "react-native start",
     "typecheck": "tsc --noEmit"
   },

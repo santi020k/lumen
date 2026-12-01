@@ -1,8 +1,8 @@
 import {
   getLumenTerminalCopyValue,
   getLumenTerminalLineClassName,
-  lumenTerminalDefaultPrompt,
   type LumenTerminalLine,
+  lumenTerminalDefaultPrompt,
   parseLumenTerminalLines,
   resolveLumenTerminalLineKind
 } from '@santi020k/lumen-core'
@@ -28,7 +28,8 @@ export const lumenTerminalElementConfig = {
 } as const satisfies LumenElementConfig
 
 let nextTerminalId = 0
-const isEnabled = (root: HTMLElement, name: string): boolean => root.hasAttribute(name) && root.getAttribute(name) !== 'false'
+const isEnabled = (root: HTMLElement, name: string): boolean =>
+  root.hasAttribute(name) && root.getAttribute(name) !== 'false'
 
 /**
  * A terminal window. Pass `lines` as a JSON array of `{ kind, text, tone }` objects, or author
@@ -178,7 +179,7 @@ export class LumenTerminalElement extends LumenElement {
 
     body.setAttribute('aria-label', readLumenTextAttribute(this, 'label') ?? (titleText || 'Terminal'))
 
-    body.replaceChildren(...lines.length > 0 ? lines.map(line => this.#renderLine(line, prompt)) : this.#authored)
+    body.replaceChildren(...(lines.length > 0 ? lines.map(line => this.#renderLine(line, prompt)) : this.#authored))
 
     const copyValue = this.getAttribute('copy-value') ?? getLumenTerminalCopyValue(lines)
 
@@ -201,7 +202,8 @@ export class LumenTerminalElement extends LumenElement {
 
     const copyLabel = readLumenTextAttribute(this, 'copy-label') ?? 'Copy commands'
     const copiedLabel = readLumenTextAttribute(this, 'copied-label') ?? 'Commands copied to clipboard'
-    const errorLabel = readLumenTextAttribute(this, 'error-label') ?? 'Could not copy commands. Select and copy them manually.'
+    const errorLabel =
+      readLumenTextAttribute(this, 'error-label') ?? 'Could not copy commands. Select and copy them manually.'
     const isNew = !copy
 
     if (!copy) {

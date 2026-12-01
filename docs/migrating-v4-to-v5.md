@@ -76,7 +76,6 @@ identifier. Existing Default, Studio and Glass calls continue to work. The
 [framework parity audit](archive/lumen-5-framework-parity.md) maps these improvements to React, Elements,
 React Native, SwiftUI and Compose and records the verification scope.
 
-
 ## Optional delivery and composition improvements
 
 Astro components import their foundation and component styles automatically. React and Elements

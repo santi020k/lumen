@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { AppHeader, SiteFooter, SiteHeader } from './index.js'
 
@@ -68,7 +68,7 @@ const press = (target: HTMLElement, key: string): KeyboardEvent => {
 }
 
 describe('SiteHeader', () => {
-  test('server markup keeps the navigation visible and the toggle hidden', () => {
+  it('server markup keeps the navigation visible and the toggle hidden', () => {
     const markup = renderToStaticMarkup(
       <SiteHeader brand={<a href="/">Acme</a>} id="site">
         <a href="/docs">Docs</a>
@@ -83,12 +83,14 @@ describe('SiteHeader', () => {
     expect(markup).toMatch(
       /<button aria-controls="site-panel" aria-expanded="false" class="ui-site-header__toggle"[^>]* hidden=""/u
     )
-    expect(markup).toContain('<div class="ui-site-header__panel" data-slot="site-header-panel" id="site-panel"><nav aria-label="Main"')
+    expect(markup).toContain(
+      '<div class="ui-site-header__panel" data-slot="site-header-panel" id="site-panel"><nav aria-label="Main"'
+    )
     expect(markup).toContain('<span class="ui-site-header__toggle-label">Menu</span>')
     expect(markup).not.toContain('site-header-actions')
   })
 
-  test('honors labels and the non-sticky option', () => {
+  it('honors labels and the non-sticky option', () => {
     const markup = renderToStaticMarkup(<SiteHeader menuLabel="Navigation" navLabel="Primary" sticky={false} />)
 
     expect(markup).toContain('class="ui-site-header"')
@@ -97,7 +99,7 @@ describe('SiteHeader', () => {
     expect(markup).toContain('>Navigation</span>')
   })
 
-  test('enhances after mount and toggles the disclosure on click', () => {
+  it('enhances after mount and toggles the disclosure on click', () => {
     renderHeader()
 
     const header = query('[data-ui-site-header]')
@@ -122,7 +124,7 @@ describe('SiteHeader', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('closes on Escape and returns focus to the toggle', () => {
+  it('closes on Escape and returns focus to the toggle', () => {
     renderHeader()
 
     const toggle = queryButton('[data-ui-site-header-toggle]')
@@ -140,7 +142,7 @@ describe('SiteHeader', () => {
     expect(document.activeElement).toBe(toggle)
   })
 
-  test('closes when a link is activated, but not for other content', () => {
+  it('closes when a link is activated, but not for other content', () => {
     renderHeader()
 
     const toggle = queryButton('[data-ui-site-header-toggle]')
@@ -161,7 +163,7 @@ describe('SiteHeader', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('closes when resized wide enough to hide the toggle', () => {
+  it('closes when resized wide enough to hide the toggle', () => {
     renderHeader()
 
     const toggle = queryButton('[data-ui-site-header-toggle]')
@@ -184,7 +186,7 @@ describe('SiteHeader', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('reflects page scroll in data-scrolled', () => {
+  it('reflects page scroll in data-scrolled', () => {
     renderHeader()
 
     const header = query('[data-ui-site-header]')
@@ -210,12 +212,16 @@ describe('SiteHeader', () => {
 })
 
 describe('SiteFooter', () => {
-  test('renders brand, navigation groups, and legal parts', () => {
+  it('renders brand, navigation groups, and legal parts', () => {
     const markup = renderToStaticMarkup(
       <SiteFooter brand={<a href="/">Acme</a>} legal={<p>© Acme</p>}>
         <div data-slot="site-footer-group">
           <h2>Product</h2>
-          <ul><li><a href="/docs">Docs</a></li></ul>
+          <ul>
+            <li>
+              <a href="/docs">Docs</a>
+            </li>
+          </ul>
         </div>
       </SiteFooter>
     )
@@ -226,32 +232,39 @@ describe('SiteFooter', () => {
     expect(markup).toContain('<div class="ui-site-footer__legal" data-slot="site-footer-legal"><p>© Acme</p></div>')
   })
 
-  test('omits empty parts', () => {
+  it('omits empty parts', () => {
     const markup = renderToStaticMarkup(<SiteFooter className="extra" legal="© Acme" />)
 
-    expect(markup).toBe('<footer class="ui-site-footer extra" data-slot="site-footer"><div class="ui-site-footer__inner" data-slot="site-footer-inner"><div class="ui-site-footer__legal" data-slot="site-footer-legal">© Acme</div></div></footer>')
+    expect(markup).toBe(
+      '<footer class="ui-site-footer extra" data-slot="site-footer"><div class="ui-site-footer__inner" data-slot="site-footer-inner"><div class="ui-site-footer__legal" data-slot="site-footer-legal">© Acme</div></div></footer>'
+    )
   })
 })
 
 describe('AppHeader', () => {
-  test('renders leading, title, status, and actions parts in order', () => {
+  it('renders leading, title, status, and actions parts in order', () => {
     const markup = renderToStaticMarkup(
-      <AppHeader actions={<button type="button">Invite</button>} leading={<button type="button">Sidebar</button>} status="Live" sticky>
+      <AppHeader
+        actions={<button type="button">Invite</button>}
+        leading={<button type="button">Sidebar</button>}
+        status="Live"
+        sticky
+      >
         <h1>Billing</h1>
       </AppHeader>
     )
 
     expect(markup).toBe(
       '<header class="ui-app-header ui-app-header--sticky" data-slot="app-header" data-sticky="true">' +
-      '<div class="ui-app-header__leading" data-slot="app-header-leading"><button type="button">Sidebar</button></div>' +
-      '<div class="ui-app-header__title" data-slot="app-header-title"><h1>Billing</h1></div>' +
-      '<div class="ui-app-header__status" data-slot="app-header-status">Live</div>' +
-      '<div class="ui-app-header__actions" data-slot="app-header-actions"><button type="button">Invite</button></div>' +
-      '</header>'
+        '<div class="ui-app-header__leading" data-slot="app-header-leading"><button type="button">Sidebar</button></div>' +
+        '<div class="ui-app-header__title" data-slot="app-header-title"><h1>Billing</h1></div>' +
+        '<div class="ui-app-header__status" data-slot="app-header-status">Live</div>' +
+        '<div class="ui-app-header__actions" data-slot="app-header-actions"><button type="button">Invite</button></div>' +
+        '</header>'
     )
   })
 
-  test('defaults to non-sticky and keeps only the title part', () => {
+  it('defaults to non-sticky and keeps only the title part', () => {
     expect(renderToStaticMarkup(<AppHeader>Billing</AppHeader>)).toBe(
       '<header class="ui-app-header" data-slot="app-header" data-sticky="false"><div class="ui-app-header__title" data-slot="app-header-title">Billing</div></header>'
     )

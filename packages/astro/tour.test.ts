@@ -7,9 +7,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { cleanupTours, initTours } from './runtime/features/tour.js'
 
-const getLumenTours = (): Record<string, () => void> | undefined => (
+const getLumenTours = (): Record<string, () => void> | undefined =>
   (window as Window & { LumenTours?: Record<string, () => void> }).LumenTours
-)
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)

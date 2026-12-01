@@ -29,12 +29,12 @@ alternative is outside this starter's supported setup.
 
 ## Choose a page
 
-| Route | Source | Included behavior |
-| --- | --- | --- |
-| `/` | `src/components/Landing.astro` | Template links and a component-based hero composition |
-| `/ecommerce/` | `src/components/Storefront.astro` | Local sample cart, quantities, removal, totals, demo checkout |
-| `/dashboard/` | `src/components/Dashboard.astro` | Sample metrics and charts for 7, 30, and 90 days, plus order-status filters |
-| `/portfolio/` | `src/components/Portfolio.astro` | Project filters and editable project stories |
+| Route         | Source                            | Included behavior                                                           |
+| ------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| `/`           | `src/components/Landing.astro`    | Template links and a component-based hero composition                       |
+| `/ecommerce/` | `src/components/Storefront.astro` | Local sample cart, quantities, removal, totals, demo checkout               |
+| `/dashboard/` | `src/components/Dashboard.astro`  | Sample metrics and charts for 7, 30, and 90 days, plus order-status filters |
+| `/portfolio/` | `src/components/Portfolio.astro`  | Project filters and editable project stories                                |
 
 `src/Starter.astro` owns the shared document, navigation, stylesheet imports, and one Lumen runtime.
 `src/styles/starter.css` owns layout and original illustrative artwork. Change the content and data in

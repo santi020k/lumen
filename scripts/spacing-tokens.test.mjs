@@ -37,7 +37,11 @@ test('rejects missing roles, unknown aliases and invalid dimensions', () => {
     assert.throws(() => parseSpacingTokens(JSON.stringify(invalid)), /spacing (token|reference)/u)
   }
 
-  for (const value of [{ unit: 'em', value: 8 }, { unit: 'px', value: -1 }, { unit: 'px', value: '8' }]) {
+  for (const value of [
+    { unit: 'em', value: 8 },
+    { unit: 'px', value: -1 },
+    { unit: 'px', value: '8' }
+  ]) {
     const invalid = structuredClone(source)
 
     invalid.space.sm.$value = value

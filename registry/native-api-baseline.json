@@ -3282,81 +3282,63 @@
         "./themes/classic": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/classic.ts",
-          "supported": [
-            "classicTheme"
-          ],
+          "supported": ["classicTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/clay": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/clay.ts",
-          "supported": [
-            "clayTheme"
-          ],
+          "supported": ["clayTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/kinjar": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/kinjar.ts",
-          "supported": [
-            "kinjarTheme"
-          ],
+          "supported": ["kinjarTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/field": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/field.ts",
-          "supported": [
-            "fieldTheme"
-          ],
+          "supported": ["fieldTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/paper": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/paper.ts",
-          "supported": [
-            "paperTheme"
-          ],
+          "supported": ["paperTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/santi020k": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/santi020k.ts",
-          "supported": [
-            "santi020kTheme"
-          ],
+          "supported": ["santi020kTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/luminous": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/luminous.ts",
-          "supported": [
-            "luminousTheme"
-          ],
+          "supported": ["luminousTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/voltage": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/voltage.ts",
-          "supported": [
-            "voltageTheme"
-          ],
+          "supported": ["voltageTheme"],
           "experimental": [],
           "deprecated": []
         },
         "./themes/signal": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/signal.ts",
-          "supported": [
-            "signalTheme"
-          ],
+          "supported": ["signalTheme"],
           "experimental": [],
           "deprecated": []
         },

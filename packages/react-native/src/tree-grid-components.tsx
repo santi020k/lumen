@@ -4,8 +4,12 @@ import { FlatList, View, type ViewProps } from 'react-native'
 import { LumenButton, LumenText } from './primitives.js'
 import { getLumenTableCell, type LumenTableCell } from './table-recipes.js'
 import { useLumenTheme } from './theme-context.js'
-import { type LumenTreeGridColumn, LumenTreeGridModel, type LumenTreeGridRecord,
-  type LumenTreeGridRow } from './tree-grid-recipes.js'
+import {
+  type LumenTreeGridColumn,
+  LumenTreeGridModel,
+  type LumenTreeGridRecord,
+  type LumenTreeGridRow
+} from './tree-grid-recipes.js'
 
 export interface LumenTreeGridProps extends Pick<ViewProps, 'style' | 'testID' | 'nativeID'> {
   label: string
@@ -23,56 +27,71 @@ export interface LumenTreeGridProps extends Pick<ViewProps, 'style' | 'testID' |
   missingCellLabel?: string | undefined
   formatDisclosure?: ((label: string, expanded: boolean) => string) | undefined
   formatLevel?: ((depth: number) => string) | undefined
-  renderCell?: ((record: LumenTreeGridRecord, column: LumenTreeGridColumn,
-    cell: LumenTableCell | undefined, context: { disabled: boolean, readOnly: boolean }) => ReactNode) | undefined
+  renderCell?:
+    | ((
+        record: LumenTreeGridRecord,
+        column: LumenTreeGridColumn,
+        cell: LumenTableCell | undefined,
+        context: { disabled: boolean; readOnly: boolean }
+      ) => ReactNode)
+    | undefined
 }
 
-const GridRecord = ({ row, model, props }: { row: LumenTreeGridRow
+const GridRecord = ({
+  row,
+  model,
+  props
+}: {
+  row: LumenTreeGridRow
   model: LumenTreeGridModel
-  props: LumenTreeGridProps }): ReactElement => {
+  props: LumenTreeGridProps
+}): ReactElement => {
   const theme = useLumenTheme()
   const expanded = props.expandedIds.has(row.tree.node.id)
   const disabled = Boolean(props.disabled) || row.tree.disabled
 
-  const disclosure = props.formatDisclosure?.(row.tree.node.label, expanded) ??
+  const disclosure =
+    props.formatDisclosure?.(row.tree.node.label, expanded) ??
     `${expanded ? 'Collapse' : 'Expand'} ${row.tree.node.label}`
 
   return (
     <View
       accessibilityLabel={row.tree.node.label}
-      style={{ gap: theme.spacing.sm,
+      style={{
+        gap: theme.spacing.sm,
         padding: theme.spacing.md,
         marginStart: Math.min(row.tree.depth, 4) * theme.spacing.sm,
         borderColor: theme.colors.line,
         borderWidth: 1,
-        borderRadius: theme.radii.md }}
+        borderRadius: theme.radii.md
+      }}
     >
       <LumenText>{row.tree.node.label}</LumenText>
       <LumenText>{props.formatLevel?.(row.tree.depth) ?? `Level ${row.tree.depth + 1}`}</LumenText>
-      {row.tree.hasChildren ?
-        (
-          <LumenButton
-            intent="secondary"
-            disabled={disabled}
-            accessibilityLabel={disclosure}
-            accessibilityState={{ expanded, disabled }}
-            onPress={() => {
-              if (!disabled) props.onExpandedChange(model.togglingExpansion(row.tree.node.id, props.expandedIds))
-            }}
-          >
-            {disclosure}
-          </LumenButton>
-        ) :
-        null}
+      {row.tree.hasChildren ? (
+        <LumenButton
+          intent="secondary"
+          disabled={disabled}
+          accessibilityLabel={disclosure}
+          accessibilityState={{ expanded, disabled }}
+          onPress={() => {
+            if (!disabled) props.onExpandedChange(model.togglingExpansion(row.tree.node.id, props.expandedIds))
+          }}
+        >
+          {disclosure}
+        </LumenButton>
+      ) : null}
       {props.columns.map(column => {
         const cell = getLumenTableCell({ ...row.record.node, cells: row.record.cells }, column.key)
 
         return (
           <View key={column.key} style={{ gap: theme.spacing.xs }}>
             <LumenText>{column.label}</LumenText>
-            {props.renderCell ?
-              props.renderCell(row.record, column, cell, { disabled, readOnly: Boolean(props.readOnly) }) :
-              <LumenText>{cell?.text ?? props.missingCellLabel ?? '—'}</LumenText>}
+            {props.renderCell ? (
+              props.renderCell(row.record, column, cell, { disabled, readOnly: Boolean(props.readOnly) })
+            ) : (
+              <LumenText>{cell?.text ?? props.missingCellLabel ?? '—'}</LumenText>
+            )}
           </View>
         )
       })}
@@ -81,10 +100,10 @@ const GridRecord = ({ row, model, props }: { row: LumenTreeGridRow
 }
 
 const invalidGridRows = (
-  props: LumenTreeGridProps, model: LumenTreeGridModel, rows: readonly LumenTreeGridRow[]
-): boolean => (
-  !model.valid || props.label.trim().length === 0 || (props.records.length > 0 && rows.length === 0)
-)
+  props: LumenTreeGridProps,
+  model: LumenTreeGridModel,
+  rows: readonly LumenTreeGridRow[]
+): boolean => !model.valid || props.label.trim().length === 0 || (props.records.length > 0 && rows.length === 0)
 
 const GridContent = (props: LumenTreeGridProps): ReactElement => {
   const model = new LumenTreeGridModel(props.columns, props.records)

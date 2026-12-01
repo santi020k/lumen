@@ -1,6 +1,22 @@
 'use client'
 
 import {
+  createLumenReorderDetail,
+  formatLumenMessageTemplate,
+  formatLumenReorderMessage,
+  type LumenReorderableListLabels,
+  type LumenReorderableListMessage,
+  type LumenReorderDetail,
+  lumenReorderableListIcons,
+  lumenReorderDragThreshold,
+  moveLumenReorderableItem,
+  resolveLumenReorderableListLabels,
+  resolveLumenReorderKey,
+  resolveLumenReorderKeyTarget,
+  resolveLumenReorderPointerIndex
+} from '@santi020k/lumen-core'
+import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
   type ComponentPropsWithRef,
   type FocusEvent,
   type KeyboardEvent,
@@ -12,23 +28,6 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
-
-import {
-  createLumenReorderDetail,
-  formatLumenMessageTemplate,
-  formatLumenReorderMessage,
-  lumenReorderableListIcons,
-  type LumenReorderableListLabels,
-  type LumenReorderableListMessage,
-  type LumenReorderDetail,
-  lumenReorderDragThreshold,
-  moveLumenReorderableItem,
-  resolveLumenReorderableListLabels,
-  resolveLumenReorderKey,
-  resolveLumenReorderKeyTarget,
-  resolveLumenReorderPointerIndex
-} from '@santi020k/lumen-core'
-import { composeClassName } from '@santi020k/lumen-core/tokens'
 
 export interface ReorderableListItem {
   /** Secondary text shown under the label. */
@@ -77,7 +76,9 @@ interface PointerState {
 const subscribeNothing = (): (() => void) => () => undefined
 
 const Icon = ({ path }: { path: string }) => (
-  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d={path} /></svg>
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+    <path d={path} />
+  </svg>
 )
 
 /**
@@ -106,20 +107,25 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
   const [session, setSession] = useState<Session | null>(null)
   const [announcement, setAnnouncement] = useState('')
   // False for the server render and hydration, so the markup matches the no-script contract.
-  const enhanced = useSyncExternalStore(subscribeNothing, () => true, () => false)
+  const enhanced = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  )
   const sessionRef = useRef<Session | null>(null)
   const pointerRef = useRef<PointerState | null>(null)
   const suppressClickRef = useRef(false)
   const movingRef = useRef(false)
-  const focusRef = useRef<{ id: string, slot: string } | null>(null)
+  const focusRef = useRef<{ id: string; slot: string } | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const committed: readonly Item[] = controlledItems ?? uncontrolledItems
   const copy = resolveLumenReorderableListLabels(labelOverrides)
   const byId = new Map(committed.map(item => [item.id, item]))
 
-  const displayed = session && session.order.every(id => byId.has(id)) && session.order.length === committed.length ?
-    session.order.flatMap(id => byId.get(id) ?? []) :
-    committed
+  const displayed =
+    session?.order.every(id => byId.has(id)) && session.order.length === committed.length
+      ? session.order.flatMap(id => byId.get(id) ?? [])
+      : committed
 
   const updateSession = (next: Session | null): void => {
     sessionRef.current = next
@@ -158,8 +164,9 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
     focusRef.current = null
 
     if (request) {
-      const item = Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]') ?? [])
-        .find(candidate => candidate.dataset.value === request.id)
+      const item = Array.from(
+        rootRef.current?.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]') ?? []
+      ).find(candidate => candidate.dataset.value === request.id)
 
       const control = item?.querySelector<HTMLElement>(`[data-slot="${request.slot}"]`)
 
@@ -190,7 +197,11 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     updateSession(null)
 
-    announce('canceled', active.id, committed.map(item => item.id))
+    announce(
+      'canceled',
+      active.id,
+      committed.map(item => item.id)
+    )
   }
 
   const moveTo = (active: Session, target: number): void => {
@@ -198,7 +209,11 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     if (target === current) return
 
-    const order = moveLumenReorderableItem(active.order.map(id => ({ id })), current, target).map(entry => entry.id)
+    const order = moveLumenReorderableItem(
+      active.order.map(id => ({ id })),
+      current,
+      target
+    ).map(entry => entry.id)
 
     updateSession({ ...active, order })
 
@@ -265,7 +280,11 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     const next = event.relatedTarget
 
-    if (next instanceof Node && next.closest('[data-slot="reorderable-list-item"]')?.getAttribute('data-value') === active.id) return
+    if (
+      next instanceof Node &&
+      next.closest('[data-slot="reorderable-list-item"]')?.getAttribute('data-value') === active.id
+    )
+      return
 
     cancel()
   }
@@ -323,11 +342,13 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
     const rendered = rootRef.current?.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]') ?? []
     const elements = new Map(Array.from(rendered).map(element => [element.dataset.value ?? '', element]))
 
-    const midpoints = active.order.filter(id => id !== active.id).map(id => {
-      const rect = elements.get(id)?.getBoundingClientRect()
+    const midpoints = active.order
+      .filter(id => id !== active.id)
+      .map(id => {
+        const rect = elements.get(id)?.getBoundingClientRect()
 
-      return rect ? rect.top + (rect.height / 2) : Number.NaN
-    })
+        return rect ? rect.top + rect.height / 2 : Number.NaN
+      })
 
     const current = active.order.indexOf(active.id)
 
@@ -356,7 +377,11 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     if (sessionRef.current || item.disabled || to < 0 || to >= order.length) return
 
-    const next = moveLumenReorderableItem(order.map(id => ({ id })), from, to).map(entry => entry.id)
+    const next = moveLumenReorderableItem(
+      order.map(id => ({ id })),
+      from,
+      to
+    ).map(entry => entry.id)
 
     requestFocus(item.id, direction < 0 ? 'reorderable-list-move-up' : 'reorderable-list-move-down')
 
@@ -370,6 +395,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
   if (session) rootState = session.input === 'pointer' ? 'dragging' : 'grabbed'
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the wrapper handles keys and pointer moves bubbling from the item handles inside; it is not itself interactive.
     <div
       className={composeClassName('ui-reorderable-list', className)}
       data-enhanced={enhanced ? 'true' : undefined}
@@ -433,18 +459,24 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
                 <Icon path={lumenReorderableListIcons.handle} />
               </button>
               <div className="ui-reorderable-list__content" data-slot="reorderable-list-content">
-                {renderItem ?
-                  renderItem(item) :
-                  (
-                    <>
-                      {item.label}
-                      {item.description === undefined ?
-                        null :
-                        <span className="ui-reorderable-list__description" data-slot="reorderable-list-description">{item.description}</span>}
-                    </>
-                  )}
+                {renderItem ? (
+                  renderItem(item)
+                ) : (
+                  <>
+                    {item.label}
+                    {item.description === undefined ? null : (
+                      <span className="ui-reorderable-list__description" data-slot="reorderable-list-description">
+                        {item.description}
+                      </span>
+                    )}
+                  </>
+                )}
               </div>
-              <div className="ui-reorderable-list__moves" data-slot="reorderable-list-moves" hidden={!enhanced || !moveButtons}>
+              <div
+                className="ui-reorderable-list__moves"
+                data-slot="reorderable-list-moves"
+                hidden={!enhanced || !moveButtons}
+              >
                 <button
                   aria-disabled={Boolean(item.disabled) || index === 0}
                   aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}
@@ -474,7 +506,9 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
           )
         })}
       </ol>
-      <p className="ui-reorderable-list__instructions" data-slot="reorderable-list-instructions" id={instructionsId}>{copy.instructions}</p>
+      <p className="ui-reorderable-list__instructions" data-slot="reorderable-list-instructions" id={instructionsId}>
+        {copy.instructions}
+      </p>
       <span
         aria-atomic="true"
         aria-live="polite"

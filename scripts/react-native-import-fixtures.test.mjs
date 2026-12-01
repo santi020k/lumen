@@ -28,11 +28,16 @@ test('rejects missing, duplicate, empty and non-function selections', () => {
     assert.throws(() => extractNativeGraphics(source, names))
   }
 
-  assert.throws(() => extractNativeGraphics('const Graphic = () => <Svg />; const Graphic = () => <Svg />;', ['Graphic']))
+  assert.throws(() =>
+    extractNativeGraphics('const Graphic = () => <Svg />; const Graphic = () => <Svg />;', ['Graphic'])
+  )
 })
 
 test('ignores delimiters inside strings and handles multiple declarations without leaking neighbors', () => {
-  const result = extractNativeGraphics('const Graphic = () => <Svg><Path d={"const Bogus ="} /></Svg>, Neighbor = 42;', ['Graphic'])
+  const result = extractNativeGraphics(
+    'const Graphic = () => <Svg><Path d={"const Bogus ="} /></Svg>, Neighbor = 42;',
+    ['Graphic']
+  )
 
   assert.deepEqual(result.elements, ['Path', 'Svg'])
 

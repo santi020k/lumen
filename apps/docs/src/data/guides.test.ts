@@ -1,9 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { getGuide, guideDestinations, publishedGuides } from './guides'
 
 describe('Guides publishing metadata', () => {
-  test('keeps published guide routes unique and fully described', () => {
+  it('keeps published guide routes unique and fully described', () => {
     expect(new Set(publishedGuides.map(guide => guide.href)).size).toBe(publishedGuides.length)
 
     for (const guide of publishedGuides) {
@@ -14,11 +14,11 @@ describe('Guides publishing metadata', () => {
     }
   })
 
-  test('resolves every published guide for page and feed metadata', () => {
+  it('resolves every published guide for page and feed metadata', () => {
     for (const guide of publishedGuides) expect(getGuide(guide.href)).toBe(guide)
   })
 
-  test('keeps every destination in the Guides landing page unique', () => {
+  it('keeps every destination in the Guides landing page unique', () => {
     expect(new Set(guideDestinations.map(guide => guide.href)).size).toBe(guideDestinations.length)
   })
 })

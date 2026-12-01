@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   countLumenTextRollGlyphs,
@@ -14,7 +14,7 @@ import {
 const hasSegmenter = typeof Intl.Segmenter === 'function'
 
 describe('splitLumenTextRollGraphemes', () => {
-  test.runIf(hasSegmenter)('keeps emoji sequences and combining marks whole', () => {
+  it.runIf(hasSegmenter)('keeps emoji sequences and combining marks whole', () => {
     const combining = `e${String.fromCodePoint(0x301)}`
     const composed = String.fromCodePoint(0xe9)
 
@@ -23,11 +23,11 @@ describe('splitLumenTextRollGraphemes', () => {
     expect(splitLumenTextRollGraphemes('🇨🇴!')).toEqual(['🇨🇴', '!'])
   })
 
-  test('falls back to code points without a segmenter', () => {
+  it('falls back to code points without a segmenter', () => {
     expect(splitLumenTextRollGraphemes('a😀b', null)).toEqual(['a', '😀', 'b'])
   })
 
-  test('uses a supplied segmenter', () => {
+  it('uses a supplied segmenter', () => {
     const segmenter = { segment: (input: string) => [{ segment: input }] }
 
     expect(splitLumenTextRollGraphemes('whole', segmenter)).toEqual(['whole'])
@@ -35,12 +35,18 @@ describe('splitLumenTextRollGraphemes', () => {
 })
 
 describe('segmentLumenTextRoll', () => {
-  test('groups words, preserves whitespace, and indexes glyphs across words', () => {
+  it('groups words, preserves whitespace, and indexes glyphs across words', () => {
     const tokens = segmentLumenTextRoll('  Hi  there ')
 
     expect(tokens).toEqual([
       { kind: 'space', text: '  ' },
-      { glyphs: [{ character: 'H', index: 0 }, { character: 'i', index: 1 }], kind: 'word' },
+      {
+        glyphs: [
+          { character: 'H', index: 0 },
+          { character: 'i', index: 1 }
+        ],
+        kind: 'word'
+      },
       { kind: 'space', text: '  ' },
       {
         glyphs: ['t', 'h', 'e', 'r', 'e'].map((character, offset) => ({ character, index: 2 + offset })),
@@ -51,11 +57,11 @@ describe('segmentLumenTextRoll', () => {
     expect(countLumenTextRollGlyphs(tokens)).toBe(7)
   })
 
-  test('returns nothing for empty text', () => {
+  it('returns nothing for empty text', () => {
     expect(segmentLumenTextRoll('')).toEqual([])
   })
 
-  test('handles adversarial-length input linearly', () => {
+  it('handles adversarial-length input linearly', () => {
     const text = 'ab cd́ '.repeat(15_000)
     const started = performance.now()
     const tokens = segmentLumenTextRoll(text)
@@ -67,14 +73,14 @@ describe('segmentLumenTextRoll', () => {
 })
 
 describe('normalizers', () => {
-  test('mode defaults to line', () => {
+  it('mode defaults to line', () => {
     expect(normalizeLumenTextRollMode('chars')).toBe('chars')
     expect(normalizeLumenTextRollMode('line')).toBe('line')
     expect(normalizeLumenTextRollMode('letters')).toBe('line')
     expect(normalizeLumenTextRollMode(undefined)).toBe('line')
   })
 
-  test('stagger clamps to 0..60 and falls back to 18', () => {
+  it('stagger clamps to 0..60 and falls back to 18', () => {
     expect(normalizeLumenTextRollStagger(undefined)).toBe(lumenTextRollDefaultStagger)
     expect(normalizeLumenTextRollStagger('')).toBe(lumenTextRollDefaultStagger)
     expect(normalizeLumenTextRollStagger('abc')).toBe(lumenTextRollDefaultStagger)
@@ -88,11 +94,11 @@ describe('normalizers', () => {
 })
 
 describe('resolveLumenTextRoll', () => {
-  test('line mode carries no tokens', () => {
+  it('line mode carries no tokens', () => {
     expect(resolveLumenTextRoll({ text: 'Send' })).toEqual({ mode: 'line', stagger: 18, text: 'Send', tokens: [] })
   })
 
-  test('chars mode segments the label', () => {
+  it('chars mode segments the label', () => {
     const model = resolveLumenTextRoll({ mode: 'chars', stagger: 30, text: 'Go now' })
 
     expect(model.mode).toBe('chars')
@@ -100,12 +106,17 @@ describe('resolveLumenTextRoll', () => {
     expect(countLumenTextRollGlyphs(model.tokens)).toBe(5)
   })
 
-  test('chars mode degrades to line for blank or oversized labels', () => {
+  it('chars mode degrades to line for blank or oversized labels', () => {
     expect(resolveLumenTextRoll({ mode: 'chars', text: '   ' }).mode).toBe('line')
 
     const long = 'x'.repeat(lumenTextRollMaxGlyphs + 1)
 
-    expect(resolveLumenTextRoll({ mode: 'chars', text: long })).toEqual({ mode: 'line', stagger: 18, text: long, tokens: [] })
+    expect(resolveLumenTextRoll({ mode: 'chars', text: long })).toEqual({
+      mode: 'line',
+      stagger: 18,
+      text: long,
+      tokens: []
+    })
     expect(resolveLumenTextRoll({ mode: 'chars', text: 'x'.repeat(lumenTextRollMaxGlyphs) }).mode).toBe('chars')
   })
 })

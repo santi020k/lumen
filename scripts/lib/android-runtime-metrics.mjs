@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 
 export const parseAndroidLaunch = output => {
-  const fields = new Map(output.split('\n').map(line => {
-    const separator = line.indexOf(':')
+  const fields = new Map(
+    output.split('\n').map(line => {
+      const separator = line.indexOf(':')
 
-    return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()]
-  }))
+      return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()]
+    })
+  )
 
   assert.equal(fields.get('Status'), 'ok', 'Android did not launch the activity successfully')
 
@@ -13,13 +15,19 @@ export const parseAndroidLaunch = output => {
 
   const totalTimeMs = Number(fields.get('TotalTime'))
 
-  assert.ok(fields.has('TotalTime') && Number.isSafeInteger(totalTimeMs) && totalTimeMs > 0, 'Missing positive Android launch timing')
+  assert.ok(
+    fields.has('TotalTime') && Number.isSafeInteger(totalTimeMs) && totalTimeMs > 0,
+    'Missing positive Android launch timing'
+  )
 
   return { totalTimeMs }
 }
 
 export const summarizeSamples = samples => {
-  assert.ok(samples.length > 0 && samples.every(value => Number.isFinite(value) && value >= 0), 'Expected nonempty finite samples')
+  assert.ok(
+    samples.length > 0 && samples.every(value => Number.isFinite(value) && value >= 0),
+    'Expected nonempty finite samples'
+  )
 
   const sorted = [...samples].sort((left, right) => left - right)
   const percentile = fraction => sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)]
@@ -49,7 +57,10 @@ const parseFrameRow = (columns, line, observedTimeNs) => {
   const completed = field('FrameCompleted')
   const deadline = field('FrameDeadline')
 
-  assert.ok(intended && completed && /^\d+$/.test(intended) && /^\d+$/.test(completed), 'Invalid Android frame timestamp')
+  assert.ok(
+    intended && completed && /^\d+$/.test(intended) && /^\d+$/.test(completed),
+    'Invalid Android frame timestamp'
+  )
 
   const start = BigInt(intended)
   const end = BigInt(completed)
@@ -138,10 +149,21 @@ export const readAndroidUiNodes = xml => {
     if (coordinates) {
       const [left, top, right, bottom] = coordinates.slice(1).map(Number)
 
-      assert.ok([left, top, right, bottom].every(value => Number.isSafeInteger(value) && value <= 50000), 'Invalid Android UI bounds')
+      assert.ok(
+        [left, top, right, bottom].every(value => Number.isSafeInteger(value) && value <= 50000),
+        'Invalid Android UI bounds'
+      )
 
       if (right > left && bottom > top) {
-        nodes.push({ text: attribute('text'), package: attribute('package'), scrollable: attribute('scrollable') === 'true', left, top, right, bottom })
+        nodes.push({
+          text: attribute('text'),
+          package: attribute('package'),
+          scrollable: attribute('scrollable') === 'true',
+          left,
+          top,
+          right,
+          bottom
+        })
       }
     }
 

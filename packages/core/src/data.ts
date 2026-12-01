@@ -34,25 +34,18 @@ export interface LumenDataViewServerRequest {
 const defaultDataViewPage = 1
 const defaultDataViewPageSize = 25
 
-const normalizePositiveInteger = (
-  value: number,
-  fallback: number
-): number => {
+const normalizePositiveInteger = (value: number, fallback: number): number => {
   if (!Number.isFinite(value)) return fallback
 
   const normalized = Math.trunc(value)
 
-  return Number.isSafeInteger(normalized) && normalized > 0 ?
-    normalized :
-    fallback
+  return Number.isSafeInteger(normalized) && normalized > 0 ? normalized : fallback
 }
 
 export const createDataViewState = (state: Partial<LumenDataViewState> = {}): LumenDataViewState => ({
   filters: state.filters ?? {},
   page: normalizePositiveInteger(state.page ?? defaultDataViewPage, defaultDataViewPage),
-  pageSize: normalizePositiveInteger(
-    state.pageSize ?? defaultDataViewPageSize, defaultDataViewPageSize
-  ),
+  pageSize: normalizePositiveInteger(state.pageSize ?? defaultDataViewPageSize, defaultDataViewPageSize),
   pinnedColumns: state.pinnedColumns ?? [],
   query: state.query ?? '',
   selectedIds: state.selectedIds ?? [],
@@ -62,13 +55,9 @@ export const createDataViewState = (state: Partial<LumenDataViewState> = {}): Lu
 export const serializeDataViewState = (state: LumenDataViewState): string => {
   const params = new URLSearchParams()
 
-  params.set('page', String(
-    normalizePositiveInteger(state.page, defaultDataViewPage)
-  ))
+  params.set('page', String(normalizePositiveInteger(state.page, defaultDataViewPage)))
 
-  params.set('pageSize', String(
-    normalizePositiveInteger(state.pageSize, defaultDataViewPageSize)
-  ))
+  params.set('pageSize', String(normalizePositiveInteger(state.pageSize, defaultDataViewPageSize)))
 
   if (state.query) params.set('q', state.query)
 
@@ -165,16 +154,18 @@ export const getVirtualRange = (
 const recordMatchesQuery = (record: LumenDataRecord, query: string): boolean => {
   if (!query) return true
 
-  return Object.values(record)
-    .some(value => String(value ?? '').toLowerCase().includes(query))
+  return Object.values(record).some(value =>
+    String(value ?? '')
+      .toLowerCase()
+      .includes(query)
+  )
 }
 
-const getRecordField = (record: LumenDataRecord, key: string): LumenDataRecord[string] => (
+const getRecordField = (record: LumenDataRecord, key: string): LumenDataRecord[string] =>
   Object.hasOwn(record, key) ? record[key] : undefined
-)
 
-const recordMatchesFilters = (record: LumenDataRecord, filters: LumenDataViewState['filters']): boolean => Object.entries(filters)
-  .every(([key, value]) => !value || String(getRecordField(record, key) ?? '') === value)
+const recordMatchesFilters = (record: LumenDataRecord, filters: LumenDataViewState['filters']): boolean =>
+  Object.entries(filters).every(([key, value]) => !value || String(getRecordField(record, key) ?? '') === value)
 
 export const filterDataRecords = <T extends LumenDataRecord>(
   records: readonly T[],
@@ -205,16 +196,10 @@ export const sortDataRecords = <T extends LumenDataRecord>(
   })
 }
 
-export const paginateDataRecords = <T>(
-  records: readonly T[],
-  page: number,
-  pageSize: number
-) => {
+export const paginateDataRecords = <T>(records: readonly T[], page: number, pageSize: number) => {
   const safePage = normalizePositiveInteger(page, defaultDataViewPage)
 
-  const safePageSize = normalizePositiveInteger(
-    pageSize, defaultDataViewPageSize
-  )
+  const safePageSize = normalizePositiveInteger(pageSize, defaultDataViewPageSize)
 
   const start = (safePage - 1) * safePageSize
 
@@ -226,47 +211,33 @@ export const paginateDataRecords = <T>(
   }
 }
 
-export const applyDataViewState = <T extends LumenDataRecord>(
-  records: readonly T[],
-  state: LumenDataViewState
-) => paginateDataRecords(
-  sortDataRecords(filterDataRecords(records, state), state.sort), state.page, state.pageSize
-)
+export const applyDataViewState = <T extends LumenDataRecord>(records: readonly T[], state: LumenDataViewState) =>
+  paginateDataRecords(sortDataRecords(filterDataRecords(records, state), state.sort), state.page, state.pageSize)
 
-export const createDataViewStorageKey = (name: string): string => `lumen:data-view:${name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`
+export const createDataViewStorageKey = (name: string): string =>
+  `lumen:data-view:${name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`
 
-export const saveDataViewState = (
-  storage: LumenKeyValueWriter,
-  key: string,
-  state: LumenDataViewState
-): void => {
+export const saveDataViewState = (storage: LumenKeyValueWriter, key: string, state: LumenDataViewState): void => {
   storage.setItem(key, serializeDataViewState(state))
 }
 
-export const loadDataViewState = (
-  storage: LumenKeyValueReader,
-  key: string
-): LumenDataViewState | undefined => {
+export const loadDataViewState = (storage: LumenKeyValueReader, key: string): LumenDataViewState | undefined => {
   const value = storage.getItem(key)
 
   return value ? parseDataViewState(value) : undefined
 }
 
-export const pinDataViewColumn = (
-  state: LumenDataViewState,
-  column: string
-): LumenDataViewState => createDataViewState({
-  ...state,
-  pinnedColumns: [column, ...state.pinnedColumns.filter(pinned => pinned !== column)]
-})
+export const pinDataViewColumn = (state: LumenDataViewState, column: string): LumenDataViewState =>
+  createDataViewState({
+    ...state,
+    pinnedColumns: [column, ...state.pinnedColumns.filter(pinned => pinned !== column)]
+  })
 
-export const unpinDataViewColumn = (
-  state: LumenDataViewState,
-  column: string
-): LumenDataViewState => createDataViewState({
-  ...state,
-  pinnedColumns: state.pinnedColumns.filter(pinned => pinned !== column)
-})
+export const unpinDataViewColumn = (state: LumenDataViewState, column: string): LumenDataViewState =>
+  createDataViewState({
+    ...state,
+    pinnedColumns: state.pinnedColumns.filter(pinned => pinned !== column)
+  })
 
 export const toggleDataViewSelection = (
   state: LumenDataViewState,
@@ -278,20 +249,16 @@ export const toggleDataViewSelection = (
 
   return createDataViewState({
     ...state,
-    selectedIds: nextSelected ?
-      [...new Set([...state.selectedIds, id])] :
-      state.selectedIds.filter(selectedId => selectedId !== id)
+    selectedIds: nextSelected
+      ? [...new Set([...state.selectedIds, id])]
+      : state.selectedIds.filter(selectedId => selectedId !== id)
   })
 }
 
-export const createDataViewSearchParams = (
-  state: LumenDataViewState
-): URLSearchParams => new URLSearchParams(serializeDataViewState(state))
+export const createDataViewSearchParams = (state: LumenDataViewState): URLSearchParams =>
+  new URLSearchParams(serializeDataViewState(state))
 
-export const createDataViewRequestUrl = (
-  endpoint: string,
-  state: LumenDataViewState
-): string => {
+export const createDataViewRequestUrl = (endpoint: string, state: LumenDataViewState): string => {
   const query = serializeDataViewState(state)
 
   if (!query) return endpoint

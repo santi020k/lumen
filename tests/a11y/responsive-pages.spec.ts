@@ -6,12 +6,13 @@ import { expect, test } from '@playwright/test'
 const examplesDirectory = join(process.cwd(), 'apps/docs/src/examples')
 const componentRoutes = readdirSync(examplesDirectory)
   .filter(fileName => fileName.endsWith('.astro'))
-  .map(fileName => `/docs/components/${
-    fileName
-      .replace('.astro', '')
-      .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-      .toLowerCase()
-  }`)
+  .map(
+    fileName =>
+      `/docs/components/${fileName
+        .replace('.astro', '')
+        .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
+        .toLowerCase()}`
+  )
 
 const routes = [
   '/',

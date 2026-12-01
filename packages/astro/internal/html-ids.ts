@@ -1,12 +1,13 @@
 // Elements whose content is raw text: markup-like text inside them is copied unchanged.
 const rawTextElements = new Set(['iframe', 'noscript', 'script', 'style', 'textarea', 'title'])
-const isAsciiLetter = (character: string): boolean => (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z')
+const isAsciiLetter = (character: string): boolean =>
+  (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z')
 
-const isSpace = (character: string): boolean => (
+const isSpace = (character: string): boolean =>
   character === ' ' || character === '\t' || character === '\n' || character === '\f' || character === '\r'
-)
 
-const endsName = (character: string): boolean => character === '' || isSpace(character) || character === '/' || character === '>'
+const endsName = (character: string): boolean =>
+  character === '' || isSpace(character) || character === '/' || character === '>'
 
 /** Finds the case-insensitive `</name` that closes a raw text element, or the end of the input. */
 const findRawTextEnd = (html: string, from: number, name: string): number => {
@@ -31,7 +32,7 @@ const skipAttributeValue = (html: string, from: number): number => {
 
   const quote = html.charAt(index)
 
-  if (quote === '"' || quote === '\'') {
+  if (quote === '"' || quote === "'") {
     const close = html.indexOf(quote, index + 1)
 
     return close === -1 ? html.length : close + 1
@@ -43,7 +44,7 @@ const skipAttributeValue = (html: string, from: number): number => {
 }
 
 /** Reads one attribute starting at a non-space name character and returns its lowercased name. */
-const readAttribute = (html: string, from: number): { end: number, name: string } => {
+const readAttribute = (html: string, from: number): { end: number; name: string } => {
   let index = from
 
   // A leading `=` belongs to the attribute name, as in the HTML tokenizer.

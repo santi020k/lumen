@@ -51,10 +51,7 @@ pnpm add @santi020k/lumen-react @santi020k/lumen-react-hook-form react-hook-form
 
 ```tsx
 import { Button, Field, FieldError, Form, Label } from '@santi020k/lumen-react'
-import {
-  getLumenManagedFieldState,
-  LumenSelectController
-} from '@santi020k/lumen-react-hook-form'
+import { getLumenManagedFieldState, LumenSelectController } from '@santi020k/lumen-react-hook-form'
 import { useForm } from 'react-hook-form'
 
 type ProfileValues = {
@@ -67,10 +64,13 @@ export function ProfileForm() {
     formState: { errors },
     handleSubmit
   } = useForm<ProfileValues>({ defaultValues: { role: '' } })
-  const state = getLumenManagedFieldState({
-    error: errors.role,
-    invalid: Boolean(errors.role)
-  }, 'role')
+  const state = getLumenManagedFieldState(
+    {
+      error: errors.role,
+      invalid: Boolean(errors.role)
+    },
+    'role'
+  )
 
   return (
     <Form onSubmit={handleSubmit(console.log)} status="idle">
@@ -164,8 +164,13 @@ host rules for required values, complete drafts and domain limits. Do not regist
 visible input separately. React Hook Form remains the validation owner.
 
 ```tsx
-<LumenAmountFieldController control={form.control} name="amount" locale="es-CO"
-  aria-label="Amount COP" rules={{ required: 'Enter an amount' }} />
+;<LumenAmountFieldController
+  control={form.control}
+  name="amount"
+  locale="es-CO"
+  aria-label="Amount COP"
+  rules={{ required: 'Enter an amount' }}
+/>
 ```
 
 Initialize `amount` to a string such as `"1234.50"`; `form.reset()` restores the managed draft.
@@ -173,12 +178,12 @@ See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consu
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [React setup](https://github.com/santi020k/lumen/blob/main/packages/react/README.md) | React setup guidance and examples. |
+| Guide                                                                                 | What you will find                                        |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [React setup](https://github.com/santi020k/lumen/blob/main/packages/react/README.md)  | React setup guidance and examples.                        |
 | [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md) | Field feedback, summaries, alerts, and recovery surfaces. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)          | Setup, checks, and contribution workflow.                 |
+| [Release history](https://github.com/santi020k/lumen/releases)                        | Published releases and version notes.                     |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

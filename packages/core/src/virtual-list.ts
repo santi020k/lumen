@@ -16,12 +16,13 @@ const getDocumentConstructors = (document: Document) => {
 
 /** Fixed-height DOM windowing; rows remain mounted so application state is retained. */
 export const createLumenVirtualListController = (root: HTMLElement): LumenVirtualListController => {
-  if (root.getAttribute('data-ui-virtual-list-mode') === 'data' || root.getAttribute('mode') === 'data') return { destroy: () => undefined, update: () => undefined }
+  if (root.getAttribute('data-ui-virtual-list-mode') === 'data' || root.getAttribute('mode') === 'data')
+    return { destroy: () => undefined, update: () => undefined }
 
   const document = root.ownerDocument
   const view = document.defaultView
   const { RangeEvent, RowObserver } = getDocumentConstructors(document)
-  const originalRows = new Map<HTMLElement, { hidden: HTMLElement['hidden'], blockSize: string, boxSizing: string }>()
+  const originalRows = new Map<HTMLElement, { hidden: HTMLElement['hidden']; blockSize: string; boxSizing: string }>()
 
   const spacers = ['start', 'end'].map(position => {
     const spacer = document.createElement('div')
@@ -62,7 +63,8 @@ export const createLumenVirtualListController = (root: HTMLElement): LumenVirtua
 
   const syncRows = (): HTMLElement[] => {
     const children = [...root.children].filter(
-      (child): child is HTMLElement => child.namespaceURI === 'http://www.w3.org/1999/xhtml' && child !== before && child !== after
+      (child): child is HTMLElement =>
+        child.namespaceURI === 'http://www.w3.org/1999/xhtml' && child !== before && child !== after
     )
 
     const childSet = new Set(children)
@@ -72,11 +74,12 @@ export const createLumenVirtualListController = (root: HTMLElement): LumenVirtua
     }
 
     for (const row of children) {
-      if (!originalRows.has(row)) originalRows.set(row, {
-        hidden: row.hidden,
-        blockSize: row.style.blockSize,
-        boxSizing: row.style.boxSizing
-      })
+      if (!originalRows.has(row))
+        originalRows.set(row, {
+          hidden: row.hidden,
+          blockSize: row.style.blockSize,
+          boxSizing: row.style.boxSizing
+        })
     }
 
     return children.filter(row => !originalRows.get(row)?.hidden)

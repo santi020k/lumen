@@ -18,7 +18,8 @@ const reducedMotion = (): void => {
 test('lumen-animated-number odometer renders reels, one readable copy, and the scene duration', () => {
   reducedMotion()
 
-  document.body.innerHTML = '<lumen-animated-number locale="en-US" value="2026" variant="odometer"></lumen-animated-number>'
+  document.body.innerHTML =
+    '<lumen-animated-number locale="en-US" value="2026" variant="odometer"></lumen-animated-number>'
 
   const root = document.querySelector<HTMLElement>('lumen-animated-number')
 
@@ -29,15 +30,19 @@ test('lumen-animated-number odometer renders reels, one readable copy, and the s
   expect(root.dataset.variant).toBe('odometer')
   expect(root.hasAttribute('aria-label')).toBe(false)
   expect(root.querySelector('.ui-sr-only')?.textContent).toBe('2,026')
-  expect([...root.querySelectorAll<HTMLElement>('.ui-animated-number__digit')]
-    .map(digit => digit.style.getPropertyValue('--ui-odometer-digit'))).toEqual(['2', '0', '2', '6'])
+  expect(
+    [...root.querySelectorAll<HTMLElement>('.ui-animated-number__digit')].map(digit =>
+      digit.style.getPropertyValue('--ui-odometer-digit')
+    )
+  ).toEqual(['2', '0', '2', '6'])
   expect(root.classList).toContain('is-revealed')
 })
 
 test('switching back to count drops the odometer markup and variant hook', () => {
   reducedMotion()
 
-  document.body.innerHTML = '<lumen-animated-number locale="en-US" value="12" variant="odometer"></lumen-animated-number>'
+  document.body.innerHTML =
+    '<lumen-animated-number locale="en-US" value="12" variant="odometer"></lumen-animated-number>'
 
   const root = document.querySelector<HTMLElement>('lumen-animated-number')
 
@@ -54,7 +59,8 @@ test('switching back to count drops the odometer markup and variant hook', () =>
 test('grouping="false" drops the thousands separator', () => {
   reducedMotion()
 
-  document.body.innerHTML = '<lumen-animated-number grouping="false" locale="en-US" value="2026" variant="odometer"></lumen-animated-number>'
+  document.body.innerHTML =
+    '<lumen-animated-number grouping="false" locale="en-US" value="2026" variant="odometer"></lumen-animated-number>'
 
   expect(document.querySelector('lumen-animated-number .ui-sr-only')?.textContent).toBe('2026')
 })

@@ -27,18 +27,27 @@ test('rejects missing cards and title/description drift while skipping noindex p
 
   try {
     await mkdir(path.join(directory, 'og'))
-    await writeFile(path.join(directory, 'og/manifest.json'), JSON.stringify({ routes: {
-      '/docs': { description: 'Charts & reporting', title: 'Docs & guides' }
-    } }))
+    await writeFile(
+      path.join(directory, 'og/manifest.json'),
+      JSON.stringify({
+        routes: {
+          '/docs': { description: 'Charts & reporting', title: 'Docs & guides' }
+        }
+      })
+    )
 
     expect(await auditSocialCardMetadata({ directory, pages: [page] })).toEqual([])
-    expect(await auditSocialCardMetadata({ directory, pages: [{ ...page, description: 'Changed', title: 'Changed' }] }))
-      .toEqual(expect.arrayContaining([
+    expect(
+      await auditSocialCardMetadata({ directory, pages: [{ ...page, description: 'Changed', title: 'Changed' }] })
+    ).toEqual(
+      expect.arrayContaining([
         expect.objectContaining({ code: 'social-title-drift', severity: 'error' }),
         expect.objectContaining({ code: 'social-description-drift', severity: 'error' })
-      ]))
-    expect(await auditSocialCardMetadata({ directory, pages: [{ ...page, canonical: 'https://lumen.santi020k.com/new' }] }))
-      .toEqual([expect.objectContaining({ code: 'missing-social-card' })])
+      ])
+    )
+    expect(
+      await auditSocialCardMetadata({ directory, pages: [{ ...page, canonical: 'https://lumen.santi020k.com/new' }] })
+    ).toEqual([expect.objectContaining({ code: 'missing-social-card' })])
     expect(await auditSocialCardMetadata({ directory, pages: [{ ...page, indexable: false }] })).toEqual([])
   } finally {
     await rm(directory, { force: true, recursive: true })

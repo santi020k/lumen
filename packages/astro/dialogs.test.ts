@@ -7,16 +7,20 @@ const nativeShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.protot
 const nativeClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close')
 
 beforeEach(() => {
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true,
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
     value: vi.fn(function (this: HTMLDialogElement) {
       this.open = true
       this.querySelector<HTMLElement>('[autofocus]')?.focus()
-    }) })
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true,
+    })
+  })
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
     value: vi.fn(function (this: HTMLDialogElement) {
       this.open = false
       this.dispatchEvent(new Event('close'))
-    }) })
+    })
+  })
 })
 
 afterEach(() => {

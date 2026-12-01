@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   createLumenLoadMoreController,
   focusLumenLoadMoreItem,
-  lumenLoadMoreAddedLabelAttributes,
   type LumenLoadMoreController,
-  lumenLoadMoreDefaults,
   type LumenLoadMoreDetail,
+  lumenLoadMoreAddedLabelAttributes,
+  lumenLoadMoreDefaults,
   observeLumenLoadMoreSentinel,
   readLumenLoadMoreAddedLabel,
   resolveLumenLoadMoreAnnouncement,
@@ -52,9 +52,8 @@ class MockIntersectionObserver {
   }
 }
 
-const isDetail = (value: unknown): value is LumenLoadMoreDetail => (
+const isDetail = (value: unknown): value is LumenLoadMoreDetail =>
   typeof value === 'object' && value !== null && 'retry' in value && typeof value.retry === 'boolean'
-)
 
 const markup = (attributes = ''): string => `
 <ul id="feed"><li>One</li><li>Two</li></ul>
@@ -90,7 +89,7 @@ const append = (count: number): void => {
 }
 
 describe('load more helpers', () => {
-  test('resolves state with loading, error, done, idle precedence', () => {
+  it('resolves state with loading, error, done, idle precedence', () => {
     expect(resolveLumenLoadMoreState({})).toBe('idle')
     expect(resolveLumenLoadMoreState({ hasMore: false })).toBe('done')
     expect(resolveLumenLoadMoreState({ error: true, hasMore: false })).toBe('error')
@@ -99,13 +98,13 @@ describe('load more helpers', () => {
     expect(resolveLumenLoadMoreState({ error: false })).toBe('idle')
   })
 
-  test('uses a custom error message or the default label', () => {
+  it('uses a custom error message or the default label', () => {
     expect(resolveLumenLoadMoreErrorMessage(' Offline ')).toBe('Offline')
     expect(resolveLumenLoadMoreErrorMessage(true)).toBe(lumenLoadMoreDefaults.errorLabel)
     expect(resolveLumenLoadMoreErrorMessage(true, 'Failed')).toBe('Failed')
   })
 
-  test('labels the button for each state', () => {
+  it('labels the button for each state', () => {
     const labels = { label: 'More', loadingLabel: 'Wait', retryLabel: 'Retry' }
 
     expect(resolveLumenLoadMoreButtonText('idle', labels)).toBe('More')
@@ -114,30 +113,41 @@ describe('load more helpers', () => {
     expect(resolveLumenLoadMoreButtonText('done', labels)).toBe('More')
   })
 
-  test('announces pluralized counts, the loaded fallback, the end, and errors', () => {
+  it('announces pluralized counts, the loaded fallback, the end, and errors', () => {
     expect(resolveLumenLoadMoreAnnouncement({ added: 1, locale: 'en', state: 'idle' })).toBe('1 item added')
     expect(resolveLumenLoadMoreAnnouncement({ added: 1200, locale: 'en', state: 'idle' })).toBe('1,200 items added')
     expect(resolveLumenLoadMoreAnnouncement({ added: undefined, state: 'idle' })).toBe('More items loaded')
-    expect(resolveLumenLoadMoreAnnouncement({ added: 3, locale: 'en', state: 'done' })).toBe('3 items added No more items')
+    expect(resolveLumenLoadMoreAnnouncement({ added: 3, locale: 'en', state: 'done' })).toBe(
+      '3 items added No more items'
+    )
     expect(resolveLumenLoadMoreAnnouncement({ added: 0, state: 'done' })).toBe('No more items')
     expect(resolveLumenLoadMoreAnnouncement({ added: 0, state: 'idle' })).toBeUndefined()
     expect(resolveLumenLoadMoreAnnouncement({ added: 2, errorMessage: 'Offline', state: 'error' })).toBe('Offline')
     expect(resolveLumenLoadMoreAnnouncement({ added: 2, state: 'loading' })).toBeUndefined()
-    expect(resolveLumenLoadMoreAnnouncement({ added: 2, addedLabel: '{count} new posts', locale: 'en', state: 'idle' })).toBe('2 new posts')
+    expect(
+      resolveLumenLoadMoreAnnouncement({ added: 2, addedLabel: '{count} new posts', locale: 'en', state: 'idle' })
+    ).toBe('2 new posts')
   })
 
-  test('reads added label attributes and keeps the default when none are authored', () => {
+  it('reads added label attributes and keeps the default when none are authored', () => {
     const attributes: Record<string, string> = { 'added-label': '{count} posts', 'added-label-one': '{count} post' }
 
-    expect(readLumenLoadMoreAddedLabel(name => attributes[name])).toEqual({ one: '{count} post', other: '{count} posts' })
+    expect(readLumenLoadMoreAddedLabel(name => attributes[name])).toEqual({
+      one: '{count} post',
+      other: '{count} posts'
+    })
     expect(readLumenLoadMoreAddedLabel(() => null)).toEqual(lumenLoadMoreDefaults.addedLabel)
-    expect(readLumenLoadMoreAddedLabel(name => name === 'added-label' ? 'Loaded {count}' : null)).toBe('Loaded {count}')
-    expect(lumenLoadMoreAddedLabelAttributes({ one: '{count} post', other: ' ' }, 'data-')).toEqual({ 'data-added-label-one': '{count} post' })
+    expect(readLumenLoadMoreAddedLabel(name => (name === 'added-label' ? 'Loaded {count}' : null))).toBe(
+      'Loaded {count}'
+    )
+    expect(lumenLoadMoreAddedLabelAttributes({ one: '{count} post', other: ' ' }, 'data-')).toEqual({
+      'data-added-label-one': '{count} post'
+    })
     expect(lumenLoadMoreAddedLabelAttributes('{count} posts')).toEqual({ 'added-label': '{count} posts' })
     expect(lumenLoadMoreAddedLabelAttributes(undefined)).toEqual({})
   })
 
-  test('focuses a feed item with a temporary tabindex and rejects missing items', () => {
+  it('focuses a feed item with a temporary tabindex and rejects missing items', () => {
     document.body.innerHTML = '<ul id="feed"><li>One</li><li><a href="#x">Two</a></li></ul>'
 
     const item = feed().children.item(0)
@@ -164,7 +174,7 @@ describe('observeLumenLoadMoreSentinel', () => {
     document.body.replaceChildren()
   })
 
-  test('returns undefined without IntersectionObserver', () => {
+  it('returns undefined without IntersectionObserver', () => {
     vi.stubGlobal('IntersectionObserver', undefined)
 
     const sentinel = document.createElement('span')
@@ -172,7 +182,7 @@ describe('observeLumenLoadMoreSentinel', () => {
     expect(observeLumenLoadMoreSentinel(sentinel, () => undefined)).toBeUndefined()
   })
 
-  test('calls back only while intersecting, re-observes on refresh, and disconnects', () => {
+  it('calls back only while intersecting, re-observes on refresh, and disconnects', () => {
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
     const sentinel = document.createElement('span')
@@ -200,7 +210,7 @@ describe('observeLumenLoadMoreSentinel', () => {
     expect(instance?.disconnected).toBe(true)
   })
 
-  test('defaults the root margin', () => {
+  it('defaults the root margin', () => {
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
     observeLumenLoadMoreSentinel(document.createElement('span'), () => undefined, { rootMargin: ' ' })
@@ -238,7 +248,7 @@ describe('createLumenLoadMoreController', () => {
     return controller
   }
 
-  test('requests on click, marks loading without disabling the button, and announces added items', async () => {
+  it('requests on click, marks loading without disabling the button, and announces added items', async () => {
     mount()
 
     const requests: LumenLoadMoreDetail[] = []
@@ -282,7 +292,7 @@ describe('createLumenLoadMoreController', () => {
     expect(document.activeElement).toBe(button())
   })
 
-  test('moves focus to the first new item with focus-new-items', () => {
+  it('moves focus to the first new item with focus-new-items', () => {
     mount('data-focus-new-items')
 
     button().focus()
@@ -298,7 +308,7 @@ describe('createLumenLoadMoreController', () => {
     expect(document.activeElement).toBe(feed().children.item(2))
   })
 
-  test('shows an error with retry, and the retry request reports retry: true', () => {
+  it('shows an error with retry, and the retry request reports retry: true', () => {
     mount()
 
     const requests: LumenLoadMoreDetail[] = []
@@ -328,7 +338,7 @@ describe('createLumenLoadMoreController', () => {
     expect(requests).toEqual([{ retry: false }, { retry: true }])
   })
 
-  test('hides the button when done and moves focus to the done message', () => {
+  it('hides the button when done and moves focus to the done message', () => {
     mount()
 
     button().focus()
@@ -352,7 +362,7 @@ describe('createLumenLoadMoreController', () => {
     expect(status()).toBe('1 item added No more items')
   })
 
-  test('a canceled request leaves the state idle', () => {
+  it('a canceled request leaves the state idle', () => {
     mount()
 
     root().addEventListener('ui:load-more', event => {
@@ -368,7 +378,7 @@ describe('createLumenLoadMoreController', () => {
     expect(status()).toBe('')
   })
 
-  test('a consumer that appends synchronously can finish inside its handler', () => {
+  it('a consumer that appends synchronously can finish inside its handler', () => {
     mount()
 
     root().addEventListener('ui:load-more', () => {
@@ -387,8 +397,12 @@ describe('createLumenLoadMoreController', () => {
     expect(status()).toBe('2 items added')
   })
 
-  test('intercepts the no-script fallback link', () => {
-    document.body.innerHTML = markup().replace('<button class="ui-button ui-load-more__button" data-slot="load-more-button" type="button">', '<a class="ui-button ui-load-more__button" data-slot="load-more-button" href="?page=2">')
+  it('intercepts the no-script fallback link', () => {
+    document.body.innerHTML = markup()
+      .replace(
+        '<button class="ui-button ui-load-more__button" data-slot="load-more-button" type="button">',
+        '<a class="ui-button ui-load-more__button" data-slot="load-more-button" href="?page=2">'
+      )
       .replace('</button>', '</a>')
 
     controller = createLumenLoadMoreController(root())
@@ -402,7 +416,7 @@ describe('createLumenLoadMoreController', () => {
     expect(root().dataset.state).toBe('loading')
   })
 
-  test('announces the loaded fallback without a target', () => {
+  it('announces the loaded fallback without a target', () => {
     document.body.innerHTML = markup().replace('data-target="feed"', '')
 
     controller = createLumenLoadMoreController(root())
@@ -418,7 +432,7 @@ describe('createLumenLoadMoreController', () => {
     expect(status()).toBe('More items loaded')
   })
 
-  test('auto mode requests when the sentinel is visible, never retries errors, and disconnects', () => {
+  it('auto mode requests when the sentinel is visible, never retries errors, and disconnects', () => {
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
     mount('data-auto data-root-margin="0px 0px 80px 0px"')
@@ -455,7 +469,7 @@ describe('createLumenLoadMoreController', () => {
     expect(observer?.disconnected).toBe(true)
   })
 
-  test('reads and writes through custom attribute hooks', () => {
+  it('reads and writes through custom attribute hooks', () => {
     document.body.innerHTML = markup()
 
     const host = root()

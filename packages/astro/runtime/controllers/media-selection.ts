@@ -14,9 +14,12 @@ export const initMediaSelectionControllers = (scope: ParentNode): void => {
 
       if (button.disabled || !id) return
 
-      button.dispatchEvent(new CustomEvent('ui:media-selection-request', {
-        bubbles: true, detail: { id, selected: button.getAttribute('aria-pressed') !== 'true' }
-      }))
+      button.dispatchEvent(
+        new CustomEvent('ui:media-selection-request', {
+          bubbles: true,
+          detail: { id, selected: button.getAttribute('aria-pressed') !== 'true' }
+        })
+      )
     })
   }
 }

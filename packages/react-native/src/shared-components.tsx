@@ -1,9 +1,4 @@
-import {
-  createContext,
-  type ReactElement,
-  type ReactNode,
-  use
-} from 'react'
+import { createContext, type ReactElement, type ReactNode, use } from 'react'
 import {
   type ColorValue,
   Image,
@@ -18,10 +13,7 @@ import {
 } from 'react-native'
 
 import type { LumenTextRef, LumenViewRef } from './native-ref-types.js'
-import {
-  type LumenSurfacePadding,
-  type LumenSurfaceRadius
-} from './primitives.js'
+import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
 import {
   resolveLumenBorderWidth,
   resolveLumenButtonOpacity,
@@ -86,10 +78,7 @@ export const LumenCard = ({
         {...props}
         accessibilityRole={accessibilityRole}
         accessibilityState={accessibilityState}
-        style={[
-          cardStyle,
-          resolveLumenPressableStyle(style, { pressed: false })
-        ]}
+        style={[cardStyle, resolveLumenPressableStyle(style, { pressed: false })]}
       >
         {children}
       </View>
@@ -133,17 +122,9 @@ interface LumenAlertContentColors {
   foreground: ColorValue
 }
 
-const LumenAlertColorContext = createContext<LumenAlertContentColors | null>(
-  null
-)
+const LumenAlertColorContext = createContext<LumenAlertContentColors | null>(null)
 
-export const LumenAlert = ({
-  children,
-  ref,
-  style,
-  variant = 'default',
-  ...props
-}: LumenAlertProps): ReactElement => {
+export const LumenAlert = ({ children, ref, style, variant = 'default', ...props }: LumenAlertProps): ReactElement => {
   const theme = useLumenTheme()
   const colors = resolveLumenAlertColors(theme.colors, variant, theme.appearance?.statusText)
 
@@ -166,8 +147,7 @@ export const LumenAlert = ({
     >
       <LumenAlertColorContext
         value={{
-          description:
-            variant === 'default' ? theme.colors.inkSoft : colors.color,
+          description: variant === 'default' ? theme.colors.inkSoft : colors.color,
           foreground: colors.color
         }}
       >
@@ -181,11 +161,7 @@ export interface LumenAlertTitleProps extends TextProps {
   ref?: LumenTextRef
 }
 
-export const LumenAlertTitle = ({
-  ref,
-  style,
-  ...props
-}: LumenAlertTitleProps): ReactElement => {
+export const LumenAlertTitle = ({ ref, style, ...props }: LumenAlertTitleProps): ReactElement => {
   const theme = useLumenTheme()
   const colors = use(LumenAlertColorContext)
 
@@ -197,9 +173,7 @@ export const LumenAlertTitle = ({
         {
           color: colors?.foreground ?? theme.colors.ink,
           fontSize: theme.fontSizes.sm,
-          fontWeight: String(
-            theme.fontWeights.semibold
-          ) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
         },
         style
       ]}
@@ -211,11 +185,7 @@ export interface LumenAlertDescriptionProps extends TextProps {
   ref?: LumenTextRef
 }
 
-export const LumenAlertDescription = ({
-  ref,
-  style,
-  ...props
-}: LumenAlertDescriptionProps): ReactElement => {
+export const LumenAlertDescription = ({ ref, style, ...props }: LumenAlertDescriptionProps): ReactElement => {
   const theme = useLumenTheme()
   const colors = use(LumenAlertColorContext)
 
@@ -329,31 +299,27 @@ export const LumenAvatar = ({
         style
       ]}
     >
-      {source ?
-        (
-          <Image
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-            resizeMode="cover"
-            source={source}
-            style={{ height: dimension, width: dimension }}
-          />
-        ) :
-        (
-          <Text
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-            style={{
-              color: theme.colors.ink,
-              fontSize,
-              fontWeight: String(
-                theme.fontWeights.bold
-              ) as TextStyle['fontWeight']
-            }}
-          >
-            {fallback}
-          </Text>
-        )}
+      {source ? (
+        <Image
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          resizeMode="cover"
+          source={source}
+          style={{ height: dimension, width: dimension }}
+        />
+      ) : (
+        <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={{
+            color: theme.colors.ink,
+            fontSize,
+            fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight']
+          }}
+        >
+          {fallback}
+        </Text>
+      )}
     </View>
   )
 }

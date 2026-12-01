@@ -39,13 +39,22 @@ test('Apple checks select web visuals without compiling unrelated native platfor
 
 test('Apple scope expands shared, unknown and classification inputs conservatively', () => {
   for (const path of [
-    'tokens/lumen.tokens.json', 'icons/lumen.icons.json', 'flags/catalog.json',
-    'registry/native-playground-catalog.json', 'pnpm-lock.yaml', 'quality.yml',
-    'packages/core/src/index.ts', '.changeset/config.json',
-    'scripts/classify-workflow-paths.mjs', 'scripts/classify-workflow-paths.test.mjs',
-    'scripts/workflow-scope.test.mjs', '.github/workflows/apple-native.yml',
-    '.github/scripts/apple-capture-products.mjs', 'scripts/lib/new-generator.mjs',
-    'packages/new-adapter/index.ts', 'new-toolchain.toml'
+    'tokens/lumen.tokens.json',
+    'icons/lumen.icons.json',
+    'flags/catalog.json',
+    'registry/native-playground-catalog.json',
+    'pnpm-lock.yaml',
+    'quality.yml',
+    'packages/core/src/index.ts',
+    '.changeset/config.json',
+    'scripts/classify-workflow-paths.mjs',
+    'scripts/classify-workflow-paths.test.mjs',
+    'scripts/workflow-scope.test.mjs',
+    '.github/workflows/apple-native.yml',
+    '.github/scripts/apple-capture-products.mjs',
+    'scripts/lib/new-generator.mjs',
+    'packages/new-adapter/index.ts',
+    'new-toolchain.toml'
   ]) {
     const scope = classifyApplePaths([path])
 
@@ -95,10 +104,14 @@ test('manual and same-repository release branches retain every Apple gate', () =
 
     assert.equal(scope.reason, 'release-or-manual')
 
-    for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual']) assert.equal(scope[check], true)
+    for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual'])
+      assert.equal(scope[check], true)
   }
 
-  assert.equal(requiresFullAppleChecks({ headRef: 'release/v5.3.0', headRepository: 'contributor/lumen', repository }), false)
+  assert.equal(
+    requiresFullAppleChecks({ headRef: 'release/v5.3.0', headRepository: 'contributor/lumen', repository }),
+    false
+  )
 
   assert.equal(requiresFullAppleChecks({ headRef: 'feature/button', headRepository: repository, repository }), false)
 
@@ -154,7 +167,12 @@ test('Git scope includes both rename sides, deletions and unusual names from the
 
     const paths = changedPaths('main', 'HEAD', directory)
 
-    assert.deepEqual(paths, ['docs/line\nbreak.md', 'docs/moved.md', 'packages/swift/deleted.swift', 'packages/swift/moved.swift'])
+    assert.deepEqual(paths, [
+      'docs/line\nbreak.md',
+      'docs/moved.md',
+      'packages/swift/deleted.swift',
+      'packages/swift/moved.swift'
+    ])
 
     assert.equal(classifyCiPaths(paths).apple, true)
 
@@ -233,7 +251,12 @@ test('primitive motion regressions select CI and release browser coverage', () =
 })
 
 test('editorial consumer regressions select browser coverage', () => {
-  for (const path of ['tests/editorial/editorial.spec.ts', 'tests/fixtures/editorial/index.astro.template', 'packages/lumen/scripts/prepare-editorial-consumer.mjs', 'playwright.editorial.config.ts']) {
+  for (const path of [
+    'tests/editorial/editorial.spec.ts',
+    'tests/fixtures/editorial/index.astro.template',
+    'packages/lumen/scripts/prepare-editorial-consumer.mjs',
+    'playwright.editorial.config.ts'
+  ]) {
     assert.equal(classifyCiPaths([path]).playwright, true, path)
 
     assert.equal(classifyCanaryPaths([path]).browser, true, path)
@@ -329,15 +352,19 @@ test('the HarmonyOS playground bundles with the React Native checks without sele
 
     assert.equal(classification.android, false, path)
 
-    assert.deepEqual(classifyApplePaths([path]), {
-      captures: false,
-      'framework-visual': false,
-      full: false,
-      'react-native': false,
-      reason: 'owned-inputs',
-      swift: false,
-      visual: false
-    }, path)
+    assert.deepEqual(
+      classifyApplePaths([path]),
+      {
+        captures: false,
+        'framework-visual': false,
+        full: false,
+        'react-native': false,
+        reason: 'owned-inputs',
+        swift: false,
+        visual: false
+      },
+      path
+    )
   }
 
   for (const path of [
@@ -389,10 +416,9 @@ test('Apple release automation selects its dedicated CI and canary coverage', ()
 })
 
 test('a version-only release lockfile does not fan out to platforms', () => {
-  const classification = classifyCiPaths(
-    ['packages/react/package.json', 'pnpm-lock.yaml'],
-    { releasePullRequest: true }
-  )
+  const classification = classifyCiPaths(['packages/react/package.json', 'pnpm-lock.yaml'], {
+    releasePullRequest: true
+  })
 
   assert.equal(classification.compatibility, true)
 
@@ -477,9 +503,7 @@ test('canaries isolate web, Swift, and Compose package changes', () => {
 })
 
 test('packed React Native canary helper changes select every required remote gate', () => {
-  const classification = classifyCanaryPaths([
-    'scripts/prepare-packed-react-native-canary.mjs'
-  ])
+  const classification = classifyCanaryPaths(['scripts/prepare-packed-react-native-canary.mjs'])
 
   assert.equal(classification.web, true)
 
@@ -505,10 +529,7 @@ test('manual canary dispatch remains the explicit full matrix', () => {
 })
 
 test('publish dry runs target only changed packages unless shared tooling changed', () => {
-  assert.deepEqual(
-    classifyChangedNpmPackages(['packages/react/src/Button.tsx']),
-    ['@santi020k/lumen-react']
-  )
+  assert.deepEqual(classifyChangedNpmPackages(['packages/react/src/Button.tsx']), ['@santi020k/lumen-react'])
 
   assert.equal(classifyChangedNpmPackages(['package.json']).length, 10)
 
@@ -574,7 +595,6 @@ test('hosted MCP deployment changes select protocol validation without native pl
   }
 })
 
-
 test('browser setup action changes select browser CI and canaries', () => {
   const paths = ['.github/actions/setup-playwright/action.yml']
 
@@ -600,7 +620,6 @@ test('bundle policy helpers and regression tests select builds and size checks',
     assert.equal(classification.compatibility, true, path)
   }
 })
-
 
 test('v5 delivery and portable fixtures select browser coverage', () => {
   for (const path of [
@@ -635,7 +654,11 @@ test('canaries defer shared gates to CI only for pull requests CI validates', ()
 
   const paths = ['packages/react/src/Button.tsx', 'packages/compose/src/commonMain/Button.kt']
 
-  for (const classification of [classifyCanaryPaths(paths), classifyCanaryPaths([], { manual: true }), classifyCanaryPaths(paths, { ciPullRequest: true, manual: true })]) {
+  for (const classification of [
+    classifyCanaryPaths(paths),
+    classifyCanaryPaths([], { manual: true }),
+    classifyCanaryPaths(paths, { ciPullRequest: true, manual: true })
+  ]) {
     assert.equal(classification['ci-browser'], false)
 
     assert.equal(classification['ci-compose'], false)
@@ -652,7 +675,11 @@ test('canaries defer shared gates to CI only for pull requests CI validates', ()
   assert.equal(shared['ci-preflight'], true)
 
   // The canary keeps a gate whenever CI's own path scope would not schedule it.
-  for (const path of ['.github/workflows/release-canary.yml', 'packages/tokens/src/index.ts', 'packages/compose/src/commonMain/Button.kt']) {
+  for (const path of [
+    '.github/workflows/release-canary.yml',
+    'packages/tokens/src/index.ts',
+    'packages/compose/src/commonMain/Button.kt'
+  ]) {
     const canary = classifyCanaryPaths([path], { ciPullRequest: true })
     const ci = classifyCiPaths([path])
 

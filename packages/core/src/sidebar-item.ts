@@ -19,9 +19,11 @@ export interface LumenSidebarItemLinkAttributes {
  * assistive technology still announces it as an unavailable link. A current item is
  * marked with `aria-current="page"`.
  */
-export const resolveLumenSidebarItemLink = (
-  { current, disabled, href }: LumenSidebarItemState
-): LumenSidebarItemLinkAttributes => {
+export const resolveLumenSidebarItemLink = ({
+  current,
+  disabled,
+  href
+}: LumenSidebarItemState): LumenSidebarItemLinkAttributes => {
   const isDisabled = disabled === true
   // Same destination policy as PageNav and Pagination: executable schemes and credentials are dropped.
   const resolvedHref = resolveLumenPaginationHref(href)

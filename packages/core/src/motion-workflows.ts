@@ -24,13 +24,16 @@ const defaultStaggerSteps = 8
 const readMilliseconds = (value: unknown, maximum: number): number | undefined => {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
 
-  return typeof number === 'number' && Number.isFinite(number) && number >= 0 ? Math.min(maximum, Math.floor(number)) : undefined
+  return typeof number === 'number' && Number.isFinite(number) && number >= 0
+    ? Math.min(maximum, Math.floor(number))
+    : undefined
 }
 
 /** Normalizes stagger and maxDelay from props or attributes into bounded milliseconds. */
 export const resolveLumenMotionGroupStagger = (
-  stagger: unknown, maxDelay: unknown
-): { maxDelay: number, stagger: number } => {
+  stagger: unknown,
+  maxDelay: unknown
+): { maxDelay: number; stagger: number } => {
   const step = readMilliseconds(stagger, 1000) ?? 0
 
   return {
@@ -64,8 +67,9 @@ const durationMilliseconds = (value: string): number => {
 
 /** Resolve shared motion tokens without requiring a browser during import. */
 export const getLumenWorkflowTiming = (
-  element: Element, duration: LumenWorkflowDuration = 'standard'
-): { duration: number, easing: string } => {
+  element: Element,
+  duration: LumenWorkflowDuration = 'standard'
+): { duration: number; easing: string } => {
   const style = element.ownerDocument.defaultView?.getComputedStyle(element)
   const token = duration === 'standard' ? '--ui-duration' : `--ui-duration-${duration}`
   const value = style?.getPropertyValue(token).trim() ?? ''
@@ -77,7 +81,8 @@ export const getLumenWorkflowTiming = (
   }
 }
 
-export const isLumenWorkflowMotionReduced = (element: Element): boolean => Boolean(element.closest('[data-ui-motion="reduce"]')) ||
+export const isLumenWorkflowMotionReduced = (element: Element): boolean =>
+  Boolean(element.closest('[data-ui-motion="reduce"]')) ||
   Boolean(element.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 const snapshots = (root: HTMLElement): Map<string, MotionSnapshot> => {
@@ -106,7 +111,13 @@ const snapshots = (root: HTMLElement): Map<string, MotionSnapshot> => {
 const exitGhost = (root: HTMLElement, snapshot: MotionSnapshot): HTMLElement | undefined => {
   const descendants = [snapshot.element, ...snapshot.element.querySelectorAll('*')]
 
-  if (descendants.some(element => element.localName.includes('-') || element.matches('iframe, object, embed, audio, video, canvas, script'))) return undefined
+  if (
+    descendants.some(
+      element =>
+        element.localName.includes('-') || element.matches('iframe, object, embed, audio, video, canvas, script')
+    )
+  )
+    return undefined
 
   const ghost = snapshot.element.cloneNode(true)
   const view = root.ownerDocument.defaultView
@@ -144,7 +155,8 @@ const exitGhost = (root: HTMLElement, snapshot: MotionSnapshot): HTMLElement | u
 
 /** Animate keyed direct children while leaving DOM ordering and focus with the application. */
 export const createLumenMotionGroupController = (
-  root: HTMLElement, options: LumenMotionGroupOptions = {}
+  root: HTMLElement,
+  options: LumenMotionGroupOptions = {}
 ): LumenMotionGroupController => {
   let previous = snapshots(root)
   let destroyed = false
@@ -179,7 +191,10 @@ export const createLumenMotionGroupController = (
   const timing = resolveLumenMotionGroupStagger(options.stagger, options.maxDelay)
 
   const animate = (
-    element: HTMLElement, keyframes: Keyframe[], cleanup?: () => void, entrance?: { delay: number }
+    element: HTMLElement,
+    keyframes: Keyframe[],
+    cleanup?: () => void,
+    entrance?: { delay: number }
   ): void => {
     if (typeof element.animate !== 'function') {
       cleanup?.()
@@ -208,7 +223,12 @@ export const createLumenMotionGroupController = (
         cleanup?.()
       }
 
-      void animation.finished.then(finish, finish)
+      // Settled or canceled, the animation cleans up once; a throwing cleanup still surfaces as an uncaught error.
+      animation.finished.then(finish, finish).catch((error: unknown) => {
+        globalThis.setTimeout(() => {
+          throw error
+        })
+      })
     } catch {
       cleanup?.()
     }
@@ -237,7 +257,15 @@ export const createLumenMotionGroupController = (
 
         entering += 1
 
-        animate(snapshot.element, [{ opacity: 0, translate: '0px 8px' }, { opacity: 1, translate: '0px 0px' }], undefined, { delay })
+        animate(
+          snapshot.element,
+          [
+            { opacity: 0, translate: '0px 8px' },
+            { opacity: 1, translate: '0px 0px' }
+          ],
+          undefined,
+          { delay }
+        )
       }
     }
   }
@@ -250,9 +278,10 @@ export const createLumenMotionGroupController = (
 
       const ghost = exitGhost(root, snapshot)
 
-      if (ghost) animate(ghost, [{ opacity: 1 }, { opacity: 0 }], () => {
-        ghost.remove()
-      })
+      if (ghost)
+        animate(ghost, [{ opacity: 1 }, { opacity: 0 }], () => {
+          ghost.remove()
+        })
     }
   }
 
@@ -321,31 +350,46 @@ export const createLumenMotionGroupController = (
 
         const view = root.ownerDocument.defaultView
 
-        if (view && focused instanceof view.HTMLElement && root.contains(focused) &&
-          root.ownerDocument.activeElement === root.ownerDocument.body) focused.focus({ preventScroll: true })
+        if (
+          view &&
+          focused instanceof view.HTMLElement &&
+          root.contains(focused) &&
+          root.ownerDocument.activeElement === root.ownerDocument.body
+        )
+          focused.focus({ preventScroll: true })
       }
     }
   }
 }
 
 /** Observe application-owned child changes; animation ghosts never trigger another refresh. */
-export const bindLumenMotionGroup = (
-  root: HTMLElement, options: LumenMotionGroupOptions = {}
-): (() => void) => {
+export const bindLumenMotionGroup = (root: HTMLElement, options: LumenMotionGroupOptions = {}): (() => void) => {
   const controller = createLumenMotionGroupController(root, options)
   const view = root.ownerDocument.defaultView
 
-  if (!view) return () => {
-    controller.destroy()
-  }
+  if (!view)
+    return () => {
+      controller.destroy()
+    }
 
   const isGhost = (node: Node): boolean => node instanceof view.Element && node.hasAttribute('data-ui-motion-ghost')
 
   const observer = new view.MutationObserver(records => {
-    if (records.some(record => record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => !isGhost(node)))) controller.refresh()
+    if (
+      records.some(
+        record =>
+          record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => !isGhost(node))
+      )
+    )
+      controller.refresh()
   })
 
-  observer.observe(root, { attributeFilter: ['hidden', 'data-ui-motion-key'], attributes: true, childList: true, subtree: true })
+  observer.observe(root, {
+    attributeFilter: ['hidden', 'data-ui-motion-key'],
+    attributes: true,
+    childList: true,
+    subtree: true
+  })
 
   return () => {
     observer.disconnect()
@@ -390,13 +434,17 @@ const markLumenRouteMove = (root: HTMLElement, move: LumenRouteMove | undefined)
 
 /** Execute application updates exactly once, whether a view transition is available or not. */
 export const runLumenViewTransition = async (
-  ownerDocument: Document, update: () => void | Promise<void>, options: LumenViewTransitionOptions = {}
+  ownerDocument: Document,
+  update: () => void | Promise<void>,
+  options: LumenViewTransitionOptions = {}
 ): Promise<void> => {
   const view = ownerDocument.defaultView
 
-  if (typeof ownerDocument.startViewTransition !== 'function' ||
+  if (
+    typeof ownerDocument.startViewTransition !== 'function' ||
     view?.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    ownerDocument.documentElement.dataset.uiMotion === 'reduce') {
+    ownerDocument.documentElement.dataset.uiMotion === 'reduce'
+  ) {
     await update()
 
     return
@@ -424,9 +472,9 @@ export const runLumenViewTransition = async (
   }
 
   // Rendering/animation failures must not suppress a successful application update.
-  void transition.ready.catch(() => undefined)
+  transition.ready.catch(() => undefined)
 
-  void transition.finished.catch(() => undefined).finally(clearRouteMove)
+  transition.finished.finally(clearRouteMove).catch(() => undefined)
 
   await transition.updateCallbackDone
 

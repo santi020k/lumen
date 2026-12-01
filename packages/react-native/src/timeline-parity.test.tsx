@@ -7,20 +7,31 @@ import { LumenButton, LumenText } from './primitives.js'
 import { LumenTimeline, LumenTimelineItem } from './timeline-components.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-vi.mock('react-native', () => ({ View: (props: Record<string, unknown>): ReactElement => createElement('View', props) }))
+vi.mock('react-native', () => ({
+  View: (props: Record<string, unknown>): ReactElement => createElement('View', props)
+}))
 vi.mock('./primitives.js', () => ({
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props),
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { xs: 4, md: 16 },
-  radii: { full: 999 },
-  colors: { line: '#888', brandSolid: '#036' } }) }))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({
+    spacing: { xs: 4, md: 16 },
+    radii: { full: 999 },
+    colors: { line: '#888', brandSolid: '#036' }
+  })
+}))
 const read = (node: TestInstance, key: string): unknown => (node.props as Record<string, unknown>)[key]
 const connector = (node: TestInstance): boolean => {
   const style = read(node, 'style')
 
-  return node.type === 'View' && typeof style === 'object' && style !== null &&
-    'borderLeftWidth' in style && style.borderLeftWidth === 1
+  return (
+    node.type === 'View' &&
+    typeof style === 'object' &&
+    style !== null &&
+    'borderLeftWidth' in style &&
+    style.borderLeftWidth === 1
+  )
 }
 
 test('terminal item suppresses only connector and retains host content/action/custom dot', () => {
@@ -31,10 +42,7 @@ test('terminal item suppresses only connector and retains host content/action/cu
     act(() => {
       root.render(
         <LumenTimeline label="History">
-          <LumenTimelineItem
-            isLast={isLast}
-            dot={<LumenText>Custom marker</LumenText>}
-          >
+          <LumenTimelineItem isLast={isLast} dot={<LumenText>Custom marker</LumenText>}>
             <LumenText>Full multiline content 😀</LumenText>
             <LumenButton onPress={action}>View record</LumenButton>
           </LumenTimelineItem>
@@ -42,7 +50,9 @@ test('terminal item suppresses only connector and retains host content/action/cu
       )
     })
     expect(root.container.queryAll(connector)).toHaveLength(isLast ? 0 : 1)
-    expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Custom marker')).toHaveLength(1)
+    expect(
+      root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Custom marker')
+    ).toHaveLength(1)
     const button = root.container.queryAll(node => node.type === 'Button')[0]
 
     if (!button) throw new Error('Missing host action')

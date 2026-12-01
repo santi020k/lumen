@@ -1,8 +1,8 @@
 import {
   createLumenLoadMoreController,
   type LumenLoadMoreController,
-  lumenLoadMoreDefaults,
-  type LumenLoadMoreState
+  type LumenLoadMoreState,
+  lumenLoadMoreDefaults
 } from '@santi020k/lumen-core'
 
 import {
@@ -143,7 +143,12 @@ export class LumenLoadMoreElement extends LumenElement {
 
   #render(): void {
     const sentinel = part(this, 'span', 'ui-load-more__sentinel', 'load-more-sentinel')
-    const button = part(this, 'button', 'ui-button ui-button--outline ui-button--default-size ui-load-more__button', 'load-more-button')
+    const button = part(
+      this,
+      'button',
+      'ui-button ui-button--outline ui-button--default-size ui-load-more__button',
+      'load-more-button'
+    )
     const spinner = part(this, 'span', 'ui-spinner', 'load-more-spinner')
     const label = part(this, 'span', 'ui-button__content', 'load-more-label')
     const message = part(this, 'p', 'ui-load-more__message', 'load-more-message')

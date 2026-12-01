@@ -7,18 +7,15 @@ const apiPath = resolve(repositoryRoot, 'packages', 'compose', 'api', 'lumen-com
 const classificationArgumentIndex = process.argv.indexOf('--classification')
 const phoneSourceArgumentIndex = process.argv.indexOf('--phone-source')
 
-const classificationArgument = classificationArgumentIndex === -1
-  ? undefined
-  : process.argv[classificationArgumentIndex + 1]
+const classificationArgument =
+  classificationArgumentIndex === -1 ? undefined : process.argv[classificationArgumentIndex + 1]
 
 assert.ok(
   classificationArgumentIndex === -1 || classificationArgument,
   'The --classification option requires a JSON file path'
 )
 
-const phoneSourceArgument = phoneSourceArgumentIndex === -1
-  ? undefined
-  : process.argv[phoneSourceArgumentIndex + 1]
+const phoneSourceArgument = phoneSourceArgumentIndex === -1 ? undefined : process.argv[phoneSourceArgumentIndex + 1]
 
 assert.ok(
   phoneSourceArgumentIndex === -1 || phoneSourceArgument,
@@ -155,9 +152,7 @@ for (const block of apiBlocks) {
   if (identifier.startsWith('ComposableSingletons$')) continue
 
   if (fileFacades.has(identifier)) {
-    const functions = block.matchAll(
-      /^\s*public static final fun ([A-Za-z][A-Za-z\d]*)(?:-|\s)/gmu
-    )
+    const functions = block.matchAll(/^\s*public static final fun ([A-Za-z][A-Za-z\d]*)(?:-|\s)/gmu)
 
     for (const functionMatch of functions) publicIdentifiers.push(functionMatch[1])
   } else if (!identifier.endsWith('$Companion')) {
@@ -165,8 +160,7 @@ for (const block of apiBlocks) {
   }
 }
 
-const uniquePublicIdentifiers = [...new Set(publicIdentifiers)]
-  .sort((left, right) => left.localeCompare(right))
+const uniquePublicIdentifiers = [...new Set(publicIdentifiers)].sort((left, right) => left.localeCompare(right))
 
 const expectedPublicIdentifiers = categories
   .flatMap(category => classification[category])
@@ -192,8 +186,7 @@ if (classification.experimental.length > 0) {
   )
 }
 
-const isAnnotationNameCharacter = character =>
-  character !== undefined && /[A-Za-z\d_.:]/u.test(character)
+const isAnnotationNameCharacter = character => character !== undefined && /[A-Za-z\d_.:]/u.test(character)
 
 const skipWhitespace = (source, start) => {
   let cursor = start
@@ -275,9 +268,7 @@ const extractExperimentalDeclarations = source => {
       cursor = skipWhitespace(source, skipAnnotation(source, cursor))
     }
 
-    const declaration = /^(?:data\s+class|object|fun)\s+([A-Za-z][A-Za-z\d]*)/u.exec(
-      source.slice(cursor)
-    )
+    const declaration = /^(?:data\s+class|object|fun)\s+([A-Za-z][A-Za-z\d]*)/u.exec(source.slice(cursor))
 
     if (declaration) declarations.push(declaration[1])
 
@@ -289,10 +280,10 @@ const extractExperimentalDeclarations = source => {
 
 const annotatedDeclarations = extractExperimentalDeclarations(phoneSource)
 
-const expectedExperimentalDeclarations = classification.experimental.length > 0
-  ? [...annotatedDeclarations, 'ExperimentalLumenPhoneApi']
-    .sort((left, right) => left.localeCompare(right))
-  : annotatedDeclarations
+const expectedExperimentalDeclarations =
+  classification.experimental.length > 0
+    ? [...annotatedDeclarations, 'ExperimentalLumenPhoneApi'].sort((left, right) => left.localeCompare(right))
+    : annotatedDeclarations
 
 assert.deepEqual(
   expectedExperimentalDeclarations,
@@ -301,7 +292,7 @@ assert.deepEqual(
 )
 
 process.stdout.write(
-  `Validated ${classification.supported.length} Supported, `
-    + `${classification.experimental.length} Experimental, and `
-    + `${classification.deprecated.length} deprecated Compose API declarations.\n`
+  `Validated ${classification.supported.length} Supported, ` +
+    `${classification.experimental.length} Experimental, and ` +
+    `${classification.deprecated.length} deprecated Compose API declarations.\n`
 )

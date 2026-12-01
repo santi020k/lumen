@@ -11,7 +11,9 @@ vi.mock('react-native', () => ({
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props),
   Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props)
 }))
-vi.mock('./primitives.js', () => ({ LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props) }))
+vi.mock('./primitives.js', () => ({
+  LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
+}))
 vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { brandSoft: '#eee' } }) }))
 const roots: Root[] = []
 afterEach(() => {
@@ -39,14 +41,25 @@ const press = (instance: TestInstance): void => {
   })
 }
 const find = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === label)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === label
+  )[0]
   if (!match) throw new Error(`Missing ${label}`)
   return match
 }
-const props = (): LumenCalendarProps => ({ label: 'Calendar', visibleMonth: { year: 2026, month: 3, day: 1 }, selectedDay: { year: 2026, month: 3, day: 8 }, onVisibleMonthChange: vi.fn(), onSelectedDayChange: vi.fn() })
+const props = (): LumenCalendarProps => ({
+  label: 'Calendar',
+  visibleMonth: { year: 2026, month: 3, day: 1 },
+  selectedDay: { year: 2026, month: 3, day: 8 },
+  onVisibleMonthChange: vi.fn(),
+  onSelectedDayChange: vi.fn()
+})
 test('controlled callbacks preserve selection and include event names', () => {
   const input = props()
-  const root = render({ ...input, events: [{ id: 'review', label: 'Review', startDay: { year: 2026, month: 3, day: 10 } }] })
+  const root = render({
+    ...input,
+    events: [{ id: 'review', label: 'Review', startDay: { year: 2026, month: 3, day: 10 } }]
+  })
   press(find(root, '2026-03-10, Review'))
   expect(input.onSelectedDayChange).toHaveBeenCalledWith({ year: 2026, month: 3, day: 10 })
   press(find(root, 'Next month'))
@@ -62,7 +75,13 @@ test('disabled, read-only and out of bounds block edits even through callbacks',
   }
 })
 test('loading error empty and invalid bounds hide stale controls without callbacks', () => {
-  for (const state of [{ loading: true }, { error: 'Unavailable' }, { empty: true }, { firstWeekday: 8 }, { min: { year: 2026, month: 3, day: 20 }, max: { year: 2026, month: 3, day: 10 } }]) {
+  for (const state of [
+    { loading: true },
+    { error: 'Unavailable' },
+    { empty: true },
+    { firstWeekday: 8 },
+    { min: { year: 2026, month: 3, day: 20 }, max: { year: 2026, month: 3, day: 10 } }
+  ]) {
     const input = props()
     const root = render({ ...input, ...state })
     expect(root.container.queryAll(instance => instance.type === 'Pressable')).toHaveLength(0)
@@ -74,7 +93,9 @@ test('loading error empty and invalid bounds hide stale controls without callbac
 test('container measurement fits the seven-day grid and retains minimum touch width', () => {
   const onLayout = vi.fn()
   const root = render({ ...props(), onLayout })
-  const outer = root.container.queryAll(instance => instance.type === 'View' && read(instance, 'accessibilityLabel') === 'Calendar')[0]
+  const outer = root.container.queryAll(
+    instance => instance.type === 'View' && read(instance, 'accessibilityLabel') === 'Calendar'
+  )[0]
   if (!outer) throw new Error('Missing calendar container')
   const callback = read(outer, 'onLayout')
   if (typeof callback !== 'function') throw new Error('Missing layout callback')
@@ -83,19 +104,32 @@ test('container measurement fits the seven-day grid and retains minimum touch wi
     act(() => {
       Reflect.apply(callback, undefined, [event])
     })
-    const grid = root.container.queryAll(instance => instance.type === 'View' &&
-      read(instance, 'style') !== null && typeof read(instance, 'style') === 'object' &&
-      Reflect.get(read(instance, 'style') as Record<string, unknown>, 'width') === (width === 350 ? 350 : 308))
+    const grid = root.container.queryAll(
+      instance =>
+        instance.type === 'View' &&
+        read(instance, 'style') !== null &&
+        typeof read(instance, 'style') === 'object' &&
+        Reflect.get(read(instance, 'style') as Record<string, unknown>, 'width') === (width === 350 ? 350 : 308)
+    )
     expect(grid).toHaveLength(1)
     expect(onLayout).toHaveBeenLastCalledWith(event)
   }
 })
 
 test('rejects decoded weekday labels unless exactly seven strings are supplied', () => {
-  for (const value of [null, {}, Array(7), [1, 2, 3, 4, 5, 6, 7], ['Mon'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', {}]]) {
+  for (const value of [
+    null,
+    {},
+    Array(7),
+    [1, 2, 3, 4, 5, 6, 7],
+    ['Mon'],
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', {}]
+  ]) {
     const input = props()
     Object.defineProperty(input, 'weekdayLabels', { value, enumerable: true })
     const root = render(input)
-    expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Invalid calendar')).toHaveLength(1)
+    expect(
+      root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Invalid calendar')
+    ).toHaveLength(1)
   }
 })

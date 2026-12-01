@@ -1,9 +1,10 @@
 ---
-import { InstallCommand, Tabs } from '@santi020k/lumen-astro'
+import { Tabs } from '@santi020k/lumen-astro'
 
 import type { FrameworkSetup } from '../data/docs'
 
 import CodeBlock from './CodeBlock.astro'
+import InstallCommandList from './InstallCommandList.astro'
 
 interface Props {
   setups: FrameworkSetup[]
@@ -32,50 +33,9 @@ const { setups } = Astro.props
       id={`setup-panel-${setup.id}`}
       role="tabpanel"
     >
-      <ul class="docs-setup-installs" aria-label={`${setup.label} install commands`}>
-        {setup.installCommands.map(install => (
-          <li>
-            <span>{install.label}</span>
-            <InstallCommand
-              command={install.command}
-              copyLabel={`Copy the ${setup.label} ${install.label} command`}
-              label={`${setup.label} ${install.label} installation command`}
-              prompt=""
-            />
-          </li>
-        ))}
-      </ul>
+      <InstallCommandList commands={setup.installCommands} subject={setup.label} />
       <p class="text-sm/7 text-ink-soft">{setup.note}</p>
       <CodeBlock code={setup.usage} codeLabel={`${setup.label} component usage example`} lang={setup.lang} />
     </section>
   ))}
 </Tabs>
-
-<style>
-  .docs-setup-installs {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .docs-setup-installs li {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .docs-setup-installs :global(.ui-install-command) {
-    inline-size: 100%;
-  }
-
-  .docs-setup-installs span {
-    color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-</style>

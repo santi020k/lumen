@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'vitest'
 
 import { initProgress, readProgressChangeDetail } from './runtime/controllers/progress.js'
 
-const renderProgress = (max = '100', value = '40'): { indicator: HTMLElement, root: HTMLElement } => {
+const renderProgress = (max = '100', value = '40'): { indicator: HTMLElement; root: HTMLElement } => {
   document.body.innerHTML = `
     <div data-ui-progress role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}">
       <span data-slot="progress-indicator"></span>

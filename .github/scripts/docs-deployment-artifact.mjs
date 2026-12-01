@@ -49,7 +49,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 
-  if (mode === 'record')
-    process.stdout.write(`${await recordArtifact(archive, manifest, revision)}\n`)
+  if (mode === 'record') process.stdout.write(`${await recordArtifact(archive, manifest, revision)}\n`)
   else await verifyArtifact(archive, manifest, revision, expectedDigest)
 }

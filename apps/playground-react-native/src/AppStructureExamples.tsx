@@ -1,6 +1,3 @@
-import { type ReactElement, useState } from 'react'
-import { View } from 'react-native'
-
 import {
   LumenAdaptiveModal,
   LumenButton,
@@ -10,6 +7,8 @@ import {
   LumenText,
   LumenTextField
 } from '@santi020k/lumen-react-native'
+import { type ReactElement, useState } from 'react'
+import { View } from 'react-native'
 
 const projects = ['Field notes', 'Release checklist', 'Design review'] as const
 // The playground renders inside its own scroll view, so the scaffold demo uses example insets.

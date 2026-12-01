@@ -12,7 +12,8 @@ afterEach(() => {
 })
 
 const mount = () => {
-  document.body.innerHTML = '<form><lumen-file-upload selected-files-label="{count} archivos seleccionados"><input type="file" data-ui-file-upload-input multiple><span aria-live="polite" data-ui-file-upload-files></span></lumen-file-upload></form>'
+  document.body.innerHTML =
+    '<form><lumen-file-upload selected-files-label="{count} archivos seleccionados"><input type="file" data-ui-file-upload-input multiple><span aria-live="polite" data-ui-file-upload-files></span></lumen-file-upload></form>'
   const form = document.querySelector('form')
   const input = document.querySelector('input')
   const summary = document.querySelector('[aria-live]')
@@ -151,9 +152,10 @@ test('dropping text preserves selected files and restores the selection state', 
 })
 
 test('single-file drop retains only the first file while multiple preserves all files and order', () => {
-  const createFileList = (list: File[]): FileList => Object.assign([...list], {
-    item: (index: number) => list[index] ?? null
-  })
+  const createFileList = (list: File[]): FileList =>
+    Object.assign([...list], {
+      item: (index: number) => list[index] ?? null
+    })
 
   class MockDataTransfer {
     private list: File[] = []
@@ -173,7 +175,8 @@ test('single-file drop retains only the first file while multiple preserves all 
     vi.stubGlobal('DataTransfer', MockDataTransfer)
   }
 
-  document.body.innerHTML = '<lumen-file-upload><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></lumen-file-upload>'
+  document.body.innerHTML =
+    '<lumen-file-upload><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></lumen-file-upload>'
   const singleUpload = document.querySelector('lumen-file-upload')
   const singleInput = document.querySelector('input')
   const singleSummary = document.querySelector('[data-ui-file-upload-files]')
@@ -230,13 +233,15 @@ test('single-file drop retains only the first file while multiple preserves all 
 })
 
 test('single-file multi-drop preserves existing selection with no change event when DataTransfer is unavailable', () => {
-  const createFileList = (list: File[]): FileList => Object.assign([...list], {
-    item: (index: number) => list[index] ?? null
-  })
+  const createFileList = (list: File[]): FileList =>
+    Object.assign([...list], {
+      item: (index: number) => list[index] ?? null
+    })
 
   vi.stubGlobal('DataTransfer', undefined)
 
-  document.body.innerHTML = '<lumen-file-upload><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></lumen-file-upload>'
+  document.body.innerHTML =
+    '<lumen-file-upload><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></lumen-file-upload>'
   const upload = document.querySelector('lumen-file-upload')
   const input = document.querySelector('input')
   const summary = document.querySelector('[data-ui-file-upload-files]')

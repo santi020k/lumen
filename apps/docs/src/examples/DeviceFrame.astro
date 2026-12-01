@@ -3,9 +3,10 @@ import { Badge, Button, Carousel, Code, DeviceFrame, Field, Icon, Input, Label, 
 
 import { deviceExamples } from '../data/device-frame'
 
-const snippet = (device: typeof deviceExamples[number]): string => {
+const snippet = (device: (typeof deviceExamples)[number]): string => {
   const orientation = device.device === 'ipad-pro' ? ' orientation="landscape"' : ''
-  const content = '  <iframe src="/internal/device-frame-demo" title="Lumen component workspace" loading="lazy" sandbox=""></iframe>'
+  const content =
+    '  <iframe src="/internal/device-frame-demo" title="Lumen component workspace" loading="lazy" sandbox=""></iframe>'
 
   return `<DeviceFrame device="${device.device}" color="white"${orientation}>\n${content}\n</DeviceFrame>`
 }

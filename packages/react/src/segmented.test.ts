@@ -6,7 +6,10 @@ import { expect, test, vi } from 'vitest'
 
 import { Segmented } from './components.js'
 
-const options = [{ label: 'Draft', value: 'draft' }, { label: 'Published', value: 'published' }]
+const options = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Published', value: 'published' }
+]
 
 test('controlled segmented selection remains owned by its value prop and reports selection once', () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -54,7 +57,9 @@ test('uncontrolled segmented selection resets to its default without reporting a
   document.body.append(container)
   try {
     act(() => {
-      root.render(createElement('form', null, createElement(Segmented, { options, defaultValue: 'draft', onValueChange })))
+      root.render(
+        createElement('form', null, createElement(Segmented, { options, defaultValue: 'draft', onValueChange }))
+      )
     })
     const form = container.querySelector('form')
     const draft = container.querySelector<HTMLInputElement>('input[value="draft"]')
@@ -66,9 +71,13 @@ test('uncontrolled segmented selection resets to its default without reporting a
       published.click()
     })
     expect(published.checked).toBe(true)
-    form.addEventListener('reset', event => {
-      event.preventDefault()
-    }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     act(() => {
       form.reset()
     })

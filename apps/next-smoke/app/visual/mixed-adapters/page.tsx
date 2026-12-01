@@ -1,8 +1,7 @@
 'use client'
 
-import { createElement, useState } from 'react'
-
 import { Alert, Button, DatePicker, Field, Label, Stack, Typography } from '@santi020k/lumen-react'
+import { createElement, useState } from 'react'
 
 export default function MixedAdaptersPage() {
   const [visible, setVisible] = useState(true)
@@ -24,24 +23,31 @@ export default function MixedAdaptersPage() {
 
   return (
     <Stack as="main" className="visual-host" gap="section">
-      <Typography><h1>Mixed adapter date controls</h1></Typography>
+      <Typography>
+        <h1>Mixed adapter date controls</h1>
+      </Typography>
       {failed && <Alert role="alert">Elements registration failed</Alert>}
-      <Button onClick={() => {
-        void registerElements()
-      }}
+      <Button
+        onClick={() => {
+          registerElements().catch(reportError)
+        }}
       >
         Register Elements
       </Button>
-      <Typography><p role="status">{ready ? 'Elements ready' : 'Elements not registered'}</p></Typography>
-      <Button onClick={() => {
-        setVisible(current => !current)
-      }}
+      <Typography>
+        <p role="status">{ready ? 'Elements ready' : 'Elements not registered'}</p>
+      </Typography>
+      <Button
+        onClick={() => {
+          setVisible(current => !current)
+        }}
       >
         Toggle React picker
       </Button>
-      <Button onClick={() => {
-        setValue('2024-03-12')
-      }}
+      <Button
+        onClick={() => {
+          setValue('2024-03-12')
+        }}
       >
         Load saved date
       </Button>
@@ -51,7 +57,9 @@ export default function MixedAdaptersPage() {
           <DatePicker id="mixed-date" locale="en" value={value} onValueChange={setValue} />
         </Field>
       )}
-      <Typography><p data-selected-date>{value}</p></Typography>
+      <Typography>
+        <p data-selected-date>{value}</p>
+      </Typography>
       {createElement('lumen-calendar', { value: '2026-09-10', locale: 'en', 'aria-label': 'Elements calendar' })}
     </Stack>
   )

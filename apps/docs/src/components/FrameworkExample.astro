@@ -1,13 +1,5 @@
 ---
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  ButtonLink,
-  CodeTabs,
-  Collapsible,
-  Icon
-} from '@santi020k/lumen-astro'
+import { Badge, Button, ButtonGroup, ButtonLink, CodeTabs, Collapsible, Icon } from '@santi020k/lumen-astro'
 
 import type { FrameworkSnippet } from '../lib/snippets'
 
@@ -29,9 +21,7 @@ const {
   snippets
 } = Astro.props
 
-const componentSlug = componentName
-  .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-  .toLowerCase()
+const componentSlug = componentName.replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
 const stackBlitzUrl = new URL('https://stackblitz.com/~/github.com/santi020k/lumen')
 

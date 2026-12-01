@@ -4,7 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/date-picker.css'
 
-import { type LumenDateLabels, parseLumenDate, resolveLumenAstroProps, resolveLumenDateLabels, resolveLumenLocale } from '@santi020k/lumen-core'
+import {
+  type LumenDateLabels,
+  parseLumenDate,
+  resolveLumenAstroProps,
+  resolveLumenDateLabels,
+  resolveLumenLocale
+} from '@santi020k/lumen-core'
 
 import Calendar from './Calendar.astro'
 
@@ -40,12 +46,17 @@ const datePickerId = id ?? `ui-date-picker-${Math.random().toString(36).slice(2)
 const triggerId = `${datePickerId}-trigger`
 const popoverId = `${datePickerId}-popover`
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-date-picker-field',
-  glass && 'ui-date-picker-field--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-date-picker-field',
+    glass && 'ui-date-picker-field--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 
 const resolvedLocale = resolveLumenLocale(locale)
 const resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }
@@ -54,12 +65,14 @@ const selectedDate = parseLumenDate(selectedValue)
 const hasSelectedValue = selectedDate !== null
 const placeholderText = placeholder ?? resolvedLabels.chooseDate
 
-const displayValue = selectedDate ?
-  new Intl.DateTimeFormat(resolvedLocale, {
-    day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric'
-  }).format(selectedDate) :
-placeholderText
-
+const displayValue = selectedDate
+  ? new Intl.DateTimeFormat(resolvedLocale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+      year: 'numeric'
+    }).format(selectedDate)
+  : placeholderText
 ---
 
 <div

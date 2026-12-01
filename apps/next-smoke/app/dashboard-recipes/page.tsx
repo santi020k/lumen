@@ -1,12 +1,26 @@
 'use client'
 
-import { useState } from 'react'
-
 import {
-  Badge, Button, ChangeSummary, Container, DataTable, type DataTableColumn, type DataTableSort,
-  DataTableSortControls, Field, FilterBar, Label, Popover, PopoverPanel, PopoverTrigger,
-  ScatterChart, SearchField, Stack, Typography
+  Badge,
+  Button,
+  ChangeSummary,
+  Container,
+  DataTable,
+  type DataTableColumn,
+  type DataTableSort,
+  DataTableSortControls,
+  Field,
+  FilterBar,
+  Label,
+  Popover,
+  PopoverPanel,
+  PopoverTrigger,
+  ScatterChart,
+  SearchField,
+  Stack,
+  Typography
 } from '@santi020k/lumen-react'
+import { useState } from 'react'
 
 const records = [
   { id: 'studio', client: 'Example studio with a long account name', balance: 25000 },
@@ -17,11 +31,13 @@ const number = new Intl.NumberFormat('en-US')
 
 const columns: DataTableColumn[] = [
   { key: 'client', label: 'Client', sortable: true, wide: true },
-  { key: 'balance',
+  {
+    key: 'balance',
     label: 'Balance',
     sortable: true,
     sort: 'number',
-    render: cell => <Badge>{typeof cell === 'number' ? `COP ${number.format(cell)}` : 'Unavailable'}</Badge> }
+    render: cell => <Badge>{typeof cell === 'number' ? `COP ${number.format(cell)}` : 'Unavailable'}</Badge>
+  }
 ]
 
 export default function DashboardRecipes() {
@@ -34,7 +50,9 @@ export default function DashboardRecipes() {
   return (
     <Container as="main" style={{ fontFamily: 'var(--ui-font)', maxWidth: '70rem', padding: '1rem', margin: 'auto' }}>
       <Stack gap="section">
-        <Typography><h1>Dashboard composition</h1></Typography>
+        <Typography>
+          <h1>Dashboard composition</h1>
+        </Typography>
         <FilterBar
           label="Filters"
           open={filtersOpen}
@@ -66,13 +84,7 @@ export default function DashboardRecipes() {
           layout="records"
           sort={sort}
           onSortChange={setSort}
-          renderDetails={row => (
-            <p>
-              Record details for
-              {' '}
-              {typeof row.client === 'string' ? row.client : ''}
-            </p>
-          )}
+          renderDetails={row => <p>Record details for {typeof row.client === 'string' ? row.client : ''}</p>}
         />
         <ChangeSummary
           label="Review allocation"
@@ -85,9 +97,10 @@ export default function DashboardRecipes() {
         <Popover>
           <PopoverTrigger>Open record actions</PopoverTrigger>
           <PopoverPanel role="region" aria-label="Record actions">
-            <Button onClick={() => {
-              setSelected('Example studio')
-            }}
+            <Button
+              onClick={() => {
+                setSelected('Example studio')
+              }}
             >
               Choose example studio
             </Button>
@@ -101,10 +114,22 @@ export default function DashboardRecipes() {
           domain={{ min: -10, max: 10 }}
           formatX={value => number.format(Number(value))}
           formatY={value => `${value}%`}
-          series={[{ id: 'growth', label: 'Products', data: [{ x: 10, y: -4 }, { x: 1000, y: 2 }, { x: 10000, y: 7 }] }]}
-          references={[{ id: 'reach', label: 'Reach threshold: 1,000', x: 1000 },
+          series={[
+            {
+              id: 'growth',
+              label: 'Products',
+              data: [
+                { x: 10, y: -4 },
+                { x: 1000, y: 2 },
+                { x: 10000, y: 7 }
+              ]
+            }
+          ]}
+          references={[
+            { id: 'reach', label: 'Reach threshold: 1,000', x: 1000 },
             { id: 'momentum', label: 'No change: 0%', y: 0 },
-            { id: 'target', label: 'High reach and positive momentum', x: 1000, xEnd: 100000, y: 0, yEnd: 10 }]}
+            { id: 'target', label: 'High reach and positive momentum', x: 1000, xEnd: 100000, y: 0, yEnd: 10 }
+          ]}
         />
       </Stack>
     </Container>

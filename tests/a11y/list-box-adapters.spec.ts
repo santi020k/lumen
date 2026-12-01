@@ -42,9 +42,19 @@ for (const adapter of ['Astro', 'Elements']) {
     await page.keyboard.press(' ')
     await expect(list.getByRole('option', { name: 'Amina' })).toHaveAttribute('aria-selected', 'true')
     await expect(list).not.toHaveAttribute('aria-invalid', 'true')
-    expect(await form.evaluate(element => element instanceof HTMLFormElement ? new FormData(element).getAll('reviewers') : [])).toEqual(['amina'])
+    expect(
+      await form.evaluate(element =>
+        element instanceof HTMLFormElement ? new FormData(element).getAll('reviewers') : []
+      )
+    ).toEqual(['amina'])
     await form.evaluate(element => {
-      element.addEventListener('reset', event => { event.preventDefault() }, { once: true })
+      element.addEventListener(
+        'reset',
+        event => {
+          event.preventDefault()
+        },
+        { once: true }
+      )
       if (element instanceof HTMLFormElement) element.reset()
     })
     await expect(list.getByRole('option', { name: 'Amina' })).toHaveAttribute('aria-selected', 'true')
@@ -53,19 +63,29 @@ for (const adapter of ['Astro', 'Elements']) {
     await form.getByRole('button', { name: `Submit ${adapter}` }).click()
     await expect(list).toHaveAttribute('aria-invalid', 'true')
     await form.evaluate(element => {
-      element.addEventListener('reset', event => { event.preventDefault() }, { once: true })
+      element.addEventListener(
+        'reset',
+        event => {
+          event.preventDefault()
+        },
+        { once: true }
+      )
       if (element instanceof HTMLFormElement) element.reset()
     })
     await expect(list).toHaveAttribute('aria-invalid', 'true')
     await form.getByRole('button', { name: `Reset ${adapter}` }).click()
     await expect(list).not.toHaveAttribute('aria-invalid', 'true')
-    await native.evaluate(element => { element.setAttribute('disabled', '') })
+    await native.evaluate(element => {
+      element.setAttribute('disabled', '')
+    })
     await expect(list).toHaveAttribute('aria-disabled', 'true')
     await expect(list).toHaveAttribute('tabindex', '-1')
     await form.getByRole('button', { name: `Before ${adapter}` }).focus()
     await page.keyboard.press('Tab')
     await expect(form.getByRole('button', { name: `Submit ${adapter}` })).toBeFocused()
-    await native.evaluate(element => { element.removeAttribute('disabled') })
+    await native.evaluate(element => {
+      element.removeAttribute('disabled')
+    })
     await expect(list).not.toHaveAttribute('aria-disabled', 'true')
     await expect(list).toHaveAttribute('tabindex', '0')
   })
@@ -77,15 +97,23 @@ for (const adapter of ['Astro', 'Elements']) {
     const native = form.locator('select')
     await form.getByRole('button', { name: `Submit ${adapter}` }).click()
     await expect(list).toHaveAttribute('aria-invalid', 'true')
-    await native.evaluate(element => { element.removeAttribute('required') })
+    await native.evaluate(element => {
+      element.removeAttribute('required')
+    })
     await expect(list).not.toHaveAttribute('aria-invalid')
-    await native.evaluate(element => { element.setAttribute('required', '') })
+    await native.evaluate(element => {
+      element.setAttribute('required', '')
+    })
     await expect(list).not.toHaveAttribute('aria-invalid')
     await form.getByRole('button', { name: `Submit ${adapter}` }).click()
     await expect(list).toHaveAttribute('aria-invalid', 'true')
-    await native.evaluate(element => { element.setAttribute('disabled', '') })
+    await native.evaluate(element => {
+      element.setAttribute('disabled', '')
+    })
     await expect(list).not.toHaveAttribute('aria-invalid')
-    await native.evaluate(element => { element.removeAttribute('disabled') })
+    await native.evaluate(element => {
+      element.removeAttribute('disabled')
+    })
     await expect(list).not.toHaveAttribute('aria-invalid')
   })
 
@@ -123,7 +151,9 @@ for (const adapter of ['Astro', 'Elements']) {
   })
 }
 
-test('a reinserted bound Astro ListBox resynchronizes external labels after LumenInitUiPrimitives', async ({ page }) => {
+test('a reinserted bound Astro ListBox resynchronizes external labels after LumenInitUiPrimitives', async ({
+  page
+}) => {
   await page.goto('/internal/list-box-adapters')
   const group = page.locator('#unnamed-lists')
   const selectId = await group.locator('[data-ui-list-box] select').first().getAttribute('id')
@@ -131,29 +161,40 @@ test('a reinserted bound Astro ListBox resynchronizes external labels after Lume
   // Anchored to its select so the locator keeps naming this root after it leaves and returns.
   const root = page.locator('[data-ui-list-box]').filter({ has: page.locator(`select[id="${selectId}"]`) })
   const list = root.locator('[data-ui-list-box-list]')
-  const addLabel = (id: string, text: string) => page.evaluate(({ id, selectId, text }) => {
-    const label = document.createElement('label')
-    label.id = id
-    label.htmlFor = selectId
-    label.textContent = text
-    document.body.append(label)
-  }, { id, selectId, text })
+  const addLabel = (id: string, text: string) =>
+    page.evaluate(
+      ({ id, selectId, text }) => {
+        const label = document.createElement('label')
+        label.id = id
+        label.htmlFor = selectId
+        label.textContent = text
+        document.body.append(label)
+      },
+      { id, selectId, text }
+    )
   await expect(root).toHaveAttribute('data-ui-list-box-bound', 'true')
   await addLabel('external-reviewers-label', 'External reviewers')
   await expect(list).toHaveAttribute('aria-labelledby', /(^| )external-reviewers-label( |$)/)
   await expect(group.getByRole('listbox', { name: 'First unnamed list External reviewers', exact: true })).toBeVisible()
-  await page.locator('#external-reviewers-label').evaluate(element => { element.remove() })
+  await page.locator('#external-reviewers-label').evaluate(element => {
+    element.remove()
+  })
   await expect(list).not.toHaveAttribute('aria-labelledby', /external-reviewers-label/)
   await expect(group.getByRole('listbox', { name: 'First unnamed list', exact: true })).toBeVisible()
   // The same bound root leaves, misses a label change while detached, then returns through the runtime entry point.
   const rootHandle = await root.elementHandle()
-  await rootHandle.evaluate(element => { element.remove() })
+  await rootHandle.evaluate(element => {
+    element.remove()
+  })
   await expect(root).toHaveCount(0)
   await addLabel('detached-reviewers-label', 'Detached reviewers')
-  await rootHandle.evaluate(element => { document.querySelector('#unnamed-lists')?.prepend(element) })
+  await rootHandle.evaluate(element => {
+    document.querySelector('#unnamed-lists')?.prepend(element)
+  })
   await expect(list).not.toHaveAttribute('aria-labelledby', /detached-reviewers-label/)
   await page.evaluate(async () => {
-    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const init = (window as Window & { LumenInitUiPrimitives?: (scope?: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
     const scope = document.querySelector('#unnamed-lists')
 
     if (!init || !scope) throw new Error('Expected the Lumen runtime entry point and list scope')
@@ -164,9 +205,12 @@ test('a reinserted bound Astro ListBox resynchronizes external labels after Lume
   await expect(list).toHaveAttribute('aria-labelledby', /(^| )detached-reviewers-label( |$)/)
   await addLabel('returned-reviewers-label', 'Returned reviewers')
   await expect(list).toHaveAttribute('aria-labelledby', /(^| )returned-reviewers-label( |$)/)
-  await expect(group.getByRole('listbox', {
-    name: 'First unnamed list Detached reviewers Returned reviewers', exact: true
-  })).toBeVisible()
+  await expect(
+    group.getByRole('listbox', {
+      name: 'First unnamed list Detached reviewers Returned reviewers',
+      exact: true
+    })
+  ).toBeVisible()
   await group.getByText('First unnamed list', { exact: true }).click()
   await expect(list).toBeFocused()
 })
@@ -176,7 +220,9 @@ for (const adapter of ['Astro', 'Elements']) {
     await page.goto('/internal/list-box-adapters')
     await expect(page.locator(`#${adapter.toLowerCase()}-list-form [data-ui-list-box-list]`)).toBeVisible()
     await page.evaluate(adapter => {
-      const root = document.querySelector<HTMLElement>(adapter === 'Astro' ? '#unnamed-lists [data-ui-list-box]' : 'lumen-list-box')
+      const root = document.querySelector<HTMLElement>(
+        adapter === 'Astro' ? '#unnamed-lists [data-ui-list-box]' : 'lumen-list-box'
+      )
       const select = root?.querySelector('select')
       if (!root || !select) throw new Error('Missing enhanced list')
       const iframe = document.createElement('iframe')
@@ -194,13 +240,16 @@ for (const adapter of ['Astro', 'Elements']) {
     const frame = page.frameLocator('#adopted-list')
     const list = frame.locator('[data-ui-list-box-list]')
     await expect(list).toHaveAttribute('aria-labelledby', /(^| )adopted-label( |$)/)
-    await frame.locator('#adopted-label').evaluate(label => { label.id = 'renamed-label' })
+    await frame.locator('#adopted-label').evaluate(label => {
+      label.id = 'renamed-label'
+    })
     await expect(list).toHaveAttribute('aria-labelledby', /(^| )renamed-label( |$)/)
-    await frame.locator('#renamed-label').evaluate(label => { label.remove() })
+    await frame.locator('#renamed-label').evaluate(label => {
+      label.remove()
+    })
     await expect(list).not.toHaveAttribute('aria-labelledby', /renamed-label/)
   })
 }
-
 
 for (const adapter of ['Astro', 'Elements']) {
   test(`${adapter} ListBox selection resets with a late external form`, async ({ page }) => {
@@ -208,7 +257,9 @@ for (const adapter of ['Astro', 'Elements']) {
     const list = page.locator(`#${adapter.toLowerCase()}-list-form [data-ui-list-box-list]`)
     const native = page.locator(`#${adapter.toLowerCase()}-list-form select`)
     await expect(list).toBeVisible()
-    await native.evaluate(select => { select.setAttribute('form', 'late-reset-form') })
+    await native.evaluate(select => {
+      select.setAttribute('form', 'late-reset-form')
+    })
     await page.evaluate(() => {
       const form = document.createElement('form')
       form.id = 'late-reset-form'

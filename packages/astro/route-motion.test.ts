@@ -16,19 +16,23 @@ afterEach(() => {
 const swap = (from: string, to: string, finished: Promise<void>, direction = 'forward') => {
   const newDocument = document.implementation.createHTMLDocument('next')
 
-  document.dispatchEvent(Object.assign(new Event('astro:before-swap'), {
-    direction,
-    from: new URL(from, 'https://example.com'),
-    newDocument,
-    to: new URL(to, 'https://example.com'),
-    viewTransition: { finished }
-  }))
+  document.dispatchEvent(
+    Object.assign(new Event('astro:before-swap'), {
+      direction,
+      from: new URL(from, 'https://example.com'),
+      newDocument,
+      to: new URL(to, 'https://example.com'),
+      viewTransition: { finished }
+    })
+  )
 
   return newDocument.documentElement
 }
 
 test('marks the incoming root with the move between navigation sections', () => {
-  document.body.innerHTML = ['/', '/work/', '/blog/'].map(path => `<a data-ui-route-section href="${path}">${path}</a>`).join('')
+  document.body.innerHTML = ['/', '/work/', '/blog/']
+    .map(path => `<a data-ui-route-section href="${path}">${path}</a>`)
+    .join('')
 
   cleanups.push(bindLumenRouteMotion())
 
@@ -39,7 +43,8 @@ test('marks the incoming root with the move between navigation sections', () => 
 })
 
 test('reads relative section links, skips links without an href, and passes the archive option through', () => {
-  document.body.innerHTML = '<a data-ui-route-section href="work/">Work</a><a data-ui-route-section>Here</a>' +
+  document.body.innerHTML =
+    '<a data-ui-route-section href="work/">Work</a><a data-ui-route-section>Here</a>' +
     '<a data-ui-route-section href="/blog/">Blog</a>'
 
   cleanups.push(bindLumenRouteMotion({ archivePages: true }))

@@ -12,9 +12,14 @@ export interface LumenVirtualCollectionController<T> {
   update: (items: readonly T[]) => void
 }
 
-interface CollectionEntry<T> { index: number, item: T, key: string | number }
+interface CollectionEntry<T> {
+  index: number
+  item: T
+  key: string | number
+}
 
-const isHtmlElement = (element: Element | null): element is HTMLElement => element?.namespaceURI === 'http://www.w3.org/1999/xhtml'
+const isHtmlElement = (element: Element | null): element is HTMLElement =>
+  element?.namespaceURI === 'http://www.w3.org/1999/xhtml'
 
 const positionRow = (root: HTMLElement, row: HTMLElement, index: number, count: number, itemSize: number): void => {
   if (root.getAttribute('role') === 'list') {
@@ -61,7 +66,7 @@ export const createLumenVirtualCollectionController = <T>(
 
   const content = root.ownerDocument.createElement('div')
   const previousMode = root.getAttribute('data-ui-virtual-list-mode')
-  const rows = new Map<string | number, { index: number, item: T, row: HTMLElement }>()
+  const rows = new Map<string | number, { index: number; item: T; row: HTMLElement }>()
   let destroyed = false
   let observer: ReturnType<typeof observeLumenVirtualWindow> | undefined
 
@@ -163,7 +168,10 @@ export const createLumenVirtualCollectionController = <T>(
     observer?.destroy()
 
     observer = observeLumenVirtualWindow(root, {
-      itemCount: entries.length, itemSize: options.itemSize ?? 44, overscan: options.overscan ?? 4, onChange: render
+      itemCount: entries.length,
+      itemSize: options.itemSize ?? 44,
+      overscan: options.overscan ?? 4,
+      onChange: render
     })
   }
 

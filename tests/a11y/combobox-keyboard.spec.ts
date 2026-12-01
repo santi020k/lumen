@@ -14,7 +14,7 @@ for (const width of [390, 1440]) {
     const option = page.locator('.component-doc-preview [role="option"][aria-selected="true"]')
 
     await expect(option).toHaveText('React')
-    await expect(input).toHaveAttribute('aria-activedescendant', await option.getAttribute('id') ?? '')
+    await expect(input).toHaveAttribute('aria-activedescendant', (await option.getAttribute('id')) ?? '')
     await input.press('Backspace')
     await expect(input).toHaveValue('re')
     await expect(input).not.toHaveAttribute('aria-activedescendant')
@@ -91,7 +91,8 @@ test('nested disclosures consume Escape once from either the trigger or the pane
       </div>`
     element.before(wrapper)
     wrapper.querySelector('#inner-keyboard-panel')?.append(element)
-    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
 
     if (!initialize) throw new Error('Expected runtime initializer')
 
@@ -121,7 +122,6 @@ test('nested disclosures consume Escape once from either the trigger or the pane
   await expect(outer).toHaveAttribute('aria-expanded', 'false')
   await expect(outer).toBeFocused()
 })
-
 
 for (const width of [390, 1440]) {
   test(`Combobox selection preserves form and hidden options at ${width}px`, async ({ page }) => {
@@ -219,7 +219,8 @@ test('Combobox observes form resets and disabled ancestors inside shadow DOM', a
     fieldset.append(element.cloneNode(true))
     form.append(fieldset)
     shadow.append(form)
-    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
 
     if (!initialize) throw new Error('Expected runtime initializer')
 

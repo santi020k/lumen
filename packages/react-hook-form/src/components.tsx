@@ -1,37 +1,40 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type {
-  FieldPath,
-  FieldValues,
-  RefCallBack,
-  UseControllerProps
-} from 'react-hook-form'
-import { useController } from 'react-hook-form'
-
-import type {
-  AmountFieldProps,
-  DatePickerProps,
-  InputOTPProps,
-  ListBoxProps,
-  SelectProps
-} from '@santi020k/lumen-react'
 import {
   AmountField,
+  type AmountFieldProps,
   DatePicker,
+  type DatePickerProps,
   InputOTP,
+  type InputOTPProps,
   ListBox,
-  Select
+  type ListBoxProps,
+  Select,
+  type SelectProps
 } from '@santi020k/lumen-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type FieldPath,
+  type FieldValues,
+  type RefCallBack,
+  type UseControllerProps,
+  useController
+} from 'react-hook-form'
 
 export type LumenAmountFieldControllerProps<
-  Values extends FieldValues, Name extends FieldPath<Values>
-> = UseControllerProps<Values, Name> & Omit<
-  AmountFieldProps, 'defaultValue' | 'disabled' | 'name' | 'onValueChange' | 'value' | 'ref'
->
+  Values extends FieldValues,
+  Name extends FieldPath<Values>
+> = UseControllerProps<Values, Name> &
+  Omit<AmountFieldProps, 'defaultValue' | 'disabled' | 'name' | 'onValueChange' | 'value' | 'ref'>
 
 export const LumenAmountFieldController = <Values extends FieldValues, Name extends FieldPath<Values>>({
-  control, defaultValue, disabled, name, rules, shouldUnregister, ...props
+  control,
+  defaultValue,
+  disabled,
+  name,
+  rules,
+  shouldUnregister,
+  ...props
 }: LumenAmountFieldControllerProps<Values, Name>) => {
   const { field } = useController({
     name,
@@ -43,11 +46,25 @@ export const LumenAmountFieldController = <Values extends FieldValues, Name exte
   })
 
   const {
-    ref: fieldRef, disabled: fieldDisabled, name: fieldName,
-    onBlur: fieldOnBlur, onChange: fieldOnChange, value: fieldValue
+    ref: fieldRef,
+    disabled: fieldDisabled,
+    name: fieldName,
+    onBlur: fieldOnBlur,
+    onChange: fieldOnChange,
+    value: fieldValue
   } = field
 
-  return <AmountField {...props} ref={fieldRef} disabled={fieldDisabled} name={fieldName} onBlur={fieldOnBlur} onValueChange={fieldOnChange} value={typeof fieldValue === 'string' ? fieldValue : ''} />
+  return (
+    <AmountField
+      {...props}
+      ref={fieldRef}
+      disabled={fieldDisabled}
+      name={fieldName}
+      onBlur={fieldOnBlur}
+      onValueChange={fieldOnChange}
+      value={typeof fieldValue === 'string' ? fieldValue : ''}
+    />
+  )
 }
 
 interface ManagedControlParts {
@@ -72,40 +89,43 @@ const useManagedNativeControl = (
   const detachRef = useRef<(() => void) | null>(null)
   const { root: rootSelector, trigger: triggerSelector } = parts
 
-  const nativeRef = useCallback((node: ManagedNativeControl | null) => {
-    detachRef.current?.()
+  const nativeRef = useCallback(
+    (node: ManagedNativeControl | null) => {
+      detachRef.current?.()
 
-    detachRef.current = null
+      detachRef.current = null
 
-    const owner = node?.closest<HTMLElement>(rootSelector) ?? null
+      const owner = node?.closest<HTMLElement>(rootSelector) ?? null
 
-    nativeNodeRef.current = node
+      nativeNodeRef.current = node
 
-    setRoot(owner)
+      setRoot(owner)
 
-    if (!node) {
-      fieldRef(null)
+      if (!node) {
+        fieldRef(null)
 
-      return
-    }
-
-    let attached = true
-    const isCurrent = () => attached && nativeNodeRef.current === node && node.isConnected
-
-    fieldRef({
-      focus: () => {
-        if (isCurrent()) (owner?.querySelector<HTMLElement>(triggerSelector) ?? node).focus()
-      },
-      reportValidity: () => !isCurrent() || node.reportValidity(),
-      setCustomValidity: (message: string) => {
-        if (isCurrent()) node.setCustomValidity(message)
+        return
       }
-    })
 
-    detachRef.current = () => {
-      attached = false
-    }
-  }, [fieldRef, rootSelector, triggerSelector])
+      let attached = true
+      const isCurrent = () => attached && nativeNodeRef.current === node && node.isConnected
+
+      fieldRef({
+        focus: () => {
+          if (isCurrent()) (owner?.querySelector<HTMLElement>(triggerSelector) ?? node).focus()
+        },
+        reportValidity: () => !isCurrent() || node.reportValidity(),
+        setCustomValidity: (message: string) => {
+          if (isCurrent()) node.setCustomValidity(message)
+        }
+      })
+
+      detachRef.current = () => {
+        attached = false
+      }
+    },
+    [fieldRef, rootSelector, triggerSelector]
+  )
 
   useEffect(() => {
     if (!root) return
@@ -135,23 +155,15 @@ const selectParts = { root: '[data-ui-select]', trigger: '[data-ui-select-trigge
 const datePickerParts = { root: '[data-ui-date-picker]', trigger: '[data-ui-date-picker-trigger]' }
 const listBoxParts = { root: '[data-ui-list-box]', trigger: '[data-ui-list-box-list]' }
 
-type ControllerOptions<
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
-> = UseControllerProps<Values, Name>
+type ControllerOptions<Values extends FieldValues, Name extends FieldPath<Values>> = UseControllerProps<Values, Name>
 
-export type LumenSelectControllerProps<
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
-> = ControllerOptions<Values, Name> & Omit<
-  SelectProps,
-  'defaultValue' | 'disabled' | 'inputRef' | 'name' | 'onValueChange' | 'value'
->
+export type LumenSelectControllerProps<Values extends FieldValues, Name extends FieldPath<Values>> = ControllerOptions<
+  Values,
+  Name
+> &
+  Omit<SelectProps, 'defaultValue' | 'disabled' | 'inputRef' | 'name' | 'onValueChange' | 'value'>
 
-export const LumenSelectController = <
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
->({
+export const LumenSelectController = <Values extends FieldValues, Name extends FieldPath<Values>>({
   control,
   defaultValue,
   disabled,
@@ -195,15 +207,10 @@ export const LumenSelectController = <
 export type LumenDatePickerControllerProps<
   Values extends FieldValues,
   Name extends FieldPath<Values>
-> = ControllerOptions<Values, Name> & Omit<
-  DatePickerProps,
-  'defaultValue' | 'disabled' | 'inputRef' | 'name' | 'onValueChange' | 'value'
->
+> = ControllerOptions<Values, Name> &
+  Omit<DatePickerProps, 'defaultValue' | 'disabled' | 'inputRef' | 'name' | 'onValueChange' | 'value'>
 
-export const LumenDatePickerController = <
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
->({
+export const LumenDatePickerController = <Values extends FieldValues, Name extends FieldPath<Values>>({
   control,
   defaultValue,
   disabled,
@@ -247,15 +254,10 @@ export const LumenDatePickerController = <
 export type LumenInputOTPControllerProps<
   Values extends FieldValues,
   Name extends FieldPath<Values>
-> = ControllerOptions<Values, Name> & Omit<
-  InputOTPProps,
-  'defaultValue' | 'disabled' | 'name' | 'onBlur' | 'onChange' | 'ref' | 'value'
->
+> = ControllerOptions<Values, Name> &
+  Omit<InputOTPProps, 'defaultValue' | 'disabled' | 'name' | 'onBlur' | 'onChange' | 'ref' | 'value'>
 
-export const LumenInputOTPController = <
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
->({
+export const LumenInputOTPController = <Values extends FieldValues, Name extends FieldPath<Values>>({
   control,
   defaultValue,
   disabled,
@@ -299,13 +301,12 @@ export interface LumenListBoxControllerOptions {
   multiple?: boolean
 }
 
-export type LumenListBoxControllerProps<
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
-> = ControllerOptions<Values, Name> & LumenListBoxControllerOptions & Omit<
-  ListBoxProps,
-  'defaultValue' | 'disabled' | 'multiple' | 'name' | 'onValueChange' | 'ref' | 'value'
->
+export type LumenListBoxControllerProps<Values extends FieldValues, Name extends FieldPath<Values>> = ControllerOptions<
+  Values,
+  Name
+> &
+  LumenListBoxControllerOptions &
+  Omit<ListBoxProps, 'defaultValue' | 'disabled' | 'multiple' | 'name' | 'onValueChange' | 'ref' | 'value'>
 
 const normalizeListBoxValue = (value: unknown, multiple: boolean): string | string[] => {
   if (multiple) {
@@ -317,10 +318,7 @@ const normalizeListBoxValue = (value: unknown, multiple: boolean): string | stri
   return typeof value === 'string' ? value : ''
 }
 
-export const LumenListBoxController = <
-  Values extends FieldValues,
-  Name extends FieldPath<Values>
->({
+export const LumenListBoxController = <Values extends FieldValues, Name extends FieldPath<Values>>({
   control,
   defaultValue,
   disabled,
@@ -357,7 +355,7 @@ export const LumenListBoxController = <
       multiple={multiple}
       name={fieldName}
       onValueChange={values => {
-        fieldOnChange(multiple ? values : values[0] ?? '')
+        fieldOnChange(multiple ? values : (values[0] ?? ''))
       }}
       ref={nativeRef}
       value={normalizeListBoxValue(fieldValue, multiple)}

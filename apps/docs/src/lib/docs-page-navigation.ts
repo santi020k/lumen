@@ -14,6 +14,7 @@ const excludedSections = [
   '[data-chart-demo]',
   '.docs-preview',
   '.component-doc-preview',
+  '.ui-error-summary',
   '.framework-example',
   '.ui-chart',
   'figure',
@@ -27,9 +28,7 @@ const excludedSections = [
   '[aria-hidden="true"]'
 ].join(',')
 
-export const normalizePageNavigation = (
-  items: readonly DocsPageNavigationItem[]
-): DocsPageNavigationItem[] => {
+export const normalizePageNavigation = (items: readonly DocsPageNavigationItem[]): DocsPageNavigationItem[] => {
   const ids = new Set<string>()
 
   return items.flatMap(item => {
@@ -49,7 +48,8 @@ const ensureSectionId = (target: HTMLElement, label: string): string => {
 
   if (target.id && document.getElementById(target.id) === target) return target.id
 
-  const slug = label.toLowerCase()
+  const slug = label
+    .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}]+/gu, '-')
     .replaceAll(/^-|-$/g, '')
 
@@ -75,9 +75,7 @@ export const collectDocsPageSections = (root: HTMLElement): DocsPageSection[] =>
   for (const heading of root.querySelectorAll<HTMLHeadingElement>('h2')) {
     if (heading.closest(excludedSections)) continue
 
-    const label = (heading.dataset.docsTocLabel ?? heading.textContent)
-      .trim()
-      .replaceAll(/\s+/g, ' ')
+    const label = (heading.dataset.docsTocLabel ?? heading.textContent).trim().replaceAll(/\s+/g, ' ')
 
     if (!label) continue
 
@@ -95,7 +93,7 @@ export const collectDocsPageSections = (root: HTMLElement): DocsPageSection[] =>
 }
 
 export const getActivePageSection = (
-  sections: readonly { id: string, top: number }[],
+  sections: readonly { id: string; top: number }[],
   offset: number
 ): string | undefined => {
   let active = sections[0]?.id

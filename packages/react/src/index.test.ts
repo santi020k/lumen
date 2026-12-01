@@ -1,11 +1,10 @@
-/* eslint-disable @eslint-react/no-unnecessary-use-prefix -- The mock dispatcher mirrors React's internal hook method names. */
 // @vitest-environment jsdom
 
 import type { ReactElement } from 'react'
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import * as LumenReact from './index.js'
 import {
@@ -71,14 +70,11 @@ import {
   Watermark
 } from './index.js'
 
-const renderComponent = (
-  component: unknown,
-  props: Record<string, unknown> = {},
-  ref: unknown = null
-): unknown => (component as (componentProps: Record<string, unknown>) => unknown)({
-  ...props,
-  ...(ref ? { ref } : {})
-})
+const renderComponent = (component: unknown, props: Record<string, unknown> = {}, ref: unknown = null): unknown =>
+  (component as (componentProps: Record<string, unknown>) => unknown)({
+    ...props,
+    ...(ref ? { ref } : {})
+  })
 
 const requiredElement = <Value>(value: Value | undefined): Value => {
   if (value === undefined) throw new Error('Expected a rendered DataTable element.')
@@ -113,16 +109,12 @@ const withHookDispatcher = <Value>(callback: () => Value): Value => {
     useId: () => `test-${++idIndex}`,
     useMemo: (factory: () => unknown) => factory(),
     // Rendering never dispatches, so the reducer only needs its initial state.
-    useReducer: (
-      _reducer: unknown,
-      initialArg: unknown,
-      init?: (initialArg: unknown) => unknown
-    ) => [init ? init(initialArg) : initialArg, () => undefined],
-    useSyncExternalStore: (
-      _subscribe: unknown,
-      _getSnapshot: unknown,
-      getServerSnapshot: () => unknown
-    ) => getServerSnapshot(),
+    useReducer: (_reducer: unknown, initialArg: unknown, init?: (initialArg: unknown) => unknown) => [
+      init ? init(initialArg) : initialArg,
+      () => undefined
+    ],
+    useSyncExternalStore: (_subscribe: unknown, _getSnapshot: unknown, getServerSnapshot: () => unknown) =>
+      getServerSnapshot(),
     useRef: (initialValue: unknown) => {
       const index = refIndex++
       refs[index] ??= { current: initialValue }
@@ -132,18 +124,13 @@ const withHookDispatcher = <Value>(callback: () => Value): Value => {
     useState: (initialValue: unknown) => {
       const index = stateIndex++
 
-      states[index] ??=
-        typeof initialValue === 'function' ?
-          (initialValue as () => unknown)() :
-          initialValue
+      states[index] ??= typeof initialValue === 'function' ? (initialValue as () => unknown)() : initialValue
 
       return [
         states[index],
         (nextValue: unknown) => {
           states[index] =
-            typeof nextValue === 'function' ?
-              (nextValue as (previous: unknown) => unknown)(states[index]) :
-              nextValue
+            typeof nextValue === 'function' ? (nextValue as (previous: unknown) => unknown)(states[index]) : nextValue
         }
       ]
     }
@@ -163,15 +150,12 @@ const requireElement = <ElementType extends Element>(
 ): ElementType => {
   const element = root.querySelector(selector)
 
-  if (!(element instanceof elementType))
-    throw new Error(`Expected test fixture matching ${selector}.`)
+  if (!(element instanceof elementType)) throw new Error(`Expected test fixture matching ${selector}.`)
 
   return element
 }
 
-const replaceElementFromPoint = (
-  callback: (x: number, y: number) => Element | null
-): (() => void) => {
+const replaceElementFromPoint = (callback: (x: number, y: number) => Element | null): (() => void) => {
   const descriptor = Object.getOwnPropertyDescriptor(document, 'elementFromPoint')
 
   Object.defineProperty(document, 'elementFromPoint', {
@@ -207,47 +191,55 @@ const makeDateRangeInput = (value: string): HTMLInputElement => {
 }
 
 describe('@santi020k/lumen-react', () => {
-  test('exports one React component for every shared catalog name', () => {
+  it('exports one React component for every shared catalog name', () => {
     for (const componentName of lumenComponentNames) {
+      // biome-ignore lint/performance/noDynamicNamespaceImportAccess: the test checks every catalog export by name; tree shaking does not apply to tests.
       expect(LumenReact[componentName]).toBeTypeOf('function')
     }
   })
 
-  test('renders every catalog component with its documented defaults', () => {
+  it('renders every catalog component with its documented defaults', () => {
     for (const componentName of lumenComponentNames) {
+      // biome-ignore lint/performance/noDynamicNamespaceImportAccess: the test checks every catalog export by name; tree shaking does not apply to tests.
       const component = LumenReact[componentName] as unknown
 
       expect(() => withHookDispatcher(() => renderComponent(component))).not.toThrow()
     }
   })
 
-  test('exports shared metadata', () => {
+  it('exports shared metadata', () => {
     expect(lumenComponentNames).toContain('Button')
     expect(lumenComponentNames).toContain('ErrorState')
   })
 
-  test('exposes the shared motion vocabulary on React primitives', () => {
-    const scrollReveal = withHookDispatcher(() => ScrollReveal({
-      animation: 'slide-up',
-      delay: 60,
-      duration: 'slow',
-      once: false,
-      threshold: 0.25
-    })) as ReactElement<{
+  it('exposes the shared motion vocabulary on React primitives', () => {
+    const scrollReveal = withHookDispatcher(() =>
+      ScrollReveal({
+        animation: 'slide-up',
+        delay: 60,
+        duration: 'slow',
+        once: false,
+        threshold: 0.25
+      })
+    ) as ReactElement<{
       className?: string
       style?: React.CSSProperties
       'data-ui-reveal-once'?: string
       'data-ui-reveal-threshold'?: number
     }>
-    const revealGroup = withHookDispatcher(() => RevealGroup({
-      children: 'Steps',
-      stagger: 90
-    })) as ReactElement<{ className?: string, style?: React.CSSProperties }>
-    const animatedNumber = withHookDispatcher(() => AnimatedNumber({
-      decimals: 1,
-      suffix: '%',
-      value: 99.8
-    })) as ReactElement<{
+    const revealGroup = withHookDispatcher(() =>
+      RevealGroup({
+        children: 'Steps',
+        stagger: 90
+      })
+    ) as ReactElement<{ className?: string; style?: React.CSSProperties }>
+    const animatedNumber = withHookDispatcher(() =>
+      AnimatedNumber({
+        decimals: 1,
+        suffix: '%',
+        value: 99.8
+      })
+    ) as ReactElement<{
       className?: string
       children: ReactElement<{ children: string }>[]
     }>
@@ -266,11 +258,13 @@ describe('@santi020k/lumen-react', () => {
     expect(animatedNumber.props.children[1]?.props.children).toBe('99.8%')
   })
 
-  test('renders an accessible document scroll progress primitive', () => {
-    const progress = withHookDispatcher(() => ScrollProgress({
-      'aria-label': 'Article progress',
-      position: 'bottom'
-    })) as ReactElement<{
+  it('renders an accessible document scroll progress primitive', () => {
+    const progress = withHookDispatcher(() =>
+      ScrollProgress({
+        'aria-label': 'Article progress',
+        position: 'bottom'
+      })
+    ) as ReactElement<{
       'aria-label': string
       'aria-valuenow': number
       className: string
@@ -279,14 +273,14 @@ describe('@santi020k/lumen-react', () => {
 
     expect(progress.props['aria-label']).toBe('Article progress')
     expect(progress.props['aria-valuenow']).toBe(0)
-    expect(progress.props.className).toBe(
-      'ui-scroll-progress ui-scroll-progress--bottom'
-    )
+    expect(progress.props.className).toBe('ui-scroll-progress ui-scroll-progress--bottom')
     expect(progress.props.role).toBe('progressbar')
   })
 
-  test('maps scroll progress tones to modifier classes and keeps brand markup unchanged', () => {
-    const render = (tone?: ScrollProgressProps['tone']) => (withHookDispatcher(() => ScrollProgress(tone ? { tone } : {})) as ReactElement<{ className: string }>).props.className
+  it('maps scroll progress tones to modifier classes and keeps brand markup unchanged', () => {
+    const render = (tone?: ScrollProgressProps['tone']) =>
+      (withHookDispatcher(() => ScrollProgress(tone ? { tone } : {})) as ReactElement<{ className: string }>).props
+        .className
 
     expect(render()).toBe('ui-scroll-progress')
     expect(render('brand')).toBe('ui-scroll-progress')
@@ -294,22 +288,26 @@ describe('@santi020k/lumen-react', () => {
     expect(render('ink')).toBe('ui-scroll-progress ui-scroll-progress--ink')
   })
 
-  test('applies default button classes and type', () => {
+  it('applies default button classes and type', () => {
     const button = renderComponent(Button, {
       children: 'Save'
     }) as ReactElement<ButtonProps>
 
-    expect(button.props.className).toBe(
-      'ui-button ui-button--default ui-button--default-size'
-    )
+    expect(button.props.className).toBe('ui-button ui-button--default ui-button--default-size')
     expect(button.props.type).toBe('button')
   })
 
-  test('renders Button through one child with consumer classes and destination', () => {
-    const html = renderToStaticMarkup(React.createElement(Button, {
-      asChild: true,
-      variant: 'secondary'
-    }, React.createElement('a', { className: 'product-link', href: '/projects' }, 'Projects')))
+  it('renders Button through one child with consumer classes and destination', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        Button,
+        {
+          asChild: true,
+          variant: 'secondary'
+        },
+        React.createElement('a', { className: 'product-link', href: '/projects' }, 'Projects')
+      )
+    )
 
     expect(html).toContain('<a ')
     expect(html).toContain('class="ui-button ui-button--secondary ui-button--default-size product-link"')
@@ -318,26 +316,30 @@ describe('@santi020k/lumen-react', () => {
     expect(html).toContain('>Projects</span>')
   })
 
-  test('supports the flush accordion variant', () => {
+  it('supports the flush accordion variant', () => {
     const accordion = Accordion({
       children: 'Frequently asked questions',
       className: 'custom-accordion',
       variant: 'flush'
     }) as ReactElement<AccordionProps & { 'data-variant': string }>
 
-    expect(accordion.props.className).toBe(
-      'ui-accordion ui-accordion--flush custom-accordion'
-    )
+    expect(accordion.props.className).toBe('ui-accordion ui-accordion--flush custom-accordion')
     expect(accordion.props['data-variant']).toBe('flush')
   })
 
-  test('renders hairline accordions whose items inherit or override the disclosure icon', () => {
-    const html = renderToStaticMarkup(React.createElement(
-      LumenReact.Accordion,
-      { icon: 'plus', variant: 'hairline' },
-      React.createElement(LumenReact.Collapsible, { open: true }, React.createElement('summary', null, 'Shipping')),
-      React.createElement(LumenReact.Collapsible, { icon: 'chevron' }, React.createElement('summary', null, 'Returns'))
-    ))
+  it('renders hairline accordions whose items inherit or override the disclosure icon', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        LumenReact.Accordion,
+        { icon: 'plus', variant: 'hairline' },
+        React.createElement(LumenReact.Collapsible, { open: true }, React.createElement('summary', null, 'Shipping')),
+        React.createElement(
+          LumenReact.Collapsible,
+          { icon: 'chevron' },
+          React.createElement('summary', null, 'Returns')
+        )
+      )
+    )
 
     expect(html).toContain('class="ui-accordion ui-accordion--hairline ui-accordion--icon-plus"')
     expect(html).toContain('data-variant="hairline"')
@@ -345,20 +347,20 @@ describe('@santi020k/lumen-react', () => {
     expect(html).toContain('class="ui-collapsible ui-collapsible--icon-chevron"')
   })
 
-  test('keeps default disclosure markup unchanged and supports removing the icon', () => {
+  it('keeps default disclosure markup unchanged and supports removing the icon', () => {
     expect(renderToStaticMarkup(React.createElement(LumenReact.Accordion))).toBe(
       '<div class="ui-accordion" data-variant="default"></div>'
     )
     expect(renderToStaticMarkup(React.createElement(LumenReact.Accordion, { icon: 'none' }))).toContain(
       'class="ui-accordion ui-accordion--icon-none"'
     )
-    expect(renderToStaticMarkup(React.createElement(LumenReact.Collapsible, { className: 'faq', icon: 'none' }))).toContain(
-      'class="ui-collapsible ui-collapsible--icon-none faq"'
-    )
+    expect(
+      renderToStaticMarkup(React.createElement(LumenReact.Collapsible, { className: 'faq', icon: 'none' }))
+    ).toContain('class="ui-collapsible ui-collapsible--icon-none faq"')
     expect(renderToStaticMarkup(React.createElement(LumenReact.Collapsible))).toContain('class="ui-collapsible"')
   })
 
-  test('supports polymorphic cards and glass surfaces', () => {
+  it('supports polymorphic cards and glass surfaces', () => {
     const card = Card({
       as: 'section',
       className: 'custom-card',
@@ -367,14 +369,12 @@ describe('@santi020k/lumen-react', () => {
     }) as ReactElement<CardProps<'section'> & { uiClassName: string }>
 
     expect(card.props.as).toBe('section')
-    expect(card.props.className).toBe(
-      'ui-card--comfortable ui-card--interactive ui-card--glass custom-card'
-    )
+    expect(card.props.className).toBe('ui-card--comfortable ui-card--interactive ui-card--glass custom-card')
     expect(card.props['data-variant']).toBe('interactive')
     expect(card.props.uiClassName).toBe('ui-card')
   })
 
-  test('renders Kanban layout and compact empty states', () => {
+  it('renders Kanban layout and compact empty states', () => {
     const board = KanbanBoard({ 'aria-label': 'Delivery board' }) as ReactElement<
       KanbanBoardProps & { 'data-ui-kanban': boolean }
     >
@@ -391,7 +391,7 @@ describe('@santi020k/lumen-react', () => {
     expect(empty.props.className).toBe('ui-empty ui-empty--compact')
   })
 
-  test('supports a semantic root element and visual variant for stats', () => {
+  it('supports a semantic root element and visual variant for stats', () => {
     const stat = Stat({
       as: 'article',
       children: 'Compared with last month',
@@ -399,9 +399,7 @@ describe('@santi020k/lumen-react', () => {
       label: 'Revenue',
       value: '$42k',
       variant: 'accent'
-    }) as ReactElement<
-      StatProps<'article'> & { 'data-variant': string, uiClassName: string }
-    >
+    }) as ReactElement<StatProps<'article'> & { 'data-variant': string; uiClassName: string }>
 
     expect(stat.props.as).toBe('article')
     expect(stat.props.className).toBe('ui-stat--accent custom-stat')
@@ -409,23 +407,22 @@ describe('@santi020k/lumen-react', () => {
     expect(stat.props.uiClassName).toBe('ui-stat')
   })
 
-  test('supports glass overlay surfaces', () => {
+  it('supports glass overlay surfaces', () => {
     const dialog = withHookDispatcher(
-      () => Dialog({
-        className: 'custom-dialog',
-        glass: true,
-        layout: 'fullscreen'
-      }) as ReactElement<DialogProps & { 'data-layout': string }>
+      () =>
+        Dialog({
+          className: 'custom-dialog',
+          glass: true,
+          layout: 'fullscreen'
+        }) as ReactElement<DialogProps & { 'data-layout': string }>
     )
 
-    expect(dialog.props.className).toBe(
-      'ui-dialog ui-dialog--fullscreen ui-dialog--glass custom-dialog'
-    )
+    expect(dialog.props.className).toBe('ui-dialog ui-dialog--fullscreen ui-dialog--glass custom-dialog')
     expect(dialog.props['data-layout']).toBe('fullscreen')
     expect(dialog.props['data-surface']).toBe('glass')
   })
 
-  test('opts dialogs into the responsive bottom-drawer layout', () => {
+  it('opts dialogs into the responsive bottom-drawer layout', () => {
     const dialog = withHookDispatcher(
       () => Dialog({ layout: 'responsive' }) as ReactElement<DialogProps & { 'data-layout': string }>
     )
@@ -434,16 +431,14 @@ describe('@santi020k/lumen-react', () => {
     expect(dialog.props['data-layout']).toBe('responsive')
   })
 
-  test('keeps the centered layout by default', () => {
-    const dialog = withHookDispatcher(
-      () => Dialog({}) as ReactElement<DialogProps & { 'data-layout': string }>
-    )
+  it('keeps the centered layout by default', () => {
+    const dialog = withHookDispatcher(() => Dialog({}) as ReactElement<DialogProps & { 'data-layout': string }>)
 
     expect(dialog.props.className).toBe('ui-dialog')
     expect(dialog.props['data-layout']).toBe('centered')
   })
 
-  test('supports glass on structural surfaces', () => {
+  it('supports glass on structural surfaces', () => {
     const alert = Alert({
       className: 'custom-alert',
       glass: true
@@ -454,12 +449,10 @@ describe('@santi020k/lumen-react', () => {
     }) as ReactElement<TableProps>
 
     expect(alert.props.className).toBe('ui-alert ui-alert--glass custom-alert')
-    expect(table.props.className).toBe(
-      'ui-table-wrap ui-table-wrap--glass custom-table'
-    )
+    expect(table.props.className).toBe('ui-table-wrap ui-table-wrap--glass custom-table')
   })
 
-  test('renders inline and block code primitives', () => {
+  it('renders inline and block code primitives', () => {
     const inlineCode = Code({
       children: 'const answer = 42',
       className: 'custom-code'
@@ -481,21 +474,13 @@ describe('@santi020k/lumen-react', () => {
     const header = blockChildren[0] as ReactElement<Record<string, unknown>>
     const headerProps = header.props
     const headerChildren = headerProps.children as ReactElement[]
-    const copyButton = headerChildren[2] as ReactElement<
-      Record<string, unknown>
-    >
+    const copyButton = headerChildren[2] as ReactElement<Record<string, unknown>>
     const copyButtonProps = copyButton.props
     const pre = blockChildren[1] as ReactElement<Record<string, unknown>>
-    const codeElement = pre.props.children as ReactElement<
-      Record<string, unknown>
-    >
-    const tokenChildren = codeElement.props.children as (
-      ReactElement<Record<string, unknown>> | string
-    )[]
+    const codeElement = pre.props.children as ReactElement<Record<string, unknown>>
+    const tokenChildren = codeElement.props.children as (ReactElement<Record<string, unknown>> | string)[]
     const keyword = tokenChildren[0] as ReactElement<Record<string, unknown>>
-    const stringToken = tokenChildren[6] as ReactElement<
-      Record<string, unknown>
-    >
+    const stringToken = tokenChildren[6] as ReactElement<Record<string, unknown>>
 
     expect(inlineCode.type).toBe('code')
     expect(inlineProps.className).toBe('ui-code ui-code--inline custom-code')
@@ -512,7 +497,7 @@ describe('@santi020k/lumen-react', () => {
     expect(stringToken.props.className).toBe('ui-code__token--string')
   })
 
-  test('renders a repeatable watermark tile from its content and layout props', () => {
+  it('renders a repeatable watermark tile from its content and layout props', () => {
     const watermark = Watermark({
       children: 'Protected content',
       content: 'Draft & review',
@@ -524,24 +509,22 @@ describe('@santi020k/lumen-react', () => {
 
     expect(style['--ui-watermark-gap']).toBe('144px')
     expect(style['--ui-watermark-image']).toContain('data:image/svg+xml')
-    const watermarkImage = decodeURIComponent(
-      style['--ui-watermark-image'] ?? ''
-    )
+    const watermarkImage = decodeURIComponent(style['--ui-watermark-image'] ?? '')
 
     expect(watermarkImage).toContain('Draft &amp; review')
     expect(watermarkImage).toContain('rotate(-30 72 72)')
-    expect(watermarkImage).toContain(
-      'font-family="Montserrat, Avenir Next, Segoe UI, sans-serif"'
-    )
+    expect(watermarkImage).toContain('font-family="Montserrat, Avenir Next, Segoe UI, sans-serif"')
   })
 
-  test('defaults inputs to text fields', () => {
+  it('defaults inputs to text fields', () => {
     const ref = React.createRef<HTMLInputElement>()
     const input = renderComponent(
-      Input, {
+      Input,
+      {
         className: 'custom-input',
         size: 32
-      }, ref
+      },
+      ref
     ) as ReactElement<InputProps & { ref?: React.Ref<HTMLInputElement> }>
 
     expect(input.props.className).toBe('ui-input custom-input')
@@ -550,68 +533,61 @@ describe('@santi020k/lumen-react', () => {
     expect(input.props.type).toBe('text')
   })
 
-  test('renders calendar grid and hidden input', () => {
+  it('renders calendar grid and hidden input', () => {
     const calendar = withHookDispatcher(
-      () => Calendar({
-        month: '2026-07',
-        name: 'delivery',
-        value: '2026-07-10'
-      }) as ReactElement
+      () =>
+        Calendar({
+          month: '2026-07',
+          name: 'delivery',
+          value: '2026-07-10'
+        }) as ReactElement
     )
     const calendarProps = calendar.props as Record<string, unknown>
-    const children = calendarProps.children as ReactElement<
-      Record<string, unknown>
-    >[]
-    const input = children[0]
-    const header = children[1]
-    const table = children[2]
-    const label = (
-      header?.props.children as ReactElement<Record<string, unknown>>[]
-    )[1]
-    const body = (
-      table?.props.children as ReactElement<Record<string, unknown>>[]
-    )[1]
-    const firstRow = (
-      body?.props.children as ReactElement<Record<string, unknown>>[]
-    )[0]
-    const firstDay = (
-      firstRow?.props.children as ReactElement<Record<string, unknown>>[]
-    )[0]
+    const children = calendarProps.children as ReactElement<Record<string, unknown>>[]
+    const [input, header, table] = children
+
+    if (!header || !table) throw new Error('Expected the calendar header and grid')
+
+    const label = (header.props.children as ReactElement<Record<string, unknown>>[])[1]
+    const body = (table.props.children as ReactElement<Record<string, unknown>>[])[1]
+
+    if (!body) throw new Error('Expected the calendar body')
+
+    const firstRow = (body.props.children as ReactElement<Record<string, unknown>>[])[0]
+
+    if (!firstRow) throw new Error('Expected a calendar week')
+
+    const firstDay = (firstRow.props.children as ReactElement<Record<string, unknown>>[])[0]
 
     expect(calendarProps.className).toBe('ui-calendar')
     expect(calendarProps['data-ui-calendar']).toBe(true)
     expect(input?.props.name).toBe('delivery')
     expect(input?.props.value).toBe('2026-07-10')
     expect(label?.props.children).toBe('July 2026')
-    expect(table?.props.role).toBe('grid')
+    expect(table.props.role).toBe('grid')
     expect(firstDay?.props['data-date']).toBe('2026-06-29')
   })
 
-  test('renders DatePicker as a custom Calendar disclosure', () => {
+  it('renders DatePicker as a custom Calendar disclosure', () => {
     const picker = withHookDispatcher(
-      () => DatePicker({
-        'aria-label': 'Launch date',
-        defaultValue: '2026-07-24',
-        glass: 'subtle'
-      }) as ReactElement
+      () =>
+        DatePicker({
+          'aria-label': 'Launch date',
+          defaultValue: '2026-07-24',
+          glass: 'subtle'
+        }) as ReactElement
     )
     const rootProps = picker.props as Record<string, unknown>
-    const children = rootProps.children as ReactElement<
-      Record<string, unknown>
-    >[]
+    const children = rootProps.children as ReactElement<Record<string, unknown>>[]
     const native = children[0]
     const control = children[1]
-    const controlChildren = control?.props.children as ReactElement<
-      Record<string, unknown>
-    >[]
+    const controlChildren = control?.props.children as ReactElement<Record<string, unknown>>[]
     const trigger = controlChildren[0]
     const popover = controlChildren[1]
     const calendar = popover?.props.children as ReactElement
 
     expect(rootProps['data-ui-date-picker']).toBe(true)
-    expect(rootProps.className).toBe(
-      'ui-date-picker-field ui-date-picker-field--glass ui-glass-subtle'
-    )
+    expect(rootProps.className).toBe('ui-date-picker-field ui-date-picker-field--glass ui-glass-subtle')
     expect(rootProps['data-ui-glass-track']).toBe(true)
     expect(native?.props.type).toBe('date')
     expect(native?.props['data-ui-enhanced']).toBe('true')
@@ -622,27 +598,27 @@ describe('@santi020k/lumen-react', () => {
     expect(calendar.type).toBe(Calendar)
   })
 
-  test('renders Select glass intensity on its enhanced field wrapper', () => {
+  it('renders Select glass intensity on its enhanced field wrapper', () => {
     const select = withHookDispatcher(
-      () => Select({
-        glass: 'strong',
-        options: ['Astro', 'React'],
-        placeholder: 'Choose a framework'
-      }) as ReactElement
+      () =>
+        Select({
+          glass: 'strong',
+          options: ['Astro', 'React'],
+          placeholder: 'Choose a framework'
+        }) as ReactElement
     )
     const rootProps = select.props as Record<string, unknown>
 
-    expect(rootProps.className).toBe(
-      'ui-select-field ui-select-field--glass ui-glass-strong'
-    )
+    expect(rootProps.className).toBe('ui-select-field ui-select-field--glass ui-glass-strong')
     expect(rootProps['data-ui-glass-track']).toBe(true)
   })
 
-  test('renders DateRangePicker as a synchronized custom range control', () => {
+  it('renders DateRangePicker as a synchronized custom range control', () => {
     const range = withHookDispatcher(
-      () => DateRangePicker({
-        children: 'Range'
-      }) as ReactElement
+      () =>
+        DateRangePicker({
+          children: 'Range'
+        }) as ReactElement
     )
     const rangeProps = range.props as Record<string, unknown>
 
@@ -651,14 +627,16 @@ describe('@santi020k/lumen-react', () => {
     expect(rangeProps.onInput).toBeTypeOf('function')
   })
 
-  test('exposes calendar selection helpers', () => {
+  it('exposes calendar selection helpers', () => {
     const changes: string[] = []
-    const calendar = withHookDispatcher(() => useCalendar({
-      month: '2026-07',
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
+    const calendar = withHookDispatcher(() =>
+      useCalendar({
+        month: '2026-07',
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
 
     calendar.selectDate('2026-07-15')
 
@@ -668,34 +646,27 @@ describe('@santi020k/lumen-react', () => {
     expect(calendar.nextProps['data-ui-calendar-next']).toBe(true)
   })
 
-  test('renders input OTP as native input plus visual segments', () => {
+  it('renders input OTP as native input plus visual segments', () => {
     const otp = withHookDispatcher(
-      () => InputOTP({
-        defaultValue: '12a3',
-        length: 4,
-        name: 'code'
-      }) as ReactElement
+      () =>
+        InputOTP({
+          defaultValue: '12a3',
+          length: 4,
+          name: 'code'
+        }) as ReactElement
     )
     const otpProps = otp.props as Record<string, unknown>
-    const children = otpProps.children as ReactElement<
-      Record<string, unknown>
-    >[]
+    const children = otpProps.children as ReactElement<Record<string, unknown>>[]
     const nativeInput = children[0]
     const segmentsRoot = children[1]
-    const segments = segmentsRoot?.props.children as ReactElement<
-      Record<string, unknown>
-    >[]
+    const segments = segmentsRoot?.props.children as ReactElement<Record<string, unknown>>[]
     const firstSegment = segments[0]
-    const firstChar = firstSegment?.props.children as ReactElement<
-      Record<string, unknown>
-    >
+    const firstChar = firstSegment?.props.children as ReactElement<Record<string, unknown>>
 
     expect(otp.type).toBe('div')
     expect(otpProps.className).toBe('ui-input-otp-field')
     expect(otpProps['data-ui-input-otp']).toBe(true)
-    expect(nativeInput?.props.className).toBe(
-      'ui-input-otp ui-input-otp__native'
-    )
+    expect(nativeInput?.props.className).toBe('ui-input-otp ui-input-otp__native')
     expect(nativeInput?.props['data-ui-input-otp-native']).toBe(true)
     expect(nativeInput?.props.name).toBe('code')
     expect(nativeInput?.props.value).toBe('123')
@@ -706,14 +677,16 @@ describe('@santi020k/lumen-react', () => {
     expect(firstChar.props.children).toBe('1')
   })
 
-  test('exposes input OTP sanitizing props', () => {
+  it('exposes input OTP sanitizing props', () => {
     const changes: string[] = []
-    const otp = withHookDispatcher(() => useInputOTP({
-      length: 4,
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
+    const otp = withHookDispatcher(() =>
+      useInputOTP({
+        length: 4,
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
     const input = {
       selectionStart: 6,
       value: '12ab34'
@@ -731,15 +704,17 @@ describe('@santi020k/lumen-react', () => {
     expect(segmentProps['data-ui-input-otp-segment']).toBe(true)
   })
 
-  test('sanitizes input OTP setValue and exposes native input props', () => {
+  it('sanitizes input OTP setValue and exposes native input props', () => {
     const changes: string[] = []
-    const otp = withHookDispatcher(() => useInputOTP({
-      invalid: true,
-      length: 4,
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
+    const otp = withHookDispatcher(() =>
+      useInputOTP({
+        invalid: true,
+        length: 4,
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
     const inputProps = otp.getInputProps()
 
     expect(inputProps.autoComplete).toBe('one-time-code')
@@ -752,7 +727,7 @@ describe('@santi020k/lumen-react', () => {
     expect(changes).toEqual(['1299'])
   })
 
-  test('renders input OTP segment characters with placeholder padding', () => {
+  it('renders input OTP segment characters with placeholder padding', () => {
     const otp = withHookDispatcher(() => useInputOTP({ defaultValue: '12', length: 4 }))
 
     expect(otp.segmentIndexes).toEqual([0, 1, 2, 3])
@@ -761,14 +736,13 @@ describe('@santi020k/lumen-react', () => {
     expect(otp.getSegmentChar(2)).toBe(' ')
   })
 
-  test('exposes form validation and field contracts', () => {
+  it('exposes form validation and field contracts', () => {
     const field = Field({
       children: 'Email',
       controlId: 'email',
       describedBy: 'email-hint'
     }) as ReactElement<FieldProps>
-    const fieldProps = field.props as FieldProps &
-      Record<`data-${string}`, unknown>
+    const fieldProps = field.props as FieldProps & Record<`data-${string}`, unknown>
     const validation = withHookDispatcher(() => useFormValidation())
 
     expect(fieldProps.className).toBe('ui-field')
@@ -781,13 +755,15 @@ describe('@santi020k/lumen-react', () => {
     expect(validation.validateControl).toBeTypeOf('function')
   })
 
-  test('exposes date range picker syncing props', () => {
+  it('exposes date range picker syncing props', () => {
     const changes: unknown[] = []
-    const picker = withHookDispatcher(() => useDateRangePicker({
-      onRangeChange: detail => {
-        changes.push(detail)
-      }
-    }))
+    const picker = withHookDispatcher(() =>
+      useDateRangePicker({
+        onRangeChange: detail => {
+          changes.push(detail)
+        }
+      })
+    )
     const start = makeDateRangeInput('2026-07-10')
     const end = makeDateRangeInput('2026-07-08')
     const startProps = picker.getStartProps()
@@ -810,10 +786,8 @@ describe('@santi020k/lumen-react', () => {
     expect(changes.at(-1)).toEqual({ end: '2026-07-10', start: '2026-07-10' })
   })
 
-  test('exposes rich text command props and events', () => {
-    const documentDescriptor = Object.getOwnPropertyDescriptor(
-      globalThis, 'document'
-    )
+  it('exposes rich text command props and events', () => {
+    const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document')
     const execCommand = vi.fn(() => true)
     const commands: string[] = []
 
@@ -823,11 +797,13 @@ describe('@santi020k/lumen-react', () => {
     })
 
     try {
-      const editor = withHookDispatcher(() => useRichTextEditor({
-        onCommand: detail => {
-          commands.push(detail.command)
-        }
-      }))
+      const editor = withHookDispatcher(() =>
+        useRichTextEditor({
+          onCommand: detail => {
+            commands.push(detail.command)
+          }
+        })
+      )
       const commandProps = editor.getCommandProps('bold', {
         'data-ui-editor-value': 'strong'
       })
@@ -857,13 +833,15 @@ describe('@santi020k/lumen-react', () => {
     }
   })
 
-  test('exposes schedule drag and drop props', () => {
+  it('exposes schedule drag and drop props', () => {
     const changes: unknown[] = []
-    const schedule = withHookDispatcher(() => useSchedule({
-      onChange: detail => {
-        changes.push(detail)
-      }
-    }))
+    const schedule = withHookDispatcher(() =>
+      useSchedule({
+        onChange: detail => {
+          changes.push(detail)
+        }
+      })
+    )
     const root = {
       dataset: {},
       dispatchEvent: vi.fn()
@@ -899,9 +877,7 @@ describe('@santi020k/lumen-react', () => {
       dataTransfer
     } as unknown as Parameters<NonNullable<typeof eventProps.onDragStart>>[0])
 
-    expect(dataTransfer.setData).toHaveBeenCalledWith(
-      'text/plain', 'schedule-planning'
-    )
+    expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', 'schedule-planning')
     expect(root.dataset.uiDragging).toBe('true')
 
     eventProps.onDragEnd?.({
@@ -927,11 +903,13 @@ describe('@santi020k/lumen-react', () => {
     expect(changes).toEqual([{ eventId: 'schedule-planning', slot: 'friday' }])
   })
 
-  test('emits controlled Kanban move requests without moving items', () => {
+  it('emits controlled Kanban move requests without moving items', () => {
     const changes: unknown[] = []
-    const kanban = withHookDispatcher(() => useKanban({
-      onMoveRequest: detail => changes.push(detail)
-    }))
+    const kanban = withHookDispatcher(() =>
+      useKanban({
+        onMoveRequest: detail => changes.push(detail)
+      })
+    )
     const accepted = kanban.requestMove({
       fromColumn: 'inbox',
       input: 'keyboard',
@@ -940,20 +918,24 @@ describe('@santi020k/lumen-react', () => {
     })
 
     expect(accepted).toBe(true)
-    expect(changes).toEqual([{
-      fromColumn: 'inbox',
-      input: 'keyboard',
-      itemId: 'feedback-1',
-      toColumn: 'planned'
-    }])
+    expect(changes).toEqual([
+      {
+        fromColumn: 'inbox',
+        input: 'keyboard',
+        itemId: 'feedback-1',
+        toColumn: 'planned'
+      }
+    ])
     expect(kanban.rootRef.current).toBeNull()
   })
 
-  test('scopes Kanban touch drops and clears cancelled pointer state', () => {
+  it('scopes Kanban touch drops and clears cancelled pointer state', () => {
     const changes: unknown[] = []
-    const kanban = withHookDispatcher(() => useKanban({
-      onMoveRequest: detail => changes.push(detail)
-    }))
+    const kanban = withHookDispatcher(() =>
+      useKanban({
+        onMoveRequest: detail => changes.push(detail)
+      })
+    )
     const root = document.createElement('section')
     const foreignRoot = document.createElement('section')
 
@@ -982,20 +964,22 @@ describe('@santi020k/lumen-react', () => {
     const restoreElementFromPoint = replaceElementFromPoint(() => hitTarget)
 
     const handleProps = kanban.getHandleProps('feedback-1')
-    const pointerEvent = (clientX = 20, clientY = 20) => ({
-      clientX,
-      clientY,
-      currentTarget: handle,
-      pointerId: 7,
-      pointerType: 'touch'
-    }) as Parameters<NonNullable<typeof handleProps.onPointerDown>>[0]
+    const pointerEvent = (clientX = 20, clientY = 20) =>
+      ({
+        clientX,
+        clientY,
+        currentTarget: handle,
+        pointerId: 7,
+        pointerType: 'touch'
+      }) as Parameters<NonNullable<typeof handleProps.onPointerDown>>[0]
 
     if (
       !handleProps.onPointerCancel ||
       !handleProps.onPointerDown ||
       !handleProps.onPointerMove ||
       !handleProps.onPointerUp
-    ) throw new Error('Expected complete Kanban pointer handlers.')
+    )
+      throw new Error('Expected complete Kanban pointer handlers.')
 
     try {
       handleProps.onPointerDown(pointerEvent(0, 0))
@@ -1026,44 +1010,35 @@ describe('@santi020k/lumen-react', () => {
     }
   })
 
-  test('renders data display runtime contracts', () => {
-    const table = withHookDispatcher(() => DataTable({
-      columns: [
-        { key: 'name', sortable: true },
-        { key: 'count', sort: 'number', sortable: true }
-      ],
-      name: 'rows',
-      rows: [
-        { count: { sortValue: 2, value: '2' }, id: 'beta', name: 'Beta' },
-        { count: { sortValue: 1, value: '1' }, id: 'alpha', name: 'Alpha' }
-      ],
-      selectable: true
-    })) as ReactElement
+  it('renders data display runtime contracts', () => {
+    const table = withHookDispatcher(() =>
+      DataTable({
+        columns: [
+          { key: 'name', sortable: true },
+          { key: 'count', sort: 'number', sortable: true }
+        ],
+        name: 'rows',
+        rows: [
+          { count: { sortValue: 2, value: '2' }, id: 'beta', name: 'Beta' },
+          { count: { sortValue: 1, value: '1' }, id: 'alpha', name: 'Alpha' }
+        ],
+        selectable: true
+      })
+    ) as ReactElement
     const tableProps = table.props as Record<string, unknown> & {
       children: ReactElement<Record<string, unknown>>
     }
     const renderedTable = tableProps.children
-    const tableChildren = renderedTable.props.children as ReactElement<
-      Record<string, unknown>
-    >[]
+    const tableChildren = renderedTable.props.children as ReactElement<Record<string, unknown>>[]
     const [thead, tbody] = tableChildren
 
-    if (!thead || !tbody)
-      throw new Error('Expected DataTable to render table sections.')
+    if (!thead || !tbody) throw new Error('Expected DataTable to render table sections.')
 
-    const headerRow = thead.props.children as ReactElement<
-      Record<string, unknown>
-    >
+    const headerRow = thead.props.children as ReactElement<Record<string, unknown>>
     // The selectable column renders before the mapped column cells.
-    const headers = (headerRow.props.children as ReactElement<
-      Record<string, unknown>
-    >[][]).flat()
-    const rows = tbody.props.children as ReactElement<
-      Record<string, unknown>
-    >[]
-    const firstRowCells = (rows[0]?.props.children as ReactElement<
-      Record<string, unknown>
-    >[][]).flat()
+    const headers = (headerRow.props.children as ReactElement<Record<string, unknown>>[][]).flat()
+    const rows = tbody.props.children as ReactElement<Record<string, unknown>>[]
+    const firstRowCells = (requiredElement(rows[0]).props.children as ReactElement<Record<string, unknown>>[][]).flat()
 
     const selectionHeader = requiredElement(headers[0])
     const nameHeader = requiredElement(headers[1])
@@ -1090,11 +1065,13 @@ describe('@santi020k/lumen-react', () => {
     expect(countCell.props['data-sort-value']).toBe('2')
   })
 
-  test('renders the mounted virtual list runtime contract', () => {
-    const virtualList = withHookDispatcher(() => VirtualList({
-      itemSize: 48,
-      overscan: 2
-    })) as ReactElement<Record<string, unknown>>
+  it('renders the mounted virtual list runtime contract', () => {
+    const virtualList = withHookDispatcher(() =>
+      VirtualList({
+        itemSize: 48,
+        overscan: 2
+      })
+    ) as ReactElement<Record<string, unknown>>
     const renderedList = document.createElement('div')
 
     renderedList.innerHTML = renderToStaticMarkup(virtualList)
@@ -1104,62 +1081,67 @@ describe('@santi020k/lumen-react', () => {
     expect(renderedList.firstElementChild?.getAttribute('data-ui-overscan')).toBe('2')
   })
 
-  test('renders resizable panes with separator handles', () => {
+  it('renders resizable panes with separator handles', () => {
     const resizable = withHookDispatcher(
-      () => Resizable({
-        children: [
-          React.createElement('aside', { key: 'nav' }, 'Navigation'),
-          React.createElement('main', { key: 'main' }, 'Editor')
-        ],
-        defaultSizes: [25, 75]
-      }) as ReactElement
+      () =>
+        Resizable({
+          children: [
+            React.createElement('aside', { key: 'nav' }, 'Navigation'),
+            React.createElement('main', { key: 'main' }, 'Editor')
+          ],
+          defaultSizes: [25, 75]
+        }) as ReactElement
     )
     const resizableProps = resizable.props as Record<string, unknown>
-    const children = resizableProps.children as ReactElement<
-      Record<string, unknown>
-    >[]
-    const firstFragmentChildren = children[0]?.props.children as ReactElement<
-      Record<string, unknown>
-    >[]
+    const children = resizableProps.children as ReactElement<Record<string, unknown>>[]
+    const firstFragment = children[0]
+
+    if (!firstFragment) throw new Error('Expected the first resizable pane')
+
+    const firstFragmentChildren = firstFragment.props.children as ReactElement<Record<string, unknown>>[]
     const firstPane = firstFragmentChildren[0]
     const firstHandle = firstFragmentChildren[1]
 
     expect(resizableProps.className).toBe('ui-resizable')
     expect(resizableProps['data-ui-resizable']).toBe(true)
     expect(firstPane?.props['data-ui-resizable-panel']).toBe(true)
-    expect(
-      (firstPane?.props.style as Record<string, string>)['--ui-resizable-size']
-    ).toBe('25%')
+    expect(firstPane?.props.style).toMatchObject({ '--ui-resizable-size': '25%' })
     expect(firstHandle?.props.className).toBe('ui-resizable__handle')
     expect(firstHandle?.props.role).toBe('separator')
     expect(firstHandle?.props['aria-orientation']).toBe('vertical')
   })
 
-  test.each([Infinity, -Infinity, NaN, 1001, Number.MAX_SAFE_INTEGER])(
-    'rejects unsafe resizable panel counts before allocation (%s)', panelCount => {
+  it.each([Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NaN, 1001, Number.MAX_SAFE_INTEGER])(
+    'rejects unsafe resizable panel counts before allocation (%s)',
+    panelCount => {
       expect(() => withHookDispatcher(() => useResizable({ panelCount }))).toThrow(RangeError)
     }
   )
 
-  test.each([[1000, 1000], [2.9, 2], [-1, 0], [0, 0]])(
-    'retains bounded resizable panel count normalization (%s)', (panelCount, expected) => {
-      const resizable = withHookDispatcher(() => useResizable({ panelCount }))
+  it.each([
+    [1000, 1000],
+    [2.9, 2],
+    [-1, 0],
+    [0, 0]
+  ])('retains bounded resizable panel count normalization (%s)', (panelCount, expected) => {
+    const resizable = withHookDispatcher(() => useResizable({ panelCount }))
 
-      expect(resizable.panelIndexes).toHaveLength(expected)
-      expect(resizable.handleIndexes).toHaveLength(Math.max(0, expected - 1))
-      expect(resizable.sizes).toHaveLength(expected)
-    }
-  )
+    expect(resizable.panelIndexes).toHaveLength(expected)
+    expect(resizable.handleIndexes).toHaveLength(Math.max(0, expected - 1))
+    expect(resizable.sizes).toHaveLength(expected)
+  })
 
-  test('exposes resizable keyboard sizing props', () => {
+  it('exposes resizable keyboard sizing props', () => {
     const changes: number[][] = []
-    const resizable = withHookDispatcher(() => useResizable({
-      defaultSizes: [30, 70],
-      onSizesChange: sizes => {
-        changes.push(sizes)
-      },
-      panelCount: 2
-    }))
+    const resizable = withHookDispatcher(() =>
+      useResizable({
+        defaultSizes: [30, 70],
+        onSizesChange: sizes => {
+          changes.push(sizes)
+        },
+        panelCount: 2
+      })
+    )
     const handleProps = resizable.getHandleProps(0)
     const preventDefault = vi.fn()
 
@@ -1174,17 +1156,19 @@ describe('@santi020k/lumen-react', () => {
     expect(changes.at(-1)).toEqual([32, 68])
   })
 
-  test('resizes with keyboard steps, bounds, and double-click reset', () => {
+  it('resizes with keyboard steps, bounds, and double-click reset', () => {
     const changes: number[][] = []
-    const resizable = withHookDispatcher(() => useResizable({
-      defaultSizes: [30, 70],
-      onSizesChange: sizes => {
-        changes.push(sizes)
-      },
-      panelCount: 2
-    }))
+    const resizable = withHookDispatcher(() =>
+      useResizable({
+        defaultSizes: [30, 70],
+        onSizesChange: sizes => {
+          changes.push(sizes)
+        },
+        panelCount: 2
+      })
+    )
     const handle = resizable.getHandleProps(0)
-    const key = (init: { key: string, shiftKey?: boolean }): void => {
+    const key = (init: { key: string; shiftKey?: boolean }): void => {
       handle.onKeyDown?.({
         preventDefault: vi.fn(),
         currentTarget: document.createElement('div'),
@@ -1205,22 +1189,16 @@ describe('@santi020k/lumen-react', () => {
     key({ key: 'End' })
     expect(changes.at(-1)).toEqual([88, 12])
 
-    handle.onDoubleClick?.(
-      {} as Parameters<NonNullable<typeof handle.onDoubleClick>>[0]
-    )
+    handle.onDoubleClick?.({} as Parameters<NonNullable<typeof handle.onDoubleClick>>[0])
     expect(changes.at(-1)).toEqual([30, 70])
 
     expect(handle['aria-valuemin']).toBe(12)
     expect(handle['aria-valuemax']).toBe(88)
     expect(handle['aria-valuenow']).toBe(30)
-    expect(
-      (resizable.getPanelProps(0).style as Record<string, string>)[
-        '--ui-resizable-size'
-      ]
-    ).toBe('30%')
+    expect((resizable.getPanelProps(0).style as Record<string, string>)['--ui-resizable-size']).toBe('30%')
   })
 
-  test('exposes disclosure semantics for popovers and dropdown menus', () => {
+  it('exposes disclosure semantics for popovers and dropdown menus', () => {
     const popover = withHookDispatcher(() => usePopover({ defaultOpen: true }))
     const dropdown = withHookDispatcher(() => useDropdownMenu({ defaultOpen: false }))
 
@@ -1235,18 +1213,18 @@ describe('@santi020k/lumen-react', () => {
     expect(dropdown.panelProps['data-state']).toBe('closed')
   })
 
-  test('exposes context menu trigger and menu props', () => {
+  it('exposes context menu trigger and menu props', () => {
     const changes: boolean[] = []
-    const contextMenu = withHookDispatcher(() => useContextMenu({
-      id: 'actions-menu',
-      onOpenChange: open => {
-        changes.push(open)
-      }
-    }))
-
-    expect(contextMenu.triggerProps['data-ui-context-menu-trigger']).toBe(
-      'actions-menu'
+    const contextMenu = withHookDispatcher(() =>
+      useContextMenu({
+        id: 'actions-menu',
+        onOpenChange: open => {
+          changes.push(open)
+        }
+      })
     )
+
+    expect(contextMenu.triggerProps['data-ui-context-menu-trigger']).toBe('actions-menu')
     expect(contextMenu.triggerProps['aria-haspopup']).toBe('menu')
     expect(contextMenu.menuProps['data-ui-context-menu']).toBe(true)
     expect(contextMenu.menuProps.role).toBe('menu')
@@ -1260,14 +1238,12 @@ describe('@santi020k/lumen-react', () => {
         getBoundingClientRect: () => ({ left: 0, top: 0 })
       },
       preventDefault: vi.fn()
-    } as unknown as Parameters<
-      NonNullable<typeof contextMenu.triggerProps.onContextMenu>
-    >[0])
+    } as unknown as Parameters<NonNullable<typeof contextMenu.triggerProps.onContextMenu>>[0])
 
     expect(changes).toEqual([true])
   })
 
-  test('exposes tabs roving aria state', () => {
+  it('exposes tabs roving aria state', () => {
     const tabs = withHookDispatcher(() => useTabs({ defaultValue: 'overview' }))
     const overview = tabs.getTriggerProps('overview')
     const settings = tabs.getTriggerProps('settings')
@@ -1283,13 +1259,15 @@ describe('@santi020k/lumen-react', () => {
     expect(panel.hidden).toBe(false)
   })
 
-  test('exposes select listbox state and option selection', () => {
-    const select = withHookDispatcher(() => useSelect({
-      defaultValue: 'beta',
-      options: ['Alpha', { label: 'Beta', value: 'beta' }],
-      placeholder: 'Pick one',
-      required: true
-    }))
+  it('exposes select listbox state and option selection', () => {
+    const select = withHookDispatcher(() =>
+      useSelect({
+        defaultValue: 'beta',
+        options: ['Alpha', { label: 'Beta', value: 'beta' }],
+        placeholder: 'Pick one',
+        required: true
+      })
+    )
     const option = select.getOptionProps({ label: 'Beta', value: 'beta' })
 
     expect(select.rootProps['data-ui-select']).toBe(true)
@@ -1303,12 +1281,14 @@ describe('@santi020k/lumen-react', () => {
     expect(option['aria-selected']).toBe(true)
   })
 
-  test('exposes theme builder tokens and control props', () => {
-    const theme = withHookDispatcher(() => useThemeBuilder({
-      defaultAccentHue: 140,
-      defaultHue: 260,
-      defaultScheme: 'dark'
-    }))
+  it('exposes theme builder tokens and control props', () => {
+    const theme = withHookDispatcher(() =>
+      useThemeBuilder({
+        defaultAccentHue: 140,
+        defaultHue: 260,
+        defaultScheme: 'dark'
+      })
+    )
     const manualMode = theme.getModeProps('manual')
     const figmaFormat = theme.getExportFormatProps('figma')
 
@@ -1318,9 +1298,7 @@ describe('@santi020k/lumen-react', () => {
     expect(theme.tokens.brand).toBe('260 88% 60%')
     expect(theme.tokens['glass-bg']).toBeTypeOf('string')
     expect(theme.tokens['glass-shadow']).toBeTypeOf('string')
-    expect(
-      theme.previewStyle['--brand' as keyof typeof theme.previewStyle]
-    ).toBe('260 88% 60%')
+    expect(theme.previewStyle['--brand' as keyof typeof theme.previewStyle]).toBe('260 88% 60%')
     expect(theme.exportValue).toContain('color-scheme: dark;')
     expect(theme.exportValue).toContain('--glass-bg:')
     expect(theme.hueProps['data-ui-theme-brand-hue']).toBe(true)
@@ -1331,7 +1309,7 @@ describe('@santi020k/lumen-react', () => {
     expect(figmaFormat['data-ui-theme-export-format']).toBe('figma')
   })
 
-  test('keeps studio presets scoped and exposes controlled preset selection', () => {
+  it('keeps studio presets scoped and exposes controlled preset selection', () => {
     const theme = withHookDispatcher(() => useThemeBuilder({ preset: 'studio', defaultScheme: 'dark', radiusScale: 2 }))
 
     expect(theme.preset).toBe('studio')
@@ -1342,19 +1320,21 @@ describe('@santi020k/lumen-react', () => {
     expect(theme.outputProps.value).toContain('--ui-shadow-sm: none;')
   })
 
-  test('exposes theme builder scheme, hue, and color control props', () => {
+  it('exposes theme builder scheme, hue, and color control props', () => {
     const schemes: string[] = []
     const hues: number[] = []
-    const theme = withHookDispatcher(() => useThemeBuilder({
-      defaultHue: 260,
-      defaultScheme: 'dark',
-      onHueChange: value => {
-        hues.push(value)
-      },
-      onSchemeChange: value => {
-        schemes.push(value)
-      }
-    }))
+    const theme = withHookDispatcher(() =>
+      useThemeBuilder({
+        defaultHue: 260,
+        defaultScheme: 'dark',
+        onHueChange: value => {
+          hues.push(value)
+        },
+        onSchemeChange: value => {
+          schemes.push(value)
+        }
+      })
+    )
 
     expect(theme.getSchemeProps('dark')['aria-pressed']).toBe(true)
     expect(theme.getSchemeProps('light')['aria-pressed']).toBe(false)
@@ -1370,11 +1350,7 @@ describe('@santi020k/lumen-react', () => {
 
     theme
       .getSchemeProps('light')
-      .onClick?.(
-        {} as Parameters<
-          NonNullable<ReturnType<typeof theme.getSchemeProps>['onClick']>
-        >[0]
-      )
+      .onClick?.({} as Parameters<NonNullable<ReturnType<typeof theme.getSchemeProps>['onClick']>>[0])
     expect(schemes).toEqual(['light'])
 
     theme.hueProps.onChange?.({
@@ -1383,7 +1359,7 @@ describe('@santi020k/lumen-react', () => {
     expect(hues).toEqual([120])
   })
 
-  test('exposes tooltip escape-dismissable aria state', () => {
+  it('exposes tooltip escape-dismissable aria state', () => {
     const tooltip = withHookDispatcher(() => useTooltip({ defaultOpen: true }))
 
     expect(tooltip.rootProps['data-ui-tooltip']).toBe(true)
@@ -1392,15 +1368,16 @@ describe('@santi020k/lumen-react', () => {
     expect(tooltip.tooltipProps.hidden).toBe(false)
   })
 
-  test('exposes toast provider controller api', () => {
+  it('exposes toast provider controller api', () => {
     const provider = withHookDispatcher(
-      () => ToastProvider({ maxCount: 2, placement: 'top-right' }) as ReactElement<{
-        value: {
-          create: (detail: { title: string }) => string
-          dismiss: (id?: string) => void
-          update: (id: string, detail: { title: string }) => void
-        }
-      }>
+      () =>
+        ToastProvider({ maxCount: 2, placement: 'top-right' }) as ReactElement<{
+          value: {
+            create: (detail: { title: string }) => string
+            dismiss: (id?: string) => void
+            update: (id: string, detail: { title: string }) => void
+          }
+        }>
     )
     const id = provider.props.value.create({ title: 'Saved' })
 
@@ -1409,13 +1386,15 @@ describe('@santi020k/lumen-react', () => {
     expect(provider.props.value.dismiss).toBeTypeOf('function')
   })
 
-  test('exposes modal dialog aria contracts and open toggles', () => {
+  it('exposes modal dialog aria contracts and open toggles', () => {
     const changes: boolean[] = []
-    const dialog = withHookDispatcher(() => useDialog({
-      onOpenChange: open => {
-        changes.push(open)
-      }
-    }))
+    const dialog = withHookDispatcher(() =>
+      useDialog({
+        onOpenChange: open => {
+          changes.push(open)
+        }
+      })
+    )
 
     expect(dialog.dialogProps.role).toBe('dialog')
     expect(dialog.dialogProps['aria-modal']).toBe(true)
@@ -1425,17 +1404,13 @@ describe('@santi020k/lumen-react', () => {
     expect(dialog.triggerProps.type).toBe('button')
     expect(dialog.closeProps.type).toBe('button')
 
-    dialog.triggerProps.onClick?.(
-      {} as Parameters<NonNullable<typeof dialog.triggerProps.onClick>>[0]
-    )
-    dialog.closeProps.onClick?.(
-      {} as Parameters<NonNullable<typeof dialog.closeProps.onClick>>[0]
-    )
+    dialog.triggerProps.onClick?.({} as Parameters<NonNullable<typeof dialog.triggerProps.onClick>>[0])
+    dialog.closeProps.onClick?.({} as Parameters<NonNullable<typeof dialog.closeProps.onClick>>[0])
 
     expect(changes).toEqual([true, false])
   })
 
-  test('exposes alert dialog semantics separately from ordinary dialogs', () => {
+  it('exposes alert dialog semantics separately from ordinary dialogs', () => {
     const alert = withHookDispatcher(() => useDialog({ alert: true }))
 
     expect(alert.dialogProps.role).toBe('alertdialog')
@@ -1443,45 +1418,41 @@ describe('@santi020k/lumen-react', () => {
     expect(alert.dialogProps['data-ui-dialog']).toBeUndefined()
   })
 
-  test('requires a toast provider ancestor', () => {
-    expect(() => withHookDispatcher(() => useToast())).toThrow(
-      'useToast must be used inside a ToastProvider.'
-    )
+  it('requires a toast provider ancestor', () => {
+    expect(() => withHookDispatcher(() => useToast())).toThrow('useToast must be used inside a ToastProvider.')
   })
 
-  test('activates tabs through trigger clicks', () => {
+  it('activates tabs through trigger clicks', () => {
     const changes: string[] = []
     const scrollIntoView = vi.fn()
-    const tabs = withHookDispatcher(() => useTabs({
-      defaultValue: 'overview',
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
+    const tabs = withHookDispatcher(() =>
+      useTabs({
+        defaultValue: 'overview',
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
     const settings = tabs.getTriggerProps('settings')
 
-    settings.onClick?.(
-      { currentTarget: { scrollIntoView } } as unknown as Parameters<
-        NonNullable<typeof settings.onClick>
-      >[0]
-    )
+    settings.onClick?.({ currentTarget: { scrollIntoView } } as unknown as Parameters<
+      NonNullable<typeof settings.onClick>
+    >[0])
 
     expect(changes).toEqual(['settings'])
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
   })
 
-  test('selects enabled options and ignores disabled ones', () => {
+  it('selects enabled options and ignores disabled ones', () => {
     const changes: string[] = []
-    const select = withHookDispatcher(() => useSelect({
-      onValueChange: value => {
-        changes.push(value)
-      },
-      options: [
-        'Alpha',
-        { label: 'Beta', value: 'beta' },
-        { disabled: true, label: 'Gamma', value: 'gamma' }
-      ]
-    }))
+    const select = withHookDispatcher(() =>
+      useSelect({
+        onValueChange: value => {
+          changes.push(value)
+        },
+        options: ['Alpha', { label: 'Beta', value: 'beta' }, { disabled: true, label: 'Gamma', value: 'gamma' }]
+      })
+    )
     const beta = select.getOptionProps({ label: 'Beta', value: 'beta' })
     const gamma = select.getOptionProps({
       disabled: true,
@@ -1499,7 +1470,7 @@ describe('@santi020k/lumen-react', () => {
     expect(changes).toEqual(['beta'])
   })
 
-  test('falls back to the default select trigger label', () => {
+  it('falls back to the default select trigger label', () => {
     const empty = withHookDispatcher(() => useSelect())
     const placeholder = withHookDispatcher(() => useSelect({ placeholder: 'Choose' }))
 
@@ -1508,54 +1479,54 @@ describe('@santi020k/lumen-react', () => {
     expect(placeholder.triggerText).toBe('Choose')
   })
 
-  test('syncs the native select change back to state', () => {
+  it('syncs the native select change back to state', () => {
     const changes: string[] = []
-    const select = withHookDispatcher(() => useSelect({
-      onValueChange: value => {
-        changes.push(value)
-      },
-      options: ['Alpha', 'Beta']
-    }))
+    const select = withHookDispatcher(() =>
+      useSelect({
+        onValueChange: value => {
+          changes.push(value)
+        },
+        options: ['Alpha', 'Beta']
+      })
+    )
 
     select.nativeSelectProps.onChange?.({
       currentTarget: { value: 'Beta' }
-    } as unknown as Parameters<
-      NonNullable<typeof select.nativeSelectProps.onChange>
-    >[0])
+    } as unknown as Parameters<NonNullable<typeof select.nativeSelectProps.onChange>>[0])
 
     expect(changes).toEqual(['Beta'])
   })
 
-  test('toggles disclosure open state through the trigger', () => {
+  it('toggles disclosure open state through the trigger', () => {
     const changes: boolean[] = []
-    const popover = withHookDispatcher(() => usePopover({
-      onOpenChange: open => {
-        changes.push(open)
-      }
-    }))
-
-    popover.triggerProps.onClick?.(
-      {} as Parameters<NonNullable<typeof popover.triggerProps.onClick>>[0]
+    const popover = withHookDispatcher(() =>
+      usePopover({
+        onOpenChange: open => {
+          changes.push(open)
+        }
+      })
     )
+
+    popover.triggerProps.onClick?.({} as Parameters<NonNullable<typeof popover.triggerProps.onClick>>[0])
 
     expect(changes).toEqual([true])
   })
 
-  test('opens tooltips after the scheduled focus delay', () => {
+  it('opens tooltips after the scheduled focus delay', () => {
     vi.useFakeTimers()
 
     try {
       const changes: boolean[] = []
-      const tooltip = withHookDispatcher(() => useTooltip({
-        delay: 0,
-        onOpenChange: open => {
-          changes.push(open)
-        }
-      }))
-
-      tooltip.rootProps.onFocus?.(
-        {} as Parameters<NonNullable<typeof tooltip.rootProps.onFocus>>[0]
+      const tooltip = withHookDispatcher(() =>
+        useTooltip({
+          delay: 0,
+          onOpenChange: open => {
+            changes.push(open)
+          }
+        })
       )
+
+      tooltip.rootProps.onFocus?.({} as Parameters<NonNullable<typeof tooltip.rootProps.onFocus>>[0])
 
       expect(changes).toEqual([])
 
@@ -1567,7 +1538,7 @@ describe('@santi020k/lumen-react', () => {
     }
   })
 
-  test('reflects field validity onto controls', () => {
+  it('reflects field validity onto controls', () => {
     const validation = withHookDispatcher(() => useFormValidation())
     const control = {
       closest: () => null,
@@ -1577,21 +1548,21 @@ describe('@santi020k/lumen-react', () => {
     }
 
     validation.setFieldValidity(
-      control as unknown as Parameters<typeof validation.setFieldValidity>[0], true, 'Required'
+      control as unknown as Parameters<typeof validation.setFieldValidity>[0],
+      true,
+      'Required'
     )
 
     expect(control.setAttribute).toHaveBeenCalledWith('aria-invalid', 'true')
     expect(control.dataset.uiValidationInvalid).toBe('true')
 
-    validation.setFieldValidity(
-      control as unknown as Parameters<typeof validation.setFieldValidity>[0], false
-    )
+    validation.setFieldValidity(control as unknown as Parameters<typeof validation.setFieldValidity>[0], false)
 
     expect(control.removeAttribute).toHaveBeenCalledWith('aria-invalid')
     expect(control.dataset.uiValidationInvalid).toBeUndefined()
   })
 
-  test('treats detached controls as valid', () => {
+  it('treats detached controls as valid', () => {
     const validation = withHookDispatcher(() => useFormValidation())
     const control = {
       form: null,
@@ -1599,19 +1570,19 @@ describe('@santi020k/lumen-react', () => {
       value: ''
     }
 
-    expect(
-      validation.validateControl(
-        control as unknown as Parameters<typeof validation.validateControl>[0]
-      )
-    ).toBe(true)
+    expect(validation.validateControl(control as unknown as Parameters<typeof validation.validateControl>[0])).toBe(
+      true
+    )
   })
 
-  test('builds a six-week calendar grid with weekday and month labels', () => {
-    const calendar = withHookDispatcher(() => useCalendar({
-      month: '2026-07',
-      name: 'delivery',
-      value: '2026-07-10'
-    }))
+  it('builds a six-week calendar grid with weekday and month labels', () => {
+    const calendar = withHookDispatcher(() =>
+      useCalendar({
+        month: '2026-07',
+        name: 'delivery',
+        value: '2026-07-10'
+      })
+    )
 
     expect(calendar.month).toBe('2026-07')
     expect(calendar.weekdays).toHaveLength(7)
@@ -1625,15 +1596,17 @@ describe('@santi020k/lumen-react', () => {
     expect(calendar.nextProps.disabled).toBe(false)
   })
 
-  test('clamps calendar selection to the max boundary and disables forward navigation', () => {
+  it('clamps calendar selection to the max boundary and disables forward navigation', () => {
     const changes: string[] = []
-    const calendar = withHookDispatcher(() => useCalendar({
-      max: '2026-07-15',
-      month: '2026-07',
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
+    const calendar = withHookDispatcher(() =>
+      useCalendar({
+        max: '2026-07-15',
+        month: '2026-07',
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
 
     calendar.selectDate('2026-07-20')
 
@@ -1641,15 +1614,17 @@ describe('@santi020k/lumen-react', () => {
     expect(calendar.nextProps.disabled).toBe(true)
   })
 
-  test('ignores calendar selection while disabled', () => {
+  it('ignores calendar selection while disabled', () => {
     const changes: string[] = []
-    const calendar = withHookDispatcher(() => useCalendar({
-      disabled: true,
-      month: '2026-07',
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
+    const calendar = withHookDispatcher(() =>
+      useCalendar({
+        disabled: true,
+        month: '2026-07',
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
 
     calendar.selectDate('2026-07-10')
 
@@ -1657,20 +1632,19 @@ describe('@santi020k/lumen-react', () => {
     expect(calendar.rootProps['data-disabled']).toBe('true')
   })
 
-  test('exposes calendar day cell props and click selection', () => {
+  it('exposes calendar day cell props and click selection', () => {
     const changes: string[] = []
-    const calendar = withHookDispatcher(() => useCalendar({
-      month: '2026-07',
-      onValueChange: value => {
-        changes.push(value)
-      }
-    }))
-    const firstOfMonth = calendar.weeks
-      .flat()
-      .find(day => day.date === '2026-07-01')
+    const calendar = withHookDispatcher(() =>
+      useCalendar({
+        month: '2026-07',
+        onValueChange: value => {
+          changes.push(value)
+        }
+      })
+    )
+    const firstOfMonth = calendar.weeks.flat().find(day => day.date === '2026-07-01')
 
-    if (!firstOfMonth)
-      throw new Error('Expected 2026-07-01 in the calendar grid.')
+    if (!firstOfMonth) throw new Error('Expected 2026-07-01 in the calendar grid.')
 
     const dayProps = calendar.getDayProps(firstOfMonth)
 
@@ -1678,26 +1652,20 @@ describe('@santi020k/lumen-react', () => {
     expect(dayProps['data-date']).toBe('2026-07-01')
     expect(dayProps['data-ui-calendar-day']).toBe(true)
 
-    dayProps.onClick?.(
-      {} as Parameters<NonNullable<typeof dayProps.onClick>>[0]
-    )
+    dayProps.onClick?.({} as Parameters<NonNullable<typeof dayProps.onClick>>[0])
 
     expect(changes).toEqual(['2026-07-01'])
   })
 
-  test('composes popover and dropdown surfaces over disclosure hooks', () => {
-    const popover = withHookDispatcher(
-      () => Popover({ glass: true }) as ReactElement<{ children: ReactElement }>
-    )
+  it('composes popover and dropdown surfaces over disclosure hooks', () => {
+    const popover = withHookDispatcher(() => Popover({ glass: true }) as ReactElement<{ children: ReactElement }>)
     const dropdown = withHookDispatcher(
-      () => DropdownMenu({ glass: true }) as ReactElement<{
-        children: ReactElement
-      }>
+      () =>
+        DropdownMenu({ glass: true }) as ReactElement<{
+          children: ReactElement
+        }>
     )
-    const popoverProps = popover.props.children.props as Record<
-      string,
-      unknown
-    >
+    const popoverProps = popover.props.children.props as Record<string, unknown>
     const dropdownRoot = dropdown.props.children
     const dropdownProps = dropdownRoot.props as Record<string, unknown>
 

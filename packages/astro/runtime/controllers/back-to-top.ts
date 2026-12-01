@@ -1,6 +1,7 @@
 import { queryScope } from '../scope.js'
 
-const focusableSelector = 'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
+const focusableSelector =
+  'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
 
 const resolveFocusTarget = (selector: string | undefined): HTMLElement | undefined => {
   if (!selector) return undefined
@@ -19,9 +20,13 @@ const focusLandmark = (target: HTMLElement): void => {
   if (!target.matches(focusableSelector)) {
     target.setAttribute('tabindex', '-1')
 
-    target.addEventListener('blur', () => {
-      if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
-    }, { once: true })
+    target.addEventListener(
+      'blur',
+      () => {
+        if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
+      },
+      { once: true }
+    )
   }
 
   target.focus({ preventScroll: true })
@@ -35,7 +40,8 @@ const parseRevealAfter = (value: string | undefined): number | undefined => {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
 }
 
-const prefersReducedMotion = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const prefersReducedMotion = (): boolean =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const backToTopControllers = new Map<HTMLButtonElement, () => void>()
 
 const bindBackToTop = (button: HTMLButtonElement): (() => void) => {
@@ -45,17 +51,22 @@ const bindBackToTop = (button: HTMLButtonElement): (() => void) => {
   const focusSelector = button.dataset.uiBackToTopFocus
   let frame: number | undefined
 
-  button.addEventListener('click', () => {
-    window.scrollTo({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', top: 0 })
+  button.addEventListener(
+    'click',
+    () => {
+      window.scrollTo({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', top: 0 })
 
-    const target = resolveFocusTarget(focusSelector)
+      const target = resolveFocusTarget(focusSelector)
 
-    if (target) focusLandmark(target)
-  }, { signal })
+      if (target) focusLandmark(target)
+    },
+    { signal }
+  )
 
-  if (revealAfter === undefined) return () => {
-    abort.abort()
-  }
+  if (revealAfter === undefined)
+    return () => {
+      abort.abort()
+    }
 
   const update = (): void => {
     frame = undefined

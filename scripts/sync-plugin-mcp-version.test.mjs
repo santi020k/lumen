@@ -5,7 +5,12 @@ import { dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import test from 'node:test'
 
-import { isExactSemanticVersion, pluginMcpPinPaths, synchronizePluginMcpPin, syncPluginMcpVersion } from './sync-plugin-mcp-version.mjs'
+import {
+  isExactSemanticVersion,
+  pluginMcpPinPaths,
+  synchronizePluginMcpPin,
+  syncPluginMcpVersion
+} from './sync-plugin-mcp-version.mjs'
 
 const writeFixture = async (root, path, content) => {
   await mkdir(dirname(join(root, path)), { recursive: true })
@@ -15,7 +20,10 @@ const writeFixture = async (root, path, content) => {
 
 test('rewrites exact and prerelease MCP pins without touching other packages', () => {
   assert.equal(
-    synchronizePluginMcpPin('npx -y @santi020k/lumen-mcp@4.0.0 and @santi020k/lumen-mcp@4.1.0-rc.1; keep @santi020k/lumen-core@4.0.0', '4.2.0'),
+    synchronizePluginMcpPin(
+      'npx -y @santi020k/lumen-mcp@4.0.0 and @santi020k/lumen-mcp@4.1.0-rc.1; keep @santi020k/lumen-core@4.0.0',
+      '4.2.0'
+    ),
     'npx -y @santi020k/lumen-mcp@4.2.0 and @santi020k/lumen-mcp@4.2.0; keep @santi020k/lumen-core@4.0.0'
   )
 })
@@ -27,9 +35,13 @@ test('a version transition repins the canonical plugin source and its documentat
     await writeFixture(root, 'packages/mcp/package.json', JSON.stringify({ version: '4.2.0' }))
 
     for (const path of pluginMcpPinPaths) {
-      await writeFixture(root, path, path.endsWith('.json') ?
-        JSON.stringify({ mcpServers: { lumen: { args: ['-y', '@santi020k/lumen-mcp@4.1.0'] } } }, null, 2) :
-        'Pins `@santi020k/lumen-mcp@4.1.0` for both clients.\n')
+      await writeFixture(
+        root,
+        path,
+        path.endsWith('.json')
+          ? JSON.stringify({ mcpServers: { lumen: { args: ['-y', '@santi020k/lumen-mcp@4.1.0'] } } }, null, 2)
+          : 'Pins `@santi020k/lumen-mcp@4.1.0` for both clients.\n'
+      )
     }
 
     const stale = await syncPluginMcpVersion({ check: true, root })
@@ -70,7 +82,10 @@ test('the release branch pins match its MCP package', async () => {
 
 test('full SemVer pins with hyphenated prerelease and build metadata are rewritten whole', () => {
   assert.equal(
-    synchronizePluginMcpPin('pin `@santi020k/lumen-mcp@4.1.0-beta-fix.1+build.2` and @santi020k/lumen-mcp@4.1.0.', '4.2.0-rc-2.1+meta-x'),
+    synchronizePluginMcpPin(
+      'pin `@santi020k/lumen-mcp@4.1.0-beta-fix.1+build.2` and @santi020k/lumen-mcp@4.1.0.',
+      '4.2.0-rc-2.1+meta-x'
+    ),
     'pin `@santi020k/lumen-mcp@4.2.0-rc-2.1+meta-x` and @santi020k/lumen-mcp@4.2.0-rc-2.1+meta-x.'
   )
 })
@@ -100,7 +115,16 @@ test('SemVer validation accepts prerelease and build identifiers and rejects mal
     assert.ok(isExactSemanticVersion(valid), valid)
   }
 
-  for (const invalid of ['4.1', '04.1.0', '4.1.0-', '4.1.0-01', '4.1.0+', '4.1.0-beta_fix', '4.1.0+a+b', '4.1.0-beta..1']) {
+  for (const invalid of [
+    '4.1',
+    '04.1.0',
+    '4.1.0-',
+    '4.1.0-01',
+    '4.1.0+',
+    '4.1.0-beta_fix',
+    '4.1.0+a+b',
+    '4.1.0-beta..1'
+  ]) {
     assert.ok(!isExactSemanticVersion(invalid), invalid)
   }
 })

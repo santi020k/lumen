@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenCard, lumenCardElementConfig } from './card.js'
 
@@ -7,7 +7,7 @@ describe('lumen-card glass contract', () => {
     defineLumenCard()
   })
 
-  test('maps the glass attribute to the glass surface classes', () => {
+  it('maps the glass attribute to the glass surface classes', () => {
     const card = document.createElement('lumen-card')
 
     document.body.append(card)
@@ -19,7 +19,7 @@ describe('lumen-card glass contract', () => {
     card.remove()
   })
 
-  test('no longer treats variant="glass" as a glass surface', () => {
+  it('no longer treats variant="glass" as a glass surface', () => {
     const card = document.createElement('lumen-card')
 
     document.body.append(card)

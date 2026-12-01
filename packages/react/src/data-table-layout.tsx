@@ -5,10 +5,23 @@ import { useId } from 'react'
 import { Button, Field, Input, Label, Stack } from './components.js'
 import type { DataTableLayoutOptions, DataTableLayoutResult } from './data-table-layout-state.js'
 
-const english = { region: 'Column layout', width: 'Width in pixels', earlier: 'Move earlier', later: 'Move later', pinStart: 'Pin to start', pinEnd: 'Pin to end', unpin: 'Unpin' }
+const english = {
+  region: 'Column layout',
+  width: 'Width in pixels',
+  earlier: 'Move earlier',
+  later: 'Move later',
+  pinStart: 'Pin to start',
+  pinEnd: 'Pin to end',
+  unpin: 'Unpin'
+}
 
-export const DataTableLayoutControls = ({ columns, layout, labels, disabled = false }: {
-  columns: readonly { key: string, label: string }[]
+export const DataTableLayoutControls = ({
+  columns,
+  layout,
+  labels,
+  disabled = false
+}: {
+  columns: readonly { key: string; label: string }[]
   layout: DataTableLayoutResult
   labels?: DataTableLayoutOptions['labels']
   disabled?: boolean

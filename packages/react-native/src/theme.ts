@@ -1,7 +1,11 @@
-import { type LumenSurfaceMaterial, type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
 import {
-  lumenChartColorTokens,
+  type LumenSurfaceMaterial,
+  type LumenThemePreset,
+  lumenThemePresetDefinitions
+} from './theme-presets.generated.js'
+import {
   type LumenColorScheme,
+  lumenChartColorTokens,
   lumenColorTokens,
   lumenDurations,
   lumenElevation,
@@ -9,9 +13,10 @@ import {
   lumenFontSizes,
   lumenFontWeights,
   lumenRadii,
-  lumenSpacing } from './tokens.generated.js'
+  lumenSpacing
+} from './tokens.generated.js'
 
-export { type LumenSurfaceMaterial, type LumenThemePreset } from './theme-presets.generated.js'
+export type { LumenSurfaceMaterial, LumenThemePreset } from './theme-presets.generated.js'
 
 type NumberTokens<T> = { [Name in keyof T]: number }
 
@@ -90,7 +95,8 @@ export interface LumenTheme {
   spacing: NumberTokens<typeof lumenSpacing>
 }
 
-export const resolveStatusText = (theme: LumenTheme, tone: 'danger' | 'success' | 'warning'): string => theme.appearance?.statusText ?? theme.colors[tone]
+export const resolveStatusText = (theme: LumenTheme, tone: 'danger' | 'success' | 'warning'): string =>
+  theme.appearance?.statusText ?? theme.colors[tone]
 
 /** A portable appearance, resolved against Lumen foundations in each scheme. */
 export interface LumenThemeDefinition {
@@ -125,12 +131,13 @@ export interface LumenThemeOptions {
 }
 
 const definitionStatusAppearance = (
-  definition: LumenThemeDefinition, scheme: LumenColorScheme
+  definition: LumenThemeDefinition,
+  scheme: LumenColorScheme
 ): Partial<LumenAppearance> => {
   const onSuccess = definition.onSuccess?.[scheme]
   const statusText = definition.statusText?.[scheme]
 
-  return { ...onSuccess && { onSuccess }, ...statusText && { statusText } }
+  return { ...(onSuccess && { onSuccess }), ...(statusText && { statusText }) }
 }
 
 const definitionStructureAppearance = (definition: LumenThemeDefinition): Partial<LumenAppearance> => {
@@ -138,10 +145,10 @@ const definitionStructureAppearance = (definition: LumenThemeDefinition): Partia
 
   return {
     // A named theme's outline width reaches controls as well as surfaces.
-    ...borderWidth !== undefined && { borderWidth, controlBorderWidth: borderWidth },
-    ...controlShape && { controlShape },
-    ...density && { density },
-    ...elevation && { elevation }
+    ...(borderWidth !== undefined && { borderWidth, controlBorderWidth: borderWidth }),
+    ...(controlShape && { controlShape }),
+    ...(density && { density }),
+    ...(elevation && { elevation })
   }
 }
 
@@ -154,14 +161,15 @@ const definitionTypographyAppearance = (
 
   return {
     fontFamily: family,
-    ...androidFamily !== undefined && { androidFontFamily: androidFamily },
-    ...headingWeight !== undefined && { headingWeight },
-    ...headingTracking !== undefined && { headingTracking }
+    ...(androidFamily !== undefined && { androidFontFamily: androidFamily }),
+    ...(headingWeight !== undefined && { headingWeight }),
+    ...(headingTracking !== undefined && { headingTracking })
   }
 }
 
 const definitionAppearance = (
-  definition: LumenThemeDefinition | undefined, scheme: LumenColorScheme
+  definition: LumenThemeDefinition | undefined,
+  scheme: LumenColorScheme
 ): Partial<LumenAppearance> => {
   if (!definition) return {}
 
@@ -189,17 +197,17 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
   const colors = { ...lumenColorTokens[scheme], ...preset.colors[scheme], ...definition?.[scheme], ...options.colors }
   const chartBrand = definition?.chartBrand?.[scheme]
 
-  const chartColors = chartBrand ?
-    {
-      series1: chartBrand,
-      series2: colors.accent,
-      divergingPositive: chartBrand,
-      divergingMid: colors.surfaceStrong,
-      sequentialHigh: colors.brandSolid,
-      sequentialMid: chartBrand,
-      sequentialLow: colors.brandSoft
-    } :
-    undefined
+  const chartColors = chartBrand
+    ? {
+        series1: chartBrand,
+        series2: colors.accent,
+        divergingPositive: chartBrand,
+        divergingMid: colors.surfaceStrong,
+        sequentialHigh: colors.brandSolid,
+        sequentialMid: chartBrand,
+        sequentialLow: colors.brandSoft
+      }
+    : undefined
 
   return {
     appearance: {
@@ -221,9 +229,29 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
     fontFamilies: { ...lumenFontFamilies, ...options.fontFamilies },
     fontSizes: { ...lumenFontSizes, ...options.fontSizes },
     fontWeights: { ...lumenFontWeights, ...options.fontWeights },
-    radii: { ...lumenRadii, sm: lumenRadii.sm * radius, md: lumenRadii.md * radius, lg: lumenRadii.lg * radius, xl: lumenRadii.xl * radius, '2xl': lumenRadii['2xl'] * radius, '3xl': lumenRadii['3xl'] * radius, ...definition?.radii, ...options.radii },
+    radii: {
+      ...lumenRadii,
+      sm: lumenRadii.sm * radius,
+      md: lumenRadii.md * radius,
+      lg: lumenRadii.lg * radius,
+      xl: lumenRadii.xl * radius,
+      '2xl': lumenRadii['2xl'] * radius,
+      '3xl': lumenRadii['3xl'] * radius,
+      ...definition?.radii,
+      ...options.radii
+    },
     scheme,
-    spacing: { ...lumenSpacing, xs: lumenSpacing.xs * spacing, sm: lumenSpacing.sm * spacing, md: lumenSpacing.md * spacing, lg: lumenSpacing.lg * spacing, xl: lumenSpacing.xl * spacing, '2xl': lumenSpacing['2xl'] * spacing, '3xl': lumenSpacing['3xl'] * spacing, ...options.spacing }
+    spacing: {
+      ...lumenSpacing,
+      xs: lumenSpacing.xs * spacing,
+      sm: lumenSpacing.sm * spacing,
+      md: lumenSpacing.md * spacing,
+      lg: lumenSpacing.lg * spacing,
+      xl: lumenSpacing.xl * spacing,
+      '2xl': lumenSpacing['2xl'] * spacing,
+      '3xl': lumenSpacing['3xl'] * spacing,
+      ...options.spacing
+    }
   }
 }
 

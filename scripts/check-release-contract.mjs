@@ -12,12 +12,13 @@ const changeKinds = new Set(['adoption', 'breaking'])
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isNonEmptyString = value => typeof value === 'string' && value.trim().length > 0
 
-const isRepositoryPath = value => isNonEmptyString(value)
-  && !isAbsolute(value)
-  && !value.includes('\\')
-  && !value.includes(':')
-  && !value.includes('\0')
-  && value.split('/').every(segment => segment && segment !== '.' && segment !== '..')
+const isRepositoryPath = value =>
+  isNonEmptyString(value) &&
+  !isAbsolute(value) &&
+  !value.includes('\\') &&
+  !value.includes(':') &&
+  !value.includes('\0') &&
+  value.split('/').every(segment => segment && segment !== '.' && segment !== '..')
 
 const validateStringArray = (value, label) => {
   if (!Array.isArray(value) || value.length === 0 || !value.every(isNonEmptyString)) {
@@ -104,7 +105,7 @@ const validateChanges = value => {
 
   if (new Set(identifiers).size !== identifiers.length) failures.push('changes must not contain duplicate ids.')
 
-  changes.forEach((change, index) => failures.push(...validateChange(change, index)))
+  failures.push(...changes.flatMap((change, index) => validateChange(change, index)))
 
   return failures
 }
@@ -127,7 +128,9 @@ export const releaseContractReferences = contract => {
 
   const references = [
     ...documentation,
-    ...changes.flatMap(change => ['docs', 'evidence'].flatMap(field => Array.isArray(change[field]) ? change[field] : []))
+    ...changes.flatMap(change =>
+      ['docs', 'evidence'].flatMap(field => (Array.isArray(change[field]) ? change[field] : []))
+    )
   ]
 
   return [...new Set(references.filter(isRepositoryPath))]
@@ -150,7 +153,9 @@ const validateReferencedFile = async (root, referencedPath) => {
 
 export const validateReleaseContractReferences = async (contract, repository = repositoryRoot) => {
   const root = await realpath(repository)
-  const failures = await Promise.all(releaseContractReferences(contract).map(path => validateReferencedFile(root, path)))
+  const failures = await Promise.all(
+    releaseContractReferences(contract).map(path => validateReferencedFile(root, path))
+  )
 
   return failures.flat()
 }
@@ -158,7 +163,7 @@ export const validateReleaseContractReferences = async (contract, repository = r
 const readArgument = name => {
   const index = process.argv.indexOf(name)
 
-  if (index === -1) return undefined
+  if (index === -1) return
 
   const value = process.argv[index + 1]
 
@@ -170,8 +175,9 @@ const readArgument = name => {
 const run = async () => {
   const repository = resolve(readArgument('--repository') ?? repositoryRoot)
 
-  const version = readArgument('--version')
-    ?? JSON.parse(await readFile(resolve(repository, 'packages/lumen/package.json'), 'utf8')).version
+  const version =
+    readArgument('--version') ??
+    JSON.parse(await readFile(resolve(repository, 'packages/lumen/package.json'), 'utf8')).version
 
   const major = parseReleaseMajor(version)
   const contractPath = releaseContractPath(major)
@@ -179,15 +185,15 @@ const run = async () => {
 
   try {
     source = await readFile(resolve(repository, contractPath), 'utf8')
-  } catch {
-    throw new Error(`Lumen ${version} requires the ${contractPath} release contract.`)
+  } catch (error) {
+    throw new Error(`Lumen ${version} requires the ${contractPath} release contract.`, { cause: error })
   }
 
   const contract = JSON.parse(source)
 
   const failures = [
     ...validateReleaseContract(contract, { major, requireApproved: process.argv.includes('--require-approved') }),
-    ...await validateReleaseContractReferences(contract, repository)
+    ...(await validateReleaseContractReferences(contract, repository))
   ]
 
   assert.deepEqual(failures, [], `Lumen ${major} contract validation failed:\n${failures.join('\n')}`)

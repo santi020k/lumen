@@ -1,12 +1,13 @@
+import { LumenCascader, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenCascader, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
-
-const nodes = [{ id: 'americas', label: 'Americas' },
+const nodes = [
+  { id: 'americas', label: 'Americas' },
   { id: 'colombia', label: 'Colombia', parentId: 'americas' },
   { id: 'bogota', label: 'Bogotá', parentId: 'colombia' },
-  { id: 'locked', label: 'Unavailable region', disabled: true }]
+  { id: 'locked', label: 'Unavailable region', disabled: true }
+]
 
 export const CascaderParityExample = (): ReactElement => {
   const [path, setPath] = useState<readonly string[]>(['missing'])

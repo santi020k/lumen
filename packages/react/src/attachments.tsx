@@ -1,15 +1,13 @@
 'use client'
 
-import type { ComponentPropsWithRef, ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
-
 import {
   composeClassName,
   type LumenAttachmentPreviewLabels,
-  lumenAttachmentPreviewLabels,
   type LumenAttachmentPreviewState,
+  lumenAttachmentPreviewLabels,
   resolveLumenAttachmentPreviewState
 } from '@santi020k/lumen-core'
+import { type ComponentPropsWithRef, type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { Image } from './components.js'
 
@@ -26,10 +24,20 @@ export interface AttachmentPreviewProps extends ComponentPropsWithRef<'figure'> 
 }
 
 export const AttachmentPreview = ({
-  actions, alt, caption, children, className, contentType, labels, onStateChange, retryKey,
-  src, state: requested, ...props
+  actions,
+  alt,
+  caption,
+  children,
+  className,
+  contentType,
+  labels,
+  onStateChange,
+  retryKey,
+  src,
+  state: requested,
+  ...props
 }: AttachmentPreviewProps) => {
-  const [failure, setFailure] = useState<{ src: string | undefined, key: number | string | undefined } | null>(null)
+  const [failure, setFailure] = useState<{ src: string | undefined; key: number | string | undefined } | null>(null)
   const failed = failure !== null && failure.src === src && failure.key === retryKey
   const state = resolveLumenAttachmentPreviewState(src, contentType, requested, failed)
   const previousStateRef = useRef(state)
@@ -46,7 +54,12 @@ export const AttachmentPreview = ({
   const copy = { ...lumenAttachmentPreviewLabels, ...labels }
 
   return (
-    <figure {...props} className={composeClassName('ui-attachment-preview', className)} aria-busy={state === 'loading'} data-state={state}>
+    <figure
+      {...props}
+      className={composeClassName('ui-attachment-preview', className)}
+      aria-busy={state === 'loading'}
+      data-state={state}
+    >
       <div data-slot="attachment-preview-media" hidden={state !== 'ready'}>
         {canPreview && (
           <Image
@@ -62,7 +75,9 @@ export const AttachmentPreview = ({
           />
         )}
       </div>
-      <p role="status" data-slot="attachment-preview-fallback" hidden={state === 'ready'}>{state === 'ready' ? '' : copy[state]}</p>
+      <p role="status" data-slot="attachment-preview-fallback" hidden={state === 'ready'}>
+        {state === 'ready' ? '' : copy[state]}
+      </p>
       {caption && <figcaption>{caption}</figcaption>}
       {children}
       {actions && <div data-slot="attachment-preview-actions">{actions}</div>}

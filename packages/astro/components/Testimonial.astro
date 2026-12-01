@@ -46,9 +46,7 @@ const {
 const safeCite = cite === undefined ? undefined : resolveLumenCitationHref(cite)
 const hasAvatar = Boolean(avatarSrc) || Boolean(initials)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-testimonial'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-testimonial'], classProp, className)
 ---
 
 <figure class:list={classList} data-featured={featured ? 'true' : undefined} {...passthrough}>

@@ -6,8 +6,10 @@ import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
 const boundContextMenus = new WeakSet<HTMLElement>()
 const contextMenuTriggers = new WeakMap<HTMLElement, HTMLElement>()
-const isOwnedMenuEvent = (menu: HTMLElement, event: Event): boolean => event.target instanceof Element && event.target.closest('[data-ui-context-menu]') === menu
-const getContextMenuItems = (menu: HTMLElement): HTMLElement[] => getFocusable(menu).filter(item => item.closest('[data-ui-context-menu]') === menu)
+const isOwnedMenuEvent = (menu: HTMLElement, event: Event): boolean =>
+  event.target instanceof Element && event.target.closest('[data-ui-context-menu]') === menu
+const getContextMenuItems = (menu: HTMLElement): HTMLElement[] =>
+  getFocusable(menu).filter(item => item.closest('[data-ui-context-menu]') === menu)
 
 export const closeContextMenu = (menu: HTMLElement): void => {
   if (menu.dataset.state !== 'open') return
@@ -116,9 +118,10 @@ const bindContextMenus = (target: HTMLElement): void => {
 
     const currentIndex = items.findIndex(item => item === getScopeActiveElement(menu))
 
-    const nextIndex = currentIndex < 0 && event.key === 'ArrowUp' ?
-      items.length - 1 :
-      getLoopedIndex(event.key, currentIndex, items.length, ['ArrowDown'])
+    const nextIndex =
+      currentIndex < 0 && event.key === 'ArrowUp'
+        ? items.length - 1
+        : getLoopedIndex(event.key, currentIndex, items.length, ['ArrowDown'])
 
     items[nextIndex]?.focus()
   })

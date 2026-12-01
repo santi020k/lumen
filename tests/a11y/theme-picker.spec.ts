@@ -38,7 +38,9 @@ test('theme gallery searches, preserves mode, saves Classic, and restores focus'
 test('theme gallery contains usable choices at narrow widths and enlarged text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await openEnhancedPage(page, '/docs')
-  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
   await page.locator('[data-theme-picker-trigger]').click()
   const dialog = page.locator('[data-theme-picker]')
   await expect(dialog).toBeVisible()
@@ -61,23 +63,24 @@ for (const mode of ['light', 'dark'] as const) {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: mode })
     await openEnhancedPage(page, '/docs')
     await expect(page.locator('html')).toHaveAttribute('data-theme', `lumen-${mode}`)
-    const roles = mode === 'light'
-      ? {
-          axis: '189 8% 36%',
-          grid: '39 11% 76%',
-          reference: '190 11% 29%',
-          selection: '193 79% 26%',
-          'tooltip-background': '190 22% 12%',
-          'tooltip-foreground': '48 40% 99%'
-        }
-      : {
-          axis: '166 7% 68%',
-          grid: '182 7% 32%',
-          reference: '160 8% 79%',
-          selection: '185 56% 72%',
-          'tooltip-background': '45 18% 94%',
-          'tooltip-foreground': '190 14% 8%'
-        }
+    const roles =
+      mode === 'light'
+        ? {
+            axis: '189 8% 36%',
+            grid: '39 11% 76%',
+            reference: '190 11% 29%',
+            selection: '193 79% 26%',
+            'tooltip-background': '190 22% 12%',
+            'tooltip-foreground': '48 40% 99%'
+          }
+        : {
+            axis: '166 7% 68%',
+            grid: '182 7% 32%',
+            reference: '160 8% 79%',
+            selection: '185 56% 72%',
+            'tooltip-background': '45 18% 94%',
+            'tooltip-foreground': '190 14% 8%'
+          }
     const resolved = await page.evaluate(expectedRoles => {
       // A preset-only boundary must rebind inherited chart roles to its local palette.
       const classic = document.createElement('div')

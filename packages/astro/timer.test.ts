@@ -2,10 +2,9 @@
 import { readFile } from 'node:fs/promises'
 
 import { lumenTimerCompleteEvent, lumenTimerPlaceholder } from '@santi020k/lumen-core'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-
-import { runtimeFeatures } from './runtime/features.js'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 import { cleanupTimers, initTimers } from './runtime/features/timer.js'
+import { runtimeFeatures } from './runtime/features.js'
 
 const start = Date.UTC(2026, 0, 1, 12, 0, 0)
 
@@ -49,28 +48,32 @@ afterEach(() => {
 })
 
 describe('Timer', () => {
-  test('server-renders the value with timer semantics and serialized options', async () => {
+  it('server-renders the value with timer semantics and serialized options', async () => {
     const source = await read('./components/Timer.astro')
 
     expect(source).toContain('role="timer"')
     expect(source).toContain('aria-live="off"')
     expect(source).toContain('data-ui-timer\n')
     expect(source).toContain('data-state={snapshot.state}')
-    expect(source).toContain('<time class="ui-timer__value" data-slot="timer-value" datetime={snapshot.dateTime}>{snapshot.text}</time>')
+    expect(source).toContain(
+      '<time class="ui-timer__value" data-slot="timer-value" datetime={snapshot.dateTime}>{snapshot.text}</time>'
+    )
     expect(source).toContain('aria-live="polite" aria-atomic="true"')
     expect(source).toContain('data-ui-timer-instant={config.instant}')
     expect(source).toContain('Date.now()')
-    expect(source).toContain('import \'../styles/components/timer.css\'')
+    expect(source).toContain("import '../styles/components/timer.css'")
   })
 
-  test('registers a runtime feature with cleanup', () => {
+  it('registers a runtime feature with cleanup', () => {
     const feature = runtimeFeatures.find(candidate => candidate.name === 'timer')
 
     expect(feature?.selector).toBe('[data-ui-timer]')
   })
 
-  test('ticks, completes once, and stops', () => {
-    document.body.innerHTML = renderedTimer(`data-ui-timer-mode="countdown" data-ui-timer-instant="${start + 2500}" data-ui-timer-units="minutes seconds"`)
+  it('ticks, completes once, and stops', () => {
+    document.body.innerHTML = renderedTimer(
+      `data-ui-timer-mode="countdown" data-ui-timer-instant="${start + 2500}" data-ui-timer-units="minutes seconds"`
+    )
 
     const root = queryRequired('[data-ui-timer]')
     const value = queryRequired('[data-slot="timer-value"]')
@@ -102,7 +105,7 @@ describe('Timer', () => {
     document.removeEventListener(lumenTimerCompleteEvent, onComplete)
   })
 
-  test('pauses while hidden and resyncs on visibility', () => {
+  it('pauses while hidden and resyncs on visibility', () => {
     document.body.innerHTML = renderedTimer(`data-ui-timer-mode="elapsed" data-ui-timer-instant="${start}"`)
 
     const value = queryRequired('[data-slot="timer-value"]')
@@ -121,8 +124,10 @@ describe('Timer', () => {
     expect(value.textContent).toBe('00:01:30')
   })
 
-  test('announces completion only once in complete mode', () => {
-    document.body.innerHTML = renderedTimer(`data-ui-timer-instant="${start + 61_000}" data-ui-timer-announce="complete" data-ui-timer-complete-label="Sale over"`)
+  it('announces completion only once in complete mode', () => {
+    document.body.innerHTML = renderedTimer(
+      `data-ui-timer-instant="${start + 61_000}" data-ui-timer-announce="complete" data-ui-timer-complete-label="Sale over"`
+    )
 
     const announcer = queryRequired('[data-slot="timer-announcer"]')
 
@@ -137,7 +142,7 @@ describe('Timer', () => {
     expect(announcer.textContent).toBe('Sale over')
   })
 
-  test('renders the placeholder for invalid input and cleans up', () => {
+  it('renders the placeholder for invalid input and cleans up', () => {
     document.body.innerHTML = renderedTimer('data-ui-timer-mode="countdown"', lumenTimerPlaceholder)
 
     const root = queryRequired('[data-ui-timer]')
@@ -160,7 +165,7 @@ describe('Timer', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test('leaves React and Elements instances to their owners', () => {
+  it('leaves React and Elements instances to their owners', () => {
     document.body.innerHTML = renderedTimer(`data-ui-owner="react" data-ui-timer-instant="${start}"`, 'server')
 
     initTimers(document)

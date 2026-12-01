@@ -13,17 +13,18 @@ export interface LumenAstroRouteMotionOptions {
 }
 
 /** Section roots from the marked links; links without an href, such as the current page, are skipped. */
-const readSections = (selector: string): string[] => [...document.querySelectorAll(selector)].flatMap(link => {
-  const href = link.getAttribute('href')?.trim()
+const readSections = (selector: string): string[] =>
+  [...document.querySelectorAll(selector)].flatMap(link => {
+    const href = link.getAttribute('href')?.trim()
 
-  if (!href) return []
+    if (!href) return []
 
-  try {
-    return [new URL(href, document.baseURI).pathname]
-  } catch {
-    return []
-  }
-})
+    try {
+      return [new URL(href, document.baseURI).pathname]
+    } catch {
+      return []
+    }
+  })
 
 interface RouteSwap {
   direction: string
@@ -35,7 +36,8 @@ interface RouteSwap {
 
 type RouteSwapFields = Record<'direction' | 'from' | 'newDocument' | 'to' | 'viewTransition', unknown>
 
-const hasRouteSwapFields = (event: Event): event is Event & RouteSwapFields => 'direction' in event && 'from' in event && 'newDocument' in event && 'to' in event && 'viewTransition' in event
+const hasRouteSwapFields = (event: Event): event is Event & RouteSwapFields =>
+  'direction' in event && 'from' in event && 'newDocument' in event && 'to' in event && 'viewTransition' in event
 
 const readFinished = (viewTransition: unknown): Promise<unknown> | undefined => {
   if (typeof viewTransition !== 'object' || viewTransition === null || !('finished' in viewTransition)) return undefined
@@ -93,13 +95,15 @@ export const bindLumenRouteMotion = (options: LumenAstroRouteMotionOptions = {})
 
     swap.root.toggleAttribute('data-ui-route-glide', move.glide)
 
-    void swap.finished.catch(() => undefined).finally(() => {
-      if (current !== moves) return
+    swap.finished
+      .finally(() => {
+        if (current !== moves) return
 
-      delete document.documentElement.dataset.uiRouteMotion
+        delete document.documentElement.dataset.uiRouteMotion
 
-      document.documentElement.removeAttribute('data-ui-route-glide')
-    })
+        document.documentElement.removeAttribute('data-ui-route-glide')
+      })
+      .catch(() => undefined)
   }
 
   document.addEventListener('astro:before-swap', onBeforeSwap)

@@ -115,9 +115,9 @@ const captured = componentDocs
 await writeFile(manifest, `${JSON.stringify(captured, null, 2)}\n`)
 
 if (failures.length > 0) {
-  console.error(`Thumbnail capture failed for:\n${failures.join('\n')}`)
+  process.stderr.write(`Thumbnail capture failed for:\n${failures.join('\n')}\n`)
 
   process.exitCode = 1
 } else {
-  console.log(`Captured ${slugs.length * 2} component thumbnails in ${path.relative(process.cwd(), output)}`)
+  process.stdout.write(`Captured ${slugs.length * 2} component thumbnails in ${path.relative(process.cwd(), output)}\n`)
 }

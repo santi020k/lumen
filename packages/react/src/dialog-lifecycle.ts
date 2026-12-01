@@ -1,5 +1,4 @@
-import type { RefObject } from 'react'
-import { useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 const openDialogs: HTMLDialogElement[] = []
 
@@ -18,9 +17,9 @@ const getActiveElement = (dialog: HTMLDialogElement): HTMLElement | null => {
 const restoreDialogFocus = (dialog: HTMLDialogElement, target: HTMLElement | null): void => {
   if (!target?.isConnected) return
 
-  const topDialog = [...openDialogs].reverse().find(candidate => (
-    candidate.ownerDocument === dialog.ownerDocument && candidate.isConnected && candidate.open
-  ))
+  const topDialog = [...openDialogs]
+    .reverse()
+    .find(candidate => candidate.ownerDocument === dialog.ownerDocument && candidate.isConnected && candidate.open)
 
   if (topDialog && !topDialog.contains(target)) return
 

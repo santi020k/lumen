@@ -11,8 +11,12 @@ vi.mock('react-native', () => ({
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props),
   Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props)
 }))
-vi.mock('./primitives.js', () => ({ LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props) }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { line: '#eee' }, spacing: { sm: 12, xs: 4 } }) }))
+vi.mock('./primitives.js', () => ({
+  LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
+}))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({ colors: { line: '#eee' }, spacing: { sm: 12, xs: 4 } })
+}))
 const roots: Root[] = []
 afterEach(() => {
   act(() => {
@@ -39,11 +43,27 @@ const press = (instance: TestInstance): void => {
   })
 }
 const find = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === label)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === label
+  )[0]
   if (!match) throw new Error(`Missing ${label}`)
   return match
 }
-const props = (): LumenScheduleProps => ({ label: 'Schedule', selectedDay: { year: 2026, month: 3, day: 8 }, dayCount: 1, onSelectedDayChange: vi.fn(), onEventPress: vi.fn(), onEventMove: vi.fn(), events: [{ event: { id: 'review', label: 'Review', startDay: { year: 2026, month: 3, day: 8 } }, startMinute: 600, endMinute: 660 }] })
+const props = (): LumenScheduleProps => ({
+  label: 'Schedule',
+  selectedDay: { year: 2026, month: 3, day: 8 },
+  dayCount: 1,
+  onSelectedDayChange: vi.fn(),
+  onEventPress: vi.fn(),
+  onEventMove: vi.fn(),
+  events: [
+    {
+      event: { id: 'review', label: 'Review', startDay: { year: 2026, month: 3, day: 8 } },
+      startMinute: 600,
+      endMinute: 660
+    }
+  ]
+})
 test('controlled range and event callbacks; accessible move requests preserve original event', () => {
   const input = props()
   const root = render(input)
@@ -65,7 +85,13 @@ test('disabled and read-only block direct handlers, status states hide stale con
     expect(input.onEventPress).not.toHaveBeenCalled()
     expect(input.onEventMove).not.toHaveBeenCalled()
   }
-  for (const state of [{ loading: true }, { error: 'Unavailable' }, { dayCount: 8 }, { endHour: 8 }, { events: [...props().events, ...props().events] }]) {
+  for (const state of [
+    { loading: true },
+    { error: 'Unavailable' },
+    { dayCount: 8 },
+    { endHour: 8 },
+    { events: [...props().events, ...props().events] }
+  ]) {
     const root = render({ ...props(), ...state })
     expect(root.container.queryAll(instance => instance.type === 'Pressable')).toHaveLength(0)
   }

@@ -8,7 +8,7 @@
  * `@santi020k/lumen-core/world-map-data` module stays small instead of embedding full-precision
  * Natural Earth geometry.
  */
-import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -23,10 +23,14 @@ const SIMPLIFY_TOLERANCE = 0.75
 const COORDINATE_DECIMALS = 1
 
 const buildCountryPath = country => {
-  const rings = country.polygons.flatMap(polygon => polygon.map(ring => projectRing(ring, {
-    decimals: COORDINATE_DECIMALS,
-    tolerance: SIMPLIFY_TOLERANCE
-  })))
+  const rings = country.polygons.flatMap(polygon =>
+    polygon.map(ring =>
+      projectRing(ring, {
+        decimals: COORDINATE_DECIMALS,
+        tolerance: SIMPLIFY_TOLERANCE
+      })
+    )
+  )
 
   return ringsToPathData(rings)
 }
@@ -63,7 +67,8 @@ const writeGeneratedFile = async (path, content) => {
   if (checkOnly) {
     const current = await readFile(path, 'utf8').catch(() => '')
 
-    if (current !== output) throw new Error(`${path.slice(repoRoot.length + 1)} is stale. Run 'pnpm run generate:world-map-data'.`)
+    if (current !== output)
+      throw new Error(`${path.slice(repoRoot.length + 1)} is stale. Run 'pnpm run generate:world-map-data'.`)
 
     return
   }
@@ -77,7 +82,7 @@ const writeGeneratedFile = async (path, content) => {
 
     await rename(temporaryPath, path)
   } finally {
-    await unlink(temporaryPath).catch(() => {})
+    await rm(temporaryPath, { force: true })
   }
 }
 

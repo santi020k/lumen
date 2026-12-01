@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import {
   DataTable,
@@ -31,13 +31,15 @@ const rows: DataTableRow[] = [
   { id: '1044', invoice: 'Invoice 1044', status: 'open', total: 3 }
 ]
 
-const run = async (action: () => void) => act(async () => {
-  await Promise.resolve()
-  action()
-})
-const render = (props: DataTableProps = {}) => run(() => {
-  root.render(createElement(DataTable, { columns, rows, ...props }))
-})
+const run = async (action: () => void) =>
+  act(async () => {
+    await Promise.resolve()
+    action()
+  })
+const render = (props: DataTableProps = {}) =>
+  run(() => {
+    root.render(createElement(DataTable, { columns, rows, ...props }))
+  })
 const element = (selector: string): HTMLElement => {
   const value = container.querySelector(selector)
 
@@ -59,15 +61,19 @@ const restorePopover = () => {
   if (nativeHide) Object.defineProperty(HTMLElement.prototype, 'hidePopover', nativeHide)
   else Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover')
 }
-const order = () => [...container.querySelectorAll<HTMLTableRowElement>('tbody tr[data-ui-datatable-row]')].map(row => row.dataset.value)
+const order = () =>
+  [...container.querySelectorAll<HTMLTableRowElement>('tbody tr[data-ui-datatable-row]')].map(row => row.dataset.value)
 const header = (index: number) => element(`thead th[data-ui-datatable-sortable]:nth-of-type(${String(index)})`)
-const sortButton = (index: number) => element(`thead th[data-ui-datatable-sortable]:nth-of-type(${String(index)}) button`)
-const click = (target: HTMLElement, init: MouseEventInit = {}) => run(() => {
-  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }))
-})
-const press = (target: HTMLElement, init: KeyboardEventInit) => run(() => {
-  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
-})
+const sortButton = (index: number) =>
+  element(`thead th[data-ui-datatable-sortable]:nth-of-type(${String(index)}) button`)
+const click = (target: HTMLElement, init: MouseEventInit = {}) =>
+  run(() => {
+    target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }))
+  })
+const press = (target: HTMLElement, init: KeyboardEventInit) =>
+  run(() => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
+  })
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -86,7 +92,7 @@ afterEach(async () => {
 })
 
 describe('multi-column sorting', () => {
-  test('Shift adds secondary criteria from pointer and keyboard with named priorities', async () => {
+  it('Shift adds secondary criteria from pointer and keyboard with named priorities', async () => {
     const onSortingChange = vi.fn()
     const onSortChange = vi.fn()
 
@@ -103,7 +109,10 @@ describe('multi-column sorting', () => {
 
     await press(sortButton(3), { key: 'Enter', shiftKey: true })
     expect(order()).toEqual(['1043', '1042', '1044'])
-    expect(onSortingChange).toHaveBeenLastCalledWith([{ key: 'status', direction: 'ascending' }, { key: 'total', direction: 'descending' }])
+    expect(onSortingChange).toHaveBeenLastCalledWith([
+      { key: 'status', direction: 'ascending' },
+      { key: 'total', direction: 'descending' }
+    ])
     expect(onSortChange).toHaveBeenCalledExactlyOnceWith({ key: 'status', direction: 'ascending' })
 
     await click(sortButton(3))
@@ -114,7 +123,7 @@ describe('multi-column sorting', () => {
     expect(onSortChange).toHaveBeenLastCalledWith({ key: 'total', direction: 'ascending' })
   })
 
-  test('Shift activation replaces the sort unless multiSort is enabled', async () => {
+  it('Shift activation replaces the sort unless multiSort is enabled', async () => {
     await render({ defaultSort: { key: 'status', direction: 'ascending' } })
     await click(sortButton(3), { shiftKey: true })
     expect(header(3).getAttribute('aria-sort')).toBe('ascending')
@@ -123,11 +132,19 @@ describe('multi-column sorting', () => {
     expect(header(3).getAttribute('aria-sort')).toBe('ascending')
   })
 
-  test('controlled criteria wait for the application and localize priority names', async () => {
+  it('controlled criteria wait for the application and localize priority names', async () => {
     const onSortingChange = vi.fn()
-    const sorting = [{ key: 'status', direction: 'descending' as const }, { key: 'total', direction: 'ascending' as const }]
+    const sorting = [
+      { key: 'status', direction: 'descending' as const },
+      { key: 'total', direction: 'ascending' as const }
+    ]
 
-    await render({ sorting, onSortingChange, multiSort: true, sortPriorityLabel: (priority, direction) => `Priority ${String(priority)} (${direction})` })
+    await render({
+      sorting,
+      onSortingChange,
+      multiSort: true,
+      sortPriorityLabel: (priority, direction) => `Priority ${String(priority)} (${direction})`
+    })
     expect(order()).toEqual(['1044', '1042', '1043'])
     expect(sortButton(2).querySelector('.ui-sr-only')?.textContent).toBe('Priority 1 (descending)')
     await click(sortButton(1), { shiftKey: true })
@@ -135,19 +152,22 @@ describe('multi-column sorting', () => {
     expect(order()).toEqual(['1044', '1042', '1043'])
   })
 
-  test('manual mode reports criteria without reordering the supplied page', async () => {
+  it('manual mode reports criteria without reordering the supplied page', async () => {
     const onSortingChange = vi.fn()
 
     await render({ sortMode: 'manual', multiSort: true, onSortingChange })
     await click(sortButton(3))
     await click(sortButton(2), { shiftKey: true })
     expect(order()).toEqual(['1042', '1043', '1044'])
-    expect(onSortingChange).toHaveBeenLastCalledWith([{ key: 'total', direction: 'ascending' }, { key: 'status', direction: 'ascending' }])
+    expect(onSortingChange).toHaveBeenLastCalledWith([
+      { key: 'total', direction: 'ascending' },
+      { key: 'status', direction: 'ascending' }
+    ])
   })
 })
 
 describe('selection column', () => {
-  test('uncontrolled selection names rows after the record and shows a mixed select-all state', async () => {
+  it('uncontrolled selection names rows after the record and shows a mixed select-all state', async () => {
     const onSelectedRowIdsChange = vi.fn()
 
     await render({ selectable: true, name: 'invoices', defaultSelectedRowIds: ['1043'], onSelectedRowIdsChange })
@@ -174,17 +194,23 @@ describe('selection column', () => {
     expect(container.querySelectorAll('[data-state="selected"]')).toHaveLength(0)
   })
 
-  test('controlled selection waits for the application and keeps IDs from other pages', async () => {
+  it('controlled selection waits for the application and keeps IDs from other pages', async () => {
     const onSelectedRowIdsChange = vi.fn()
 
-    await render({ selectable: true, selectedRowIds: ['elsewhere'], onSelectedRowIdsChange, selectAllLabel: 'Seleccionar todo', selectRowLabel: 'Seleccionar' })
+    await render({
+      selectable: true,
+      selectedRowIds: ['elsewhere'],
+      onSelectedRowIdsChange,
+      selectAllLabel: 'Seleccionar todo',
+      selectRowLabel: 'Seleccionar'
+    })
     await click(element('thead [data-ui-datatable-select-all]'))
     expect(onSelectedRowIdsChange).toHaveBeenCalledExactlyOnceWith(['elsewhere', '1042', '1043', '1044'])
     expect(container.querySelectorAll('[data-state="selected"]')).toHaveLength(0)
     expect(element('[data-value="1044"] input').getAttribute('aria-label')).toBe('Seleccionar: Invoice 1044')
   })
 
-  test('selection, expansion and records labels share one record and stay independent', async () => {
+  it('selection, expansion and records labels share one record and stay independent', async () => {
     await render({
       selectable: true,
       layout: 'records',
@@ -209,38 +235,61 @@ describe('selection column', () => {
 })
 
 test('a row actions menu is named by record and does not toggle selection or details', async () => {
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', { configurable: true,
+  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       this.dataset.nativeOpen = 'true'
-    } })
-  Object.defineProperty(HTMLElement.prototype, 'hidePopover', { configurable: true,
+    }
+  })
+  Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       delete this.dataset.nativeOpen
-    } })
+    }
+  })
   const nativeMatches = (target: HTMLElement, selector: string) => Element.prototype.matches.call(target, selector)
 
   vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
     return selector === ':popover-open' ? this.dataset.nativeOpen === 'true' : nativeMatches(this, selector)
   })
   const open = vi.fn()
-  const label = (row: DataTableRow) => typeof row.invoice === 'string' ? row.invoice : ''
+  const label = (row: DataTableRow) => (typeof row.invoice === 'string' ? row.invoice : '')
 
   const actions: DataTableColumn = {
     key: 'actions',
     header: 'Actions',
-    render: (_cell, row) => createElement(
-      DropdownMenu, {}, createElement(DropdownMenuTrigger, { 'aria-label': `Actions for ${label(row)}` }, 'Actions'), createElement(DropdownMenuContent, {}, createElement(DropdownMenuItem, {
-        onClick: () => {
-          open(row.id)
-        }
-      }, 'Open'))
-    )
+    render: (_cell, row) =>
+      createElement(
+        DropdownMenu,
+        {},
+        createElement(DropdownMenuTrigger, { 'aria-label': `Actions for ${label(row)}` }, 'Actions'),
+        createElement(
+          DropdownMenuContent,
+          {},
+          createElement(
+            DropdownMenuItem,
+            {
+              onClick: () => {
+                open(row.id)
+              }
+            },
+            'Open'
+          )
+        )
+      )
   }
 
   const onSelectedRowIdsChange = vi.fn()
   const onExpandedRowIdsChange = vi.fn()
 
-  await render({ columns: [...columns, actions], selectable: true, getRowLabel: label, onSelectedRowIdsChange, onExpandedRowIdsChange, renderDetails: () => 'Notes' })
+  await render({
+    columns: [...columns, actions],
+    selectable: true,
+    getRowLabel: label,
+    onSelectedRowIdsChange,
+    onExpandedRowIdsChange,
+    renderDetails: () => 'Notes'
+  })
   const trigger = element('[aria-label="Actions for Invoice 1042"]')
 
   await click(trigger)

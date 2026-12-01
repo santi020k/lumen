@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test as it } from 'vitest'
 
 import { defineLumenElements, LumenScatterChartElement } from './index.js'
 
@@ -9,7 +9,7 @@ afterEach(() => {
 })
 
 describe('dashboard adapter contracts', () => {
-  test('requests server sorting without changing row order', () => {
+  it('requests server sorting without changing row order', () => {
     document.body.innerHTML = `<lumen-data-table sort-mode="manual"><table>
       <thead><tr><th data-ui-datatable-sortable="true" data-ui-datatable-sort-key="name">Name</th></tr></thead>
       <tbody><tr><td>Beta</td></tr><tr><td>Alpha</td></tr></tbody>
@@ -29,7 +29,7 @@ describe('dashboard adapter contracts', () => {
     expect(events).toEqual([{ key: 'name', columnIndex: 0, direction: 'ascending' }])
     expect(document.querySelector('th')?.getAttribute('aria-sort')).toBe('ascending')
   })
-  test('advances an authored sort state without relying on stale root metadata', () => {
+  it('advances an authored sort state without relying on stale root metadata', () => {
     document.body.innerHTML = `<lumen-data-table sort-mode="manual"><table>
       <thead><tr><th aria-sort="ascending" data-ui-datatable-sortable="true">Name</th></tr></thead>
       <tbody><tr><td>Alpha</td></tr><tr><td>Beta</td></tr></tbody>
@@ -38,7 +38,7 @@ describe('dashboard adapter contracts', () => {
     expect(document.querySelector('th')?.getAttribute('aria-sort')).toBe('descending')
     expect([...document.querySelectorAll('tbody tr')].map(row => row.textContent)).toEqual(['Alpha', 'Beta'])
   })
-  test('uses log geometry with independent accessible value labels and references', () => {
+  it('uses log geometry with independent accessible value labels and references', () => {
     const chart = new LumenScatterChartElement()
 
     chart.setAttribute('x-scale', 'log')
@@ -71,8 +71,10 @@ const expandableTable = (attributes = '') => `<lumen-data-table layout="records"
   </tbody>
 </table></lumen-data-table>`
 
-const tableRows = () => [...document.querySelectorAll<HTMLTableRowElement>('tbody > tr')]
-  .map(row => row.dataset.value ?? `detail:${row.textContent.trim()}`)
+const tableRows = () =>
+  [...document.querySelectorAll<HTMLTableRowElement>('tbody > tr')].map(
+    row => row.dataset.value ?? `detail:${row.textContent.trim()}`
+  )
 const required = <T extends Element>(value: T | null): T => {
   if (!value) throw new Error('Missing data table fixture element')
 
@@ -81,7 +83,7 @@ const required = <T extends Element>(value: T | null): T => {
 const detailHidden = (id: string) => required(required(document.getElementById(id)).closest('tr')).hidden
 
 describe('expandable data table records', () => {
-  test('applies the records layout and enhances named disclosures', () => {
+  it('applies the records layout and enhances named disclosures', () => {
     document.body.innerHTML = expandableTable()
     const root = required(document.querySelector('lumen-data-table'))
     const toggle = required(document.querySelector<HTMLButtonElement>('[data-value="1043"] [data-ui-datatable-expand]'))
@@ -104,7 +106,7 @@ describe('expandable data table records', () => {
     expect(events).toEqual([{ value: '1043', expanded: true, values: ['1043'] }])
   })
 
-  test('sorts records with their details and keeps row actions independent', () => {
+  it('sorts records with their details and keeps row actions independent', () => {
     document.body.innerHTML = expandableTable()
     document.querySelector<HTMLButtonElement>('th button')?.click()
     expect(tableRows()).toEqual(['1042', 'detail:Paid', '1043', 'detail:Late'])
@@ -112,10 +114,12 @@ describe('expandable data table records', () => {
     const trigger = document.querySelector<HTMLButtonElement>('[aria-label="Actions for Invoice 1043"]')
 
     trigger?.click()
-    expect(document.querySelector('[data-value="1043"] [data-ui-datatable-expand]')?.getAttribute('aria-expanded')).toBe('false')
+    expect(
+      document.querySelector('[data-value="1043"] [data-ui-datatable-expand]')?.getAttribute('aria-expanded')
+    ).toBe('false')
   })
 
-  test('widens details once for the selection column across reconnection', () => {
+  it('widens details once for the selection column across reconnection', () => {
     document.body.innerHTML = expandableTable('selectable')
     const root = document.querySelector('lumen-data-table')
 
@@ -124,17 +128,27 @@ describe('expandable data table records', () => {
     root.remove()
     document.body.append(root)
     expect(document.querySelectorAll('[data-ui-datatable-row-select]')).toHaveLength(2)
-    expect([...document.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.cells[0]?.colSpan)).toEqual([3, 3])
+    expect(
+      [...document.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(
+        row => row.cells[0]?.colSpan
+      )
+    ).toEqual([3, 3])
     document.querySelector<HTMLButtonElement>('[data-value="1042"] [data-ui-datatable-expand]')?.click()
     expect(detailHidden('d-1042')).toBe(false)
     expect(document.querySelectorAll('[data-value="1042"] [data-ui-datatable-expand]')).toHaveLength(1)
   })
 
-  test('names row checkboxes after the record and keeps selection off aria-selected', () => {
-    document.body.innerHTML = expandableTable('selectable')
-      .replace('<tr data-value="1043">', '<tr data-value="1043" data-ui-datatable-row-label="Invoice 1043" aria-selected="true">')
-    const first = required(document.querySelector<HTMLInputElement>('[data-value="1043"] [data-ui-datatable-row-select]'))
-    const second = required(document.querySelector<HTMLInputElement>('[data-value="1042"] [data-ui-datatable-row-select]'))
+  it('names row checkboxes after the record and keeps selection off aria-selected', () => {
+    document.body.innerHTML = expandableTable('selectable').replace(
+      '<tr data-value="1043">',
+      '<tr data-value="1043" data-ui-datatable-row-label="Invoice 1043" aria-selected="true">'
+    )
+    const first = required(
+      document.querySelector<HTMLInputElement>('[data-value="1043"] [data-ui-datatable-row-select]')
+    )
+    const second = required(
+      document.querySelector<HTMLInputElement>('[data-value="1042"] [data-ui-datatable-row-select]')
+    )
     const row = required(document.querySelector<HTMLTableRowElement>('[data-value="1043"]'))
 
     expect(first.getAttribute('aria-label')).toBe('Select row: Invoice 1043')

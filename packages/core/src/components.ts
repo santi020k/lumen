@@ -235,7 +235,7 @@ export const lumenComponentNames = [
   'SecretValue'
 ] as const
 
-export type LumenComponentName = typeof lumenComponentNames[number]
+export type LumenComponentName = (typeof lumenComponentNames)[number]
 
 export interface LumenComponentBehavior {
   astro: 'none' | 'ui-primitives'
@@ -351,7 +351,12 @@ export const lumenComponentBehavior = {
   HoverCard: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   Icon: { astro: 'none', elements: 'registered-element', react: 'component' },
   DeviceFrame: { astro: 'none', elements: 'registered-element', react: 'component' },
-  WorldMap: { astro: 'ui-primitives', astroRuntimeBypass: 'Static map and highlighted country list remain visible without JavaScript.', elements: 'registered-element', react: 'component' },
+  WorldMap: {
+    astro: 'ui-primitives',
+    astroRuntimeBypass: 'Static map and highlighted country list remain visible without JavaScript.',
+    elements: 'registered-element',
+    react: 'component'
+  },
   ImageComparison: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MediaViewport: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MediaThumbnail: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -368,7 +373,12 @@ export const lumenComponentBehavior = {
   Kbd: { astro: 'none', elements: 'registered-element', react: 'component' },
   Label: { astro: 'none', elements: 'registered-element', react: 'component' },
   LanguageToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
-  LineChart: { astro: 'ui-primitives', astroRuntimeBypass: 'Static charts work without the runtime; interactive or drilldown charts require UIPrimitives.', elements: 'registered-element', react: 'component' },
+  LineChart: {
+    astro: 'ui-primitives',
+    astroRuntimeBypass: 'Static charts work without the runtime; interactive or drilldown charts require UIPrimitives.',
+    elements: 'registered-element',
+    react: 'component'
+  },
   Link: { astro: 'none', elements: 'registered-element', react: 'component' },
   Marquee: { astro: 'none', elements: 'registered-element', react: 'component' },
   ListBox: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
@@ -541,13 +551,7 @@ export const lumenStylingContracts = {
     stability: 'stable'
   },
   Code: {
-    customProperties: [
-      '--ui-code-bg',
-      '--ui-code-border',
-      '--ui-code-fg',
-      '--ui-code-header-bg',
-      '--ui-code-muted'
-    ],
+    customProperties: ['--ui-code-bg', '--ui-code-border', '--ui-code-fg', '--ui-code-header-bg', '--ui-code-muted'],
     parts: ['scroll-cue'],
     rootSlot: 'code',
     stability: 'stable'
@@ -645,16 +649,17 @@ export const lumenStylingContracts = {
 export interface LumenPackageTarget {
   name: string
   packageName: string
-  runtime: 'astro' |
-    'compose' |
-    'core' |
-    'elements' |
-    'icons' |
-    'react' |
-    'react-native' |
-    'swift' |
-    'tokens' |
-    'umbrella'
+  runtime:
+    | 'astro'
+    | 'compose'
+    | 'core'
+    | 'elements'
+    | 'icons'
+    | 'react'
+    | 'react-native'
+    | 'swift'
+    | 'tokens'
+    | 'umbrella'
 }
 
 export const lumenPackages = [

@@ -9,21 +9,20 @@ const nextSortDirection = (current: string | null): 'ascending' | 'descending' |
   return 'ascending'
 }
 
-const getDataTableSortValue = (
-  cell: HTMLTableCellElement | undefined
-): string => cell?.dataset.sortValue ?? cell?.textContent.trim() ?? ''
+const getDataTableSortValue = (cell: HTMLTableCellElement | undefined): string =>
+  cell?.dataset.sortValue ?? cell?.textContent.trim() ?? ''
 
 const compareDataTableValues = (value: string, other: string, sortType: string | undefined): number => {
   const numericValue = Number(value.replaceAll(',', ''))
   const numericOther = Number(other.replaceAll(',', ''))
 
-  const useNumeric = sortType === 'number' || (
-    sortType !== 'string' &&
-    value.trim() !== '' &&
-    other.trim() !== '' &&
-    Number.isFinite(numericValue) &&
-    Number.isFinite(numericOther)
-  )
+  const useNumeric =
+    sortType === 'number' ||
+    (sortType !== 'string' &&
+      value.trim() !== '' &&
+      other.trim() !== '' &&
+      Number.isFinite(numericValue) &&
+      Number.isFinite(numericOther))
 
   if (useNumeric) {
     return numericValue - numericOther
@@ -51,11 +50,15 @@ const sortDataTableRows = (
     }
 
     const result = compareDataTableValues(
-      getDataTableSortValue(row.cells[columnIndex]), getDataTableSortValue(other.cells[columnIndex]), sortType
+      getDataTableSortValue(row.cells[columnIndex]),
+      getDataTableSortValue(other.cells[columnIndex]),
+      sortType
     )
 
-    return (direction === 'ascending' ? result : -result) ||
+    return (
+      (direction === 'ascending' ? result : -result) ||
       Number(row.dataset.uiDatatableIndex ?? '0') - Number(other.dataset.uiDatatableIndex ?? '0')
+    )
   })
 
   appendLumenDataTableRecords(body, rows)
@@ -84,7 +87,8 @@ const updateDataTableSort = (
 
 export const initDataTableSorting = (root: HTMLElement, table: HTMLTableElement): void => {
   const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th')].filter(
-    header => header.dataset.uiDatatableSortable === 'true' ||
+    header =>
+      header.dataset.uiDatatableSortable === 'true' ||
       header.dataset.sortable === 'true' ||
       header.hasAttribute('data-sortable')
   )
@@ -125,10 +129,16 @@ export const initDataTableSorting = (root: HTMLElement, table: HTMLTableElement)
 
       if (root.dataset.uiDatatableSortMode !== 'manual') sortDataTableRows(table, header, columnIndex, nextDirection)
 
-      root.dispatchEvent(new CustomEvent('ui:data-table-sort-change', {
-        bubbles: true,
-        detail: { key: header.dataset.uiDatatableSortKey ?? String(columnIndex), columnIndex, direction: nextDirection }
-      }))
+      root.dispatchEvent(
+        new CustomEvent('ui:data-table-sort-change', {
+          bubbles: true,
+          detail: {
+            key: header.dataset.uiDatatableSortKey ?? String(columnIndex),
+            columnIndex,
+            direction: nextDirection
+          }
+        })
+      )
     })
   }
 

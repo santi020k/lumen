@@ -35,25 +35,28 @@ test('initializes the supplied control without binding siblings', async () => {
   expect(second.getAttribute('aria-pressed')).toBe('true')
 })
 
-test.each(['element', 'fragment', 'shadow'] as const)('initializes detached %s content before it is attached', async kind => {
-  const host = document.createElement('div')
-  const button = document.createElement('button')
-  button.dataset.uiToggle = ''
-  button.setAttribute('aria-pressed', 'false')
-  let scope: ParentNode = button
-  if (kind === 'fragment') scope = document.createDocumentFragment()
-  if (kind === 'shadow') scope = host.attachShadow({ mode: 'open' })
-  if (scope !== button) scope.append(button)
-  const { initUiPrimitives } = await import('./runtime/loader.js')
+test.each(['element', 'fragment', 'shadow'] as const)(
+  'initializes detached %s content before it is attached',
+  async kind => {
+    const host = document.createElement('div')
+    const button = document.createElement('button')
+    button.dataset.uiToggle = ''
+    button.setAttribute('aria-pressed', 'false')
+    let scope: ParentNode = button
+    if (kind === 'fragment') scope = document.createDocumentFragment()
+    if (kind === 'shadow') scope = host.attachShadow({ mode: 'open' })
+    if (scope !== button) scope.append(button)
+    const { initUiPrimitives } = await import('./runtime/loader.js')
 
-  await initUiPrimitives(scope)
-  button.click()
-  expect(button.getAttribute('aria-pressed')).toBe('true')
-  document.body.append(kind === 'shadow' ? host : scope)
-  await initUiPrimitives(button)
-  button.click()
-  expect(button.getAttribute('aria-pressed')).toBe('false')
-})
+    await initUiPrimitives(scope)
+    button.click()
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+    document.body.append(kind === 'shadow' ? host : scope)
+    await initUiPrimitives(button)
+    button.click()
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+  }
+)
 
 test('keeps initialized interactions local and enhances a new control on its first click', async () => {
   document.body.innerHTML = toggle
@@ -91,11 +94,15 @@ test('initializes a detached form root and its fields without binding another fo
 })
 
 test('enhances a compound form from its nested button without binding another form', async () => {
-  document.body.innerHTML = '<form data-ui-form><div data-ui-field><input><button type="button">Initial</button></div></form>'
+  document.body.innerHTML =
+    '<form data-ui-form><div data-ui-field><input><button type="button">Initial</button></div></form>'
   const { installRuntime, initUiPrimitives } = await import('./runtime/loader.js')
   installRuntime()
   await initUiPrimitives()
-  document.body.insertAdjacentHTML('beforeend', '<form data-ui-form><div data-ui-field><input><button type="button">Nested</button></div></form><form data-ui-form><input></form>')
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<form data-ui-form><div data-ui-field><input><button type="button">Nested</button></div></form><form data-ui-form><input></form>'
+  )
   const forms = document.querySelectorAll('form')
   const form = forms[1]
   const sibling = forms[2]
@@ -115,7 +122,10 @@ test('enhances the owning code block from its copy button without binding a sibl
   const { installRuntime, initUiPrimitives } = await import('./runtime/loader.js')
   installRuntime()
   await initUiPrimitives()
-  document.body.insertAdjacentHTML('beforeend', '<div data-ui-code><button type="button" data-ui-code-copy>Copy</button><pre><code>Dynamic</code></pre></div><div data-ui-code><pre><code>Sibling</code></pre></div>')
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<div data-ui-code><button type="button" data-ui-code-copy>Copy</button><pre><code>Dynamic</code></pre></div><div data-ui-code><pre><code>Sibling</code></pre></div>'
+  )
   const button = document.querySelector('button')
   if (!button) throw new Error('Missing copy button')
 

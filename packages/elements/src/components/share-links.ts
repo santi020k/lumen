@@ -42,7 +42,8 @@ export interface LumenShareResultDetail {
 }
 
 const optionalAttribute = (root: HTMLElement, name: string): string | undefined => root.getAttribute(name) ?? undefined
-const isEnabled = (root: HTMLElement, name: string): boolean => root.hasAttribute(name) && root.getAttribute(name) !== 'false'
+const isEnabled = (root: HTMLElement, name: string): boolean =>
+  root.hasAttribute(name) && root.getAttribute(name) !== 'false'
 
 /**
  * Share actions for one page. The copy action renders a `lumen-copy-button`, so register CopyButton
@@ -109,7 +110,11 @@ export class LumenShareLinksElement extends LumenElement {
       return
     }
 
-    const input: LumenShareInput = { text: optionalAttribute(this, 'share-text'), title: optionalAttribute(this, 'share-title'), url }
+    const input: LumenShareInput = {
+      text: optionalAttribute(this, 'share-text'),
+      title: optionalAttribute(this, 'share-title'),
+      url
+    }
     const list = this.ownerDocument.createElement('ul')
 
     list.className = 'ui-share-links__list'
@@ -124,7 +129,8 @@ export class LumenShareLinksElement extends LumenElement {
 
     for (const target of lumenShareTargets) labels[target] = this.getAttribute(`label-${target}`)
 
-    for (const link of createLumenShareLinks(input, this.getAttribute('targets'), labels)) list.append(this.createLinkItem(link))
+    for (const link of createLumenShareLinks(input, this.getAttribute('targets'), labels))
+      list.append(this.createLinkItem(link))
 
     this.replaceKeepingFocus(list)
   }
@@ -138,7 +144,7 @@ export class LumenShareLinksElement extends LumenElement {
   }
 
   /** Identifies the item that holds focus so a rebuild can return focus to the equivalent control. */
-  private focusedItem(): { slot: string, target: string | undefined } | undefined {
+  private focusedItem(): { slot: string; target: string | undefined } | undefined {
     const active = this.ownerDocument.activeElement
 
     if (!active || active === this || !this.contains(active)) return undefined
@@ -150,7 +156,7 @@ export class LumenShareLinksElement extends LumenElement {
     return { slot: item.dataset.slot, target: item.dataset.target }
   }
 
-  private restoreFocus(list: HTMLUListElement, focused: { slot: string, target: string | undefined }): void {
+  private restoreFocus(list: HTMLUListElement, focused: { slot: string; target: string | undefined }): void {
     for (const item of list.children) {
       if (!(item instanceof HTMLElement)) continue
 
@@ -258,9 +264,13 @@ export class LumenShareLinksElement extends LumenElement {
 
     if (this.busy) button.setAttribute('aria-busy', 'true')
 
-    button.addEventListener('click', () => {
-      this.share(input).catch(() => undefined)
-    }, { signal })
+    button.addEventListener(
+      'click',
+      () => {
+        this.share(input).catch(() => undefined)
+      },
+      { signal }
+    )
 
     item.append(button)
 
@@ -283,7 +293,9 @@ export class LumenShareLinksElement extends LumenElement {
 
     if (!this.isConnected) return
 
-    this.dispatchEvent(new CustomEvent<LumenShareResultDetail>('ui:share-result', { bubbles: true, detail: { result } }))
+    this.dispatchEvent(
+      new CustomEvent<LumenShareResultDetail>('ui:share-result', { bubbles: true, detail: { result } })
+    )
   }
 
   private setNativeBusy(busy: boolean): void {

@@ -1,8 +1,5 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
-
 import {
   bindLumenApprovalCard,
   canSubmitLumenPrompt,
@@ -19,6 +16,7 @@ import {
   readLumenPromptSubmitDetail,
   resolveLumenCitationHref
 } from '@santi020k/lumen-core'
+import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { Button, Card, Collapsible, Form, Label, Link, Message, Prose, Stack, Textarea } from './components.js'
 
@@ -39,13 +37,30 @@ export interface PromptComposerProps extends Omit<ComponentPropsWithoutRef<'form
 }
 
 const promptLabels = (label?: string, sendLabel?: string, stopLabel?: string) => ({
-  label: label ?? 'Message', sendLabel: sendLabel ?? 'Send', stopLabel: stopLabel ?? 'Stop'
+  label: label ?? 'Message',
+  sendLabel: sendLabel ?? 'Send',
+  stopLabel: stopLabel ?? 'Stop'
 })
 
 export const PromptComposer = ({
-  actions, children, className, defaultValue = '', disabled = false, id, label, maxLength,
-  onPromptSubmit, onStop, onValueChange, pending = false, sendLabel, stopLabel, submitOnEnter = false,
-  value, onReset, ...props
+  actions,
+  children,
+  className,
+  defaultValue = '',
+  disabled = false,
+  id,
+  label,
+  maxLength,
+  onPromptSubmit,
+  onStop,
+  onValueChange,
+  pending = false,
+  sendLabel,
+  stopLabel,
+  submitOnEnter = false,
+  value,
+  onReset,
+  ...props
 }: PromptComposerProps) => {
   const generatedId = useId()
   const inputId = id === undefined ? generatedId : `${id}-input`
@@ -94,6 +109,7 @@ export const PromptComposer = ({
     }
   }, [onPromptSubmit, onStop])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the controller reads the rendered form, so it resyncs after these props change.
   useEffect(() => {
     controllerRef.current?.sync()
   }, [text, limit, disabled, pending])
@@ -139,8 +155,12 @@ export const PromptComposer = ({
       />
       <Stack direction="horizontal" gap="related" wrap>
         {actions}
-        <Button data-ui-prompt-send disabled={disabled || pending || !canSubmitLumenPrompt(text, limit)} type="submit">{labels.sendLabel}</Button>
-        <Button data-ui-prompt-stop disabled={disabled} hidden={!pending} type="button" variant="secondary">{labels.stopLabel}</Button>
+        <Button data-ui-prompt-send disabled={disabled || pending || !canSubmitLumenPrompt(text, limit)} type="submit">
+          {labels.sendLabel}
+        </Button>
+        <Button data-ui-prompt-stop disabled={disabled} hidden={!pending} type="button" variant="secondary">
+          {labels.stopLabel}
+        </Button>
       </Stack>
       {children}
     </Form>
@@ -155,40 +175,76 @@ export interface StreamMessageProps extends ComponentPropsWithoutRef<'article'> 
   statusLabel: string
 }
 
-export const StreamMessage = ({ actions, children, className, label = 'Assistant', sources, status = 'idle', statusLabel, ...props }: StreamMessageProps) => (
-  <Message {...props} aria-label={label} className={composeClassName('ui-stream-message', className)} data-status={status} from="assistant">
-    <Prose aria-busy={status === 'streaming'} aria-live="off" data-ui-stream-content>{children}</Prose>
+export const StreamMessage = ({
+  actions,
+  children,
+  className,
+  label = 'Assistant',
+  sources,
+  status = 'idle',
+  statusLabel,
+  ...props
+}: StreamMessageProps) => (
+  <Message
+    {...props}
+    aria-label={label}
+    className={composeClassName('ui-stream-message', className)}
+    data-status={status}
+    from="assistant"
+  >
+    <Prose aria-busy={status === 'streaming'} aria-live="off" data-ui-stream-content>
+      {children}
+    </Prose>
     <Stack direction="horizontal" gap="related" wrap>
-      <span aria-live="polite" role="status">{statusLabel}</span>
+      <span aria-live="polite" role="status">
+        {statusLabel}
+      </span>
       {actions}
     </Stack>
     {sources}
   </Message>
 )
 
-export interface SourceCitationProps extends Omit<ComponentPropsWithoutRef<'a'>, 'href'> { href: string, label: string }
+export interface SourceCitationProps extends Omit<ComponentPropsWithoutRef<'a'>, 'href'> {
+  href: string
+  label: string
+}
 
 export const SourceCitation = ({ children, className, href, label, ...props }: SourceCitationProps) => {
   const safeHref = resolveLumenCitationHref(href)
 
-  return safeHref ?
-    (
-      <Link {...props} className={composeClassName('ui-source-citation', className)} href={safeHref} rel="noopener noreferrer">
-        {label}
-        {children}
-      </Link>
-    ) :
-    (
-      <span className={composeClassName('ui-source-citation', className)}>
-        {label}
-        {children}
-      </span>
-    )
+  return safeHref ? (
+    <Link
+      {...props}
+      className={composeClassName('ui-source-citation', className)}
+      href={safeHref}
+      rel="noopener noreferrer"
+    >
+      {label}
+      {children}
+    </Link>
+  ) : (
+    <span className={composeClassName('ui-source-citation', className)}>
+      {label}
+      {children}
+    </span>
+  )
 }
 
-export interface ToolActivityProps extends ComponentPropsWithoutRef<'details'> { label: string, status?: LumenToolStatus, statusLabel: string }
+export interface ToolActivityProps extends ComponentPropsWithoutRef<'details'> {
+  label: string
+  status?: LumenToolStatus
+  statusLabel: string
+}
 
-export const ToolActivity = ({ children, className, label, status = 'queued', statusLabel, ...props }: ToolActivityProps) => (
+export const ToolActivity = ({
+  children,
+  className,
+  label,
+  status = 'queued',
+  statusLabel,
+  ...props
+}: ToolActivityProps) => (
   <Collapsible {...props} className={composeClassName('ui-tool-activity', className)} data-status={status}>
     <summary>{label}</summary>
     <Stack gap="related">
@@ -209,7 +265,19 @@ export interface ApprovalCardProps extends ComponentPropsWithoutRef<'div'> {
   statusLabel: string
 }
 
-export const ApprovalCard = ({ approveLabel = 'Approve', children, className, disabled = false, label, onResponse, rejectLabel = 'Reject', requestId, status = 'pending', statusLabel, ...props }: ApprovalCardProps) => {
+export const ApprovalCard = ({
+  approveLabel = 'Approve',
+  children,
+  className,
+  disabled = false,
+  label,
+  onResponse,
+  rejectLabel = 'Reject',
+  requestId,
+  status = 'pending',
+  statusLabel,
+  ...props
+}: ApprovalCardProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -237,14 +305,32 @@ export const ApprovalCard = ({ approveLabel = 'Approve', children, className, di
   }, [onResponse])
 
   return (
-    <Card {...props} ref={ref} aria-label={label} className={composeClassName('ui-approval-card', className)} data-disabled={String(disabled)} data-request-id={requestId} data-status={status} data-ui-approval-card>
+    <Card
+      {...props}
+      ref={ref}
+      aria-label={label}
+      className={composeClassName('ui-approval-card', className)}
+      data-disabled={String(disabled)}
+      data-request-id={requestId}
+      data-status={status}
+      data-ui-approval-card
+    >
       <Stack gap="group">
         <strong>{label}</strong>
         {children}
         <span role="status">{statusLabel}</span>
         <Stack direction="horizontal" gap="related" wrap>
-          <Button data-ui-approval-response="approve" disabled={disabled || status !== 'pending'} type="button">{approveLabel}</Button>
-          <Button data-ui-approval-response="reject" disabled={disabled || status !== 'pending'} type="button" variant="secondary">{rejectLabel}</Button>
+          <Button data-ui-approval-response="approve" disabled={disabled || status !== 'pending'} type="button">
+            {approveLabel}
+          </Button>
+          <Button
+            data-ui-approval-response="reject"
+            disabled={disabled || status !== 'pending'}
+            type="button"
+            variant="secondary"
+          >
+            {rejectLabel}
+          </Button>
         </Stack>
       </Stack>
     </Card>

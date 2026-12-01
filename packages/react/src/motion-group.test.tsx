@@ -28,7 +28,11 @@ const render = (keys: readonly string[]): void => {
   act(() => {
     root?.render(
       <MotionGroup maxDelay={40} stagger={40}>
-        {keys.map(key => <div data-ui-motion-key={key} key={key}>{key}</div>)}
+        {keys.map(key => (
+          <div data-ui-motion-key={key} key={key}>
+            {key}
+          </div>
+        ))}
       </MotionGroup>
     )
   })

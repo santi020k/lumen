@@ -1,4 +1,9 @@
-import { formatLumenLanguageLabel, getLumenLocalePair, type LumenLocaleOption, normalizeLumenLocales } from '@santi020k/lumen-core'
+import {
+  formatLumenLanguageLabel,
+  getLumenLocalePair,
+  type LumenLocaleOption,
+  normalizeLumenLocales
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -17,9 +22,7 @@ const parseLanguageToggleLocales = (value: string | undefined): readonly LumenLo
 
       const { label, value: localeValue } = item
 
-      return typeof label === 'string' && typeof localeValue === 'string' ?
-        [{ label, value: localeValue }] :
-        []
+      return typeof label === 'string' && typeof localeValue === 'string' ? [{ label, value: localeValue }] : []
     })
 
     return normalizeLumenLocales(locales)
@@ -51,8 +54,7 @@ const bindLanguageToggles = (control: HTMLButtonElement): void => {
   const storageKey = control.dataset.uiLanguageStorageKey
   const controlled = control.hasAttribute('data-ui-language-controlled')
 
-  const labelTemplate = control.dataset.uiLanguageLabelTemplate ??
-    'Change language from {current} to {next}'
+  const labelTemplate = control.dataset.uiLanguageLabelTemplate ?? 'Change language from {current} to {next}'
 
   const sync = (value: string): void => {
     const { current, next } = getLumenLocalePair(locales, value)
@@ -74,9 +76,9 @@ const bindLanguageToggles = (control: HTMLButtonElement): void => {
   const storedValue = readStoredLanguage(controlled, storageKey)
   const documentValue = document.documentElement.lang || undefined
 
-  const initialValue = controlled ?
-    control.dataset.uiLanguageValue :
-    storedValue ?? control.dataset.uiLanguageInitialValue ?? documentValue
+  const initialValue = controlled
+    ? control.dataset.uiLanguageValue
+    : (storedValue ?? control.dataset.uiLanguageInitialValue ?? documentValue)
 
   const initialPair = getLumenLocalePair(locales, initialValue)
 
@@ -101,10 +103,12 @@ const bindLanguageToggles = (control: HTMLButtonElement): void => {
       }
     }
 
-    control.dispatchEvent(new CustomEvent('ui:language-change', {
-      bubbles: true,
-      detail: { previousValue: current.value, value: next.value }
-    }))
+    control.dispatchEvent(
+      new CustomEvent('ui:language-change', {
+        bubbles: true,
+        detail: { previousValue: current.value, value: next.value }
+      })
+    )
   })
 }
 

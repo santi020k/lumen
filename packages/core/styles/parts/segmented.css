@@ -30,7 +30,19 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: hsl(var(--ink-soft));
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.ui-segmented--sm .ui-segmented__label {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.ui-segmented--lg .ui-segmented__label {
+  padding: 0.5rem 1.125rem;
+  font-size: 1rem;
 }
 
 .ui-segmented__input:checked + .ui-segmented__label {
@@ -47,14 +59,4 @@
 .ui-segmented__input:disabled + .ui-segmented__label {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.ui-segmented--sm .ui-segmented__label {
-  padding: 0.25rem 0.625rem;
-  font-size: 0.8125rem;
-}
-
-.ui-segmented--lg .ui-segmented__label {
-  padding: 0.5rem 1.125rem;
-  font-size: 1rem;
 }

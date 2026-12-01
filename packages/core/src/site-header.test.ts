@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it } from 'vitest'
 
 import {
   createLumenSiteHeaderController,
@@ -26,7 +26,7 @@ const setScroll = (value: number): void => {
   Object.defineProperty(window, 'scrollY', { configurable: true, value })
 }
 
-const mount = (): { root: HTMLElement, toggle: HTMLButtonElement, panel: HTMLElement } => {
+const mount = (): { root: HTMLElement; toggle: HTMLButtonElement; panel: HTMLElement } => {
   document.body.innerHTML = markup
 
   const root = document.querySelector<HTMLElement>('[data-ui-site-header]')
@@ -59,7 +59,7 @@ afterEach(() => {
 })
 
 describe('isLumenSiteHeaderScrolled', () => {
-  test('reports scrolled only past the threshold', () => {
+  it('reports scrolled only past the threshold', () => {
     expect(isLumenSiteHeaderScrolled(0)).toBe(false)
     expect(isLumenSiteHeaderScrolled(lumenSiteHeaderScrollThreshold)).toBe(false)
     expect(isLumenSiteHeaderScrolled(lumenSiteHeaderScrollThreshold + 1)).toBe(true)
@@ -69,7 +69,7 @@ describe('isLumenSiteHeaderScrolled', () => {
 })
 
 describe('createLumenSiteHeaderController', () => {
-  test('reveals the toggle and wires it to a generated panel id', () => {
+  it('reveals the toggle and wires it to a generated panel id', () => {
     const { panel, root, toggle } = mount()
 
     expect(toggle.hidden).toBe(false)
@@ -80,7 +80,7 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.dataset.state).toBe('closed')
   })
 
-  test('opens and closes from the toggle', () => {
+  it('opens and closes from the toggle', () => {
     const { root, toggle } = mount()
 
     toggle.click()
@@ -94,7 +94,7 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.dataset.state).toBe('closed')
   })
 
-  test('closes on Escape and returns focus to the toggle', () => {
+  it('closes on Escape and returns focus to the toggle', () => {
     const { root, toggle } = mount()
     const action = root.querySelector<HTMLButtonElement>('[data-slot="site-header-actions"] button')
 
@@ -108,13 +108,13 @@ describe('createLumenSiteHeaderController', () => {
     expect(document.activeElement).toBe(toggle)
   })
 
-  test('ignores Escape while closed so other handlers keep it', () => {
+  it('ignores Escape while closed so other handlers keep it', () => {
     const { toggle } = mount()
 
     expect(pressEscape(toggle).defaultPrevented).toBe(false)
   })
 
-  test('closes when a link inside the panel is activated, but not for other content', () => {
+  it('closes when a link inside the panel is activated, but not for other content', () => {
     const { root, toggle } = mount()
     const note = root.querySelector<HTMLElement>('nav span')
     const link = root.querySelector<HTMLAnchorElement>('nav a')
@@ -133,7 +133,7 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.dataset.state).toBe('closed')
   })
 
-  test('closes when the header becomes wide enough to hide the toggle', () => {
+  it('closes when the header becomes wide enough to hide the toggle', () => {
     const { root, toggle } = mount()
 
     toggle.click()
@@ -147,7 +147,7 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.dataset.state).toBe('closed')
   })
 
-  test('sets data-scrolled once the page scrolls past the threshold', () => {
+  it('sets data-scrolled once the page scrolls past the threshold', () => {
     setScroll(20)
 
     const { root } = mount()
@@ -165,7 +165,7 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.hasAttribute('data-scrolled')).toBe(true)
   })
 
-  test('restores the no-script state when destroyed', () => {
+  it('restores the no-script state when destroyed', () => {
     const { root, toggle } = mount()
 
     setScroll(50)
@@ -184,8 +184,9 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.hasAttribute('data-state')).toBe(false)
   })
 
-  test('keeps an existing panel id and still tracks scroll without a toggle', () => {
-    document.body.innerHTML = '<header data-ui-site-header><div data-slot="site-header-panel" id="custom"></div></header>'
+  it('keeps an existing panel id and still tracks scroll without a toggle', () => {
+    document.body.innerHTML =
+      '<header data-ui-site-header><div data-slot="site-header-panel" id="custom"></div></header>'
 
     const root = document.querySelector<HTMLElement>('[data-ui-site-header]')
 

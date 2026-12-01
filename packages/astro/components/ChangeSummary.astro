@@ -18,8 +18,18 @@ interface Props extends HTMLAttributes<'section'> {
   className?: string
 }
 
-const { items = [], label = 'Changes', beforeLabel = 'Before', afterLabel = 'After', changedLabel = 'Changed',
-  unchangedLabel = 'Unchanged', summary, class: classProp, className, ...rest } = Astro.props
+const {
+  items = [],
+  label = 'Changes',
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+  changedLabel = 'Changed',
+  unchangedLabel = 'Unchanged',
+  summary,
+  class: classProp,
+  className,
+  ...rest
+} = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-change-summary'], classProp, className)
 ---

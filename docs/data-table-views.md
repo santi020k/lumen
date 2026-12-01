@@ -29,8 +29,15 @@ export function LoansTable() {
       columns={[
         { key: 'client', label: 'Client', value: row => row.client, canHide: false },
         { key: 'balance', label: 'Balance', value: row => row.balance, sortable: true },
-        { key: 'status', label: 'Status', value: row => row.status,
-          filterOptions: [{ value: 'overdue', label: 'Overdue' }, { value: 'active', label: 'Active' }] }
+        {
+          key: 'status',
+          label: 'Status',
+          value: row => row.status,
+          filterOptions: [
+            { value: 'overdue', label: 'Overdue' },
+            { value: 'active', label: 'Active' }
+          ]
+        }
       ]}
     >
       {view => (
@@ -44,18 +51,31 @@ export function LoansTable() {
                     Balance
                   </Button>
                 </th>
-                <th scope="col" hidden={!view.isColumnVisible('status')}>Status</th>
+                <th scope="col" hidden={!view.isColumnVisible('status')}>
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody role="rowgroup">
               {view.rows.map(row => (
                 <tr role="row" key={row.id}>
-                  <td role="cell"><span className="ui-table__label" aria-hidden="true">Client</span>{row.client}</td>
+                  <td role="cell">
+                    <span className="ui-table__label" aria-hidden="true">
+                      Client
+                    </span>
+                    {row.client}
+                  </td>
                   <td role="cell" hidden={!view.isColumnVisible('balance')}>
-                    <span className="ui-table__label" aria-hidden="true">Balance</span>{row.balance}
+                    <span className="ui-table__label" aria-hidden="true">
+                      Balance
+                    </span>
+                    {row.balance}
                   </td>
                   <td role="cell" hidden={!view.isColumnVisible('status')}>
-                    <span className="ui-table__label" aria-hidden="true">Status</span>{row.status}
+                    <span className="ui-table__label" aria-hidden="true">
+                      Status
+                    </span>
+                    {row.status}
                   </td>
                 </tr>
               ))}

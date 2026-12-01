@@ -5,20 +5,31 @@ import { afterEach, expect, type Mock, test, vi } from 'vitest'
 
 import { LumenRating, type LumenRatingProps } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const nativePlatform = vi.hoisted(() => ({ OS: 'web' }))
 const nativeFocus = vi.hoisted(() => vi.fn<() => void>())
-interface ChoiceProps extends Record<string, unknown> { ref?: Ref<{ focus: () => void }> }
-vi.mock('react-native', () => ({ Platform: nativePlatform,
+interface ChoiceProps extends Record<string, unknown> {
+  ref?: Ref<{ focus: () => void }>
+}
+vi.mock('react-native', () => ({
+  Platform: nativePlatform,
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
   Pressable: (props: ChoiceProps): ReactElement => {
     const { ref, ...rest } = props
     useImperativeHandle(ref, () => ({ focus: nativeFocus }))
     return createElement('Choice', rest)
-  } }))
-vi.mock('./primitives.js', () => ({ LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props) }))
-vi.mock('./static-icons/star.generated.js', () => ({ LumenStarIconGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props) }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { brandSolid: '#08f', inkMuted: '#888' }, spacing: { xs: 4 } }) }))
+  }
+}))
+vi.mock('./primitives.js', () => ({
+  LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
+}))
+vi.mock('./static-icons/star.generated.js', () => ({
+  LumenStarIconGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props)
+}))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({ colors: { brandSolid: '#08f', inkMuted: '#888' }, spacing: { xs: 4 } })
+}))
 const roots: Root[] = []
 afterEach(() => {
   act(() => {
@@ -59,11 +70,20 @@ test('unrated and maximum options expose checked radio semantics without mutatin
     root.render(<LumenRating {...input} value={5} />)
   })
   expect(choices(root).map(choice => read(choice, 'aria-checked'))).toEqual([false, false, false, false, true])
-  expect(read(choices(root)[4] ?? root.container, 'accessibilityState')).toEqual({ checked: true, selected: true, disabled: false })
+  expect(read(choices(root)[4] ?? root.container, 'accessibilityState')).toEqual({
+    checked: true,
+    selected: true,
+    disabled: false
+  })
 })
 test('localized choices retain 44-unit targets and disabled/readOnly direct action guards', () => {
   const onValueChange = vi.fn<(value: number) => void>()
-  const input = { label: 'Calificación', value: 3, onValueChange, formatOption: (value: number, max: number): string => `Calificar ${value} de ${max}` }
+  const input = {
+    label: 'Calificación',
+    value: 3,
+    onValueChange,
+    formatOption: (value: number, max: number): string => `Calificar ${value} de ${max}`
+  }
   const root = render(input)
   const third = choices(root)[2]
   if (!third) throw new Error('Missing third rating')
@@ -109,7 +129,10 @@ test('web Space and radio navigation request controlled values; native/locked/pr
   const input = { label: 'Score', value: 2, onValueChange }
   const root = render(input)
   const invokeKey = (
-    choice: TestInstance | undefined, key: string, prevented = false, repeat = false
+    choice: TestInstance | undefined,
+    key: string,
+    prevented = false,
+    repeat = false
   ): Mock<() => void> => {
     if (!choice) throw new Error('Missing rating choice')
     const callback = read(choice, 'onKeyDown')

@@ -10,7 +10,10 @@ const root = resolve(import.meta.dirname, '..')
 const source = join(root, 'plugins/lumen-ui')
 const index = process.argv.indexOf('--output')
 
-assert.ok(index < 0 || process.argv[index + 1] && !process.argv[index + 1].startsWith('--'), '--output requires a directory.')
+assert.ok(
+  index < 0 || (process.argv[index + 1] && !process.argv[index + 1].startsWith('--')),
+  '--output requires a directory.'
+)
 
 const output = index < 0 ? join(root, 'dist/plugins') : resolve(process.argv[index + 1])
 
@@ -45,9 +48,20 @@ try {
 
       await writeFile(join(directory, 'mcp.json'), `${JSON.stringify(configuration, null, 2)}\n`)
 
-      await writeFile(join(directory, 'README.md'), `# Lumen UI ${manifest.version}\n\nThis OpenAI submission package contains the build, review, and migration skills and the public, read-only Lumen catalog at ${endpoint}. No account or API key is required. Publish the tested Lumen 4 catalog and verify its version before uploading this archive for review.\n`)
+      await writeFile(
+        join(directory, 'README.md'),
+        `# Lumen UI ${manifest.version}\n\nThis OpenAI submission package contains the build, review, and migration skills and the public, read-only Lumen catalog at ${endpoint}. No account or API key is required. Publish the tested Lumen 4 catalog and verify its version before uploading this archive for review.\n`
+      )
     } else {
-      for (const name of ['plugin.json', 'mcp.json', '.codex-plugin', '.claude-plugin', '.mcp.json', 'agents', 'README.md']) {
+      for (const name of [
+        'plugin.json',
+        'mcp.json',
+        '.codex-plugin',
+        '.claude-plugin',
+        '.mcp.json',
+        'agents',
+        'README.md'
+      ]) {
         await cp(join(source, name), join(directory, name), { recursive: true })
       }
     }

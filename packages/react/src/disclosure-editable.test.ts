@@ -6,21 +6,35 @@ import { expect, test, vi } from 'vitest'
 
 import { useDropdownMenu, usePopover } from './hooks.js'
 
-test.each([usePopover, useDropdownMenu])('%s preserves navigation within nested editable roots', async useDisclosure => {
+type DisclosurePanelProps = ReturnType<typeof usePopover>['panelProps']
+
+const editablePanel = (panelProps: DisclosurePanelProps) =>
+  createElement(
+    'div',
+    panelProps,
+    createElement('button', { type: 'button' }, 'First'),
+    createElement('div', { 'data-editor': '', tabIndex: 0 }, createElement('span', null, 'Editable text')),
+    createElement('button', { type: 'button' }, 'Last')
+  )
+
+const PopoverHarness = () => editablePanel(usePopover({ defaultOpen: true }).panelProps)
+
+const DropdownMenuHarness = () => editablePanel(useDropdownMenu({ defaultOpen: true }).panelProps)
+
+test.each([
+  ['usePopover', PopoverHarness],
+  ['useDropdownMenu', DropdownMenuHarness]
+] as const)('%s preserves navigation within nested editable roots', async (_name, Harness) => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const rect = new DOMRect(0, 0, 100, 20)
 
-  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue(Object.assign([rect], { item: (index: number) => index === 0 ? rect : null }))
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue(
+    Object.assign([rect], { item: (index: number) => (index === 0 ? rect : null) })
+  )
   const container = document.createElement('div')
 
   document.body.append(container)
   const root = createRoot(container)
-  const Harness = () => {
-    const disclosure = useDisclosure({ defaultOpen: true })
-
-    return createElement('div', disclosure.panelProps, createElement('button', null, 'First'), createElement('div', { 'data-editor': '', tabIndex: 0 }, createElement('span', null, 'Editable text')), createElement('button', null, 'Last'))
-  }
-
   try {
     await act(async () => {
       await Promise.resolve()

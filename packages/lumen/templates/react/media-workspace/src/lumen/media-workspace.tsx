@@ -1,9 +1,12 @@
 'use client'
 
-import type { ReactNode } from 'react'
-
-import { moveLumenMediaItem, resolveLumenMediaSelection, toggleLumenMediaSelection } from '@santi020k/lumen-core/media-workspace'
+import {
+  moveLumenMediaItem,
+  resolveLumenMediaSelection,
+  toggleLumenMediaSelection
+} from '@santi020k/lumen-core/media-workspace'
 import { Button, Card, Image, MediaFilmstrip, MediaThumbnail, Stack, Toolbar } from '@santi020k/lumen-react'
+import type { ReactNode } from 'react'
 
 // Import the installed media-workspace.css once at the application's style boundary.
 
@@ -39,9 +42,23 @@ export interface MediaWorkspaceRecipeProps {
 
 /** Compose a preview, supporting controls and inspector without owning photo services or drafts. */
 export const MediaWorkspaceRecipe = ({
-  bottomControls, collectionLabel, formatSelection, inspector, inspectorLabel, items,
-  moveEarlierLabel, moveLaterLabel, onItemsChange, onSelectionChange, preview, previewLabel,
-  selectedIds, showTitle = true, title, tools, toolsLabel
+  bottomControls,
+  collectionLabel,
+  formatSelection,
+  inspector,
+  inspectorLabel,
+  items,
+  moveEarlierLabel,
+  moveLaterLabel,
+  onItemsChange,
+  onSelectionChange,
+  preview,
+  previewLabel,
+  selectedIds,
+  showTitle = true,
+  title,
+  tools,
+  toolsLabel
 }: MediaWorkspaceRecipeProps) => {
   const selection = resolveLumenMediaSelection(items, selectedIds)
 
@@ -49,8 +66,13 @@ export const MediaWorkspaceRecipe = ({
     <section className="lumen-media-workspace" aria-label={title}>
       {showTitle && <h2>{title}</h2>}
       <div className="lumen-media-workspace__layout">
-        <div className="lumen-media-workspace__preview" role="group" aria-label={previewLabel}>{preview}</div>
-        <Card className="lumen-media-workspace__inspector" aria-label={inspectorLabel}>{inspector}</Card>
+        {/* biome-ignore lint/a11y/useSemanticElements: groups preview media, not form controls, so a fieldset would misstate it. */}
+        <div className="lumen-media-workspace__preview" role="group" aria-label={previewLabel}>
+          {preview}
+        </div>
+        <Card className="lumen-media-workspace__inspector" aria-label={inspectorLabel}>
+          {inspector}
+        </Card>
       </div>
       <Card glass="subtle" className="lumen-media-workspace__tools">
         <Toolbar aria-label={toolsLabel}>{tools}</Toolbar>

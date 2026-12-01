@@ -67,7 +67,9 @@ test('renders a labelled group with a copy button and safe intent links', async 
   expect(links[0]?.textContent).toBe('Post on X (opens in a new tab)')
   expect(links[0]?.rel).toBe('noopener noreferrer')
   expect(links[0]?.target).toBe('_blank')
-  expect(links[1]?.getAttribute('href')).toBe(`mailto:?subject=Lumen%20%26%20friends&body=${encodeURIComponent('https://lumen.santi020k.com/docs')}`)
+  expect(links[1]?.getAttribute('href')).toBe(
+    `mailto:?subject=Lumen%20%26%20friends&body=${encodeURIComponent('https://lumen.santi020k.com/docs')}`
+  )
   expect(links[1]?.hasAttribute('target')).toBe(false)
 })
 
@@ -91,7 +93,9 @@ test('renders nothing for unsafe URLs and re-renders on attribute changes', asyn
 test('resolves relative URLs against the document base', async () => {
   const root = await create({ targets: 'linkedin', url: '/post' })
 
-  expect(required(root.querySelector('lumen-copy-button')).getAttribute('value')).toBe(new URL('/post', document.baseURI).href)
+  expect(required(root.querySelector('lumen-copy-button')).getAttribute('value')).toBe(
+    new URL('/post', document.baseURI).href
+  )
 })
 
 test('keeps native share hidden without navigator.share', async () => {
@@ -132,15 +136,23 @@ test('restores focus to the equivalent link after an attribute rebuild', async (
 test('native share marks busy, ignores repeat activation, and reports failures without throwing', async () => {
   let settle: (() => void) | undefined
 
-  const share = vi.fn(() => new Promise<void>((_resolve, reject) => {
-    settle = () => {
-      reject(new Error('denied'))
-    }
-  }))
+  const share = vi.fn(
+    () =>
+      new Promise<void>((_resolve, reject) => {
+        settle = () => {
+          reject(new Error('denied'))
+        }
+      })
+  )
 
   vi.stubGlobal('navigator', { share })
 
-  const root = await create({ 'native-share': '', 'native-share-label': 'Share this', 'share-text': 'Read', url: 'https://example.com' })
+  const root = await create({
+    'native-share': '',
+    'native-share-label': 'Share this',
+    'share-text': 'Read',
+    url: 'https://example.com'
+  })
   const button = required(root.querySelector<HTMLButtonElement>('[data-ui-share-native]'))
   const results: string[] = []
 

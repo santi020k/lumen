@@ -1,8 +1,7 @@
-import { type ChangeEvent, createElement, type ReactElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Platform } from 'react-native'
-
 import { DateTimePickerAndroid, type DateTimePickerChangeEvent } from '@react-native-community/datetimepicker'
 import { isLumenTimeInBounds, isLumenTimeSelection, type LumenTimeSelection } from '@santi020k/lumen-core/native-input'
+import { type ChangeEvent, createElement, type ReactElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Platform } from 'react-native'
 
 import { LumenFieldGroup } from './additional-components.js'
 import { LumenButton, LumenText } from './foundation-primitives.js'
@@ -31,7 +30,8 @@ export interface LumenTimeFieldProps {
 
 const dateForTime = (time: LumenTimeSelection): Date => new Date(2000, 0, 1, time.hour, time.minute)
 const timeForDate = (date: Date): LumenTimeSelection => ({ hour: date.getHours(), minute: date.getMinutes() })
-const inputTime = (time: LumenTimeSelection): string => `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`
+const inputTime = (time: LumenTimeSelection): string =>
+  `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`
 const timeCopy = (value: string | undefined, fallback: string): string => value ?? fallback
 
 const timeLabels = (confirm?: string, dismiss?: string, placeholder?: string, rangeError?: string) => ({
@@ -42,7 +42,9 @@ const timeLabels = (confirm?: string, dismiss?: string, placeholder?: string, ra
 })
 
 const initialTime = (
-  value: LumenTimeSelection | null, min?: LumenTimeSelection, max?: LumenTimeSelection
+  value: LumenTimeSelection | null,
+  min?: LumenTimeSelection,
+  max?: LumenTimeSelection
 ): LumenTimeSelection => {
   if (value && !isLumenTimeSelection(value)) throw new RangeError('Time value must be a valid wall-clock value.')
 
@@ -54,12 +56,17 @@ const initialTime = (
 }
 
 const timeDisplay = (
-  value: LumenTimeSelection | null, placeholder: string, locale?: string, is24Hour?: boolean
+  value: LumenTimeSelection | null,
+  placeholder: string,
+  locale?: string,
+  is24Hour?: boolean
 ): string => {
   if (!value) return placeholder
 
   const options: Intl.DateTimeFormatOptions = {
-    hour: 'numeric', ...(is24Hour === undefined ? {} : { hour12: !is24Hour }), minute: '2-digit'
+    hour: 'numeric',
+    ...(is24Hour === undefined ? {} : { hour12: !is24Hour }),
+    minute: '2-digit'
   }
 
   try {
@@ -72,7 +79,8 @@ const timeDisplay = (
 }
 
 const supportingProps = (description?: string, errorMessage?: string) => ({
-  ...(description === undefined ? {} : { description }), ...(errorMessage === undefined ? {} : { errorMessage })
+  ...(description === undefined ? {} : { description }),
+  ...(errorMessage === undefined ? {} : { errorMessage })
 })
 
 const isTimeEditable = (enabled?: boolean, readOnly?: boolean): boolean => (enabled ?? true) && !(readOnly ?? false)
@@ -87,21 +95,36 @@ const releaseAndroidTimePicker = (owner: symbol | undefined): boolean => {
   return true
 }
 
-const dismissAndroidTimePicker = async (owner: symbol): Promise<void> => {
-  try {
-    await DateTimePickerAndroid.dismiss('time')
-  } catch {
-    // The native activity can disappear before cleanup; allow a later field to retry.
-  } finally {
-    releaseAndroidTimePicker(owner)
-  }
+// The executor dismisses synchronously during cleanup and turns a synchronous failure into a rejection.
+const dismissAndroidTimePicker = (owner: symbol): void => {
+  new Promise<unknown>(resolve => {
+    resolve(DateTimePickerAndroid.dismiss('time'))
+  })
+    .finally(() => {
+      releaseAndroidTimePicker(owner)
+    })
+    .catch(() => {
+      // The native activity can disappear before cleanup; allow a later field to retry.
+    })
 }
 
 const LumenTimeFieldControl = ({
-  confirmLabel, description, dismissLabel, enabled,
-  errorMessage, is24Hour, label, locale, maxTime, minTime, onValueChange,
-  placeholder, rangeErrorLabel,
-  readOnly, safeAreaInsets, value
+  confirmLabel,
+  description,
+  dismissLabel,
+  enabled,
+  errorMessage,
+  is24Hour,
+  label,
+  locale,
+  maxTime,
+  minTime,
+  onValueChange,
+  placeholder,
+  rangeErrorLabel,
+  readOnly,
+  safeAreaInsets,
+  value
 }: LumenTimeFieldProps): ReactElement => {
   const theme = useLumenTheme()
   const initial = initialTime(value, minTime, maxTime)
@@ -115,13 +138,16 @@ const LumenTimeFieldControl = ({
   const valid = isLumenTimeInBounds(draft, minTime, maxTime)
   const display = timeDisplay(value, labels.placeholder, locale, is24Hour)
 
-  useEffect(() => () => {
-    const owner = androidTimePickerRef.current
+  useEffect(
+    () => () => {
+      const owner = androidTimePickerRef.current
 
-    androidTimePickerRef.current = undefined
+      androidTimePickerRef.current = undefined
 
-    if (owner !== undefined && activeAndroidTimePicker === owner) void dismissAndroidTimePicker(owner)
-  }, [])
+      if (owner !== undefined && activeAndroidTimePicker === owner) dismissAndroidTimePicker(owner)
+    },
+    []
+  )
 
   const onAndroidChange = (_event: DateTimePickerChangeEvent, date?: Date): void => {
     if (!editable || !date) return
@@ -166,7 +192,8 @@ const LumenTimeFieldControl = ({
       }
 
       try {
-        DateTimePickerAndroid.open({ ...(is24Hour === undefined ? {} : { is24Hour }),
+        DateTimePickerAndroid.open({
+          ...(is24Hour === undefined ? {} : { is24Hour }),
           mode: 'time',
           onDismiss: () => {
             releasePicker()
@@ -177,7 +204,8 @@ const LumenTimeFieldControl = ({
           onValueChange: (event, date) => {
             if (releasePicker()) androidChangeRef.current(event, date)
           },
-          value: dateForTime(initial) })
+          value: dateForTime(initial)
+        })
       } catch (error) {
         releasePicker()
 
@@ -188,9 +216,17 @@ const LumenTimeFieldControl = ({
 
   return (
     <LumenFieldGroup {...supportingProps(description, message)} label={label}>
-      <LumenButton accessibilityHint={errorMessage ?? description} accessibilityLabel={`${label}, ${display}`} disabled={!editable} intent="secondary" onPress={open}>{display}</LumenButton>
+      <LumenButton
+        accessibilityHint={errorMessage ?? description}
+        accessibilityLabel={`${label}, ${display}`}
+        disabled={!editable}
+        intent="secondary"
+        onPress={open}
+      >
+        {display}
+      </LumenButton>
       <LumenSheet
-        actions={(
+        actions={
           <>
             <LumenButton
               accessibilityLabel={labels.dismiss}
@@ -215,7 +251,7 @@ const LumenTimeFieldControl = ({
               {labels.confirm}
             </LumenButton>
           </>
-        )}
+        }
         avoidKeyboard
         onDismiss={() => {
           setExpanded(false)
@@ -224,7 +260,7 @@ const LumenTimeFieldControl = ({
         title={label}
         visible={expanded && editable}
       >
-        {Platform.OS === 'web' ?
+        {Platform.OS === 'web' ? (
           createElement('input', {
             'aria-label': label,
             disabled: !editable,
@@ -241,35 +277,38 @@ const LumenTimeFieldControl = ({
             },
             type: 'time',
             value: inputTime(draft)
-          }) :
-          (
-            <NativeDatePicker
-              accentColor={theme.colors.brandSolid}
-              disabled={!editable}
-              display="spinner"
-              {...(is24Hour === undefined ? {} : { is24Hour })}
-              mode="time"
-              onChange={(_event, date) => {
-                if (date && editable) setDraft(timeForDate(date))
-              }}
-              themeVariant={theme.scheme}
-              value={dateForTime(draft)}
-            />
-          )}
-        {!valid ? <LumenText accessibilityLiveRegion="polite">{labels.rangeError}</LumenText> : null}
+          })
+        ) : (
+          <NativeDatePicker
+            accentColor={theme.colors.brandSolid}
+            disabled={!editable}
+            display="spinner"
+            {...(is24Hour === undefined ? {} : { is24Hour })}
+            mode="time"
+            onChange={(_event, date) => {
+              if (date && editable) setDraft(timeForDate(date))
+            }}
+            themeVariant={theme.scheme}
+            value={dateForTime(draft)}
+          />
+        )}
+        {valid ? null : <LumenText accessibilityLiveRegion="polite">{labels.rangeError}</LumenText>}
       </LumenSheet>
     </LumenFieldGroup>
   )
 }
 
 export const LumenTimeField = (props: LumenTimeFieldProps): ReactElement => {
-  const sheetIdentity = Platform.OS === 'android' ?
-    '' :
-    [
-      props.value ? inputTime(props.value) : 'empty',
-      props.minTime ? inputTime(props.minTime) : 'unbounded',
-      props.maxTime ? inputTime(props.maxTime) : 'unbounded'
-    ].join('|')
+  const sheetIdentity =
+    Platform.OS === 'android'
+      ? ''
+      : [
+          props.value ? inputTime(props.value) : 'empty',
+          props.minTime ? inputTime(props.minTime) : 'unbounded',
+          props.maxTime ? inputTime(props.maxTime) : 'unbounded'
+        ].join('|')
 
-  return <LumenTimeFieldControl key={`${props.enabled ?? true}-${props.readOnly ?? false}-${sheetIdentity}`} {...props} />
+  return (
+    <LumenTimeFieldControl key={`${props.enabled ?? true}-${props.readOnly ?? false}-${sheetIdentity}`} {...props} />
+  )
 }

@@ -34,7 +34,17 @@ test('follows appended/streamed content only at the end and preserves a reader a
 
   Object.defineProperty(viewport, 'clientHeight', { get: () => 200 })
 
-  vi.spyOn(item, 'getBoundingClientRect').mockImplementation(() => ({ x: 0, y: itemTop, top: itemTop, bottom: itemTop + 40, left: 0, right: 100, width: 100, height: 40, toJSON: () => ({}) }))
+  vi.spyOn(item, 'getBoundingClientRect').mockImplementation(() => ({
+    x: 0,
+    y: itemTop,
+    top: itemTop,
+    bottom: itemTop + 40,
+    left: 0,
+    right: 100,
+    width: 100,
+    height: 40,
+    toJSON: () => ({})
+  }))
 
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
     frames.push(callback)
@@ -42,7 +52,7 @@ test('follows appended/streamed content only at the end and preserves a reader a
     return frames.length
   })
 
-  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
 
   const controller = createLumenMessageScrollerController(viewport)
   const refresh = async () => {
@@ -107,5 +117,7 @@ test('follows appended/streamed content only at the end and preserves a reader a
 })
 
 test('rejects invalid thresholds before mounting', () => {
-  expect(() => createLumenMessageScrollerController(document.createElement('div'), { threshold: -1 })).toThrow(RangeError)
+  expect(() => createLumenMessageScrollerController(document.createElement('div'), { threshold: -1 })).toThrow(
+    RangeError
+  )
 })

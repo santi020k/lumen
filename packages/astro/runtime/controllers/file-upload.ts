@@ -3,9 +3,8 @@ import { queryScope } from '../scope.js'
 const renderers = new WeakMap<HTMLInputElement, () => void>()
 const resetRoots = new WeakSet<Node>()
 
-const isQueryRoot = (root: Node): root is Document | DocumentFragment | Element => (
+const isQueryRoot = (root: Node): root is Document | DocumentFragment | Element =>
   'querySelectorAll' in root && typeof root.querySelectorAll === 'function'
-)
 
 const bindResets = (input: HTMLInputElement): void => {
   const scope = input.getRootNode()
@@ -14,16 +13,20 @@ const bindResets = (input: HTMLInputElement): void => {
 
   resetRoots.add(scope)
 
-  scope.addEventListener('reset', event => {
-    // Wait for the native reset default action.
-    setTimeout(() => {
-      if (event.defaultPrevented) return
+  scope.addEventListener(
+    'reset',
+    event => {
+      // Wait for the native reset default action.
+      setTimeout(() => {
+        if (event.defaultPrevented) return
 
-      for (const current of scope.querySelectorAll<HTMLInputElement>('[data-ui-file-upload-input]')) {
-        if (current.isConnected && current.form === event.target) renderers.get(current)?.()
-      }
-    })
-  }, { capture: true })
+        for (const current of scope.querySelectorAll<HTMLInputElement>('[data-ui-file-upload-input]')) {
+          if (current.isConnected && current.form === event.target) renderers.get(current)?.()
+        }
+      })
+    },
+    { capture: true }
+  )
 }
 
 export const initFileUploadControllers = (scope: ParentNode): void => {
@@ -50,9 +53,13 @@ export const initFileUploadControllers = (scope: ParentNode): void => {
       if (selectedFiles.length === 1) {
         files.textContent = selectedFiles[0]?.name ?? ''
       } else {
-        files.textContent = selectedFiles.length > 1 ?
-          (root.dataset.uiSelectedFilesLabel ?? '{count} files selected').replaceAll('{count}', String(selectedFiles.length)) :
-          ''
+        files.textContent =
+          selectedFiles.length > 1
+            ? (root.dataset.uiSelectedFilesLabel ?? '{count} files selected').replaceAll(
+                '{count}',
+                String(selectedFiles.length)
+              )
+            : ''
       }
     }
 

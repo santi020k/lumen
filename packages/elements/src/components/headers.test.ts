@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenHero, defineLumenPageHeader, defineLumenSectionHeader } from './headers.js'
 
@@ -30,9 +30,13 @@ afterEach(() => {
 })
 
 describe('lumen-page-header and lumen-section-header', () => {
-  test('apply the root class and data-slot without forcing a role', () => {
-    const page = mount('<lumen-page-header><div data-slot="page-header-content"><h1 data-slot="page-header-title">Projects</h1></div></lumen-page-header>')
-    const section = mount('<lumen-section-header><div data-slot="section-header-content"><h2 data-slot="section-header-title">Members</h2></div></lumen-section-header>')
+  it('apply the root class and data-slot without forcing a role', () => {
+    const page = mount(
+      '<lumen-page-header><div data-slot="page-header-content"><h1 data-slot="page-header-title">Projects</h1></div></lumen-page-header>'
+    )
+    const section = mount(
+      '<lumen-section-header><div data-slot="section-header-content"><h2 data-slot="section-header-title">Members</h2></div></lumen-section-header>'
+    )
 
     expect(page.className).toBe('ui-page-header')
     expect(page.dataset.slot).toBe('page-header')
@@ -41,20 +45,24 @@ describe('lumen-page-header and lumen-section-header', () => {
     expect(section.dataset.slot).toBe('section-header')
   })
 
-  test('leave authored parts and heading level untouched', () => {
+  it('leave authored parts and heading level untouched', () => {
     const section = mount(`<lumen-section-header>
       <div data-slot="section-header-content"><h3 data-slot="section-header-title">Members<span data-slot="section-header-count">12</span></h3></div>
       <div data-slot="section-header-actions"><button type="button">Invite</button></div>
     </lumen-section-header>`)
 
-    expect(section.querySelector('h3[data-slot="section-header-title"] [data-slot="section-header-count"]')?.textContent).toBe('12')
+    expect(
+      section.querySelector('h3[data-slot="section-header-title"] [data-slot="section-header-count"]')?.textContent
+    ).toBe('12')
     expect(section.querySelector(':scope > [data-slot="section-header-actions"] button')).not.toBeNull()
   })
 })
 
 describe('lumen-hero', () => {
-  test('defaults to the split layout and maps layout to classes', () => {
-    const hero = mount('<lumen-hero><div data-slot="hero-content"><h1 data-slot="hero-title">Ship it</h1></div></lumen-hero>')
+  it('defaults to the split layout and maps layout to classes', () => {
+    const hero = mount(
+      '<lumen-hero><div data-slot="hero-content"><h1 data-slot="hero-title">Ship it</h1></div></lumen-hero>'
+    )
 
     expect(hero.getAttribute('layout')).toBe('split')
     expect(hero.classList.contains('ui-hero')).toBe(true)
@@ -73,8 +81,10 @@ describe('lumen-hero', () => {
     expect(hero.dataset.layout).toBe('split')
   })
 
-  test('exposes a region labelled by the hero title', () => {
-    const hero = mount('<lumen-hero id="home"><div data-slot="hero-content"><h1 data-slot="hero-title">Ship it</h1></div></lumen-hero>')
+  it('exposes a region labelled by the hero title', () => {
+    const hero = mount(
+      '<lumen-hero id="home"><div data-slot="hero-content"><h1 data-slot="hero-title">Ship it</h1></div></lumen-hero>'
+    )
     const title = hero.querySelector('[data-slot="hero-title"]')
 
     expect(hero.getAttribute('role')).toBe('region')
@@ -82,15 +92,17 @@ describe('lumen-hero', () => {
     expect(hero.getAttribute('aria-labelledby')).toBe('home-title')
   })
 
-  test('keeps an authored title id and authored labelling', () => {
+  it('keeps an authored title id and authored labelling', () => {
     const hero = mount('<lumen-hero><h2 id="custom" data-slot="hero-title">Ship it</h2></lumen-hero>')
-    const authored = mount('<lumen-hero aria-labelledby="elsewhere"><h2 data-slot="hero-title">Ship it</h2></lumen-hero>')
+    const authored = mount(
+      '<lumen-hero aria-labelledby="elsewhere"><h2 data-slot="hero-title">Ship it</h2></lumen-hero>'
+    )
 
     expect(hero.getAttribute('aria-labelledby')).toBe('custom')
     expect(authored.getAttribute('aria-labelledby')).toBe('elsewhere')
   })
 
-  test('labels a title added after connection and drops the label when it is removed', async () => {
+  it('labels a title added after connection and drops the label when it is removed', async () => {
     const hero = mount('<lumen-hero></lumen-hero>')
 
     expect(hero.hasAttribute('aria-labelledby')).toBe(false)
@@ -118,18 +130,23 @@ describe('lumen-hero', () => {
   })
 })
 
-const slots = (root: Element, selector: string): (string | null)[] => (
+const slots = (root: Element, selector: string): (string | null)[] =>
   [...root.querySelectorAll(selector)].map(element => element.getAttribute('data-slot'))
-)
 
 describe('header convenience attributes', () => {
-  test('generate the content parts in order as text for the page header', () => {
-    const page = mount('<lumen-page-header heading="<b>Projects</b>" eyebrow="Workspace" description="Track work."><div data-slot="page-header-leading">P</div><div data-slot="page-header-actions"><button type="button">New</button></div></lumen-page-header>')
+  it('generate the content parts in order as text for the page header', () => {
+    const page = mount(
+      '<lumen-page-header heading="<b>Projects</b>" eyebrow="Workspace" description="Track work."><div data-slot="page-header-leading">P</div><div data-slot="page-header-actions"><button type="button">New</button></div></lumen-page-header>'
+    )
     const content = page.querySelector(':scope > [data-slot="page-header-content"]')
 
     expect(slots(page, ':scope > *')).toEqual(['page-header-leading', 'page-header-content', 'page-header-actions'])
     expect(content?.className).toBe('ui-page-header__content')
-    expect(content ? slots(content, ':scope > *') : []).toEqual(['page-header-eyebrow', 'page-header-title', 'page-header-description'])
+    expect(content ? slots(content, ':scope > *') : []).toEqual([
+      'page-header-eyebrow',
+      'page-header-title',
+      'page-header-description'
+    ])
 
     const title = page.querySelector('[data-slot="page-header-title"]')
 
@@ -137,11 +154,13 @@ describe('header convenience attributes', () => {
     expect(title?.className).toBe('ui-page-header__title')
     expect(title?.textContent).toBe('<b>Projects</b>')
     expect(title?.querySelector('b')).toBeNull()
-    expect(page.querySelector('[data-slot="page-header-eyebrow"]')?.className).toBe('ui-eyebrow ui-page-header__eyebrow')
+    expect(page.querySelector('[data-slot="page-header-eyebrow"]')?.className).toBe(
+      'ui-eyebrow ui-page-header__eyebrow'
+    )
     expect(page.querySelector('[data-slot="page-header-description"]')?.className).toBe('ui-page-header__description')
   })
 
-  test('update, re-level, and remove only generated parts', () => {
+  it('update, re-level, and remove only generated parts', () => {
     const page = mount('<lumen-page-header heading="Projects" description="Old"></lumen-page-header>')
 
     page.setAttribute('description', 'New')
@@ -166,8 +185,10 @@ describe('header convenience attributes', () => {
     expect(page.querySelector('[data-slot="page-header-content"]')).toBeNull()
   })
 
-  test('never replace or remove authored parts', () => {
-    const page = mount('<lumen-page-header heading="Generated" eyebrow="Generated eyebrow"><div data-slot="page-header-content"><h2 data-slot="page-header-title">Authored</h2></div></lumen-page-header>')
+  it('never replace or remove authored parts', () => {
+    const page = mount(
+      '<lumen-page-header heading="Generated" eyebrow="Generated eyebrow"><div data-slot="page-header-content"><h2 data-slot="page-header-title">Authored</h2></div></lumen-page-header>'
+    )
     const content = page.querySelector('[data-slot="page-header-content"]')
 
     expect(page.querySelectorAll('[data-slot="page-header-title"]')).toHaveLength(1)
@@ -183,7 +204,7 @@ describe('header convenience attributes', () => {
     expect(page.querySelector('[data-slot="page-header-content"]')).toBe(content)
   })
 
-  test('generate a section header h2 with a count read in parentheses', () => {
+  it('generate a section header h2 with a count read in parentheses', () => {
     const section = mount('<lumen-section-header heading="Members" count="12"></lumen-section-header>')
     const title = section.querySelector('[data-slot="section-header-title"]')
     const count = title?.querySelector('[data-slot="section-header-count"]')
@@ -191,7 +212,7 @@ describe('header convenience attributes', () => {
     expect(title?.tagName).toBe('H2')
     expect(count?.className).toBe('ui-section-header__count')
     expect(title?.textContent).toBe('Members (12)')
-    expect([...count?.querySelectorAll('.ui-sr-only') ?? []].map(node => node.textContent)).toEqual([' (', ')'])
+    expect([...(count?.querySelectorAll('.ui-sr-only') ?? [])].map(node => node.textContent)).toEqual([' (', ')'])
 
     section.setAttribute('count', '13')
 
@@ -205,17 +226,23 @@ describe('header convenience attributes', () => {
     expect(section.querySelector('[data-slot="section-header-count"]')).toBeNull()
   })
 
-  test('add a count to an authored title but keep an authored count', () => {
-    const generated = mount('<lumen-section-header count="4"><div data-slot="section-header-content"><h3 data-slot="section-header-title">Files</h3></div></lumen-section-header>')
-    const authored = mount('<lumen-section-header count="4"><h2 data-slot="section-header-title">Files<span data-slot="section-header-count">9</span></h2></lumen-section-header>')
+  it('add a count to an authored title but keep an authored count', () => {
+    const generated = mount(
+      '<lumen-section-header count="4"><div data-slot="section-header-content"><h3 data-slot="section-header-title">Files</h3></div></lumen-section-header>'
+    )
+    const authored = mount(
+      '<lumen-section-header count="4"><h2 data-slot="section-header-title">Files<span data-slot="section-header-count">9</span></h2></lumen-section-header>'
+    )
 
     expect(generated.querySelector('h3')?.textContent).toBe('Files (4)')
     expect(authored.querySelectorAll('[data-slot="section-header-count"]')).toHaveLength(1)
     expect(authored.querySelector('[data-slot="section-header-count"]')?.textContent).toBe('9')
   })
 
-  test('generate hero parts, including hero-description, and label the region by the generated title', () => {
-    const hero = mount('<lumen-hero id="home" heading="Ship it" eyebrow="Open source" description="Accessible primitives."><div data-slot="hero-aside">Media</div></lumen-hero>')
+  it('generate hero parts, including hero-description, and label the region by the generated title', () => {
+    const hero = mount(
+      '<lumen-hero id="home" heading="Ship it" eyebrow="Open source" description="Accessible primitives."><div data-slot="hero-aside">Media</div></lumen-hero>'
+    )
     const content = hero.querySelector(':scope > [data-slot="hero-content"]')
     const title = hero.querySelector('[data-slot="hero-title"]')
 
@@ -241,7 +268,7 @@ describe('header convenience attributes', () => {
     expect(hero.hasAttribute('role')).toBe(false)
   })
 
-  test('waits for parsed children before generating parts', () => {
+  it('waits for parsed children before generating parts', () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
 
     const page = document.createElement('lumen-page-header')

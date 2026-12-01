@@ -15,23 +15,23 @@ export const lumenFormattedNumberFallback = '—'
 
 export const lumenNumberFormats = ['decimal', 'currency', 'percent', 'unit'] as const
 
-export type LumenNumberFormat = typeof lumenNumberFormats[number]
+export type LumenNumberFormat = (typeof lumenNumberFormats)[number]
 
 export const lumenNumberNotations = ['standard', 'scientific', 'engineering', 'compact'] as const
 
-export type LumenNumberNotation = typeof lumenNumberNotations[number]
+export type LumenNumberNotation = (typeof lumenNumberNotations)[number]
 
 export const lumenNumberSignDisplays = ['auto', 'always', 'exceptZero', 'never'] as const
 
-export type LumenNumberSignDisplay = typeof lumenNumberSignDisplays[number]
+export type LumenNumberSignDisplay = (typeof lumenNumberSignDisplays)[number]
 
 export const lumenCurrencyDisplays = ['symbol', 'narrowSymbol', 'code', 'name'] as const
 
-export type LumenCurrencyDisplay = typeof lumenCurrencyDisplays[number]
+export type LumenCurrencyDisplay = (typeof lumenCurrencyDisplays)[number]
 
 export const lumenUnitDisplays = ['short', 'narrow', 'long'] as const
 
-export type LumenUnitDisplay = typeof lumenUnitDisplays[number]
+export type LumenUnitDisplay = (typeof lumenUnitDisplays)[number]
 
 /**
  * When FormattedNumber reads the full currency name to assistive technology: `auto` does it only
@@ -39,7 +39,7 @@ export type LumenUnitDisplay = typeof lumenUnitDisplays[number]
  */
 export const lumenCurrencyNameModes = ['auto', 'always', 'never'] as const
 
-export type LumenCurrencyNameMode = typeof lumenCurrencyNameModes[number]
+export type LumenCurrencyNameMode = (typeof lumenCurrencyNameModes)[number]
 
 export interface LumenNumberFormatOptions {
   /** ISO 4217 code such as `USD`. Required for the `currency` format, which otherwise falls back to `decimal`. */
@@ -93,9 +93,8 @@ export interface LumenMeterRange {
 const maxNumericTextLength = 64
 const maxFractionDigits = 20
 
-const isNumericCharacter = (code: number): boolean => (
+const isNumericCharacter = (code: number): boolean =>
   (code >= 48 && code <= 57) || code === 43 || code === 45 || code === 46 || code === 69 || code === 101
-)
 
 /**
  * Reads a finite number from a number or a plain decimal string such as `"-1234.5"` or `"2e3"`.
@@ -119,9 +118,8 @@ export const parseLumenNumber = (value: unknown): number | undefined => {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-const pick = <Value extends string>(options: readonly Value[], value: unknown, fallback: Value): Value => (
+const pick = <Value extends string>(options: readonly Value[], value: unknown, fallback: Value): Value =>
   options.find(option => option === value) ?? fallback
-)
 
 /** Resolves a usable `Intl.NumberFormat` locale; anything invalid or unsupported becomes `en`. */
 export const resolveLumenNumberLocale = (locale: unknown): string => {
@@ -172,15 +170,17 @@ const resolveFormatSpecificOptions = (
   if (format === 'currency') {
     const currency = resolveCurrencyCode(options.currency)
 
-    return currency === undefined ?
-      undefined :
-      { currency, currencyDisplay: pick(lumenCurrencyDisplays, options.currencyDisplay, 'symbol'), style: format }
+    return currency === undefined
+      ? undefined
+      : { currency, currencyDisplay: pick(lumenCurrencyDisplays, options.currencyDisplay, 'symbol'), style: format }
   }
 
   if (format === 'unit') {
     const unit = resolveUnit(options.unit)
 
-    return unit === undefined ? undefined : { style: format, unit, unitDisplay: pick(lumenUnitDisplays, options.unitDisplay, 'short') }
+    return unit === undefined
+      ? undefined
+      : { style: format, unit, unitDisplay: pick(lumenUnitDisplays, options.unitDisplay, 'short') }
   }
 
   return { style: format }
@@ -205,7 +205,9 @@ const resolveFractionOptions = (options: LumenNumberFormatInput): Intl.NumberFor
 export const resolveLumenNumberFormatOptions = (options: LumenNumberFormatInput = {}): Intl.NumberFormatOptions => ({
   notation: pick(lumenNumberNotations, options.notation, 'standard'),
   signDisplay: pick(lumenNumberSignDisplays, options.signDisplay, 'auto'),
-  ...(resolveFormatSpecificOptions(pick(lumenNumberFormats, options.format, 'decimal'), options) ?? { style: 'decimal' }),
+  ...(resolveFormatSpecificOptions(pick(lumenNumberFormats, options.format, 'decimal'), options) ?? {
+    style: 'decimal'
+  }),
   ...resolveFractionOptions(options)
 })
 
@@ -242,11 +244,32 @@ const createFormatter = (locale: string, options: Intl.NumberFormatOptions): Lum
 }
 
 /** Currency symbols that several currencies display the same way in at least one locale. */
-const ambiguousCurrencySymbols = new Set(['$', '¥', '￥', '£', '₩', '₨', 'kr', 'kr.', 'Kr', 'Kr.', 'Rs', 'Rs.', 'Fr', 'Fr.', 'L', 'R', '元', '円'])
+const ambiguousCurrencySymbols = new Set([
+  '$',
+  '¥',
+  '￥',
+  '£',
+  '₩',
+  '₨',
+  'kr',
+  'kr.',
+  'Kr',
+  'Kr.',
+  'Rs',
+  'Rs.',
+  'Fr',
+  'Fr.',
+  'L',
+  'R',
+  '元',
+  '円'
+])
 
-const currencySymbol = (formatter: Intl.NumberFormat, value: number): string | undefined => (
-  formatter.formatToParts(value).find(part => part.type === 'currency')?.value.trim()
-)
+const currencySymbol = (formatter: Intl.NumberFormat, value: number): string | undefined =>
+  formatter
+    .formatToParts(value)
+    .find(part => part.type === 'currency')
+    ?.value.trim()
 
 /** Options for the long reading: full compact words, unit names, and ambiguous currency names. */
 const resolveAccessibleOptions = (
@@ -325,7 +348,7 @@ export const resolveLumenMeterSegments = (value: unknown): number | undefined =>
  * Normalizes a Meter range the way the native element does: min defaults to 0, max to 100 and
  * never below min, and value clamps into the range.
  */
-export const resolveLumenMeterRange = (options: { max?: unknown, min?: unknown, value?: unknown }): LumenMeterRange => {
+export const resolveLumenMeterRange = (options: { max?: unknown; min?: unknown; value?: unknown }): LumenMeterRange => {
   const min = parseLumenNumber(options.min) ?? 0
   const max = Math.max(min, parseLumenNumber(options.max) ?? (min < 100 ? 100 : min + 1))
   const value = Math.min(max, Math.max(min, parseLumenNumber(options.value) ?? min))

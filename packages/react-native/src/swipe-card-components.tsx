@@ -1,3 +1,15 @@
+import {
+  getLumenSwipeCardCommitDistance,
+  getLumenSwipeCardPhysicalSign,
+  type LumenSwipeCardAction,
+  type LumenSwipeCardDirection,
+  type LumenSwipeCardTone,
+  lumenSwipeCardDirections,
+  lumenSwipeCardMinDistance,
+  resolveLumenSwipeCardAxis,
+  resolveLumenSwipeCardRelease,
+  resolveLumenSwipeCardTone
+} from '@santi020k/lumen-core/swipe-card'
 import { type ReactElement, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import {
   type AccessibilityActionEvent,
@@ -11,25 +23,16 @@ import {
   type ViewProps
 } from 'react-native'
 
-import {
-  getLumenSwipeCardCommitDistance,
-  getLumenSwipeCardPhysicalSign,
-  type LumenSwipeCardAction,
-  type LumenSwipeCardDirection,
-  lumenSwipeCardDirections,
-  lumenSwipeCardMinDistance,
-  type LumenSwipeCardTone,
-  resolveLumenSwipeCardAxis,
-  resolveLumenSwipeCardRelease,
-  resolveLumenSwipeCardTone
-} from '@santi020k/lumen-core/swipe-card'
-
 import type { LumenButtonIntent } from './foundation-primitives.js'
 import { LumenButton, LumenText } from './primitives.js'
 import type { LumenColorPalette } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
-export type { LumenSwipeCardAction, LumenSwipeCardDirection, LumenSwipeCardTone }
+export type {
+  LumenSwipeCardAction,
+  LumenSwipeCardDirection,
+  LumenSwipeCardTone
+} from '@santi020k/lumen-core/swipe-card'
 
 export interface LumenSwipeCardProps extends Pick<ViewProps, 'nativeID' | 'style' | 'testID'> {
   /** Accessible name of the card. Defaults to the content the platform reads from its children. */
@@ -46,7 +49,10 @@ export interface LumenSwipeCardProps extends Pick<ViewProps, 'nativeID' | 'style
   startAction: LumenSwipeCardAction
 }
 
-const accessibilityActionNames = { end: 'swipeEnd', start: 'swipeStart' } as const satisfies Record<LumenSwipeCardDirection, string>
+const accessibilityActionNames = { end: 'swipeEnd', start: 'swipeStart' } as const satisfies Record<
+  LumenSwipeCardDirection,
+  string
+>
 
 const intentByTone = {
   brand: 'primary',
@@ -80,11 +86,15 @@ const useReducedMotion = (): boolean => {
       setReduced(value)
     })
 
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => {
-      if (active && !changed) setReduced(value)
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => {
+        if (active && !changed) setReduced(value)
 
-      return undefined
-    }).catch(() => { /* Keep the conservative no-animation fallback. */ })
+        return value
+      })
+      .catch(() => {
+        /* Keep the conservative no-animation fallback. */
+      })
 
     return () => {
       active = false
@@ -121,33 +131,40 @@ interface SwipeCardGestureLatest {
 /** The latest render's gesture inputs, keyed by the card's drag value, read by its long-lived responder. */
 const latestGestures = new WeakMap<Animated.Value, SwipeCardGestureLatest>()
 
-const createSwipeCardResponder = (translateX: Animated.Value) => PanResponder.create({
-  onMoveShouldSetPanResponder: (_event, gesture: PanResponderGestureState) => {
-    const latest = latestGestures.get(translateX)
+const createSwipeCardResponder = (translateX: Animated.Value) =>
+  PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, gesture: PanResponderGestureState) => {
+      const latest = latestGestures.get(translateX)
 
-    return latest?.swiped === undefined && latest?.disabled === false &&
-      resolveLumenSwipeCardAxis(gesture.dx, gesture.dy) === 'horizontal'
-  },
-  onPanResponderMove: (_event, gesture: PanResponderGestureState) => {
-    translateX.setValue(gesture.dx)
-  },
-  onPanResponderRelease: (_event, gesture: PanResponderGestureState) => {
-    const latest = latestGestures.get(translateX)
+      return (
+        latest?.swiped === undefined &&
+        latest?.disabled === false &&
+        resolveLumenSwipeCardAxis(gesture.dx, gesture.dy) === 'horizontal'
+      )
+    },
+    onPanResponderMove: (_event, gesture: PanResponderGestureState) => {
+      translateX.setValue(gesture.dx)
+    },
+    onPanResponderRelease: (_event, gesture: PanResponderGestureState) => {
+      const latest = latestGestures.get(translateX)
 
-    if (!latest) return
+      if (!latest) return
 
-    const direction = resolveLumenSwipeCardRelease({
-      deltaX: gesture.dx, rtl: latest.rtl, velocityX: gesture.vx, width: latest.width
-    })
+      const direction = resolveLumenSwipeCardRelease({
+        deltaX: gesture.dx,
+        rtl: latest.rtl,
+        velocityX: gesture.vx,
+        width: latest.width
+      })
 
-    if (direction) latest.commit(direction)
-    else latest.springBack()
-  },
-  onPanResponderTerminate: () => {
-    latestGestures.get(translateX)?.springBack()
-  },
-  onPanResponderTerminationRequest: () => false
-})
+      if (direction) latest.commit(direction)
+      else latest.springBack()
+    },
+    onPanResponderTerminate: () => {
+      latestGestures.get(translateX)?.springBack()
+    },
+    onPanResponderTerminationRequest: () => false
+  })
 
 /** Owns the drag value, the single-commit guard, and the PanResponder for one card. */
 const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
@@ -193,20 +210,17 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
   return { commit, responder, swiped, translateX }
 }
 
-const childTestID = (testID: string | undefined, part: string): string | undefined => (
+const childTestID = (testID: string | undefined, part: string): string | undefined =>
   testID === undefined ? undefined : `${testID}-${part}`
-)
 
-const accessibilityActionsFor = (actions: Record<LumenSwipeCardDirection, LumenSwipeCardAction>) => (
+const accessibilityActionsFor = (actions: Record<LumenSwipeCardDirection, LumenSwipeCardAction>) =>
   lumenSwipeCardDirections.map(direction => ({
     label: actions[direction].label,
     name: accessibilityActionNames[direction]
   }))
-)
 
-const resolveAccessibilityAction = (actionName: string): LumenSwipeCardDirection | undefined => (
+const resolveAccessibilityAction = (actionName: string): LumenSwipeCardDirection | undefined =>
   lumenSwipeCardDirections.find(direction => accessibilityActionNames[direction] === actionName)
-)
 
 interface SwipeCardCueProps {
   action: LumenSwipeCardAction
@@ -239,7 +253,9 @@ const SwipeCardCue = ({ action, direction, opacity, testID }: SwipeCardCueProps)
       }}
       testID={childTestID(testID, `cue-${direction}`)}
     >
-      <LumenText style={{ color, fontWeight: '700' }} variant="label">{action.label}</LumenText>
+      <LumenText style={{ color, fontWeight: '700' }} variant="label">
+        {action.label}
+      </LumenText>
     </Animated.View>
   )
 }
@@ -279,11 +295,12 @@ const interpolate = <Output extends number | string>(
   value: Animated.Value,
   distance: number,
   outputRange: Output[]
-): Animated.AnimatedInterpolation<Output> => value.interpolate<Output>({
-  extrapolate: 'clamp',
-  inputRange: [-distance, 0, distance],
-  outputRange
-})
+): Animated.AnimatedInterpolation<Output> =>
+  value.interpolate<Output>({
+    extrapolate: 'clamp',
+    inputRange: [-distance, 0, distance],
+    outputRange
+  })
 
 /** Cue opacity fades in toward the side the card travels; tilt follows the drag. */
 const dragVisuals = (translateX: Animated.Value, distance: number, rtl: boolean) => ({
@@ -317,7 +334,13 @@ export const LumenSwipeCard = ({
   const actions = { end: endAction, start: startAction }
 
   const { commit, responder, swiped, translateX } = useSwipeCardGesture({
-    actions, disabled, duration: theme.durations.slow, onSwipe, reducedMotion, rtl, width
+    actions,
+    disabled,
+    duration: theme.durations.slow,
+    onSwipe,
+    reducedMotion,
+    rtl,
+    width
   })
 
   const active = swiped === undefined

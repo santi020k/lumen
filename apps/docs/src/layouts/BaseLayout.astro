@@ -27,9 +27,12 @@ import { siteThemePreferences, themeStorageKey } from '../data/site-themes'
 import { latinFontUrl } from '../data/web-font'
 import { getSocialImageUrl } from '../lib/social-image'
 
-const bootstrapThemePreferences = Object.fromEntries(Object.entries(siteThemePreferences).map(([key, theme]) => [
-  key, { rootTheme: theme.rootTheme, mode: theme.mode, preset: theme.family.preset }
-]))
+const bootstrapThemePreferences = Object.fromEntries(
+  Object.entries(siteThemePreferences).map(([key, theme]) => [
+    key,
+    { rootTheme: theme.rootTheme, mode: theme.mode, preset: theme.family.preset }
+  ])
+)
 
 interface Props {
   article?: {
@@ -70,15 +73,15 @@ const site = defineSite({
 })
 
 const page = site.page({
-  ...(article ?
-{
-    article: {
-      authors: [article.author],
-      ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}),
-      publishedTime: article.publishedAt
-    }
-  } :
-{}),
+  ...(article
+    ? {
+        article: {
+          authors: [article.author],
+          ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}),
+          publishedTime: article.publishedAt
+        }
+      }
+    : {}),
   description,
   image: { alt: `${title} social preview`, height: 630, type: 'image/webp', url: socialImageUrl, width: 1200 },
   pathname: Astro.url.pathname,
@@ -95,12 +98,12 @@ const pageId = new URL(`${Astro.url.pathname}#webpage`, Astro.site)
 const creatorId = 'https://santi020k.com/#person'
 const getCanonicalItemUrl = (href: string): URL => new URL(href, Astro.site)
 
-const organization = organizationSchema({ id: organizationId.href, name: 'Lumen UI', url: siteUrl }, {
-  sameAs: [
-    'https://github.com/santi020k/lumen',
-    figmaCommunityFiles.library
-  ]
-})
+const organization = organizationSchema(
+  { id: organizationId.href, name: 'Lumen UI', url: siteUrl },
+  {
+    sameAs: ['https://github.com/santi020k/lumen', figmaCommunityFiles.library]
+  }
+)
 
 const website = webSiteSchema({
   id: websiteId.href,
@@ -129,38 +132,47 @@ const software = defineSchema({
   url: siteUrl.href
 })
 
-const pageStructuredData = article ?
-  articleSchema({
-    author: personSchema({ name: article.author }),
-    dateModified: article.updatedAt ?? article.publishedAt,
-    datePublished: article.publishedAt,
-    description,
-    id: pageId.href,
-    image: socialImageUrl,
-    isPartOf: defineSchema({ '@id': websiteId.href, '@type': 'WebSite' }),
-    name: title,
-    publisher: defineSchema({ '@id': organizationId.href, '@type': 'Organization' }),
-    type: 'TechArticle',
-    url: canonicalUrl
-  }, { mainEntityOfPage: canonicalUrl.href }) :
-  defineSchema({
-    '@id': pageId.href,
-    '@type': 'WebPage',
-    description,
-    isPartOf: defineSchema({ '@id': websiteId.href, '@type': 'WebSite' }),
-    inLanguage: 'en',
-    isAccessibleForFree: true,
-    primaryImageOfPage: defineSchema({ '@type': 'ImageObject', contentUrl: socialImageUrl, height: 630, width: 1200 }),
-    name: title,
-    ...(Astro.url.pathname.startsWith('/docs') ? { about: defineSchema({ '@id': softwareId.href, '@type': 'SoftwareSourceCode' }) } : {}),
-    url: canonicalUrl.href
-  })
+const pageStructuredData = article
+  ? articleSchema(
+      {
+        author: personSchema({ name: article.author }),
+        dateModified: article.updatedAt ?? article.publishedAt,
+        datePublished: article.publishedAt,
+        description,
+        id: pageId.href,
+        image: socialImageUrl,
+        isPartOf: defineSchema({ '@id': websiteId.href, '@type': 'WebSite' }),
+        name: title,
+        publisher: defineSchema({ '@id': organizationId.href, '@type': 'Organization' }),
+        type: 'TechArticle',
+        url: canonicalUrl
+      },
+      { mainEntityOfPage: canonicalUrl.href }
+    )
+  : defineSchema({
+      '@id': pageId.href,
+      '@type': 'WebPage',
+      description,
+      isPartOf: defineSchema({ '@id': websiteId.href, '@type': 'WebSite' }),
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      primaryImageOfPage: defineSchema({
+        '@type': 'ImageObject',
+        contentUrl: socialImageUrl,
+        height: 630,
+        width: 1200
+      }),
+      name: title,
+      ...(Astro.url.pathname.startsWith('/docs')
+        ? { about: defineSchema({ '@id': softwareId.href, '@type': 'SoftwareSourceCode' }) }
+        : {}),
+      url: canonicalUrl.href
+    })
 
-const breadcrumbStructuredData = breadcrumbs.length > 0 ?
-breadcrumbSchema(
-  breadcrumbs.map(item => ({ name: item.label, url: getCanonicalItemUrl(item.href) }))
-) :
-undefined
+const breadcrumbStructuredData =
+  breadcrumbs.length > 0
+    ? breadcrumbSchema(breadcrumbs.map(item => ({ name: item.label, url: getCanonicalItemUrl(item.href) })))
+    : undefined
 
 const structuredData = composeJsonLd(
   organization,

@@ -24,7 +24,8 @@ afterEach(() => {
 })
 
 test('lumen-motion-group staggers entering children from its attributes', async () => {
-  document.body.innerHTML = '<lumen-motion-group stagger="30" max-delay="60"><div data-ui-motion-key="one"></div></lumen-motion-group>'
+  document.body.innerHTML =
+    '<lumen-motion-group stagger="30" max-delay="60"><div data-ui-motion-key="one"></div></lumen-motion-group>'
 
   const group = document.querySelector('lumen-motion-group')
 

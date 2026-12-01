@@ -21,11 +21,10 @@ const config = {
   watchFolders: [workspaceRoot],
   resolver: {
     nodeModulesPaths: [path.join(projectRoot, 'node_modules')],
-    resolveRequest: (context, moduleName, platform) => (
-      moduleName === 'expo-status-bar' ?
-        { filePath: expoStatusBarShim, type: 'sourceFile' } :
-        resolveHarmonyRequest(context, moduleName, platform)
-    )
+    resolveRequest: (context, moduleName, platform) =>
+      moduleName === 'expo-status-bar'
+        ? { filePath: expoStatusBarShim, type: 'sourceFile' }
+        : resolveHarmonyRequest(context, moduleName, platform)
   }
 }
 

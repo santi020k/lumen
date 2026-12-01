@@ -50,9 +50,7 @@ const serializeTemplate = (template: LumenCharacterCountTemplate | undefined): s
   return JSON.stringify(template)
 }
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-character-count'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-character-count'], classProp, className)
 ---
 
 <p

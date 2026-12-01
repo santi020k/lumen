@@ -3,7 +3,9 @@ import {
   type LumenImageComparisonChangeDetail,
   normalizeLumenImageComparisonMode,
   normalizeLumenImageComparisonRatio,
-  normalizeLumenImageComparisonValue,  syncLumenImageComparisonMode } from '@santi020k/lumen-core'
+  normalizeLumenImageComparisonValue,
+  syncLumenImageComparisonMode
+} from '@santi020k/lumen-core'
 
 import {
   defineLumenElement,
@@ -14,7 +16,19 @@ import {
 
 export const lumenImageComparisonElementConfig = {
   baseClassName: 'ui-image-comparison',
-  observedAttributes: ['after-label', 'before-label', 'disabled', 'fit', 'label', 'lang', 'locale', 'mode', 'name', 'ratio', 'value'],
+  observedAttributes: [
+    'after-label',
+    'before-label',
+    'disabled',
+    'fit',
+    'label',
+    'lang',
+    'locale',
+    'mode',
+    'name',
+    'ratio',
+    'value'
+  ],
   tagName: 'lumen-image-comparison'
 } as const satisfies LumenElementConfig
 
@@ -72,36 +86,46 @@ export class LumenImageComparisonElement extends LumenElement {
 
     const { signal } = this.abortController
 
-    this.range.addEventListener('input', () => {
-      if (!this.range || this.range.disabled) return
+    this.range.addEventListener(
+      'input',
+      () => {
+        if (!this.range || this.range.disabled) return
 
-      this.reflectingInput = true
+        this.reflectingInput = true
 
-      try {
-        this.value = this.range.valueAsNumber
-      } finally {
-        this.reflectingInput = false
-      }
+        try {
+          this.value = this.range.valueAsNumber
+        } finally {
+          this.reflectingInput = false
+        }
 
-      this.dispatchEvent(new CustomEvent<LumenImageComparisonChangeDetail>('ui:image-comparison-change', {
-        bubbles: true,
-        detail: { value: this.value }
-      }))
-    }, { signal })
+        this.dispatchEvent(
+          new CustomEvent<LumenImageComparisonChangeDetail>('ui:image-comparison-change', {
+            bubbles: true,
+            detail: { value: this.value }
+          })
+        )
+      },
+      { signal }
+    )
 
-    this.ownerDocument.addEventListener('reset', event => {
-      const range = this.range
+    this.ownerDocument.addEventListener(
+      'reset',
+      event => {
+        const range = this.range
 
-      if (!range) return
+        if (!range) return
 
-      if (event.target !== range.form) return
+        if (event.target !== range.form) return
 
-      window.setTimeout(() => {
-        if (signal.aborted || event.defaultPrevented || !this.isConnected) return
+        window.setTimeout(() => {
+          if (signal.aborted || event.defaultPrevented || !this.isConnected) return
 
-        this.value = normalizeLumenImageComparisonValue(range.defaultValue)
-      })
-    }, { capture: true, signal })
+          this.value = normalizeLumenImageComparisonValue(range.defaultValue)
+        })
+      },
+      { capture: true, signal }
+    )
 
     this.update()
   }
@@ -201,7 +225,10 @@ export class LumenImageComparisonElement extends LumenElement {
 
     this.dataset.fit = this.getAttribute('fit') === 'contain' ? 'contain' : 'cover'
 
-    this.frame.style.setProperty('--ui-image-comparison-ratio', String(normalizeLumenImageComparisonRatio(this.getAttribute('ratio'))))
+    this.frame.style.setProperty(
+      '--ui-image-comparison-ratio',
+      String(normalizeLumenImageComparisonRatio(this.getAttribute('ratio')))
+    )
 
     this.frame.style.setProperty('--ui-image-comparison-position', `${this.value}%`)
 

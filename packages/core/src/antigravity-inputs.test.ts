@@ -11,7 +11,11 @@ test.each(['constructor', 'toString', '__proto__'])('rejects inherited icon name
 
 test('keeps tag-free HTML prose without syntax colors', () => {
   expect(tokenizeLumenCode('Hello World', 'html').every(token => token.kind === undefined)).toBe(true)
-  expect(tokenizeLumenCode('Hello World', 'html').map(token => token.value).join('')).toBe('Hello World')
+  expect(
+    tokenizeLumenCode('Hello World', 'html')
+      .map(token => token.value)
+      .join('')
+  ).toBe('Hello World')
 })
 
 test('preserves markup attribute classification after > inside quoted attribute values', () => {
@@ -32,11 +36,31 @@ test('tokenizes adversarial long YAML, Markdown, and Markup inputs in linear tim
   const markdownLinks = '[a](b'.repeat(25_000)
   const markupAttributes = `<div ${'a '.repeat(25_000)}>`
 
-  expect(tokenizeLumenCode(yamlSource, 'yaml').map(token => token.value).join('')).toBe(yamlSource)
-  expect(tokenizeLumenCode(escapedQuotes, 'yaml').map(token => token.value).join('')).toBe(escapedQuotes)
-  expect(tokenizeLumenCode(escapedQuotes, 'html').map(token => token.value).join('')).toBe(escapedQuotes)
-  expect(tokenizeLumenCode(markdownBrackets, 'markdown').map(token => token.value).join('')).toBe(markdownBrackets)
-  expect(tokenizeLumenCode(markdownLinks, 'markdown').map(token => token.value).join('')).toBe(markdownLinks)
+  expect(
+    tokenizeLumenCode(yamlSource, 'yaml')
+      .map(token => token.value)
+      .join('')
+  ).toBe(yamlSource)
+  expect(
+    tokenizeLumenCode(escapedQuotes, 'yaml')
+      .map(token => token.value)
+      .join('')
+  ).toBe(escapedQuotes)
+  expect(
+    tokenizeLumenCode(escapedQuotes, 'html')
+      .map(token => token.value)
+      .join('')
+  ).toBe(escapedQuotes)
+  expect(
+    tokenizeLumenCode(markdownBrackets, 'markdown')
+      .map(token => token.value)
+      .join('')
+  ).toBe(markdownBrackets)
+  expect(
+    tokenizeLumenCode(markdownLinks, 'markdown')
+      .map(token => token.value)
+      .join('')
+  ).toBe(markdownLinks)
   expect(tokenizeLumenCode(markupAttributes, 'html').at(-1)?.kind).toBe('symbol')
   expect(performance.now() - start).toBeLessThan(1_000)
 })
@@ -85,17 +109,21 @@ test('parses exact theme custom properties linearly across Unicode, escaped, and
   })
   expect(performance.now() - start).toBeLessThan(500)
 
-  expect(parseThemeCss([
-    ':root {',
-    '  --custom--brand: 0 100% 50%;',
-    '  --café--brand: 0 100% 50%;',
-    '  --foo\\--brand: 0 100% 50%;',
-    '  --\\62 rand: 0 100% 50%;',
-    '  ---brand: 0 100% 50%;',
-    '  --brand: 221 83% 53%;',
-    '  --brand: 120 50% 40%;',
-    '}'
-  ].join('\n'))).toEqual({
+  expect(
+    parseThemeCss(
+      [
+        ':root {',
+        '  --custom--brand: 0 100% 50%;',
+        '  --café--brand: 0 100% 50%;',
+        '  --foo\\--brand: 0 100% 50%;',
+        '  --\\62 rand: 0 100% 50%;',
+        '  ---brand: 0 100% 50%;',
+        '  --brand: 221 83% 53%;',
+        '  --brand: 120 50% 40%;',
+        '}'
+      ].join('\n')
+    )
+  ).toEqual({
     brand: '221 83% 53%'
   })
 
@@ -128,9 +156,7 @@ test('tokenizes closed and adversarial unclosed block comments linearly', () => 
     }
   }
 
-  expect(tokenizeLumenCode('--[[ a ]]', 'lua')).toEqual([
-    { kind: 'comment', start: 0, value: '--[[ a ]]' }
-  ])
+  expect(tokenizeLumenCode('--[[ a ]]', 'lua')).toEqual([{ kind: 'comment', start: 0, value: '--[[ a ]]' }])
 
   const start = performance.now()
   const unclosedBlock = '/* '.repeat(25_000)
@@ -195,14 +221,18 @@ test('keeps Markdown line-start matchers within a single line in linear time', (
 })
 
 test('ignores commented or quoted CSS theme declarations and preserves quoted semicolons', () => {
-  expect(parseThemeCss([
-    ':root {',
-    '  /* --brand: 0 100% 50%; */',
-    '  --ui-font: "A;B", sans-serif;',
-    '  content: "--brand: 0 100% 50%;";',
-    '  --brand: 221 83% 53%;',
-    '}'
-  ].join('\n'))).toEqual({
+  expect(
+    parseThemeCss(
+      [
+        ':root {',
+        '  /* --brand: 0 100% 50%; */',
+        '  --ui-font: "A;B", sans-serif;',
+        '  content: "--brand: 0 100% 50%;";',
+        '  --brand: 221 83% 53%;',
+        '}'
+      ].join('\n')
+    )
+  ).toEqual({
     brand: '221 83% 53%',
     'ui-font': '"A;B", sans-serif'
   })

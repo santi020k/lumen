@@ -32,18 +32,18 @@ focus treatment does not replace public Link or ButtonLink geometry.
 
 ## Foundational variables
 
-| Component | Stable custom properties |
-| --- | --- |
-| Button | `--ui-button-font-size`, `--ui-button-font-weight`, `--ui-button-gap`, `--ui-button-min-height`, `--ui-button-padding`, `--ui-button-radius` |
-| Card | `--ui-card-gap`, `--ui-card-padding`, `--ui-card-section-gap` |
-| CodeTabs | `--ui-code-tabs-list-padding`, `--ui-code-tabs-tab-padding` |
-| ContextNavigation | `--ui-context-navigation-gap`, `--ui-context-navigation-min-height`, `--ui-context-navigation-padding` |
-| Link | `--ui-link-font-weight`, `--ui-link-underline-offset` |
-| NavigationMenu | `--ui-navigation-menu-gap`, `--ui-navigation-menu-item-padding` |
-| Sidebar | `--ui-sidebar-gap`, `--ui-sidebar-padding`, `--ui-sidebar-width` |
-| Stat | `--ui-stat-gap`, `--ui-stat-padding` |
-| Table | `--ui-table-cell-padding` |
-| ThemeToggle | `--ui-theme-toggle-size`, `--ui-theme-toggle-icon-size` |
+| Component         | Stable custom properties                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button            | `--ui-button-font-size`, `--ui-button-font-weight`, `--ui-button-gap`, `--ui-button-min-height`, `--ui-button-padding`, `--ui-button-radius` |
+| Card              | `--ui-card-gap`, `--ui-card-padding`, `--ui-card-section-gap`                                                                                |
+| CodeTabs          | `--ui-code-tabs-list-padding`, `--ui-code-tabs-tab-padding`                                                                                  |
+| ContextNavigation | `--ui-context-navigation-gap`, `--ui-context-navigation-min-height`, `--ui-context-navigation-padding`                                       |
+| Link              | `--ui-link-font-weight`, `--ui-link-underline-offset`                                                                                        |
+| NavigationMenu    | `--ui-navigation-menu-gap`, `--ui-navigation-menu-item-padding`                                                                              |
+| Sidebar           | `--ui-sidebar-gap`, `--ui-sidebar-padding`, `--ui-sidebar-width`                                                                             |
+| Stat              | `--ui-stat-gap`, `--ui-stat-padding`                                                                                                         |
+| Table             | `--ui-table-cell-padding`                                                                                                                    |
+| ThemeToggle       | `--ui-theme-toggle-size`, `--ui-theme-toggle-icon-size`                                                                                      |
 
 `CopyButton` exposes stable `copy-idle`, `copy-copied`, and `copy-error` parts
 for visible state presentation. `Code` also exposes its documented color variables, including `--ui-code-bg`, `--ui-code-border`,

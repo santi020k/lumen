@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenPageNav } from './page-nav.js'
 
@@ -29,7 +29,7 @@ afterEach(() => {
 })
 
 describe('lumen-page-nav', () => {
-  test('is a named navigation landmark with prev and next links in reading order', () => {
+  it('is a named navigation landmark with prev and next links in reading order', () => {
     const element = mount(both)
     const links = element.querySelectorAll('a')
 
@@ -45,8 +45,13 @@ describe('lumen-page-nav', () => {
     expect(links[1]?.textContent).toBe('NextTheming')
   })
 
-  test('renders either side alone and omits unsafe or untitled sides', () => {
-    const element = mount({ 'next-href': '/b', 'next-title': 'B', 'previous-href': 'javascript:alert(1)', 'previous-title': 'A' })
+  it('renders either side alone and omits unsafe or untitled sides', () => {
+    const element = mount({
+      'next-href': '/b',
+      'next-title': 'B',
+      'previous-href': 'javascript:alert(1)',
+      'previous-title': 'A'
+    })
 
     expect(element.querySelector('[rel="prev"]')).toBeNull()
     expect(element.querySelector('[rel="next"]')).not.toBeNull()
@@ -56,8 +61,14 @@ describe('lumen-page-nav', () => {
     expect(element.querySelector('a')).toBeNull()
   })
 
-  test('localizes labels, renders position text, and updates on attribute change', () => {
-    const element = mount({ ...both, label: 'Chapters', 'next-label': 'Siguiente', position: 'Parte 2 de 5', 'previous-label': 'Anterior' })
+  it('localizes labels, renders position text, and updates on attribute change', () => {
+    const element = mount({
+      ...both,
+      label: 'Chapters',
+      'next-label': 'Siguiente',
+      position: 'Parte 2 de 5',
+      'previous-label': 'Anterior'
+    })
 
     expect(element.getAttribute('aria-label')).toBe('Chapters')
     expect(element.querySelector('.ui-page-nav__position')?.textContent).toBe('Parte 2 de 5')
@@ -72,7 +83,7 @@ describe('lumen-page-nav', () => {
     expect(element.querySelector('.ui-page-nav__position')).toBeNull()
   })
 
-  test('keeps an author aria-label', () => {
+  it('keeps an author aria-label', () => {
     const element = document.createElement('lumen-page-nav')
 
     element.setAttribute('aria-label', 'Guide chapters')
@@ -84,7 +95,7 @@ describe('lumen-page-nav', () => {
     expect(element.getAttribute('aria-label')).toBe('Guide chapters')
   })
 
-  test('hides decorative arrows from assistive technology', () => {
+  it('hides decorative arrows from assistive technology', () => {
     const element = mount(both)
 
     for (const icon of element.querySelectorAll('svg')) {

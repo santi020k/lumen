@@ -1,14 +1,30 @@
-export interface LumenTourStep { id: string, targetId: string, title: string, content: string, disabled?: boolean }
-export interface LumenTourRect { x: number, y: number, width: number, height: number }
-export interface LumenTourLayout { highlight: LumenTourRect | null, panel: LumenTourRect }
+export interface LumenTourStep {
+  id: string
+  targetId: string
+  title: string
+  content: string
+  disabled?: boolean
+}
+export interface LumenTourRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+export interface LumenTourLayout {
+  highlight: LumenTourRect | null
+  panel: LumenTourRect
+}
 
 const isTourStep = (input: unknown): input is LumenTourStep => {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) return false
 
   const strings = ['id', 'targetId', 'title', 'content'] as const
 
-  return strings.every(key => key in input && typeof Reflect.get(input, key) === 'string') &&
+  return (
+    strings.every(key => key in input && typeof Reflect.get(input, key) === 'string') &&
     (!('disabled' in input) || input.disabled === undefined || typeof input.disabled === 'boolean')
+  )
 }
 
 export const isLumenTourStepsValid = (steps: readonly LumenTourStep[]): boolean => {
@@ -30,7 +46,11 @@ export const resolveLumenTourStep = (steps: readonly LumenTourStep[], index: num
 
   return steps[index] ?? null
 }
-export const moveLumenTourStep = (steps: readonly LumenTourStep[], index: number, direction: 'next' | 'previous'): number | null => {
+export const moveLumenTourStep = (
+  steps: readonly LumenTourStep[],
+  index: number,
+  direction: 'next' | 'previous'
+): number | null => {
   const current = resolveLumenTourStep(steps, index)
 
   if (!current || current.disabled) return null
@@ -64,7 +84,8 @@ const clipTourAnchor = (anchor: LumenTourRect | null, width: number, height: num
 }
 
 export const resolveLumenTourLayout = (
-  anchor: LumenTourRect | null, viewport: LumenTourRect
+  anchor: LumenTourRect | null,
+  viewport: LumenTourRect
 ): LumenTourLayout | null => {
   if (!validRect(viewport) || viewport.width < 48 || viewport.height < 48) return null
 
@@ -84,15 +105,25 @@ export const resolveLumenTourLayout = (
       const h = Math.min(panelHeight, available)
       const y = below >= h ? highlight.y + highlight.height + 8 : highlight.y - 8 - h
 
-      return { highlight,
+      return {
+        highlight,
         panel: {
-          x: Math.min(Math.max(margin, highlight.x), width - margin - panelWidth), y, width: panelWidth, height: h
-        } }
+          x: Math.min(Math.max(margin, highlight.x), width - margin - panelWidth),
+          y,
+          width: panelWidth,
+          height: h
+        }
+      }
     }
   }
 
-  return { highlight: null,
+  return {
+    highlight: null,
     panel: {
-      x: (width - panelWidth) / 2, y: (height - panelHeight) / 2, width: panelWidth, height: panelHeight
-    } }
+      x: (width - panelWidth) / 2,
+      y: (height - panelHeight) / 2,
+      width: panelWidth,
+      height: panelHeight
+    }
+  }
 }

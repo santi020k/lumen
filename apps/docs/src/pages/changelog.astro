@@ -14,9 +14,9 @@ const releases = parseChangelog(changelogSource)
 const latestRelease = releases[0]
 
 const entryCount = releases.reduce(
-  (total, release) => total + release.sections.reduce(
-    (sectionTotal, section) => sectionTotal + section.entries.length, 0
-  ), 0
+  (total, release) =>
+    total + release.sections.reduce((sectionTotal, section) => sectionTotal + section.entries.length, 0),
+  0
 )
 
 const latestEntryCount = latestRelease?.sections.reduce((total, section) => total + section.entries.length, 0) ?? 0

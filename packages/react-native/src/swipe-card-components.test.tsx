@@ -5,7 +5,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { LumenSwipeCard, type LumenSwipeCardProps } from './swipe-card-components.js'
 
-interface Gesture { dx: number, dy: number, vx: number }
+interface Gesture {
+  dx: number
+  dy: number
+  vx: number
+}
 
 interface ResponderConfig {
   onMoveShouldSetPanResponder: (event: null, gesture: Gesture) => boolean
@@ -26,17 +30,19 @@ interface NativeState {
   values: number[]
 }
 
-const native = vi.hoisted((): NativeState => ({
-  announcements: [] as string[],
-  responderCreates: 0,
-  reduceMotion: false,
-  reduceMotionListener: undefined as ((value: boolean) => void) | undefined,
-  responder: undefined,
-  rtl: false,
-  springs: [] as number[],
-  timings: [] as number[],
-  values: [] as number[]
-}))
+const native = vi.hoisted(
+  (): NativeState => ({
+    announcements: [] as string[],
+    responderCreates: 0,
+    reduceMotion: false,
+    reduceMotionListener: undefined as ((value: boolean) => void) | undefined,
+    responder: undefined,
+    rtl: false,
+    springs: [] as number[],
+    timings: [] as number[],
+    values: [] as number[]
+  })
+)
 
 vi.mock('react-native', () => {
   class Value {
@@ -70,12 +76,16 @@ vi.mock('react-native', () => {
       isReduceMotionEnabled: () => Promise.resolve(native.reduceMotion)
     },
     Animated: {
-      spring: (_value: Value, config: { toValue: number }) => ({ start: () => {
-        native.springs.push(config.toValue)
-      } }),
-      timing: (_value: Value, config: { toValue: number }) => ({ start: () => {
-        native.timings.push(config.toValue)
-      } }),
+      spring: (_value: Value, config: { toValue: number }) => ({
+        start: () => {
+          native.springs.push(config.toValue)
+        }
+      }),
+      timing: (_value: Value, config: { toValue: number }) => ({
+        start: () => {
+          native.timings.push(config.toValue)
+        }
+      }),
       Value,
       View: (props: Record<string, unknown>): ReactElement => createElement('AnimatedView', props)
     },
@@ -104,7 +114,15 @@ vi.mock('./primitives.js', () => ({
 
 vi.mock('./theme-context.js', () => ({
   useLumenTheme: () => ({
-    colors: { brand: '#0e6077', danger: '#bf2a22', inkMuted: '#546163', line: '#c9c4bb', success: '#1a704b', surface: '#fff', warning: '#ad640b' },
+    colors: {
+      brand: '#0e6077',
+      danger: '#bf2a22',
+      inkMuted: '#546163',
+      line: '#c9c4bb',
+      success: '#1a704b',
+      surface: '#fff',
+      warning: '#ad640b'
+    },
     durations: { slow: 300 },
     radii: { md: 10, xl: 16 },
     spacing: { lg: 16, md: 12, sm: 8, xs: 4 }
@@ -137,7 +155,7 @@ afterEach(() => {
 
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
 
-type Rendered = Promise<{ root: Root, swipe: ReturnType<typeof vi.fn> }>
+type Rendered = Promise<{ root: Root; swipe: ReturnType<typeof vi.fn> }>
 
 const render = async (props: Partial<LumenSwipeCardProps> = {}): Rendered => {
   const root = createRoot()
@@ -175,7 +193,9 @@ const render = async (props: Partial<LumenSwipeCardProps> = {}): Rendered => {
 }
 
 const cardOf = (root: Root): TestInstance => {
-  const card = root.container.queryAll(instance => instance.type === 'AnimatedView' && read(instance, 'testID') === 'swipe-card')[0]
+  const card = root.container.queryAll(
+    instance => instance.type === 'AnimatedView' && read(instance, 'testID') === 'swipe-card'
+  )[0]
 
   if (!card) throw new Error('Missing card')
 
@@ -183,7 +203,9 @@ const cardOf = (root: Root): TestInstance => {
 }
 
 const button = (root: Root, direction: 'end' | 'start'): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Button' && read(instance, 'testID') === `swipe-${direction}`)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Button' && read(instance, 'testID') === `swipe-${direction}`
+  )[0]
 
   if (!match) throw new Error(`Missing ${direction} button`)
 
@@ -322,12 +344,7 @@ test('creates the pan responder once and reads the latest width and props from i
 
   await act(async () => {
     root.render(
-      <LumenSwipeCard
-        endAction={{ label: 'Keep' }}
-        onSwipe={keep}
-        startAction={{ label: 'Skip' }}
-        testID="swipe"
-      >
+      <LumenSwipeCard endAction={{ label: 'Keep' }} onSwipe={keep} startAction={{ label: 'Skip' }} testID="swipe">
         {createElement('Text', null, 'Card')}
       </LumenSwipeCard>
     )

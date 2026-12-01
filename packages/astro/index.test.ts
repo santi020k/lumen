@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 
 import { lumenComponentNames } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { normalizeAstroActionErrors } from './forms.js'
 
@@ -24,19 +24,21 @@ const runtimeSource = (async (): Promise<string> => {
   return (await Promise.all(files.map(file => readFile(file, 'utf8')))).join('\n')
 })()
 const readRuntimeSource = (): Promise<string> => runtimeSource
+// Biome wraps and indents the stylesheet, so CSS assertions compare whitespace-collapsed text.
+const collapseWhitespace = (text: string): string => text.replaceAll(/\s+/gu, ' ')
 
 describe('@santi020k/lumen-astro package surface', () => {
-  test('ships one Astro component file per shared component name', async () => {
+  it('ships one Astro component file per shared component name', async () => {
     await expect(
       Promise.all(
-        lumenComponentNames.map(componentName => readFile(
-          new URL(`./components/${componentName}.astro`, packageRoot), 'utf8'
-        ))
+        lumenComponentNames.map(componentName =>
+          readFile(new URL(`./components/${componentName}.astro`, packageRoot), 'utf8')
+        )
       )
     ).resolves.toHaveLength(lumenComponentNames.length)
   })
 
-  test('renders Breadcrumb items through the shared resolver while keeping the slot API', async () => {
+  it('renders Breadcrumb items through the shared resolver while keeping the slot API', async () => {
     const component = await readFile(new URL('./components/Breadcrumb.astro', packageRoot), 'utf8')
 
     expect(component).toContain('resolveLumenBreadcrumbItems(items)')
@@ -44,69 +46,86 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('{!item.current && item.href && <a href={item.href}>{item.label}</a>}')
     expect(component).toContain('{!resolvedItems && <slot />}')
     expect(component).toContain('{resolvedItems && resolvedItems.length > 0 && (')
-    expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
+    expect(component).toContain("'aria-label': ariaLabel = 'Breadcrumb'")
   })
 
-  test('resets generic table rules inside the calendar grid before its state styles', async () => {
+  it('resets generic table rules inside the calendar grid before its state styles', async () => {
     const styles = await readFile(sharedStylesUrl, 'utf8')
     const reset = styles.indexOf('.ui-calendar__grid :is(thead, tbody, tr, th, td) {')
 
     expect(reset).toBeGreaterThan(-1)
-    expect(styles.indexOf('.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {')).toBeGreaterThan(reset)
+    expect(styles.indexOf('.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {')).toBeGreaterThan(
+      reset
+    )
     expect(styles.indexOf('.ui-calendar td[aria-selected="true"] {')).toBeGreaterThan(reset)
     expect(styles.slice(reset, styles.indexOf('}', reset))).toContain('text-align: center;')
   })
 
-  test('colors Stat value and icon parts through AA-checked tone properties', async () => {
+  it('colors Stat value and icon parts through AA-checked tone properties', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Stat.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(component).toContain('tone = \'default\'')
+    expect(component).toContain("tone = 'default'")
     expect(component).toContain('getLumenStatToneClassName(tone)')
     expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--ink)));')
     expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--brand)));')
 
     for (const tone of ['success', 'warning', 'danger']) {
-      expect(styles).toContain(`.ui-stat--tone-${tone} { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--${tone})) 55%, hsl(var(--ink))); }`)
+      expect(collapseWhitespace(styles)).toContain(
+        `.ui-stat--tone-${tone} { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--${tone})) 55%, hsl(var(--ink))); }`
+      )
     }
   })
 
-  test('exposes ScrollProgress tones and a public bar color property', async () => {
+  it('exposes ScrollProgress tones and a public bar color property', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(component).toContain('tone = \'brand\'')
+    expect(component).toContain("tone = 'brand'")
     expect(component).toContain('getLumenScrollProgressToneClassName(tone)')
     expect(styles).toContain('background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));')
 
     for (const tone of ['accent', 'success', 'warning', 'danger', 'ink']) {
-      expect(styles).toContain(`.ui-scroll-progress--${tone} { --ui-scroll-progress-color: hsl(var(--${tone})); }`)
+      expect(collapseWhitespace(styles)).toContain(
+        `.ui-scroll-progress--${tone} { --ui-scroll-progress-color: hsl(var(--${tone})); }`
+      )
     }
   })
 
-  test('ships an accessible ErrorState recovery surface', async () => {
+  it('ships an accessible ErrorState recovery surface', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ErrorState.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
     expect(component).toContain('data-ui-error-state')
-    expect(component).toContain('announce === \'assertive\'')
+    expect(component).toContain("announce === 'assertive'")
     expect(component).toContain('slot name="actions"')
-    expect(component).toContain('referenceLabel = \'Reference\'')
+    expect(component).toContain("referenceLabel = 'Reference'")
     expect(styles).toContain('.ui-error-state--offline')
     expect(styles).toContain('.ui-error-state--page')
     expect(styles).toContain('[data-slot="error-state-actions"]')
   })
 
-  test('mirrors the select chevron from inherited direction attributes', async () => {
+  it('mirrors the select chevron from inherited direction attributes', async () => {
     const styles = await readFile(sharedStylesUrl, 'utf8')
     const readBlock = (selector: string): string => {
-      const start = styles.indexOf(`\n${selector} {`)
+      // Rules inside @layer are indented, so match the selector line by its trimmed text.
+      let start = -1
+      let offset = 0
+
+      for (const line of styles.split('\n')) {
+        if (line.trim() === `${selector} {`) {
+          start = offset
+          break
+        }
+
+        offset += line.length + 1
+      }
 
       expect(start).toBeGreaterThanOrEqual(0)
 
@@ -117,10 +136,10 @@ describe('@santi020k/lumen-astro package surface', () => {
 
       return declaration.slice(0, declaration.indexOf(';')).trim()
     }
-    const readInsets = (positions: string): string[] => positions.split(/,\s*(?![^(]*\))/u).map(value => value
-      .replace('calc(100% - ', '')
-      .replace(') 50%', '')
-      .replace(' 50%', ''))
+    const readInsets = (positions: string): string[] =>
+      positions
+        .split(/,\s*(?![^(]*\))/u)
+        .map(value => value.replace('calc(100% - ', '').replace(') 50%', '').replace(' 50%', ''))
     const selectPosition = readValue(readBlock('.ui-select'), 'background-position')
     const fallback = 'var(--_ui-select-chevron, '
     const ltrDefault = selectPosition.slice(fallback.length, -1)
@@ -137,7 +156,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).not.toContain('.ui-select:dir(')
   })
 
-  test('documents every component export from the package index', async () => {
+  it('documents every component export from the package index', async () => {
     const index = await readFile(new URL('./index.ts', packageRoot), 'utf8')
 
     for (const componentName of lumenComponentNames) {
@@ -146,7 +165,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     }
   })
 
-  test('exports discoverable dropdown menu compound parts', async () => {
+  it('exports discoverable dropdown menu compound parts', async () => {
     const [content, index, item, runtime, separator, trigger, styles] = await Promise.all([
       readFile(new URL('./components/DropdownMenuContent.astro', packageRoot), 'utf8'),
       readFile(new URL('./index.ts', packageRoot), 'utf8'),
@@ -157,34 +176,22 @@ describe('@santi020k/lumen-astro package surface', () => {
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    for (const name of [
-      'DropdownMenuContent',
-      'DropdownMenuItem',
-      'DropdownMenuSeparator',
-      'DropdownMenuTrigger'
-    ]) expect(index).toContain(`export { default as ${name} }`)
+    for (const name of ['DropdownMenuContent', 'DropdownMenuItem', 'DropdownMenuSeparator', 'DropdownMenuTrigger'])
+      expect(index).toContain(`export { default as ${name} }`)
 
     expect(trigger).toContain('data-ui-trigger')
-    expect(content).toContain('role = \'menu\'')
+    expect(content).toContain("role = 'menu'")
     expect(item).toContain('role="menuitem"')
     expect(item).toContain('aria-disabled')
     expect(separator).toContain('role="separator"')
-    expect(runtime).toContain('root.hasAttribute(\'data-ui-dropdown-menu\')')
+    expect(runtime).toContain("root.hasAttribute('data-ui-dropdown-menu')")
     expect(runtime).toContain('event.target instanceof Element')
     expect(styles).toContain('.ui-menu__item-status')
     expect(styles).toContain('.ui-menu__separator')
   })
 
-  test('exports discoverable popover, tabs, and tooltip compound parts', async () => {
-    const [
-      index,
-      popoverPanel,
-      popoverTrigger,
-      tabsList,
-      tabsPanel,
-      tabsTrigger,
-      tooltipContent
-    ] = await Promise.all([
+  it('exports discoverable popover, tabs, and tooltip compound parts', async () => {
+    const [index, popoverPanel, popoverTrigger, tabsList, tabsPanel, tabsTrigger, tooltipContent] = await Promise.all([
       readFile(new URL('./index.ts', packageRoot), 'utf8'),
       readFile(new URL('./components/PopoverPanel.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/PopoverTrigger.astro', packageRoot), 'utf8'),
@@ -194,20 +201,14 @@ describe('@santi020k/lumen-astro package surface', () => {
       readFile(new URL('./components/TooltipContent.astro', packageRoot), 'utf8')
     ])
 
-    for (const name of [
-      'PopoverPanel',
-      'PopoverTrigger',
-      'TabsList',
-      'TabsPanel',
-      'TabsTrigger',
-      'TooltipContent'
-    ]) expect(index).toContain(`export { default as ${name} }`)
+    for (const name of ['PopoverPanel', 'PopoverTrigger', 'TabsList', 'TabsPanel', 'TabsTrigger', 'TooltipContent'])
+      expect(index).toContain(`export { default as ${name} }`)
 
     expect(index).toContain('LumenTabsChangeDetail')
     expect(index).toContain('LumenTabsChangeEvent')
 
     expect(popoverTrigger).toContain('data-ui-trigger')
-    expect(popoverPanel).toContain('[\'ui-popover__panel\']')
+    expect(popoverPanel).toContain("['ui-popover__panel']")
     expect(tabsList).toContain('role="tablist"')
     expect(tabsTrigger).toContain('role="tab"')
     expect(tabsTrigger).toContain('data-value={value}')
@@ -216,53 +217,39 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(tooltipContent).toContain('role="tooltip"')
   })
 
-  test('uses the public runtime and CSS files referenced by package exports', async () => {
-    const packageJson = JSON.parse(
-      await readFile(new URL('./package.json', packageRoot), 'utf8')
-    ) as {
+  it('uses the public runtime and CSS files referenced by package exports', async () => {
+    const packageJson = JSON.parse(await readFile(new URL('./package.json', packageRoot), 'utf8')) as {
       exports: Record<string, string | { import?: string }>
     }
 
-    expect(packageJson.exports['./runtime']).toBe(
-      './runtime/UIPrimitives.astro'
-    )
+    expect(packageJson.exports['./runtime']).toBe('./runtime/UIPrimitives.astro')
     expect(packageJson.exports['./styles.css']).toBe('./styles/lumen.css')
 
-    await expect(
-      readRuntimeSource()
-    ).resolves.toContain('<script>')
-    await expect(
-      readFile(new URL('./styles/lumen.css', packageRoot), 'utf8')
-    ).resolves.toContain('@import "@santi020k/lumen-core/styles.css"')
-    await expect(readFile(sharedStylesUrl, 'utf8')).resolves.toContain(
-      '.ui-button'
+    await expect(readRuntimeSource()).resolves.toContain('<script>')
+    await expect(readFile(new URL('./styles/lumen.css', packageRoot), 'utf8')).resolves.toContain(
+      '@import "@santi020k/lumen-core/styles.css"'
     )
+    await expect(readFile(sharedStylesUrl, 'utf8')).resolves.toContain('.ui-button')
   })
 
-  test('bases scatter empty state on projected geometry', async () => {
-    const scatter = await readFile(
-      new URL('./components/ScatterChart.astro', packageRoot), 'utf8'
-    )
+  it('bases scatter empty state on projected geometry', async () => {
+    const scatter = await readFile(new URL('./components/ScatterChart.astro', packageRoot), 'utf8')
 
     expect(scatter).toContain('const hasData = geometry.points.length > 0')
-    expect(scatter).toContain(
-      'formatLumenChartSummary(projectedSeries, formatY, resolvedLabels)'
-    )
+    expect(scatter).toContain('formatLumenChartSummary(projectedSeries, formatY, resolvedLabels)')
     expect(scatter).toContain('data: geometry.points.filter(point => point.seriesId === item.id)')
     expect(scatter).toContain('filter(item => item.data.length > 0)')
     expect(scatter).not.toContain('hasLumenChartData')
   })
 
-  test('bases range summaries on available chart geometry', async () => {
-    const range = await readFile(
-      new URL('./components/RangeChart.astro', packageRoot), 'utf8'
-    )
+  it('bases range summaries on available chart geometry', async () => {
+    const range = await readFile(new URL('./components/RangeChart.astro', packageRoot), 'utf8')
 
     expect(range).toContain('resolvedLabels.formatRangeSummary(geometry.points.length)')
     expect(range).not.toContain('data.filter(item => item.low !== null')
   })
 
-  test('keeps chart disclosures within finite rendered value domains', async () => {
+  it('keeps chart disclosures within finite rendered value domains', async () => {
     const [bars, combo, line, scatter] = await Promise.all([
       readFile(new URL('./components/BarChart.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/ComboChart.astro', packageRoot), 'utf8'),
@@ -270,22 +257,16 @@ describe('@santi020k/lumen-astro package surface', () => {
       readFile(new URL('./components/ScatterChart.astro', packageRoot), 'utf8')
     ])
 
-    expect(bars).toContain(
-      'value === null || !Number.isFinite(value) ? resolvedLabels.notAvailable'
-    )
+    expect(bars).toContain('value === null || !Number.isFinite(value) ? resolvedLabels.notAvailable')
 
     for (const chart of [combo, line]) {
-      expect(chart).toContain(
-        'datum?.y === undefined || datum.y === null || !Number.isFinite(datum.y)'
-      )
+      expect(chart).toContain('datum?.y === undefined || datum.y === null || !Number.isFinite(datum.y)')
     }
 
-    expect(scatter).toContain(
-      'point.size === undefined || point.size === null || !Number.isFinite(point.size)'
-    )
+    expect(scatter).toContain('point.size === undefined || point.size === null || !Number.isFinite(point.size)')
   })
 
-  test('aligns pie summaries and phone defaults with rendered options', async () => {
+  it('aligns pie summaries and phone defaults with rendered options', async () => {
     const [phoneController, phoneInput, pie, runtime] = await Promise.all([
       readFile(new URL('./runtime/controllers/phone-input.ts', packageRoot), 'utf8'),
       readFile(new URL('./components/PhoneInput.astro', packageRoot), 'utf8'),
@@ -295,56 +276,48 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(pie).toContain('data: series.data.filter(datum => datum.y !== null')
     expect(pie).toContain('formatLumenChartSummary([renderedSeries]')
-    expect(phoneInput).toContain(')) ?? metadataCountries[0] ?? getLumenPhoneCountry')
+    expect(phoneInput).toMatch(/\) \?\?\s+metadataCountries\[0\] \?\?\s+getLumenPhoneCountry/u)
     expect(phoneInput).toContain('const detectedCountryIsAllowed = metadataCountries.some')
     expect(phoneInput).toContain('if (detectedCountryIsAllowed) return detectedValue')
-    expect(phoneController).toContain(
-      'const detectedCountryIsAllowed = Array.from(countrySelect.options)'
-    )
-    expect(phoneController).toContain('detectedCountryIsAllowed ?')
-    expect(phoneController).toContain(
-      'detectedPhoneNumber.nationalNumber.startsWith(\'+\') ?'
-    )
+    expect(phoneController).toContain('const detectedCountryIsAllowed = Array.from(countrySelect.options)')
+    expect(phoneController).toMatch(/detectedCountryIsAllowed\s+\?/u)
+    expect(phoneController).toMatch(/detectedPhoneNumber\.nationalNumber\.startsWith\('\+'\)\s+\?/u)
     expect(phoneController).toContain('detectedPhoneNumber.nationalNumber.slice(1)')
-    expect(runtime).toContain('import(\'./controllers/phone-input.js\')')
+    expect(runtime).toContain("import('./controllers/phone-input.js')")
     expect(runtime).not.toContain('resolveLumenPhoneNumber')
   })
 
-  test('loads dialog behavior only when an overlay contract is present', async () => {
+  it('loads dialog behavior only when an overlay contract is present', async () => {
     const [dialogController, runtime] = await Promise.all([
       readFile(new URL('./runtime/controllers/dialogs.ts', packageRoot), 'utf8'),
       readRuntimeSource()
     ])
 
-    expect(runtime).toContain('import(\'./controllers/dialogs.js\')')
+    expect(runtime).toContain("import('./controllers/dialogs.js')")
     expect(runtime).not.toContain('const initDialogs =')
-    expect(dialogController).toContain(
-      'export const initDialogControllers = (scope: ParentNode): void =>'
-    )
+    expect(dialogController).toContain('export const initDialogControllers = (scope: ParentNode): void =>')
     expect(dialogController).toContain('dialog.showModal()')
     expect(dialogController).toContain('trigger.focus({ preventScroll: true })')
-    expect(dialogController).toContain('dialog.hasAttribute(\'data-ui-alert-dialog\')')
+    expect(dialogController).toContain("dialog.hasAttribute('data-ui-alert-dialog')")
   })
 
-  test('loads document navigation only when its selectors are present', async () => {
+  it('loads document navigation only when its selectors are present', async () => {
     const [documentNavigationController, runtime] = await Promise.all([
-      readFile(
-        new URL('./runtime/controllers/document-navigation.ts', packageRoot), 'utf8'
-      ),
+      readFile(new URL('./runtime/controllers/document-navigation.ts', packageRoot), 'utf8'),
       readRuntimeSource()
     ])
 
-    expect(runtime).toContain('import(\'./controllers/document-navigation.js\')')
+    expect(runtime).toContain("import('./controllers/document-navigation.js')")
     expect(runtime).not.toContain('const initAnchors =')
     expect(runtime).not.toContain('const initScrollProgress =')
     expect(documentNavigationController).toContain(
       'export const initDocumentNavigationControllers = (scope: ParentNode): void =>'
     )
-    expect(documentNavigationController).toContain('\'[data-ui-anchor]\'')
-    expect(documentNavigationController).toContain('\'[data-ui-scroll-progress]\'')
+    expect(documentNavigationController).toContain("'[data-ui-anchor]'")
+    expect(documentNavigationController).toContain("'[data-ui-scroll-progress]'")
   })
 
-  test('normalizes Astro Action field errors for fields and summaries', () => {
+  it('normalizes Astro Action field errors for fields and summaries', () => {
     expect(
       normalizeAstroActionErrors(
         {
@@ -352,7 +325,8 @@ describe('@santi020k/lumen-astro package surface', () => {
             email: ['Enter a valid email address'],
             role: 'Choose a role'
           }
-        }, {
+        },
+        {
           email: 'profile-email',
           role: 'profile-role'
         }
@@ -374,7 +348,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     })
   })
 
-  test('keeps native form-control size separate from visual size', async () => {
+  it('keeps native form-control size separate from visual size', async () => {
     const [input, nativeSelect] = await Promise.all([
       readFile(new URL('./components/Input.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/NativeSelect.astro', packageRoot), 'utf8')
@@ -382,51 +356,43 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     for (const component of [input, nativeSelect]) {
       expect(component).toContain('visualSize?: LumenControlVisualSize')
-      expect(component).toContain('const resolvedVisualSize = visualSize ?? \'default\'')
+      expect(component).toContain("const resolvedVisualSize = visualSize ?? 'default'")
       expect(component).toContain('size={size}')
       expect(component).not.toContain('legacyVisualSize')
     }
   })
 
-  test('keeps ButtonLink hover motion aligned with Button without client-side magnetic behavior', async () => {
-    const buttonLink = await readFile(
-      new URL('./components/ButtonLink.astro', packageRoot), 'utf8'
-    )
+  it('keeps ButtonLink hover motion aligned with Button without client-side magnetic behavior', async () => {
+    const buttonLink = await readFile(new URL('./components/ButtonLink.astro', packageRoot), 'utf8')
 
-    expect(buttonLink).toContain('\'ui-button ui-button--primary\'')
+    expect(buttonLink).toContain("'ui-button ui-button--primary'")
     expect(buttonLink).not.toContain('data-magnetic')
     expect(buttonLink).not.toContain('mousemove')
     expect(buttonLink).not.toContain('<script>')
   })
 
-  test('ships glass styles for overlay and structural surfaces', async () => {
+  it('ships glass styles for overlay and structural surfaces', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
     expect(css).toContain('.ui-dialog--glass')
     expect(css).toContain('.ui-dialog--fullscreen')
-    expect(css).toMatch(
-      /@media \(max-width: 40rem\)\s*\{\s*\.ui-dialog--responsive\s*\{[^}]*inset: auto 0 0/
-    )
-    expect(css).toMatch(
-      /\.ui-theme-toggle[^}]*:focus-visible|:where\([^)]*\.ui-theme-toggle[^)]*\):focus-visible/
-    )
+    expect(css).toMatch(/@media \(max-width: 40rem\)\s*\{\s*\.ui-dialog--responsive\s*\{[^}]*inset: auto 0 0/)
+    expect(css).toMatch(/\.ui-theme-toggle[^}]*:focus-visible|:where\([^)]*\.ui-theme-toggle[^)]*\):focus-visible/)
     expect(css).toContain('.ui-alert--glass')
     expect(css).toContain('.ui-table-wrap--glass')
-    expect(css).toContain(
-      '.ui-date-picker-field--glass .ui-date-picker__popover'
-    )
+    expect(css).toContain('.ui-date-picker-field--glass .ui-date-picker__popover')
     expect(css).toContain('.ui-select-field--glass .ui-select__list')
     expect(css).toContain('@supports not ((backdrop-filter: blur(1px))')
   })
 
-  test('ships the pill shell and count affix styles', async () => {
+  it('ships the pill shell and count affix styles', async () => {
     const [component, css] = await Promise.all([
       readFile(new URL('./components/Pill.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(component).toContain('variant?: \'brand\' | \'neutral\' | \'outline\'')
-    expect(component).toContain('variant = \'neutral\'')
+    expect(component).toContain("variant?: 'brand' | 'neutral' | 'outline'")
+    expect(component).toContain("variant = 'neutral'")
     expect(component).toContain('data-variant={variant}')
     expect(css).toMatch(/\.ui-pill\s*\{/)
     expect(css).toContain('.ui-pill--brand')
@@ -436,15 +402,11 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(css).toContain('color: hsl(var(--ink-muted))')
   })
 
-  test('ships hierarchical anchors and document scroll progress', async () => {
+  it('ships hierarchical anchors and document scroll progress', async () => {
     const [anchor, documentNavigationController, scrollProgress, css] = await Promise.all([
       readFile(new URL('./components/Anchor.astro', packageRoot), 'utf8'),
-      readFile(
-        new URL('./runtime/controllers/document-navigation.ts', packageRoot), 'utf8'
-      ),
-      readFile(
-        new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'
-      ),
+      readFile(new URL('./runtime/controllers/document-navigation.ts', packageRoot), 'utf8'),
+      readFile(new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
@@ -453,13 +415,13 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(scrollProgress).toContain('data-ui-scroll-progress')
     expect(scrollProgress).toContain('role="progressbar"')
     expect(scrollProgress).toContain('data-ui-scroll-progress-target={targetId}')
-    expect(documentNavigationController).toContain('root.setAttribute(\'aria-valuenow\'')
+    expect(documentNavigationController).toContain("root.setAttribute('aria-valuenow'")
     expect(css).toContain('.ui-scroll-progress')
     expect(css).toContain('.ui-scroll-progress--bottom')
     expect(css).toContain('.ui-anchor a[data-depth="3"]')
   })
 
-  test('ships dynamic progress, semantic items, and arbitrary text copy', async () => {
+  it('ships dynamic progress, semantic items, and arbitrary text copy', async () => {
     const [copyButton, item, progress, progressController, runtime] = await Promise.all([
       readFile(new URL('./components/CopyButton.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/Item.astro', packageRoot), 'utf8'),
@@ -470,60 +432,50 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(copyButton).toContain('data-ui-copy-button')
     expect(copyButton).toContain('data-copy-target={target}')
-    expect(copyButton).toContain('variant = \'outline\'')
+    expect(copyButton).toContain("variant = 'outline'")
     expect(copyButton).toContain('data-slot="copy-idle"')
     expect(copyButton).toContain('data-slot="copy-copied"')
     expect(copyButton).toContain('data-slot="copy-error"')
-    expect(item).toContain('as: Tag = \'div\'')
+    expect(item).toContain("as: Tag = 'div'")
     expect(item).toContain('data-slot="item"')
     expect(progress).toContain('data-slot="progress-indicator"')
-    expect(progressController).toContain('root.addEventListener(\'ui:progress-change\'')
+    expect(progressController).toContain("root.addEventListener('ui:progress-change'")
     expect(runtime).toContain('initProgress(scope)')
-    expect(runtime).toContain('new CustomEvent(\'ui:copy-success\'')
-    expect(runtime).toContain('new CustomEvent(\'ui:copy-error\'')
-    expect(runtime).toContain('setCopyButtonState(\'copied\')')
+    expect(runtime).toContain("new CustomEvent('ui:copy-success'")
+    expect(runtime).toContain("new CustomEvent('ui:copy-error'")
+    expect(runtime).toContain("setCopyButtonState('copied')")
   })
 
-  test('aligns image and fallback avatars consistently in inline groups', async () => {
+  it('aligns image and fallback avatars consistently in inline groups', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
     expect(css).toMatch(/\.ui-avatar\s*\{[^}]*vertical-align: middle;/s)
   })
 
-  test('gives breadcrumb links, separators, and the current page distinct states', async () => {
+  it('gives breadcrumb links, separators, and the current page distinct states', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
     expect(css).toMatch(/\.ui-breadcrumb li \+ li::before\s*\{/)
-    expect(css).toMatch(
-      /\.ui-breadcrumb a:hover\s*\{[^}]*hsl\(var\(--brand\)\)/s
-    )
+    expect(css).toMatch(/\.ui-breadcrumb a:hover\s*\{[^}]*hsl\(var\(--brand\)\)/s)
     expect(css).toMatch(/\.ui-breadcrumb a:focus-visible\s*\{[^}]*outline:/s)
-    expect(css).toMatch(
-      /\.ui-breadcrumb \[aria-current="page"\]\s*\{[^}]*hsl\(var\(--ink\)\)/s
-    )
+    expect(css).toMatch(/\.ui-breadcrumb \[aria-current="page"\]\s*\{[^}]*hsl\(var\(--ink\)\)/s)
   })
 
-  test('keeps icons from collapsing inside input groups', async () => {
+  it('keeps icons from collapsing inside input groups', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
-    expect(css).toContain(
-      '.ui-input-group > :where(span, strong):not(.ui-icon)'
-    )
-    expect(css).toMatch(
-      /\.ui-input-group > \.ui-icon\s*\{[^}]*margin-inline-start: 0\.75rem;/s
-    )
+    expect(css).toContain('.ui-input-group > :where(span, strong):not(.ui-icon)')
+    expect(css).toMatch(/\.ui-input-group > \.ui-icon\s*\{[^}]*margin-inline-start: 0\.75rem;/s)
   })
 
-  test('supports semantic roots and visual variants for Stat', async () => {
-    const stat = await readFile(
-      new URL('./components/Stat.astro', packageRoot), 'utf8'
-    )
+  it('supports semantic roots and visual variants for Stat', async () => {
+    const stat = await readFile(new URL('./components/Stat.astro', packageRoot), 'utf8')
     const css = await readFile(sharedStylesUrl, 'utf8')
 
-    expect(stat).toContain('as?: \'article\' | \'div\' | \'section\'')
-    expect(stat).toContain('variant?: \'accent\' | \'bare\' | \'default\' | \'glass\'')
-    expect(stat).toContain('as: Tag = \'div\'')
-    expect(stat).toContain('variant = \'default\'')
+    expect(stat).toContain("as?: 'article' | 'div' | 'section'")
+    expect(stat).toContain("variant?: 'accent' | 'bare' | 'default' | 'glass'")
+    expect(stat).toContain("as: Tag = 'div'")
+    expect(stat).toContain("variant = 'default'")
     expect(stat).toContain('<Tag')
     expect(stat).toContain('data-variant={variant}')
     expect(stat).toContain('</Tag>')
@@ -534,7 +486,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(css).not.toContain('-webkit-text-fill-color')
   })
 
-  test('ships stable compound Card and Stat parts across the public surface', async () => {
+  it('ships stable compound Card and Stat parts across the public surface', async () => {
     const [index, card, stat, cardTitle, statTrend, css] = await Promise.all([
       readFile(new URL('./index.ts', packageRoot), 'utf8'),
       readFile(new URL('./components/Card.astro', packageRoot), 'utf8'),
@@ -561,7 +513,7 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(card).toContain('data-slot="card"')
     expect(stat).toContain('data-slot="stat"')
-    expect(stat).toContain('\'bare\'')
+    expect(stat).toContain("'bare'")
     expect(cardTitle).toContain('data-slot="card-title"')
     expect(statTrend).toContain('data-slot="stat-trend"')
     expect(css).toContain('--ui-card-padding')
@@ -570,25 +522,17 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(css).toContain('.ui-stat-trend--success')
   })
 
-  test('styles native meter tracks and values with shared color tokens', async () => {
+  it('styles native meter tracks and values with shared color tokens', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
     expect(css).toMatch(/\.ui-meter\s*\{[^}]*appearance: none/s)
-    expect(css).toMatch(
-      /\.ui-meter::-webkit-meter-bar\s*\{[^}]*hsl\(var\(--surface-strong\)\)/s
-    )
-    expect(css).toMatch(
-      /\.ui-meter::-webkit-meter-optimum-value\s*\{[^}]*hsl\(var\(--brand-solid\)\)/s
-    )
-    expect(css).toMatch(
-      /\.ui-meter::-moz-meter-bar\s*\{[^}]*hsl\(var\(--brand-solid\)\)/s
-    )
-    expect(css).not.toMatch(
-      /\.ui-meter(?:\s|::)[^{]*\{[^}]*var\(--ui-(?:brand|surface-strong)\)/s
-    )
+    expect(css).toMatch(/\.ui-meter::-webkit-meter-bar\s*\{[^}]*hsl\(var\(--surface-strong\)\)/s)
+    expect(css).toMatch(/\.ui-meter::-webkit-meter-optimum-value\s*\{[^}]*hsl\(var\(--brand-solid\)\)/s)
+    expect(css).toMatch(/\.ui-meter::-moz-meter-bar\s*\{[^}]*hsl\(var\(--brand-solid\)\)/s)
+    expect(css).not.toMatch(/\.ui-meter(?:\s|::)[^{]*\{[^}]*var\(--ui-(?:brand|surface-strong)\)/s)
   })
 
-  test('ships the code primitive markup and standalone styles', async () => {
+  it('ships the code primitive markup and standalone styles', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Code.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
@@ -596,9 +540,9 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(component).toContain('code?: string')
     expect(component).toContain('renderLumenCodeHtml')
-    expect(component).toContain('variant = \'inline\'')
+    expect(component).toContain("variant = 'inline'")
     expect(component).toContain('wrap = false')
-    expect(component).toContain('wrap && \'ui-code--wrap\'')
+    expect(component).toContain("wrap && 'ui-code--wrap'")
     expect(component).toContain('data-ui-code-copy')
     expect(component).toContain('Copy code to clipboard')
     expect(styles).toContain('.ui-code--inline')
@@ -607,7 +551,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-code__copy')
   })
 
-  test('composes accessible code tabs with shared persistence and code controls', async () => {
+  it('composes accessible code tabs with shared persistence and code controls', async () => {
     const [component, index, styles] = await Promise.all([
       readFile(new URL('./components/CodeTabs.astro', packageRoot), 'utf8'),
       readFile(new URL('./index.ts', packageRoot), 'utf8'),
@@ -618,59 +562,56 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('role="tablist"')
     expect(component).toContain('role="tab"')
     expect(component).toContain('role="tabpanel"')
-    expect(component).toContain(
-      'storageKey === undefined ? {} : { storageKey }'
-    )
+    expect(component).toContain('storageKey === undefined ? {} : { storageKey }')
     expect(component).toContain('<Code')
-    expect(index).toContain(
-      'export { default as CodeTabs } from \'./components/CodeTabs.astro\''
-    )
+    expect(index).toContain("export { default as CodeTabs } from './components/CodeTabs.astro'")
     expect(styles).toContain('.ui-code-tabs')
     expect(styles).toContain('.ui-code-tabs__tab[aria-selected="true"]')
-    const selectedTabRule = new RegExp([
-      String.raw`\.ui-code-tabs \.ui-code-tabs__tab\[aria-selected="true"\]\s*\{`,
-      String.raw`[^}]*background: hsl\(var\(--brand-soft\)\);`,
-      String.raw`[^}]*color: hsl\(var\(--brand\)\);`
-    ].join(''), 's')
+    const selectedTabRule = new RegExp(
+      [
+        String.raw`\.ui-code-tabs \.ui-code-tabs__tab\[aria-selected="true"\]\s*\{`,
+        String.raw`[^}]*background: hsl\(var\(--brand-soft\)\);`,
+        String.raw`[^}]*color: hsl\(var\(--brand\)\);`
+      ].join(''),
+      's'
+    )
 
     expect(styles).toMatch(selectedTabRule)
     expect(styles).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
-  test('styles native accordion disclosure affordances', async () => {
+  it('styles native accordion disclosure affordances', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Accordion.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(component).toContain('type AccordionVariant = \'default\' | \'flush\'')
-    expect(component).toContain('variant === \'flush\' && \'ui-accordion--flush\'')
+    expect(component).toContain("type AccordionVariant = 'default' | 'flush'")
+    expect(component).toContain("variant === 'flush' && 'ui-accordion--flush'")
     expect(component).toContain('data-variant={variant}')
     expect(styles).toContain('.ui-accordion summary::after')
     expect(styles).toContain('.ui-accordion details[open] > summary::after')
     expect(styles).toContain('.ui-accordion summary:focus-visible')
     expect(styles).toContain('.ui-accordion--flush details')
-    expect(styles).toContain(
-      '.ui-accordion--flush details[open] > summary::before'
-    )
+    expect(styles).toContain('.ui-accordion--flush details[open] > summary::before')
     expect(styles).toContain('.ui-collapsible[open]')
   })
 
-  test('maps Accordion and Collapsible icons and the hairline variant to shared classes', async () => {
+  it('maps Accordion and Collapsible icons and the hairline variant to shared classes', async () => {
     const [accordion, collapsible, styles] = await Promise.all([
       readFile(new URL('./components/Accordion.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/Collapsible.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(accordion).toContain('type AccordionVariant = \'default\' | \'flush\' | \'hairline\'')
-    expect(accordion).toContain('type AccordionIcon = \'chevron\' | \'none\' | \'plus\'')
-    expect(accordion).toContain('icon = \'chevron\'')
-    expect(accordion).toContain('variant === \'hairline\' && \'ui-accordion--hairline\'')
-    expect(accordion).toContain('icon === \'plus\' && \'ui-accordion--icon-plus\'')
-    expect(accordion).toContain('icon === \'none\' && \'ui-accordion--icon-none\'')
-    expect(collapsible).toContain('type CollapsibleIcon = \'chevron\' | \'none\' | \'plus\'')
-    expect(collapsible).toContain('icon !== undefined && `ui-collapsible--icon-${icon}`')
+    expect(accordion).toContain("type AccordionVariant = 'default' | 'flush' | 'hairline'")
+    expect(accordion).toContain("type AccordionIcon = 'chevron' | 'none' | 'plus'")
+    expect(accordion).toContain("icon = 'chevron'")
+    expect(accordion).toContain("variant === 'hairline' && 'ui-accordion--hairline'")
+    expect(accordion).toContain("icon === 'plus' && 'ui-accordion--icon-plus'")
+    expect(accordion).toContain("icon === 'none' && 'ui-accordion--icon-none'")
+    expect(collapsible).toContain("type CollapsibleIcon = 'chevron' | 'none' | 'plus'")
+    expect(collapsible).toContain(`icon !== undefined && \`ui-collapsible--icon-\${icon}\``)
 
     for (const selector of [
       '.ui-accordion--icon-plus,\n.ui-collapsible--icon-plus {',
@@ -679,8 +620,10 @@ describe('@santi020k/lumen-astro package surface', () => {
       '.ui-accordion--hairline {',
       '.ui-accordion--hairline details {',
       '.ui-accordion--hairline summary {'
-    ]) expect(styles).toContain(selector)
+    ])
+      expect(collapseWhitespace(styles)).toContain(collapseWhitespace(selector))
 
+    // The custom property names are plain [-a-z] identifiers, so they are safe inside the pattern.
     for (const property of [
       '--ui-disclosure-icon-size',
       '--ui-disclosure-icon-stroke',
@@ -696,32 +639,31 @@ describe('@santi020k/lumen-astro package surface', () => {
       '--ui-disclosure-indicator-border-color',
       '--ui-disclosure-indicator-border-color-open',
       '--ui-disclosure-padding-block'
-    ]) expect(styles).toContain(`var(${property},`)
+    ])
+      expect(styles).toMatch(new RegExp(String.raw`var\(\s*${property},`, 'u'))
   })
 
-  test('builds Watermark labels as repeatable masked text tiles', async () => {
+  it('builds Watermark labels as repeatable masked text tiles', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Watermark.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
     expect(component).toContain('encodeURIComponent(watermarkSvg)')
-    expect(component).toContain(
-      'font-family="Montserrat, Avenir Next, Segoe UI, sans-serif"'
-    )
+    expect(component).toContain('font-family="Montserrat, Avenir Next, Segoe UI, sans-serif"')
     expect(component).toContain('--ui-watermark-image')
     expect(styles).toContain('mask-image: var(--ui-watermark-image)')
     expect(styles).toContain('mask-repeat: repeat')
   })
 
-  test('wraps arbitrary inline SVG logos with shared animation styles', async () => {
+  it('wraps arbitrary inline SVG logos with shared animation styles', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/AnimatedLogo.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(component).toContain('HTMLAttributes<\'span\'>')
-    expect(component).toContain('animation?: \'reveal\' | \'sequence\'')
+    expect(component).toContain("HTMLAttributes<'span'>")
+    expect(component).toContain("animation?: 'reveal' | 'sequence'")
     expect(component).toContain('data-ui-animated-logo')
     expect(component).toContain('<slot />')
     expect(component).not.toContain('Santi020k')
@@ -731,11 +673,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('[data-ui-logo-draw]')
   })
 
-  test('ships AnimatedPortrait structure and motion as standalone styles', async () => {
+  it('ships AnimatedPortrait structure and motion as standalone styles', async () => {
     const [component, styles] = await Promise.all([
-      readFile(
-        new URL('./components/AnimatedPortrait.astro', packageRoot), 'utf8'
-      ),
+      readFile(new URL('./components/AnimatedPortrait.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
@@ -749,18 +689,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
-  test('ships a consistent, reduced-motion-aware entrance and metric vocabulary', async () => {
-    const [
-      animatedNumber,
-      motionController,
-      revealGroup,
-      runtime,
-      scrollReveal,
-      styles
-    ] = await Promise.all([
-      readFile(
-        new URL('./components/AnimatedNumber.astro', packageRoot), 'utf8'
-      ),
+  it('ships a consistent, reduced-motion-aware entrance and metric vocabulary', async () => {
+    const [animatedNumber, motionController, revealGroup, runtime, scrollReveal, styles] = await Promise.all([
+      readFile(new URL('./components/AnimatedNumber.astro', packageRoot), 'utf8'),
       readFile(new URL('./runtime/controllers/motion.ts', packageRoot), 'utf8'),
       readFile(new URL('./components/RevealGroup.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
@@ -768,33 +699,38 @@ describe('@santi020k/lumen-astro package surface', () => {
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(scrollReveal).toContain('duration?: \'fast\' | \'standard\' | \'slow\'')
-    expect(scrollReveal).toContain('as?: \'article\' | \'div\' | \'section\'')
+    expect(scrollReveal).toContain('duration?: LumenMotionDuration')
+    expect(scrollReveal).toContain("as?: 'article' | 'div' | 'section'")
     expect(scrollReveal).toContain('<Tag')
     expect(scrollReveal).toContain('once?: boolean')
     expect(scrollReveal).toContain('threshold?: number')
     expect(revealGroup).toContain('stagger?: number')
-    expect(revealGroup).toContain('as?: \'div\' | \'ol\' | \'section\' | \'ul\'')
+    expect(revealGroup).toContain("as?: 'div' | 'ol' | 'section' | 'ul'")
     expect(revealGroup).toContain('<Tag')
     expect(revealGroup).toContain('data-ui-reveal-group')
     expect(animatedNumber).toContain('data-ui-animated-number-output')
     expect(animatedNumber).toContain('class="ui-sr-only"')
     expect(animatedNumber).toContain('splitLumenOdometer(formattedValue)')
     expect(animatedNumber).toContain('useGrouping: grouping')
-    expect(motionController).toContain('useGrouping: root.dataset.uiAnimatedNumberGrouping !== \'false\'')
-    expect(animatedNumber).toContain('<span class="ui-animated-number__placeholder">{part.digit}</span><span class="ui-animated-number__reel" /></span>')
-    expect(animatedNumber).toContain('const safeDuration: LumenMotionDuration = duration ?? (safeVariant === \'odometer\' ? \'scene\' : \'slow\')')
-    expect(motionController).toContain('queryScope(scope, \'[data-ui-animated-number]:not([data-variant="odometer"])\')')
-    expect(runtime).toContain('import(\'./controllers/motion.js\')')
+    expect(motionController).toContain("useGrouping: root.dataset.uiAnimatedNumberGrouping !== 'false'")
+    expect(animatedNumber).toContain(
+      '<span class="ui-animated-number__placeholder">{part.digit}</span><span class="ui-animated-number__reel" /></span>'
+    )
+    expect(animatedNumber).toContain(
+      "const safeDuration: LumenMotionDuration = duration ?? (safeVariant === 'odometer' ? 'scene' : 'slow')"
+    )
+    expect(motionController).toContain(
+      'queryScope(scope, \'[data-ui-animated-number]:not([data-variant="odometer"])\')'
+    )
+    expect(runtime).toContain("import('./controllers/motion.js')")
     for (const selector of [
-      '\'[data-ui-scroll-reveal]\'',
-      '\'[data-ui-reveal-group]\'',
+      "'[data-ui-scroll-reveal]'",
+      "'[data-ui-reveal-group]'",
       '\'[data-ui-split-text][data-trigger="visible"]\'',
       '\'[data-ui-animated-number][data-variant="odometer"]\''
-    ]) expect(motionController).toContain(selector)
-    expect(motionController).toContain(
-      'const initAnimatedNumbers = (scope: ParentNode): void =>'
-    )
+    ])
+      expect(motionController).toContain(selector)
+    expect(motionController).toContain('const initAnimatedNumbers = (scope: ParentNode): void =>')
     expect(styles).toContain('.ui-motion-duration-fast')
     expect(styles).toContain('.ui-reveal-group.is-revealed > *')
     const splitText = await readFile(new URL('./components/SplitText.astro', packageRoot), 'utf8')
@@ -808,43 +744,29 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(motionController).toContain('splitLineCleanups.set(root, bindLumenSplitTextLines(root))')
     expect(splitText).toContain('lumenSplitTextStyleProperties({ count, maxDelay, offset, stagger })')
     expect(styles).toContain('@keyframes ui-split-text-rise')
-    expect(styles).toContain(
-      'var(--ui-duration-slow) var(--ui-ease-emphasized)'
-    )
-    expect(styles).not.toContain(
-      'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)'
-    )
+    expect(styles).toContain('var(--ui-duration-slow) var(--ui-ease-emphasized)')
+    expect(styles).not.toContain('transform 220ms cubic-bezier(0.32, 0.72, 0, 1)')
   })
 
-  test('keeps Astro image optimization and dark artwork support', async () => {
+  it('keeps Astro image optimization and dark artwork support', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Image.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
     expect(component).toContain('Image as AstroImage')
-    expect(component).toContain('from \'astro:assets\'')
-    expect(component).toContain('loading = \'lazy\'')
+    expect(component).toContain("from 'astro:assets'")
+    expect(component).toContain("loading = 'lazy'")
     expect(component).toContain('invertOnDark')
     expect(component).toContain('<AstroImage')
     expect(styles).toContain('.ui-image--invert-dark')
   })
 
-  test('keeps audited primitive semantics, runtime behavior, and standalone styles aligned', async () => {
-    const [
-      backToTop,
-      component,
-      languageToggle,
-      particles,
-      runtime,
-      scrollReveal,
-      styles
-    ] = await Promise.all([
+  it('keeps audited primitive semantics, runtime behavior, and standalone styles aligned', async () => {
+    const [backToTop, component, languageToggle, particles, runtime, scrollReveal, styles] = await Promise.all([
       readFile(new URL('./components/BackToTop.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/ThemeToggle.astro', packageRoot), 'utf8'),
-      readFile(
-        new URL('./components/LanguageToggle.astro', packageRoot), 'utf8'
-      ),
+      readFile(new URL('./components/LanguageToggle.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/Particles.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
       readFile(new URL('./components/ScrollReveal.astro', packageRoot), 'utf8'),
@@ -856,56 +778,36 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('<button')
     expect(component).toContain('type={type}')
     expect(component).toContain('data-ui-theme-toggle')
-    expect(component).toContain('storageKey = \'lumen-theme\'')
-    expect(component).toContain('darkTheme = \'dark\'')
+    expect(component).toContain("storageKey = 'lumen-theme'")
+    expect(component).toContain("darkTheme = 'dark'")
     expect(component).not.toContain('<lumen-theme-toggle')
     expect(languageToggle).toContain('<button')
     expect(languageToggle).not.toContain('<lumen-language-toggle')
     expect(languageToggle).toContain('data-ui-language-locales')
     expect(languageToggle).toContain('labelTemplate')
-    expect(runtime).toContain('new CustomEvent(\'ui:language-change\'')
+    expect(runtime).toContain("new CustomEvent('ui:language-change'")
     expect(runtime).toContain('document.documentElement.lang = next.value')
-    expect(runtime).toContain(
-      'storedValue ?? control.dataset.uiLanguageInitialValue ?? documentValue'
-    )
-    expect(runtime).toContain(
-      'vertical ? [\'ArrowDown\'] : [getLumenDirectionalKey(tab, \'ArrowRight\')]'
-    )
+    expect(runtime).toContain('storedValue ?? control.dataset.uiLanguageInitialValue ?? documentValue')
+    expect(runtime).toContain("vertical ? ['ArrowDown'] : [getLumenDirectionalKey(tab, 'ArrowRight')]")
     expect(particles).toContain('<div')
     expect(particles).not.toContain('<lumen-particles')
-    expect(particles).toContain(
-      'window.matchMedia(\'(prefers-reduced-motion: reduce)\')'
-    )
-    expect(particles).toContain(
-      'particle.className = \'ui-particles__particle\''
-    )
-    expect(particles).toContain('document.addEventListener(\'astro:after-swap\'')
+    expect(particles).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')")
+    expect(particles).toContain("particle.className = 'ui-particles__particle'")
+    expect(particles).toContain("document.addEventListener('astro:after-swap'")
     expect(scrollReveal).toContain('<Tag')
     expect(scrollReveal).not.toContain('<lumen-scroll-reveal')
-    const motionController = await readFile(
-      new URL('./runtime/controllers/motion.ts', packageRoot), 'utf8'
-    )
+    const motionController = await readFile(new URL('./runtime/controllers/motion.ts', packageRoot), 'utf8')
 
-    const backToTopController = await readFile(
-      new URL('./runtime/controllers/back-to-top.ts', packageRoot), 'utf8'
-    )
+    const backToTopController = await readFile(new URL('./runtime/controllers/back-to-top.ts', packageRoot), 'utf8')
 
-    expect(runtime).toContain('import(\'./controllers/motion.js\')')
-    expect(runtime).toContain(
-      'const initThemeToggles = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain('overlay.dataset.uiThemeTransition = \'\'')
-    expect(runtime).toContain(
-      'window.matchMedia(\'(prefers-reduced-motion: reduce)\')'
-    )
-    expect(runtime).toContain('\'ui:theme-change\'')
-    expect(runtime).toContain('import(\'./controllers/back-to-top.js\')')
-    expect(backToTopController).toContain(
-      'export const initBackToTopButtons = (scope: ParentNode): void =>'
-    )
-    expect(motionController).toContain(
-      'const initScrollReveals = (scope: ParentNode): void =>'
-    )
+    expect(runtime).toContain("import('./controllers/motion.js')")
+    expect(runtime).toContain('const initThemeToggles = (scope: ParentNode): void =>')
+    expect(runtime).toContain("overlay.dataset.uiThemeTransition = ''")
+    expect(runtime).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')")
+    expect(runtime).toContain("'ui:theme-change'")
+    expect(runtime).toContain("import('./controllers/back-to-top.js')")
+    expect(backToTopController).toContain('export const initBackToTopButtons = (scope: ParentNode): void =>')
+    expect(motionController).toContain('const initScrollReveals = (scope: ParentNode): void =>')
     expect(styles).toContain('.ui-particles')
     expect(styles).toContain('.ui-particles__particle')
     expect(styles).toContain('@keyframes ui-particle-drift')
@@ -913,10 +815,10 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-sr-only')
     expect(styles).toContain('[data-theme$="-dark"]')
     expect(styles).toContain('[data-theme="lumen-light"]')
-    expect(styles).toContain('--brand: 193 79% 26%')
+    expect(styles).toContain('--brand: 250 72% 52%')
   })
 
-  test('ships Select as a progressively enhanced listbox distinct from NativeSelect', async () => {
+  it('ships Select as a progressively enhanced listbox distinct from NativeSelect', async () => {
     const [select, nativeSelect, runtime, styles] = await Promise.all([
       readFile(new URL('./components/Select.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/NativeSelect.astro', packageRoot), 'utf8'),
@@ -930,98 +832,62 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(select).toContain('data-ui-select-trigger')
     expect(select).toContain('role="listbox"')
     expect(select).toContain('data-ui-select-option')
-    expect(runtime).toContain(
-      'const initSelects = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain(
-      'select.dispatchEvent(new Event(\'change\', { bubbles: true }))'
-    )
+    expect(runtime).toContain('const initSelects = (scope: ParentNode): void =>')
+    expect(runtime).toContain("select.dispatchEvent(new Event('change', { bubbles: true }))")
     expect(styles).toContain('.ui-select__list')
   })
 
-  test('enhances PasswordField and ListBox with reset, success, keyboard, and typeahead behavior', async () => {
+  it('enhances PasswordField and ListBox with reset, success, keyboard, and typeahead behavior', async () => {
     const [listBox, passwordField, runtime] = await Promise.all([
       readFile(new URL('./components/ListBox.astro', packageRoot), 'utf8'),
-      readFile(
-        new URL('./components/PasswordField.astro', packageRoot), 'utf8'
-      ),
+      readFile(new URL('./components/PasswordField.astro', packageRoot), 'utf8'),
       readRuntimeSource()
     ])
 
     expect(passwordField).toContain('data-ui-password-toggle')
-    expect(runtime).toContain(
-      'const initPasswordFields = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain('form.dataset.status === \'success\'')
+    expect(runtime).toContain('const initPasswordFields = (scope: ParentNode): void =>')
+    expect(runtime).toContain("form.dataset.status === 'success'")
     expect(listBox).toContain('data-ui-list-box-native')
     expect(listBox).toContain('data-ui-list-box-list')
-    expect(runtime).toContain(
-      'const initListBoxes = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain(
-      'root.dispatchEvent(new CustomEvent(\'ui:list-box-change\''
-    )
+    expect(runtime).toContain('const initListBoxes = (scope: ParentNode): void =>')
+    expect(runtime).toMatch(/root\.dispatchEvent\(\s*new CustomEvent\('ui:list-box-change'/u)
     expect(runtime).toContain('typeahead += event.key.toLowerCase()')
   })
 
-  test('keeps audited primitive semantics and examples documented', async () => {
-    const [
-      avatar,
-      breadcrumbExample,
-      combobox,
-      comboboxExample,
-      docs,
-      dropdownMenu,
-      nativeSelectExample,
-      runtime
-    ] = await Promise.all([
-      readFile(new URL('./components/Avatar.astro', packageRoot), 'utf8'),
-      readFile(
-        new URL('../../apps/docs/src/examples/Breadcrumb.astro', packageRoot), 'utf8'
-      ),
-      readFile(new URL('./components/Combobox.astro', packageRoot), 'utf8'),
-      readFile(
-        new URL('../../apps/docs/src/examples/Combobox.astro', packageRoot), 'utf8'
-      ),
-      readFile(
-        new URL('../../apps/docs/src/data/docs.ts', packageRoot), 'utf8'
-      ),
-      readFile(new URL('./components/DropdownMenu.astro', packageRoot), 'utf8'),
-      readFile(
-        new URL('../../apps/docs/src/examples/NativeSelect.astro', packageRoot), 'utf8'
-      ),
-      readRuntimeSource()
-    ])
+  it('keeps audited primitive semantics and examples documented', async () => {
+    const [avatar, breadcrumbExample, combobox, comboboxExample, docs, dropdownMenu, nativeSelectExample, runtime] =
+      await Promise.all([
+        readFile(new URL('./components/Avatar.astro', packageRoot), 'utf8'),
+        readFile(new URL('../../apps/docs/src/examples/Breadcrumb.astro', packageRoot), 'utf8'),
+        readFile(new URL('./components/Combobox.astro', packageRoot), 'utf8'),
+        readFile(new URL('../../apps/docs/src/examples/Combobox.astro', packageRoot), 'utf8'),
+        readFile(new URL('../../apps/docs/src/data/docs.ts', packageRoot), 'utf8'),
+        readFile(new URL('./components/DropdownMenu.astro', packageRoot), 'utf8'),
+        readFile(new URL('../../apps/docs/src/examples/NativeSelect.astro', packageRoot), 'utf8'),
+        readRuntimeSource()
+      ])
 
-    expect(avatar).toContain('Astro.slots.has(\'default\')')
-    expect(avatar).toContain(
-      'fallback ?? (!src && !hasDefaultSlot ? \'?\' : undefined)'
-    )
+    expect(avatar).toContain("Astro.slots.has('default')")
+    expect(avatar).toContain("fallback ?? (!src && !hasDefaultSlot ? '?' : undefined)")
     expect(breadcrumbExample).toContain('<ol>')
     expect(breadcrumbExample).toContain('aria-current="page"')
     expect(combobox).toContain('type ComboboxOption = Option | string')
     expect(combobox).toContain('aria-disabled={option.disabled')
-    expect(comboboxExample).toContain('value: \'web-components\'')
+    expect(comboboxExample).toContain("value: 'web-components'")
     expect(docs).toContain('Use an ordered list inside the nav')
     expect(docs).toContain('data-ui-editor-command')
-    expect(docs).toContain(
-      'Runs formatting, block, alignment, history, link, list, or custom commands'
-    )
-    expect(dropdownMenu).toContain(
-      'interface Props extends HTMLAttributes<\'div\'>'
-    )
+    expect(docs).toContain('Runs formatting, block, alignment, history, link, list, or custom commands')
+    expect(dropdownMenu).toContain("interface Props extends HTMLAttributes<'div'>")
     expect(dropdownMenu).toContain('<div')
     expect(dropdownMenu).not.toContain('<menu')
     expect(nativeSelectExample).toContain('visualSize="lg"')
     expect(nativeSelectExample).toContain('disabled')
-    expect(runtime).toContain(
-      `trigger.setAttribute('aria-${'described' + 'by'}'`
-    )
-    expect(runtime).toContain('tip.id = nextRuntimeId(\'ui-tooltip\', tip.ownerDocument)')
-    expect(runtime).toContain('item.getAttribute(\'aria-disabled\') !== \'true\'')
+    expect(runtime).toContain("trigger.setAttribute('aria-describedby'")
+    expect(runtime).toContain("tip.id = nextRuntimeId('ui-tooltip', tip.ownerDocument)")
+    expect(runtime).toContain("item.getAttribute('aria-disabled') !== 'true'")
   })
 
-  test('ships Resizable as an enhanced split panel with accessible handles', async () => {
+  it('ships Resizable as an enhanced split panel with accessible handles', async () => {
     const [component, runtime, styles] = await Promise.all([
       readFile(new URL('./components/Resizable.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
@@ -1032,17 +898,15 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('data-ui-resizable-handle')
     expect(component).toContain('data-ui-resizable-default-sizes')
     expect(component).toContain('direction')
-    expect(runtime).toContain(
-      'const initResizableGroups = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain('handle.setAttribute(\'role\', \'separator\')')
-    expect(runtime).toContain('handle.addEventListener(\'pointerdown\'')
-    expect(runtime).toContain('event.key === \'Home\'')
+    expect(runtime).toContain('const initResizableGroups = (scope: ParentNode): void =>')
+    expect(runtime).toContain("handle.setAttribute('role', 'separator')")
+    expect(runtime).toContain("handle.addEventListener('pointerdown'")
+    expect(runtime).toContain("event.key === 'Home'")
     expect(styles).toContain('.ui-resizable__handle')
     expect(styles).toContain('[data-ui-resizable-panel]')
   })
 
-  test('ships controlled Kanban layout and move-request behavior', async () => {
+  it('ships controlled Kanban layout and move-request behavior', async () => {
     const [board, column, empty, runtime, styles] = await Promise.all([
       readFile(new URL('./components/KanbanBoard.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/KanbanColumn.astro', packageRoot), 'utf8'),
@@ -1054,25 +918,23 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(board).toContain('data-ui-kanban')
     expect(board).toContain('aria-orientation="horizontal"')
     expect(column).toContain('data-ui-kanban-column={value}')
-    expect(empty).toContain('variant?: \'compact\' | \'default\'')
+    expect(empty).toContain("variant?: 'compact' | 'default'")
     expect(runtime).toContain('const initKanbanBoards = (scope: ParentNode): void =>')
-    expect(runtime).toContain('new CustomEvent(\'ui:kanban-move-request\'')
+    expect(runtime).toContain("new CustomEvent('ui:kanban-move-request'")
     expect(runtime).toContain('cancelable: true')
-    expect(runtime).toContain('input: \'keyboard\' | \'pointer\'')
+    expect(runtime).toContain("input: 'keyboard' | 'pointer'")
 
     const kanbanRuntime = await readFile(new URL('./runtime/features/kanban.ts', packageRoot), 'utf8')
 
     expect(kanbanRuntime.indexOf('handle.draggable = true')).toBeLessThan(
-      kanbanRuntime.indexOf('if (root.dataset.uiKanbanBound === \'true\') return')
+      kanbanRuntime.indexOf("if (root.dataset.uiKanbanBound === 'true') return")
     )
-    expect(kanbanRuntime).toContain(
-      'column?.closest<HTMLElement>(\'[data-ui-kanban]\') === root'
-    )
+    expect(kanbanRuntime).toContain("column?.closest<HTMLElement>('[data-ui-kanban]') === root")
     expect(styles).toContain('.ui-kanban__column[data-state="drop-target"]')
     expect(styles).toContain('.ui-empty--compact')
   })
 
-  test('ships InputOTP as a native input enhanced into segments', async () => {
+  it('ships InputOTP as a native input enhanced into segments', async () => {
     const [component, runtime, styles] = await Promise.all([
       readFile(new URL('./components/InputOTP.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
@@ -1082,21 +944,15 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('autocomplete')
     expect(component).toContain('data-ui-input-otp-native')
     expect(component).toContain('data-ui-input-otp-segment')
-    expect(runtime).toContain(
-      'const initInputOtpFields = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain(
-      'const sanitizeOtpValue = (input: HTMLInputElement'
-    )
-    expect(runtime).toContain('input.addEventListener(\'paste\'')
-    expect(runtime).toContain(
-      'input.dispatchEvent(new Event(\'change\', { bubbles: true }))'
-    )
+    expect(runtime).toContain('const initInputOtpFields = (scope: ParentNode): void =>')
+    expect(runtime).toContain('const sanitizeOtpValue = (input: HTMLInputElement')
+    expect(runtime).toContain("input.addEventListener('paste'")
+    expect(runtime).toContain("input.dispatchEvent(new Event('change', { bubbles: true }))")
     expect(styles).toContain('.ui-input-otp__segments')
     expect(styles).toContain('.ui-input-otp__native[data-ui-enhanced="true"]')
   })
 
-  test('ships Calendar as a form-backed ARIA grid with runtime month navigation', async () => {
+  it('ships Calendar as a form-backed ARIA grid with runtime month navigation', async () => {
     const [component, runtime, styles] = await Promise.all([
       readFile(new URL('./components/Calendar.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
@@ -1114,22 +970,16 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('role="grid"')
     expect(component).toContain('role="gridcell"')
     expect(component).toContain('aria-selected={selectedIso === dateIso')
-    expect(runtime).toContain(
-      'const initCalendars = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain(
-      'input.dispatchEvent(new Event(\'input\', { bubbles: true }))'
-    )
-    expect(runtime).toContain(
-      'input.dispatchEvent(new Event(\'change\', { bubbles: true }))'
-    )
-    expect(runtime).toContain('\'PageDown\', \'PageUp\'].includes(event.key)')
+    expect(runtime).toContain('const initCalendars = (scope: ParentNode): void =>')
+    expect(runtime).toContain("input.dispatchEvent(new Event('input', { bubbles: true }))")
+    expect(runtime).toContain("input.dispatchEvent(new Event('change', { bubbles: true }))")
+    expect(runtime).toContain("'PageDown', 'PageUp'].includes(event.key)")
     expect(runtime).toContain('new Intl.DateTimeFormat(locale')
     expect(styles).toContain('.ui-calendar__nav')
     expect(styles).toContain('.ui-calendar td[aria-selected="true"]')
   })
 
-  test('enhances DatePicker into a custom Calendar disclosure', async () => {
+  it('enhances DatePicker into a custom Calendar disclosure', async () => {
     const [component, runtime, styles] = await Promise.all([
       readFile(new URL('./components/DatePicker.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
@@ -1140,41 +990,33 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('data-ui-date-picker-trigger')
     expect(component).toContain('data-ui-date-picker-popover')
     expect(component).toContain('<Calendar')
-    expect(runtime).toContain(
-      'const initDatePickers = (scope: ParentNode): void =>'
-    )
+    expect(runtime).toContain('const initDatePickers = (scope: ParentNode): void =>')
     expect(runtime).toContain('initDatePickers(scope)')
-    expect(runtime).toContain('native.dataset.uiEnhanced = \'true\'')
-    expect(runtime).toContain(
-      'native.dispatchEvent(new Event(\'change\', { bubbles: true }))'
-    )
+    expect(runtime).toContain("native.dataset.uiEnhanced = 'true'")
+    expect(runtime).toContain("native.dispatchEvent(new Event('change', { bubbles: true }))")
     expect(runtime).toContain('closeDatePicker(root, true)')
     expect(styles).toContain('.ui-date-picker__icon')
     expect(styles).toContain('.ui-date-picker__popover > .ui-calendar')
   })
 
-  test('composes DateRangePicker from synchronized custom DatePickers', async () => {
+  it('composes DateRangePicker from synchronized custom DatePickers', async () => {
     const [component, runtime, styles] = await Promise.all([
-      readFile(
-        new URL('./components/DateRangePicker.astro', packageRoot), 'utf8'
-      ),
+      readFile(new URL('./components/DateRangePicker.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
       readFile(sharedStylesUrl, 'utf8')
     ])
 
     expect(component).toContain('data-ui-date-range-picker')
-    expect(runtime).toContain(
-      'const initDateRangePickers = (scope: ParentNode): void =>'
-    )
-    expect(runtime).toContain('setAttribute(\'data-range-part\', \'start\')')
-    expect(runtime).toContain('setAttribute(\'data-range-part\', \'end\')')
+    expect(runtime).toContain('const initDateRangePickers = (scope: ParentNode): void =>')
+    expect(runtime).toContain("setAttribute('data-range-part', 'start')")
+    expect(runtime).toContain("setAttribute('data-range-part', 'end')")
     expect(runtime).toContain('root.dataset.rangeState')
     expect(styles).toContain('.ui-date-range-picker::before')
     expect(styles).toContain('[data-range-part="start"]')
     expect(styles).toContain('@media (max-width: 40rem)')
   })
 
-  test('ships DataTable as a static table enhanced with sorting and selection', async () => {
+  it('ships DataTable as a static table enhanced with sorting and selection', async () => {
     const [component, runtime, styles, sorting] = await Promise.all([
       readFile(new URL('./components/DataTable.astro', packageRoot), 'utf8'),
       readRuntimeSource(),
@@ -1190,20 +1032,16 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('data-sort-value')
     expect(component).toContain('<slot />')
     expect(component).not.toContain('ui-data-table__sort')
-    expect(runtime).toContain(
-      'const initDataTables = (scope: ParentNode): void =>'
-    )
-    expect(sorting).toContain('header.setAttribute(\'aria-sort\', header.getAttribute(\'aria-sort\') ?? \'none\')')
-    expect(runtime).toContain(
-      'root.dispatchEvent(new CustomEvent(\'ui:data-table-selection-change\''
-    )
+    expect(runtime).toContain('const initDataTables = (scope: ParentNode): void =>')
+    expect(sorting).toContain("header.setAttribute('aria-sort', header.getAttribute('aria-sort') ?? 'none')")
+    expect(runtime).toMatch(/root\.dispatchEvent\(\s*new CustomEvent\('ui:data-table-selection-change'/u)
     expect(runtime).not.toContain('ui:datatable-selection-change')
-    expect(runtime).toContain('input.type = \'hidden\'')
+    expect(runtime).toContain("input.type = 'hidden'")
     expect(styles).toContain('.ui-data-table__sort')
     expect(styles).toContain('.ui-data-table tbody tr[data-state="selected"]')
   })
 
-  test('ships expandable DataTable records with a no-JavaScript fallback', async () => {
+  it('ships expandable DataTable records with a no-JavaScript fallback', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/DataTable.astro', packageRoot), 'utf8'),
       readFile(sharedStylesUrl, 'utf8')
@@ -1215,12 +1053,12 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('aria-controls={record.regionId}')
     expect(component).toContain('data-ui-datatable-detail')
     expect(component).toContain('colspan={columns.length}')
-    expect(component).toContain('layout === \'records\' && \'ui-table-wrap--records\'')
+    expect(component).toContain("layout === 'records' && 'ui-table-wrap--records'")
     expect(styles).toContain('.ui-table-wrap--records tbody tr + tr[data-ui-datatable-detail]')
     expect(styles).toContain('.ui-data-table__expand[aria-expanded="true"]')
   })
 
-  test('keeps accessibility and sanitization guards in component sources', async () => {
+  it('keeps accessibility and sanitization guards in component sources', async () => {
     const [aspectRatio, avatar, field, runtime] = await Promise.all([
       readFile(new URL('./components/AspectRatio.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/Avatar.astro', packageRoot), 'utf8'),
@@ -1231,37 +1069,26 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(aspectRatio).toContain('ratio?: number | string')
     expect(aspectRatio).toContain('Number.isFinite(ratio)')
     expect(avatar).toContain('fallbackText && <span')
-    expect(field).toContain(
-      `data-ui-field-${'described' + 'by'}={fieldDescribedBy}`
-    )
-    expect(runtime).toContain(
-      `control.setAttribute('aria-${'described' + 'by'}'`
-    )
+    expect(field).toContain('data-ui-field-describedby={fieldDescribedBy}')
+    expect(runtime).toContain("control.setAttribute('aria-describedby'")
   })
 
-  test('enhances native form validation through Field error slots', async () => {
-    const [runtime, styles] = await Promise.all([
-      readRuntimeSource(),
-      readFile(sharedStylesUrl, 'utf8')
-    ])
+  it('enhances native form validation through Field error slots', async () => {
+    const [runtime, styles] = await Promise.all([readRuntimeSource(), readFile(sharedStylesUrl, 'utf8')])
 
     expect(runtime).toContain('form[data-ui-form]')
-    expect(runtime).toContain(
-      'form.dispatchEvent(new CustomEvent(\'ui:validate\''
-    )
-    expect(runtime).toContain(
-      'form.dispatchEvent(new CustomEvent(\'ui:invalid\''
-    )
-    expect(runtime).toContain('form.dispatchEvent(new CustomEvent(\'ui:valid\'')
-    expect(runtime).toContain('\'data-error-required\'')
-    expect(runtime).toContain('\'data-error-pattern\'')
-    expect(runtime).toContain('\'data-error-custom\'')
-    expect(runtime).toContain('control.setAttribute(\'aria-invalid\', \'true\')')
+    expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:validate'/u)
+    expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:invalid'/u)
+    expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:valid'/u)
+    expect(runtime).toContain("'data-error-required'")
+    expect(runtime).toContain("'data-error-pattern'")
+    expect(runtime).toContain("'data-error-custom'")
+    expect(runtime).toContain("control.setAttribute('aria-invalid', 'true')")
     expect(runtime).toContain('firstInvalid?.focus({ preventScroll: true })')
     expect(styles).toContain('.ui-field > [data-ui-field-error]')
   })
 
-  test('ships mature toast runtime API, ARIA, and placement styles', async () => {
+  it('ships mature toast runtime API, ARIA, and placement styles', async () => {
     const [toast, toastViewport, runtime, styles] = await Promise.all([
       readFile(new URL('./components/Toast.astro', packageRoot), 'utf8'),
       readFile(new URL('./components/ToastViewport.astro', packageRoot), 'utf8'),
@@ -1270,47 +1097,49 @@ describe('@santi020k/lumen-astro package surface', () => {
     ])
 
     expect(toast).toContain('data-ui-toast')
-    expect(toast).toContain('variant === \'destructive\' ? \'alert\' : \'status\'')
+    expect(toast).toContain("variant === 'destructive' ? 'alert' : 'status'")
     expect(toastViewport).toContain('placement?:')
     expect(toastViewport).toContain('maxCount?: number')
     expect(toastViewport).toContain('data-ui-toast-viewport')
+    expect(toastViewport).toContain("'aria-label': ariaLabel = 'Notifications'")
+    expect(toastViewport).toContain("role = 'region'")
+    expect(runtime).toContain("viewport.setAttribute('role', 'region')")
     expect(runtime).toContain('interface ToastApi')
     expect(runtime).toContain('create: createToast')
     expect(runtime).toContain('dismiss: dismissToastById')
     expect(runtime).toContain('update: updateToast')
-    expect(runtime).toContain('document.addEventListener(\'ui:toast\'')
-    expect(runtime).toContain('document.addEventListener(\'ui:toast-update\'')
-    expect(runtime).toContain('document.addEventListener(\'ui:toast-dismiss\'')
-    expect(runtime).toContain('\'ui:toast-action\'')
-    expect(runtime).toContain('toast.addEventListener(\'mouseenter\', enter)')
-    expect(runtime).toContain('event.key !== \'Escape\'')
+    expect(runtime).toContain("document.addEventListener('ui:toast'")
+    expect(runtime).toContain("document.addEventListener('ui:toast-update'")
+    expect(runtime).toContain("document.addEventListener('ui:toast-dismiss'")
+    expect(runtime).toContain("'ui:toast-action'")
+    expect(runtime).toContain("toast.addEventListener('mouseenter', enter)")
+    expect(runtime).toContain("event.key !== 'Escape'")
     expect(styles).toContain('.ui-tvp[data-placement^="top"]')
     expect(styles).toContain('.ui-tvp[data-placement$="center"]')
     expect(styles).toContain('.ui-toast__action')
   })
 
-  test('ships accessible, tokenized chart primitives with shared data fallbacks', async () => {
-    const [barChart, chart, lineChart, pieChart, sparkline, styles] =
-      await Promise.all([
-        readFile(new URL('./components/BarChart.astro', packageRoot), 'utf8'),
-        readFile(new URL('./components/Chart.astro', packageRoot), 'utf8'),
-        readFile(new URL('./components/LineChart.astro', packageRoot), 'utf8'),
-        readFile(new URL('./components/PieChart.astro', packageRoot), 'utf8'),
-        readFile(new URL('./components/Sparkline.astro', packageRoot), 'utf8'),
-        readFile(sharedStylesUrl, 'utf8')
-      ])
+  it('ships accessible, tokenized chart primitives with shared data fallbacks', async () => {
+    const [barChart, chart, lineChart, pieChart, sparkline, styles] = await Promise.all([
+      readFile(new URL('./components/BarChart.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/Chart.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/LineChart.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/PieChart.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/Sparkline.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
 
     expect(chart).toContain('heading?: string')
     expect(chart).toContain('ui-chart__heading')
     expect(barChart).toContain('createLumenBarGeometry')
     expect(barChart).toContain('resolvedLabels.viewData')
-    expect(barChart).toContain('layout = \'grouped\'')
+    expect(barChart).toContain("layout = 'grouped'")
     expect(lineChart).toContain('createLumenLineChartModel')
     expect(lineChart).toContain('hasLumenChartData')
     expect(lineChart).toContain('referenceValue?: number')
     expect(lineChart).toContain('resolvedLabels.notAvailable')
     expect(pieChart).toContain('createLumenPieGeometry')
-    expect(pieChart).toContain('variant = \'donut\'')
+    expect(pieChart).toContain("variant = 'donut'")
     expect(pieChart).toContain('centerValue?: string')
     expect(pieChart).toContain('resolvedLabels.viewData')
     expect(sparkline).toContain('label: string')
@@ -1327,32 +1156,24 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-sparkline__line')
   })
 
-  test('ships ThemeBuilder as a scoped token playground runtime', async () => {
+  it('ships ThemeBuilder as a scoped token playground runtime', async () => {
     const [example, glassExample, runtime] = await Promise.all([
-      readFile(
-        new URL('../../apps/docs/src/examples/ThemeBuilder.astro', packageRoot), 'utf8'
-      ),
-      readFile(
-        new URL(
-          '../../apps/docs/src/examples/glass/ThemeBuilder.astro', packageRoot
-        ), 'utf8'
-      ),
+      readFile(new URL('../../apps/docs/src/examples/ThemeBuilder.astro', packageRoot), 'utf8'),
+      readFile(new URL('../../apps/docs/src/examples/glass/ThemeBuilder.astro', packageRoot), 'utf8'),
       readRuntimeSource()
     ])
 
     expect(example).toContain('data-ui-theme-target')
     expect(example).toContain('data-ui-theme-brand-hue')
     expect(example).toContain('data-ui-theme-accent-hue')
-    expect(glassExample).toContain(
-      '<ThemeBuilder data-ui-theme-target="#ex-glass-theme-preview" glass>'
-    )
+    expect(glassExample).toContain('<ThemeBuilder data-ui-theme-target="#ex-glass-theme-preview" glass>')
     expect(glassExample).toContain('data-ui-theme-brand-hue')
     expect(glassExample).toContain('data-ui-theme-accent-hue')
     expect(glassExample).toContain('data-ui-theme-export')
     expect(runtime).toContain('data-ui-theme-primary-hex')
     expect(runtime).toContain('data-ui-theme-export-format')
     expect(runtime).toContain('exportThemeBuilderValue')
-    expect(runtime).toContain('\'ui:theme-change\'')
-    expect(runtime).toContain('\'ui:theme-export\'')
+    expect(runtime).toContain("'ui:theme-change'")
+    expect(runtime).toContain("'ui:theme-export'")
   })
 })

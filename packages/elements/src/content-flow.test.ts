@@ -1,10 +1,10 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { defineLumenCard } from './components/card.js'
 import { defineLumenFoundations } from './components/foundations.js'
 
 describe('content flow attributes', () => {
-  test('changes spacing and density without retaining the previous class', () => {
+  it('changes spacing and density without retaining the previous class', () => {
     defineLumenCard()
     defineLumenFoundations()
 

@@ -5,19 +5,27 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 const imageStyles = await readFile(new URL('../../packages/core/styles/parts/image.css', import.meta.url), 'utf8')
 
 const componentIn = (page: Page, context: string, component: string): Locator =>
-  component === 'map' ? page.locator(`#context-${context} [data-slot=world-map]`) : page.locator(`#${context}-${component}`)
+  component === 'map'
+    ? page.locator(`#context-${context} [data-slot=world-map]`)
+    : page.locator(`#${context}-${component}`)
 
 const expectSameBorders = async (reference: Locator, nested: Locator): Promise<void> => {
   for (const property of ['border-width', 'border-radius', 'padding', 'overflow', 'margin']) {
-    const expected = await reference.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property)
+    const expected = await reference.evaluate(
+      (element, name) => getComputedStyle(element).getPropertyValue(name),
+      property
+    )
     await expect(nested).toHaveCSS(property, expected)
   }
   for (const part of ['figcaption', 'img']) {
     const expected = reference.locator(part).first()
     const actual = nested.locator(part).first()
-    if (await expected.count() === 0) continue
+    if ((await expected.count()) === 0) continue
     for (const property of ['border-width', 'border-radius', 'padding']) {
-      const value = await expected.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property)
+      const value = await expected.evaluate(
+        (element, name) => getComputedStyle(element).getPropertyValue(name),
+        property
+      )
       await expect(actual).toHaveCSS(property, value)
     }
   }
@@ -37,7 +45,9 @@ for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/internal/border-audit')
       await expect(page.getByRole('heading', { level: 1, name: 'Border composition audit' })).toBeVisible()
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       await expect(page.locator('#elements-reading')).toHaveAttribute('data-slot', 'prose')
       await expect(page.locator('#elements-aspect')).toHaveClass(/ui-aspect-ratio/)
       // Consumers can load Image after composite styles through selective imports.
@@ -63,12 +73,14 @@ for (const width of [390, 1440]) {
 for (const appearance of ['default', 'editorial']) {
   test(`component borders and focus survive ${appearance} prose`, async ({ browserName, page }) => {
     await page.goto('/internal/border-audit')
-      await expect(page.getByRole('heading', { level: 1, name: 'Border composition audit' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Border composition audit' })).toBeVisible()
     for (const component of ['attachment', 'comparison', 'viewport', 'qr', 'chart', 'map', 'tabs', 'avatar', 'flag']) {
       await expectSameBorders(componentIn(page, 'standalone', component), componentIn(page, appearance, component))
     }
     for (const kind of ['link', 'text-link']) {
-      const radius = await page.locator(`#standalone-${kind}`).evaluate(element => getComputedStyle(element).borderRadius)
+      const radius = await page
+        .locator(`#standalone-${kind}`)
+        .evaluate(element => getComputedStyle(element).borderRadius)
       for (const context of ['standalone', appearance]) {
         const link = page.locator(`#${context}-${kind}`)
         await expectKeyboardFocus(page, browserName, link)
@@ -77,7 +89,6 @@ for (const appearance of ['default', 'editorial']) {
     }
     await expectKeyboardFocus(page, browserName, page.locator('#card-focus'))
     await expectKeyboardFocus(page, browserName, page.locator(`#${appearance}-native-link`))
-
   })
 }
 
@@ -125,7 +136,8 @@ test('grouped controls retain one outer border and visible focus', async ({ page
   expect(ring).not.toBe('none')
   expect(ring).not.toContain('inset')
   await expect(page.locator('#audit-tabs [role=tablist]')).toHaveCSS('border-width', '1px')
-  for (const tab of await page.locator('#audit-tabs [role=tab]').all()) await expect(tab).toHaveCSS('border-width', '0px')
+  for (const tab of await page.locator('#audit-tabs [role=tab]').all())
+    await expect(tab).toHaveCSS('border-width', '0px')
   await expect(page.locator('#audit-table')).toHaveCSS('border-width', '1px')
   await expect(page.locator('#audit-table table')).toHaveCSS('border-width', '0px')
   for (const context of ['standalone', 'default', 'editorial']) {

@@ -29,10 +29,10 @@ test('projects the origin and known bounds to the shared viewBox', () => {
 })
 
 test.each([
-  [NaN, 0],
-  [0, NaN],
-  [Infinity, 0],
-  [0, -Infinity],
+  [Number.NaN, 0],
+  [0, Number.NaN],
+  [Number.POSITIVE_INFINITY, 0],
+  [0, Number.NEGATIVE_INFINITY],
   [181, 0],
   [-181, 0],
   [0, 91],
@@ -42,8 +42,10 @@ test.each([
 })
 
 test('normalizes highlighted countries: trims, upper-cases, dedupes, and drops unknown ids', () => {
-  expect(normalizeLumenWorldMapHighlightedCountries([' co ', 'jp', 'co', 'ZZ', '', 42], countries))
-    .toEqual(['CO', 'JP'])
+  expect(normalizeLumenWorldMapHighlightedCountries([' co ', 'jp', 'co', 'ZZ', '', 42], countries)).toEqual([
+    'CO',
+    'JP'
+  ])
 
   expect(normalizeLumenWorldMapHighlightedCountries(undefined, countries)).toEqual([])
 
@@ -59,7 +61,7 @@ test('normalizes markers: requires id/label and finite in-range coordinates, ded
     { id: '', label: 'No id', latitude: 0, longitude: 0 },
     { id: 'no-label', label: '', latitude: 0, longitude: 0 },
     { id: 'bad-lat', label: 'Out of range', latitude: 95, longitude: 0 },
-    { id: 'nan-lon', label: 'Not finite', latitude: 0, longitude: NaN }
+    { id: 'nan-lon', label: 'Not finite', latitude: 0, longitude: Number.NaN }
   ])
 
   expect(markers).toEqual([{ id: 'bogota', label: 'Bogotá', latitude: 4.711, longitude: -74.072 }])
@@ -111,21 +113,21 @@ test.each([undefined, null, {}, 42, 'CO'])('rejects non-array highlight and mark
 })
 
 test('drops malformed and out-of-frame markers without throwing', () => {
-  expect(normalizeLumenWorldMapMarkers([
-    null,
-    1,
-    'bad',
-    { id: 'wrong-coordinate-type', label: 'Invalid', latitude: '0', longitude: 0 },
-    { id: 'north-pole', label: 'Outside the view', latitude: 90, longitude: 0 },
-    { id: 'south-pole', label: 'Outside the view', latitude: -90, longitude: 0 }
-  ])).toEqual([])
+  expect(
+    normalizeLumenWorldMapMarkers([
+      null,
+      1,
+      'bad',
+      { id: 'wrong-coordinate-type', label: 'Invalid', latitude: '0', longitude: 0 },
+      { id: 'north-pole', label: 'Outside the view', latitude: 90, longitude: 0 },
+      { id: 'south-pole', label: 'Outside the view', latitude: -90, longitude: 0 }
+    ])
+  ).toEqual([])
 })
 
 test('normalizes untrusted geometry and drops incomplete or duplicated records', () => {
   expect(normalizeLumenWorldMapCountries(undefined)).toEqual([])
-  expect(normalizeLumenWorldMapCountries([null,
-    {},
-    { ...colombia, id: ' co ' },
-    colombia,
-    { ...japan, labelX: NaN }])).toEqual([colombia])
+  expect(
+    normalizeLumenWorldMapCountries([null, {}, { ...colombia, id: ' co ' }, colombia, { ...japan, labelX: Number.NaN }])
+  ).toEqual([colombia])
 })

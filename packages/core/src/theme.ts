@@ -2,7 +2,11 @@ import { lumenCssColorTokens, lumenRadii, lumenSpacing } from './foundations.gen
 import { type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
 import { lumenFont, lumenRadius } from './tokens.js'
 
-export { type LumenSurfaceMaterial, type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
+export {
+  type LumenSurfaceMaterial,
+  type LumenThemePreset,
+  lumenThemePresetDefinitions
+} from './theme-presets.generated.js'
 
 export type LumenThemeTokens = Record<string, string>
 
@@ -50,12 +54,7 @@ export const lumenGlassColorTokenNames = [
   'glass-refraction'
 ] as const
 
-export const lumenGlassEffectTokenNames = [
-  'glass-blur',
-  'glass-saturate',
-  'glass-brightness',
-  'glass-shadow'
-] as const
+export const lumenGlassEffectTokenNames = ['glass-blur', 'glass-saturate', 'glass-brightness', 'glass-shadow'] as const
 
 export const lumenGlassTokenNames = [
   'glass-bg',
@@ -73,21 +72,11 @@ export const lumenGlassTokenNames = [
   'glass-shadow'
 ] as const
 
-export const lumenRadiusTokenNames = [
-  'ui-radius-sm',
-  'ui-radius',
-  'ui-radius-lg'
-] as const
+export const lumenRadiusTokenNames = ['ui-radius-sm', 'ui-radius', 'ui-radius-lg'] as const
 
-export const lumenShadowTokenNames = [
-  'ui-shadow-sm',
-  'ui-shadow-md',
-  'ui-shadow-lg'
-] as const
+export const lumenShadowTokenNames = ['ui-shadow-sm', 'ui-shadow-md', 'ui-shadow-lg'] as const
 
-export const lumenTypographyTokenNames = [
-  'ui-font'
-] as const
+export const lumenTypographyTokenNames = ['ui-font'] as const
 
 export const lumenMotionTokenNames = [
   'ui-duration-fast',
@@ -117,10 +106,7 @@ export const lumenStructureTokenNames = [
   'ui-space-3xl'
 ] as const
 
-export const lumenColorTokenNames = [
-  ...lumenSemanticColorTokenNames,
-  ...lumenGlassColorTokenNames
-] as const
+export const lumenColorTokenNames = [...lumenSemanticColorTokenNames, ...lumenGlassColorTokenNames] as const
 
 export const lumenTokenNames = [
   ...lumenSemanticColorTokenNames,
@@ -128,22 +114,19 @@ export const lumenTokenNames = [
   ...lumenStructureTokenNames
 ] as const
 
-export type LumenSemanticColorTokenName = typeof lumenSemanticColorTokenNames[number]
-export type LumenGlassColorTokenName = typeof lumenGlassColorTokenNames[number]
-export type LumenGlassEffectTokenName = typeof lumenGlassEffectTokenNames[number]
-export type LumenGlassTokenName = typeof lumenGlassTokenNames[number]
-export type LumenColorTokenName = typeof lumenColorTokenNames[number]
-export type LumenRadiusTokenName = typeof lumenRadiusTokenNames[number]
-export type LumenShadowTokenName = typeof lumenShadowTokenNames[number]
-export type LumenTypographyTokenName = typeof lumenTypographyTokenNames[number]
-export type LumenMotionTokenName = typeof lumenMotionTokenNames[number]
-export type LumenStructureTokenName = typeof lumenStructureTokenNames[number]
-export type LumenThemeTokenName = typeof lumenTokenNames[number]
+export type LumenSemanticColorTokenName = (typeof lumenSemanticColorTokenNames)[number]
+export type LumenGlassColorTokenName = (typeof lumenGlassColorTokenNames)[number]
+export type LumenGlassEffectTokenName = (typeof lumenGlassEffectTokenNames)[number]
+export type LumenGlassTokenName = (typeof lumenGlassTokenNames)[number]
+export type LumenColorTokenName = (typeof lumenColorTokenNames)[number]
+export type LumenRadiusTokenName = (typeof lumenRadiusTokenNames)[number]
+export type LumenShadowTokenName = (typeof lumenShadowTokenNames)[number]
+export type LumenTypographyTokenName = (typeof lumenTypographyTokenNames)[number]
+export type LumenMotionTokenName = (typeof lumenMotionTokenNames)[number]
+export type LumenStructureTokenName = (typeof lumenStructureTokenNames)[number]
+export type LumenThemeTokenName = (typeof lumenTokenNames)[number]
 
-export const exportThemeCss = (
-  tokens: LumenThemeTokens,
-  selector = ':root'
-): string => {
+export const exportThemeCss = (tokens: LumenThemeTokens, selector = ':root'): string => {
   const lines = lumenTokenNames
     .filter(token => tokens[token])
     .map(token => {
@@ -157,17 +140,13 @@ export const exportThemeCss = (
 
 const knownThemeTokenNameSet = new Set<string>(lumenTokenNames)
 
-const isHexDigitCode = (code: number): boolean => (
-  (code >= 48 && code <= 57) ||
-  (code >= 65 && code <= 70) ||
-  (code >= 97 && code <= 102)
-)
+const isHexDigitCode = (code: number): boolean =>
+  (code >= 48 && code <= 57) || (code >= 65 && code <= 70) || (code >= 97 && code <= 102)
 
-const isCssWhitespaceCode = (code: number): boolean => (
+const isCssWhitespaceCode = (code: number): boolean =>
   code === 32 || code === 9 || code === 10 || code === 12 || code === 13
-)
 
-const isThemeIdentifierCharacter = (code: number): boolean => (
+const isThemeIdentifierCharacter = (code: number): boolean =>
   (code >= 48 && code <= 57) ||
   (code >= 65 && code <= 90) ||
   (code >= 97 && code <= 122) ||
@@ -175,7 +154,6 @@ const isThemeIdentifierCharacter = (code: number): boolean => (
   code === 95 ||
   code === 92 ||
   code >= 128
-)
 
 const readCssEscapeEnd = (css: string, backslashIndex: number): number => {
   let cursor = backslashIndex + 1
@@ -366,10 +344,7 @@ export const parseThemeCss = (css: string): LumenThemeTokens => {
 
 const normalizeHue = (hue: number): number => ((Math.round(hue) % 360) + 360) % 360
 
-const replaceTrailingIntegerPercentage = (
-  value: string,
-  replacement: number
-): string => {
+const replaceTrailingIntegerPercentage = (value: string, replacement: number): string => {
   if (!value.endsWith('%')) return value
 
   let digitStart = value.length - 2
@@ -498,14 +473,9 @@ const createStructureTokens = (
   'ui-space-3xl': `${lumenSpacing['3xl'] / 16}rem`
 })
 
-export const mergeThemeTokens = (
-  tokens: LumenThemeTokens,
-  overrides: Partial<LumenThemeTokens>
-): LumenThemeTokens => ({
+export const mergeThemeTokens = (tokens: LumenThemeTokens, overrides: Partial<LumenThemeTokens>): LumenThemeTokens => ({
   ...tokens,
-  ...Object.fromEntries(
-    Object.entries(overrides).filter((entry): entry is [string, string] => Boolean(entry[1]))
-  )
+  ...Object.fromEntries(Object.entries(overrides).filter((entry): entry is [string, string] => Boolean(entry[1])))
 })
 
 export interface LumenThemePresetOptions {
@@ -521,10 +491,14 @@ export const createThemePreset = (
   const scheme = options.scheme ?? 'light'
   const definition = lumenThemePresetDefinitions[preset]
 
-  const colors = Object.fromEntries(lumenSemanticColorTokenNames.map(name => [
-    name,
-    Object.entries(lumenCssColorTokens[scheme]).find(([key]) => key === name.replaceAll(/-([a-z])/g, (_match: string, character: string) => character.toUpperCase()))?.[1] ?? ''
-  ]))
+  const colors = Object.fromEntries(
+    lumenSemanticColorTokenNames.map(name => [
+      name,
+      Object.entries(lumenCssColorTokens[scheme]).find(
+        ([key]) => key === name.replaceAll(/-([a-z])/g, (_match: string, character: string) => character.toUpperCase())
+      )?.[1] ?? ''
+    ])
+  )
 
   const tokens: LumenThemeTokens = {
     ...colors,
@@ -534,14 +508,17 @@ export const createThemePreset = (
     ...definition.effects[scheme],
     'ui-border-width': `${definition.borderWidth}px`,
     'ui-font': definition.fontFamily
-      .map(family => ['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`)
+      .map(family => (['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`))
       .join(', '),
-    'ui-radius-sm': `${lumenRadii.sm / 16 * definition.radiusScale}rem`,
-    'ui-radius': `${lumenRadii.md / 16 * definition.radiusScale}rem`,
-    'ui-radius-lg': `${lumenRadii.lg / 16 * definition.radiusScale}rem`,
-    ...Object.fromEntries(Object.entries(lumenSpacing).map(([name, value]) => [
-      `ui-space-${name}`, `${value * definition.spacingScale / 16}rem`
-    ]))
+    'ui-radius-sm': `${(lumenRadii.sm / 16) * definition.radiusScale}rem`,
+    'ui-radius': `${(lumenRadii.md / 16) * definition.radiusScale}rem`,
+    'ui-radius-lg': `${(lumenRadii.lg / 16) * definition.radiusScale}rem`,
+    ...Object.fromEntries(
+      Object.entries(lumenSpacing).map(([name, value]) => [
+        `ui-space-${name}`,
+        `${(value * definition.spacingScale) / 16}rem`
+      ])
+    )
   }
 
   if (definition.elevationScale === 0) {
@@ -551,10 +528,7 @@ export const createThemePreset = (
   return mergeThemeTokens(tokens, options.overrides ?? {})
 }
 
-export const createThemePalette = (
-  brand: string,
-  accent = brand
-): LumenThemeTokens => ({
+export const createThemePalette = (brand: string, accent = brand): LumenThemeTokens => ({
   accent,
   brand,
   'brand-soft': replaceTrailingIntegerPercentage(brand, 96),
@@ -587,10 +561,7 @@ export interface LumenThemeFromHueOptions {
  * away on the wheel. Status colors stay fixed for recognizability.
  * Mirrored by the ThemeBuilder runtime enhancement in lumen-astro.
  */
-export const createThemeFromHue = (
-  hue: number,
-  options: LumenThemeFromHueOptions = {}
-): LumenThemeTokens => {
+export const createThemeFromHue = (hue: number, options: LumenThemeFromHueOptions = {}): LumenThemeTokens => {
   const h = normalizeHue(hue)
   const accentHue = normalizeHue(options.accentHue ?? h + 150)
 
@@ -641,15 +612,9 @@ export const createThemeFromHue = (
   }
 }
 
-const clampHslPercentage = (value: number): number => (
-  Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0
-)
+const clampHslPercentage = (value: number): number => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0)
 
-const hueToUnitRgb = (
-  hue: number,
-  chroma: number,
-  secondary: number
-): [number, number, number] => {
+const hueToUnitRgb = (hue: number, chroma: number, secondary: number): [number, number, number] => {
   if (hue < 60) return [chroma, secondary, 0]
 
   if (hue < 120) return [secondary, chroma, 0]
@@ -666,10 +631,7 @@ const hueToUnitRgb = (
 const hslToRgb = (value: string): [number, number, number] => {
   const colorPart = (value.split('/')[0] ?? '').trim()
 
-  const [rawHue = 0, rawSaturation = 0, rawLightness = 0] = colorPart
-    .replaceAll('%', '')
-    .split(/\s+/)
-    .map(Number)
+  const [rawHue = 0, rawSaturation = 0, rawLightness = 0] = colorPart.replaceAll('%', '').split(/\s+/).map(Number)
 
   const hue = Number.isFinite(rawHue) ? ((rawHue % 360) + 360) % 360 : 0
   const saturation = clampHslPercentage(rawSaturation)
@@ -681,29 +643,20 @@ const hslToRgb = (value: string): [number, number, number] => {
   const m = l - c / 2
   const [r, g, b] = hueToUnitRgb(hue, c, x)
 
-  return [
-    Math.round((r + m) * 255),
-    Math.round((g + m) * 255),
-    Math.round((b + m) * 255)
-  ]
+  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]
 }
 
 const getRelativeLuminance = ([r, g, b]: [number, number, number]): number => {
   const [red, green, blue] = [r, g, b].map(channel => {
     const value = channel / 255
 
-    return value <= 0.03928 ?
-      value / 12.92 :
-      ((value + 0.055) / 1.055) ** 2.4
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
   })
 
   return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
 }
 
-export const getContrastRatio = (
-  foreground: string,
-  background: string
-): number => {
+export const getContrastRatio = (foreground: string, background: string): number => {
   const foregroundLuminance = getRelativeLuminance(hslToRgb(foreground))
   const backgroundLuminance = getRelativeLuminance(hslToRgb(background))
   const lighter = Math.max(foregroundLuminance, backgroundLuminance)
@@ -726,17 +679,15 @@ export const scoreThemeContrast = (
   }
 }
 
-export const suggestReadableInk = (
-  background: string
-): LumenThemeContrastSuggestion => {
+export const suggestReadableInk = (background: string): LumenThemeContrastSuggestion => {
   const darkForeground = '0 0% 0%'
   const lightForeground = '0 0% 100%'
   const darkRatio = getContrastRatio(darkForeground, background)
   const lightRatio = getContrastRatio(lightForeground, background)
 
-  return darkRatio >= lightRatio ?
-    { background, foreground: darkForeground, ratio: darkRatio } :
-    { background, foreground: lightForeground, ratio: lightRatio }
+  return darkRatio >= lightRatio
+    ? { background, foreground: darkForeground, ratio: darkRatio }
+    : { background, foreground: lightForeground, ratio: lightRatio }
 }
 
 export const tuneThemeContrast = (

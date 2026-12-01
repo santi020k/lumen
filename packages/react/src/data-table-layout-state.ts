@@ -24,7 +24,8 @@ export interface DataTableLayoutOptions {
 }
 
 const emptyLayout = (): DataTableLayoutState => ({ order: [], widths: {}, pinned: {} })
-const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const readOrder = (value: unknown): string[] => {
   if (!Array.isArray(value)) throw new TypeError('Invalid table column order.')
@@ -89,15 +90,21 @@ export interface DataTableLayoutResult {
 
 /** Opt-in layout state. Consumers apply columnKeys to headers/cells and style to both. */
 export const useDataTableLayout = (
-  keys: readonly string[], options?: DataTableLayoutOptions, disabled = false
+  keys: readonly string[],
+  options?: DataTableLayoutOptions,
+  disabled = false
 ): DataTableLayoutResult => {
   const [local, setLocal] = useState(() => parseDataTableLayoutState(options?.defaultState ?? emptyLayout()))
   const state = parseDataTableLayoutState(options?.state ?? local)
   const available = new Set(keys)
   const ordered = [...state.order.filter(key => available.has(key)), ...keys.filter(key => !state.order.includes(key))]
-  const pinned = (key: string) => Object.hasOwn(state.pinned, key) ? state.pinned[key] : undefined
-  const width = (key: string) => Object.hasOwn(state.widths, key) ? state.widths[key] ?? 180 : 180
-  const columnKeys = [...ordered.filter(key => pinned(key) === 'start'), ...ordered.filter(key => !pinned(key)), ...ordered.filter(key => pinned(key) === 'end')]
+  const pinned = (key: string) => (Object.hasOwn(state.pinned, key) ? state.pinned[key] : undefined)
+  const width = (key: string) => (Object.hasOwn(state.widths, key) ? (state.widths[key] ?? 180) : 180)
+  const columnKeys = [
+    ...ordered.filter(key => pinned(key) === 'start'),
+    ...ordered.filter(key => !pinned(key)),
+    ...ordered.filter(key => pinned(key) === 'end')
+  ]
 
   const update = (next: DataTableLayoutState) => {
     if (disabled) return
@@ -120,7 +127,14 @@ export const useDataTableLayout = (
         width: width(key),
         minWidth: width(key),
         maxWidth: width(key),
-        ...(side ? { position: 'sticky', zIndex: 1, background: 'hsl(var(--surface))', [side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']: offset } : {})
+        ...(side
+          ? {
+              position: 'sticky',
+              zIndex: 1,
+              background: 'hsl(var(--surface))',
+              [side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']: offset
+            }
+          : {})
       }
     },
     resize: (key, size) => {

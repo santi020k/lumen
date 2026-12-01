@@ -7,7 +7,10 @@ const describeBound = (bound: string): string => JSON.stringify(bound.length > 6
  * message instead of leaving the field without enhancement in the browser.
  */
 export const assertLumenAmountFieldBounds = (range: LumenAmountRange): void => {
-  for (const [name, bound] of [['min', range.min], ['max', range.max]] as const) {
+  for (const [name, bound] of [
+    ['min', range.min],
+    ['max', range.max]
+  ] as const) {
     if (bound === undefined || bound === '' || getLumenAmountValue(bound) !== undefined) continue
 
     throw new RangeError(

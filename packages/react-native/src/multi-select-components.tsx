@@ -35,30 +35,33 @@ export interface LumenMultiSelectProps {
 }
 
 const validateOptions = (options: readonly LumenAutocompleteOption[]): void => {
-  if (options.some(option => !option.value.trim() || !option.label.trim()) ||
-    new Set(options.map(option => option.value)).size !== options.length) {
+  if (
+    options.some(option => !option.value.trim() || !option.label.trim()) ||
+    new Set(options.map(option => option.value)).size !== options.length
+  ) {
     throw new Error('MultiSelect options require unique, nonempty values and nonempty labels')
   }
 }
 
 const Results = (props: LumenMultiSelectProps): ReactElement => {
-  if (props.loading) return <LumenText accessibilityLiveRegion="polite">{props.loadingLabel ?? 'Loading options'}</LumenText>
+  if (props.loading)
+    return <LumenText accessibilityLiveRegion="polite">{props.loadingLabel ?? 'Loading options'}</LumenText>
 
-  if (props.resultsErrorMessage) return (
-    <View>
-      <LumenText accessibilityLiveRegion="polite">{props.resultsErrorMessage}</LumenText>
-      {props.onRetry ?
-        (
-          <LumenButton onPress={() => {
-            if (props.enabled !== false && !props.readOnly) props.onRetry?.()
-          }}
+  if (props.resultsErrorMessage)
+    return (
+      <View>
+        <LumenText accessibilityLiveRegion="polite">{props.resultsErrorMessage}</LumenText>
+        {props.onRetry ? (
+          <LumenButton
+            onPress={() => {
+              if (props.enabled !== false && !props.readOnly) props.onRetry?.()
+            }}
           >
             {props.retryLabel ?? 'Retry'}
           </LumenButton>
-        ) :
-        null}
-    </View>
-  )
+        ) : null}
+      </View>
+    )
 
   return (
     <FlatList
@@ -142,9 +145,7 @@ const MultiSelectControl = (props: LumenMultiSelectProps): ReactElement => {
   validateOptions(props.options)
 
   return (
-    <LumenFieldGroup
-      {...fieldGroupProps(props)}
-    >
+    <LumenFieldGroup {...fieldGroupProps(props)}>
       <LumenButton
         disabled={!editable}
         ref={triggerRef}
@@ -167,14 +168,15 @@ const MultiSelectControl = (props: LumenMultiSelectProps): ReactElement => {
           setOpen(false)
         }}
         scrollable={false}
-        actions={(
-          <LumenButton onPress={() => {
-            setOpen(false)
-          }}
+        actions={
+          <LumenButton
+            onPress={() => {
+              setOpen(false)
+            }}
           >
             {props.doneLabel ?? 'Done'}
           </LumenButton>
-        )}
+        }
       >
         <LumenSearchField
           ref={searchRef}

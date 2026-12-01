@@ -72,26 +72,26 @@ const normalizedCountries = metadataCountries.map(country => ({
   value: country.regionCode
 }))
 
-const selectedCountry = metadataCountries.find(country => (
-  country.regionCode === countryValue || country.callingCode === countryValue
-)) ?? metadataCountries[0] ?? getLumenPhoneCountry('US', phoneOptions)
+const selectedCountry =
+  metadataCountries.find(country => country.regionCode === countryValue || country.callingCode === countryValue) ??
+  metadataCountries[0] ??
+  getLumenPhoneCountry('US', phoneOptions)
 
-const detectedPhoneValue = selectedCountry && value ?
-  resolveLumenPhoneNumber(selectedCountry, value, phoneOptions) :
-  null
+const detectedPhoneValue =
+  selectedCountry && value ? resolveLumenPhoneNumber(selectedCountry, value, phoneOptions) : null
 
 const normalizePhoneValue = (detectedValue: LumenPhoneNumber | null): LumenPhoneNumber | null => {
   if (!detectedValue || !selectedCountry) return detectedValue
 
-  const detectedCountryIsAllowed = metadataCountries.some(country => (
-    country.regionCode === detectedValue.country.regionCode
-  ))
+  const detectedCountryIsAllowed = metadataCountries.some(
+    country => country.regionCode === detectedValue.country.regionCode
+  )
 
   if (detectedCountryIsAllowed) return detectedValue
 
-  const allowedCountryValue = detectedValue.nationalNumber.startsWith('+') ?
-    detectedValue.nationalNumber.slice(1) :
-    detectedValue.nationalNumber
+  const allowedCountryValue = detectedValue.nationalNumber.startsWith('+')
+    ? detectedValue.nationalNumber.slice(1)
+    : detectedValue.nationalNumber
 
   return resolveLumenPhoneNumber(selectedCountry, allowedCountryValue, phoneOptions)
 }
@@ -101,12 +101,18 @@ const selectedCountryValue = phoneValue?.country.regionCode ?? selectedCountry?.
 const renderedValue = phoneValue?.nationalNumber ?? value
 const inputId = id ?? inputProps.id ?? `phone-${crypto.randomUUID()}`
 const errorId = `phone-error-${crypto.randomUUID()}`
-const effectiveError = errorMessage || (showValidationError && phoneValue && phoneValue.nationalNumber.length > 0 && !phoneValue.isValid ? invalidNumberMessage : '')
+const effectiveError =
+  errorMessage ||
+  (showValidationError && phoneValue && phoneValue.nationalNumber.length > 0 && !phoneValue.isValid
+    ? invalidNumberMessage
+    : '')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-phone-input',
-  'ui-input-group'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-phone-input', 'ui-input-group'],
+  classProp,
+  className
+)
 ---
 
 <div

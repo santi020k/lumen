@@ -36,13 +36,20 @@ test('a restored appearance workbench keeps its controls and hands supported col
 
   const handoff = page.getByRole('link', { name: 'Start with these base colors' })
 
-  await expect(handoff).toHaveAttribute('href', '/create?framework=astro&theme=custom&template=blank&scheme=dark&hue=190&accentHue=40')
+  await expect(handoff).toHaveAttribute(
+    'href',
+    '/create?framework=astro&theme=custom&template=blank&scheme=dark&hue=190&accentHue=40'
+  )
 
-  await expect(page.getByText('Transfer the preset or generated hues to a starter.', { exact: false })).toContainText('Density applies only to this preview.')
+  await expect(page.getByText('Transfer the preset or generated hues to a starter.', { exact: false })).toContainText(
+    'Density applies only to this preview.'
+  )
 
   await handoff.click()
 
-  await expect(page.getByRole('textbox', { name: 'Preview command' })).toHaveValue(/--framework astro --theme custom --template blank --scheme dark --hue 190 --accent-hue 40/)
+  await expect(page.getByRole('textbox', { name: 'Preview command' })).toHaveValue(
+    /--framework astro --theme custom --template blank --scheme dark --hue 190 --accent-hue 40/
+  )
 
   await expect(page.locator('[data-create-preview]')).toHaveAttribute('data-lumen-scheme', 'dark')
 })
@@ -51,7 +58,9 @@ test('Create restores a shared configuration and generates its exact command', a
   await page.goto('/create?framework=react&theme=custom&template=analytics-dashboard&scheme=dark&hue=190&accentHue=40')
   const command = page.getByRole('textbox', { name: 'Preview command' })
 
-  await expect(command).toHaveValue(/--framework react --theme custom --template analytics-dashboard --scheme dark --hue 190 --accent-hue 40/)
+  await expect(command).toHaveValue(
+    /--framework react --theme custom --template analytics-dashboard --scheme dark --hue 190 --accent-hue 40/
+  )
 
   await expect(page.locator('[data-create-preview]')).toHaveAttribute('data-lumen-scheme', 'dark')
 
@@ -68,9 +77,12 @@ test('Create restores a shared configuration and generates its exact command', a
 
 test('clipboard denial exposes the requested share URL and preserves the setup command', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
-      writeText: () => Promise.reject(new Error('Clipboard unavailable'))
-    } })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: () => Promise.reject(new Error('Clipboard unavailable'))
+      }
+    })
   })
 
   await page.goto('/create?framework=swiftui&theme=paper&scheme=dark')

@@ -1,9 +1,20 @@
 'use client'
 
-import { useState } from 'react'
-
-import { Button, Combobox, DatePicker, DateRangeInput, Field, Form, Input, Label, PhoneInput, Stack, Typography } from '@santi020k/lumen-react'
+import {
+  Button,
+  Combobox,
+  DatePicker,
+  DateRangeInput,
+  Field,
+  Form,
+  Input,
+  Label,
+  PhoneInput,
+  Stack,
+  Typography
+} from '@santi020k/lumen-react'
 import { useLumenFormWorkflow } from '@santi020k/lumen-react/forms'
+import { useState } from 'react'
 
 import { useFixtureReady } from '../use-fixture-ready'
 
@@ -18,10 +29,13 @@ export default function FormBehaviorPage() {
 
   return (
     <Stack as="main" className="visual-host" gap="section">
-      <Typography><h1>Native form behavior</h1></Typography>
-      <Button onClick={() => {
-        setCancelReset(current => !current)
-      }}
+      <Typography>
+        <h1>Native form behavior</h1>
+      </Typography>
+      <Button
+        onClick={() => {
+          setCancelReset(current => !current)
+        }}
       >
         {cancelReset ? 'Allow reset' : 'Cancel reset'}
       </Button>
@@ -32,12 +46,29 @@ export default function FormBehaviorPage() {
         }}
       >
         <Stack gap="group">
-          <Combobox label="Framework" list="framework-options" name="framework" defaultValue="Astro" options={['Astro', 'React', 'Elements']} />
+          <Combobox
+            label="Framework"
+            list="framework-options"
+            name="framework"
+            defaultValue="Astro"
+            options={['Astro', 'React', 'Elements']}
+          />
           <Field>
             <Label htmlFor="contact">Contact phone</Label>
-            <PhoneInput id="contact" name="contact" countryLabel="Contact country" defaultCountryValue="CO" defaultValue="6015550123" />
+            <PhoneInput
+              id="contact"
+              name="contact"
+              countryLabel="Contact country"
+              defaultCountryValue="CO"
+              defaultValue="6015550123"
+            />
           </Field>
-          <DateRangeInput label="Period" value={period} onValueChange={setPeriod} labels={{ start: 'From', end: 'To', presets: 'Ranges', apply: 'Apply', cancel: 'Cancel' }} />
+          <DateRangeInput
+            label="Period"
+            value={period}
+            onValueChange={setPeriod}
+            labels={{ start: 'From', end: 'To', presets: 'Ranges', apply: 'Apply', cancel: 'Cancel' }}
+          />
           <Field>
             <Label htmlFor="appointment">Appointment</Label>
             <DatePicker
@@ -79,8 +110,13 @@ export default function FormBehaviorPage() {
         <Button type="reset">Reset workflow</Button>
         <Button type="submit">Validate workflow</Button>
         <Typography>
-          <p role="status" aria-label="Workflow dirty">{workflow.dirty ? 'Draft changed' : 'Draft saved'}</p>
-          <p role="status" aria-label="Workflow validation">{`Attempted: ${workflow.attempted}; errors: ${workflow.errors.length}`}</p>
+          <p role="status" aria-label="Workflow dirty">
+            {workflow.dirty ? 'Draft changed' : 'Draft saved'}
+          </p>
+          <p
+            role="status"
+            aria-label="Workflow validation"
+          >{`Attempted: ${workflow.attempted}; errors: ${workflow.errors.length}`}</p>
         </Typography>
       </Form>
     </Stack>

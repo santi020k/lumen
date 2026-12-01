@@ -21,41 +21,47 @@ const { pages: builtPages } = await auditSite({
   root
 })
 
-const pages = builtPages.filter(item => item.indexable && !item.redirect).map(item => {
-  const metadata = getSocialCardMetadata({
-    ...item,
-    description: decodeMetadataText(item.description ?? ''),
-    title: decodeMetadataText(item.title ?? '')
+const pages = builtPages
+  .filter(item => item.indexable && !item.redirect)
+  .map(item => {
+    const metadata = getSocialCardMetadata({
+      ...item,
+      description: decodeMetadataText(item.description ?? ''),
+      title: decodeMetadataText(item.title ?? '')
+    })
+
+    const capture = nativeCaptureManifest.captures.find(
+      entry => metadata.pathname === `/docs/${entry.platform}/components/${entry.slug}`
+    )
+
+    return { ...metadata, image: capture ? `public${capture.src}` : undefined }
   })
-
-  const capture = nativeCaptureManifest.captures.find(entry => (
-    metadata.pathname === `/docs/${entry.platform}/components/${entry.slug}`
-  ))
-
-  return { ...metadata, image: capture ? `public${capture.src}` : undefined }
-})
 
 if (pages.length === 0) throw new Error('Build the documentation before generating social images.')
 
 export default definePresetConfig({
-  cards: createCards(pages, item => ({
-    badge: item.badge,
-    description: item.description,
-    title: item.cardTitle,
-    eyebrow: item.eyebrow,
-    image: item.image,
-    imagePresentation: { fit: 'contain', padding: 12 },
-    variant: 'docs'
-  }), {
-    output: item => pathnameOutput(item.pathname),
-    sources: item => ['scripts/generate-og-images.mjs', 'public/icon.svg', ...(item.image ? [item.image] : [])],
-    route: item => ({
-      alt: item.alt,
+  cards: createCards(
+    pages,
+    item => ({
+      badge: item.badge,
       description: item.description,
-      pathname: item.pathname,
-      title: item.title
-    })
-  }),
+      title: item.cardTitle,
+      eyebrow: item.eyebrow,
+      image: item.image,
+      imagePresentation: { fit: 'contain', padding: 12 },
+      variant: 'docs'
+    }),
+    {
+      output: item => pathnameOutput(item.pathname),
+      sources: item => ['scripts/generate-og-images.mjs', 'public/icon.svg', ...(item.image ? [item.image] : [])],
+      route: item => ({
+        alt: item.alt,
+        description: item.description,
+        pathname: item.pathname,
+        title: item.title
+      })
+    }
+  ),
   clean: true,
   concurrency: 'auto',
   outputDirectory: 'public/og/pages',
@@ -67,9 +73,10 @@ export default definePresetConfig({
       name: 'Lumen UI'
     },
     decoration: (data, _context, { accent, theme }) => {
-      if (data.image) return undefined
+      if (data.image) return
 
-      if (data.eyebrow === 'Charts & reporting') return `
+      if (data.eyebrow === 'Charts & reporting')
+        return `
         <g transform="translate(810 198)">
           <rect width="310" height="300" rx="32" fill="${theme.panel}" stroke="${accent}" stroke-opacity="0.2"/>
           <path d="M36 66H274M36 132H274M36 198H274M36 264H274" stroke="${theme.foreground}" opacity="0.1"/>
@@ -78,7 +85,8 @@ export default definePresetConfig({
           <rect x="36" y="28" width="108" height="10" rx="5" fill="${theme.foreground}" opacity="0.5"/>
         </g>`
 
-      if (data.eyebrow === 'AI & developer tools') return `
+      if (data.eyebrow === 'AI & developer tools')
+        return `
         <g transform="translate(810 198)">
           <rect width="310" height="300" rx="32" fill="${theme.panel}" stroke="${accent}" stroke-opacity="0.2"/>
           <path d="M94 86L54 126L94 166M216 86L256 126L216 166M174 76L138 176" fill="none" stroke="${accent}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>

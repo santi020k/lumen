@@ -8,7 +8,10 @@ import { resolveLumenCitationHref } from '@santi020k/lumen-core'
 
 import Link from './Link.astro'
 
-interface Props extends Omit<HTMLAttributes<'a'>, 'href'> { href: string, label: string }
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  href: string
+  label: string
+}
 
 const { class: className, href, label, ...rest } = Astro.props
 const safeHref = resolveLumenCitationHref(href)

@@ -1,5 +1,7 @@
 'use client'
 
+import { isLumenSiteHeaderScrolled, resolveLumenOptionalText } from '@santi020k/lumen-core'
+import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithRef,
   type ReactNode,
@@ -10,9 +12,6 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
-
-import { isLumenSiteHeaderScrolled, resolveLumenOptionalText } from '@santi020k/lumen-core'
-import { composeClassName } from '@santi020k/lumen-core/tokens'
 
 export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {
   /** Theme toggle, repository link, or call to action. Collapses with the navigation. */
@@ -164,7 +163,11 @@ export const SiteHeader = ({
   const innerRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   // False for the server render and hydration, so the markup matches the no-script contract.
-  const enhanced = useSyncExternalStore(subscribeNothing, () => true, () => false)
+  const enhanced = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  )
   const scrolled = useSyncExternalStore(subscribeScroll, readScrolled, () => false)
 
   useSiteHeaderDismissal(innerRef, toggleRef, setOpen)
@@ -182,9 +185,11 @@ export const SiteHeader = ({
       {...props}
     >
       <div className="ui-site-header__inner" data-slot="site-header-inner" ref={innerRef}>
-        {hasSlotContent(brand) ?
-          <div className="ui-site-header__brand" data-slot="site-header-brand">{brand}</div> :
-          null}
+        {hasSlotContent(brand) ? (
+          <div className="ui-site-header__brand" data-slot="site-header-brand">
+            {brand}
+          </div>
+        ) : null}
         <button
           aria-controls={panelId}
           aria-expanded={open}
@@ -209,9 +214,11 @@ export const SiteHeader = ({
           >
             {children}
           </nav>
-          {hasSlotContent(actions) ?
-            <div className="ui-site-header__actions" data-slot="site-header-actions">{actions}</div> :
-            null}
+          {hasSlotContent(actions) ? (
+            <div className="ui-site-header__actions" data-slot="site-header-actions">
+              {actions}
+            </div>
+          ) : null}
         </div>
       </div>
     </header>

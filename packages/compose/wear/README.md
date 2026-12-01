@@ -89,12 +89,12 @@ list-row states separately beneath `apps/playground-android/build/screenshots/we
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Compose installation](https://github.com/santi020k/lumen/blob/main/packages/compose/README.md) | Maven coordinates and application theme setup. |
+| Guide                                                                                                       | What you will find                                    |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [Compose installation](https://github.com/santi020k/lumen/blob/main/packages/compose/README.md)             | Maven coordinates and application theme setup.        |
 | [Device validation evidence](https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md) | Physical-device checks and outstanding qualification. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                | Setup, checks, and contribution workflow.             |
+| [Release history](https://github.com/santi020k/lumen/releases)                                              | Published releases and version notes.                 |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

@@ -1,1 +1,5 @@
-export { defineLumenSearchField, LumenSearchFieldElement, lumenSearchFieldElementConfig } from '../editorial-behaviors.js'
+export {
+  defineLumenSearchField,
+  LumenSearchFieldElement,
+  lumenSearchFieldElementConfig
+} from '../editorial-behaviors.js'

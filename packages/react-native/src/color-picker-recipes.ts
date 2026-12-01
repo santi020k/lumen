@@ -1,13 +1,27 @@
-export interface LumenRGBA { red: number, green: number, blue: number, alpha: number }
-export interface LumenHSVA { hue: number, saturation: number, value: number, alpha: number }
-export interface LumenColorSwatch { id: string, label: string, value: string, disabled?: boolean }
+export interface LumenRGBA {
+  red: number
+  green: number
+  blue: number
+  alpha: number
+}
+export interface LumenHSVA {
+  hue: number
+  saturation: number
+  value: number
+  alpha: number
+}
+export interface LumenColorSwatch {
+  id: string
+  label: string
+  value: string
+  disabled?: boolean
+}
 
 const channelValid = (value: number): boolean => Number.isInteger(value) && value >= 0 && value <= 255
 const unitValid = (value: number): boolean => Number.isFinite(value) && value >= 0 && value <= 1
 
-const rgbaValid = (color: LumenRGBA): boolean => (
+const rgbaValid = (color: LumenRGBA): boolean =>
   channelValid(color.red) && channelValid(color.green) && channelValid(color.blue) && unitValid(color.alpha)
-)
 
 const decimal = (text: string): number | null => {
   if (!text.length) return null
@@ -24,9 +38,8 @@ const decimal = (text: string): number | null => {
   return dots <= 1 && digits > 0 ? Number(text) : null
 }
 
-const hexDigit = (character: string): boolean => (
+const hexDigit = (character: string): boolean =>
   (character >= '0' && character <= '9') || (character >= 'a' && character <= 'f')
-)
 
 const parseHex = (hex: string): LumenRGBA | null => {
   if (![3, 4, 6, 8].includes(hex.length)) return null
@@ -50,7 +63,10 @@ const parseHex = (hex: string): LumenRGBA | null => {
 const parseRGBA = (value: string): LumenRGBA | null => {
   if (!value.startsWith('rgba(') || !value.endsWith(')')) return null
 
-  const parts = value.slice(5, -1).split(',').map(part => decimal(part.trim()))
+  const parts = value
+    .slice(5, -1)
+    .split(',')
+    .map(part => decimal(part.trim()))
   const [red, green, blue, alpha] = parts
 
   if (parts.length !== 4 || red == null || green == null || blue == null || alpha == null) return null
@@ -74,7 +90,7 @@ export const formatLumenColor = (color: LumenRGBA, allowAlpha = false): string |
 
   const bytes = [color.red, color.green, color.blue, ...(allowAlpha ? [Math.round(color.alpha * 255)] : [])]
 
-  return '#' + bytes.map(byte => byte.toString(16).padStart(2, '0')).join('')
+  return `#${bytes.map(byte => byte.toString(16).padStart(2, '0')).join('')}`
 }
 
 export const lumenRGBAToHSVA = (color: LumenRGBA): LumenHSVA | null => {
@@ -99,17 +115,20 @@ export const lumenRGBAToHSVA = (color: LumenRGBA): LumenHSVA | null => {
   return { hue, saturation: max === 0 ? 0 : delta / max, value: max, alpha: color.alpha }
 }
 
-const hsvaValid = (color: LumenHSVA): boolean => (
-  Number.isFinite(color.hue) && color.hue >= 0 && color.hue <= 360 &&
-  unitValid(color.saturation) && unitValid(color.value) && unitValid(color.alpha)
-)
+const hsvaValid = (color: LumenHSVA): boolean =>
+  Number.isFinite(color.hue) &&
+  color.hue >= 0 &&
+  color.hue <= 360 &&
+  unitValid(color.saturation) &&
+  unitValid(color.value) &&
+  unitValid(color.alpha)
 
 export const lumenHSVAToRGBA = (color: LumenHSVA): LumenRGBA | null => {
   if (!hsvaValid(color)) return null
 
-  const hue = color.hue % 360 / 60
+  const hue = (color.hue % 360) / 60
   const chroma = color.value * color.saturation
-  const secondary = chroma * (1 - Math.abs(hue % 2 - 1))
+  const secondary = chroma * (1 - Math.abs((hue % 2) - 1))
   const offset = color.value - chroma
 
   const sectors: readonly (readonly [number, number, number])[] = [

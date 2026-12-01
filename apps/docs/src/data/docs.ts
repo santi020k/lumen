@@ -4,15 +4,7 @@ export interface ComponentDoc {
   adapterNotes?: readonly FrameworkUsageNote[]
   apiReference: ComponentApiRow[]
   name: string
-  category:
-    | 'Actions' |
-    'Brand' |
-    'Data display' |
-    'Feedback' |
-    'Forms' |
-    'Layout' |
-    'Navigation' |
-    'Overlays'
+  category: 'Actions' | 'Brand' | 'Data display' | 'Feedback' | 'Forms' | 'Layout' | 'Navigation' | 'Overlays'
   figmaNodeId: string | undefined
   glass?: boolean
   guidance?: ComponentGuidance
@@ -52,12 +44,7 @@ export interface RuntimeEventRow {
   when: string
 }
 
-type ComponentDocTuple = readonly [
-  name: string,
-  category: ComponentDoc['category'],
-  summary: string,
-  example: string
-]
+type ComponentDocTuple = readonly [name: string, category: ComponentDoc['category'], summary: string, example: string]
 
 interface InstallCommand {
   command: string
@@ -101,16 +88,15 @@ const packageManagerCommands = [
   ['yarn', 'yarn add']
 ] as const
 
-const buildInstallCommand = (
-  packages: string[]
-) => ([label, command]: typeof packageManagerCommands[number]): InstallCommand => ({
-  command: `${command} ${packages.join(' ')}`,
-  label
-})
+const buildInstallCommand =
+  (packages: string[]) =>
+  ([label, command]: (typeof packageManagerCommands)[number]): InstallCommand => ({
+    command: `${command} ${packages.join(' ')}`,
+    label
+  })
 
-const buildInstallCommands = (...packages: string[]): InstallCommand[] => packageManagerCommands.map(
-  buildInstallCommand(packages)
-)
+const buildInstallCommands = (...packages: string[]): InstallCommand[] =>
+  packageManagerCommands.map(buildInstallCommand(packages))
 
 const installCommands = buildInstallCommands('@santi020k/lumen-astro')
 
@@ -162,8 +148,10 @@ export const globalStyleSetups: GlobalStyleSetup[] = [
   {
     code: `@import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";`,
-    description: 'Astro components import their own CSS. Keep the layer order and optional Tailwind bridge in the shared entry.',
+    description:
+      'Astro components import their own CSS. Keep the layer order, the shared foundation, and the optional Tailwind bridge in one global entry.',
     label: 'Astro + Tailwind',
     lang: 'css'
   },
@@ -171,13 +159,15 @@ export const globalStyleSetups: GlobalStyleSetup[] = [
     code: `import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/button.css'
 import { Button } from '@santi020k/lumen-react/components/button'`,
-    description: 'Load the foundation once and each used component stylesheet. Include conditional and compound content. Elements exposes the same CSS paths.',
+    description:
+      'Load the foundation once and each used component stylesheet. Include conditional and compound content. Elements exposes the same CSS paths.',
     label: 'Selective component CSS',
     lang: 'ts'
   },
   {
-    code: 'import \'@santi020k/lumen-react/styles.css\'',
-    description: 'Full styles.css remains a supported convenience option in every adapter. Retain it during migration until every route has equivalent coverage.',
+    code: "import '@santi020k/lumen-react/styles.css'",
+    description:
+      'Full styles.css remains a supported convenience option in every adapter. Retain it during migration until every route has equivalent coverage.',
     label: 'Full CSS alternative',
     lang: 'ts'
   }
@@ -236,8 +226,7 @@ export const glassSurfaceExamples: GlassSurfaceExample[] = [
     <Input type="email" />
   </div>
 </Popover>`,
-    description:
-      'Use the same glass prop for overlays without changing their semantics.',
+    description: 'Use the same glass prop for overlays without changing their semantics.',
     label: 'Overlay surface',
     lang: 'astro'
   },
@@ -298,8 +287,7 @@ export const glassComponentNames = [
 const glassComponentNameSet = new Set<string>(glassComponentNames)
 const glassApiComponentNameSet = new Set<string>(glassComponentNames)
 
-export const figmaLibraryUrl =
-  'https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9'
+export const figmaLibraryUrl = 'https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9'
 
 const figmaNodeIdByComponent = {
   Accordion: '461:51',
@@ -535,9 +523,8 @@ const figmaNodeIdByComponent = {
   WorldMap: '611:389'
 } as const satisfies Record<LumenComponentName, string | undefined>
 
-export const getFigmaComponentUrl = (nodeId?: string) => nodeId ?
-  `${figmaLibraryUrl}?node-id=${nodeId.replace(':', '-')}` :
-  figmaLibraryUrl
+export const getFigmaComponentUrl = (nodeId?: string) =>
+  nodeId ? `${figmaLibraryUrl}?node-id=${nodeId.replace(':', '-')}` : figmaLibraryUrl
 
 export interface ComponentCollection {
   description: string
@@ -548,37 +535,17 @@ export interface ComponentCollection {
 export const componentCollections: ComponentCollection[] = [
   {
     title: 'Buttons and actions',
-    description:
-      'Choose navigation, action, grouped, or compact floating controls.',
-    names: [
-      'Button',
-      'ButtonLink',
-      'ButtonGroup',
-      'Toggle',
-      'ToggleGroup',
-      'Toolbar',
-      'SpeedDial'
-    ]
+    description: 'Choose navigation, action, grouped, or compact floating controls.',
+    names: ['Button', 'ButtonLink', 'ButtonGroup', 'Toggle', 'ToggleGroup', 'Toolbar', 'SpeedDial']
   },
   {
     title: 'Text entry',
-    description:
-      'Start with Input, then choose a purpose-built field only when the data needs it.',
-    names: [
-      'Input',
-      'Textarea',
-      'SearchField',
-      'NumberField',
-      'AmountField',
-      'PhoneInput',
-      'InputOTP',
-      'Mentions'
-    ]
+    description: 'Start with Input, then choose a purpose-built field only when the data needs it.',
+    names: ['Input', 'Textarea', 'SearchField', 'NumberField', 'AmountField', 'PhoneInput', 'InputOTP', 'Mentions']
   },
   {
     title: 'Selection controls',
-    description:
-      'Compare native, custom, binary, grouped, and hierarchical selection patterns.',
+    description: 'Compare native, custom, binary, grouped, and hierarchical selection patterns.',
     names: [
       'NativeSelect',
       'Select',
@@ -594,14 +561,12 @@ export const componentCollections: ComponentCollection[] = [
   },
   {
     title: 'Dates and time',
-    description:
-      'Pick a calendar surface or a focused single-value, range, or time input.',
+    description: 'Pick a calendar surface or a focused single-value, range, or time input.',
     names: ['Calendar', 'DatePicker', 'DateRangePicker', 'TimeField']
   },
   {
     title: 'Dialogs and contextual layers',
-    description:
-      'Match the layer to the task: blocking, edge-mounted, anchored, or explanatory.',
+    description: 'Match the layer to the task: blocking, edge-mounted, anchored, or explanatory.',
     names: [
       'Dialog',
       'DialogHeader',
@@ -621,35 +586,17 @@ export const componentCollections: ComponentCollection[] = [
   },
   {
     title: 'Menus and commands',
-    description:
-      'Use application menus, contextual actions, navigation, or searchable commands.',
-    names: [
-      'DropdownMenu',
-      'ContextMenu',
-      'Menubar',
-      'NavigationMenu',
-      'ContextNavigation',
-      'Command'
-    ]
+    description: 'Use application menus, contextual actions, navigation, or searchable commands.',
+    names: ['DropdownMenu', 'ContextMenu', 'Menubar', 'NavigationMenu', 'ContextNavigation', 'Command']
   },
   {
     title: 'Status and messaging',
-    description:
-      'Separate persistent guidance, inline status, empty states, and transient notifications.',
-    names: [
-      'Alert',
-      'Callout',
-      'Note',
-      'Empty',
-      'Message',
-      'ScrollProgress',
-      'Toast'
-    ]
+    description: 'Separate persistent guidance, inline status, empty states, and transient notifications.',
+    names: ['Alert', 'Callout', 'Note', 'Empty', 'Message', 'ScrollProgress', 'Toast']
   },
   {
     title: 'Structured data',
-    description:
-      'Choose the lightest structure that supports the required hierarchy and interaction.',
+    description: 'Choose the lightest structure that supports the required hierarchy and interaction.',
     names: [
       'Descriptions',
       'DescriptionItem',
@@ -692,17 +639,8 @@ export const componentCollections: ComponentCollection[] = [
   },
   {
     title: 'Disclosure and navigation',
-    description:
-      'Organize related content with progressive disclosure or local navigation.',
-    names: [
-      'Accordion',
-      'Collapsible',
-      'Tabs',
-      'Breadcrumb',
-      'Pagination',
-      'Stepper',
-      'Anchor'
-    ]
+    description: 'Organize related content with progressive disclosure or local navigation.',
+    names: ['Accordion', 'Collapsible', 'Tabs', 'Breadcrumb', 'Pagination', 'Stepper', 'Anchor']
   }
 ]
 
@@ -829,22 +767,10 @@ export function Actions() {
 ] as const
 
 export const runtimeFeatures = [
-  [
-    'Dialogs and sheets',
-    'Trigger, dismiss, escape-key, and focus behavior for modal surfaces.'
-  ],
-  [
-    'Menus and popovers',
-    'Lightweight disclosure patterns for contextual actions and floating content.'
-  ],
-  [
-    'Tabs and command lists',
-    'Progressively enhanced keyboard navigation and client-side filtering.'
-  ],
-  [
-    'Toasts and carousel controls',
-    'Document-level behavior for transient feedback and slide navigation.'
-  ]
+  ['Dialogs and sheets', 'Trigger, dismiss, escape-key, and focus behavior for modal surfaces.'],
+  ['Menus and popovers', 'Lightweight disclosure patterns for contextual actions and floating content.'],
+  ['Tabs and command lists', 'Progressively enhanced keyboard navigation and client-side filtering.'],
+  ['Toasts and carousel controls', 'Document-level behavior for transient feedback and slide navigation.']
 ] as const
 
 const apiRow = (
@@ -862,246 +788,345 @@ const apiRow = (
 })
 
 const chartDatumApiRows = [
-  apiRow('drilldown', 'boolean (Astro / Elements attribute)', 'false', 'Enables plotted datum actions and an equivalent native button disclosure, including with hidden tables. Astro requires UIPrimitives; Elements owns its lifecycle.'),
-  apiRow('onDatumActivate', '(detail: LumenChartDatumActivationDetail) => void (React)', '-', 'Enables React datum actions and receives validated values with raw identities. Navigation and filtering remain application owned.', ['react']),
-  apiRow('explore-data-label, datum-action-prefix, datumActionFormatter', 'string attributes, (context: string) => string property (Elements)', 'English labels', 'Localizes the Elements disclosure and datum actions.'),
-  apiRow('labels.exploreData, labels.formatDatumAction', 'string, (context: string) => string', 'English labels', 'Localizes the actions disclosure and each contextual datum button.')
+  apiRow(
+    'drilldown',
+    'boolean (Astro / Elements attribute)',
+    'false',
+    'Enables plotted datum actions and an equivalent native button disclosure, including with hidden tables. Astro requires UIPrimitives; Elements owns its lifecycle.'
+  ),
+  apiRow(
+    'onDatumActivate',
+    '(detail: LumenChartDatumActivationDetail) => void (React)',
+    '-',
+    'Enables React datum actions and receives validated values with raw identities. Navigation and filtering remain application owned.',
+    ['react']
+  ),
+  apiRow(
+    'explore-data-label, datum-action-prefix, datumActionFormatter',
+    'string attributes, (context: string) => string property (Elements)',
+    'English labels',
+    'Localizes the Elements disclosure and datum actions.'
+  ),
+  apiRow(
+    'labels.exploreData, labels.formatDatumAction',
+    'string, (context: string) => string',
+    'English labels',
+    'Localizes the actions disclosure and each contextual datum button.'
+  )
 ] as const
 
 const commonApiRows = [
+  apiRow('class, className', 'string', '""', 'Merges custom classes with the generated ui-* root classes.'),
   apiRow(
-    'class, className', 'string', '""', 'Merges custom classes with the generated ui-* root classes.'
-  ),
-  apiRow(
-    '...native attributes', 'HTML attributes', '-', 'Forwards standard attributes to the root element unless the component consumes them.'
+    '...native attributes',
+    'HTML attributes',
+    '-',
+    'Forwards standard attributes to the root element unless the component consumes them.'
   )
 ] as const
 
 const glassApiRow = apiRow(
-  'glass', 'boolean | "subtle" | "strong"', 'false', 'Applies the tokenized liquid-glass surface treatment with backdrop-filter fallbacks; "subtle" and "strong" adjust the fill intensity.'
+  'glass',
+  'boolean | "subtle" | "strong"',
+  'false',
+  'Applies the tokenized liquid-glass surface treatment with backdrop-filter fallbacks; "subtle" and "strong" adjust the fill intensity.'
 )
 
 const disclosureTriggerApiRow = apiRow(
-  'data-ui-trigger', 'boolean attribute', '-', 'Marks the child trigger that opens and closes the adjacent disclosure panel.'
+  'data-ui-trigger',
+  'boolean attribute',
+  '-',
+  'Marks the child trigger that opens and closes the adjacent disclosure panel.'
 )
 
-const dialogTriggerApiRows = (name: string) => [
-  apiRow(
-    'id', 'string', '-', 'Connects the dialog surface to a matching trigger attribute value.'
-  ),
-  apiRow(
-    `data-ui-${name}-trigger`, 'target id', '-', 'Marks an external trigger and points it at the dialog id.'
-  ),
-  apiRow(
-    `data-ui-${name}-close`, 'boolean attribute', '-', 'Marks a child control that closes the nearest dialog.'
-  )
-] as const
+const dialogTriggerApiRows = (name: string) =>
+  [
+    apiRow('id', 'string', '-', 'Connects the dialog surface to a matching trigger attribute value.'),
+    apiRow(`data-ui-${name}-trigger`, 'target id', '-', 'Marks an external trigger and points it at the dialog id.'),
+    apiRow(`data-ui-${name}-close`, 'boolean attribute', '-', 'Marks a child control that closes the nearest dialog.')
+  ] as const
 
-const keyboardRows = (
-  ...rows: [key: string, action: string][]
-): KeyboardInteractionRow[] => rows.map(([key, action]) => ({ action, key }))
+const keyboardRows = (...rows: [key: string, action: string][]): KeyboardInteractionRow[] =>
+  rows.map(([key, action]) => ({ action, key }))
 
 const disclosureKeyboardInteractions = keyboardRows(
-  [
-    'ArrowDown, Enter, Space on trigger',
-    'Open the panel and move focus to the first focusable item.'
-  ], ['Escape in panel', 'Close the panel and return focus to the trigger.'], [
-    'ArrowDown, ArrowUp in panel',
-    'Move focus through focusable panel items, wrapping at the ends.'
-  ], [
-    'Home, End in panel',
-    'Move focus to the first or last focusable panel item.'
-  ]
+  ['ArrowDown, Enter, Space on trigger', 'Open the panel and move focus to the first focusable item.'],
+  ['Escape in panel', 'Close the panel and return focus to the trigger.'],
+  ['ArrowDown, ArrowUp in panel', 'Move focus through focusable panel items, wrapping at the ends.'],
+  ['Home, End in panel', 'Move focus to the first or last focusable panel item.']
 )
 
 const rovingGroupKeyboardInteractions = keyboardRows(
-  [
-    'ArrowRight, ArrowDown',
-    'Move roving focus to the next item, wrapping at the end.'
-  ], [
-    'ArrowLeft, ArrowUp',
-    'Move roving focus to the previous item, wrapping at the start.'
-  ], ['Home, End', 'Move roving focus to the first or last item.']
+  ['ArrowRight, ArrowDown', 'Move roving focus to the next item, wrapping at the end.'],
+  ['ArrowLeft, ArrowUp', 'Move roving focus to the previous item, wrapping at the start.'],
+  ['Home, End', 'Move roving focus to the first or last item.']
 )
 
-const keyboardInteractionsByComponent: Partial<
-  Record<string, readonly KeyboardInteractionRow[]>
-> = {
-  BarChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  LineChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  PieChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  ScatterChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  ComboChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  Heatmap: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  RangeChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
-  DataTable: keyboardRows(['Enter, Space on a sortable header', 'Sort by that column, cycling ascending, descending, and the original order.'], ['Shift+Enter, Shift+click on a sortable header', 'With React multiSort, add the column as the next sort criterion or reverse it while keeping earlier criteria. Requires sorting or defaultSorting.'], ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']),
-  SwipeCard: keyboardRows(['ArrowLeft, ArrowRight on the focused card', 'Choose the action on that side. Start and end follow the writing direction, so ArrowLeft chooses the end action in RTL.'], ['Tab', 'Move to the visible action buttons below the card.'], ['Enter, Space on an action button', 'Choose that action, the same as swiping.']),
-  SiteHeader: keyboardRows(['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'], ['Escape in header', 'Close the open menu and return focus to the toggle.'], ['Enter on a menu link', 'Follow the link and close the menu.']),
-  HeadingAnchor: keyboardRows(['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'], ['Enter on the permalink', 'Follow the fragment link to the section.'], ['Enter, Space on copy', 'Copy the absolute section URL and announce the result.']),
-  LoadMore: keyboardRows(['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'], ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']),
-  WorldMap: keyboardRows(['Tab', 'Focus the native country chooser.'], ['Arrow keys', 'Choose a country using the native select.']),
-  MediaViewport: keyboardRows(['+ / -', 'Zoom in or out while the viewport is focused.'], ['Arrow keys', 'Pan the zoomed media.'], ['Home', 'Fit the media and reset pan.']),
+const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardInteractionRow[]>> = {
+  BarChart: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  LineChart: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  PieChart: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  ScatterChart: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  ComboChart: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  Heatmap: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  RangeChart: keyboardRows(
+    ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
+    [
+      'Enter, Space',
+      'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.'
+    ]
+  ),
+  DataTable: keyboardRows(
+    [
+      'Enter, Space on a sortable header',
+      'Sort by that column, cycling ascending, descending, and the original order.'
+    ],
+    [
+      'Shift+Enter, Shift+click on a sortable header',
+      'With React multiSort, add the column as the next sort criterion or reverse it while keeping earlier criteria. Requires sorting or defaultSorting.'
+    ],
+    ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']
+  ),
+  SwipeCard: keyboardRows(
+    [
+      'ArrowLeft, ArrowRight on the focused card',
+      'Choose the action on that side. Start and end follow the writing direction, so ArrowLeft chooses the end action in RTL.'
+    ],
+    ['Tab', 'Move to the visible action buttons below the card.'],
+    ['Enter, Space on an action button', 'Choose that action, the same as swiping.']
+  ),
+  SiteHeader: keyboardRows(
+    ['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'],
+    ['Escape in header', 'Close the open menu and return focus to the toggle.'],
+    ['Enter on a menu link', 'Follow the link and close the menu.']
+  ),
+  HeadingAnchor: keyboardRows(
+    ['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'],
+    ['Enter on the permalink', 'Follow the fragment link to the section.'],
+    ['Enter, Space on copy', 'Copy the absolute section URL and announce the result.']
+  ),
+  LoadMore: keyboardRows(
+    ['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'],
+    ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
+  ),
+  WorldMap: keyboardRows(
+    ['Tab', 'Focus the native country chooser.'],
+    ['Arrow keys', 'Choose a country using the native select.']
+  ),
+  MediaViewport: keyboardRows(
+    ['+ / -', 'Zoom in or out while the viewport is focused.'],
+    ['Arrow keys', 'Pan the zoomed media.'],
+    ['Home', 'Fit the media and reset pan.']
+  ),
   MediaThumbnail: keyboardRows(['Enter / Space', 'Request selection using the named native button.']),
-  ImageComparison: keyboardRows(['Arrow keys', 'Adjust the reveal using the native range control; horizontal direction follows writing direction.'], ['Home / End', 'Reveal the full before / after image.']),
+  ImageComparison: keyboardRows(
+    ['Arrow keys', 'Adjust the reveal using the native range control; horizontal direction follows writing direction.'],
+    ['Home / End', 'Reveal the full before / after image.']
+  ),
   Calendar: keyboardRows(
     [
       'Enter, Space on a day',
       'Select the focused day, update the hidden input, and dispatch native input and change events from that input.'
-    ], ['ArrowRight, ArrowLeft', 'Move day focus by one day.'], ['ArrowDown, ArrowUp', 'Move day focus by one week.'], [
-      'Home, End',
-      'Move focus to the first or last day in the current week row.'
-    ], [
-      'PageDown, PageUp',
-      'Move focus to the same date in the next or previous month.'
-    ]
+    ],
+    ['ArrowRight, ArrowLeft', 'Move day focus by one day.'],
+    ['ArrowDown, ArrowUp', 'Move day focus by one week.'],
+    ['Home, End', 'Move focus to the first or last day in the current week row.'],
+    ['PageDown, PageUp', 'Move focus to the same date in the next or previous month.']
   ),
   CodeTabs: keyboardRows(
-    [
-      'ArrowRight',
-      'Activate and focus the next code example, wrapping at the end.'
-    ], [
-      'ArrowLeft',
-      'Activate and focus the previous code example, wrapping at the start.'
-    ], ['Home, End', 'Activate and focus the first or last code example.']
+    ['ArrowRight', 'Activate and focus the next code example, wrapping at the end.'],
+    ['ArrowLeft', 'Activate and focus the previous code example, wrapping at the start.'],
+    ['Home, End', 'Activate and focus the first or last code example.']
   ),
   Combobox: keyboardRows(
-    [
-      'Escape in input or option',
-      'Close the listbox. Escape on an option also returns focus to the input.'
-    ], [
-      'ArrowDown, ArrowUp in input',
-      'Open the listbox and move focus to the first or last visible option.'
-    ], ['Enter in input', 'Select the first visible option.'], ['Enter, Space on an option', 'Select the focused option.'], [
-      'ArrowDown, ArrowUp on an option',
-      'Move focus through visible options, wrapping at the ends.'
-    ], [
-      'Home, End on an option',
-      'Move focus to the first or last visible option.'
-    ]
+    ['Escape in input or option', 'Close the listbox. Escape on an option also returns focus to the input.'],
+    ['ArrowDown, ArrowUp in input', 'Open the listbox and move focus to the first or last visible option.'],
+    ['Enter in input', 'Select the first visible option.'],
+    ['Enter, Space on an option', 'Select the focused option.'],
+    ['ArrowDown, ArrowUp on an option', 'Move focus through visible options, wrapping at the ends.'],
+    ['Home, End on an option', 'Move focus to the first or last visible option.']
   ),
   ContextMenu: keyboardRows(
     [
       'ContextMenu, Shift+F10 on trigger',
       'Open the linked menu near the trigger and focus the first focusable menu item.'
-    ], ['Escape in menu', 'Close the menu and return focus to the trigger.'], [
-      'ArrowDown, ArrowUp in menu',
-      'Move focus through focusable menu items, wrapping at the ends.'
-    ], [
-      'Home, End in menu',
-      'Move focus to the first or last focusable menu item.'
-    ]
+    ],
+    ['Escape in menu', 'Close the menu and return focus to the trigger.'],
+    ['ArrowDown, ArrowUp in menu', 'Move focus through focusable menu items, wrapping at the ends.'],
+    ['Home, End in menu', 'Move focus to the first or last focusable menu item.']
   ),
   DatePicker: keyboardRows(
-    ['Enter, Space on trigger', 'Open the calendar popover.'], [
-      'ArrowDown on trigger',
-      'Open the calendar and move focus to the selected day, today, or first available day.'
-    ], [
-      'Arrow keys in calendar',
-      'Move focus by day or week without opening a browser-native date picker.'
-    ], [
-      'PageDown, PageUp in calendar',
-      'Move to the same date in the next or previous month.'
-    ], [
-      'Enter, Space on a day',
-      'Select the focused date, close the popover, and return focus to the trigger.'
-    ], [
-      'Escape',
-      'Close the calendar without changing the value and return focus to the trigger.'
-    ]
+    ['Enter, Space on trigger', 'Open the calendar popover.'],
+    ['ArrowDown on trigger', 'Open the calendar and move focus to the selected day, today, or first available day.'],
+    ['Arrow keys in calendar', 'Move focus by day or week without opening a browser-native date picker.'],
+    ['PageDown, PageUp in calendar', 'Move to the same date in the next or previous month.'],
+    ['Enter, Space on a day', 'Select the focused date, close the popover, and return focus to the trigger.'],
+    ['Escape', 'Close the calendar without changing the value and return focus to the trigger.']
   ),
   DropdownMenu: disclosureKeyboardInteractions,
   InputOTP: keyboardRows(
     [
       'ArrowLeft, ArrowRight',
       'Move the native input selection one position left or right and sync the visible segments.'
-    ], [
+    ],
+    [
       'Home, End',
       'Move the native input selection to the start or end of the current value and sync the visible segments.'
     ]
   ),
   ListBox: keyboardRows(
-    [
-      'Arrow Down / Arrow Up',
-      'Moves the active option, skipping disabled options.'
-    ], ['Home / End', 'Moves to the first or last enabled option.'], ['Space / Enter', 'Selects or toggles the active option.'], [
-      'Type characters',
-      'Moves to the first enabled option whose label matches the typed prefix.'
-    ]
+    ['Arrow Down / Arrow Up', 'Moves the active option, skipping disabled options.'],
+    ['Home / End', 'Moves to the first or last enabled option.'],
+    ['Space / Enter', 'Selects or toggles the active option.'],
+    ['Type characters', 'Moves to the first enabled option whose label matches the typed prefix.']
   ),
   Menubar: rovingGroupKeyboardInteractions,
   NavigationMenu: rovingGroupKeyboardInteractions,
   CheckboxCard: keyboardRows(['Tab', 'Focus the native checkbox.'], ['Space', 'Toggle the focused choice.']),
-  Marquee: keyboardRows(['Tab', 'Reaches focusable children in the visible list once, which pauses the loop; the clone is inert. Then reaches the pause control.'], ['Space', 'Toggles the native pause control.']),
-  SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
-  RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
+  Marquee: keyboardRows(
+    [
+      'Tab',
+      'Reaches focusable children in the visible list once, which pauses the loop; the clone is inert. Then reaches the pause control.'
+    ],
+    ['Space', 'Toggles the native pause control.']
+  ),
+  SecretValue: keyboardRows(
+    ['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'],
+    ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']
+  ),
+  RadioCard: keyboardRows(
+    ['Tab', 'Enter or leave the native radio group.'],
+    ['Arrow keys', 'Move and select within enabled choices sharing a name.'],
+    ['Space', 'Select the focused choice.']
+  ),
   RadioGroup: rovingGroupKeyboardInteractions,
-  ReorderableList: keyboardRows(['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'], ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'], ['Escape', 'Cancel the move and return the item to where it started.'], ['Enter, Space on Move up or Move down', 'Move the item one position immediately when move buttons are shown.']),
-  SelectionBar: keyboardRows(['Tab', 'Move through the actions and the clear button.'], ['Escape in the bar', 'Clear the selection when clearOnEscape is set.']),
+  ReorderableList: keyboardRows(
+    ['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'],
+    ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'],
+    ['Escape', 'Cancel the move and return the item to where it started.'],
+    ['Enter, Space on Move up or Move down', 'Move the item one position immediately when move buttons are shown.']
+  ),
+  SelectionBar: keyboardRows(
+    ['Tab', 'Move through the actions and the clear button.'],
+    ['Escape in the bar', 'Clear the selection when clearOnEscape is set.']
+  ),
   Resizable: keyboardRows(
     [
       'ArrowLeft, ArrowRight on a horizontal handle',
       'Resize the leading panel by 2 percentage points, or 10 with Shift held.'
-    ], [
+    ],
+    [
       'ArrowUp, ArrowDown on a vertical handle',
       'Resize the leading panel by 2 percentage points, or 10 with Shift held.'
-    ], [
-      'Home, End on a handle',
-      'Resize the leading panel to its configured minimum or maximum size.'
-    ]
+    ],
+    ['Home, End on a handle', 'Resize the leading panel to its configured minimum or maximum size.']
   ),
   Select: keyboardRows(
     [
       'Printable key on trigger or option',
       'Open the listbox and focus the next enabled option whose text starts with the typed buffer.'
-    ], [
-      'Escape on trigger or option',
-      'Close the listbox. Escape on an option also returns focus to the trigger.'
-    ], [
-      'ArrowDown, ArrowUp on trigger',
-      'Open the listbox and focus the next or previous enabled option.'
-    ], [
-      'Home, End on trigger',
-      'Open the listbox and focus the first or last enabled option.'
-    ], [
-      'Enter, Space on trigger',
-      'Open the listbox and focus the selected option, or the first enabled option.'
-    ], [
+    ],
+    ['Escape on trigger or option', 'Close the listbox. Escape on an option also returns focus to the trigger.'],
+    ['ArrowDown, ArrowUp on trigger', 'Open the listbox and focus the next or previous enabled option.'],
+    ['Home, End on trigger', 'Open the listbox and focus the first or last enabled option.'],
+    ['Enter, Space on trigger', 'Open the listbox and focus the selected option, or the first enabled option.'],
+    [
       'Enter, Space on an option',
       'Select the focused option, sync the native select, and dispatch native input and change events from the select.'
-    ], [
-      'ArrowDown, ArrowUp on an option',
-      'Move focus through enabled options, wrapping at the ends.'
-    ], [
-      'Home, End on an option',
-      'Move focus to the first or last enabled option.'
-    ]
+    ],
+    ['ArrowDown, ArrowUp on an option', 'Move focus through enabled options, wrapping at the ends.'],
+    ['Home, End on an option', 'Move focus to the first or last enabled option.']
   ),
   SpeedDial: keyboardRows(
-    ['Enter, Space on trigger', 'Open or close the action menu.'], [
-      'Arrow keys on trigger',
-      'Open the menu and move focus to its first or last action.'
-    ], [
-      'Arrow keys in menu',
-      'Move focus through actions, wrapping at either end.'
-    ], ['Home, End in menu', 'Move focus to the first or last action.'], ['Escape', 'Close the action menu and return focus to the trigger.']
+    ['Enter, Space on trigger', 'Open or close the action menu.'],
+    ['Arrow keys on trigger', 'Open the menu and move focus to its first or last action.'],
+    ['Arrow keys in menu', 'Move focus through actions, wrapping at either end.'],
+    ['Home, End in menu', 'Move focus to the first or last action.'],
+    ['Escape', 'Close the action menu and return focus to the trigger.']
   ),
   Tabs: keyboardRows(
-    ['ArrowRight', 'Activate and focus the next tab, wrapping at the end.'], [
-      'ArrowLeft',
-      'Activate and focus the previous tab, wrapping at the start.'
-    ], ['Home, End', 'Activate and focus the first or last tab.']
+    ['ArrowRight', 'Activate and focus the next tab, wrapping at the end.'],
+    ['ArrowLeft', 'Activate and focus the previous tab, wrapping at the start.'],
+    ['Home, End', 'Activate and focus the first or last tab.']
   ),
   Toast: keyboardRows(['Escape in a toast', 'Dismiss the focused toast.']),
   ToggleGroup: rovingGroupKeyboardInteractions
 }
 
 export const runtimeEvents: RuntimeEventRow[] = [
-  { name: 'ui:chart-cursor-change', target: 'LineChart', when: 'An interactive chart cursor changes through keyboard, pointer, or touch.', detail: '{ x: number | string | null }' },
-  { detail: 'LumenChartDatumActivationDetail: series { seriesId, x, y, datumId? }, heatmap { x, y, value, datumId? }, range { x, low, high, datumId? }', name: 'ui:chart-datum-activate', target: 'Astro chart figure or Elements data chart host', when: 'Fires once after a plotted datum or its native action button is activated. Requires drilldown. Astro uses UIPrimitives, Elements owns its lifecycle, and React uses onDatumActivate instead.' },
-  { detail: '{ state: "error" | "loading" | "ready" | "unavailable" }', name: 'ui:attachment-preview-change', target: 'AttachmentPreview root', when: 'Fires after a preview state changes. The event never includes the file URL.' },
-  { detail: '{ zoom: number, x: number, y: number }', name: 'ui:media-viewport-change', target: 'MediaViewport root', when: 'Reports an accepted zoom, pan or fit interaction.' },
-  { detail: '{ id: string, selected: boolean }', name: 'ui:media-selection-request', target: 'MediaThumbnail root', when: 'Requests host-owned selection; the host reflects accepted state.' },
-  { detail: '{ value: number }', name: 'ui:image-comparison-change', target: 'ImageComparison root', when: 'Fires as the native range changes the percentage of the after image revealed.' },
+  {
+    name: 'ui:chart-cursor-change',
+    target: 'LineChart',
+    when: 'An interactive chart cursor changes through keyboard, pointer, or touch.',
+    detail: '{ x: number | string | null }'
+  },
+  {
+    detail:
+      'LumenChartDatumActivationDetail: series { seriesId, x, y, datumId? }, heatmap { x, y, value, datumId? }, range { x, low, high, datumId? }',
+    name: 'ui:chart-datum-activate',
+    target: 'Astro chart figure or Elements data chart host',
+    when: 'Fires once after a plotted datum or its native action button is activated. Requires drilldown. Astro uses UIPrimitives, Elements owns its lifecycle, and React uses onDatumActivate instead.'
+  },
+  {
+    detail: '{ state: "error" | "loading" | "ready" | "unavailable" }',
+    name: 'ui:attachment-preview-change',
+    target: 'AttachmentPreview root',
+    when: 'Fires after a preview state changes. The event never includes the file URL.'
+  },
+  {
+    detail: '{ zoom: number, x: number, y: number }',
+    name: 'ui:media-viewport-change',
+    target: 'MediaViewport root',
+    when: 'Reports an accepted zoom, pan or fit interaction.'
+  },
+  {
+    detail: '{ id: string, selected: boolean }',
+    name: 'ui:media-selection-request',
+    target: 'MediaThumbnail root',
+    when: 'Requests host-owned selection; the host reflects accepted state.'
+  },
+  {
+    detail: '{ value: number }',
+    name: 'ui:image-comparison-change',
+    target: 'ImageComparison root',
+    when: 'Fires as the native range changes the percentage of the after image revealed.'
+  },
   {
     detail: '{ value: string }',
     name: 'ui:copy-success',
@@ -1218,14 +1243,14 @@ export const runtimeEvents: RuntimeEventRow[] = [
   },
   {
     detail:
-      '{ hue: number, accentHue: number, mode: \'generated\' | \'manual\', scheme: \'dark\' | \'light\', tokens: Record<string, string> }',
+      "{ hue: number, accentHue: number, mode: 'generated' | 'manual', scheme: 'dark' | 'light', tokens: Record<string, string> }",
     name: 'ui:theme-change',
     target: 'ThemeBuilder root ([data-ui-theme-builder])',
     when: 'Fires after ThemeBuilder hue, manual color, mode, or scheme controls update theme tokens on the target element.'
   },
   {
     detail:
-      '{ css?: string, format: \'css\' | \'figma\' | \'tokens\', tokens: Record<string, string> | null, value: string }',
+      "{ css?: string, format: 'css' | 'figma' | 'tokens', tokens: Record<string, string> | null, value: string }",
     name: 'ui:theme-export',
     target: 'ThemeBuilder root ([data-ui-theme-builder])',
     when: 'Fires after a [data-ui-theme-export] control writes the selected CSS, Figma, or design-token export to the output and clipboard when available.'
@@ -1238,15 +1263,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires before the runtime reads native validity so custom validators can call control.setCustomValidity(message).'
   },
   {
-    detail:
-      '{ control?: HTMLElement, controls?: HTMLElement[], form: HTMLFormElement }',
+    detail: '{ control?: HTMLElement, controls?: HTMLElement[], form: HTMLFormElement }',
     name: 'ui:invalid',
     target: 'Form ([data-ui-form])',
     when: 'Fires after blur or submit validation finds one or more invalid controls.'
   },
   {
-    detail:
-      '{ control?: HTMLElement, controls?: HTMLElement[], form: HTMLFormElement }',
+    detail: '{ control?: HTMLElement, controls?: HTMLElement[], form: HTMLFormElement }',
     name: 'ui:valid',
     target: 'Form ([data-ui-form])',
     when: 'Fires after blur or submit validation finds the checked control or form valid.'
@@ -1259,8 +1282,7 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Creates a programmatic toast in the matching notification viewport.'
   },
   {
-    detail:
-      '{ id: string, title?: string, description?: string, variant?: string, duration?: number }',
+    detail: '{ id: string, title?: string, description?: string, variant?: string, duration?: number }',
     name: 'ui:toast-update',
     target: 'Document',
     when: 'Updates a programmatic toast created by ui:toast or window.LumenToast.create(detail).'
@@ -1279,18 +1301,25 @@ export const runtimeEvents: RuntimeEventRow[] = [
   }
 ]
 
-const runtimeEventsByComponent: Partial<
-  Record<string, readonly RuntimeEventRow[]>
-> = {
+const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[]>> = {
   BarChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
-  LineChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate' || event.name === 'ui:chart-cursor-change'),
+  LineChart: runtimeEvents.filter(
+    event => event.name === 'ui:chart-datum-activate' || event.name === 'ui:chart-cursor-change'
+  ),
   PieChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   ScatterChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   ComboChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   Heatmap: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   RangeChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   AttachmentPreview: runtimeEvents.filter(event => event.name === 'ui:attachment-preview-change'),
-  WorldMap: [{ name: 'ui:world-map-select', target: 'WorldMap root', detail: '{ countryId: string, highlighted: boolean, label: string }', when: 'A different country is selected by pointer or native chooser.' }],
+  WorldMap: [
+    {
+      name: 'ui:world-map-select',
+      target: 'WorldMap root',
+      detail: '{ countryId: string, highlighted: boolean, label: string }',
+      when: 'A different country is selected by pointer or native chooser.'
+    }
+  ],
   MediaViewport: runtimeEvents.filter(event => event.name === 'ui:media-viewport-change'),
   MediaThumbnail: runtimeEvents.filter(event => event.name === 'ui:media-selection-request'),
   ImageComparison: runtimeEvents.filter(event => event.name === 'ui:image-comparison-change'),
@@ -1298,30 +1327,57 @@ const runtimeEventsByComponent: Partial<
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
-  ReorderableList: [{ name: 'ui:reorder', target: 'ReorderableList root ([data-ui-reorderable-list])', detail: '{ id: string, from: number, to: number, order: string[] }', when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.' }],
-  LoadMore: [{ name: 'ui:load-more', target: 'LoadMore root ([data-ui-load-more])', detail: '{ retry: boolean }', when: 'The button is pressed, or the sentinel nears the viewport in auto mode. The root is already marked loading; append items, then clear data-loading and set data-has-more="false" or data-error. Call preventDefault to cancel the request.' }],
-  RouteProgress: [
-    { name: 'ui:route-progress-start', target: 'RouteProgress root ([data-ui-route-progress]) or document', detail: 'none', when: 'Dispatch to start the bar for loading that does not use the Astro router. On a bar it drives only that bar; on document it drives every bar.' },
-    { name: 'ui:route-progress-done', target: 'RouteProgress root ([data-ui-route-progress]) or document', detail: 'none', when: 'Dispatch to complete the bar, or to cancel it silently before it shows.' }
+  ReorderableList: [
+    {
+      name: 'ui:reorder',
+      target: 'ReorderableList root ([data-ui-reorderable-list])',
+      detail: '{ id: string, from: number, to: number, order: string[] }',
+      when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.'
+    }
   ],
-  SelectionBar: [{ name: 'ui:selection-clear', target: 'SelectionBar root ([data-ui-selection-bar])', detail: '{ count: number }', when: 'The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0.' }],
+  LoadMore: [
+    {
+      name: 'ui:load-more',
+      target: 'LoadMore root ([data-ui-load-more])',
+      detail: '{ retry: boolean }',
+      when: 'The button is pressed, or the sentinel nears the viewport in auto mode. The root is already marked loading; append items, then clear data-loading and set data-has-more="false" or data-error. Call preventDefault to cancel the request.'
+    }
+  ],
+  RouteProgress: [
+    {
+      name: 'ui:route-progress-start',
+      target: 'RouteProgress root ([data-ui-route-progress]) or document',
+      detail: 'none',
+      when: 'Dispatch to start the bar for loading that does not use the Astro router. On a bar it drives only that bar; on document it drives every bar.'
+    },
+    {
+      name: 'ui:route-progress-done',
+      target: 'RouteProgress root ([data-ui-route-progress]) or document',
+      detail: 'none',
+      when: 'Dispatch to complete the bar, or to cancel it silently before it shows.'
+    }
+  ],
+  SelectionBar: [
+    {
+      name: 'ui:selection-clear',
+      target: 'SelectionBar root ([data-ui-selection-bar])',
+      detail: '{ count: number }',
+      when: 'The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0.'
+    }
+  ],
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change' || event.name === 'ui:data-table-expansion-change'
   ),
   Field: runtimeEvents.filter(
-    event => event.name === 'ui:validate' ||
-      event.name === 'ui:invalid' ||
-      event.name === 'ui:valid'
+    event => event.name === 'ui:validate' || event.name === 'ui:invalid' || event.name === 'ui:valid'
   ),
   RichTextEditor: runtimeEvents.filter(event => event.name.startsWith('ui:editor-')),
-  Schedule: runtimeEvents.filter(
-    event => event.name === 'ui:schedule-change'
-  ),
+  Schedule: runtimeEvents.filter(event => event.name === 'ui:schedule-change'),
   TagGroup: runtimeEvents.filter(event => event.name === 'ui:tag-remove'),
   Tabs: runtimeEvents.filter(event => event.name === 'ui:tabs-change'),
   ThemeBuilder: runtimeEvents.filter(
-    event => (event.name === 'ui:theme-change' && event.target.startsWith('ThemeBuilder')) ||
-      event.name === 'ui:theme-export'
+    event =>
+      (event.name === 'ui:theme-change' && event.target.startsWith('ThemeBuilder')) || event.name === 'ui:theme-export'
   ),
   ThemeToggle: runtimeEvents.filter(
     event => event.name === 'ui:theme-change' && event.target.startsWith('ThemeToggle')
@@ -1329,1637 +1385,3230 @@ const runtimeEventsByComponent: Partial<
   Transfer: runtimeEvents.filter(event => event.name === 'ui:transfer-change'),
   TreeSelect: runtimeEvents.filter(event => event.name === 'ui:tree-select-change'),
   Toast: runtimeEvents.filter(
-    event => event.name === 'ui:toast' ||
+    event =>
+      event.name === 'ui:toast' ||
       event.name === 'ui:toast-update' ||
       event.name === 'ui:toast-dismiss' ||
       event.name === 'ui:toast-action'
   ),
-  VirtualList: runtimeEvents.filter(
-    event => event.name === 'ui:virtual-list-range'
-  )
+  VirtualList: runtimeEvents.filter(event => event.name === 'ui:virtual-list-range')
 }
 
 const apiReferenceByComponent = {
   DeviceFrame: [
-    apiRow('device', '"macbook-pro" | "macbook-air" | "imac" | "iphone" | "pixel" | "ipad-pro" | "laptop" | "desktop" | "android" | "tablet"', '"laptop"', 'Selects a decorative device silhouette and default screen dimensions.'),
-    apiRow('orientation', '"portrait" | "landscape"', 'device default', 'Orders the screen dimensions for the requested orientation.'),
+    apiRow(
+      'device',
+      '"macbook-pro" | "macbook-air" | "imac" | "iphone" | "pixel" | "ipad-pro" | "laptop" | "desktop" | "android" | "tablet"',
+      '"laptop"',
+      'Selects a decorative device silhouette and default screen dimensions.'
+    ),
+    apiRow(
+      'orientation',
+      '"portrait" | "landscape"',
+      'device default',
+      'Orders the screen dimensions for the requested orientation.'
+    ),
     apiRow('tone', '"light" | "dark"', '"dark"', 'Sets the shell tone independently of the content theme.'),
-    apiRow('color', '"white" | "black" | hex color', 'tone', 'Overrides the hardware finish. Accepts 3-, 4-, 6-, or 8-digit hex colors. Content keeps its own theme; invalid colors fall back to tone. CSS can override --ui-device-color.'),
-    apiRow('screenWidth / screenHeight', 'number', 'device preset', 'Sets the iframe layout viewport in CSS pixels; scales it to the available frame width. Elements uses screen-width and screen-height.'),
+    apiRow(
+      'color',
+      '"white" | "black" | hex color',
+      'tone',
+      'Overrides the hardware finish. Accepts 3-, 4-, 6-, or 8-digit hex colors. Content keeps its own theme; invalid colors fall back to tone. CSS can override --ui-device-color.'
+    ),
+    apiRow(
+      'screenWidth / screenHeight',
+      'number',
+      'device preset',
+      'Sets the iframe layout viewport in CSS pixels; scales it to the available frame width. Elements uses screen-width and screen-height.'
+    ),
     apiRow('scroll', 'boolean', 'true', 'Allows screen HTML to scroll. An iframe owns its own scrolling.'),
-    apiRow('children', 'Astro slot | ReactNode | child nodes', 'required', 'Provide an Image, titled iframe, or HTML. HTML shares the host viewport; iframe media queries use the screen viewport.')
+    apiRow(
+      'children',
+      'Astro slot | ReactNode | child nodes',
+      'required',
+      'Provide an Image, titled iframe, or HTML. HTML shares the host viewport; iframe media queries use the screen viewport.'
+    )
   ],
   Accordion: [
     apiRow(
-      'variant', '"default" | "flush" | "hairline"', '"default"', 'Uses bordered cards by default, a compact divider-led list with hover feedback and an open accent with flush, or plain top and bottom rules with aligned padding and no summary bleed with hairline.'
+      'variant',
+      '"default" | "flush" | "hairline"',
+      '"default"',
+      'Uses bordered cards by default, a compact divider-led list with hover feedback and an open accent with flush, or plain top and bottom rules with aligned padding and no summary bleed with hairline.'
     ),
     apiRow(
-      'icon', '"chevron" | "plus" | "none"', '"chevron"', 'Sets the disclosure indicator for every item. The plus turns into a minus when an item opens; none removes the indicator and its reserved space. A Collapsible item with its own icon overrides it.'
+      'icon',
+      '"chevron" | "plus" | "none"',
+      '"chevron"',
+      'Sets the disclosure indicator for every item. The plus turns into a minus when an item opens; none removes the indicator and its reserved space. A Collapsible item with its own icon overrides it.'
     ),
     apiRow(
-      'CSS variables', '--ui-disclosure-icon-size / --ui-disclosure-icon-stroke / --ui-disclosure-icon-color / --ui-disclosure-icon-color-hover / --ui-disclosure-icon-color-open', 'icon defaults', 'Theme the indicator glyph without overriding internal selectors. Size defaults to 0.5rem for the chevron and 0.875rem for the plus.'
+      'CSS variables',
+      '--ui-disclosure-icon-size / --ui-disclosure-icon-stroke / --ui-disclosure-icon-color / --ui-disclosure-icon-color-hover / --ui-disclosure-icon-color-open',
+      'icon defaults',
+      'Theme the indicator glyph without overriding internal selectors. Size defaults to 0.5rem for the chevron and 0.875rem for the plus.'
     ),
     apiRow(
-      'CSS variables', '--ui-disclosure-indicator-display / --ui-disclosure-indicator-size / --ui-disclosure-indicator-radius / --ui-disclosure-indicator-background / --ui-disclosure-indicator-background-open / --ui-disclosure-indicator-border-width / --ui-disclosure-indicator-border-color / --ui-disclosure-indicator-border-color-open', 'circle on, 2rem', 'Theme the container behind the glyph. Set the display to none to remove the circle, or to block to show it in the hairline variant, where it is off by default.'
+      'CSS variables',
+      '--ui-disclosure-indicator-display / --ui-disclosure-indicator-size / --ui-disclosure-indicator-radius / --ui-disclosure-indicator-background / --ui-disclosure-indicator-background-open / --ui-disclosure-indicator-border-width / --ui-disclosure-indicator-border-color / --ui-disclosure-indicator-border-color-open',
+      'circle on, 2rem',
+      'Theme the container behind the glyph. Set the display to none to remove the circle, or to block to show it in the hairline variant, where it is off by default.'
     ),
     apiRow(
-      'CSS variables', '--ui-disclosure-padding-block', 'var(--ui-space-lg)', 'Sets the summary block padding in the hairline variant; the indicator stays centered on the first line.'
+      'CSS variables',
+      '--ui-disclosure-padding-block',
+      'var(--ui-space-lg)',
+      'Sets the summary block padding in the hairline variant; the indicator stays centered on the first line.'
     )
   ],
   Agenda: [
     apiRow(
-      'children', 'Astro slot | ReactNode | child nodes', 'required', 'Provides the chronological headings and semantic event list rendered inside the agenda surface.'
+      'children',
+      'Astro slot | ReactNode | child nodes',
+      'required',
+      'Provides the chronological headings and semantic event list rendered inside the agenda surface.'
     )
   ],
   Alert: [
-    apiRow(
-      'variant', '"default" | "destructive" | "success" | "warning"', '"default"', 'Controls the alert tone.'
-    )
+    apiRow('variant', '"default" | "destructive" | "success" | "warning"', '"default"', 'Controls the alert tone.')
   ],
   AlertDialog: [...dialogTriggerApiRows('alert-dialog')],
   AppHeader: [
-    apiRow('children / default slot', 'Astro slot | ReactNode | child nodes', '-', 'Title or context, such as a heading or Breadcrumb. Long titles truncate with an ellipsis.'),
-    apiRow('leading', 'Astro slot | ReactNode | data-slot="app-header-leading"', '-', 'Leading control, usually the sidebar trigger.'),
-    apiRow('status', 'Astro slot | ReactNode | data-slot="app-header-status"', '-', 'Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.'),
-    apiRow('actions', 'Astro slot | ReactNode | data-slot="app-header-actions"', '-', 'Trailing controls such as search, notifications, or the account menu.'),
+    apiRow(
+      'children / default slot',
+      'Astro slot | ReactNode | child nodes',
+      '-',
+      'Title or context, such as a heading or Breadcrumb. Long titles truncate with an ellipsis.'
+    ),
+    apiRow(
+      'leading',
+      'Astro slot | ReactNode | data-slot="app-header-leading"',
+      '-',
+      'Leading control, usually the sidebar trigger.'
+    ),
+    apiRow(
+      'status',
+      'Astro slot | ReactNode | data-slot="app-header-status"',
+      '-',
+      'Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.'
+    ),
+    apiRow(
+      'actions',
+      'Astro slot | ReactNode | data-slot="app-header-actions"',
+      '-',
+      'Trailing controls such as search, notifications, or the account menu.'
+    ),
     apiRow('sticky', 'boolean', 'false', 'Pins the bar to the top of its scroll container.'),
-    apiRow('role (Elements)', '"banner" | none', 'banner outside sectioning content', 'Like a native header, lumen-app-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.')
+    apiRow(
+      'role (Elements)',
+      '"banner" | none',
+      'banner outside sectioning content',
+      'Like a native header, lumen-app-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'
+    )
   ],
   AspectRatio: [
-    apiRow('children / default slot', 'media content', '-', 'Frames image, picture, or video content and owns its corner clipping. Keep interactive cards outside the clipped frame.'),
     apiRow(
-      'ratio', 'number | string', '"16 / 9"', 'Sets the preferred CSS aspect-ratio value; invalid values fall back to 16 / 9.'
+      'children / default slot',
+      'media content',
+      '-',
+      'Frames image, picture, or video content and owns its corner clipping. Keep interactive cards outside the clipped frame.'
+    ),
+    apiRow(
+      'ratio',
+      'number | string',
+      '"16 / 9"',
+      'Sets the preferred CSS aspect-ratio value; invalid values fall back to 16 / 9.'
     )
   ],
   Attachment: [
-    apiRow(
-      'href', 'string', '-', 'Renders the root as a link when provided; otherwise renders an article.'
-    )
+    apiRow('href', 'string', '-', 'Renders the root as a link when provided; otherwise renders an article.')
   ],
   AttachmentList: [
-    apiRow('children / default slot', 'native li children', '-', 'Composes file rows with independent actions. Use Attachment without href when a row contains controls.')
+    apiRow(
+      'children / default slot',
+      'native li children',
+      '-',
+      'Composes file rows with independent actions. Use Attachment without href when a row contains controls.'
+    )
   ],
   AttachmentPreview: [
     apiRow('src', 'string', '-', 'Browser-owned image URL; the application owns authorization and object URL cleanup.'),
     apiRow('alt', 'string', 'required', 'Accessible description of the image.'),
-    apiRow('contentType / content-type', 'string', '-', 'Non-image MIME types use a fallback instead of rendering an image.'),
-    apiRow('state', '"ready" | "loading" | "error" | "unavailable"', 'derived', 'Explicit loading, error and unavailable states override automatic image status.'),
-    apiRow('labels', 'Partial<LumenAttachmentPreviewLabels>', 'English labels', 'Localizes fallback messages. Elements uses error-label, loading-label and unavailable-label.'),
-    apiRow('retryKey / retry-key', 'string | number', '-', 'Changes the retry identity for the current image. Retry remains application controlled.'),
-    apiRow('caption / actions', 'React nodes / Astro named slots', '-', 'Composes a caption and independent download, replace or remove actions.'),
-    apiRow('onStateChange', '(state) => void', '-', 'React callback for transitions after the initial render; DOM adapters emit ui:attachment-preview-change with { state }.', ['react'])
-  ],
-  Autocomplete: [
     apiRow(
-      'list', 'string', 'required', 'Connects the search input to a datalist id.'
+      'contentType / content-type',
+      'string',
+      '-',
+      'Non-image MIME types use a fallback instead of rendering an image.'
     ),
     apiRow(
-      'type', 'HTML input type', '"search"', 'Sets the native input type.'
+      'state',
+      '"ready" | "loading" | "error" | "unavailable"',
+      'derived',
+      'Explicit loading, error and unavailable states override automatic image status.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenAttachmentPreviewLabels>',
+      'English labels',
+      'Localizes fallback messages. Elements uses error-label, loading-label and unavailable-label.'
+    ),
+    apiRow(
+      'retryKey / retry-key',
+      'string | number',
+      '-',
+      'Changes the retry identity for the current image. Retry remains application controlled.'
+    ),
+    apiRow(
+      'caption / actions',
+      'React nodes / Astro named slots',
+      '-',
+      'Composes a caption and independent download, replace or remove actions.'
+    ),
+    apiRow(
+      'onStateChange',
+      '(state) => void',
+      '-',
+      'React callback for transitions after the initial render; DOM adapters emit ui:attachment-preview-change with { state }.',
+      ['react']
     )
+  ],
+  Autocomplete: [
+    apiRow('list', 'string', 'required', 'Connects the search input to a datalist id.'),
+    apiRow('type', 'HTML input type', '"search"', 'Sets the native input type.')
   ],
   Avatar: [
     apiRow('src', 'string', '-', 'Shows an image when present.'),
     apiRow('alt', 'string', '""', 'Accessible text for the image.'),
-    apiRow(
-      'fallback', 'string', '-', 'Fallback text shown when no image source is provided.'
-    )
+    apiRow('fallback', 'string', '-', 'Fallback text shown when no image source is provided.')
   ],
   Backdrop: [
+    apiRow('variant', '"aurora" | "dots" | "grid" | "rays"', '"aurora"', 'Selects the ambient background pattern.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Uses a semantic Lumen color for the pattern.'),
     apiRow(
-      'variant', '"aurora" | "dots" | "grid" | "rays"', '"aurora"', 'Selects the ambient background pattern.'
+      'intensity',
+      '"subtle" | "medium" | "strong"',
+      '"medium"',
+      'Controls decoration opacity without fading child content.'
     ),
-    apiRow(
-      'tone', '"brand" | "accent" | "neutral"', '"brand"', 'Uses a semantic Lumen color for the pattern.'
-    ),
-    apiRow(
-      'intensity', '"subtle" | "medium" | "strong"', '"medium"', 'Controls decoration opacity without fading child content.'
-    ),
-    apiRow(
-      'children', 'rendered content', 'required', 'Keeps meaningful content above the decorative layer.'
-    )
+    apiRow('children', 'rendered content', 'required', 'Keeps meaningful content above the decorative layer.')
   ],
   AnimatedLogo: [
     apiRow(
-      'children', 'inline SVG', 'required', 'Wraps any inline SVG logo and applies the reveal animation without changing its artwork.'
+      'children',
+      'inline SVG',
+      'required',
+      'Wraps any inline SVG logo and applies the reveal animation without changing its artwork.'
     ),
     apiRow(
-      'animation', '"reveal" | "sequence"', '"reveal"', 'Uses a whole-logo reveal, or enables opt-in pop, draw, and reveal hooks inside the SVG.'
+      'animation',
+      '"reveal" | "sequence"',
+      '"reveal"',
+      'Uses a whole-logo reveal, or enables opt-in pop, draw, and reveal hooks inside the SVG.'
     ),
     apiRow(
-      'data-ui-logo-pop, data-ui-logo-draw, data-ui-logo-reveal', 'SVG attributes', '-', 'Marks SVG layers for the matching effect when animation="sequence".'
+      'data-ui-logo-pop, data-ui-logo-draw, data-ui-logo-reveal',
+      'SVG attributes',
+      '-',
+      'Marks SVG layers for the matching effect when animation="sequence".'
     ),
-    apiRow(
-      '--ui-animated-logo-duration', 'CSS time', '"700ms"', 'Customizes the reveal duration.'
-    ),
-    apiRow(
-      '--ui-animated-logo-delay', 'CSS time', '"0ms"', 'Delays the reveal for coordinated compositions.'
-    )
+    apiRow('--ui-animated-logo-duration', 'CSS time', '"700ms"', 'Customizes the reveal duration.'),
+    apiRow('--ui-animated-logo-delay', 'CSS time', '"0ms"', 'Delays the reveal for coordinated compositions.')
   ],
   AnimatedPortrait: [
+    apiRow('src', 'ImageMetadata | string', 'required', 'Sets the portrait image source.'),
+    apiRow('alt', 'string', 'required', 'Provides the portrait image accessible text.'),
     apiRow(
-      'src', 'ImageMetadata | string', 'required', 'Sets the portrait image source.'
+      'showFloatingBadges',
+      'boolean',
+      'false',
+      'Shows the optional experience and location facts around the portrait.'
     ),
     apiRow(
-      'alt', 'string', 'required', 'Provides the portrait image accessible text.'
+      'badgeProps',
+      '{ experience?, location? }',
+      '-',
+      'Customizes the labels and values used by the floating facts.'
     ),
     apiRow(
-      'showFloatingBadges', 'boolean', 'false', 'Shows the optional experience and location facts around the portrait.'
-    ),
-    apiRow(
-      'badgeProps', '{ experience?, location? }', '-', 'Customizes the labels and values used by the floating facts.'
-    ),
-    apiRow(
-      'widths, sizes', 'number[]; string', 'responsive defaults', 'Controls responsive image candidate generation and selection.'
+      'widths, sizes',
+      'number[]; string',
+      'responsive defaults',
+      'Controls responsive image candidate generation and selection.'
     )
   ],
   BackToTop: [
+    apiRow('type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'),
     apiRow(
-      'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
+      'revealAfter / reveal-after',
+      'number (px)',
+      '-',
+      'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
     ),
     apiRow(
-      'revealAfter / reveal-after', 'number (px)', '-', 'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
+      'focusTarget / focus-target',
+      'CSS selector',
+      '-',
+      'Moves focus to this element after activation and before a focused button hides; non-focusable targets get a temporary tabindex="-1".'
     ),
     apiRow(
-      'focusTarget / focus-target', 'CSS selector', '-', 'Moves focus to this element after activation and before a focused button hides; non-focusable targets get a temporary tabindex="-1".'
-    ),
-    apiRow(
-      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime. Scrolling is instant under reduced motion.', ['astro']
+      'data-ui-back-to-top',
+      'boolean attribute',
+      'generated',
+      'Marks the button for scroll-to-top behavior from the UIPrimitives runtime. Scrolling is instant under reduced motion.',
+      ['astro']
     )
   ],
   Badge: [
     apiRow(
-      'variant', '"default" | "secondary" | "outline" | "destructive" | "success" | "warning"', '"default"', 'Controls the badge tone.'
+      'variant',
+      '"default" | "secondary" | "outline" | "destructive" | "success" | "warning"',
+      '"default"',
+      'Controls the badge tone.'
     )
   ],
   BarChart: [
     ...chartDatumApiRows,
     apiRow(
-      'series', 'LumenChartSeries[]', 'required', 'Provides already-aggregated categorical values and stable series metadata.'
+      'series',
+      'LumenChartSeries[]',
+      'required',
+      'Provides already-aggregated categorical values and stable series metadata.'
     ),
     apiRow(
-      'orientation', '"horizontal" | "vertical"', '"vertical"', 'Controls whether values extend across the x or y axis.'
+      'orientation',
+      '"horizontal" | "vertical"',
+      '"vertical"',
+      'Controls whether values extend across the x or y axis.'
     ),
     apiRow(
-      'layout', '"grouped" | "stacked"', '"grouped"', 'Places series beside one another or combines their positive and negative totals.'
+      'layout',
+      '"grouped" | "stacked"',
+      '"grouped"',
+      'Places series beside one another or combines their positive and negative totals.'
+    ),
+    apiRow('categoryWidth', 'number', '160', 'Reserves 64–240 SVG units for horizontal category labels.'),
+    apiRow(
+      'formatCategory, formatValue',
+      'formatter functions',
+      'String',
+      'Formats axes, SVG titles, and the accessible data table without changing data identity.'
     ),
     apiRow(
-      'categoryWidth', 'number', '160', 'Reserves 64–240 SVG units for horizontal category labels.'
+      'emptyLabel',
+      'string',
+      '"No chart data available."',
+      'Provides actionable, source-specific empty-state guidance.'
     ),
+    apiRow('showLegend', 'boolean', 'true for multiple series', 'Shows the color-independent series key.'),
+    apiRow('showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every plotted value.'),
     apiRow(
-      'formatCategory, formatValue', 'formatter functions', 'String', 'Formats axes, SVG titles, and the accessible data table without changing data identity.'
-    ),
-    apiRow(
-      'emptyLabel', 'string', '"No chart data available."', 'Provides actionable, source-specific empty-state guidance.'
-    ),
-    apiRow(
-      'showLegend', 'boolean', 'true for multiple series', 'Shows the color-independent series key.'
-    ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every plotted value.'
-    ),
-    apiRow(
-      'heading, description, caption', 'string', '-', 'Adds visible chart context without replacing the accessible name.'
+      'heading, description, caption',
+      'string',
+      '-',
+      'Adds visible chart context without replacing the accessible name.'
     )
   ],
   Bubble: [
-    apiRow(
-      'from', '"assistant" | "user"', '"assistant"', 'Aligns and styles the bubble for the message author.'
-    )
+    apiRow('from', '"assistant" | "user"', '"assistant"', 'Aligns and styles the bubble for the message author.')
   ],
   Breadcrumb: [
     apiRow(
-      'items', '{ label, href?, current? }[]', 'undefined', 'Renders the ordered trail. The first item marked current, otherwise the last item, gets aria-current="page" and no link. Elements accepts the items property or a JSON items attribute.'
+      'items',
+      '{ label, href?, current? }[]',
+      'undefined',
+      'Renders the ordered trail. The first item marked current, otherwise the last item, gets aria-current="page" and no link. Elements accepts the items property or a JSON items attribute.'
     ),
     apiRow(
-      'children', '<ol><li>...</li></ol>', 'required without items', 'Use an ordered list inside the nav and set aria-current="page" on the final item. Ignored when items is set.'
+      'children',
+      '<ol><li>...</li></ol>',
+      'required without items',
+      'Use an ordered list inside the nav and set aria-current="page" on the final item. Ignored when items is set.'
     )
   ],
   Button: [
     apiRow(
-      'tone', '"danger" | "success"', 'undefined', 'Optional semantic color independent of variant emphasis. Explicit tone takes precedence over the legacy destructive color; it does not change behavior or accessible naming.'
+      'tone',
+      '"danger" | "success"',
+      'undefined',
+      'Optional semantic color independent of variant emphasis. Explicit tone takes precedence over the legacy destructive color; it does not change behavior or accessible naming.'
     ),
     apiRow(
-      'variant', '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"', '"default"', 'Controls the button emphasis.'
+      'variant',
+      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"',
+      '"default"',
+      'Controls the button emphasis.'
     ),
     apiRow(
-      'size', '"default" | "sm" | "lg" | "icon"', '"default"', 'Controls button height, padding, and icon-only sizing.'
+      'size',
+      '"default" | "sm" | "lg" | "icon"',
+      '"default"',
+      'Controls button height, padding, and icon-only sizing.'
     ),
     apiRow(
-      'loading', 'boolean', 'false', 'Shows a spinner, sets aria-busy, and blocks pointer interaction while pending.'
+      'loading',
+      'boolean',
+      'false',
+      'Shows a spinner, sets aria-busy, and blocks pointer interaction while pending.'
     ),
-    apiRow(
-      'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
-    )
+    apiRow('type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.')
   ],
   ButtonGroup: [
     apiRow(
-      'children', 'button controls', 'required', 'Groups related actions while preserving each child button’s native semantics.'
+      'children',
+      'button controls',
+      'required',
+      'Groups related actions while preserving each child button’s native semantics.'
     )
   ],
   ButtonLink: [
     apiRow('href', 'string', '-', 'Sets the link destination.'),
     apiRow(
-      'variant', '"primary" | "secondary" | "ghost" | "inline" | "unstyled"', '"primary"', 'Controls the link emphasis or removes presentation for migration use.'
+      'variant',
+      '"primary" | "secondary" | "ghost" | "inline" | "unstyled"',
+      '"primary"',
+      'Controls the link emphasis or removes presentation for migration use.'
     ),
-    apiRow(
-      'shape', '"default" | "icon"', '"default"', 'Renders a round icon-only link when set to "icon".'
-    ),
-    apiRow(
-      'showArrow', 'boolean', 'false', 'Appends a directional arrow icon.'
-    ),
-    apiRow(
-      'newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.'
-    )
+    apiRow('shape', '"default" | "icon"', '"default"', 'Renders a round icon-only link when set to "icon".'),
+    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.'),
+    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.')
   ],
   Card: [
-    apiRow('density', '"compact" | "comfortable" | "spacious"', '"comfortable"', 'Controls surface inset and part spacing while preserving control sizes.'),
     apiRow(
-      'as', '"div" | "article" | "section"', '"div"', 'Changes the rendered HTML element.'
+      'density',
+      '"compact" | "comfortable" | "spacious"',
+      '"comfortable"',
+      'Controls surface inset and part spacing while preserving control sizes.'
     ),
+    apiRow('as', '"div" | "article" | "section"', '"div"', 'Changes the rendered HTML element.'),
     apiRow(
-      'variant', '"default" | "muted" | "interactive" | "unstyled"', '"default"', 'Controls the card surface and affordance; unstyled keeps only semantics and hooks.'
+      'variant',
+      '"default" | "muted" | "interactive" | "unstyled"',
+      '"default"',
+      'Controls the card surface and affordance; unstyled keeps only semantics and hooks.'
     )
   ],
   CardContent: [
     apiRow(
-      'as', '"div" | "section"', '"div"', 'Changes the content wrapper without imposing section semantics by default.'
+      'as',
+      '"div" | "section"',
+      '"div"',
+      'Changes the content wrapper without imposing section semantics by default.'
     ),
-    apiRow(
-      'data-slot', '"card-content"', 'generated', 'Provides the stable public styling hook for the card body.'
-    )
+    apiRow('data-slot', '"card-content"', 'generated', 'Provides the stable public styling hook for the card body.')
   ],
   CardDescription: [
+    apiRow('as', '"div" | "p"', '"div"', 'Uses a paragraph only when the supplied content is phrasing content.'),
     apiRow(
-      'as', '"div" | "p"', '"div"', 'Uses a paragraph only when the supplied content is phrasing content.'
-    ),
-    apiRow(
-      'data-slot', '"card-description"', 'generated', 'Provides the stable public styling hook for supporting copy.'
+      'data-slot',
+      '"card-description"',
+      'generated',
+      'Provides the stable public styling hook for supporting copy.'
     )
   ],
   CardFooter: [
     apiRow(
-      'as', '"div" | "footer"', '"div"', 'Uses a footer landmark only when the card content has matching sectioning semantics.'
+      'as',
+      '"div" | "footer"',
+      '"div"',
+      'Uses a footer landmark only when the card content has matching sectioning semantics.'
     ),
-    apiRow(
-      'data-slot', '"card-footer"', 'generated', 'Provides the stable public styling hook for card actions.'
-    )
+    apiRow('data-slot', '"card-footer"', 'generated', 'Provides the stable public styling hook for card actions.')
   ],
   CardHeader: [
     apiRow(
-      'as', '"div" | "header"', '"div"', 'Uses a header only when the card content has matching sectioning semantics.'
+      'as',
+      '"div" | "header"',
+      '"div"',
+      'Uses a header only when the card content has matching sectioning semantics.'
     ),
     apiRow(
-      'data-slot', '"card-header"', 'generated', 'Provides the stable public styling hook for introductory content.'
+      'data-slot',
+      '"card-header"',
+      'generated',
+      'Provides the stable public styling hook for introductory content.'
     )
   ],
   CardTitle: [
     apiRow(
-      'as', '"div" | "h2" | "h3" | "h4"', '"div"', 'Lets the consumer choose the heading level that matches the page hierarchy.'
+      'as',
+      '"div" | "h2" | "h3" | "h4"',
+      '"div"',
+      'Lets the consumer choose the heading level that matches the page hierarchy.'
     ),
-    apiRow(
-      'data-slot', '"card-title"', 'generated', 'Provides the stable public styling hook for the card title.'
-    )
+    apiRow('data-slot', '"card-title"', 'generated', 'Provides the stable public styling hook for the card title.')
   ],
   Calendar: [
-    apiRow(
-      'disabled', 'boolean', 'false', 'Disables month navigation, date selection, and the hidden form input.'
-    ),
-    apiRow(
-      'max', 'YYYY-MM-DD string', '-', 'Disables dates after the inclusive maximum date.'
-    ),
-    apiRow(
-      'min', 'YYYY-MM-DD string', '-', 'Disables dates before the inclusive minimum date.'
-    ),
-    apiRow(
-      'month', 'YYYY-MM string', 'current or selected month', 'Sets the initially visible month.'
-    ),
-    apiRow(
-      'name', 'string', '-', 'Sets the name of the hidden input that stores the selected ISO date.'
-    ),
-    apiRow(
-      'value', 'YYYY-MM-DD string', '""', 'Sets the selected date and hidden input value.'
-    )
+    apiRow('disabled', 'boolean', 'false', 'Disables month navigation, date selection, and the hidden form input.'),
+    apiRow('max', 'YYYY-MM-DD string', '-', 'Disables dates after the inclusive maximum date.'),
+    apiRow('min', 'YYYY-MM-DD string', '-', 'Disables dates before the inclusive minimum date.'),
+    apiRow('month', 'YYYY-MM string', 'current or selected month', 'Sets the initially visible month.'),
+    apiRow('name', 'string', '-', 'Sets the name of the hidden input that stores the selected ISO date.'),
+    apiRow('value', 'YYYY-MM-DD string', '""', 'Sets the selected date and hidden input value.')
   ],
   Callout: [
     apiRow(
-      'children', 'phrasing or flow content', 'required', 'Provides the emphasized explanation, caveat, or instruction.'
+      'children',
+      'phrasing or flow content',
+      'required',
+      'Provides the emphasized explanation, caveat, or instruction.'
     )
   ],
   CharacterCount: [
-    apiRow('max', 'number', 'required', 'Maximum user-perceived characters (grapheme clusters; code points without Intl.Segmenter). Input is never truncated: validate the limit in the form. A missing or invalid limit renders no text.'),
-    apiRow('controlId', 'string', 'enclosing Field control', 'ID of the paired input or textarea. Elements uses for. The counter adds its text to the control\'s aria-describedby and removes it on unmount.'),
-    apiRow('remainingLabel, overLabel', 'string | { one?, few?, many?, other, ... }', '"{count} characters left", "{count} characters over the limit"', 'Templates with {count}, picked by Intl.PluralRules. Elements uses remaining-label and over-label and accepts a JSON object for plural forms.'),
-    apiRow('announceAt', 'number[]', '[20, 10, 0]', 'Remaining counts that update a polite live region when typing crosses them. Going over or back within the limit also announces; other keystrokes stay silent. Elements uses announce-at="20 10 0".'),
-    apiRow('locale', 'string', 'runtime default', 'Formats the count and selects plural forms through Intl. Malformed tags fall back to the default.'),
-    apiRow('value', 'string', '""', 'Astro and React: the server-rendered or controlled value. Without it React reads the control on mount and on input.'),
-    apiRow('data-state', '"within" | "near" | "over"', '-', 'near starts at the highest announceAt value below max; over adds data-ui-character-count-over="true" to the control for styling.')
-  ],
-  Carousel: [
     apiRow(
-      'data-ui-carousel-viewport', 'boolean attribute', '-', 'Marks the scrollable slide viewport.'
+      'max',
+      'number',
+      'required',
+      'Maximum user-perceived characters (grapheme clusters; code points without Intl.Segmenter). Input is never truncated: validate the limit in the form. A missing or invalid limit renders no text.'
     ),
     apiRow(
-      'data-ui-carousel-prev, data-ui-carousel-next', 'boolean attribute', '-', 'Marks child controls that move the viewport backward or forward.'
+      'controlId',
+      'string',
+      'enclosing Field control',
+      "ID of the paired input or textarea. Elements uses for. The counter adds its text to the control's aria-describedby and removes it on unmount."
+    ),
+    apiRow(
+      'remainingLabel, overLabel',
+      'string | { one?, few?, many?, other, ... }',
+      '"{count} characters left", "{count} characters over the limit"',
+      'Templates with {count}, picked by Intl.PluralRules. Elements uses remaining-label and over-label and accepts a JSON object for plural forms.'
+    ),
+    apiRow(
+      'announceAt',
+      'number[]',
+      '[20, 10, 0]',
+      'Remaining counts that update a polite live region when typing crosses them. Going over or back within the limit also announces; other keystrokes stay silent. Elements uses announce-at="20 10 0".'
+    ),
+    apiRow(
+      'locale',
+      'string',
+      'runtime default',
+      'Formats the count and selects plural forms through Intl. Malformed tags fall back to the default.'
+    ),
+    apiRow(
+      'value',
+      'string',
+      '""',
+      'Astro and React: the server-rendered or controlled value. Without it React reads the control on mount and on input.'
+    ),
+    apiRow(
+      'data-state',
+      '"within" | "near" | "over"',
+      '-',
+      'near starts at the highest announceAt value below max; over adds data-ui-character-count-over="true" to the control for styling.'
+    )
+  ],
+  Carousel: [
+    apiRow('data-ui-carousel-viewport', 'boolean attribute', '-', 'Marks the scrollable slide viewport.'),
+    apiRow(
+      'data-ui-carousel-prev, data-ui-carousel-next',
+      'boolean attribute',
+      '-',
+      'Marks child controls that move the viewport backward or forward.'
     )
   ],
   Chart: [
     apiRow(
-      'presentation', '"default" | "bare"', '"default"', 'Removes the frame, background, shadow, and padding when a chart is composed inside Card.'
+      'presentation',
+      '"default" | "bare"',
+      '"default"',
+      'Removes the frame, background, shadow, and padding when a chart is composed inside Card.'
     ),
     apiRow(
-      'children', 'custom SVG, canvas, HTML plot, and optional table', 'required', 'Composes a specialized visualization while the consumer owns its data and accessible description.'
+      'children',
+      'custom SVG, canvas, HTML plot, and optional table',
+      'required',
+      'Composes a specialized visualization while the consumer owns its data and accessible description.'
     ),
     apiRow(
-      'heading, description, value', 'string', '-', 'Builds the standard visible chart header without consuming the native title attribute.'
+      'heading, description, value',
+      'string',
+      '-',
+      'Builds the standard visible chart header without consuming the native title attribute.'
     ),
-    apiRow(
-      'caption', 'string', '-', 'Adds a semantic figcaption after the custom plot.'
-    )
+    apiRow('caption', 'string', '-', 'Adds a semantic figcaption after the custom plot.')
   ],
   CheckboxCard: [
-    apiRow('label, description', 'string / ReactNode', 'label required', 'Provides the visible label and optional associated description.', ['astro', 'react']),
-    apiRow('variant', '"outline" | "soft"', '"outline"', 'Sets the unselected surface; selection remains visible through the native indicator and border.'),
-    apiRow('icon / icon slot', 'ReactNode / Astro named slot', '-', 'Adds decorative content before the label. Keep children and icons non-interactive.', ['astro', 'react']),
-    apiRow('children / default slot', 'phrasing content', '-', 'Adds supplementary metadata below the description.', ['astro', 'react']),
-    apiRow('invalid', 'boolean', 'false', 'Sets aria-invalid on the input. Associate error text using aria-describedby.', ['astro', 'react']),
-    apiRow('name, value, checked, disabled, required, form', 'native input attributes', '-', 'Passes native form attributes to the checkbox input. React also accepts defaultChecked.'),
-    apiRow('label > input', 'native child contract', 'required', 'Provide a direct label containing a checkbox input and selection-card content slots. Set input state and ARIA on that native control.', ['elements'])
+    apiRow(
+      'label, description',
+      'string / ReactNode',
+      'label required',
+      'Provides the visible label and optional associated description.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'variant',
+      '"outline" | "soft"',
+      '"outline"',
+      'Sets the unselected surface; selection remains visible through the native indicator and border.'
+    ),
+    apiRow(
+      'icon / icon slot',
+      'ReactNode / Astro named slot',
+      '-',
+      'Adds decorative content before the label. Keep children and icons non-interactive.',
+      ['astro', 'react']
+    ),
+    apiRow('children / default slot', 'phrasing content', '-', 'Adds supplementary metadata below the description.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'invalid',
+      'boolean',
+      'false',
+      'Sets aria-invalid on the input. Associate error text using aria-describedby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'name, value, checked, disabled, required, form',
+      'native input attributes',
+      '-',
+      'Passes native form attributes to the checkbox input. React also accepts defaultChecked.'
+    ),
+    apiRow(
+      'label > input',
+      'native child contract',
+      'required',
+      'Provide a direct label containing a checkbox input and selection-card content slots. Set input state and ARIA on that native control.',
+      ['elements']
+    )
   ],
   RadioCard: [
-    apiRow('label, description', 'string / ReactNode', 'label required', 'Provides the visible label and optional associated description.', ['astro', 'react']),
-    apiRow('variant', '"outline" | "soft"', '"outline"', 'Sets the unselected surface without replacing native radio selection behavior.'),
-    apiRow('icon / icon slot', 'ReactNode / Astro named slot', '-', 'Adds decorative content before the label. Keep children and icons non-interactive.', ['astro', 'react']),
-    apiRow('children / default slot', 'phrasing content', '-', 'Adds supplementary metadata below the description.', ['astro', 'react']),
-    apiRow('invalid', 'boolean', 'false', 'Sets aria-invalid on the input. Associate error text using aria-describedby.', ['astro', 'react']),
-    apiRow('name, value, checked, disabled, required, form', 'native input attributes', '-', 'Use the same name within a labelled fieldset for mutually exclusive options. React also accepts defaultChecked.'),
-    apiRow('label > input', 'native child contract', 'required', 'Provide a direct label containing a radio input and selection-card content slots. Set input state and ARIA on that native control.', ['elements'])
+    apiRow(
+      'label, description',
+      'string / ReactNode',
+      'label required',
+      'Provides the visible label and optional associated description.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'variant',
+      '"outline" | "soft"',
+      '"outline"',
+      'Sets the unselected surface without replacing native radio selection behavior.'
+    ),
+    apiRow(
+      'icon / icon slot',
+      'ReactNode / Astro named slot',
+      '-',
+      'Adds decorative content before the label. Keep children and icons non-interactive.',
+      ['astro', 'react']
+    ),
+    apiRow('children / default slot', 'phrasing content', '-', 'Adds supplementary metadata below the description.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'invalid',
+      'boolean',
+      'false',
+      'Sets aria-invalid on the input. Associate error text using aria-describedby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'name, value, checked, disabled, required, form',
+      'native input attributes',
+      '-',
+      'Use the same name within a labelled fieldset for mutually exclusive options. React also accepts defaultChecked.'
+    ),
+    apiRow(
+      'label > input',
+      'native child contract',
+      'required',
+      'Provide a direct label containing a radio input and selection-card content slots. Set input state and ARIA on that native control.',
+      ['elements']
+    )
   ],
   Checkbox: [
-    apiRow(
-      'checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'
-    ),
+    apiRow('checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'),
     apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.')
   ],
   Code: [
     apiRow(
-      'recoveryLabel', 'string', '-', 'Opts into a visibly labelled, read-only field with the complete source after clipboard failure. Focusing it selects the text; retrying successfully removes it.'
+      'recoveryLabel',
+      'string',
+      '-',
+      'Opts into a visibly labelled, read-only field with the complete source after clipboard failure. Focusing it selects the text; retrying successfully removes it.'
     ),
     apiRow(
-      'appearance', '"default" | "editorial"', '"default"', 'Editorial blocks use a code icon and visible localized copy feedback. Both appearances wrap metadata at narrow widths.'
+      'appearance',
+      '"default" | "editorial"',
+      '"default"',
+      'Editorial blocks use a code icon and visible localized copy feedback. Both appearances wrap metadata at narrow widths.'
     ),
+    apiRow('variant', '"inline" | "block"', '"inline"', 'Switches between inline code and a framed code block.'),
+    apiRow('code', 'string', '-', 'Renders normalized multiline code with semantic, theme-token-based syntax colors.'),
     apiRow(
-      'variant', '"inline" | "block"', '"inline"', 'Switches between inline code and a framed code block.'
+      'language',
+      'string',
+      '-',
+      'Labels and highlights JavaScript, TypeScript, JSON, YAML, Bash, Astro/HTML, Markdown, Lua, and SQL families. Unsupported languages remain readable plaintext.'
     ),
+    apiRow('label', 'string', '-', 'Adds a compact filename or title to the block header.'),
+    apiRow('copy', 'boolean', 'false', 'Shows a copy button when UIPrimitives is mounted.'),
     apiRow(
-      'code', 'string', '-', 'Renders normalized multiline code with semantic, theme-token-based syntax colors.'
+      'highlighted',
+      'boolean',
+      'false',
+      'Allows a pre-highlighted pre/code tree, such as Shiki output, to render directly.'
     ),
+    apiRow('theme', '"auto" | "lumen" | "santi020k"', '"auto"', 'Selects the code palette family.'),
     apiRow(
-      'language', 'string', '-', 'Labels and highlights JavaScript, TypeScript, JSON, YAML, Bash, Astro/HTML, Markdown, Lua, and SQL families. Unsupported languages remain readable plaintext.'
-    ),
-    apiRow(
-      'label', 'string', '-', 'Adds a compact filename or title to the block header.'
-    ),
-    apiRow(
-      'copy', 'boolean', 'false', 'Shows a copy button when UIPrimitives is mounted.'
-    ),
-    apiRow(
-      'highlighted', 'boolean', 'false', 'Allows a pre-highlighted pre/code tree, such as Shiki output, to render directly.'
-    ),
-    apiRow(
-      'theme', '"auto" | "lumen" | "santi020k"', '"auto"', 'Selects the code palette family.'
-    ),
-    apiRow(
-      'wrap', 'boolean', 'false', 'Wraps long block-code lines instead of requiring horizontal scrolling; code blocks also stay within their flex or grid container.'
+      'wrap',
+      'boolean',
+      'false',
+      'Wraps long block-code lines instead of requiring horizontal scrolling; code blocks also stay within their flex or grid container.'
     )
   ],
   CodeTabs: [
     apiRow(
-      'recoveryLabel', 'string', '-', 'Forwards manual-copy recovery to each code example and clears stale recovery when changing tabs. Elements uses recovery-label on lumen-code-tabs.'
+      'recoveryLabel',
+      'string',
+      '-',
+      'Forwards manual-copy recovery to each code example and clears stale recovery when changing tabs. Elements uses recovery-label on lumen-code-tabs.'
     ),
     apiRow(
-      'items', 'Array<{ code, label, language?, value }>', 'required', 'Defines the labelled code examples and their stable selection values.'
+      'items',
+      'Array<{ code, label, language?, value }>',
+      'required',
+      'Defines the labelled code examples and their stable selection values.'
     ),
-    apiRow(
-      'ariaLabel', 'string', '"Code examples"', 'Names the tab list for assistive technology.'
-    ),
-    apiRow(
-      'initialValue', 'string', 'first item value', 'Selects the matching code example before interaction.'
-    ),
-    apiRow(
-      'storageKey', 'string', '-', 'Persists selection and synchronizes CodeTabs instances that share this key.'
-    ),
-    apiRow(
-      'copy', 'boolean', 'true', 'Shows a copy button for each code example.'
-    ),
-    apiRow(
-      'theme', '"auto" | "lumen" | "santi020k"', '"auto"', 'Selects the code palette family.'
-    ),
-    apiRow(
-      'wrap', 'boolean', 'true', 'Wraps long code lines instead of requiring horizontal scrolling.'
-    )
+    apiRow('ariaLabel', 'string', '"Code examples"', 'Names the tab list for assistive technology.'),
+    apiRow('initialValue', 'string', 'first item value', 'Selects the matching code example before interaction.'),
+    apiRow('storageKey', 'string', '-', 'Persists selection and synchronizes CodeTabs instances that share this key.'),
+    apiRow('copy', 'boolean', 'true', 'Shows a copy button for each code example.'),
+    apiRow('theme', '"auto" | "lumen" | "santi020k"', '"auto"', 'Selects the code palette family.'),
+    apiRow('wrap', 'boolean', 'true', 'Wraps long code lines instead of requiring horizontal scrolling.')
   ],
   CopyButton: [
     apiRow(
-      'recoveryLabel', 'string', '-', 'Opts into a labelled, read-only manual copy field after clipboard failure. Recovery remains after feedback resets; a successful retry clears it. Elements uses recovery-label.'
+      'recoveryLabel',
+      'string',
+      '-',
+      'Opts into a labelled, read-only manual copy field after clipboard failure. Recovery remains after feedback resets; a successful retry clears it. Elements uses recovery-label.'
+    ),
+    apiRow('value', 'string', '-', 'Copies the supplied arbitrary text without requiring code semantics.'),
+    apiRow('target', 'CSS selector', '-', 'Copies text content or a form control value from the referenced element.'),
+    apiRow(
+      'label, copiedLabel, errorLabel',
+      'string',
+      'localized defaults',
+      'Sets the accessible idle, success, and failure feedback.'
+    ),
+    apiRow('resetAfter', 'number', '2000', 'Sets how long the copied or error state remains active in milliseconds.'),
+    apiRow('toast', 'boolean', 'false', 'Also dispatches a Lumen Toast notification for copy success or failure.'),
+    apiRow(
+      'variant',
+      'Button variant',
+      '"outline"',
+      'Uses the same default, destructive, ghost, link, outline, and secondary treatments as Button.'
     ),
     apiRow(
-      'value', 'string', '-', 'Copies the supplied arbitrary text without requiring code semantics.'
+      'size',
+      '"default" | "sm" | "lg" | "icon"',
+      '"default"',
+      'Uses the shared Button sizing and touch-target contract.'
     ),
     apiRow(
-      'target', 'CSS selector', '-', 'Copies text content or a form control value from the referenced element.'
-    ),
-    apiRow(
-      'label, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the accessible idle, success, and failure feedback.'
-    ),
-    apiRow(
-      'resetAfter', 'number', '2000', 'Sets how long the copied or error state remains active in milliseconds.'
-    ),
-    apiRow(
-      'toast', 'boolean', 'false', 'Also dispatches a Lumen Toast notification for copy success or failure.'
-    ),
-    apiRow(
-      'variant', 'Button variant', '"outline"', 'Uses the same default, destructive, ghost, link, outline, and secondary treatments as Button.'
-    ),
-    apiRow(
-      'size', '"default" | "sm" | "lg" | "icon"', '"default"', 'Uses the shared Button sizing and touch-target contract.'
-    ),
-    apiRow(
-      'copiedContent, errorContent', 'ReactNode', 'localized labels', 'Customizes visible React feedback while label props remain the accessible announcement.', ['react']
+      'copiedContent, errorContent',
+      'ReactNode',
+      'localized labels',
+      'Customizes visible React feedback while label props remain the accessible announcement.',
+      ['react']
     )
   ],
   Collapsible: [
+    apiRow('open', 'boolean', 'false', 'Uses the native details open state to show the collapsible content.'),
     apiRow(
-      'open', 'boolean', 'false', 'Uses the native details open state to show the collapsible content.'
+      'icon',
+      '"chevron" | "plus" | "none"',
+      'inherited, else "chevron"',
+      'Sets the disclosure indicator. Omit it to inherit the parent Accordion icon. Accepts the same --ui-disclosure-* CSS variables as Accordion.'
     ),
     apiRow(
-      'icon', '"chevron" | "plus" | "none"', 'inherited, else "chevron"', 'Sets the disclosure indicator. Omit it to inherit the parent Accordion icon. Accepts the same --ui-disclosure-* CSS variables as Accordion.'
-    ),
-    apiRow(
-      'children', 'summary and flow content', 'required', 'Requires a summary trigger followed by the content controlled by native details behavior.'
+      'children',
+      'summary and flow content',
+      'required',
+      'Requires a summary trigger followed by the content controlled by native details behavior.'
     )
   ],
   CoverImage: [
-    apiRow(
-      'image', 'ImageMetadata', 'required', 'Sets the source image processed by astro:assets.'
-    ),
-    apiRow(
-      'alt', 'string', 'required', 'Sets the alt text, or pass ariaHidden for decorative covers.'
-    ),
-    apiRow(
-      'mode', '"card" | "detail"', '"card"', 'Switches between the card crop and the contained detail frame.'
-    ),
-    apiRow(
-      'hover', 'boolean', 'false', 'Lifts the cover on hover (respects reduced motion).'
-    ),
-    apiRow(
-      'showBottomGradient', 'boolean', 'false', 'Overlays a bottom-to-top fade for legible captions.'
-    )
+    apiRow('image', 'ImageMetadata', 'required', 'Sets the source image processed by astro:assets.'),
+    apiRow('alt', 'string', 'required', 'Sets the alt text, or pass ariaHidden for decorative covers.'),
+    apiRow('mode', '"card" | "detail"', '"card"', 'Switches between the card crop and the contained detail frame.'),
+    apiRow('hover', 'boolean', 'false', 'Lifts the cover on hover (respects reduced motion).'),
+    apiRow('showBottomGradient', 'boolean', 'false', 'Overlays a bottom-to-top fade for legible captions.')
   ],
   Combobox: [
     apiRow(
-      'list', 'string', 'required', 'Sets the id for the generated listbox and connects it to the combobox input.'
+      'list',
+      'string',
+      'required',
+      'Sets the id for the generated listbox and connects it to the combobox input.'
     ),
     apiRow('label', 'string', '-', 'Adds a visible label above the input.'),
     apiRow(
-      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates selectable listbox options from strings or value/label objects.'
+      'options',
+      'Array<string | { label, value, disabled? }>',
+      '[]',
+      'Creates selectable listbox options from strings or value/label objects.'
     ),
     apiRow('type', 'HTML input type', '"text"', 'Sets the native input type.')
   ],
   ComboChart: [
     ...chartDatumApiRows,
+    apiRow('series', 'LumenComboSeries[]', '[]', 'Combines bar and line series over one ordered category domain.'),
     apiRow(
-      'series', 'LumenComboSeries[]', '[]', 'Combines bar and line series over one ordered category domain.'
+      'formatValue',
+      '(value: number) => string',
+      'String',
+      'Formats visible values and the accessible summary without changing source data.'
     ),
-    apiRow(
-      'formatValue', '(value: number) => string', 'String', 'Formats visible values and the accessible summary without changing source data.'
-    ),
-    apiRow(
-      'showLegend', 'boolean', 'true', 'Shows the color-independent series key.'
-    ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every plotted value.'
-    )
+    apiRow('showLegend', 'boolean', 'true', 'Shows the color-independent series key.'),
+    apiRow('showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every plotted value.')
   ],
   Command: [
-    apiRow(
-      'data-ui-command-item', 'boolean attribute', '-', 'Marks filterable command items for the runtime.'
-    )
+    apiRow('data-ui-command-item', 'boolean attribute', '-', 'Marks filterable command items for the runtime.')
   ],
   ContextMenu: [],
   ContextNavigation: [
     apiRow(
-      'context / slot="context"', 'rendered content', '-', 'Provides a stable leading region for a scope label, selector, or product identity.'
+      'context / slot="context"',
+      'rendered content',
+      '-',
+      'Provides a stable leading region for a scope label, selector, or product identity.'
     ),
     apiRow(
-      'variant', '"default" | "unstyled"', '"default"', 'Keeps the responsive layout while allowing an application-owned surface to remove the default border, background, and padding.'
+      'variant',
+      '"default" | "unstyled"',
+      '"default"',
+      'Keeps the responsive layout while allowing an application-owned surface to remove the default border, background, and padding.'
     ),
     apiRow(
-      'children', 'NavigationMenu', 'required', 'Provides the related links as one independently named navigation group.'
+      'children',
+      'NavigationMenu',
+      'required',
+      'Provides the related links as one independently named navigation group.'
     )
   ],
-  ColorPicker: [
-    apiRow('type', 'HTML input type', '"color"', 'Sets the native input type.')
-  ],
+  ColorPicker: [apiRow('type', 'HTML input type', '"color"', 'Sets the native input type.')],
   DataTable: [
-    apiRow('layout', '"records" | "scroll"', '"scroll"', 'Opt-in responsive record labels; rich authored Table children remain available.'),
-    apiRow('sortMode', '"client" | "manual"', '"client"', 'Manual mode requests host sorting and preserves supplied server order.'),
-    apiRow('column.render, renderDetails', 'React render callbacks', '-', 'Renders rich cells and stable record details without changing sort values.', ['react']),
-    apiRow('expandedRowIds, onExpandedRowIdsChange', 'controlled React expansion', '-', 'Preserves expansion by stable record ID across pages. defaultExpandedRowIds starts uncontrolled expansion.', ['react']),
-    apiRow('detailsKey, expandedRowIds', 'row field, string[]', '-', 'Astro: renders that field as a full-width detail row behind a disclosure button. Without JavaScript every detail stays visible.', ['astro']),
-    apiRow('expandLabel, collapseLabel, detailsLabel', 'string', '"Expand record", "Collapse record", "Record details"', 'Localized disclosure and detail-region names; each is followed by the record label.', ['astro', 'react']),
-    apiRow('data-ui-datatable-expand, data-ui-datatable-detail', 'authored markup', '-', 'A button in a record row reveals the following full-width detail row, which moves with its record during sorting.', ['astro', 'elements']),
-    apiRow('sorting, defaultSorting, onSortingChange', 'DataTableSort[]', '-', 'Ordered multi-column criteria; the first entry is primary and also reaches onSortChange.', ['react']),
-    apiRow('multiSort, sortPriorityLabel', 'boolean, (priority, direction) => string', 'false', 'Shift+click or Shift+Enter on a header adds or reverses a secondary criterion with a named priority. Pair it with sorting or defaultSorting: a controlled sort holds one criterion, so Shift additions collapse back to the primary column.', ['react']),
-    apiRow('selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange', 'string[]', '-', 'Controlled or uncontrolled selection for the selectable checkbox column, by stable row value.', ['react']),
-    apiRow('selectAllLabel, selectRowLabel, getRowLabel', 'string, string, (row) => string', '"Select all rows", "Select row", first column', 'Names the select-all, row checkbox and disclosure controls after the record.', ['react']),
-    apiRow('DataTableSortControls', 'React component', '-', 'Shares controlled sort state with headers for a visible mobile sort path.', ['react']),
     apiRow(
-      'columns', 'DataTableColumn[]', '[]', 'Generates table headers and maps row cells by column key when rows are provided.'
+      'layout',
+      '"records" | "scroll"',
+      '"scroll"',
+      'Opt-in responsive record labels; rich authored Table children remain available.'
     ),
     apiRow(
-      'rows', 'DataTableRow[]', '[]', 'Generates table body rows from structured data.'
+      'sortMode',
+      '"client" | "manual"',
+      '"client"',
+      'Manual mode requests host sorting and preserves supplied server order.'
     ),
     apiRow(
-      'name', 'string', '-', 'Scopes selectable row checkbox names for form submission and runtime selection state.'
+      'column.render, renderDetails',
+      'React render callbacks',
+      '-',
+      'Renders rich cells and stable record details without changing sort values.',
+      ['react']
     ),
     apiRow(
-      'selectable', 'boolean', 'false', 'Adds a leading checkbox column: rendered by React, or inserted by the Astro and Elements runtime.'
+      'expandedRowIds, onExpandedRowIdsChange',
+      'controlled React expansion',
+      '-',
+      'Preserves expansion by stable record ID across pages. defaultExpandedRowIds starts uncontrolled expansion.',
+      ['react']
+    ),
+    apiRow(
+      'detailsKey, expandedRowIds',
+      'row field, string[]',
+      '-',
+      'Astro: renders that field as a full-width detail row behind a disclosure button. Without JavaScript every detail stays visible.',
+      ['astro']
+    ),
+    apiRow(
+      'expandLabel, collapseLabel, detailsLabel',
+      'string',
+      '"Expand record", "Collapse record", "Record details"',
+      'Localized disclosure and detail-region names; each is followed by the record label.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'data-ui-datatable-expand, data-ui-datatable-detail',
+      'authored markup',
+      '-',
+      'A button in a record row reveals the following full-width detail row, which moves with its record during sorting.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'sorting, defaultSorting, onSortingChange',
+      'DataTableSort[]',
+      '-',
+      'Ordered multi-column criteria; the first entry is primary and also reaches onSortChange.',
+      ['react']
+    ),
+    apiRow(
+      'multiSort, sortPriorityLabel',
+      'boolean, (priority, direction) => string',
+      'false',
+      'Shift+click or Shift+Enter on a header adds or reverses a secondary criterion with a named priority. Pair it with sorting or defaultSorting: a controlled sort holds one criterion, so Shift additions collapse back to the primary column.',
+      ['react']
+    ),
+    apiRow(
+      'selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange',
+      'string[]',
+      '-',
+      'Controlled or uncontrolled selection for the selectable checkbox column, by stable row value.',
+      ['react']
+    ),
+    apiRow(
+      'selectAllLabel, selectRowLabel, getRowLabel',
+      'string, string, (row) => string',
+      '"Select all rows", "Select row", first column',
+      'Names the select-all, row checkbox and disclosure controls after the record.',
+      ['react']
+    ),
+    apiRow(
+      'DataTableSortControls',
+      'React component',
+      '-',
+      'Shares controlled sort state with headers for a visible mobile sort path.',
+      ['react']
+    ),
+    apiRow(
+      'columns',
+      'DataTableColumn[]',
+      '[]',
+      'Generates table headers and maps row cells by column key when rows are provided.'
+    ),
+    apiRow('rows', 'DataTableRow[]', '[]', 'Generates table body rows from structured data.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Scopes selectable row checkbox names for form submission and runtime selection state.'
+    ),
+    apiRow(
+      'selectable',
+      'boolean',
+      'false',
+      'Adds a leading checkbox column: rendered by React, or inserted by the Astro and Elements runtime.'
     )
   ],
   DateRangePicker: [
     apiRow(
-      'children', 'two DatePicker controls', 'required', 'Composes the start and end fields from the custom Calendar-backed DatePicker component.'
+      'children',
+      'two DatePicker controls',
+      'required',
+      'Composes the start and end fields from the custom Calendar-backed DatePicker component.'
     ),
     apiRow(
-      'onRangeChange', '(range) => void', '-', 'React only: receives the synchronized start and end ISO date values.', ['react']
+      'onRangeChange',
+      '(range) => void',
+      '-',
+      'React only: receives the synchronized start and end ISO date values.',
+      ['react']
     ),
     apiRow(
-      'data-range-state', '"empty" | "selecting-end" | "complete"', 'runtime-managed', 'Exposes the current range progress for styling and product feedback.'
+      'data-range-state',
+      '"empty" | "selecting-end" | "complete"',
+      'runtime-managed',
+      'Exposes the current range progress for styling and product feedback.'
     ),
     apiRow(
-      'data-ui-date-range-picker', 'boolean attribute', '-', 'Marks the container so min/max constraints stay synchronized between its DatePicker children.'
+      'data-ui-date-range-picker',
+      'boolean attribute',
+      '-',
+      'Marks the container so min/max constraints stay synchronized between its DatePicker children.'
     )
   ],
   DatePicker: [
     apiRow(
-      'aria-invalid, aria-describedby, aria-errormessage', 'native input ARIA attributes', '-', 'Mirrored to the visible trigger. Application errors retain precedence. Elements consumers put these attributes on the authored data-ui-date-picker-native input, not the custom-element host.', ['astro', 'react']
+      'aria-invalid, aria-describedby, aria-errormessage',
+      'native input ARIA attributes',
+      '-',
+      'Mirrored to the visible trigger. Application errors retain precedence. Elements consumers put these attributes on the authored data-ui-date-picker-native input, not the custom-element host.',
+      ['astro', 'react']
     ),
     apiRow(
-      'value, defaultValue', 'ISO date string (YYYY-MM-DD)', '-', 'Sets the selected date while the trigger shows a localized, human-readable value. React reopens the calendar on the selected month.'
+      'value, defaultValue',
+      'ISO date string (YYYY-MM-DD)',
+      '-',
+      'Sets the selected date while the trigger shows a localized, human-readable value. React reopens the calendar on the selected month.'
     ),
     apiRow(
-      'min, max', 'ISO date string (YYYY-MM-DD)', '-', 'Disables dates and month navigation outside the allowed range.'
+      'min, max',
+      'ISO date string (YYYY-MM-DD)',
+      '-',
+      'Disables dates and month navigation outside the allowed range.'
     ),
+    apiRow('placeholder', 'string', '"Choose a date"', 'Labels the trigger before a date is selected.'),
     apiRow(
-      'placeholder', 'string', '"Choose a date"', 'Labels the trigger before a date is selected.'
-    ),
-    apiRow(
-      'UIPrimitives', 'Astro runtime', 'required', 'Enhances the form-backed input into a floating Calendar popover that follows scroll and resize and uses the top layer when supported. React and registered Elements provide equivalent behavior.'
+      'UIPrimitives',
+      'Astro runtime',
+      'required',
+      'Enhances the form-backed input into a floating Calendar popover that follows scroll and resize and uses the top layer when supported. React and registered Elements provide equivalent behavior.'
     )
   ],
   Dialog: [
     apiRow(
-      'layout', '"centered" | "fullscreen" | "responsive"', '"centered"', 'Uses the standard centered panel, a viewport-filling native dialog shell, or a centered panel that becomes a bottom drawer at 40rem and below.'
+      'layout',
+      '"centered" | "fullscreen" | "responsive"',
+      '"centered"',
+      'Uses the standard centered panel, a viewport-filling native dialog shell, or a centered panel that becomes a bottom drawer at 40rem and below.'
     ),
     ...dialogTriggerApiRows('dialog')
   ],
-  DialogHeader: [apiRow('children', 'title and optional description', 'required', 'Keeps introductory content outside the scrolling body.')],
-  DialogTitle: [
-    apiRow('as', '"h2" | "h3" | "h4"', '"h2"', 'Matches the surrounding heading hierarchy. Elements use a native heading child.'),
-    apiRow('id', 'string', 'required for labeling', 'Reference this id from Dialog aria-labelledby. Explicit association also works before hydration.')
-  ],
-  DialogBody: [apiRow('children', 'task content', 'required', 'Scrolls long content independently when it is a direct child of Dialog.')],
-  DialogFooter: [apiRow('children', 'actions', 'required', 'Keeps actions visible. A submit button can target a form in DialogBody using its form attribute.')],
-  DialogClose: [
-    apiRow('children', 'accessible button label', 'required', 'Closes the enclosing dialog. Elements require a native button child.'),
-    apiRow('disabled / loading', 'boolean', 'false', 'Uses Button props in Astro and React. Elements set disabled on the native button.'),
-    apiRow('onClick', 'React mouse event handler', '-', 'Calling preventDefault cancels dismissal.', ['react'])
-  ],
-  Direction: [
+  DialogHeader: [
     apiRow(
-      'dir', '"ltr" | "rtl" | "auto"', '"ltr"', 'Sets text and layout direction for the subtree.'
+      'children',
+      'title and optional description',
+      'required',
+      'Keeps introductory content outside the scrolling body.'
     )
   ],
+  DialogTitle: [
+    apiRow(
+      'as',
+      '"h2" | "h3" | "h4"',
+      '"h2"',
+      'Matches the surrounding heading hierarchy. Elements use a native heading child.'
+    ),
+    apiRow(
+      'id',
+      'string',
+      'required for labeling',
+      'Reference this id from Dialog aria-labelledby. Explicit association also works before hydration.'
+    )
+  ],
+  DialogBody: [
+    apiRow(
+      'children',
+      'task content',
+      'required',
+      'Scrolls long content independently when it is a direct child of Dialog.'
+    )
+  ],
+  DialogFooter: [
+    apiRow(
+      'children',
+      'actions',
+      'required',
+      'Keeps actions visible. A submit button can target a form in DialogBody using its form attribute.'
+    )
+  ],
+  DialogClose: [
+    apiRow(
+      'children',
+      'accessible button label',
+      'required',
+      'Closes the enclosing dialog. Elements require a native button child.'
+    ),
+    apiRow(
+      'disabled / loading',
+      'boolean',
+      'false',
+      'Uses Button props in Astro and React. Elements set disabled on the native button.'
+    ),
+    apiRow('onClick', 'React mouse event handler', '-', 'Calling preventDefault cancels dismissal.', ['react'])
+  ],
+  Direction: [apiRow('dir', '"ltr" | "rtl" | "auto"', '"ltr"', 'Sets text and layout direction for the subtree.')],
   Drawer: [...dialogTriggerApiRows('drawer')],
   DropdownMenu: [
     disclosureTriggerApiRow,
-    apiRow(
-      '[role="menu"]', 'child panel', '-', 'Marks the dropdown panel that contains role="menuitem" actions.'
-    )
+    apiRow('[role="menu"]', 'child panel', '-', 'Marks the dropdown panel that contains role="menuitem" actions.')
   ],
   Empty: [
     apiRow(
-      'children', 'heading, description, and optional action', 'required', 'Composes the empty-state explanation and recovery action.'
+      'children',
+      'heading, description, and optional action',
+      'required',
+      'Composes the empty-state explanation and recovery action.'
     ),
     apiRow(
-      'variant', '"compact" | "default"', '"default"', 'Uses the standard empty state or a denser treatment for bounded surfaces such as board columns.'
+      'variant',
+      '"compact" | "default"',
+      '"default"',
+      'Uses the standard empty state or a denser treatment for bounded surfaces such as board columns.'
     )
   ],
   ErrorState: [
+    apiRow('title', 'string', 'required', 'Names the content failure in user-safe language.'),
+    apiRow('description', 'string', '-', 'Explains the problem and the safest next step.'),
     apiRow(
-      'title', 'string', 'required', 'Names the content failure in user-safe language.'
+      'kind',
+      '"error" | "offline"',
+      '"error"',
+      'Selects the known failure context and matching semantic illustration.'
     ),
     apiRow(
-      'description', 'string', '-', 'Explains the problem and the safest next step.'
+      'layout',
+      '"compact" | "default" | "page"',
+      '"default"',
+      'Adapts the surface to a bounded region, ordinary section, or page-level fallback.'
     ),
     apiRow(
-      'kind', '"error" | "offline"', '"error"', 'Selects the known failure context and matching semantic illustration.'
+      'actions / actions slot',
+      'rendered actions',
+      '-',
+      'Provides application-owned recovery or navigation actions.'
     ),
     apiRow(
-      'layout', '"compact" | "default" | "page"', '"default"', 'Adapts the surface to a bounded region, ordinary section, or page-level fallback.'
+      'announce',
+      '"assertive" | "off" | "polite"',
+      '"off"',
+      'Opts a dynamically inserted failure into the appropriate live-region behavior.'
     ),
     apiRow(
-      'actions / actions slot', 'rendered actions', '-', 'Provides application-owned recovery or navigation actions.'
+      'reference, referenceLabel',
+      'string',
+      '-',
+      'Shows a safe support reference without exposing raw exception details.'
     ),
     apiRow(
-      'announce', '"assertive" | "off" | "polite"', '"off"', 'Opts a dynamically inserted failure into the appropriate live-region behavior.'
-    ),
-    apiRow(
-      'reference, referenceLabel', 'string', '-', 'Shows a safe support reference without exposing raw exception details.'
-    ),
-    apiRow(
-      'headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Fits the visible title into the surrounding document hierarchy.'
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '2',
+      'Fits the visible title into the surrounding document hierarchy.'
     )
   ],
   Eyebrow: [
     apiRow(
-      'children', 'phrasing content', 'required', 'Provides the short category or context label that precedes a heading.'
+      'children',
+      'phrasing content',
+      'required',
+      'Provides the short category or context label that precedes a heading.'
     )
   ],
   FeatureGrid: [
-    apiRow('columns', '2 | 3 | 4', '3', 'Sets the most columns on wide containers. The grid drops to fewer columns as it narrows, down to one.'),
-    apiRow('variant', '"plain" | "card"', '"plain"', 'plain lays features on the page. card frames each feature in a bordered surface.'),
-    apiRow('children', 'FeatureGridItem elements', 'required', 'Provides the features. The grid renders a list, so each item is a list item.'),
-    apiRow('FeatureGridItem title', 'string | ReactNode / title slot', 'required', 'Names the feature in a heading element.'),
-    apiRow('FeatureGridItem description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
-    apiRow('FeatureGridItem icon', 'ReactNode / icon slot', '-', 'Adds a decorative icon tile above the title. It is hidden from screen readers.'),
-    apiRow('FeatureGridItem index', 'string', '-', 'Adds a decorative index such as "01" when there is no icon. It is hidden from screen readers.'),
-    apiRow('FeatureGridItem href', 'string', '-', 'Turns the title into a link. In the card variant the whole card becomes the click target.'),
-    apiRow('FeatureGridItem headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '3', 'Chooses the title heading element. Values outside 1 to 6 are clamped.')
+    apiRow(
+      'columns',
+      '2 | 3 | 4',
+      '3',
+      'Sets the most columns on wide containers. The grid drops to fewer columns as it narrows, down to one.'
+    ),
+    apiRow(
+      'variant',
+      '"plain" | "card"',
+      '"plain"',
+      'plain lays features on the page. card frames each feature in a bordered surface.'
+    ),
+    apiRow(
+      'children',
+      'FeatureGridItem elements',
+      'required',
+      'Provides the features. The grid renders a list, so each item is a list item.'
+    ),
+    apiRow(
+      'FeatureGridItem title',
+      'string | ReactNode / title slot',
+      'required',
+      'Names the feature in a heading element.'
+    ),
+    apiRow(
+      'FeatureGridItem description',
+      'string | ReactNode / description slot',
+      '-',
+      'Adds a supporting sentence under the title.'
+    ),
+    apiRow(
+      'FeatureGridItem icon',
+      'ReactNode / icon slot',
+      '-',
+      'Adds a decorative icon tile above the title. It is hidden from screen readers.'
+    ),
+    apiRow(
+      'FeatureGridItem index',
+      'string',
+      '-',
+      'Adds a decorative index such as "01" when there is no icon. It is hidden from screen readers.'
+    ),
+    apiRow(
+      'FeatureGridItem href',
+      'string',
+      '-',
+      'Turns the title into a link. In the card variant the whole card becomes the click target.'
+    ),
+    apiRow(
+      'FeatureGridItem headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '3',
+      'Chooses the title heading element. Values outside 1 to 6 are clamped.'
+    )
   ],
   FloatingBadge: [
-    apiRow(
-      'children', 'number | short text', 'required', 'Provides the compact overlaid notification value.'
-    )
+    apiRow('children', 'number | short text', 'required', 'Provides the compact overlaid notification value.')
   ],
   FormattedDate: [
     apiRow(
-      'datetime', 'valid HTML datetime string', 'required', 'Sets the machine-readable date or time value on the rendered time element.'
+      'datetime',
+      'valid HTML datetime string',
+      'required',
+      'Sets the machine-readable date or time value on the rendered time element.'
     ),
-    apiRow(
-      'children', 'human-readable date text', 'required', 'Provides the localized text shown to people.'
-    )
+    apiRow('children', 'human-readable date text', 'required', 'Provides the localized text shown to people.')
   ],
   FormattedNumber: [
-    apiRow('value', 'number | numeric string', 'required', 'The number. It becomes the value attribute of the rendered data element. Anything that is not a finite number renders the fallback.'),
-    apiRow('format', '"decimal" | "currency" | "percent" | "unit"', '"decimal"', 'The Intl.NumberFormat style. Named format because style is the CSS attribute. Percent expects a ratio, so 0.25 shows 25%.'),
-    apiRow('locale', 'BCP 47 string', '"en"', 'Formats for this locale. Invalid or unsupported tags fall back to en, so server and client output match.'),
-    apiRow('currency', 'ISO 4217 code', '-', 'Required for the currency format; without a valid three-letter code the number renders as a decimal.'),
-    apiRow('currencyDisplay', '"symbol" | "narrowSymbol" | "code" | "name"', '"symbol"', 'How the visible text shows the currency.'),
-    apiRow('currencyName', '"auto" | "always" | "never"', '"auto"', 'When to read the full currency name to assistive technology. auto names symbols that several currencies share, such as $, ¥, £, and kr.'),
-    apiRow('unit, unitDisplay', 'Intl unit, "short" | "narrow" | "long"', '-, "short"', 'Required for the unit format, such as kilobyte. Unknown units render a plain decimal.'),
-    apiRow('notation', '"standard" | "scientific" | "engineering" | "compact"', '"standard"', 'Compact shows 1.3M and reads "1.3 million" to assistive technology.'),
-    apiRow('signDisplay', '"auto" | "always" | "exceptZero" | "never"', '"auto"', 'Controls the plus and minus signs, for example always for deltas.'),
-    apiRow('minimumFractionDigits, maximumFractionDigits', 'number', 'Intl default', 'Clamped to 0-20. A maximum below the minimum is raised to the minimum.'),
+    apiRow(
+      'value',
+      'number | numeric string',
+      'required',
+      'The number. It becomes the value attribute of the rendered data element. Anything that is not a finite number renders the fallback.'
+    ),
+    apiRow(
+      'format',
+      '"decimal" | "currency" | "percent" | "unit"',
+      '"decimal"',
+      'The Intl.NumberFormat style. Named format because style is the CSS attribute. Percent expects a ratio, so 0.25 shows 25%.'
+    ),
+    apiRow(
+      'locale',
+      'BCP 47 string',
+      '"en"',
+      'Formats for this locale. Invalid or unsupported tags fall back to en, so server and client output match.'
+    ),
+    apiRow(
+      'currency',
+      'ISO 4217 code',
+      '-',
+      'Required for the currency format; without a valid three-letter code the number renders as a decimal.'
+    ),
+    apiRow(
+      'currencyDisplay',
+      '"symbol" | "narrowSymbol" | "code" | "name"',
+      '"symbol"',
+      'How the visible text shows the currency.'
+    ),
+    apiRow(
+      'currencyName',
+      '"auto" | "always" | "never"',
+      '"auto"',
+      'When to read the full currency name to assistive technology. auto names symbols that several currencies share, such as $, ¥, £, and kr.'
+    ),
+    apiRow(
+      'unit, unitDisplay',
+      'Intl unit, "short" | "narrow" | "long"',
+      '-, "short"',
+      'Required for the unit format, such as kilobyte. Unknown units render a plain decimal.'
+    ),
+    apiRow(
+      'notation',
+      '"standard" | "scientific" | "engineering" | "compact"',
+      '"standard"',
+      'Compact shows 1.3M and reads "1.3 million" to assistive technology.'
+    ),
+    apiRow(
+      'signDisplay',
+      '"auto" | "always" | "exceptZero" | "never"',
+      '"auto"',
+      'Controls the plus and minus signs, for example always for deltas.'
+    ),
+    apiRow(
+      'minimumFractionDigits, maximumFractionDigits',
+      'number',
+      'Intl default',
+      'Clamped to 0-20. A maximum below the minimum is raised to the minimum.'
+    ),
     apiRow('fallback', 'string', '"—"', 'Text shown for invalid input. The root becomes a span with data-invalid.')
   ],
   Graphic: [
     apiRow(
-      'variant', '"glow" | "grid" | "orbit"', '"orbit"', 'Selects a portable decorative pattern around application-provided artwork.'
+      'variant',
+      '"glow" | "grid" | "orbit"',
+      '"orbit"',
+      'Selects a portable decorative pattern around application-provided artwork.'
     ),
     apiRow(
-      'tone', '"brand" | "accent" | "neutral"', '"brand"', 'Uses the matching semantic Lumen color without introducing a product palette.'
+      'tone',
+      '"brand" | "accent" | "neutral"',
+      '"brand"',
+      'Uses the matching semantic Lumen color without introducing a product palette.'
     ),
+    apiRow('size', '"sm" | "md" | "lg"', '"md"', 'Uses the shared 160, 240, or 320 unit composition size.'),
     apiRow(
-      'size', '"sm" | "md" | "lg"', '"md"', 'Uses the shared 160, 240, or 320 unit composition size.'
-    ),
-    apiRow(
-      'label', 'string', '-', 'Exposes the complete composition as one named image; without it the graphic is decorative.'
+      'label',
+      'string',
+      '-',
+      'Exposes the complete composition as one named image; without it the graphic is decorative.'
     )
   ],
   HeadingAnchor: [
-    apiRow('id', 'string', '-', 'Heading id and the fragment the permalink points to. Elements read it from the authored heading.'),
+    apiRow(
+      'id',
+      'string',
+      '-',
+      'Heading id and the fragment the permalink points to. Elements read it from the authored heading.'
+    ),
     apiRow('children / default slot', 'heading content', '-', 'Heading text. Elements wrap an authored h2–h6 instead.'),
     apiRow('level', '2 | 3 | 4 | 5 | 6', '2', 'Heading level. Invalid values fall back to 2.'),
     apiRow('label', 'string', 'heading text', 'Section name used in the link and copy accessible names.'),
-    apiRow('linkLabel', 'string', '"Link to section: {heading}"', 'Accessible name of the permalink. Elements use link-label.'),
-    apiRow('copyLabel', 'string', '"Copy link to section: {heading}"', 'Accessible name of the copy button. Elements use copy-label.'),
-    apiRow('copiedLabel / errorLabel', 'string', '"Link copied" / "Could not copy the link"', 'CopyButton feedback. Elements use copied-label and error-label.'),
-    apiRow('copy', 'boolean', 'true', 'Shows the copy button once script runs. Without script only the fragment link renders. Elements use no-copy to omit it.')
+    apiRow(
+      'linkLabel',
+      'string',
+      '"Link to section: {heading}"',
+      'Accessible name of the permalink. Elements use link-label.'
+    ),
+    apiRow(
+      'copyLabel',
+      'string',
+      '"Copy link to section: {heading}"',
+      'Accessible name of the copy button. Elements use copy-label.'
+    ),
+    apiRow(
+      'copiedLabel / errorLabel',
+      'string',
+      '"Link copied" / "Could not copy the link"',
+      'CopyButton feedback. Elements use copied-label and error-label.'
+    ),
+    apiRow(
+      'copy',
+      'boolean',
+      'true',
+      'Shows the copy button once script runs. Without script only the fragment link renders. Elements use no-copy to omit it.'
+    )
   ],
   Heatmap: [
-    apiRow('colorScale, midpoint', '"sequential" | "diverging", number', '"sequential", 0', 'Uses semantic color scales with an explicit midpoint for diverging values.'),
+    apiRow(
+      'colorScale, midpoint',
+      '"sequential" | "diverging", number',
+      '"sequential", 0',
+      'Uses semantic color scales with an explicit midpoint for diverging values.'
+    ),
     apiRow('showLegend', 'boolean', 'true', 'Shows scale endpoints and the distinct missing-data marker.'),
     ...chartDatumApiRows,
     apiRow(
-      'data', 'LumenHeatmapDatum[]', '[]', 'Provides labelled row, column, and intensity values for the heatmap cells.'
+      'data',
+      'LumenHeatmapDatum[]',
+      '[]',
+      'Provides labelled row, column, and intensity values for the heatmap cells.'
     ),
     apiRow(
-      'formatValue', '(value: number) => string', 'String', 'Formats finite cell values in titles and the accessible data table.'
+      'formatValue',
+      '(value: number) => string',
+      'String',
+      'Formats finite cell values in titles and the accessible data table.'
     ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table for every heatmap cell.'
-    )
+    apiRow('showTable', 'boolean', 'true', 'Provides a revealable semantic table for every heatmap cell.')
   ],
   Hero: [
-    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the hero. The section is labelled by this heading.'),
-    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
-    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds the supporting paragraph under the title, like PageHeader and SectionHeader.'),
-    apiRow('layout', '"split" | "centered"', '"split"', 'split puts the aside beside the copy on wide containers and below it on narrow ones. centered stacks everything in the middle.'),
-    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow(
+      'title',
+      'string | ReactNode / title slot',
+      'required',
+      'Names the hero. The section is labelled by this heading.'
+    ),
+    apiRow(
+      'eyebrow',
+      'string | ReactNode / eyebrow slot',
+      '-',
+      'Adds a short context label above the title. It uses the Eyebrow style.'
+    ),
+    apiRow(
+      'description',
+      'string | ReactNode / description slot',
+      '-',
+      'Adds the supporting paragraph under the title, like PageHeader and SectionHeader.'
+    ),
+    apiRow(
+      'layout',
+      '"split" | "centered"',
+      '"split"',
+      'split puts the aside beside the copy on wide containers and below it on narrow ones. centered stacks everything in the middle.'
+    ),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '1',
+      'Chooses the heading element. Values outside 1 to 6 are clamped.'
+    ),
     apiRow('actions', 'ReactNode / actions slot', '-', 'Places the main calls to action under the description.'),
-    apiRow('footnote', 'string | ReactNode / footnote slot', '-', 'Adds a small block under the actions, rendered in a div so it can hold an InstallCommand.'),
+    apiRow(
+      'footnote',
+      'string | ReactNode / footnote slot',
+      '-',
+      'Adds a small block under the actions, rendered in a div so it can hold an InstallCommand.'
+    ),
     apiRow('aside', 'ReactNode / aside slot', '-', 'Adds media or a visual next to or under the copy.'),
     apiRow('children', 'default slot', '-', 'Adds extra content under the copy.'),
-    apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-hero generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
+    apiRow(
+      'heading, eyebrow, description, heading-level (Elements)',
+      'attributes',
+      '-',
+      'lumen-hero generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.'
+    )
   ],
   HoverCard: [
     disclosureTriggerApiRow,
     apiRow(
-      'children (React)', 'PopoverTrigger and PopoverPanel', '—', 'Use the existing popover compound children for hover and keyboard previews. Raw children remain static.'
+      'children (React)',
+      'PopoverTrigger and PopoverPanel',
+      '—',
+      'Use the existing popover compound children for hover and keyboard previews. Raw children remain static.'
     ),
     apiRow(
-      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'Controls preview visibility. Hover and focus open the panel; Escape and outside interaction dismiss it.'
+      'open, defaultOpen, onOpenChange',
+      'React state props',
+      'closed',
+      'Controls preview visibility. Hover and focus open the panel; Escape and outside interaction dismiss it.'
     )
   ],
   Icon: [
-    apiRow(
-      'name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'
-    ),
-    apiRow(
-      'label', 'string', '-', 'Adds an accessible name and exposes the icon as an image.'
-    ),
-    apiRow(
-      'decorative', 'boolean', 'true when unlabelled', 'Keeps decorative icons hidden from assistive technology.'
-    ),
-    apiRow(
-      'size', '"default" | "sm" | "lg" | "xl"', '"default"', 'Controls the icon box size.'
-    )
+    apiRow('name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'),
+    apiRow('label', 'string', '-', 'Adds an accessible name and exposes the icon as an image.'),
+    apiRow('decorative', 'boolean', 'true when unlabelled', 'Keeps decorative icons hidden from assistive technology.'),
+    apiRow('size', '"default" | "sm" | "lg" | "xl"', '"default"', 'Controls the icon box size.')
   ],
   WorldMap: [
-    apiRow('initialView', '"world" | "highlighted"', '"world"', 'Fits highlighted country geometry on enhancement. The Fit highlighted countries button repeats the fit; reset restores the world. Elements uses initial-view.'),
-    apiRow('zoomable', 'boolean', 'true', 'Shows zoom, fit, and reset controls. Buttons use 50% steps from 100% to 800%. Ctrl/Cmd-scroll zooms toward the cursor; drag or scroll to explore.'),
-    apiRow('zoomLabels', 'Partial<LumenWorldMapZoomLabels>', 'English labels', 'Localizes zoomIn, zoomOut, reset, level, fit and viewport. Elements accepts zoom-labels JSON.'),
-    apiRow('countries', 'readonly LumenWorldMapCountryGeometry[]', 'required', 'Import lumenWorldMapCountries explicitly from @santi020k/lumen-core/world-map-data. Custom geometry uses the fixed 1000 × 400 projection.'),
+    apiRow(
+      'initialView',
+      '"world" | "highlighted"',
+      '"world"',
+      'Fits highlighted country geometry on enhancement. The Fit highlighted countries button repeats the fit; reset restores the world. Elements uses initial-view.'
+    ),
+    apiRow(
+      'zoomable',
+      'boolean',
+      'true',
+      'Shows zoom, fit, and reset controls. Buttons use 50% steps from 100% to 800%. Ctrl/Cmd-scroll zooms toward the cursor; drag or scroll to explore.'
+    ),
+    apiRow(
+      'zoomLabels',
+      'Partial<LumenWorldMapZoomLabels>',
+      'English labels',
+      'Localizes zoomIn, zoomOut, reset, level, fit and viewport. Elements accepts zoom-labels JSON.'
+    ),
+    apiRow(
+      'countries',
+      'readonly LumenWorldMapCountryGeometry[]',
+      'required',
+      'Import lumenWorldMapCountries explicitly from @santi020k/lumen-core/world-map-data. Custom geometry uses the fixed 1000 × 400 projection.'
+    ),
     apiRow('label', 'string', 'required', 'Provides the accessible name for the map image.'),
-    apiRow('highlightedCountries', 'readonly string[]', '[]', 'Country codes to highlight; unknown codes and duplicates are dropped. Elements also accepts highlighted-countries as JSON.'),
+    apiRow(
+      'highlightedCountries',
+      'readonly string[]',
+      '[]',
+      'Country codes to highlight; unknown codes and duplicates are dropped. Elements also accepts highlighted-countries as JSON.'
+    ),
     apiRow('variant', '"dotted" | "solid"', '"dotted"', 'Chooses the map appearance.'),
-    apiRow('markers', 'readonly LumenWorldMapMarker[]', '[]', 'Labeled points with id, latitude and longitude. Invalid or off-map points are dropped.'),
-    apiRow('labels / listLabel', 'Record<string, string> / string', 'country names / "Choose a country"', 'Localizes country names and the native chooser. Elements uses labels JSON and list-label.'),
-    apiRow('selectedCountry', 'string', '-', 'Initial selection in Astro, reflected selected-country in Elements, controlled selection in React; React also supports defaultSelectedCountry.'),
-    apiRow('interactive / animated', 'boolean', 'true', 'Enable country selection and motion separately. Reduced motion disables animation automatically.'),
-    apiRow('onCountrySelect', '(detail: LumenWorldMapSelectDetail) => void', '-', 'React callback; Astro and Elements emit ui:world-map-select with countryId, highlighted and label.', ['react']),
-    apiRow('heading / description / caption', 'string', '-', 'Optional Astro and React figure content. Elements supports authored content outside the map.'),
-    apiRow('CSS variables', '--ui-world-map-land / --ui-world-map-highlight / --ui-world-map-marker / --ui-world-map-surface', 'semantic tokens', 'Accept any CSS color to customize the map while preserving theme defaults.')
+    apiRow(
+      'markers',
+      'readonly LumenWorldMapMarker[]',
+      '[]',
+      'Labeled points with id, latitude and longitude. Invalid or off-map points are dropped.'
+    ),
+    apiRow(
+      'labels / listLabel',
+      'Record<string, string> / string',
+      'country names / "Choose a country"',
+      'Localizes country names and the native chooser. Elements uses labels JSON and list-label.'
+    ),
+    apiRow(
+      'selectedCountry',
+      'string',
+      '-',
+      'Initial selection in Astro, reflected selected-country in Elements, controlled selection in React; React also supports defaultSelectedCountry.'
+    ),
+    apiRow(
+      'interactive / animated',
+      'boolean',
+      'true',
+      'Enable country selection and motion separately. Reduced motion disables animation automatically.'
+    ),
+    apiRow(
+      'onCountrySelect',
+      '(detail: LumenWorldMapSelectDetail) => void',
+      '-',
+      'React callback; Astro and Elements emit ui:world-map-select with countryId, highlighted and label.',
+      ['react']
+    ),
+    apiRow(
+      'heading / description / caption',
+      'string',
+      '-',
+      'Optional Astro and React figure content. Elements supports authored content outside the map.'
+    ),
+    apiRow(
+      'CSS variables',
+      '--ui-world-map-land / --ui-world-map-highlight / --ui-world-map-marker / --ui-world-map-surface',
+      'semantic tokens',
+      'Accept any CSS color to customize the map while preserving theme defaults.'
+    )
   ],
   MediaThumbnail: [
-    apiRow('label / children', 'string / media content', 'required', 'Supplies a visible, accessible name and decorative media. Do not nest interactive controls in the thumbnail button.'),
-    apiRow('selected / order', 'boolean / positive integer', 'false / omitted', 'Shows pressed selection and an optional visible ordinal. Selection stays application-owned.'),
-    apiRow('mediaId', 'string', 'required in Astro / media-id in Elements', 'Identifies ui:media-selection-request detail { id, selected }. React uses the existing onClick callback.'),
-    apiRow('state / stateLabel / disabled', '"ready" | "loading" | "error" / string / boolean', '"ready" / English fallback / false', 'Loading and failed media retain framing and disable selection. Localize stateLabel for non-ready items.')
+    apiRow(
+      'label / children',
+      'string / media content',
+      'required',
+      'Supplies a visible, accessible name and decorative media. Do not nest interactive controls in the thumbnail button.'
+    ),
+    apiRow(
+      'selected / order',
+      'boolean / positive integer',
+      'false / omitted',
+      'Shows pressed selection and an optional visible ordinal. Selection stays application-owned.'
+    ),
+    apiRow(
+      'mediaId',
+      'string',
+      'required in Astro / media-id in Elements',
+      'Identifies ui:media-selection-request detail { id, selected }. React uses the existing onClick callback.'
+    ),
+    apiRow(
+      'state / stateLabel / disabled',
+      '"ready" | "loading" | "error" / string / boolean',
+      '"ready" / English fallback / false',
+      'Loading and failed media retain framing and disable selection. Localize stateLabel for non-ready items.'
+    )
   ],
   MediaFilmstrip: [
-    apiRow('label / selectionLabel', 'string', 'required', 'Names the ordered collection and exposes a localized selection count or summary in a status region. Elements uses selection-label.'),
-    apiRow('children', 'native li elements', 'required', 'Each list item contains MediaThumbnail plus optional sibling move buttons. Never nest move buttons inside the thumbnail. Use moveLumenMediaItem and stable IDs to accept reorder requests.')
+    apiRow(
+      'label / selectionLabel',
+      'string',
+      'required',
+      'Names the ordered collection and exposes a localized selection count or summary in a status region. Elements uses selection-label.'
+    ),
+    apiRow(
+      'children',
+      'native li elements',
+      'required',
+      'Each list item contains MediaThumbnail plus optional sibling move buttons. Never nest move buttons inside the thumbnail. Use moveLumenMediaItem and stable IDs to accept reorder requests.'
+    )
   ],
   MediaViewport: [
-    apiRow('label / labels', 'string / Partial<LumenMediaViewportLabels>', 'required / English action labels', 'Names the preview and localizes visible actions. Elements exposes a labels property.'),
-    apiRow('value / defaultValue', 'LumenMediaViewportValue / Partial<LumenMediaViewportValue>', 'fit at zoom 1', 'Zoom is relative to fit; x and y are bounded fractions (-1 to 1) of the pan extent. React value is controlled; defaultValue initializes local state. Astro value initializes data-zoom, data-pan-x and data-pan-y. Elements value is a reflected property.'),
-    apiRow('maxZoom / ratio', 'number', '4 / 16:9', 'Zoom limits normalize into 1–16. Preview ratio accepts 0.1–10; invalid ratios fall back to 16:9. Elements uses max-zoom.'),
-    apiRow('onValueChange', '(value: LumenMediaViewportValue) => void', '-', 'React callback; Astro and Elements emit ui:media-viewport-change with { zoom, x, y }.', ['react']),
-    apiRow('disabled / locale', 'boolean / string', 'false / environment locale', 'Disables gestures and actions; formats visible zoom percentage. Astro actions stay disabled until enhancement.'),
-    apiRow('children', 'media content', 'required', 'Supplies an image or noninteractive media view with meaningful alternative text. Loading, caching, retries and editing remain consumer-owned.')
+    apiRow(
+      'label / labels',
+      'string / Partial<LumenMediaViewportLabels>',
+      'required / English action labels',
+      'Names the preview and localizes visible actions. Elements exposes a labels property.'
+    ),
+    apiRow(
+      'value / defaultValue',
+      'LumenMediaViewportValue / Partial<LumenMediaViewportValue>',
+      'fit at zoom 1',
+      'Zoom is relative to fit; x and y are bounded fractions (-1 to 1) of the pan extent. React value is controlled; defaultValue initializes local state. Astro value initializes data-zoom, data-pan-x and data-pan-y. Elements value is a reflected property.'
+    ),
+    apiRow(
+      'maxZoom / ratio',
+      'number',
+      '4 / 16:9',
+      'Zoom limits normalize into 1–16. Preview ratio accepts 0.1–10; invalid ratios fall back to 16:9. Elements uses max-zoom.'
+    ),
+    apiRow(
+      'onValueChange',
+      '(value: LumenMediaViewportValue) => void',
+      '-',
+      'React callback; Astro and Elements emit ui:media-viewport-change with { zoom, x, y }.',
+      ['react']
+    ),
+    apiRow(
+      'disabled / locale',
+      'boolean / string',
+      'false / environment locale',
+      'Disables gestures and actions; formats visible zoom percentage. Astro actions stay disabled until enhancement.'
+    ),
+    apiRow(
+      'children',
+      'media content',
+      'required',
+      'Supplies an image or noninteractive media view with meaningful alternative text. Loading, caching, retries and editing remain consumer-owned.'
+    )
   ],
   ImageComparison: [
     apiRow('label', 'string', 'required', 'Provides the visible label for the native comparison range control.'),
-    apiRow('before / after', 'named Astro slots | ReactNode props | slotted child nodes', 'required', 'Supplies media with matching framing and meaningful alternative text. Media is clipped, never resized as the range moves.'),
-    apiRow('beforeLabel / afterLabel', 'string', '"Before" / "After"', 'Labels each side. Elements uses before-label and after-label attributes.'),
-    apiRow('value / defaultValue', 'number', '50', 'Percentage of the after image revealed (0–100). React value is controlled; defaultValue initializes local state. Astro value is the initial position; Elements value is reflected.'),
-    apiRow('onValueChange', '(value: number) => void', '-', 'React callback for user changes. Astro and Elements emit ui:image-comparison-change with { value }.', ['react']),
-    apiRow('ratio', 'number', '16 / 9', 'Sets a shared positive finite aspect ratio. Invalid values fall back to 16 / 9.'),
+    apiRow(
+      'before / after',
+      'named Astro slots | ReactNode props | slotted child nodes',
+      'required',
+      'Supplies media with matching framing and meaningful alternative text. Media is clipped, never resized as the range moves.'
+    ),
+    apiRow(
+      'beforeLabel / afterLabel',
+      'string',
+      '"Before" / "After"',
+      'Labels each side. Elements uses before-label and after-label attributes.'
+    ),
+    apiRow(
+      'value / defaultValue',
+      'number',
+      '50',
+      'Percentage of the after image revealed (0–100). React value is controlled; defaultValue initializes local state. Astro value is the initial position; Elements value is reflected.'
+    ),
+    apiRow(
+      'onValueChange',
+      '(value: number) => void',
+      '-',
+      'React callback for user changes. Astro and Elements emit ui:image-comparison-change with { value }.',
+      ['react']
+    ),
+    apiRow(
+      'ratio',
+      'number',
+      '16 / 9',
+      'Sets a shared positive finite aspect ratio. Invalid values fall back to 16 / 9.'
+    ),
     apiRow('fit', '"cover" | "contain"', '"cover"', 'Applies the same media fit to both layers.'),
-    apiRow('disabled', 'boolean', 'false', 'Disables the native range without hiding either image. Astro keeps the range disabled until UIPrimitives enhances the static comparison.'),
-    apiRow('locale', 'string', 'environment locale', 'Formats the accessible percentage. Localize label, beforeLabel, and afterLabel separately.'),
-    apiRow('mode', '"reveal" | "side-by-side" | "before" | "after"', '"reveal"', 'Changes the view without replacing media or resetting the reveal. Alternate views hide and disable the range. Change data-mode in enhanced Astro, mode in Elements, or the React prop.')
+    apiRow(
+      'disabled',
+      'boolean',
+      'false',
+      'Disables the native range without hiding either image. Astro keeps the range disabled until UIPrimitives enhances the static comparison.'
+    ),
+    apiRow(
+      'locale',
+      'string',
+      'environment locale',
+      'Formats the accessible percentage. Localize label, beforeLabel, and afterLabel separately.'
+    ),
+    apiRow(
+      'mode',
+      '"reveal" | "side-by-side" | "before" | "after"',
+      '"reveal"',
+      'Changes the view without replacing media or resetting the reveal. Alternate views hide and disable the range. Change data-mode in enhanced Astro, mode in Elements, or the React prop.'
+    )
   ],
   Image: [
     apiRow(
-      'src', 'ImageMetadata | string', 'required', 'Uses astro:assets in Astro; React passes the source to the native img or the optimizer supplied through as.'
+      'src',
+      'ImageMetadata | string',
+      'required',
+      'Uses astro:assets in Astro; React passes the source to the native img or the optimizer supplied through as.'
     ),
     apiRow(
-      'alt', 'string', 'required', 'Provides an accessible description; use an empty string for decorative images.'
+      'alt',
+      'string',
+      'required',
+      'Provides an accessible description; use an empty string for decorative images.'
     ),
     apiRow(
-      'loading', '"lazy" | "eager"', 'Astro/native img: "lazy"', 'Defers off-screen loading. When as is set in React, Lumen leaves the optimizer default untouched unless this prop is explicit.'
+      'loading',
+      '"lazy" | "eager"',
+      'Astro/native img: "lazy"',
+      'Defers off-screen loading. When as is set in React, Lumen leaves the optimizer default untouched unless this prop is explicit.'
     ),
     apiRow(
-      'layout', '"fixed" | "constrained" | "full-width" | "none"', '-', 'Astro only: generates responsive dimensions, srcset, sizes, and layout styles through astro:assets.'
+      'layout',
+      '"fixed" | "constrained" | "full-width" | "none"',
+      '-',
+      'Astro only: generates responsive dimensions, srcset, sizes, and layout styles through astro:assets.'
     ),
     apiRow(
-      'width, height', 'number | string', 'source metadata or required', 'Set intrinsic dimensions for public and remote sources. Astro and Next.js can derive them from supported static imports.'
+      'width, height',
+      'number | string',
+      'source metadata or required',
+      'Set intrinsic dimensions for public and remote sources. Astro and Next.js can derive them from supported static imports.'
     ),
     apiRow(
-      'widths, sizes', 'number[]; string', 'layout-dependent', 'Astro responsive controls. Next.js also uses sizes to generate and select an efficient width-based srcset.'
+      'widths, sizes',
+      'number[]; string',
+      'layout-dependent',
+      'Astro responsive controls. Next.js also uses sizes to generate and select an efficient width-based srcset.'
     ),
     apiRow(
-      'quality, format', 'framework-supported values', 'framework default', 'Passes image encoding choices to astro:assets or to the React optimizer supplied through as.'
+      'quality, format',
+      'framework-supported values',
+      'framework default',
+      'Passes image encoding choices to astro:assets or to the React optimizer supplied through as.'
     ),
     apiRow(
-      'priority', 'boolean', 'false', 'Astro only: marks the likely LCP image for immediate loading, synchronous decoding, and high fetch priority.'
+      'priority',
+      'boolean',
+      'false',
+      'Astro only: marks the likely LCP image for immediate loading, synchronous decoding, and high fetch priority.'
     ),
     apiRow(
-      'preload, fill, placeholder', 'NextImage props', 'Next.js defaults', 'Next.js only through as={NextImage}: keeps preloading, fill layout, and placeholder generation under next/image control.'
+      'preload, fill, placeholder',
+      'NextImage props',
+      'Next.js defaults',
+      'Next.js only through as={NextImage}: keeps preloading, fill layout, and placeholder generation under next/image control.'
     ),
     apiRow(
-      'invertOnDark', 'boolean', 'false', 'Inverts monochrome artwork in dark themes while preserving colorful images by default.'
+      'invertOnDark',
+      'boolean',
+      'false',
+      'Inverts monochrome artwork in dark themes while preserving colorful images by default.'
     ),
     apiRow(
-      'as', 'React ElementType', '"img"', 'React only: renders a compatible optimizer such as next/image while retaining Lumen classes and forwarding optimizer props.', ['react']
+      'as',
+      'React ElementType',
+      '"img"',
+      'React only: renders a compatible optimizer such as next/image while retaining Lumen classes and forwarding optimizer props.',
+      ['react']
     )
   ],
   Illustration: [
+    apiRow('variant', '"empty" | "success" | "error" | "offline"', '"empty"', 'Selects a built-in semantic scene.'),
     apiRow(
-      'variant', '"empty" | "success" | "error" | "offline"', '"empty"', 'Selects a built-in semantic scene.'
+      'tone',
+      '"auto" | "brand" | "accent" | "neutral"',
+      '"auto"',
+      'Uses the variant semantic color automatically or an explicit portable tone.'
     ),
-    apiRow(
-      'tone', '"auto" | "brand" | "accent" | "neutral"', '"auto"', 'Uses the variant semantic color automatically or an explicit portable tone.'
-    ),
-    apiRow(
-      'size', '"sm" | "md" | "lg"', '"md"', 'Uses the shared 96, 128, or 176 unit illustration size.'
-    ),
-    apiRow(
-      'label', 'string', '-', 'Exposes the illustration as one named image; without it the artwork is decorative.'
-    )
+    apiRow('size', '"sm" | "md" | "lg"', '"md"', 'Uses the shared 96, 128, or 176 unit illustration size.'),
+    apiRow('label', 'string', '-', 'Exposes the illustration as one named image; without it the artwork is decorative.')
   ],
   Field: [
+    apiRow('controlId', 'string', '-', 'Connects the field to a control elsewhere in the field root.'),
+    apiRow('describedBy', 'space-separated ids', '-', 'Adds ids to the control aria-describedby value.'),
+    apiRow('data-ui-form', 'boolean attribute', '-', 'Opts a form into native Constraint Validation API enhancement.'),
     apiRow(
-      'controlId', 'string', '-', 'Connects the field to a control elsewhere in the field root.'
-    ),
-    apiRow(
-      'describedBy', 'space-separated ids', '-', 'Adds ids to the control aria-describedby value.'
-    ),
-    apiRow(
-      'data-ui-form', 'boolean attribute', '-', 'Opts a form into native Constraint Validation API enhancement.'
-    ),
-    apiRow(
-      'data-error-required, data-error-pattern, data-error-min, data-error-max, data-error-custom', 'string', '-', 'Overrides browser validationMessage text for matching constraints.'
+      'data-error-required, data-error-pattern, data-error-min, data-error-max, data-error-custom',
+      'string',
+      '-',
+      'Overrides browser validationMessage text for matching constraints.'
     )
   ],
   Input: [
     apiRow('type', 'HTML input type', '"text"', 'Sets the native input type.'),
+    apiRow('size', 'number', 'native default', 'Sets the native input width in characters.'),
     apiRow(
-      'size', 'number', 'native default', 'Sets the native input width in characters.'
-    ),
-    apiRow(
-      'visualSize, visual-size', '"default" | "sm" | "lg"', '"default"', 'Controls field height and font size. Use visualSize in Astro/React and visual-size in Elements.'
+      'visualSize, visual-size',
+      '"default" | "sm" | "lg"',
+      '"default"',
+      'Controls field height and font size. Use visualSize in Astro/React and visual-size in Elements.'
     )
   ],
   InputGroup: [
     apiRow(
-      'children', 'input plus prefixes, suffixes, or controls', 'required', 'Composes attached controls while preserving the input’s native label and form behavior.'
+      'children',
+      'input plus prefixes, suffixes, or controls',
+      'required',
+      'Composes attached controls while preserving the input’s native label and form behavior.'
     )
   ],
   InputOTP: [
     apiRow(
-      'autocomplete', 'HTML autocomplete value', '"one-time-code"', 'Hints that password managers and mobile keyboards can offer one-time code autofill.'
+      'autocomplete',
+      'HTML autocomplete value',
+      '"one-time-code"',
+      'Hints that password managers and mobile keyboards can offer one-time code autofill.'
     ),
-    apiRow(
-      'disabled', 'boolean', 'false', 'Disables the native input and generated visual segments.'
-    ),
-    apiRow(
-      'length', 'number', '6', 'Sets the number of visual code segments and the default maxlength.'
-    ),
-    apiRow(
-      'maxlength', 'number', 'length', 'Overrides the native maximum character count.'
-    ),
-    apiRow(
-      'inputmode', 'HTML inputmode value', '"numeric"', 'Hints the preferred on-screen keyboard.'
-    ),
-    apiRow(
-      'pattern', 'string', '"[0-9]*"', 'Sets the native input pattern for accepted characters.'
-    )
+    apiRow('disabled', 'boolean', 'false', 'Disables the native input and generated visual segments.'),
+    apiRow('length', 'number', '6', 'Sets the number of visual code segments and the default maxlength.'),
+    apiRow('maxlength', 'number', 'length', 'Overrides the native maximum character count.'),
+    apiRow('inputmode', 'HTML inputmode value', '"numeric"', 'Hints the preferred on-screen keyboard.'),
+    apiRow('pattern', 'string', '"[0-9]*"', 'Sets the native input pattern for accepted characters.')
   ],
-  Marker: [
-    apiRow(
-      'variant', '"default" | "success" | "warning" | "danger"', '"default"', 'Controls the marker tone.'
-    )
-  ],
+  Marker: [apiRow('variant', '"default" | "success" | "warning" | "danger"', '"default"', 'Controls the marker tone.')],
   Item: [
     apiRow(
-      'as', '"article" | "div" | "li" | "section"', '"div"', 'Selects the semantic host in Astro and React. Elements consumers can apply the public ui-item class to the equivalent native host.'
+      'as',
+      '"article" | "div" | "li" | "section"',
+      '"div"',
+      'Selects the semantic host in Astro and React. Elements consumers can apply the public ui-item class to the equivalent native host.'
     ),
     apiRow(
-      'children', 'primary content, metadata, and optional actions', 'required', 'Composes one compact aligned row.'
+      'children',
+      'primary content, metadata, and optional actions',
+      'required',
+      'Composes one compact aligned row.'
     )
   ],
   KanbanBoard: [
     apiRow(
-      'ui:kanban-move-request', 'CustomEvent<LumenKanbanMoveDetail>', '-', 'Requests a controlled move without changing item ownership or persistence.'
+      'ui:kanban-move-request',
+      'CustomEvent<LumenKanbanMoveDetail>',
+      '-',
+      'Requests a controlled move without changing item ownership or persistence.'
     ),
     apiRow(
-      'data-ui-kanban-item', 'stable item id', 'required per movable item', 'Identifies each movable card with its stable application id.'
+      'data-ui-kanban-item',
+      'stable item id',
+      'required per movable item',
+      'Identifies each movable card with its stable application id.'
     ),
     apiRow(
-      'data-ui-kanban-handle', 'descendant attribute', 'required per movable item', 'Marks the dedicated keyboard, pointer, and touch movement control.'
+      'data-ui-kanban-handle',
+      'descendant attribute',
+      'required per movable item',
+      'Marks the dedicated keyboard, pointer, and touch movement control.'
     )
   ],
   KanbanColumn: [
-    apiRow(
-      'value', 'string', 'required', 'Provides the stable application value used as a move destination.'
-    )
+    apiRow('value', 'string', 'required', 'Provides the stable application value used as a move destination.')
   ],
   Kbd: [
     apiRow(
-      'children', 'shortcut text', 'required', 'Provides the key name or shortcut sequence rendered by the semantic kbd element.'
+      'children',
+      'shortcut text',
+      'required',
+      'Provides the key name or shortcut sequence rendered by the semantic kbd element.'
     )
   ],
   Label: [
     apiRow(
-      'for', 'element id', '-', 'Associates the label with a form control in Astro and HTML; use htmlFor in React.'
+      'for',
+      'element id',
+      '-',
+      'Associates the label with a form control in Astro and HTML; use htmlFor in React.'
     )
   ],
   LanguageToggle: [
     apiRow(
-      'locales', 'LumenLocaleOption[]', 'English and Spanish', 'Defines the ordered locale values and human-readable labels to cycle through.'
+      'locales',
+      'LumenLocaleOption[]',
+      'English and Spanish',
+      'Defines the ordered locale values and human-readable labels to cycle through.'
+    ),
+    apiRow('defaultValue', 'string', 'first locale', 'Sets the initial locale for uncontrolled usage.'),
+    apiRow(
+      'value',
+      'string',
+      '-',
+      'Enables controlled usage; ui:language-change requests the next locale without mutating document language.'
+    ),
+    apiRow('storageKey', 'string', '-', 'Persists uncontrolled locale selection when browser storage is available.'),
+    apiRow(
+      'labelTemplate',
+      'string',
+      'Change language from {current} to {next}',
+      'Localizes the accessible label while retaining current and next locale names.'
     ),
     apiRow(
-      'defaultValue', 'string', 'first locale', 'Sets the initial locale for uncontrolled usage.'
+      'children',
+      'locale label or custom content',
+      'next locale label',
+      'Overrides the generated visible next-locale label.'
     ),
-    apiRow(
-      'value', 'string', '-', 'Enables controlled usage; ui:language-change requests the next locale without mutating document language.'
-    ),
-    apiRow(
-      'storageKey', 'string', '-', 'Persists uncontrolled locale selection when browser storage is available.'
-    ),
-    apiRow(
-      'labelTemplate', 'string', 'Change language from {current} to {next}', 'Localizes the accessible label while retaining current and next locale names.'
-    ),
-    apiRow(
-      'children', 'locale label or custom content', 'next locale label', 'Overrides the generated visible next-locale label.'
-    ),
-    apiRow(
-      'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
-    )
+    apiRow('type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.')
   ],
   LoadMore: [
-    apiRow('onLoadMore / ui:load-more', '(detail: { retry: boolean }) => void | CustomEvent', '-', 'Requests the next page. LoadMore never fetches: the consumer appends items, then updates loading, hasMore, and error. Astro and Elements set loading first and dispatch a bubbling, cancelable ui:load-more event on the root; canceling it leaves the state idle.'),
-    apiRow('loading', 'boolean', 'false', 'Shows the loading copy and marks the root and target aria-busy. The button stays focusable with aria-disabled instead of disabled. Astro uses data-loading at runtime.'),
-    apiRow('hasMore', 'boolean', 'true', 'Set to false when the feed ends: the button hides and the done message shows. Astro uses data-has-more="false"; Elements has-more="false".'),
-    apiRow('error', 'boolean | string', 'false', 'Shows the error copy (or the string) and turns the button into a retry; the retry request reports retry: true. Automatic loading never retries.'),
-    apiRow('target', 'string', '-', 'Id of the feed container. Its children are counted to announce how many items were added and to focus the first new one.'),
-    apiRow('auto', 'boolean', 'false', 'Infinite mode: requests when a sentinel nears the viewport through IntersectionObserver. The button remains as the fallback.'),
-    apiRow('rootMargin', 'string', '"0px 0px 200px 0px"', 'IntersectionObserver margin for auto. Elements use root-margin.'),
-    apiRow('focusNewItems', 'boolean', 'false', 'Moves focus to the first new item after a load. Otherwise focus stays on the button, or moves to the done message when the button hides.'),
-    apiRow('href', 'string', '-', 'No-script fallback: renders the control as a link to the next page; with script the click is intercepted. Unsafe URLs fall back to a button. Astro and React only.'),
-    apiRow('label / loadingLabel / retryLabel', 'string', '"Load more" / "Loading…" / "Try again"', 'Button copy for idle, loading, and error.'),
-    apiRow('errorLabel / doneLabel', 'string', '"Could not load more items." / "No more items"', 'Message copy for error and the end of the feed.'),
-    apiRow('addedLabel', 'string | { zero?, one?, two?, few?, many?, other? }', '{ one: "{count} item added", other: "{count} items added" }', 'Polite announcement after a load, pluralized with Intl.PluralRules. Elements use added-label and added-label-one, and so on.'),
+    apiRow(
+      'onLoadMore / ui:load-more',
+      '(detail: { retry: boolean }) => void | CustomEvent',
+      '-',
+      'Requests the next page. LoadMore never fetches: the consumer appends items, then updates loading, hasMore, and error. Astro and Elements set loading first and dispatch a bubbling, cancelable ui:load-more event on the root; canceling it leaves the state idle.'
+    ),
+    apiRow(
+      'loading',
+      'boolean',
+      'false',
+      'Shows the loading copy and marks the root and target aria-busy. The button stays focusable with aria-disabled instead of disabled. Astro uses data-loading at runtime.'
+    ),
+    apiRow(
+      'hasMore',
+      'boolean',
+      'true',
+      'Set to false when the feed ends: the button hides and the done message shows. Astro uses data-has-more="false"; Elements has-more="false".'
+    ),
+    apiRow(
+      'error',
+      'boolean | string',
+      'false',
+      'Shows the error copy (or the string) and turns the button into a retry; the retry request reports retry: true. Automatic loading never retries.'
+    ),
+    apiRow(
+      'target',
+      'string',
+      '-',
+      'Id of the feed container. Its children are counted to announce how many items were added and to focus the first new one.'
+    ),
+    apiRow(
+      'auto',
+      'boolean',
+      'false',
+      'Infinite mode: requests when a sentinel nears the viewport through IntersectionObserver. The button remains as the fallback.'
+    ),
+    apiRow(
+      'rootMargin',
+      'string',
+      '"0px 0px 200px 0px"',
+      'IntersectionObserver margin for auto. Elements use root-margin.'
+    ),
+    apiRow(
+      'focusNewItems',
+      'boolean',
+      'false',
+      'Moves focus to the first new item after a load. Otherwise focus stays on the button, or moves to the done message when the button hides.'
+    ),
+    apiRow(
+      'href',
+      'string',
+      '-',
+      'No-script fallback: renders the control as a link to the next page; with script the click is intercepted. Unsafe URLs fall back to a button. Astro and React only.'
+    ),
+    apiRow(
+      'label / loadingLabel / retryLabel',
+      'string',
+      '"Load more" / "Loading…" / "Try again"',
+      'Button copy for idle, loading, and error.'
+    ),
+    apiRow(
+      'errorLabel / doneLabel',
+      'string',
+      '"Could not load more items." / "No more items"',
+      'Message copy for error and the end of the feed.'
+    ),
+    apiRow(
+      'addedLabel',
+      'string | { zero?, one?, two?, few?, many?, other? }',
+      '{ one: "{count} item added", other: "{count} items added" }',
+      'Polite announcement after a load, pluralized with Intl.PluralRules. Elements use added-label and added-label-one, and so on.'
+    ),
     apiRow('loadedLabel', 'string', '"More items loaded"', 'Announced after a load when there is no target to count.'),
     apiRow('locale', 'string', 'document language', 'Locale for plural rules and number formatting.')
   ],
   Link: [
     apiRow('href', 'string', 'required', 'Sets the native anchor destination.'),
     apiRow(
-      'newTab', 'boolean', 'false', 'Opens the destination in a new tab and safely adds noopener and noreferrer to rel.'
+      'newTab',
+      'boolean',
+      'false',
+      'Opens the destination in a new tab and safely adds noopener and noreferrer to rel.'
     ),
     apiRow(
-      'variant', '"default" | "inherit"', '"default"', 'Lets migration surfaces inherit surrounding link color and font weight.'
+      'variant',
+      '"default" | "inherit"',
+      '"default"',
+      'Lets migration surfaces inherit surrounding link color and font weight.'
     ),
-    apiRow(
-      'target, rel', 'anchor attributes', '-', 'Forwards native navigation and relationship attributes.'
-    )
+    apiRow('target, rel', 'anchor attributes', '-', 'Forwards native navigation and relationship attributes.')
   ],
   LollipopChart: [
-    apiRow('data', 'readonly LumenComparisonDatum[]', 'required', 'Unique non-empty id, label, nullable finite value, and optional tone. Input order is preserved; reference is not plotted.'),
+    apiRow(
+      'data',
+      'readonly LumenComparisonDatum[]',
+      'required',
+      'Unique non-empty id, label, nullable finite value, and optional tone. Input order is preserved; reference is not plotted.'
+    ),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Must include zero and every displayed measurement.'),
-    apiRow('formatValue', '(value: number) => string', 'String', 'Formats numeric values, ticks, and exact data. Keep the source data numeric.'),
-    apiRow('labels', 'Partial<LumenChartLabels>', 'English', 'Localizes unavailable, empty, invalid-data, and data-disclosure text.'),
+    apiRow(
+      'formatValue',
+      '(value: number) => string',
+      'String',
+      'Formats numeric values, ticks, and exact data. Keep the source data numeric.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenChartLabels>',
+      'English',
+      'Localizes unavailable, empty, invalid-data, and data-disclosure text.'
+    ),
     apiRow('valueLabel', 'string', 'labels.value', 'Names the measured value in the row header and exact table.'),
-    apiRow('heading, description, caption, summary', 'string', 'unset', 'Supplies visible context, a caption, and an optional screen-reader summary.'),
-    apiRow('presentation', '"default" | "bare"', '"default"', 'Uses bare inside a parent surface that already provides padding and a border.'),
+    apiRow(
+      'heading, description, caption, summary',
+      'string',
+      'unset',
+      'Supplies visible context, a caption, and an optional screen-reader summary.'
+    ),
+    apiRow(
+      'presentation',
+      '"default" | "bare"',
+      '"default"',
+      'Uses bare inside a parent surface that already provides padding and a border.'
+    ),
     apiRow('aria-label', 'string', 'unset', 'Names the chart figure; include the measurement and reporting period.'),
     apiRow('showTable', 'boolean', 'true', 'Keeps the keyboard-accessible exact data disclosure available.')
   ],
   DumbbellChart: [
-    apiRow('data', 'readonly LumenComparisonDatum[]', 'required', 'Unique non-empty id, label, nullable finite value, optional nullable reference and tone. Input order is preserved.'),
+    apiRow(
+      'data',
+      'readonly LumenComparisonDatum[]',
+      'required',
+      'Unique non-empty id, label, nullable finite value, optional nullable reference and tone. Input order is preserved.'
+    ),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Must include zero and every displayed measurement.'),
-    apiRow('formatValue', '(value: number) => string', 'String', 'Formats numeric values, ticks, and exact data. Keep the source data numeric.'),
-    apiRow('labels', 'Partial<LumenChartLabels>', 'English', 'Localizes unavailable, empty, invalid-data, and data-disclosure text.'),
-    apiRow('valueLabel, referenceLabel', 'string', 'Value / Before', 'Names the current and reference observations. Missing endpoints are never converted to zero.'),
-    apiRow('heading, description, caption, summary', 'string', 'unset', 'Supplies visible context, a caption, and an optional screen-reader summary.'),
-    apiRow('presentation', '"default" | "bare"', '"default"', 'Uses bare inside a parent surface that already provides padding and a border.'),
+    apiRow(
+      'formatValue',
+      '(value: number) => string',
+      'String',
+      'Formats numeric values, ticks, and exact data. Keep the source data numeric.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenChartLabels>',
+      'English',
+      'Localizes unavailable, empty, invalid-data, and data-disclosure text.'
+    ),
+    apiRow(
+      'valueLabel, referenceLabel',
+      'string',
+      'Value / Before',
+      'Names the current and reference observations. Missing endpoints are never converted to zero.'
+    ),
+    apiRow(
+      'heading, description, caption, summary',
+      'string',
+      'unset',
+      'Supplies visible context, a caption, and an optional screen-reader summary.'
+    ),
+    apiRow(
+      'presentation',
+      '"default" | "bare"',
+      '"default"',
+      'Uses bare inside a parent surface that already provides padding and a border.'
+    ),
     apiRow('aria-label', 'string', 'unset', 'Names the chart figure; include the measurement and reporting period.'),
     apiRow('showTable', 'boolean', 'true', 'Keeps the keyboard-accessible exact data disclosure available.')
   ],
   CalendarHeatmap: [
-    apiRow('data', 'readonly LumenCalendarHeatmapDatum[]', 'required', 'ISO date-only identities and nullable finite values. Omitted dates remain missing.'),
-    apiRow('startDate, endDate', 'YYYY-MM-DD', 'required', 'Inclusive Gregorian range, at most 3660 days. Duplicate or out-of-range observations are invalid.'),
+    apiRow(
+      'data',
+      'readonly LumenCalendarHeatmapDatum[]',
+      'required',
+      'ISO date-only identities and nullable finite values. Omitted dates remain missing.'
+    ),
+    apiRow(
+      'startDate, endDate',
+      'YYYY-MM-DD',
+      'required',
+      'Inclusive Gregorian range, at most 3660 days. Duplicate or out-of-range observations are invalid.'
+    ),
     apiRow('weekStartsOn', '0 | 1', '0', 'Sunday or Monday. weekdayLabels always uses Sunday-first indexing.'),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Finite increasing domain enclosing every supplied observation.'),
-    apiRow('formatDate, formatValue, weekdayLabels, labels', 'Formatters and localized labels', 'date identity / English', 'Formats the date range, axes, summary and exact data alternative.'),
-    apiRow('showTable', 'boolean', 'true', 'Shows a keyboard-accessible table; hidden tables retain an exact screen-reader alternative.')
+    apiRow(
+      'formatDate, formatValue, weekdayLabels, labels',
+      'Formatters and localized labels',
+      'date identity / English',
+      'Formats the date range, axes, summary and exact data alternative.'
+    ),
+    apiRow(
+      'showTable',
+      'boolean',
+      'true',
+      'Shows a keyboard-accessible table; hidden tables retain an exact screen-reader alternative.'
+    )
   ],
   FunnelChart: [
-    apiRow('data', 'readonly LumenFunnelDatum[]', 'required', 'Unique nonempty id and label with a nullable nonnegative finite value. Preserves input order.'),
-    apiRow('formatValue, labels', 'Formatter and chart labels', 'String / English', 'Uses the same units for visible values and accessible data.'),
+    apiRow(
+      'data',
+      'readonly LumenFunnelDatum[]',
+      'required',
+      'Unique nonempty id and label with a nullable nonnegative finite value. Preserves input order.'
+    ),
+    apiRow(
+      'formatValue, labels',
+      'Formatter and chart labels',
+      'String / English',
+      'Uses the same units for visible values and accessible data.'
+    ),
     apiRow('showTable', 'boolean', 'true', 'Shows exact stage values. Lumen does not infer conversion percentages.')
   ],
   BoxPlot: [
-    apiRow('data', 'readonly LumenBoxPlotDatum[]', 'required', 'Precomputed min, q1, median, q3, max and optional outliers. All five null represents a missing summary.'),
-    apiRow('domain', 'LumenChartDomain', 'automatic', 'Includes all whiskers, quartiles and outliers. Invalid or unordered summaries fail closed.'),
-    apiRow('formatValue, statisticLabels, labels', 'Formatter and localized labels', 'English', 'Names and formats every statistic in visible and accessible content.'),
-    apiRow('showTable', 'boolean', 'true', 'Retains exact statistics and outliers in a keyboard-accessible data disclosure.')
+    apiRow(
+      'data',
+      'readonly LumenBoxPlotDatum[]',
+      'required',
+      'Precomputed min, q1, median, q3, max and optional outliers. All five null represents a missing summary.'
+    ),
+    apiRow(
+      'domain',
+      'LumenChartDomain',
+      'automatic',
+      'Includes all whiskers, quartiles and outliers. Invalid or unordered summaries fail closed.'
+    ),
+    apiRow(
+      'formatValue, statisticLabels, labels',
+      'Formatter and localized labels',
+      'English',
+      'Names and formats every statistic in visible and accessible content.'
+    ),
+    apiRow(
+      'showTable',
+      'boolean',
+      'true',
+      'Retains exact statistics and outliers in a keyboard-accessible data disclosure.'
+    )
   ],
   BulletChart: [
-    apiRow('value, target', 'number | null, number', 'required', 'Compares a measured value with a target. Null is unavailable, zero remains a real value.'),
-    apiRow('ranges', 'LumenBulletRange[]', '[]', 'Uses labeled, finite, unique range ends. Ranges are sorted without mutating input.'),
-    apiRow('domain', 'LumenChartDomain', 'automatic', 'Must include zero, the actual value, target, and all range ends. Invalid input fails closed.'),
-    apiRow('formatValue, valueLabel, targetLabel, labels', 'formatters and labels', 'String, Value, Target', 'Localizes the visible values and exact data inspection.'),
-    apiRow('heading, description, caption, summary', 'string', 'unset', 'Supplies visible context, a caption, and an optional screen-reader summary.'),
-    apiRow('presentation', '"default" | "bare"', '"default"', 'Uses bare inside a parent surface that already provides padding and a border.'),
+    apiRow(
+      'value, target',
+      'number | null, number',
+      'required',
+      'Compares a measured value with a target. Null is unavailable, zero remains a real value.'
+    ),
+    apiRow(
+      'ranges',
+      'LumenBulletRange[]',
+      '[]',
+      'Uses labeled, finite, unique range ends. Ranges are sorted without mutating input.'
+    ),
+    apiRow(
+      'domain',
+      'LumenChartDomain',
+      'automatic',
+      'Must include zero, the actual value, target, and all range ends. Invalid input fails closed.'
+    ),
+    apiRow(
+      'formatValue, valueLabel, targetLabel, labels',
+      'formatters and labels',
+      'String, Value, Target',
+      'Localizes the visible values and exact data inspection.'
+    ),
+    apiRow(
+      'heading, description, caption, summary',
+      'string',
+      'unset',
+      'Supplies visible context, a caption, and an optional screen-reader summary.'
+    ),
+    apiRow(
+      'presentation',
+      '"default" | "bare"',
+      '"default"',
+      'Uses bare inside a parent surface that already provides padding and a border.'
+    ),
     apiRow('aria-label', 'string', 'unset', 'Names the chart figure; include the measurement and reporting period.'),
     apiRow('showTable', 'boolean', 'true', 'Exposes the actual, target, and exact range boundaries.')
   ],
   Histogram: [
-    apiRow('bins', 'LumenHistogramBin[]', 'required', 'Supplies non-overlapping numeric start/end boundaries and nonnegative counts. The application owns binning.'),
-    apiRow('frequency', '"count" | "density"', '"count"', 'Density divides count by bin width. Unequal-width bins require density.'),
-    apiRow('formatBoundary, formatValue', 'formatter functions', 'String', 'Formats numeric boundaries and the plotted frequency.'),
-    apiRow('valueLabel, labels', 'string, Partial<LumenChartLabels>', 'localized defaults', 'Labels the measure and the accessible data table.'),
+    apiRow(
+      'bins',
+      'LumenHistogramBin[]',
+      'required',
+      'Supplies non-overlapping numeric start/end boundaries and nonnegative counts. The application owns binning.'
+    ),
+    apiRow(
+      'frequency',
+      '"count" | "density"',
+      '"count"',
+      'Density divides count by bin width. Unequal-width bins require density.'
+    ),
+    apiRow(
+      'formatBoundary, formatValue',
+      'formatter functions',
+      'String',
+      'Formats numeric boundaries and the plotted frequency.'
+    ),
+    apiRow(
+      'valueLabel, labels',
+      'string, Partial<LumenChartLabels>',
+      'localized defaults',
+      'Labels the measure and the accessible data table.'
+    ),
     apiRow('showTable', 'boolean', 'true', 'Retains raw bin counts alongside the plotted frequency.')
   ],
   WaterfallChart: [
-    apiRow('data', 'LumenWaterfallDatum[]', 'required', 'Supplies stable IDs, labels, signed changes, and optional explicit total checkpoints.'),
+    apiRow(
+      'data',
+      'LumenWaterfallDatum[]',
+      'required',
+      'Supplies stable IDs, labels, signed changes, and optional explicit total checkpoints.'
+    ),
     apiRow('formatValue', 'formatter function', 'String', 'Formats chart values and start/end balances consistently.'),
-    apiRow('valueLabel, labels', 'string, Partial<LumenChartLabels>', 'localized defaults', 'Labels the measure and the accessible data table.'),
+    apiRow(
+      'valueLabel, labels',
+      'string, Partial<LumenChartLabels>',
+      'localized defaults',
+      'Labels the measure and the accessible data table.'
+    ),
     apiRow('showTable', 'boolean', 'true', 'Shows each supplied change and the resulting start/end balance.')
   ],
   LineChart: [
-    apiRow('xScale', '"categorical" | "linear" | "time"', '"categorical"', 'Uses numeric or elapsed-time spacing, sorted against one shared X domain. Format dates explicitly for the application locale and time zone.'),
-    apiRow('domain, xDomain', 'Partial<LumenChartDomain>', 'automatic', 'Sets finite axis bounds shared by all series.'),
-    apiRow('interactive, syncGroup', 'boolean, string', 'false, unset', 'Enables keyboard/pointer/touch inspection, toggled legends, and exact-X cursor synchronization. Astro requires UIPrimitives.'),
-    apiRow('annotations', 'LumenChartAnnotation[]', '[]', 'Places labeled X events or Y reference lines in data coordinates.'),
-    apiRow('cursor, onCursorChange', 'React cursor identity and callback', 'uncontrolled', 'React can supply the active X identity and receive cursor changes. Astro and Elements emit ui:chart-cursor-change.', ['react']),
-    apiRow('width, height', 'number', '640, 320', 'Sets the SVG coordinate dimensions; narrow plots retain internal scrolling.'),
+    apiRow(
+      'xScale',
+      '"categorical" | "linear" | "time"',
+      '"categorical"',
+      'Uses numeric or elapsed-time spacing, sorted against one shared X domain. Format dates explicitly for the application locale and time zone.'
+    ),
+    apiRow(
+      'domain, xDomain',
+      'Partial<LumenChartDomain>',
+      'automatic',
+      'Sets finite axis bounds shared by all series.'
+    ),
+    apiRow(
+      'interactive, syncGroup',
+      'boolean, string',
+      'false, unset',
+      'Enables keyboard/pointer/touch inspection, toggled legends, and exact-X cursor synchronization. Astro requires UIPrimitives.'
+    ),
+    apiRow(
+      'annotations',
+      'LumenChartAnnotation[]',
+      '[]',
+      'Places labeled X events or Y reference lines in data coordinates.'
+    ),
+    apiRow(
+      'cursor, onCursorChange',
+      'React cursor identity and callback',
+      'uncontrolled',
+      'React can supply the active X identity and receive cursor changes. Astro and Elements emit ui:chart-cursor-change.',
+      ['react']
+    ),
+    apiRow(
+      'width, height',
+      'number',
+      '640, 320',
+      'Sets the SVG coordinate dimensions; narrow plots retain internal scrolling.'
+    ),
     ...chartDatumApiRows,
     apiRow(
-      'series', 'LumenChartSeries[]', 'required', 'Provides ordered, already-aggregated points; null y values create visible gaps.'
+      'series',
+      'LumenChartSeries[]',
+      'required',
+      'Provides ordered, already-aggregated points; null y values create visible gaps.'
     ),
     apiRow(
-      'area', 'boolean', 'false', 'Adds a tokenized fill between each line segment and the zero or domain baseline.'
+      'area',
+      'boolean',
+      'false',
+      'Adds a tokenized fill between each line segment and the zero or domain baseline.'
     ),
     apiRow(
-      'markers', '"auto" | "all" | "none" | boolean | number', '"auto"', 'Controls marker density; a number displays every nth point while retaining all line and table data.'
+      'markers',
+      '"auto" | "all" | "none" | boolean | number',
+      '"auto"',
+      'Controls marker density; a number displays every nth point while retaining all line and table data.'
     ),
     apiRow(
-      'formatCategory, formatValue', 'formatter functions', 'String', 'Formats axes, SVG titles, and the accessible data table without changing data identity.'
+      'formatCategory, formatValue',
+      'formatter functions',
+      'String',
+      'Formats axes, SVG titles, and the accessible data table without changing data identity.'
     ),
     apiRow(
-      'emptyLabel', 'string', '"No chart data available."', 'Provides actionable, source-specific empty-state guidance.'
+      'emptyLabel',
+      'string',
+      '"No chart data available."',
+      'Provides actionable, source-specific empty-state guidance.'
     ),
-    apiRow(
-      'referenceValue', 'number', '-', 'Draws a dashed threshold or comparison line across the plot.'
-    ),
-    apiRow(
-      'showLegend', 'boolean', 'true for multiple series', 'Shows the color-independent series key.'
-    ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every plotted value.'
-    )
+    apiRow('referenceValue', 'number', '-', 'Draws a dashed threshold or comparison line across the plot.'),
+    apiRow('showLegend', 'boolean', 'true for multiple series', 'Shows the color-independent series key.'),
+    apiRow('showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every plotted value.')
   ],
   Menubar: [],
-  Message: [
-    apiRow(
-      'from', '"assistant" | "user"', '"assistant"', 'Aligns and styles the message for the author.'
-    )
-  ],
+  Message: [apiRow('from', '"assistant" | "user"', '"assistant"', 'Aligns and styles the message for the author.')],
   MessageScroller: [
-    apiRow('autoScroll / auto-scroll', 'boolean', 'false', 'Follows new messages only while the reader is at the end; keyed data-ui-message-item rows preserve position on prepend.'),
+    apiRow(
+      'autoScroll / auto-scroll',
+      'boolean',
+      'false',
+      'Follows new messages only while the reader is at the end; keyed data-ui-message-item rows preserve position on prepend.'
+    ),
     apiRow('scrollThreshold / scroll-threshold', 'number', '32', 'Distance in pixels considered near the end.'),
     apiRow(
-      'children', 'Message elements or activity rows', 'required', 'Provides the ordered feed inside the scrollable region.'
+      'children',
+      'Message elements or activity rows',
+      'required',
+      'Provides the ordered feed inside the scrollable region.'
     ),
     apiRow(
-      'CSS variables', '--ui-message-scroller-fade-size', '1.25rem', 'Sets the edge fade at the top and bottom of the feed. The fade only appears while content is hidden past that edge, and is removed on keyboard focus.'
+      'CSS variables',
+      '--ui-message-scroller-fade-size',
+      '1.25rem',
+      'Sets the edge fade at the top and bottom of the feed. The fade only appears while content is hidden past that edge, and is removed on keyboard focus.'
     )
   ],
   Note: [
+    apiRow('label', 'string', '-', 'Adds an emphasized label above the note content.'),
     apiRow(
-      'label', 'string', '-', 'Adds an emphasized label above the note content.'
-    ),
-    apiRow(
-      'borderPosition', '"left" | "right" | "none"', '"left"', 'Positions the accent border, or removes it entirely.'
+      'borderPosition',
+      '"left" | "right" | "none"',
+      '"left"',
+      'Positions the accent border, or removes it entirely.'
     )
   ],
   NativeSelect: [
-    apiRow(
-      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements.'
-    ),
+    apiRow('options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements.'),
     apiRow('placeholder', 'string', '-', 'Adds a disabled placeholder option.'),
+    apiRow('size', 'number', 'native default', 'Sets the number of visible native options.'),
     apiRow(
-      'size', 'number', 'native default', 'Sets the number of visible native options.'
-    ),
-    apiRow(
-      'visualSize, visual-size', '"default" | "sm" | "lg"', '"default"', 'Controls select height and font size. Use visualSize in Astro/React and visual-size in Elements.'
+      'visualSize, visual-size',
+      '"default" | "sm" | "lg"',
+      '"default"',
+      'Controls select height and font size. Use visualSize in Astro/React and visual-size in Elements.'
     )
   ],
   NavigationMenu: [
     apiRow(
-      'variant', '"default" | "unstyled"', '"default"', 'Keeps navigation semantics and roving focus while removing Lumen container and child presentation.'
+      'variant',
+      '"default" | "unstyled"',
+      '"default"',
+      'Keeps navigation semantics and roving focus while removing Lumen container and child presentation.'
     )
   ],
   AmountField: [
-    apiRow('value / defaultValue', 'string', 'empty', 'ASCII decimal drafts; values remain exact strings, never floating-point amounts.'),
+    apiRow(
+      'value / defaultValue',
+      'string',
+      'empty',
+      'ASCII decimal drafts; values remain exact strings, never floating-point amounts.'
+    ),
     apiRow('locale', 'string', 'en-US', 'Controls display separators and localized digits; paste uses this locale.'),
     apiRow('fractionDigits / fraction-digits', 'integer 0–20', '2', 'Rejects excess precision without rounding.'),
     apiRow('allowNegative / allow-negative', 'boolean', 'false', 'Allows negative drafts when enabled.'),
     apiRow('name', 'string', 'undefined', 'Submits complete ASCII decimal strings through the hidden native input.'),
-    apiRow('onValueChange / ui:amount-change', 'draft, { draft, value }', 'undefined', 'Returns editable drafts and a complete value when available.'),
-    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.'),
-    apiRow('min / max', 'ASCII decimal string', 'undefined', 'Inclusive exact bounds that set native constraint validity and are mirrored on the hidden input.'),
-    apiRow('rangeUnderflowMessage / range-underflow-message', 'string', 'English', 'Localizes the below-minimum message; {min} is replaced with the formatted bound.'),
-    apiRow('rangeOverflowMessage / range-overflow-message', 'string', 'English', 'Localizes the above-maximum message; {max} is replaced with the formatted bound.'),
-    apiRow('required', 'boolean', 'false', 'Validates the visible input natively and is mirrored on the submitted hidden input.')
-  ],
-  NumberField: [
     apiRow(
-      'type', 'HTML input type', '"number"', 'Sets the native input type.'
+      'onValueChange / ui:amount-change',
+      'draft, { draft, value }',
+      'undefined',
+      'Returns editable drafts and a complete value when available.'
+    ),
+    apiRow(
+      'invalidMessage / invalid-message',
+      'string',
+      'English',
+      'Localizes incomplete or rejected input validation.'
+    ),
+    apiRow(
+      'min / max',
+      'ASCII decimal string',
+      'undefined',
+      'Inclusive exact bounds that set native constraint validity and are mirrored on the hidden input.'
+    ),
+    apiRow(
+      'rangeUnderflowMessage / range-underflow-message',
+      'string',
+      'English',
+      'Localizes the below-minimum message; {min} is replaced with the formatted bound.'
+    ),
+    apiRow(
+      'rangeOverflowMessage / range-overflow-message',
+      'string',
+      'English',
+      'Localizes the above-maximum message; {max} is replaced with the formatted bound.'
+    ),
+    apiRow(
+      'required',
+      'boolean',
+      'false',
+      'Validates the visible input natively and is mirrored on the submitted hidden input.'
     )
   ],
+  NumberField: [apiRow('type', 'HTML input type', '"number"', 'Sets the native input type.')],
   PageHeader: [
     apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the page in the heading element.'),
     apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
-    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
-    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
-    apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '1',
+      'Chooses the heading element. Values outside 1 to 6 are clamped.'
+    ),
+    apiRow(
+      'eyebrow',
+      'string | ReactNode / eyebrow slot',
+      '-',
+      'Adds a short context label above the title. It uses the Eyebrow style.'
+    ),
+    apiRow(
+      'actions',
+      'ReactNode / actions slot',
+      '-',
+      'Places buttons or links at the end on wide containers and under the text on narrow ones.'
+    ),
     apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
     apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
-    apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-page-header generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
+    apiRow(
+      'heading, eyebrow, description, heading-level (Elements)',
+      'attributes',
+      '-',
+      'lumen-page-header generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.'
+    )
   ],
   PageNav: [
-    apiRow('previous', '{ href: string, title: string }', '-', 'Preceding page in the series. Elements use previous-href and previous-title. A side with an unsafe destination or an empty title is omitted.'),
-    apiRow('next', '{ href: string, title: string }', '-', 'Following page in the series. Elements use next-href and next-title. Next stays aligned to the inline end when previous is missing.'),
+    apiRow(
+      'previous',
+      '{ href: string, title: string }',
+      '-',
+      'Preceding page in the series. Elements use previous-href and previous-title. A side with an unsafe destination or an empty title is omitted.'
+    ),
+    apiRow(
+      'next',
+      '{ href: string, title: string }',
+      '-',
+      'Following page in the series. Elements use next-href and next-title. Next stays aligned to the inline end when previous is missing.'
+    ),
     apiRow('position', 'string', '-', 'Optional position text, such as "Part 2 of 5", shown above the links.'),
-    apiRow('labels', '{ label?: string, previous?: string, next?: string }', '{ label: "Previous and next pages", previous: "Previous", next: "Next" }', 'Localizes the landmark name and the direction labels. Elements use label, previous-label, and next-label. aria-label overrides labels.label.')
+    apiRow(
+      'labels',
+      '{ label?: string, previous?: string, next?: string }',
+      '{ label: "Previous and next pages", previous: "Previous", next: "Next" }',
+      'Localizes the landmark name and the direction labels. Elements use label, previous-label, and next-label. aria-label overrides labels.label.'
+    )
   ],
   Pagination: [
     apiRow(
-      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
+      'aria-label',
+      'string',
+      '"Pagination"',
+      'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
     ),
     apiRow(
-      'children', 'links and current-page indicators', '-', 'Slot mode: provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+      'children',
+      'links and current-page indicators',
+      '-',
+      'Slot mode: provides native links; use aria-current="page" for the active page and rel for previous and next links.'
     ),
     apiRow(
-      'current / total', 'number', '-', 'Data mode: renders the page list with boundary pages, a sibling window, and ellipses. Inputs are clamped; a single hidden page is shown instead of an ellipsis.'
-    ),
-    apiRow('href', '(page: number) => string', '-', 'Data mode: builds each destination. Unsafe results (executable or protocol-relative URLs) render as disabled text.', ['astro', 'react']),
-    apiRow('href-template', 'string with {page}', '-', 'Data mode: destination template; every {page} is replaced and the result validated.', ['elements']),
-    apiRow(
-      'siblings / boundaries', 'number', '1 / 1', 'Data mode: pages shown around the current page and pinned at each end.'
+      'current / total',
+      'number',
+      '-',
+      'Data mode: renders the page list with boundary pages, a sibling window, and ellipses. Inputs are clamped; a single hidden page is shown instead of an ellipsis.'
     ),
     apiRow(
-      'labels', '{ navigation?, previous?, next?, page? }', 'English defaults', 'Data mode: localized names; page accepts "Page {page}" or a function. Elements use label-navigation, label-previous, label-next, label-page.'
+      'href',
+      '(page: number) => string',
+      '-',
+      'Data mode: builds each destination. Unsafe results (executable or protocol-relative URLs) render as disabled text.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'href-template',
+      'string with {page}',
+      '-',
+      'Data mode: destination template; every {page} is replaced and the result validated.',
+      ['elements']
+    ),
+    apiRow(
+      'siblings / boundaries',
+      'number',
+      '1 / 1',
+      'Data mode: pages shown around the current page and pinned at each end.'
+    ),
+    apiRow(
+      'labels',
+      '{ navigation?, previous?, next?, page? }',
+      'English defaults',
+      'Data mode: localized names; page accepts "Page {page}" or a function. Elements use label-navigation, label-previous, label-next, label-page.'
     )
   ],
   PhoneInput: [
-    apiRow('id / input-id', 'string', 'Generated', 'Associates a visible label with the number input; Web Components use input-id.'),
-    apiRow('inputProps', 'input attributes', '-', 'Passes native number-input attributes without DOM patches.', ['astro', 'react']),
+    apiRow(
+      'id / input-id',
+      'string',
+      'Generated',
+      'Associates a visible label with the number input; Web Components use input-id.'
+    ),
+    apiRow('inputProps', 'input attributes', '-', 'Passes native number-input attributes without DOM patches.', [
+      'astro',
+      'react'
+    ]),
     apiRow('inputRef', 'React ref', '-', 'Exposes the native number-input ref.', ['react']),
-    apiRow('disabled / readOnly / required', 'boolean', 'false', 'Locks both controls when disabled or read-only and supports native required validation.'),
-    apiRow('errorMessage / showValidationError', 'string / boolean', '- / true', 'Shows an associated field error or metadata validation feedback.'),
     apiRow(
-      'countryOptions', 'LumenPhoneCountry[]', 'Generated metadata', 'Restricts or reorders the picker to these localized countries while retaining formatting and E.164 behavior.'
+      'disabled / readOnly / required',
+      'boolean',
+      'false',
+      'Locks both controls when disabled or read-only and supports native required validation.'
     ),
     apiRow(
-      'countryName', 'string', '"country"', 'Sets the name of the country dial-code select.'
+      'errorMessage / showValidationError',
+      'string / boolean',
+      '- / true',
+      'Shows an associated field error or metadata validation feedback.'
     ),
     apiRow(
-      'countryLabel', 'string', '"Country code"', 'Sets the accessible label for the dial-code select.'
+      'countryOptions',
+      'LumenPhoneCountry[]',
+      'Generated metadata',
+      'Restricts or reorders the picker to these localized countries while retaining formatting and E.164 behavior.'
+    ),
+    apiRow('countryName', 'string', '"country"', 'Sets the name of the country dial-code select.'),
+    apiRow('countryLabel', 'string', '"Country code"', 'Sets the accessible label for the dial-code select.'),
+    apiRow(
+      'countryValue',
+      'ISO region or calling code',
+      '"US"',
+      'Selects the initial country by region or calling code.'
+    ),
+    apiRow('locale', 'string | string[]', 'Runtime locale', 'Localizes generated country names.'),
+    apiRow('name', 'string', '"phone"', 'Sets the name of the telephone number input.'),
+    apiRow('placeholder', 'string', '"Phone number"', 'Sets the placeholder for the number input.'),
+    apiRow(
+      'value',
+      'string (Astro / Elements) | LumenPhoneNumber (React)',
+      'Uncontrolled',
+      'Sets the national input value; React accepts the structured phone-number contract.'
     ),
     apiRow(
-      'countryValue', 'ISO region or calling code', '"US"', 'Selects the initial country by region or calling code.'
+      'onValueChange',
+      '(value: LumenPhoneNumber) => void',
+      '-',
+      'Receives formatting, validity, and E.164 changes in React.',
+      ['react']
     ),
-    apiRow(
-      'locale', 'string | string[]', 'Runtime locale', 'Localizes generated country names.'
-    ),
-    apiRow(
-      'name', 'string', '"phone"', 'Sets the name of the telephone number input.'
-    ),
-    apiRow(
-      'placeholder', 'string', '"Phone number"', 'Sets the placeholder for the number input.'
-    ),
-    apiRow(
-      'value', 'string (Astro / Elements) | LumenPhoneNumber (React)', 'Uncontrolled', 'Sets the national input value; React accepts the structured phone-number contract.'
-    ),
-    apiRow(
-      'onValueChange', '(value: LumenPhoneNumber) => void', '-', 'Receives formatting, validity, and E.164 changes in React.', ['react']
-    ),
-    apiRow(
-      'size', '"default" | "sm" | "lg"', '"default"', 'Controls the height and font size of both controls.'
-    )
+    apiRow('size', '"default" | "sm" | "lg"', '"default"', 'Controls the height and font size of both controls.')
   ],
   PieChart: [
     ...chartDatumApiRows,
     apiRow(
-      'series', 'LumenChartSeries', 'required', 'Provides one already-aggregated series whose positive finite data points become slices.'
+      'series',
+      'LumenChartSeries',
+      'required',
+      'Provides one already-aggregated series whose positive finite data points become slices.'
+    ),
+    apiRow('variant', '"donut" | "pie"', '"donut"', 'Uses a center opening by default or renders a traditional pie.'),
+    apiRow(
+      'centerLabel, centerValue',
+      'string | ReactNode',
+      '-',
+      'Adds optional visual summary content in the donut center.'
+    ),
+    apiRow('showLegend', 'boolean', 'true', 'Shows the color-independent category key.'),
+    apiRow(
+      'showTable',
+      'boolean',
+      'true',
+      'Provides a revealable semantic table with category, value, and share columns.'
     ),
     apiRow(
-      'variant', '"donut" | "pie"', '"donut"', 'Uses a center opening by default or renders a traditional pie.'
-    ),
-    apiRow(
-      'centerLabel, centerValue', 'string | ReactNode', '-', 'Adds optional visual summary content in the donut center.'
-    ),
-    apiRow(
-      'showLegend', 'boolean', 'true', 'Shows the color-independent category key.'
-    ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table with category, value, and share columns.'
-    ),
-    apiRow(
-      'valueFormatter', '(value: number) => string', 'String', 'Formats values in SVG titles and the semantic table for Astro and React; Web Components expose the equivalent JavaScript property.'
+      'valueFormatter',
+      '(value: number) => string',
+      'String',
+      'Formats values in SVG titles and the semantic table for Astro and React; Web Components expose the equivalent JavaScript property.'
     )
   ],
   Pill: [
     apiRow(
-      'count', 'number | string', '-', 'Appends a smaller count affix that stays together when the label wraps in a narrow container.'
+      'count',
+      'number | string',
+      '-',
+      'Appends a smaller count affix that stays together when the label wraps in a narrow container.'
     ),
+    apiRow('href', 'string', '-', 'Renders the pill as a focusable anchor when it represents a destination.'),
     apiRow(
-      'href', 'string', '-', 'Renders the pill as a focusable anchor when it represents a destination.'
-    ),
-    apiRow(
-      'variant', '"neutral" | "brand" | "outline"', '"neutral"', 'Controls the pill emphasis without changing its metadata semantics.'
+      'variant',
+      '"neutral" | "brand" | "outline"',
+      '"neutral"',
+      'Controls the pill emphasis without changing its metadata semantics.'
     )
   ],
   Popover: [disclosureTriggerApiRow],
   Progress: [
-    apiRow(
-      'value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'
-    ),
+    apiRow('value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'),
     apiRow('max', 'number', '100', 'Sets the upper bound for progress.'),
     apiRow(
-      'ui:progress-change', 'CustomEvent<{ value: number, max?: number }>', '-', 'Updates Astro progress after hydration while keeping the indicator and ARIA values synchronized.'
+      'ui:progress-change',
+      'CustomEvent<{ value: number, max?: number }>',
+      '-',
+      'Updates Astro progress after hydration while keeping the indicator and ARIA values synchronized.'
     )
   ],
   Prose: [
     apiRow(
-      'appearance', '"default" | "editorial"', '"default"', 'Editorial reading rhythm, attributed quotations, and connected native figure captions. Preserves supplied markup and component-owned figures.'
+      'appearance',
+      '"default" | "editorial"',
+      '"default"',
+      'Editorial reading rhythm, attributed quotations, and connected native figure captions. Preserves supplied markup and component-owned figures.'
     ),
     apiRow(
-      'children', 'rendered Markdown, CMS, or long-form HTML', 'required', 'Applies readable measure and typographic rhythm without changing the supplied semantics.'
+      'children',
+      'rendered Markdown, CMS, or long-form HTML',
+      'required',
+      'Applies readable measure and typographic rhythm without changing the supplied semantics.'
     )
   ],
   RadioGroup: [
     apiRow(
-      'children', 'labelled radio inputs', 'required', 'Provides the mutually exclusive native controls inside the fieldset.'
+      'children',
+      'labelled radio inputs',
+      'required',
+      'Provides the mutually exclusive native controls inside the fieldset.'
     ),
-    apiRow(
-      'aria-label, aria-labelledby', 'string', '-', 'Names the radio group when no visible legend is supplied.'
-    )
+    apiRow('aria-label, aria-labelledby', 'string', '-', 'Names the radio group when no visible legend is supplied.')
   ],
   RangeChart: [
     ...chartDatumApiRows,
+    apiRow('data', 'LumenRangeDatum[]', '[]', 'Provides ordered low and high values for each interval.'),
     apiRow(
-      'data', 'LumenRangeDatum[]', '[]', 'Provides ordered low and high values for each interval.'
+      'formatValue',
+      '(value: number) => string',
+      'String',
+      'Formats interval endpoints in titles and the accessible data table.'
     ),
     apiRow(
-      'formatValue', '(value: number) => string', 'String', 'Formats interval endpoints in titles and the accessible data table.'
+      'tone',
+      'LumenChartTone',
+      '"series-1"',
+      'Selects the tokenized chart tone for intervals and the range area.'
     ),
-    apiRow(
-      'tone', 'LumenChartTone', '"series-1"', 'Selects the tokenized chart tone for intervals and the range area.'
-    ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every range.'
-    )
+    apiRow('showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every range.')
   ],
   ReorderableList: [
-    apiRow('items', 'Array<{ id: string; label: string; description?: string; disabled?: boolean }>', '[]', 'Items in display order. In React, pass items with onReorder to control the order, or defaultItems for an uncontrolled list. Elements and Astro default-slot items are data-slot="reorderable-list-item" (or li) children with a stable data-value and an optional data-label.'),
+    apiRow(
+      'items',
+      'Array<{ id: string; label: string; description?: string; disabled?: boolean }>',
+      '[]',
+      'Items in display order. In React, pass items with onReorder to control the order, or defaultItems for an uncontrolled list. Elements and Astro default-slot items are data-slot="reorderable-list-item" (or li) children with a stable data-value and an optional data-label.'
+    ),
     apiRow('label', 'string', '-', 'Names the list.'),
-    apiRow('onReorder', '(detail: { id, from, to, order }, items) => void', '-', 'React callback after a committed move. Astro and Elements dispatch a cancelable ui:reorder event with the same detail and reorder the DOM themselves.', ['react']),
-    apiRow('moveButtons', 'boolean', 'false', 'Shows Move up and Move down buttons beside each item, a one-step alternative to dragging. Elements use move-buttons.'),
-    apiRow('labels', 'Partial<{ handle, moveUp, moveDown, grabbed, moved, dropped, canceled, instructions }>', 'English copy', 'Localizes control names and announcements. {item}, {position}, and {count} are replaced; for example, moved defaults to "Moved {item} to position {position} of {count}." Elements use handle-label, moved-label, and so on.'),
-    apiRow('renderItem', '(item) => ReactNode', 'label and description', 'Renders custom item content. Keep label as plain text for the controls and announcements.', ['react'])
+    apiRow(
+      'onReorder',
+      '(detail: { id, from, to, order }, items) => void',
+      '-',
+      'React callback after a committed move. Astro and Elements dispatch a cancelable ui:reorder event with the same detail and reorder the DOM themselves.',
+      ['react']
+    ),
+    apiRow(
+      'moveButtons',
+      'boolean',
+      'false',
+      'Shows Move up and Move down buttons beside each item, a one-step alternative to dragging. Elements use move-buttons.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<{ handle, moveUp, moveDown, grabbed, moved, dropped, canceled, instructions }>',
+      'English copy',
+      'Localizes control names and announcements. {item}, {position}, and {count} are replaced; for example, moved defaults to "Moved {item} to position {position} of {count}." Elements use handle-label, moved-label, and so on.'
+    ),
+    apiRow(
+      'renderItem',
+      '(item) => ReactNode',
+      'label and description',
+      'Renders custom item content. Keep label as plain text for the controls and announcements.',
+      ['react']
+    )
   ],
   SelectionBar: [
-    apiRow('count', 'number', '0', 'Number of selected items. At 0 the bar is hidden with the hidden attribute, so it leaves the accessibility tree. In Astro, update data-count on the root from your script.'),
-    apiRow('label', 'string | { zero?, one?, two?, few?, many?, other }', '"{count} selected"', 'Count text. An object picks the form with Intl.PluralRules for the locale. {count} is the formatted count. Elements use label, label-one, label-other, and so on.'),
+    apiRow(
+      'count',
+      'number',
+      '0',
+      'Number of selected items. At 0 the bar is hidden with the hidden attribute, so it leaves the accessibility tree. In Astro, update data-count on the root from your script.'
+    ),
+    apiRow(
+      'label',
+      'string | { zero?, one?, two?, few?, many?, other }',
+      '"{count} selected"',
+      'Count text. An object picks the form with Intl.PluralRules for the locale. {count} is the formatted count. Elements use label, label-one, label-other, and so on.'
+    ),
     apiRow('children / default slot', 'actions', '-', 'Bulk actions, usually small Buttons.'),
-    apiRow('onClear / clearable', '() => void | boolean', '- / true', 'React shows the clear button when onClear is set. Astro and Elements show it unless clearable is false, and dispatch ui:selection-clear.'),
-    apiRow('clearOnEscape', 'boolean', 'false', 'Escape inside the bar clears the selection. Elements use clear-on-escape.'),
-    apiRow('placement', '"container" | "viewport"', '"container"', 'container sticks to the bottom of the nearest scroll container. viewport pins the bar to the screen and reserves its own height in the flow, so place it after the list and the last items scroll clear of it. Both respect the bottom safe-area inset.'),
-    apiRow('clearLabel, clearedLabel, regionLabel', 'string', '"Clear selection", "Selection cleared", "Selection actions"', 'Clear button text, the announcement when the count returns to 0, and the action group name.'),
+    apiRow(
+      'onClear / clearable',
+      '() => void | boolean',
+      '- / true',
+      'React shows the clear button when onClear is set. Astro and Elements show it unless clearable is false, and dispatch ui:selection-clear.'
+    ),
+    apiRow(
+      'clearOnEscape',
+      'boolean',
+      'false',
+      'Escape inside the bar clears the selection. Elements use clear-on-escape.'
+    ),
+    apiRow(
+      'placement',
+      '"container" | "viewport"',
+      '"container"',
+      'container sticks to the bottom of the nearest scroll container. viewport pins the bar to the screen and reserves its own height in the flow, so place it after the list and the last items scroll clear of it. Both respect the bottom safe-area inset.'
+    ),
+    apiRow(
+      'clearLabel, clearedLabel, regionLabel',
+      'string',
+      '"Clear selection", "Selection cleared", "Selection actions"',
+      'Clear button text, the announcement when the count returns to 0, and the action group name.'
+    ),
     apiRow('locale', 'string', 'document language', 'Locale for plural rules and number formatting.')
   ],
   Resizable: [
+    apiRow('defaultSizes', 'number[]', '-', 'Sets initial pane sizes as percentages, serialized for the runtime.'),
     apiRow(
-      'defaultSizes', 'number[]', '-', 'Sets initial pane sizes as percentages, serialized for the runtime.'
+      'direction',
+      '"horizontal" | "vertical"',
+      '"horizontal"',
+      'Sets the resize axis and generated handle orientation.'
+    ),
+    apiRow('maxSize', 'number | number[]', '-', 'Limits pane growth by percentage; pass an array for per-pane limits.'),
+    apiRow(
+      'minSize',
+      'number | number[]',
+      '-',
+      'Limits pane shrinkage by percentage; pass an array for per-pane limits.'
     ),
     apiRow(
-      'direction', '"horizontal" | "vertical"', '"horizontal"', 'Sets the resize axis and generated handle orientation.'
-    ),
-    apiRow(
-      'maxSize', 'number | number[]', '-', 'Limits pane growth by percentage; pass an array for per-pane limits.'
-    ),
-    apiRow(
-      'minSize', 'number | number[]', '-', 'Limits pane shrinkage by percentage; pass an array for per-pane limits.'
-    ),
-    apiRow(
-      'resetOnDoubleClick', 'boolean', 'true', 'Restores default pane sizes when a resize handle is double-clicked.'
+      'resetOnDoubleClick',
+      'boolean',
+      'true',
+      'Restores default pane sizes when a resize handle is double-clicked.'
     )
   ],
   Schedule: [
     apiRow(
-      'data-ui-schedule-event', 'boolean attribute', '-', 'Marks a draggable event and exposes its id to the schedule change event.'
+      'data-ui-schedule-event',
+      'boolean attribute',
+      '-',
+      'Marks a draggable event and exposes its id to the schedule change event.'
     ),
     apiRow(
-      'data-ui-schedule-slot', 'boolean attribute', '-', 'Marks a drop target and exposes its slot value to the schedule change event.'
+      'data-ui-schedule-slot',
+      'boolean attribute',
+      '-',
+      'Marks a drop target and exposes its slot value to the schedule change event.'
     )
   ],
   ScatterChart: [
     ...chartDatumApiRows,
 
-    apiRow('formatX, formatY', 'formatter callbacks', 'String, formatValue', 'Formats independent units without altering numeric geometry.'),
-    apiRow('xDomain, domain', 'Partial<LumenChartDomain>', 'derived', 'Provides explicit X and Y bounds; log X requires positive increasing values.'),
-    apiRow('references', 'readonly LumenScatterReference[]', '[]', 'Draws labeled reference lines or regions using the same scales as points.'),
     apiRow(
-      'series', 'LumenChartSeries[]', '[]', 'Provides x/y points with optional labels and bubble sizes.'
+      'formatX, formatY',
+      'formatter callbacks',
+      'String, formatValue',
+      'Formats independent units without altering numeric geometry.'
     ),
     apiRow(
-      'xScale', '"linear" | "time" | "log"', '"linear"', 'Selects the numeric x-axis scale used to position points.'
+      'xDomain, domain',
+      'Partial<LumenChartDomain>',
+      'derived',
+      'Provides explicit X and Y bounds; log X requires positive increasing values.'
     ),
     apiRow(
-      'formatValue', '(value: number) => string', 'String', 'Formats point values and bubble sizes in titles and the accessible table.'
+      'references',
+      'readonly LumenScatterReference[]',
+      '[]',
+      'Draws labeled reference lines or regions using the same scales as points.'
+    ),
+    apiRow('series', 'LumenChartSeries[]', '[]', 'Provides x/y points with optional labels and bubble sizes.'),
+    apiRow(
+      'xScale',
+      '"linear" | "time" | "log"',
+      '"linear"',
+      'Selects the numeric x-axis scale used to position points.'
     ),
     apiRow(
-      'showLegend', 'boolean', 'true for multiple series', 'Shows the color-independent series key.'
+      'formatValue',
+      '(value: number) => string',
+      'String',
+      'Formats point values and bubble sizes in titles and the accessible table.'
     ),
-    apiRow(
-      'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every point.'
-    )
+    apiRow('showLegend', 'boolean', 'true for multiple series', 'Shows the color-independent series key.'),
+    apiRow('showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every point.')
   ],
   RouteProgress: [
-    apiRow('label', 'string', '"Loading page"', 'Accessible name of the progressbar while it is visible. Idle, the bar is hidden from assistive technology and has no role.'),
-    apiRow('delay', 'number', '150', 'Milliseconds before the bar shows, so page loads that finish sooner never flash it.'),
-    apiRow('astroTransitions', 'boolean', 'true', 'Astro only. Starts on astro:before-preparation and finishes on astro:page-load. Add transition:persist so the bar survives the swap.'),
-    apiRow('active', 'boolean', '-', 'React (required) and Elements. Shows the bar while true and completes it when it turns false.'),
-    apiRow('start(options?) / done()', 'methods', '-', 'Elements methods. start({ immediate: true }) skips the delay; done() completes the bar, or cancels it silently before it shows.'),
-    apiRow('data-state', '"idle" | "pending" | "loading" | "complete"', '"idle"', 'Set by the script on the root. The value from 0 to 1 is written to --ui-route-progress-value; recolor with --ui-route-progress-color. With reduced motion the bar stays static instead of trickling.')
+    apiRow(
+      'label',
+      'string',
+      '"Loading page"',
+      'Accessible name of the progressbar while it is visible. Idle, the bar is hidden from assistive technology and has no role.'
+    ),
+    apiRow(
+      'delay',
+      'number',
+      '150',
+      'Milliseconds before the bar shows, so page loads that finish sooner never flash it.'
+    ),
+    apiRow(
+      'astroTransitions',
+      'boolean',
+      'true',
+      'Astro only. Starts on astro:before-preparation and finishes on astro:page-load. Add transition:persist so the bar survives the swap.'
+    ),
+    apiRow(
+      'active',
+      'boolean',
+      '-',
+      'React (required) and Elements. Shows the bar while true and completes it when it turns false.'
+    ),
+    apiRow(
+      'start(options?) / done()',
+      'methods',
+      '-',
+      'Elements methods. start({ immediate: true }) skips the delay; done() completes the bar, or cancels it silently before it shows.'
+    ),
+    apiRow(
+      'data-state',
+      '"idle" | "pending" | "loading" | "complete"',
+      '"idle"',
+      'Set by the script on the root. The value from 0 to 1 is written to --ui-route-progress-value; recolor with --ui-route-progress-color. With reduced motion the bar stays static instead of trickling.'
+    )
   ],
   ScrollArea: [
     apiRow(
-      'children', 'scrollable flow content', 'required', 'Provides the content inside the styled overflow container.'
+      'children',
+      'scrollable flow content',
+      'required',
+      'Provides the content inside the styled overflow container.'
     )
   ],
   ScrollProgress: [
+    apiRow('position', '"top" | "bottom"', '"top"', 'Pins the progress indicator to a viewport edge.'),
     apiRow(
-      'position', '"top" | "bottom"', '"top"', 'Pins the progress indicator to a viewport edge.'
+      'tone',
+      '"brand" | "accent" | "success" | "warning" | "danger" | "ink"',
+      '"brand"',
+      'Colors the bar. Set --ui-scroll-progress-color on the root for any other color instead of targeting the bar part.'
     ),
     apiRow(
-      'tone', '"brand" | "accent" | "success" | "warning" | "danger" | "ink"', '"brand"', 'Colors the bar. Set --ui-scroll-progress-color on the root for any other color instead of targeting the bar part.'
-    ),
-    apiRow(
-      'aria-label', 'string', '"Reading progress"', 'Names the live document-progress indicator for assistive technology.'
+      'aria-label',
+      'string',
+      '"Reading progress"',
+      'Names the live document-progress indicator for assistive technology.'
     )
   ],
   SectionHeader: [
     apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section in the heading element.'),
-    apiRow('count', 'number | string', '-', 'Shows a neutral count after the title. Screen readers hear it in parentheses as part of the heading.'),
+    apiRow(
+      'count',
+      'number | string',
+      '-',
+      'Shows a neutral count after the title. Screen readers hear it in parentheses as part of the heading.'
+    ),
     apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
-    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
-    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
-    apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '2',
+      'Chooses the heading element. Values outside 1 to 6 are clamped.'
+    ),
+    apiRow(
+      'eyebrow',
+      'string | ReactNode / eyebrow slot',
+      '-',
+      'Adds a short context label above the title. It uses the Eyebrow style.'
+    ),
+    apiRow(
+      'actions',
+      'ReactNode / actions slot',
+      '-',
+      'Places buttons or links at the end on wide containers and under the text on narrow ones.'
+    ),
     apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
     apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
-    apiRow('heading, eyebrow, description, count, heading-level (Elements)', 'attributes', '-', 'lumen-section-header generates the title, count, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
+    apiRow(
+      'heading, eyebrow, description, count, heading-level (Elements)',
+      'attributes',
+      '-',
+      'lumen-section-header generates the title, count, eyebrow, and description parts from these attributes when you do not author them as data-slot children.'
+    )
   ],
   Select: [
     apiRow(
-      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements. When omitted, React reads declarative option and optgroup children instead; options wins when both are provided.'
+      'options',
+      'Array<string | { label, value, disabled? }>',
+      '[]',
+      'Creates native option elements. When omitted, React reads declarative option and optgroup children instead; options wins when both are provided.'
     ),
     apiRow(
-      'placeholder', 'string', '-', 'Adds a disabled placeholder option and localizable trigger text shown when nothing is selected.'
+      'placeholder',
+      'string',
+      '-',
+      'Adds a disabled placeholder option and localizable trigger text shown when nothing is selected.'
     ),
     apiRow(
-      'emptyMessage', 'ReactNode', '"No options available"', 'React only: localizable text shown in the open listbox when there are no options.', ['react']
+      'emptyMessage',
+      'ReactNode',
+      '"No options available"',
+      'React only: localizable text shown in the open listbox when there are no options.',
+      ['react']
     ),
     apiRow(
-      'size', '"default" | "sm" | "md" | "lg"', '"default"', 'Controls select height and font size. The md value maps to the default size.'
+      'size',
+      '"default" | "sm" | "md" | "lg"',
+      '"default"',
+      'Controls select height and font size. The md value maps to the default size.'
     ),
-    apiRow(
-      'disabled', 'boolean', 'false', 'Disables the native select and enhanced trigger.'
-    ),
-    apiRow(
-      'required', 'boolean', 'false', 'Forwards required validation to the native select.'
-    ),
-    apiRow(
-      'value', 'string | number', '-', 'Selects the matching option value.'
-    )
+    apiRow('disabled', 'boolean', 'false', 'Disables the native select and enhanced trigger.'),
+    apiRow('required', 'boolean', 'false', 'Forwards required validation to the native select.'),
+    apiRow('value', 'string | number', '-', 'Selects the matching option value.')
   ],
-  Separator: [
-    apiRow(
-      'orientation', '"horizontal" | "vertical"', '"horizontal"', 'Sets the separator direction.'
-    )
-  ],
-  SearchField: [
-    apiRow(
-      'type', 'HTML input type', '"search"', 'Sets the native input type.'
-    )
-  ],
+  Separator: [apiRow('orientation', '"horizontal" | "vertical"', '"horizontal"', 'Sets the separator direction.')],
+  SearchField: [apiRow('type', 'HTML input type', '"search"', 'Sets the native input type.')],
   RichTextEditor: [
     apiRow(
-      'data-ui-editor-native-state', 'boolean string', '"true"', 'Set false when an external engine owns toolbar state; React commandHandler disables it by default.'
+      'data-ui-editor-native-state',
+      'boolean string',
+      '"true"',
+      'Set false when an external engine owns toolbar state; React commandHandler disables it by default.'
     ),
     apiRow(
-      'data-ui-editor-command', 'string', '-', 'Runs formatting, block, alignment, history, link, list, or custom commands and emits ui:editor-command.'
+      'data-ui-editor-command',
+      'string',
+      '-',
+      'Runs formatting, block, alignment, history, link, list, or custom commands and emits ui:editor-command.'
     ),
     apiRow(
-      'data-ui-editor-value', 'string', '-', 'Supplies a value for commands such as formatBlock and createLink. Native select values are read automatically.'
+      'data-ui-editor-value',
+      'string',
+      '-',
+      'Supplies a value for commands such as formatBlock and createLink. Native select values are read automatically.'
     ),
     apiRow(
-      'data-ui-rich-text-editable', 'data attribute', '-', 'Marks the editable content surface for shortcuts, state syncing, and ui:editor-change events.'
+      'data-ui-rich-text-editable',
+      'data attribute',
+      '-',
+      'Marks the editable content surface for shortcuts, state syncing, and ui:editor-change events.'
     )
   ],
   SettingsRow: [
-    apiRow('label', 'string | ReactNode / label slot', 'required', 'Visible label. With controlId it renders a label element pointing at the control, so it becomes the control’s accessible name.'),
-    apiRow('description', 'string | ReactNode / description slot', '-', 'Supporting sentence under the label. Its id is the controlId followed by -description; reference it from the control’s aria-describedby.'),
-    apiRow('controlId', 'string', '-', 'Id of the control. The label id is the controlId followed by -label, and the description id is the controlId followed by -description.'),
-    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or graphic before the text. Mark decorative icons as hidden.'),
-    apiRow('children', 'control | default slot | (control: SettingsRowControlProps) => ReactNode', '-', 'The control at the end of the row. In React, pass a function to receive id, aria-labelledby, and aria-describedby and spread them on the control, so the row wires it without controlId.')
+    apiRow(
+      'label',
+      'string | ReactNode / label slot',
+      'required',
+      'Visible label. With controlId it renders a label element pointing at the control, so it becomes the control’s accessible name.'
+    ),
+    apiRow(
+      'description',
+      'string | ReactNode / description slot',
+      '-',
+      'Supporting sentence under the label. Its id is the controlId followed by -description; reference it from the control’s aria-describedby.'
+    ),
+    apiRow(
+      'controlId',
+      'string',
+      '-',
+      'Id of the control. The label id is the controlId followed by -label, and the description id is the controlId followed by -description.'
+    ),
+    apiRow(
+      'leading',
+      'ReactNode / leading slot',
+      '-',
+      'Adds an icon or graphic before the text. Mark decorative icons as hidden.'
+    ),
+    apiRow(
+      'children',
+      'control | default slot | (control: SettingsRowControlProps) => ReactNode',
+      '-',
+      'The control at the end of the row. In React, pass a function to receive id, aria-labelledby, and aria-describedby and spread them on the control, so the row wires it without controlId.'
+    )
   ],
   Sheet: [...dialogTriggerApiRows('sheet')],
   Sidebar: [
     apiRow(
-      'variant', '"default" | "unstyled"', '"default"', 'Keeps aside semantics while removing Lumen layout and presentation.'
+      'variant',
+      '"default" | "unstyled"',
+      '"default"',
+      'Keeps aside semantics while removing Lumen layout and presentation.'
     )
   ],
   SidebarItem: [
     apiRow('label', 'string | ReactNode / label slot', 'required', 'Visible link text.'),
     apiRow('href', 'string', '-', 'Destination. It is dropped when the item is disabled.'),
     apiRow('description', 'string | ReactNode / description slot', '-', 'Secondary line under the label.'),
-    apiRow('icon', 'ReactNode / icon slot', '-', 'Leading icon. It is hidden from assistive technology because the label names the link.'),
-    apiRow('badge', 'number | string / badge slot', '-', 'Trailing count or short status. Screen readers hear it in parentheses after the label. Zero is shown; blank text is not.'),
-    apiRow('current', 'boolean', 'false', 'Sets aria-current="page" and the selected style. Elements set it on the host and it is applied to the link child.'),
-    apiRow('disabled', 'boolean', 'false', 'Removes href and sets role="link" with aria-disabled="true", so the item cannot navigate or take focus. Elements restore the href when the attribute is removed.')
+    apiRow(
+      'icon',
+      'ReactNode / icon slot',
+      '-',
+      'Leading icon. It is hidden from assistive technology because the label names the link.'
+    ),
+    apiRow(
+      'badge',
+      'number | string / badge slot',
+      '-',
+      'Trailing count or short status. Screen readers hear it in parentheses after the label. Zero is shown; blank text is not.'
+    ),
+    apiRow(
+      'current',
+      'boolean',
+      'false',
+      'Sets aria-current="page" and the selected style. Elements set it on the host and it is applied to the link child.'
+    ),
+    apiRow(
+      'disabled',
+      'boolean',
+      'false',
+      'Removes href and sets role="link" with aria-disabled="true", so the item cannot navigate or take focus. Elements restore the href when the attribute is removed.'
+    )
   ],
   SiteFooter: [
-    apiRow('brand', 'Astro slot | ReactNode | data-slot="site-footer-brand"', '-', 'Logo lockup and a short description shown before the navigation groups.'),
-    apiRow('children / default slot', 'navigation groups', '-', 'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'),
-    apiRow('legal', 'Astro slot | ReactNode | data-slot="site-footer-legal"', '-', 'Bottom row for the copyright notice and attribution links.'),
+    apiRow(
+      'brand',
+      'Astro slot | ReactNode | data-slot="site-footer-brand"',
+      '-',
+      'Logo lockup and a short description shown before the navigation groups.'
+    ),
+    apiRow(
+      'children / default slot',
+      'navigation groups',
+      '-',
+      'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'
+    ),
+    apiRow(
+      'legal',
+      'Astro slot | ReactNode | data-slot="site-footer-legal"',
+      '-',
+      'Bottom row for the copyright notice and attribution links.'
+    ),
     apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.'),
-    apiRow('role (Elements)', '"contentinfo" | none', 'contentinfo outside sectioning content', 'Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.')
+    apiRow(
+      'role (Elements)',
+      '"contentinfo" | none',
+      'contentinfo outside sectioning content',
+      'Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'
+    )
   ],
   SiteHeader: [
-    apiRow('brand', 'Astro slot | ReactNode | data-slot="site-header-brand"', '-', 'Logo lockup, usually a link to the home page.'),
-    apiRow('children / default slot', 'links', '-', 'Primary navigation links, rendered inside a nav landmark. Mark the current page with aria-current="page".'),
-    apiRow('actions', 'Astro slot | ReactNode | data-slot="site-header-actions"', '-', 'Theme toggle, repository link, or call to action. Collapses with the navigation.'),
+    apiRow(
+      'brand',
+      'Astro slot | ReactNode | data-slot="site-header-brand"',
+      '-',
+      'Logo lockup, usually a link to the home page.'
+    ),
+    apiRow(
+      'children / default slot',
+      'links',
+      '-',
+      'Primary navigation links, rendered inside a nav landmark. Mark the current page with aria-current="page".'
+    ),
+    apiRow(
+      'actions',
+      'Astro slot | ReactNode | data-slot="site-header-actions"',
+      '-',
+      'Theme toggle, repository link, or call to action. Collapses with the navigation.'
+    ),
     apiRow('navLabel', 'string', '"Main"', 'Names the primary navigation landmark. Elements use nav-label.'),
     apiRow('menuLabel', 'string', '"Menu"', 'Names the menu toggle shown on narrow widths. Elements use menu-label.'),
-    apiRow('sticky', 'boolean', 'true', 'Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.'),
-    apiRow('role (Elements)', '"banner" | none', 'banner outside sectioning content', 'Like a native header, lumen-site-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'),
-    apiRow('data-state', '"open" | "closed"', '-', 'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.')
+    apiRow(
+      'sticky',
+      'boolean',
+      'true',
+      'Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.'
+    ),
+    apiRow(
+      'role (Elements)',
+      '"banner" | none',
+      'banner outside sectioning content',
+      'Like a native header, lumen-site-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'
+    ),
+    apiRow(
+      'data-state',
+      '"open" | "closed"',
+      '-',
+      'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.'
+    )
   ],
-  Slider: [
-    apiRow('type', 'HTML input type', '"range"', 'Sets the native input type.')
-  ],
+  Slider: [apiRow('type', 'HTML input type', '"range"', 'Sets the native input type.')],
   Skeleton: [
     apiRow(
-      'shape', '"rectangle" | "text" | "circle"', '"rectangle"', 'Text lines default to 0.75rem high; circles stay square from one width or height.'
+      'shape',
+      '"rectangle" | "text" | "circle"',
+      '"rectangle"',
+      'Text lines default to 0.75rem high; circles stay square from one width or height.'
     ),
     apiRow(
-      'width, height', 'number | CSS length', '-', 'Numbers are pixels. Strings accept lengths, percentages, and calc() or var() expressions; heights below the 1rem default are allowed.'
+      'width, height',
+      'number | CSS length',
+      '-',
+      'Numbers are pixels. Strings accept lengths, percentages, and calc() or var() expressions; heights below the 1rem default are allowed.'
     ),
     apiRow(
-      'animation', '"shimmer" | "pulse" | "none"', '"shimmer"', 'Pulse fades instead of sweeping; none is static. Reduced motion stops either animation.'
+      'animation',
+      '"shimmer" | "pulse" | "none"',
+      '"shimmer"',
+      'Pulse fades instead of sweeping; none is static. Reduced motion stops either animation.'
     ),
     apiRow(
-      'aria-label, aria-labelledby', 'string', '-', 'Makes the placeholder accessible and changes the default role to status.'
+      'aria-label, aria-labelledby',
+      'string',
+      '-',
+      'Makes the placeholder accessible and changes the default role to status.'
     ),
     apiRow(
-      'aria-hidden', 'ARIA boolean string', 'true unless labelled', 'Overrides whether the loading placeholder is exposed to assistive technology.'
+      'aria-hidden',
+      'ARIA boolean string',
+      'true unless labelled',
+      'Overrides whether the loading placeholder is exposed to assistive technology.'
     ),
-    apiRow(
-      'role', 'ARIA role', '"status" when labelled', 'Overrides the generated status role.'
-    )
+    apiRow('role', 'ARIA role', '"status" when labelled', 'Overrides the generated status role.')
   ],
   SkipLink: [
     apiRow(
-      'href', 'fragment URL', 'required', 'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
+      'href',
+      'fragment URL',
+      'required',
+      'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
     )
   ],
   InstallCommand: [
-    apiRow('command', 'string', 'required', 'The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'),
-    apiRow('prompt', 'string', '"$"', 'Decorative prompt before the command. It is hidden from assistive technology, cannot be selected, and is never copied. Pass "" to omit it.'),
-    apiRow('label', 'string', '"Install command"', 'Names the group and its keyboard-scrollable command region. Empty or whitespace values use the default. The copy button becomes "Copy {label}" unless copyLabel is set.'),
-    apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback. Elements uses copy-label, copied-label, and error-label.')
+    apiRow(
+      'command',
+      'string',
+      'required',
+      'The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'
+    ),
+    apiRow(
+      'prompt',
+      'string',
+      '"$"',
+      'Decorative prompt before the command. It is hidden from assistive technology, cannot be selected, and is never copied. Pass "" to omit it.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '"Install command"',
+      'Names the group and its keyboard-scrollable command region. Empty or whitespace values use the default. The copy button becomes "Copy {label}" unless copyLabel is set.'
+    ),
+    apiRow(
+      'copyLabel, copiedLabel, errorLabel',
+      'string',
+      'localized defaults',
+      'Sets the copy button name and its success and failure feedback. Elements uses copy-label, copied-label, and error-label.'
+    )
   ],
   Terminal: [
-    apiRow('lines', 'Array<{ kind?: "command" | "output" | "comment"; text: string; tone?: "default" | "muted" | "success" | "warning" | "danger" | "brand" }>', '[]', 'Lines to render. kind defaults to command. Omit it to pass custom content as children. Elements reads a JSON lines attribute.'),
-    apiRow('prompt', 'string', '"$"', 'Decorative prompt before command lines. It is hidden from assistive technology, cannot be selected, and is never copied.'),
-    apiRow('title', 'string', '-', 'Window title, rendered as the figure caption. Elements uses terminal-title because the global title attribute adds a tooltip.'),
+    apiRow(
+      'lines',
+      'Array<{ kind?: "command" | "output" | "comment"; text: string; tone?: "default" | "muted" | "success" | "warning" | "danger" | "brand" }>',
+      '[]',
+      'Lines to render. kind defaults to command. Omit it to pass custom content as children. Elements reads a JSON lines attribute.'
+    ),
+    apiRow(
+      'prompt',
+      'string',
+      '"$"',
+      'Decorative prompt before command lines. It is hidden from assistive technology, cannot be selected, and is never copied.'
+    ),
+    apiRow(
+      'title',
+      'string',
+      '-',
+      'Window title, rendered as the figure caption. Elements uses terminal-title because the global title attribute adds a tooltip.'
+    ),
     apiRow('copy', 'boolean', 'false', 'Adds a CopyButton that copies only the command lines, joined by newlines.'),
-    apiRow('copyValue', 'string', '-', 'Text to copy in children mode, or to override the joined command lines. Elements uses copy-value.'),
-    apiRow('label', 'string', 'title, then "Terminal"', 'Names the scrollable terminal body region. Empty or whitespace values use the fallback.'),
-    apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback.')
+    apiRow(
+      'copyValue',
+      'string',
+      '-',
+      'Text to copy in children mode, or to override the joined command lines. Elements uses copy-value.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      'title, then "Terminal"',
+      'Names the scrollable terminal body region. Empty or whitespace values use the fallback.'
+    ),
+    apiRow(
+      'copyLabel, copiedLabel, errorLabel',
+      'string',
+      'localized defaults',
+      'Sets the copy button name and its success and failure feedback.'
+    )
   ],
   SwipeCard: [
-    apiRow('startAction, endAction', '{ label: string; tone?: "neutral" | "brand" | "success" | "warning" | "danger"; announcement?: string }', '{ label: "Skip" }, { label: "Save" }', 'The two choices; pass localized labels. start is chosen by swiping toward the inline start (left in LTR); end by swiping toward the inline end. label names the button and the cue; announcement is read after the commit and defaults to label. Elements use start-label, start-tone, start-announcement and the end-* equivalents.'),
+    apiRow(
+      'startAction, endAction',
+      '{ label: string; tone?: "neutral" | "brand" | "success" | "warning" | "danger"; announcement?: string }',
+      '{ label: "Skip" }, { label: "Save" }',
+      'The two choices; pass localized labels. start is chosen by swiping toward the inline start (left in LTR); end by swiping toward the inline end. label names the button and the cue; announcement is read after the commit and defaults to label. Elements use start-label, start-tone, start-announcement and the end-* equivalents.'
+    ),
     apiRow('children / default slot', 'card content', '-', 'The content of the draggable card.'),
     apiRow('label', 'string', '-', 'Names the card group.'),
-    apiRow('hint', 'string', 'gesture and keyboard hint', 'Visually hidden description of the swipe, arrow keys, and buttons, attached to the card.'),
-    apiRow('onSwipe / ui:swipe', '(direction: "start" | "end") => void | CustomEvent<{ direction; source }>', '-', 'Fires once per commit from a swipe, arrow key, or button. Astro and Elements dispatch a bubbling ui:swipe event; React calls onSwipe. The card then stays dismissed: it becomes inert, leaving the tab order and the accessibility tree, and its action buttons get aria-disabled="true" while staying focusable. Move focus in the handler to the next card (or a heading or summary when none remain). In React, render the next item with a new key so it mounts fresh, then focus its card part from an effect; in Astro and Elements, replace the markup or call reset() on the element, which makes the card reachable again.'),
-    apiRow('data-state', '"idle" | "dragging" | "swiped"', '-', 'Set by the script on the root. A drag commits past 35% of the card width or on a quick flick, otherwise it springs back. Reduced motion commits without the fly-out.')
+    apiRow(
+      'hint',
+      'string',
+      'gesture and keyboard hint',
+      'Visually hidden description of the swipe, arrow keys, and buttons, attached to the card.'
+    ),
+    apiRow(
+      'onSwipe / ui:swipe',
+      '(direction: "start" | "end") => void | CustomEvent<{ direction; source }>',
+      '-',
+      'Fires once per commit from a swipe, arrow key, or button. Astro and Elements dispatch a bubbling ui:swipe event; React calls onSwipe. The card then stays dismissed: it becomes inert, leaving the tab order and the accessibility tree, and its action buttons get aria-disabled="true" while staying focusable. Move focus in the handler to the next card (or a heading or summary when none remain). In React, render the next item with a new key so it mounts fresh, then focus its card part from an effect; in Astro and Elements, replace the markup or call reset() on the element, which makes the card reachable again.'
+    ),
+    apiRow(
+      'data-state',
+      '"idle" | "dragging" | "swiped"',
+      '-',
+      'Set by the script on the root. A drag commits past 35% of the card width or on a quick flick, otherwise it springs back. Reduced motion commits without the fly-out.'
+    )
   ],
   StatusDot: [
-    apiRow('tone', '"current" | "neutral" | "brand" | "success" | "warning" | "danger"', '"current"', 'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'),
-    apiRow('pulse', 'boolean', 'false', 'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'),
-    apiRow('label', 'string', '-', 'Names the dot with role="img". Without it, or when it is empty, the dot is hidden from assistive technology, so keep the status in nearby text. Elements keeps an authored aria-label or aria-labelledby.')
+    apiRow(
+      'tone',
+      '"current" | "neutral" | "brand" | "success" | "warning" | "danger"',
+      '"current"',
+      'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'
+    ),
+    apiRow(
+      'pulse',
+      'boolean',
+      'false',
+      'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Names the dot with role="img". Without it, or when it is empty, the dot is hidden from assistive technology, so keep the status in nearby text. Elements keeps an authored aria-label or aria-labelledby.'
+    )
   ],
   Spinner: [
     apiRow(
-      'aria-label, aria-labelledby', 'string', '-', 'Makes the spinner accessible and changes the default role to status.'
+      'aria-label, aria-labelledby',
+      'string',
+      '-',
+      'Makes the spinner accessible and changes the default role to status.'
     ),
     apiRow(
-      'aria-hidden', 'ARIA boolean string', 'true unless labelled', 'Overrides whether the loading indicator is exposed to assistive technology.'
+      'aria-hidden',
+      'ARIA boolean string',
+      'true unless labelled',
+      'Overrides whether the loading indicator is exposed to assistive technology.'
     ),
-    apiRow(
-      'role', 'ARIA role', '"status" when labelled', 'Overrides the generated status role.'
-    )
+    apiRow('role', 'ARIA role', '"status" when labelled', 'Overrides the generated status role.')
   ],
   ToastViewport: [
     apiRow(
-      'placement', '"bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right"', '"bottom-right"', 'Positions the notification viewport.'
+      'placement',
+      '"bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right"',
+      '"bottom-right"',
+      'Positions the notification viewport.'
     ),
-    apiRow(
-      'maxCount', 'number', '3', 'Limits the number of simultaneously visible runtime toasts.'
-    )
+    apiRow('maxCount', 'number', '3', 'Limits the number of simultaneously visible runtime toasts.')
   ],
   Sparkline: [
+    apiRow('values', 'number[]', 'required', 'Provides ordered values for the compact trend.'),
     apiRow(
-      'values', 'number[]', 'required', 'Provides ordered values for the compact trend.'
+      'label',
+      'string',
+      'required',
+      'Communicates the trend in text because the SVG is intentionally decorative.'
     ),
-    apiRow(
-      'label', 'string', 'required', 'Communicates the trend in text because the SVG is intentionally decorative.'
-    ),
-    apiRow(
-      'area', 'boolean', 'false', 'Adds a subtle tokenized fill below the line.'
-    ),
-    apiRow(
-      'showEndpoint', 'boolean', 'true', 'Marks the latest value with a color-independent endpoint.'
-    ),
-    apiRow(
-      'tone', 'LumenChartTone', '"series-1"', 'Selects a categorical or explicitly semantic chart tone.'
-    )
+    apiRow('area', 'boolean', 'false', 'Adds a subtle tokenized fill below the line.'),
+    apiRow('showEndpoint', 'boolean', 'true', 'Marks the latest value with a color-independent endpoint.'),
+    apiRow('tone', 'LumenChartTone', '"series-1"', 'Selects a categorical or explicitly semantic chart tone.')
   ],
   SpeedDial: [
     apiRow(
-      'actions', 'Array<{ icon?, label, value? }>', '[]', 'Creates labelled menu actions and renders optional Lumen icons.'
+      'actions',
+      'Array<{ icon?, label, value? }>',
+      '[]',
+      'Creates labelled menu actions and renders optional Lumen icons.'
     ),
+    apiRow('defaultOpen', 'boolean', 'false', 'Sets the initial expanded state.'),
+    apiRow('direction', '"up" | "down" | "left" | "right"', '"up"', 'Controls the direction in which actions expand.'),
+    apiRow('label', 'string', '"Actions"', 'Names both the trigger and its action menu for assistive technology.'),
     apiRow(
-      'defaultOpen', 'boolean', 'false', 'Sets the initial expanded state.'
-    ),
-    apiRow(
-      'direction', '"up" | "down" | "left" | "right"', '"up"', 'Controls the direction in which actions expand.'
-    ),
-    apiRow(
-      'label', 'string', '"Actions"', 'Names both the trigger and its action menu for assistive technology.'
-    ),
-    apiRow(
-      'UIPrimitives', 'Astro runtime', 'required for Astro', 'Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.'
+      'UIPrimitives',
+      'Astro runtime',
+      'required for Astro',
+      'Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.'
     )
   ],
   Switch: [
-    apiRow(
-      'checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'
-    ),
-    apiRow(
-      'role', 'ARIA role', '"switch"', 'Sets the switch role on the checkbox input.'
-    ),
+    apiRow('checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'),
+    apiRow('role', 'ARIA role', '"switch"', 'Sets the switch role on the checkbox input.'),
     apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.')
   ],
   Table: [
     apiRow(
-      'stickyFirstColumn', 'boolean', 'false', 'Keeps row identifiers visible during horizontal scrolling. Uses logical positioning for RTL and releases the column in very narrow containers, record layouts, and print.'
+      'stickyFirstColumn',
+      'boolean',
+      'false',
+      'Keeps row identifiers visible during horizontal scrolling. Uses logical positioning for RTL and releases the column in very narrow containers, record layouts, and print.'
     ),
-    apiRow('layout', '"scroll" | "records"', '"scroll"', 'Opt into labeled records below 48rem. Supply aria-hidden ui-table__label spans from the same column labels and preserve explicit table roles; see the responsive table recipe.'),
     apiRow(
-      'children', 'caption, thead, tbody, and tfoot', 'required', 'Provides semantic native table structure inside the styled wrapper.'
+      'layout',
+      '"scroll" | "records"',
+      '"scroll"',
+      'Opt into labeled records below 48rem. Supply aria-hidden ui-table__label spans from the same column labels and preserve explicit table roles; see the responsive table recipe.'
+    ),
+    apiRow(
+      'children',
+      'caption, thead, tbody, and tfoot',
+      'required',
+      'Provides semantic native table structure inside the styled wrapper.'
     )
   ],
   Tabs: [
-    apiRow('indicator', 'boolean', 'false', 'Adds a decorative moving marker to the selected tab. System and local reduced motion keep selection immediate.'),
     apiRow(
-      '[role="tablist"]', 'child container', 'required', 'Groups the tab controls.'
+      'indicator',
+      'boolean',
+      'false',
+      'Adds a decorative moving marker to the selected tab. System and local reduced motion keep selection immediate.'
+    ),
+    apiRow('[role="tablist"]', 'child container', 'required', 'Groups the tab controls.'),
+    apiRow(
+      '[role="tab"]',
+      'child control',
+      'required',
+      'Pairs with a panel by data-value or source order; the Astro runtime generates stable ARIA relationships.'
     ),
     apiRow(
-      '[role="tab"]', 'child control', 'required', 'Pairs with a panel by data-value or source order; the Astro runtime generates stable ARIA relationships.'
+      '[role="tabpanel"]',
+      'child panel',
+      'required',
+      'Pairs with a tab by data-value or source order and hides when inactive.'
     ),
-    apiRow(
-      '[role="tabpanel"]', 'child panel', 'required', 'Pairs with a tab by data-value or source order and hides when inactive.'
-    ),
-    apiRow(
-      'initialValue', 'string', '-', 'Astro: selects the matching data-value before interaction.'
-    ),
-    apiRow(
-      'storageKey', 'string', '-', 'Astro: persists selection and synchronizes tab groups that share this key.'
-    ),
+    apiRow('initialValue', 'string', '-', 'Astro: selects the matching data-value before interaction.'),
+    apiRow('storageKey', 'string', '-', 'Astro: persists selection and synchronizes tab groups that share this key.'),
     apiRow(
       'ui:tabs-change',
       'CustomEvent<LumenTabsChangeDetail>',
@@ -2968,831 +4617,1515 @@ const apiReferenceByComponent = {
     )
   ],
   TagGroup: [
+    apiRow('data-ui-tag', 'boolean attribute', '-', 'Marks each tag item for group behavior.'),
     apiRow(
-      'data-ui-tag', 'boolean attribute', '-', 'Marks each tag item for group behavior.'
-    ),
-    apiRow(
-      'data-ui-tag-remove', 'boolean attribute', '-', 'Marks a labelled child control that removes its closest tag and emits ui:tag-remove.'
+      'data-ui-tag-remove',
+      'boolean attribute',
+      '-',
+      'Marks a labelled child control that removes its closest tag and emits ui:tag-remove.'
     )
   ],
   Textarea: [apiRow('rows', 'number', '4', 'Sets the visible text rows.')],
   ThemeBuilder: [
     apiRow(
-      'data-ui-theme-target', 'CSS selector', 'documentElement', 'Selects the element that receives generated theme variables.'
+      'data-ui-theme-target',
+      'CSS selector',
+      'documentElement',
+      'Selects the element that receives generated theme variables.'
     ),
+    apiRow('data-ui-theme-brand-hue', 'range or number input', '-', 'Controls the generated brand hue.'),
     apiRow(
-      'data-ui-theme-brand-hue', 'range or number input', '-', 'Controls the generated brand hue.'
-    ),
-    apiRow(
-      'data-ui-theme-export', 'button attribute', '-', 'Exports the current theme in the selected CSS, Figma, or design-token format.'
+      'data-ui-theme-export',
+      'button attribute',
+      '-',
+      'Exports the current theme in the selected CSS, Figma, or design-token format.'
     )
   ],
   ThemeToggle: [
+    apiRow('storageKey', 'string', '"lumen-theme"', 'Sets the local-storage key used to persist the selected theme.'),
     apiRow(
-      'storageKey', 'string', '"lumen-theme"', 'Sets the local-storage key used to persist the selected theme.'
+      'lightTheme, darkTheme',
+      'string',
+      '"light", "dark"',
+      'Sets the data-theme values toggled on the document element.'
     ),
     apiRow(
-      'lightTheme, darkTheme', 'string', '"light", "dark"', 'Sets the data-theme values toggled on the document element.'
-    ),
-    apiRow(
-      'controlled', 'boolean', 'false', 'Disables automatic theme changes when the host application owns theme state.'
+      'controlled',
+      'boolean',
+      'false',
+      'Disables automatic theme changes when the host application owns theme state.'
     )
   ],
   Toast: [
+    apiRow('variant', '"default" | "destructive" | "success" | "warning"', '"default"', 'Controls the toast tone.'),
     apiRow(
-      'variant', '"default" | "destructive" | "success" | "warning"', '"default"', 'Controls the toast tone.'
+      'placement',
+      '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+      '"bottom-right"',
+      'Positions the notification viewport used for programmatic toasts.'
+    ),
+    apiRow('max', 'number', '5', 'Limits the number of runtime toasts kept in the notification viewport.'),
+    apiRow(
+      'window.LumenToast.create(detail)',
+      'function',
+      '-',
+      'Creates a runtime toast and returns its id. Also available through document ui:toast.'
     ),
     apiRow(
-      'placement', '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"', '"bottom-right"', 'Positions the notification viewport used for programmatic toasts.'
+      'window.LumenToast.update(id, detail)',
+      'function',
+      '-',
+      'Updates the title, description, variant, action, or duration for a runtime toast.'
     ),
     apiRow(
-      'max', 'number', '5', 'Limits the number of runtime toasts kept in the notification viewport.'
-    ),
-    apiRow(
-      'window.LumenToast.create(detail)', 'function', '-', 'Creates a runtime toast and returns its id. Also available through document ui:toast.'
-    ),
-    apiRow(
-      'window.LumenToast.update(id, detail)', 'function', '-', 'Updates the title, description, variant, action, or duration for a runtime toast.'
-    ),
-    apiRow(
-      'window.LumenToast.dismiss(id?)', 'function', '-', 'Dismisses one runtime toast, or all runtime toasts when id is omitted.'
+      'window.LumenToast.dismiss(id?)',
+      'function',
+      '-',
+      'Dismisses one runtime toast, or all runtime toasts when id is omitted.'
     )
   ],
   Tooltip: [
     disclosureTriggerApiRow,
     apiRow(
-      '[role="tooltip"]', 'child panel', 'required', 'Provides the non-interactive explanation linked to the trigger with aria-describedby.'
+      '[role="tooltip"]',
+      'child panel',
+      'required',
+      'Provides the non-interactive explanation linked to the trigger with aria-describedby.'
     )
   ],
-  TimeField: [
-    apiRow('type', 'HTML input type', '"time"', 'Sets the native input type.')
-  ],
+  TimeField: [apiRow('type', 'HTML input type', '"time"', 'Sets the native input type.')],
   Toggle: [
     apiRow(
-      'controlled', 'boolean', 'false', 'Disables automatic Astro state changes while retaining the cancelable ui:toggle-intent event.'
+      'controlled',
+      'boolean',
+      'false',
+      'Disables automatic Astro state changes while retaining the cancelable ui:toggle-intent event.'
     ),
     apiRow('pressed', 'boolean', 'false', 'Sets the initial pressed state.'),
-    apiRow(
-      'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
-    )
+    apiRow('type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.')
   ],
   ToggleGroup: [
     apiRow(
-      'data-ui-toggle-group', 'boolean attribute', '-', 'Marks the container for roving focus management by the UIPrimitives runtime.'
+      'data-ui-toggle-group',
+      'boolean attribute',
+      '-',
+      'Marks the container for roving focus management by the UIPrimitives runtime.'
     )
   ],
   Tree: [
-    apiRow(
-      'role', 'ARIA role', '"tree"', 'Generated tree role for the root element.'
-    ),
-    apiRow(
-      'aria-expanded, aria-level', 'ARIA attributes', '-', 'Use on child items to indicate nested tree structure.'
-    )
+    apiRow('role', 'ARIA role', '"tree"', 'Generated tree role for the root element.'),
+    apiRow('aria-expanded, aria-level', 'ARIA attributes', '-', 'Use on child items to indicate nested tree structure.')
   ],
   TreeGrid: [
+    apiRow('role', 'ARIA role', '"treegrid"', 'Generated treegrid role for the root element.'),
     apiRow(
-      'role', 'ARIA role', '"treegrid"', 'Generated treegrid role for the root element.'
+      'role="row", role="gridcell"',
+      'ARIA roles',
+      '-',
+      'Use on children to build out the hierarchical grid rows and cells.'
     ),
     apiRow(
-      'role="row", role="gridcell"', 'ARIA roles', '-', 'Use on children to build out the hierarchical grid rows and cells.'
-    ),
-    apiRow(
-      'CSS variables', '--ui-tree-grid-columns / --ui-tree-grid-indent', 'wider first column, 1rem', 'Set explicit grid-template-columns for every row, and the inline indent added per aria-level. Rows with aria-expanded show a rotating chevron.'
+      'CSS variables',
+      '--ui-tree-grid-columns / --ui-tree-grid-indent',
+      'wider first column, 1rem',
+      'Set explicit grid-template-columns for every row, and the inline indent added per aria-level. Rows with aria-expanded show a rotating chevron.'
     )
   ],
   Typography: [
     apiRow(
-      'children', 'semantic HTML', 'required', 'Styles descendant headings, paragraphs, lists, blockquotes, and links without changing their HTML semantics.'
+      'children',
+      'semantic HTML',
+      'required',
+      'Styles descendant headings, paragraphs, lists, blockquotes, and links without changing their HTML semantics.'
     )
   ],
   VirtualList: [
-    apiRow('mode', '"mounted" | "data"', '"mounted"', 'Astro/Elements: initialize an empty data-mode root for the Core collection controller.'),
-    apiRow('items', 'readonly T[]', '-', 'React: enable data rendering with immutable records; do not supply children.', ['react']),
-    apiRow('getKey', '(item: T, index: number) => string | number', '-', 'React data mode: stable unique item identity.', ['react']),
-    apiRow('renderItem', '(item: T, index: number) => ReactNode', '-', 'React data mode: render only the visible window and focused neighbors.', ['react']),
     apiRow(
-      'itemSize', 'number | string', '-', 'Fixed row height in pixels (default 44). Default mode retains mounted rows; data mode mounts a bounded window.'
+      'mode',
+      '"mounted" | "data"',
+      '"mounted"',
+      'Astro/Elements: initialize an empty data-mode root for the Core collection controller.'
     ),
     apiRow(
-      'overscan', 'number | string', '-', 'Extra rows displayed on each side (default 4). Focused rows and neighbors remain available.'
-    )
-  ],
-  Particles: [
+      'items',
+      'readonly T[]',
+      '-',
+      'React: enable data rendering with immutable records; do not supply children.',
+      ['react']
+    ),
     apiRow(
-      'density', '"low" | "medium" | "high"', '"medium"', 'Controls the density of the particles.'
+      'getKey',
+      '(item: T, index: number) => string | number',
+      '-',
+      'React data mode: stable unique item identity.',
+      ['react']
+    ),
+    apiRow(
+      'renderItem',
+      '(item: T, index: number) => ReactNode',
+      '-',
+      'React data mode: render only the visible window and focused neighbors.',
+      ['react']
+    ),
+    apiRow(
+      'itemSize',
+      'number | string',
+      '-',
+      'Fixed row height in pixels (default 44). Default mode retains mounted rows; data mode mounts a bounded window.'
+    ),
+    apiRow(
+      'overscan',
+      'number | string',
+      '-',
+      'Extra rows displayed on each side (default 4). Focused rows and neighbors remain available.'
     )
   ],
+  Particles: [apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Controls the density of the particles.')],
   AnimatedNumber: [
     apiRow(
-      'value', 'number', 'required', 'Sets the final value announced to assistive technology and displayed after the animation.'
-    ),
-    apiRow('from', 'number', '0', 'Sets the visual starting value of the count. The odometer always rolls in from zero.'),
-    apiRow(
-      'variant', '"count" | "odometer"', '"count"', 'Count eases the number up from from. Odometer puts each digit on a reel that rolls a full turn into place the first time the number is seen, staggered by digit; separators, affixes, and non-ASCII digits stay plain text, the number stays one left-to-right run that never wraps, and the reels rest on the final value without JavaScript, with reduced motion, and in print.'
-    ),
-    apiRow(
-      'decimals', 'number', '0', 'Sets the number of displayed decimal places.'
+      'value',
+      'number',
+      'required',
+      'Sets the final value announced to assistive technology and displayed after the animation.'
     ),
     apiRow(
-      'locale', 'string', 'browser locale', 'Formats the value with Intl.NumberFormat.'
+      'from',
+      'number',
+      '0',
+      'Sets the visual starting value of the count. The odometer always rolls in from zero.'
     ),
     apiRow(
-      'grouping', 'boolean', 'true', 'Groups thousands with the locale separator. Turn it off for years and identifiers, for example grouping={false} with value={2026}. Elements use grouping="false".'
+      'variant',
+      '"count" | "odometer"',
+      '"count"',
+      'Count eases the number up from from. Odometer puts each digit on a reel that rolls a full turn into place the first time the number is seen, staggered by digit; separators, affixes, and non-ASCII digits stay plain text, the number stays one left-to-right run that never wraps, and the reels rest on the final value without JavaScript, with reduced motion, and in print.'
     ),
+    apiRow('decimals', 'number', '0', 'Sets the number of displayed decimal places.'),
+    apiRow('locale', 'string', 'browser locale', 'Formats the value with Intl.NumberFormat.'),
     apiRow(
-      'prefix, suffix', 'string', '""', 'Adds stable text around the formatted number.'
+      'grouping',
+      'boolean',
+      'true',
+      'Groups thousands with the locale separator. Turn it off for years and identifiers, for example grouping={false} with value={2026}. Elements use grouping="false".'
     ),
+    apiRow('prefix, suffix', 'string', '""', 'Adds stable text around the formatted number.'),
     apiRow(
-      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow", "scene" for the odometer', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
+      'duration',
+      '"fast" | "standard" | "slow" | "entrance" | "scene"',
+      '"slow", "scene" for the odometer',
+      'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
   RevealGroup: [
     apiRow(
-      'as', '"div" | "ol" | "section" | "ul"', '"div"', 'Preserves list or section semantics without adding a wrapper.'
+      'as',
+      '"div" | "ol" | "section" | "ul"',
+      '"div"',
+      'Preserves list or section semantics without adding a wrapper.'
     ),
     apiRow(
-      'animation', '"fade" | "slide-up" | "scale" | "curtain" | "rule"', '"slide-up"', 'Sets the shared entrance treatment for direct children. Curtain uncovers each child from its bottom edge and settles its direct media; rule draws each child from the start edge.'
+      'animation',
+      '"fade" | "slide-up" | "scale" | "curtain" | "rule"',
+      '"slide-up"',
+      'Sets the shared entrance treatment for direct children. Curtain uncovers each child from its bottom edge and settles its direct media; rule draws each child from the start edge.'
     ),
     apiRow(
-      'distance', '"sm" | "md" | "lg"', '"md"', 'Sets the travel of slide-up entrances: 0.75rem, 1.5rem, or 3rem.'
+      'distance',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'Sets the travel of slide-up entrances: 0.75rem, 1.5rem, or 3rem.'
     ),
-    apiRow(
-      'stagger', 'number', '80', 'Sets the delay in milliseconds between direct children.'
-    ),
+    apiRow('stagger', 'number', '80', 'Sets the delay in milliseconds between direct children.'),
     apiRow('delay', 'number', '0', 'Delays the first child in milliseconds.'),
     apiRow(
-      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
+      'duration',
+      '"fast" | "standard" | "slow" | "entrance" | "scene"',
+      '"slow"',
+      'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     ),
-    apiRow(
-      'once', 'boolean', 'true', 'When false, children transition again when the group re-enters the viewport.'
-    ),
-    apiRow(
-      'threshold', 'number', '0.15', 'Sets the visible intersection ratio that starts the reveal.'
-    )
+    apiRow('once', 'boolean', 'true', 'When false, children transition again when the group re-enters the viewport.'),
+    apiRow('threshold', 'number', '0.15', 'Sets the visible intersection ratio that starts the reveal.')
   ],
   ScrollReveal: [
     apiRow(
-      'as', '"article" | "div" | "section"', '"div"', 'Preserves the semantic root without changing reveal behavior.'
+      'as',
+      '"article" | "div" | "section"',
+      '"div"',
+      'Preserves the semantic root without changing reveal behavior.'
     ),
     apiRow(
-      'animation', '"fade" | "slide-up" | "scale" | "curtain" | "rule"', '"fade"', 'Sets the reveal transition. UIPrimitives observes the element and reveals it as it enters the viewport. Curtain uncovers the content from its bottom edge while direct media settles; rule draws a divider from the start edge. Neither stays clipped once revealed.'
+      'animation',
+      '"fade" | "slide-up" | "scale" | "curtain" | "rule"',
+      '"fade"',
+      'Sets the reveal transition. UIPrimitives observes the element and reveals it as it enters the viewport. Curtain uncovers the content from its bottom edge while direct media settles; rule draws a divider from the start edge. Neither stays clipped once revealed.'
     ),
     apiRow(
-      'distance', '"sm" | "md" | "lg"', '"md"', 'Sets the travel of slide-up entrances: 0.75rem, 1.5rem, or 3rem.'
+      'distance',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'Sets the travel of slide-up entrances: 0.75rem, 1.5rem, or 3rem.'
     ),
     apiRow('delay', 'number', '0', 'Delays the entrance in milliseconds.'),
     apiRow(
-      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
+      'duration',
+      '"fast" | "standard" | "slow" | "entrance" | "scene"',
+      '"slow"',
+      'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     ),
-    apiRow(
-      'once', 'boolean', 'true', 'When false, the content transitions again when it re-enters the viewport.'
-    ),
-    apiRow(
-      'threshold', 'number', '0.15', 'Sets the visible intersection ratio that starts the reveal.'
-    )
+    apiRow('once', 'boolean', 'true', 'When false, the content transitions again when it re-enters the viewport.'),
+    apiRow('threshold', 'number', '0.15', 'Sets the visible intersection ratio that starts the reveal.')
   ],
   SplitText: [
     apiRow(
-      'text', 'string', 'required', 'Sets the text that is split during render and announced once to assistive technology.'
+      'text',
+      'string',
+      'required',
+      'Sets the text that is split during render and announced once to assistive technology.'
     ),
     apiRow(
-      'by', '"word" | "char" | "line"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact. Line renders words and, once the runtime runs, staggers each rendered line as one step and regroups after resizes; before that, and without JavaScript, the words rise one by one. Pair line with trigger visible or none, because a load animation may start before the lines are grouped.'
+      'by',
+      '"word" | "char" | "line"',
+      '"word"',
+      'Splits into words, or into grapheme clusters that keep emoji and accents intact. Line renders words and, once the runtime runs, staggers each rendered line as one step and regroups after resizes; before that, and without JavaScript, the words rise one by one. Pair line with trigger visible or none, because a load animation may start before the lines are grouped.'
     ),
     apiRow(
-      'as', '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"', '"span"', 'Sets the root element. Keep the span default inside an existing heading.'
+      'as',
+      '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"',
+      '"span"',
+      'Sets the root element. Keep the span default inside an existing heading.'
     ),
     apiRow(
-      'trigger', '"visible" | "load" | "none"', '"visible"', 'Reveals in view, on load with CSS only, or when an enclosing ScrollReveal or RevealGroup reveals.'
+      'trigger',
+      '"visible" | "load" | "none"',
+      '"visible"',
+      'Reveals in view, on load with CSS only, or when an enclosing ScrollReveal or RevealGroup reveals.'
+    ),
+    apiRow('stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'),
+    apiRow(
+      'maxDelay',
+      'number',
+      '-',
+      "Caps the delay of the last item in milliseconds, so long headings shorten the stagger to fit instead of dragging on. It counts this run's offset, and lines in line mode, and applies to this run only: give every run in a multi-run heading the same stagger, or the shorter run can fall behind. Elements use max-delay."
     ),
     apiRow(
-      'stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'
+      'offset',
+      'number',
+      '0',
+      'Starts the stagger index later so several runs in one heading continue one sequence.'
     ),
     apiRow(
-      'maxDelay', 'number', '-', 'Caps the delay of the last item in milliseconds, so long headings shorten the stagger to fit instead of dragging on. It counts this run\'s offset, and lines in line mode, and applies to this run only: give every run in a multi-run heading the same stagger, or the shorter run can fall behind. Elements use max-delay.'
-    ),
-    apiRow(
-      'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'
-    ),
-    apiRow(
-      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
+      'duration',
+      '"fast" | "standard" | "slow" | "entrance" | "scene"',
+      '"slow"',
+      'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
   Stat: [
     apiRow(
-      'as', '"article" | "div" | "section"', '"div"', 'Changes the root element when the statistic is a standalone semantic region.'
+      'as',
+      '"article" | "div" | "section"',
+      '"div"',
+      'Changes the root element when the statistic is a standalone semantic region.'
     ),
     apiRow(
-      'variant', '"accent" | "bare" | "default" | "glass"', '"default"', 'Changes the surface treatment; bare removes framing when composed inside Card.'
+      'variant',
+      '"accent" | "bare" | "default" | "glass"',
+      '"default"',
+      'Changes the surface treatment; bare removes framing when composed inside Card.'
     ),
     apiRow(
-      'tone', '"default" | "success" | "warning" | "danger" | "brand"', '"default"', 'Colors StatValue and StatIcon parts with AA-contrast semantic color. --ui-stat-tone-color overrides it on the root.'
+      'tone',
+      '"default" | "success" | "warning" | "danger" | "brand"',
+      '"default"',
+      'Colors StatValue and StatIcon parts with AA-contrast semantic color. --ui-stat-tone-color overrides it on the root.'
     ),
     apiRow('label', 'string', '-', 'The label describing the statistic.'),
-    apiRow(
-      'value', 'string', '-', 'The numeric or text value of the statistic.'
-    )
+    apiRow('value', 'string', '-', 'The numeric or text value of the statistic.')
   ],
   StatGroup: [
-    apiRow('dividers', 'boolean', 'false', 'Joins the Stats into one framed strip with dividers between them. Dividers follow wrapped rows.'),
-    apiRow('children', 'Stat elements', 'required', 'Provides the metrics. The group wraps into as many columns as fit, down to one.'),
-    apiRow('aria-label, aria-labelledby', 'string', '-', 'Names the role="group" root, such as "Workspace usage".'),
-    apiRow('--ui-stat-group-min-width', 'CSS length', '10rem', 'Sets the narrowest column before the row wraps.'),
-    apiRow('--ui-stat-group-gap', 'CSS length', '1rem', 'Sets the space between Stats. The dividers variant sets it to 0.')
-  ],
-  StatDescription: [
     apiRow(
-      'as', '"div" | "p"', '"div"', 'Uses a paragraph only when the supporting content is phrasing content.'
+      'dividers',
+      'boolean',
+      'false',
+      'Joins the Stats into one framed strip with dividers between them. Dividers follow wrapped rows.'
     ),
     apiRow(
-      'data-slot', '"stat-description"', 'generated', 'Provides the stable public styling hook for metric context.'
+      'children',
+      'Stat elements',
+      'required',
+      'Provides the metrics. The group wraps into as many columns as fit, down to one.'
+    ),
+    apiRow('aria-label, aria-labelledby', 'string', '-', 'Names the role="group" root, such as "Workspace usage".'),
+    apiRow('--ui-stat-group-min-width', 'CSS length', '10rem', 'Sets the narrowest column before the row wraps.'),
+    apiRow(
+      '--ui-stat-group-gap',
+      'CSS length',
+      '1rem',
+      'Sets the space between Stats. The dividers variant sets it to 0.'
+    )
+  ],
+  StatDescription: [
+    apiRow('as', '"div" | "p"', '"div"', 'Uses a paragraph only when the supporting content is phrasing content.'),
+    apiRow(
+      'data-slot',
+      '"stat-description"',
+      'generated',
+      'Provides the stable public styling hook for metric context.'
     )
   ],
   StatIcon: [
     apiRow(
-      'children', 'Icon or custom artwork', 'required', 'Adds a decorative or labelled visual associated with the metric.'
+      'children',
+      'Icon or custom artwork',
+      'required',
+      'Adds a decorative or labelled visual associated with the metric.'
     ),
-    apiRow(
-      'data-slot', '"stat-icon"', 'generated', 'Provides the stable public styling hook for the icon container.'
-    )
+    apiRow('data-slot', '"stat-icon"', 'generated', 'Provides the stable public styling hook for the icon container.')
   ],
   StatLabel: [
-    apiRow(
-      'as', '"div" | "span"', '"div"', 'Changes the label wrapper without adding heading semantics.'
-    ),
-    apiRow(
-      'data-slot', '"stat-label"', 'generated', 'Provides the stable public styling hook for the metric label.'
-    )
+    apiRow('as', '"div" | "span"', '"div"', 'Changes the label wrapper without adding heading semantics.'),
+    apiRow('data-slot', '"stat-label"', 'generated', 'Provides the stable public styling hook for the metric label.')
   ],
   StatTrend: [
     apiRow(
-      'tone', '"neutral" | "success" | "warning" | "danger"', '"neutral"', 'Applies a semantic trend tone; visible text or an accessible name must communicate its meaning.'
+      'tone',
+      '"neutral" | "success" | "warning" | "danger"',
+      '"neutral"',
+      'Applies a semantic trend tone; visible text or an accessible name must communicate its meaning.'
     ),
     apiRow(
-      'data-slot', '"stat-trend"', 'generated', 'Provides the stable public styling hook for a delta or comparison.'
+      'data-slot',
+      '"stat-trend"',
+      'generated',
+      'Provides the stable public styling hook for a delta or comparison.'
     )
   ],
   StatValue: [
     apiRow(
-      'as', '"div" | "output" | "span"', '"div"', 'Uses output only when the value is the result of a user action or calculation.'
+      'as',
+      '"div" | "output" | "span"',
+      '"div"',
+      'Uses output only when the value is the result of a user action or calculation.'
     ),
-    apiRow(
-      'data-slot', '"stat-value"', 'generated', 'Provides the stable public styling hook for the prominent value.'
-    )
+    apiRow('data-slot', '"stat-value"', 'generated', 'Provides the stable public styling hook for the prominent value.')
   ],
   Meter: [
     apiRow('value', 'number', 'required', 'Sets the current scalar value.'),
+    apiRow('min, max', 'number', '0, 100', 'Sets the inclusive measurement range.'),
+    apiRow('low, high, optimum', 'number', '-', 'Defines qualitative ranges for the native meter element.'),
     apiRow(
-      'min, max', 'number', '0, 100', 'Sets the inclusive measurement range.'
+      'segments',
+      'number',
+      '-',
+      'Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally max - min; other values render the continuous bar.'
     ),
     apiRow(
-      'low, high, optimum', 'number', '-', 'Defines qualitative ranges for the native meter element.'
+      'valueLabel',
+      'string',
+      '"{value} of {max}" when segmented',
+      'Sets aria-valuetext with raw {value}, {min}, and {max} placeholders. The segmented default counts from min (value − min of max − min), so a 10 to 20 meter at 15 reads "5 of 10". An explicit aria-valuetext wins.'
     ),
-    apiRow('segments', 'number', '-', 'Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally max - min; other values render the continuous bar.'),
-    apiRow('valueLabel', 'string', '"{value} of {max}" when segmented', 'Sets aria-valuetext with raw {value}, {min}, and {max} placeholders. The segmented default counts from min (value − min of max − min), so a 10 to 20 meter at 15 reads "5 of 10". An explicit aria-valuetext wins.'),
     apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [
     apiRow('value', 'number', '0', 'Sets the selected or displayed score.'),
     apiRow('max', 'number', '5', 'Sets the highest available score.'),
-    apiRow(
-      'readonly', 'boolean', 'false', 'Presents the rating without interactive score controls.'
-    )
+    apiRow('readonly', 'boolean', 'false', 'Presents the rating without interactive score controls.')
   ],
   Timeline: [
     apiRow(
-      'children', 'TimelineItem elements', 'required', 'Provides chronologically ordered milestones or activity events.'
+      'children',
+      'TimelineItem elements',
+      'required',
+      'Provides chronologically ordered milestones or activity events.'
     )
   ],
   Timer: [
-    apiRow('mode', '"countdown" | "elapsed"', '"countdown"', 'Counts down to to, or up from from. A countdown stops at zero; elapsed time keeps counting.'),
-    apiRow('to, from', 'string | number | Date', '-', 'ISO 8601 date-time with Z or an offset, a calendar date (UTC), or epoch milliseconds. Invalid or offset-less date-times render --:-- and never throw.'),
-    apiRow('units', 'Array<"days" | "hours" | "minutes" | "seconds">', 'countdown: all four; elapsed: hours, minutes, seconds', 'Units shown, largest first. The largest unit absorbs the rest, so 36 hours stay 36 hours without days. Elements takes a space or comma separated list.'),
-    apiRow('format', '"clock" | "units"', '"clock"', 'clock shows 01:02:03 and drops a zero days field; units shows localized 1h 2m 3s.'),
-    apiRow('locale', 'string', 'runtime default', 'Localizes digits and unit labels through Intl. Malformed tags fall back to the default.'),
-    apiRow('announce', '"off" | "minute" | "complete"', '"off"', 'Updates a visually hidden polite live region at most once per minute plus completion, only at completion, or never. Ticks are never announced.'),
-    apiRow('completeLabel', 'string', '"Timer complete"', 'Text announced when a countdown reaches zero. Elements uses complete-label.'),
-    apiRow('now', 'number', 'Date.now()', 'Clock for the server render in epoch milliseconds. React uses it for the first render too, so pass the same value on server and client.'),
-    apiRow('onComplete', '() => void', '-', 'React: called once when a running countdown reaches zero. Astro and Elements dispatch the bubbling ui:timer-complete event instead.')
+    apiRow(
+      'mode',
+      '"countdown" | "elapsed"',
+      '"countdown"',
+      'Counts down to to, or up from from. A countdown stops at zero; elapsed time keeps counting.'
+    ),
+    apiRow(
+      'to, from',
+      'string | number | Date',
+      '-',
+      'ISO 8601 date-time with Z or an offset, a calendar date (UTC), or epoch milliseconds. Invalid or offset-less date-times render --:-- and never throw.'
+    ),
+    apiRow(
+      'units',
+      'Array<"days" | "hours" | "minutes" | "seconds">',
+      'countdown: all four; elapsed: hours, minutes, seconds',
+      'Units shown, largest first. The largest unit absorbs the rest, so 36 hours stay 36 hours without days. Elements takes a space or comma separated list.'
+    ),
+    apiRow(
+      'format',
+      '"clock" | "units"',
+      '"clock"',
+      'clock shows 01:02:03 and drops a zero days field; units shows localized 1h 2m 3s.'
+    ),
+    apiRow(
+      'locale',
+      'string',
+      'runtime default',
+      'Localizes digits and unit labels through Intl. Malformed tags fall back to the default.'
+    ),
+    apiRow(
+      'announce',
+      '"off" | "minute" | "complete"',
+      '"off"',
+      'Updates a visually hidden polite live region at most once per minute plus completion, only at completion, or never. Ticks are never announced.'
+    ),
+    apiRow(
+      'completeLabel',
+      'string',
+      '"Timer complete"',
+      'Text announced when a countdown reaches zero. Elements uses complete-label.'
+    ),
+    apiRow(
+      'now',
+      'number',
+      'Date.now()',
+      'Clock for the server render in epoch milliseconds. React uses it for the first render too, so pass the same value on server and client.'
+    ),
+    apiRow(
+      'onComplete',
+      '() => void',
+      '-',
+      'React: called once when a running countdown reaches zero. Astro and Elements dispatch the bubbling ui:timer-complete event instead.'
+    )
   ],
   GradientDivider: [
     apiRow(
-      'aria-hidden', 'ARIA boolean string', '"true"', 'Keeps the decorative gradient out of the accessibility tree unless explicitly overridden.'
+      'aria-hidden',
+      'ARIA boolean string',
+      '"true"',
+      'Keeps the decorative gradient out of the accessibility tree unless explicitly overridden.'
     )
   ],
   Stepper: [
-    apiRow(
-      'steps', 'Array<string | { label, description? }>', '[]', 'Defines the ordered steps.'
-    ),
+    apiRow('steps', 'Array<string | { label, description? }>', '[]', 'Defines the ordered steps.'),
     apiRow('currentStep', 'number', '0', 'Sets the zero-based active step.'),
-    apiRow(
-      'orientation', '"horizontal" | "vertical"', '"horizontal"', 'Controls the step layout direction.'
-    )
+    apiRow('orientation', '"horizontal" | "vertical"', '"horizontal"', 'Controls the step layout direction.')
   ],
   Steps: [
-    apiRow('start', 'number', '1', 'Sets the first number shown. It maps to the native ol start attribute and the visual markers.'),
-    apiRow('layout', '"list" | "rail"', '"list"', 'list stacks the steps. rail draws a vertical line between the markers.'),
+    apiRow(
+      'start',
+      'number',
+      '1',
+      'Sets the first number shown. It maps to the native ol start attribute and the visual markers.'
+    ),
+    apiRow(
+      'layout',
+      '"list" | "rail"',
+      '"list"',
+      'list stacks the steps. rail draws a vertical line between the markers.'
+    ),
     apiRow('children', 'StepsItem elements', 'required', 'Provides the steps in order.'),
     apiRow('StepsItem title', 'string | ReactNode / title slot', 'required', 'Names the step in a heading element.'),
-    apiRow('StepsItem children', 'default slot', '-', 'Adds the step body: text, a Code block, an InstallCommand, or links.'),
-    apiRow('StepsItem marker', 'string | ReactNode / marker slot', 'step number', 'Replaces the number with "01", a letter, or an icon. Markers are hidden from screen readers, which already announce the list position.'),
-    apiRow('StepsItem announceMarker', 'boolean', 'false', 'Exposes a custom marker to screen readers when it carries meaning the position does not.'),
-    apiRow('StepsItem headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '3', 'Chooses the title heading element. Values outside 1 to 6 are clamped.')
+    apiRow(
+      'StepsItem children',
+      'default slot',
+      '-',
+      'Adds the step body: text, a Code block, an InstallCommand, or links.'
+    ),
+    apiRow(
+      'StepsItem marker',
+      'string | ReactNode / marker slot',
+      'step number',
+      'Replaces the number with "01", a letter, or an icon. Markers are hidden from screen readers, which already announce the list position.'
+    ),
+    apiRow(
+      'StepsItem announceMarker',
+      'boolean',
+      'false',
+      'Exposes a custom marker to screen readers when it carries meaning the position does not.'
+    ),
+    apiRow(
+      'StepsItem headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '3',
+      'Chooses the title heading element. Values outside 1 to 6 are clamped.'
+    )
   ],
   FileUpload: [
     apiRow(
-      'selectedFilesLabel', 'string', '"{count} files selected"', 'Localizes the multiple-file announcement. Use {count} for the count; Elements uses selected-files-label.'
+      'selectedFilesLabel',
+      'string',
+      '"{count} files selected"',
+      'Localizes the multiple-file announcement. Use {count} for the count; Elements uses selected-files-label.'
     ),
+    apiRow('label', 'string', '"Choose a file"', 'Sets the visible upload action label.'),
+    apiRow('hint', 'string', '-', 'Adds supporting file type or size guidance.'),
     apiRow(
-      'label', 'string', '"Choose a file"', 'Sets the visible upload action label.'
-    ),
-    apiRow(
-      'hint', 'string', '-', 'Adds supporting file type or size guidance.'
-    ),
-    apiRow(
-      'accept, multiple, name', 'native file input attributes', '-', 'Controls accepted files and form submission.'
+      'accept, multiple, name',
+      'native file input attributes',
+      '-',
+      'Controls accepted files and form submission.'
     )
   ],
   Tour: [
     apiRow(
-      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.'
+      'steps',
+      'Array<{ target, content, title? }>',
+      '[]',
+      'Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.'
+    ),
+    apiRow('nextLabel, closeLabel', 'string', '"Next", "Done"', 'Sets the tour navigation action labels.'),
+    apiRow(
+      'open, defaultOpen, onOpenChange',
+      'React boolean state and change callback',
+      'closed',
+      'Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.'
     ),
     apiRow(
-      'nextLabel, closeLabel', 'string', '"Next", "Done"', 'Sets the tour navigation action labels.'
+      'step, defaultStep, onStepChange',
+      'React numeric state and change callback',
+      '0',
+      'Controls or initializes the zero-based active step. onStepChange receives the requested step index.'
     ),
     apiRow(
-      'open, defaultOpen, onOpenChange', 'React boolean state and change callback', 'closed', 'Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.'
-    ),
-    apiRow(
-      'step, defaultStep, onStepChange', 'React numeric state and change callback', '0', 'Controls or initializes the zero-based active step. onStepChange receives the requested step index.'
-    ),
-    apiRow(
-      'label, prevLabel', 'string (React)', '"Guided tour", unset', 'label names the dialog. Supply prevLabel to show a Back button after the first step.'
+      'label, prevLabel',
+      'string (React)',
+      '"Guided tour", unset',
+      'label names the dialog. Supply prevLabel to show a Back button after the first step.'
     )
   ],
   Anchor: [
     apiRow(
-      'items', 'Array<{ href, label, depth?, index?, description? }>', '[]', 'Defines in-page navigation items with optional hierarchy and supporting content. Ordinary activation moves focus to the local destination while preserving native hash navigation.'
+      'items',
+      'Array<{ href, label, depth?, index?, description? }>',
+      '[]',
+      'Defines in-page navigation items with optional hierarchy and supporting content. Ordinary activation moves focus to the local destination while preserving native hash navigation.'
     ),
     apiRow(
-      'activationOffset', 'number', '96', 'Minimum viewport-top activation offset in pixels. Native root scroll padding plus heading scroll margin can move the line lower; one CSS pixel of rounding is tolerated.'
+      'activationOffset',
+      'number',
+      '96',
+      'Minimum viewport-top activation offset in pixels. Native root scroll padding plus heading scroll margin can move the line lower; one CSS pixel of rounding is tolerated.'
     )
   ],
   Segmented: [
     apiRow(
-      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Defines the mutually exclusive visible options.'
+      'options',
+      'Array<string | { label, value, disabled? }>',
+      '[]',
+      'Defines the mutually exclusive visible options.'
     ),
-    apiRow(
-      'value, defaultValue', 'string', '-', 'Controls or initializes the selected value.'
-    ),
+    apiRow('value, defaultValue', 'string', '-', 'Controls or initializes the selected value.'),
     apiRow('name', 'string', '-', 'Sets the submitted form field name.'),
-    apiRow(
-      'size', '"default" | "sm" | "lg"', '"default"', 'Controls the segment height and spacing.'
-    )
+    apiRow('size', '"default" | "sm" | "lg"', '"default"', 'Controls the segment height and spacing.')
   ],
   Toolbar: [
     apiRow(
-      'orientation', '"horizontal" | "vertical"', '"horizontal"', 'Sets the toolbar direction and keyboard navigation axis.'
+      'orientation',
+      '"horizontal" | "vertical"',
+      '"horizontal"',
+      'Sets the toolbar direction and keyboard navigation axis.'
     ),
+    apiRow('aria-label, aria-labelledby', 'string', '-', 'Provides the toolbar accessible name.')
+  ],
+  DescriptionItem: [
     apiRow(
-      'aria-label, aria-labelledby', 'string', '-', 'Provides the toolbar accessible name.'
+      'children',
+      'rich content',
+      'required',
+      'Composes a description item. Astro and React render div; Elements expose group semantics on the host.'
     )
   ],
-  DescriptionItem: [apiRow('children', 'rich content', 'required', 'Composes a description item. Astro and React render div; Elements expose group semantics on the host.')],
-  DescriptionTerm: [apiRow('children', 'rich content', 'required', 'Composes a description term. Astro and React render dt; Elements expose term semantics on the host.')],
-  DescriptionDetail: [apiRow('children', 'rich content', 'required', 'Composes a description detail. Astro and React render dd; Elements expose definition semantics on the host.')],
-  Descriptions: [
+  DescriptionTerm: [
     apiRow(
-      'items', 'Array<{ label, value }>', '[]', 'Defines the labelled facts.'
-    ),
-    apiRow(
-      'columns', 'number', '1', 'Sets the preferred number of aligned columns.'
+      'children',
+      'rich content',
+      'required',
+      'Composes a description term. Astro and React render dt; Elements expose term semantics on the host.'
     )
+  ],
+  DescriptionDetail: [
+    apiRow(
+      'children',
+      'rich content',
+      'required',
+      'Composes a description detail. Astro and React render dd; Elements expose definition semantics on the host.'
+    )
+  ],
+  Descriptions: [
+    apiRow('items', 'Array<{ label, value }>', '[]', 'Defines the labelled facts.'),
+    apiRow('columns', 'number', '1', 'Sets the preferred number of aligned columns.')
   ],
   Popconfirm: [
+    apiRow('title', 'string', '"Are you sure?"', 'Sets the concise confirmation question.'),
+    apiRow('confirmLabel, cancelLabel', 'string', '"Confirm", "Cancel"', 'Sets the action labels.'),
     apiRow(
-      'title', 'string', '"Are you sure?"', 'Sets the concise confirmation question.'
+      'open, defaultOpen, onOpenChange',
+      'React state props',
+      'closed',
+      'React supports controlled or uncontrolled visibility using its native overlay hook.'
     ),
     apiRow(
-      'confirmLabel, cancelLabel', 'string', '"Confirm", "Cancel"', 'Sets the action labels.'
+      'onConfirm, onCancel',
+      'React mouse event callbacks',
+      '—',
+      'Handle the action in React. Call preventDefault() synchronously to keep the panel open. Astro and Elements emit cancelable ui:popconfirm-confirm and ui:popconfirm-cancel events instead.'
     ),
-    apiRow(
-      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'React supports controlled or uncontrolled visibility using its native overlay hook.'
-    ),
-    apiRow(
-      'onConfirm, onCancel', 'React mouse event callbacks', '—', 'Handle the action in React. Call preventDefault() synchronously to keep the panel open. Astro and Elements emit cancelable ui:popconfirm-confirm and ui:popconfirm-cancel events instead.'
-    ),
-    apiRow(
-      'disabled', 'boolean (React)', 'false', 'Prevents the confirmation trigger from opening the panel.'
-    )
+    apiRow('disabled', 'boolean (React)', 'false', 'Prevents the confirmation trigger from opening the panel.')
   ],
   Transfer: [
-    apiRow(
-      'items, targetItems', 'TransferItem[]', '[]', 'Defines the available and initially chosen collections.'
-    ),
-    apiRow(
-      'sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'
-    ),
+    apiRow('items, targetItems', 'TransferItem[]', '[]', 'Defines the available and initially chosen collections.'),
+    apiRow('sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'),
     apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
     apiRow(
-      'value, defaultValue, onValueChange', 'React target key state', 'targetItems keys', 'React supports controlled or uncontrolled target membership. Changing initial target keys resets uncontrolled membership; equivalent arrays preserve moves.'
+      'value, defaultValue, onValueChange',
+      'React target key state',
+      'targetItems keys',
+      'React supports controlled or uncontrolled target membership. Changing initial target keys resets uncontrolled membership; equivalent arrays preserve moves.'
     ),
     apiRow(
-      'disabled, items[].disabled', 'boolean (React)', 'false', 'Disables all movement or individual items. Disabled transfers submit no form values.'
+      'disabled, items[].disabled',
+      'boolean (React)',
+      'false',
+      'Disables all movement or individual items. Disabled transfers submit no form values.'
     )
   ],
   Cascader: [
-    apiRow(
-      'options', 'CascaderOption[]', '[]', 'Defines the hierarchical option branches.'
-    ),
+    apiRow('options', 'CascaderOption[]', '[]', 'Defines the hierarchical option branches.'),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
+    apiRow('placeholder', 'string', '"Select…"', 'Sets the trigger text before a path is selected.'),
     apiRow(
-      'placeholder', 'string', '"Select…"', 'Sets the trigger text before a path is selected.'
+      'value, defaultValue, onValueChange',
+      'React string state and change callback',
+      'unselected',
+      'Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.'
     ),
     apiRow(
-      'value, defaultValue, onValueChange', 'React string state and change callback', 'unselected', 'Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.'
-    ),
-    apiRow(
-      'disabled, options[].disabled', 'boolean (React)', 'false', 'Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.'
+      'disabled, options[].disabled',
+      'boolean (React)',
+      'false',
+      'Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.'
     )
   ],
   TreeSelect: [
     apiRow('treeData', 'TreeSelectNode[] (React), TreeNode[] (Astro)', '[]', 'Defines the selectable hierarchy.'),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
+    apiRow('placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'),
     apiRow(
-      'placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'
+      'value, defaultValue, onValueChange',
+      'React string selection state',
+      'unselected',
+      'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
     ),
     apiRow(
-      'value, defaultValue, onValueChange', 'React string selection state', 'unselected', 'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
-    ),
-    apiRow(
-      'disabled, treeData[].disabled', 'boolean (React)', 'false', 'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
+      'disabled, treeData[].disabled',
+      'boolean (React)',
+      'false',
+      'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
     )
   ],
   Mentions: [
-    apiRow(
-      'options', 'Array<string | { label, value }>', '[]', 'Defines the mention suggestions.'
-    ),
-    apiRow(
-      'trigger', 'string', '"@"', 'Sets the character that opens suggestions.'
-    ),
-    apiRow(
-      'name, placeholder', 'string', '-', 'Sets the native textarea field name and hint.'
-    ),
+    apiRow('options', 'Array<string | { label, value }>', '[]', 'Defines the mention suggestions.'),
+    apiRow('trigger', 'string', '"@"', 'Sets the character that opens suggestions.'),
+    apiRow('name, placeholder', 'string', '-', 'Sets the native textarea field name and hint.'),
     apiRow('label', 'string', '"Mentions"', 'Provides the textarea accessible name.')
   ],
   QRCode: [
-    apiRow(
-      'value', 'string', 'required unless src is provided', 'Generates a QR code from the supplied value.'
-    ),
-    apiRow(
-      'src', 'string', '-', 'Uses an existing QR image instead of generating one.'
-    ),
+    apiRow('value', 'string', 'required unless src is provided', 'Generates a QR code from the supplied value.'),
+    apiRow('src', 'string', '-', 'Uses an existing QR image instead of generating one.'),
     apiRow('size', 'number', '160', 'Sets the rendered square dimensions.')
   ],
   Watermark: [
-    apiRow(
-      'content, text', 'string', '"Lumen"', 'Sets the repeated watermark text.'
-    ),
+    apiRow('content, text', 'string', '"Lumen"', 'Sets the repeated watermark text.'),
     apiRow('gap', 'number', '96', 'Sets spacing between watermark marks.'),
-    apiRow(
-      'rotate', 'number', '-22', 'Sets the watermark rotation in degrees.'
-    )
+    apiRow('rotate', 'number', '-22', 'Sets the watermark rotation in degrees.')
   ],
   Affix: [
+    apiRow('position', '"top" | "bottom"', '"top"', 'Selects the viewport edge used for sticky positioning.'),
     apiRow(
-      'position', '"top" | "bottom"', '"top"', 'Selects the viewport edge used for sticky positioning.'
-    ),
-    apiRow(
-      'offset, offsetTop, offsetBottom', 'number', '0', 'Sets the sticky inset in pixels; edge-specific values override offset.'
+      'offset, offsetTop, offsetBottom',
+      'number',
+      '0',
+      'Sets the sticky inset in pixels; edge-specific values override offset.'
     )
   ],
   CheckboxGroup: [
+    apiRow('legend', 'string', '-', 'Adds the visible fieldset legend for the related checkbox choices.'),
     apiRow(
-      'legend', 'string', '-', 'Adds the visible fieldset legend for the related checkbox choices.'
+      'orientation',
+      '"horizontal" | "vertical"',
+      '"vertical"',
+      'Controls the visual arrangement without changing fieldset semantics.'
     ),
-    apiRow(
-      'orientation', '"horizontal" | "vertical"', '"vertical"', 'Controls the visual arrangement without changing fieldset semantics.'
-    ),
-    apiRow(
-      'invalid', 'boolean', 'false', 'Marks the group invalid for validation feedback.'
-    )
+    apiRow('invalid', 'boolean', 'false', 'Marks the group invalid for validation feedback.')
   ],
   Container: [
+    apiRow('as', '"article" | "div" | "main" | "section"', '"div"', 'Changes the semantic root.'),
     apiRow(
-      'as', '"article" | "div" | "main" | "section"', '"div"', 'Changes the semantic root.'
-    ),
-    apiRow(
-      'size', '"sm" | "md" | "lg" | "full"', '"lg"', 'Controls the maximum inline size. Fluid side gutters grow from group to section spacing; full remains edge-to-edge.'
+      'size',
+      '"sm" | "md" | "lg" | "full"',
+      '"lg"',
+      'Controls the maximum inline size. Fluid side gutters grow from group to section spacing; full remains edge-to-edge.'
     )
   ],
   ErrorSummary: [
-    apiRow(
-      'errors', 'LumenFormErrorInput', '-', 'Normalizes form and field errors into a linked summary.'
-    ),
-    apiRow(
-      'heading', 'string', '"There is a problem"', 'Sets the summary heading.'
-    ),
-    apiRow(
-      'id', 'string', '"ui-error-summary"', 'Sets the focus target and heading relationship.'
-    )
+    apiRow('errors', 'LumenFormErrorInput', '-', 'Normalizes form and field errors into a linked summary.'),
+    apiRow('heading', 'string', '"There is a problem"', 'Sets the summary heading.'),
+    apiRow('id', 'string', '"ui-error-summary"', 'Sets the focus target and heading relationship.')
   ],
   FieldError: [
-    apiRow(
-      'message', 'string', '-', 'Shows the error text and reveals the live field error region.'
-    ),
-    apiRow(
-      'children', 'phrasing content', '-', 'Overrides the message prop with authored content.'
-    )
+    apiRow('message', 'string', '-', 'Shows the error text and reveals the live field error region.'),
+    apiRow('children', 'phrasing content', '-', 'Overrides the message prop with authored content.')
   ],
   Form: [
-    apiRow(
-      'enhance', 'boolean', 'true', 'Enables Lumen constraint-validation enhancement.'
-    ),
-    apiRow(
-      'status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.'
-    )
+    apiRow('enhance', 'boolean', 'true', 'Enables Lumen constraint-validation enhancement.'),
+    apiRow('status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.')
   ],
   Grid: [
+    apiRow('as', '"div" | "ol" | "section" | "ul"', '"div"', 'Changes the semantic root.'),
+    apiRow('columns', '1 | 2 | 3 | 4 | 6 | 12 | "auto"', '"auto"', 'Controls the preferred column count.'),
     apiRow(
-      'as', '"div" | "ol" | "section" | "ul"', '"div"', 'Changes the semantic root.'
+      'gap',
+      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
+      '"group"',
+      'Controls spacing between items.'
     ),
-    apiRow(
-      'columns', '1 | 2 | 3 | 4 | 6 | 12 | "auto"', '"auto"', 'Controls the preferred column count.'
-    ),
-    apiRow(
-      'gap', '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"', '"group"', 'Controls spacing between items.'
-    ),
-    apiRow(
-      'minItemWidth', 'CSS length', '-', 'Sets the responsive minimum item width in auto mode.'
-    )
+    apiRow('minItemWidth', 'CSS length', '-', 'Sets the responsive minimum item width in auto mode.')
   ],
   ListBox: [
-    apiRow('empty-message, data-selection-follows-focus', 'string, boolean string', '"No options available", "false"', 'Sets the Elements empty-state text and optionally commits selection as keyboard focus moves.', ['elements']),
-    apiRow('aria-label, required', 'string, boolean', '-', 'Names the Elements visible list and marks its generated select required. For other label or feedback associations, author a native select child and put required and ARIA attributes on that select.', ['elements']),
     apiRow(
-      'label, aria-label, aria-labelledby', 'string', '-', 'Names the single accessible visible list. External labels targeting or wrapping the native select also name it; explicit ARIA names take precedence.', ['astro', 'react']
+      'empty-message, data-selection-follows-focus',
+      'string, boolean string',
+      '"No options available", "false"',
+      'Sets the Elements empty-state text and optionally commits selection as keyboard focus moves.',
+      ['elements']
     ),
     apiRow(
-      'required, aria-invalid, aria-describedby, aria-errormessage', 'native select attributes', '-', 'Forwarded to the visible list. Required single selection stays invalid until a choice is made; native validation focuses the list. Consumer aria-invalid wins.', ['astro', 'react']
+      'aria-label, required',
+      'string, boolean',
+      '-',
+      'Names the Elements visible list and marks its generated select required. For other label or feedback associations, author a native select child and put required and ARIA attributes on that select.',
+      ['elements']
     ),
     apiRow(
-      'onFocus, onBlur', 'React select focus event handlers', '-', 'Fire once when focus enters or leaves the visible list, with the native HTMLSelectElement event target and form name.', ['react']
+      'label, aria-label, aria-labelledby',
+      'string',
+      '-',
+      'Names the single accessible visible list. External labels targeting or wrapping the native select also name it; explicit ARIA names take precedence.',
+      ['astro', 'react']
     ),
     apiRow(
-      'options', 'Array<string | { label, value, disabled?, section? }>', '[]', 'Defines options and optional accessible sections.', ['astro', 'react']
+      'required, aria-invalid, aria-describedby, aria-errormessage',
+      'native select attributes',
+      '-',
+      'Forwarded to the visible list. Required single selection stays invalid until a choice is made; native validation focuses the list. Consumer aria-invalid wins.',
+      ['astro', 'react']
     ),
     apiRow(
-      'value', 'string | string[]', '-', 'Controls the selected value or values.', ['astro', 'react']
+      'onFocus, onBlur',
+      'React select focus event handlers',
+      '-',
+      'Fire once when focus enters or leaves the visible list, with the native HTMLSelectElement event target and form name.',
+      ['react']
     ),
     apiRow(
-      'multiple', 'boolean', 'false', 'Allows more than one selected value while preserving native form submission.'
+      'options',
+      'Array<string | { label, value, disabled?, section? }>',
+      '[]',
+      'Defines options and optional accessible sections.',
+      ['astro', 'react']
     ),
+    apiRow('value', 'string | string[]', '-', 'Controls the selected value or values.', ['astro', 'react']),
     apiRow(
-      'loading', 'boolean', 'false', 'Marks the collection busy and disables selection while options load.'
+      'multiple',
+      'boolean',
+      'false',
+      'Allows more than one selected value while preserving native form submission.'
     ),
+    apiRow('loading', 'boolean', 'false', 'Marks the collection busy and disables selection while options load.'),
+    apiRow('emptyMessage', 'string', '"No options available"', 'Labels the empty collection state.', [
+      'astro',
+      'react'
+    ]),
     apiRow(
-      'emptyMessage', 'string', '"No options available"', 'Labels the empty collection state.', ['astro', 'react']
-    ),
-    apiRow(
-      'selectionFollowsFocus', 'boolean', 'false', 'Selects each enabled option as keyboard focus moves instead of waiting for Space or Enter.', ['astro', 'react']
+      'selectionFollowsFocus',
+      'boolean',
+      'false',
+      'Selects each enabled option as keyboard focus moves instead of waiting for Space or Enter.',
+      ['astro', 'react']
     )
   ],
   SecretValue: [
     apiRow('label', 'string', '-', 'Names the value group, the reveal toggle, and the copy action.'),
     apiRow(
-      'mask, maskLength', 'string, number', '-, 8', 'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
+      'mask, maskLength',
+      'string, number',
+      '-, 8',
+      'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
     ),
     apiRow(
-      'labels', 'Partial<LumenSecretValueLabels>', 'English defaults', 'Localizes show, hide, hidden, loading, error, retry, copy, copied, and copyError text. Elements uses show-label, hide-label, and the matching *-label attributes.'
+      'labels',
+      'Partial<LumenSecretValueLabels>',
+      'English defaults',
+      'Localizes show, hide, hidden, loading, error, retry, copy, copied, and copyError text. Elements uses show-label, hide-label, and the matching *-label attributes.'
     ),
     apiRow(
-      'loadValue', '() => Promise<string>', '-', 'Loads the value on reveal, with a busy state and a retryable alert on failure.', ['react']
+      'loadValue',
+      '() => Promise<string>',
+      '-',
+      'Loads the value on reveal, with a busy state and a retryable alert on failure.',
+      ['react']
+    ),
+    apiRow('value', 'string', '-', 'React: a value already on the client. Astro: requires embedValue.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'embedValue',
+      'boolean',
+      'false',
+      'Writes value into page source inside an inert template. Use it only for values every viewer may read; otherwise answer ui:secret-value-request.',
+      ['astro']
     ),
     apiRow(
-      'value', 'string', '-', 'React: a value already on the client. Astro: requires embedValue.', ['astro', 'react']
+      'cacheOnHide',
+      'boolean',
+      'false',
+      'Keeps a loaded value in memory after hiding so the next reveal skips the request. By default the value is discarded on hide.'
     ),
     apiRow(
-      'embedValue', 'boolean', 'false', 'Writes value into page source inside an inert template. Use it only for values every viewer may read; otherwise answer ui:secret-value-request.', ['astro']
+      'autoHideAfter',
+      'number',
+      '-',
+      'Hides a revealed value after the given milliseconds and announces that it was hidden. Elements uses auto-hide-after.'
     ),
-    apiRow(
-      'cacheOnHide', 'boolean', 'false', 'Keeps a loaded value in memory after hiding so the next reveal skips the request. By default the value is discarded on hide.'
-    ),
-    apiRow(
-      'autoHideAfter', 'number', '-', 'Hides a revealed value after the given milliseconds and announces that it was hidden. Elements uses auto-hide-after.'
-    ),
-    apiRow(
-      'copy', 'boolean', 'true', 'Shows a CopyButton after reveal. It copies the value, never the mask.'
-    )
+    apiRow('copy', 'boolean', 'true', 'Shows a CopyButton after reveal. It copies the value, never the mask.')
   ],
   PasswordField: [
     apiRow('label', 'string', '"Password"', 'Labels the password input.'),
-    apiRow(
-      'hint, error', 'string', '-', 'Adds described hint or error content.'
-    ),
-    apiRow(
-      'showLabel, hideLabel', 'string', '"Show password", "Hide password"', 'Names the visibility toggle states.'
-    )
+    apiRow('hint, error', 'string', '-', 'Adds described hint or error content.'),
+    apiRow('showLabel, hideLabel', 'string', '"Show password", "Hide password"', 'Names the visibility toggle states.')
   ],
   Stack: [
+    apiRow('as', '"article" | "div" | "fieldset" | "nav" | "section"', '"div"', 'Changes the semantic root.'),
+    apiRow('direction', '"horizontal" | "vertical"', '"vertical"', 'Controls the primary layout axis.'),
     apiRow(
-      'as', '"article" | "div" | "fieldset" | "nav" | "section"', '"div"', 'Changes the semantic root.'
+      'gap',
+      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
+      '"group"',
+      'Controls spacing between children.'
     ),
     apiRow(
-      'direction', '"horizontal" | "vertical"', '"vertical"', 'Controls the primary layout axis.'
-    ),
-    apiRow(
-      'gap', '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"', '"group"', 'Controls spacing between children.'
-    ),
-    apiRow(
-      'align, justify, wrap', 'layout props', 'stretch, start, false', 'Controls cross-axis alignment, distribution, and wrapping.'
+      'align, justify, wrap',
+      'layout props',
+      'stretch, start, false',
+      'Controls cross-axis alignment, distribution, and wrapping.'
     )
   ],
   ChangeSummary: [
-    apiRow('items', 'readonly LumenChangeSummaryItem[]', '[]', 'Explicit IDs, labels, before/after display values, and application-owned changed state.'),
+    apiRow(
+      'items',
+      'readonly LumenChangeSummaryItem[]',
+      '[]',
+      'Explicit IDs, labels, before/after display values, and application-owned changed state.'
+    ),
     apiRow('label, summary', 'string', 'Changes, optional', 'Names the comparison and supplies localized count text.'),
-    apiRow('beforeLabel, afterLabel, changedLabel, unchangedLabel', 'string', 'English labels', 'Localizes the visible comparison labels.')
+    apiRow(
+      'beforeLabel, afterLabel, changedLabel, unchangedLabel',
+      'string',
+      'English labels',
+      'Localizes the visible comparison labels.'
+    )
   ],
   FilterBar: [
-    apiRow('label, resultLabel', 'string', 'Filters, optional', 'Names filters and announces a complete localized result count.'),
+    apiRow(
+      'label, resultLabel',
+      'string',
+      'Filters, optional',
+      'Names filters and announces a complete localized result count.'
+    ),
     apiRow('pending, open', 'boolean', 'false, true', 'Marks pending results and controls the native disclosure.'),
-    apiRow('default slot, active slot, actions slot', 'content', 'optional', 'Composes public search/select controls, removable filters, and reset actions. The application owns requests and persistence.')
+    apiRow(
+      'default slot, active slot, actions slot',
+      'content',
+      'optional',
+      'Composes public search/select controls, removable filters, and reset actions. The application owns requests and persistence.'
+    )
   ],
   ChartMotion: [
-    apiRow('duration', '\'fast\' | \'standard\' | \'slow\'', 'standard', 'Shared timing for decorative SVG updates. Accessible data updates immediately.')
+    apiRow(
+      'duration',
+      "'fast' | 'standard' | 'slow'",
+      'standard',
+      'Shared timing for decorative SVG updates. Accessible data updates immediately.'
+    )
   ],
   MotionGroup: [
-    apiRow('duration', '"fast" | "standard" | "slow"', '"standard"', 'Uses the shared duration and easing tokens for keyed layout updates.'),
-    apiRow('enterExit', 'boolean', 'true', 'Adds finite entrance and exit fades. Elements uses enter-exit="false" to disable them.'),
-    apiRow('stagger', 'number (ms, up to 1000)', '0', 'Lets entering items rise one after another in document order; items already showing never replay an entrance. 0 enters them together. Focusing or pressing a waiting item shows it at once.'),
-    apiRow('maxDelay', 'number (ms, up to 2000)', 'eight staggers', 'Caps how long any entering item waits, so a long list enters together after that point instead of trailing. Elements uses max-delay.'),
-    apiRow('data-ui-motion-key', 'unique string on each direct child', 'required for animated items', 'Preserves identity while applications add, remove, or reorder direct children. Duplicate identities skip ambiguous animation.'),
-    apiRow('UIPrimitives / reduced motion', 'Astro runtime / system preference', '-', 'Astro loads the controller only when the group exists. React and Elements own their lifecycle. Reduced motion keeps immediate DOM changes.')
+    apiRow(
+      'duration',
+      '"fast" | "standard" | "slow"',
+      '"standard"',
+      'Uses the shared duration and easing tokens for keyed layout updates.'
+    ),
+    apiRow(
+      'enterExit',
+      'boolean',
+      'true',
+      'Adds finite entrance and exit fades. Elements uses enter-exit="false" to disable them.'
+    ),
+    apiRow(
+      'stagger',
+      'number (ms, up to 1000)',
+      '0',
+      'Lets entering items rise one after another in document order; items already showing never replay an entrance. 0 enters them together. Focusing or pressing a waiting item shows it at once.'
+    ),
+    apiRow(
+      'maxDelay',
+      'number (ms, up to 2000)',
+      'eight staggers',
+      'Caps how long any entering item waits, so a long list enters together after that point instead of trailing. Elements uses max-delay.'
+    ),
+    apiRow(
+      'data-ui-motion-key',
+      'unique string on each direct child',
+      'required for animated items',
+      'Preserves identity while applications add, remove, or reorder direct children. Duplicate identities skip ambiguous animation.'
+    ),
+    apiRow(
+      'UIPrimitives / reduced motion',
+      'Astro runtime / system preference',
+      '-',
+      'Astro loads the controller only when the group exists. React and Elements own their lifecycle. Reduced motion keeps immediate DOM changes.'
+    )
   ],
   VisualEffect: [
-    apiRow('variant', '"mesh" | "aurora" | "spotlight" | "grain" | "border" | "draw" | "depth"', '"mesh"', 'Selects a token-based decorative treatment behind ordinary readable content.'),
+    apiRow(
+      'variant',
+      '"mesh" | "aurora" | "spotlight" | "grain" | "border" | "draw" | "depth"',
+      '"mesh"',
+      'Selects a token-based decorative treatment behind ordinary readable content.'
+    ),
     apiRow('intensity', 'number (0–1)', '0.5', 'Bounds effect strength; nonfinite values use the default.'),
-    apiRow('animated', 'boolean', 'false', 'Opts into aurora movement, SVG path drawing, or scroll-linked depth. System and local reduced motion disable animation.'),
-    apiRow('draw children', 'SVG paths with pathLength="1"', '-', 'Normalizes drawing lengths without measuring or rewriting application-owned SVG paths.'),
-    apiRow('UIPrimitives', 'Astro runtime', 'spotlight only', 'Enhances pointer tracking. Other variants retain CSS or static fallbacks without a runtime.')
+    apiRow(
+      'animated',
+      'boolean',
+      'false',
+      'Opts into aurora movement, SVG path drawing, or scroll-linked depth. System and local reduced motion disable animation.'
+    ),
+    apiRow(
+      'draw children',
+      'SVG paths with pathLength="1"',
+      '-',
+      'Normalizes drawing lengths without measuring or rewriting application-owned SVG paths.'
+    ),
+    apiRow(
+      'UIPrimitives',
+      'Astro runtime',
+      'spotlight only',
+      'Enhances pointer tracking. Other variants retain CSS or static fallbacks without a runtime.'
+    )
   ],
   ApprovalCard: [
     apiRow('requestId', 'string', 'required', 'Identifies the application-owned proposal. Elements uses request-id.'),
-    apiRow('label, statusLabel', 'string', 'required', 'Names the proposal and gives localized, visible decision status.'),
-    apiRow('status', '"pending" | "approved" | "rejected"', '"pending"', 'Application-controlled decision state; completed proposals disable their actions.'),
+    apiRow(
+      'label, statusLabel',
+      'string',
+      'required',
+      'Names the proposal and gives localized, visible decision status.'
+    ),
+    apiRow(
+      'status',
+      '"pending" | "approved" | "rejected"',
+      '"pending"',
+      'Application-controlled decision state; completed proposals disable their actions.'
+    ),
     apiRow('disabled', 'boolean', 'false', 'Disables both decision controls.'),
     apiRow('approveLabel, rejectLabel', 'string', 'Approve, Reject', 'Localizes action labels.'),
-    apiRow('onResponse / ui:approval-response', '{ requestId: string; response: "approve" | "reject" }', '-', 'React callback or cancelable Astro/Elements runtime event. A decision event never authorizes or executes the actual operation.')
+    apiRow(
+      'onResponse / ui:approval-response',
+      '{ requestId: string; response: "approve" | "reject" }',
+      '-',
+      'React callback or cancelable Astro/Elements runtime event. A decision event never authorizes or executes the actual operation.'
+    )
   ],
   PromptComposer: [
     apiRow('label, sendLabel, stopLabel', 'string', 'Message, Send, Stop', 'Localizes the textarea and actions.'),
-    apiRow('value / defaultValue', 'string', 'empty', 'React supports controlled value and initial defaultValue. Astro value initializes the native textarea; Elements exposes a mutable value property.'),
-    apiRow('maxLength', 'positive integer', '4000', 'Bounds submission and the native textarea. Elements uses max-length. Blank or over-limit messages cannot submit.'),
-    apiRow('pending, disabled', 'boolean', 'false', 'Pending prevents another submission and reveals Stop. Disabled also prevents editing and stopping.'),
-    apiRow('submitOnEnter', 'boolean', 'false', 'Opts into Enter submission. Shift, other modifiers, composition, and canceled keys preserve normal textarea behavior.'),
-    apiRow('onPromptSubmit / ui:prompt-submit', '{ text: string }', '-', 'React callback or cancelable runtime event carrying trimmed text. Applications own transport and validation.'),
-    apiRow('onStop / ui:prompt-stop', 'callback / event', '-', 'Requests application-owned cancellation; the library does not abort a network request itself.'),
-    apiRow('action', 'native form destination', '-', 'An explicit action retains native POST submission. Without an action, UIPrimitives prevents navigation and emits the event bridge.')
+    apiRow(
+      'value / defaultValue',
+      'string',
+      'empty',
+      'React supports controlled value and initial defaultValue. Astro value initializes the native textarea; Elements exposes a mutable value property.'
+    ),
+    apiRow(
+      'maxLength',
+      'positive integer',
+      '4000',
+      'Bounds submission and the native textarea. Elements uses max-length. Blank or over-limit messages cannot submit.'
+    ),
+    apiRow(
+      'pending, disabled',
+      'boolean',
+      'false',
+      'Pending prevents another submission and reveals Stop. Disabled also prevents editing and stopping.'
+    ),
+    apiRow(
+      'submitOnEnter',
+      'boolean',
+      'false',
+      'Opts into Enter submission. Shift, other modifiers, composition, and canceled keys preserve normal textarea behavior.'
+    ),
+    apiRow(
+      'onPromptSubmit / ui:prompt-submit',
+      '{ text: string }',
+      '-',
+      'React callback or cancelable runtime event carrying trimmed text. Applications own transport and validation.'
+    ),
+    apiRow(
+      'onStop / ui:prompt-stop',
+      'callback / event',
+      '-',
+      'Requests application-owned cancellation; the library does not abort a network request itself.'
+    ),
+    apiRow(
+      'action',
+      'native form destination',
+      '-',
+      'An explicit action retains native POST submission. Without an action, UIPrimitives prevents navigation and emits the event bridge.'
+    )
   ],
   Marquee: [
-    apiRow('items', 'string[]', '-', 'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; without items or children nothing renders. Elements reads a JSON string array from items or the items property.'),
-    apiRow('children / default slot', '<li> elements', '-', 'Used when items is empty. Rendered once in a visible list and again in an aria-hidden, inert loop clone with id attributes removed. Elements reads its direct children at the first render and wraps non-<li> children in a list item. separator and outline apply to items only.'),
-    apiRow('separator', 'string', '"•"', 'Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.'),
-    apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.'),
-    apiRow('duration', 'number (seconds)', '-', 'Seconds per complete loop, clamped to 2-600. Overrides speed by setting --ui-marquee-duration inline; invalid values keep the speed preset.'),
-    apiRow('direction', '"start" | "end" | "up" | "down"', '"start"', 'Drifts toward the inline start or end; RTL documents reverse the physical direction automatically. up and down loop vertically inside --ui-marquee-block-size (16rem).'),
-    apiRow('gap', '"sm" | "md" | "lg" | "xl"', 'responsive clamp', 'Sets the space between items from the shared spacing scale. Omit it to keep the responsive default.'),
-    apiRow('fade', 'boolean', 'false', 'Masks both travel edges while motion is allowed. Width follows --ui-marquee-fade-size (3rem).'),
-    apiRow('pauseControl', 'boolean', 'true', 'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'),
-    apiRow('pauseLabel', 'string', '"Pause animation"', 'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'),
-    apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Focus inside the loop always pauses it. Elements uses pause-on-hover="false" to disable.'),
-    apiRow('velocity', '"none" | "boost" | "follow"', '"none"', 'Boost speeds the loop up with window scroll speed (one extra speed per 220 px/s, up to seven times) and eases it back; follow also reverses it while the page scrolls up. Inner scroll containers do not drive it. In Astro it requires <UIPrimitives />, which loads a small controller only for these bands. A paused loop stays paused and reduced motion stays still.'),
-    apiRow('outline', '"none" | "alternate"', '"none"', 'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'),
-    apiRow('decorative', 'boolean', 'true for items, false for children', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group. With children, true hides the whole track with aria-hidden and inert.'),
-    apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false. Required with children, which are not decorative by default.')
+    apiRow(
+      'items',
+      'string[]',
+      '-',
+      'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; without items or children nothing renders. Elements reads a JSON string array from items or the items property.'
+    ),
+    apiRow(
+      'children / default slot',
+      '<li> elements',
+      '-',
+      'Used when items is empty. Rendered once in a visible list and again in an aria-hidden, inert loop clone with id attributes removed. Elements reads its direct children at the first render and wraps non-<li> children in a list item. separator and outline apply to items only.'
+    ),
+    apiRow(
+      'separator',
+      'string',
+      '"•"',
+      'Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.'
+    ),
+    apiRow(
+      'speed',
+      '"slow" | "normal" | "fast"',
+      '"normal"',
+      'Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.'
+    ),
+    apiRow(
+      'duration',
+      'number (seconds)',
+      '-',
+      'Seconds per complete loop, clamped to 2-600. Overrides speed by setting --ui-marquee-duration inline; invalid values keep the speed preset.'
+    ),
+    apiRow(
+      'direction',
+      '"start" | "end" | "up" | "down"',
+      '"start"',
+      'Drifts toward the inline start or end; RTL documents reverse the physical direction automatically. up and down loop vertically inside --ui-marquee-block-size (16rem).'
+    ),
+    apiRow(
+      'gap',
+      '"sm" | "md" | "lg" | "xl"',
+      'responsive clamp',
+      'Sets the space between items from the shared spacing scale. Omit it to keep the responsive default.'
+    ),
+    apiRow(
+      'fade',
+      'boolean',
+      'false',
+      'Masks both travel edges while motion is allowed. Width follows --ui-marquee-fade-size (3rem).'
+    ),
+    apiRow(
+      'pauseControl',
+      'boolean',
+      'true',
+      'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'
+    ),
+    apiRow(
+      'pauseLabel',
+      'string',
+      '"Pause animation"',
+      'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'
+    ),
+    apiRow(
+      'pauseOnHover',
+      'boolean',
+      'true',
+      'Pauses the animation on hover and focus-within. Focus inside the loop always pauses it. Elements uses pause-on-hover="false" to disable.'
+    ),
+    apiRow(
+      'velocity',
+      '"none" | "boost" | "follow"',
+      '"none"',
+      'Boost speeds the loop up with window scroll speed (one extra speed per 220 px/s, up to seven times) and eases it back; follow also reverses it while the page scrolls up. Inner scroll containers do not drive it. In Astro it requires <UIPrimitives />, which loads a small controller only for these bands. A paused loop stays paused and reduced motion stays still.'
+    ),
+    apiRow(
+      'outline',
+      '"none" | "alternate"',
+      '"none"',
+      'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'
+    ),
+    apiRow(
+      'decorative',
+      'boolean',
+      'true for items, false for children',
+      'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group. With children, true hides the whole track with aria-hidden and inert.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      'none',
+      'Accessible group name used only when decorative is false. Required with children, which are not decorative by default.'
+    )
   ],
   ShareLinks: [
-    apiRow('url', 'string', 'required', 'HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.'),
-    apiRow('title, text', 'string', '-', 'Optional subject and message passed to email, X, WhatsApp, Bluesky, Reddit, and the native share sheet. Every value is URL-encoded.'),
-    apiRow('targets', '("email" | "linkedin" | "x" | "whatsapp" | "bluesky" | "reddit")[]', '["linkedin", "x", "email"]', 'Orders the platform intent links. Unknown and duplicate targets are dropped. Elements uses a space-separated targets attribute.'),
-    apiRow('labels', 'Partial<Record<target, string>>', 'English "Share on …" labels', 'Localizes visible link text. Elements uses label-<target> attributes.'),
-    apiRow('copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel', 'boolean | string', 'true, "Copy link", "Link copied", "Could not copy the link", "Copy the link manually"', 'Configures the reused CopyButton, including its manual-copy recovery field.'),
-    apiRow('nativeShare, nativeShareLabel', 'boolean | string', 'false, "Share"', 'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.'),
-    apiRow('label, newTabLabel', 'string', '"Share", "(opens in a new tab)"', 'Names the group and appends a visually hidden new-tab hint to web intent links.'),
-    apiRow('variant', '"inline" | "stacked"', '"inline"', 'Wraps actions inline or stacks them full width. Narrow containers stack automatically.'),
-    apiRow('onShareResult / ui:share-result', '"shared" | "aborted" | "failed" | "unsupported"', '-', 'Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.')
+    apiRow(
+      'url',
+      'string',
+      'required',
+      'HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.'
+    ),
+    apiRow(
+      'title, text',
+      'string',
+      '-',
+      'Optional subject and message passed to email, X, WhatsApp, Bluesky, Reddit, and the native share sheet. Every value is URL-encoded.'
+    ),
+    apiRow(
+      'targets',
+      '("email" | "linkedin" | "x" | "whatsapp" | "bluesky" | "reddit")[]',
+      '["linkedin", "x", "email"]',
+      'Orders the platform intent links. Unknown and duplicate targets are dropped. Elements uses a space-separated targets attribute.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<Record<target, string>>',
+      'English "Share on …" labels',
+      'Localizes visible link text. Elements uses label-<target> attributes.'
+    ),
+    apiRow(
+      'copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel',
+      'boolean | string',
+      'true, "Copy link", "Link copied", "Could not copy the link", "Copy the link manually"',
+      'Configures the reused CopyButton, including its manual-copy recovery field.'
+    ),
+    apiRow(
+      'nativeShare, nativeShareLabel',
+      'boolean | string',
+      'false, "Share"',
+      'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.'
+    ),
+    apiRow(
+      'label, newTabLabel',
+      'string',
+      '"Share", "(opens in a new tab)"',
+      'Names the group and appends a visually hidden new-tab hint to web intent links.'
+    ),
+    apiRow(
+      'variant',
+      '"inline" | "stacked"',
+      '"inline"',
+      'Wraps actions inline or stacks them full width. Narrow containers stack automatically.'
+    ),
+    apiRow(
+      'onShareResult / ui:share-result',
+      '"shared" | "aborted" | "failed" | "unsupported"',
+      '-',
+      'Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.'
+    )
   ],
   Testimonial: [
     apiRow('author', 'string', 'required', 'Names the quoted person in the figure caption.'),
-    apiRow('authorRole, context', 'string', '-', 'Job title and relationship or company. Elements uses author-role. An ARIA role passes through to the figure.'),
-    apiRow('children / quote', 'slot / ReactNode / Elements light DOM or quote attribute', '-', 'The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.'),
-    apiRow('cite', 'HTTP(S) URL or local absolute path', '-', 'Source URL on the blockquote. Unsafe destinations are dropped.'),
-    apiRow('lang', 'BCP 47 language tag', 'inherited', 'Marks the quote language on the blockquote. Elements uses quote-lang.'),
-    apiRow('avatarSrc, initials', 'string', '-', 'Decorative Avatar with empty alt, hidden from assistive technology because the caption names the person.'),
+    apiRow(
+      'authorRole, context',
+      'string',
+      '-',
+      'Job title and relationship or company. Elements uses author-role. An ARIA role passes through to the figure.'
+    ),
+    apiRow(
+      'children / quote',
+      'slot / ReactNode / Elements light DOM or quote attribute',
+      '-',
+      'The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.'
+    ),
+    apiRow(
+      'cite',
+      'HTTP(S) URL or local absolute path',
+      '-',
+      'Source URL on the blockquote. Unsafe destinations are dropped.'
+    ),
+    apiRow(
+      'lang',
+      'BCP 47 language tag',
+      'inherited',
+      'Marks the quote language on the blockquote. Elements uses quote-lang.'
+    ),
+    apiRow(
+      'avatarSrc, initials',
+      'string',
+      '-',
+      'Decorative Avatar with empty alt, hidden from assistive technology because the caption names the person.'
+    ),
     apiRow('featured', 'boolean', 'false', 'Larger editorial type and a muted surface for a lead testimonial.')
   ],
   TestimonialGroup: [
-    apiRow('layout', '"spotlight" | "grid"', '"spotlight"', 'Spotlight features the first testimonial beside a stacked column; grid gives equal weight. Both collapse to one column at narrow widths.'),
-    apiRow('items', 'TestimonialItem[]', '-', 'Renders Testimonial children from data and sets exact --ui-testimonial-count and --ui-testimonial-rows values. Without items, slotted children use a CSS row fallback for up to seven items.'),
-    apiRow('label', 'string', '-', 'Names the group as a region landmark. Without a label the group stays a plain container.')
+    apiRow(
+      'layout',
+      '"spotlight" | "grid"',
+      '"spotlight"',
+      'Spotlight features the first testimonial beside a stacked column; grid gives equal weight. Both collapse to one column at narrow widths.'
+    ),
+    apiRow(
+      'items',
+      'TestimonialItem[]',
+      '-',
+      'Renders Testimonial children from data and sets exact --ui-testimonial-count and --ui-testimonial-rows values. Without items, slotted children use a CSS row fallback for up to seven items.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Names the group as a region landmark. Without a label the group stays a plain container.'
+    )
   ],
   TextRoll: [
-    apiRow('text', 'string', 'required', 'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'),
-    apiRow('mode', '"line" | "chars"', '"line"', 'Line rolls the whole label on one line; chars rolls each grapheme with a stagger. Chars falls back to line for labels over 160 glyphs. Use short labels: while motion is active a label wider than its control is clipped rather than wrapped.'),
+    apiRow(
+      'text',
+      'string',
+      'required',
+      'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'
+    ),
+    apiRow(
+      'mode',
+      '"line" | "chars"',
+      '"line"',
+      'Line rolls the whole label on one line; chars rolls each grapheme with a stagger. Chars falls back to line for labels over 160 glyphs. Use short labels: while motion is active a label wider than its control is clipped rather than wrapped.'
+    ),
     apiRow('stagger', 'number (ms)', '18', 'Delay between glyphs in chars mode, clamped to 0–60.'),
-    apiRow('trigger', 'nearest a, button, or [data-ui-text-roll-trigger]', '-', 'Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.')
+    apiRow(
+      'trigger',
+      'nearest a, button, or [data-ui-text-roll-trigger]',
+      '-',
+      'Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.'
+    )
   ],
   Parallax: [
-    apiRow('as', '"div" | "figure" | "section"', '"div"', 'Sets the semantic root. The React root is a div and the Elements root is the element itself.', ['astro']),
-    apiRow('from', 'number (% of each child\'s height)', '-6', 'Starting vertical offset of every direct child as the root enters the viewport, clamped to -50–50. Non-finite values use the default.'),
-    apiRow('to', 'number (% of each child\'s height)', '6', 'Ending vertical offset as the root leaves the viewport, clamped to -50–50. A column that drifts up past copy uses from={0} to={-20}. Keep unclipped drift modest: a moving child paints above its neighbors and can cover their links.'),
-    apiRow('zoom', 'number', '1', 'Constant scale of every direct child, clamped to 1–1.5, so a clipped image keeps covering its frame while it moves. Cover the travel with at least 1 + 2 × the largest offset (for example zoom={1.08} for ±3), so clipped offsets beyond ±25 cannot stay covered. Without clip, zoom can widen the page; pair it with clip.'),
-    apiRow('clip', 'boolean', 'false', 'Clips the moving children to the root\'s box for framed images. Elements use the boolean clip attribute.'),
-    apiRow('children', 'block or replaced direct children', 'required', 'Every direct child moves with the individual translate and scale properties, so the observed root never moves. Inline boxes and display: contents wrappers do not move, so use block content or media such as img and svg, and give a picture display: block. A figcaption or a nested Parallax root stays put. Lumen owns translate, scale and animation on direct children; wrap a child that already sets them or runs its own animation, such as a ScrollReveal. Parallax follows its nearest scroll container, so an overflow: hidden ancestor stops it.'),
-    apiRow('scroll-driven animation / reduced motion', 'view-timeline on the root, range cover', '-', 'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Content order, reading order and focus never change.'),
-    apiRow('CSS variables', '--ui-parallax-from / --ui-parallax-to / --ui-parallax-zoom', 'set from props', 'Written on the root from the clamped props. Prefer the props; .ui-parallax and .ui-parallax--clip are the documented class hooks.')
+    apiRow(
+      'as',
+      '"div" | "figure" | "section"',
+      '"div"',
+      'Sets the semantic root. The React root is a div and the Elements root is the element itself.',
+      ['astro']
+    ),
+    apiRow(
+      'from',
+      "number (% of each child's height)",
+      '-6',
+      'Starting vertical offset of every direct child as the root enters the viewport, clamped to -50–50. Non-finite values use the default.'
+    ),
+    apiRow(
+      'to',
+      "number (% of each child's height)",
+      '6',
+      'Ending vertical offset as the root leaves the viewport, clamped to -50–50. A column that drifts up past copy uses from={0} to={-20}. Keep unclipped drift modest: a moving child paints above its neighbors and can cover their links.'
+    ),
+    apiRow(
+      'zoom',
+      'number',
+      '1',
+      'Constant scale of every direct child, clamped to 1–1.5, so a clipped image keeps covering its frame while it moves. Cover the travel with at least 1 + 2 × the largest offset (for example zoom={1.08} for ±3), so clipped offsets beyond ±25 cannot stay covered. Without clip, zoom can widen the page; pair it with clip.'
+    ),
+    apiRow(
+      'clip',
+      'boolean',
+      'false',
+      "Clips the moving children to the root's box for framed images. Elements use the boolean clip attribute."
+    ),
+    apiRow(
+      'children',
+      'block or replaced direct children',
+      'required',
+      'Every direct child moves with the individual translate and scale properties, so the observed root never moves. Inline boxes and display: contents wrappers do not move, so use block content or media such as img and svg, and give a picture display: block. A figcaption or a nested Parallax root stays put. Lumen owns translate, scale and animation on direct children; wrap a child that already sets them or runs its own animation, such as a ScrollReveal. Parallax follows its nearest scroll container, so an overflow: hidden ancestor stops it.'
+    ),
+    apiRow(
+      'scroll-driven animation / reduced motion',
+      'view-timeline on the root, range cover',
+      '-',
+      'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Content order, reading order and focus never change.'
+    ),
+    apiRow(
+      'CSS variables',
+      '--ui-parallax-from / --ui-parallax-to / --ui-parallax-zoom',
+      'set from props',
+      'Written on the root from the clamped props. Prefer the props; .ui-parallax and .ui-parallax--clip are the documented class hooks.'
+    )
   ],
   ViewProgress: [
-    apiRow('as', '"div" | "section" | "article"', '"div"', 'Sets the semantic root. The React root is a div and the Elements root is the element itself.', ['astro']),
-    apiRow('range', '"cover" | "contain" | "entry" | "exit"', '"cover"', 'Selects the part of the root\'s pass through the viewport that maps to 0–1. Unknown values use cover. Adds the matching .ui-view-progress--{range} class.'),
-    apiRow('CSS variables', '--ui-view-progress: registered <number>, 0–1, not inherited', '1', 'Runs from 0 to 1 on the root itself while it crosses the viewport, with no JavaScript. Style the root through class with calc(), for example calc((1 - var(--ui-view-progress)) * 4rem). Because it is not inherited, only the root restyles; a descendant opts in with --ui-view-progress: inherit.'),
-    apiRow('static state / reduced motion', 'system preference or data-ui-motion="reduce"', '1', 'Rests at 1 where scroll-driven animations are unsupported and under reduced motion. Design the 1 state as the intended static appearance and keep text readable at every value.'),
-    apiRow('CSS hooks', '.ui-view-progress / .ui-view-progress--cover | --contain | --entry | --exit', '-', 'Class hooks on the root. Target the root through your own class rather than these hooks when styling a scrubbed frame.')
+    apiRow(
+      'as',
+      '"div" | "section" | "article"',
+      '"div"',
+      'Sets the semantic root. The React root is a div and the Elements root is the element itself.',
+      ['astro']
+    ),
+    apiRow(
+      'range',
+      '"cover" | "contain" | "entry" | "exit"',
+      '"cover"',
+      "Selects the part of the root's pass through the viewport that maps to 0–1. Unknown values use cover. Adds the matching .ui-view-progress--{range} class."
+    ),
+    apiRow(
+      'CSS variables',
+      '--ui-view-progress: registered <number>, 0–1, not inherited',
+      '1',
+      'Runs from 0 to 1 on the root itself while it crosses the viewport, with no JavaScript. Style the root through class with calc(), for example calc((1 - var(--ui-view-progress)) * 4rem). Because it is not inherited, only the root restyles; a descendant opts in with --ui-view-progress: inherit.'
+    ),
+    apiRow(
+      'static state / reduced motion',
+      'system preference or data-ui-motion="reduce"',
+      '1',
+      'Rests at 1 where scroll-driven animations are unsupported and under reduced motion. Design the 1 state as the intended static appearance and keep text readable at every value.'
+    ),
+    apiRow(
+      'CSS hooks',
+      '.ui-view-progress / .ui-view-progress--cover | --contain | --entry | --exit',
+      '-',
+      'Class hooks on the root. Target the root through your own class rather than these hooks when styling a scrubbed frame.'
+    )
   ],
   SourceCitation: [
-    apiRow('href, label', 'string', 'required', 'Provides a meaningful source link. Unsafe destinations render a text label without a link.'),
-    apiRow('destination policy', 'HTTP(S) URL or local absolute path', '-', 'Rejects executable schemes, credentials, protocol-relative paths, control characters, and backslashes.'),
+    apiRow(
+      'href, label',
+      'string',
+      'required',
+      'Provides a meaningful source link. Unsafe destinations render a text label without a link.'
+    ),
+    apiRow(
+      'destination policy',
+      'HTTP(S) URL or local absolute path',
+      '-',
+      'Rejects executable schemes, credentials, protocol-relative paths, control characters, and backslashes.'
+    ),
     apiRow('target', 'native anchor target', 'same context', 'External new-tab links carry noopener noreferrer.')
   ],
   StreamMessage: [
     apiRow('label', 'string', 'Assistant', 'Names the message article.'),
-    apiRow('status', '"idle" | "streaming" | "complete" | "error" | "canceled"', '"idle"', 'Marks the content busy during streaming without announcing every token.'),
+    apiRow(
+      'status',
+      '"idle" | "streaming" | "complete" | "error" | "canceled"',
+      '"idle"',
+      'Marks the content busy during streaming without announcing every token.'
+    ),
     apiRow('statusLabel', 'string', 'required', 'Announces a localized state change separately from streamed content.'),
-    apiRow('content / text', 'children / Elements text property', '-', 'Applications render or append safely parsed content. Elements text replaces the content with plain text; the library never parses provider HTML.'),
-    apiRow('actions, sources', 'named Astro/Elements slots or ReactNode props', '-', 'Composes retry, stop, copy, and source citation controls owned by the application.')
+    apiRow(
+      'content / text',
+      'children / Elements text property',
+      '-',
+      'Applications render or append safely parsed content. Elements text replaces the content with plain text; the library never parses provider HTML.'
+    ),
+    apiRow(
+      'actions, sources',
+      'named Astro/Elements slots or ReactNode props',
+      '-',
+      'Composes retry, stop, copy, and source citation controls owned by the application.'
+    )
   ],
   ToolActivity: [
-    apiRow('label, statusLabel', 'string', 'required', 'Names the actual application tool step and its localized status.'),
-    apiRow('status', '"queued" | "running" | "success" | "error" | "canceled"', '"queued"', 'Application-owned execution state.'),
-    apiRow('open', 'boolean', 'false', 'Controls a native keyboard-operable disclosure. Children describe observable tool results.')
+    apiRow(
+      'label, statusLabel',
+      'string',
+      'required',
+      'Names the actual application tool step and its localized status.'
+    ),
+    apiRow(
+      'status',
+      '"queued" | "running" | "success" | "error" | "canceled"',
+      '"queued"',
+      'Application-owned execution state.'
+    ),
+    apiRow(
+      'open',
+      'boolean',
+      'false',
+      'Controls a native keyboard-operable disclosure. Children describe observable tool results.'
+    )
   ],
   VisuallyHidden: [
     apiRow(
-      'focusable', 'boolean', 'false', 'Reveals the content on focus for keyboard-accessible skip or helper controls.'
+      'focusable',
+      'boolean',
+      'false',
+      'Reveals the content on focus for keyboard-accessible skip or helper controls.'
     ),
-    apiRow(
-      'children', 'phrasing content', 'required', 'Provides content for assistive technology.'
-    )
+    apiRow('children', 'phrasing content', 'required', 'Provides content for assistive technology.')
   ]
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   ReorderableList: {
     when: 'Use when people set the order of a short list, such as photos in a gallery, steps, or priorities. Every item gets a drag handle that also works by keyboard, and moveButtons adds one-step buttons for people who cannot drag.',
-    distinction: 'Use KanbanBoard to move cards between columns and VirtualList for long lists. Persist the new order yourself from onReorder or ui:reorder.'
+    distinction:
+      'Use KanbanBoard to move cards between columns and VirtualList for long lists. Persist the new order yourself from onReorder or ui:reorder.'
   },
   SelectionBar: {
     when: 'Use with a multi-select list, table, or grid to show how many items are selected and offer bulk actions such as Download or Delete.',
-    distinction: 'Use Toolbar for actions that are always available. The page owns the selection: clear it on onClear or ui:selection-clear and pass the new count. Keep the bar after the list so it never hides the last items.'
+    distinction:
+      'Use Toolbar for actions that are always available. The page owns the selection: clear it on onClear or ui:selection-clear and pass the new count. Keep the bar after the list so it never hides the last items.'
   },
   SecretValue: {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
-    distinction: 'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+    distinction:
+      'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
   },
   CalendarHeatmap: {
     when: 'Use for daily observations where calendar position reveals a pattern. Supply strict date-only identities and an inclusive date range; missing days remain unavailable.',
-    distinction: 'Use Heatmap for an arbitrary matrix or LineChart for precise elapsed-time comparison. Format date-only identities with an explicit time zone to avoid shifting a day.'
+    distinction:
+      'Use Heatmap for an arbitrary matrix or LineChart for precise elapsed-time comparison. Format date-only identities with an explicit time zone to avoid shifting a day.'
   },
   FunnelChart: {
     when: 'Use to compare nonnegative counts across ordered stages for a consistent cohort and time window. The supplied stage order is retained.',
-    distinction: 'Use BarChart for unrelated categories. The application defines conversion rates, cohort membership, and aggregation; Lumen does not infer them.'
+    distinction:
+      'Use BarChart for unrelated categories. The application defines conversion rates, cohort membership, and aggregation; Lumen does not infer them.'
   },
   BoxPlot: {
     when: 'Use to compare precomputed distributions: quartiles, a median, whisker bounds, and explicit outliers. Apply the same statistical method to every group.',
-    distinction: 'Use Histogram to show bin counts or RangeChart for low/high intervals. min and max are whisker bounds; a custom domain must also enclose outliers.'
+    distinction:
+      'Use Histogram to show bin counts or RangeChart for low/high intervals. min and max are whisker bounds; a custom domain must also enclose outliers.'
   },
   LollipopChart: {
     when: 'Use for one value per category when ranking or comparing magnitudes on a shared zero-based scale. The application owns row order; sort before passing data.',
-    distinction: 'Use DumbbellChart for paired observations and BarChart for grouped or stacked series. Keep null measurements distinct from zero, and retain the exact data disclosure.'
+    distinction:
+      'Use DumbbellChart for paired observations and BarChart for grouped or stacked series. Keep null measurements distinct from zero, and retain the exact data disclosure.'
   },
   DumbbellChart: {
     when: 'Use to compare two observations per category in the same unit. Name both endpoints with referenceLabel and valueLabel; outlined and filled dots distinguish their roles.',
-    distinction: 'Use LineChart for a sequence of observations and BulletChart for one value against a target. A missing endpoint stays unavailable and does not produce a connector.'
+    distinction:
+      'Use LineChart for a sequence of observations and BulletChart for one value against a target. A missing endpoint stays unavailable and does not produce a connector.'
   },
   BulletChart: {
     when: 'Use to compare a measured value with a target and optional labeled performance ranges. Describe the unit and period, and keep the actual value distinct from a percent-of-target score.',
-    distinction: 'Use DumbbellChart to compare pairs across categories. An explicit bullet domain must contain zero, the actual, the target, and every range end; ranges do not infer success or failure.'
+    distinction:
+      'Use DumbbellChart to compare pairs across categories. An explicit bullet domain must contain zero, the actual, the target, and every range end; ranges do not infer success or failure.'
   },
   Card: {
     when: 'Use for a distinct content surface. Card owns its inset and the gap between its visible parts; choose compact, comfortable or spacious density.',
-    distinction: 'Use Stack for unframed content groups. Use CardHeader, CardContent and CardFooter without extra external margins; nest Stack inside the body and let footer actions wrap. Card permits interactive overflow; use AspectRatio for media clipping.'
+    distinction:
+      'Use Stack for unframed content groups. Use CardHeader, CardContent and CardFooter without extra external margins; nest Stack inside the body and let footer actions wrap. Card permits interactive overflow; use AspectRatio for media clipping.'
   },
   Stack: {
     when: 'Use for a sequence of related content or controls. The parent owns sibling spacing; choose related, group or section gaps by content relationship.',
-    distinction: 'Use Grid for multiple columns and Field for label/control/feedback. Keep text rhythm inside Prose or Typography rather than adding another sibling gap.'
+    distinction:
+      'Use Grid for multiple columns and Field for label/control/feedback. Keep text rhythm inside Prose or Typography rather than adding another sibling gap.'
   },
   Grid: {
     when: 'Use for responsive peer groups in columns. Choose canonical or semantic gaps and a minimum item width based on content.',
-    distinction: 'Use Stack for one sequence. Grid owns direct-child external spacing; keep surface padding inside each Card.'
+    distinction:
+      'Use Stack for one sequence. Grid owns direct-child external spacing; keep surface padding inside each Card.'
   },
   Accordion: {
     when: 'Use for a list of related sections when people may open and compare more than one section. Use the flush variant for content-led lists, or the hairline variant with the plus icon for FAQs.',
@@ -3801,18 +6134,15 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Alert: {
     when: 'Use for a status or outcome that should remain visible near the content it affects.',
-    distinction:
-      'Use Toast for temporary feedback, Callout for editorial emphasis, or Note for supporting context.'
+    distinction: 'Use Toast for temporary feedback, Callout for editorial emphasis, or Note for supporting context.'
   },
   AlertDialog: {
     when: 'Use before an irreversible or high-impact action that requires an explicit decision.',
-    distinction:
-      'Use Dialog for ordinary focused tasks and Popconfirm for a compact confirmation beside its trigger.'
+    distinction: 'Use Dialog for ordinary focused tasks and Popconfirm for a compact confirmation beside its trigger.'
   },
   Autocomplete: {
     when: 'Use when people may type any value but benefit from browser-native suggestions.',
-    distinction:
-      'Use Combobox when the value must come from a managed option list with richer keyboard behavior.'
+    distinction: 'Use Combobox when the value must come from a managed option list with richer keyboard behavior.'
   },
   Badge: {
     when: 'Use as an inline label for status, category, plan, or other compact metadata.',
@@ -3821,33 +6151,27 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   BarChart: {
     when: 'Use to compare categories, rankings, or discrete periods from already-aggregated values.',
-    distinction:
-      'Use LineChart for continuous ordered trends and Sparkline for a compact trend attached to one metric.'
+    distinction: 'Use LineChart for continuous ordered trends and Sparkline for a compact trend attached to one metric.'
   },
   Bubble: {
     when: 'Use for the visible text container of one chat message or short comment.',
-    distinction:
-      'Use Message to compose the full row, including avatar, author, timestamp, and a Bubble.'
+    distinction: 'Use Message to compose the full row, including avatar, author, timestamp, and a Bubble.'
   },
   ButtonLink: {
     when: 'Use for navigation that needs button-level visual emphasis while preserving link behavior.',
-    distinction:
-      'Use Button for an action that changes state and Link for ordinary inline navigation.'
+    distinction: 'Use Button for an action that changes state and Link for ordinary inline navigation.'
   },
   Callout: {
     when: 'Use to pull an important explanation, caveat, or instruction out of surrounding prose.',
-    distinction:
-      'Use Alert for a system status or outcome and Note for quieter supplementary information.'
+    distinction: 'Use Alert for a system status or outcome and Note for quieter supplementary information.'
   },
   Collapsible: {
     when: 'Use for one optional region such as advanced settings, details, or filters.',
-    distinction:
-      'Use Accordion when several related disclosures need shared structure.'
+    distinction: 'Use Accordion when several related disclosures need shared structure.'
   },
   Combobox: {
     when: 'Use when people need to search and choose from a controlled list of options.',
-    distinction:
-      'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
+    distinction: 'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
   },
   ContextNavigation: {
     when: 'Use below a primary header when links change with the selected product, platform, workspace, or documentation scope.',
@@ -3856,8 +6180,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   DataTable: {
     when: 'Use for dense records that need interactive behaviors such as sorting, filtering, or selection.',
-    distinction:
-      'Use Table for static semantic rows and columns, and TreeGrid for expandable hierarchical rows.'
+    distinction: 'Use Table for static semantic rows and columns, and TreeGrid for expandable hierarchical rows.'
   },
   Dialog: {
     when: 'Use for a focused task or decision that temporarily interrupts the page.',
@@ -3866,8 +6189,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Drawer: {
     when: 'Use for temporary controls or navigation that slide in from an edge, especially on compact screens.',
-    distinction:
-      'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task.'
+    distinction: 'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task.'
   },
   ErrorState: {
     when: 'Use when a page or region cannot show its primary content and needs a visible recovery path.',
@@ -3876,12 +6198,12 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Eyebrow: {
     when: 'Use as a short contextual label immediately above a heading.',
-    distinction:
-      'It styles a paragraph and does not replace a semantic heading or act as a status Badge.'
+    distinction: 'It styles a paragraph and does not replace a semantic heading or act as a status Badge.'
   },
   FeatureGrid: {
     when: 'Use on landing and overview pages to list three to twelve product features, each with a title, a short description, and an optional icon, index, or link.',
-    distinction: 'Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers.'
+    distinction:
+      'Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers.'
   },
   Field: {
     when: 'Use to group a form control with its label, description, and validation errors. Field owns their related spacing; associate labels and descriptions with the control.',
@@ -3919,8 +6241,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Marker: {
     when: 'Use for compact operational status where a colored dot should carry the visual signal.',
-    distinction:
-      'Use Badge for a filled metadata label and Pill for a label paired with a count.'
+    distinction: 'Use Badge for a filled metadata label and Pill for a label paired with a count.'
   },
   Meter: {
     when: 'Use to show a measurement within a known range, such as storage, signal, or score.',
@@ -3929,13 +6250,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   NativeSelect: {
     when: 'Use when native platform behavior, mobile pickers, and minimal runtime are the priority.',
-    distinction:
-      'Use Select for Lumen’s enhanced custom control or Combobox when people need to search the options.'
+    distinction: 'Use Select for Lumen’s enhanced custom control or Combobox when people need to search the options.'
   },
   Note: {
     when: 'Use for supplementary information that should stay attached to nearby content.',
-    distinction:
-      'Use Callout for stronger editorial emphasis and Alert for status that requires attention.'
+    distinction: 'Use Callout for stronger editorial emphasis and Alert for status that requires attention.'
   },
   PieChart: {
     when: 'Use for a part-to-whole breakdown with one series, non-negative values, and a small number of meaningful categories.',
@@ -3949,13 +6268,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Popconfirm: {
     when: 'Use for a brief yes-or-no confirmation anchored directly to the action that triggered it.',
-    distinction:
-      'Use AlertDialog when the consequence is serious enough to require a modal interruption.'
+    distinction: 'Use AlertDialog when the consequence is serious enough to require a modal interruption.'
   },
   Popover: {
     when: 'Use for contextual floating content that may contain controls, actions, or a small form.',
-    distinction:
-      'Use Tooltip for one short explanation and HoverCard for a read-only preview.'
+    distinction: 'Use Tooltip for one short explanation and HoverCard for a read-only preview.'
   },
   Progress: {
     when: 'Use to communicate how much of a task, upload, or process has completed.',
@@ -3964,8 +6281,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Prose: {
     when: 'Use around rendered Markdown, CMS content, or other long-form content you do not style element by element.',
-    distinction:
-      'Use Typography for a deliberately composed article surface with Lumen’s heading and paragraph rhythm.'
+    distinction: 'Use Typography for a deliberately composed article surface with Lumen’s heading and paragraph rhythm.'
   },
   Schedule: {
     when: 'Use to arrange events across time slots, days, or resources when people need to review or change when work happens.',
@@ -3979,19 +6295,23 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Parallax: {
     when: 'Use for decorative depth on editorial sections, such as a framed photo that drifts inside its frame or a column that moves past copy while the section scrolls. For a framed photo, combine clip with a zoom that covers the travel, for example from={-3} to={3} zoom={1.08}.',
-    distinction: 'Use ScrollReveal or RevealGroup for a one-time entrance and ViewProgress to scrub your own styles on one element. Parallax owns translate, scale and animation on its direct children, so wrap a child that already uses them, and keep text readable at every offset.'
+    distinction:
+      'Use ScrollReveal or RevealGroup for a one-time entrance and ViewProgress to scrub your own styles on one element. Parallax owns translate, scale and animation on its direct children, so wrap a child that already uses them, and keep text readable at every offset.'
   },
   ViewProgress: {
-    when: 'Use when a single element should restyle itself as it crosses the viewport, such as flattening a sheet\'s top arc or fading a decorative band, without JavaScript.',
-    distinction: 'Use ScrollProgress for a visible reading-position indicator and Parallax to move content. ViewProgress renders nothing visible itself: style its root through class with calc() on --ui-view-progress, and make the value 1 the intended static appearance.'
+    when: "Use when a single element should restyle itself as it crosses the viewport, such as flattening a sheet's top arc or fading a decorative band, without JavaScript.",
+    distinction:
+      'Use ScrollProgress for a visible reading-position indicator and Parallax to move content. ViewProgress renders nothing visible itself: style its root through class with calc() on --ui-view-progress, and make the value 1 the intended static appearance.'
   },
   PageHeader: {
     when: 'Use at the top of an app or docs view for the title, a short description, and page-level actions.',
-    distinction: 'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
+    distinction:
+      'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
   },
   SectionHeader: {
     when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
-    distinction: 'It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading.'
+    distinction:
+      'It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading.'
   },
   Segmented: {
     when: 'Use for a small set of mutually exclusive views or values that should remain visible at once.',
@@ -4000,8 +6320,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Select: {
     when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation.',
-    distinction:
-      'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
+    distinction: 'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
   SettingsRow: {
     when: 'Use for one preference in a settings page: a label and description on the start side and a Switch, Select, NativeSelect, Button, or Segmented control on the end side.',
@@ -4024,23 +6343,28 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   SiteHeader: {
     when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.',
-    distinction: 'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
+    distinction:
+      'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
   },
   HeadingAnchor: {
     when: 'Use on h2–h6 section headings in documentation and long articles so readers can link to or copy a section URL.',
-    distinction: 'Without script it is a plain fragment link; with script a CopyButton copies the absolute URL. Use Anchor for an on-page table of contents and CopyButton for copying arbitrary values.'
+    distinction:
+      'Without script it is a plain fragment link; with script a CopyButton copies the absolute URL. Use Anchor for an on-page table of contents and CopyButton for copying arbitrary values.'
   },
   LoadMore: {
     when: 'Use below a feed, search results, or a gallery to append the next page in place, with an optional infinite mode for casual browsing.',
-    distinction: 'Use Pagination when people need stable page URLs or to jump to a specific page. LoadMore only requests; your code fetches and appends items. Keep the button in infinite mode so keyboard and screen reader users can still reach the footer.'
+    distinction:
+      'Use Pagination when people need stable page URLs or to jump to a specific page. LoadMore only requests; your code fetches and appends items. Keep the button in infinite mode so keyboard and screen reader users can still reach the footer.'
   },
   PageNav: {
     when: 'Use at the end of a docs page, article, or case study to move to the previous or next page of a series.',
-    distinction: 'Pure layout with no script. Use Pagination for numbered result pages and Anchor for in-page section navigation. Arrows flip in right-to-left layouts.'
+    distinction:
+      'Pure layout with no script. Use Pagination for numbered result pages and Anchor for in-page section navigation. Arrows flip in right-to-left layouts.'
   },
   RouteProgress: {
     when: 'Use as a thin top bar while a page transition or route change loads, such as Astro View Transitions or a client router.',
-    distinction: 'Use ScrollProgress for reading position and Progress for a measured task. RouteProgress is indeterminate: it trickles toward the end until the navigation finishes, and it stays a static bar when the user prefers reduced motion.'
+    distinction:
+      'Use ScrollProgress for reading position and Progress for a measured task. RouteProgress is indeterminate: it trickles toward the end until the navigation finishes, and it stays a static bar when the user prefers reduced motion.'
   },
   SkipLink: {
     when: 'Place it as the first focusable element in your root layout, before repeated header, menu, or sidebar navigation. It stays visually hidden until focused. The label wraps in narrow viewports and the shortcut appears immediately with reduced motion.',
@@ -4053,27 +6377,33 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   InstallCommand: {
     when: 'Use for a single install or setup command on a landing page, README-style section, or getting-started step.',
-    distinction: 'Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code.'
+    distinction:
+      'Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code.'
   },
   Terminal: {
     when: 'Use to show a short shell session: commands, their output, and comments, in a terminal window.',
-    distinction: 'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
+    distinction:
+      'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
   },
   SwipeCard: {
     when: 'Use to triage one item at a time with two choices, such as skip or save, in a deck or a review queue.',
-    distinction: 'Every swipe is also a visible button and an arrow key, so the gesture is never the only path. Use ApprovalCard for an explicit approve or reject decision and Button groups when the choices are not about the card itself.'
+    distinction:
+      'Every swipe is also a visible button and an arrow key, so the gesture is never the only path. Use ApprovalCard for an explicit approve or reject decision and Button groups when the choices are not about the card itself.'
   },
   StatusDot: {
     when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
-    distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
+    distinction:
+      'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
   },
   CharacterCount: {
     when: 'Use under an input or textarea with a soft length limit, such as a bio, review, or message, so people see how much room is left before they submit.',
-    distinction: 'It counts and announces only. Keep the limit in form validation and show the failure with FieldError. Avoid the native maxlength attribute when you want to show an over-limit state: it silently truncates pasted text and counts UTF-16 code units.'
+    distinction:
+      'It counts and announces only. Keep the limit in form validation and show the failure with FieldError. Avoid the native maxlength attribute when you want to show an over-limit state: it silently truncates pasted text and counts UTF-16 code units.'
   },
   Timer: {
     when: 'Use for a live countdown to a deadline or launch, or for time elapsed since a session, call, or job started.',
-    distinction: 'Use FormattedDate for a fixed date, AnimatedNumber for a one-off count-up, and Progress when the remaining work, not time, matters. Give the timer an aria-label so the running value has context.'
+    distinction:
+      'Use FormattedDate for a fixed date, AnimatedNumber for a one-off count-up, and Progress when the remaining work, not time, matters. Give the timer an aria-label so the running value has context.'
   },
   Spinner: {
     when: 'Use for a short wait when progress cannot be measured.',
@@ -4082,16 +6412,17 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Sparkline: {
     when: 'Use beside a metric when a compact trend adds meaning and at least two valid samples exist.',
-    distinction:
-      'Use LineChart when axes, multiple series, thresholds, exact values, or a data table are important.'
+    distinction: 'Use LineChart when axes, multiple series, thresholds, exact values, or a data table are important.'
   },
   StatGroup: {
     when: 'Use for a row of two to six related metrics, such as a dashboard summary, that should wrap on narrow screens.',
-    distinction: 'Use Grid for arbitrary layouts and Descriptions for many equally weighted facts. StatGroup only arranges Stats; it is a named group, not a list, because each Stat is a label and value pair.'
+    distinction:
+      'Use Grid for arbitrary layouts and Descriptions for many equally weighted facts. StatGroup only arranges Stats; it is a named group, not a list, because each Stat is a label and value pair.'
   },
   FormattedNumber: {
     when: 'Use to show a number, amount, percentage, compact count, or measurement formatted for the reader’s locale without client JavaScript.',
-    distinction: 'Use AnimatedNumber for a one-off count-up, AmountField to edit an amount, and FormattedDate for dates. FormattedNumber never parses localized text; pass the raw number.'
+    distinction:
+      'Use AnimatedNumber for a one-off count-up, AmountField to edit an amount, and FormattedDate for dates. FormattedNumber never parses localized text; pass the raw number.'
   },
   Stat: {
     when: 'Use to pair one prominent metric with its concise label.',
@@ -4100,11 +6431,13 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Stepper: {
     when: 'Use to show where a person is in a multi-step task, such as checkout or onboarding, with complete, current, and upcoming states.',
-    distinction: 'Use Steps for static numbered instructions in documentation or a quick start. Stepper tracks task progress; Steps has no current step.'
+    distinction:
+      'Use Steps for static numbered instructions in documentation or a quick start. Stepper tracks task progress; Steps has no current step.'
   },
   Steps: {
     when: 'Use for numbered instructions a reader follows in order, such as install and setup steps, where each step has a title and a body with text, code, or links.',
-    distinction: 'Use Stepper for progress through a multi-step task. Steps is a plain ordered list with no state, and Timeline is for dated events.'
+    distinction:
+      'Use Stepper for progress through a multi-step task. Steps is a plain ordered list with no state, and Timeline is for dated events.'
   },
   Switch: {
     when: 'Use for a setting that takes effect immediately when turned on or off.',
@@ -4123,8 +6456,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Toggle: {
     when: 'Use for a control that keeps an active state, such as pin, mute, or formatting.',
-    distinction:
-      'Use Switch for an immediate setting and Checkbox for a form value or agreement.'
+    distinction: 'Use Switch for an immediate setting and Checkbox for a form value or agreement.'
   },
   ToggleGroup: {
     when: 'Use to organize related pressed-state controls with shared keyboard navigation.',
@@ -4133,8 +6465,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Tooltip: {
     when: 'Use for a short, non-interactive explanation of an icon or compact control.',
-    distinction:
-      'Use HoverCard for a richer preview and Popover for interactive floating content.'
+    distinction: 'Use HoverCard for a richer preview and Popover for interactive floating content.'
   },
   Typography: {
     when: 'Wrap hand-authored headings, paragraphs, lists, blockquotes, and links when they should share Lumen’s text color, spacing, and reading rhythm.',
@@ -4143,60 +6474,101 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   TreeGrid: {
     when: 'Use when hierarchical rows also need aligned columns, such as a file tree with size and status.',
-    distinction:
-      'Use Tree for hierarchy without columns and DataTable for flat interactive records.'
+    distinction: 'Use Tree for hierarchy without columns and DataTable for flat interactive records.'
   }
 }
 
 const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly FrameworkUsageNote[]>> = {
-  InputOTP: [{ framework: 'React', text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.' }],
-  LollipopChart: [{ framework: 'Elements', text: 'Register LollipopChart, assign numeric rows to the data property or a JSON data attribute, and use domain-min/domain-max for a shared scale. Assign a function to valueFormatter for units; functions cannot be HTML attributes.' }],
-  DumbbellChart: [{ framework: 'Elements', text: 'Register DumbbellChart and assign rows with value and reference through the data property or a JSON data attribute. Use reference-label/value-label for the endpoint names and the valueFormatter property for units.' }],
-  BulletChart: [{ framework: 'Elements', text: 'Register BulletChart. Use numeric value/target attributes and a ranges property or JSON attribute; assign valueFormatter as a function. Remove the value attribute, or set the value property to null, for an unavailable observation.' }],
-  DataTable: [{
-    framework: 'React',
-    text: 'The React example demonstrates data rendering and sortable columns. The selection-count listener in the Astro demo is tied to Astro runtime events and is omitted from the React example.'
-  }],
-  ErrorState: [{
-    framework: 'React',
-    text: 'Wrap a region in ErrorBoundary from @santi020k/lumen-react to render this ErrorState with a retry Button when a child throws during render. Pass title, description, and retryLabel copy, report through onError, and reset with resetKeys; event handler, async, and server errors stay in your data layer.'
-  }],
-  KanbanBoard: [{
-    framework: 'React',
-    text: 'Connect useKanban to the board, columns, cards, and handles. Your application owns persistence and decides whether a requested move is accepted.'
-  }],
-  KanbanColumn: [{
-    framework: 'React',
-    text: 'Use a column inside KanbanBoard and connect both through useKanban. The example is shared with the board and hook reference.'
-  }],
-  RichTextEditor: [{
-    framework: 'React',
-    text: 'Connect useRichTextEditor rootProps, getCommandProps, and getEditableProps. The same example appears in the hook reference.'
-  }],
-  Schedule: [{
-    framework: 'React',
-    text: 'Connect slots and events with useSchedule. The application owns persistence; the hook reference supplies the same example.'
-  }],
-  ThemeBuilder: [{
-    framework: 'React',
-    text: 'Connect useThemeBuilder to the root, hue controls, output, and export button. Preview tokens are scoped through previewStyle; the hook reference supplies the same example.'
-  }],
-  AlertDialog: [{
-    framework: 'React',
-    text: 'Control open and onOpenChange with React state. Keep the actual destructive action in your application; the example only previews confirmation.'
-  }],
-  ContextMenu: [{
-    framework: 'React',
-    text: 'Spread useContextMenu triggerProps and menuProps onto the trigger button and menu. Astro trigger attributes do not connect the React components.'
-  }],
-  Drawer: [{
-    framework: 'React',
-    text: 'Use useDialog to connect triggerProps, dialogProps, and closeProps. The hook owns modal behavior while Drawer supplies the surface.'
-  }],
-  Sheet: [{
-    framework: 'React',
-    text: 'Use useDialog to connect triggerProps, dialogProps, and closeProps. The hook owns modal behavior while Sheet supplies the surface.'
-  }],
+  InputOTP: [
+    {
+      framework: 'React',
+      text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.'
+    }
+  ],
+  LollipopChart: [
+    {
+      framework: 'Elements',
+      text: 'Register LollipopChart, assign numeric rows to the data property or a JSON data attribute, and use domain-min/domain-max for a shared scale. Assign a function to valueFormatter for units; functions cannot be HTML attributes.'
+    }
+  ],
+  DumbbellChart: [
+    {
+      framework: 'Elements',
+      text: 'Register DumbbellChart and assign rows with value and reference through the data property or a JSON data attribute. Use reference-label/value-label for the endpoint names and the valueFormatter property for units.'
+    }
+  ],
+  BulletChart: [
+    {
+      framework: 'Elements',
+      text: 'Register BulletChart. Use numeric value/target attributes and a ranges property or JSON attribute; assign valueFormatter as a function. Remove the value attribute, or set the value property to null, for an unavailable observation.'
+    }
+  ],
+  DataTable: [
+    {
+      framework: 'React',
+      text: 'The React example demonstrates data rendering and sortable columns. The selection-count listener in the Astro demo is tied to Astro runtime events and is omitted from the React example.'
+    }
+  ],
+  ErrorState: [
+    {
+      framework: 'React',
+      text: 'Wrap a region in ErrorBoundary from @santi020k/lumen-react to render this ErrorState with a retry Button when a child throws during render. Pass title, description, and retryLabel copy, report through onError, and reset with resetKeys; event handler, async, and server errors stay in your data layer.'
+    }
+  ],
+  KanbanBoard: [
+    {
+      framework: 'React',
+      text: 'Connect useKanban to the board, columns, cards, and handles. Your application owns persistence and decides whether a requested move is accepted.'
+    }
+  ],
+  KanbanColumn: [
+    {
+      framework: 'React',
+      text: 'Use a column inside KanbanBoard and connect both through useKanban. The example is shared with the board and hook reference.'
+    }
+  ],
+  RichTextEditor: [
+    {
+      framework: 'React',
+      text: 'Connect useRichTextEditor rootProps, getCommandProps, and getEditableProps. The same example appears in the hook reference.'
+    }
+  ],
+  Schedule: [
+    {
+      framework: 'React',
+      text: 'Connect slots and events with useSchedule. The application owns persistence; the hook reference supplies the same example.'
+    }
+  ],
+  ThemeBuilder: [
+    {
+      framework: 'React',
+      text: 'Connect useThemeBuilder to the root, hue controls, output, and export button. Preview tokens are scoped through previewStyle; the hook reference supplies the same example.'
+    }
+  ],
+  AlertDialog: [
+    {
+      framework: 'React',
+      text: 'Control open and onOpenChange with React state. Keep the actual destructive action in your application; the example only previews confirmation.'
+    }
+  ],
+  ContextMenu: [
+    {
+      framework: 'React',
+      text: 'Spread useContextMenu triggerProps and menuProps onto the trigger button and menu. Astro trigger attributes do not connect the React components.'
+    }
+  ],
+  Drawer: [
+    {
+      framework: 'React',
+      text: 'Use useDialog to connect triggerProps, dialogProps, and closeProps. The hook owns modal behavior while Drawer supplies the surface.'
+    }
+  ],
+  Sheet: [
+    {
+      framework: 'React',
+      text: 'Use useDialog to connect triggerProps, dialogProps, and closeProps. The hook owns modal behavior while Sheet supplies the surface.'
+    }
+  ],
   SettingsRow: [
     {
       framework: 'React',
@@ -4207,107 +6579,156 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Author the parts with data-slot. Give the label for and id, give the description an id, and set id and aria-describedby on the control yourself.'
     }
   ],
-  SidebarItem: [{
-    framework: 'Elements',
-    text: 'Wrap one <a data-slot="sidebar-item-link"> in lumen-sidebar-item. The host has no box of its own; current and disabled on the host update the link.'
-  }],
-  AnimatedPortrait: [{
-    framework: 'React',
-    text: 'Compose Image inside AnimatedPortrait. The React container does not accept the Astro image or floating-badge props.'
-  }],
-  ButtonLink: [{
-    framework: 'React',
-    text: 'Use standard target, rel, and aria-label attributes. Compose Icon as a child for an arrow; showArrow and newTab belong to the Astro adapter.'
-  }],
-  Combobox: [{
-    framework: 'React',
-    text: 'React options are strings. For separate labels and submitted values, use Select or compose the behavior hook instead.'
-  }],
-  CoverImage: [{
-    framework: 'React',
-    text: 'Compose Image inside CoverImage. Pass image dimensions, alt text, and loading behavior to Image rather than to the container.'
-  }],
-  Dialog: [{
-    framework: 'React',
-    text: 'Control open and onOpenChange with React state. Astro trigger attributes do not connect a React button to a dialog.'
-  }],
-  PhoneInput: [{
-    framework: 'React',
-    text: 'Use defaultCountryValue and defaultValue for initial values. Controlled value and onValueChange use the structured LumenPhoneNumber contract.'
-  }],
-  RevealGroup: [{
-    framework: 'React',
-    text: 'The React root is a div. Compose semantic content inside it; the Astro as prop is not part of the React API.'
-  }],
-  ScrollReveal: [{
-    framework: 'React',
-    text: 'The React root is a div. Compose a semantic section inside it when needed rather than copying the Astro as prop.'
-  }],
-  Parallax: [{
-    framework: 'React',
-    text: 'The React root is a div; the Astro as prop is not part of the React API. Pass from, to, and zoom as numbers. A style prop is merged with the generated --ui-parallax-* properties.'
-  }, {
-    framework: 'Elements',
-    text: 'lumen-parallax is the root, so its direct children move. Set from, to, and zoom as numeric attributes and clip as a boolean attribute. For a framed photo, compose a native img inside lumen-image.'
-  }],
-  ViewProgress: [{
-    framework: 'React',
-    text: 'The React root is a div; the Astro as prop is not part of the React API. Style it through className and read --ui-view-progress with calc().'
-  }, {
-    framework: 'Elements',
-    text: 'lumen-view-progress is the root that carries --ui-view-progress. Set range as an attribute; an unknown range keeps the cover pass.'
-  }],
-  SplitText: [{
-    framework: 'Elements',
-    text: 'Place lumen-split-text inside the heading instead of using the Astro as prop. The element reads its text attribute, or its initial text content before upgrade.'
-  }],
-  Tabs: [{
-    framework: 'React',
-    text: 'Use defaultValue for the initial selection, or value and onValueChange for controlled tabs. Astro names its initial selection initialValue.'
-  }],
-  Textarea: [{
-    framework: 'React',
-    text: 'Use defaultValue for initial text and readOnly for a read-only field. Astro supplies initial text through the component slot.'
-  }],
-  ThemeToggle: [{
-    framework: 'React',
-    text: 'Connect the button to useThemeToggle. The Astro controlled prop does not supply React behavior.'
-  }],
-  Toast: [{
-    framework: 'React',
-    text: 'Wrap the application with ToastProvider and call useToast inside that provider. The Astro global LumenToast API is not used in React.'
-  }, {
-    framework: 'Elements',
-    text: 'Register the elements and call the exported LumenToast API from your event handler. The Elements example includes its own button listener; the Astro demo controller is not required.'
-  }],
-  BarChart: [{
-    framework: 'Elements',
-    text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
-  }],
-  ComboChart: [{
-    framework: 'Elements',
-    text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
-  }],
-  Heatmap: [{
-    framework: 'Elements',
-    text: 'Pass data as a JSON attribute. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
-  }],
-  LineChart: [{
-    framework: 'Elements',
-    text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
-  }],
-  RangeChart: [{
-    framework: 'Elements',
-    text: 'Pass data as a JSON attribute. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
-  }],
-  ScatterChart: [{
-    framework: 'Elements',
-    text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
-  }],
-  PieChart: [{
-    framework: 'Elements',
-    text: 'Pass series as a JSON attribute or through the public element property. The Elements pie chart expects an array containing its series; Astro and React accept one series object.'
-  }]
+  SidebarItem: [
+    {
+      framework: 'Elements',
+      text: 'Wrap one <a data-slot="sidebar-item-link"> in lumen-sidebar-item. The host has no box of its own; current and disabled on the host update the link.'
+    }
+  ],
+  AnimatedPortrait: [
+    {
+      framework: 'React',
+      text: 'Compose Image inside AnimatedPortrait. The React container does not accept the Astro image or floating-badge props.'
+    }
+  ],
+  ButtonLink: [
+    {
+      framework: 'React',
+      text: 'Use standard target, rel, and aria-label attributes. Compose Icon as a child for an arrow; showArrow and newTab belong to the Astro adapter.'
+    }
+  ],
+  Combobox: [
+    {
+      framework: 'React',
+      text: 'React options are strings. For separate labels and submitted values, use Select or compose the behavior hook instead.'
+    }
+  ],
+  CoverImage: [
+    {
+      framework: 'React',
+      text: 'Compose Image inside CoverImage. Pass image dimensions, alt text, and loading behavior to Image rather than to the container.'
+    }
+  ],
+  Dialog: [
+    {
+      framework: 'React',
+      text: 'Control open and onOpenChange with React state. Astro trigger attributes do not connect a React button to a dialog.'
+    }
+  ],
+  PhoneInput: [
+    {
+      framework: 'React',
+      text: 'Use defaultCountryValue and defaultValue for initial values. Controlled value and onValueChange use the structured LumenPhoneNumber contract.'
+    }
+  ],
+  RevealGroup: [
+    {
+      framework: 'React',
+      text: 'The React root is a div. Compose semantic content inside it; the Astro as prop is not part of the React API.'
+    }
+  ],
+  ScrollReveal: [
+    {
+      framework: 'React',
+      text: 'The React root is a div. Compose a semantic section inside it when needed rather than copying the Astro as prop.'
+    }
+  ],
+  Parallax: [
+    {
+      framework: 'React',
+      text: 'The React root is a div; the Astro as prop is not part of the React API. Pass from, to, and zoom as numbers. A style prop is merged with the generated --ui-parallax-* properties.'
+    },
+    {
+      framework: 'Elements',
+      text: 'lumen-parallax is the root, so its direct children move. Set from, to, and zoom as numeric attributes and clip as a boolean attribute. For a framed photo, compose a native img inside lumen-image.'
+    }
+  ],
+  ViewProgress: [
+    {
+      framework: 'React',
+      text: 'The React root is a div; the Astro as prop is not part of the React API. Style it through className and read --ui-view-progress with calc().'
+    },
+    {
+      framework: 'Elements',
+      text: 'lumen-view-progress is the root that carries --ui-view-progress. Set range as an attribute; an unknown range keeps the cover pass.'
+    }
+  ],
+  SplitText: [
+    {
+      framework: 'Elements',
+      text: 'Place lumen-split-text inside the heading instead of using the Astro as prop. The element reads its text attribute, or its initial text content before upgrade.'
+    }
+  ],
+  Tabs: [
+    {
+      framework: 'React',
+      text: 'Use defaultValue for the initial selection, or value and onValueChange for controlled tabs. Astro names its initial selection initialValue.'
+    }
+  ],
+  Textarea: [
+    {
+      framework: 'React',
+      text: 'Use defaultValue for initial text and readOnly for a read-only field. Astro supplies initial text through the component slot.'
+    }
+  ],
+  ThemeToggle: [
+    {
+      framework: 'React',
+      text: 'Connect the button to useThemeToggle. The Astro controlled prop does not supply React behavior.'
+    }
+  ],
+  Toast: [
+    {
+      framework: 'React',
+      text: 'Wrap the application with ToastProvider and call useToast inside that provider. The Astro global LumenToast API is not used in React.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Register the elements and call the exported LumenToast API from your event handler. The Elements example includes its own button listener; the Astro demo controller is not required.'
+    }
+  ],
+  BarChart: [
+    {
+      framework: 'Elements',
+      text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
+    }
+  ],
+  ComboChart: [
+    {
+      framework: 'Elements',
+      text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
+    }
+  ],
+  Heatmap: [
+    {
+      framework: 'Elements',
+      text: 'Pass data as a JSON attribute. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
+    }
+  ],
+  LineChart: [
+    {
+      framework: 'Elements',
+      text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
+    }
+  ],
+  RangeChart: [
+    {
+      framework: 'Elements',
+      text: 'Pass data as a JSON attribute. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
+    }
+  ],
+  ScatterChart: [
+    {
+      framework: 'Elements',
+      text: 'Pass series as a JSON attribute or through the public element property. The Elements example serializes the sample data with JSON.stringify; Astro expression bindings are not HTML attributes.'
+    }
+  ],
+  PieChart: [
+    {
+      framework: 'Elements',
+      text: 'Pass series as a JSON attribute or through the public element property. The Elements pie chart expects an array containing its series; Astro and React accept one series object.'
+    }
+  ]
 }
 
 export const componentDocs: ComponentDoc[] = (
@@ -4823,12 +7244,7 @@ export const componentDocs: ComponentDoc[] = (
       'Defines a named destination inside a controlled Kanban board.',
       '<KanbanBoard aria-label="Editorial workflow"><KanbanColumn value="planned"><h2>Planned</h2><Card data-ui-kanban-item="draft"><Button data-ui-kanban-handle aria-label="Move Draft article">Move</Button><strong>Draft article</strong></Card></KanbanColumn></KanbanBoard>'
     ],
-    [
-      'Kbd',
-      'Data display',
-      'Displays keyboard shortcuts.',
-      '<p>Open the command menu with <Kbd>Cmd K</Kbd>.</p>'
-    ],
+    ['Kbd', 'Data display', 'Displays keyboard shortcuts.', '<p>Open the command menu with <Kbd>Cmd K</Kbd>.</p>'],
     [
       'Label',
       'Forms',
@@ -5111,12 +7527,7 @@ export const componentDocs: ComponentDoc[] = (
       'Shows a compact, text-labelled trend beside an existing metric.',
       '<Sparkline label="Downloads increased from 42 to 91" values={[42, 48, 63, 58, 74, 91]} area />'
     ],
-    [
-      'Spinner',
-      'Feedback',
-      'Indicates short loading states.',
-      '<Spinner aria-label="Saving" />'
-    ],
+    ['Spinner', 'Feedback', 'Indicates short loading states.', '<Spinner aria-label="Saving" />'],
     [
       'StatusDot',
       'Feedback',
@@ -5177,12 +7588,7 @@ export const componentDocs: ComponentDoc[] = (
       'Switches between the configured light and dark color themes.',
       '<ThemeToggle>Switch theme</ThemeToggle>'
     ],
-    [
-      'TimeField',
-      'Forms',
-      'Captures a native time value.',
-      '<TimeField name="startTime" aria-label="Start time" />'
-    ],
+    ['TimeField', 'Forms', 'Captures a native time value.', '<TimeField name="startTime" aria-label="Start time" />'],
     [
       'Toast',
       'Feedback',
@@ -5241,7 +7647,7 @@ export const componentDocs: ComponentDoc[] = (
       'LanguageToggle',
       'Actions',
       'Coordinates controlled or persistent locale selection and document language as a compact accessible control.',
-      '<LanguageToggle defaultValue="en" storageKey="site-language" locales={[{ label: \'English\', value: \'en\' }, { label: \'Español\', value: \'es\' }]} />'
+      "<LanguageToggle defaultValue=\"en\" storageKey=\"site-language\" locales={[{ label: 'English', value: 'en' }, { label: 'Español', value: 'es' }]} />"
     ],
     [
       'Particles',
@@ -5559,6 +7965,7 @@ export const componentDocs: ComponentDoc[] = (
       'BulletChart',
       'Data display',
       'Compares a measured value with a target and optional labeled performance ranges.',
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the string is a JSX code sample that shows a template literal.
       '<BulletChart aria-label="Delivery performance" heading="On-time delivery" value={86} target={95} ranges={[{ end: 70, label: "Developing" }, { end: 90, label: "Consistent" }, { end: 100, label: "Excellent" }]} formatValue={value => `${value}%`} />'
     ],
     [
@@ -5597,21 +8004,96 @@ export const componentDocs: ComponentDoc[] = (
       'Composes dashboard filtering, active criteria, and result announcements without owning queries.',
       '<FilterBar label="Filters" resultLabel="12 records"><SearchField aria-label="Search records" /></FilterBar>'
     ],
-    ['ChartMotion', 'Data display', 'Animates stable SVG marks without delaying accessible chart values.', '<ChartMotion><LineChart heading="Weekly progress" series={[{ id: "completed", label: "Completed tasks", data: [{ id: "mon", x: "Mon", y: 12 }, { id: "tue", x: "Tue", y: 18 }] }]} /></ChartMotion>'],
-    ['MotionGroup', 'Layout', 'Coordinates keyed list entrances, exits, and changes in position.', '<MotionGroup><Card data-ui-motion-key="overview">Overview</Card><Card data-ui-motion-key="activity">Activity</Card></MotionGroup>'],
-    ['VisualEffect', 'Brand', 'Adds optional token-based backgrounds, highlights, and drawing effects.', '<VisualEffect variant="mesh"><Typography>Build a calmer workspace.</Typography></VisualEffect>'],
-    ['ApprovalCard', 'Feedback', 'Presents an application-owned proposal and explicit decision controls.', '<ApprovalCard label="Review proposal" requestId="demo-proposal" statusLabel="Awaiting your decision"><p>Apply this change to the demonstration project.</p></ApprovalCard>'],
-    ['PromptComposer', 'Forms', 'Composes prompts with explicit submission and cancellation events.', '<PromptComposer label="Ask about your project" />'],
-    ['SourceCitation', 'Data display', 'Links to a safely validated source with a meaningful label.', '<SourceCitation href="https://lumen.santi020k.com/docs" label="Lumen documentation" />'],
-    ['Marquee', 'Layout', 'Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.', '<Marquee items={[\'Build\', \'Lead\', \'Ship\']} outline="alternate" />'],
-    ['ShareLinks', 'Navigation', 'Shares a page through copy link, the native share sheet, and encoded platform links.', '<ShareLinks url="https://lumen.santi020k.com/docs" title="Lumen documentation" />'],
-    ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" authorRole="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
-    ['TestimonialGroup', 'Data display', 'Spotlight or grid layout for several testimonials.', '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'],
-    ['TextRoll', 'Actions', 'Rolls a short link or button label upward on hover or keyboard focus.', '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'],
-    ['Parallax', 'Layout', 'Moves its direct children with CSS scroll-driven animation while the root crosses the viewport, and stays static under reduced motion.', '<Parallax clip from={-3} to={3} zoom={1.08}><Image alt="Team planning around a whiteboard" src={cover} /></Parallax>'],
-    ['ViewProgress', 'Layout', 'Scrubs a --ui-view-progress number from 0 to 1 on its own root for scroll-linked styles without JavaScript.', '<ViewProgress class="arc-sheet" range="entry"><h2>Release notes</h2></ViewProgress>'],
-    ['StreamMessage', 'Data display', 'Separates streamed content from accessible state announcements.', '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'],
-    ['ToolActivity', 'Feedback', 'Discloses observable tool activity and application-owned results.', '<ToolActivity label="Read project documentation" status="success" statusLabel="Documentation retrieved"><p>Two relevant guides are available.</p></ToolActivity>'],
+    [
+      'ChartMotion',
+      'Data display',
+      'Animates stable SVG marks without delaying accessible chart values.',
+      '<ChartMotion><LineChart heading="Weekly progress" series={[{ id: "completed", label: "Completed tasks", data: [{ id: "mon", x: "Mon", y: 12 }, { id: "tue", x: "Tue", y: 18 }] }]} /></ChartMotion>'
+    ],
+    [
+      'MotionGroup',
+      'Layout',
+      'Coordinates keyed list entrances, exits, and changes in position.',
+      '<MotionGroup><Card data-ui-motion-key="overview">Overview</Card><Card data-ui-motion-key="activity">Activity</Card></MotionGroup>'
+    ],
+    [
+      'VisualEffect',
+      'Brand',
+      'Adds optional token-based backgrounds, highlights, and drawing effects.',
+      '<VisualEffect variant="mesh"><Typography>Build a calmer workspace.</Typography></VisualEffect>'
+    ],
+    [
+      'ApprovalCard',
+      'Feedback',
+      'Presents an application-owned proposal and explicit decision controls.',
+      '<ApprovalCard label="Review proposal" requestId="demo-proposal" statusLabel="Awaiting your decision"><p>Apply this change to the demonstration project.</p></ApprovalCard>'
+    ],
+    [
+      'PromptComposer',
+      'Forms',
+      'Composes prompts with explicit submission and cancellation events.',
+      '<PromptComposer label="Ask about your project" />'
+    ],
+    [
+      'SourceCitation',
+      'Data display',
+      'Links to a safely validated source with a meaningful label.',
+      '<SourceCitation href="https://lumen.santi020k.com/docs" label="Lumen documentation" />'
+    ],
+    [
+      'Marquee',
+      'Layout',
+      'Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.',
+      "<Marquee items={['Build', 'Lead', 'Ship']} outline=\"alternate\" />"
+    ],
+    [
+      'ShareLinks',
+      'Navigation',
+      'Shares a page through copy link, the native share sheet, and encoded platform links.',
+      '<ShareLinks url="https://lumen.santi020k.com/docs" title="Lumen documentation" />'
+    ],
+    [
+      'Testimonial',
+      'Data display',
+      'Attributed quote figure with author identity and an optional source.',
+      '<Testimonial author="Alex Rivera" authorRole="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'
+    ],
+    [
+      'TestimonialGroup',
+      'Data display',
+      'Spotlight or grid layout for several testimonials.',
+      '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'
+    ],
+    [
+      'TextRoll',
+      'Actions',
+      'Rolls a short link or button label upward on hover or keyboard focus.',
+      '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'
+    ],
+    [
+      'Parallax',
+      'Layout',
+      'Moves its direct children with CSS scroll-driven animation while the root crosses the viewport, and stays static under reduced motion.',
+      '<Parallax clip from={-3} to={3} zoom={1.08}><Image alt="Team planning around a whiteboard" src={cover} /></Parallax>'
+    ],
+    [
+      'ViewProgress',
+      'Layout',
+      'Scrubs a --ui-view-progress number from 0 to 1 on its own root for scroll-linked styles without JavaScript.',
+      '<ViewProgress class="arc-sheet" range="entry"><h2>Release notes</h2></ViewProgress>'
+    ],
+    [
+      'StreamMessage',
+      'Data display',
+      'Separates streamed content from accessible state announcements.',
+      '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'
+    ],
+    [
+      'ToolActivity',
+      'Feedback',
+      'Discloses observable tool activity and application-owned results.',
+      '<ToolActivity label="Read project documentation" status="success" statusLabel="Documentation retrieved"><p>Two relevant guides are available.</p></ToolActivity>'
+    ],
     [
       'WorldMap',
       'Data display',
@@ -5626,9 +8108,7 @@ export const componentDocs: ComponentDoc[] = (
     ]
   ] as const satisfies readonly ComponentDocTuple[]
 ).map(([name, category, summary, example]) => ({
-  ...(adapterNotesByComponent[name] ?
-    { adapterNotes: adapterNotesByComponent[name] } :
-    {}),
+  ...(adapterNotesByComponent[name] ? { adapterNotes: adapterNotesByComponent[name] } : {}),
   apiReference: [
     ...(glassApiComponentNameSet.has(name) ? [glassApiRow] : []),
     ...apiReferenceByComponent[name],
@@ -5636,24 +8116,18 @@ export const componentDocs: ComponentDoc[] = (
   ],
   figmaNodeId: figmaNodeIdByComponent[name],
   glass: glassComponentNameSet.has(name),
-  ...(componentGuidanceByName[name] ?
-    { guidance: componentGuidanceByName[name] } :
-    {}),
-  ...(keyboardInteractionsByComponent[name] ?
-    { keyboardInteractions: [...keyboardInteractionsByComponent[name]] } :
-    {}),
+  ...(componentGuidanceByName[name] ? { guidance: componentGuidanceByName[name] } : {}),
+  ...(keyboardInteractionsByComponent[name]
+    ? { keyboardInteractions: [...keyboardInteractionsByComponent[name]] }
+    : {}),
   name,
   category,
-  ...(runtimeEventsByComponent[name] ?
-    { runtimeEvents: [...runtimeEventsByComponent[name]] } :
-    {}),
+  ...(runtimeEventsByComponent[name] ? { runtimeEvents: [...runtimeEventsByComponent[name]] } : {}),
   summary,
   example
 }))
 
-export const componentCategories = [
-  ...new Set(componentDocs.map(component => component.category))
-].sort()
+export const componentCategories = [...new Set(componentDocs.map(component => component.category))].sort()
 
 // ---------------------------------------------------------------------------
 // React hooks reference
@@ -5674,12 +8148,7 @@ interface ReactHookApiRow {
   type: string
 }
 
-const hookApiRow = (
-  name: string,
-  type: string,
-  defaultValue: string,
-  description: string
-): ReactHookApiRow => ({
+const hookApiRow = (name: string, type: string, defaultValue: string, description: string): ReactHookApiRow => ({
   defaultValue,
   description,
   name,
@@ -5692,41 +8161,36 @@ export const reactHooksReference: ReactHookDoc[] = [
     description:
       'Manages modal and alert dialog lifecycle — open, close, focus trapping, backdrop click dismiss, and Escape key handling. Spreads props onto a <dialog> element.',
     options: [
+      hookApiRow('alert', 'boolean', 'false', 'Render as an alert dialog that blocks backdrop-click dismiss.'),
+      hookApiRow('defaultOpen', 'boolean', 'false', 'Initial open state for uncontrolled usage.'),
       hookApiRow(
-        'alert', 'boolean', 'false', 'Render as an alert dialog that blocks backdrop-click dismiss.'
+        'open',
+        'boolean',
+        '-',
+        'Controlled open state. When provided the hook does not manage open internally.'
       ),
-      hookApiRow(
-        'defaultOpen', 'boolean', 'false', 'Initial open state for uncontrolled usage.'
-      ),
-      hookApiRow(
-        'open', 'boolean', '-', 'Controlled open state. When provided the hook does not manage open internally.'
-      ),
-      hookApiRow(
-        'onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the open state changes.'
-      ),
+      hookApiRow('onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the open state changes.'),
       hookApiRow('id', 'string', 'auto', 'Explicit id for the dialog element.')
     ],
     controller: [
       hookApiRow(
-        'dialogProps', 'LumenProps<"dialog">', '-', 'Spread onto the <dialog> element. Includes aria-modal, data attributes, click and keydown handlers.'
+        'dialogProps',
+        'LumenProps<"dialog">',
+        '-',
+        'Spread onto the <dialog> element. Includes aria-modal, data attributes, click and keydown handlers.'
       ),
       hookApiRow(
-        'triggerProps', 'LumenProps<"button">', '-', 'Spread onto the trigger button. Binds the click handler that opens the dialog.'
+        'triggerProps',
+        'LumenProps<"button">',
+        '-',
+        'Spread onto the trigger button. Binds the click handler that opens the dialog.'
       ),
-      hookApiRow(
-        'closeProps', 'LumenProps<"button">', '-', 'Spread onto any close button inside the dialog.'
-      ),
-      hookApiRow(
-        'dialogRef', 'RefObject<HTMLDialogElement>', '-', 'Ref to the dialog DOM element.'
-      ),
-      hookApiRow(
-        'triggerRef', 'RefObject<HTMLElement>', '-', 'Ref to the trigger DOM element.'
-      ),
+      hookApiRow('closeProps', 'LumenProps<"button">', '-', 'Spread onto any close button inside the dialog.'),
+      hookApiRow('dialogRef', 'RefObject<HTMLDialogElement>', '-', 'Ref to the dialog DOM element.'),
+      hookApiRow('triggerRef', 'RefObject<HTMLElement>', '-', 'Ref to the trigger DOM element.'),
       hookApiRow('open', 'boolean', '-', 'Current open state.'),
       hookApiRow('close', '() => void', '-', 'Imperatively close the dialog.'),
-      hookApiRow(
-        'setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.'
-      )
+      hookApiRow('setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.')
     ],
     code: `import { Button, Dialog, Card } from '@santi020k/lumen-react'
 import { useDialog } from '@santi020k/lumen-react'
@@ -5753,40 +8217,32 @@ export function ConfirmDialog() {
     description:
       'Manages popover disclosure — toggle, outside click close, Escape key dismiss, and arrow key navigation through focusable panel items.',
     options: [
-      hookApiRow(
-        'defaultOpen', 'boolean', 'false', 'Initial open state for uncontrolled usage.'
-      ),
+      hookApiRow('defaultOpen', 'boolean', 'false', 'Initial open state for uncontrolled usage.'),
       hookApiRow('open', 'boolean', '-', 'Controlled open state.'),
-      hookApiRow(
-        'onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the open state changes.'
-      ),
+      hookApiRow('onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the open state changes.'),
       hookApiRow('id', 'string', 'auto', 'Explicit id for the panel element.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the root wrapper element.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the root wrapper element.'
+        'triggerProps',
+        'LumenProps<"button">',
+        '-',
+        'Spread onto the trigger button. Binds click, ArrowDown, Enter, and Space key handlers.'
       ),
       hookApiRow(
-        'triggerProps', 'LumenProps<"button">', '-', 'Spread onto the trigger button. Binds click, ArrowDown, Enter, and Space key handlers.'
+        'panelProps',
+        'LumenProps<"div">',
+        '-',
+        'Spread onto the popover panel. Includes Escape, arrow, Home, and End key handlers.'
       ),
-      hookApiRow(
-        'panelProps', 'LumenProps<"div">', '-', 'Spread onto the popover panel. Includes Escape, arrow, Home, and End key handlers.'
-      ),
-      hookApiRow(
-        'rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the root wrapper.'
-      ),
-      hookApiRow(
-        'triggerRef', 'RefObject<HTMLElement>', '-', 'Ref to the trigger element.'
-      ),
-      hookApiRow(
-        'panelRef', 'RefObject<HTMLElement>', '-', 'Ref to the panel element.'
-      ),
+      hookApiRow('rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the root wrapper.'),
+      hookApiRow('triggerRef', 'RefObject<HTMLElement>', '-', 'Ref to the trigger element.'),
+      hookApiRow('panelRef', 'RefObject<HTMLElement>', '-', 'Ref to the panel element.'),
       hookApiRow('open', 'boolean', '-', 'Current open state.'),
       hookApiRow('close', '() => void', '-', 'Close the popover.'),
       hookApiRow('toggle', '() => void', '-', 'Toggle the popover.'),
-      hookApiRow(
-        'setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.'
-      )
+      hookApiRow('setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.')
     ],
     code: `import { Button, Popover, PopoverTrigger, PopoverPanel } from '@santi020k/lumen-react'
 import { usePopover } from '@santi020k/lumen-react'
@@ -5811,21 +8267,18 @@ export function NotificationsPopover() {
     options: [
       hookApiRow('defaultOpen', 'boolean', 'false', 'Initial open state.'),
       hookApiRow('open', 'boolean', '-', 'Controlled open state.'),
-      hookApiRow(
-        'onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the open state changes.'
-      ),
+      hookApiRow('onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the open state changes.'),
       hookApiRow('id', 'string', 'auto', 'Explicit id for the menu panel.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the root wrapper.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the root wrapper.'
+        'triggerProps',
+        'LumenProps<"button">',
+        '-',
+        'Spread onto the menu trigger. Sets aria-haspopup="menu".'
       ),
-      hookApiRow(
-        'triggerProps', 'LumenProps<"button">', '-', 'Spread onto the menu trigger. Sets aria-haspopup="menu".'
-      ),
-      hookApiRow(
-        'panelProps', 'LumenProps<"div">', '-', 'Spread onto the menu panel with keyboard navigation.'
-      ),
+      hookApiRow('panelProps', 'LumenProps<"div">', '-', 'Spread onto the menu panel with keyboard navigation.'),
       hookApiRow('open', 'boolean', '-', 'Current open state.'),
       hookApiRow('close', '() => void', '-', 'Close the menu.'),
       hookApiRow('toggle', '() => void', '-', 'Toggle the menu.')
@@ -5858,15 +8311,14 @@ export function ActionsMenu() {
     options: [
       hookApiRow('defaultValue', 'string', 'first locale', 'Initial uncontrolled locale value.'),
       hookApiRow('value', 'string', '-', 'Controlled locale value.'),
+      hookApiRow('locales', 'LumenLocaleOption[]', 'English and Spanish', 'Ordered locale values and visible labels.'),
       hookApiRow(
-        'locales', 'LumenLocaleOption[]', 'English and Spanish', 'Ordered locale values and visible labels.'
+        'storageKey',
+        'string',
+        '-',
+        'Persists and restores the uncontrolled locale when storage is available.'
       ),
-      hookApiRow(
-        'storageKey', 'string', '-', 'Persists and restores the uncontrolled locale when storage is available.'
-      ),
-      hookApiRow(
-        'onValueChange', '(value: string) => void', '-', 'Receives the next requested or applied locale.'
-      )
+      hookApiRow('onValueChange', '(value: string) => void', '-', 'Receives the next requested or applied locale.')
     ],
     controller: [
       hookApiRow('value', 'string', '-', 'Current locale value.'),
@@ -5897,25 +8349,30 @@ export function LocaleControl() {
       hookApiRow('defaultOpen', 'boolean', 'false', 'Initial open state.'),
       hookApiRow('open', 'boolean', '-', 'Controlled open state.'),
       hookApiRow(
-        'onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the context menu opens or closes.'
+        'onOpenChange',
+        '(open: boolean) => void',
+        '-',
+        'Callback fired when the context menu opens or closes.'
       ),
       hookApiRow('id', 'string', 'auto', 'Explicit id for the menu.')
     ],
     controller: [
       hookApiRow(
-        'triggerProps', 'LumenProps<"button">', '-', 'Spread onto the trigger. Handles contextmenu and Shift+F10.'
+        'triggerProps',
+        'LumenProps<"button">',
+        '-',
+        'Spread onto the trigger. Handles contextmenu and Shift+F10.'
       ),
       hookApiRow(
-        'menuProps', 'LumenProps<"menu">', '-', 'Spread onto ContextMenu. Includes data-ui-context-menu, role, hidden state, and keyboard handlers.'
+        'menuProps',
+        'LumenProps<"menu">',
+        '-',
+        'Spread onto ContextMenu. Includes data-ui-context-menu, role, hidden state, and keyboard handlers.'
       ),
-      hookApiRow(
-        'triggerRef', 'RefObject<HTMLElement>', '-', 'Ref to the trigger.'
-      ),
+      hookApiRow('triggerRef', 'RefObject<HTMLElement>', '-', 'Ref to the trigger.'),
       hookApiRow('menuRef', 'RefObject<HTMLElement>', '-', 'Ref to the menu.'),
       hookApiRow('open', 'boolean', '-', 'Current open state.'),
-      hookApiRow(
-        'openAt', '(x: number, y: number) => void', '-', 'Open the menu at viewport coordinates.'
-      ),
+      hookApiRow('openAt', '(x: number, y: number) => void', '-', 'Open the menu at viewport coordinates.'),
       hookApiRow('close', '() => void', '-', 'Close the menu.')
     ],
     code: `import { ContextMenu, useContextMenu } from '@santi020k/lumen-react'
@@ -5939,40 +8396,35 @@ export function ProjectActions() {
     description:
       'Manages a tabbed interface with controlled/uncontrolled value, arrow key navigation, roving tabindex, and automatic ARIA attributes for tab triggers and panels.',
     options: [
-      hookApiRow(
-        'defaultValue', 'string', '""', 'Initial active tab value for uncontrolled usage.'
-      ),
+      hookApiRow('defaultValue', 'string', '""', 'Initial active tab value for uncontrolled usage.'),
       hookApiRow('value', 'string', '-', 'Controlled active tab value.'),
+      hookApiRow('onValueChange', '(value: string) => void', '-', 'Callback fired when the active tab changes.'),
       hookApiRow(
-        'onValueChange', '(value: string) => void', '-', 'Callback fired when the active tab changes.'
+        'orientation',
+        '"horizontal" | "vertical"',
+        '"horizontal"',
+        'Tab navigation direction — affects which arrow keys are used.'
       ),
-      hookApiRow(
-        'orientation', '"horizontal" | "vertical"', '"horizontal"', 'Tab navigation direction — affects which arrow keys are used.'
-      ),
-      hookApiRow(
-        'id', 'string', 'auto', 'Base id for generated tab and panel ids.'
-      )
+      hookApiRow('id', 'string', 'auto', 'Base id for generated tab and panel ids.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the tabs root wrapper.'),
+      hookApiRow('listProps', 'LumenProps<"div">', '-', 'Spread onto the tablist element.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the tabs root wrapper.'
+        'getTriggerProps(value)',
+        '(value, props?) => LumenProps<"button">',
+        '-',
+        'Returns props for a tab trigger with the given value. Includes aria-selected, role, keyboard handlers.'
       ),
       hookApiRow(
-        'listProps', 'LumenProps<"div">', '-', 'Spread onto the tablist element.'
-      ),
-      hookApiRow(
-        'getTriggerProps(value)', '(value, props?) => LumenProps<"button">', '-', 'Returns props for a tab trigger with the given value. Includes aria-selected, role, keyboard handlers.'
-      ),
-      hookApiRow(
-        'getPanelProps(value)', '(value, props?) => LumenProps<"div">', '-', 'Returns props for a tab panel. Automatically hides non-active panels.'
+        'getPanelProps(value)',
+        '(value, props?) => LumenProps<"div">',
+        '-',
+        'Returns props for a tab panel. Automatically hides non-active panels.'
       ),
       hookApiRow('value', 'string', '-', 'Currently active tab value.'),
-      hookApiRow(
-        'setValue', 'Dispatch<SetStateAction<string>>', '-', 'State setter for controlled usage.'
-      ),
-      hookApiRow(
-        'rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the tabs root element.'
-      )
+      hookApiRow('setValue', 'Dispatch<SetStateAction<string>>', '-', 'State setter for controlled usage.'),
+      hookApiRow('rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the tabs root element.')
     ],
     code: `import { Tabs, TabsList, TabsTrigger, TabsPanel } from '@santi020k/lumen-react'
 import { useTabs } from '@santi020k/lumen-react'
@@ -6002,57 +8454,49 @@ export function SettingsTabs() {
       'Manages a fully custom select with native <select> fallback, ARIA listbox, typeahead character search, keyboard navigation, and external form integration.',
     options: [
       hookApiRow(
-        'options', 'Array<string | SelectOption>', '[]', 'Available options. Strings are converted to { label, value } objects.'
+        'options',
+        'Array<string | SelectOption>',
+        '[]',
+        'Available options. Strings are converted to { label, value } objects.'
       ),
       hookApiRow('defaultValue', 'string', '""', 'Initial selected value.'),
       hookApiRow('value', 'string', '-', 'Controlled selected value.'),
-      hookApiRow(
-        'onValueChange', '(value: string) => void', '-', 'Callback fired when the selected value changes.'
-      ),
-      hookApiRow(
-        'placeholder', 'string', '-', 'Placeholder text shown when no option is selected.'
-      ),
+      hookApiRow('onValueChange', '(value: string) => void', '-', 'Callback fired when the selected value changes.'),
+      hookApiRow('placeholder', 'string', '-', 'Placeholder text shown when no option is selected.'),
       hookApiRow('disabled', 'boolean', 'false', 'Disable the select trigger.'),
-      hookApiRow(
-        'required', 'boolean', 'false', 'Mark the hidden native select as required for form validation.'
-      ),
-      hookApiRow(
-        'name', 'string', '-', 'Name attribute for the hidden native select.'
-      ),
+      hookApiRow('required', 'boolean', 'false', 'Mark the hidden native select as required for form validation.'),
+      hookApiRow('name', 'string', '-', 'Name attribute for the hidden native select.'),
       hookApiRow('id', 'string', 'auto', 'Explicit id for the listbox.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the select root wrapper.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the select root wrapper.'
+        'triggerProps',
+        'LumenProps<"button">',
+        '-',
+        'Spread onto the trigger button. Includes keyboard navigation.'
+      ),
+      hookApiRow('listProps', 'LumenProps<"div">', '-', 'Spread onto the listbox container.'),
+      hookApiRow('controlProps', 'LumenProps<"div">', '-', 'Spread onto the visual control wrapper.'),
+      hookApiRow(
+        'nativeSelectProps',
+        'LumenProps<"select">',
+        '-',
+        'Spread onto a hidden native <select> for form compatibility.'
       ),
       hookApiRow(
-        'triggerProps', 'LumenProps<"button">', '-', 'Spread onto the trigger button. Includes keyboard navigation.'
+        'getOptionProps(option)',
+        '(option, props?) => LumenProps<"button">',
+        '-',
+        'Returns props for an option button.'
       ),
-      hookApiRow(
-        'listProps', 'LumenProps<"div">', '-', 'Spread onto the listbox container.'
-      ),
-      hookApiRow(
-        'controlProps', 'LumenProps<"div">', '-', 'Spread onto the visual control wrapper.'
-      ),
-      hookApiRow(
-        'nativeSelectProps', 'LumenProps<"select">', '-', 'Spread onto a hidden native <select> for form compatibility.'
-      ),
-      hookApiRow(
-        'getOptionProps(option)', '(option, props?) => LumenProps<"button">', '-', 'Returns props for an option button.'
-      ),
-      hookApiRow(
-        'selectedOption', 'SelectOption | undefined', '-', 'Currently selected option object.'
-      ),
-      hookApiRow(
-        'triggerText', 'string', '-', 'Display text for the trigger (selected label or placeholder).'
-      ),
+      hookApiRow('selectedOption', 'SelectOption | undefined', '-', 'Currently selected option object.'),
+      hookApiRow('triggerText', 'string', '-', 'Display text for the trigger (selected label or placeholder).'),
       hookApiRow('value', 'string', '-', 'Currently selected value.'),
       hookApiRow('options', 'SelectOption[]', '-', 'Normalized options array.'),
       hookApiRow('open', 'boolean', '-', 'Whether the listbox is open.'),
       hookApiRow('close', '() => void', '-', 'Close the listbox.'),
-      hookApiRow(
-        'selectOption', '(value: string) => void', '-', 'Programmatically select an option by value.'
-      )
+      hookApiRow('selectOption', '(value: string) => void', '-', 'Programmatically select an option by value.')
     ],
     code: `import { Select } from '@santi020k/lumen-react'
 import { useSelect } from '@santi020k/lumen-react'
@@ -6084,27 +8528,27 @@ export function CountrySelect() {
     description:
       'Manages tooltip show/hide with configurable delay, hover and focus triggers, and Escape key dismissal.',
     options: [
-      hookApiRow(
-        'delay', 'number', '400', 'Milliseconds to wait before showing the tooltip on hover.'
-      ),
+      hookApiRow('delay', 'number', '400', 'Milliseconds to wait before showing the tooltip on hover.'),
       hookApiRow('defaultOpen', 'boolean', 'false', 'Initial open state.'),
       hookApiRow('open', 'boolean', '-', 'Controlled open state.'),
-      hookApiRow(
-        'onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the tooltip opens or closes.'
-      )
+      hookApiRow('onOpenChange', '(open: boolean) => void', '-', 'Callback fired when the tooltip opens or closes.')
     ],
     controller: [
       hookApiRow(
-        'rootProps', 'LumenProps<"span">', '-', 'Spread onto the wrapper span. Includes hover and focus listeners.'
+        'rootProps',
+        'LumenProps<"span">',
+        '-',
+        'Spread onto the wrapper span. Includes hover and focus listeners.'
       ),
       hookApiRow(
-        'tooltipProps', 'LumenProps<"span">', '-', 'Spread onto the tooltip content span. Includes role="tooltip" and visibility.'
+        'tooltipProps',
+        'LumenProps<"span">',
+        '-',
+        'Spread onto the tooltip content span. Includes role="tooltip" and visibility.'
       ),
       hookApiRow('open', 'boolean', '-', 'Current open state.'),
       hookApiRow('close', '() => void', '-', 'Close the tooltip.'),
-      hookApiRow(
-        'setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.'
-      )
+      hookApiRow('setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.')
     ],
     code: `import { Button, Tooltip, TooltipContent } from '@santi020k/lumen-react'
 import { useTooltip } from '@santi020k/lumen-react'
@@ -6127,17 +8571,24 @@ export function SaveButton() {
     options: [],
     controller: [
       hookApiRow(
-        'create', '(detail: ToastDetail) => string', '-', 'Create a toast and return its id. Accepts title, description, variant, duration, placement, and an optional action.'
+        'create',
+        '(detail: ToastDetail) => string',
+        '-',
+        'Create a toast and return its id. Accepts title, description, variant, duration, placement, and an optional action.'
       ),
       hookApiRow(
-        'dismiss', '(id?: string) => void', '-', 'Dismiss a specific toast by id, or dismiss the most recent toast if no id is provided.'
+        'dismiss',
+        '(id?: string) => void',
+        '-',
+        'Dismiss a specific toast by id, or dismiss the most recent toast if no id is provided.'
       ),
       hookApiRow(
-        'update', '(id: string, detail: ToastDetail) => void', '-', 'Update an existing toast with new content.'
+        'update',
+        '(id: string, detail: ToastDetail) => void',
+        '-',
+        'Update an existing toast with new content.'
       ),
-      hookApiRow(
-        'toasts', 'ToastRecord[]', '-', 'Array of all active toast records.'
-      )
+      hookApiRow('toasts', 'ToastRecord[]', '-', 'Array of all active toast records.')
     ],
     code: `import { Button, ToastProvider } from '@santi020k/lumen-react'
 import { useToast } from '@santi020k/lumen-react'
@@ -6171,33 +8622,55 @@ export function App() {
       'Enhances native HTML form validation with custom error messages via data-error-* attributes, live field description syncing, and programmatic validity control.',
     options: [
       hookApiRow(
-        'onValidate', '(detail: FormValidationValidateDetail) => void', '-', 'Callback fired when a single control is validated.'
+        'onValidate',
+        '(detail: FormValidationValidateDetail) => void',
+        '-',
+        'Callback fired when a single control is validated.'
       ),
       hookApiRow(
-        'onValid', '(detail: FormValidationStateDetail) => void', '-', 'Callback fired when the form becomes valid.'
+        'onValid',
+        '(detail: FormValidationStateDetail) => void',
+        '-',
+        'Callback fired when the form becomes valid.'
       ),
       hookApiRow(
-        'onInvalid', '(detail: FormValidationStateDetail) => void', '-', 'Callback fired when the form has invalid controls.'
+        'onInvalid',
+        '(detail: FormValidationStateDetail) => void',
+        '-',
+        'Callback fired when the form has invalid controls.'
       )
     ],
     controller: [
       hookApiRow(
-        'formProps', 'LumenProps<"form">', '-', 'Spread onto the <form> element. Adds native validation bypass and submit handler.'
+        'formProps',
+        'LumenProps<"form">',
+        '-',
+        'Spread onto the <form> element. Adds native validation bypass and submit handler.'
+      ),
+      hookApiRow('formRef', 'RefObject<HTMLFormElement>', '-', 'Ref to the form element.'),
+      hookApiRow(
+        'getControls',
+        '(form?) => NativeFormControl[]',
+        '-',
+        'Returns all form controls, including inputs, selects, and text areas.'
       ),
       hookApiRow(
-        'formRef', 'RefObject<HTMLFormElement>', '-', 'Ref to the form element.'
+        'setFieldValidity',
+        '(control, invalid, message?) => void',
+        '-',
+        'Programmatically set a field as valid or invalid with a custom message.'
       ),
       hookApiRow(
-        'getControls', '(form?) => NativeFormControl[]', '-', 'Returns all form controls, including inputs, selects, and text areas.'
+        'validateControl',
+        '(control, form?) => boolean',
+        '-',
+        'Validate a single control and return whether it is valid.'
       ),
       hookApiRow(
-        'setFieldValidity', '(control, invalid, message?) => void', '-', 'Programmatically set a field as valid or invalid with a custom message.'
-      ),
-      hookApiRow(
-        'validateControl', '(control, form?) => boolean', '-', 'Validate a single control and return whether it is valid.'
-      ),
-      hookApiRow(
-        'validateForm', '(form?) => NativeFormControl[]', '-', 'Validate all controls and return the array of invalid controls.'
+        'validateForm',
+        '(form?) => NativeFormControl[]',
+        '-',
+        'Validate all controls and return the array of invalid controls.'
       )
     ],
     code: `import { Button, Field, Input, Label } from '@santi020k/lumen-react'
@@ -6232,41 +8705,24 @@ export function SignupForm() {
     description:
       'Builds an Astro-compatible calendar grid with hidden input value, min/max clamping, month navigation, selection, and roving keyboard focus.',
     options: [
-      hookApiRow(
-        'value', 'string', '-', 'Controlled selected date in YYYY-MM-DD format.'
-      ),
-      hookApiRow(
-        'defaultValue', 'string', '""', 'Initial selected date for uncontrolled usage.'
-      ),
-      hookApiRow(
-        'month', 'string', 'selected month or today', 'Visible month in YYYY-MM format.'
-      ),
-      hookApiRow(
-        'min / max', 'string', '-', 'Inclusive date bounds in YYYY-MM-DD format.'
-      ),
-      hookApiRow(
-        'onValueChange', '(value: string) => void', '-', 'Callback fired when a date is selected.'
-      )
+      hookApiRow('value', 'string', '-', 'Controlled selected date in YYYY-MM-DD format.'),
+      hookApiRow('defaultValue', 'string', '""', 'Initial selected date for uncontrolled usage.'),
+      hookApiRow('month', 'string', 'selected month or today', 'Visible month in YYYY-MM format.'),
+      hookApiRow('min / max', 'string', '-', 'Inclusive date bounds in YYYY-MM-DD format.'),
+      hookApiRow('onValueChange', '(value: string) => void', '-', 'Callback fired when a date is selected.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the calendar root.'),
+      hookApiRow('inputProps', 'LumenProps<"input">', '-', 'Spread onto the hidden input.'),
+      hookApiRow('previousProps / nextProps', 'LumenProps<"button">', '-', 'Spread onto month navigation buttons.'),
+      hookApiRow('weeks', 'CalendarDay[][]', '-', 'Six calendar rows of generated day models.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the calendar root.'
+        'getDayProps',
+        '(day, props?) => LumenProps<"td">',
+        '-',
+        'Returns gridcell props for a generated day.'
       ),
-      hookApiRow(
-        'inputProps', 'LumenProps<"input">', '-', 'Spread onto the hidden input.'
-      ),
-      hookApiRow(
-        'previousProps / nextProps', 'LumenProps<"button">', '-', 'Spread onto month navigation buttons.'
-      ),
-      hookApiRow(
-        'weeks', 'CalendarDay[][]', '-', 'Six calendar rows of generated day models.'
-      ),
-      hookApiRow(
-        'getDayProps', '(day, props?) => LumenProps<"td">', '-', 'Returns gridcell props for a generated day.'
-      ),
-      hookApiRow(
-        'selectDate', '(date) => void', '-', 'Select a date programmatically.'
-      )
+      hookApiRow('selectDate', '(date) => void', '-', 'Select a date programmatically.')
     ],
     code: `import { Calendar } from '@santi020k/lumen-react'
 
@@ -6283,28 +8739,25 @@ export function DeliveryDate() {
   },
   {
     name: 'useDateRangePicker',
-    description:
-      'Keeps paired native date inputs constrained so the end date cannot be before the start date.',
+    description: 'Keeps paired native date inputs constrained so the end date cannot be before the start date.',
     options: [
       hookApiRow(
-        'onRangeChange', '(detail: DateRangePickerChangeDetail) => void', '-', 'Callback fired after the date range is synchronized.'
+        'onRangeChange',
+        '(detail: DateRangePickerChangeDetail) => void',
+        '-',
+        'Callback fired after the date range is synchronized.'
       )
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the date range root.'),
+      hookApiRow('rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the date range root.'),
+      hookApiRow('getStartProps', '(props?) => LumenProps<"input">', '-', 'Returns props for the start date input.'),
+      hookApiRow('getEndProps', '(props?) => LumenProps<"input">', '-', 'Returns props for the end date input.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the date range root.'
-      ),
-      hookApiRow(
-        'rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the date range root.'
-      ),
-      hookApiRow(
-        'getStartProps', '(props?) => LumenProps<"input">', '-', 'Returns props for the start date input.'
-      ),
-      hookApiRow(
-        'getEndProps', '(props?) => LumenProps<"input">', '-', 'Returns props for the end date input.'
-      ),
-      hookApiRow(
-        'syncRange', '(root?) => DateRangePickerChangeDetail', '-', 'Synchronize min/max constraints and return the current range.'
+        'syncRange',
+        '(root?) => DateRangePickerChangeDetail',
+        '-',
+        'Synchronize min/max constraints and return the current range.'
       )
     ],
     code: `import { useDateRangePicker } from '@santi020k/lumen-react'
@@ -6327,38 +8780,38 @@ export function BookingRange() {
     options: [
       hookApiRow('length', 'number', '6', 'Number of visible OTP segments.'),
       hookApiRow('value', 'string', '-', 'Controlled OTP value.'),
+      hookApiRow('defaultValue', 'string', '""', 'Initial value for uncontrolled usage.'),
       hookApiRow(
-        'defaultValue', 'string', '""', 'Initial value for uncontrolled usage.'
+        'onValueChange',
+        '(value: string) => void',
+        '-',
+        'Callback fired when input or paste changes the sanitized value.'
       ),
       hookApiRow(
-        'onValueChange', '(value: string) => void', '-', 'Callback fired when input or paste changes the sanitized value.'
+        'inputMode',
+        'string',
+        '"numeric"',
+        'Native inputMode forwarded to the hidden input. Numeric mode removes non-digits.'
       ),
-      hookApiRow(
-        'inputMode', 'string', '"numeric"', 'Native inputMode forwarded to the hidden input. Numeric mode removes non-digits.'
-      ),
-      hookApiRow(
-        'pattern', 'string', '"[0-9]*"', 'Native pattern forwarded to the hidden input.'
-      )
+      hookApiRow('pattern', 'string', '"[0-9]*"', 'Native pattern forwarded to the hidden input.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the OTP field root.'),
+      hookApiRow('getInputProps', '(props?) => LumenProps<"input">', '-', 'Returns props for the native input.'),
+      hookApiRow('segmentsProps', 'LumenProps<"div">', '-', 'Spread onto the visual segment container.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the OTP field root.'
+        'getSegmentProps',
+        '(index, props?) => LumenProps<"button">',
+        '-',
+        'Returns props for a visual segment button.'
       ),
       hookApiRow(
-        'getInputProps', '(props?) => LumenProps<"input">', '-', 'Returns props for the native input.'
+        'getSegmentChar',
+        '(index) => string',
+        '-',
+        'Returns the character or blank placeholder for a segment.'
       ),
-      hookApiRow(
-        'segmentsProps', 'LumenProps<"div">', '-', 'Spread onto the visual segment container.'
-      ),
-      hookApiRow(
-        'getSegmentProps', '(index, props?) => LumenProps<"button">', '-', 'Returns props for a visual segment button.'
-      ),
-      hookApiRow(
-        'getSegmentChar', '(index) => string', '-', 'Returns the character or blank placeholder for a segment.'
-      ),
-      hookApiRow(
-        'setValue', '(value) => string', '-', 'Sanitize and set the current OTP value.'
-      )
+      hookApiRow('setValue', '(value) => string', '-', 'Sanitize and set the current OTP value.')
     ],
     code: `import { useInputOTP } from '@santi020k/lumen-react'
 
@@ -6385,27 +8838,38 @@ export function VerificationCode() {
       'Provides rich text editing commands, values, shortcuts, active toolbar state, and HTML/text change details.',
     options: [
       hookApiRow(
-        'onChange', '(detail: { html: string, text: string }) => void', '-', 'Callback fired when editable content changes.'
+        'onChange',
+        '(detail: { html: string, text: string }) => void',
+        '-',
+        'Callback fired when editable content changes.'
       ),
       hookApiRow(
-        'onCommand', '(detail: { command, value?, executed }) => void', '-', 'Callback fired when a command is executed.'
+        'onCommand',
+        '(detail: { command, value?, executed }) => void',
+        '-',
+        'Callback fired when a command is executed.'
       )
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"section">', '-', 'Spread onto the editor root section.'),
+      hookApiRow('rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the editor root.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"section">', '-', 'Spread onto the editor root section.'
+        'executeCommand',
+        '(command: string, root?, value?) => boolean',
+        '-',
+        'Executes a rich text command with an optional value.'
       ),
       hookApiRow(
-        'rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the editor root.'
+        'getCommandProps',
+        '(command, props?) => LumenProps<"button">',
+        '-',
+        'Returns props for a toolbar button bound to a command.'
       ),
       hookApiRow(
-        'executeCommand', '(command: string, root?, value?) => boolean', '-', 'Executes a rich text command with an optional value.'
-      ),
-      hookApiRow(
-        'getCommandProps', '(command, props?) => LumenProps<"button">', '-', 'Returns props for a toolbar button bound to a command.'
-      ),
-      hookApiRow(
-        'getEditableProps', '(props?) => LumenProps<"div">', '-', 'Returns accessible editable props with shortcuts and change handling.'
+        'getEditableProps',
+        '(props?) => LumenProps<"div">',
+        '-',
+        'Returns accessible editable props with shortcuts and change handling.'
       )
     ],
     code: `import { Button, RichTextEditor } from '@santi020k/lumen-react'
@@ -6434,25 +8898,28 @@ export function Editor() {
       'Provides props for schedule/agenda slot and event elements, and emits change details when a slot or event is interacted with.',
     options: [
       hookApiRow(
-        'onChange', '(detail: ScheduleChangeDetail) => void', '-', 'Callback fired when a schedule slot or event changes.'
+        'onChange',
+        '(detail: ScheduleChangeDetail) => void',
+        '-',
+        'Callback fired when a schedule slot or event changes.'
       )
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"section">', '-', 'Spread onto the schedule root.'),
+      hookApiRow('rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the schedule root.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"section">', '-', 'Spread onto the schedule root.'
+        'getSlotProps',
+        '(slot, props?) => LumenProps<"section">',
+        '-',
+        'Returns props for a time slot element.'
       ),
       hookApiRow(
-        'rootRef', 'RefObject<HTMLElement>', '-', 'Ref to the schedule root.'
+        'getEventProps',
+        '(eventId?, props?) => LumenProps<"article">',
+        '-',
+        'Returns props for an event element.'
       ),
-      hookApiRow(
-        'getSlotProps', '(slot, props?) => LumenProps<"section">', '-', 'Returns props for a time slot element.'
-      ),
-      hookApiRow(
-        'getEventProps', '(eventId?, props?) => LumenProps<"article">', '-', 'Returns props for an event element.'
-      ),
-      hookApiRow(
-        'emitChange', '(detail, root?) => void', '-', 'Programmatically emit a schedule change detail.'
-      )
+      hookApiRow('emitChange', '(detail, root?) => void', '-', 'Programmatically emit a schedule change detail.')
     ],
     code: `import { Schedule, Card } from '@santi020k/lumen-react'
 import { useSchedule } from '@santi020k/lumen-react'
@@ -6481,27 +8948,43 @@ export function WeekView() {
       'Provides controlled Kanban move requests and accessible props for boards, columns, items, and dedicated drag handles across keyboard, mouse, and touch input.',
     options: [
       hookApiRow(
-        'onMoveRequest', '(detail: LumenKanbanMoveDetail) => void', '-', 'Receives an accepted move request; the application remains responsible for updating and persisting item ownership.'
+        'onMoveRequest',
+        '(detail: LumenKanbanMoveDetail) => void',
+        '-',
+        'Receives an accepted move request; the application remains responsible for updating and persisting item ownership.'
       )
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"section">', '-', 'Spread onto the Kanban board root.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"section">', '-', 'Spread onto the Kanban board root.'
+        'getColumnProps',
+        '(column, props?) => LumenProps<"section">',
+        '-',
+        'Returns drop-target props for a named column.'
       ),
       hookApiRow(
-        'getColumnProps', '(column, props?) => LumenProps<"section">', '-', 'Returns drop-target props for a named column.'
+        'getItemProps',
+        '(itemId, props?) => LumenProps<"article">',
+        '-',
+        'Returns identity props for a controlled item.'
       ),
       hookApiRow(
-        'getItemProps', '(itemId, props?) => LumenProps<"article">', '-', 'Returns identity props for a controlled item.'
+        'getHandleProps',
+        '(itemId, props?) => LumenProps<"button">',
+        '-',
+        'Returns keyboard, pointer, and drag props for an item move handle.'
       ),
       hookApiRow(
-        'getHandleProps', '(itemId, props?) => LumenProps<"button">', '-', 'Returns keyboard, pointer, and drag props for an item move handle.'
+        'requestMove',
+        '(detail: LumenKanbanMoveDetail) => boolean',
+        '-',
+        'Dispatches a cancelable ui:kanban-move-request event and reports whether it was accepted.'
       ),
       hookApiRow(
-        'requestMove', '(detail: LumenKanbanMoveDetail) => boolean', '-', 'Dispatches a cancelable ui:kanban-move-request event and reports whether it was accepted.'
-      ),
-      hookApiRow(
-        'rootRef', 'RefObject<HTMLElement | null>', '-', 'Ref for the board element used to resolve items and destinations.'
+        'rootRef',
+        'RefObject<HTMLElement | null>',
+        '-',
+        'Ref for the board element used to resolve items and destinations.'
       )
     ],
     code: `import { Button, Card, KanbanBoard, KanbanColumn, useKanban } from '@santi020k/lumen-react'
@@ -6529,48 +9012,38 @@ export function EditorialBoard() {
   },
   {
     name: 'useResizable',
-    description:
-      'Provides pane sizing props and separator handle props for horizontal or vertical resizable groups.',
+    description: 'Provides pane sizing props and separator handle props for horizontal or vertical resizable groups.',
     options: [
       hookApiRow('panelCount', 'number', '2', 'Number of panes in the group.'),
+      hookApiRow('defaultSizes', 'number[]', 'equal panes', 'Initial pane sizes normalized to 100%.'),
+      hookApiRow('minSize', 'number | number[]', '12', 'Minimum pane size percentage.'),
+      hookApiRow('maxSize', 'number | number[]', '88', 'Maximum pane size percentage.'),
       hookApiRow(
-        'defaultSizes', 'number[]', 'equal panes', 'Initial pane sizes normalized to 100%.'
+        'direction',
+        '"horizontal" | "vertical"',
+        '"horizontal"',
+        'Resize axis and generated separator orientation.'
       ),
-      hookApiRow(
-        'minSize', 'number | number[]', '12', 'Minimum pane size percentage.'
-      ),
-      hookApiRow(
-        'maxSize', 'number | number[]', '88', 'Maximum pane size percentage.'
-      ),
-      hookApiRow(
-        'direction', '"horizontal" | "vertical"', '"horizontal"', 'Resize axis and generated separator orientation.'
-      ),
-      hookApiRow(
-        'resetOnDoubleClick', 'boolean', 'true', 'Reset panes to their default sizes on handle double-click.'
-      ),
-      hookApiRow(
-        'onSizesChange', '(sizes: number[]) => void', '-', 'Callback fired when panes are resized.'
-      )
+      hookApiRow('resetOnDoubleClick', 'boolean', 'true', 'Reset panes to their default sizes on handle double-click.'),
+      hookApiRow('onSizesChange', '(sizes: number[]) => void', '-', 'Callback fired when panes are resized.')
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"div">', '-', 'Spread onto the resizable root.'),
+      hookApiRow('getPanelProps', '(index, props?) => LumenProps<"div">', '-', 'Returns data/style props for a pane.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"div">', '-', 'Spread onto the resizable root.'
+        'getHandleProps',
+        '(index, props?) => LumenProps<"button">',
+        '-',
+        'Returns separator handle props with pointer and keyboard handlers.'
       ),
+      hookApiRow('sizes', 'number[]', '-', 'Current pane sizes as percentages.'),
       hookApiRow(
-        'getPanelProps', '(index, props?) => LumenProps<"div">', '-', 'Returns data/style props for a pane.'
+        'resizePair',
+        '(index, nextSize) => void',
+        '-',
+        'Resize one pane and its following pane while honoring min/max.'
       ),
-      hookApiRow(
-        'getHandleProps', '(index, props?) => LumenProps<"button">', '-', 'Returns separator handle props with pointer and keyboard handlers.'
-      ),
-      hookApiRow(
-        'sizes', 'number[]', '-', 'Current pane sizes as percentages.'
-      ),
-      hookApiRow(
-        'resizePair', '(index, nextSize) => void', '-', 'Resize one pane and its following pane while honoring min/max.'
-      ),
-      hookApiRow(
-        'reset', '() => void', '-', 'Reset to the normalized default sizes.'
-      )
+      hookApiRow('reset', '() => void', '-', 'Reset to the normalized default sizes.')
     ],
     code: `import { Resizable } from '@santi020k/lumen-react'
 
@@ -6590,83 +9063,65 @@ export function SplitEditor() {
     options: [
       hookApiRow('defaultHue', 'number', '210', 'Initial hue value.'),
       hookApiRow('hue', 'number', '-', 'Controlled hue.'),
-      hookApiRow(
-        'onHueChange', '(hue: number) => void', '-', 'Callback when the hue changes.'
-      ),
+      hookApiRow('onHueChange', '(hue: number) => void', '-', 'Callback when the hue changes.'),
       hookApiRow('defaultAccentHue', 'number', '-', 'Initial accent hue.'),
       hookApiRow('accentHue', 'number', '-', 'Controlled accent hue.'),
-      hookApiRow(
-        'onAccentHueChange', '(hue: number) => void', '-', 'Callback when the accent hue changes.'
-      ),
-      hookApiRow(
-        'defaultScheme', '"light" | "dark"', '"dark"', 'Initial color scheme.'
-      ),
+      hookApiRow('onAccentHueChange', '(hue: number) => void', '-', 'Callback when the accent hue changes.'),
+      hookApiRow('defaultScheme', '"light" | "dark"', '"dark"', 'Initial color scheme.'),
       hookApiRow('scheme', '"light" | "dark"', '-', 'Controlled color scheme.'),
+      hookApiRow('onSchemeChange', '(scheme) => void', '-', 'Callback when the scheme changes.'),
+      hookApiRow('defaultMode', '"generated" | "manual"', '"generated"', 'Initial builder mode.'),
+      hookApiRow('mode', '"generated" | "manual"', '-', 'Controlled builder mode.'),
+      hookApiRow('defaultExportFormat', '"css" | "figma" | "tokens"', '"css"', 'Initial export format.'),
       hookApiRow(
-        'onSchemeChange', '(scheme) => void', '-', 'Callback when the scheme changes.'
+        'onThemeChange',
+        '(detail: ThemeBuilderChangeDetail) => void',
+        '-',
+        'Callback when any theme value changes.'
       ),
       hookApiRow(
-        'defaultMode', '"generated" | "manual"', '"generated"', 'Initial builder mode.'
-      ),
-      hookApiRow(
-        'mode', '"generated" | "manual"', '-', 'Controlled builder mode.'
-      ),
-      hookApiRow(
-        'defaultExportFormat', '"css" | "figma" | "tokens"', '"css"', 'Initial export format.'
-      ),
-      hookApiRow(
-        'onThemeChange', '(detail: ThemeBuilderChangeDetail) => void', '-', 'Callback when any theme value changes.'
-      ),
-      hookApiRow(
-        'onThemeExport', '(detail: ThemeBuilderExportDetail) => void', '-', 'Callback when the user exports the theme.'
+        'onThemeExport',
+        '(detail: ThemeBuilderExportDetail) => void',
+        '-',
+        'Callback when the user exports the theme.'
       )
     ],
     controller: [
+      hookApiRow('rootProps', 'LumenProps<"section">', '-', 'Spread onto the theme builder root.'),
+      hookApiRow('hueProps', 'LumenProps<"input">', '-', 'Spread onto the hue range input.'),
+      hookApiRow('accentHueProps', 'LumenProps<"input">', '-', 'Spread onto the accent hue range input.'),
+      hookApiRow('primaryColorProps', 'LumenProps<"input">', '-', 'Spread onto the primary color picker input.'),
+      hookApiRow('secondaryColorProps', 'LumenProps<"input">', '-', 'Spread onto the secondary color picker input.'),
+      hookApiRow('outputProps', 'LumenProps<"textarea">', '-', 'Spread onto the export output textarea.'),
+      hookApiRow('exportButtonProps', 'LumenProps<"button">', '-', 'Spread onto the copy/export button.'),
       hookApiRow(
-        'rootProps', 'LumenProps<"section">', '-', 'Spread onto the theme builder root.'
+        'getModeProps',
+        '(mode, props?) => LumenProps<"button">',
+        '-',
+        'Returns toggle props for a mode button.'
       ),
       hookApiRow(
-        'hueProps', 'LumenProps<"input">', '-', 'Spread onto the hue range input.'
+        'getSchemeProps',
+        '(scheme, props?) => LumenProps<"button">',
+        '-',
+        'Returns toggle props for a scheme button.'
       ),
       hookApiRow(
-        'accentHueProps', 'LumenProps<"input">', '-', 'Spread onto the accent hue range input.'
+        'getExportFormatProps',
+        '(format, props?) => LumenProps<"button">',
+        '-',
+        'Returns toggle props for an export format button.'
       ),
       hookApiRow(
-        'primaryColorProps', 'LumenProps<"input">', '-', 'Spread onto the primary color picker input.'
+        'previewStyle',
+        'CSSProperties',
+        '-',
+        'Inline style object with generated CSS custom properties for live preview.'
       ),
-      hookApiRow(
-        'secondaryColorProps', 'LumenProps<"input">', '-', 'Spread onto the secondary color picker input.'
-      ),
-      hookApiRow(
-        'outputProps', 'LumenProps<"textarea">', '-', 'Spread onto the export output textarea.'
-      ),
-      hookApiRow(
-        'exportButtonProps', 'LumenProps<"button">', '-', 'Spread onto the copy/export button.'
-      ),
-      hookApiRow(
-        'getModeProps', '(mode, props?) => LumenProps<"button">', '-', 'Returns toggle props for a mode button.'
-      ),
-      hookApiRow(
-        'getSchemeProps', '(scheme, props?) => LumenProps<"button">', '-', 'Returns toggle props for a scheme button.'
-      ),
-      hookApiRow(
-        'getExportFormatProps', '(format, props?) => LumenProps<"button">', '-', 'Returns toggle props for an export format button.'
-      ),
-      hookApiRow(
-        'previewStyle', 'CSSProperties', '-', 'Inline style object with generated CSS custom properties for live preview.'
-      ),
-      hookApiRow(
-        'exportValue', 'string', '-', 'Current export string (CSS, Figma JSON, or design tokens JSON).'
-      ),
-      hookApiRow(
-        'exportFormat', '"css" | "figma" | "tokens"', '-', 'Current export format.'
-      ),
-      hookApiRow(
-        'tokens', 'LumenThemeTokens', '-', 'Current generated theme tokens.'
-      ),
-      hookApiRow(
-        'copyExport', '() => Promise<string>', '-', 'Copy the export value to clipboard and return it.'
-      )
+      hookApiRow('exportValue', 'string', '-', 'Current export string (CSS, Figma JSON, or design tokens JSON).'),
+      hookApiRow('exportFormat', '"css" | "figma" | "tokens"', '-', 'Current export format.'),
+      hookApiRow('tokens', 'LumenThemeTokens', '-', 'Current generated theme tokens.'),
+      hookApiRow('copyExport', '() => Promise<string>', '-', 'Copy the export value to clipboard and return it.')
     ],
     code: `import { ThemeBuilder, Card, Button, Label, Slider, Textarea } from '@santi020k/lumen-react'
 import { useThemeBuilder } from '@santi020k/lumen-react'
@@ -6701,18 +9156,20 @@ export function CustomThemeBuilder() {
       'Synchronizes a light or dark theme with the document, local storage, and the shared theme-change event, with an optional pointer-origin transition that respects reduced motion.',
     options: [
       hookApiRow(
-        'defaultTheme', 'string', '"light"', 'Theme used when browser state is unavailable or has no saved value.'
+        'defaultTheme',
+        'string',
+        '"light"',
+        'Theme used when browser state is unavailable or has no saved value.'
       )
     ],
     controller: [
+      hookApiRow('theme', 'string', '-', 'Current theme value.'),
+      hookApiRow('setTheme', 'Dispatch<SetStateAction<string>>', '-', 'Sets the current theme directly.'),
       hookApiRow(
-        'theme', 'string', '-', 'Current theme value.'
-      ),
-      hookApiRow(
-        'setTheme', 'Dispatch<SetStateAction<string>>', '-', 'Sets the current theme directly.'
-      ),
-      hookApiRow(
-        'toggleTheme', '(event?: MouseEvent<HTMLButtonElement>) => void', '-', 'Switches between light and dark and optionally starts the transition from the invoking button.'
+        'toggleTheme',
+        '(event?: MouseEvent<HTMLButtonElement>) => void',
+        '-',
+        'Switches between light and dark and optionally starts the transition from the invoking button.'
       )
     ],
     code: `import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'
@@ -6750,11 +9207,7 @@ interface ElementsApiRow {
   signature: string
 }
 
-const elementsRow = (
-  name: string,
-  signature: string,
-  description: string
-): ElementsApiRow => ({
+const elementsRow = (name: string, signature: string, description: string): ElementsApiRow => ({
   description,
   name,
   signature
@@ -6765,10 +9218,12 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'defineLumenElements',
     type: 'registration',
     description:
-      'Registers all 79 Lumen web components in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
+      'Registers every Lumen web component (each entry in lumenElementDefinitions) in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
     rows: [
       elementsRow(
-        'registry', 'CustomElementRegistry (optional)', 'Custom element registry to register against. Defaults to the global customElements.'
+        'registry',
+        'CustomElementRegistry (optional)',
+        'Custom element registry to register against. Defaults to the global customElements.'
       )
     ],
     code: `<script type="module">
@@ -6788,20 +9243,22 @@ export const elementsApiReference: ElementsApiDoc[] = [
       'Enhances forms marked with [data-ui-form] with native constraint validation, custom error messages via data-error-* attributes, and field description syncing. Works without registering custom elements.',
     rows: [
       elementsRow(
-        'root', 'ParentNode (optional)', 'Root element to search for [data-ui-form] forms. Defaults to document.'
+        'root',
+        'ParentNode (optional)',
+        'Root element to search for [data-ui-form] forms. Defaults to document.'
+      ),
+      elementsRow('data-error-required', 'attribute', 'Custom message shown when a required field is empty.'),
+      elementsRow(
+        'data-error-type',
+        'attribute',
+        'Custom message shown when the value does not match the input type (e.g. email).'
       ),
       elementsRow(
-        'data-error-required', 'attribute', 'Custom message shown when a required field is empty.'
+        'data-error-pattern',
+        'attribute',
+        'Custom message shown when the value does not match the pattern attribute.'
       ),
-      elementsRow(
-        'data-error-type', 'attribute', 'Custom message shown when the value does not match the input type (e.g. email).'
-      ),
-      elementsRow(
-        'data-error-pattern', 'attribute', 'Custom message shown when the value does not match the pattern attribute.'
-      ),
-      elementsRow(
-        'data-error-min / data-error-max', 'attribute', 'Custom message for range violations.'
-      )
+      elementsRow('data-error-min / data-error-max', 'attribute', 'Custom message for range violations.')
     ],
     code: `<script type="module">
   import { enhanceLumenForms } from '@santi020k/lumen-elements/define'
@@ -6828,19 +9285,11 @@ export const elementsApiReference: ElementsApiDoc[] = [
     description:
       'Enhances elements marked with [data-ui-calendar] or <lumen-calendar> with generated date grids, hidden input values, month navigation, selection, min/max clamping, and keyboard focus.',
     rows: [
-      elementsRow(
-        'root', 'ParentNode (optional)', 'Root element to search for calendars. Defaults to document.'
-      ),
+      elementsRow('root', 'ParentNode (optional)', 'Root element to search for calendars. Defaults to document.'),
       elementsRow('month', 'YYYY-MM', 'Visible month for generated calendars.'),
-      elementsRow(
-        'value', 'YYYY-MM-DD', 'Initial selected date copied to the hidden input.'
-      ),
-      elementsRow(
-        'min / max', 'YYYY-MM-DD', 'Inclusive selectable date bounds.'
-      ),
-      elementsRow(
-        'name', 'attribute', 'Forwarded to the generated hidden input for form submission.'
-      )
+      elementsRow('value', 'YYYY-MM-DD', 'Initial selected date copied to the hidden input.'),
+      elementsRow('min / max', 'YYYY-MM-DD', 'Inclusive selectable date bounds.'),
+      elementsRow('name', 'attribute', 'Forwarded to the generated hidden input for form submission.')
     ],
     code: `<script type="module">
   import { enhanceLumenCalendars } from '@santi020k/lumen-elements/define'
@@ -6862,10 +9311,14 @@ export const elementsApiReference: ElementsApiDoc[] = [
       'Enhances elements marked with [data-ui-date-range-picker] so paired native date inputs keep min/max constraints in sync. Works without registering custom elements.',
     rows: [
       elementsRow(
-        'root', 'ParentNode (optional)', 'Root element to search for date range pickers. Defaults to document.'
+        'root',
+        'ParentNode (optional)',
+        'Root element to search for date range pickers. Defaults to document.'
       ),
       elementsRow(
-        'input[type="date"]', 'native date inputs', 'The first date input is treated as the start date and the last date input is treated as the end date.'
+        'input[type="date"]',
+        'native date inputs',
+        'The first date input is treated as the start date and the last date input is treated as the end date.'
       )
     ],
     code: `<script type="module">
@@ -6885,18 +9338,10 @@ export const elementsApiReference: ElementsApiDoc[] = [
     description:
       'Enhances elements marked with [data-ui-input-otp] or <lumen-input-otp> with a real native input, visual segments, sanitized input, paste handling, and caret navigation.',
     rows: [
-      elementsRow(
-        'root', 'ParentNode (optional)', 'Root element to search for OTP fields. Defaults to document.'
-      ),
-      elementsRow(
-        'length', 'attribute', 'Number of OTP segments to create. Defaults to 6.'
-      ),
-      elementsRow(
-        'value', 'attribute', 'Initial value copied to the generated native input.'
-      ),
-      elementsRow(
-        'name', 'attribute', 'Forwarded to the generated native input for form submission.'
-      )
+      elementsRow('root', 'ParentNode (optional)', 'Root element to search for OTP fields. Defaults to document.'),
+      elementsRow('length', 'attribute', 'Number of OTP segments to create. Defaults to 6.'),
+      elementsRow('value', 'attribute', 'Initial value copied to the generated native input.'),
+      elementsRow('name', 'attribute', 'Forwarded to the generated native input for form submission.')
     ],
     code: `<script type="module">
   import { enhanceLumenInputOTPs } from '@santi020k/lumen-elements/define'
@@ -6917,20 +9362,26 @@ export const elementsApiReference: ElementsApiDoc[] = [
       'Enhances elements marked with [data-ui-resizable] with pane sizing, generated separator handles, pointer resizing, keyboard resizing, and double-click reset.',
     rows: [
       elementsRow(
-        'root', 'ParentNode (optional)', 'Root element to search for resizable groups. Defaults to document.'
+        'root',
+        'ParentNode (optional)',
+        'Root element to search for resizable groups. Defaults to document.'
       ),
       elementsRow(
-        'data-ui-resizable-default-sizes', 'comma-separated percentages', 'Initial pane sizes normalized to 100%.'
+        'data-ui-resizable-default-sizes',
+        'comma-separated percentages',
+        'Initial pane sizes normalized to 100%.'
       ),
       elementsRow(
-        'data-ui-resizable-min-size', 'number or comma list', 'Minimum pane size percentage. Defaults to 12.'
+        'data-ui-resizable-min-size',
+        'number or comma list',
+        'Minimum pane size percentage. Defaults to 12.'
       ),
       elementsRow(
-        'data-ui-resizable-max-size', 'number or comma list', 'Maximum pane size percentage. Defaults to 88.'
+        'data-ui-resizable-max-size',
+        'number or comma list',
+        'Maximum pane size percentage. Defaults to 88.'
       ),
-      elementsRow(
-        'data-orientation', '"horizontal" | "vertical"', 'Resize axis. Defaults to horizontal.'
-      )
+      elementsRow('data-orientation', '"horizontal" | "vertical"', 'Resize axis. Defaults to horizontal.')
     ],
     code: `<script type="module">
   import { enhanceLumenResizable } from '@santi020k/lumen-elements/define'
@@ -6949,11 +9400,11 @@ export const elementsApiReference: ElementsApiDoc[] = [
     description:
       'Enhances elements marked with [data-ui-rich-text-editor] with toolbar command execution via document.execCommand. Works without registering custom elements.',
     rows: [
+      elementsRow('root', 'ParentNode (optional)', 'Root element to search for editors. Defaults to document.'),
       elementsRow(
-        'root', 'ParentNode (optional)', 'Root element to search for editors. Defaults to document.'
-      ),
-      elementsRow(
-        'data-ui-command', 'attribute', 'Set on toolbar buttons to specify the command name (bold, italic, insertUnorderedList, etc.).'
+        'data-ui-command',
+        'attribute',
+        'Set on toolbar buttons to specify the command name (bold, italic, insertUnorderedList, etc.).'
       )
     ],
     code: `<script type="module">
@@ -6979,14 +9430,12 @@ export const elementsApiReference: ElementsApiDoc[] = [
       'Global singleton toast API available after calling defineLumenElements(). Create, update, and dismiss toast notifications from anywhere.',
     rows: [
       elementsRow(
-        'create(detail)', '(ToastDetail) => string', 'Create a toast with title, description, variant, duration, placement, and optional action. Returns the toast id.'
+        'create(detail)',
+        '(ToastDetail) => string',
+        'Create a toast with title, description, variant, duration, placement, and optional action. Returns the toast id.'
       ),
-      elementsRow(
-        'dismiss(id?)', '(string?) => void', 'Dismiss a toast by id, or dismiss the most recent toast.'
-      ),
-      elementsRow(
-        'update(id, detail)', '(string, ToastDetail) => void', 'Update an existing toast with new content.'
-      )
+      elementsRow('dismiss(id?)', '(string?) => void', 'Dismiss a toast by id, or dismiss the most recent toast.'),
+      elementsRow('update(id, detail)', '(string, ToastDetail) => void', 'Update an existing toast with new content.')
     ],
     code: `<script type="module">
   import { defineLumenElements, LumenToast } from '@santi020k/lumen-elements/define'
@@ -7013,22 +9462,30 @@ export const elementsApiReference: ElementsApiDoc[] = [
       'Lumen elements dispatch CustomEvents that you can listen for on the document or on specific elements.',
     rows: [
       elementsRow(
-        'ui:toast', 'CustomEvent<ToastDetail>', 'Dispatched on document when a toast is created. Listen on document to handle toasts globally.'
+        'ui:toast',
+        'CustomEvent<ToastDetail>',
+        'Dispatched on document when a toast is created. Listen on document to handle toasts globally.'
       ),
       elementsRow(
-        'ui:validate', 'CustomEvent<{ control, form, value }>', 'Dispatched during form validation for each control.'
+        'ui:validate',
+        'CustomEvent<{ control, form, value }>',
+        'Dispatched during form validation for each control.'
+      ),
+      elementsRow('ui:valid', 'CustomEvent<{ form, controls? }>', 'Dispatched when a form passes validation.'),
+      elementsRow(
+        'ui:invalid',
+        'CustomEvent<{ form, control?, controls? }>',
+        'Dispatched when a form fails validation.'
       ),
       elementsRow(
-        'ui:valid', 'CustomEvent<{ form, controls? }>', 'Dispatched when a form passes validation.'
+        'ui:editor-command',
+        'CustomEvent<{ command }>',
+        'Dispatched when a rich text editor command is executed.'
       ),
       elementsRow(
-        'ui:invalid', 'CustomEvent<{ form, control?, controls? }>', 'Dispatched when a form fails validation.'
-      ),
-      elementsRow(
-        'ui:editor-command', 'CustomEvent<{ command }>', 'Dispatched when a rich text editor command is executed.'
-      ),
-      elementsRow(
-        'ui:toast-action', 'CustomEvent<{ event?, value? }>', 'Dispatched when a toast action button is clicked.'
+        'ui:toast-action',
+        'CustomEvent<{ event?, value? }>',
+        'Dispatched when a toast action button is clicked.'
       )
     ],
     code: `<script type="module">

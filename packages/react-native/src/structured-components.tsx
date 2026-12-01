@@ -1,15 +1,9 @@
-import { type ReactElement, type ReactNode } from 'react'
-import {
-  Pressable,
-  Text,
-  type TextStyle,
-  View,
-  type ViewProps
-} from 'react-native'
+import type { ReactElement, ReactNode } from 'react'
+import { Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
 import { LumenIllustration } from './content-components.js'
-import { type LumenIconName } from './icons.generated.js'
+import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenBadge, LumenIcon } from './primitives.js'
 import {
@@ -63,49 +57,43 @@ export const LumenEmptyState = ({
         style
       ]}
     >
-      {graphic ?
-        (
-          <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: theme.colors.surfaceMuted,
-              borderRadius: theme.radii.full,
-              height: 56,
-              justifyContent: 'center',
-              width: 56
-            }}
-          >
-            {graphic}
-          </View>
-        ) :
-        null}
+      {graphic ? (
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: theme.colors.surfaceMuted,
+            borderRadius: theme.radii.full,
+            height: 56,
+            justifyContent: 'center',
+            width: 56
+          }}
+        >
+          {graphic}
+        </View>
+      ) : null}
       <View style={{ alignItems: 'center', gap: theme.spacing.sm }}>
         <Text
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.lg,
-            fontWeight: String(
-              theme.fontWeights.semibold
-            ) as TextStyle['fontWeight'],
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
             textAlign: 'center'
           }}
         >
           {title}
         </Text>
-        {description ?
-          (
-            <Text
-              style={{
-                color: theme.colors.inkMuted,
-                fontSize: theme.fontSizes.sm,
-                lineHeight: 20,
-                textAlign: 'center'
-              }}
-            >
-              {description}
-            </Text>
-          ) :
-          null}
+        {description ? (
+          <Text
+            style={{
+              color: theme.colors.inkMuted,
+              fontSize: theme.fontSizes.sm,
+              lineHeight: 20,
+              textAlign: 'center'
+            }}
+          >
+            {description}
+          </Text>
+        ) : null}
         {children}
       </View>
       {actions ? <View style={{ alignItems: 'center' }}>{actions}</View> : null}
@@ -160,43 +148,37 @@ const LumenErrorStateCopy = ({
         style={{
           color: theme.colors.ink,
           fontSize: theme.fontSizes.lg,
-          fontWeight: String(
-            theme.fontWeights.semibold
-          ) as TextStyle['fontWeight'],
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
           textAlign: 'center'
         }}
       >
         {title}
       </Text>
-      {description ?
-        (
-          <Text
-            style={{
-              color: theme.colors.inkMuted,
-              fontSize: theme.fontSizes.sm,
-              lineHeight: 20,
-              textAlign: 'center'
-            }}
-          >
-            {description}
-          </Text>
-        ) :
-        null}
-      {reference ?
-        (
-          <Text
-            selectable
-            style={{
-              color: theme.colors.inkSoft,
-              fontFamily: 'monospace',
-              fontSize: theme.fontSizes.xs,
-              textAlign: 'center'
-            }}
-          >
-            {`${referenceLabel}: ${reference}`}
-          </Text>
-        ) :
-        null}
+      {description ? (
+        <Text
+          style={{
+            color: theme.colors.inkMuted,
+            fontSize: theme.fontSizes.sm,
+            lineHeight: 20,
+            textAlign: 'center'
+          }}
+        >
+          {description}
+        </Text>
+      ) : null}
+      {reference ? (
+        <Text
+          selectable
+          style={{
+            color: theme.colors.inkSoft,
+            fontFamily: 'monospace',
+            fontSize: theme.fontSizes.xs,
+            textAlign: 'center'
+          }}
+        >
+          {`${referenceLabel}: ${reference}`}
+        </Text>
+      ) : null}
     </View>
   )
 }
@@ -317,9 +299,10 @@ export const LumenBanner = ({
   const theme = useLumenTheme()
   const colors = resolveLumenBannerColors(theme.colors, variant)
 
-  const dismissColor = variant === 'default' || variant === 'accent' ?
-    colors.accentColor :
-    theme.appearance?.statusText ?? colors.accentColor
+  const dismissColor =
+    variant === 'default' || variant === 'accent'
+      ? colors.accentColor
+      : (theme.appearance?.statusText ?? colors.accentColor)
 
   return (
     <View
@@ -348,57 +331,49 @@ export const LumenBanner = ({
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.sm,
-            fontWeight: String(
-              theme.fontWeights.semibold
-            ) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
           }}
         >
           {title}
         </Text>
-        {description ?
-          (
-            <Text
-              style={{
-                color: theme.colors.inkSoft,
-                fontSize: theme.fontSizes.xs
-              }}
-            >
-              {description}
-            </Text>
-          ) :
-          null}
+        {description ? (
+          <Text
+            style={{
+              color: theme.colors.inkSoft,
+              fontSize: theme.fontSizes.xs
+            }}
+          >
+            {description}
+          </Text>
+        ) : null}
       </View>
       {actions}
-      {onDismiss ?
-        (
-          <Pressable
-            accessibilityLabel={dismissLabel}
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={onDismiss}
-            style={({ pressed }) => ({
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: 44,
-              minWidth: 44,
-              opacity: pressed ? 0.7 : 1,
-              padding: theme.spacing.sm
-            })}
+      {onDismiss ? (
+        <Pressable
+          accessibilityLabel={dismissLabel}
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={onDismiss}
+          style={({ pressed }) => ({
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: 44,
+            minWidth: 44,
+            opacity: pressed ? 0.7 : 1,
+            padding: theme.spacing.sm
+          })}
+        >
+          <Text
+            style={{
+              color: dismissColor,
+              fontSize: theme.fontSizes.xs,
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            }}
           >
-            <Text
-              style={{
-                color: dismissColor,
-                fontSize: theme.fontSizes.xs,
-                fontWeight: String(
-                  theme.fontWeights.semibold
-                ) as TextStyle['fontWeight']
-              }}
-            >
-              {dismissLabel}
-            </Text>
-          </Pressable>
-        ) :
-        null}
+            {dismissLabel}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   )
 }
@@ -459,22 +434,12 @@ export const LumenStat = ({
         style={{
           color: theme.colors.inkSoft,
           fontSize: theme.fontSizes.xs,
-          fontWeight: String(
-            theme.fontWeights.semibold
-          ) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
         }}
       >
         {label}
       </Text>
-      {detail ?
-        (
-          <Text
-            style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}
-          >
-            {detail}
-          </Text>
-        ) :
-        null}
+      {detail ? <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{detail}</Text> : null}
     </View>
   )
 }
@@ -525,27 +490,23 @@ export const LumenSectionHeader = ({
               color: theme.colors.ink,
               flexShrink: 1,
               fontSize: theme.fontSizes.md,
-              fontWeight: String(
-                theme.fontWeights.semibold
-              ) as TextStyle['fontWeight']
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
             }}
           >
             {title}
           </Text>
           {count ? <LumenBadge>{count}</LumenBadge> : null}
         </View>
-        {subtitle ?
-          (
-            <Text
-              style={{
-                color: theme.colors.inkMuted,
-                fontSize: theme.fontSizes.xs
-              }}
-            >
-              {subtitle}
-            </Text>
-          ) :
-          null}
+        {subtitle ? (
+          <Text
+            style={{
+              color: theme.colors.inkMuted,
+              fontSize: theme.fontSizes.xs
+            }}
+          >
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       {actions ? <View style={{ flexShrink: 1, maxWidth: '45%' }}>{actions}</View> : null}
     </View>

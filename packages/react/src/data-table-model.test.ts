@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   nextDataTableSorting,
@@ -9,44 +9,70 @@ import {
 } from './data-table-model.js'
 
 describe('DataTable sorting model', () => {
-  test('plain activation replaces criteria and reverses the primary column', () => {
+  it('plain activation replaces criteria and reverses the primary column', () => {
     expect(nextDataTableSorting([], 'name', false)).toEqual([{ key: 'name', direction: 'ascending' }])
-    expect(nextDataTableSorting([{ key: 'name', direction: 'ascending' }, { key: 'total', direction: 'descending' }], 'name', false))
-      .toEqual([{ key: 'name', direction: 'descending' }])
-    expect(nextDataTableSorting([{ key: 'name', direction: 'descending' }], 'name', false)).toEqual([{ key: 'name', direction: 'ascending' }])
-    expect(nextDataTableSorting([{ key: 'total', direction: 'descending' }], 'name', false)).toEqual([{ key: 'name', direction: 'ascending' }])
+    expect(
+      nextDataTableSorting(
+        [
+          { key: 'name', direction: 'ascending' },
+          { key: 'total', direction: 'descending' }
+        ],
+        'name',
+        false
+      )
+    ).toEqual([{ key: 'name', direction: 'descending' }])
+    expect(nextDataTableSorting([{ key: 'name', direction: 'descending' }], 'name', false)).toEqual([
+      { key: 'name', direction: 'ascending' }
+    ])
+    expect(nextDataTableSorting([{ key: 'total', direction: 'descending' }], 'name', false)).toEqual([
+      { key: 'name', direction: 'ascending' }
+    ])
   })
 
-  test('additive activation appends or reverses a criterion without changing priority', () => {
+  it('additive activation appends or reverses a criterion without changing priority', () => {
     const first = nextDataTableSorting([{ key: 'status', direction: 'ascending' }], 'total', true)
 
-    expect(first).toEqual([{ key: 'status', direction: 'ascending' }, { key: 'total', direction: 'ascending' }])
-    expect(nextDataTableSorting(first, 'total', true)).toEqual([{ key: 'status', direction: 'ascending' }, { key: 'total', direction: 'descending' }])
-    expect(nextDataTableSorting(first, 'status', true)).toEqual([{ key: 'status', direction: 'descending' }, { key: 'total', direction: 'ascending' }])
+    expect(first).toEqual([
+      { key: 'status', direction: 'ascending' },
+      { key: 'total', direction: 'ascending' }
+    ])
+    expect(nextDataTableSorting(first, 'total', true)).toEqual([
+      { key: 'status', direction: 'ascending' },
+      { key: 'total', direction: 'descending' }
+    ])
+    expect(nextDataTableSorting(first, 'status', true)).toEqual([
+      { key: 'status', direction: 'descending' },
+      { key: 'total', direction: 'ascending' }
+    ])
   })
 
-  test('validation drops malformed and duplicate criteria', () => {
+  it('validation drops malformed and duplicate criteria', () => {
     expect(validDataTableSorting(undefined)).toEqual([])
     expect(validDataTableSorting({ key: 'name', direction: 'ascending' })).toEqual([])
-    expect(validDataTableSorting([
+    expect(
+      validDataTableSorting([
+        { key: 'name', direction: 'ascending' },
+        { key: 'name', direction: 'descending' },
+        { key: 'total', direction: 'sideways' },
+        null,
+        { key: 'total', direction: 'descending', extra: true }
+      ])
+    ).toEqual([
       { key: 'name', direction: 'ascending' },
-      { key: 'name', direction: 'descending' },
-      { key: 'total', direction: 'sideways' },
-      null,
-      { key: 'total', direction: 'descending', extra: true }
-    ])).toEqual([{ key: 'name', direction: 'ascending' }, { key: 'total', direction: 'descending' }])
+      { key: 'total', direction: 'descending' }
+    ])
     expect(sameDataTableSort(undefined, undefined)).toBe(true)
     expect(sameDataTableSort({ key: 'a', direction: 'ascending' }, { key: 'a', direction: 'descending' })).toBe(false)
   })
 })
 
 describe('DataTable row ID model', () => {
-  test('toggles one ID', () => {
+  it('toggles one ID', () => {
     expect(toggleDataTableId(['a'], 'b')).toEqual(['a', 'b'])
     expect(toggleDataTableId(['a', 'b'], 'a')).toEqual(['b'])
   })
 
-  test('select-all affects rendered rows only and keeps IDs from other pages', () => {
+  it('select-all affects rendered rows only and keeps IDs from other pages', () => {
     expect(toggleDataTableIds(['other'], ['a', 'b'])).toEqual(['other', 'a', 'b'])
     expect(toggleDataTableIds(['other', 'a'], ['a', 'b'])).toEqual(['other', 'a', 'b'])
     expect(toggleDataTableIds(['other', 'a', 'b'], ['a', 'b'])).toEqual(['other'])

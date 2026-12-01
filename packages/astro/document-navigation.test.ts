@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { cleanupDocumentNavigationControllers, initDocumentNavigationControllers } from './runtime/controllers/document-navigation.js'
+import {
+  cleanupDocumentNavigationControllers,
+  initDocumentNavigationControllers
+} from './runtime/controllers/document-navigation.js'
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -11,7 +14,8 @@ afterEach(() => {
 })
 
 const fixture = (scrollHeight: number) => {
-  document.body.innerHTML = '<nav data-ui-anchor><a href="#first">First</a><a href="#last">Last</a></nav><section id="first"></section><section id="last"></section>'
+  document.body.innerHTML =
+    '<nav data-ui-anchor><a href="#first">First</a><a href="#last">Last</a></nav><section id="first"></section><section id="last"></section>'
   vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(scrollHeight)
   vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
   vi.spyOn(document.documentElement, 'scrollTop', 'get').mockReturnValue(0)
@@ -101,8 +105,14 @@ test('isolates malformed fragments while enhancing valid links and scroll progre
   fixture(1000)
   const nav = document.querySelector('nav')
   if (!nav) throw new Error('Expected navigation fixture')
-  nav.insertAdjacentHTML('afterbegin', '<a href="#invalid%g">Invalid</a><a href="#100%">Percent</a><a href="#caf%C3%A9">Encoded</a>')
-  document.body.insertAdjacentHTML('beforeend', '<section id="100%"></section><section id="café"></section><div data-ui-scroll-progress><span class="ui-scroll-progress__bar"></span></div>')
+  nav.insertAdjacentHTML(
+    'afterbegin',
+    '<a href="#invalid%g">Invalid</a><a href="#100%">Percent</a><a href="#caf%C3%A9">Encoded</a>'
+  )
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<section id="100%"></section><section id="café"></section><div data-ui-scroll-progress><span class="ui-scroll-progress__bar"></span></div>'
+  )
   const frames: FrameRequestCallback[] = []
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
     frames.push(callback)
@@ -143,7 +153,8 @@ test('Anchor focuses only uncanceled activation and leaves passive updates alone
 })
 
 test('Astro leaves React and custom element Anchor ownership alone', () => {
-  document.body.innerHTML = '<nav data-ui-anchor data-ui-owner="react"><a href="#heading">React</a></nav><lumen-anchor data-ui-anchor><a href="#heading">Elements</a></lumen-anchor><h2 id="heading">Heading</h2>'
+  document.body.innerHTML =
+    '<nav data-ui-anchor data-ui-owner="react"><a href="#heading">React</a></nav><lumen-anchor data-ui-anchor><a href="#heading">Elements</a></lumen-anchor><h2 id="heading">Heading</h2>'
   initDocumentNavigationControllers(document)
   expect(document.querySelector('[data-ui-bound]')).toBeNull()
 })

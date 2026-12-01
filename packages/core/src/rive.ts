@@ -37,7 +37,9 @@ const observeRiveEnvironment = (canvas: HTMLCanvasElement, resize: () => void, s
   resizeObserver?.observe(canvas)
 
   motionObserver?.observe(canvas.ownerDocument.documentElement, {
-    attributes: true, attributeFilter: ['data-ui-motion'], subtree: true
+    attributes: true,
+    attributeFilter: ['data-ui-motion'],
+    subtree: true
   })
 
   media?.addEventListener('change', sync)
@@ -109,13 +111,19 @@ export const createLumenRiveController = (options: LumenRiveOptions): LumenRiveC
     notify('error')
   }
 
-  const binding = () => ready && !destroyed ? runtime?.viewModelInstance : undefined
+  const binding = () => (ready && !destroyed ? runtime?.viewModelInstance : undefined)
 
   notify('loading')
 
   try {
     runtime = (options.createRuntime ?? defaultRuntime)({
-      autoBind: true, autoplay: false, canvas, onLoad, onLoadError: onError, src: options.src, stateMachine
+      autoBind: true,
+      autoplay: false,
+      canvas,
+      onLoad,
+      onLoadError: onError,
+      src: options.src,
+      stateMachine
     })
   } catch {
     onError()

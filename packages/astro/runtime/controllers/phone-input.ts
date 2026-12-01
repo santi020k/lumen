@@ -13,9 +13,8 @@ const phoneInputSelector = '[data-ui-phone-input]'
 const phoneCommits = new WeakMap<HTMLInputElement, () => void>()
 const resetRoots = new WeakSet<Node>()
 
-const isQueryRoot = (root: Node): root is Document | DocumentFragment | Element => (
+const isQueryRoot = (root: Node): root is Document | DocumentFragment | Element =>
   'querySelectorAll' in root && typeof root.querySelectorAll === 'function'
-)
 
 const bindPhoneResets = (input: HTMLInputElement): void => {
   const scope = input.getRootNode()
@@ -24,18 +23,22 @@ const bindPhoneResets = (input: HTMLInputElement): void => {
 
   resetRoots.add(scope)
 
-  scope.addEventListener('reset', event => {
-    // Wait for the native reset default action.
-    setTimeout(() => {
-      if (event.defaultPrevented) return
+  scope.addEventListener(
+    'reset',
+    event => {
+      // Wait for the native reset default action.
+      setTimeout(() => {
+        if (event.defaultPrevented) return
 
-      for (const current of scope.querySelectorAll<HTMLInputElement>('.ui-phone-input__number')) {
-        if (current.isConnected && current.getRootNode() === scope && current.form === event.target) {
-          phoneCommits.get(current)?.()
+        for (const current of scope.querySelectorAll<HTMLInputElement>('.ui-phone-input__number')) {
+          if (current.isConnected && current.getRootNode() === scope && current.form === event.target) {
+            phoneCommits.get(current)?.()
+          }
         }
-      }
-    })
-  }, { capture: true })
+      })
+    },
+    { capture: true }
+  )
 }
 
 const getPhoneOptions = (root: HTMLElement): LumenPhoneCountryOptions => {
@@ -55,23 +58,21 @@ const resolvePhoneInput = (
 
   if (!country) return undefined
 
-  const detectedPhoneNumber = resolveLumenPhoneNumber(
-    country, numberInput.value, phoneOptions
+  const detectedPhoneNumber = resolveLumenPhoneNumber(country, numberInput.value, phoneOptions)
+
+  const detectedCountryIsAllowed = Array.from(countrySelect.options).some(
+    option => option.value === detectedPhoneNumber.country.regionCode
   )
 
-  const detectedCountryIsAllowed = Array.from(countrySelect.options).some(option => (
-    option.value === detectedPhoneNumber.country.regionCode
-  ))
-
-  return detectedCountryIsAllowed ?
-    detectedPhoneNumber :
-    resolveLumenPhoneNumber(
-      country,
-      detectedPhoneNumber.nationalNumber.startsWith('+') ?
-        detectedPhoneNumber.nationalNumber.slice(1) :
-        detectedPhoneNumber.nationalNumber,
-      phoneOptions
-    )
+  return detectedCountryIsAllowed
+    ? detectedPhoneNumber
+    : resolveLumenPhoneNumber(
+        country,
+        detectedPhoneNumber.nationalNumber.startsWith('+')
+          ? detectedPhoneNumber.nationalNumber.slice(1)
+          : detectedPhoneNumber.nationalNumber,
+        phoneOptions
+      )
 }
 
 const getPhoneErrorMessage = (root: HTMLElement, phoneNumber: LumenPhoneNumber): string => {
@@ -138,7 +139,9 @@ export const initPhoneInputControllers = (scope: ParentNode): void => {
     root.dataset.phoneEnhanced = 'true'
 
     const errorId = root.dataset.errorId ?? ''
-    const descriptions = (numberInput.getAttribute('aria-describedby') ?? '').split(' ').filter(id => id && id !== errorId)
+    const descriptions = (numberInput.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .filter(id => id && id !== errorId)
 
     const commit = (): void => {
       const phoneNumber = resolvePhoneInput(countrySelect, numberInput, getPhoneOptions(root))
@@ -157,10 +160,12 @@ export const initPhoneInputControllers = (scope: ParentNode): void => {
 
       root.dataset.valid = String(phoneNumber.isValid)
 
-      root.dispatchEvent(new CustomEvent('ui:phone-change', {
-        bubbles: true,
-        detail: phoneNumber
-      }))
+      root.dispatchEvent(
+        new CustomEvent('ui:phone-change', {
+          bubbles: true,
+          detail: phoneNumber
+        })
+      )
     }
 
     countrySelect.addEventListener('change', commit)

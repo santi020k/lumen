@@ -10,11 +10,7 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0f172a",
     "primaryColor": "#7c3aed",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "githubUrl": "https://github.com/santi020k/lumen",
     "ios": {
       "icon": "./assets/icon.png",

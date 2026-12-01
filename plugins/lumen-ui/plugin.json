@@ -10,12 +10,7 @@
   "homepage": "https://lumen.santi020k.com/docs/mcp",
   "repository": "https://github.com/santi020k/lumen",
   "license": "MIT",
-  "keywords": [
-    "design-system",
-    "lumen",
-    "mcp",
-    "ui"
-  ],
+  "keywords": ["design-system", "lumen", "mcp", "ui"],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -24,9 +19,7 @@
         "longDescription": "Build, review, and migrate accessible Lumen interfaces using version-checked component contracts for web and native frameworks.",
         "developerName": "Santiago Molina",
         "category": "Developer Tools",
-        "capabilities": [
-          "Read"
-        ],
+        "capabilities": ["Read"],
         "websiteURL": "https://lumen.santi020k.com",
         "privacyPolicyURL": "https://lumen.santi020k.com/privacy",
         "termsOfServiceURL": "https://lumen.santi020k.com/terms",

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenFeatureGrid, defineLumenSteps } from './content-lists.js'
 
@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 describe('lumen-steps', () => {
-  test('exposes a list and maps layout to classes', () => {
+  it('exposes a list and maps layout to classes', () => {
     const steps = mount('<lumen-steps><li><h3 data-slot="steps-title">Install</h3></li></lumen-steps>')
 
     expect(steps.getAttribute('role')).toBe('list')
@@ -41,8 +41,10 @@ describe('lumen-steps', () => {
     expect(steps.classList.contains('ui-steps--list')).toBe(false)
   })
 
-  test('adds a hidden marker and a content wrapper to plain list items', () => {
-    const steps = mount('<lumen-steps><li><h3 data-slot="steps-title">Install</h3><div data-slot="steps-body">Run it</div></li></lumen-steps>')
+  it('adds a hidden marker and a content wrapper to plain list items', () => {
+    const steps = mount(
+      '<lumen-steps><li><h3 data-slot="steps-title">Install</h3><div data-slot="steps-body">Run it</div></li></lumen-steps>'
+    )
     const item = steps.querySelector('li')
 
     if (!item) throw new Error('Expected a list item')
@@ -56,12 +58,16 @@ describe('lumen-steps', () => {
     expect(marker.getAttribute('data-slot')).toBe('steps-marker')
     expect(marker.getAttribute('aria-hidden')).toBe('true')
     expect(marker.textContent).toBe('')
-    expect(item.querySelector(':scope > [data-slot="steps-content"] > [data-slot="steps-title"]')?.textContent).toBe('Install')
-    expect(item.querySelector(':scope > [data-slot="steps-content"] > [data-slot="steps-body"]')?.textContent).toBe('Run it')
+    expect(item.querySelector(':scope > [data-slot="steps-content"] > [data-slot="steps-title"]')?.textContent).toBe(
+      'Install'
+    )
+    expect(item.querySelector(':scope > [data-slot="steps-content"] > [data-slot="steps-body"]')?.textContent).toBe(
+      'Run it'
+    )
     expect(item.children).toHaveLength(2)
   })
 
-  test('keeps an authored marker, including an announced one', () => {
+  it('keeps an authored marker, including an announced one', () => {
     const steps = mount(`<lumen-steps>
       <li><span data-slot="steps-marker">Optional</span><div data-slot="steps-content"><h3 data-slot="steps-title">Theme</h3></div></li>
     </lumen-steps>`)
@@ -72,7 +78,7 @@ describe('lumen-steps', () => {
     expect(steps.querySelectorAll('[data-slot="steps-content"]')).toHaveLength(1)
   })
 
-  test('decorates items added after connection', async () => {
+  it('decorates items added after connection', async () => {
     const steps = mount('<lumen-steps></lumen-steps>')
     const item = document.createElement('li')
 
@@ -86,7 +92,7 @@ describe('lumen-steps', () => {
     expect(item.querySelector('[data-slot="steps-content"]')?.textContent).toBe('Later')
   })
 
-  test('maps start to the counter offset and clears it for the default', () => {
+  it('maps start to the counter offset and clears it for the default', () => {
     const steps = mount('<lumen-steps start="3"></lumen-steps>')
 
     expect(steps.style.getPropertyValue('--ui-steps-offset')).toBe('2')
@@ -106,15 +112,17 @@ describe('lumen-steps', () => {
 })
 
 describe('lumen-feature-grid', () => {
-  test('exposes a list with default columns and variant classes', () => {
-    const grid = mount('<lumen-feature-grid><li data-slot="feature-grid-item"><h3 data-slot="feature-grid-title">Tokens</h3></li></lumen-feature-grid>')
+  it('exposes a list with default columns and variant classes', () => {
+    const grid = mount(
+      '<lumen-feature-grid><li data-slot="feature-grid-item"><h3 data-slot="feature-grid-title">Tokens</h3></li></lumen-feature-grid>'
+    )
 
     expect(grid.getAttribute('role')).toBe('list')
     expect(grid.dataset.slot).toBe('feature-grid')
     expect([...grid.classList]).toEqual(['ui-feature-grid', 'ui-feature-grid--columns-3', 'ui-feature-grid--plain'])
   })
 
-  test('maps columns and variant attributes to classes', () => {
+  it('maps columns and variant attributes to classes', () => {
     const grid = mount('<lumen-feature-grid columns="4" variant="card"></lumen-feature-grid>')
 
     expect(grid.classList.contains('ui-feature-grid--columns-4')).toBe(true)

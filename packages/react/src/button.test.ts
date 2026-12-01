@@ -31,10 +31,16 @@ test.each(['disabled', 'loading'] as const)('blocks %s slotted pointer and keybo
   const onKeyDown = vi.fn()
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(Button, {
-      asChild: true,
-      [state]: true
-    }, createElement('a', { href: '/upload', onClick, onKeyDown }, 'Upload')))
+    root.render(
+      createElement(
+        Button,
+        {
+          asChild: true,
+          [state]: true
+        },
+        createElement('a', { href: '/upload', onClick, onKeyDown }, 'Upload')
+      )
+    )
   })
   const link = container.querySelector('a')
   if (!link) throw new Error('Expected slotted link')
@@ -72,35 +78,57 @@ test('enabled slotted controls keep consumer capture and bubble handlers', async
   const onClickCapture = vi.fn()
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(Button, {
-      asChild: true,
-      onClickCapture
-    }, createElement('a', { onClick, tabIndex: 2 }, 'Upload')))
+    root.render(
+      createElement(
+        Button,
+        {
+          asChild: true,
+          onClickCapture
+        },
+        createElement('a', { onClick, tabIndex: -1 }, 'Upload')
+      )
+    )
   })
   const link = container.querySelector('a')
   if (!link) throw new Error('Expected slotted link')
   link.click()
   expect(onClick).toHaveBeenCalledOnce()
   expect(onClickCapture).toHaveBeenCalledOnce()
-  expect(link.tabIndex).toBe(2)
+  expect(link.tabIndex).toBe(-1)
 })
 
 test('forwards and clears refs on the rendered slotted and native controls', async () => {
-  const controls: { slotted: HTMLElement | null, native: HTMLButtonElement | null } = {
-    slotted: null, native: null
+  const controls: { slotted: HTMLElement | null; native: HTMLButtonElement | null } = {
+    slotted: null,
+    native: null
   }
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement('div', null, createElement(Button, {
-      asChild: true,
-      ref: (element: HTMLElement | null) => {
-        controls.slotted = element
-      }
-    }, createElement('a', { href: '/projects' }, 'Projects')), createElement(Button, {
-      ref: (element: HTMLButtonElement | null) => {
-        controls.native = element
-      }
-    }, 'Save')))
+    root.render(
+      createElement(
+        'div',
+        null,
+        createElement(
+          Button,
+          {
+            asChild: true,
+            ref: (element: HTMLElement | null) => {
+              controls.slotted = element
+            }
+          },
+          createElement('a', { href: '/projects' }, 'Projects')
+        ),
+        createElement(
+          Button,
+          {
+            ref: (element: HTMLButtonElement | null) => {
+              controls.native = element
+            }
+          },
+          'Save'
+        )
+      )
+    )
   })
   expect(controls.slotted).toBeInstanceOf(HTMLAnchorElement)
   expect(controls.slotted).toBe(container.querySelector('a'))
@@ -126,32 +154,38 @@ test('slotted Button and DialogClose compose child ref, click handler, and child
 
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(
-      'div',
-      null,
+    root.render(
       createElement(
-        Button,
-        {
-          asChild: true,
-          onClick: buttonClick,
-          ref: node => {
-            buttonRef.current = node
-
-            return cleanupRef
-          }
-        },
-        createElement('a', { 'aria-busy': 'true', 'aria-disabled': 'true', href: '/docs', onClick: childClick, ref: childRef }, 'Docs')
-      ),
-      createElement(
-        Dialog,
-        { onOpenChange, open: true },
+        'div',
+        null,
         createElement(
-          DialogClose,
-          { asChild: true },
-          createElement('a', { href: '#close', onClick: closeChildClick, ref: closeChildRef }, 'Close')
+          Button,
+          {
+            asChild: true,
+            onClick: buttonClick,
+            ref: node => {
+              buttonRef.current = node
+
+              return cleanupRef
+            }
+          },
+          createElement(
+            'a',
+            { 'aria-busy': 'true', 'aria-disabled': 'true', href: '/docs', onClick: childClick, ref: childRef },
+            'Docs'
+          )
+        ),
+        createElement(
+          Dialog,
+          { onOpenChange, open: true },
+          createElement(
+            DialogClose,
+            { asChild: true },
+            createElement('a', { href: '#close', onClick: closeChildClick, ref: closeChildRef }, 'Close')
+          )
         )
       )
-    ))
+    )
   })
 
   const link = container.querySelector<HTMLAnchorElement>('a[href="/docs"]')

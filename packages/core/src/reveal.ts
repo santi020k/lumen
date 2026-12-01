@@ -9,9 +9,8 @@ export interface LumenRevealOptions {
   threshold?: number
 }
 
-export const normalizeLumenRevealThreshold = (value: number | undefined): number => (
+export const normalizeLumenRevealThreshold = (value: number | undefined): number =>
   value === undefined || !Number.isFinite(value) ? 0.15 : Math.min(1, Math.max(0, value))
-)
 
 /** An upper bound: a clipped container cannot expose more than its available area. */
 const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
@@ -34,15 +33,16 @@ const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
     if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowY)) height = Math.min(height, parent.clientHeight)
   }
 
-  return Math.min(width, rectangle.width) * Math.min(height, rectangle.height) / (rectangle.width * rectangle.height)
+  return (Math.min(width, rectangle.width) * Math.min(height, rectangle.height)) / (rectangle.width * rectangle.height)
 }
 
-const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean => (
+const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean =>
   media?.matches === true || root.contains(root.ownerDocument.activeElement)
-)
 
 const observeRevealGeometry = (
-  root: HTMLElement, view: NonNullable<Document['defaultView']>, onResize: () => void
+  root: HTMLElement,
+  view: NonNullable<Document['defaultView']>,
+  onResize: () => void
 ): ResizeObserver | undefined => {
   if (typeof view.ResizeObserver !== 'function') return undefined
 
@@ -59,10 +59,11 @@ export const createLumenRevealController = (
   options: LumenRevealOptions = {}
 ): { destroy: () => void } => {
   const view = root.ownerDocument.defaultView
-  const media = view && typeof view.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : null
+  const media =
+    view && typeof view.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : null
   const threshold = normalizeLumenRevealThreshold(options.threshold)
   const once = options.once !== false
-  const observers: { intersection?: IntersectionObserver, resize?: ResizeObserver | undefined } = {}
+  const observers: { intersection?: IntersectionObserver; resize?: ResizeObserver | undefined } = {}
   let finished = false
 
   const stopObserving = (): void => {
@@ -123,23 +124,26 @@ export const createLumenRevealController = (
 
   if (checkGeometry()) return { destroy }
 
-  observers.intersection = new view.IntersectionObserver(entries => {
-    if (finished || checkGeometry()) return
+  observers.intersection = new view.IntersectionObserver(
+    entries => {
+      if (finished || checkGeometry()) return
 
-    const entry = entries.filter(value => value.target === root).at(-1)
+      const entry = entries.filter(value => value.target === root).at(-1)
 
-    if (!entry) return
+      if (!entry) return
 
-    const visible = entry.isIntersecting && entry.intersectionRatio >= threshold
+      const visible = entry.isIntersecting && entry.intersectionRatio >= threshold
 
-    root.classList.toggle('is-revealed', visible)
+      root.classList.toggle('is-revealed', visible)
 
-    if (visible && once) {
-      finished = true
+      if (visible && once) {
+        finished = true
 
-      stopObserving()
-    }
-  }, { threshold })
+        stopObserving()
+      }
+    },
+    { threshold }
+  )
 
   observers.resize = observeRevealGeometry(root, view, onResize)
 

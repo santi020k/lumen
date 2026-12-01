@@ -8,7 +8,10 @@ import { Transfer, type TransferItem, type TransferProps } from './components.js
 
 let container: HTMLDivElement
 let root: Root
-const items: TransferItem[] = [{ key: 'alpha', label: 'Alpha' }, { key: 'beta', label: 'Beta' }]
+const items: TransferItem[] = [
+  { key: 'alpha', label: 'Alpha' },
+  { key: 'beta', label: 'Beta' }
+]
 const initialTarget: TransferItem[] = [{ key: 'gamma', label: 'Gamma' }]
 
 const run = async (action: () => void): Promise<void> => {
@@ -17,9 +20,14 @@ const run = async (action: () => void): Promise<void> => {
     await Promise.resolve()
   })
 }
-const render = (props: TransferProps = {}) => run(() => {
-  root.render(<form><Transfer items={items} name="members" targetItems={initialTarget} {...props} /></form>)
-})
+const render = (props: TransferProps = {}) =>
+  run(() => {
+    root.render(
+      <form>
+        <Transfer items={items} name="members" targetItems={initialTarget} {...props} />
+      </form>
+    )
+  })
 const button = (side: string): HTMLButtonElement => {
   const found = container.querySelector<HTMLButtonElement>(`[data-ui-transfer-move="${side}"]`)
 
@@ -28,16 +36,16 @@ const button = (side: string): HTMLButtonElement => {
   return found
 }
 const checkbox = (key: string): HTMLInputElement => {
-  const found = [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
-    .find(input => input.value === key)
+  const found = [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find(
+    input => input.value === key
+  )
 
   if (!found) throw new Error(`Missing checkbox ${key}`)
 
   return found
 }
-const values = (side: string): string[] => (
+const values = (side: string): string[] =>
   [...container.querySelectorAll<HTMLInputElement>(`[data-side="${side}"] input`)].map(input => input.value)
-)
 const form = (): HTMLFormElement => {
   const found = container.querySelector('form')
 
@@ -191,9 +199,13 @@ test('form reset restores default membership and respects canceled resets', asyn
   await run(() => {
     button('target').click()
   })
-  form().addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form().addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   await run(() => {
     form().reset()
   })
@@ -257,9 +269,11 @@ test('accepted moves preserve focus explicitly placed by the consumer', async ()
   const outside = document.createElement('button')
 
   document.body.append(outside)
-  await render({ onValueChange: () => {
-    outside.focus()
-  } })
+  await render({
+    onValueChange: () => {
+      outside.focus()
+    }
+  })
   await run(() => {
     checkbox('alpha').click()
   })

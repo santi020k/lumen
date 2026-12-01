@@ -1,8 +1,7 @@
+import { LumenButton, LumenIconButton, LumenSurface, LumenText, useLumenTheme } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-
-import { LumenButton, LumenIconButton, LumenSurface, LumenText, useLumenTheme } from '@santi020k/lumen-react-native'
 
 import type { ButtonToneAuditState } from './button-tone-audit-link'
 
@@ -22,10 +21,7 @@ export const ButtonToneAudit = ({ state }: { state: ButtonToneAuditState }): Rea
             <View>
               <LumenText variant="title">Native actions</LumenText>
               <LumenText tone="soft">
-                React Native ·
-                {state}
-                {' '}
-                · Activations:
+                React Native ·{state} · Activations:
                 {activationCount}
               </LumenText>
             </View>
@@ -36,9 +32,27 @@ export const ButtonToneAudit = ({ state }: { state: ButtonToneAuditState }): Rea
                   const label = tone === 'danger' ? 'Remove device' : 'Connect device'
 
                   return (
-                    <View key={tone} style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-                      <LumenButton disabled={state === 'disabled'} intent={intent} loading={state === 'loading'} onPress={activate} tone={tone}>{label}</LumenButton>
-                      <LumenIconButton disabled={state !== 'ready'} intent={intent} label={label} name={tone === 'danger' ? 'trash' : 'plus'} onPress={activate} tone={tone} />
+                    <View
+                      key={tone}
+                      style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
+                    >
+                      <LumenButton
+                        disabled={state === 'disabled'}
+                        intent={intent}
+                        loading={state === 'loading'}
+                        onPress={activate}
+                        tone={tone}
+                      >
+                        {label}
+                      </LumenButton>
+                      <LumenIconButton
+                        disabled={state !== 'ready'}
+                        intent={intent}
+                        label={label}
+                        name={tone === 'danger' ? 'trash' : 'plus'}
+                        onPress={activate}
+                        tone={tone}
+                      />
                     </View>
                   )
                 })}

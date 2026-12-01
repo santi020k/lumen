@@ -5,8 +5,13 @@ import '../styles/foundation.css'
 import '../styles/components/device-frame.css'
 
 import {
-  type LumenDeviceFrameColor, type LumenDeviceFrameDevice, type LumenDeviceFrameOrientation, type LumenDeviceFrameTone,
-  resolveLumenAstroProps, resolveLumenDeviceFrame, resolveLumenDeviceFrameColor
+  type LumenDeviceFrameColor,
+  type LumenDeviceFrameDevice,
+  type LumenDeviceFrameOrientation,
+  type LumenDeviceFrameTone,
+  resolveLumenAstroProps,
+  resolveLumenDeviceFrame,
+  resolveLumenDeviceFrameColor
 } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
@@ -20,15 +25,27 @@ interface Props extends HTMLAttributes<'div'> {
   className?: string
 }
 
-const { device = 'laptop', orientation, tone = 'dark', color, screenWidth, screenHeight, scroll = true,
-  class: classProp, className, style: consumerStyle, ...rest } = Astro.props
+const {
+  device = 'laptop',
+  orientation,
+  tone = 'dark',
+  color,
+  screenWidth,
+  screenHeight,
+  scroll = true,
+  class: classProp,
+  className,
+  style: consumerStyle,
+  ...rest
+} = Astro.props
 
 const size = resolveLumenDeviceFrame(device, orientation, screenWidth, screenHeight)
 const resolvedColor = resolveLumenDeviceFrameColor(color)
 
-const frameStyle = typeof consumerStyle === 'string' ?
-  `${consumerStyle}${resolvedColor ? `;--ui-device-color:${resolvedColor}` : ''}` :
-  { ...consumerStyle, ...(resolvedColor ? { '--ui-device-color': resolvedColor } : {}) }
+const frameStyle =
+  typeof consumerStyle === 'string'
+    ? `${consumerStyle}${resolvedColor ? `;--ui-device-color:${resolvedColor}` : ''}`
+    : { ...consumerStyle, ...(resolvedColor ? { '--ui-device-color': resolvedColor } : {}) }
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-device-frame'], classProp, className)
 ---

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, useEffect } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { type UseFormReturn, useForm } from 'react-hook-form'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -25,7 +25,13 @@ const Fixture = ({ onReady }: { onReady: (methods: UseFormReturn<Values>) => voi
 
   return (
     <form>
-      <LumenListBoxController aria-label="Member" control={methods.control} name="member" options={['Amina', 'Bruno']} rules={{ validate }} />
+      <LumenListBoxController
+        aria-label="Member"
+        control={methods.control}
+        name="member"
+        options={['Amina', 'Bruno']}
+        rules={{ validate }}
+      />
       <button type="button">Outside</button>
     </form>
   )
@@ -46,9 +52,10 @@ beforeEach(async () => {
   root = createRoot(container)
   await run(() => {
     root.render(
-      <Fixture onReady={methods => {
-        form = methods
-      }}
+      <Fixture
+        onReady={methods => {
+          form = methods
+        }}
       />
     )
   })

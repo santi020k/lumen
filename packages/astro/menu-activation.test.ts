@@ -77,14 +77,18 @@ test('disclosure keeps disabled menu items discoverable and respects canceled ac
   expect(panel.hidden).toBe(false)
 })
 
-test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])('disclosure leaves modified keys alone: %o', options => {
-  const { trigger, panel } = disclosure()
-  expect(press(trigger, 'ArrowDown', options).defaultPrevented).toBe(false)
-  expect(panel.hidden).toBe(true)
-})
+test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])(
+  'disclosure leaves modified keys alone: %o',
+  options => {
+    const { trigger, panel } = disclosure()
+    expect(press(trigger, 'ArrowDown', options).defaultPrevented).toBe(false)
+    expect(panel.hidden).toBe(true)
+  }
+)
 
 const contextMenu = () => {
-  document.body.innerHTML = '<button id="first" data-ui-context-menu-trigger="context">First</button><button id="second" data-ui-context-menu-trigger="context">Second</button><menu id="context" data-ui-context-menu role="menu"><button id="item" role="menuitem"><svg><path /></svg>Item</button><button id="disabled" role="menuitem" aria-disabled="true">Disabled</button><button id="native-disabled" role="menuitem" disabled>Native disabled</button></menu><input id="destination">'
+  document.body.innerHTML =
+    '<button id="first" data-ui-context-menu-trigger="context">First</button><button id="second" data-ui-context-menu-trigger="context">Second</button><menu id="context" data-ui-context-menu role="menu"><button id="item" role="menuitem"><svg><path /></svg>Item</button><button id="disabled" role="menuitem" aria-disabled="true">Disabled</button><button id="native-disabled" role="menuitem" disabled>Native disabled</button></menu><input id="destination">'
   initContextMenus(document)
   return { first: element('#first'), second: element('#second'), menu: element('#context'), item: element('#item') }
 }
@@ -103,9 +107,13 @@ test('context menu ignores disabled and canceled trigger opening', () => {
   first.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
   press(first, 'F10', { shiftKey: true })
   expect(menu.hidden).toBe(true)
-  second.addEventListener('contextmenu', event => {
-    event.preventDefault()
-  }, { capture: true })
+  second.addEventListener(
+    'contextmenu',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true }
+  )
   second.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
   expect(menu.hidden).toBe(true)
 })
@@ -172,12 +180,13 @@ test('context menu honors canceled clicks and modified keys', () => {
 })
 
 test.each(['disclosure', 'context'])('%s prevents default navigation from disabled menu links', kind => {
-  const { panel, trigger } = kind === 'disclosure' ?
-    disclosure() :
-    (() => {
-      const { menu, first } = contextMenu()
-      return { panel: menu, trigger: first }
-    })()
+  const { panel, trigger } =
+    kind === 'disclosure'
+      ? disclosure()
+      : (() => {
+          const { menu, first } = contextMenu()
+          return { panel: menu, trigger: first }
+        })()
   const link = document.createElement('a')
   link.href = '#disabled-destination'
   link.setAttribute('role', 'menuitem')
@@ -191,12 +200,13 @@ test.each(['disclosure', 'context'])('%s prevents default navigation from disabl
 })
 
 test.each(['disclosure', 'context'])('%s restricts focus navigation to its own menu items', kind => {
-  const { panel, trigger, item } = kind === 'disclosure' ?
-    disclosure() :
-    (() => {
-      const { menu, first, item: contextItem } = contextMenu()
-      return { panel: menu, trigger: first, item: contextItem }
-    })()
+  const { panel, trigger, item } =
+    kind === 'disclosure'
+      ? disclosure()
+      : (() => {
+          const { menu, first, item: contextItem } = contextMenu()
+          return { panel: menu, trigger: first, item: contextItem }
+        })()
   const nested = document.createElement('div')
   nested.setAttribute('role', 'menu')
   nested.setAttribute('data-ui-context-menu', '')
@@ -249,43 +259,46 @@ test.each(['disclosure', 'context'] as const)('%s preserves focus moved to a sep
   expect(document.activeElement).toBe(destination)
 })
 
-test.each(['disclosure', 'context'] as const)('%s restores lost focus across shadow roots without taking external focus', kind => {
-  const { panel, trigger, item } = activationMenu(kind)
-  const outerHost = document.createElement('div')
-  const outerScope = outerHost.attachShadow({ mode: 'open' })
-  const dialog = document.createElement('dialog')
-  dialog.open = true
-  dialog.tabIndex = -1
-  const innerHost = document.createElement('div')
-  const innerScope = innerHost.attachShadow({ mode: 'open' })
-  innerScope.append(...document.body.childNodes)
-  dialog.append(innerHost)
-  outerScope.append(dialog)
-  document.body.append(outerHost)
-  const key = kind === 'disclosure' ? 'ArrowDown' : 'ContextMenu'
-  press(trigger, key)
-  expect(innerScope.activeElement).toBe(item)
-  dialog.focus()
-  expect(innerScope.activeElement).toBeNull()
-  expect(outerScope.activeElement).toBe(dialog)
-  item.click()
-  expect(panel.hidden).toBe(true)
-  expect(innerScope.activeElement).toBe(trigger)
+test.each(['disclosure', 'context'] as const)(
+  '%s restores lost focus across shadow roots without taking external focus',
+  kind => {
+    const { panel, trigger, item } = activationMenu(kind)
+    const outerHost = document.createElement('div')
+    const outerScope = outerHost.attachShadow({ mode: 'open' })
+    const dialog = document.createElement('dialog')
+    dialog.open = true
+    dialog.tabIndex = -1
+    const innerHost = document.createElement('div')
+    const innerScope = innerHost.attachShadow({ mode: 'open' })
+    innerScope.append(...document.body.childNodes)
+    dialog.append(innerHost)
+    outerScope.append(dialog)
+    document.body.append(outerHost)
+    const key = kind === 'disclosure' ? 'ArrowDown' : 'ContextMenu'
+    press(trigger, key)
+    expect(innerScope.activeElement).toBe(item)
+    dialog.focus()
+    expect(innerScope.activeElement).toBeNull()
+    expect(outerScope.activeElement).toBe(dialog)
+    item.click()
+    expect(panel.hidden).toBe(true)
+    expect(innerScope.activeElement).toBe(trigger)
 
-  press(trigger, key)
-  item.blur()
-  expect(document.activeElement).toBe(document.body)
-  item.click()
-  expect(innerScope.activeElement).toBe(trigger)
+    press(trigger, key)
+    item.blur()
+    expect(document.activeElement).toBe(document.body)
+    item.click()
+    expect(innerScope.activeElement).toBe(trigger)
 
-  const destination = document.createElement('input')
-  document.body.append(destination)
-  item.addEventListener('click', () => {
-    destination.focus()
-  })
-  press(trigger, key)
-  item.click()
-  expect(panel.hidden).toBe(true)
-  expect(innerScope.activeElement).toBeNull()
-  expect(document.activeElement).toBe(destination)
-})
+    const destination = document.createElement('input')
+    document.body.append(destination)
+    item.addEventListener('click', () => {
+      destination.focus()
+    })
+    press(trigger, key)
+    item.click()
+    expect(panel.hidden).toBe(true)
+    expect(innerScope.activeElement).toBeNull()
+    expect(document.activeElement).toBe(destination)
+  }
+)

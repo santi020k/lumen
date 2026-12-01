@@ -1,19 +1,11 @@
 ---
-import {
-  Badge,
-  FormattedDate,
-  Link,
-  Stack,
-  Timeline,
-  TimelineItem,
-  Typography
-} from '@santi020k/lumen-astro'
+import { Badge, FormattedDate, Link, Stack, Timeline, TimelineItem, Typography } from '@santi020k/lumen-astro'
 
 type ChangeKind = 'added' | 'breaking' | 'fixed'
 
 interface Release {
   date: string
-  notes: { kind: ChangeKind, text: string }[]
+  notes: { kind: ChangeKind; text: string }[]
   version: string
 }
 
@@ -29,9 +21,7 @@ const releases: Release[] = [
   },
   {
     date: '2026-10-14',
-    notes: [
-      { kind: 'fixed', text: 'PhoneInput keeps the selected country when the list changes.' }
-    ],
+    notes: [{ kind: 'fixed', text: 'PhoneInput keeps the selected country when the list changes.' }],
     version: '5.4.1'
   }
 ]

@@ -23,16 +23,16 @@ workflows.
 
 Every public post, guide, or demo should lead to one primary next action:
 
-| Audience intent | Destination | Success signal |
-| --- | --- | --- |
-| Wants to try Lumen | `/guides/ship-a-settings-screen` | Continues to a framework guide or template |
-| Wants an Astro starter with editable layouts | `/starters/astro` | Opens the runnable starter or copies its setup command |
-| Wants a working starting point | `/templates` | Opens a template or copies an install command |
-| Uses an AI coding tool | `/docs/ai-skill` | Copies the skill installation command |
-| Needs structured AI context | `/docs/mcp` | Copies an MCP connection command |
-| Built something | `/community` | Submits a showcase issue |
-| Evaluating for a team | `/teams` | Submits adoption feedback |
-| Wants updates | GitHub repository subscription | Watches releases or repository activity |
+| Audience intent                              | Destination                      | Success signal                                         |
+| -------------------------------------------- | -------------------------------- | ------------------------------------------------------ |
+| Wants to try Lumen                           | `/guides/ship-a-settings-screen` | Continues to a framework guide or template             |
+| Wants an Astro starter with editable layouts | `/starters/astro`                | Opens the runnable starter or copies its setup command |
+| Wants a working starting point               | `/templates`                     | Opens a template or copies an install command          |
+| Uses an AI coding tool                       | `/docs/ai-skill`                 | Copies the skill installation command                  |
+| Needs structured AI context                  | `/docs/mcp`                      | Copies an MCP connection command                       |
+| Built something                              | `/community`                     | Submits a showcase issue                               |
+| Evaluating for a team                        | `/teams`                         | Submits adoption feedback                              |
+| Wants updates                                | GitHub repository subscription   | Watches releases or repository activity                |
 
 Use tagged links when a destination supports analytics:
 
@@ -50,16 +50,16 @@ https://lumen.santi020k.com/guides/ship-a-settings-screen?utm_source=reddit&utm_
 
 Review the following once a month. Weekly fluctuations are too noisy for a small project.
 
-| Stage | Metric | Source | Initial target |
-| --- | --- | --- | --- |
-| Reach | Unique documentation visitors | Cloudflare Web Analytics | Positive three-month trend |
-| Interest | Template, guide, Figma, AI skill, and MCP route visits | Cloudflare route analytics | Identify the top two entry paths |
-| Trial | npm weekly downloads by public package | npm | Four-week moving average grows |
-| Retention proxy | Returning documentation visitors | Privacy-preserving web analytics | Improve after each guide series |
-| Community | Showcase submissions and external contributors | GitHub | One qualified submission per month |
-| Product learning | Adoption-feedback issues | GitHub | Three actionable responses per quarter |
-| Design adoption | Figma Community usage | Figma Community analytics | Positive monthly trend |
-| Repository health | Stars, watchers, issues, PRs, contributors | GitHub Insights | Contributors and watchers grow, not stars alone |
+| Stage             | Metric                                                 | Source                           | Initial target                                  |
+| ----------------- | ------------------------------------------------------ | -------------------------------- | ----------------------------------------------- |
+| Reach             | Unique documentation visitors                          | Cloudflare Web Analytics         | Positive three-month trend                      |
+| Interest          | Template, guide, Figma, AI skill, and MCP route visits | Cloudflare route analytics       | Identify the top two entry paths                |
+| Trial             | npm weekly downloads by public package                 | npm                              | Four-week moving average grows                  |
+| Retention proxy   | Returning documentation visitors                       | Privacy-preserving web analytics | Improve after each guide series                 |
+| Community         | Showcase submissions and external contributors         | GitHub                           | One qualified submission per month              |
+| Product learning  | Adoption-feedback issues                               | GitHub                           | Three actionable responses per quarter          |
+| Design adoption   | Figma Community usage                                  | Figma Community analytics        | Positive monthly trend                          |
+| Repository health | Stars, watchers, issues, PRs, contributors             | GitHub Insights                  | Contributors and watchers grow, not stars alone |
 
 The docs site emits a `lumen:exposure` browser event for links marked with
 `data-exposure-event`. When `PUBLIC_EXPOSURE_ANALYTICS_ENDPOINT` is configured at build time, the

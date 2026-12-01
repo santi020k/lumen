@@ -1,7 +1,6 @@
+import { LumenBreadcrumb, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenBreadcrumb, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
 
 export const BreadcrumbParityExample = (): ReactElement => {
   const [disabled, setDisabled] = useState(false)
@@ -13,12 +12,15 @@ export const BreadcrumbParityExample = (): ReactElement => {
     { id: 'home', label: spanish ? 'Inicio' : 'Home' },
     { id: 'library', label: spanish ? 'Biblioteca' : 'Library' },
     { id: 'locked', label: spanish ? 'Archivo bloqueado' : 'Locked archive', disabled: true },
-    ...(longPath ?
-      [
-        { id: 'platforms', label: spanish ? 'Plataformas y componentes compartidos' : 'Platforms and shared components' },
-        { id: 'guides', label: spanish ? 'Guías de navegación accesible' : 'Accessible navigation guides' }
-      ] :
-      []),
+    ...(longPath
+      ? [
+          {
+            id: 'platforms',
+            label: spanish ? 'Plataformas y componentes compartidos' : 'Platforms and shared components'
+          },
+          { id: 'guides', label: spanish ? 'Guías de navegación accesible' : 'Accessible navigation guides' }
+        ]
+      : []),
     { id: 'current', label: spanish ? 'Ruta actual' : 'Current location' }
   ]
 

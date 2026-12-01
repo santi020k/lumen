@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
 
-import { afterEach, describe, expect, test } from 'vitest'
-
-import { runtimeFeatures } from './runtime/features.js'
+import { afterEach, describe, expect, test as it } from 'vitest'
 import { cleanupSiteHeaders, initSiteHeaders } from './runtime/features/site-header.js'
+import { runtimeFeatures } from './runtime/features.js'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -38,27 +37,29 @@ afterEach(() => {
 })
 
 describe('SiteHeader', () => {
-  test('renders a usable no-script header: hidden toggle wired to the visible panel', async () => {
+  it('renders a usable no-script header: hidden toggle wired to the visible panel', async () => {
     const source = await read('./components/SiteHeader.astro')
 
     expect(source).toContain('data-ui-site-header\n')
     expect(source).toContain('aria-controls={panelId}')
     expect(source).toContain('aria-expanded="false"')
     expect(source).toMatch(/data-ui-site-header-toggle[\s\S]*?\n\s+hidden\n/u)
-    expect(source).toContain('<nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Main\'} data-slot="site-header-nav">')
-    expect(source).toContain('navLabel = \'Main\'')
-    expect(source).toContain('menuLabel = \'Menu\'')
+    expect(source).toContain(
+      '<nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Main\'} data-slot="site-header-nav">'
+    )
+    expect(source).toContain("navLabel = 'Main'")
+    expect(source).toContain("menuLabel = 'Menu'")
     expect(source).toContain('sticky = true')
     expect(source).not.toMatch(/__panel[^>]*hidden/u)
   })
 
-  test('registers a lazily loaded runtime feature for the behavior hook', () => {
+  it('registers a lazily loaded runtime feature for the behavior hook', () => {
     const feature = runtimeFeatures.find(candidate => candidate.name === 'site-header')
 
     expect(feature?.selector).toBe('[data-ui-site-header]')
   })
 
-  test('enhances rendered markup into a working disclosure', () => {
+  it('enhances rendered markup into a working disclosure', () => {
     document.body.innerHTML = renderedHeader()
 
     initSiteHeaders(document)
@@ -87,7 +88,7 @@ describe('SiteHeader', () => {
     expect(document.activeElement).toBe(toggle)
   })
 
-  test('binds each header once and leaves adapter-owned markup alone', () => {
+  it('binds each header once and leaves adapter-owned markup alone', () => {
     document.body.innerHTML = `${renderedHeader()}${renderedHeader('data-ui-owner="react"')}`
 
     initSiteHeaders(document)
@@ -102,7 +103,7 @@ describe('SiteHeader', () => {
     expect(react?.querySelector<HTMLButtonElement>('[data-ui-site-header-toggle]')?.hidden).toBe(true)
   })
 
-  test('cleanup restores the no-script markup', () => {
+  it('cleanup restores the no-script markup', () => {
     document.body.innerHTML = renderedHeader()
 
     initSiteHeaders(document)
@@ -112,14 +113,17 @@ describe('SiteHeader', () => {
     expect(document.querySelector<HTMLElement>('[data-ui-site-header]')?.hasAttribute('data-collapsible')).toBe(false)
   })
 
-  test('keeps collapse, scroll, and motion rules in the generated part', async () => {
+  it('keeps collapse, scroll, and motion rules in the generated part', async () => {
     const css = await read('../core/styles/parts/site-header.css')
 
-    const collapsedPanel = new RegExp([
-      String.raw`@container ui-site-header \(width < 48rem\)\s*\{\s*`,
-      String.raw`\.ui-site-header\[data-collapsible\]:not\(\[data-state="open"\]\) \.ui-site-header__panel`,
-      String.raw`\s*\{\s*display: none;`
-    ].join(''), 'u')
+    const collapsedPanel = new RegExp(
+      [
+        String.raw`@container ui-site-header \(width < 48rem\)\s*\{\s*`,
+        String.raw`\.ui-site-header\[data-collapsible\]:not\(\[data-state="open"\]\) \.ui-site-header__panel`,
+        String.raw`\s*\{\s*display: none;`
+      ].join(''),
+      'u'
+    )
 
     expect(css).toMatch(collapsedPanel)
     expect(css).toContain('.ui-site-header[data-scrolled]')
@@ -129,26 +133,31 @@ describe('SiteHeader', () => {
 })
 
 describe('SiteFooter and AppHeader', () => {
-  test('are exported and import only their own stylesheets', async () => {
+  it('are exported and import only their own stylesheets', async () => {
     const [index, footer, appHeader] = await Promise.all([
       read('./index.ts'),
       read('./components/SiteFooter.astro'),
       read('./components/AppHeader.astro')
     ])
 
-    expect(index).toContain('export { default as SiteFooter } from \'./components/SiteFooter.astro\'')
-    expect(index).toContain('export { default as SiteHeader } from \'./components/SiteHeader.astro\'')
-    expect(index).toContain('export { default as AppHeader } from \'./components/AppHeader.astro\'')
-    expect(footer).toContain('import \'../styles/components/site-footer.css\'')
-    expect(appHeader).toContain('import \'../styles/components/app-header.css\'')
+    expect(index).toContain("export { default as SiteFooter } from './components/SiteFooter.astro'")
+    expect(index).toContain("export { default as SiteHeader } from './components/SiteHeader.astro'")
+    expect(index).toContain("export { default as AppHeader } from './components/AppHeader.astro'")
+    expect(footer).toContain("import '../styles/components/site-footer.css'")
+    expect(appHeader).toContain("import '../styles/components/app-header.css'")
   })
 
-  test('render landmark elements with named parts and no runtime hook', async () => {
-    const [footer, appHeader] = await Promise.all([read('./components/SiteFooter.astro'), read('./components/AppHeader.astro')])
+  it('render landmark elements with named parts and no runtime hook', async () => {
+    const [footer, appHeader] = await Promise.all([
+      read('./components/SiteFooter.astro'),
+      read('./components/AppHeader.astro')
+    ])
 
     expect(footer).toContain('<footer')
-    expect(footer).toContain('<nav class="ui-site-footer__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Footer\'} data-slot="site-footer-nav">')
-    expect(footer).toContain('navLabel = \'Footer\'')
+    expect(footer).toContain(
+      '<nav class="ui-site-footer__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Footer\'} data-slot="site-footer-nav">'
+    )
+    expect(footer).toContain("navLabel = 'Footer'")
 
     for (const slot of ['site-footer-brand', 'site-footer-legal']) expect(footer).toContain(`data-slot="${slot}"`)
 
@@ -162,7 +171,7 @@ describe('SiteFooter and AppHeader', () => {
     expect(`${footer}${appHeader}`).not.toContain('data-ui-')
   })
 
-  test('truncates long app titles and wraps status on narrow widths', async () => {
+  it('truncates long app titles and wraps status on narrow widths', async () => {
     const css = await read('../core/styles/parts/app-header.css')
 
     expect(css).toContain('text-overflow: ellipsis')

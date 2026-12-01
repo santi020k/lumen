@@ -38,11 +38,17 @@ for (const adapter of ['react', 'elements'] as const) {
         await expect(progress).toHaveAttribute('aria-valuenow', value)
 
         // A named dark parent must not override a locally pinned reading surface.
-        await page.locator('html').evaluate(element => { element.dataset.theme = 'santi020k-dark' })
-        await host.evaluate((element, name) => { element.setAttribute('data-lumen-preset', name) }, theme.name)
+        await page.locator('html').evaluate(element => {
+          element.dataset.theme = 'santi020k-dark'
+        })
+        await host.evaluate((element, name) => {
+          element.setAttribute('data-lumen-preset', name)
+        }, theme.name)
         await expect(host).toHaveCSS('--brand-solid', theme.dark)
         for (const scheme of ['light', 'dark'] as const) {
-          await host.evaluate((element, mode) => { element.setAttribute('data-lumen-scheme', mode) }, scheme)
+          await host.evaluate((element, mode) => {
+            element.setAttribute('data-lumen-scheme', mode)
+          }, scheme)
           await expect(host).toHaveCSS('--brand-solid', theme[scheme])
           await expect(host).toHaveCSS('color-scheme', scheme)
           await expect(progress).toHaveAttribute('aria-valuenow', value)
@@ -60,7 +66,9 @@ for (const adapter of ['react', 'elements'] as const) {
           await expect(trigger).toBeFocused()
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
         }
-        await host.evaluate(element => { element.removeAttribute('data-lumen-scheme') })
+        await host.evaluate(element => {
+          element.removeAttribute('data-lumen-scheme')
+        })
         await expect(host).toHaveCSS('--brand-solid', theme.dark)
       })
     }

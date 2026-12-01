@@ -1,19 +1,22 @@
 import { Client, type ReconnectionScheduler, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import worker from './cloudflare-worker.js'
 import { getMeta } from './tools.js'
 
 describe('Cloudflare Worker MCP transport', () => {
-  test('returns 405 with Allow: POST for non-POST MCP requests and connects without SSE reconnects', async () => {
+  it('returns 405 with Allow: POST for non-POST MCP requests and connects without SSE reconnects', async () => {
     const limit = vi.fn().mockResolvedValue({ success: true })
     const environment = { LUMEN_MCP_RATE_LIMITER: { limit } }
 
     for (const method of ['GET', 'DELETE'] as const) {
-      const response = await worker.fetch(new Request('https://lumen.example/mcp', {
-        headers: { 'cf-connecting-ip': '192.0.2.1' },
-        method
-      }), environment)
+      const response = await worker.fetch(
+        new Request('https://lumen.example/mcp', {
+          headers: { 'cf-connecting-ip': '192.0.2.1' },
+          method
+        }),
+        environment
+      )
 
       expect(response.status).toBe(405)
       expect(response.headers.get('allow')).toBe('POST')
@@ -46,7 +49,7 @@ describe('Cloudflare Worker MCP transport', () => {
     }
   })
 
-  test('keeps the existing stateless protocol handshake and tool responses', async () => {
+  it('keeps the existing stateless protocol handshake and tool responses', async () => {
     const limit = vi.fn().mockResolvedValue({ success: true })
     const environment = { LUMEN_MCP_RATE_LIMITER: { limit } }
     const headers = {
@@ -55,20 +58,23 @@ describe('Cloudflare Worker MCP transport', () => {
       'content-type': 'application/json',
       'mcp-protocol-version': '2025-11-25'
     }
-    const initialize = await worker.fetch(new Request('https://lumen.example/mcp', {
-      body: JSON.stringify({
-        id: 1,
-        jsonrpc: '2.0',
-        method: 'initialize',
-        params: {
-          capabilities: {},
-          clientInfo: { name: 'lumen-worker-test', version: '1.0.0' },
-          protocolVersion: '2025-11-25'
-        }
+    const initialize = await worker.fetch(
+      new Request('https://lumen.example/mcp', {
+        body: JSON.stringify({
+          id: 1,
+          jsonrpc: '2.0',
+          method: 'initialize',
+          params: {
+            capabilities: {},
+            clientInfo: { name: 'lumen-worker-test', version: '1.0.0' },
+            protocolVersion: '2025-11-25'
+          }
+        }),
+        headers,
+        method: 'POST'
       }),
-      headers,
-      method: 'POST'
-    }), environment)
+      environment
+    )
 
     expect(initialize.status).toBe(200)
     expect(initialize.headers.get('mcp-session-id')).toBeNull()
@@ -85,16 +91,19 @@ describe('Cloudflare Worker MCP transport', () => {
       }
     })
 
-    const response = await worker.fetch(new Request('https://lumen.example/mcp', {
-      body: JSON.stringify({
-        id: 2,
-        jsonrpc: '2.0',
-        method: 'tools/call',
-        params: { arguments: {}, name: 'lumen_get_meta' }
+    const response = await worker.fetch(
+      new Request('https://lumen.example/mcp', {
+        body: JSON.stringify({
+          id: 2,
+          jsonrpc: '2.0',
+          method: 'tools/call',
+          params: { arguments: {}, name: 'lumen_get_meta' }
+        }),
+        headers,
+        method: 'POST'
       }),
-      headers,
-      method: 'POST'
-    }), environment)
+      environment
+    )
 
     expect(response.status).toBe(200)
     expect(response.headers.get('x-content-type-options')).toBe('nosniff')
@@ -116,7 +125,7 @@ describe('Cloudflare Worker MCP transport', () => {
 })
 
 describe('Cloudflare Worker rate limiting', () => {
-  test('reports catalog readiness without consuming rate-limit capacity', async () => {
+  it('reports catalog readiness without consuming rate-limit capacity', async () => {
     const limit = vi.fn()
     const response = await worker.fetch(new Request('https://lumen.example/ready'), {
       LUMEN_MCP_RATE_LIMITER: { limit }
@@ -131,16 +140,22 @@ describe('Cloudflare Worker rate limiting', () => {
     expect(limit).not.toHaveBeenCalled()
   })
 
-  test('scopes rate-limit keys to the connecting client', async () => {
+  it('scopes rate-limit keys to the connecting client', async () => {
     const limit = vi.fn().mockResolvedValue({ success: false })
     const environment = { LUMEN_MCP_RATE_LIMITER: { limit } }
 
-    const firstResponse = await worker.fetch(new Request('https://lumen.example/mcp', {
-      headers: { 'cf-connecting-ip': '192.0.2.1' }
-    }), environment)
-    const secondResponse = await worker.fetch(new Request('https://lumen.example/mcp', {
-      headers: { 'cf-connecting-ip': '192.0.2.2' }
-    }), environment)
+    const firstResponse = await worker.fetch(
+      new Request('https://lumen.example/mcp', {
+        headers: { 'cf-connecting-ip': '192.0.2.1' }
+      }),
+      environment
+    )
+    const secondResponse = await worker.fetch(
+      new Request('https://lumen.example/mcp', {
+        headers: { 'cf-connecting-ip': '192.0.2.2' }
+      }),
+      environment
+    )
 
     expect(firstResponse.status).toBe(429)
     expect(secondResponse.status).toBe(429)
@@ -148,7 +163,7 @@ describe('Cloudflare Worker rate limiting', () => {
     expect(limit).toHaveBeenNthCalledWith(2, { key: 'public-mcp:192.0.2.2' })
   })
 
-  test('uses a stable fallback when the client header is unavailable', async () => {
+  it('uses a stable fallback when the client header is unavailable', async () => {
     const limit = vi.fn().mockResolvedValue({ success: false })
 
     await worker.fetch(new Request('https://lumen.example/mcp'), {
@@ -158,7 +173,7 @@ describe('Cloudflare Worker rate limiting', () => {
     expect(limit).toHaveBeenCalledWith({ key: 'public-mcp:unknown' })
   })
 
-  test('fails closed when the rate limiter is missing or unavailable', async () => {
+  it('fails closed when the rate limiter is missing or unavailable', async () => {
     const missing = await worker.fetch(new Request('https://lumen.example/mcp'), {
       LUMEN_MCP_RATE_LIMITER: undefined
     })

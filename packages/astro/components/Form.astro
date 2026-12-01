@@ -14,13 +14,7 @@ interface Props extends HTMLAttributes<'form'> {
   status?: LumenFormStatus
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  enhance = true,
-  status = 'idle',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', enhance = true, status = 'idle', ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-form'], classProp, className)
 ---

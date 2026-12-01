@@ -171,8 +171,15 @@ hidden interactive controls on narrow screens.
 ### Exact formatted amount drafts
 
 ```tsx
-<AmountField id="amount" name="amount" locale="es-CO" defaultValue="1234.50"
-  fractionDigits={2} invalidMessage="Escribe un monto completo." required />
+;<AmountField
+  id="amount"
+  name="amount"
+  locale="es-CO"
+  defaultValue="1234.50"
+  fractionDigits={2}
+  invalidMessage="Escribe un monto completo."
+  required
+/>
 ```
 
 Use public Field/Label/FieldError around the field. `value`, `defaultValue` and `onValueChange` use
@@ -215,14 +222,14 @@ previous scroll behavior when disposed.
 
 Use controlled state and the existing Button, Alert/ErrorState, Progress, and status surfaces:
 
-| State | Presentation | Application responsibility |
-| --- | --- | --- |
-| Idle | Enabled action and clear consequence | Validate prerequisites |
-| Pending | Loading action; persistent progress for long work | Guard concurrent calls synchronously; retain request identity |
-| Success | Persistent completion text and appropriate next action | Confirm the actual result before declaring success |
-| Failure | Safe inline error and explicit recovery | Preserve entered data and distinguish retryable failures |
-| Cancelling | Explain that cancellation is in progress | Wait for cancellation acknowledgement before returning to idle |
-| Uncertain result | Explain that completion is being checked | Reconcile with the server before repeating a consequential write |
+| State            | Presentation                                           | Application responsibility                                       |
+| ---------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Idle             | Enabled action and clear consequence                   | Validate prerequisites                                           |
+| Pending          | Loading action; persistent progress for long work      | Guard concurrent calls synchronously; retain request identity    |
+| Success          | Persistent completion text and appropriate next action | Confirm the actual result before declaring success               |
+| Failure          | Safe inline error and explicit recovery                | Preserve entered data and distinguish retryable failures         |
+| Cancelling       | Explain that cancellation is in progress               | Wait for cancellation acknowledgement before returning to idle   |
+| Uncertain result | Explain that completion is being checked               | Reconcile with the server before repeating a consequential write |
 
 For React, `Button loading={pending}` blocks activation and exposes busy state. A form should also
 prevent repeated submit events and disable relevant fields. Use a ref or request controller to guard
@@ -441,10 +448,14 @@ proposal. Supply `summary` for localized counts and customize the four before/af
 Both changed and unchanged states use visible text, so meaning is available without color.
 
 ```tsx
-<ChangeSummary label="Review allocation" summary="1 changed field" items={[
-  { id: 'amount', label: 'Amount', before: 'COP 25,000', after: 'COP 30,000', changed: true },
-  { id: 'owner', label: 'Owner', before: 'Example studio', after: 'Example studio', changed: false }
-]} />
+;<ChangeSummary
+  label="Review allocation"
+  summary="1 changed field"
+  items={[
+    { id: 'amount', label: 'Amount', before: 'COP 25,000', after: 'COP 30,000', changed: true },
+    { id: 'owner', label: 'Owner', before: 'Example studio', after: 'Example studio', changed: false }
+  ]}
+/>
 ```
 
 Astro accepts the same props. Elements accepts `.items` and `label`, `summary`, `before-label`,
@@ -462,10 +473,12 @@ values retain their last known value and timestamp with a visible stale label. R
 retain usable prior data rather than replacing it with zero or a misleading empty state.
 
 ```tsx
-<Stat label="Downloads" value={metric.value === null ? 'Unavailable' : formatNumber(metric.value)}>
+;<Stat label="Downloads" value={metric.value === null ? 'Unavailable' : formatNumber(metric.value)}>
   <Badge variant={metric.stale ? 'warning' : 'outline'}>{metric.stale ? 'Stale' : 'Available'}</Badge>
   {metric.observedAt && <FormattedDate dateTime={metric.observedAt}>{formatDate(metric.observedAt)}</FormattedDate>}
-  <Button loading={refreshing} onClick={refresh}>Refresh</Button>
+  <Button loading={refreshing} onClick={refresh}>
+    Refresh
+  </Button>
 </Stat>
 ```
 
@@ -591,14 +604,20 @@ raw X values logarithmically; zero, negative, or missing X and unavailable Y are
 bounds must be positive, finite, and increasing. Empty log charts use finite fallback bounds.
 
 ```tsx
-<ScatterChart aria-label="Reach and momentum" xScale="log"
-  xDomain={{ min: 1, max: 100000 }} domain={{ min: -10, max: 10 }}
-  formatX={value => formatNumber(Number(value))} formatY={value => `${value}%`}
-  series={growthSeries} references={[
+;<ScatterChart
+  aria-label="Reach and momentum"
+  xScale="log"
+  xDomain={{ min: 1, max: 100000 }}
+  domain={{ min: -10, max: 10 }}
+  formatX={value => formatNumber(Number(value))}
+  formatY={value => `${value}%`}
+  series={growthSeries}
+  references={[
     { id: 'reach', label: 'Reach threshold: 1,000', x: 1000 },
     { id: 'momentum', label: 'No change: 0%', y: 0 },
     { id: 'target', label: 'High reach and positive momentum', x: 1000, xEnd: 100000, y: 0, yEnd: 10 }
-  ]} />
+  ]}
+/>
 ```
 
 References are descriptive lines (`x` or `y`) or regions (`x`, `xEnd`, `y`, `yEnd`). Visible reference

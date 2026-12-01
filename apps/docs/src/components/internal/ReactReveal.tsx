@@ -13,11 +13,7 @@ export const ReactReveal = () => (
               <h3>Single reveal</h3>
               <p>Content stays readable as the text grows and the viewport changes.</p>
               <CardFooter>
-                <Button type="button">
-                  Explore
-                  {' '}
-                  {mode}
-                </Button>
+                <Button type="button">Explore {mode}</Button>
               </CardFooter>
             </Card>
           </ScrollReveal>
@@ -28,9 +24,7 @@ export const ReactReveal = () => (
                 <p>Clear headings, flexible spacing, and keyboard access at every text size.</p>
                 <CardFooter>
                   <Button type="button">
-                    {label}
-                    {' '}
-                    {mode}
+                    {label} {mode}
                   </Button>
                 </CardFooter>
               </Card>

@@ -1,4 +1,9 @@
-import { createLumenAmountFieldController, createLumenMessageScrollerController, type LumenAmountFieldController, type LumenMessageScrollerController } from '@santi020k/lumen-core'
+import {
+  createLumenAmountFieldController,
+  createLumenMessageScrollerController,
+  type LumenAmountFieldController,
+  type LumenMessageScrollerController
+} from '@santi020k/lumen-core'
 
 import { LumenElement } from './element-base.js'
 import { reportLumenError } from './report-error.js'
@@ -13,7 +18,28 @@ export class LumenAmountFieldElement extends LumenElement {
   static override config = lumenAmountFieldElementConfig
 
   static override get observedAttributes() {
-    return ['value', 'locale', 'fraction-digits', 'allow-negative', 'default-value', 'min', 'max', 'invalid-message', 'range-underflow-message', 'range-overflow-message', 'name', 'form', 'disabled', 'readonly', 'required', 'id', 'aria-label', 'aria-labelledby', 'aria-describedby', 'placeholder']
+    return [
+      'value',
+      'locale',
+      'fraction-digits',
+      'allow-negative',
+      'default-value',
+      'min',
+      'max',
+      'invalid-message',
+      'range-underflow-message',
+      'range-overflow-message',
+      'name',
+      'form',
+      'disabled',
+      'readonly',
+      'required',
+      'id',
+      'aria-label',
+      'aria-labelledby',
+      'aria-describedby',
+      'placeholder'
+    ]
   }
 
   #amountController: LumenAmountFieldController | undefined
@@ -67,7 +93,14 @@ export class LumenAmountFieldElement extends LumenElement {
     this.#forward(submission, ['name', 'form'])
 
     this.#forward(input, [
-      'form', 'aria-label', 'aria-labelledby', 'aria-describedby', 'placeholder', 'disabled', 'readonly', 'required'
+      'form',
+      'aria-label',
+      'aria-labelledby',
+      'aria-describedby',
+      'placeholder',
+      'disabled',
+      'readonly',
+      'required'
     ])
 
     const previous = this.#inputIdentity
@@ -140,6 +173,7 @@ export class MessageElement extends LumenElement {
   static override config = lumenMessageScrollerElementConfig
 
   static override get observedAttributes() {
+    // biome-ignore lint/complexity/noThisInStatic: `super` keeps the parent getter bound to this subclass's config.
     return [...super.observedAttributes, 'auto-scroll', 'scroll-threshold']
   }
 
@@ -154,13 +188,16 @@ export class MessageElement extends LumenElement {
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     super.attributeChangedCallback(name, oldValue, newValue)
 
-    if (this.isConnected && oldValue !== newValue && ['auto-scroll', 'scroll-threshold'].includes(name)) this.#mountScroller()
+    if (this.isConnected && oldValue !== newValue && ['auto-scroll', 'scroll-threshold'].includes(name))
+      this.#mountScroller()
   }
 
   #mountScroller() {
     this.#scrollController?.destroy()
 
-    this.#scrollController = this.hasAttribute('auto-scroll') ? createLumenMessageScrollerController(this, { threshold: Number(this.getAttribute('scroll-threshold') ?? 32) }) : undefined
+    this.#scrollController = this.hasAttribute('auto-scroll')
+      ? createLumenMessageScrollerController(this, { threshold: Number(this.getAttribute('scroll-threshold') ?? 32) })
+      : undefined
   }
 
   override disconnectedCallback() {

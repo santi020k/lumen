@@ -8,6 +8,40 @@ import { expect, test } from 'vitest'
 
 import { LumenAmountFieldController } from './components.js'
 
+const Fixture = ({ saved }: { saved: string[] }) => {
+  const { control, handleSubmit, reset } = useForm<{ amount: string }>({ defaultValues: { amount: '1234.50' } })
+
+  return (
+    <form
+      noValidate
+      onSubmit={event => {
+        // Rethrow so an unexpected rejection still fails the test as an unhandled rejection.
+        handleSubmit(values => {
+          saved.push(values.amount)
+        })(event).catch((error: unknown) => {
+          throw error
+        })
+      }}
+    >
+      <LumenAmountFieldController
+        control={control}
+        name="amount"
+        locale="es-CO"
+        aria-label="Amount COP"
+        rules={{ validate: value => /^[0-9]+(?:\.[0-9]+)?$/u.test(value) || 'Enter a complete amount.' }}
+      />
+      <button
+        type="button"
+        onClick={() => {
+          reset()
+        }}
+      >
+        Reset managed draft
+      </button>
+    </form>
+  )
+}
+
 test('managed amount fields submit exact drafts, focus invalid controls and reset', async () => {
   const saved: string[] = []
   const container = document.createElement('div')
@@ -15,32 +49,9 @@ test('managed amount fields submit exact drafts, focus invalid controls and rese
 
   document.body.append(container)
 
-  const Fixture = () => {
-    const { control, handleSubmit, reset } = useForm<{ amount: string }>({ defaultValues: { amount: '1234.50' } })
-
-    return (
-      <form
-        noValidate
-        onSubmit={handleSubmit(values => {
-          saved.push(values.amount)
-        })}
-      >
-        <LumenAmountFieldController control={control} name="amount" locale="es-CO" aria-label="Amount COP" rules={{ validate: value => /^[0-9]+(?:\.[0-9]+)?$/u.test(value) || 'Enter a complete amount.' }} />
-        <button
-          type="button"
-          onClick={() => {
-            reset()
-          }}
-        >
-          Reset managed draft
-        </button>
-      </form>
-    )
-  }
-
   try {
     await act(async () => {
-      root.render(<Fixture />)
+      root.render(<Fixture saved={saved} />)
 
       await Promise.resolve()
     })

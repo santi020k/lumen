@@ -11,7 +11,8 @@ afterEach(() => {
 })
 
 const mount = () => {
-  document.body.innerHTML = '<button id="opener">Edit</button><lumen-dialog aria-labelledby="record-title"><lumen-dialog-header><lumen-dialog-title><h2 id="record-title">Edit record</h2></lumen-dialog-title></lumen-dialog-header><lumen-dialog-body><input aria-label="Record name"></lumen-dialog-body><lumen-dialog-footer><lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close></lumen-dialog-footer></lumen-dialog>'
+  document.body.innerHTML =
+    '<button id="opener">Edit</button><lumen-dialog aria-labelledby="record-title"><lumen-dialog-header><lumen-dialog-title><h2 id="record-title">Edit record</h2></lumen-dialog-title></lumen-dialog-header><lumen-dialog-body><input aria-label="Record name"></lumen-dialog-body><lumen-dialog-footer><lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close></lumen-dialog-footer></lumen-dialog>'
   const dialog = document.querySelector('lumen-dialog')
   const close = dialog?.querySelector('button')
   const opener = document.querySelector('#opener')
@@ -59,7 +60,8 @@ test('a nested close action only dismisses its own dialog', () => {
 })
 
 test('a stale native close event does not move focus out of a reopened modal', () => {
-  document.body.innerHTML = '<button id="native-opener">Open</button><lumen-dialog><dialog><input aria-label="Task"></dialog></lumen-dialog>'
+  document.body.innerHTML =
+    '<button id="native-opener">Open</button><lumen-dialog><dialog><input aria-label="Task"></dialog></lumen-dialog>'
   const owner = document.querySelector('lumen-dialog')
   const native = owner?.querySelector('dialog')
   const field = native?.querySelector('input')
@@ -89,13 +91,16 @@ const nativeFixture = (alert = false) => {
   })
   Object.defineProperty(native, 'close', { configurable: true, value: close })
   native.open = true
-  const point = (type: string, inside: boolean, detail = 1) => native.dispatchEvent(new MouseEvent(type, {
-    bubbles: true,
-    cancelable: true,
-    clientX: inside ? 110 : 50,
-    clientY: inside ? 110 : 50,
-    detail
-  }))
+  const point = (type: string, inside: boolean, detail = 1) =>
+    native.dispatchEvent(
+      new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX: inside ? 110 : 50,
+        clientY: inside ? 110 : 50,
+        detail
+      })
+    )
   return { close, native, owner, point }
 }
 
@@ -118,9 +123,13 @@ test('native dialogs ignore interior padding and drag-out clicks, then close on 
 
 test('native dialogs ignore canceled, programmatic, and abandoned backdrop activation', () => {
   const { close, native, point } = nativeFixture()
-  native.addEventListener('click', event => {
-    event.preventDefault()
-  }, { capture: true, once: true })
+  native.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true, once: true }
+  )
   point('pointerdown', false)
   point('click', false)
   point('pointerdown', false)
@@ -150,48 +159,51 @@ test('native alert dialogs retain explicit dismissal and disconnect clears backd
   expect(close).toHaveBeenCalledOnce()
 })
 
-test.each(['open', 'closed'] as const)('dialogs in %s shadow roots scope triggers, keep inside clicks open, and dismiss on outside pointerdown', mode => {
-  const outsideDialog = document.createElement('lumen-dialog')
-  outsideDialog.id = 'shared-dialog'
-  outsideDialog.innerHTML = '<button type="button">Outside action</button>'
-  document.body.append(outsideDialog)
+test.each(['open', 'closed'] as const)(
+  'dialogs in %s shadow roots scope triggers, keep inside clicks open, and dismiss on outside pointerdown',
+  mode => {
+    const outsideDialog = document.createElement('lumen-dialog')
+    outsideDialog.id = 'shared-dialog'
+    outsideDialog.innerHTML = '<button type="button">Outside action</button>'
+    document.body.append(outsideDialog)
 
-  const host = document.createElement('div')
-  const shadow = host.attachShadow({ mode })
-  shadow.innerHTML = `<button type="button" data-ui-dialog-trigger="shared-dialog">Open shadow</button>
+    const host = document.createElement('div')
+    const shadow = host.attachShadow({ mode })
+    shadow.innerHTML = `<button type="button" data-ui-dialog-trigger="shared-dialog">Open shadow</button>
     <lumen-dialog id="shared-dialog">
       <button type="button" id="inside-btn">Inside</button>
       <lumen-dialog id="nested-dialog">
         <button type="button" id="nested-btn">Nested</button>
       </lumen-dialog>
     </lumen-dialog>`
-  document.body.append(host)
+    document.body.append(host)
 
-  const trigger = shadow.querySelector<HTMLButtonElement>('[data-ui-dialog-trigger]')
-  const shadowDialog = shadow.querySelector<LumenDialogElement>('#shared-dialog')
-  const insideBtn = shadow.querySelector<HTMLButtonElement>('#inside-btn')
-  const nestedDialog = shadow.querySelector<LumenDialogElement>('#nested-dialog')
-  const nestedBtn = shadow.querySelector<HTMLButtonElement>('#nested-btn')
-  if (!trigger || !shadowDialog || !insideBtn || !nestedDialog || !nestedBtn) {
-    throw new Error('Missing shadow dialog fixture')
+    const trigger = shadow.querySelector<HTMLButtonElement>('[data-ui-dialog-trigger]')
+    const shadowDialog = shadow.querySelector<LumenDialogElement>('#shared-dialog')
+    const insideBtn = shadow.querySelector<HTMLButtonElement>('#inside-btn')
+    const nestedDialog = shadow.querySelector<LumenDialogElement>('#nested-dialog')
+    const nestedBtn = shadow.querySelector<HTMLButtonElement>('#nested-btn')
+    if (!trigger || !shadowDialog || !insideBtn || !nestedDialog || !nestedBtn) {
+      throw new Error('Missing shadow dialog fixture')
+    }
+
+    trigger.click()
+    expect(shadowDialog.hidden).toBe(false)
+    expect(outsideDialog.hidden).toBe(true)
+
+    insideBtn.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(shadowDialog.hidden).toBe(false)
+
+    nestedDialog.show()
+    nestedBtn.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(nestedDialog.hidden).toBe(false)
+    expect(shadowDialog.hidden).toBe(false)
+
+    insideBtn.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(nestedDialog.hidden).toBe(true)
+    expect(shadowDialog.hidden).toBe(false)
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(shadowDialog.hidden).toBe(true)
   }
-
-  trigger.click()
-  expect(shadowDialog.hidden).toBe(false)
-  expect(outsideDialog.hidden).toBe(true)
-
-  insideBtn.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(shadowDialog.hidden).toBe(false)
-
-  nestedDialog.show()
-  nestedBtn.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(nestedDialog.hidden).toBe(false)
-  expect(shadowDialog.hidden).toBe(false)
-
-  insideBtn.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(nestedDialog.hidden).toBe(true)
-  expect(shadowDialog.hidden).toBe(false)
-
-  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(shadowDialog.hidden).toBe(true)
-})
+)

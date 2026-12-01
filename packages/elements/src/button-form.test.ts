@@ -64,23 +64,33 @@ test.each(['', 'type="button"', 'type="invalid"'])('preserves ordinary action be
 
 test('respects ancestor click cancellation but not propagation stopping alone', () => {
   const { button, form, submissions } = mount()
-  form.addEventListener('click', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   button.click()
   vi.runAllTimers()
   expect(submissions).toHaveLength(0)
 
-  form.addEventListener('click', event => {
-    event.stopPropagation()
-  }, { once: true })
+  form.addEventListener(
+    'click',
+    event => {
+      event.stopPropagation()
+    },
+    { once: true }
+  )
   button.click()
   vi.runAllTimers()
   expect(submissions).toHaveLength(1)
 })
 
 test('retains native validation and forwards submitter data and form overrides', () => {
-  const { button, form, input, submissions } = mount('type="submit" name="intent" value="save" formaction="/save" formenctype="multipart/form-data" formmethod="post" formtarget="result"')
+  const { button, form, input, submissions } = mount(
+    'type="submit" name="intent" value="save" formaction="/save" formenctype="multipart/form-data" formmethod="post" formtarget="result"'
+  )
   input.required = true
   input.value = ''
   button.click()
@@ -88,7 +98,7 @@ test('retains native validation and forwards submitter data and form overrides',
   expect(submissions).toHaveLength(0)
 
   input.value = 'Ready'
-  const submitted: { values: [string, FormDataEntryValue][], submitter: HTMLButtonElement }[] = []
+  const submitted: { values: [string, FormDataEntryValue][]; submitter: HTMLButtonElement }[] = []
   form.addEventListener('submit', event => {
     if (!(event.submitter instanceof HTMLButtonElement)) return
     submitted.push({ submitter: event.submitter, values: [...new FormData(form, event.submitter)] })
@@ -98,7 +108,10 @@ test('retains native validation and forwards submitter data and form overrides',
   expect(submissions).toHaveLength(1)
   const submission = submitted[0]
   if (!submission) throw new Error('Missing submission')
-  expect(submission.values).toEqual([['title', 'Ready'], ['intent', 'save']])
+  expect(submission.values).toEqual([
+    ['title', 'Ready'],
+    ['intent', 'save']
+  ])
   expect(submission.submitter.getAttribute('formaction')).toBe('/save')
   expect(submission.submitter.getAttribute('formenctype')).toBe('multipart/form-data')
   expect(submission.submitter.getAttribute('formmethod')).toBe('post')
@@ -187,9 +200,13 @@ test('disconnecting cancels queued activation even when the button is reconnecte
 
 test('state changes made by click handlers can cancel pending submission', () => {
   const { button, form, submissions } = mount()
-  form.addEventListener('click', () => {
-    button.setAttribute('loading', '')
-  }, { once: true })
+  form.addEventListener(
+    'click',
+    () => {
+      button.setAttribute('loading', '')
+    },
+    { once: true }
+  )
   button.click()
   vi.runAllTimers()
   expect(submissions).toHaveLength(0)

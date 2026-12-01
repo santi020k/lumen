@@ -5,15 +5,25 @@ import { chartGuides } from '../../../../data/chart-guides'
 import { getNativeComponentsForPlatform } from '../../../../data/native-components'
 import ChartGuideLayout from '../../../../layouts/ChartGuideLayout.astro'
 
-const platforms = [{ id: 'react-native', label: 'React Native' }, { id: 'apple', label: 'SwiftUI' }, { id: 'android', label: 'Compose' }] as const
-const nativeCharts = chartGuides.map(guide => ({ ...guide, platforms: platforms.filter(platform => getNativeComponentsForPlatform(platform.id).some(component => component.slug === guide.slug)) }))
+const platforms = [
+  { id: 'react-native', label: 'React Native' },
+  { id: 'apple', label: 'SwiftUI' },
+  { id: 'android', label: 'Compose' }
+] as const
+const nativeCharts = chartGuides.map(guide => ({
+  ...guide,
+  platforms: platforms.filter(platform =>
+    getNativeComponentsForPlatform(platform.id).some(component => component.slug === guide.slug)
+  )
+}))
+const fullyNative = nativeCharts.filter(chart => chart.platforms.length === platforms.length).length
 ---
 <ChartGuideLayout title="Charts on native platforms" description="Find chart components and platform-specific usage for React Native, SwiftUI, and Compose.">
   <section id="native-charts" aria-labelledby="native-charts-title">
     <header class="chart-guide-heading">
       <span class="chart-guide-step">06 / Go native</span>
       <h2 id="native-charts-title">The same questions, on every platform.</h2>
-      <p>CalendarHeatmap, FunnelChart, BoxPlot, LollipopChart, DumbbellChart, and BulletChart all have native counterparts with the <code>Lumen</code> prefix. Their reference pages include platform-specific examples and properties.</p>
+      <p>{fullyNative === nativeCharts.length ? `All ${nativeCharts.length}` : `${fullyNative} of ${nativeCharts.length}`} chart types have React Native, SwiftUI, and Compose counterparts with the <code>Lumen</code> prefix, such as <code>LumenLineChart</code>. Their reference pages include platform-specific examples and properties. Comparison charts follow these domain and formatting conventions:</p>
     </header>
     <Table class="chart-guide-table" layout="records">
       <table role="table">

@@ -53,17 +53,19 @@ const {
   ...rest
 } = Astro.props
 
-const { classList: blockClassList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-code',
-  'ui-code--block',
-  appearance === 'editorial' && 'ui-code--editorial',
-  wrap && 'ui-code--wrap'
-], classProp, className)
+const { classList: blockClassList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-code', 'ui-code--block', appearance === 'editorial' && 'ui-code--editorial', wrap && 'ui-code--wrap'],
+  classProp,
+  className
+)
 
-const { classList: inlineClassList } = resolveLumenAstroProps(rest, [
-  'ui-code',
-  'ui-code--inline'
-], classProp, className)
+const { classList: inlineClassList } = resolveLumenAstroProps(
+  rest,
+  ['ui-code', 'ui-code--inline'],
+  classProp,
+  className
+)
 
 const shouldShowHeader = variant === 'block' && Boolean(copy || label || language)
 const cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to read more'

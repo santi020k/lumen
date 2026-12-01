@@ -46,9 +46,7 @@ export const resolveTourStepKeys = (steps: readonly TourStep[]): string[] => {
   })
 }
 
-export const resolveTourStepEntries = (
-  steps: readonly TourStep[]
-): { key: string, step: TourStep }[] => {
+export const resolveTourStepEntries = (steps: readonly TourStep[]): { key: string; step: TourStep }[] => {
   const keys = resolveTourStepKeys(steps)
 
   return steps.map((step, index) => ({
@@ -74,10 +72,7 @@ export const clampTourStep = (stepIndex: number, count: number): number => {
   return Math.max(0, Math.min(Math.trunc(stepIndex), count - 1))
 }
 
-export const findTourTarget = (
-  ownerDocument: Document,
-  selector: string | undefined
-): HTMLElement | null => {
+export const findTourTarget = (ownerDocument: Document, selector: string | undefined): HTMLElement | null => {
   if (!selector) return null
 
   try {
@@ -109,13 +104,11 @@ const isTourElementVisible = (element: HTMLElement, boundary: HTMLElement): bool
   return true
 }
 
-export const getTourFocusable = (step: HTMLElement): HTMLElement[] => [
-  ...step.querySelectorAll<HTMLElement>(focusableSelector)
-].filter(element => (
-  !element.matches(':disabled') &&
-  !element.closest('[hidden], [inert]') &&
-  isTourElementVisible(element, step)
-))
+export const getTourFocusable = (step: HTMLElement): HTMLElement[] =>
+  [...step.querySelectorAll<HTMLElement>(focusableSelector)].filter(
+    element =>
+      !element.matches(':disabled') && !element.closest('[hidden], [inert]') && isTourElementVisible(element, step)
+  )
 
 export const getTourActiveElement = (root: HTMLElement): Element | null => {
   const owner = root.ownerDocument
@@ -135,11 +128,7 @@ export const restoreTourFocus = (root: HTMLElement, previousFocus: Element | nul
   }
 }
 
-export const positionAndFocusTourStep = (
-  root: HTMLElement,
-  popover: HTMLElement,
-  activeStep: number
-): void => {
+export const positionAndFocusTourStep = (root: HTMLElement, popover: HTMLElement, activeStep: number): void => {
   const steps = [...root.querySelectorAll<HTMLElement>('[data-ui-tour-step]')]
   const stepNode = steps[activeStep]
   const target = findTourTarget(root.ownerDocument, stepNode?.dataset.target)
@@ -184,7 +173,8 @@ export const useTourEscapeListener = (
         event.metaKey ||
         event.shiftKey ||
         event.key !== 'Escape'
-      ) return
+      )
+        return
 
       event.preventDefault()
 

@@ -7,6 +7,7 @@ import AiSettingsExample from '../../components/AiSettingsExample.astro'
 import astroExample from '../../components/AiSettingsExample.astro?raw'
 import reactExample from '../../components/AiSettingsReact.tsx?raw'
 import { getGuide } from '../../data/guides'
+import { astroLayoutExample } from '../../data/snippets/build-ui-with-ai'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
 const guide = getGuide('/guides/build-ui-with-ai')
@@ -17,19 +18,18 @@ const installExamples = [
 ] as const
 
 const setupExamples = [
-  { label: 'Astro layout', value: 'astro', language: 'astro', code: `---
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
-<html lang="en">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Preferences</title></head>
-  <body><main><h1>Account settings</h1><slot /></main><UIPrimitives /></body>
-</html>` },
-  { label: 'React entry', value: 'react', language: 'tsx', code: `import '@santi020k/lumen-react/styles.css'
+  { label: 'Astro layout', value: 'astro', language: 'astro', code: astroLayoutExample },
+  {
+    label: 'React entry',
+    value: 'react',
+    language: 'tsx',
+    code: `import '@santi020k/lumen-react/styles.css'
 import NotificationPreferences from './NotificationPreferences'
 
 export default function App() {
   return <main><h1>Account settings</h1><NotificationPreferences /></main>
-}` }
+}`
+  }
 ] as const
 
 const prompt = `Use Lumen UI to build a notification preferences panel in this app's existing framework.

@@ -12,7 +12,12 @@ vi.mock('react-native', () => ({
     data: readonly unknown[]
     renderItem: (parameters: { item: unknown }) => ReactElement
     ListEmptyComponent: ReactElement
-  }): ReactElement => createElement('ScrollView', props, props.data.length === 0 ? props.ListEmptyComponent : props.data.map(item => props.renderItem({ item })))
+  }): ReactElement =>
+    createElement(
+      'ScrollView',
+      props,
+      props.data.length === 0 ? props.ListEmptyComponent : props.data.map(item => props.renderItem({ item }))
+    )
 }))
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
@@ -33,7 +38,7 @@ afterEach(() => {
   })
   roots.length = 0
 })
-const render = (props: Partial<LumenTreeSelectProps> = {}): { root: Root, change: ReturnType<typeof vi.fn> } => {
+const render = (props: Partial<LumenTreeSelectProps> = {}): { root: Root; change: ReturnType<typeof vi.fn> } => {
   const root = createRoot()
   const change = vi.fn()
 
@@ -46,7 +51,9 @@ const render = (props: Partial<LumenTreeSelectProps> = {}): { root: Root, change
 }
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
 const find = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === label)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === label
+  )[0]
 
   if (!match) throw new Error(`Missing ${label}`)
 
@@ -62,7 +69,10 @@ const press = (instance: TestInstance): void => {
 }
 
 test('disclosure retains unknown values and choosing hierarchical row proposes ID then closes', () => {
-  const { root, change } = render({ unknownSelectionLabel: 'Missing', formatOption: (name, path, level) => `${name}:${path.length}:${level}` })
+  const { root, change } = render({
+    unknownSelectionLabel: 'Missing',
+    formatOption: (name, path, level) => `${name}:${path.length}:${level}`
+  })
 
   expect(change).not.toHaveBeenCalled()
   press(find(root, 'Team: Missing'))
@@ -106,5 +116,7 @@ test('status and invalid graph guards hide stale controls; empty options retain 
   const { root } = render({ nodes: [], value: null, placeholder: 'Choose', emptyLabel: 'Nothing here' })
 
   press(find(root, 'Team: Choose'))
-  expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Nothing here')).toHaveLength(1)
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Nothing here')
+  ).toHaveLength(1)
 })

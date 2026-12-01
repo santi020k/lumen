@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenLoadMore, LumenLoadMoreElement } from './load-more.js'
 
@@ -92,7 +92,7 @@ afterEach(() => {
 })
 
 describe('lumen-load-more', () => {
-  test('renders a native button, hidden message, and polite status', () => {
+  it('renders a native button, hidden message, and polite status', () => {
     const element = mount('label="Show more posts"')
 
     expect(element.classList.contains('ui-load-more')).toBe(true)
@@ -105,7 +105,7 @@ describe('lumen-load-more', () => {
     expect(element.querySelector('[data-slot="load-more-sentinel"]')?.getAttribute('aria-hidden')).toBe('true')
   })
 
-  test('requests, sets loading, and announces pluralized additions', () => {
+  it('requests, sets loading, and announces pluralized additions', () => {
     const element = mount('added-label-one="{count} post added" added-label-other="{count} posts added"')
     const requests: unknown[] = []
 
@@ -134,7 +134,7 @@ describe('lumen-load-more', () => {
     expect(document.getElementById('feed')?.hasAttribute('aria-busy')).toBe(false)
   })
 
-  test('focus-new-items moves focus to the first new item', () => {
+  it('focus-new-items moves focus to the first new item', () => {
     const element = mount('focus-new-items')
 
     element.request()
@@ -146,7 +146,7 @@ describe('lumen-load-more', () => {
     expect(document.activeElement?.textContent).toBe('New 1')
   })
 
-  test('error shows a retry, and done hides the button and keeps focus on the message', () => {
+  it('error shows a retry, and done hides the button and keeps focus on the message', () => {
     const element = mount()
     const retries: unknown[] = []
 
@@ -181,7 +181,7 @@ describe('lumen-load-more', () => {
     expect(document.activeElement).toBe(message(element))
   })
 
-  test('auto mode observes the sentinel and disconnects when removed', () => {
+  it('auto mode observes the sentinel and disconnects when removed', () => {
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
     const element = mount('auto')

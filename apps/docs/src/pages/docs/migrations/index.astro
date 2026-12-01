@@ -19,15 +19,29 @@ import DocsPageHero from '../../../components/DocsPageHero.astro'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 
 const upgradeSteps = [
-  { detail: 'Move the umbrella and web adapters to 6; take companion versions from the release manifest.', title: 'Update packages together' },
-  { detail: 'It names every removed icon import or name, core alias, Card glass variant, and PhoneInput countries prop.', title: 'Run lumen doctor' },
-  { detail: 'Each removal has a direct replacement. Component APIs and application data stay the same.', title: 'Replace removed surfaces' },
-  { detail: 'Adopt the new default design, or keep the Lumen 5 appearance with Lumen Classic.', title: 'Choose your look' }
+  {
+    detail: 'Move the umbrella and web adapters to 6; take companion versions from the release manifest.',
+    title: 'Update packages together'
+  },
+  {
+    detail:
+      'It names every removed icon import or name, core alias, Card glass variant, and PhoneInput countries prop.',
+    title: 'Run lumen doctor'
+  },
+  {
+    detail: 'Each removal has a direct replacement. Component APIs and application data stay the same.',
+    title: 'Replace removed surfaces'
+  },
+  {
+    detail: 'Adopt the new default design, or keep the Lumen 5 appearance with Lumen Classic.',
+    title: 'Choose your look'
+  }
 ] as const
 
 const previousGuides = [
   {
-    description: 'Install the CLI separately, await Astro enhancement, and adopt component CSS and editable recipes at your own pace.',
+    description:
+      'Install the CLI separately, await Astro enhancement, and adopt component CSS and editable recipes at your own pace.',
     href: '/docs/migrations/v4-to-v5',
     title: 'Lumen 4 → Lumen 5'
   },
@@ -37,12 +51,14 @@ const previousGuides = [
     title: 'Lumen 3 → Lumen 4'
   },
   {
-    description: 'Update package versions and review exhaustive Swift icon switches. Existing component calls remain available.',
+    description:
+      'Update package versions and review exhaustive Swift icon switches. Existing component calls remain available.',
     href: '/docs/migrations/v2-to-v3',
     title: 'Lumen 2 → Lumen 3'
   },
   {
-    description: 'Migrate runtime imports, visual sizing, toast viewports, native dates, and exhaustive Swift switches.',
+    description:
+      'Migrate runtime imports, visual sizing, toast viewports, native dates, and exhaustive Swift switches.',
     href: '/docs/migrations/v1-to-v2',
     title: 'Lumen 1 → Lumen 2'
   }

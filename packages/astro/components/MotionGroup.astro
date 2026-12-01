@@ -4,7 +4,11 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/motion-group.css'
 
-import { type LumenWorkflowDuration, resolveLumenAstroProps, resolveLumenMotionGroupStagger } from '@santi020k/lumen-core'
+import {
+  type LumenWorkflowDuration,
+  resolveLumenAstroProps,
+  resolveLumenMotionGroupStagger
+} from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null

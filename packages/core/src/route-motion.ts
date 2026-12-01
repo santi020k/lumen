@@ -68,7 +68,7 @@ const isDigits = (value: string): boolean => {
 }
 
 /** Archives number their later pages in a final segment: /blog/, /blog/2/, /blog/3/. */
-const archivePage = (path: string): { base: string, page: number } => {
+const archivePage = (path: string): { base: string; page: number } => {
   // Paths end in a slash; the final segment runs from the slash before it.
   const start = path.lastIndexOf('/', path.length - 2) + 1
   const last = path.slice(start, -1)
@@ -117,7 +117,10 @@ const archivePan = (source: string, target: string): LumenRouteMove | undefined 
 }
 
 const forwardMove = (
-  source: string, target: string, sections: readonly string[], archives: boolean
+  source: string,
+  target: string,
+  sections: readonly string[],
+  archives: boolean
 ): LumenRouteMove => {
   if (source === target) return { glide: false, motion: 'fade' }
 
@@ -155,6 +158,5 @@ export const resolveLumenRouteMove = (input: LumenRouteMoveInput): LumenRouteMov
   return { glide, motion: reversed[motion] }
 }
 
-export const normalizeLumenRouteMotion = (value: unknown): LumenRouteMotion | undefined => (
+export const normalizeLumenRouteMotion = (value: unknown): LumenRouteMotion | undefined =>
   lumenRouteMotions.find(motion => motion === value)
-)

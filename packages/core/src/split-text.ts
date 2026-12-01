@@ -14,8 +14,8 @@ export interface LumenSplitTextItem {
  * outside every mask so wrapping, justification and copied text are unaffected.
  */
 export type LumenSplitTextPart =
-  | { kind: 'space', value: string } |
-  { items: LumenSplitTextItem[], kind: 'word', value: string }
+  | { kind: 'space'; value: string }
+  | { items: LumenSplitTextItem[]; kind: 'word'; value: string }
 
 export interface LumenSplitTextOptions {
   by?: LumenSplitTextBy | undefined
@@ -29,13 +29,11 @@ export interface LumenSplitTextResult {
   parts: LumenSplitTextPart[]
 }
 
-export const normalizeLumenSplitTextBy = (value: unknown): LumenSplitTextBy => (
+export const normalizeLumenSplitTextBy = (value: unknown): LumenSplitTextBy =>
   value === 'char' || value === 'line' ? value : 'word'
-)
 
-export const normalizeLumenSplitTextTrigger = (value: unknown): LumenSplitTextTrigger => (
+export const normalizeLumenSplitTextTrigger = (value: unknown): LumenSplitTextTrigger =>
   value === 'load' || value === 'none' ? value : 'visible'
-)
 
 /** Clamp an uncontrolled numeric option to a finite, non-negative integer. */
 export const normalizeLumenSplitTextCount = (value: unknown, fallback = 0): number => {
@@ -66,7 +64,9 @@ export interface LumenSplitTextStyleOptions {
  * min(stagger, maxDelay / last), so a long run never waits longer than `maxDelay` for its last
  * item; `--ui-split-last` is the last stagger index, which line grouping updates after layout.
  */
-export const lumenSplitTextStyleProperties = (options: LumenSplitTextStyleOptions): Record<`--ui-split-${string}`, string> => {
+export const lumenSplitTextStyleProperties = (
+  options: LumenSplitTextStyleOptions
+): Record<`--ui-split-${string}`, string> => {
   const offset = normalizeLumenSplitTextCount(options.offset)
   const maxDelay = normalizeLumenSplitTextMaxDelay(options.maxDelay)
   const count = Number.isFinite(options.count) ? Math.max(0, Math.floor(options.count)) : 0
@@ -82,24 +82,20 @@ export const lumenSplitTextStyleProperties = (options: LumenSplitTextStyleOption
 /** Breaking whitespace only; no-break spaces stay inside words to keep their no-wrap meaning. */
 const breakingSpaces = new Set([0x20, 0x1680, 0x2028, 0x2029, 0x205f, 0x3000])
 
-const isBreakingSpace = (code: number): boolean => (
-  breakingSpaces.has(code) ||
-  (code >= 0x09 && code <= 0x0d) ||
-  (code >= 0x2000 && code <= 0x200a && code !== 0x2007)
-)
+const isBreakingSpace = (code: number): boolean =>
+  breakingSpaces.has(code) || (code >= 0x09 && code <= 0x0d) || (code >= 0x2000 && code <= 0x200a && code !== 0x2007)
 
 const combiningMark = /^\p{M}$/u
 const isRegionalIndicator = (code: number): boolean => code >= 0x1f1e6 && code <= 0x1f1ff
 
 /** Code points that extend the previous grapheme in the fallback segmenter. */
-const extendsCluster = (character: string, code: number): boolean => (
+const extendsCluster = (character: string, code: number): boolean =>
   code === 0x200d ||
   (code >= 0xfe00 && code <= 0xfe0f) ||
   (code >= 0x1f3fb && code <= 0x1f3ff) ||
   (code >= 0xe0020 && code <= 0xe007f) ||
   (code >= 0xe0100 && code <= 0xe01ef) ||
   combiningMark.test(character)
-)
 
 /** Linear fallback for runtimes without Intl.Segmenter; keeps common emoji and marks intact. */
 const fallbackGraphemes = (value: string): string[] => {
@@ -215,9 +211,8 @@ const measureLumenSplitTextLines = (words: readonly HTMLElement[]): number[] => 
 }
 
 /** A root inside display: none has no layout; browsers without checkVisibility always group. */
-const hasLumenSplitTextLayout = (root: HTMLElement): boolean => (
+const hasLumenSplitTextLayout = (root: HTMLElement): boolean =>
   typeof root.checkVisibility !== 'function' || root.checkVisibility()
-)
 
 /** Inline roots never report resizes, so observe the layout boxes that wrap them as well. */
 const observeLumenSplitTextLayout = (root: HTMLElement, onResize: () => void): ResizeObserver | undefined => {
@@ -256,7 +251,8 @@ export const bindLumenSplitTextLines = (root: HTMLElement): (() => void) => {
     for (const [position, word] of words.entries()) {
       const index = String(offset + (lines[position] ?? 0))
 
-      for (const item of word.querySelectorAll<HTMLElement>('.ui-split-text__item')) item.style.setProperty('--ui-split-index', index)
+      for (const item of word.querySelectorAll<HTMLElement>('.ui-split-text__item'))
+        item.style.setProperty('--ui-split-index', index)
     }
 
     root.style.setProperty('--ui-split-last', String(Math.max(1, offset + (lines.at(-1) ?? 0))))
@@ -274,7 +270,7 @@ export const bindLumenSplitTextLines = (root: HTMLElement): (() => void) => {
   const observer = observeLumenSplitTextLayout(root, schedule)
 
   // jsdom and some embedded runtimes have no FontFaceSet.
-  if ('fonts' in root.ownerDocument) void root.ownerDocument.fonts.ready.then(schedule)
+  if ('fonts' in root.ownerDocument) root.ownerDocument.fonts.ready.then(schedule).catch(reportError)
 
   return () => {
     active = false

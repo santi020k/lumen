@@ -46,7 +46,6 @@ test('critical Select styles retain the inherited direction definitions they con
   }
 })
 
-
 test('critical Skeleton styles retain the keyframes used by every animation variant', async () => {
   for (const output of outputs) {
     const styles = await readFile(path.join(root, output), 'utf8')

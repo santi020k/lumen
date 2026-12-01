@@ -81,10 +81,7 @@ other UI. Hover labels are decorative; the labeled native select provides the ke
 For Web Components, register only the map when desired:
 
 ```ts
-import {
-  defineLumenWorldMap,
-  LumenWorldMapElement
-} from '@santi020k/lumen-elements/components/world-map'
+import { defineLumenWorldMap, LumenWorldMapElement } from '@santi020k/lumen-elements/components/world-map'
 import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
 import '@santi020k/lumen-elements/styles.css'
 

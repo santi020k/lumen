@@ -3,14 +3,12 @@ import manifest from '../manifest.json'
 
 import { collectSelection } from './collect.js'
 import { analyzeSelection } from './convert.js'
-import type { PluginMessage } from './model.js'
-import { isRecord, resultMessage } from './model.js'
-import type { ExportTarget } from './targets.js'
-import { readTarget } from './targets.js'
+import { isRecord, type PluginMessage, resultMessage } from './model.js'
+import { type ExportTarget, readTarget } from './targets.js'
 
 figma.showUI(__html__, { width: 480, height: 720, themeColors: true })
 
-const registration: { id?: string, name: string } = manifest
+const registration: { id?: string; name: string } = manifest
 
 if (registration.id && registration.id === figma.pluginId) {
   figma.root.setRelaunchData({ inspect: 'Inspect Lumen components and export a web or native starter.' })
@@ -28,7 +26,7 @@ const selectionChanged = () => {
 
   const selection = figma.currentPage.selection
 
-  send({ type: 'selection', name: selection.length === 1 ? selection[0]?.name ?? null : null })
+  send({ type: 'selection', name: selection.length === 1 ? (selection[0]?.name ?? null) : null })
 }
 
 figma.on('selectionchange', selectionChanged)
@@ -72,7 +70,10 @@ const inspect = async (target: ExportTarget) => {
 
     send(resultMessage(analyzeSelection(snapshot, target)))
   } catch (error) {
-    send({ type: 'error', message: error instanceof Error ? error.message : 'Could not inspect this selection. Try a smaller frame.' })
+    send({
+      type: 'error',
+      message: error instanceof Error ? error.message : 'Could not inspect this selection. Try a smaller frame.'
+    })
   } finally {
     busy = false
   }

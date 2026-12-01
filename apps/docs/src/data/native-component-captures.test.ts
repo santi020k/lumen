@@ -1,29 +1,25 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  getNativeComponentCapture,
-  nativeComponentCaptures
-} from './native-component-captures'
+import { getNativeComponentCapture, nativeComponentCaptures } from './native-component-captures'
 import { getNativeComponentsForPlatform } from './native-components'
 
 const platforms = ['react-native', 'apple', 'android'] as const
 
 describe('native component captures', () => {
-  test('covers every documented platform component exactly once', () => {
-    const expected = platforms.flatMap(platform => (
-      getNativeComponentsForPlatform(platform)
-        .map(component => `${platform}:${component.slug}`)
-    ))
+  it('covers every documented platform component exactly once', () => {
+    const expected = platforms.flatMap(platform =>
+      getNativeComponentsForPlatform(platform).map(component => `${platform}:${component.slug}`)
+    )
     const actual = nativeComponentCaptures.map(capture => `${capture.platform}:${capture.slug}`)
 
     expect(new Set(actual).size).toBe(actual.length)
     expect([...actual].sort()).toEqual([...expected].sort())
   })
 
-  test('resolves each documented capture through the public lookup', () => {
+  it('resolves each documented capture through the public lookup', () => {
     for (const platform of platforms) {
       for (const component of getNativeComponentsForPlatform(platform)) {
         const capture = getNativeComponentCapture(platform, component.slug)
@@ -36,7 +32,7 @@ describe('native component captures', () => {
     }
   })
 
-  test('keeps every published image aligned with its manifest digest', async () => {
+  it('keeps every published image aligned with its manifest digest', async () => {
     const publicRoot = new URL('../../public/', import.meta.url)
 
     for (const capture of nativeComponentCaptures) {

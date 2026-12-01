@@ -1,8 +1,8 @@
 // cspell:words Menciones sugerencias coincidencias Cargando selección inválida Restaurar lectura Deshabilitado
-import { type ReactElement, useState } from 'react'
-import { View } from 'react-native'
 
 import { LumenButton, LumenMentions, type LumenMentionsValue, LumenText } from '@santi020k/lumen-react-native'
+import { type ReactElement, useState } from 'react'
+import { View } from 'react-native'
 
 const initial: LumenMentionsValue = { text: 'Hello 😀 @al!', selection: { start: 12, end: 12 } }
 
@@ -22,64 +22,68 @@ export const MentionsParityExample = (): ReactElement => {
 
   return (
     <View testID="mentions-parity-example" style={{ gap: 12 }}>
-      <LumenButton onPress={() => {
-        setSpanish(!spanish)
-      }}
+      <LumenButton
+        onPress={() => {
+          setSpanish(!spanish)
+        }}
       >
         English / Español
       </LumenButton>
-      <LumenButton onPress={() => {
-        setDisabled(!disabled)
-      }}
+      <LumenButton
+        onPress={() => {
+          setDisabled(!disabled)
+        }}
       >
-        {spanish ? 'Deshabilitado' : 'Disabled'}
-        :
-        {String(disabled)}
+        {spanish ? 'Deshabilitado' : 'Disabled'}:{String(disabled)}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setReadOnly(!readOnly)
-      }}
+      <LumenButton
+        onPress={() => {
+          setReadOnly(!readOnly)
+        }}
       >
-        {spanish ? 'Solo lectura' : 'Read-only'}
-        :
-        {String(readOnly)}
+        {spanish ? 'Solo lectura' : 'Read-only'}:{String(readOnly)}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setComposing(!composing)
-      }}
+      <LumenButton
+        onPress={() => {
+          setComposing(!composing)
+        }}
       >
         Composition hint:
         {String(composing)}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setStatus(status === 'loading' ? 'ready' : 'loading')
-      }}
+      <LumenButton
+        onPress={() => {
+          setStatus(status === 'loading' ? 'ready' : 'loading')
+        }}
       >
         Loading
       </LumenButton>
-      <LumenButton onPress={() => {
-        setStatus(status === 'error' ? 'ready' : 'error')
-      }}
+      <LumenButton
+        onPress={() => {
+          setStatus(status === 'error' ? 'ready' : 'error')
+        }}
       >
         Error
       </LumenButton>
-      <LumenButton onPress={() => {
-        setValue({ ...value, selection: { start: -1, end: -1 } })
-      }}
+      <LumenButton
+        onPress={() => {
+          setValue({ ...value, selection: { start: -1, end: -1 } })
+        }}
       >
         {spanish ? 'Selección inválida' : 'Invalid selection'}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setValue(initial)
+      <LumenButton
+        onPress={() => {
+          setValue(initial)
 
-        setDisabled(false)
+          setDisabled(false)
 
-        setReadOnly(false)
+          setReadOnly(false)
 
-        setComposing(false)
+          setComposing(false)
 
-        setStatus('ready')
-      }}
+          setStatus('ready')
+        }}
       >
         {spanish ? 'Restaurar' : 'Restore'}
       </LumenButton>
@@ -92,14 +96,18 @@ export const MentionsParityExample = (): ReactElement => {
         readOnly={readOnly}
         isComposing={composing}
         status={status}
-        labels={spanish ?
-          { suggestions: 'Sugerencias',
-            empty: 'Sin coincidencias',
-            loading: 'Cargando sugerencias',
-            error: 'No se pudieron cargar las sugerencias',
-            invalid: 'Selección inválida',
-            readOnly: 'Solo lectura' } :
-          undefined}
+        labels={
+          spanish
+            ? {
+                suggestions: 'Sugerencias',
+                empty: 'Sin coincidencias',
+                loading: 'Cargando sugerencias',
+                error: 'No se pudieron cargar las sugerencias',
+                invalid: 'Selección inválida',
+                readOnly: 'Solo lectura'
+              }
+            : undefined
+        }
       />
       <LumenText>{value.text}</LumenText>
     </View>

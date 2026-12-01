@@ -1,1 +1,5 @@
-export { defineLumenCollapsible, LumenCollapsibleElement, lumenCollapsibleElementConfig } from '../editorial-behaviors.js'
+export {
+  defineLumenCollapsible,
+  LumenCollapsibleElement,
+  lumenCollapsibleElementConfig
+} from '../editorial-behaviors.js'

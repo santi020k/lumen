@@ -29,7 +29,8 @@ export interface SiteSearchResult {
   description?: string
 }
 export type SiteSearchProvider = (
-  query: string, signal: AbortSignal
+  query: string,
+  signal: AbortSignal
 ) => readonly SiteSearchResult[] | Promise<readonly SiteSearchResult[]>
 
 const defaultLabels = {
@@ -65,9 +66,8 @@ const subscribeHydration = () => () => undefined
 const hydrated = () => true
 const serverSnapshot = () => false
 
-const hasModifier = (event: Pick<globalThis.KeyboardEvent, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>) => (
+const hasModifier = (event: Pick<globalThis.KeyboardEvent, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>) =>
   event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-)
 
 const safeResult = (result: SiteSearchResult): boolean => {
   try {
@@ -89,15 +89,18 @@ const uniqueResults = (matches: readonly SiteSearchResult[]): readonly SiteSearc
   })
 }
 
-const isShortcut = (event: globalThis.KeyboardEvent): boolean => (
-  !event.defaultPrevented && !event.repeat && !event.isComposing && !event.altKey && !event.shiftKey &&
-  (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
-)
+const isShortcut = (event: globalThis.KeyboardEvent): boolean =>
+  !event.defaultPrevented &&
+  !event.repeat &&
+  !event.isComposing &&
+  !event.altKey &&
+  !event.shiftKey &&
+  (event.ctrlKey || event.metaKey) &&
+  event.key.toLowerCase() === 'k'
 
-const isEditable = (target: EventTarget | undefined): boolean => (
+const isEditable = (target: EventTarget | undefined): boolean =>
   target instanceof Element &&
   Boolean(target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))
-)
 
 const followResult = (event: MouseEvent<HTMLAnchorElement>, close: () => void): void => {
   if (event.button !== 0 || hasModifier(event)) return
@@ -122,7 +125,9 @@ const moveResultFocus = (links: HTMLAnchorElement[], index: number, forwards: bo
 }
 
 const confirmFirst = (
-  event: KeyboardEvent<HTMLDialogElement>, links: HTMLAnchorElement[], fromField: boolean
+  event: KeyboardEvent<HTMLDialogElement>,
+  links: HTMLAnchorElement[],
+  fromField: boolean
 ): void => {
   if (!fromField) return
 
@@ -132,7 +137,9 @@ const confirmFirst = (
 }
 
 const moveResult = (
-  event: KeyboardEvent<HTMLDialogElement>, field: HTMLInputElement | null, results: HTMLOListElement | null
+  event: KeyboardEvent<HTMLDialogElement>,
+  field: HTMLInputElement | null,
+  results: HTMLOListElement | null
 ): void => {
   if (!results || hasModifier(event)) return
 
@@ -156,28 +163,38 @@ const moveResult = (
 }
 
 const presentation = (
-  active: boolean, outcome: SearchOutcome | undefined, labels: typeof defaultLabels
-): { state: 'idle' | 'loading' | 'ready' | 'error', status: string, matches: readonly SiteSearchResult[] } => {
+  active: boolean,
+  outcome: SearchOutcome | undefined,
+  labels: typeof defaultLabels
+): { state: 'idle' | 'loading' | 'ready' | 'error'; status: string; matches: readonly SiteSearchResult[] } => {
   if (!active) return { state: 'idle', status: '', matches: [] }
 
   if (!outcome) return { state: 'loading', status: labels.loading, matches: [] }
 
   if (outcome.failed) return { state: 'error', status: labels.failure, matches: [] }
 
-  const status = outcome.matches.length ?
-    labels.results.replaceAll('{count}', String(outcome.matches.length)) :
-    labels.empty
+  const status = outcome.matches.length
+    ? labels.results.replaceAll('{count}', String(outcome.matches.length))
+    : labels.empty
 
   return { state: 'ready', status, matches: outcome.matches }
 }
 
 const matchingOutcome = (
-  outcome: SearchOutcome | undefined, query: string, provider: SiteSearchProvider, revision: number, session: number
+  outcome: SearchOutcome | undefined,
+  query: string,
+  provider: SiteSearchProvider,
+  revision: number,
+  session: number
 ): SearchOutcome | undefined => {
   if (!outcome) return undefined
 
-  if (outcome.query !== query || outcome.provider !== provider ||
-    outcome.revision !== revision || outcome.session !== session) {
+  if (
+    outcome.query !== query ||
+    outcome.provider !== provider ||
+    outcome.revision !== revision ||
+    outcome.session !== session
+  ) {
     return undefined
   }
 
@@ -221,7 +238,7 @@ export const SiteSearchDialog = ({ id, fallbackHref, search, shortcut = true, la
       }
     }
 
-    void update()
+    update().catch(reportError)
 
     return () => {
       request.abort()
@@ -270,37 +287,37 @@ export const SiteSearchDialog = ({ id, fallbackHref, search, shortcut = true, la
 
   return (
     <div className="site-search">
-      {ready ?
-        (
-          <Button
-            aria-controls={id + '-dialog'}
-            aria-haspopup="dialog"
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true })
+      {ready ? (
+        <Button
+          aria-controls={`${id}-dialog`}
+          aria-haspopup="dialog"
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true })
 
-              changeOpen(true)
-            }}
-          >
-            {copy.open}
-            {shortcut && <Kbd aria-hidden="true">Ctrl/⌘ K</Kbd>}
-          </Button>
-        ) :
-        <Link href={fallbackHref}>{copy.open}</Link>}
+            changeOpen(true)
+          }}
+        >
+          {copy.open}
+          {shortcut && <Kbd aria-hidden="true">Ctrl/⌘ K</Kbd>}
+        </Button>
+      ) : (
+        <Link href={fallbackHref}>{copy.open}</Link>
+      )}
       <Dialog
-        id={id + '-dialog'}
-        aria-labelledby={id + '-title'}
+        id={`${id}-dialog`}
+        aria-labelledby={`${id}-title`}
         open={open}
         onOpenChange={changeOpen}
         onKeyDown={navigate}
       >
         <DialogHeader>
-          <DialogTitle id={id + '-title'}>{copy.title}</DialogTitle>
+          <DialogTitle id={`${id}-title`}>{copy.title}</DialogTitle>
           <DialogClose>{copy.close}</DialogClose>
         </DialogHeader>
         <DialogBody>
-          <Label htmlFor={id + '-query'}>{copy.field}</Label>
+          <Label htmlFor={`${id}-query`}>{copy.field}</Label>
           <SearchField
-            id={id + '-query'}
+            id={`${id}-query`}
             ref={fieldRef}
             autoFocus
             autoComplete="off"
@@ -319,11 +336,12 @@ export const SiteSearchDialog = ({ id, fallbackHref, search, shortcut = true, la
           <p role="status">{view.status}</p>
           {view.state === 'error' && (
             <Empty variant="compact">
-              <Button onClick={() => {
-                fieldRef.current?.focus()
+              <Button
+                onClick={() => {
+                  fieldRef.current?.focus()
 
-                setRevision(value => value + 1)
-              }}
+                  setRevision(value => value + 1)
+                }}
               >
                 {copy.retry}
               </Button>

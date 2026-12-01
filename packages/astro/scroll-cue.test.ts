@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { clearScrollCues, initScrollCues, refreshScrollCues } from './runtime/controllers/scroll-cue.js'
 
-const observers: { update: () => void, disconnect: ReturnType<typeof vi.fn>, observe: ReturnType<typeof vi.fn> }[] = []
+const observers: { update: () => void; disconnect: ReturnType<typeof vi.fn>; observe: ReturnType<typeof vi.fn> }[] = []
 
 class MockResizeObserver {
   constructor(update: () => void) {
@@ -36,18 +36,21 @@ const flushFrame = (): void => {
 
 const fonts = new EventTarget()
 
-Object.defineProperty(fonts, 'ready', { get: () => {
-  throw new Error('Font readiness must not force style resolution')
-} })
+Object.defineProperty(fonts, 'ready', {
+  get: () => {
+    throw new Error('Font readiness must not force style resolution')
+  }
+})
 Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
 
 const fixture = (type: 'code' | 'table' = 'table') => {
   const root = document.createElement('div')
 
   root.setAttribute('data-ui-scroll-cue', '')
-  root.innerHTML = type === 'code' ?
-    '<pre aria-describedby="author-note"><code>const example = 1</code></pre><div data-scroll-cue-message hidden>Read more</div>' :
-    '<div data-scroll-cue-message hidden>Compare</div><div data-scroll-cue-viewport aria-describedby="author-note"><table><tr><td>Metric</td></tr></table></div>'
+  root.innerHTML =
+    type === 'code'
+      ? '<pre aria-describedby="author-note"><code>const example = 1</code></pre><div data-scroll-cue-message hidden>Read more</div>'
+      : '<div data-scroll-cue-message hidden>Compare</div><div data-scroll-cue-viewport aria-describedby="author-note"><table><tr><td>Metric</td></tr></table></div>'
   document.body.append(root)
   const viewport = root.querySelector<HTMLElement>('[data-scroll-cue-viewport], pre')
   const message = root.querySelector<HTMLElement>('[data-scroll-cue-message]')

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   createLumenTimerController,
@@ -10,8 +10,8 @@ import {
   getLumenTimerSeconds,
   getLumenTimerSnapshot,
   getLumenTimerTickDelay,
-  lumenTimerCompleteEvent,
   type LumenTimerController,
+  lumenTimerCompleteEvent,
   lumenTimerPlaceholder,
   parseLumenTimerInstant,
   resolveLumenTimerAnnounce,
@@ -31,7 +31,7 @@ const setHidden = (hidden: boolean): void => {
 }
 
 describe('parseLumenTimerInstant', () => {
-  test('accepts dates, epoch milliseconds, and offset ISO 8601 date-times', () => {
+  it('accepts dates, epoch milliseconds, and offset ISO 8601 date-times', () => {
     expect(parseLumenTimerInstant(new Date(start))).toBe(start)
     expect(parseLumenTimerInstant(start)).toBe(start)
     expect(parseLumenTimerInstant(String(start))).toBe(start)
@@ -43,7 +43,7 @@ describe('parseLumenTimerInstant', () => {
     expect(parseLumenTimerInstant('2026-01-01')).toBe(Date.UTC(2026, 0, 1))
   })
 
-  test('rejects invalid, ambiguous, and out-of-range input without throwing', () => {
+  it('rejects invalid, ambiguous, and out-of-range input without throwing', () => {
     for (const value of [
       undefined,
       null,
@@ -62,10 +62,11 @@ describe('parseLumenTimerInstant', () => {
       [],
       true,
       `2026-01-01T12:00:00${'0'.repeat(10_000)}Z`
-    ]) expect(parseLumenTimerInstant(value)).toBeUndefined()
+    ])
+      expect(parseLumenTimerInstant(value)).toBeUndefined()
   })
 
-  test('stays linear on adversarial-length input', () => {
+  it('stays linear on adversarial-length input', () => {
     const input = `${'1'.repeat(200_000)}-`
     const startedAt = performance.now()
 
@@ -76,7 +77,7 @@ describe('parseLumenTimerInstant', () => {
 })
 
 describe('timer math', () => {
-  test('rounds a countdown up and elapsed time down, clamping at zero', () => {
+  it('rounds a countdown up and elapsed time down, clamping at zero', () => {
     expect(getLumenTimerSeconds('countdown', start + 1500, start)).toBe(2)
     expect(getLumenTimerSeconds('countdown', start + 1, start)).toBe(1)
     expect(getLumenTimerSeconds('countdown', start, start)).toBe(0)
@@ -86,7 +87,7 @@ describe('timer math', () => {
     expect(getLumenTimerSeconds('elapsed', start, Number.NaN)).toBe(0)
   })
 
-  test('uses absolute milliseconds, so daylight-saving transitions do not matter', () => {
+  it('uses absolute milliseconds, so daylight-saving transitions do not matter', () => {
     // 2026-03-08 is a US daylight-saving change; the gap is still exactly 24 hours of milliseconds.
     const before = Date.parse('2026-03-08T06:00:00Z')
     const after = Date.parse('2026-03-09T06:00:00Z')
@@ -94,23 +95,28 @@ describe('timer math', () => {
     expect(getLumenTimerSeconds('countdown', after, before)).toBe(86_400)
   })
 
-  test('aligns ticks to the next displayed second', () => {
+  it('aligns ticks to the next displayed second', () => {
     expect(getLumenTimerTickDelay(start, start)).toBe(1000)
     expect(getLumenTimerTickDelay(start, start + 250)).toBe(750)
     expect(getLumenTimerTickDelay(start + 1250, start)).toBe(250)
     expect(getLumenTimerTickDelay(start, Number.NaN)).toBe(1000)
   })
 
-  test('splits into requested units with the largest unit absorbing overflow', () => {
+  it('splits into requested units with the largest unit absorbing overflow', () => {
     expect(splitLumenTimerDuration(93_784)).toEqual({ days: 1, hours: 2, minutes: 3, seconds: 4 })
-    expect(splitLumenTimerDuration(93_784, ['hours', 'minutes', 'seconds'])).toEqual({ days: 0, hours: 26, minutes: 3, seconds: 4 })
+    expect(splitLumenTimerDuration(93_784, ['hours', 'minutes', 'seconds'])).toEqual({
+      days: 0,
+      hours: 26,
+      minutes: 3,
+      seconds: 4
+    })
     expect(splitLumenTimerDuration(93_784, ['minutes'])).toEqual({ days: 0, hours: 0, minutes: 1563, seconds: 0 })
     expect(splitLumenTimerDuration(-5)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 })
     expect(splitLumenTimerDuration(Number.NaN)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 })
     expect(splitLumenTimerDuration(8.64e12).days).toBe(100_000_000)
   })
 
-  test('formats ISO 8601 durations', () => {
+  it('formats ISO 8601 durations', () => {
     expect(formatLumenTimerIsoDuration({ days: 0, hours: 1, minutes: 2, seconds: 3 })).toBe('PT1H2M3S')
     expect(formatLumenTimerIsoDuration({ days: 2, hours: 4, minutes: 0, seconds: 0 })).toBe('P2DT4H')
     expect(formatLumenTimerIsoDuration({ days: 3, hours: 0, minutes: 0, seconds: 0 })).toBe('P3D')
@@ -118,10 +124,13 @@ describe('timer math', () => {
     expect(formatLumenTimerIsoDuration({ days: 0, hours: 36, minutes: 0, seconds: 1 })).toBe('PT36H1S')
   })
 
-  test('resolves units in canonical order with mode defaults', () => {
+  it('resolves units in canonical order with mode defaults', () => {
     expect(resolveLumenTimerUnits('countdown')).toEqual(['days', 'hours', 'minutes', 'seconds'])
     expect(resolveLumenTimerUnits('elapsed')).toEqual(['hours', 'minutes', 'seconds'])
-    expect(resolveLumenTimerUnits('elapsed', ['seconds', 'minutes', 'minutes', 'weeks'])).toEqual(['minutes', 'seconds'])
+    expect(resolveLumenTimerUnits('elapsed', ['seconds', 'minutes', 'minutes', 'weeks'])).toEqual([
+      'minutes',
+      'seconds'
+    ])
     expect(resolveLumenTimerUnits('countdown', 'hours, seconds minutes')).toEqual(['hours', 'minutes', 'seconds'])
     expect(resolveLumenTimerUnits('countdown', 'weeks')).toEqual(['days', 'hours', 'minutes', 'seconds'])
   })
@@ -130,7 +139,7 @@ describe('timer math', () => {
 describe('createLumenTimerFormatter', () => {
   const parts = { days: 0, hours: 1, minutes: 2, seconds: 3 }
 
-  test('formats clock, unit, and spoken text', () => {
+  it('formats clock, unit, and spoken text', () => {
     const formatter = createLumenTimerFormatter('en')
 
     expect(formatter.clock(parts, ['hours', 'minutes', 'seconds'])).toBe('01:02:03')
@@ -142,7 +151,7 @@ describe('createLumenTimerFormatter', () => {
     expect(formatter.spoken(parts, ['hours', 'minutes'])).toBe('1 hour, 2 minutes')
   })
 
-  test('localizes digits and unit labels, and falls back for malformed locales', () => {
+  it('localizes digits and unit labels, and falls back for malformed locales', () => {
     expect(createLumenTimerFormatter('es').units(parts, ['minutes'])).toBe('2min')
     expect(createLumenTimerFormatter('ar-EG').clock(parts, ['minutes', 'seconds'])).toBe('٠٢:٠٣')
     expect(() => createLumenTimerFormatter('not a locale!!')).not.toThrow()
@@ -151,7 +160,7 @@ describe('createLumenTimerFormatter', () => {
 })
 
 describe('getLumenTimerSnapshot', () => {
-  test('renders a countdown, its completion, and elapsed time', () => {
+  it('renders a countdown, its completion, and elapsed time', () => {
     const countdown = resolveLumenTimerConfig({ to: start + 3_723_000 })
 
     expect(getLumenTimerSnapshot(countdown, start)).toMatchObject({
@@ -175,14 +184,14 @@ describe('getLumenTimerSnapshot', () => {
     })
   })
 
-  test('renders the placeholder for invalid input', () => {
+  it('renders the placeholder for invalid input', () => {
     const snapshot = getLumenTimerSnapshot(resolveLumenTimerConfig({ to: 'tomorrow' }), start)
 
     expect(snapshot).toMatchObject({ dateTime: undefined, state: 'invalid', text: lumenTimerPlaceholder })
     expect(getLumenTimerSnapshot(resolveLumenTimerConfig({ to: start }), Number.NaN).state).toBe('invalid')
   })
 
-  test('reads the matching instant for each mode', () => {
+  it('reads the matching instant for each mode', () => {
     expect(resolveLumenTimerConfig({ from: start, mode: 'countdown' }).instant).toBeUndefined()
     expect(resolveLumenTimerConfig({ from: start, mode: 'elapsed' }).instant).toBe(start)
     expect(resolveLumenTimerMode('sideways')).toBe('countdown')
@@ -195,12 +204,12 @@ describe('getLumenTimerAnnouncement', () => {
   const config = resolveLumenTimerConfig({ announce: 'minute', to: start + 180_000 })
   const at = (offset: number) => getLumenTimerSnapshot(config, start + offset)
 
-  test('is silent on the first render and while off', () => {
+  it('is silent on the first render and while off', () => {
     expect(getLumenTimerAnnouncement(config, undefined, at(0))).toBeUndefined()
     expect(getLumenTimerAnnouncement({ ...config, announce: 'off' }, at(0), at(61_000))).toBeUndefined()
   })
 
-  test('announces at most once per minute and at completion', () => {
+  it('announces at most once per minute and at completion', () => {
     expect(getLumenTimerAnnouncement(config, at(0), at(1000))).toBeUndefined()
     expect(getLumenTimerAnnouncement(config, at(59_000), at(60_000))).toBe('2 minutes')
     expect(getLumenTimerAnnouncement(config, at(60_000), at(61_000))).toBeUndefined()
@@ -208,7 +217,7 @@ describe('getLumenTimerAnnouncement', () => {
     expect(getLumenTimerAnnouncement(config, at(180_000), at(181_000))).toBeUndefined()
   })
 
-  test('complete mode only speaks the completion label', () => {
+  it('complete mode only speaks the completion label', () => {
     const complete = { ...config, announce: 'complete' as const, completeLabel: 'Offer ended' }
 
     expect(getLumenTimerAnnouncement(complete, at(59_000), at(60_000))).toBeUndefined()
@@ -229,7 +238,7 @@ describe('createLumenTimerTicker', () => {
     vi.useRealTimers()
   })
 
-  test('ticks on the returned delay, pauses while hidden, and resyncs on visibility', () => {
+  it('ticks on the returned delay, pauses while hidden, and resyncs on visibility', () => {
     const tick = vi.fn(() => 1000)
     const ticker = createLumenTimerTicker(tick, document)
 
@@ -262,7 +271,7 @@ describe('createLumenTimerTicker', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test('stops when the tick returns undefined', () => {
+  it('stops when the tick returns undefined', () => {
     const tick = vi.fn((): number | undefined => undefined)
 
     createLumenTimerTicker(tick, document).start()
@@ -311,7 +320,7 @@ describe('createLumenTimerController', () => {
     document.body.replaceChildren()
   })
 
-  test('counts down, completes once, and stops ticking', () => {
+  it('counts down, completes once, and stops ticking', () => {
     const { controller, root, value } = mount({ to: start + 2500, units: ['minutes', 'seconds'] })
     const onComplete = vi.fn()
 
@@ -338,7 +347,7 @@ describe('createLumenTimerController', () => {
     expect(controller.snapshot.state).toBe('complete')
   })
 
-  test('does not fire completion for a countdown that already ended', () => {
+  it('does not fire completion for a countdown that already ended', () => {
     const onComplete = vi.fn()
 
     document.addEventListener(lumenTimerCompleteEvent, onComplete)
@@ -351,7 +360,7 @@ describe('createLumenTimerController', () => {
     document.removeEventListener(lumenTimerCompleteEvent, onComplete)
   })
 
-  test('fires completion after a hidden tab resyncs past zero', () => {
+  it('fires completion after a hidden tab resyncs past zero', () => {
     const { root, value } = mount({ to: start + 5000 })
     const onComplete = vi.fn()
 
@@ -369,7 +378,7 @@ describe('createLumenTimerController', () => {
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
 
-  test('keeps counting elapsed time and throttles minute announcements', () => {
+  it('keeps counting elapsed time and throttles minute announcements', () => {
     const { announcer, value } = mount({ announce: 'minute', from: start - 58_000, mode: 'elapsed' })
 
     expect(value.textContent).toBe('00:00:58')
@@ -391,7 +400,7 @@ describe('createLumenTimerController', () => {
     expect(announcer.textContent).toBe('2 minutes')
   })
 
-  test('renders the placeholder for invalid input and does not tick', () => {
+  it('renders the placeholder for invalid input and does not tick', () => {
     const { root, value } = mount({ to: 'not a date' })
 
     expect(value.textContent).toBe(lumenTimerPlaceholder)
@@ -400,7 +409,7 @@ describe('createLumenTimerController', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test('updates options and stops on destroy', () => {
+  it('updates options and stops on destroy', () => {
     const { controller, value } = mount({ to: start + 10_000 })
 
     controller.update({ format: 'units', to: start + 65_000 })
