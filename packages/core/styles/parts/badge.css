@@ -3,6 +3,7 @@
 @layer lumen.components {
 .ui-badge {
   display: inline-flex;
+  width: fit-content;
   min-height: 1.5rem;
   max-width: 100%;
   align-items: center;

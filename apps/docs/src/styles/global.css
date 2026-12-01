@@ -1321,24 +1321,26 @@ pre:where(:not(.ui-code pre)) code {
     0 12px 28px hsl(var(--ink) / 0.035);
 }
 
-.framework-page table,
-.component-doc-page table {
+/* Reference-table chrome is for the docs' own tables. Live previews are excluded so each
+   component (Table, DataTable, Calendar grids) renders exactly as consumers will see it. */
+.framework-page table:where(:not(.docs-preview table)),
+.component-doc-page table:where(:not(.docs-preview table)) {
   background: hsl(var(--surface) / 0.76);
 }
 
 /* Flat, so the sticky first header cell matches the rest of the row. */
-.framework-page thead,
-.component-doc-page thead {
+.framework-page :where(table:not(.docs-preview table)) thead,
+.component-doc-page :where(table:not(.docs-preview table)) thead {
   background: hsl(var(--surface-muted));
 }
 
-.framework-page tbody tr,
-.component-doc-page tbody tr {
+.framework-page :where(table:not(.docs-preview table)) tbody tr,
+.component-doc-page :where(table:not(.docs-preview table)) tbody tr {
   transition: background-color 140ms ease;
 }
 
-.framework-page tbody tr:hover,
-.component-doc-page tbody tr:hover {
+.framework-page :where(table:not(.docs-preview table)) tbody tr:hover,
+.component-doc-page :where(table:not(.docs-preview table)) tbody tr:hover {
   background: hsl(var(--brand-soft) / 0.22);
 }
 

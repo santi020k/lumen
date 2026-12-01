@@ -4,16 +4,23 @@
 .ui-message {
   display: flex;
   width: fit-content;
-  max-width: min(44rem, 100%);
+  max-width: min(44rem, 85%);
   flex-direction: row;
   align-items: flex-start;
   gap: 0.5rem;
-  border: 1px solid hsl(var(--line) / 0.34);
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface-muted) / 0.62);
-  color: hsl(var(--ink-soft));
-  padding: 0.75rem;
+  color: hsl(var(--ink));
   font-size: 0.875rem;
+  line-height: 1.5;
+}
+}
+
+@layer lumen.components {
+.ui-message:where(:not(:has(> .ui-bubble, > .ui-avatar))) {
+  border: var(--ui-border-width, 1px) solid transparent;
+  border-radius: calc(var(--ui-radius-lg) + 0.25rem);
+  background: hsl(var(--surface-muted));
+  padding: 0.5rem 0.875rem;
+  overflow-wrap: break-word;
 }
 }
 
@@ -21,8 +28,12 @@
 .ui-message--user {
   flex-direction: row-reverse;
   margin-inline-start: auto;
-  border-color: hsl(var(--brand) / 0.16);
-  background: hsl(var(--brand) / 0.07);
+}
+}
+
+@layer lumen.components {
+.ui-message--user:where(:not(:has(> .ui-bubble, > .ui-avatar))) {
+  background: hsl(var(--brand-soft));
 }
 }
 
