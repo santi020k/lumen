@@ -6,7 +6,8 @@ const websiteRoutes: Readonly<Record<string, string>> = {
   '/docs/migrating-v1-to-v2.md': '/docs/migrations/v1-to-v2',
   '/docs/migrating-v2-to-v3.md': '/docs/migrations/v2-to-v3',
   '/docs/migrating-v3-to-v4.md': '/docs/migrations/v3-to-v4',
-  '/docs/migrating-v4-to-v5.md': '/docs/migrations/v4-to-v5'
+  '/docs/migrating-v4-to-v5.md': '/docs/migrations/v4-to-v5',
+  '/docs/migrating-v5-to-v6.md': '/docs/migrations/v5-to-v6'
 }
 
 export const resolveRepositoryLink = (href: string): string => {

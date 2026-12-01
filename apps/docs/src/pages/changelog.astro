@@ -2,8 +2,8 @@
 
 import { Badge, Card, Icon, Link, Prose } from '@santi020k/lumen-astro'
 
-import { Content as Lumen41Highlights } from '../../../../docs/lumen-4.1.md'
-import { Content as Lumen42Highlights } from '../../../../docs/lumen-4.2.md'
+import { Content as Lumen41Highlights } from '../../../../docs/releases/v4.1.0.md'
+import { Content as Lumen42Highlights } from '../../../../docs/releases/v4.2.0.md'
 import changelogSource from '../../../../packages/lumen/CHANGELOG.md?raw'
 import DocsActionLink from '../components/DocsActionLink.astro'
 import DocsPageHero from '../components/DocsPageHero.astro'
@@ -72,6 +72,13 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     </div>
 
     <Prose id="release-highlights">
+      <h2>Lumen 6 highlights</h2>
+      <p>
+        Lumen 6 removes compatibility aliases and tooling kept for earlier majors, including
+        renamed icon names, core aliases, and the v2 to v4 migration commands. Each removal has a
+        direct replacement, and <code>lumen doctor</code> reports the code that needs one.
+      </p>
+      <p><Link href="/docs/migrations/v5-to-v6">Read the v5 to v6 upgrade guide</Link></p>
       <h2>Lumen 5 highlights</h2>
       <p>
         Load component styles, Astro controllers, and framework entry points where you need them.

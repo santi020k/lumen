@@ -75,8 +75,9 @@ Astro requires Astro 5+; React requires React 19+. See each guide for supported 
 and complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)
 for tokens, icons, integrations, and focused native packages.
 
-> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)
-> and [selective installation guide](docs/selective-installation.md). Package versions and store
+> **Upgrading to Lumen 6?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
+> and run `lumen doctor`. Coming from Lumen 4, start with the
+> [v4 → v5 guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5). Package versions and store
 > builds follow their own release schedules; check availability before upgrading.
 
 ## Explore the system

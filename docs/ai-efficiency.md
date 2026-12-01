@@ -2,7 +2,7 @@
 
 Lumen is designed to reduce repetitive UI code and unnecessary AI context. This protocol tests that
 goal instead of assuming that components, a shorter prompt, or MCP must save tokens. It is separate
-from [agent contract-conformance evaluations](lumen-4-ai.md).
+from [agent contract-conformance evaluations](agent-benchmarks.md).
 
 ## Scope and controls
 

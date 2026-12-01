@@ -75,8 +75,9 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires Astro 5 or newer in the consuming application.
@@ -85,7 +86,7 @@ Requires Astro 5 or newer in the consuming application.
 pnpm add @santi020k/lumen-astro
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -94,7 +95,7 @@ pnpm exec lumen show Tabs
 pnpm exec lumen doctor
 ```
 
-Astro components import their own styles and shared foundations automatically in v5. Mount
+Astro components import their own styles and shared foundations automatically. Mount
 `UIPrimitives` once in the app shell if you
 use interactive components such as dialogs, menus, popovers, tabs, carousels, toggles, command
 lists, or toasts. Do not add `UIPrimitives` beside each component instance; one root include
@@ -105,7 +106,7 @@ it. The loader shares in-flight module requests, initializes controllers in depe
 cleans up navigation-sensitive controllers before an Astro page swap. Cold button clicks and
 navigation keys wait for the required feature; native inputs and links retain their browser fallback.
 
-Enhancement is asynchronous in v5. After inserting new markup, await
+Enhancement is asynchronous. After inserting new markup, await
 `window.LumenInitUiPrimitives(container)` in browser code before reading enhanced state. A successful
 initialization also dispatches `ui:ready` on `document`, with the initialized `scope` in its detail.
 The scope includes a matching root and its descendants. It can be an element, document fragment,

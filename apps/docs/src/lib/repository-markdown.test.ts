@@ -8,6 +8,7 @@ describe('repository document links', () => {
     ['migrating-v1-to-v2.md', '/docs/migrations/v1-to-v2'],
     ['migrating-v2-to-v3.md', '/docs/migrations/v2-to-v3'],
     ['migrating-v4-to-v5.md#review-apply-and-verify', '/docs/migrations/v4-to-v5#review-apply-and-verify'],
+    ['migrating-v5-to-v6.md#verify-the-upgrade', '/docs/migrations/v5-to-v6#verify-the-upgrade'],
     ['migrating-v3-to-v4.md#content-flow-and-layout-spacing', '/docs/migrations/v3-to-v4#content-flow-and-layout-spacing'],
     ['../registry/lumen-4-contract.json', 'https://github.com/santi020k/lumen/blob/main/registry/lumen-4-contract.json'],
     ['native-patterns.md', 'https://github.com/santi020k/lumen/blob/main/docs/native-patterns.md'],
@@ -39,6 +40,12 @@ describe('repository document links', () => {
 
     expect(fifthUpgrade.code).toContain('href="/docs/migrations/v4-to-v5"')
     expect(fifthUpgrade.code).toContain('href="https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md"')
+    const sixthUpgrade = await renderer.render('[Release](releases/v6.0.0.md) and [previous](migrating-v4-to-v5.md)', {
+      fileURL: new URL('file:///repo/docs/migrating-v5-to-v6.md')
+    })
+
+    expect(sixthUpgrade.code).toContain('href="https://github.com/santi020k/lumen/blob/main/docs/releases/v6.0.0.md"')
+    expect(sixthUpgrade.code).toContain('href="/docs/migrations/v4-to-v5"')
     expect(firstUpgrade.code).toContain('href="/docs/migrations/v2-to-v3"')
     expect(unrelated.code).toContain('href="migrating-v2-to-v3.md"')
     expect(migration.code).toContain('href="/docs/migrations/v2-to-v3"')

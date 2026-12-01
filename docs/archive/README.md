@@ -16,6 +16,8 @@ links rather than leaving it next to the guides.
 | [migration-gap-analysis-2026-07.md](migration-gap-analysis-2026-07.md) | Sibling-site component coverage before migration |
 | [lumen-5-plan.md](lumen-5-plan.md), [lumen-5-dependencies.md](lumen-5-dependencies.md), [lumen-5-framework-parity.md](lumen-5-framework-parity.md) | Lumen 5 planning, dependency audit, and framework parity |
 | [lumen-4.3.md](lumen-4.3.md), [lumen-4.2-improvement-audit.md](lumen-4.2-improvement-audit.md), [lumen-4.2-select-policy.md](lumen-4.2-select-policy.md) | Lumen 4.2 and 4.3 release scope |
+| [lumen-4-readiness.md](lumen-4-readiness.md), [lumen-4-ai.md](lumen-4-ai.md) | Lumen 4 release readiness and AI workflow verification |
+| [marketing-release-v5.md](marketing-release-v5.md) | The Lumen UI 5 marketing release kit |
 | [lumen-4-consumer-audit.md](lumen-4-consumer-audit.md), [lumen-4-dependencies.md](lumen-4-dependencies.md), [lumen-4-native-parity.md](lumen-4-native-parity.md), [lumen-4-native-quality.md](lumen-4-native-quality.md), [v4-improvement-work.md](v4-improvement-work.md) | Lumen 4 audits and improvement work |
 | [lumen-2-contract.md](lumen-2-contract.md), [lumen-2-readiness.md](lumen-2-readiness.md), [lumen-2-consumer-import-audit.md](lumen-2-consumer-import-audit.md) | Lumen 2 contract and graduation history |
 | [native-catalog-parity-plan.md](native-catalog-parity-plan.md), [native-contract-review.md](native-contract-review.md) | Native catalog parity planning and the accepted contract review |

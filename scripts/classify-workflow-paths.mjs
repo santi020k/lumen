@@ -127,7 +127,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^(skills|plugins|\.claude-plugin)\//u,
     /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents|generate-v5-migration)\.mjs$/u,
     /^scripts\/(?:lib\/plugin-contract\.mjs|schemas\/agent-[^/]+\.json)$/u,
-    /^docs\/(?:ai-usage|claude-code-plugin|lumen-4-ai)\.md$/u,
+    /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
     /^registry\/lumen-[56]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
     /^tokens\//u,
