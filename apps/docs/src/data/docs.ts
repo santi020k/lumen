@@ -3144,7 +3144,7 @@ const apiReferenceByComponent = {
       'text', 'string', 'required', 'Sets the text that is split during render and announced once to assistive technology.'
     ),
     apiRow(
-      'by', '"word" | "char"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact.'
+      'by', '"word" | "char" | "line"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact. Line renders words and, once the runtime runs, staggers each rendered line as one step and regroups after resizes; before that, and without JavaScript, the words rise one by one. Pair line with trigger visible or none, because a load animation may start before the lines are grouped.'
     ),
     apiRow(
       'as', '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"', '"span"', 'Sets the root element. Keep the span default inside an existing heading.'
@@ -3154,6 +3154,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'
+    ),
+    apiRow(
+      'maxDelay', 'number', '-', 'Caps the delay of the last item in milliseconds, so long headings shorten the stagger to fit instead of dragging on. It counts this run\'s offset, and lines in line mode, and applies to this run only: give every run in a multi-run heading the same stagger, or the shorter run can fall behind. Elements use max-delay.'
     ),
     apiRow(
       'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'

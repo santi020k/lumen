@@ -603,6 +603,8 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
 accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger across runs.
+`max-delay` caps the last item's delay in milliseconds, and `by="line"` staggers each rendered line
+as one step, regrouping after resizes.
 
 ```html
 <h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>

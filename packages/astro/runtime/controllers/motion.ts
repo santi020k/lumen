@@ -1,9 +1,11 @@
+import { bindLumenSplitTextLines } from '@santi020k/lumen-core'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
 import { queryScope } from '../scope.js'
 
 const revealControllers = new Map<HTMLElement, { destroy: () => void }>()
 const animatedNumberCleanups = new Map<HTMLElement, () => void>()
+const splitLineCleanups = new Map<HTMLElement, () => void>()
 
 const initScrollReveals = (scope: ParentNode): void => {
   for (const [root, controller] of revealControllers) {
@@ -40,6 +42,25 @@ export const cleanupMotionControllers = (): void => {
   for (const cleanup of animatedNumberCleanups.values()) cleanup()
 
   animatedNumberCleanups.clear()
+
+  for (const cleanup of splitLineCleanups.values()) cleanup()
+
+  splitLineCleanups.clear()
+}
+
+/** SplitText by="line" groups its rendered words by line once they are laid out. */
+const initSplitTextLines = (scope: ParentNode): void => {
+  for (const [root, cleanup] of splitLineCleanups) {
+    if (!root.isConnected) {
+      cleanup()
+
+      splitLineCleanups.delete(root)
+    }
+  }
+
+  for (const root of queryScope(scope, '[data-ui-split-text][data-by="line"]')) {
+    if (!splitLineCleanups.has(root)) splitLineCleanups.set(root, bindLumenSplitTextLines(root))
+  }
 }
 
 const createNumberFormatter = (root: HTMLElement): ((value: number) => string) => {
@@ -153,6 +174,8 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
 
 export const initMotionControllers = (scope: ParentNode): void => {
   initScrollReveals(scope)
+
+  initSplitTextLines(scope)
 
   initAnimatedNumbers(scope)
 }

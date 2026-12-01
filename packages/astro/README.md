@@ -638,7 +638,13 @@ rise-in. The split spans are `aria-hidden` and one visually hidden copy carries 
 announced once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
 reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
 `ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
-Text is fully visible without JavaScript and with reduced motion.
+`maxDelay` caps the last item's delay in milliseconds, so a long heading shortens its stagger
+instead of dragging on; it applies to each run on its own. `by="line"` renders words, and the
+runtime staggers each rendered line as one step and regroups after resizes; without JavaScript the
+words rise one by one. Pair line mode with `trigger="visible"` or `"none"`, because a load
+animation can start before the lines are grouped. Keep a count or
+badge outside `SplitText` as a sibling so it is not split. Text is fully visible without
+JavaScript and with reduced motion.
 
 ```astro
 <h1>
@@ -647,8 +653,10 @@ Text is fully visible without JavaScript and with reduced motion.
 </h1>
 
 <ScrollReveal>
-  <h2><SplitText by="char" text="Release highlights" trigger="none" /></h2>
+  <h2><SplitText by="char" maxDelay={500} text="Release highlights" trigger="none" /></h2>
 </ScrollReveal>
+
+<p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
 With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting

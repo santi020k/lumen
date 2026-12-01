@@ -2995,6 +2995,13 @@
   animation: none;
 }
 
+/* The step between items: the stagger, shortened when maxDelay would otherwise be exceeded by
+   the last stagger index. Adapters write --ui-split-last; line grouping updates it to the last
+   line. The 3600s fallback leaves the stagger unchanged when no maxDelay is set. */
+.ui-split-text {
+  --ui-split-step: min(var(--ui-split-stagger, 40ms), var(--ui-split-max-delay, 3600s) / max(var(--ui-split-last, 1), 1));
+}
+
 /* Words stay on one line; whitespace between them remains ordinary text. */
 .ui-split-text__word {
   white-space: nowrap;
@@ -3020,9 +3027,9 @@
 [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-trigger="none"] .ui-split-text__item {
   transition:
     opacity var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-      calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms)),
+      calc(var(--ui-split-index, 0) * var(--ui-split-step, 40ms)),
     transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-      calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms));
+      calc(var(--ui-split-index, 0) * var(--ui-split-step, 40ms));
 }
 
 .ui-split-text[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text__item,
@@ -3034,7 +3041,7 @@
 /* A finite CSS animation always ends visible, so load reveals never depend on JavaScript. */
 .ui-split-text[data-trigger="load"] .ui-split-text__item {
   animation: ui-split-text-rise var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-    calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms)) both;
+    calc(var(--ui-split-index, 0) * var(--ui-split-step, 40ms)) both;
 }
 
 @keyframes ui-split-text-rise {

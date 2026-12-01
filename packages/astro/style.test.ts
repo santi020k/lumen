@@ -13,10 +13,10 @@ test('keeps string and object styles alongside component custom properties', () 
 })
 
 test('SplitText and Marquee pass object styles through instead of dropping them', async () => {
-  for (const component of ['SplitText', 'Marquee']) {
+  for (const component of ['SplitText', 'Marquee', 'Parallax']) {
     const source = await readFile(new URL(`./components/${component}.astro`, import.meta.url), 'utf8')
 
-    expect(source).toContain('appendLumenAstroStyle(style, {')
+    expect(source).toContain('appendLumenAstroStyle(style, ')
     expect(source).not.toContain('typeof style === \'string\' ? style')
   }
 })
