@@ -5108,7 +5108,7 @@
     color: hsl(var(--ink));
   }
 
-.ui-badge:has(> .ui-status-dot) {
+.ui-badge:has(> :is(.ui-status-dot, .ui-icon)) {
     gap: 0.375rem;
   }
 
@@ -6638,7 +6638,8 @@ lumen-skeleton.ui-skeleton,
     flex-direction: column;
   }
 
-.ui-dialog:has(> [data-slot="dialog-body"]) > * + * {
+.ui-dialog > [data-slot="dialog-body"],
+  .ui-dialog > [data-slot="dialog-body"] ~ * {
     margin-block-start: 0;
   }
 

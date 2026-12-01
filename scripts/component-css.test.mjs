@@ -371,6 +371,13 @@ test('the world map plot never transitions its zoomed width', async () => {
   }
 })
 
+test('badges space a leading icon or status dot from their label', async () => {
+  assert.match(
+    await read('packages/lumen/styles.css'),
+    /\.ui-badge:has\(> :is\(\.ui-status-dot, \.ui-icon\)\) \{\s*gap: 0\.375rem;/u
+  )
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
     name.slice(0, -4)
@@ -437,5 +444,18 @@ test('standalone foundation ships the default font with resolvable package URLs'
 
       assert.ok((await readFile(new URL(`../packages/core/fonts/${name}.woff2`, import.meta.url))).length > 0)
     }
+  }
+})
+
+test('compound dialogs reset child spacing without a page-wide :has() subject', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/dialog.css']) {
+    const css = await read(path)
+
+    assert.doesNotMatch(css, /:has\(> \[data-slot="dialog-body"\]\) > \* \+ \*/u)
+
+    // The part generator splits selector lists into one rule per selector.
+    assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\][,\s{]/u)
+
+    assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\] ~ \* \{/u)
   }
 })
