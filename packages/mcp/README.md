@@ -190,6 +190,7 @@ catalog does not require user authentication.
 | `lumen_get_tokens` | Return canonical spacing dimensions and role aliases, semantic colors, glass tokens, and the theme attribute. |
 | `lumen_check_compatibility` | Compare resolved installed Lumen versions with the catalog; report mismatches without upgrading. |
 | `lumen_get_migration` | Read the bundled release's migration contract by default (v5 here), or explicitly select `targetVersion: "4.0.0"` or `"5.0.0"`. Separate compatibility reviews from optional adoption without changing files. |
+| `lumen_validate` | Statically check an Astro, React, or Elements snippet against the bundled contracts. Reports recreated `ui-*` components, unsupported literal prop values, missing required props, alt text and accessible names, palette classes and raw colors, wrong-framework imports, native controls with a Lumen equivalent, and missing Astro runtime or Elements registration. Returns line and column positions with suggestions; `valid` is false only when errors are found. It does not read files or render markup. |
 | `lumen_get_rules` | Return the Lumen agent rules from `llms.txt`. |
 
 Every tool returns both readable text and validated `structuredContent`.

@@ -72,6 +72,11 @@ export const tools = [
     'swatch-book'
   ],
   [
+    'lumen_validate',
+    'Check generated Astro, React, or Elements code against component contracts, tokens, and accessibility rules.',
+    'shield-check'
+  ],
+  [
     'lumen_get_rules',
     'Return the Lumen agent rules (llms.txt) to read before producing Lumen code.',
     'scroll-text'

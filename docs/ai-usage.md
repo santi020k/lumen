@@ -254,7 +254,8 @@ Use this sequence:
 6. Read related multi-component guidance with `lumen_get_recipe`.
 7. Request `detail: "source"` only when the usage contract is insufficient.
 8. Read `lumen://tokens` before introducing custom styling.
-9. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+9. Check generated web code with `lumen_validate` and fix reported errors.
+10. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
 
 Example framework-aware component request:
 

@@ -1,0 +1,598 @@
+import type { LumenComponentSnapshot, LumenData, LumenFramework, LumenFrameworkSnapshot } from './data.js'
+import { loadLumenData } from './data.js'
+import type { LumenToolResult } from './tools.js'
+import {
+  type ImportScan,
+  isWhitespace,
+  lineStarts,
+  positionOf,
+  scanImports,
+  scanMarkup,
+  type ScannedTag,
+  type TagAttribute
+} from './validation-scan.js'
+import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
+
+export type ValidationSeverity = 'error' | 'info' | 'warning'
+
+export type ValidationRuleId =
+  | 'astro-runtime' |
+  'elements-registration' |
+  'framework-package-mismatch' |
+  'hand-rolled-component' |
+  'invalid-prop-value' |
+  'missing-accessible-name' |
+  'missing-alt' |
+  'missing-required-prop' |
+  'native-element' |
+  'palette-class' |
+  'raw-color' |
+  'removed-api' |
+  'unknown-component'
+
+export interface ValidationIssue {
+  column: number
+  component?: string
+  line: number
+  message: string
+  ruleId: ValidationRuleId
+  severity: ValidationSeverity
+  suggestion: string
+}
+
+export interface ValidationReport {
+  catalogVersion: string
+  componentsChecked: string[]
+  framework: LumenFramework
+  issues: ValidationIssue[]
+  summary: {
+    errors: number
+    infos: number
+    warnings: number
+  }
+  truncated: boolean
+  valid: boolean
+}
+
+/** Upper bound on the snippet size accepted by the MCP tool. */
+export const maxValidationCodeLength = 200_000
+
+const maxIssues = 200
+const maxChildrenWindow = 2_000
+
+const frameworkPackages: Record<LumenFramework, string> = {
+  astro: '@santi020k/lumen-astro',
+  elements: '@santi020k/lumen-elements',
+  react: '@santi020k/lumen-react'
+}
+
+const nativeElementComponents: Readonly<Record<string, string>> = {
+  button: 'Button',
+  dialog: 'Dialog',
+  hr: 'Separator',
+  kbd: 'Kbd',
+  label: 'Label',
+  meter: 'Meter',
+  progress: 'Progress',
+  select: 'Select',
+  table: 'Table',
+  textarea: 'Textarea'
+}
+
+const inputTypeComponents: Readonly<Record<string, string>> = {
+  checkbox: 'Checkbox',
+  email: 'Input',
+  file: 'FileUpload',
+  number: 'NumberField',
+  password: 'PasswordField',
+  radio: 'RadioGroup',
+  range: 'Slider',
+  reset: 'Button',
+  search: 'SearchField',
+  submit: 'Button',
+  tel: 'PhoneInput',
+  text: 'Input',
+  time: 'TimeField',
+  url: 'Input'
+}
+
+const labelledComponents = new Set(['Button', 'CopyButton', 'Toggle'])
+const classAttributes = new Set(['class', 'class:list', 'className'])
+const accessibleNameAttributes = ['aria-label', 'aria-labelledby', 'title']
+const hiddenLabelMarkers = ['{', '<slot', 'VisuallyHidden', 'sr-only', 'ui-visually-hidden']
+
+type IssueInput = Omit<ValidationIssue, 'column' | 'line'>
+
+interface CatalogIndex {
+  allowedValues: Map<string, Map<string, string[]>>
+  byKebab: Map<string, LumenComponentSnapshot>
+  byName: Map<string, LumenComponentSnapshot>
+  byTagName: Map<string, LumenComponentSnapshot>
+}
+
+interface ResolvedTag {
+  component: LumenComponentSnapshot
+  detail: LumenFrameworkSnapshot
+}
+
+interface ValidationContext {
+  checked: Set<string>
+  code: string
+  data: LumenData
+  framework: LumenFramework
+  imports: ImportScan
+  index: CatalogIndex
+  report: (offset: number, issue: IssueInput) => void
+  usesElements: boolean
+  usesRuntimeComponent: boolean
+}
+
+const indexCache = new WeakMap<LumenData, CatalogIndex>()
+
+/** Literal union members such as `"default" | "ghost"`; null when any member is not a string literal. */
+const literalUnion = (value: string): string[] | null => {
+  const literals: string[] = []
+
+  for (const member of value.split('|')) {
+    const trimmed = member.trim()
+    const quote = trimmed.slice(0, 1)
+
+    if (trimmed.length < 2 || (quote !== '"' && quote !== '\'') || !trimmed.endsWith(quote)) return null
+
+    literals.push(trimmed.slice(1, -1))
+  }
+
+  return literals.length > 0 ? literals : null
+}
+
+const apiAttributeNames = (attribute: string): string[] => attribute.split(',').map(name => name.trim())
+  .filter(name => name.length > 0 && !name.includes(' '))
+
+const allowedValuesFor = (component: LumenComponentSnapshot, framework: LumenFramework): Map<string, string[]> => {
+  const allowed = new Map<string, string[]>()
+
+  for (const row of component.apiReference) {
+    const literals = row.frameworks && !row.frameworks.includes(framework) ? null : literalUnion(row.values)
+
+    for (const name of literals ? apiAttributeNames(row.attribute) : []) allowed.set(name, literals ?? [])
+  }
+
+  for (const prop of component.frameworkDetails[framework].props) {
+    const literals = allowed.has(prop.name) ? null : literalUnion(prop.type)
+
+    if (literals) allowed.set(prop.name, literals)
+  }
+
+  return allowed
+}
+
+const catalogIndex = (data: LumenData): CatalogIndex => {
+  const cached = indexCache.get(data)
+
+  if (cached) return cached
+
+  const index: CatalogIndex = { allowedValues: new Map(), byKebab: new Map(), byName: new Map(), byTagName: new Map() }
+
+  for (const component of data.components) {
+    const tagName = component.frameworkDetails.elements.tagName
+
+    index.byName.set(component.name, component)
+
+    index.byKebab.set(component.kebab, component)
+
+    if (tagName) index.byTagName.set(tagName, component)
+  }
+
+  indexCache.set(data, index)
+
+  return index
+}
+
+const cachedAllowedValues = (context: ValidationContext, component: LumenComponentSnapshot): Map<string, string[]> => {
+  const key = `${context.framework}:${component.name}`
+  const cached = context.index.allowedValues.get(key)
+
+  if (cached) return cached
+
+  const allowed = allowedValuesFor(component, context.framework)
+
+  context.index.allowedValues.set(key, allowed)
+
+  return allowed
+}
+
+const sourceFramework = (source: string): LumenFramework | null => {
+  for (const framework of ['astro', 'elements', 'react'] as const) {
+    const packageName = frameworkPackages[framework]
+
+    if (source === packageName || source.startsWith(`${packageName}/`)) return framework
+  }
+
+  return null
+}
+
+const isLumenSource = (source: string): boolean => source === '@santi020k/lumen' ||
+  source.startsWith('@santi020k/lumen-') ||
+  source.startsWith('@santi020k/lumen/')
+
+const hasAttribute = (tag: ScannedTag, names: readonly string[]): boolean => tag.attributes
+  .some(entry => names.includes(entry.name))
+
+const textContentIsEmpty = (inner: string): boolean => {
+  if (hiddenLabelMarkers.some(marker => inner.includes(marker))) return false
+
+  let depth = 0
+
+  for (let index = 0; index < inner.length; index++) {
+    const char = inner.charAt(index)
+
+    if (char === '<') depth++
+    else if (char === '>') depth = Math.max(0, depth - 1)
+    else if (depth === 0 && !isWhitespace(char)) return false
+  }
+
+  return true
+}
+
+const childrenOf = (code: string, tag: ScannedTag): string | null => {
+  if (tag.selfClosing) return ''
+
+  const window = code.slice(tag.openEnd, Math.min(code.length, tag.openEnd + maxChildrenWindow))
+  const close = window.indexOf(`</${tag.name}`)
+
+  return close === -1 ? null : window.slice(0, close)
+}
+
+const lacksAccessibleName = (code: string, tag: ScannedTag): boolean => {
+  if (tag.spread || hasAttribute(tag, accessibleNameAttributes)) return false
+
+  const inner = childrenOf(code, tag)
+
+  return inner !== null && textContentIsEmpty(inner)
+}
+
+const suggestionFor = (component: LumenComponentSnapshot, framework: LumenFramework): string => {
+  const tagName = component.frameworkDetails.elements.tagName
+
+  if (framework !== 'elements') return `Use <${component.name}> from ${frameworkPackages[framework]}.`
+
+  return tagName ? `Use <${tagName}> after defineLumenElements().` : `Use ${component.name} from ${frameworkPackages.elements}.`
+}
+
+const checkImports = (context: ValidationContext): void => {
+  for (const { source, start } of context.imports.sources) {
+    const target = sourceFramework(source)
+
+    if (!target || target === context.framework) continue
+
+    const fatal = target === 'astro' || (context.framework === 'astro' && target === 'elements')
+
+    context.report(start, {
+      message: `${source} targets ${target}, but this snippet is ${context.framework}.`,
+      ruleId: 'framework-package-mismatch',
+      severity: fatal ? 'error' : 'warning',
+      suggestion: `Import from ${frameworkPackages[context.framework]} instead.`
+    })
+  }
+}
+
+const importedName = (context: ValidationContext, tagName: string): string | null => {
+  const dot = tagName.indexOf('.')
+  const binding = dot === -1 ? context.imports.bindings.get(tagName) : undefined
+  const source = binding?.source ?? (dot === -1 ? undefined : context.imports.namespaces.get(tagName.slice(0, dot)))
+  const imported = binding?.imported ?? tagName.slice(dot + 1)
+
+  return source && isLumenSource(source) && imported !== 'default' ? imported : null
+}
+
+const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 'unknown' | null => {
+  const elements = context.framework === 'elements'
+  const name = elements ? tag.name : importedName(context, tag.name)
+
+  if (name === null || (elements && !name.startsWith('lumen-'))) return null
+
+  const component = elements ? context.index.byTagName.get(name) : context.index.byName.get(name)
+
+  return component ? { component, detail: component.frameworkDetails[context.framework] } : 'unknown'
+}
+
+const checkPropValue = (
+  context: ValidationContext,
+  component: LumenComponentSnapshot,
+  entry: TagAttribute & { value: string }
+): void => {
+  if (entry.name === 'surface' && entry.value === 'glass') {
+    context.report(entry.start, {
+      component: component.name,
+      message: 'The overlay surface="glass" alias was removed.',
+      ruleId: 'removed-api',
+      severity: 'error',
+      suggestion: 'Use the glass prop instead.'
+    })
+
+    return
+  }
+
+  const values = cachedAllowedValues(context, component).get(entry.name)
+
+  if (!values || values.includes(entry.value)) return
+
+  context.report(entry.start, {
+    component: component.name,
+    message: `${component.name} ${entry.name}="${entry.value}" is not a supported value.`,
+    ruleId: 'invalid-prop-value',
+    severity: 'error',
+    suggestion: `Use one of: ${values.map(value => `"${value}"`).join(', ')}.`
+  })
+}
+
+const checkPropValues = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
+  for (const entry of tag.attributes) {
+    const { value } = entry
+
+    if (value !== null) checkPropValue(context, component, { ...entry, value })
+  }
+}
+
+const checkRequiredProps = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
+  const { component, detail } = resolved
+  const propNames = detail.props.map(prop => prop.name)
+  const hasUnionProps = new Set(propNames).size !== propNames.length
+
+  if (context.framework === 'elements' || tag.spread || hasUnionProps) return
+
+  const missing = detail.props.filter(prop => !prop.optional && !hasAttribute(tag, [prop.name]) &&
+    !(prop.name === 'children' && !tag.selfClosing))
+
+  for (const prop of missing) {
+    context.report(tag.start, {
+      component: component.name,
+      message: `${component.name} requires the ${prop.name} prop.`,
+      ruleId: 'missing-required-prop',
+      severity: 'error',
+      suggestion: `Pass ${prop.name} (${prop.type}).`
+    })
+  }
+}
+
+const reportMissingAlt = (context: ValidationContext, tag: ScannedTag, label: string): void => {
+  if (tag.spread || hasAttribute(tag, ['alt'])) return
+
+  context.report(tag.start, {
+    message: `${label} needs alt text.`,
+    ruleId: 'missing-alt',
+    severity: 'error',
+    suggestion: 'Describe the image, or pass alt="" when it is decorative.'
+  })
+}
+
+const reportMissingName = (context: ValidationContext, tag: ScannedTag, label: string): void => {
+  if (!lacksAccessibleName(context.code, tag)) return
+
+  context.report(tag.start, {
+    message: `${label} has no accessible name.`,
+    ruleId: 'missing-accessible-name',
+    severity: 'warning',
+    suggestion: 'Add visible text, VisuallyHidden text, or aria-label.'
+  })
+}
+
+const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
+  const { component, detail } = resolved
+
+  context.checked.add(component.name)
+
+  context.usesRuntimeComponent ||= context.framework === 'astro' && detail.behavior?.mode === 'runtime'
+
+  context.usesElements ||= context.framework === 'elements'
+
+  checkPropValues(context, tag, component)
+
+  checkRequiredProps(context, tag, resolved)
+
+  if (component.name === 'Image' && !detail.props.some(prop => prop.name === 'alt')) reportMissingAlt(context, tag, 'Image')
+
+  if (labelledComponents.has(component.name)) reportMissingName(context, tag, component.name)
+}
+
+interface HandRolledMatch {
+  component: LumenComponentSnapshot
+  entry: TagAttribute
+  token: string
+}
+
+const handRolledComponent = (context: ValidationContext, tag: ScannedTag): HandRolledMatch | null => {
+  for (const entry of tag.attributes.filter(attribute => classAttributes.has(attribute.name))) {
+    for (const token of classTokens(entry.raw).filter(candidate => candidate.startsWith('ui-') && !candidate.includes('__'))) {
+      const modifier = token.indexOf('--')
+      const component = context.index.byKebab.get(token.slice(3, modifier === -1 ? undefined : modifier))
+
+      if (component) return { component, entry, token }
+    }
+  }
+
+  return null
+}
+
+const nativeEquivalent = (context: ValidationContext, tag: ScannedTag): LumenComponentSnapshot | undefined => {
+  const type = tag.attributes.find(entry => entry.name === 'type')?.value?.toLowerCase() ?? 'text'
+  const name = tag.name === 'input' ? inputTypeComponents[type] : nativeElementComponents[tag.name]
+
+  return name ? context.index.byName.get(name) : undefined
+}
+
+const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void => {
+  const handRolled = handRolledComponent(context, tag)
+
+  if (tag.name === 'img') reportMissingAlt(context, tag, '<img>')
+
+  if (tag.name === 'button') reportMissingName(context, tag, '<button>')
+
+  if (handRolled) {
+    context.report(handRolled.entry.start, {
+      component: handRolled.component.name,
+      message: `<${tag.name}> recreates ${handRolled.component.name} with the ${handRolled.token} class.`,
+      ruleId: 'hand-rolled-component',
+      severity: 'error',
+      suggestion: suggestionFor(handRolled.component, context.framework)
+    })
+
+    return
+  }
+
+  const component = nativeEquivalent(context, tag)
+
+  if (!component) return
+
+  context.report(tag.start, {
+    component: component.name,
+    message: `Native <${tag.name}> has a Lumen equivalent: ${component.name}.`,
+    ruleId: 'native-element',
+    severity: 'warning',
+    suggestion: `${suggestionFor(component, context.framework)} Keep native markup only when a Lumen compound child contract requires it.`
+  })
+}
+
+const reportRawColors = (
+  context: ValidationContext,
+  text: string,
+  offset: (colorOffset: number) => number,
+  where: string
+): void => {
+  for (const color of rawColors(text)) {
+    context.report(offset(color.offset), {
+      message: `${color.value} in ${where} bypasses Lumen tokens.`,
+      ruleId: 'raw-color',
+      severity: 'warning',
+      suggestion: 'Use a semantic token utility or var(--ui-*) value.'
+    })
+  }
+}
+
+const checkClassAttribute = (context: ValidationContext, entry: TagAttribute): void => {
+  for (const token of classTokens(entry.raw)) {
+    if (isPaletteUtility(token)) {
+      context.report(entry.start, {
+        message: `${token} uses a fixed palette color instead of a Lumen token.`,
+        ruleId: 'palette-class',
+        severity: 'warning',
+        suggestion: `Use semantic token utilities such as text-ink, bg-surface or border-line (${context.data.tokens.semantic.join(', ')}).`
+      })
+    }
+
+    reportRawColors(context, token, () => entry.start, token)
+  }
+}
+
+const checkStyling = (context: ValidationContext, tag: ScannedTag): void => {
+  for (const entry of tag.attributes) {
+    if (classAttributes.has(entry.name)) checkClassAttribute(context, entry)
+
+    if (entry.name === 'style') reportRawColors(context, entry.raw, () => entry.start, 'an inline style')
+  }
+}
+
+const isNativeTag = (tag: ScannedTag): boolean => tag.name === tag.name.toLowerCase() && !tag.name.includes('-')
+
+const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
+  const resolved = resolveTag(context, tag)
+
+  if (resolved === 'unknown') {
+    context.report(tag.start, {
+      message: `<${tag.name}> is not in the bundled Lumen ${context.framework} catalog.`,
+      ruleId: 'unknown-component',
+      severity: 'warning',
+      suggestion: 'Search the catalog with lumen_search, or confirm the export in the installed package types.'
+    })
+  } else if (resolved) checkComponentTag(context, tag, resolved)
+  else if (isNativeTag(tag)) checkNativeElement(context, tag)
+
+  checkStyling(context, tag)
+}
+
+const checkSetup = (context: ValidationContext): void => {
+  if (context.usesRuntimeComponent && !context.code.includes('UIPrimitives')) {
+    context.report(0, {
+      message: 'This snippet uses interactive Astro primitives but does not mount UIPrimitives.',
+      ruleId: 'astro-runtime',
+      severity: 'info',
+      suggestion: 'Mount <UIPrimitives /> from @santi020k/lumen-astro/runtime once, usually in the layout.'
+    })
+  }
+
+  if (context.usesElements && !context.code.includes('defineLumenElements')) {
+    context.report(0, {
+      message: 'This snippet renders lumen-* elements but does not register them.',
+      ruleId: 'elements-registration',
+      severity: 'info',
+      suggestion: 'Call defineLumenElements() from @santi020k/lumen-elements/define once at startup.'
+    })
+  }
+}
+
+const countSeverity = (issues: readonly ValidationIssue[], severity: ValidationSeverity): number => issues
+  .filter(issue => issue.severity === severity).length
+
+const formatReport = (report: ValidationReport): string => {
+  const { errors, infos, warnings } = report.summary
+  const shown = report.truncated ? ` (first ${maxIssues} shown)` : ''
+
+  return [
+    `Lumen ${report.framework} validation: ${errors} errors, ${warnings} warnings, ${infos} info${shown}.`,
+    ...report.issues.map(issue => `${issue.line}:${issue.column} ${issue.severity} ${issue.ruleId}: ${issue.message} ${issue.suggestion}`),
+    'Static checks use the bundled catalog; they do not prove rendered accessibility or installed-version compatibility.'
+  ].join('\n')
+}
+
+/** Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts. */
+export const validateCode = (
+  args: { code: string, framework: LumenFramework },
+  data: LumenData = loadLumenData()
+): LumenToolResult<ValidationReport> => {
+  const { code, framework } = args
+  const starts = lineStarts(code)
+  const issues: ValidationIssue[] = []
+  let truncated = false
+
+  const context: ValidationContext = {
+    checked: new Set(),
+    code,
+    data,
+    framework,
+    imports: scanImports(code),
+    index: catalogIndex(data),
+    report: (offset, issue) => {
+      truncated ||= issues.length >= maxIssues
+
+      if (!truncated) issues.push({ ...positionOf(starts, offset), ...issue })
+    },
+    usesElements: false,
+    usesRuntimeComponent: false
+  }
+
+  const markup = scanMarkup(code)
+
+  checkImports(context)
+
+  for (const tag of markup.tags) checkTag(context, tag)
+
+  for (const block of markup.styleBlocks) reportRawColors(context, block.text, offset => block.start + offset, 'a style block')
+
+  checkSetup(context)
+
+  issues.sort((left, right) => left.line - right.line || left.column - right.column)
+
+  const errors = countSeverity(issues, 'error')
+
+  const report: ValidationReport = {
+    catalogVersion: data.meta.serverVersion,
+    componentsChecked: [...context.checked].sort((left, right) => left.localeCompare(right)),
+    framework,
+    issues,
+    summary: { errors, infos: countSeverity(issues, 'info'), warnings: countSeverity(issues, 'warning') },
+    truncated,
+    valid: errors === 0
+  }
+
+  return { data: report, text: formatReport(report) }
+}
