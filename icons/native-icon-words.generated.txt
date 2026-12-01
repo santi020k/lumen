@@ -31,7 +31,6 @@ LumenAlarmClockMinusIconGraphic
 LumenAlarmClockOffIconGraphic
 LumenAlarmClockPlusIconGraphic
 LumenAlarmSmokeIconGraphic
-LumenAlbumIconGraphic
 LumenAlignCenterHorizontalIconGraphic
 LumenAlignCenterVerticalIconGraphic
 LumenAlignEndHorizontalIconGraphic
@@ -73,7 +72,6 @@ LumenAppleIconGraphic
 LumenArchiveArrowDownIconGraphic
 LumenArchiveArrowUpIconGraphic
 LumenArchiveIconGraphic
-LumenArchiveRestoreIconGraphic
 LumenArchiveXIconGraphic
 LumenArmchairIconGraphic
 LumenArmenianDramIconGraphic
@@ -145,7 +143,6 @@ LumenAzerbaijaniManatIconGraphic
 LumenBabyIconGraphic
 LumenBackpackIconGraphic
 LumenBaconIconGraphic
-LumenBadgeAlertIconGraphic
 LumenBadgeCentIconGraphic
 LumenBadgeCheckIconGraphic
 LumenBadgeDollarSignIconGraphic
@@ -190,7 +187,6 @@ LumenBatteryIconGraphic
 LumenBatteryLowIconGraphic
 LumenBatteryMediumIconGraphic
 LumenBatteryPlusIconGraphic
-LumenBatteryWarningIconGraphic
 LumenBeachBallIconGraphic
 LumenBeakerIconGraphic
 LumenBeanIconGraphic
@@ -231,13 +227,11 @@ LumenBluetoothConnectedIconGraphic
 LumenBluetoothIconGraphic
 LumenBluetoothOffIconGraphic
 LumenBluetoothSearchingIconGraphic
-LumenBoldIconGraphic
 LumenBoltIconGraphic
 LumenBombIconGraphic
 LumenBoneFractureIconGraphic
 LumenBoneIconGraphic
 LumenBookAIconGraphic
-LumenBookAlertIconGraphic
 LumenBookAudioIconGraphic
 LumenBookBookmarkIconGraphic
 LumenBookCheckIconGraphic
@@ -251,7 +245,6 @@ LumenBookIconGraphic
 LumenBookImageIconGraphic
 LumenBookKeyIconGraphic
 LumenBookLockIconGraphic
-LumenBookMarkedIconGraphic
 LumenBookMinusIconGraphic
 LumenBookOpenCheckIconGraphic
 LumenBookOpenIconGraphic
@@ -847,7 +840,6 @@ LumenBrandWpbeginnerIconGraphic
 LumenBrandWpexplorerIconGraphic
 LumenBrandWpformsIconGraphic
 LumenBrandWpressrIconGraphic
-LumenBrandXIconGraphic
 LumenBrandXTwitterIconGraphic
 LumenBrandXboxIconGraphic
 LumenBrandXingIconGraphic
@@ -886,7 +878,6 @@ LumenBubblesIconGraphic
 LumenBugIconGraphic
 LumenBugOffIconGraphic
 LumenBugPlayIconGraphic
-LumenBuilding2IconGraphic
 LumenBuildingComplexIconGraphic
 LumenBuildingComplexPlusIconGraphic
 LumenBuildingIconGraphic
@@ -1030,15 +1021,10 @@ LumenChurchIconGraphic
 LumenCigaretteIconGraphic
 LumenCigaretteOffIconGraphic
 LumenCinemaIconGraphic
-LumenCircleAlertIconGraphic
 LumenCircleArrowDownIconGraphic
 LumenCircleArrowDownLeftExitIconGraphic
 LumenCircleArrowDownRightExitIconGraphic
 LumenCircleArrowLeftIconGraphic
-LumenCircleArrowOutDownLeftIconGraphic
-LumenCircleArrowOutDownRightIconGraphic
-LumenCircleArrowOutUpLeftIconGraphic
-LumenCircleArrowOutUpRightIconGraphic
 LumenCircleArrowRightIconGraphic
 LumenCircleArrowUpIconGraphic
 LumenCircleArrowUpLeftExitIconGraphic
@@ -1099,8 +1085,6 @@ LumenCircleLetterYIconGraphic
 LumenCircleLetterZIconGraphic
 LumenCircleMinusIconGraphic
 LumenCircleOffIconGraphic
-LumenCircleParkingIconGraphic
-LumenCircleParkingOffIconGraphic
 LumenCirclePauseIconGraphic
 LumenCirclePercentIconGraphic
 LumenCirclePersonArmsSpreadIconGraphic
@@ -1149,7 +1133,6 @@ LumenClock6IconGraphic
 LumenClock7IconGraphic
 LumenClock8IconGraphic
 LumenClock9IconGraphic
-LumenClockAlertIconGraphic
 LumenClockArrowDownIconGraphic
 LumenClockArrowLeftIconGraphic
 LumenClockArrowRightIconGraphic
@@ -1160,7 +1143,6 @@ LumenClockFadingIconGraphic
 LumenClockIconGraphic
 LumenClockPlusIconGraphic
 LumenClosedCaptionIconGraphic
-LumenCloudAlertIconGraphic
 LumenCloudBackupIconGraphic
 LumenCloudCheckIconGraphic
 LumenCloudCogIconGraphic
@@ -1216,7 +1198,6 @@ LumenCopyPlusIconGraphic
 LumenCopySlashIconGraphic
 LumenCopyXIconGraphic
 LumenCopyleftIconGraphic
-LumenCopyrightIconGraphic
 LumenCornerDownLeftIconGraphic
 LumenCornerDownRightIconGraphic
 LumenCornerLeftDownIconGraphic
@@ -1432,13 +1413,9 @@ LumenFlashlightOffIconGraphic
 LumenFlaskConicalIconGraphic
 LumenFlaskConicalOffIconGraphic
 LumenFlaskRoundIconGraphic
-LumenFlipHorizontal2IconGraphic
-LumenFlipVertical2IconGraphic
 LumenFlower2IconGraphic
 LumenFlowerIconGraphic
 LumenFocusIconGraphic
-LumenFoldHorizontalIconGraphic
-LumenFoldVerticalIconGraphic
 LumenFolderArchiveIconGraphic
 LumenFolderBookmarkIconGraphic
 LumenFolderCheckIconGraphic
@@ -1588,7 +1565,6 @@ LumenHeading3IconGraphic
 LumenHeading4IconGraphic
 LumenHeading5IconGraphic
 LumenHeading6IconGraphic
-LumenHeadingIconGraphic
 LumenHeadphoneOffIconGraphic
 LumenHeadphonesIconGraphic
 LumenHeadsetIconGraphic
@@ -1800,7 +1776,6 @@ LumenMailPlusIconGraphic
 LumenMailQuestionMarkIconGraphic
 LumenMailSearchIconGraphic
 LumenMailSendIconGraphic
-LumenMailWarningIconGraphic
 LumenMailXIconGraphic
 LumenMailboxIconGraphic
 LumenMailsIconGraphic
@@ -1853,7 +1828,6 @@ LumenMessageCirclePlusIconGraphic
 LumenMessageCircleQuestionMarkIconGraphic
 LumenMessageCircleReplyIconGraphic
 LumenMessageCircleTextIconGraphic
-LumenMessageCircleWarningIconGraphic
 LumenMessageCircleXIconGraphic
 LumenMessageSquareCheckIconGraphic
 LumenMessageSquareCodeIconGraphic
@@ -1871,7 +1845,6 @@ LumenMessageSquareQuoteIconGraphic
 LumenMessageSquareReplyIconGraphic
 LumenMessageSquareShareIconGraphic
 LumenMessageSquareTextIconGraphic
-LumenMessageSquareWarningIconGraphic
 LumenMessageSquareXIconGraphic
 LumenMessagesCircleIconGraphic
 LumenMessagesSquareIconGraphic
@@ -1944,10 +1917,6 @@ LumenMoveUpIconGraphic
 LumenMoveUpLeftIconGraphic
 LumenMoveUpRightIconGraphic
 LumenMoveVerticalIconGraphic
-LumenMusic2IconGraphic
-LumenMusic3IconGraphic
-LumenMusic4IconGraphic
-LumenMusicIconGraphic
 LumenNavigation2IconGraphic
 LumenNavigation2OffIconGraphic
 LumenNavigationIconGraphic
@@ -1968,7 +1937,6 @@ LumenNotepadTextIconGraphic
 LumenNumbersIconGraphic
 LumenNutIconGraphic
 LumenNutOffIconGraphic
-LumenOctagonAlertIconGraphic
 LumenOctagonExclamationPointIconGraphic
 LumenOctagonIconGraphic
 LumenOctagonMinusIconGraphic
@@ -2218,7 +2186,6 @@ LumenScrewIconGraphic
 LumenScrewdriverIconGraphic
 LumenScrollIconGraphic
 LumenScrollTextIconGraphic
-LumenSearchAlertIconGraphic
 LumenSearchCheckIconGraphic
 LumenSearchCodeIconGraphic
 LumenSearchExclamationPointIconGraphic
@@ -2245,7 +2212,6 @@ LumenShareIconGraphic
 LumenSheetIconGraphic
 LumenShellIconGraphic
 LumenShelvingUnitIconGraphic
-LumenShieldAlertIconGraphic
 LumenShieldBanIconGraphic
 LumenShieldCheckIconGraphic
 LumenShieldCogCornerIconGraphic
@@ -2339,10 +2305,6 @@ LumenSquareArrowDownRightIconGraphic
 LumenSquareArrowLeftEnterIconGraphic
 LumenSquareArrowLeftExitIconGraphic
 LumenSquareArrowLeftIconGraphic
-LumenSquareArrowOutDownLeftIconGraphic
-LumenSquareArrowOutDownRightIconGraphic
-LumenSquareArrowOutUpLeftIconGraphic
-LumenSquareArrowOutUpRightIconGraphic
 LumenSquareArrowRightEnterIconGraphic
 LumenSquareArrowRightExitIconGraphic
 LumenSquareArrowRightIconGraphic
@@ -2362,8 +2324,6 @@ LumenSquareAxisHorizontalIconGraphic
 LumenSquareAxisVerticalIconGraphic
 LumenSquareBookmarkIconGraphic
 LumenSquareBottomDashedScissorsIconGraphic
-LumenSquareCenterlineDashedHorizontalIconGraphic
-LumenSquareCenterlineDashedVerticalIconGraphic
 LumenSquareChartGanttIconGraphic
 LumenSquareCheckBigIconGraphic
 LumenSquareCheckIconGraphic
@@ -2424,7 +2384,6 @@ LumenSquareLetterXIconGraphic
 LumenSquareLetterYIconGraphic
 LumenSquareLetterZIconGraphic
 LumenSquareLibraryIconGraphic
-LumenSquareMIconGraphic
 LumenSquareMenuIconGraphic
 LumenSquareMinusIconGraphic
 LumenSquareMousePointerIconGraphic
@@ -2436,8 +2395,6 @@ LumenSquarePaddingLeftIconGraphic
 LumenSquarePaddingRightIconGraphic
 LumenSquarePaddingTopIconGraphic
 LumenSquarePaddingVerticalIconGraphic
-LumenSquareParkingIconGraphic
-LumenSquareParkingOffIconGraphic
 LumenSquarePauseIconGraphic
 LumenSquarePenIconGraphic
 LumenSquarePercentIconGraphic
@@ -2619,7 +2576,6 @@ LumenTrainHighSpeedIconGraphic
 LumenTrainTrackIconGraphic
 LumenTramFrontIconGraphic
 LumenTransgenderIconGraphic
-LumenTrash2IconGraphic
 LumenTrashIconGraphic
 LumenTrashLeafIconGraphic
 LumenTrashOffIconGraphic
@@ -2630,13 +2586,10 @@ LumenTreesIconGraphic
 LumenTrendingDownIconGraphic
 LumenTrendingUpDownIconGraphic
 LumenTrendingUpIconGraphic
-LumenTriangleAlertIconGraphic
 LumenTriangleDashedIconGraphic
 LumenTriangleExclamationPointIconGraphic
 LumenTriangleIconGraphic
 LumenTriangleRightIconGraphic
-LumenTrianglesCenterlineDashedHorizontalIconGraphic
-LumenTrianglesCenterlineDashedVerticalIconGraphic
 LumenTrophyIconGraphic
 LumenTruckElectricIconGraphic
 LumenTruckIconGraphic
@@ -2655,8 +2608,6 @@ LumenUnderlineIconGraphic
 LumenUndo2IconGraphic
 LumenUndoDotIconGraphic
 LumenUndoIconGraphic
-LumenUnfoldHorizontalIconGraphic
-LumenUnfoldVerticalIconGraphic
 LumenUngroupIconGraphic
 LumenUniversityIconGraphic
 LumenUnlink2IconGraphic
@@ -2815,7 +2766,6 @@ alarm-clock-off
 alarm-clock-plus
 alarm-smoke
 album
-alert
 algolia
 alien
 align
@@ -2878,7 +2828,6 @@ arch
 archive
 archive-arrow-down
 archive-arrow-up
-archive-restore
 archive-x
 area
 aries
@@ -2977,7 +2926,6 @@ backpack
 backup
 bacon
 badge
-badge-alert
 badge-cent
 badge-check
 badge-dollar-sign
@@ -3031,7 +2979,6 @@ battery-full
 battery-low
 battery-medium
 battery-plus
-battery-warning
 battle
 beach
 beach-ball
@@ -3093,14 +3040,12 @@ bluetooth-connected
 bluetooth-off
 bluetooth-searching
 board
-bold
 bolt
 bomb
 bone
 bone-fracture
 book
 book-a
-book-alert
 book-audio
 book-bookmark
 book-check
@@ -3113,7 +3058,6 @@ book-heart
 book-image
 book-key
 book-lock
-book-marked
 book-minus
 book-open
 book-open-check
@@ -3720,7 +3664,6 @@ brand-wpbeginner
 brand-wpexplorer
 brand-wpforms
 brand-wpressr
-brand-x
 brand-x-twitter
 brand-xbox
 brand-xing
@@ -3768,7 +3711,6 @@ bug-off
 bug-play
 build
 building
-building-2
 building-complex
 building-complex-plus
 buoy
@@ -3874,7 +3816,6 @@ cells
 cent
 center
 centercode
-centerline
 centos
 certificate
 chair
@@ -3959,15 +3900,10 @@ cigarette
 cigarette-off
 cinema
 circle
-circle-alert
 circle-arrow-down
 circle-arrow-down-left-exit
 circle-arrow-down-right-exit
 circle-arrow-left
-circle-arrow-out-down-left
-circle-arrow-out-down-right
-circle-arrow-out-up-left
-circle-arrow-out-up-right
 circle-arrow-right
 circle-arrow-up
 circle-arrow-up-left-exit
@@ -4027,8 +3963,6 @@ circle-letter-y
 circle-letter-z
 circle-minus
 circle-off
-circle-parking
-circle-parking-off
 circle-pause
 circle-percent
 circle-person-arms-spread
@@ -4085,7 +4019,6 @@ clock-6
 clock-7
 clock-8
 clock-9
-clock-alert
 clock-arrow-down
 clock-arrow-left
 clock-arrow-right
@@ -4098,7 +4031,6 @@ close
 closed
 closed-caption
 cloud
-cloud-alert
 cloud-backup
 cloud-check
 cloud-cog
@@ -4187,7 +4119,6 @@ copy-plus
 copy-slash
 copy-x
 copyleft
-copyright
 corner
 corner-down-left
 corner-down-right
@@ -4544,9 +4475,6 @@ flask-round
 flexed
 flickr
 flight
-flip
-flip-horizontal-2
-flip-vertical-2
 flipboard
 floor
 flow
@@ -4557,8 +4485,6 @@ fly
 focus
 fog
 fold
-fold-horizontal
-fold-vertical
 folder
 folder-archive
 folder-bookmark
@@ -5123,7 +5049,6 @@ mail-plus
 mail-question-mark
 mail-search
 mail-send
-mail-warning
 mail-x
 mailbox
 mailchimp
@@ -5158,7 +5083,6 @@ margin-top
 margin-vertical
 mark
 markdown
-marked
 mars
 mars-stroke
 martini
@@ -5199,7 +5123,6 @@ message-circle-plus
 message-circle-question-mark
 message-circle-reply
 message-circle-text
-message-circle-warning
 message-circle-x
 message-square
 message-square-check
@@ -5217,7 +5140,6 @@ message-square-quote
 message-square-reply
 message-square-share
 message-square-text
-message-square-warning
 message-square-x
 messages
 messages-circle
@@ -5316,9 +5238,6 @@ move-up-right
 move-vertical
 mule
 music
-music-2
-music-3
-music-4
 n
 naira
 napster
@@ -5370,7 +5289,6 @@ obs
 obsidian
 ocean
 octagon
-octagon-alert
 octagon-exclamation-point
 octagon-minus
 octagon-pause
@@ -5683,7 +5601,6 @@ researchgate
 reset
 resolving
 restart
-restore
 rev
 reverse
 rewind
@@ -5797,7 +5714,6 @@ scribd
 scroll
 scroll-text
 search
-search-alert
 search-check
 search-code
 search-exclamation-point
@@ -5834,7 +5750,6 @@ shell
 shelving
 shelving-unit
 shield
-shield-alert
 shield-ban
 shield-check
 shield-cog
@@ -5977,10 +5892,6 @@ square-arrow-down-right-exit
 square-arrow-left
 square-arrow-left-enter
 square-arrow-left-exit
-square-arrow-out-down-left
-square-arrow-out-down-right
-square-arrow-out-up-left
-square-arrow-out-up-right
 square-arrow-right
 square-arrow-right-enter
 square-arrow-right-exit
@@ -6000,8 +5911,6 @@ square-axis-horizontal
 square-axis-vertical
 square-bookmark
 square-bottom-dashed-scissors
-square-centerline-dashed-horizontal
-square-centerline-dashed-vertical
 square-chart-gantt
 square-check
 square-check-big
@@ -6061,7 +5970,6 @@ square-letter-x
 square-letter-y
 square-letter-z
 square-library
-square-m
 square-menu
 square-minus
 square-mouse-pointer
@@ -6073,8 +5981,6 @@ square-padding-left
 square-padding-right
 square-padding-top
 square-padding-vertical
-square-parking
-square-parking-off
 square-pause
 square-pen
 square-percent
@@ -6350,7 +6256,6 @@ tram
 tram-front
 transgender
 trash
-trash-2
 trash-leaf
 trash-off
 treble
@@ -6365,13 +6270,9 @@ trending-down
 trending-up
 trending-up-down
 triangle
-triangle-alert
 triangle-dashed
 triangle-exclamation-point
 triangle-right
-triangles
-triangles-centerline-dashed-horizontal
-triangles-centerline-dashed-vertical
 trophy
 truck
 truck-electric
@@ -6406,9 +6307,6 @@ underline
 undo
 undo-2
 undo-dot
-unfold
-unfold-horizontal
-unfold-vertical
 ungroup
 uniregistry
 unison
@@ -6527,7 +6425,6 @@ wand
 wand-sparkles
 warehouse
 warehouse-waves
-warning
 washing
 washing-machine
 watch

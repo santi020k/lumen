@@ -49,7 +49,7 @@ export const tools = [
   [
     'lumen_get_meta',
     'Return the schema version, package versions, component count, and deterministic catalog hash.',
-    'fingerprint'
+    'fingerprint-pattern'
   ],
   [
     'lumen_get_catalog_manifest',

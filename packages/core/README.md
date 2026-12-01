@@ -81,8 +81,8 @@ on blur. The adapters use this helper; most applications should use `Anchor`.
 
 Most consumers should install a framework package such as `@santi020k/lumen-astro`, `@santi020k/lumen-react`, or `@santi020k/lumen-elements`.
 
-The package exports `lumenColors` and `lumenGlass` for consumers that need to mirror Lumen theme
-tokens outside the shared stylesheet.
+The package exports `lumenCssColorTokens`, `lumenChartCssColorTokens`, and `lumenGlass` for
+consumers that need to mirror Lumen theme tokens outside the shared stylesheet.
 
 It also publishes shared web behavior contracts such as `LumenTabsChangeDetail` and
 `LumenTabsChangeEvent`. Import them from the root or `@santi020k/lumen-core/tabs` when application
@@ -97,8 +97,8 @@ adapters must preserve explicit consumer ARIA attributes when applying those def
 
 Cross-platform foundations originate in `tokens/lumen.tokens.json` and are published as
 `@santi020k/lumen-tokens`. Core also exports generated hexadecimal light/dark palettes and native
-numeric spacing, radius, typography, duration, easing, and elevation values. The legacy
-`lumenColors` export retains CSS-ready HSL values.
+numeric spacing, radius, typography, duration, easing, and elevation values.
+`lumenCssColorTokens.light` and `lumenCssColorTokens.dark` carry CSS-ready HSL values.
 
 ## Install
 
@@ -130,12 +130,13 @@ then run `pnpm run generate:component-css`; generated files are never edited dir
 Read semantic foundations through the focused token entry:
 
 ```ts
-import { lumenColors } from '@santi020k/lumen-core/tokens'
+import { lumenCssColorTokens } from '@santi020k/lumen-core/tokens'
 
-const brandChannels = lumenColors.brand
+const brandChannels = lumenCssColorTokens.light.brand
 ```
 
-`lumenColors` contains CSS-ready HSL channels. For portable JSON and native generated palettes,
+`lumenCssColorTokens` contains CSS-ready HSL channels for the `light` and `dark` schemes, and
+`lumenChartCssColorTokens` does the same for chart series. For portable JSON and native generated palettes,
 use the [design tokens package](https://github.com/santi020k/lumen/blob/main/packages/tokens/README.md).
 
 ## Data view state
@@ -202,11 +203,11 @@ const label = formatLumenLanguageLabel(
 Calendar adapters share `parseLumenDate`, `isLumenDateBoundsValid`, and
 `isLumenDateRangeValid` from the core root entry. They accept complete Gregorian
 `YYYY-MM-DD` dates in years 0001–9999, reject overflow dates, and require ordered,
-inclusive bounds. `resolveLumenDateLocale` normalizes an explicit locale or the
+inclusive bounds. `resolveLumenLocale` normalizes an explicit locale or the
 browser locale, falling back to English for invalid locale tags.
 `resolveLumenDateLabels` supplies English, Spanish, French, Portuguese and Arabic navigation,
 picker, and invalid-range defaults through the `LumenDateLabels` contract. Regional locale tags
-select their language pack; unsupported languages fall back to English. `lumenDateLocales` lists
+select their language pack; unsupported languages fall back to English. `lumenLocales` lists
 the bundled languages. Pass an optional second argument with nonempty product-specific label
 overrides, or use each component's existing `labels` API. Returned labels are independent copies.
 Pass an explicit locale during SSR and set `dir="rtl"` on Arabic interfaces. These message packs
@@ -357,22 +358,20 @@ Use the Figma helpers when a design workflow needs the same semantic colors as L
 import {
   createThemePalette,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables
+  hslTokenToFigmaColor
 } from '@santi020k/lumen-core'
 
 const theme = createThemePalette('221 83% 53%', '168 76% 36%')
 
-exportThemeFigmaVariables(theme, {
-  collectionName: 'Acme theme',
-  modeName: 'Light'
-})
-
+hslTokenToFigmaColor(theme.brand ?? '0 0% 0%')
 exportThemeDesignTokens(theme)
 ```
 
-`exportThemeFigmaVariables` returns Figma variable-friendly color values (`r`, `g`, `b`, `a`) and
-hierarchical names such as `color/surface/muted`. `exportThemeDesignTokens` returns standard design
-token JSON that importers can map into Figma variables or other design tools.
+`hslTokenToFigmaColor` returns Figma variable-friendly color values (`r`, `g`, `b`, `a`), and
+`createFigmaVariableName` produces hierarchical names such as `color/surface/muted`.
+`exportThemeDesignTokens` returns standard design token JSON that importers can map into Figma
+variables or other design tools. For a complete Figma variable collection, export a theme pack with
+`exportLumenThemePackFigma`; the single-mode `exportThemeFigmaVariables` helper was removed in 6.0.
 
 Color export accepts three finite HSL channels, with optional percent suffixes on saturation and
 lightness, and an optional finite numeric alpha after `/`. Hue wraps, saturation/lightness clamp
@@ -418,7 +417,6 @@ and `data-lumen-theme-pack="dark"` boundaries; the application selects the schem
 Figma export includes two modes with matching semantic names, numeric `FLOAT` dimensions resolved
 using `rootFontSize`, and `STRING` variables for CSS-only values. A STRING shadow or font stack
 still needs a design-tool mapping; it is not automatically a Figma effect or typography style.
-The original single-mode `exportThemeFigmaVariables` contract remains color-only.
 
 Import a reviewed collection with `importLumenThemePackFigma(JSON.parse(collectionJson))`. The
 collection retains `rootFontSize` and original `cssValue` metadata. Unchanged values preserve the
@@ -701,5 +699,5 @@ outside the root entry so native consumers do not traverse browser behavior.
 ThemeBuilder accepts `fontFamily: 'sans' | 'serif' | 'mono'` for safe system font stacks and
 `elevation: 'flat' | 'default'` to remove shadows or preserve the preset. Omit either to retain
 existing typography and elevation. Both are included in CSS and design-token JSON exports.
-The legacy `exportThemeFigmaVariables` export remains color-only; `exportLumenThemePackFigma`
-also preserves typography and elevation as appearance variables for paired round trips.
+`exportLumenThemePackFigma` also preserves typography and elevation as appearance variables for
+paired round trips.

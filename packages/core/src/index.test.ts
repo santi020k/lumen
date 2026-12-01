@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import {
   applyDataViewState,
   canPlaceScheduleEvent,
@@ -22,7 +23,6 @@ import {
   exportThemeBuilderValue,
   exportThemeCss,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables,
   getContrastRatio,
   getLumenIcon,
   getLumenIconPack,
@@ -33,14 +33,13 @@ import {
   hslTokenToHexColor,
   loadDataViewState,
   loadScheduleEvents,
-  lumenChart,
+  lumenChartCssColorTokens,
   lumenCodeTokenClassNames,
-  lumenColors,
   lumenColorTokenNames,
   lumenColorTokens,
   lumenComponentBehavior,
   lumenComponentNames,
-  lumenDarkColors,
+  lumenCssColorTokens,
   lumenDarkTheme,
   lumenFont,
   lumenGlass,
@@ -101,9 +100,9 @@ describe('lumen core metadata', () => {
   })
 
   test('exports chart tokens and deterministic geometry helpers', () => {
-    expect(lumenChart.series1).toBeTruthy()
-    expect(lumenChart.series7).toBe('44 80% 38%')
-    expect(lumenChart.sequentialHigh).toBeTruthy()
+    expect(lumenChartCssColorTokens.light.series1).toBeTruthy()
+    expect(lumenChartCssColorTokens.light.series7).toBe('44 80% 38%')
+    expect(lumenChartCssColorTokens.light.sequentialHigh).toBeTruthy()
     expect(
       createLumenLineGeometry([{ x: 0, y: 1 }]).points
     ).toHaveLength(1)
@@ -201,8 +200,8 @@ describe('lumen icon helpers', () => {
   test('resolve supported icon names and render Lucide SVGs', () => {
     expect(lumenIconNames).toContain('search')
     expect(lumenIconNames).toContain('wand-sparkles')
-    expect(resolveLumenIconName('Home')).toBe('home')
-    expect(resolveLumenIconName('alert-circle')).toBe('alert-circle')
+    expect(resolveLumenIconName('House')).toBe('house')
+    expect(resolveLumenIconName('circle-exclamation-point')).toBe('circle-exclamation-point')
     expect(resolveLumenIconName('ChevronLeft')).toBe('chevron-left')
     expect(resolveLumenIconName('WandSparkles')).toBe('wand-sparkles')
     expect(renderLumenIconSvg('search')).toContain('lucide-search')
@@ -211,28 +210,24 @@ describe('lumen icon helpers', () => {
   })
 
   test.each([
-    'circle-arrow-out-down-left',
-    'circle-arrow-out-down-right',
-    'circle-arrow-out-up-left',
-    'circle-arrow-out-up-right',
-    'fold-horizontal',
-    'fold-vertical',
-    'square-arrow-out-down-left',
-    'square-arrow-out-down-right',
-    'square-arrow-out-up-left',
-    'square-arrow-out-up-right',
-    'square-centerline-dashed-horizontal',
-    'square-centerline-dashed-vertical',
-    'triangles-centerline-dashed-horizontal',
-    'triangles-centerline-dashed-vertical',
-    'unfold-horizontal',
-    'unfold-vertical',
-    'flip-horizontal-2',
-    'flip-vertical-2'
-  ])('preserves the public %s icon after upstream renames', name => {
-    expect(getLumenIcon(name)).toBeDefined()
+    ['alert-circle', 'circle-exclamation-point'],
+    ['alert-triangle', 'triangle-exclamation-point'],
+    ['circle-arrow-out-down-left', 'circle-arrow-down-left-exit'],
+    ['flip-horizontal-2', 'carets-to-axis-dashed-horizontal'],
+    ['fold-vertical', 'arrows-to-axis-dashed-horizontal'],
+    ['home', 'house'],
+    ['square-arrow-out-up-right', 'square-arrow-up-right-exit'],
+    ['trash-2', 'trash'],
+    ['triangle-alert', 'triangle-exclamation-point'],
+    ['unfold-horizontal', 'arrows-from-axis-dashed-vertical']
+  ])('no longer registers the legacy %s alias; %s remains available', (legacyName, canonicalName) => {
+    expect(lumenIconNames).not.toContain(legacyName)
+    expect(resolveLumenIconName(legacyName)).toBeUndefined()
+    expect(getLumenIcon(legacyName)).toBeUndefined()
+    expect(renderLumenIconSvg(legacyName)).toBe('')
 
-    expect(renderLumenIconSvg(name)).toContain('<svg')
+    expect(lumenIconNames).toContain(canonicalName)
+    expect(renderLumenIconSvg(canonicalName)).toContain('<svg')
   })
 
   test('registers namespaced filled icon packs without changing Lucide names', () => {
@@ -729,7 +724,7 @@ describe('lumen product helpers', () => {
 
   test('exports theme tokens for Figma variables', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
-    const variables = exportThemeFigmaVariables(palette, {
+    const variables = createFigmaColorCollection(palette, {
       collectionName: 'Acme theme',
       modeName: 'Brand'
     })
@@ -830,9 +825,9 @@ describe('lumen theme tokens', () => {
     expect(lumenThemeAttribute).toBe('data-theme')
     expect(lumenDarkTheme).toBe('dark')
     expect(lumenLightTheme).toBe('light')
-    expect(lumenColors.brand).toMatch(/^\d+ \d+% \d+%$/)
-    expect(lumenColors.brand).toBe('193 79% 26%')
-    expect(lumenDarkColors.brand).toBe('185 56% 72%')
+    expect(lumenCssColorTokens.light.brand).toMatch(/^\d+ \d+% \d+%$/)
+    expect(lumenCssColorTokens.light.brand).toBe('193 79% 26%')
+    expect(lumenCssColorTokens.dark.brand).toBe('185 56% 72%')
     expect(lumenColorTokens.light.brand).toBe('#0E6077')
     expect(lumenColorTokens.dark.brand).toBe('#90D9E0')
     expect(lumenSpacing.lg).toBe(16)
@@ -851,7 +846,7 @@ describe('lumen theme tokens', () => {
     expect(lumenMotion.ease).toContain('cubic-bezier')
   })
 
-  test.each([['light', lumenColors], ['dark', lumenDarkColors]] as const)(
+  test.each([['light', lumenCssColorTokens.light], ['dark', lumenCssColorTokens.dark]] as const)(
     'keeps default text, selected options and solid actions readable in %s mode',
     (_scheme, colors) => {
       for (const surface of ['canvas', 'surface', 'surfaceMuted', 'surfaceStrong'] as const) {

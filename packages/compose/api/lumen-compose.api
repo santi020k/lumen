@@ -1430,7 +1430,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getAlarmClockOff--ExOp-M ()Ljava/lang/String;
 	public final fun getAlarmClockPlus--ExOp-M ()Ljava/lang/String;
 	public final fun getAlarmSmoke--ExOp-M ()Ljava/lang/String;
-	public final fun getAlbum--ExOp-M ()Ljava/lang/String;
 	public final fun getAlignCenterHorizontal--ExOp-M ()Ljava/lang/String;
 	public final fun getAlignCenterVertical--ExOp-M ()Ljava/lang/String;
 	public final fun getAlignEndHorizontal--ExOp-M ()Ljava/lang/String;
@@ -1472,7 +1471,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getArchive--ExOp-M ()Ljava/lang/String;
 	public final fun getArchiveArrowDown--ExOp-M ()Ljava/lang/String;
 	public final fun getArchiveArrowUp--ExOp-M ()Ljava/lang/String;
-	public final fun getArchiveRestore--ExOp-M ()Ljava/lang/String;
 	public final fun getArchiveX--ExOp-M ()Ljava/lang/String;
 	public final fun getArmchair--ExOp-M ()Ljava/lang/String;
 	public final fun getArmenianDram--ExOp-M ()Ljava/lang/String;
@@ -1545,7 +1543,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getBackpack--ExOp-M ()Ljava/lang/String;
 	public final fun getBacon--ExOp-M ()Ljava/lang/String;
 	public final fun getBadge--ExOp-M ()Ljava/lang/String;
-	public final fun getBadgeAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getBadgeCent--ExOp-M ()Ljava/lang/String;
 	public final fun getBadgeCheck--ExOp-M ()Ljava/lang/String;
 	public final fun getBadgeDollarSign--ExOp-M ()Ljava/lang/String;
@@ -1589,7 +1586,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getBatteryLow--ExOp-M ()Ljava/lang/String;
 	public final fun getBatteryMedium--ExOp-M ()Ljava/lang/String;
 	public final fun getBatteryPlus--ExOp-M ()Ljava/lang/String;
-	public final fun getBatteryWarning--ExOp-M ()Ljava/lang/String;
 	public final fun getBeachBall--ExOp-M ()Ljava/lang/String;
 	public final fun getBeaker--ExOp-M ()Ljava/lang/String;
 	public final fun getBean--ExOp-M ()Ljava/lang/String;
@@ -1630,14 +1626,12 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getBluetoothConnected--ExOp-M ()Ljava/lang/String;
 	public final fun getBluetoothOff--ExOp-M ()Ljava/lang/String;
 	public final fun getBluetoothSearching--ExOp-M ()Ljava/lang/String;
-	public final fun getBold--ExOp-M ()Ljava/lang/String;
 	public final fun getBolt--ExOp-M ()Ljava/lang/String;
 	public final fun getBomb--ExOp-M ()Ljava/lang/String;
 	public final fun getBone--ExOp-M ()Ljava/lang/String;
 	public final fun getBoneFracture--ExOp-M ()Ljava/lang/String;
 	public final fun getBook--ExOp-M ()Ljava/lang/String;
 	public final fun getBookA--ExOp-M ()Ljava/lang/String;
-	public final fun getBookAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getBookAudio--ExOp-M ()Ljava/lang/String;
 	public final fun getBookBookmark--ExOp-M ()Ljava/lang/String;
 	public final fun getBookCheck--ExOp-M ()Ljava/lang/String;
@@ -1650,7 +1644,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getBookImage--ExOp-M ()Ljava/lang/String;
 	public final fun getBookKey--ExOp-M ()Ljava/lang/String;
 	public final fun getBookLock--ExOp-M ()Ljava/lang/String;
-	public final fun getBookMarked--ExOp-M ()Ljava/lang/String;
 	public final fun getBookMinus--ExOp-M ()Ljava/lang/String;
 	public final fun getBookOpen--ExOp-M ()Ljava/lang/String;
 	public final fun getBookOpenCheck--ExOp-M ()Ljava/lang/String;
@@ -2246,7 +2239,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getBrandWpexplorer--ExOp-M ()Ljava/lang/String;
 	public final fun getBrandWpforms--ExOp-M ()Ljava/lang/String;
 	public final fun getBrandWpressr--ExOp-M ()Ljava/lang/String;
-	public final fun getBrandX--ExOp-M ()Ljava/lang/String;
 	public final fun getBrandXTwitter--ExOp-M ()Ljava/lang/String;
 	public final fun getBrandXbox--ExOp-M ()Ljava/lang/String;
 	public final fun getBrandXing--ExOp-M ()Ljava/lang/String;
@@ -2286,7 +2278,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getBugOff--ExOp-M ()Ljava/lang/String;
 	public final fun getBugPlay--ExOp-M ()Ljava/lang/String;
 	public final fun getBuilding--ExOp-M ()Ljava/lang/String;
-	public final fun getBuilding2--ExOp-M ()Ljava/lang/String;
 	public final fun getBuildingComplex--ExOp-M ()Ljava/lang/String;
 	public final fun getBuildingComplexPlus--ExOp-M ()Ljava/lang/String;
 	public final fun getBus--ExOp-M ()Ljava/lang/String;
@@ -2430,15 +2421,10 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getCigaretteOff--ExOp-M ()Ljava/lang/String;
 	public final fun getCinema--ExOp-M ()Ljava/lang/String;
 	public final fun getCircle--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowDown--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowDownLeftExit--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowDownRightExit--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowLeft--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleArrowOutDownLeft--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleArrowOutDownRight--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleArrowOutUpLeft--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleArrowOutUpRight--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowRight--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowUp--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleArrowUpLeftExit--ExOp-M ()Ljava/lang/String;
@@ -2498,8 +2484,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getCircleLetterZ--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleMinus--ExOp-M ()Ljava/lang/String;
 	public final fun getCircleOff--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleParking--ExOp-M ()Ljava/lang/String;
-	public final fun getCircleParkingOff--ExOp-M ()Ljava/lang/String;
 	public final fun getCirclePause--ExOp-M ()Ljava/lang/String;
 	public final fun getCirclePercent--ExOp-M ()Ljava/lang/String;
 	public final fun getCirclePersonArmsSpread--ExOp-M ()Ljava/lang/String;
@@ -2549,7 +2533,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getClock7--ExOp-M ()Ljava/lang/String;
 	public final fun getClock8--ExOp-M ()Ljava/lang/String;
 	public final fun getClock9--ExOp-M ()Ljava/lang/String;
-	public final fun getClockAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getClockArrowDown--ExOp-M ()Ljava/lang/String;
 	public final fun getClockArrowLeft--ExOp-M ()Ljava/lang/String;
 	public final fun getClockArrowRight--ExOp-M ()Ljava/lang/String;
@@ -2560,7 +2543,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getClockPlus--ExOp-M ()Ljava/lang/String;
 	public final fun getClosedCaption--ExOp-M ()Ljava/lang/String;
 	public final fun getCloud--ExOp-M ()Ljava/lang/String;
-	public final fun getCloudAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getCloudBackup--ExOp-M ()Ljava/lang/String;
 	public final fun getCloudCheck--ExOp-M ()Ljava/lang/String;
 	public final fun getCloudCog--ExOp-M ()Ljava/lang/String;
@@ -2615,7 +2597,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getCopySlash--ExOp-M ()Ljava/lang/String;
 	public final fun getCopyX--ExOp-M ()Ljava/lang/String;
 	public final fun getCopyleft--ExOp-M ()Ljava/lang/String;
-	public final fun getCopyright--ExOp-M ()Ljava/lang/String;
 	public final fun getCornerDownLeft--ExOp-M ()Ljava/lang/String;
 	public final fun getCornerDownRight--ExOp-M ()Ljava/lang/String;
 	public final fun getCornerLeftDown--ExOp-M ()Ljava/lang/String;
@@ -2832,13 +2813,9 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getFlaskConical--ExOp-M ()Ljava/lang/String;
 	public final fun getFlaskConicalOff--ExOp-M ()Ljava/lang/String;
 	public final fun getFlaskRound--ExOp-M ()Ljava/lang/String;
-	public final fun getFlipHorizontal2--ExOp-M ()Ljava/lang/String;
-	public final fun getFlipVertical2--ExOp-M ()Ljava/lang/String;
 	public final fun getFlower--ExOp-M ()Ljava/lang/String;
 	public final fun getFlower2--ExOp-M ()Ljava/lang/String;
 	public final fun getFocus--ExOp-M ()Ljava/lang/String;
-	public final fun getFoldHorizontal--ExOp-M ()Ljava/lang/String;
-	public final fun getFoldVertical--ExOp-M ()Ljava/lang/String;
 	public final fun getFolder--ExOp-M ()Ljava/lang/String;
 	public final fun getFolderArchive--ExOp-M ()Ljava/lang/String;
 	public final fun getFolderBookmark--ExOp-M ()Ljava/lang/String;
@@ -2982,7 +2959,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getHaze--ExOp-M ()Ljava/lang/String;
 	public final fun getHd--ExOp-M ()Ljava/lang/String;
 	public final fun getHdmiPort--ExOp-M ()Ljava/lang/String;
-	public final fun getHeading--ExOp-M ()Ljava/lang/String;
 	public final fun getHeading1--ExOp-M ()Ljava/lang/String;
 	public final fun getHeading2--ExOp-M ()Ljava/lang/String;
 	public final fun getHeading3--ExOp-M ()Ljava/lang/String;
@@ -3200,7 +3176,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getMailQuestionMark--ExOp-M ()Ljava/lang/String;
 	public final fun getMailSearch--ExOp-M ()Ljava/lang/String;
 	public final fun getMailSend--ExOp-M ()Ljava/lang/String;
-	public final fun getMailWarning--ExOp-M ()Ljava/lang/String;
 	public final fun getMailX--ExOp-M ()Ljava/lang/String;
 	public final fun getMailbox--ExOp-M ()Ljava/lang/String;
 	public final fun getMails--ExOp-M ()Ljava/lang/String;
@@ -3253,7 +3228,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getMessageCircleQuestionMark--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageCircleReply--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageCircleText--ExOp-M ()Ljava/lang/String;
-	public final fun getMessageCircleWarning--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageCircleX--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageSquare--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageSquareCheck--ExOp-M ()Ljava/lang/String;
@@ -3271,7 +3245,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getMessageSquareReply--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageSquareShare--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageSquareText--ExOp-M ()Ljava/lang/String;
-	public final fun getMessageSquareWarning--ExOp-M ()Ljava/lang/String;
 	public final fun getMessageSquareX--ExOp-M ()Ljava/lang/String;
 	public final fun getMessagesCircle--ExOp-M ()Ljava/lang/String;
 	public final fun getMessagesSquare--ExOp-M ()Ljava/lang/String;
@@ -3344,10 +3317,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getMoveUpLeft--ExOp-M ()Ljava/lang/String;
 	public final fun getMoveUpRight--ExOp-M ()Ljava/lang/String;
 	public final fun getMoveVertical--ExOp-M ()Ljava/lang/String;
-	public final fun getMusic--ExOp-M ()Ljava/lang/String;
-	public final fun getMusic2--ExOp-M ()Ljava/lang/String;
-	public final fun getMusic3--ExOp-M ()Ljava/lang/String;
-	public final fun getMusic4--ExOp-M ()Ljava/lang/String;
 	public final fun getNavigation--ExOp-M ()Ljava/lang/String;
 	public final fun getNavigation2--ExOp-M ()Ljava/lang/String;
 	public final fun getNavigation2Off--ExOp-M ()Ljava/lang/String;
@@ -3369,7 +3338,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getNut--ExOp-M ()Ljava/lang/String;
 	public final fun getNutOff--ExOp-M ()Ljava/lang/String;
 	public final fun getOctagon--ExOp-M ()Ljava/lang/String;
-	public final fun getOctagonAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getOctagonExclamationPoint--ExOp-M ()Ljava/lang/String;
 	public final fun getOctagonMinus--ExOp-M ()Ljava/lang/String;
 	public final fun getOctagonPause--ExOp-M ()Ljava/lang/String;
@@ -3619,7 +3587,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getScroll--ExOp-M ()Ljava/lang/String;
 	public final fun getScrollText--ExOp-M ()Ljava/lang/String;
 	public final fun getSearch--ExOp-M ()Ljava/lang/String;
-	public final fun getSearchAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getSearchCheck--ExOp-M ()Ljava/lang/String;
 	public final fun getSearchCode--ExOp-M ()Ljava/lang/String;
 	public final fun getSearchExclamationPoint--ExOp-M ()Ljava/lang/String;
@@ -3646,7 +3613,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getShell--ExOp-M ()Ljava/lang/String;
 	public final fun getShelvingUnit--ExOp-M ()Ljava/lang/String;
 	public final fun getShield--ExOp-M ()Ljava/lang/String;
-	public final fun getShieldAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getShieldBan--ExOp-M ()Ljava/lang/String;
 	public final fun getShieldCheck--ExOp-M ()Ljava/lang/String;
 	public final fun getShieldCog--ExOp-M ()Ljava/lang/String;
@@ -3740,10 +3706,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getSquareArrowLeft--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareArrowLeftEnter--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareArrowLeftExit--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareArrowOutDownLeft--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareArrowOutDownRight--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareArrowOutUpLeft--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareArrowOutUpRight--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareArrowRight--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareArrowRightEnter--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareArrowRightExit--ExOp-M ()Ljava/lang/String;
@@ -3763,8 +3725,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getSquareAxisVertical--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareBookmark--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareBottomDashedScissors--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareCenterlineDashedHorizontal--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareCenterlineDashedVertical--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareChartGantt--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareCheck--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareCheckBig--ExOp-M ()Ljava/lang/String;
@@ -3824,7 +3784,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getSquareLetterY--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareLetterZ--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareLibrary--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareM--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareMenu--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareMinus--ExOp-M ()Ljava/lang/String;
 	public final fun getSquareMousePointer--ExOp-M ()Ljava/lang/String;
@@ -3836,8 +3795,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getSquarePaddingRight--ExOp-M ()Ljava/lang/String;
 	public final fun getSquarePaddingTop--ExOp-M ()Ljava/lang/String;
 	public final fun getSquarePaddingVertical--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareParking--ExOp-M ()Ljava/lang/String;
-	public final fun getSquareParkingOff--ExOp-M ()Ljava/lang/String;
 	public final fun getSquarePause--ExOp-M ()Ljava/lang/String;
 	public final fun getSquarePen--ExOp-M ()Ljava/lang/String;
 	public final fun getSquarePercent--ExOp-M ()Ljava/lang/String;
@@ -4020,7 +3977,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getTramFront--ExOp-M ()Ljava/lang/String;
 	public final fun getTransgender--ExOp-M ()Ljava/lang/String;
 	public final fun getTrash--ExOp-M ()Ljava/lang/String;
-	public final fun getTrash2--ExOp-M ()Ljava/lang/String;
 	public final fun getTrashLeaf--ExOp-M ()Ljava/lang/String;
 	public final fun getTrashOff--ExOp-M ()Ljava/lang/String;
 	public final fun getTreeDeciduous--ExOp-M ()Ljava/lang/String;
@@ -4031,12 +3987,9 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getTrendingUp--ExOp-M ()Ljava/lang/String;
 	public final fun getTrendingUpDown--ExOp-M ()Ljava/lang/String;
 	public final fun getTriangle--ExOp-M ()Ljava/lang/String;
-	public final fun getTriangleAlert--ExOp-M ()Ljava/lang/String;
 	public final fun getTriangleDashed--ExOp-M ()Ljava/lang/String;
 	public final fun getTriangleExclamationPoint--ExOp-M ()Ljava/lang/String;
 	public final fun getTriangleRight--ExOp-M ()Ljava/lang/String;
-	public final fun getTrianglesCenterlineDashedHorizontal--ExOp-M ()Ljava/lang/String;
-	public final fun getTrianglesCenterlineDashedVertical--ExOp-M ()Ljava/lang/String;
 	public final fun getTrophy--ExOp-M ()Ljava/lang/String;
 	public final fun getTruck--ExOp-M ()Ljava/lang/String;
 	public final fun getTruckElectric--ExOp-M ()Ljava/lang/String;
@@ -4055,8 +4008,6 @@ public final class com/santi020k/lumen/LumenIconName$Companion {
 	public final fun getUndo--ExOp-M ()Ljava/lang/String;
 	public final fun getUndo2--ExOp-M ()Ljava/lang/String;
 	public final fun getUndoDot--ExOp-M ()Ljava/lang/String;
-	public final fun getUnfoldHorizontal--ExOp-M ()Ljava/lang/String;
-	public final fun getUnfoldVertical--ExOp-M ()Ljava/lang/String;
 	public final fun getUngroup--ExOp-M ()Ljava/lang/String;
 	public final fun getUniversity--ExOp-M ()Ljava/lang/String;
 	public final fun getUnlink--ExOp-M ()Ljava/lang/String;

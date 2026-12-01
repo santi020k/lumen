@@ -153,11 +153,8 @@ export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,
-  type LumenDateLocale,
-  lumenDateLocales,
   parseLumenDate,
-  resolveLumenDateLabels,
-  resolveLumenDateLocale
+  resolveLumenDateLabels
 } from './dates.js'
 export { type LumenDeviceFrameColor, type LumenDeviceFrameDevice, type LumenDeviceFrameOrientation, lumenDeviceFrameSizes, type LumenDeviceFrameTone, observeLumenDeviceFrame, resolveLumenDeviceFrame, resolveLumenDeviceFrameColor } from './device-frame.js'
 export { getLumenDirectionalKey } from './direction.js'
@@ -174,7 +171,6 @@ export * from './extended-charts.js'
 export {
   createFigmaVariableName,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables,
   hslTokenToFigmaColor,
   hslTokenToHexColor,
   type LumenDesignToken,
@@ -492,12 +488,10 @@ export { importLumenThemePackFigma, type LumenThemePackFigmaImportOptions } from
 export { exportLumenThemePackNative, type LumenThemePackNativeExport, type LumenThemePackNativeTarget } from './theme-pack-native.js'
 export {
   composeClassName,
-  lumenChart,
-  lumenColors,
+  lumenChartCssColorTokens,
   type LumenColorScheme,
   lumenColorTokens,
   lumenCssColorTokens,
-  lumenDarkColors,
   lumenDarkTheme,
   lumenDurations,
   lumenEasings,

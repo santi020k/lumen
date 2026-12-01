@@ -352,9 +352,10 @@ for application events such as destination changes or completing a refresh.
 The package intentionally uses native numeric dimensions and hexadecimal colors instead of CSS
 values. Components use native accessibility roles, states, touch targets, and refs without depending
 on the DOM or the Lumen web runtime. `LumenIcon` and `LumenIconButton` accept every canonical Lucide
-name, such as `search`, `settings`, and `circle-alert`, plus namespaced Font Awesome Free brands such
-as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose, and web
-adapters. The exported `lumenIconNames` array contains the complete 2,433-entry native catalog.
+name, such as `search`, `settings`, and `circle-exclamation-point`, plus namespaced Font Awesome Free
+brands such as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose,
+and web adapters. The exported `lumenIconNames` array contains the complete 2,723-entry native
+catalog. Former Lucide names such as `trash-2` and `triangle-alert` were removed in 6.0.
 Applications can still pass any graphic component with `color`, `size`, and `strokeWidth` props
 through `icon`; Lucide React Native components work directly. Standalone icons are decorative unless
 given a label, while every `LumenIconButton` requires an accessible label. See

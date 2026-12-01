@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { exportThemeFigmaVariables } from './figma.js'
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import { createThemeFromHue, createThemePreset } from './theme.js'
 import { createLumenThemePack, exportLumenThemePackCss, exportLumenThemePackFigma, parseLumenThemePack, serializeLumenThemePack, themePackDimensionToPixels } from './theme-pack.js'
 import { exportLumenThemePackNative } from './theme-pack-native.js'
@@ -85,7 +85,7 @@ describe('portable theme packs', () => {
     expect(collection.modes[0]?.variables.find(variable => variable.name === 'appearance/ui/space/lg')).toMatchObject({ type: 'FLOAT', value: 30 })
     expect(collection.modes[0]?.variables.find(variable => variable.name === 'appearance/ui/font')?.type).toBe('STRING')
     expect(collection.modes[0]?.variables.find(variable => variable.name === 'color/brand')?.type).toBe('COLOR')
-    expect(new Set(exportThemeFigmaVariables(pack.modes.light).modes[0]?.variables.map(variable => variable.type))).toEqual(new Set(['COLOR']))
+    expect(new Set(createFigmaColorCollection(pack.modes.light).modes[0]?.variables.map(variable => variable.type))).toEqual(new Set(['COLOR']))
   })
 
   test('never approximates unresolved or out-of-range dimensions', () => {

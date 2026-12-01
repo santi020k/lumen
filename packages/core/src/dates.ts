@@ -30,8 +30,6 @@ export const isLumenDateRangeValid = (range: unknown, min?: string, max?: string
     !(min && range.start < min) && !(max && range.end > max)
 }
 
-export const resolveLumenDateLocale = resolveLumenLocale
-
 export interface LumenDateLabels {
   previousMonth: string
   nextMonth: string
@@ -39,10 +37,7 @@ export interface LumenDateLabels {
   invalidRange: string
 }
 
-export const lumenDateLocales = lumenLocales
-export type LumenDateLocale = typeof lumenDateLocales[number]
-
-const dateLabels: Record<LumenDateLocale, Readonly<LumenDateLabels>> = {
+const dateLabels: Record<LumenLocale, Readonly<LumenDateLabels>> = {
   en: { previousMonth: 'Previous month', nextMonth: 'Next month', chooseDate: 'Choose date', invalidRange: 'Select a valid date range.' },
   es: { previousMonth: 'Mes anterior', nextMonth: 'Mes siguiente', chooseDate: 'Elegir fecha', invalidRange: 'Selecciona un intervalo de fechas válido.' },
   fr: { previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', chooseDate: 'Choisir une date', invalidRange: 'Sélectionnez une plage de dates valide.' },
@@ -54,8 +49,8 @@ const dateLabels: Record<LumenDateLocale, Readonly<LumenDateLabels>> = {
 export const resolveLumenDateLabels = (
   locale?: string, overrides: Partial<LumenDateLabels> = {}
 ): LumenDateLabels => {
-  const language = new Intl.Locale(resolveLumenDateLocale(locale)).language
-  const matched = lumenDateLocales.find(candidate => candidate === language) ?? 'en'
+  const language = new Intl.Locale(resolveLumenLocale(locale)).language
+  const matched = lumenLocales.find(candidate => candidate === language) ?? 'en'
   const labels = { ...dateLabels[matched] }
 
   for (const key of ['previousMonth', 'nextMonth', 'chooseDate', 'invalidRange'] as const) {
