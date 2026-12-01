@@ -6638,7 +6638,8 @@ lumen-skeleton.ui-skeleton,
     flex-direction: column;
   }
 
-.ui-dialog:has(> [data-slot="dialog-body"]) > * + * {
+.ui-dialog > [data-slot="dialog-body"],
+  .ui-dialog > [data-slot="dialog-body"] ~ * {
     margin-block-start: 0;
   }
 

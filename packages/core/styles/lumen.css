@@ -5324,8 +5324,11 @@
     flex-direction: column;
   }
 
+  /* Without :has() here: a :has() subject on every child restyled the whole page on each DOM
+     insertion. The header leads, so the body and what follows it are the stacked children. */
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
-  .ui-dialog:has(> [data-slot="dialog-body"]) > * + * {
+  .ui-dialog > [data-slot="dialog-body"],
+  .ui-dialog > [data-slot="dialog-body"] ~ * {
     margin-block-start: 0;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
