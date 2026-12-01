@@ -34,7 +34,8 @@ pub fn use_id_or(id: Option<&str>) -> String {
 /// uncontrolled props of `@santi020k/lumen-react` components.
 ///
 /// It is `Copy`, so event handlers can capture it. [`Controllable::set`] updates the internal value
-/// only while uncontrolled and always calls the change handler.
+/// only while uncontrolled and calls the change handler when the value changes;
+/// [`Controllable::select`] always calls it, for picks that confirm the current value.
 pub struct Controllable<T: 'static> {
     internal: Signal<T>,
     controlled: Memo<Option<T>>,
@@ -81,7 +82,14 @@ impl<T: Clone + PartialEq + 'static> Controllable<T> {
             return;
         }
 
-        if !self.is_controlled() {
+        self.select(next);
+    }
+
+    /// Like [`Controllable::set`], but always calls the change handler, even when `next` equals
+    /// the current value. Use it when picking the current value is a meaningful confirmation,
+    /// such as choosing the already selected day in a date picker.
+    pub fn select(&self, next: T) {
+        if !self.is_controlled() && *self.internal.peek() != next {
             let mut internal = self.internal;
             internal.set(next.clone());
         }
