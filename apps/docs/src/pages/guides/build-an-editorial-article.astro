@@ -182,8 +182,8 @@ const chapters = [{ id: 'design', label: 'Design the reading path' }]
   .article-guide__share { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-block-start: 2rem; }
   .article-guide__share :global(button) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
   table { min-inline-size: 34rem; }
-  caption { text-align: start; padding-block: 1rem; font-weight: 600; }
-  th, td { padding: 0.85rem; text-align: start; border-block-end: 1px solid hsl(var(--line)); }
+  /* Table owns cell padding and dividers; only the caption needs inset to sit inside the frame. */
+  caption { text-align: start; padding: 1rem 1rem 0.75rem; font-weight: 600; }
   :global(.article-guide .article-reading) { --article-reading-sticky-offset: 7rem; }
   :global(.article-guide .chapter-rail), :global(.article-guide .chapter-disclosure) { overflow-wrap: anywhere; }
   @media print { .article-guide { max-inline-size: none; } .article-guide__share { display: none; } table { min-inline-size: 0; } }

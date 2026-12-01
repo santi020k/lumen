@@ -16,13 +16,11 @@ import {
 } from '../data/site-navigation'
 import { defaultThemeFamily, siteThemeFamilies } from '../data/site-themes'
 
-import DocsContextNavigation from './DocsContextNavigation.astro'
 import GitHubIcon from './GitHubIcon.astro'
 import GlobalDocsSearch from './GlobalDocsSearch.astro'
 import LumenLogo from './LumenLogo.astro'
 
 const currentPath = Astro.url.pathname
-const hasDocsContext = currentPath.startsWith('/docs') || currentPath === '/changelog'
 const activeIndex = getActiveSiteNavigationIndex(currentPath)
 const componentCount = documentedComponentCount
 ---
@@ -86,7 +84,6 @@ const componentCount = documentedComponentCount
       </div>
     </div>
   </header>
-  {hasDocsContext && <DocsContextNavigation currentPath={currentPath} />}
 </div>
 
 <script>

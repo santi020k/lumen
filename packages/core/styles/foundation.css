@@ -18,13 +18,13 @@ color-scheme: light;
 --brand-soft: 179 28% 88%;
 --on-brand: 0 0% 100%;
 --accent: 160 48% 26%;
---success: 142 76% 36%;
---warning: 38 92% 50%;
---danger: 0 84% 60%;
---on-danger: 0 0% 0%;
+--success: 154 62% 27%;
+--warning: 33 88% 36%;
+--danger: 3 70% 44%;
+--on-danger: 0 0% 100%;
 --chart-axis: var(--ink-muted);
 --chart-diverging-mid: 40 13% 85%;
---chart-diverging-negative: 0 84% 60%;
+--chart-diverging-negative: 3 70% 44%;
 --chart-diverging-positive: 193 79% 26%;
 --chart-grid: var(--line);
 --chart-reference: var(--ink-soft);
@@ -34,12 +34,12 @@ color-scheme: light;
 --chart-sequential-mid: 191 43% 54%;
 --chart-series-1: 193 79% 26%;
 --chart-series-2: 160 48% 26%;
---chart-series-3: 280 72% 56%;
---chart-series-4: 25 95% 53%;
---chart-series-5: 340 82% 55%;
---chart-series-6: 190 82% 42%;
---chart-series-7: 52 92% 45%;
---chart-series-8: 215 16% 47%;
+--chart-series-3: 278 45% 48%;
+--chart-series-4: 24 78% 46%;
+--chart-series-5: 338 58% 46%;
+--chart-series-6: 196 62% 38%;
+--chart-series-7: 44 80% 38%;
+--chart-series-8: 215 14% 46%;
 --chart-tooltip-background: var(--ink);
 --chart-tooltip-foreground: var(--surface);
 --ui-on-danger: var(--on-danger);
@@ -89,13 +89,13 @@ color-scheme: dark;
 --brand-soft: 185 30% 17%;
 --on-brand: 0 0% 100%;
 --accent: 153 44% 68%;
---success: 142 69% 45%;
---warning: 38 92% 55%;
---danger: 0 84% 65%;
+--success: 152 48% 56%;
+--warning: 38 85% 60%;
+--danger: 4 82% 68%;
 --on-danger: 190 14% 8%;
 --chart-axis: var(--ink-muted);
 --chart-diverging-mid: 182 8% 22%;
---chart-diverging-negative: 0 84% 65%;
+--chart-diverging-negative: 4 82% 68%;
 --chart-diverging-positive: 185 56% 72%;
 --chart-grid: var(--line);
 --chart-reference: var(--ink-soft);
@@ -105,12 +105,12 @@ color-scheme: dark;
 --chart-sequential-mid: 187 38% 43%;
 --chart-series-1: 185 56% 72%;
 --chart-series-2: 153 44% 68%;
---chart-series-3: 285 82% 72%;
---chart-series-4: 31 96% 62%;
---chart-series-5: 342 88% 68%;
---chart-series-6: 188 86% 54%;
---chart-series-7: 52 94% 58%;
---chart-series-8: 215 18% 68%;
+--chart-series-3: 280 60% 74%;
+--chart-series-4: 28 85% 64%;
+--chart-series-5: 340 70% 72%;
+--chart-series-6: 190 65% 58%;
+--chart-series-7: 48 80% 62%;
+--chart-series-8: 215 16% 68%;
 --chart-tooltip-background: var(--ink);
 --chart-tooltip-foreground: var(--canvas);
 --ui-on-danger: var(--canvas);
@@ -427,13 +427,13 @@ color-scheme: dark;
 
 @layer lumen.components {
 [dir="rtl"] {
-  --_ui-select-chevron: 0.72rem 50%, 1rem 50%;
+  --_ui-select-chevron: 0.75rem 50%, 1.05rem 50%;
 }
 }
 
 @layer lumen.components {
 [dir="ltr"] {
-  --_ui-select-chevron: calc(100% - 1rem) 50%, calc(100% - 0.72rem) 50%;
+  --_ui-select-chevron: calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%;
 }
 }
 
@@ -518,10 +518,10 @@ a {
 --_ld-c10: 179 28% 88%;
 --_ld-c11: 0 0% 100%;
 --_ld-c12: 160 48% 26%;
---_ld-c13: 142 76% 36%;
---_ld-c14: 38 92% 50%;
---_ld-c15: 0 84% 60%;
---_ld-c16: 0 0% 0%;
+--_ld-c13: 154 62% 27%;
+--_ld-c14: 33 88% 36%;
+--_ld-c15: 3 70% 44%;
+--_ld-c16: 0 0% 100%;
 --_ld-ui-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
 --_ld-ui-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
 --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
@@ -583,9 +583,9 @@ color-scheme: var(--_ld-scheme);
 --_ld-c10: 185 30% 17%;
 --_ld-c11: 0 0% 100%;
 --_ld-c12: 153 44% 68%;
---_ld-c13: 142 69% 45%;
---_ld-c14: 38 92% 55%;
---_ld-c15: 0 84% 65%;
+--_ld-c13: 152 48% 56%;
+--_ld-c14: 38 85% 60%;
+--_ld-c15: 4 82% 68%;
 --_ld-c16: 190 14% 8%;
 --_ld-ui-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.24);
 --_ld-ui-shadow-md: 0 4px 14px -3px hsl(0 0% 0% / 0.36);

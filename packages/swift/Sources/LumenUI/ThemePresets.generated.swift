@@ -41,10 +41,10 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        success: Color(red: 0.086275, green: 0.635294, blue: 0.286275),
-        warning: Color(red: 0.960784, green: 0.623529, blue: 0.039216),
-        danger: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
-        onDanger: Color(red: 0.000000, green: 0.000000, blue: 0.000000)
+        success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
+        warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
+        danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
+        onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
     )
 
     public static let defaultDark = LumenColorPalette(
@@ -61,9 +61,9 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        success: Color(red: 0.141176, green: 0.760784, blue: 0.368627),
-        warning: Color(red: 0.964706, green: 0.658824, blue: 0.137255),
-        danger: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
+        success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
+        warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
+        danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
         onDanger: Color(red: 0.070588, green: 0.086275, blue: 0.090196)
     )
 
@@ -81,10 +81,10 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.921569, green: 0.921569, blue: 0.921569),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
-        success: Color(red: 0.086275, green: 0.635294, blue: 0.286275),
-        warning: Color(red: 0.960784, green: 0.623529, blue: 0.039216),
-        danger: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
-        onDanger: Color(red: 0.000000, green: 0.000000, blue: 0.000000)
+        success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
+        warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
+        danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
+        onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
     )
 
     public static let studioDark = LumenColorPalette(
@@ -101,9 +101,9 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.141176, green: 0.141176, blue: 0.141176),
         onBrand: Color(red: 0.066667, green: 0.066667, blue: 0.066667),
         accent: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
-        success: Color(red: 0.141176, green: 0.760784, blue: 0.368627),
-        warning: Color(red: 0.964706, green: 0.658824, blue: 0.137255),
-        danger: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
+        success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
+        warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
+        danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
         onDanger: Color(red: 0.070588, green: 0.086275, blue: 0.090196)
     )
 
@@ -121,10 +121,10 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        success: Color(red: 0.086275, green: 0.635294, blue: 0.286275),
-        warning: Color(red: 0.960784, green: 0.623529, blue: 0.039216),
-        danger: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
-        onDanger: Color(red: 0.000000, green: 0.000000, blue: 0.000000)
+        success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
+        warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
+        danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
+        onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
     )
 
     public static let glassDark = LumenColorPalette(
@@ -141,9 +141,9 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        success: Color(red: 0.141176, green: 0.760784, blue: 0.368627),
-        warning: Color(red: 0.964706, green: 0.658824, blue: 0.137255),
-        danger: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
+        success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
+        warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
+        danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
         onDanger: Color(red: 0.070588, green: 0.086275, blue: 0.090196)
     )
 }

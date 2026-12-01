@@ -3,6 +3,7 @@ import { Button, Drawer, Icon } from '@santi020k/lumen-astro'
 
 import DocsNavigation from '../components/DocsNavigation.astro'
 import DocsPageNavigation from '../components/DocsPageNavigation.astro'
+import DocsPlatformSelect from '../components/DocsPlatformSelect.astro'
 import { getDocsPlatform, getPlatformGuide } from '../data/platforms'
 import { getDocsBreadcrumbs } from '../lib/docs-breadcrumbs'
 import type { DocsPageNavigationItem } from '../lib/docs-page-navigation'
@@ -33,10 +34,13 @@ if (activePlatform) navigationLabel = `${getPlatformGuide(activePlatform).shortL
 
 if (currentPath === '/changelog') navigationLabel = 'Changelog'
 
+// Reserve the wide-screen contents rail before hydration so automatic outlines do not shift the page.
+const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavigation) && pageNavigation.length >= 3)
+
 ---
 
 <BaseLayout skipTargetId="docs-main-content" breadcrumbs={getDocsBreadcrumbs(currentPath, title, breadcrumbs)} description={description} title={title}>
-  <div class="docs-shell">
+  <div class="docs-shell" data-page-rail={reservesPageRail ? 'reserved' : undefined}>
     <div class="docs-shell__wash" aria-hidden="true"></div>
     <aside
       class="docs-sidebar"
@@ -44,13 +48,7 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
       data-docs-sidebar
     >
       <div class="docs-sidebar__top">
-        <div class="docs-sidebar__label">
-          <span><Icon decorative name="book-open" size="sm" /></span>
-          <div>
-            <strong>Documentation</strong>
-            <small>{navigationDescription}</small>
-          </div>
-        </div>
+        <DocsPlatformSelect currentPath={currentPath} id="docs-platform-select" />
       </div>
 
       <DocsNavigation currentPath={currentPath} platform={activePlatform} />
@@ -74,6 +72,9 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
       </div>
       <slot />
     </main>
+    <aside class="docs-page-rail" aria-label="Page contents" data-docs-page-rail>
+      <DocsPageNavigation items={pageNavigation} variant="rail" />
+    </aside>
     <Drawer
       class="docs-mobile-drawer"
       id="docs-mobile-navigation"
@@ -93,16 +94,28 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
           <Icon decorative name="x" size="sm" />
         </Button>
       </div>
-      <DocsNavigation currentPath={currentPath} platform={activePlatform} />
+      <div class="docs-mobile-drawer__body">
+        <DocsPlatformSelect currentPath={currentPath} id="docs-platform-select-drawer" />
+        <DocsNavigation currentPath={currentPath} platform={activePlatform} />
+      </div>
     </Drawer>
   </div>
 </BaseLayout>
 
 <style>
   .docs-mobile-navigation-bar[data-docs-page-bar]:has(:global(.docs-page-navigation:not([hidden]))) > .docs-mobile-navigation-bar__header > span { display: none; }
+  .docs-page-rail { display: none; }
   @media (min-width: 64rem) {
-    .docs-mobile-navigation-bar[data-docs-page-bar]:has(:global(.docs-page-navigation:not([hidden]))) { display: block; margin: 0 0 1.25rem; padding: 0.25rem; border: 1px solid hsl(var(--line) / 0.7); border-radius: 0.65rem; }
+    /* The bar sticks flush under the site header and paints the 1rem above its box, so content
+       never shows through between the header and the bar. */
+    .docs-mobile-navigation-bar[data-docs-page-bar]:has(:global(.docs-page-navigation:not([hidden]))) { display: block; top: var(--docs-sticky-header-height, 6.75rem); margin: -1rem 0 1.25rem; padding: 1rem 0 0; background: hsl(var(--canvas) / 0.94); }
+    .docs-mobile-navigation-bar[data-docs-page-bar] > .docs-mobile-navigation-bar__header { padding: 0.25rem; border: 1px solid hsl(var(--line) / 0.7); border-radius: 0.65rem; background: hsl(var(--surface) / 0.86); }
     .docs-mobile-navigation-bar[data-docs-page-bar] :global(.docs-mobile-nav-trigger) { display: none; }
+  }
+  @media (min-width: 80rem) {
+    /* Wide screens list every section in a right-hand rail instead of the collapsed bar. */
+    .docs-page-rail:has(:global(.docs-page-navigation:not([hidden]))) { position: sticky; top: var(--docs-sticky-top); display: block; max-height: calc(100dvh - var(--docs-sticky-top) - 1rem); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .docs-mobile-navigation-bar[data-docs-page-bar]:has(:global(.docs-page-navigation:not([hidden]))) { display: none; }
   }
 </style>
 
@@ -149,7 +162,52 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
 
   syncDocsHeaderHeight()
 
-  document.addEventListener('astro:after-swap', syncDocsHeaderHeight)
+  // Phones: hide the site header while reading downward and restore it on any upward scroll.
+  let headerScrollController: AbortController | undefined
+
+  const syncHeaderVisibility = (): void => {
+    headerScrollController?.abort()
+
+    headerScrollController = new AbortController()
+
+    const root = document.documentElement
+    const compact = window.matchMedia('(max-width: 840px)')
+    let lastY = window.scrollY
+
+    const update = (): void => {
+      const y = window.scrollY
+      const delta = y - lastY
+
+      if (!compact.matches || y < 160 || document.querySelector('.docs-site-header :focus-within, dialog[open]')) {
+        delete root.dataset.docsHeaderHidden
+      } else if (delta > 6) {
+        root.dataset.docsHeaderHidden = 'true'
+      } else if (delta < -6) {
+        delete root.dataset.docsHeaderHidden
+      }
+
+      if (Math.abs(delta) > 6 || y < 160) lastY = y
+    }
+
+    window.addEventListener('scroll', update, { passive: true, signal: headerScrollController.signal })
+
+    compact.addEventListener('change', update, { signal: headerScrollController.signal })
+
+    document.querySelector('.docs-site-header')?.addEventListener('focusin', () => {
+      delete root.dataset.docsHeaderHidden
+    }, { signal: headerScrollController.signal })
+  }
+
+  if (document.querySelector('.docs-shell')) syncHeaderVisibility()
+
+  document.addEventListener('astro:after-swap', () => {
+    syncDocsHeaderHeight()
+
+    delete document.documentElement.dataset.docsHeaderHidden
+
+    if (document.querySelector('.docs-shell')) syncHeaderVisibility()
+    else headerScrollController?.abort()
+  })
 
   document.addEventListener('astro:before-swap', () => headerObserver?.disconnect())
 </script>

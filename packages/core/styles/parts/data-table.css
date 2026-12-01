@@ -152,7 +152,19 @@
 }
 
 @layer lumen.components {
+.ui-data-table tbody th {
+  border-bottom-color: hsl(var(--line) / 0.72);
+}
+}
+
+@layer lumen.components {
 .ui-data-table tr:last-child td {
+  border-bottom: 0;
+}
+}
+
+@layer lumen.components {
+.ui-data-table tbody:last-child > tr:last-child > th {
   border-bottom: 0;
 }
 }

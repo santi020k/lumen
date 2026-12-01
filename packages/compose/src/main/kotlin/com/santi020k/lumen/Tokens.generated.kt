@@ -42,10 +42,10 @@ object LumenColors {
         brandSoft = Color(0xFFD8E9E9),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF22624D),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
+        success = Color(0xFF1A704B),
+        warning = Color(0xFFAD640B),
+        danger = Color(0xFFBF2A22),
+        onDanger = Color(0xFFFFFFFF)
     )
 
     val Dark = LumenColorPalette(
@@ -62,9 +62,9 @@ object LumenColors {
         brandSoft = Color(0xFF1E3638),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF89D1B1),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
+        success = Color(0xFF59C592),
+        warning = Color(0xFFF0B042),
+        danger = Color(0xFFF0736A),
         onDanger = Color(0xFF121617)
     )
 }
@@ -104,17 +104,17 @@ object LumenChartColors {
         sequentialLow = Color(0xFFD8E9E9),
         sequentialMid = Color(0xFF57AABC),
         sequentialHigh = Color(0xFF0E4453),
-        divergingNegative = Color(0xFFEF4343),
+        divergingNegative = Color(0xFFBF2A22),
         divergingMid = Color(0xFFDEDAD4),
         divergingPositive = Color(0xFF0E6077),
         series1 = Color(0xFF0E6077),
         series2 = Color(0xFF22624D),
-        series3 = Color(0xFFA43FDF),
-        series4 = Color(0xFFFA6A14),
-        series5 = Color(0xFFE73270),
-        series6 = Color(0xFF13A3C3),
-        series7 = Color(0xFFDCBD09),
-        series8 = Color(0xFF657187)
+        series3 = Color(0xFF8943B1),
+        series4 = Color(0xFFD1631A),
+        series5 = Color(0xFFB93163),
+        series6 = Color(0xFF257D9D),
+        series7 = Color(0xFFAE8513),
+        series8 = Color(0xFF657386)
     )
 
     val Dark = LumenChartColorPalette(
@@ -127,17 +127,17 @@ object LumenChartColors {
         sequentialLow = Color(0xFF1E3638),
         sequentialMid = Color(0xFF448E97),
         sequentialHigh = Color(0xFFB6EAEC),
-        divergingNegative = Color(0xFFF15B5B),
+        divergingNegative = Color(0xFFF0736A),
         divergingMid = Color(0xFF343C3D),
         divergingPositive = Color(0xFF90D9E0),
         series1 = Color(0xFF90D9E0),
         series2 = Color(0xFF89D1B1),
-        series3 = Color(0xFFCE81ED),
-        series4 = Color(0xFFFD9A3F),
-        series5 = Color(0xFFF26A94),
-        series6 = Color(0xFF2DC9E7),
-        series7 = Color(0xFFF7D832),
-        series8 = Color(0xFFA2AABD)
+        series3 = Color(0xFFCA95E4),
+        series4 = Color(0xFFF19E55),
+        series5 = Color(0xFFEA86A7),
+        series6 = Color(0xFF4EC2DA),
+        series7 = Color(0xFFECCD51),
+        series8 = Color(0xFFA0ABBA)
     )
 }
 

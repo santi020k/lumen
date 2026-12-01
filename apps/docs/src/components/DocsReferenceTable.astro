@@ -37,12 +37,7 @@ const { columns, labelledBy, rows } = Astro.props
 </Table>
 
 <style>
-  .docs-reference-table {
-    border: 1px solid hsl(var(--line));
-    border-radius: 0.75rem;
-    background: hsl(var(--surface));
-  }
-
+  /* The Table scroll wrapper owns the frame; a second border here doubled the edge. */
   .docs-reference-table:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 3px;
@@ -62,14 +57,19 @@ const { columns, labelledBy, rows } = Astro.props
     background: hsl(var(--surface-muted));
   }
 
+  /*
+   * break-word wraps long tokens only when they overflow, without shrinking a column's
+   * minimum width, so short values such as "default" are never split mid-word.
+   */
   th,
   td {
     padding: 0.85rem 1rem;
     vertical-align: top;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   thead th {
+    white-space: nowrap;
     color: hsl(var(--ink-soft));
     font-size: 0.7rem;
     font-weight: 800;

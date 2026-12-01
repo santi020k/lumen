@@ -53,6 +53,18 @@ const footerGroups = [
 ] as const
 
 const currentYear = new Date().getFullYear()
+const currentPath = Astro.url.pathname
+
+const getPrimaryAction = (path: string): { href: string, label: string } => {
+  // Point readers who are already in the docs at the next useful place instead of back to /docs.
+  if (path.startsWith('/docs/components')) return { href: '/guides', label: 'Explore guides' }
+
+  if (path.startsWith('/docs') || path === '/changelog') return { href: '/docs/components', label: 'Browse components' }
+
+  return { href: '/docs', label: 'Read the docs' }
+}
+
+const primaryAction = getPrimaryAction(currentPath)
 ---
 
 <footer class="docs-site-footer">
@@ -71,8 +83,8 @@ const currentYear = new Date().getFullYear()
         <p>Accessible primitives, thoughtful defaults, and room to make it yours.</p>
       </div>
         <div class="docs-site-footer__actions">
-          <ButtonLink href="/docs" showArrow variant="primary">
-            Read the docs
+          <ButtonLink href={primaryAction.href} showArrow variant="primary">
+            {primaryAction.label}
           </ButtonLink>
           <ButtonLink
             href="https://github.com/santi020k/lumen"

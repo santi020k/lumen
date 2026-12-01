@@ -605,6 +605,7 @@
 .template-header h1 {
   margin: 0.8rem 0 0.4rem;
   font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.045em;
 }
@@ -700,7 +701,18 @@
 
 .template-section {
   display: grid;
+  align-content: start;
   gap: 1.1rem;
+}
+
+/* Anchor summary content to the bottom when a section shares a taller row. */
+.template-section:has(> .template-utilization) {
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+}
+
+.template-section > .template-utilization {
+  align-self: end;
 }
 
 .template-section__header {
@@ -713,9 +725,11 @@
 .template-section__header h2 {
   margin: 0 0 0.25rem;
   font-size: 1.05rem;
+  font-weight: 650;
 }
 
 .template-table {
+  width: auto;
   margin-inline: -1.25rem;
   border: 0;
   border-top: 1px solid hsl(var(--line));
@@ -743,6 +757,14 @@
   white-space: nowrap;
 }
 
+.template-table :is(th, td):first-child {
+  padding-inline-start: 1.25rem;
+}
+
+.template-table :is(th, td):last-child {
+  padding-inline-end: 1.25rem;
+}
+
 .template-table thead th {
   color: hsl(var(--ink-muted));
   font-size: 0.7rem;
@@ -765,6 +787,29 @@
   display: flex;
   gap: 0.55rem;
   align-items: center;
+}
+
+@media (max-width: 48rem) {
+  .template-table.ui-table-wrap--records tbody tr {
+    position: relative;
+  }
+
+  .template-table.ui-table-wrap--records tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .template-table.ui-table-wrap--records tbody th {
+    display: block;
+    padding-inline-end: 2.75rem;
+    text-align: start;
+  }
+
+  .template-table.ui-table-wrap--records .template-table__actions {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
 }
 
 .template-table__owner .ui-avatar {
@@ -795,7 +840,6 @@
   list-style: none;
 }
 
-.template-checklist li,
 .template-signal-list li {
   display: flex;
   gap: 0.7rem;
@@ -806,7 +850,35 @@
   color: hsl(var(--ink-soft));
 }
 
-.template-checklist .ui-icon,
+/* Checklist items are status rows, not controls, so they use dividers instead of filled pills. */
+.template-checklist {
+  gap: 0;
+}
+
+.template-checklist li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: start;
+  padding-block: 0.75rem;
+  border-top: 1px solid hsl(var(--line));
+  color: hsl(var(--ink));
+  line-height: 1.45;
+}
+
+.template-checklist li:last-child {
+  padding-block-end: 0;
+}
+
+.template-checklist .ui-icon {
+  flex: 0 0 auto;
+  margin-block-start: 0.1rem;
+  color: hsl(var(--success));
+}
+
+.template-checklist li[data-tone="warning"] .ui-icon {
+  color: hsl(var(--warning));
+}
+
 .template-signal-list .ui-icon {
   flex: 0 0 auto;
   color: hsl(var(--brand));

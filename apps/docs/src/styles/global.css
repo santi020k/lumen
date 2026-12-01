@@ -48,6 +48,14 @@
   --glow: var(--brand);
 }
 
+:root[data-theme="dark"],
+:root[data-theme="lumen-dark"],
+:root[data-theme="santi020k-dark"] {
+  /* Lift the mark off the dark canvas so the tile keeps its shape in the header. */
+  --lumen-logo-mark: 217 30% 20%;
+  --lumen-logo-edge: 210 40% 98% / 0.18;
+}
+
 :root[data-lumen-preset] {
   --app-font-sans: var(--ui-font);
   --app-font-display: var(--ui-font);
@@ -86,6 +94,10 @@ body {
   gap: 0.625rem;
   min-width: 0;
   color: hsl(var(--ink));
+}
+
+.lumen-logo__edge {
+  stroke: hsl(var(--lumen-logo-edge, 0 0% 0% / 0));
 }
 
 .lumen-logo > svg:first-child {
@@ -233,8 +245,7 @@ body {
   color: hsl(var(--ink));
 }
 
-.docs-nav-link:focus-visible,
-.docs-context-navigation__link:focus-visible {
+.docs-nav-link:focus-visible {
   outline: 2px solid hsl(var(--brand));
   outline-offset: 2px;
 }
@@ -308,153 +319,6 @@ body {
   box-shadow: none;
 }
 
-.docs-context-navigation {
-  margin-inline: -1rem;
-  border-top: 1px solid hsl(var(--line) / 0.58);
-  background: hsl(var(--surface) / 0.54);
-}
-
-.docs-context-navigation__shell {
-  --ui-context-navigation-gap: 0.75rem;
-
-  display: flex;
-  width: 100%;
-  max-width: 78rem;
-  min-height: 3.25rem;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 auto;
-  padding-inline: 0.75rem;
-}
-
-.docs-context-navigation__platform {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.docs-context-navigation__platform > .ui-icon {
-  color: hsl(var(--brand));
-}
-
-.docs-context-navigation__platform > div {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.docs-context-navigation__platform label {
-  color: hsl(var(--ink-muted));
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.docs-context-navigation__platform .ui-select-field {
-  width: 11.5rem;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.docs-context-navigation__platform .ui-select__control {
-  min-width: 0;
-}
-
-.docs-context-navigation__platform .ui-select {
-  width: 100%;
-  min-height: 2.75rem;
-  border-color: hsl(var(--line) / 0.8);
-  border-radius: 0.65rem;
-  background-color: hsl(var(--surface));
-  box-shadow: none;
-  color: hsl(var(--ink));
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.docs-context-navigation__platform .ui-select:hover,
-.docs-context-navigation__platform .ui-select__trigger[aria-expanded="true"] {
-  border-color: hsl(var(--brand) / 0.45);
-  background-color: hsl(var(--surface-muted));
-}
-
-.docs-context-navigation__platform .ui-select:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.docs-context-navigation__platform .ui-select__list {
-  width: max(100%, 14rem);
-  max-width: calc(100vw - 1.5rem);
-  max-height: min(22rem, calc(100dvh - 12rem));
-  padding: 0.375rem;
-  border-radius: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.docs-context-navigation__platform .ui-select__list [role="option"] {
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.45rem;
-}
-
-.docs-context-navigation__links.ui-navigation-menu {
-  --docs-nav-fade-start: 0px;
-  --docs-nav-fade-end: 0px;
-
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  gap: 0.2rem;
-  overflow-x: auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 0.35rem 0.75rem;
-  scroll-padding-inline: 0.75rem;
-  scroll-snap-type: x proximity;
-  mask-image: linear-gradient(to right, transparent, black var(--docs-nav-fade-start), black calc(100% - var(--docs-nav-fade-end)), transparent);
-  scrollbar-width: none;
-}
-
-.docs-context-navigation__links[data-overflow-start="true"] {
-  --docs-nav-fade-start: 0.75rem;
-}
-
-.docs-context-navigation__links[data-overflow-end="true"] {
-  --docs-nav-fade-end: 0.75rem;
-}
-
-.docs-context-navigation__links::-webkit-scrollbar {
-  display: none;
-}
-
-.docs-context-navigation__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  border-radius: 0.45rem;
-  color: hsl(var(--ink-soft));
-  font-size: 0.76rem;
-  font-weight: 650;
-  padding: 0.45rem 0.7rem;
-  white-space: nowrap;
-}
-
-.docs-context-navigation__link:hover,
-.docs-context-navigation__link:is([aria-current="page"], [aria-current="location"]) {
-  background: hsl(var(--brand-soft) / 0.72);
-  color: hsl(var(--brand));
-}
-
 .docs-header-github {
   display: inline-flex;
   flex: 0 0 auto;
@@ -473,46 +337,60 @@ body {
   color: hsl(var(--ink));
 }
 
-@media (max-width: 940px) {
+/* Between the wide layout and the wrapped mobile header, let the primary navigation take the
+   remaining space so it never slides under the actions. */
+@media (max-width: 1200px) {
   .docs-header-shell {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .docs-header-count {
-    display: none;
+  .docs-nav-track {
+    justify-self: center;
+    max-width: 100%;
+  }
+
+  .docs-nav-link {
+    padding-inline: 0.75rem;
   }
 
   .docs-header-github span {
     display: none;
   }
 
-  .docs-context-navigation__shell {
-    padding-inline: 1rem;
+  .docs-header-github {
+    padding-right: 0.6rem;
+  }
+}
+
+@media (max-width: 940px) {
+  .docs-header-count {
+    display: none;
   }
 }
 
 @media (max-width: 840px) {
   .docs-site-header {
     padding-inline: 0.75rem;
-  }
-
-  .docs-context-navigation {
-    margin-inline: -0.75rem;
+    transition:
+      background-color 220ms ease,
+      box-shadow 220ms ease,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .docs-header-shell {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    row-gap: 0.7rem;
-    padding: 0.7rem 0 0;
+    row-gap: 0.35rem;
+    padding: 0.55rem 0 0;
   }
 
   .docs-nav-track {
     order: 3;
     width: 100%;
+    min-height: 2.25rem;
     border-top: 1px solid hsl(var(--line) / 0.55);
-    padding: 0.35rem 0;
+    padding: 0.2rem 0;
   }
 
   .docs-nav-indicator {
@@ -523,43 +401,30 @@ body {
     margin-right: auto;
   }
 
-  .docs-context-navigation__shell {
-    --ui-context-navigation-gap: 0.75rem;
-
-    gap: 0.75rem;
-    padding-inline: 0.75rem;
+  /* Reading on a phone: slide the site header away while scrolling down and bring it back on the
+     way up. The page bar below then sticks to the top of the viewport. */
+  :root[data-docs-header-hidden="true"] .docs-site-header {
+    box-shadow: none;
+    transform: translateY(-100%);
   }
 
-  .docs-context-navigation__platform {
-    gap: 0.35rem;
+  :root[data-docs-header-hidden="true"] .docs-shell {
+    --docs-sticky-top: 0px;
   }
 
-  .docs-context-navigation__platform label,
-  .docs-context-navigation__platform > .ui-icon {
-    display: none;
+  .docs-mobile-navigation-bar {
+    transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+}
 
-  .docs-context-navigation__platform .ui-select-field {
-    width: 11.75rem;
+@media (max-width: 840px) and (prefers-reduced-motion: reduce) {
+  .docs-site-header,
+  .docs-mobile-navigation-bar {
+    transition: none;
   }
 }
 
 @media (max-width: 430px) {
-  .docs-context-navigation__shell {
-    --ui-context-navigation-gap: 0.5rem;
-
-    gap: 0.5rem;
-  }
-
-  .docs-context-navigation__platform .ui-select-field {
-    width: 9rem;
-  }
-
-  .docs-context-navigation__platform [data-ui-select-value] {
-    white-space: normal;
-    line-height: 1.2;
-  }
-
   .docs-header-github {
     display: none;
   }
@@ -807,6 +672,11 @@ pre:where(:not(.ui-code pre)) code {
   margin-top: 0;
 }
 
+/* Template pages end with their resource links, so the footer only needs a short gap. */
+.docs-site-content:has(.docs-template-resources) + .docs-site-footer {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+
 .docs-shell__wash {
   position: absolute;
   z-index: -1;
@@ -830,52 +700,74 @@ pre:where(:not(.ui-code pre)) code {
   z-index: 2;
   display: grid;
   gap: 1rem;
-  padding: 1rem;
+  padding: 0.85rem 0.85rem 0.9rem;
   border-bottom: 1px solid hsl(var(--line) / 0.7);
   background: hsl(var(--surface) / 0.88);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 
-.docs-sidebar__label {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.docs-sidebar__label > span {
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid hsl(var(--brand) / 0.22);
-  border-radius: 0.75rem;
-  background: hsl(var(--brand-soft) / 0.7);
-  color: hsl(var(--brand));
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.18);
-}
-
-.docs-sidebar__label > div {
+.docs-platform-select {
   display: grid;
   min-width: 0;
-  gap: 0.15rem;
+  gap: 0.4rem;
 }
 
-.docs-sidebar__label strong {
-  color: hsl(var(--ink));
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.docs-sidebar__label small {
-  overflow: hidden;
+.docs-platform-select label {
   color: hsl(var(--ink-muted));
-  font-size: 0.68rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.docs-platform-select .ui-select-field {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docs-platform-select .ui-select__control {
+  min-width: 0;
+}
+
+.docs-platform-select .ui-select {
+  width: 100%;
+  min-height: 2.75rem;
+  border-color: hsl(var(--line) / 0.8);
+  border-radius: 0.65rem;
+  background-color: hsl(var(--surface));
+  box-shadow: none;
+  color: hsl(var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.docs-platform-select .ui-select:hover,
+.docs-platform-select .ui-select__trigger[aria-expanded="true"] {
+  border-color: hsl(var(--brand) / 0.45);
+  background-color: hsl(var(--surface-muted));
+}
+
+.docs-platform-select .ui-select:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.docs-platform-select .ui-select__list {
+  width: 100%;
+  max-height: min(22rem, calc(100dvh - 12rem));
+  padding: 0.375rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.docs-platform-select .ui-select__list [role="option"] {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.45rem;
 }
 
 .docs-search__control {
@@ -1270,21 +1162,6 @@ pre:where(:not(.ui-code pre)) code {
     --docs-sticky-top: 0px;
     --docs-sticky-navigation-height: 0px;
   }
-
-  .docs-context-navigation__shell {
-    flex-wrap: wrap;
-  }
-
-  .docs-context-navigation__platform,
-  .docs-context-navigation__links.ui-navigation-menu {
-    flex-basis: 100%;
-  }
-
-  .docs-context-navigation__platform,
-  .docs-context-navigation__platform > div {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
 }
 
 .docs-mobile-drawer {
@@ -1327,6 +1204,21 @@ pre:where(:not(.ui-code pre)) code {
 .docs-mobile-drawer__header small {
   color: hsl(var(--ink-muted));
   font-size: 0.68rem;
+}
+
+.docs-mobile-drawer__body {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.docs-mobile-drawer__body > .docs-platform-select {
+  padding: 1rem 1rem 0.25rem;
+}
+
+/* The drawer places the picker lower on screen, so leave room for its list in short windows. */
+.docs-mobile-drawer .docs-platform-select .ui-select__list {
+  max-height: min(22rem, calc(100dvh - 15rem));
 }
 
 .docs-mobile-drawer .docs-sidebar__nav {
@@ -1378,6 +1270,14 @@ pre:where(:not(.ui-code pre)) code {
   }
 }
 
+@media (min-width: 80rem) {
+  .docs-shell[data-page-rail="reserved"] {
+    width: min(100%, 100rem);
+    grid-template-columns: 16.25rem minmax(0, 1fr) 12.5rem;
+    column-gap: clamp(2rem, 3vw, 3rem);
+  }
+}
+
 .docs-breadcrumb {
   margin: 0 0 1.25rem;
   font-size: 0.75rem;
@@ -1426,10 +1326,10 @@ pre:where(:not(.ui-code pre)) code {
   background: hsl(var(--surface) / 0.76);
 }
 
+/* Flat, so the sticky first header cell matches the rest of the row. */
 .framework-page thead,
 .component-doc-page thead {
-  background:
-    linear-gradient(90deg, hsl(var(--brand-soft) / 0.66), hsl(var(--surface-muted) / 0.85));
+  background: hsl(var(--surface-muted));
 }
 
 .framework-page tbody tr,
@@ -1446,10 +1346,10 @@ pre:where(:not(.ui-code pre)) code {
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 2rem;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
   overflow: hidden;
-  min-height: 25rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1.5rem;
   background:
@@ -1489,111 +1389,92 @@ pre:where(:not(.ui-code pre)) code {
 
 .component-doc-hero h1 {
   max-width: 12ch;
-  margin: 1rem 0 0;
+  margin: 0.85rem 0 0;
   color: hsl(var(--ink));
   font-family: var(--app-font-display);
-  font-size: clamp(3rem, 7vw, 5.7rem);
+  font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 900;
   letter-spacing: -0.045em;
   line-height: 0.98;
 }
 
 .component-doc-hero h1[data-long-title] {
-  font-size: clamp(2.5rem, 12cqi, 5.7rem);
+  font-size: clamp(2.25rem, 9cqi, 4rem);
 }
 
 .component-doc-hero__copy > p {
   max-width: 38rem;
-  margin: 1.25rem 0 0;
+  margin: 0.75rem 0 0;
   color: hsl(var(--ink-soft));
-  font-size: 1.05rem;
-  line-height: 1.75;
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 .component-doc-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.component-doc-hero__meta {
-  display: grid;
   align-self: end;
-  overflow: hidden;
-  border: 1px solid hsl(var(--line) / 0.78);
-  border-radius: 1.05rem;
-  background: hsl(var(--canvas) / 0.68);
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.14),
-    0 18px 40px hsl(var(--ink) / 0.05);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  gap: 0.75rem;
 }
 
-.component-doc-hero__meta > div {
+@media (max-width: 30rem) {
+  /* Phones reach the API section from the page bar, so keep one action and save a row. */
+  .component-doc-hero__actions > :first-child {
+    display: none;
+  }
+}
+
+.component-doc-hero__facts {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+}
+
+.component-doc-hero__facts > div {
+  display: inline-flex;
   min-width: 0;
+  max-width: 100%;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.85rem 1rem;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.55rem;
+  border: 1px solid hsl(var(--line) / 0.78);
+  border-radius: 999px;
+  background: hsl(var(--canvas) / 0.7);
+  font-size: 0.75rem;
 }
 
-.component-doc-hero__meta > div + div {
-  border-top: 1px solid hsl(var(--line) / 0.68);
+.component-doc-hero__facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: hsl(var(--ink-muted));
+  font-weight: 700;
 }
 
-.component-doc-hero__meta > div > span {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 0.65rem;
-  background: hsl(var(--brand-soft) / 0.76);
+.component-doc-hero__facts dt .ui-icon {
   color: hsl(var(--brand));
 }
 
-.component-doc-hero__meta p {
-  display: grid;
+.component-doc-hero__facts dd {
   min-width: 0;
-  gap: 0.14rem;
   margin: 0;
-}
-
-.component-doc-hero__meta small {
-  color: hsl(var(--ink-muted));
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.component-doc-hero__meta strong,
-.component-doc-hero__meta code,
-.component-doc-hero__meta a {
   overflow: hidden;
   color: hsl(var(--ink));
-  font-size: 0.78rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.component-doc-hero__meta a {
-  text-decoration-color: hsl(var(--brand) / 0.45);
-  text-underline-offset: 0.2rem;
-}
-
-.component-doc-hero__meta a:hover {
-  color: hsl(var(--brand));
+.component-doc-hero__facts code {
+  font-size: 0.72rem;
 }
 
 .component-doc-guidance {
   display: grid;
   gap: 1px;
   overflow: hidden;
-  margin-top: 1rem;
+  margin-top: 1.5rem;
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1rem;
   background: hsl(var(--line) / 0.78);
@@ -1639,7 +1520,7 @@ pre:where(:not(.ui-code pre)) code {
 .component-doc-related {
   display: grid;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 2.5rem;
   padding: 1rem;
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1rem;
@@ -1996,9 +1877,23 @@ pre:where(:not(.ui-code pre)) code {
 }
 
 @media (min-width: 64rem) {
+  /* Actions sit in the top-right corner beside the category badge, leaving the copy, facts, and
+     summary the full width of the hero. */
   .component-doc-hero {
-    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 0.75fr);
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .component-doc-hero__copy {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .component-doc-hero__actions {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
   }
 
   .component-doc-guidance {

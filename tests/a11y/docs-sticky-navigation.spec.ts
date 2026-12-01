@@ -1,24 +1,43 @@
 import { expect, type Page, test } from '@playwright/test'
 
+type NavigationLayout = 'mobile' | 'bar' | 'rail'
+
+const layoutFor = (width: number): NavigationLayout => {
+  if (width >= 1280) return 'rail'
+
+  return width >= 1024 ? 'bar' : 'mobile'
+}
+
 const expectAlignedNavigation = async (page: Page, width: number): Promise<void> => {
-  await expect.poll(async () => page.locator('[data-docs-page-bar]').evaluate((element, desktop) => {
+  const layout = layoutFor(width)
+  const selector = layout === 'rail' ? '[data-docs-page-rail]' : '[data-docs-page-bar]'
+
+  await expect.poll(async () => page.locator(selector).evaluate((element, mode) => {
     const header = document.querySelector('.docs-site-header')
 
     if (!header) throw new Error('Missing documentation header')
 
+    const headerBottom = header.getBoundingClientRect().bottom
     const top = element.getBoundingClientRect().top
-    const headerGap = top - header.getBoundingClientRect().bottom
 
-    if (!desktop) return Math.abs(headerGap)
+    // Phones and tablets keep the page bar flush under the (possibly hidden) site header.
+    if (mode === 'mobile') return Math.abs(top - Math.max(0, headerBottom))
 
     const sidebar = document.querySelector('[data-docs-sidebar]')
 
     if (!sidebar) throw new Error('Missing documentation sidebar')
 
-    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const sidebarTop = sidebar.getBoundingClientRect().top
 
-    return Math.max(Math.abs(headerGap - rem), Math.abs(top - sidebar.getBoundingClientRect().top))
-  }, width >= 1024)).toBeLessThan(1)
+    if (mode === 'rail') return Math.abs(top - sidebarTop)
+
+    // The desktop bar sticks flush under the header and paints the gap above its visible box.
+    const box = element.querySelector('.docs-mobile-navigation-bar__header')
+
+    if (!box) throw new Error('Missing documentation page bar box')
+
+    return Math.max(Math.abs(top - headerBottom), Math.abs(box.getBoundingClientRect().top - sidebarTop))
+  }, layout)).toBeLessThan(1)
 }
 
 for (const theme of ['lumen-light', 'lumen-dark']) {
@@ -27,7 +46,7 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
       await page.setViewportSize({ width, height: 900 })
       await page.addInitScript(value => { localStorage.setItem('lumen-theme', value) }, theme)
       await page.goto('/docs/web/tailwind')
-      await expect(page.locator('[data-docs-page-navigation]')).toBeVisible()
+      await expect(page.locator(`[data-docs-page-navigation="${layoutFor(width) === 'rail' ? 'rail' : 'bar'}"]`)).toBeVisible()
 
       for (const top of [300, 1000, 600]) {
         await page.evaluate(value => { window.scrollTo({ top: value, behavior: 'instant' }); }, top)

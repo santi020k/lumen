@@ -53,3 +53,58 @@
   color: hsl(var(--ink));
 }
 }
+
+@layer lumen.components {
+.ui-alert:has(> :is(.ui-icon, svg):first-child) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: start;
+}
+}
+
+@layer lumen.components {
+.ui-alert:has(> :is(.ui-icon, svg):first-child) > * {
+  grid-column: 2;
+}
+}
+
+@layer lumen.components {
+.ui-alert > :is(.ui-icon, svg):first-child {
+  grid-column: 1;
+  grid-row: 1;
+  margin-block-start: 0.1875rem;
+  color: hsl(var(--brand));
+}
+}
+
+@layer lumen.components {
+.ui-alert > :is(.ui-icon, svg):first-child + * {
+  margin-block-start: 0;
+}
+}
+
+@layer lumen.components {
+.ui-alert > :is(.ui-icon, svg):first-child ~ :is(.ui-button, button, a) {
+  justify-self: start;
+  margin-block-start: 0.625rem;
+}
+}
+
+@layer lumen.components {
+.ui-alert--destructive > :is(.ui-icon, svg):first-child {
+  color: hsl(var(--danger));
+}
+}
+
+@layer lumen.components {
+.ui-alert--success > :is(.ui-icon, svg):first-child {
+  color: hsl(var(--success));
+}
+}
+
+@layer lumen.components {
+.ui-alert--warning > :is(.ui-icon, svg):first-child {
+  color: hsl(var(--warning));
+}
+}

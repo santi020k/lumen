@@ -15,7 +15,8 @@ for (const width of [390, 768, 1440]) {
       }
       await expect(footer.locator('.docs-site-footer__launchpad')).toHaveCount(0)
       await expect(footer.getByRole('tablist')).toHaveCount(0)
-      const docs = footer.getByRole('link', { name: 'Read the docs' })
+      const primaryLabel = { '/': 'Read the docs', '/docs': 'Browse components', '/docs/components/button': 'Explore guides' }[route]
+      const docs = footer.getByRole('link', { name: primaryLabel })
 
       await docs.focus()
       await expect(docs).toBeFocused()

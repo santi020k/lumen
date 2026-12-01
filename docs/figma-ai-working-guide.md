@@ -91,6 +91,22 @@ For future updates, compare the live catalog with the release registry. Publish 
 accept applicable updates on all pages of both companions, and verify a new variable and component
 from a consuming file. Record Community publication separately.
 
+## Visual QA update
+
+On November 13, 2026, a visual QA pass published 38 component changes with no invalid assets, and
+both companions accepted the update on all pages. It fixed clipped and stacked variant sets,
+spacing and contrast defects, unbound chart paints and stray Inter text. The structural audit still
+returns 239 assets (203 public, 36 hidden) with no missing descriptions or unused properties.
+
+Keep these findings in mind for future passes:
+
+- The library LineChart and BarChart are fixed sample drawings without axes or labels. Template
+  charts stay as drawn artwork bound to chart tokens so their real data survives.
+- Template status tables use the records layout on narrow screens, matching `StatusTable`.
+- The React Native, SwiftUI and Compose pages in Playgrounds are static captures of the running
+  apps, not library instances. Their version labels follow each native package version.
+- Companion covers intentionally pair Instrument Serif, DM Sans and Montserrat.
+
 ## Published v5 Community file
 
 On November 6, 2026, Santi020k updated the existing [Lumen UI Library v5 listing](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5).
@@ -166,7 +182,7 @@ adequate contrast with white.
 
 ## Effects and visual bindings
 
-- The file contains 8 effect styles.
+- The file contains 11 effect styles.
 - Component fills, strokes, radii, and effects should bind to local variables or styles.
 - Hidden accessibility labels may still be bound to semantic colors; hidden does not mean detached.
 - QR codes should use `ink` for the modules and `canvas` for the background.

@@ -40,10 +40,10 @@ export const LumenColors: LumenColorSchemes = {
     brandSoft: "#D8E9E9",
     onBrand: "#FFFFFF",
     accent: "#22624D",
-    success: "#16A249",
-    warning: "#F59F0A",
-    danger: "#EF4343",
-    onDanger: "#000000"
+    success: "#1A704B",
+    warning: "#AD640B",
+    danger: "#BF2A22",
+    onDanger: "#FFFFFF"
   },
   dark: {
     canvas: "#121617",
@@ -59,9 +59,9 @@ export const LumenColors: LumenColorSchemes = {
     brandSoft: "#1E3638",
     onBrand: "#FFFFFF",
     accent: "#89D1B1",
-    success: "#24C25E",
-    warning: "#F6A823",
-    danger: "#F15B5B",
+    success: "#59C592",
+    warning: "#F0B042",
+    danger: "#F0736A",
     onDanger: "#121617"
   }
 }
@@ -105,17 +105,17 @@ export const LumenChartColors: LumenChartColorSchemes = {
     sequentialLow: "#D8E9E9",
     sequentialMid: "#57AABC",
     sequentialHigh: "#0E4453",
-    divergingNegative: "#EF4343",
+    divergingNegative: "#BF2A22",
     divergingMid: "#DEDAD4",
     divergingPositive: "#0E6077",
     series1: "#0E6077",
     series2: "#22624D",
-    series3: "#A43FDF",
-    series4: "#FA6A14",
-    series5: "#E73270",
-    series6: "#13A3C3",
-    series7: "#DCBD09",
-    series8: "#657187"
+    series3: "#8943B1",
+    series4: "#D1631A",
+    series5: "#B93163",
+    series6: "#257D9D",
+    series7: "#AE8513",
+    series8: "#657386"
   },
   dark: {
     axis: "#A8B3B0",
@@ -127,17 +127,17 @@ export const LumenChartColors: LumenChartColorSchemes = {
     sequentialLow: "#1E3638",
     sequentialMid: "#448E97",
     sequentialHigh: "#B6EAEC",
-    divergingNegative: "#F15B5B",
+    divergingNegative: "#F0736A",
     divergingMid: "#343C3D",
     divergingPositive: "#90D9E0",
     series1: "#90D9E0",
     series2: "#89D1B1",
-    series3: "#CE81ED",
-    series4: "#FD9A3F",
-    series5: "#F26A94",
-    series6: "#2DC9E7",
-    series7: "#F7D832",
-    series8: "#A2AABD"
+    series3: "#CA95E4",
+    series4: "#F19E55",
+    series5: "#EA86A7",
+    series6: "#4EC2DA",
+    series7: "#ECCD51",
+    series8: "#A0ABBA"
   }
 }
 

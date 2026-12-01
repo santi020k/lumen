@@ -74,10 +74,10 @@ public enum LumenColors {
         brandSoft: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        success: Color(red: 0.086275, green: 0.635294, blue: 0.286275),
-        warning: Color(red: 0.960784, green: 0.623529, blue: 0.039216),
-        danger: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
-        onDanger: Color(red: 0.000000, green: 0.000000, blue: 0.000000)
+        success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
+        warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
+        danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
+        onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
     )
 
     public static let dark = LumenColorPalette(
@@ -94,9 +94,9 @@ public enum LumenColors {
         brandSoft: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
         accent: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        success: Color(red: 0.141176, green: 0.760784, blue: 0.368627),
-        warning: Color(red: 0.964706, green: 0.658824, blue: 0.137255),
-        danger: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
+        success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
+        warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
+        danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
         onDanger: Color(red: 0.070588, green: 0.086275, blue: 0.090196)
     )
 }
@@ -179,17 +179,17 @@ public enum LumenChartColors {
         sequentialLow: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
         sequentialMid: Color(red: 0.341176, green: 0.666667, blue: 0.737255),
         sequentialHigh: Color(red: 0.054902, green: 0.266667, blue: 0.325490),
-        divergingNegative: Color(red: 0.937255, green: 0.262745, blue: 0.262745),
+        divergingNegative: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
         divergingMid: Color(red: 0.870588, green: 0.854902, blue: 0.831373),
         divergingPositive: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
         series1: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
         series2: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        series3: Color(red: 0.643137, green: 0.247059, blue: 0.874510),
-        series4: Color(red: 0.980392, green: 0.415686, blue: 0.078431),
-        series5: Color(red: 0.905882, green: 0.196078, blue: 0.439216),
-        series6: Color(red: 0.074510, green: 0.639216, blue: 0.764706),
-        series7: Color(red: 0.862745, green: 0.741176, blue: 0.035294),
-        series8: Color(red: 0.396078, green: 0.443137, blue: 0.529412)
+        series3: Color(red: 0.537255, green: 0.262745, blue: 0.694118),
+        series4: Color(red: 0.819608, green: 0.388235, blue: 0.101961),
+        series5: Color(red: 0.725490, green: 0.192157, blue: 0.388235),
+        series6: Color(red: 0.145098, green: 0.490196, blue: 0.615686),
+        series7: Color(red: 0.682353, green: 0.521569, blue: 0.074510),
+        series8: Color(red: 0.396078, green: 0.450980, blue: 0.525490)
     )
 
     public static let dark = LumenChartColorPalette(
@@ -202,17 +202,17 @@ public enum LumenChartColors {
         sequentialLow: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
         sequentialMid: Color(red: 0.266667, green: 0.556863, blue: 0.592157),
         sequentialHigh: Color(red: 0.713725, green: 0.917647, blue: 0.925490),
-        divergingNegative: Color(red: 0.945098, green: 0.356863, blue: 0.356863),
+        divergingNegative: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
         divergingMid: Color(red: 0.203922, green: 0.235294, blue: 0.239216),
         divergingPositive: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
         series1: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
         series2: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        series3: Color(red: 0.807843, green: 0.505882, blue: 0.929412),
-        series4: Color(red: 0.992157, green: 0.603922, blue: 0.247059),
-        series5: Color(red: 0.949020, green: 0.415686, blue: 0.580392),
-        series6: Color(red: 0.176471, green: 0.788235, blue: 0.905882),
-        series7: Color(red: 0.968627, green: 0.847059, blue: 0.196078),
-        series8: Color(red: 0.635294, green: 0.666667, blue: 0.741176)
+        series3: Color(red: 0.792157, green: 0.584314, blue: 0.894118),
+        series4: Color(red: 0.945098, green: 0.619608, blue: 0.333333),
+        series5: Color(red: 0.917647, green: 0.525490, blue: 0.654902),
+        series6: Color(red: 0.305882, green: 0.760784, blue: 0.854902),
+        series7: Color(red: 0.925490, green: 0.803922, blue: 0.317647),
+        series8: Color(red: 0.627451, green: 0.670588, blue: 0.729412)
     )
 }
 

@@ -59,13 +59,19 @@
 }
 
 @layer lumen.components {
-.ui-button--loading > .ui-button__content {
+.ui-button--loading {
+  cursor: progress;
+}
+}
+
+@layer lumen.components {
+.ui-button--icon.ui-button--loading > .ui-button__content {
   opacity: 0;
 }
 }
 
 @layer lumen.components {
-.ui-button:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading):hover {
+:is(.ui-button--default, .ui-button--primary, .ui-button--destructive):not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading):hover {
   transform: translateY(-1px);
 }
 }
@@ -79,21 +85,42 @@
 @layer lumen.components {
 .ui-button:disabled {
   pointer-events: none;
-  opacity: 0.52;
+  transform: none;
 }
 }
 
 @layer lumen.components {
 .ui-button[aria-disabled="true"] {
   pointer-events: none;
-  opacity: 0.52;
+  transform: none;
 }
 }
 
 @layer lumen.components {
 .ui-button--disabled {
   pointer-events: none;
-  opacity: 0.52;
+  transform: none;
+}
+}
+
+@layer lumen.components {
+:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled):not(.ui-button--loading, .ui-button--ghost, .ui-button--link) {
+  border-color: hsl(var(--line));
+  background: hsl(var(--surface-muted));
+  box-shadow: none;
+  color: hsl(var(--ink-muted));
+}
+}
+
+@layer lumen.components {
+:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled):is(.ui-button--ghost, .ui-button--link) {
+  color: hsl(var(--ink-muted));
+}
+}
+
+@layer lumen.components {
+.ui-button--loading:is(:disabled, .ui-button--disabled) {
+  opacity: 0.88;
 }
 }
 
@@ -180,7 +207,8 @@
 
 @layer lumen.components {
 .ui-button--destructive:hover {
-  background: hsl(var(--danger) / 0.9);
+  background: color-mix(in srgb, hsl(var(--danger)) 88%, hsl(var(--ink)));
+  border-color: color-mix(in srgb, hsl(var(--danger)) 88%, hsl(var(--ink)));
 }
 }
 
@@ -361,7 +389,7 @@
 .ui-media-thumbnail .ui-button__content { display: grid; min-width: 0; width: 100%; gap: var(--ui-space-xs); }
 
 @layer lumen.components {
-.ui-button--loading > .ui-spinner {
+.ui-button--icon.ui-button--loading > .ui-spinner {
   position: absolute;
   inset: 0;
   margin: auto;

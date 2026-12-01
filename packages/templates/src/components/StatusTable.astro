@@ -27,7 +27,7 @@ const statusVariant = (status: StatusRow['status']) => {
 }
 ---
 
-<Table class="template-table" {id}>
+<Table class="template-table" {id} layout="records">
   <table>
     <caption>{caption}</caption>
     <thead>
@@ -42,19 +42,26 @@ const statusVariant = (status: StatusRow['status']) => {
     <tbody>
       {rows.map(row => (
         <tr>
-          <th scope="row">
+          <th class="ui-table__cell--wide" scope="row">
             <span class="template-table__primary">{row.label}</span>
             <small>{row.id} · {row.detail}</small>
           </th>
           <td>
+            <span class="ui-table__label" aria-hidden="true">Owner</span>
             <span class="template-table__owner">
               <Avatar fallback={row.owner.split(' ').map(part => part[0]).join('')} />
               {row.owner}
             </span>
           </td>
-          <td><Badge variant={statusVariant(row.status)}>{row.status}</Badge></td>
-          <td>{row.value}</td>
           <td>
+            <span class="ui-table__label" aria-hidden="true">Status</span>
+            <Badge variant={statusVariant(row.status)}>{row.status}</Badge>
+          </td>
+          <td>
+            <span class="ui-table__label" aria-hidden="true">Value</span>
+            {row.value}
+          </td>
+          <td class="template-table__actions">
             <Button aria-label={`Open actions for ${row.label}`} size="icon" variant="ghost">
               <Icon name="ellipsis" />
             </Button>

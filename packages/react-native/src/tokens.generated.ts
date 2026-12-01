@@ -15,10 +15,10 @@ export const lumenColorTokens = {
     brandSoft: "#D8E9E9",
     onBrand: "#FFFFFF",
     accent: "#22624D",
-    success: "#16A249",
-    warning: "#F59F0A",
-    danger: "#EF4343",
-    onDanger: "#000000"
+    success: "#1A704B",
+    warning: "#AD640B",
+    danger: "#BF2A22",
+    onDanger: "#FFFFFF"
   },
   dark: {
     canvas: "#121617",
@@ -34,9 +34,9 @@ export const lumenColorTokens = {
     brandSoft: "#1E3638",
     onBrand: "#FFFFFF",
     accent: "#89D1B1",
-    success: "#24C25E",
-    warning: "#F6A823",
-    danger: "#F15B5B",
+    success: "#59C592",
+    warning: "#F0B042",
+    danger: "#F0736A",
     onDanger: "#121617"
   }
 } as const
@@ -56,10 +56,10 @@ export const lumenCssColorTokens = {
     brandSoft: "179 28% 88%",
     onBrand: "0 0% 100%",
     accent: "160 48% 26%",
-    success: "142 76% 36%",
-    warning: "38 92% 50%",
-    danger: "0 84% 60%",
-    onDanger: "0 0% 0%"
+    success: "154 62% 27%",
+    warning: "33 88% 36%",
+    danger: "3 70% 44%",
+    onDanger: "0 0% 100%"
   },
   dark: {
     canvas: "190 14% 8%",
@@ -75,9 +75,9 @@ export const lumenCssColorTokens = {
     brandSoft: "185 30% 17%",
     onBrand: "0 0% 100%",
     accent: "153 44% 68%",
-    success: "142 69% 45%",
-    warning: "38 92% 55%",
-    danger: "0 84% 65%",
+    success: "152 48% 56%",
+    warning: "38 85% 60%",
+    danger: "4 82% 68%",
     onDanger: "190 14% 8%"
   }
 } as const
@@ -93,17 +93,17 @@ export const lumenChartColorTokens = {
     sequentialLow: "#D8E9E9",
     sequentialMid: "#57AABC",
     sequentialHigh: "#0E4453",
-    divergingNegative: "#EF4343",
+    divergingNegative: "#BF2A22",
     divergingMid: "#DEDAD4",
     divergingPositive: "#0E6077",
     series1: "#0E6077",
     series2: "#22624D",
-    series3: "#A43FDF",
-    series4: "#FA6A14",
-    series5: "#E73270",
-    series6: "#13A3C3",
-    series7: "#DCBD09",
-    series8: "#657187"
+    series3: "#8943B1",
+    series4: "#D1631A",
+    series5: "#B93163",
+    series6: "#257D9D",
+    series7: "#AE8513",
+    series8: "#657386"
   },
   dark: {
     axis: "#A8B3B0",
@@ -115,17 +115,17 @@ export const lumenChartColorTokens = {
     sequentialLow: "#1E3638",
     sequentialMid: "#448E97",
     sequentialHigh: "#B6EAEC",
-    divergingNegative: "#F15B5B",
+    divergingNegative: "#F0736A",
     divergingMid: "#343C3D",
     divergingPositive: "#90D9E0",
     series1: "#90D9E0",
     series2: "#89D1B1",
-    series3: "#CE81ED",
-    series4: "#FD9A3F",
-    series5: "#F26A94",
-    series6: "#2DC9E7",
-    series7: "#F7D832",
-    series8: "#A2AABD"
+    series3: "#CA95E4",
+    series4: "#F19E55",
+    series5: "#EA86A7",
+    series6: "#4EC2DA",
+    series7: "#ECCD51",
+    series8: "#A0ABBA"
   }
 } as const
 
@@ -140,17 +140,17 @@ export const lumenChartCssColorTokens = {
     sequentialLow: "179 28% 88%",
     sequentialMid: "191 43% 54%",
     sequentialHigh: "193 71% 19%",
-    divergingNegative: "0 84% 60%",
+    divergingNegative: "3 70% 44%",
     divergingMid: "40 13% 85%",
     divergingPositive: "193 79% 26%",
     series1: "193 79% 26%",
     series2: "160 48% 26%",
-    series3: "280 72% 56%",
-    series4: "25 95% 53%",
-    series5: "340 82% 55%",
-    series6: "190 82% 42%",
-    series7: "52 92% 45%",
-    series8: "215 16% 47%"
+    series3: "278 45% 48%",
+    series4: "24 78% 46%",
+    series5: "338 58% 46%",
+    series6: "196 62% 38%",
+    series7: "44 80% 38%",
+    series8: "215 14% 46%"
   },
   dark: {
     axis: "var(--ink-muted)",
@@ -162,17 +162,17 @@ export const lumenChartCssColorTokens = {
     sequentialLow: "185 30% 17%",
     sequentialMid: "187 38% 43%",
     sequentialHigh: "182 58% 82%",
-    divergingNegative: "0 84% 65%",
+    divergingNegative: "4 82% 68%",
     divergingMid: "182 8% 22%",
     divergingPositive: "185 56% 72%",
     series1: "185 56% 72%",
     series2: "153 44% 68%",
-    series3: "285 82% 72%",
-    series4: "31 96% 62%",
-    series5: "342 88% 68%",
-    series6: "188 86% 54%",
-    series7: "52 94% 58%",
-    series8: "215 18% 68%"
+    series3: "280 60% 74%",
+    series4: "28 85% 64%",
+    series5: "340 70% 72%",
+    series6: "190 65% 58%",
+    series7: "48 80% 62%",
+    series8: "215 16% 68%"
   }
 } as const
 

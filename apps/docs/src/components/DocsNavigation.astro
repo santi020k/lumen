@@ -23,11 +23,18 @@ const { currentPath, platform } = Astro.props
 const platformLinks = productPlatformGuides.map(guide => [guide.label, guide.href] as const)
 const sharedLinks = sharedDocumentationLinks
 
-const frameworkLinks = [
+const webLinks = [
   ['Web overview', '/docs/web'],
   ['Create a project', '/create'],
   ['Product workbenches', '/docs/web/workbenches'],
   ['Accessibility evidence', '/docs/accessibility-evidence'],
+  ['Components', '/docs/components'],
+  ['Playground', '/docs/web/playground'],
+  ['Data visualization', '/docs/web/data-visualization'],
+  ['Consumer workflows', '/docs/web/consumer-workflows']
+] as const
+
+const frameworkLinks = [
   ['Date ranges and reporting', '/docs/web/reporting'],
   ['WorldMap guides', '/docs/web/world-map'],
   ['Astro', '/docs/frameworks/astro'],
@@ -122,6 +129,21 @@ const isWebCategoryCurrent = (category: string) => componentDocs.some(component 
     <div class="docs-sidebar__group">
       <p>{activeGuide.shortLabel}</p>
       {platformSectionLinks.map(([label, href]) => (
+        <Link
+          aria-current={isCurrent(href) ? 'page' : undefined}
+          class:list={{ 'docs-sidebar__link': true, 'is-current': isCurrent(href) }}
+          href={href}
+        >
+          <span>{label}</span>
+          {isCurrent(href) && <Icon decorative name="arrow-right" size="sm" />}
+        </Link>
+      ))}
+    </div>
+  )}
+  {platform === 'web' && (
+    <div class="docs-sidebar__group">
+      <p>Web</p>
+      {webLinks.map(([label, href]) => (
         <Link
           aria-current={isCurrent(href) ? 'page' : undefined}
           class:list={{ 'docs-sidebar__link': true, 'is-current': isCurrent(href) }}

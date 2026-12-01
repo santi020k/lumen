@@ -35,10 +35,10 @@ object LumenPresetColors {
         brandSoft = Color(0xFFD8E9E9),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF22624D),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
+        success = Color(0xFF1A704B),
+        warning = Color(0xFFAD640B),
+        danger = Color(0xFFBF2A22),
+        onDanger = Color(0xFFFFFFFF)
     )
 
     val DefaultDark = LumenColorPalette(
@@ -55,9 +55,9 @@ object LumenPresetColors {
         brandSoft = Color(0xFF1E3638),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF89D1B1),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
+        success = Color(0xFF59C592),
+        warning = Color(0xFFF0B042),
+        danger = Color(0xFFF0736A),
         onDanger = Color(0xFF121617)
     )
 
@@ -75,10 +75,10 @@ object LumenPresetColors {
         brandSoft = Color(0xFFEBEBEB),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF171717),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
+        success = Color(0xFF1A704B),
+        warning = Color(0xFFAD640B),
+        danger = Color(0xFFBF2A22),
+        onDanger = Color(0xFFFFFFFF)
     )
 
     val StudioDark = LumenColorPalette(
@@ -95,9 +95,9 @@ object LumenPresetColors {
         brandSoft = Color(0xFF242424),
         onBrand = Color(0xFF111111),
         accent = Color(0xFFF5F5F5),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
+        success = Color(0xFF59C592),
+        warning = Color(0xFFF0B042),
+        danger = Color(0xFFF0736A),
         onDanger = Color(0xFF121617)
     )
 
@@ -115,10 +115,10 @@ object LumenPresetColors {
         brandSoft = Color(0xFFD8E9E9),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF22624D),
-        success = Color(0xFF16A249),
-        warning = Color(0xFFF59F0A),
-        danger = Color(0xFFEF4343),
-        onDanger = Color(0xFF000000)
+        success = Color(0xFF1A704B),
+        warning = Color(0xFFAD640B),
+        danger = Color(0xFFBF2A22),
+        onDanger = Color(0xFFFFFFFF)
     )
 
     val GlassDark = LumenColorPalette(
@@ -135,9 +135,9 @@ object LumenPresetColors {
         brandSoft = Color(0xFF1E3638),
         onBrand = Color(0xFFFFFFFF),
         accent = Color(0xFF89D1B1),
-        success = Color(0xFF24C25E),
-        warning = Color(0xFFF6A823),
-        danger = Color(0xFFF15B5B),
+        success = Color(0xFF59C592),
+        warning = Color(0xFFF0B042),
+        danger = Color(0xFFF0736A),
         onDanger = Color(0xFF121617)
     )
 }

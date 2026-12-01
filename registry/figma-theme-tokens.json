@@ -45,9 +45,9 @@
       "brand-solid": "192 72% 24%",
       "brand-soft": "179 28% 88%",
       "accent": "160 48% 26%",
-      "success": "142 76% 36%",
-      "warning": "38 92% 50%",
-      "danger": "0 84% 60%"
+      "success": "154 62% 27%",
+      "warning": "33 88% 36%",
+      "danger": "3 70% 44%"
     },
     "Dark": {
       "canvas": "190 14% 8%",
@@ -62,9 +62,9 @@
       "brand-solid": "189 66% 30%",
       "brand-soft": "185 30% 17%",
       "accent": "153 44% 68%",
-      "success": "142 69% 45%",
-      "warning": "38 92% 55%",
-      "danger": "0 84% 65%"
+      "success": "152 48% 56%",
+      "warning": "38 85% 60%",
+      "danger": "4 82% 68%"
     },
     "santi020k Light": {
       "canvas": "257 64% 98%",

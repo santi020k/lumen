@@ -206,7 +206,8 @@ for (const index of [0, 1]) {
     const viewport = map.locator('[data-ui-world-map-viewport]')
     await map.getByRole('combobox').selectOption('IR')
     for (let step = 0; step < 6; step++) await map.getByRole('button', { name: 'Zoom in', exact: true }).click()
-    await viewport.evaluate(element => { element.scrollLeft = 2150; element.scrollTop = 300 })
+    // Leave room to drag in both directions whatever width the docs layout gives the map.
+    await viewport.evaluate(element => { element.scrollLeft = Math.min(2150, element.scrollWidth - element.clientWidth - 200); element.scrollTop = 300 })
     await map.screenshot({ path: `/tmp/lumen-map-pan-after-${index}.png` })
     const outline = map.locator('.ui-world-map__selection')
     const country = map.locator('.ui-world-map__country--selected')

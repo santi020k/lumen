@@ -203,6 +203,20 @@ const interactiveScenarios: VisualScenario[] = [
       await expect(page.locator('[data-selected-count]')).toHaveText('1')
     }
   },
+  ...([
+    ['dialog', 'ex-dialog'],
+    ['alert-dialog', 'ex-alert-dialog'],
+    ['sheet', 'ex-sheet'],
+    ['drawer', 'ex-drawer']
+  ] as const).map(([component, id]): VisualScenario => ({
+    name: `${component}-open`,
+    path: `/docs/components/${component}`,
+    fullPage: false,
+    prepare: async page => {
+      await page.locator(`[data-ui-${component}-trigger="${id}"]`).first().click()
+      await expect(page.locator(`#${id}`)).toBeVisible()
+    }
+  })),
   {
     name: 'toast-visible',
     path: '/docs/components/toast',

@@ -129,10 +129,10 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(styles).toContain('padding-inline-end: 2.4rem;')
     expect(selectPosition.startsWith(fallback)).toBe(true)
-    expect(readInsets(ltrDefault)).toEqual(['1rem', '0.72rem'])
+    expect(readInsets(ltrDefault)).toEqual(['1.05rem', '0.75rem'])
     // Nested LTR regions must restore the default after an RTL ancestor.
     expect(ltrPosition).toBe(ltrDefault)
-    expect(readInsets(rtlPosition)).toEqual(['0.72rem', '1rem'])
+    expect(readInsets(rtlPosition)).toEqual(['0.75rem', '1.05rem'])
     // Consumer pipelines may compile :dir() into :lang() selectors, which ignore explicit dir attributes.
     expect(styles).not.toContain('.ui-select:dir(')
   })
@@ -1284,7 +1284,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(sparkline).toContain('label: string')
     expect(sparkline).toContain('role="img"')
     expect(styles).toContain('--chart-series-8')
-    expect(styles).toContain('--chart-series-7: 52 92% 45%;')
+    expect(styles).toContain('--chart-series-7: 44 80% 38%;')
     expect(styles).toContain('.ui-chart__legend')
     expect(styles).toContain('.ui-chart__data')
     expect(styles).toContain('.ui-chart__data summary::-webkit-details-marker')

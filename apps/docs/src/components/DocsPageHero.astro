@@ -53,7 +53,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero.docs-page-hero--compact h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(2rem, 4.5cqi, 3rem);
   }
 
   .docs-page-hero.docs-page-hero--compact .docs-page-hero__copy > p {
@@ -83,6 +83,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   .docs-page-hero {
     position: relative;
     isolation: isolate;
+    container-type: inline-size;
     display: grid;
     gap: 2rem;
     overflow: hidden;
@@ -117,7 +118,9 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     max-width: 13ch;
     margin-top: 1rem;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    /* Size from the hero, not the viewport, so the sidebar and contents rail never squeeze the
+       headline into the aside column. */
+    font-size: clamp(2.25rem, 6.4cqi, 4.75rem);
     font-weight: 900;
     letter-spacing: -0.04em;
     line-height: 1.02;

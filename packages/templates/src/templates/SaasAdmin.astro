@@ -48,7 +48,7 @@ const rows = [
   <Alert id="roles">
     <Icon name="info" />
     <div>
-      <strong>Quarterly access review is ready.</strong>
+      <strong>Quarterly access review is ready.</strong>{' '}
       Confirm eight elevated roles before July 12.
     </div>
     <Button size="sm" variant="outline">Start review</Button>
@@ -84,7 +84,7 @@ const rows = [
       <ul class="template-checklist">
         <li><Icon name="circle-check" /> Single sign-on enforced</li>
         <li><Icon name="circle-check" /> Domain verification complete</li>
-        <li><Icon name="circle-alert" /> 3 recovery codes need rotation</li>
+        <li data-tone="warning"><Icon name="circle-alert" /> 3 recovery codes need rotation</li>
       </ul>
     </Card>
   </section>

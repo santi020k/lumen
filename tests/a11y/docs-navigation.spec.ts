@@ -13,7 +13,8 @@ const expectNoOverflow = async (page: Page): Promise<void> => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
 }
 
-for (const width of [390, 1024, 1440]) {
+// 1200px is the widest layout with the collapsed page bar; wider screens use the contents rail.
+for (const width of [390, 1024, 1200]) {
   for (const theme of ['lumen-light', 'lumen-dark']) {
     test(`section navigation groups its arrow with the section label at ${width}px in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 })
@@ -101,7 +102,7 @@ for (const width of [390, 1024, 1440]) {
   })
 }
 
-for (const width of [320, 390, 626, 1440]) {
+for (const width of [320, 390, 626, 1200]) {
   test(`section navigation aligns its chevron and truncates long labels at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/docs/components/box-plot')
@@ -233,3 +234,28 @@ for (const theme of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-
     })
   }
 }
+
+test('wide screens list every section in the contents rail and track the reading position', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/docs/components/box-plot')
+
+  const rail = page.locator('[data-docs-page-rail]').getByRole('navigation', { name: 'On this page', exact: true })
+
+  await expect(rail).toBeVisible()
+  await expect(page.locator('[data-docs-page-bar]')).toBeHidden()
+
+  const links = rail.getByRole('link')
+
+  expect(await links.count()).toBeGreaterThanOrEqual(3)
+  await expect(links.first()).toHaveAttribute('aria-current', 'location')
+
+  const destination = links.last()
+  const href = await destination.getAttribute('href')
+
+  if (!href) throw new Error('Missing rail destination')
+
+  await destination.click()
+  await expect(page.locator(`[id="${href.slice(1)}"]`)).toBeFocused()
+  await expect(destination).toHaveAttribute('aria-current', 'location')
+  await expectNoOverflow(page)
+})

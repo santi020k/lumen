@@ -1,13 +1,14 @@
 ---
 import {
   Field,
+  FieldError,
   Input,
   Label,
   Stack
 } from '@santi020k/lumen-astro'
 ---
 
-<Stack gap="sm" style="max-width: 24rem">
+<Stack gap="group" style="max-width: 24rem">
   <Field>
     <Label for="ex-input-small">Small input</Label>
     <Input id="ex-input-small" name="small-input" placeholder="Small" visualSize="sm" />
@@ -33,6 +34,6 @@ import {
       name="workspace-slug"
       value="lumen docs"
     />
-    <p id="ex-input-invalid-error">Use lowercase letters, numbers, and hyphens only.</p>
+    <FieldError id="ex-input-invalid-error" message="Use lowercase letters, numbers, and hyphens only." />
   </Field>
 </Stack>

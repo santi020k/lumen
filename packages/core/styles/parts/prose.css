@@ -88,15 +88,15 @@
 }
 
 @layer lumen.components {
-.ui-prose :where(table:not(.ui-table)) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table)) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 }
 
 @layer lumen.components {
-.ui-prose :where(table:not(.ui-table) th, table:not(.ui-table) td) { padding: .625rem .75rem; border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line)); text-align: start; }
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { padding: .625rem .75rem; border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line)); text-align: start; }
 }
 
 @layer lumen.components {
-.ui-prose :where(table:not(.ui-table) th) { color: hsl(var(--ink)); font-weight: 600; }
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) th) { color: hsl(var(--ink)); font-weight: 600; }
 }
 
 @layer lumen.components {

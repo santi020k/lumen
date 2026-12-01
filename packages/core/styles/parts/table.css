@@ -45,6 +45,12 @@
 }
 
 @layer lumen.components {
+.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead {
+  background: hsl(var(--surface-muted));
+}
+}
+
+@layer lumen.components {
 .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > :is(th, td):first-child {
   background: hsl(var(--surface-muted));
 }
@@ -206,7 +212,19 @@
 }
 
 @layer lumen.components {
+.ui-table-wrap tbody th {
+  border-bottom-color: hsl(var(--line) / 0.72);
+}
+}
+
+@layer lumen.components {
 .ui-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+}
+
+@layer lumen.components {
+.ui-table-wrap tbody:last-child > tr:last-child > th {
   border-bottom: 0;
 }
 }
