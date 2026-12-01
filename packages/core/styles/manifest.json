@@ -484,10 +484,18 @@
   "DataTable": {
     "stylesheet": "styles/components/data-table.css",
     "parts": [
+      "button",
+      "spinner",
+      "icon",
+      "checkbox",
       "table",
       "data-table"
     ],
-    "dependencies": []
+    "dependencies": [
+      "Button",
+      "Checkbox",
+      "Icon"
+    ]
   },
   "DatePicker": {
     "stylesheet": "styles/components/date-picker.css",

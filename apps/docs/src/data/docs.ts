@@ -1137,6 +1137,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after a selectable DataTable row checkbox, select-all checkbox, or form reset changes the selected row values.'
   },
   {
+    detail: '{ value: string, expanded: boolean, values: string[] }',
+    name: 'ui:data-table-expansion-change',
+    target: 'DataTable root ([data-ui-datatable])',
+    when: 'Fires after a DataTable disclosure button shows or hides its detail row.'
+  },
+  {
     detail: '{ eventId: string | undefined, slot: string | undefined }',
     name: 'ui:schedule-change',
     target: 'Schedule root ([data-ui-schedule])',
@@ -1268,7 +1274,7 @@ const runtimeEventsByComponent: Partial<
   ReorderableList: [{ name: 'ui:reorder', target: 'ReorderableList root ([data-ui-reorderable-list])', detail: '{ id: string, from: number, to: number, order: string[] }', when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.' }],
   SelectionBar: [{ name: 'ui:selection-clear', target: 'SelectionBar root ([data-ui-selection-bar])', detail: '{ count: number }', when: 'The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0.' }],
   DataTable: runtimeEvents.filter(
-    event => event.name === 'ui:data-table-selection-change'
+    event => event.name === 'ui:data-table-selection-change' || event.name === 'ui:data-table-expansion-change'
   ),
   Field: runtimeEvents.filter(
     event => event.name === 'ui:validate' ||
@@ -1814,7 +1820,14 @@ const apiReferenceByComponent = {
     apiRow('layout', '"records" | "scroll"', '"scroll"', 'Opt-in responsive record labels; rich authored Table children remain available.'),
     apiRow('sortMode', '"client" | "manual"', '"client"', 'Manual mode requests host sorting and preserves supplied server order.'),
     apiRow('column.render, renderDetails', 'React render callbacks', '-', 'Renders rich cells and stable record details without changing sort values.', ['react']),
-    apiRow('expandedRowIds, onExpandedRowIdsChange', 'controlled React expansion', '-', 'Preserves expansion by stable record ID across pages.', ['react']),
+    apiRow('expandedRowIds, onExpandedRowIdsChange', 'controlled React expansion', '-', 'Preserves expansion by stable record ID across pages. defaultExpandedRowIds starts uncontrolled expansion.', ['react']),
+    apiRow('detailsKey, expandedRowIds', 'row field, string[]', '-', 'Astro: renders that field as a full-width detail row behind a disclosure button. Without JavaScript every detail stays visible.', ['astro']),
+    apiRow('expandLabel, collapseLabel, detailsLabel', 'string', '"Expand record", "Collapse record", "Record details"', 'Localized disclosure and detail-region names; each is followed by the record label.', ['astro', 'react']),
+    apiRow('data-ui-datatable-expand, data-ui-datatable-detail', 'authored markup', '-', 'A button in a record row reveals the following full-width detail row, which moves with its record during sorting.', ['astro', 'elements']),
+    apiRow('sorting, defaultSorting, onSortingChange', 'DataTableSort[]', '-', 'Ordered multi-column criteria; the first entry is primary and also reaches onSortChange.', ['react']),
+    apiRow('multiSort, sortPriorityLabel', 'boolean, (priority, direction) => string', 'false', 'Shift+click or Shift+Enter on a header adds or reverses a secondary criterion with a named priority.', ['react']),
+    apiRow('selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange', 'string[]', '-', 'Controlled or uncontrolled selection for the selectable checkbox column, by stable row value.', ['react']),
+    apiRow('selectAllLabel, selectRowLabel, getRowLabel', 'string, string, (row) => string', '"Select all rows", "Select row", first column', 'Names the select-all, row checkbox and disclosure controls after the record.', ['react']),
     apiRow('DataTableSortControls', 'React component', '-', 'Shares controlled sort state with headers for a visible mobile sort path.', ['react']),
     apiRow(
       'columns', 'DataTableColumn[]', '[]', 'Generates table headers and maps row cells by column key when rows are provided.'
@@ -1826,7 +1839,7 @@ const apiReferenceByComponent = {
       'name', 'string', '-', 'Scopes selectable row checkbox names for form submission and runtime selection state.'
     ),
     apiRow(
-      'selectable', 'boolean', 'false', 'Enables selectable row behavior for the UIPrimitives runtime.'
+      'selectable', 'boolean', 'false', 'Adds a leading checkbox column: rendered by React, or inserted by the Astro and Elements runtime.'
     )
   ],
   DateRangePicker: [

@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   alignLumenChartSeries,
+  appendLumenDataTableRecords,
   bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
@@ -12,6 +13,7 @@ import {
   createLumenBarGeometry,
   createLumenChartDatumActivation,
   createLumenChartInteractionController,
+  createLumenDataTableExpansionController,
   createLumenHeatmapDatumActivation,
   createLumenHeatmapModel,
   createLumenHistogramGeometry,
@@ -35,6 +37,7 @@ import {
   getLumenChartDomain,
   getLumenChartMotionKey,
   getLumenChartTicks,
+  getLumenDataTableRecordRows,
   getLumenDirectionalKey,
   getLumenHeatmapColor,
   getLumenLocalePair,
@@ -91,7 +94,8 @@ import {
   scaleLumenChartValue,
   scoreThemeContrast,
   scrollLumenTabIntoView,
-  tuneThemeContrast
+  tuneThemeContrast,
+  widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
@@ -635,7 +639,10 @@ const elementConfigs = {
     tagName: 'lumen-context-menu'
   },
   DataTable: {
-    attributeClasses: glassAttributeClasses('ui-data-table--glass'),
+    attributeClasses: {
+      ...glassAttributeClasses('ui-data-table--glass'),
+      layout: { records: 'ui-table-wrap--records' }
+    },
     baseClassName: 'ui-data-table',
     defaults: { 'data-ui-datatable': '' },
     tagName: 'lumen-data-table'
@@ -4912,9 +4919,7 @@ const compareDataTableValues = (
   })
 }
 
-const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => [
-  ...(table.tBodies[0]?.rows ?? [])
-]
+const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => getLumenDataTableRecordRows(table)
 
 const getDataTableRowValue = (
   row: HTMLTableRowElement,
@@ -7786,6 +7791,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.#setupSelection(table, signal)
 
     this.#setupSorting(table, signal)
+
+    const expansion = createLumenDataTableExpansionController(this, table)
+
+    signal.addEventListener('abort', () => {
+      expansion.destroy()
+    }, { once: true })
   }
 
   #setupSorting(table: HTMLTableElement, signal: AbortSignal): void {
@@ -7793,7 +7804,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!body) return
 
-    for (const [index, row] of [...body.rows].entries()) {
+    for (const [index, row] of getDataTableRows(table).entries()) {
       row.dataset.uiDatatableIndex =
         row.dataset.uiDatatableIndex ?? String(index)
     }
@@ -7900,7 +7911,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!body) return
 
-    const rows = [...body.rows]
+    const rows = getDataTableRows(table)
     const sortType = header.dataset.uiDatatableSortType
 
     rows.sort((row, other) => {
@@ -7922,9 +7933,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
       )
     })
 
-    for (const row of rows) {
-      body.append(row)
-    }
+    appendLumenDataTableRecords(body, rows)
   }
 
   #setupSelection(table: HTMLTableElement, signal: AbortSignal): void {
@@ -7939,7 +7948,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!headRow || !body) return
 
-    const selectAll = this.#ensureSelectAll(headRow)
+    const selectAll = this.#ensureSelectAll(table, headRow)
 
     for (const [index, row] of getDataTableRows(table).entries()) {
       const checkbox = this.#ensureRowSelect(row, index)
@@ -7978,7 +7987,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.#syncSelection(table, selectAll)
   }
 
-  #ensureSelectAll(headRow: HTMLTableRowElement): HTMLInputElement {
+  #ensureSelectAll(table: HTMLTableElement, headRow: HTMLTableRowElement): HTMLInputElement {
     const existing = headRow.querySelector<HTMLInputElement>(
       '[data-ui-datatable-select-all]'
     )
@@ -8003,6 +8012,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
     headerCell.append(selectAll)
 
     headRow.prepend(headerCell)
+
+    widenLumenDataTableDetailRows(table)
 
     return selectAll
   }

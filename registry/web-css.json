@@ -408,7 +408,11 @@
         "data-table",
         "table"
       ],
-      "dependencies": []
+      "dependencies": [
+        "Button",
+        "Checkbox",
+        "Icon"
+      ]
     },
     "DatePicker": {
       "parts": [

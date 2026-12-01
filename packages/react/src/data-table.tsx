@@ -5,7 +5,16 @@ import { useId, useMemo, useState } from 'react'
 
 import { composeClassName } from '@santi020k/lumen-core'
 
-import { Button, Field, Icon, Label, type LumenGlassProp, NativeSelect } from './components.js'
+import { Button, Checkbox, Field, Icon, Label, type LumenGlassProp, NativeSelect } from './components.js'
+import {
+  type DataTableSort,
+  nextDataTableSorting,
+  sameDataTableSort,
+  toggleDataTableId,
+  toggleDataTableIds,
+  validDataTableSort,
+  validDataTableSorting
+} from './data-table-model.js'
 
 export type DataTableCell =
   | boolean |
@@ -132,21 +141,34 @@ const compare = (
   })
 }
 
-export interface DataTableSort {
-  direction: 'ascending' | 'descending'
-  key: string
-}
+export type { DataTableSort } from './data-table-model.js'
 
 export interface DataTableProps extends ComponentPropsWithoutRef<'div'> {
   columns?: DataTableColumn[]
   defaultSort?: DataTableSort | null
   glass?: LumenGlassProp
+  /** Names the selection checkboxes so selected row values submit with a form. */
   name?: string
   onSortChange?: (sort: DataTableSort | null) => void
   rows?: DataTableRow[]
   sort?: DataTableSort | null
   sortMode?: 'client' | 'manual'
+  /** Ordered criteria; the first entry is the primary sort. Takes precedence over `sort`. */
+  sorting?: readonly DataTableSort[]
+  defaultSorting?: readonly DataTableSort[]
+  onSortingChange?: (sorting: DataTableSort[]) => void
+  /** Shift+click or Shift+Enter on a header adds or reverses a secondary criterion. */
+  multiSort?: boolean
+  sortPriorityLabel?: (priority: number, direction: DataTableSort['direction']) => string
+  /** Renders a leading checkbox column. */
   selectable?: boolean
+  selectedRowIds?: readonly string[]
+  defaultSelectedRowIds?: readonly string[]
+  onSelectedRowIdsChange?: (ids: string[]) => void
+  selectAllLabel?: string
+  selectRowLabel?: string
+  /** Names a record in disclosure, selection and details labels. Defaults to the first column. */
+  getRowLabel?: (row: DataTableRow) => string
   layout?: 'records' | 'scroll'
   renderDetails?: (row: DataTableRow) => ReactNode
   expandedRowIds?: readonly string[]
@@ -163,30 +185,46 @@ const validIds = (value: unknown): readonly string[] => (
   Array.isArray(value) && Array.from(value).every(id => typeof id === 'string') ? value : emptyIds
 )
 
-const validSort = (value: unknown): DataTableSort | null => (
-  isRecord(value) && typeof value.key === 'string' &&
-  (value.direction === 'ascending' || value.direction === 'descending') ?
-    { key: value.key, direction: value.direction } :
-    null
-)
+/** Controlled or uncontrolled row ID state shared by expansion and selection. */
+const useRowIds = (
+  controlled: readonly string[] | undefined,
+  initial: readonly string[] | undefined,
+  onChange: ((ids: string[]) => void) | undefined
+) => {
+  const [uncontrolled, setUncontrolled] = useState(() => validIds(initial))
+  const ids = controlled === undefined ? uncontrolled : validIds(controlled)
 
-const useExpansion = ({
-  defaultExpandedRowIds, expandedRowIds, onExpandedRowIdsChange
-}: { defaultExpandedRowIds: DataTableProps['defaultExpandedRowIds']
-  expandedRowIds: DataTableProps['expandedRowIds']
-  onExpandedRowIdsChange: DataTableProps['onExpandedRowIdsChange'] }) => {
-  const [uncontrolled, setUncontrolled] = useState(() => validIds(defaultExpandedRowIds))
-  const expanded = expandedRowIds === undefined ? uncontrolled : validIds(expandedRowIds)
+  const change = (next: string[]) => {
+    if (controlled === undefined) setUncontrolled(next)
 
-  const toggleDetails = (id: string) => {
-    const next = expanded.includes(id) ? expanded.filter(value => value !== id) : [...expanded, id]
-
-    if (expandedRowIds === undefined) setUncontrolled(next)
-
-    onExpandedRowIdsChange?.(next)
+    onChange?.(next)
   }
 
-  return { expanded, toggleDetails }
+  return { ids, change }
+}
+
+const listOf = (sort: DataTableSort | null): DataTableSort[] => sort ? [sort] : []
+
+const useSorting = ({ sort, defaultSort, sorting, defaultSorting, onSortChange, onSortingChange }: Pick<
+  DataTableProps, 'defaultSort' | 'defaultSorting' | 'onSortChange' | 'onSortingChange' | 'sort' | 'sorting'
+>) => {
+  const [uncontrolled, setUncontrolled] = useState<DataTableSort[]>(() => (
+    defaultSorting === undefined ? listOf(validDataTableSort(defaultSort)) : validDataTableSorting(defaultSorting)
+  ))
+
+  const controlled = sorting !== undefined || sort !== undefined
+  const controlledCriteria = sort === undefined ? undefined : listOf(validDataTableSort(sort))
+  const criteria = sorting === undefined ? controlledCriteria ?? uncontrolled : validDataTableSorting(sorting)
+
+  const change = (next: DataTableSort[]) => {
+    if (!controlled) setUncontrolled(next)
+
+    onSortingChange?.(next)
+
+    if (!sameDataTableSort(criteria[0], next[0])) onSortChange?.(next[0] ?? null)
+  }
+
+  return { criteria, change }
 }
 
 interface DataTableRecordContext {
@@ -195,6 +233,12 @@ interface DataTableRecordContext {
   expandLabel: DataTableProps['expandLabel']
   collapseLabel: DataTableProps['collapseLabel']
   detailsLabel: DataTableProps['detailsLabel']
+  getRowLabel: DataTableProps['getRowLabel']
+  name: DataTableProps['name']
+  selectable: boolean
+  selected: readonly string[]
+  selectRowLabel: DataTableProps['selectRowLabel']
+  toggleSelected: (id: string) => void
   row: DataTableRow
   index: number
   columns: DataTableColumn[]
@@ -205,23 +249,29 @@ interface DataTableRecordContext {
 
 const columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key
 
-const renderToggle = (ctx: DataTableRecordContext, column: DataTableColumn,
-  rowId: string, open: boolean, id: string) => {
-  const { row, toggleDetails, expandLabel, collapseLabel } = ctx
+const recordLabel = (ctx: DataTableRecordContext, rowId: string): string => {
+  const first = ctx.columns[0]
+
+  return ctx.getRowLabel?.(ctx.row) || (first ? formatCell(ctx.row[first.key]) : '') || rowId
+}
+
+const renderToggle = (ctx: DataTableRecordContext, rowId: string, open: boolean, id: string) => {
+  const { toggleDetails, expandLabel, collapseLabel } = ctx
   const label = open ? collapseLabel ?? 'Collapse record' : expandLabel ?? 'Expand record'
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label={`${label}: ${formatCell(row[column.key]) || rowId}`}
+      className="ui-data-table__expand"
+      aria-label={`${label}: ${recordLabel(ctx, rowId)}`}
       aria-expanded={open}
       aria-controls={open ? id : undefined}
       onClick={() => {
         toggleDetails(rowId)
       }}
     >
-      <Icon name={open ? 'chevron-down' : 'chevron-right'} />
+      <Icon name="chevron-right" />
     </Button>
   )
 }
@@ -242,36 +292,73 @@ const renderCell = (
     >
       {layout === 'records' && <span className="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
       <div className="ui-table__value">
-        {disclosure && renderToggle(ctx, column, rowId, open, id)}
+        {disclosure && renderToggle(ctx, rowId, open, id)}
         {column.render ? column.render(row[column.key], row) : formatCell(row[column.key])}
       </div>
     </td>
   )
 }
 
+const renderSelectionCell = (ctx: DataTableRecordContext, rowId: string, selected: boolean) => (
+  <td className="ui-data-table__selection" key="ui-data-table-selection" role="cell">
+    <Checkbox
+      aria-label={`${ctx.selectRowLabel ?? 'Select row'}: ${recordLabel(ctx, rowId)}`}
+      checked={selected}
+      data-ui-datatable-row-select=""
+      name={ctx.name}
+      value={rowId}
+      onChange={() => {
+        ctx.toggleSelected(rowId)
+      }}
+    />
+  </td>
+)
+
+const detailRegionId = (detailsId: string, rowId: string): string => (
+  `${detailsId}-${Array.from(rowId, character => character.codePointAt(0)?.toString(16)).join('-')}`
+)
+
+const recordState = (selectable: boolean, selected: boolean, open: boolean) => ({
+  'aria-selected': selectable ? selected : undefined,
+  'data-expanded': open ? 'true' : undefined,
+  'data-state': selected ? 'selected' : undefined
+})
+
+const renderDetailRow = (ctx: DataTableRecordContext, rowId: string, id: string) => (
+  <tr key={`detail:${rowId}`} role="row" data-ui-datatable-detail>
+    <td
+      colSpan={ctx.columns.length + Number(ctx.selectable)}
+      role="cell"
+      className="ui-table__cell--wide"
+    >
+      <section id={id} aria-label={`${ctx.detailsLabel ?? 'Record details'}: ${recordLabel(ctx, rowId)}`}>
+        {ctx.renderDetails?.(ctx.row)}
+      </section>
+    </td>
+  </tr>
+)
+
 const renderRow = (ctx: DataTableRecordContext) => {
-  const { row, index, columns, expanded, detailsId, renderDetails } = ctx
+  const { row, index, columns, selectable } = ctx
   const rowId = rowValue(row, index)
-  const open = expanded.includes(rowId)
-  const id = `${detailsId}-${Array.from(rowId, character => character.codePointAt(0)?.toString(16)).join('-')}`
+  const open = Boolean(ctx.renderDetails) && ctx.expanded.includes(rowId)
+  const selected = selectable && ctx.selected.includes(rowId)
+  const id = detailRegionId(ctx.detailsId, rowId)
 
   const record = (
-    <tr data-ui-datatable-row data-value={rowId} key={`record:${rowId}`} role="row">
+    <tr
+      key={`record:${rowId}`}
+      {...recordState(selectable, selected, open)}
+      data-ui-datatable-row
+      data-value={rowId}
+      role="row"
+    >
+      {selectable && renderSelectionCell(ctx, rowId, selected)}
       {columns.map((column, columnIndex) => renderCell(ctx, column, columnIndex, rowId, open, id))}
     </tr>
   )
 
-  if (!open || !renderDetails) return [record]
-
-  const detail = (
-    <tr key={`detail:${rowId}`} role="row" data-ui-datatable-detail>
-      <td colSpan={columns.length} role="cell" className="ui-table__cell--wide">
-        <section id={id} aria-label={`${ctx.detailsLabel ?? 'Record details'}: ${rowId}`}>{renderDetails(row)}</section>
-      </td>
-    </tr>
-  )
-
-  return [record, detail]
+  return open ? [record, renderDetailRow(ctx, rowId, id)] : [record]
 }
 
 const attrs = (name: string | undefined, sortMode: 'client' | 'manual',
@@ -280,67 +367,189 @@ const attrs = (name: string | undefined, sortMode: 'client' | 'manual',
   'data-ui-datatable-name': name,
   'data-ui-datatable-sort-mode': sortMode,
   'data-ui-datatable-selectable': selectable ? 'true' : undefined,
+  // React owns the checkbox column; the Astro runtime must not insert a second one.
+  'data-ui-datatable-selection-bound': selectable ? 'true' : undefined,
   'data-ui-glass-track': glass ? true : undefined
 })
+
+const sortRows = (
+  rows: DataTableRow[], columns: DataTableColumn[], criteria: readonly DataTableSort[], sortMode: 'client' | 'manual'
+) => {
+  const entries = rows.map((row, index) => ({ row, index }))
+
+  if (sortMode === 'manual') return entries
+
+  const active = criteria.flatMap(sort => {
+    const column = columns.find(candidate => candidate.sortable && candidate.key === sort.key)
+
+    return column ? [{ column, direction: sort.direction === 'ascending' ? 1 : -1 }] : []
+  })
+
+  if (active.length === 0) return entries
+
+  return entries.sort((left, right) => {
+    for (const { column, direction } of active) {
+      const result = compare(left.row[column.key], right.row[column.key], column.sort) * direction
+
+      if (result !== 0) return result
+    }
+
+    return left.index - right.index
+  })
+}
+
+const defaultPriorityLabel = (priority: number, direction: DataTableSort['direction']): string => (
+  `Sort priority ${String(priority)}, ${direction}`
+)
+
+interface DataTableHeaderOptions {
+  criteria: readonly DataTableSort[]
+  multiSort: boolean
+  sortPriorityLabel: DataTableProps['sortPriorityLabel']
+  toggleSort: (column: DataTableColumn, additive: boolean) => void
+}
+
+const renderSortPriority = (
+  options: DataTableHeaderOptions, priority: number, direction: DataTableSort['direction']
+) => (
+  <>
+    <span className="ui-data-table__sort-priority" aria-hidden="true">{priority}</span>
+    <span className="ui-sr-only">{(options.sortPriorityLabel ?? defaultPriorityLabel)(priority, direction)}</span>
+  </>
+)
+
+const headerSort = (column: DataTableColumn, criteria: readonly DataTableSort[]) => {
+  const priority = criteria.findIndex(sort => sort.key === column.key)
+  const active = criteria[priority]
+  const ranked = criteria.length > 1 && active !== undefined
+
+  if (priority === 0 && active) return { active, ariaSort: active.direction, priority: ranked ? 1 : undefined }
+
+  const ariaSort = column.sortable ? 'none' as const : undefined
+
+  return { active, ariaSort, priority: ranked ? priority + 1 : undefined }
+}
+
+const renderSortButton = (column: DataTableColumn, options: DataTableHeaderOptions,
+  active: DataTableSort | undefined, priority: number | undefined) => (
+  <button
+    className="ui-data-table__sort"
+    data-ui-datatable-sort
+    onClick={event => {
+      options.toggleSort(column, options.multiSort && event.shiftKey)
+    }}
+    onKeyDown={event => {
+      if (!options.multiSort || !event.shiftKey || event.key !== 'Enter') return
+
+      event.preventDefault()
+
+      options.toggleSort(column, true)
+    }}
+    type="button"
+  >
+    {columnTitle(column)}
+    {active && priority !== undefined && renderSortPriority(options, priority, active.direction)}
+  </button>
+)
+
+const renderHeader = (column: DataTableColumn, options: DataTableHeaderOptions) => {
+  const { active, ariaSort, priority } = headerSort(column, options.criteria)
+
+  return (
+    <th
+      aria-sort={ariaSort}
+      data-ui-datatable-sort-bound="true"
+      data-ui-datatable-sort-direction={active?.direction}
+      data-ui-datatable-sort-priority={priority}
+      data-ui-datatable-sort-type={column.sort}
+      data-ui-datatable-sortable={column.sortable ? 'true' : undefined}
+      key={column.key}
+      role="columnheader"
+      scope="col"
+    >
+      {column.sortable ? renderSortButton(column, options, active, priority) : columnTitle(column)}
+    </th>
+  )
+}
+
+const renderSelectAll = (
+  label: string | undefined, rendered: readonly string[], selected: readonly string[], toggleAll: () => void
+) => {
+  const count = rendered.filter(id => selected.includes(id)).length
+  const all = rendered.length > 0 && count === rendered.length
+
+  return (
+    <th className="ui-data-table__selection" key="ui-data-table-selection" role="columnheader" scope="col">
+      <Checkbox
+        aria-label={label ?? 'Select all rows'}
+        checked={all}
+        data-ui-datatable-select-all=""
+        disabled={rendered.length === 0}
+        ref={input => {
+          if (input) input.indeterminate = count > 0 && !all
+        }}
+        onChange={toggleAll}
+      />
+    </th>
+  )
+}
 
 export const DataTable = ({
   children,
   className,
   columns: rawColumns = noColumns,
-  defaultSort = null,
+  defaultSort,
+  defaultSorting,
   defaultExpandedRowIds,
+  defaultSelectedRowIds,
   expandedRowIds,
   expandLabel,
   collapseLabel,
   detailsLabel,
+  getRowLabel,
   glass = false,
   layout,
+  multiSort,
   name,
   onExpandedRowIdsChange,
+  onSelectedRowIdsChange,
   onSortChange,
+  onSortingChange,
   renderDetails,
   rows: rawRows = noRows,
+  selectAllLabel,
+  selectedRowIds,
+  selectRowLabel,
   sort: controlledSort,
+  sorting,
   sortMode = 'client',
-  selectable = false,
+  sortPriorityLabel,
+  selectable: selectableProp,
   ...props
 }: DataTableProps) => {
+  const selectable = selectableProp === true
   const columns = validColumns(rawColumns)
   const rows = isRows(rawRows) ? rawRows : noRows
-  const [uncontrolledSort, setUncontrolledSort] = useState<DataTableSort | null>(() => validSort(defaultSort))
-  const sort = validSort(controlledSort === undefined ? uncontrolledSort : controlledSort)
 
-  const { expanded, toggleDetails } = useExpansion({
-    defaultExpandedRowIds, expandedRowIds, onExpandedRowIdsChange
+  const { criteria, change: changeSorting } = useSorting({
+    sort: controlledSort, defaultSort, sorting, defaultSorting, onSortChange, onSortingChange
   })
 
+  const expansion = useRowIds(expandedRowIds, defaultExpandedRowIds, onExpandedRowIdsChange)
+  const selection = useRowIds(selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange)
+  const expanded = expansion.ids
+  const selected = selection.ids
   const detailsId = useId()
+  const sortedRows = useMemo(() => sortRows(rows, columns, criteria, sortMode), [columns, rows, criteria, sortMode])
+  const rendered = sortedRows.map(({ row, index }) => rowValue(row, index))
 
-  const sortedRows = useMemo(() => {
-    const entries = rows.map((row, index) => ({ row, index }))
-
-    if (sortMode === 'manual' || !sort) return entries
-
-    const column = columns.find(candidate => candidate.sortable && candidate.key === sort.key)
-
-    if (!column) return entries
-
-    const direction = sort.direction === 'ascending' ? 1 : -1
-
-    return entries.sort((left, right) => compare(
-      left.row[column.key], right.row[column.key], column.sort
-    ) * direction)
-  }, [columns, rows, sort, sortMode])
-
-  const toggleSort = (column: DataTableColumn): void => {
-    const next: DataTableSort = {
-      direction: sort?.key === column.key && sort.direction === 'ascending' ? 'descending' : 'ascending',
-      key: column.key
+  const headerOptions: DataTableHeaderOptions = {
+    criteria,
+    multiSort: multiSort === true,
+    sortPriorityLabel,
+    toggleSort: (column, additive) => {
+      changeSorting(nextDataTableSorting(criteria, column.key, additive))
     }
-
-    if (controlledSort === undefined) setUncontrolledSort(next)
-
-    onSortChange?.(next)
   }
 
   return (
@@ -354,42 +563,10 @@ export const DataTable = ({
           <table role="table">
             <thead role="rowgroup">
               <tr role="row">
-                {columns.map(column => {
-                  const direction = sort?.key === column.key ?
-                    sort.direction :
-                    undefined
-
-                  const label = columnTitle(column)
-
-                  return (
-                    <th
-                      aria-sort={direction ?? (column.sortable ? 'none' : undefined)}
-                      data-ui-datatable-sort-bound="true"
-                      data-ui-datatable-sort-type={column.sort}
-                      data-ui-datatable-sortable={
-                        column.sortable ? 'true' : undefined
-                      }
-                      key={column.key}
-                      role="columnheader"
-                      scope="col"
-                    >
-                      {column.sortable ?
-                        (
-                          <button
-                            className="ui-data-table__sort"
-                            data-ui-datatable-sort
-                            onClick={() => {
-                              toggleSort(column)
-                            }}
-                            type="button"
-                          >
-                            {label}
-                          </button>
-                        ) :
-                        label}
-                    </th>
-                  )
+                {selectable && renderSelectAll(selectAllLabel, rendered, selected, () => {
+                  selection.change(toggleDataTableIds(selected, rendered))
                 })}
+                {columns.map(column => renderHeader(column, headerOptions))}
               </tr>
             </thead>
             <tbody role="rowgroup">
@@ -401,10 +578,20 @@ export const DataTable = ({
                 renderDetails,
                 expanded,
                 detailsId,
-                toggleDetails,
+                toggleDetails: id => {
+                  expansion.change(toggleDataTableId(expanded, id))
+                },
                 expandLabel,
                 collapseLabel,
-                detailsLabel
+                detailsLabel,
+                getRowLabel,
+                name,
+                selectable,
+                selected,
+                selectRowLabel,
+                toggleSelected: id => {
+                  selection.change(toggleDataTableId(selected, id))
+                }
               }))}
             </tbody>
           </table>

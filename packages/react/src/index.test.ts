@@ -80,6 +80,12 @@ const renderComponent = (
   ...(ref ? { ref } : {})
 })
 
+const requiredElement = <Value>(value: Value | undefined): Value => {
+  if (value === undefined) throw new Error('Expected a rendered DataTable element.')
+
+  return value
+}
+
 const withHookDispatcher = <Value>(callback: () => Value): Value => {
   if (!('__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE' in React)) {
     throw new Error('The React hook dispatcher is unavailable')
@@ -1042,28 +1048,40 @@ describe('@santi020k/lumen-react', () => {
     const headerRow = thead.props.children as ReactElement<
       Record<string, unknown>
     >
-    const headers = headerRow.props.children as ReactElement<
+    // The selectable column renders before the mapped column cells.
+    const headers = (headerRow.props.children as ReactElement<
       Record<string, unknown>
-    >[]
+    >[][]).flat()
     const rows = tbody.props.children as ReactElement<
       Record<string, unknown>
     >[]
-    const firstRowCells = rows[0]?.props.children as ReactElement<
+    const firstRowCells = (rows[0]?.props.children as ReactElement<
       Record<string, unknown>
-    >[]
+    >[][]).flat()
+
+    const selectionHeader = requiredElement(headers[0])
+    const nameHeader = requiredElement(headers[1])
+    const countHeader = requiredElement(headers[2])
+    const firstRow = requiredElement(rows[0])
+    const selectionCell = requiredElement(firstRowCells[0])
+    const countCell = requiredElement(firstRowCells[2])
 
     expect(tableProps['data-ui-datatable']).toBe(true)
     expect(tableProps['data-ui-datatable-name']).toBe('rows')
     expect(tableProps['data-ui-datatable-selectable']).toBe('true')
-    expect(headers[0]?.props['data-ui-datatable-sortable']).toBe('true')
-    const firstSortButton = headers[0]?.props.children as ReactElement<{
+    expect(tableProps['data-ui-datatable-selection-bound']).toBe('true')
+    expect(selectionHeader.props.className).toBe('ui-data-table__selection')
+    expect(nameHeader.props['data-ui-datatable-sortable']).toBe('true')
+    const firstSortButton = nameHeader.props.children as ReactElement<{
       className?: string
     }>
 
     expect(firstSortButton.props.className).toBe('ui-data-table__sort')
-    expect(headers[1]?.props['data-ui-datatable-sort-type']).toBe('number')
-    expect(rows[0]?.props['data-value']).toBe('beta')
-    expect(firstRowCells[1]?.props['data-sort-value']).toBe('2')
+    expect(countHeader.props['data-ui-datatable-sort-type']).toBe('number')
+    expect(firstRow.props['data-value']).toBe('beta')
+    expect(firstRow.props['aria-selected']).toBe(false)
+    expect(selectionCell.props.className).toBe('ui-data-table__selection')
+    expect(countCell.props['data-sort-value']).toBe('2')
   })
 
   test('renders the mounted virtual list runtime contract', () => {

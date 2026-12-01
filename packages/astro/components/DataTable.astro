@@ -6,6 +6,9 @@ import '../styles/components/data-table.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Button from './Button.astro'
+import Icon from './Icon.astro'
+
 type DataTableCell =
   | boolean |
   null |
@@ -42,6 +45,13 @@ interface Props extends HTMLAttributes<'div'> {
   name?: string
   rows?: DataTableRow[]
   selectable?: boolean
+  /** Row field whose text renders in a full-width detail row behind a disclosure button. */
+  detailsKey?: string
+  /** Row values whose details start expanded. */
+  expandedRowIds?: readonly string[]
+  expandLabel?: string
+  collapseLabel?: string
+  detailsLabel?: string
 }
 
 const {
@@ -54,6 +64,11 @@ const {
   name,
   rows = [],
   selectable = false,
+  detailsKey,
+  expandedRowIds = [],
+  expandLabel = 'Expand record',
+  collapseLabel = 'Collapse record',
+  detailsLabel = 'Record details',
   ...rest
 } = Astro.props
 
@@ -63,7 +78,8 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-data-table',
   glass && 'ui-data-table--glass',
   glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
+  glass === 'strong' && 'ui-glass-strong',
+  layout === 'records' && 'ui-table-wrap--records'
 ], classProp, className)
 
 const isCellObject = (cell: DataTableCell): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> => typeof cell === 'object' && cell !== null
@@ -81,6 +97,33 @@ const getSortValue = (cell: DataTableCell): string | undefined => {
 }
 
 const getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)
+const columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key
+const detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')
+const tableId = Astro.props.id ?? `ui-datatable-${crypto.randomUUID()}`
+const detailId = (rowValue: string): string => `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`
+
+const recordLabel = (row: DataTableRow, rowValue: string): string => {
+  const first = columns[0]
+
+  return (first ? formatCell(row[first.key]) : '') || rowValue
+}
+
+const records = rows.map((row, rowIndex) => {
+  const value = getRowValue(row, rowIndex)
+  const details = detailsFor(row)
+  const label = recordLabel(row, value)
+  const open = details !== '' && expandedRowIds.includes(value)
+
+  return {
+    details,
+    label,
+    open,
+    regionId: detailId(value),
+    row,
+    toggleLabel: `${open ? collapseLabel : expandLabel}: ${label}`,
+    value
+  }
+})
 ---
 
 <div
@@ -111,19 +154,46 @@ const getRowValue = (row: DataTableRow, index: number): string => String(row.row
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {rows.map((row, rowIndex) => (
-            <tr role="row" data-ui-datatable-row data-value={getRowValue(row, rowIndex)}>
-              {columns.map(column => {
-                const cell = row[column.key]
-
-                return (
-                  <td role="cell" data-sort-value={getSortValue(cell)}>
-                    {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{column.header ?? column.label ?? column.key}</span>}
-                    <div class="ui-table__value">{formatCell(cell)}</div>
+          {records.map(record => (
+            <Fragment>
+              <tr role="row" data-ui-datatable-row data-value={record.value} data-expanded={record.open ? 'true' : undefined}>
+                {columns.map((column, columnIndex) => (
+                  <td role="cell" data-sort-value={getSortValue(record.row[column.key])}>
+                    {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
+                    <div class="ui-table__value">
+                      {columnIndex === 0 && record.details !== '' && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="ui-data-table__expand"
+                          data-ui-datatable-expand
+                          data-ui-datatable-expand-label={`${expandLabel}: ${record.label}`}
+                          data-ui-datatable-collapse-label={`${collapseLabel}: ${record.label}`}
+                          aria-label={record.toggleLabel}
+                          aria-expanded={record.open ? 'true' : 'false'}
+                          aria-controls={record.regionId}
+                          hidden
+                        >
+                          <Icon name="chevron-right" />
+                        </Button>
+                      )}
+                      {formatCell(record.row[column.key])}
+                    </div>
                   </td>
-                )
-              })}
-            </tr>
+                ))}
+              </tr>
+              {record.details !== '' && (
+                <tr role="row" data-ui-datatable-detail>
+                  <td
+role="cell"
+colspan={columns.length}
+class="ui-table__cell--wide"
+                  >
+                    <section id={record.regionId} aria-label={`${detailsLabel}: ${record.label}`}>{record.details}</section>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>
