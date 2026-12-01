@@ -77,10 +77,7 @@ fn cases() -> Vec<(&'static str, Element)> {
                 }
             },
         ),
-        (
-            "card-glass",
-            rsx! { Card { glass: Glass::On, "Glass" } },
-        ),
+        ("card-glass", rsx! { Card { glass: Glass::On, "Glass" } }),
         (
             "card-muted-compact",
             rsx! { Card { density: CardDensity::Compact, variant: CardVariant::Muted, "Muted" } },

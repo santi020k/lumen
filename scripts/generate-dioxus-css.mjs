@@ -43,6 +43,14 @@ button.ui-switch {
   background: transparent;
 }
 
+/* LumenTheme carries the scheme and preset attributes on a wrapper, so it also paints the page. */
+.ui-dioxus-theme {
+  min-height: 100%;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font, system-ui, sans-serif);
+}
+
 /* Matches the ::backdrop of Lumen dialogs, which a non-top-layer dialog does not get. */
 .ui-dioxus-dismiss-layer--modal {
   background: hsl(222 47% 11% / 0.56);

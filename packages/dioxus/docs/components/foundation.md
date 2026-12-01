@@ -1,0 +1,360 @@
+# Foundation components
+
+Buttons, surfaces, feedback, form basics, tabs, and icons. Every example below compiles as a test
+(`tests/doc_examples.rs`) and appears on the Lumen documentation site.
+
+## Button
+
+Runs an action. Defaults to `type="button"`, so it never submits a form by accident.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `ButtonVariant` | `Default` | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link` |
+| `tone` | `Option<ButtonTone>` | `None` | `Danger` or `Success`, independent of the variant |
+| `size` | `ButtonSize` | `Default` | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
+| `disabled` | `bool` | `false` | Disables the button |
+| `loading` | `bool` | `false` | Shows a spinner, sets `aria-busy`, and disables the button |
+| `r#type` | `String` | `"button"` | The native button type |
+| `onclick` | `EventHandler<MouseEvent>` | | Click handler |
+
+```rust
+let mut saved = use_signal(|| false);
+
+rsx! {
+    Button { onclick: move |_| saved.set(true), if saved() { "Saved" } else { "Save" } }
+    Button { variant: ButtonVariant::Ghost, tone: ButtonTone::Danger, "Delete" }
+}
+```
+
+Renderer notes: identical on every renderer.
+
+## Card
+
+Groups related content on a surface. Compose it with `CardHeader`, `CardTitle`, `CardDescription`,
+`CardContent`, and `CardFooter`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `CardVariant` | `Default` | `Default`, `Interactive`, `Muted`, or `Unstyled` |
+| `density` | `CardDensity` | `Comfortable` | `Comfortable`, `Compact`, or `Spacious` |
+| `glass` | `Glass` | `Off` | `On`, `Subtle`, or `Strong`; also accepts `true` |
+
+```rust
+rsx! {
+    Card {
+        CardHeader {
+            CardTitle { "Workspace plan" }
+            CardDescription { "Shared libraries and audit logs." }
+        }
+        CardContent { "Billed yearly. Cancel anytime." }
+        CardFooter {
+            Button { variant: ButtonVariant::Secondary, "Compare plans" }
+            Button { "Upgrade" }
+        }
+    }
+}
+```
+
+Renderer notes: glass needs `backdrop-filter`, which Dioxus Native draws only with its Skia
+renderer.
+
+## CardHeader
+
+The title area of a `Card`. See the `Card` example.
+
+## CardTitle
+
+The heading of a `Card`. See the `Card` example.
+
+## CardDescription
+
+Supporting text under a `CardTitle`. See the `Card` example.
+
+## CardContent
+
+The body of a `Card`. See the `Card` example.
+
+## CardFooter
+
+The action row of a `Card`. See the `Card` example.
+
+## Badge
+
+Labels a status or category.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `BadgeVariant` | `Default` | `Default`, `Secondary`, `Outline`, `Success`, `Warning`, or `Destructive` |
+
+```rust
+rsx! {
+    Badge { variant: BadgeVariant::Success, "Paid" }
+}
+```
+
+## Alert
+
+Shows a prominent message.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `AlertVariant` | `Default` | `Default`, `Success`, `Warning`, or `Destructive` |
+| `glass` | `Glass` | `Off` | Glass intensity |
+
+```rust
+rsx! {
+    Alert { variant: AlertVariant::Destructive,
+        strong { "Build failed. " }
+        "Check the logs."
+    }
+}
+```
+
+## Progress
+
+A determinate progress bar. Values are clamped like every Lumen adapter (`normalize_progress`).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `f64` | `0.0` | Current value |
+| `max` | `f64` | `100.0` | Maximum; invalid values fall back to 100 |
+
+```rust
+rsx! {
+    Progress { value: 62.0, aria_label: "Upload progress" }
+}
+```
+
+## Spinner
+
+An indeterminate loading indicator. A named spinner announces as `status`; an unnamed one is
+hidden from assistive technology.
+
+```rust
+rsx! {
+    Spinner { aria_label: "Loading projects" }
+}
+```
+
+## Avatar
+
+A person or entity image with a text fallback.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `Option<String>` | `None` | Image URL; without it the fallback renders |
+| `alt` | `String` | `""` | Image description |
+| `fallback` | `String` | `""` | Text shown without an image, usually initials |
+
+```rust
+rsx! {
+    Avatar { fallback: "SM", alt: "Santiago Molina" }
+}
+```
+
+## Separator
+
+A thematic break between groups of content.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `Orientation` | `Horizontal` | `Horizontal` or `Vertical` |
+
+```rust
+rsx! {
+    Separator {}
+}
+```
+
+## Label
+
+A form label. Point it at a control with `r#for`.
+
+```rust
+rsx! {
+    Label { r#for: "email", "Email" }
+    Input { id: "email", r#type: "email" }
+}
+```
+
+## Input
+
+A single-line text input. Accepts every `<input>` attribute.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `r#type` | `String` | `"text"` | Native input type |
+| `visual_size` | `ControlSize` | `Default` | `Default`, `Sm`, or `Lg` |
+| `oninput` / `onchange` | `EventHandler<FormEvent>` | | Edit and commit handlers |
+
+```rust
+let mut email = use_signal(String::new);
+
+rsx! {
+    Input {
+        r#type: "email",
+        placeholder: "you@example.com",
+        value: email(),
+        oninput: move |event: FormEvent| email.set(event.value()),
+    }
+}
+```
+
+Renderer notes: placeholders do not show on Dioxus Native yet.
+
+## Textarea
+
+A multi-line text input.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rows` | `u32` | `4` | Visible rows |
+
+```rust
+rsx! {
+    Textarea { rows: 3, value: "Designer and maintainer." }
+}
+```
+
+## Field
+
+Groups a label, a control, and its validation message. An invalid field sets `aria-invalid` on its
+control and links the `FieldError` with `aria-describedby`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control_id` | `Option<String>` | `None` | Id of the control the field labels and validates |
+| `invalid` | `bool` | `false` | Marks the field and its control as invalid |
+| `described_by` | `Option<String>` | `None` | Extra description ids |
+| `glass` | `Glass` | `Off` | Glass intensity |
+
+```rust
+let mut name = use_signal(String::new);
+let invalid = name().trim().is_empty();
+
+rsx! {
+    Field { control_id: "name", invalid,
+        Label { r#for: "name", "Name" }
+        Input { id: "name", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }
+        FieldError { message: invalid.then(|| "Enter your name.".to_string()) }
+    }
+}
+```
+
+## FieldError
+
+The validation message of a `Field`; hidden while there is no message. See the `Field` example.
+
+## Checkbox
+
+A checkbox, controlled (`checked`) or uncontrolled (`default_checked`), with an `indeterminate`
+mixed state. `onchange` receives the new state.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `Option<bool>` | `None` | Controlled state |
+| `default_checked` | `bool` | `false` | Initial uncontrolled state |
+| `indeterminate` | `bool` | `false` | Shows the mixed state |
+| `name` / `value` | `Option<String>` / `String` | `None` / `"on"` | Submits a hidden input while checked |
+| `onchange` | `EventHandler<bool>` | | Receives the new state |
+
+```rust
+let mut remember = use_signal(|| true);
+
+rsx! {
+    label {
+        Checkbox { checked: remember(), onchange: move |next| remember.set(next) }
+        "Remember me"
+    }
+}
+```
+
+Renderer notes: renders `<button role="checkbox">` with `aria-checked` on every renderer, because
+Dioxus Native ignores `appearance: none` on native inputs. lumen-react renders a native checkbox.
+
+## Switch
+
+An on/off switch with the same props as `Checkbox`.
+
+```rust
+let mut notifications = use_signal(|| true);
+
+rsx! {
+    Switch {
+        checked: notifications(),
+        onchange: move |next| notifications.set(next),
+        aria_label: "Notifications",
+    }
+}
+```
+
+Renderer notes: renders `<button role="switch">`, for the same reason as `Checkbox`.
+
+## Tabs
+
+Tabs with roving focus. Arrow keys, Home, and End move the selection; disabled tabs are skipped.
+Compose it with `TabsList`, `TabsTrigger`, and `TabsPanel`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `default_value` | `String` | `""` | Initially selected tab |
+| `on_value_change` | `EventHandler<String>` | | Called with the new value |
+| `orientation` | `Orientation` | `Horizontal` | Arrow-key direction |
+| `glass` | `Glass` | `Off` | Glass intensity |
+
+```rust
+rsx! {
+    Tabs { default_value: "overview",
+        TabsList { aria_label: "Project sections",
+            TabsTrigger { value: "overview", "Overview" }
+            TabsTrigger { value: "activity", "Activity" }
+        }
+        TabsPanel { value: "overview", "12 open issues." }
+        TabsPanel { value: "activity", "Three pull requests merged today." }
+    }
+}
+```
+
+## Icon
+
+An inline icon that follows the text color. Pass a constant from `icons::lucide` so only the icons
+you use reach the binary, or resolve a name at runtime with `name`. Brand icons (`brand:github`)
+need the `brand-icons` feature.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `Option<&'static IconData>` | `None` | Artwork, such as `&icons::lucide::TRASH` |
+| `name` | `Option<String>` | `None` | Runtime name, such as `"trash"` |
+| `label` | `Option<String>` | `None` | Accessible name; unnamed icons are decorative |
+| `size` | `IconSize` | `Default` | `Default`, `Sm`, `Lg`, or `Xl` |
+
+```rust
+rsx! {
+    Icon { icon: &icons::lucide::SEARCH, label: "Search" }
+    Icon { name: "trash", size: IconSize::Lg }
+}
+```
+
+## LumenTheme
+
+Applies a color scheme and appearance preset to its children and paints the canvas, text color,
+and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, and
+`data-lumen-preset` attributes on any ancestor, so it works on every renderer. Wrap the whole app,
+or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
+adapters set the same attributes on `<html>`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `scheme` | `LumenScheme` | `Light` | `Light` or `Dark` |
+| `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Field`, `Clay`, `Luminous`, `Voltage`, `Signal`, `KinJar`, or `Studio` |
+
+```rust
+let mut scheme = use_signal(|| LumenScheme::Light);
+
+rsx! {
+    LumenStyles {}
+    LumenTheme { scheme: scheme(), preset: LumenPreset::Paper,
+        Button { onclick: move |_| scheme.set(scheme().toggled()), "Toggle dark mode" }
+    }
+}
+```

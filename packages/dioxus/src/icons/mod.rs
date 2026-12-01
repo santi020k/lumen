@@ -101,7 +101,10 @@ fn to_kebab_case(value: &str) -> String {
     out
 }
 
-fn find(index: &'static [(&'static str, &'static IconData)], name: &str) -> Option<&'static IconData> {
+fn find(
+    index: &'static [(&'static str, &'static IconData)],
+    name: &str,
+) -> Option<&'static IconData> {
     index
         .binary_search_by(|(entry, _)| (*entry).cmp(name))
         .ok()
@@ -115,7 +118,9 @@ fn find(index: &'static [(&'static str, &'static IconData)], name: &str) -> Opti
 pub fn icon(name: &str) -> Option<&'static IconData> {
     match name.split_once(':') {
         None => find(lucide::INDEX, &to_kebab_case(name)),
-        Some((prefix, rest)) if to_kebab_case(prefix) == "brand" => brand_icon(&to_kebab_case(rest)),
+        Some((prefix, rest)) if to_kebab_case(prefix) == "brand" => {
+            brand_icon(&to_kebab_case(rest))
+        }
         Some(_) => None,
     }
 }
@@ -298,7 +303,10 @@ mod tests {
     fn resolves_canonical_and_export_names() {
         assert_eq!(icon("trash"), Some(&lucide::TRASH));
         assert_eq!(icon("Trash"), Some(&lucide::TRASH));
-        assert_eq!(icon("arrow-down-0-1").map(|data| data.name), Some("arrow-down-0-1"));
+        assert_eq!(
+            icon("arrow-down-0-1").map(|data| data.name),
+            Some("arrow-down-0-1")
+        );
         assert_eq!(icon("not-an-icon"), None);
         assert_eq!(icon("unknown:trash"), None);
     }

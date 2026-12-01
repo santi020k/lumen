@@ -31,5 +31,7 @@ fn Page() -> Element {
 
 fn main() {
     let html = dioxus_ssr::render_element(rsx! { Page {} });
-    println!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"></head><body>{html}</body></html>");
+    println!(
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"></head><body>{html}</body></html>"
+    );
 }

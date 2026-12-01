@@ -44,6 +44,8 @@ pub mod icons;
 pub mod overlay;
 pub mod time;
 
+mod theme;
+
 mod charts;
 mod content;
 mod data;
@@ -77,6 +79,7 @@ pub use tabs::{
 };
 
 pub use icons::{Icon, IconData, IconProps, IconSize};
+pub use theme::{LumenPreset, LumenScheme, LumenTheme, LumenThemeProps};
 
 pub use charts::*;
 pub use content::*;
@@ -106,11 +109,13 @@ pub fn LumenStyles() -> Element {
 pub mod prelude {
     pub use crate::icons::{self, Icon, IconData, IconSize};
     pub use crate::{
-        Alert, AlertVariant, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonTone, ButtonVariant,
-        Card, CardContent, CardDensity, CardDescription, CardFooter, CardHeader, CardTitle, CardVariant,
-        Checkbox, ControlSize, Field, FieldError, Glass, Input, Label, LumenStyles, Orientation,
-        Progress, Separator, Spinner, Switch, Tabs, TabsList, TabsPanel, TabsTrigger, Textarea,
+        Alert, AlertVariant, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonTone,
+        ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter, CardHeader,
+        CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, Glass, Input, Label,
+        LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs, TabsList, TabsPanel,
+        TabsTrigger, Textarea,
     };
+    pub use crate::{LumenPreset, LumenScheme, LumenTheme};
 
     pub use crate::charts::*;
     pub use crate::content::*;

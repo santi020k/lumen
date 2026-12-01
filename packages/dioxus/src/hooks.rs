@@ -14,7 +14,12 @@ pub(crate) const GENERATED_ID_PREFIX: &str = "lumen-uid-";
 /// Generated ids look like `lumen-uid-7`. Use them to wire `aria-controls`, `aria-labelledby`,
 /// and `for` attributes when the app does not pass its own id.
 pub fn use_unique_id() -> String {
-    use_hook(|| format!("{GENERATED_ID_PREFIX}{}", NEXT_ID.fetch_add(1, Ordering::Relaxed)))
+    use_hook(|| {
+        format!(
+            "{GENERATED_ID_PREFIX}{}",
+            NEXT_ID.fetch_add(1, Ordering::Relaxed)
+        )
+    })
 }
 
 /// The `id` prop when it is set and not empty, otherwise a stable generated id.

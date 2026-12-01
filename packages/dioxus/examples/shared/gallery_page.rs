@@ -3,24 +3,24 @@
 //! The first wave lives here; every other component group renders from its own section file in
 //! `sections/`.
 
-#[path = "sections/layout.rs"]
-mod layout;
-#[path = "sections/motion.rs"]
-mod motion;
-#[path = "sections/overlays.rs"]
-mod overlays;
-#[path = "sections/navigation.rs"]
-mod navigation;
-#[path = "sections/inputs.rs"]
-mod inputs;
-#[path = "sections/pickers.rs"]
-mod pickers;
+#[path = "sections/charts.rs"]
+mod charts;
 #[path = "sections/content.rs"]
 mod content;
 #[path = "sections/data.rs"]
 mod data;
-#[path = "sections/charts.rs"]
-mod charts;
+#[path = "sections/inputs.rs"]
+mod inputs;
+#[path = "sections/layout.rs"]
+mod layout;
+#[path = "sections/motion.rs"]
+mod motion;
+#[path = "sections/navigation.rs"]
+mod navigation;
+#[path = "sections/overlays.rs"]
+mod overlays;
+#[path = "sections/pickers.rs"]
+mod pickers;
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;

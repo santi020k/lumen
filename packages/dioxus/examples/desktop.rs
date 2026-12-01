@@ -9,7 +9,7 @@ mod gallery_page;
 
 use dioxus::prelude::*;
 use gallery_page::Gallery;
-use lumen_dioxus::LumenStyles;
+use lumen_dioxus::{LumenStyles, LumenTheme};
 
 fn main() {
     dioxus::launch(App);
@@ -19,6 +19,6 @@ fn main() {
 fn App() -> Element {
     rsx! {
         LumenStyles {}
-        Gallery {}
+        LumenTheme { Gallery {} }
     }
 }

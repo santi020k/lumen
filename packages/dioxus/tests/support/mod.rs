@@ -13,7 +13,8 @@ use std::collections::BTreeMap;
 use dioxus::prelude::*;
 
 const BOOLEAN_ATTRIBUTES: &[&str] = &[
-    "checked", "disabled", "hidden", "inert", "multiple", "open", "readonly", "required", "selected",
+    "checked", "disabled", "hidden", "inert", "multiple", "open", "readonly", "required",
+    "selected",
 ];
 const VOID_ELEMENTS: &[&str] = &[
     "area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
@@ -212,10 +213,13 @@ pub fn normalize_generated_ids(html: &str) -> String {
     while index < chars.len() {
         if let Some(end) = generated_id_end(&chars, index) {
             let id: String = chars[index..end].iter().collect();
-            let position = seen.iter().position(|entry| *entry == id).unwrap_or_else(|| {
-                seen.push(id);
-                seen.len() - 1
-            });
+            let position = seen
+                .iter()
+                .position(|entry| *entry == id)
+                .unwrap_or_else(|| {
+                    seen.push(id);
+                    seen.len() - 1
+                });
             out.push_str(&format!("{{id{position}}}"));
             index = end;
         } else {
@@ -257,7 +261,10 @@ pub fn assert_group(json: &str, cases: Vec<(&'static str, Element)>) {
     let names: Vec<&str> = cases.iter().map(|(name, _)| *name).collect();
 
     for fixture in fixtures.keys() {
-        assert!(names.contains(&fixture.as_str()), "fixture {fixture} has no Dioxus case");
+        assert!(
+            names.contains(&fixture.as_str()),
+            "fixture {fixture} has no Dioxus case"
+        );
     }
 
     let mut failures = Vec::new();
@@ -277,7 +284,12 @@ pub fn assert_group(json: &str, cases: Vec<(&'static str, Element)>) {
         }
     }
 
-    assert!(failures.is_empty(), "{} parity failures:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} parity failures:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }
 
 /// The attributes of every opening tag named `tag`.

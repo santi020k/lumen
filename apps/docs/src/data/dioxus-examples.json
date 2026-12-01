@@ -1,0 +1,70 @@
+{
+  "Button": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut saved = use_signal(|| false);\n\n    rsx! {\n        Button { onclick: move |_| saved.set(true), if saved() { \"Saved\" } else { \"Save\" } }\n        Button { variant: ButtonVariant::Ghost, tone: ButtonTone::Danger, \"Delete\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Card": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader {\n                CardTitle { \"Workspace plan\" }\n                CardDescription { \"Shared libraries and audit logs.\" }\n            }\n            CardContent { \"Billed yearly. Cancel anytime.\" }\n            CardFooter {\n                Button { variant: ButtonVariant::Secondary, \"Compare plans\" }\n                Button { \"Upgrade\" }\n            }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Badge": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Success, \"Paid\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Alert": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Alert { variant: AlertVariant::Destructive,\n            strong { \"Build failed. \" }\n            \"Check the logs.\"\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Progress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Progress { value: 62.0, aria_label: \"Upload progress\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Spinner": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Spinner { aria_label: \"Loading projects\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Avatar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Avatar { fallback: \"SM\", alt: \"Santiago Molina\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Separator": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Separator {}\n    }\n}",
+    "group": "foundation"
+  },
+  "Label": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Label { r#for: \"email\", \"Email\" }\n        Input { id: \"email\", r#type: \"email\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Input": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut email = use_signal(String::new);\n\n    rsx! {\n        Input {\n            r#type: \"email\",\n            placeholder: \"you@example.com\",\n            value: email(),\n            oninput: move |event: FormEvent| email.set(event.value()),\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Textarea": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Textarea { rows: 3, value: \"Designer and maintainer.\" }\n    }\n}",
+    "group": "foundation"
+  },
+  "Field": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut name = use_signal(String::new);\n    let invalid = name().trim().is_empty();\n\n    rsx! {\n        Field { control_id: \"name\", invalid,\n            Label { r#for: \"name\", \"Name\" }\n            Input { id: \"name\", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }\n            FieldError { message: invalid.then(|| \"Enter your name.\".to_string()) }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Checkbox": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut remember = use_signal(|| true);\n\n    rsx! {\n        label {\n            Checkbox { checked: remember(), onchange: move |next| remember.set(next) }\n            \"Remember me\"\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Switch": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut notifications = use_signal(|| true);\n\n    rsx! {\n        Switch {\n            checked: notifications(),\n            onchange: move |next| notifications.set(next),\n            aria_label: \"Notifications\",\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Tabs": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Tabs { default_value: \"overview\",\n            TabsList { aria_label: \"Project sections\",\n                TabsTrigger { value: \"overview\", \"Overview\" }\n                TabsTrigger { value: \"activity\", \"Activity\" }\n            }\n            TabsPanel { value: \"overview\", \"12 open issues.\" }\n            TabsPanel { value: \"activity\", \"Three pull requests merged today.\" }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "Icon": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n    }\n}",
+    "group": "foundation"
+  },
+  "LumenTheme": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut scheme = use_signal(|| LumenScheme::Light);\n\n    rsx! {\n        LumenStyles {}\n        LumenTheme { scheme: scheme(), preset: LumenPreset::Paper,\n            Button { onclick: move |_| scheme.set(scheme().toggled()), \"Toggle dark mode\" }\n        }\n    }\n}",
+    "group": "foundation"
+  }
+}
