@@ -1,8 +1,9 @@
 //! `ImageComparison`: a before and after image comparison with a reveal slider.
-// cspell:words figcaption onpointercancel onpointerleave
+// cspell:words figcaption onmousedown onmouseleave onmousemove onmouseup onpointercancel
 
 use std::rc::Rc;
 
+use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 
 use super::image::ImageFit;
@@ -87,6 +88,33 @@ fn key_value(key: &Key, value: f64) -> Option<f64> {
     Some(normalize_image_comparison_value(next))
 }
 
+/// A divider drag in progress.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct RevealDrag {
+    start_x: f64,
+    start_value: f64,
+    touch: bool,
+}
+
+/// The position for a pointer at `x`: under the pointer when the frame was measured as
+/// `(left, width)`, otherwise moved by the drag distance over `extent` pixels.
+fn drag_value(drag: RevealDrag, x: f64, frame: Option<(f64, f64)>, extent: f64) -> f64 {
+    match frame {
+        Some((left, width)) if width > 0.0 => {
+            normalize_image_comparison_value((x - left) / width * 100.0)
+        }
+        _ => {
+            let extent = if extent.is_finite() && extent >= 1.0 {
+                extent
+            } else {
+                640.0
+            };
+
+            normalize_image_comparison_value(drag.start_value + (x - drag.start_x) / extent * 100.0)
+        }
+    }
+}
+
 /// Props for [`ImageComparison`].
 #[derive(Props, Clone, PartialEq)]
 pub struct ImageComparisonProps {
@@ -122,6 +150,10 @@ pub struct ImageComparisonProps {
     /// Disables the slider.
     #[props(default)]
     pub disabled: bool,
+    /// Frame width in pixels used to turn drag distance into a position when the renderer cannot
+    /// measure the frame (Dioxus Native). The web and desktop measure it. Defaults to 640.
+    #[props(default = 640.0)]
+    pub drag_extent: f64,
     /// Form field name of the slider.
     #[props(into)]
     pub name: Option<String>,
@@ -138,8 +170,8 @@ pub struct ImageComparisonProps {
     pub children: Element,
 }
 
-/// Compares a before and after image. In reveal mode, a slider, a pointer drag on the frame, or
-/// the arrow, Page Up, Page Down, Home, and End keys move the divider.
+/// Compares a before and after image. In reveal mode, the slider, a drag on the frame, or the
+/// arrow, Page Up, Page Down, Home, and End keys move the divider.
 #[component]
 pub fn ImageComparison(props: ImageComparisonProps) -> Element {
     let position = use_controllable(
@@ -148,10 +180,12 @@ pub fn ImageComparison(props: ImageComparisonProps) -> Element {
         props.on_value_change,
     );
     let mut frame = use_signal(|| None::<Rc<MountedData>>);
-    let mut drag_rect = use_signal(|| None::<(f64, f64)>);
+    let mut measured = use_signal(|| None::<(f64, f64)>);
+    let mut drag = use_signal(|| None::<RevealDrag>);
     let value = position.get();
     let interactive = !props.disabled && props.mode == ImageComparisonMode::Reveal;
     let mode = props.mode;
+    let extent = props.drag_extent;
     let frame_style = format!(
         "--ui-image-comparison-position: {}%; --ui-image-comparison-ratio: {}",
         js_number(value),
@@ -159,11 +193,48 @@ pub fn ImageComparison(props: ImageComparisonProps) -> Element {
     );
     let class = compose([Some("ui-image-comparison"), props.class.as_deref()]);
     let value_text = value_text(value, &props.after_label, props.locale.as_deref());
-    let set_from_pointer = move |x: f64| {
-        if let Some((left, width)) = *drag_rect.peek()
-            && width > 0.0
+    let mut start = move |x: f64, touch: bool| {
+        if !interactive {
+            return;
+        }
+
+        let started = RevealDrag {
+            start_x: x,
+            start_value: position.peek(),
+            touch,
+        };
+
+        drag.set(Some(started));
+
+        if measured.peek().is_some() {
+            position.set(drag_value(started, x, *measured.peek(), extent));
+        }
+
+        // Measure the frame where the renderer supports it (web and desktop), then place the
+        // divider under the pointer.
+        if let Some(mounted) = frame.peek().clone() {
+            spawn(async move {
+                if let Ok(rect) = mounted.get_client_rect().await {
+                    measured.set(Some((rect.origin.x, rect.size.width)));
+
+                    if drag.peek().is_some() {
+                        position.set(drag_value(started, x, *measured.peek(), extent));
+                    }
+                }
+            });
+        }
+    };
+    let follow = move |x: f64, touch: bool| {
+        if let Some(active) = *drag.peek()
+            && active.touch == touch
+            && interactive
         {
-            position.set(normalize_image_comparison_value((x - left) / width * 100.0));
+            position.set(drag_value(active, x, *measured.peek(), extent));
+        }
+    };
+    let mut stop = move |touch: bool| {
+        if drag.peek().is_some_and(|active| active.touch == touch) {
+            drag.set(None);
         }
     };
 
@@ -177,31 +248,37 @@ pub fn ImageComparison(props: ImageComparisonProps) -> Element {
                 class: "ui-image-comparison__frame",
                 style: frame_style,
                 onmounted: move |event| frame.set(Some(event.data())),
-                onpointerdown: move |event: PointerEvent| {
-                    if !interactive || event.trigger_button() != Some(dioxus::html::input_data::MouseButton::Primary) {
-                        return;
+                // Mouse events reach every renderer, Dioxus Native included.
+                onmousedown: move |event: MouseEvent| {
+                    if event.trigger_button() == Some(MouseButton::Primary) && interactive {
+                        event.prevent_default();
+                        start(event.client_coordinates().x, false);
                     }
-
-                    let x = event.client_coordinates().x;
-                    let mounted = frame.peek().clone();
-
-                    spawn(async move {
-                        if let Some(mounted) = mounted
-                            && let Ok(rect) = mounted.get_client_rect().await
-                        {
-                            drag_rect.set(Some((rect.origin.x, rect.size.width)));
-                            set_from_pointer(x);
-                        }
-                    });
+                },
+                onmousemove: move |event: MouseEvent| follow(event.client_coordinates().x, false),
+                onmouseup: move |_| stop(false),
+                onmouseleave: move |_| stop(false),
+                // Touch and pen input arrives as pointer events on the web and desktop.
+                onpointerdown: move |event: PointerEvent| {
+                    if event.pointer_type() != "mouse" {
+                        start(event.client_coordinates().x, true);
+                    }
                 },
                 onpointermove: move |event: PointerEvent| {
-                    if interactive {
-                        set_from_pointer(event.client_coordinates().x);
+                    if event.pointer_type() != "mouse" {
+                        follow(event.client_coordinates().x, true);
                     }
                 },
-                onpointerup: move |_| drag_rect.set(None),
-                onpointercancel: move |_| drag_rect.set(None),
-                onpointerleave: move |_| drag_rect.set(None),
+                onpointerup: move |event: PointerEvent| {
+                    if event.pointer_type() != "mouse" {
+                        stop(true);
+                    }
+                },
+                onpointercancel: move |event: PointerEvent| {
+                    if event.pointer_type() != "mouse" {
+                        stop(true);
+                    }
+                },
                 div { class: "ui-image-comparison__before", hidden: mode == ImageComparisonMode::After, {props.before} }
                 div { class: "ui-image-comparison__after", hidden: mode == ImageComparisonMode::Before, {props.after} }
                 div { aria_hidden: "true", class: "ui-image-comparison__divider" }
@@ -252,7 +329,27 @@ pub fn ImageComparison(props: ImageComparisonProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{Key, key_value, normalize_image_comparison_value, normalize_ratio, value_text};
+    use super::{
+        Key, RevealDrag, drag_value, key_value, normalize_image_comparison_value, normalize_ratio,
+        value_text,
+    };
+
+    #[test]
+    fn drags_map_to_positions() {
+        let drag = RevealDrag {
+            start_x: 100.0,
+            start_value: 50.0,
+            touch: false,
+        };
+
+        assert!((drag_value(drag, 175.0, Some((100.0, 300.0)), 640.0) - 25.0).abs() < f64::EPSILON);
+        assert!(
+            (drag_value(drag, 900.0, Some((100.0, 300.0)), 640.0) - 100.0).abs() < f64::EPSILON
+        );
+        assert!((drag_value(drag, 164.0, None, 640.0) - 60.0).abs() < f64::EPSILON);
+        assert!((drag_value(drag, 164.0, None, f64::NAN) - 60.0).abs() < f64::EPSILON);
+        assert!(drag_value(drag, -10_000.0, None, 640.0).abs() < f64::EPSILON);
+    }
 
     #[test]
     fn values_clamp_and_round_like_lumen_core() {

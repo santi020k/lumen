@@ -1,8 +1,9 @@
 //! Media workspace parts: `MediaViewport`, `MediaThumbnail`, and `MediaFilmstrip`.
-// cspell:words figcaption onpointercancel onpointerleave
+// cspell:words figcaption onmousedown onmouseleave onmousemove onmouseup onpointercancel
 
 use std::rc::Rc;
 
+use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 
 use super::number_format::{
@@ -240,15 +241,13 @@ fn format_zoom(zoom: f64, locale: Option<&str>) -> String {
     format_lumen_number(&FormattedNumberValue::Number(zoom), &options, "").text
 }
 
-/// A drag in progress: pointer start, the value at the start, and the stage size.
+/// A drag in progress: where it started, the value at the start, and the input kind.
 #[derive(Clone, Copy, PartialEq)]
 struct MediaDrag {
-    id: i32,
     x: f64,
     y: f64,
     value: MediaViewportValue,
-    width: f64,
-    height: f64,
+    touch: bool,
 }
 
 /// Props for [`MediaViewport`].
@@ -276,6 +275,10 @@ pub struct MediaViewportProps {
     /// Disables zoom and pan.
     #[props(default)]
     pub disabled: bool,
+    /// Stage width in pixels used to turn drag distance into pan when the renderer cannot measure
+    /// the stage (Dioxus Native). The web and desktop measure it. Defaults to 640.
+    #[props(default = 640.0)]
+    pub drag_extent: f64,
     /// Locale of the zoom status. Every locale currently formats as `en`.
     #[props(into)]
     pub locale: Option<String>,
@@ -289,7 +292,7 @@ pub struct MediaViewportProps {
     pub children: Element,
 }
 
-/// A media stage that zooms and pans with a toolbar. The stage takes focus: arrow keys pan, `+`
+/// A media stage that zooms and pans, with a toolbar. The stage takes focus: arrow keys pan, `+`
 /// and `-` zoom, and Home fits; dragging pans while zoomed in.
 #[component]
 pub fn MediaViewport(props: MediaViewportProps) -> Element {
@@ -330,6 +333,54 @@ pub fn MediaViewport(props: MediaViewportProps) -> Element {
             viewport.set(apply_media_viewport_action(current, action, max_zoom));
         }
     };
+    let fallback_size = if props.drag_extent.is_finite() && props.drag_extent >= 1.0 {
+        (props.drag_extent, props.drag_extent / ratio)
+    } else {
+        (640.0, 640.0 / ratio)
+    };
+    let mut measured = use_signal(|| None::<(f64, f64)>);
+    let mut start = move |x: f64, y: f64, touch: bool| -> bool {
+        let value = normalize_media_viewport(viewport.peek(), max_zoom);
+
+        if disabled || drag.peek().is_some() || value.zoom <= 1.0 {
+            return false;
+        }
+
+        drag.set(Some(MediaDrag { x, y, value, touch }));
+
+        // Measure the stage where the renderer supports it (web and desktop).
+        if let Some(mounted) = stage.peek().clone() {
+            spawn(async move {
+                if let Ok(rect) = mounted.get_client_rect().await {
+                    measured.set(Some((rect.size.width, rect.size.height)));
+                }
+            });
+        }
+
+        true
+    };
+    let follow = move |x: f64, y: f64, touch: bool| {
+        let Some(active) = *drag.peek() else { return };
+
+        if active.touch != touch || disabled {
+            return;
+        }
+
+        let (width, height) = measured.peek().unwrap_or(fallback_size);
+        viewport.set(pan_media_viewport(
+            active.value,
+            x - active.x,
+            y - active.y,
+            width,
+            height,
+            max_zoom,
+        ));
+    };
+    let mut stop = move |touch: bool| {
+        if drag.peek().is_some_and(|active| active.touch == touch) {
+            drag.set(None);
+        }
+    };
     let class = compose([Some("ui-media-viewport"), props.class.as_deref()]);
     let label = props.label.clone();
 
@@ -357,56 +408,45 @@ pub fn MediaViewport(props: MediaViewportProps) -> Element {
                         act(action);
                     }
                 },
-                onpointerdown: move |event: PointerEvent| {
-                    let start = normalize_media_viewport(viewport.peek(), max_zoom);
+                // Mouse events reach every renderer, Dioxus Native included.
+                onmousedown: move |event: MouseEvent| {
+                    if event.trigger_button() == Some(MouseButton::Primary) {
+                        let point = event.client_coordinates();
 
-                    if disabled
-                        || drag.peek().is_some()
-                        || event.trigger_button() != Some(dioxus::html::input_data::MouseButton::Primary)
-                        || start.zoom <= 1.0
-                    {
-                        return;
+                        if start(point.x, point.y, false) {
+                            event.prevent_default();
+                        }
                     }
-
-                    event.prevent_default();
+                },
+                onmousemove: move |event: MouseEvent| {
                     let point = event.client_coordinates();
-                    let id = event.pointer_id();
-                    let mounted = stage.peek().clone();
-
-                    spawn(async move {
-                        let Some(mounted) = mounted else { return };
-                        let Ok(rect) = mounted.get_client_rect().await else { return };
-
-                        drag.set(Some(MediaDrag {
-                            id,
-                            x: point.x,
-                            y: point.y,
-                            value: start,
-                            width: rect.size.width,
-                            height: rect.size.height,
-                        }));
-                    });
+                    follow(point.x, point.y, false);
+                },
+                onmouseup: move |_| stop(false),
+                onmouseleave: move |_| stop(false),
+                // Touch and pen input arrives as pointer events on the web and desktop.
+                onpointerdown: move |event: PointerEvent| {
+                    if event.pointer_type() != "mouse" {
+                        let point = event.client_coordinates();
+                        start(point.x, point.y, true);
+                    }
                 },
                 onpointermove: move |event: PointerEvent| {
-                    let Some(active) = *drag.peek() else { return };
-
-                    if active.id != event.pointer_id() || disabled {
-                        return;
+                    if event.pointer_type() != "mouse" {
+                        let point = event.client_coordinates();
+                        follow(point.x, point.y, true);
                     }
-
-                    let point = event.client_coordinates();
-                    viewport.set(pan_media_viewport(
-                        active.value,
-                        point.x - active.x,
-                        point.y - active.y,
-                        active.width,
-                        active.height,
-                        max_zoom,
-                    ));
                 },
-                onpointerup: move |_| drag.set(None),
-                onpointercancel: move |_| drag.set(None),
-                onpointerleave: move |_| drag.set(None),
+                onpointerup: move |event: PointerEvent| {
+                    if event.pointer_type() != "mouse" {
+                        stop(true);
+                    }
+                },
+                onpointercancel: move |event: PointerEvent| {
+                    if event.pointer_type() != "mouse" {
+                        stop(true);
+                    }
+                },
                 div {
                     class: "ui-media-viewport__content",
                     "data-ui-media-viewport-content": "true",
