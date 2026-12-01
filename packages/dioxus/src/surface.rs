@@ -33,8 +33,6 @@ pub enum CardVariant {
     /// Bordered surface.
     #[default]
     Default,
-    /// Glass surface. Needs a renderer with `backdrop-filter` support.
-    Glass,
     /// Hover and focus affordances for a whole-card action.
     Interactive,
     /// Quieter muted surface.
@@ -48,7 +46,6 @@ impl CardVariant {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Default => "default",
-            Self::Glass => "glass",
             Self::Interactive => "interactive",
             Self::Muted => "muted",
             Self::Unstyled => "unstyled",
@@ -65,7 +62,7 @@ pub struct CardProps {
     /// Visual treatment.
     #[props(default)]
     pub variant: CardVariant,
-    /// Glass intensity. `CardVariant::Glass` turns on the default intensity.
+    /// Glass intensity. Needs a renderer with `backdrop-filter` support.
     #[props(default, into)]
     pub glass: Glass,
     /// Extra classes appended after the Lumen classes.
@@ -83,12 +80,7 @@ pub struct CardProps {
 #[component]
 pub fn Card(props: CardProps) -> Element {
     let density = format!("ui-card--{}", props.density.as_str());
-    let glass = if props.variant == CardVariant::Glass && !props.glass.is_on() {
-        Glass::On
-    } else {
-        props.glass
-    };
-    let glass_class = glass.class("ui-card");
+    let glass_class = props.glass.class("ui-card");
     let class = compose([
         Some("ui-card"),
         Some(density.as_str()),

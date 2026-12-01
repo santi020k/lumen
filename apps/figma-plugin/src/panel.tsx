@@ -19,7 +19,7 @@ import '@santi020k/lumen-react/styles/components/stepper.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'
-import { ArrowRight, ArrowUpRight, CircleAlert, Frame, Icon, Info, ScanSearch, SlidersHorizontal } from '@santi020k/lumen-react/icons'
+import { ArrowRight, ArrowUpRight, CircleExclamationPoint, Frame, Icon, Info, ScanSearch, SlidersHorizontal } from '@santi020k/lumen-react/icons'
 
 import pluginIcon from '../community/assets/icon.png'
 
@@ -203,7 +203,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge, preview: bool
             {action.label}
           </Button>
           <p className="status" data-error={failed} role="status">
-            <Icon icon={failed ? CircleAlert : Info} size="sm" />
+            <Icon icon={failed ? CircleExclamationPoint : Info} size="sm" />
             {status}
           </p>
         </Card>
