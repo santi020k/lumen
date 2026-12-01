@@ -490,6 +490,727 @@ mod examples {
         }
     }
 
+    mod content_agenda {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Agenda { aria_label: "Today",
+                    header { "Tuesday" }
+                    ol {
+                        li { "09:00 Standup" }
+                        li { "14:00 Design review" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Agenda example rendered nothing");
+        }
+    }
+
+    mod content_attachment {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Attachment { href: "/files/report.pdf", "report.pdf" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Attachment example rendered nothing");
+        }
+    }
+
+    mod content_attachment_list {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AttachmentList { aria_label: "Files",
+                    li { Attachment { "report.pdf" } }
+                    li { Attachment { "diagram.png" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AttachmentList example rendered nothing");
+        }
+    }
+
+    mod content_attachment_preview {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AttachmentPreview {
+                    alt: "Architecture diagram",
+                    src: "/files/diagram.png",
+                    caption: rsx! { "diagram.png" },
+                    actions: rsx! { Button { size: ButtonSize::Sm, variant: ButtonVariant::Outline, "Download" } },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AttachmentPreview example rendered nothing");
+        }
+    }
+
+    mod content_bubble {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Bubble { from: MessageFrom::User, "Can you summarize the release?" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Bubble example rendered nothing");
+        }
+    }
+
+    mod content_code {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                lumen_dioxus::Code {
+                    variant: CodeVariant::Block,
+                    language: "ts",
+                    label: "theme.ts",
+                    copy: true,
+                    code: "const theme = 'paper'",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Code example rendered nothing");
+        }
+    }
+
+    mod content_code_tabs {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                CodeTabs {
+                    storage_key: "package-manager",
+                    items: vec![
+                        CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
+                        CodeTabsItem::new("toml", "lumen-dioxus = \"0.1\"").language("toml"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CodeTabs example rendered nothing");
+        }
+    }
+
+    mod content_cover_image {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                CoverImage { hover: true, show_bottom_gradient: true,
+                    Image { alt: "Team at work", src: "/images/team.jpg", radius: ImageRadius::None }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CoverImage example rendered nothing");
+        }
+    }
+
+    mod content_device_frame {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DeviceFrame { device: DeviceFrameDevice::Iphone, tone: DeviceFrameTone::Light,
+                    Image { alt: "App home screen", src: "/images/app.png", radius: ImageRadius::None }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DeviceFrame example rendered nothing");
+        }
+    }
+
+    mod content_eyebrow {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Eyebrow { "Release notes" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Eyebrow example rendered nothing");
+        }
+    }
+
+    mod content_floating_badge {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                span { style: "position: relative; display: inline-flex;",
+                    Avatar { fallback: "SM" }
+                    FloatingBadge { "3" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FloatingBadge example rendered nothing");
+        }
+    }
+
+    mod content_formatted_date {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FormattedDate { date_time: "2026-12-01", date_style: FormattedDateStyle::Medium }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FormattedDate example rendered nothing");
+        }
+    }
+
+    mod content_formatted_number {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FormattedNumber {
+                    value: 1234,
+                    format: FormattedNumberFormat::Currency,
+                    currency: "USD",
+                    notation: FormattedNumberNotation::Compact,
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FormattedNumber example rendered nothing");
+        }
+    }
+
+    mod content_image {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Image { alt: "Product photo", src: "/images/product.jpg", fit: ImageFit::Contain, radius: ImageRadius::Md }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Image example rendered nothing");
+        }
+    }
+
+    mod content_image_comparison {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut reveal = use_signal(|| 50.0);
+
+            rsx! {
+                ImageComparison {
+                    label: "Reveal the edited photo",
+                    value: reveal(),
+                    on_value_change: move |value| reveal.set(value),
+                    before: rsx! { Image { alt: "Original", src: "/images/before.jpg" } },
+                    after: rsx! { Image { alt: "Edited", src: "/images/after.jpg" } },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ImageComparison example rendered nothing");
+        }
+    }
+
+    mod content_install_command {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                InstallCommand { command: "cargo add lumen-dioxus", label: "cargo command" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the InstallCommand example rendered nothing");
+        }
+    }
+
+    mod content_item {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ul {
+                    Item { r#as: ItemElement::Li, "Design tokens" }
+                    Item { r#as: ItemElement::Li, glass: true, "Glass row" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Item example rendered nothing");
+        }
+    }
+
+    mod content_kbd {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                p { "Press " Kbd { "Ctrl" } " + " Kbd { "K" } }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Kbd example rendered nothing");
+        }
+    }
+
+    mod content_marker {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Marker { variant: MarkerVariant::Success, "Done" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Marker example rendered nothing");
+        }
+    }
+
+    mod content_media_filmstrip {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut selected = use_signal(|| false);
+
+            rsx! {
+                MediaFilmstrip { label: "Photos", selection_label: if selected() { "1 selected" } else { "None selected" },
+                    li {
+                        MediaThumbnail {
+                            label: "Photo 1",
+                            order: 1,
+                            selected: selected(),
+                            onclick: move |_| selected.toggle(),
+                            Image { alt: "", src: "/images/photo-1.jpg", radius: ImageRadius::None }
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MediaFilmstrip example rendered nothing");
+        }
+    }
+
+    mod content_media_thumbnail {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                MediaThumbnail { label: "Photo 2", state: MediaThumbnailState::Loading,
+                    Image { alt: "", src: "/images/photo-2.jpg", radius: ImageRadius::None }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MediaThumbnail example rendered nothing");
+        }
+    }
+
+    mod content_media_viewport {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut view = use_signal(MediaViewportValue::default);
+
+            rsx! {
+                MediaViewport {
+                    label: "Product photo",
+                    value: view(),
+                    on_value_change: move |next| view.set(next),
+                    Image { alt: "Product", src: "/images/product.jpg", radius: ImageRadius::None }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MediaViewport example rendered nothing");
+        }
+    }
+
+    mod content_message {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Message { from: MessageFrom::User,
+                    Bubble { from: MessageFrom::User, "Add lumen-dioxus to Cargo.toml." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Message example rendered nothing");
+        }
+    }
+
+    mod content_note {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Note { label: "Note", "Dioxus Native draws these components without a webview." }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Note example rendered nothing");
+        }
+    }
+
+    mod content_pill {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Pill { variant: PillVariant::Brand, count: "3", "Inbox" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Pill example rendered nothing");
+        }
+    }
+
+    mod content_qrcode {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                QRCode { value: "https://lumen.santi020k.com", size: 140 }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the QRCode example rendered nothing");
+        }
+    }
+
+    mod content_schedule {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let events = vec![ScheduleEvent {
+                id: "standup".into(),
+                title: "Standup".into(),
+                start: "2026-12-01T09:00:00Z".into(),
+                end: "2026-12-01T09:15:00Z".into(),
+                resource_id: None,
+            }];
+            let slots = create_schedule_slots(&["2026-12-01".to_string()], &events, &[]);
+
+            rsx! {
+                Schedule { aria_label: "This week",
+                    div { "data-ui-schedule-grid": "",
+                        for slot in slots {
+                            div { "data-ui-schedule-slot": "",
+                                for event in slot.events {
+                                    div { "data-ui-schedule-event": "", "{event.title}" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Schedule example rendered nothing");
+        }
+    }
+
+    mod content_secret_value {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SecretValue { label: "API key", value: "sk_test_example", auto_hide_after: 30_000.0 }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SecretValue example rendered nothing");
+        }
+    }
+
+    mod content_terminal {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Terminal {
+                    title: "Install",
+                    copy: true,
+                    lines: vec![
+                        TerminalLine::command("cargo add lumen-dioxus"),
+                        TerminalLine::output("Adding lumen-dioxus").tone(TerminalLineTone::Success),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Terminal example rendered nothing");
+        }
+    }
+
+    mod content_testimonial {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Testimonial {
+                    author: "Ada Lovelace",
+                    author_role: "Analyst",
+                    initials: "AL",
+                    cite: "https://example.com/notes",
+                    p { "The components render the same markup on every renderer." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Testimonial example rendered nothing");
+        }
+    }
+
+    mod content_testimonial_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                TestimonialGroup {
+                    label: "What people say",
+                    items: vec![
+                        TestimonialGroupItem::new("Grace Hopper", "Ship it."),
+                        TestimonialGroupItem::new("Alan Turing", "Clear and consistent."),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the TestimonialGroup example rendered nothing");
+        }
+    }
+
+    mod content_typography {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Typography {
+                    h2 { "Getting started" }
+                    p { "Render LumenStyles once, then use the components." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Typography example rendered nothing");
+        }
+    }
+
     mod data_stat {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

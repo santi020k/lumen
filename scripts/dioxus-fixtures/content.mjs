@@ -178,7 +178,4 @@ export default ({ h, L }) => ({
     h(L.Testimonial, { author: 'Ada Lovelace' }, 'One')
   ),
   'typography': h(L.Typography, null, h('h2', null, 'Title'), h('p', null, 'Body')),
-  // cspell reads directives anywhere in a file, and the generated JSON cannot hold comments, so
-  // this case carries the spelling allowances for the HTML tag and QR data-URL fragments above.
-  'zz-spelling': h('span', { hidden: true }, 'cspell:words figcaption Csvg Fwww Fsvg Crect Cpath fixtures')
 })

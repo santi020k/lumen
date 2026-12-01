@@ -10,13 +10,15 @@
 //
 // Usage: node scripts/generate-dioxus-content-number-data.mjs [output.rs]
 // cspell:words CLDR
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const scriptName = 'scripts/generate-dioxus-content-number-data.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
-const outputPath = resolve(process.argv[2] ?? resolve(here, '../packages/dioxus/src/content/number_format_data.rs'))
+const check = process.argv.includes('--check')
+const outputArgument = process.argv.slice(2).find(argument => !argument.startsWith('--'))
+const outputPath = resolve(outputArgument ?? resolve(here, '../packages/dioxus/src/content/number_format_data.rs'))
 const locale = 'en'
 const widths = ['short', 'narrow', 'long']
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -334,11 +336,25 @@ const lines = [
 
 if (invalidCompounds.length > 0) fail(`Unexpected invalid compound units: ${invalidCompounds.join(', ')}`)
 
-await mkdir(dirname(outputPath), { recursive: true })
+const output = lines.join('\n')
 
-await writeFile(outputPath, lines.join('\n'))
+if (check) {
+  const current = await readFile(outputPath, 'utf8').catch(() => '')
 
-console.log(
-  `Wrote ${outputPath}: ${currencies.length} currencies, ${simpleUnits.length} units, ` +
-  `${compoundExceptions.length} compound units.`
-)
+  if (current !== output) {
+    console.error(`${outputPath} is stale. Run \`pnpm run generate:dioxus-content-number-data\` with Node 22.`)
+
+    process.exitCode = 1
+  } else {
+    console.log(`Checked ${currencies.length} currencies, ${simpleUnits.length} units, ${compoundExceptions.length} compound units.`)
+  }
+} else {
+  await mkdir(dirname(outputPath), { recursive: true })
+
+  await writeFile(outputPath, output)
+
+  console.log(
+    `Wrote ${outputPath}: ${currencies.length} currencies, ${simpleUnits.length} units, ` +
+    `${compoundExceptions.length} compound units.`
+  )
+}

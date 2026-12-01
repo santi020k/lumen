@@ -71,6 +71,134 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut visits = use_signal(|| 1200.0);\n\n    rsx! {\n        ChartMotion {\n            FunnelChart {\n                data: vec![\n                    FunnelChartDatum::new(\"visits\", \"Visits\", visits()),\n                    FunnelChartDatum::new(\"paid\", \"Paid\", 45.0),\n                ],\n            }\n        }\n        Button { onclick: move |_| visits += 100.0, \"Add visits\" }\n    }\n}",
     "group": "charts"
   },
+  "Agenda": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Agenda { aria_label: \"Today\",\n            header { \"Tuesday\" }\n            ol {\n                li { \"09:00 Standup\" }\n                li { \"14:00 Design review\" }\n            }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Attachment": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Attachment { href: \"/files/report.pdf\", \"report.pdf\" }\n    }\n}",
+    "group": "content"
+  },
+  "AttachmentList": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AttachmentList { aria_label: \"Files\",\n            li { Attachment { \"report.pdf\" } }\n            li { Attachment { \"diagram.png\" } }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "AttachmentPreview": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AttachmentPreview {\n            alt: \"Architecture diagram\",\n            src: \"/files/diagram.png\",\n            caption: rsx! { \"diagram.png\" },\n            actions: rsx! { Button { size: ButtonSize::Sm, variant: ButtonVariant::Outline, \"Download\" } },\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Bubble": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Bubble { from: MessageFrom::User, \"Can you summarize the release?\" }\n    }\n}",
+    "group": "content"
+  },
+  "Code": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        lumen_dioxus::Code {\n            variant: CodeVariant::Block,\n            language: \"ts\",\n            label: \"theme.ts\",\n            copy: true,\n            code: \"const theme = 'paper'\",\n        }\n    }\n}",
+    "group": "content"
+  },
+  "CodeTabs": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"0.1\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
+    "group": "content"
+  },
+  "CoverImage": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CoverImage { hover: true, show_bottom_gradient: true,\n            Image { alt: \"Team at work\", src: \"/images/team.jpg\", radius: ImageRadius::None }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "DeviceFrame": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DeviceFrame { device: DeviceFrameDevice::Iphone, tone: DeviceFrameTone::Light,\n            Image { alt: \"App home screen\", src: \"/images/app.png\", radius: ImageRadius::None }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Eyebrow": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Eyebrow { \"Release notes\" }\n    }\n}",
+    "group": "content"
+  },
+  "FloatingBadge": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        span { style: \"position: relative; display: inline-flex;\",\n            Avatar { fallback: \"SM\" }\n            FloatingBadge { \"3\" }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "FormattedDate": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FormattedDate { date_time: \"2026-12-01\", date_style: FormattedDateStyle::Medium }\n    }\n}",
+    "group": "content"
+  },
+  "FormattedNumber": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FormattedNumber {\n            value: 1234,\n            format: FormattedNumberFormat::Currency,\n            currency: \"USD\",\n            notation: FormattedNumberNotation::Compact,\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Image": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Image { alt: \"Product photo\", src: \"/images/product.jpg\", fit: ImageFit::Contain, radius: ImageRadius::Md }\n    }\n}",
+    "group": "content"
+  },
+  "ImageComparison": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut reveal = use_signal(|| 50.0);\n\n    rsx! {\n        ImageComparison {\n            label: \"Reveal the edited photo\",\n            value: reveal(),\n            on_value_change: move |value| reveal.set(value),\n            before: rsx! { Image { alt: \"Original\", src: \"/images/before.jpg\" } },\n            after: rsx! { Image { alt: \"Edited\", src: \"/images/after.jpg\" } },\n        }\n    }\n}",
+    "group": "content"
+  },
+  "InstallCommand": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        InstallCommand { command: \"cargo add lumen-dioxus\", label: \"cargo command\" }\n    }\n}",
+    "group": "content"
+  },
+  "Item": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ul {\n            Item { r#as: ItemElement::Li, \"Design tokens\" }\n            Item { r#as: ItemElement::Li, glass: true, \"Glass row\" }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Kbd": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        p { \"Press \" Kbd { \"Ctrl\" } \" + \" Kbd { \"K\" } }\n    }\n}",
+    "group": "content"
+  },
+  "Marker": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Marker { variant: MarkerVariant::Success, \"Done\" }\n    }\n}",
+    "group": "content"
+  },
+  "MediaFilmstrip": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut selected = use_signal(|| false);\n\n    rsx! {\n        MediaFilmstrip { label: \"Photos\", selection_label: if selected() { \"1 selected\" } else { \"None selected\" },\n            li {\n                MediaThumbnail {\n                    label: \"Photo 1\",\n                    order: 1,\n                    selected: selected(),\n                    onclick: move |_| selected.toggle(),\n                    Image { alt: \"\", src: \"/images/photo-1.jpg\", radius: ImageRadius::None }\n                }\n            }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "MediaThumbnail": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        MediaThumbnail { label: \"Photo 2\", state: MediaThumbnailState::Loading,\n            Image { alt: \"\", src: \"/images/photo-2.jpg\", radius: ImageRadius::None }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "MediaViewport": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut view = use_signal(MediaViewportValue::default);\n\n    rsx! {\n        MediaViewport {\n            label: \"Product photo\",\n            value: view(),\n            on_value_change: move |next| view.set(next),\n            Image { alt: \"Product\", src: \"/images/product.jpg\", radius: ImageRadius::None }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Message": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Message { from: MessageFrom::User,\n            Bubble { from: MessageFrom::User, \"Add lumen-dioxus to Cargo.toml.\" }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Note": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Note { label: \"Note\", \"Dioxus Native draws these components without a webview.\" }\n    }\n}",
+    "group": "content"
+  },
+  "Pill": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Pill { variant: PillVariant::Brand, count: \"3\", \"Inbox\" }\n    }\n}",
+    "group": "content"
+  },
+  "QRCode": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        QRCode { value: \"https://lumen.santi020k.com\", size: 140 }\n    }\n}",
+    "group": "content"
+  },
+  "Schedule": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let events = vec![ScheduleEvent {\n        id: \"standup\".into(),\n        title: \"Standup\".into(),\n        start: \"2026-12-01T09:00:00Z\".into(),\n        end: \"2026-12-01T09:15:00Z\".into(),\n        resource_id: None,\n    }];\n    let slots = create_schedule_slots(&[\"2026-12-01\".to_string()], &events, &[]);\n\n    rsx! {\n        Schedule { aria_label: \"This week\",\n            div { \"data-ui-schedule-grid\": \"\",\n                for slot in slots {\n                    div { \"data-ui-schedule-slot\": \"\",\n                        for event in slot.events {\n                            div { \"data-ui-schedule-event\": \"\", \"{event.title}\" }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "SecretValue": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SecretValue { label: \"API key\", value: \"sk_test_example\", auto_hide_after: 30_000.0 }\n    }\n}",
+    "group": "content"
+  },
+  "Terminal": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Terminal {\n            title: \"Install\",\n            copy: true,\n            lines: vec![\n                TerminalLine::command(\"cargo add lumen-dioxus\"),\n                TerminalLine::output(\"Adding lumen-dioxus\").tone(TerminalLineTone::Success),\n            ],\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Testimonial": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Testimonial {\n            author: \"Ada Lovelace\",\n            author_role: \"Analyst\",\n            initials: \"AL\",\n            cite: \"https://example.com/notes\",\n            p { \"The components render the same markup on every renderer.\" }\n        }\n    }\n}",
+    "group": "content"
+  },
+  "TestimonialGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        TestimonialGroup {\n            label: \"What people say\",\n            items: vec![\n                TestimonialGroupItem::new(\"Grace Hopper\", \"Ship it.\"),\n                TestimonialGroupItem::new(\"Alan Turing\", \"Clear and consistent.\"),\n            ],\n        }\n    }\n}",
+    "group": "content"
+  },
+  "Typography": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Typography {\n            h2 { \"Getting started\" }\n            p { \"Render LumenStyles once, then use the components.\" }\n        }\n    }\n}",
+    "group": "content"
+  },
   "Stat": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stat { r#as: StatAs::Article, tone: StatTone::Success,\n            StatLabel { \"Revenue\" }\n            StatValue { \"$12,400\" }\n            StatTrend { tone: StatTrendTone::Success, \"+8%\" }\n        }\n    }\n}",
     "group": "data"

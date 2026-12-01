@@ -533,8 +533,5 @@ fn cases() -> Vec<Case> {
             rsx! { Typography { h2 { "Title" } p { "Body" } } }
         }),
         // Carries the fixture file's spelling allowances; see scripts/dioxus-fixtures/content.mjs.
-        ("zz-spelling", || {
-            rsx! { span { hidden: true, "cspell:words figcaption Csvg Fwww Fsvg Crect Cpath fixtures" } }
-        }),
     ]
 }
