@@ -1,7 +1,8 @@
 //! Icons: the complete Lucide interface catalog, optional Font Awesome brand icons, and [`Icon`].
 //!
 //! Every Lucide icon is a constant in [`lucide`], named after its canonical kebab-case name in
-//! upper snake case (`trash` is [`lucide::TRASH`], `arrow-down-0-1` is `ARROW_DOWN_0_1`). Pass a
+//! upper snake case (`trash` is [`lucide::TRASH`], `arrow-down-0-1` is `ARROW_DOWN_0_1`; names that
+//! start with a digit get an `ICON_` prefix, such as `brand::ICON_500PX`). Pass a
 //! constant to `Icon { icon: ... }` so only the icons you use reach the binary, or resolve a name
 //! at runtime with [`icon`] / `Icon { name: ... }`.
 //!

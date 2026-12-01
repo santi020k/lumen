@@ -227,6 +227,12 @@ with Dioxus Native 0.7, has these limits:
   have no Native equivalent. Components that need them use `dioxus::document::eval` on web,
   desktop, and mobile, and fall back to a documented state on Native: for example, CopyButton calls
   your `on_copy` handler instead.
+- **Native widgets.** Blitz has no `<select>` popup, so `NativeSelect` does not open there; use
+  `Select`. Color and time inputs fall back to text fields, and FileUpload needs Blitz's file input
+  support and has no drag and drop.
+- **Dismissal.** Blitz lays out `position: fixed` like `absolute`, so a `DismissLayer` covers only
+  the nearest positioned ancestor and some outside clicks may not close a panel. Escape, Tab, and
+  the trigger always close it.
 - **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
   (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
   borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.

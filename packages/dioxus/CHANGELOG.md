@@ -19,12 +19,16 @@ The first stable release, part of Lumen 6.
   `overlay::{DismissLayer, is_escape, focus_element, wrap_index}`, and `time::sleep`.
 - Desktop, web, and server-rendering examples beside the Dioxus Native gallery.
 - Bundled `FONT_NOTICES.md` and `THIRD_PARTY_NOTICES.md` for the embedded fonts and icon artwork.
+- A Dioxus tab with a compiled example on every component page of the documentation site, and a
+  Dioxus framework guide.
 
 ### Changed
 
 - `ToggleProps` is now `CheckboxProps`, with `SwitchProps` as an alias, so `ToggleProps` belongs to
   the `Toggle` component.
 - Generated ids now look like `lumen-uid-<n>`; pass `id` to control them.
+- `Input`, `Textarea`, `Checkbox`, and `Switch` inside an invalid `Field` merge your own
+  `aria_describedby` with the error id instead of rendering the attribute twice.
 - The minimum supported Rust version is 1.88.
 
 ## 0.1.0
