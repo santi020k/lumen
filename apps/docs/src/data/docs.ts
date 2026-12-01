@@ -6763,7 +6763,7 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'defineLumenElements',
     type: 'registration',
     description:
-      'Registers all 79 Lumen web components in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
+      'Registers every Lumen web component (each entry in lumenElementDefinitions) in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
     rows: [
       elementsRow(
         'registry', 'CustomElementRegistry (optional)', 'Custom element registry to register against. Defaults to the global customElements.'
