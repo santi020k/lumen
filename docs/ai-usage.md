@@ -141,6 +141,7 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0`  | `LumenUI`                                    | Not applicable                         |
 | Android / Compose          | Maven Central `com.santi020k:lumen-compose:5.0.0`                       | `com.santi020k.lumen`                        | Not applicable                         |
 | Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:5.0.0`                  | `com.santi020k.lumen`                        | Not applicable                         |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "1.0"`                                       | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root       |
 | Package metadata           | `@santi020k/lumen-core`                                                | `@santi020k/lumen-core`                      | Not applicable                         |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                         | Register once, then use the framework `Icon` | Uses framework styles                  |
 
@@ -518,6 +519,43 @@ Put input elements inside a native `<form data-ui-form>`. Scalar Lumen controls 
 `FormData`, validity, disabled state, focus, and reset through form-associated custom-element
 behavior with a native-control fallback. Do not generate `<lumen-form>` as the submission
 container.
+
+## Dioxus
+
+Use `lumen-dioxus` for Rust apps built with Dioxus 0.7 on the web, desktop, mobile, or Dioxus
+Native. It covers the complete component catalog with the same markup as the React adapter and
+runs interactions in Rust. Add `lumen-dioxus = "1.0"` to `Cargo.toml`, keep the renderer choice in
+the app's own `dioxus` dependency, render `LumenStyles` once, and wrap the app in `LumenTheme`:
+
+```rust
+use dioxus::prelude::*;
+use lumen_dioxus::prelude::*;
+
+#[component]
+fn App() -> Element {
+    let mut email = use_signal(String::new);
+
+    rsx! {
+        LumenStyles {}
+        LumenTheme { scheme: LumenScheme::Light,
+            Card {
+                Field { control_id: "email",
+                    Label { r#for: "email", "Email" }
+                    Input { id: "email", r#type: "email", value: email(), oninput: move |event: FormEvent| email.set(event.value()) }
+                }
+                Button { r#type: "submit", "Subscribe" }
+            }
+        }
+    }
+}
+```
+
+Props use snake case versions of the React names (`default_value`, `on_value_change`), option
+enums instead of strings (`ButtonVariant::Secondary`), and `r#for`/`r#type` for reserved words.
+Use icon constants such as `Icon { icon: &icons::lucide::SEARCH }`; brand icons need the
+`brand-icons` feature. On Dioxus Native, check controls render as ARIA buttons, and clipboard,
+scroll-observer, `contenteditable`, and Rive features fall back to documented states. Each
+component's reference lives in `packages/dioxus/docs/components/`.
 
 ## Component Selection
 

@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to `lumen-dioxus` are documented here. The crate follows
+[semantic versioning](https://semver.org) independently of the Lumen npm packages.
+
+## 1.0.0
+
+The first stable release, part of Lumen 6.
+
+### Added
+
+- Every component in the Lumen web catalog, rendering the same markup as `@santi020k/lumen-react`,
+  with interactions implemented in Rust for web, desktop, mobile, and Dioxus Native.
+- `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
+  renderer.
+- The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
+  `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
+- Public building blocks: `hooks::{use_unique_id, use_id_or, use_controllable}`,
+  `overlay::{DismissLayer, is_escape, focus_element, wrap_index}`, and `time::sleep`.
+- Desktop, web, and server-rendering examples beside the Dioxus Native gallery.
+- Bundled `FONT_NOTICES.md` and `THIRD_PARTY_NOTICES.md` for the embedded fonts and icon artwork.
+
+### Changed
+
+- `ToggleProps` is now `CheckboxProps`, with `SwitchProps` as an alias, so `ToggleProps` belongs to
+  the `Toggle` component.
+- Generated ids now look like `lumen-uid-<n>`; pass `id` to control them.
+- The minimum supported Rust version is 1.88.
+
+## 0.1.0
+
+The experimental first wave: buttons, cards, badges, alerts, progress, spinners, avatars,
+separators, form basics, checkboxes, switches, and tabs.

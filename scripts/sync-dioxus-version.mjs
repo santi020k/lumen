@@ -97,7 +97,13 @@ const main = async () => {
 
   for (const path of documentationPaths) {
     const absolutePath = join(root, path)
-    const source = await readFile(absolutePath, 'utf8')
+
+    const source = await readFile(absolutePath, 'utf8').catch(error => {
+      if (error?.code === 'ENOENT') throw new Error(`${path} documents the lumen-dioxus version but does not exist.`)
+
+      throw error
+    })
+
     const synced = syncRequirements(source, requirement)
 
     if (synced === source) continue

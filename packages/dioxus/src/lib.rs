@@ -1,10 +1,17 @@
 //! Lumen UI components for [Dioxus](https://dioxuslabs.com).
 //!
 //! The components render the same classes and attributes as `@santi020k/lumen-react`, so they
-//! share Lumen's stylesheet. They work with every Dioxus renderer: web, desktop (webview), and
-//! Dioxus Native, which draws HTML and CSS with the Blitz engine instead of a webview.
+//! share Lumen's stylesheet. They work with every Dioxus renderer: web, desktop and mobile
+//! (webview), and Dioxus Native, which draws HTML and CSS with the Blitz engine instead of a
+//! webview. Interactions run in Rust, so they also work where there is no JavaScript.
 //!
-//! Render [`LumenStyles`] once near the root of the app, then use the components:
+//! ```toml
+//! [dependencies]
+//! lumen-dioxus = "1.0"
+//! ```
+//!
+//! Render [`LumenStyles`] once near the root, wrap the app in [`LumenTheme`], and use the
+//! components from the [`prelude`]:
 //!
 //! ```
 //! use dioxus::prelude::*;
@@ -14,23 +21,26 @@
 //! fn App() -> Element {
 //!     rsx! {
 //!         LumenStyles {}
-//!         Card {
-//!             CardHeader {
-//!                 CardTitle { "Workspace plan" }
-//!                 CardDescription { "Shared libraries and audit logs." }
-//!             }
-//!             CardFooter {
-//!                 Button { variant: ButtonVariant::Secondary, "Compare plans" }
-//!                 Button { onclick: move |_| {}, "Upgrade" }
+//!         LumenTheme { scheme: LumenScheme::Dark,
+//!             Card {
+//!                 CardHeader {
+//!                     CardTitle { "Workspace plan" }
+//!                     CardDescription { "Shared libraries and audit logs." }
+//!                 }
+//!                 CardFooter {
+//!                     Button { variant: ButtonVariant::Secondary, "Compare plans" }
+//!                     Button { onclick: move |_| {}, "Upgrade" }
+//!                 }
 //!             }
 //!         }
 //!     }
 //! }
 //! ```
 //!
-//! On Dioxus Native, `Checkbox` and `Switch` render as ARIA buttons, glass needs a renderer with
-//! `backdrop-filter` support, and placeholders do not show yet. The package README lists the
-//! current renderer gaps.
+//! Icons live in [`icons`]; brand icons need the `brand-icons` feature. On Dioxus Native,
+//! check controls render as ARIA buttons, glass needs a renderer with `backdrop-filter` support,
+//! placeholders do not show yet, and web platform APIs such as the clipboard fall back to a
+//! documented state. The crate README lists every component and the renderer notes.
 
 mod button;
 mod class;

@@ -106,11 +106,24 @@ export const presentableExample = example => [
 const files = (await readdir(docsDirectory)).filter(file => file.endsWith('.md')).sort()
 const examples = []
 const seen = new Map()
+const groups = []
+
+const readTitle = (source, file) => {
+  const line = source.split('\n').find(candidate => candidate.startsWith('# '))
+
+  if (!line) throw new Error(`${file} must start with a "# Title" heading.`)
+
+  return line.slice(2).trim()
+}
 
 for (const file of files) {
   const group = basename(file, '.md')
+  const source = await readFile(join(docsDirectory, file), 'utf8')
+  const sections = parseSections(source)
 
-  for (const section of parseSections(await readFile(join(docsDirectory, file), 'utf8'))) {
+  groups.push({ file, names: sections.map(section => section.name), title: readTitle(source, file) })
+
+  for (const section of sections) {
     if (seen.has(section.name)) {
       throw new Error(`${file}: ${section.name} is also documented in ${seen.get(section.name)}.`)
     }
@@ -159,9 +172,30 @@ const data = `${JSON.stringify(
   2
 )}\n`
 
+// The crate README lists every documented component, linking to its reference section on GitHub.
+const readmePath = join(root, 'packages/dioxus/README.md')
+const readmeStart = '<!-- BEGIN:generated-components -->'
+const readmeEnd = '<!-- END:generated-components -->'
+const referenceUrl = 'https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components'
+const anchor = name => name.toLowerCase()
+
+const componentIndex = groups.map(({ file, names, title }) => [
+  `**[${title}](${referenceUrl}/${file})** (${names.length}): `,
+  names.map(name => `[\`${name}\`](${referenceUrl}/${file}#${anchor(name)})`).join(', ')
+].join('')).join('\n\n')
+
+const readme = await readFile(readmePath, 'utf8')
+const startIndex = readme.indexOf(readmeStart)
+const endIndex = readme.indexOf(readmeEnd)
+
+if (startIndex < 0 || endIndex < startIndex) {
+  throw new Error(`packages/dioxus/README.md must contain ${readmeStart} and ${readmeEnd}.`)
+}
+
+const syncedReadme = `${readme.slice(0, startIndex + readmeStart.length)}\n\n${componentIndex}\n\n${readme.slice(endIndex)}`
 let stale = false
 
-for (const [path, content] of [[testPath, tests], [dataPath, data]]) {
+for (const [path, content] of [[testPath, tests], [dataPath, data], [readmePath, syncedReadme]]) {
   if (check) {
     const current = await readFile(path, 'utf8').catch(() => '')
 

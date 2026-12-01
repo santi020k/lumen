@@ -70,15 +70,15 @@
       "docs": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md"]
     },
     {
-      "id": "experimental-dioxus-adapter",
+      "id": "stable-dioxus-adapter",
       "kind": "adoption",
-      "area": "experimental adapters",
+      "area": "rust adapter",
       "currentContract": "Lumen 5 has no Rust adapter.",
-      "replacement": "Lumen 6 includes the experimental Dioxus adapter without asserting full framework parity or crate publication.",
-      "migration": "Consult the adapter README for its supported surface and renderer limitations.",
+      "replacement": "Lumen 6 adds lumen-dioxus 1.0.0, which covers every web registry component for Dioxus 0.7 on web, desktop, mobile, and Dioxus Native and publishes to crates.io.",
+      "migration": "Add lumen-dioxus = \"1.0\", render LumenStyles once, wrap the app in LumenTheme, and import lumen_dioxus::prelude. Earlier experimental builds rename ToggleProps to CheckboxProps.",
       "packages": ["lumen-dioxus"],
-      "evidence": ["packages/dioxus/README.md", "packages/dioxus/Cargo.toml"],
-      "docs": ["packages/dioxus/README.md", "docs/releases/v6.0.0.md"]
+      "evidence": ["packages/dioxus/README.md", "packages/dioxus/Cargo.toml", "scripts/check-dioxus-coverage.mjs", ".github/workflows/publish-dioxus.yml"],
+      "docs": ["packages/dioxus/README.md", "docs/dioxus-release.md", "docs/releases/v6.0.0.md"]
     },
     {
       "id": "removed-web-component-aliases",

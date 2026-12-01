@@ -19,10 +19,13 @@ the other packages adapt or expose shared pieces.
   the repository-root `Package.swift` exposes the SwiftUI sources to Swift Package Manager.
 - `packages/arkui` holds the HarmonyOS ArkUI pilot adapter. Keep decisions in its tested `.ts`
   resolvers; its `.ets` components can't be compiled without DevEco Studio.
-- `packages/dioxus` holds the experimental `lumen-dioxus` Rust crate for Dioxus web, desktop, and
-  Dioxus Native. Its `assets/lumen.css` is generated: run `pnpm run generate:dioxus-css` after
-  changing component CSS, and `pnpm run generate:dioxus-fixtures` after changing the markup of a
-  React component it mirrors.
+- `packages/dioxus` holds the stable `lumen-dioxus` Rust crate for Dioxus web, desktop, mobile, and
+  Dioxus Native. It mirrors every registry component with lumen-react markup. Run
+  `pnpm run generate:dioxus-css` after changing component CSS, `pnpm run generate:dioxus-fixtures`
+  after changing the markup of a React component it mirrors, `pnpm run generate:dioxus-icons` after
+  changing the icon catalog, and `pnpm run generate:dioxus-docs` after editing
+  `packages/dioxus/docs/components/*.md`. New registry components need a Dioxus port
+  (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 

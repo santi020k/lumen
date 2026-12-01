@@ -69,9 +69,9 @@ Choose your framework, install its adapter, and follow the setup guide for style
 | **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |
 | **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |
 | **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |
-| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |
+| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "1.0"` |
 
-Astro requires Astro 5+; React requires React 19+. See each guide for supported toolchains
+Astro requires Astro 5+; React requires React 19+; Dioxus requires Dioxus 0.7 and Rust 1.88+. See each guide for supported toolchains
 and complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)
 for tokens, icons, integrations, and focused native packages.
 
