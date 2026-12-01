@@ -12,14 +12,10 @@ const generatorSource = await readFile(
   'utf8'
 )
 
-const contract = JSON.parse(
-  await readFile(resolve(repositoryRoot, 'registry', 'lumen-2-contract.json'), 'utf8')
-)
-
 const writeJson = (path, value) => writeFile(path, `${JSON.stringify(value, null, 2)}\n`)
 
-test('generates the contract migration metadata for a version 2 package family', async () => {
-  const temporaryRoot = await mkdtemp(resolve(tmpdir(), 'lumen-v2-release-manifest-'))
+test('generates the default migration metadata without a codemod for a current package family', async () => {
+  const temporaryRoot = await mkdtemp(resolve(tmpdir(), 'lumen-release-manifest-'))
 
   try {
     await Promise.all([
@@ -34,17 +30,16 @@ test('generates the contract migration metadata for a version 2 package family',
       writeJson(resolve(temporaryRoot, 'packages', 'astro', 'package.json'), {
         name: '@santi020k/lumen-astro',
         peerDependencies: { astro: '>=5' },
-        version: '2.0.0'
+        version: '6.0.0'
       }),
       writeFile(
         resolve(temporaryRoot, 'packages', 'compose', 'gradle.properties'),
-        'lumenComposeVersion=2.0.0\n'
+        'lumenComposeVersion=6.0.0\n'
       ),
       writeJson(resolve(temporaryRoot, 'packages', 'lumen', 'package.json'), {
         name: '@santi020k/lumen',
-        version: '2.0.0'
+        version: '6.0.0'
       }),
-      writeJson(resolve(temporaryRoot, 'registry', 'lumen-2-contract.json'), contract),
       writeFile(resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs'), generatorSource)
     ])
 
@@ -65,15 +60,15 @@ test('generates the contract migration metadata for a version 2 package family',
 
     assert.equal(packageManifest, registryManifest)
 
-    assert.deepEqual(
-      {
-        codemod: generated.migration.codemod,
-        deprecatedExports: generated.migration.deprecatedExports,
-        removedExports: generated.migration.removedExports,
-        runtime: generated.migration.runtime
-      },
-      contract.releaseMigration
-    )
+    assert.equal(generated.release.version, '6.0.0')
+
+    assert.equal(generated.migration.codemod, null)
+
+    assert.deepEqual(generated.migration.deprecatedExports, [])
+
+    assert.deepEqual(generated.migration.removedExports, [])
+
+    assert.deepEqual(Object.keys(generated.migration.runtime).sort(), ['astro', 'elements', 'react'])
   } finally {
     await rm(temporaryRoot, { force: true, recursive: true })
   }

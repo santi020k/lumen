@@ -33,7 +33,7 @@ const example = '<Select size="lg" />'
 
   expect(result.source).toBe(source)
   expect(result.manualReview.filter(change => change.kind === 'control-size')).toHaveLength(4)
-  expect(migrateLumenVersionSource(source, 'Screen.astro', 'v3').source).toBe(source)
+  expect(migrateLumenVersionSource(source, 'Screen.astro', 'v5').source).toBe(source)
 })
 
 test('visual-size rewrites are idempotent, compose with spacing, and preserve unsupported SDK files', () => {

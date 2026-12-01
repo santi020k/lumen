@@ -40,9 +40,7 @@ const umbrellaVersion = packages['@santi020k/lumen']?.version
 
 if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen release version.')
 
-const releaseMajor = Number.parseInt(umbrellaVersion, 10)
-
-const defaultMigration = {
+const migration = {
   codemod: null,
   deprecatedExports: [],
   removedExports: [],
@@ -51,18 +49,6 @@ const defaultMigration = {
     elements: 'Call defineLumenElements once before rendering lumen-* elements.',
     react: 'Use the public React behavior hooks for behavior-heavy primitives.'
   }
-}
-
-let migration = defaultMigration
-
-if (releaseMajor === 2) {
-  const contract = await readJson(join(repositoryRoot, 'registry', 'lumen-2-contract.json'))
-
-  if (!contract.releaseMigration) {
-    throw new Error('The Lumen 2 contract must define releaseMigration before generating a version 2 manifest.')
-  }
-
-  migration = contract.releaseMigration
 }
 
 const gradleProperties = await readFile(join(repositoryRoot, 'packages', 'compose', 'gradle.properties'), 'utf8')

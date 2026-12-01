@@ -25,7 +25,7 @@ const recipe = (name: string, files: LumenRegistryFile[]) => ({
 })
 
 test('a manifest item name cannot select files outside the bundled template catalog', async () => {
-  const name = '../../src/fixtures/v2-migration'
+  const name = '../../src'
   const manifest = join(cwd, 'registry.json')
 
   await writeFile(manifest, JSON.stringify(recipe(name, [])))

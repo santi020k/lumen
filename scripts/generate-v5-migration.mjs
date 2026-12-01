@@ -3,7 +3,7 @@ import { readFile, realpath, stat, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { validateContractApproval } from './check-lumen-3-contract.mjs'
+import { validateContractApproval } from './contract-approval.mjs'
 
 const isRepositoryReferencePath = path => (
   !path.startsWith('/') &&

@@ -60,15 +60,10 @@ jobs:
       - name: Verify approved release candidate
         run: node scripts/check-approved-release-revision.mjs
 
-      - name: Verify graduated Lumen 2 release
-        run: node scripts/check-graduated-release-revision.mjs
-
       - name: Validate shared release metadata
         if: steps.scope.outputs.has-packages == 'true'
         run: >-
           pnpm run check:release-manifest &&
-          node scripts/check-lumen-2-contract.mjs &&
-          pnpm run check:lumen-3-contract -- --require-approved &&
           node scripts/check-lumen-4-contract.mjs --require-approved
 
       - name: Validate web release contracts

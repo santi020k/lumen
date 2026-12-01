@@ -12,7 +12,7 @@ import {
   readGuardedRegularFile,
   writeGuardedExistingFile
 } from './guarded-file.js'
-import { discoverSourceFiles } from './v2-migration.js'
+import { discoverSourceFiles } from './source-parsing.js'
 import { migrateLumenV4 } from './v4-migration.js'
 import {
   applyLumenVersionMigrationDependencies,
@@ -22,7 +22,7 @@ import { migrateLumenVersionSource } from './version-migration-source.js'
 
 export { migrateLumenVersionSource } from './version-migration-source.js'
 
-export type LumenMigrationVersion = 'v3' | 'v4' | 'v5'
+export type LumenMigrationVersion = 'v4' | 'v5'
 export interface LumenVersionMigrationFinding {
   column: number
   file: string
@@ -198,7 +198,7 @@ const createReport = async (
 
   const dependencyVersion = options.version === 'v5' ?
     consumerPackageVersion('@santi020k/lumen', '', packageVersions) :
-    { v3: '3.0.1', v4: '4.0.0' }[options.version]
+    '4.0.0'
 
   return {
     applied: options.apply === true,
@@ -310,7 +310,6 @@ export const formatLumenVersionMigration = (report: LumenVersionMigrationReport)
   ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
   ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
   {
-    v3: 'V3 requires coordinated package versions and a native rebuild, with no web source rewrites. Review exhaustive Swift LumenIconName switches for added cases.',
     v4: 'Review product CSS, pending dialogs, chart identity, native initializers, exhaustive Swift icon switches and embedded MCP SDK v2 integrations. Source changes do not qualify the application for release.',
     v5: 'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The candidate contract does not establish publication availability.'
   }[report.version],

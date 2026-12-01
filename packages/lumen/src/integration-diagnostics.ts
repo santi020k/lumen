@@ -15,8 +15,8 @@ import { createSourceFile, forEachChild, type ImportDeclaration, type ImportSpec
 
 import { readComponentImports } from './component-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
+import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
-import { findMarkupTagEnd, getMarkupStart } from './v2-migration.js'
 
 export type LumenDiagnosticSeverity = 'advisory' | 'error'
 
@@ -391,13 +391,13 @@ const collectCompatibilityFindings = (
 
   if (/surface\s*=\s*["']glass["']/u.test(item.source)) {
     findings.push(finding(
-      file, 'deprecated-surface-glass', 'The surface="glass" compatibility alias is deprecated.', 'Replace it with the glass prop or attribute.', 'advisory'
+      file, 'removed-surface-glass', 'The surface="glass" alias was removed in Lumen 1.0 and no longer applies glass styling.', 'Replace it with the glass prop or attribute.', 'advisory'
     ))
   }
 
   if (item.source.includes('ui:datatable-selection-change')) {
     findings.push(finding(
-      file, 'deprecated-datatable-event', 'The ui:datatable-selection-change event alias is deprecated.', 'Rename it to ui:data-table-selection-change.', 'advisory'
+      file, 'removed-datatable-event', 'The ui:datatable-selection-change event alias was removed in Lumen 1.0 and is no longer dispatched.', 'Rename it to ui:data-table-selection-change.', 'advisory'
     ))
   }
 
@@ -406,7 +406,7 @@ const collectCompatibilityFindings = (
       file,
       'removed-root-export',
       'UIPrimitives is no longer exported from the @santi020k/lumen-astro package root.',
-      'Import the default runtime from @santi020k/lumen-astro/runtime, or run lumen migrate-v2.'
+      'Import the default runtime instead: import UIPrimitives from \'@santi020k/lumen-astro/runtime\'.'
     ))
   }
 

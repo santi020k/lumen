@@ -7,7 +7,7 @@ import { loadConsumerRelease } from './consumer-release.js'
 import { bundledReleaseTarget, consumerPackageVersion, consumerReleaseVersions } from './consumer-release-versions.js'
 import { type ConsumerInventory, inspectLumenConsumer } from './consumer-rollout.js'
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
-import { discoverSourceFiles } from './v2-migration.js'
+import { discoverSourceFiles } from './source-parsing.js'
 import { loadLumenV5Contract, type LumenV5Contract } from './v5-contract.js'
 
 interface LumenConsumerUpgradeFinding extends LumenDiagnosticFinding {
