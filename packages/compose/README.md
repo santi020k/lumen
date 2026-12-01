@@ -776,5 +776,5 @@ Use `LumenThemeScope(LumenNamedThemes.Classic) { ... }` for the previous warm ne
 and 6/10/12px radii. The existing bundled-font registration and platform fallback rules apply.
 The redesigned default remains unchanged. Native charts use the existing named-theme teal
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
-Status contrast safety is retained: the historical light warning is slightly darkened to meet
-AA text contrast. Classic preserves appearance, not old runtime behavior.
+Status colors use the v6 accessible values, so status text meets AA
+contrast. Classic preserves appearance, not old runtime behavior.

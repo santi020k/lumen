@@ -499,5 +499,5 @@ the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical
 and shadows; explicit preset boundaries keep the new default-only control treatments out.
 The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
 
-Status contrast safety is retained: the historical light warning is slightly darkened to
-meet AA text contrast on Classic surfaces.
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
