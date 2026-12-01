@@ -262,7 +262,8 @@ pub fn LoadMore(props: LoadMoreProps) -> Element {
             return;
         }
 
-        count_at_request.set(latest.peek().item_count);
+        let item_count = latest.peek().item_count;
+        count_at_request.set(item_count);
         pending.set(true);
 
         // Release the guard even when the app ignores the request and never re-renders.

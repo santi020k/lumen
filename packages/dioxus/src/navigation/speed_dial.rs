@@ -199,7 +199,10 @@ pub fn SpeedDial(props: SpeedDialProps) -> Element {
                 class: "ui-speed-dial__trigger",
                 "data-ui-speed-dial-trigger": "true",
                 r#type: "button",
-                onclick: move |_| set_open(!*open.peek()),
+                onclick: move |_| {
+                    let next = !*open.peek();
+                    set_open(next);
+                },
                 onkeydown: move |event| {
                     if is_escape(&event) {
                         set_open(false);
