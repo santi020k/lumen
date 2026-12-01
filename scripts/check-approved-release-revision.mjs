@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
-import { validateLumen4Contract } from "./check-lumen-4-contract.mjs";
+import { releaseContractReferences, validateReleaseContract } from "./check-release-contract.mjs";
 import { validateLumen5Contract } from "./generate-v5-migration.mjs";
 
 const repositoryRoot = resolve(import.meta.dirname, "..");
@@ -176,16 +176,12 @@ assert.equal(
   `Initial ${releaseLabel} publication requires an approved contract`,
 );
 
-if (major === 4) {
-  const failures = validateLumen4Contract(contract, { requireApproved: true });
+if (major >= 6) {
+  const failures = validateReleaseContract(contract, { major, requireApproved: true });
 
-  assert.deepEqual(failures, [], `Lumen 4 contract validation failed:\n${failures.join("\n")}`);
+  assert.deepEqual(failures, [], `${releaseLabel} contract validation failed:\n${failures.join("\n")}`);
 
-  const candidateReferences = [
-    ...new Set(contract.changes.flatMap(change => [...change.evidence, ...change.docs])),
-  ];
-
-  for (const referencedPath of candidateReferences) validateCandidateReference(referencedPath);
+  for (const referencedPath of releaseContractReferences(contract)) validateCandidateReference(referencedPath);
 }
 
 if (major === 5) {
@@ -232,13 +228,18 @@ const changedFiles = runGit(
   .filter(Boolean)
   .sort();
 
-const migrationField = major === 5 ? "migrationV5" : "migration";
+const migrationField = `migrationV${major}`;
 
-const migrationMirrors = [4, 5].includes(major) ? [
-  { path: `packages/lumen/v${major}-migration.json`, bundled: false },
-  { path: "packages/mcp/data/lumen-data.json", bundled: true },
-] : [];
+// Generated copies of each major contract that must change only by the approval record.
+const migrationMirrorsByMajor = {
+  5: [
+    { path: "packages/lumen/v5-migration.json", bundled: false },
+    { path: "packages/mcp/data/lumen-data.json", bundled: true },
+  ],
+  6: [{ path: "packages/mcp/data/lumen-data.json", bundled: true }],
+};
 
+const migrationMirrors = migrationMirrorsByMajor[major] ?? [];
 const allowedFiles = new Set([contractRelativePath, ...migrationMirrors.map(mirror => mirror.path)]);
 
 assert.ok(

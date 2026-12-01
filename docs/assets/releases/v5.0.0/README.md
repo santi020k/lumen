@@ -2,7 +2,7 @@
 
 Local release candidates prepared on November 6, 2026; Mac captures refreshed on November 7, 2026. Nothing in this directory is publication,
 store approval, or physical-device qualification evidence. Draft captions and the final handoff
-checklist live in [the release kit](../../../marketing/RELEASE_V5.md).
+checklist live in [the release kit](../../../archive/marketing-release-v5.md).
 
 ## Files
 

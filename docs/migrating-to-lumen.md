@@ -100,16 +100,15 @@ Use the guide for your starting version:
   `lumen doctor` findings, and [Lumen Classic](lumen-classic.md) for keeping the Lumen 5 look.
 
 When skipping major versions, complete and verify each step in order. Lumen 6 removed the
-`lumen migrate v2` and `lumen migrate v3` automated migrations; run them with the Lumen 5 CLI
-(`npx @santi020k/lumen@5 migrate v2`, then `migrate v3`) before continuing. `lumen migrate v4` has
-its own supported transforms, and `lumen migrate v5` reports review and adoption guidance without
-rewriting source.
+`lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated migrations; run them with
+the Lumen 5 CLI (`npx @santi020k/lumen@5 migrate v2`, then `migrate v3` and `migrate v4`) before
+continuing. `lumen migrate v5` reports review and adoption guidance without rewriting source.
 
 ### Migrating from version 3 to version 4
 
 See the [dedicated v3 → v4 migration guide](migrating-v3-to-v4.md). It includes the content-flow
 spacing map, component review checklist, native API changes, and package installation guidance.
-For applications already on v4, read the [v4.2 highlights](lumen-4.2.md).
+For applications already on v4, read the [v4.2 highlights](releases/v4.2.0.md).
 
 ### Migrating from version 2 to version 3
 

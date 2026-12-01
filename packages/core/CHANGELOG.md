@@ -6,7 +6,11 @@
 
 - Remove the 48 renamed Lucide icon re-exports (for example `CircleAlert`, `Trash2`, `Bold`) from the
   static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
-  `docs/releases/v6.0.0.md` lists every rename. Native icon names are unchanged.
+  `docs/releases/v6.0.0.md` lists every rename.
+
+- Remove deprecated core aliases. Use `lumenCssColorTokens.light` and `.dark` instead of `lumenColors` and `lumenDarkColors`, `lumenChartCssColorTokens.light` and `.dark` instead of `lumenChart` and `lumenDarkChart` (now exported from the root entry), `lumenLocales`, `LumenLocale`, and `resolveLumenLocale` instead of `lumenDateLocales`, `LumenDateLocale`, and `resolveLumenDateLocale`. `exportThemeFigmaVariables` is no longer public; export a complete Figma variable collection with `exportLumenThemePackFigma`, or use `exportThemeBuilderValue(tokens, scheme, 'figma')` for the single-mode theme builder output.
+
+- Remove legacy icon name aliases. The runtime icon registry no longer resolves former Lucide names such as `alert-triangle`, `triangle-alert`, `trash-2`, `home`, or `bold`; use the canonical Lucide names (`triangle-exclamation-point`, `trash`, `house`, `letter-b`), and `lumenIconNames` lists only canonical names. Run `lumen doctor` to find `removed-icon-name` usages.
 
 ### Minor Changes
 

@@ -88,7 +88,7 @@ import {
   renderLumenIllustrationSvg,
   resolveLumenChartTone,
   resolveLumenDateLabels,
-  resolveLumenDateLocale,
+  resolveLumenLocale,
   resolveLumenPaginationTemplateHref,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
@@ -3780,7 +3780,7 @@ const compareCalendarDates = (date: Date, other: Date | null): number => (
   other ? Math.sign(date.getTime() - other.getTime()) : 0
 )
 
-const getCalendarLocale = (root: HTMLElement): string => resolveLumenDateLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
+const getCalendarLocale = (root: HTMLElement): string => resolveLumenLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
 const getCalendarMin = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('min') ?? root.dataset.uiCalendarMin ?? '0001-01-01')
 const getCalendarMax = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('max') ?? root.dataset.uiCalendarMax ?? '9999-12-31')
 const isCalendarDisabled = (root: HTMLElement): boolean => root.hasAttribute('disabled') || root.dataset.disabled === 'true' || !isLumenDateBoundsValid(root.getAttribute('min') ?? root.dataset.uiCalendarMin, root.getAttribute('max') ?? root.dataset.uiCalendarMax)

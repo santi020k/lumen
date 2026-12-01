@@ -1,4 +1,5 @@
-import { exportThemeDesignTokens, exportThemeFigmaVariables } from './figma.js'
+import { exportThemeDesignTokens } from './figma.js'
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import {
   createThemeFromHue,
   createThemePreset,
@@ -240,7 +241,7 @@ export const exportThemeBuilderValue = (
 ): string => {
   if (format === 'figma') {
     return JSON.stringify(
-      exportThemeFigmaVariables(tokens, {
+      createFigmaColorCollection(tokens, {
         collectionName: 'Lumen',
         modeName: scheme === 'dark' ? 'Dark' : 'Light'
       }), null, 2
