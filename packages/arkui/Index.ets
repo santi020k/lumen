@@ -1,3 +1,15 @@
+export { LumenBadge } from './src/main/ets/components/LumenBadge'
+export { LumenDivider } from './src/main/ets/components/LumenDivider'
+export { LumenSkeleton } from './src/main/ets/components/LumenSkeleton'
+export {
+  LumenBadgePalette,
+  LumenBadgeTone,
+  LumenSkeletonMetrics,
+  LumenSkeletonShape,
+  lumenBadgePalette,
+  lumenSkeletonAccessibilityLevel,
+  lumenSkeletonMetrics
+} from './src/main/ets/components/Foundations'
 export { LumenButton } from './src/main/ets/components/LumenButton'
 export { LumenCard } from './src/main/ets/components/LumenCard'
 export { LumenSurface } from './src/main/ets/components/LumenSurface'

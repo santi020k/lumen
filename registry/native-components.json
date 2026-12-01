@@ -286,7 +286,8 @@
       "symbols": {
         "reactNative": "LumenBadge",
         "swiftUI": "LumenBadge",
-        "compose": "LumenBadge"
+        "compose": "LumenBadge",
+        "arkUI": "LumenBadge"
       }
     },
     {
@@ -297,7 +298,8 @@
       "symbols": {
         "reactNative": "LumenDivider",
         "swiftUI": "LumenDivider",
-        "compose": "LumenDivider"
+        "compose": "LumenDivider",
+        "arkUI": "LumenDivider"
       }
     },
     {
@@ -364,7 +366,8 @@
       "symbols": {
         "reactNative": "LumenSkeleton",
         "swiftUI": "LumenSkeleton",
-        "compose": "LumenSkeleton"
+        "compose": "LumenSkeleton",
+        "arkUI": "LumenSkeleton"
       }
     },
     {

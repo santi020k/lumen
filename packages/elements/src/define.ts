@@ -9622,6 +9622,31 @@ class LumenTourBehaviorElement extends LumenElement {
     if (!popover || !steps.length) return
 
     let index = 0
+    let previousFocus: Element | null = null
+
+    if (!popover.hasAttribute('tabindex')) popover.tabIndex = -1
+
+    if (!popover.hasAttribute('role')) popover.setAttribute('role', 'dialog')
+
+    if (!popover.hasAttribute('aria-label') && !popover.hasAttribute('aria-labelledby')) {
+      popover.setAttribute('aria-label', 'Guided tour')
+    }
+
+    const focusStep = (): void => {
+      const target = getFocusable(steps[index] ?? null)[0] ?? popover
+
+      target.focus({ preventScroll: true })
+    }
+
+    const findTarget = (selector: string | undefined): HTMLElement | null => {
+      if (!selector) return null
+
+      try {
+        return this.ownerDocument.querySelector<HTMLElement>(selector)
+      } catch {
+        return null
+      }
+    }
 
     const positionStep = (): void => {
       const step = steps[index]
@@ -9632,9 +9657,7 @@ class LumenTourBehaviorElement extends LumenElement {
         node.hidden = stepIndex !== index
       }
 
-      const target = step.dataset.target ?
-        document.querySelector<HTMLElement>(step.dataset.target) :
-        null
+      const target = findTarget(step.dataset.target)
 
       if (target) {
         const rect = target.getBoundingClientRect()
@@ -9646,15 +9669,29 @@ class LumenTourBehaviorElement extends LumenElement {
     }
 
     const open = (): void => {
+      if (this.hidden) previousFocus = getScopeActiveElement(this)
+
       this.hidden = false
 
       index = 0
 
       positionStep()
+
+      focusStep()
     }
 
     const close = (): void => {
+      if (this.hidden) return
+
       this.hidden = true
+
+      const restore = previousFocus
+
+      previousFocus = null
+
+      if (restore instanceof HTMLElement && restore.isConnected) {
+        restore.focus({ preventScroll: true })
+      }
     }
 
     this.addEventListener(
@@ -9668,6 +9705,8 @@ class LumenTourBehaviorElement extends LumenElement {
             index += 1
 
             positionStep()
+
+            focusStep()
           } else {
             close()
           }
@@ -9676,6 +9715,8 @@ class LumenTourBehaviorElement extends LumenElement {
             index -= 1
 
             positionStep()
+
+            focusStep()
           }
         } else if (
           target.closest('[data-ui-tour-close]') ||
@@ -9686,8 +9727,17 @@ class LumenTourBehaviorElement extends LumenElement {
       }, { signal: this.abortController.signal }
     )
 
+    this.ownerDocument.addEventListener('keydown', event => {
+      if (this.hidden || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
+
+      event.preventDefault()
+
+      close()
+    }, { signal: this.abortController.signal })
+
     this.opener = this.id ?
-      document.querySelector<HTMLElement>(`[data-ui-tour-open="#${this.id}"]`) :
+      Array.from(this.ownerDocument.querySelectorAll<HTMLElement>('[data-ui-tour-open]'))
+        .find(element => element.getAttribute('data-ui-tour-open') === `#${this.id}`) ?? null :
       null
 
     this.opener?.addEventListener('click', open, {
@@ -10265,18 +10315,34 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
       '[data-ui-tree-select-input]'
     )
 
-    for (const item of this.querySelectorAll<HTMLElement>(
-      '[data-ui-panel] [data-value]'
-    )) {
+    const items = [...this.querySelectorAll<HTMLElement>('[data-ui-panel] [data-value]')]
+
+    for (const item of items) {
       item.addEventListener(
-        'click', () => {
+        'click', event => {
+          if (event.defaultPrevented) return
+
+          if (item.matches(':disabled, [aria-disabled="true"]') || item.closest('[hidden], [inert]')) {
+            event.preventDefault()
+
+            return
+          }
+
+          for (const candidate of items) {
+            candidate.setAttribute('aria-selected', String(candidate === item))
+          }
+
           const value = item.dataset.value ?? ''
 
           if (valueLabel) valueLabel.textContent = item.textContent.trim()
 
           if (input) input.value = value
 
+          const restoreFocus = shouldRestorePanelFocus(disclosure.panel)
+
           disclosure.close()
+
+          if (restoreFocus) disclosure.trigger.focus({ preventScroll: true })
 
           this.dispatchEvent(
             new CustomEvent('ui:tree-select-change', {
