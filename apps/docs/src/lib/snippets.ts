@@ -1,12 +1,18 @@
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import ts from 'typescript'
 
+import { getDioxusExample } from '../data/dioxus'
 import { reactHooksReference } from '../data/docs'
 
 export interface FrameworkSnippet {
   code: string
   label: string
-  lang: 'astro' | 'html' | 'tsx'
+  lang: 'astro' | 'html' | 'rust' | 'tsx'
+}
+
+export interface BuildSnippetsOptions {
+  /** Adds the crate's compiled Dioxus example when one exists. Disable it for variant examples. */
+  dioxus?: boolean
 }
 
 const lumenNames = new Set<string>(lumenComponentNames)
@@ -1571,9 +1577,16 @@ elementsOverrides.WorldMapRegions = elementsOverrides.WorldMapSolid.replaceAll(
   'Sample destinations with a solid map style', 'Sample European destinations'
 )
 
+const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): FrameworkSnippet[] => {
+  const code = options.dioxus === false ? undefined : getDioxusExample(name)
+
+  return code === undefined ? [] : [{ code, label: 'Dioxus', lang: 'rust' }]
+}
+
 export const buildSnippets = (
   name: string,
-  raw: string
+  raw: string,
+  options: BuildSnippetsOptions = {}
 ): FrameworkSnippet[] => {
   const { body, frontmatter } = splitExample(raw)
   let reactBody = body
@@ -1601,6 +1614,7 @@ export const buildSnippets = (
         toElementsSnippet(body)),
       label: 'Elements',
       lang: 'html'
-    }
+    },
+    ...toDioxusSnippets(name, options)
   ]
 }
