@@ -75,7 +75,8 @@ uncontrolled visibility. Existing static children keep working.
 
 ## Core exports
 
-These aliases are removed from `@santi020k/lumen-core`. Each replacement has the same value.
+These aliases are removed from `@santi020k/lumen-core`. Each replacement has the same value, except
+`exportThemeFigmaVariables`, whose replacement has a different signature (see its row).
 
 | Removed | Replacement |
 | --- | --- |
@@ -86,7 +87,7 @@ These aliases are removed from `@santi020k/lumen-core`. Each replacement has the
 | `lumenDateLocales` | `lumenLocales` |
 | `LumenDateLocale` | `LumenLocale` |
 | `resolveLumenDateLocale` | `resolveLumenLocale` |
-| `exportThemeFigmaVariables` | `exportLumenThemePackFigma` |
+| `exportThemeFigmaVariables` | `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core`, which takes a `LumenThemePack` and returns light and dark modes; for single-mode theme builder output use `exportThemeBuilderValue(tokens, scheme, 'figma')` |
 
 ## Icons
 
