@@ -164,6 +164,18 @@ export {
   toggleDataViewSelection,
   unpinDataViewColumn } from './data.js'
 export {
+  appendLumenDataTableRecords,
+  createLumenDataTableExpansionController,
+  getLumenDataTableDetailRow,
+  getLumenDataTableRecordRows,
+  getLumenDataTableRowValue,
+  lumenDataTableDetailSelector,
+  lumenDataTableExpandSelector,
+  type LumenDataTableExpansionChangeDetail,
+  type LumenDataTableExpansionController,
+  widenLumenDataTableDetailRows
+} from './data-table-expansion.js'
+export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,

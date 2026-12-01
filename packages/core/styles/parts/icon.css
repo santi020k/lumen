@@ -61,6 +61,12 @@
 }
 }
 
+@layer lumen.components {
+.ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
+  transform: rotate(90deg);
+}
+}
+
 @media (max-width: 40rem) {
 .ui-transfer__controls .ui-icon {
     transform: rotate(90deg);

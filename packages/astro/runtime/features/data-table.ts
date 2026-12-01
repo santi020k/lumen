@@ -1,10 +1,13 @@
+import {
+  createLumenDataTableExpansionController,
+  getLumenDataTableRecordRows,
+  widenLumenDataTableDetailRows
+} from '@santi020k/lumen-core'
+
 import { initDataTableSorting } from '../controllers/data-table'
 import { queryScope } from '../scope.js'
 
-const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => [
-  ...(table.tBodies[0]?.rows ?? [])
-]
-
+const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => getLumenDataTableRecordRows(table)
 const getDataTableRowValue = (row: HTMLTableRowElement): string => row.dataset.value ?? row.id
 
 const syncDataTableSelection = (
@@ -100,6 +103,8 @@ const initDataTableSelection = (root: HTMLElement, table: HTMLTableElement): voi
 
   headRow.prepend(headerCell)
 
+  widenLumenDataTableDetailRows(table)
+
   getDataTableRows(table).forEach((row, index) => {
     row.dataset.uiDatatableRow = ''
 
@@ -161,6 +166,8 @@ const bindDataTables = (root: HTMLElement): void => {
   initDataTableSelection(root, table)
 
   initDataTableSorting(root, table)
+
+  createLumenDataTableExpansionController(root, table)
 }
 
 export const initDataTables = (scope: ParentNode): void => {

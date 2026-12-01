@@ -1,4 +1,6 @@
 /* cspell:ignore Datatable datatable */
+import { appendLumenDataTableRecords, getLumenDataTableRecordRows } from '@santi020k/lumen-core'
+
 const nextSortDirection = (current: string | null): 'ascending' | 'descending' | 'none' => {
   if (current === 'ascending') return 'descending'
 
@@ -40,7 +42,7 @@ const sortDataTableRows = (
 
   if (!body) return
 
-  const rows = [...body.rows]
+  const rows = getLumenDataTableRecordRows(table)
   const sortType = header.dataset.uiDatatableSortType
 
   rows.sort((row, other) => {
@@ -56,9 +58,7 @@ const sortDataTableRows = (
       Number(row.dataset.uiDatatableIndex ?? '0') - Number(other.dataset.uiDatatableIndex ?? '0')
   })
 
-  rows.forEach(row => {
-    body.append(row)
-  })
+  appendLumenDataTableRecords(body, rows)
 }
 
 const updateDataTableSort = (
@@ -132,11 +132,7 @@ export const initDataTableSorting = (root: HTMLElement, table: HTMLTableElement)
     })
   }
 
-  const body = table.tBodies[0]
-
-  if (!body) return
-
-  ;[...body.rows].forEach((row, index) => {
+  getLumenDataTableRecordRows(table).forEach((row, index) => {
     row.dataset.uiDatatableIndex = row.dataset.uiDatatableIndex ?? String(index)
   })
 }

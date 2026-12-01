@@ -67,3 +67,65 @@ test('requests manual sorting from the authored header state without moving rows
   expect(labels(table)).toEqual(['Beta', 'Alpha'])
   expect(table.querySelector('th')?.getAttribute('aria-sort')).toBe('descending')
 })
+
+const expandableMarkup = (selectable = false) => `<div data-ui-datatable data-layout="records" class="ui-data-table ui-table-wrap--records"${selectable ? ' data-ui-datatable-selectable="true"' : ''}>
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th data-sortable data-ui-datatable-sort-key="invoice">Invoice</th><th>Total</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row" data-ui-datatable-row data-value="1043"><td role="cell"><span class="ui-table__label" aria-hidden="true">Invoice</span><div class="ui-table__value"><button type="button" data-ui-datatable-expand aria-expanded="false" aria-controls="d-1043" aria-label="Expand record: Invoice 1043" data-ui-datatable-expand-label="Expand record: Invoice 1043" data-ui-datatable-collapse-label="Collapse record: Invoice 1043" hidden>+</button>Invoice 1043</div></td><td role="cell">20</td></tr>
+      <tr role="row" data-ui-datatable-detail><td role="cell" colspan="2" class="ui-table__cell--wide"><section id="d-1043" aria-label="Record details: Invoice 1043">Late</section></td></tr>
+      <tr role="row" data-ui-datatable-row data-value="1042"><td role="cell"><span class="ui-table__label" aria-hidden="true">Invoice</span><div class="ui-table__value"><button type="button" data-ui-datatable-expand aria-expanded="true" aria-controls="d-1042" aria-label="Collapse record: Invoice 1042" data-ui-datatable-expand-label="Expand record: Invoice 1042" data-ui-datatable-collapse-label="Collapse record: Invoice 1042" hidden>+</button>Invoice 1042</div></td><td role="cell">10</td></tr>
+      <tr role="row" data-ui-datatable-detail><td role="cell" colspan="2" class="ui-table__cell--wide"><section id="d-1042" aria-label="Record details: Invoice 1042">Paid</section></td></tr>
+    </tbody>
+  </table>
+</div>`
+
+const mountExpandable = async (selectable = false) => {
+  document.body.innerHTML = expandableMarkup(selectable)
+  const { initDataTables } = await import('./runtime/features/data-table.js')
+
+  initDataTables(document)
+  const table = document.querySelector('table')
+
+  if (!table) throw new Error('Missing table')
+
+  return table
+}
+const bodyRows = (table: HTMLTableElement) => [...(table.tBodies[0]?.rows ?? [])].map(row => row.dataset.value ?? `detail:${row.textContent.trim()}`)
+
+test('server-rendered details stay readable until the runtime collapses them behind named disclosures', async () => {
+  document.body.innerHTML = expandableMarkup()
+  expect([...document.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.hidden)).toEqual([false, false])
+
+  const table = await mountExpandable()
+  const closed = table.querySelector<HTMLButtonElement>('[data-value="1043"] button')
+  const open = table.querySelector<HTMLButtonElement>('[data-value="1042"] button')
+
+  expect(closed?.hidden).toBe(false)
+  expect(closed?.getAttribute('aria-expanded')).toBe('false')
+  expect(open?.getAttribute('aria-expanded')).toBe('true')
+  expect([...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.hidden)).toEqual([true, false])
+  closed?.click()
+  expect(closed?.getAttribute('aria-label')).toBe('Collapse record: Invoice 1043')
+  expect(document.getElementById(closed?.getAttribute('aria-controls') ?? '')?.closest('tr')?.hidden).toBe(false)
+})
+
+test('client sorting keeps each detail row directly after its record', async () => {
+  const table = await mountExpandable()
+
+  control(table).click()
+  expect(bodyRows(table)).toEqual(['1042', 'detail:Paid', '1043', 'detail:Late'])
+  control(table).click()
+  expect(bodyRows(table)).toEqual(['1043', 'detail:Late', '1042', 'detail:Paid'])
+})
+
+test('selection skips detail rows and widens them for the inserted checkbox column', async () => {
+  const table = await mountExpandable(true)
+  const checkboxes = table.querySelectorAll('[data-ui-datatable-row-select]')
+
+  expect(checkboxes).toHaveLength(2)
+  expect([...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.cells[0]?.colSpan)).toEqual([3, 3])
+  table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.click()
+  expect([...table.querySelectorAll('[data-ui-datatable-detail][aria-selected]')]).toHaveLength(0)
+  expect(table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.checked).toBe(true)
+})
