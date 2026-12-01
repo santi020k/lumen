@@ -1652,8 +1652,9 @@ and static children keep their previous behavior.
 selection across nested `options`, with `disabled` propagation on branches, full keyboard column
 navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`ArrowRight`/`ArrowLeft`/`Escape`), form submission
 via a hidden input when `name` is set, and native form `reset` handling. Selecting a leaf closes
-the popover, restores trigger focus, emits a bubbling `ui:cascader-change` event (`{ detail: { value } }`),
-and calls `onValueChange`.
+the popover, emits a bubbling `ui:cascader-change` event with `{ value }` in its detail, and calls
+`onValueChange`. Focus returns to the trigger when it was in the panel or fell back to the page
+or enclosing dialog. A control that your application explicitly focused keeps focus.
 
 ## Guided tours
 
@@ -1661,5 +1662,7 @@ and calls `onValueChange`.
 `defaultOpen`/`defaultStep` (and `hidden={false}` compatibility when `open` and `defaultOpen` are
 omitted). Set `label` for the dialog `aria-label` (default `"Guided tour"`) and `prevLabel` to
 render a Back control on steps after the first. When `id` is provided, matching
-`[data-ui-tour-open="#id"]` triggers open the tour; `Escape`, `[data-ui-tour-close]`,
-`[data-ui-tour-backdrop]`, and advancing past the final step close it and restore opener focus.
+`[data-ui-tour-open="#id"]` triggers request opening the tour. Escape, `[data-ui-tour-close]`,
+`[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
+mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When
+the tour closes, focus returns to the element that had focus before opening if it is still connected.

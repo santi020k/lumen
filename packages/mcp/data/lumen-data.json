@@ -182,7 +182,7 @@
       "Stepper": "d6eed58c234fff939bfdb85b706af8866aef438508323a2dc33623b7b4de7bac",
       "Steps": "872bb5d4d45a301486e240419f46e020a09e25aff91d94f76750a5d620028109",
       "FileUpload": "0f22abc1cf51c932a2cbc92447d7e637281078c4d1a4978943b79010a7ee387f",
-      "Tour": "894eccf9283b1af7d4d0893ad3703c4fc74926c76469ad36ab3beaab2e93aefc",
+      "Tour": "5eb13c2ccb51383ccf319deb14fca84cad3aa8edfb3c39a4087315b2829d5f2f",
       "Anchor": "e6ecd011308a41de1e64c4570ea890781408463d8e92d61df8c888d8201a60fa",
       "Segmented": "b55b9e699a8f2a6ffbb1067308a35aaf5c7ef3738874c8a0a653f66b0d4a9add",
       "Toolbar": "9c2fc3a692fd7de5599518696dbab6d77631d1158e0af02e13718bb38d6a589f",
@@ -192,13 +192,13 @@
       "DescriptionDetail": "40b0712488b0c8c4f7f09a92b69b617592b05c2cc0a6fcf9e1d6f0b97e5f0488",
       "Popconfirm": "59e766b3cd4f3d86d43db4b01fbf5ba8e7e767f3d41f1170918c7b1342dca662",
       "Transfer": "b7dfaafb449ac493ad2e1693a50b930b99a1ba6186f6bf8a24240e6af88b7729",
-      "Cascader": "c495959eb68487cb94cc5f75e4c11801b358b0fa95966fc8b04da26b643e73f9",
+      "Cascader": "d3d90949c176d4574d32955be6013abd5a27dfeb5412c25bb9887f0590c9b6a1",
       "TreeSelect": "c89c8f12568021b6904c011c8117d9fb59f85af5f36e48b0716fe510f402e3eb",
       "Mentions": "7fb2ed7bed5a4441a5d186e1ab0ecc06047341a7a542fb2bcc54bfc5fcc9fa9e",
       "QRCode": "43e66ab1e1df6e55224815a616fbda557d28d279915b7641ae14223b6a9199ca",
       "Watermark": "2a138badd14f06c6f1b25061e5b4295fe5e9f2a6ff37ba6415d69960d9c19a93",
       "Affix": "b752543d56b8d6356edc80b8cc6e7cbaa0fde3ee9b1b2bd3e8bdf978dc9ac92c",
-      "SpeedDial": "6a64b9cf9aa3604ebab434b52905dbe5f981480b0c4fddd46030d9637cb65bc9",
+      "SpeedDial": "9ded7ce8190d608efaf69aa5deed98931c78133fafb4288d6423ddaedabde6c6",
       "Grid": "5d558a3f76d16caf2a981b58ae5e8cf19acb8647fa2c446723e9ecbd289bc57f",
       "ScatterChart": "cee337f6814065ec30ac93ed20bbf6fd2b0e0501c4a1ea57bfd26e4b34b52782",
       "Heatmap": "9253bbf0fdfe5d7f03069c35fa98945c0daecb524d479019bc07c2a582faf95b",
@@ -257,28 +257,28 @@
       "Icon button": "ed192e76ec58d86422993a91019b1d1310a9851d76c8b710a0b46c0d0531751d",
       "Button": "140475a6c1cd22e14a458d5e785cd54f37d036b612022b4a4ccd7c3aae4118ef",
       "Text field": "1e5b737521ede3e1db925066bf8241af4fefd67943ea6254afc7f42b66a18aa5",
-      "Badge": "bcd6d012822f3d9ec24d41823d96afea1ce030b99eea0544c8b201d607c632e3",
-      "Divider": "829506290232755f4c2810ea32ac55f0663368c67a68bf7a6b874346277b0e16",
-      "Spinner": "b747672f18752ce3e7605cd01faa54c82bf8bd0957f7fe85d927d0ba1645966f",
+      "Badge": "627c7a107bbd32ff94196c2cdb10e8352ae88ccc0c93f919cec572aa5133d1c4",
+      "Divider": "3bf1ba0e5c57ec69276c34867b74a264b009742cefa66fa2b4af86f9c8a2c2b6",
+      "Spinner": "92ce56ebb5cd84c5d58618522fb7293dce4dc42d0ea7a25a8ab927615449d900",
       "Card": "38ad85cf5f4a0ec05064482b2ae31c31a5fb94fdec8f0f3ca62d1353f5e6769b",
-      "Alert": "60c64626d0ed4f5a90ebd6b6e46f6ec02f6e66843b8f1cf5bd970aaebfac372c",
-      "Progress": "5fddeff0087b6d051bba22aa2714dd8d332a479fbe7e61afed18602b9bf84511",
-      "Skeleton": "67bd48d90b5ee6456da8bdee9a6d6fbb2d010cbe137712f13fed0d26585607db",
+      "Alert": "930d34e7b7f8bca447d3490a330c41da969137f28ae2be804beb25c9cff4cf47",
+      "Progress": "c1f78dd154f932d13b9c82d3a65dfd42b4a7593b4ee6678784e31b6abb12e758",
+      "Skeleton": "a6b757e7446f80f23d742f003067dfc84334f286b932468a1f794d2f796a2370",
       "Disclosure": "419d032e9d995f9a0a5f4e8156a5c7f16b7c71642a7af4cd72e3f72b49c70628",
       "Avatar": "8013fc179635c93badc6aea41c4f3d99a1cc59c3f3d7879e2544dee8f37d900d",
-      "Textarea": "28f6655ac954f06c61fc2adc8c540973cfbea04fbd37d1a05646f9ee24cd5152",
+      "Textarea": "3f219e4aa0f0034eefb59bd55922df4166bc5ae6cd91b1a89211f39cba9b8488",
       "Field group": "fe720cc96e4925434245c98a31d91d168fe5bcf7f31bf395019e1365d86d909c",
       "Chip": "a91a654409ecc3cd90c69c93705054d2eb8a86311dbdb330e13403f449df82b1",
       "Button group": "42997e10fa72d5f25cbe7ec34863c760f676e199698b0bdda175578611a2598c",
       "Toast": "14e39571665dcbabc637920470d4aee4c6cc6031e0c7e8ed667e25bc68010e0d",
-      "Toggle": "65c4dcc44d34354e3c2a1c05fb43fe8c0a68707d6709376f6cbb1f45962bd40f",
+      "Toggle": "7b8b72d81c2aa55f62dd8c0ad18fc14fee3f22d438705bb725c5a3f731e51aec",
       "Settings row": "7e8b393bd072b4aadc71134578e1c348f8e8b716ae64bbc05ae712c31cac4d81",
       "Picker": "c12f9d571df4625ce2b94931ce7872e76ed7d734f095c927d76339fd4e1ddc9a",
       "Slider": "b9aa0fdf95dfeabffdb30a33b1639c245acc8c29803f086b25754d5c45b9a5b1",
       "Search field": "db1996f9670adbf1707482d33c871b1810872cf3adc68180095777cae97ff13b",
       "Phone input": "28d6e86c2d2195de8c162ad9c8318c0ef7ff7eeb74d1e87d546244fcc31558bb",
-      "Checkbox": "b96fd2450c7917b5dafa94ae0d5d348316ab5127601aa53edee637045d1a74f9",
-      "Radio group": "eeef71b881b5a84031a4b2f8a3b202fe30cafcefdd9d5936787825b1016f93bb",
+      "Checkbox": "c1fde9e30488714e2c8411166cdcc606c157b0e04d180e20312e1eebe75cffa8",
+      "Radio group": "ac949a710b9f64266c0a92dec63f64eeab918f249e95bf2b59c8fc11f31641c4",
       "Segmented control": "c8a6c7453ded870a3b587e82d48a5907cd7a8337e300026d2bbb09308988429f",
       "Tabs": "7c2fe9fbb8e48d2e74c38efb7b83658dfa04d15f4fddb06c0a619e78c2755879",
       "Navigation bar": "4ebb7b649cb490d2db19cd4ddee0e2ebef96e2b8513c7ebabe1750f5bdf630f6",
@@ -45383,14 +45383,32 @@
         {
           "attribute": "steps",
           "defaultValue": "[]",
-          "description": "Defines the ordered anchored guidance steps.",
+          "description": "Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.",
           "values": "Array<{ target, content, title? }>"
         },
         {
           "attribute": "nextLabel, closeLabel",
-          "defaultValue": "\"Next\", \"Close\"",
+          "defaultValue": "\"Next\", \"Done\"",
           "description": "Sets the tour navigation action labels.",
           "values": "string"
+        },
+        {
+          "attribute": "open, defaultOpen, onOpenChange",
+          "defaultValue": "closed",
+          "description": "Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.",
+          "values": "React boolean state and change callback"
+        },
+        {
+          "attribute": "step, defaultStep, onStepChange",
+          "defaultValue": "0",
+          "description": "Controls or initializes the zero-based active step. onStepChange receives the requested step index.",
+          "values": "React numeric state and change callback"
+        },
+        {
+          "attribute": "label, prevLabel",
+          "defaultValue": "\"Guided tour\", unset",
+          "description": "label names the dialog. Supply prevLabel to show a Back button after the first step.",
+          "values": "string (React)"
         },
         {
           "attribute": "class, className",
@@ -45469,6 +45487,11 @@
             "data-ui-tour",
             "steps",
             "nextLabel, closeLabel",
+            "open",
+            "defaultOpen",
+            "step",
+            "defaultStep",
+            "label, prevLabel",
             "class, className",
             "...native attributes"
           ],
@@ -45491,8 +45514,8 @@
         "react": {
           "available": true,
           "behavior": {
-            "mode": "adapter",
-            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
           },
           "example": "<Tour steps={[{ target: \"#publish\", content: \"Publish your changes when they are ready.\" }]} />",
           "importStatement": "import { Tour } from '@santi020k/lumen-react'",
@@ -45505,9 +45528,49 @@
               "type": "string"
             },
             {
+              "name": "defaultOpen",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "defaultStep",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
               "name": "nextLabel",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "onOpenChange",
+              "optional": true,
+              "type": "(open: boolean) => void"
+            },
+            {
+              "name": "onStepChange",
+              "optional": true,
+              "type": "(step: number) => void"
+            },
+            {
+              "name": "open",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "prevLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "step",
+              "optional": true,
+              "type": "number"
             },
             {
               "name": "steps",
@@ -45516,7 +45579,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface TourProps extends ComponentPropsWithoutRef<'div'> {\n  closeLabel?: string\n  nextLabel?: string\n  steps?: TourStep[]\n}\n\nexport const Tour = ({\n  children,\n  className,\n  closeLabel = 'Done',\n  hidden = true,\n  nextLabel = 'Next',\n  steps = emptyTourSteps,\n  ...props\n}: TourProps) => (\n  <div\n    className={composeClassName('ui-tour', className)}\n    data-ui-tour\n    hidden={hidden}\n    {...props}\n  >\n    <div\n      aria-hidden=\"true\"\n      className=\"ui-tour__backdrop\"\n      data-ui-tour-backdrop\n    />\n    <div className=\"ui-tour__popover\" data-ui-tour-popover role=\"dialog\">\n      {steps.map((step, index) => (\n        <div\n          className=\"ui-tour__step\"\n          data-target={step.target}\n          data-ui-tour-step\n          hidden={index !== 0}\n          key={step.target}\n        >\n          {step.title && <p className=\"ui-tour__title\">{step.title}</p>}\n          <p className=\"ui-tour__content\">{step.content}</p>\n          <div className=\"ui-tour__actions\">\n            <button\n              className=\"ui-button ui-button--ghost ui-button--sm\"\n              data-ui-tour-close\n              type=\"button\"\n            >\n              {closeLabel}\n            </button>\n            {index < steps.length - 1 && (\n              <button\n                className=\"ui-button ui-button--default ui-button--sm\"\n                data-ui-tour-next\n                type=\"button\"\n              >\n                {nextLabel}\n              </button>\n            )}\n          </div>\n        </div>\n      ))}\n      {children}\n    </div>\n  </div>\n)",
+          "source": "export interface TourProps extends ComponentPropsWithoutRef<'div'> {\n  closeLabel?: string\n  defaultOpen?: boolean\n  defaultStep?: number\n  label?: string\n  nextLabel?: string\n  onOpenChange?: (open: boolean) => void\n  onStepChange?: (step: number) => void\n  open?: boolean\n  prevLabel?: string\n  step?: number\n  steps?: TourStep[]\n}\n\nexport const Tour = ({\n  children,\n  className,\n  closeLabel = 'Done',\n  defaultOpen,\n  defaultStep = 0,\n  hidden,\n  id,\n  label = 'Guided tour',\n  nextLabel = 'Next',\n  onClick,\n  onOpenChange,\n  onStepChange,\n  open,\n  prevLabel,\n  step,\n  steps = emptyTourSteps,\n  ...props\n}: TourProps) => {\n  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen, hidden)\n  const [localStep, setLocalStep] = useState(() => clampTourStep(defaultStep, steps.length))\n  const activeStep = clampTourStep(step ?? localStep, steps.length)\n  const activeTarget = steps[activeStep]?.target\n  const rootRef = useRef<HTMLDivElement>(null)\n  const popoverRef = useRef<HTMLDivElement>(null)\n  const wasOpenRef = useRef(false)\n  const previousFocusRef = useRef<Element | null>(null)\n\n  const setTourOpen = useCallback((nextOpen: boolean): void => {\n    if (open === undefined) setLocalOpen(nextOpen)\n\n    onOpenChange?.(nextOpen)\n  }, [onOpenChange, open, setLocalOpen])\n\n  const setTourStep = useCallback((nextStep: number): void => {\n    const clamped = clampTourStep(nextStep, steps.length)\n\n    if (step === undefined) setLocalStep(clamped)\n\n    onStepChange?.(clamped)\n  }, [onStepChange, step, steps.length])\n\n  const closeTour = useCallback((): void => {\n    setTourOpen(false)\n  }, [setTourOpen])\n\n  const openFromTrigger = useCallback((): void => {\n    if (activeStep !== 0) setTourStep(0)\n\n    if (!isOpen) setTourOpen(true)\n  }, [activeStep, isOpen, setTourOpen, setTourStep])\n\n  useTourEscapeListener(rootRef, isOpen, closeTour)\n\n  useTourOpenerListener(rootRef, id, openFromTrigger)\n\n  useEffect(() => {\n    const root = rootRef.current\n    const popover = popoverRef.current\n\n    if (!root || !popover) return\n\n    if (!isOpen) {\n      if (wasOpenRef.current) {\n        wasOpenRef.current = false\n\n        const restore = previousFocusRef.current\n\n        previousFocusRef.current = null\n\n        restoreTourFocus(root, restore)\n      }\n\n      return\n    }\n\n    if (!wasOpenRef.current) {\n      wasOpenRef.current = true\n\n      previousFocusRef.current = getTourActiveElement(root)\n    }\n\n    positionAndFocusTourStep(root, popover, activeStep)\n  }, [activeStep, activeTarget, isOpen, steps.length])\n\n  const handleRootClick = (event: ReactMouseEvent<HTMLDivElement>): void => {\n    if (event.defaultPrevented) return\n\n    const target = event.target\n    const htmlElement = event.currentTarget.ownerDocument.defaultView?.HTMLElement\n\n    if (!htmlElement || !(target instanceof htmlElement)) return\n\n    if (target.closest('[data-ui-tour-next]')) {\n      advanceTourStep(activeStep, steps.length, setTourStep, closeTour)\n    } else if (target.closest('[data-ui-tour-prev]')) {\n      if (activeStep > 0) setTourStep(activeStep - 1)\n    } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {\n      closeTour()\n    }\n  }\n\n  return (\n    <div\n      className={composeClassName('ui-tour', className)}\n      data-ui-bound=\"true\"\n      data-ui-owner=\"react\"\n      data-ui-tour\n      hidden={!isOpen}\n      id={id}\n      onClick={composeHandlers(onClick, handleRootClick)}\n      ref={rootRef}\n      {...props}\n    >\n      <div\n        aria-hidden=\"true\"\n        className=\"ui-tour__backdrop\"\n        data-ui-tour-backdrop\n      />\n      <div\n        aria-label={label}\n        aria-modal=\"false\"\n        className=\"ui-tour__popover\"\n        data-ui-tour-popover\n        ref={popoverRef}\n        role=\"dialog\"\n        tabIndex={-1}\n      >\n        {resolveTourStepEntries(steps).map(({ key, step: stepItem }, index) => (\n          <div\n            className=\"ui-tour__step\"\n            data-target={stepItem.target}\n            data-ui-tour-step\n            hidden={index !== activeStep}\n            key={key}\n          >\n            {stepItem.title && <p className=\"ui-tour__title\">{stepItem.title}</p>}\n            <p className=\"ui-tour__content\">{stepItem.content}</p>\n            <div className=\"ui-tour__actions\">\n              {index > 0 && prevLabel && (\n                <button\n                  className=\"ui-button ui-button--ghost ui-button--sm\"\n                  data-ui-tour-prev\n                  type=\"button\"\n                >\n                  {prevLabel}\n                </button>\n              )}\n              <button\n                className=\"ui-button ui-button--ghost ui-button--sm\"\n                data-ui-tour-close\n                type=\"button\"\n              >\n                {closeLabel}\n              </button>\n              {index < steps.length - 1 && (\n                <button\n                  className=\"ui-button ui-button--default ui-button--sm\"\n                  data-ui-tour-next\n                  type=\"button\"\n                >\n                  {nextLabel}\n                </button>\n              )}\n            </div>\n          </div>\n        ))}\n        {children}\n      </div>\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -47419,9 +47482,21 @@
         },
         {
           "attribute": "placeholder",
-          "defaultValue": "\"Select\"",
+          "defaultValue": "\"Select…\"",
           "description": "Sets the trigger text before a path is selected.",
           "values": "string"
+        },
+        {
+          "attribute": "value, defaultValue, onValueChange",
+          "defaultValue": "unselected",
+          "description": "Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.",
+          "values": "React string state and change callback"
+        },
+        {
+          "attribute": "disabled, options[].disabled",
+          "defaultValue": "false",
+          "description": "Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.",
+          "values": "boolean (React)"
         },
         {
           "attribute": "class, className",
@@ -47501,6 +47576,9 @@
             "options",
             "name",
             "placeholder",
+            "value",
+            "defaultValue",
+            "disabled, options[].disabled",
             "class, className",
             "...native attributes"
           ],
@@ -47532,9 +47610,24 @@
           "packageName": "@santi020k/lumen-react",
           "props": [
             {
+              "name": "defaultValue",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "name",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(value: string) => void"
             },
             {
               "name": "options",
@@ -47545,10 +47638,15 @@
               "name": "placeholder",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "value",
+              "optional": true,
+              "type": "string"
             }
           ],
-          "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface CascaderProps extends ComponentPropsWithoutRef<'div'> {\n  name?: string\n  options?: CascaderOption[]\n  placeholder?: string\n}\n\nexport const Cascader = ({\n  children,\n  className,\n  id,\n  name,\n  options = emptyCascaderOptions,\n  placeholder = 'Select…',\n  ...props\n}: CascaderProps) => {\n  const generatedId = useId().replaceAll(':', '')\n  const cascaderId = id ?? `ui-cascader-${generatedId}`\n  const panelId = `${cascaderId}-panel`\n  const columns = buildCascaderColumns(options, cascaderId)\n\n  return (\n    <div\n      className={composeClassName('ui-cascader', className)}\n      data-surface=\"default\"\n      data-ui-cascader\n      data-ui-popover\n      id={id}\n      {...props}\n    >\n      <button\n        aria-controls={panelId}\n        aria-expanded=\"false\"\n        aria-haspopup=\"listbox\"\n        className=\"ui-select ui-select__trigger ui-cascader__trigger\"\n        data-ui-trigger\n        role=\"combobox\"\n        type=\"button\"\n      >\n        <span data-ui-cascader-placeholder={placeholder} data-ui-cascader-value>\n          {placeholder}\n        </span>\n      </button>\n      <div className=\"ui-cascader__panel\" data-ui-panel hidden id={panelId}>\n        {columns.map(column => (\n          <ol\n            aria-label={column.root ? 'Options' : 'Sub-options'}\n            className=\"ui-cascader__column\"\n            hidden={!column.root}\n            id={column.id}\n            key={column.id}\n            role=\"listbox\"\n          >\n            {column.options.map(option => (\n              <li key={option.value} role=\"presentation\">\n                <button\n                  aria-selected=\"false\"\n                  className=\"ui-cascader__option\"\n                  data-ui-cascader-next={\n                    option.nextId ? `#${option.nextId}` : undefined\n                  }\n                  data-ui-cascader-option\n                  data-value={option.value}\n                  role=\"option\"\n                  type=\"button\"\n                >\n                  <span>{option.label}</span>\n                  {option.nextId && <span aria-hidden=\"true\">&rsaquo;</span>}\n                </button>\n              </li>\n            ))}\n          </ol>\n        ))}\n        {children}\n      </div>\n      {name && <input data-ui-cascader-input name={name} type=\"hidden\" />}\n    </div>\n  )\n}",
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'>",
+          "source": "export interface CascaderProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {\n  defaultValue?: string\n  disabled?: boolean\n  name?: string\n  onValueChange?: (value: string) => void\n  options?: CascaderOption[]\n  placeholder?: string\n  value?: string\n}\n\nexport const Cascader = ({\n  defaultValue,\n  onValueChange,\n  options = emptyCascaderOptions,\n  value,\n  ...props\n}: CascaderProps) => {\n  const [localValue, setLocalValue] = useState(defaultValue)\n  const currentValue = value ?? localValue\n  const selected = useMemo(() => findCascaderLeafMatch(options, currentValue), [currentValue, options])\n\n  const defaultSelectedPath = useMemo(\n    () => findCascaderLeafMatch(options, defaultValue)?.path ?? emptyCascaderPath,\n    [defaultValue, options]\n  )\n\n  return (\n    <CascaderMenu\n      {...props}\n      controlled={value !== undefined}\n      defaultSelectedPath={defaultSelectedPath}\n      onSelectValue={nextValue => {\n        if (value === undefined) setLocalValue(nextValue)\n\n        onValueChange?.(nextValue)\n      }}\n      onUncontrolledReset={() => {\n        if (value === undefined) setLocalValue(defaultValue)\n      }}\n      options={options}\n      selected={selected}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -48760,8 +48858,8 @@
         },
         {
           "attribute": "UIPrimitives",
-          "defaultValue": "required",
-          "description": "Adds click-away dismissal and complete trigger and menu keyboard behavior. React provides equivalent behavior.",
+          "defaultValue": "required for Astro",
+          "description": "Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.",
           "values": "Astro runtime"
         },
         {
@@ -58850,7 +58948,7 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 6?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "88187945a0611b3df2598bb750c8e4fd862657bbcbc2a9696fee580de8151e61",
+    "catalogHash": "330d21e0f41c094e45398b1595f2cc2c0ef900f531319127e67704c2d06d8db3",
     "componentCount": 231,
     "nativeComponentCount": 128,
     "packages": [
@@ -62690,6 +62788,32 @@
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt",
           "symbol": "LumenBadge"
         },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "Empty string",
+              "description": "Provides the visible status text.",
+              "name": "label",
+              "values": "ResourceStr"
+            },
+            {
+              "defaultValue": "LumenBadgeTone.Neutral",
+              "description": "Selects the semantic foreground and background.",
+              "name": "tone",
+              "values": "LumenBadgeTone"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenBadge({ label: 'Active', tone: LumenBadgeTone.Success })\n}",
+          "exportName": "LumenBadge",
+          "importStatement": "import { LumenBadge } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenBadge.ets",
+          "symbol": "LumenBadge"
+        },
         "react-native": {
           "api": [
             {
@@ -62763,7 +62887,7 @@
       "accessibility": "The divider is decorative and is hidden from assistive technology.",
       "category": "Layout",
       "contract": "One-unit semantic separator",
-      "guidance": "Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation=\"vertical\" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and Compose currently expose horizontal dividers. Avoid creating dense grids of lines.",
+      "guidance": "Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation=\"vertical\" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI, Compose, and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.",
       "id": "divider",
       "implementations": {
         "compose": {
@@ -62790,6 +62914,19 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt",
+          "symbol": "LumenDivider"
+        },
+        "harmonyos": {
+          "api": [],
+          "example": "LumenTheme() {\n  LumenDivider()\n}",
+          "exportName": "LumenDivider",
+          "importStatement": "import { LumenDivider } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenDivider.ets",
           "symbol": "LumenDivider"
         },
         "react-native": {
@@ -62886,6 +63023,44 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt",
+          "symbol": "LumenSpinner"
+        },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "Loading",
+              "description": "Names the operation for assistive technology.",
+              "name": "label",
+              "values": "string"
+            },
+            {
+              "defaultValue": "false",
+              "description": "Hides the spinner from assistive technology when another element describes loading.",
+              "name": "decorative",
+              "values": "boolean"
+            },
+            {
+              "defaultValue": "LumenSpacing.xl",
+              "description": "Sets the indicator diameter in vp.",
+              "name": "indicatorSize",
+              "values": "number"
+            },
+            {
+              "defaultValue": "Empty string",
+              "description": "Overrides the brand color.",
+              "name": "tint",
+              "values": "string"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenSpinner({ label: 'Loading projects' })\n}",
+          "exportName": "LumenSpinner",
+          "importStatement": "import { LumenSpinner } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenSpinner.ets",
           "symbol": "LumenSpinner"
         },
         "react-native": {
@@ -63178,6 +63353,44 @@
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/SharedComponents.kt",
           "symbol": "LumenAlert"
         },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "Empty strings",
+              "description": "Provides the heading and supporting text.",
+              "name": "title / description",
+              "values": "string / string"
+            },
+            {
+              "defaultValue": "LumenAlertVariant.Default",
+              "description": "Selects the neutral, destructive, success, or warning treatment.",
+              "name": "variant",
+              "values": "LumenAlertVariant"
+            },
+            {
+              "defaultValue": "true",
+              "description": "Sets the minimum width to the parent width.",
+              "name": "fillsWidth",
+              "values": "boolean"
+            },
+            {
+              "defaultValue": "Empty builder",
+              "description": "Adds native content below the message.",
+              "name": "content",
+              "values": "@BuilderParam () => void"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenAlert({\n    variant: LumenAlertVariant.Success,\n    title: 'Profile synced',\n    description: 'Available offline.'\n  })\n}",
+          "exportName": "LumenAlert",
+          "importStatement": "import { LumenAlert } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenAlert.ets",
+          "symbol": "LumenAlert"
+        },
         "react-native": {
           "api": [
             {
@@ -63304,6 +63517,38 @@
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/SharedComponents.kt",
           "symbol": "LumenProgress"
         },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "0",
+              "description": "Sets the current value within the range from zero to max.",
+              "name": "value",
+              "values": "number"
+            },
+            {
+              "defaultValue": "100",
+              "description": "Sets a finite positive maximum.",
+              "name": "max",
+              "values": "number"
+            },
+            {
+              "defaultValue": "Progress",
+              "description": "Names the measured operation.",
+              "name": "label",
+              "values": "string"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenProgress({ value: 72, max: 100, label: 'Profile completion' })\n}",
+          "exportName": "LumenProgress",
+          "importStatement": "import { LumenProgress } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenProgress.ets",
+          "symbol": "LumenProgress"
+        },
         "react-native": {
           "api": [
             {
@@ -63428,6 +63673,38 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/ContentComponents.kt",
+          "symbol": "LumenSkeleton"
+        },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "LumenSkeletonShape.Text",
+              "description": "Selects text, rectangle, or circle geometry.",
+              "name": "shape",
+              "values": "LumenSkeletonShape"
+            },
+            {
+              "defaultValue": "0 / 16",
+              "description": "Sets dimensions in vp. Zero width fills the parent. Circles use their height for both dimensions.",
+              "name": "blockWidth / blockHeight",
+              "values": "number / number"
+            },
+            {
+              "defaultValue": "Empty string / Loading",
+              "description": "A nonblank label exposes the placeholder with its loading description.",
+              "name": "label / loadingLabel",
+              "values": "string / string"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenSkeleton({ blockHeight: 16, label: 'Loading profile' })\n}",
+          "exportName": "LumenSkeleton",
+          "importStatement": "import { LumenSkeleton } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenSkeleton.ets",
           "symbol": "LumenSkeleton"
         },
         "react-native": {
@@ -63848,6 +64125,62 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/AdditionalComponents.kt",
+          "symbol": "LumenTextarea"
+        },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "Empty string",
+              "description": "Stores the controlled multiline text.",
+              "name": "value",
+              "values": "string"
+            },
+            {
+              "defaultValue": "No action",
+              "description": "Reports edits to the parent.",
+              "name": "onValueChange",
+              "values": "(value: string) => void"
+            },
+            {
+              "defaultValue": "Empty strings",
+              "description": "Names the editor and supplies a hint for an empty value.",
+              "name": "label / placeholder",
+              "values": "string / string"
+            },
+            {
+              "defaultValue": "Empty strings",
+              "description": "Provides supporting text. A validation message takes precedence.",
+              "name": "description / errorMessage",
+              "values": "string / string"
+            },
+            {
+              "defaultValue": "false",
+              "description": "Applies the invalid border treatment.",
+              "name": "invalid",
+              "values": "boolean"
+            },
+            {
+              "defaultValue": "4",
+              "description": "Sets the minimum editor height using two to twelve lines.",
+              "name": "lines",
+              "values": "number"
+            },
+            {
+              "defaultValue": "false",
+              "description": "Disables native interaction.",
+              "name": "isDisabled",
+              "values": "boolean"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenTextarea({\n    value: this.notes,\n    label: 'Release notes',\n    description: 'Summarize the visible changes.',\n    onValueChange: (value: string) => {\n      this.notes = value\n    }\n  })\n}",
+          "exportName": "LumenTextarea",
+          "importStatement": "import { LumenTextarea } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenTextarea.ets",
           "symbol": "LumenTextarea"
         },
         "react-native": {
@@ -64532,6 +64865,50 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/FormComponents.kt",
+          "symbol": "LumenToggle"
+        },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "false",
+              "description": "Stores the controlled switch state.",
+              "name": "value",
+              "values": "boolean"
+            },
+            {
+              "defaultValue": "No action",
+              "description": "Reports a change to the parent.",
+              "name": "onValueChange",
+              "values": "(value: boolean) => void"
+            },
+            {
+              "defaultValue": "Empty strings",
+              "description": "Names the control and supplies optional supporting text.",
+              "name": "label / description",
+              "values": "string / string"
+            },
+            {
+              "defaultValue": "LumenControlSize.Md",
+              "description": "Sets the control density while preserving a 44 vp minimum target.",
+              "name": "controlSize",
+              "values": "LumenControlSize.Sm · Md · Lg"
+            },
+            {
+              "defaultValue": "false",
+              "description": "Disables native interaction.",
+              "name": "isDisabled",
+              "values": "boolean"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenToggle({\n    label: 'Automatic updates',\n    value: this.automaticUpdates,\n    onValueChange: (value: boolean) => {\n      this.automaticUpdates = value\n    }\n  })\n}",
+          "exportName": "LumenToggle",
+          "importStatement": "import { LumenToggle } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenToggle.ets",
           "symbol": "LumenToggle"
         },
         "react-native": {
@@ -65330,7 +65707,7 @@
       "tier": "shared"
     },
     {
-      "accessibility": "The full labeled row is a native checkbox target and exposes checked and disabled state without duplicating the visual indicator.",
+      "accessibility": "The native checkbox exposes its label, checked state, and disabled state. ArkUI reserves a minimum 44 vp control target next to the label.",
       "category": "Forms",
       "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware touch target",
       "guidance": "Use for an independently selectable Boolean choice. Prefer Toggle when changing the value applies immediately as a setting.",
@@ -65378,6 +65755,50 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/SelectionComponents.kt",
+          "symbol": "LumenCheckbox"
+        },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "false",
+              "description": "Stores the controlled checkbox state.",
+              "name": "checked",
+              "values": "boolean"
+            },
+            {
+              "defaultValue": "No action",
+              "description": "Reports a change to the parent.",
+              "name": "onCheckedChange",
+              "values": "(value: boolean) => void"
+            },
+            {
+              "defaultValue": "Empty strings",
+              "description": "Names the control and supplies optional supporting text.",
+              "name": "label / description",
+              "values": "string / string"
+            },
+            {
+              "defaultValue": "LumenControlSize.Md",
+              "description": "Sets the control density while preserving a 44 vp minimum target.",
+              "name": "controlSize",
+              "values": "LumenControlSize.Sm · Md · Lg"
+            },
+            {
+              "defaultValue": "false",
+              "description": "Disables native interaction.",
+              "name": "isDisabled",
+              "values": "boolean"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenCheckbox({\n    label: 'Share analytics',\n    checked: this.sharesAnalytics,\n    onCheckedChange: (value: boolean) => {\n      this.sharesAnalytics = value\n    }\n  })\n}",
+          "exportName": "LumenCheckbox",
+          "importStatement": "import { LumenCheckbox } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenCheckbox.ets",
           "symbol": "LumenCheckbox"
         },
         "react-native": {
@@ -65516,6 +65937,62 @@
           "packageName": "com.santi020k:lumen-compose",
           "setup": "Wrap application content in LumenTheme and preserve Compose state and navigation.",
           "sourceFile": "packages/compose/src/main/kotlin/com/santi020k/lumen/SelectionComponents.kt",
+          "symbol": "LumenRadioGroup"
+        },
+        "harmonyos": {
+          "api": [
+            {
+              "defaultValue": "Empty string",
+              "description": "Displays the group heading.",
+              "name": "label",
+              "values": "string"
+            },
+            {
+              "defaultValue": "Unique per instance",
+              "description": "Names the native radio group. A blank value uses the instance fallback.",
+              "name": "groupName",
+              "values": "string"
+            },
+            {
+              "defaultValue": "[]",
+              "description": "Supplies unique values and labels with optional description and disabled state.",
+              "name": "options",
+              "values": "LumenRadioOption[]"
+            },
+            {
+              "defaultValue": "Empty string",
+              "description": "Identifies the selected option.",
+              "name": "value",
+              "values": "string"
+            },
+            {
+              "defaultValue": "No action",
+              "description": "Reports a newly selected enabled option.",
+              "name": "onValueChange",
+              "values": "(value: string) => void"
+            },
+            {
+              "defaultValue": "LumenControlSize.Md",
+              "description": "Sets the control density while preserving a 44 vp minimum target.",
+              "name": "controlSize",
+              "values": "LumenControlSize.Sm · Md · Lg"
+            },
+            {
+              "defaultValue": "false",
+              "description": "Disables native interaction.",
+              "name": "isDisabled",
+              "values": "boolean"
+            }
+          ],
+          "example": "LumenTheme() {\n  LumenRadioGroup({\n    label: 'Density',\n    options: [\n      { label: 'Comfortable', value: 'comfortable' },\n      { label: 'Compact', value: 'compact' }\n    ],\n    value: this.density,\n    onValueChange: (value: string) => {\n      this.density = value\n    }\n  })\n}",
+          "exportName": "LumenRadioGroup",
+          "importStatement": "import { LumenRadioGroup } from '@santi020k/lumen-arkui'",
+          "install": "Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add \"@santi020k/lumen-arkui\": \"file:../path/to/lumen/packages/arkui\" to the dependencies in the consuming module's oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).",
+          "language": "arkts",
+          "maturity": "Pilot",
+          "packageName": "@santi020k/lumen-arkui",
+          "setup": "Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.",
+          "sourceFile": "packages/arkui/src/main/ets/components/LumenRadioGroup.ets",
           "symbol": "LumenRadioGroup"
         },
         "react-native": {
