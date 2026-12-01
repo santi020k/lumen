@@ -90,7 +90,7 @@ surfaces—not as a replacement for readable surface and text tokens.
 
 ```astro
 <Backdrop intensity="medium" tone="brand" variant="aurora">
-  <Card variant="glass">Project overview</Card>
+  <Card glass>Project overview</Card>
 </Backdrop>
 ```
 

@@ -70,7 +70,7 @@ export const Badge = ({
   />
 )
 
-type CardVariant = 'default' | 'glass' | 'interactive' | 'muted' | 'unstyled'
+type CardVariant = 'default' | 'interactive' | 'muted' | 'unstyled'
 
 export type CardProps<T extends ElementType = 'div'> =
   LumenPrimitiveProps<T> & {
@@ -95,7 +95,7 @@ export const Card = <T extends ElementType = 'div'>({
       variant === 'muted' && 'ui-card--muted',
       variant === 'interactive' && 'ui-card--interactive',
       variant === 'unstyled' && 'ui-card--unstyled',
-      (glass || variant === 'glass') && composeClassName(
+      glass && composeClassName(
         'ui-card--glass', glassIntensityClass(glass)
       ),
       className

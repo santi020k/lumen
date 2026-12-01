@@ -4,7 +4,8 @@ This historical record is retained for reference. Physical-device evidence check
 commands have been removed from releases; these records do not define current launch requirements.
 See the [current release policy](native-release-runbook.md#current-release-policy).
 
-The historical machine-readable source of truth is `registry/native-device-evidence.json`. Every partial or
+The historical machine-readable ledger, retired in Lumen 6, is `registry/native-device-evidence.json` at the
+[`v5.4.0` tag](https://github.com/santi020k/lumen/blob/v5.4.0/registry/native-device-evidence.json). Every partial or
 complete pass records the actual device model, exact OS version, date, tester, and revision. A
 complete pass additionally requires the exact lowercase 40-character revision, an immutable HTTPS
 URL for that revision in the Lumen repository, and a separate permanent workflow, pipeline, job,

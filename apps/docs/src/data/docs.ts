@@ -1508,7 +1508,7 @@ const apiReferenceByComponent = {
       'as', '"div" | "article" | "section"', '"div"', 'Changes the rendered HTML element.'
     ),
     apiRow(
-      'variant', '"default" | "muted" | "interactive" | "glass" | "unstyled"', '"default"', 'Controls the card surface and affordance; unstyled keeps only semantics and hooks.'
+      'variant', '"default" | "muted" | "interactive" | "unstyled"', '"default"', 'Controls the card surface and affordance; unstyled keeps only semantics and hooks.'
     )
   ],
   CardContent: [
@@ -2353,10 +2353,7 @@ const apiReferenceByComponent = {
     apiRow('disabled / readOnly / required', 'boolean', 'false', 'Locks both controls when disabled or read-only and supports native required validation.'),
     apiRow('errorMessage / showValidationError', 'string / boolean', '- / true', 'Shows an associated field error or metadata validation feedback.'),
     apiRow(
-      'countries', 'Array<string | { label, value, disabled? }>', 'International metadata', 'Overrides the generated country choices for legacy or specialized forms.'
-    ),
-    apiRow(
-      'countryOptions', 'LumenPhoneCountry[]', 'Generated metadata', 'Overrides localized country metadata while retaining formatting and E.164 behavior.'
+      'countryOptions', 'LumenPhoneCountry[]', 'Generated metadata', 'Restricts or reorders the picker to these localized countries while retaining formatting and E.164 behavior.'
     ),
     apiRow(
       'countryName', 'string', '"country"', 'Sets the name of the country dial-code select.'
@@ -3860,7 +3857,7 @@ export const componentDocs: ComponentDoc[] = (
       'Backdrop',
       'Brand',
       'Adds a portable ambient pattern behind meaningful content.',
-      '<Backdrop intensity="medium" tone="brand" variant="aurora"><Card variant="glass">Project overview</Card></Backdrop>'
+      '<Backdrop intensity="medium" tone="brand" variant="aurora"><Card glass>Project overview</Card></Backdrop>'
     ],
     [
       'BackToTop',

@@ -40,8 +40,6 @@ on:
       - "playwright.motion.config.ts"
       - "registry/native-api-baseline.json"
       - "registry/compose-api-classification.json"
-      - "registry/lumen-2-contract.json"
-      - "registry/lumen-3-contract.json"
       - "registry/lumen-4-contract.json"
       - "registry/lumen-5-contract.json"
       - "scripts/generate-v5-migration.mjs"
@@ -57,15 +55,10 @@ on:
       - "scripts/check-approved-release-revision.test.mjs"
       - "scripts/check-coordinated-release-revision.mjs"
       - "scripts/check-coordinated-release-revision.test.mjs"
-      - "scripts/check-graduated-release-revision.mjs"
       - "scripts/prepare-packed-react-native-canary.mjs"
-      - "scripts/check-graduated-release-revision.test.mjs"
       - "scripts/check-wear-api-classification.mjs"
       - "scripts/check-native-api-baseline.mjs"
-      - "scripts/check-lumen-2-contract.mjs"
-      - "scripts/check-lumen-2-contract.test.mjs"
-      - "scripts/check-lumen-3-contract.mjs"
-      - "scripts/check-lumen-3-contract.test.mjs"
+      - "scripts/contract-approval.mjs"
       - "scripts/check-lumen-4-contract.mjs"
       - "scripts/check-lumen-4-contract.test.mjs"
       - "scripts/check-maven-release-artifacts.mjs"
@@ -90,8 +83,6 @@ on:
       - "scripts/generate-release-manifest.test.mjs"
       - "scripts/sync-swift-version.mjs"
       - "scripts/sync-swift-version.test.mjs"
-      - "scripts/sync-coordinated-v2-versions.mjs"
-      - "scripts/sync-coordinated-v2-versions.test.mjs"
       - "scripts/smoke-react-native-native-package.mjs"
       - "scripts/smoke-swift-package-candidate.mjs"
       - "scripts/classify-workflow-paths.mjs"
@@ -179,10 +170,7 @@ jobs:
       - name: Enforce release contracts
         if: needs.classify.outputs.web-contracts == 'true' || needs.classify.outputs.native == 'true'
         run: >-
-          pnpm run check:lumen-2-contract &&
-          pnpm run test:lumen-2-contract &&
-          pnpm run check:lumen-3-contract &&
-          pnpm run test:lumen-3-contract &&
+          pnpm run test:swift-source-compatibility &&
           pnpm run check:lumen-4-contract &&
           pnpm run test:lumen-4-contract
       - name: Enforce coordinated native release gates
@@ -190,8 +178,6 @@ jobs:
         run: >-
           pnpm run test:approved-release-revision &&
           pnpm run test:coordinated-release-revision &&
-          pnpm run check:graduated-release-revision &&
-          pnpm run test:graduated-release-revision &&
           pnpm run test:maven-release-artifacts &&
           pnpm run test:npm-release-provenance &&
           pnpm run test:published-package-family &&

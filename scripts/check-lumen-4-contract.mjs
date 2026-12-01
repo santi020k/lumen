@@ -4,7 +4,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { validateContractApproval } from './check-lumen-3-contract.mjs'
+import { validateContractApproval } from './contract-approval.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const consumerChangeId = 'consumer-driven-component-polish'

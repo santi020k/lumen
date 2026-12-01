@@ -417,12 +417,19 @@ test('shared native foundations intentionally select every native adapter', () =
   assert.equal(classification['native-contracts'], true)
 })
 
-test('the Lumen 3 Swift contract selects Apple and native compatibility gates', () => {
-  const classification = classifyCiPaths(['registry/lumen-3-contract.json'])
+test('retired Lumen 2 and 3 contract paths no longer select contract gates', () => {
+  for (const path of ['registry/lumen-2-contract.json', 'registry/lumen-3-contract.json']) {
+    const ci = classifyCiPaths([path])
+    const canary = classifyCanaryPaths([path])
 
-  assert.equal(classification.apple, true)
+    assert.equal(ci.apple, false, path)
 
-  assert.equal(classification['native-contracts'], true)
+    assert.equal(ci['native-contracts'], false, path)
+
+    assert.equal(canary.native, false, path)
+
+    assert.equal(canary.web, false, path)
+  }
 })
 
 test('the Lumen 4 contract selects native and publication qualification gates', () => {

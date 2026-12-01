@@ -137,64 +137,6 @@ data class LumenNamedTheme(
         require(borderWidth == null || borderWidth in 1f..3f)
     }
 
-    /** Preserves the 4.1 binary constructor for consumers compiled before the theme treatments. */
-    @Deprecated("Binary compatibility with Lumen Compose 4.1.", level = DeprecationLevel.HIDDEN)
-    constructor(
-        light: LumenColorPalette,
-        dark: LumenColorPalette,
-        radii: LumenThemeRadii? = null,
-        serifHeadings: Boolean = false,
-        inkActions: Boolean = false,
-        lightChartBrand: Color? = null,
-        darkChartBrand: Color? = null,
-        lightOnSuccess: Color? = null,
-        darkOnSuccess: Color? = null,
-        lightStatusText: Color? = null,
-        darkStatusText: Color? = null
-    ) : this(
-        light = light,
-        dark = dark,
-        radii = radii,
-        serifHeadings = serifHeadings,
-        inkActions = inkActions,
-        lightChartBrand = lightChartBrand,
-        darkChartBrand = darkChartBrand,
-        lightOnSuccess = lightOnSuccess,
-        darkOnSuccess = darkOnSuccess,
-        lightStatusText = lightStatusText,
-        darkStatusText = darkStatusText,
-        typography = null
-    )
-
-    /** Preserves the 4.1 binary `copy`; the theme treatments are kept from this value. */
-    @Deprecated("Binary compatibility with Lumen Compose 4.1.", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        light: LumenColorPalette = this.light,
-        dark: LumenColorPalette = this.dark,
-        radii: LumenThemeRadii? = this.radii,
-        serifHeadings: Boolean = this.serifHeadings,
-        inkActions: Boolean = this.inkActions,
-        lightChartBrand: Color? = this.lightChartBrand,
-        darkChartBrand: Color? = this.darkChartBrand,
-        lightOnSuccess: Color? = this.lightOnSuccess,
-        darkOnSuccess: Color? = this.darkOnSuccess,
-        lightStatusText: Color? = this.lightStatusText,
-        darkStatusText: Color? = this.darkStatusText
-    ): LumenNamedTheme = copy(
-        light = light,
-        dark = dark,
-        radii = radii,
-        serifHeadings = serifHeadings,
-        inkActions = inkActions,
-        lightChartBrand = lightChartBrand,
-        darkChartBrand = darkChartBrand,
-        lightOnSuccess = lightOnSuccess,
-        darkOnSuccess = darkOnSuccess,
-        lightStatusText = lightStatusText,
-        darkStatusText = darkStatusText,
-        typography = typography
-    )
-
     internal fun values(isDark: Boolean): LumenThemeValues {
         val colors = if (isDark) dark else light
         val charts = if (isDark) LumenChartColors.Dark else LumenChartColors.Light

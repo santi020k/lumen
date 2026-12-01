@@ -182,8 +182,8 @@ import { Button, Card, Input, Label } from '@santi020k/lumen-astro'
 <NativeSelect size={8} visualSize="lg" />
 ```
 
-`PhoneInput` generates localized country names, supplementary flags, and calling codes when custom
-`countries` are not provided. Mount `UIPrimitives` once to enable as-you-type formatting,
+`PhoneInput` generates localized country names, supplementary flags, and calling codes for every
+supported country, or for the `LumenPhoneCountry[]` passed as `countryOptions`. Mount `UIPrimitives` once to enable as-you-type formatting,
 metadata-backed validation, automatic country detection for pasted international numbers, and the
 `ui:phone-change` event with a `LumenPhoneNumber` detail. Validation messages and inherited locale
 resolve in the phone control's owning document, including after iframe adoption. Repeated runtime
@@ -677,7 +677,7 @@ for children, so always pass `label` with children.
 
 Lumen includes glassmorphism tokens and reusable classes in the shared stylesheet. Cards use a
 boolean prop, and overlays or navigation primitives use the same prop while preserving semantic
-variants. The older `variant="glass"` form remains supported for cards.
+variants. Use `glass="subtle"` or `glass="strong"` to adjust the fill intensity.
 
 ```astro
 <Card glass>Glass card</Card>

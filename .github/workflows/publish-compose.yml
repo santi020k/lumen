@@ -82,9 +82,6 @@ jobs:
               --require-current-approval --candidate-ref "$GITHUB_SHA"
           fi
 
-      - name: Verify graduated Lumen 2 release
-        run: node scripts/check-graduated-release-revision.mjs
-
       - name: Validate documentation version
         run: node scripts/sync-compose-version.mjs --check
 
@@ -97,10 +94,7 @@ jobs:
         run: node scripts/check-wear-api-classification.mjs
 
       - name: Validate release contracts
-        run: >-
-          node scripts/check-lumen-2-contract.mjs &&
-          node scripts/check-lumen-3-contract.mjs --require-approved &&
-          node scripts/check-lumen-4-contract.mjs --require-approved
+        run: node scripts/check-lumen-4-contract.mjs --require-approved
 
       - name: Validate publication credentials
         run: |

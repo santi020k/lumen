@@ -124,27 +124,29 @@ describe('versioned source migrations', () => {
       await rm(root, { force: true, recursive: true })
     }
   })
-  test.each(['v3', 'v4'] as const)('inventories coordinated %s dependencies without mutating the project', async version => {
+  test('inventories coordinated v4 dependencies without mutating the project', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-dependencies-'))
     const manifest = JSON.stringify({ name: 'migration-fixture', packageManager: 'pnpm@12.8.1', dependencies: { '@santi020k/lumen-react': '^2.0.0' } })
 
     try {
       await writeFile(join(root, 'package.json'), manifest)
-      const report = await migrateLumenVersion({ cwd: root, dependencies: true, version })
+      const report = await migrateLumenVersion({ cwd: root, dependencies: true, version: 'v4' })
 
       expect(report.dependencies?.mode).toBe('inventory')
-      expect(report.dependencies?.targetVersion).toBe(version === 'v3' ? '3.0.1' : '4.0.0')
+      expect(report.dependencies?.targetVersion).toBe('4.0.0')
       expect(report.dependencies?.repositories[0]?.references).toContainEqual(expect.objectContaining({ packageName: '@santi020k/lumen-react' }))
       expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest)
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
-  test('v3 has no invented web rewrites and flags the native enum/rebuild boundary', () => {
-    const source = 'import { Stack } from \'@santi020k/lumen-react\'\n<Stack gap="md" />'
+  test('v4 flags the native enum/rebuild boundary without rewriting native sources', () => {
+    const source = 'import LumenUI\nswitch icon { }'
+    const result = migrateLumenVersionSource(source, 'App.swift', 'v4')
 
-    expect(migrateLumenVersionSource(source, 'src/app.tsx', 'v3')).toEqual({ source, changes: [], manualReview: [] })
-    expect(migrateLumenVersionSource('import LumenUI\nswitch icon { }', 'App.swift', 'v3').manualReview[0]?.message).toContain('LumenIconName')
+    expect(result.source).toBe(source)
+    expect(result.changes).toEqual([])
+    expect(result.manualReview[0]?.message).toContain('LumenIconName')
   })
 
   test('preserves explicit v3 gaps in aliased Astro, React and Elements markup', () => {

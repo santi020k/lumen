@@ -2,7 +2,7 @@ import { lumenComponentNames } from '@santi020k/lumen-core'
 import { componentDeliveryEntries } from '@santi020k/lumen-core/component-delivery'
 import { createSourceFile, type ImportDeclaration, isImportDeclaration, isNamedImports, isStringLiteral, ScriptKind, ScriptTarget, type SourceFile, SyntaxKind } from 'typescript'
 
-import { findMarkupTagEnd } from './v2-migration.js'
+import { findMarkupTagEnd } from './source-parsing.js'
 
 const componentName = (name: string): string | undefined => {
   const candidate = name.startsWith('defineLumen') ? name.slice(11) : name

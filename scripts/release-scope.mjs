@@ -238,8 +238,6 @@ export const validateReleasePackages = names => {
 
   runReleaseCommand('node', ['scripts/check-approved-release-revision.mjs'])
 
-  runReleaseCommand('pnpm', ['run', 'check:graduated-release-revision'])
-
   if (classification.web) runReleaseCommand('pnpm', ['run', 'check:web-consumer-evidence'])
 
   if (classification.mcp) {

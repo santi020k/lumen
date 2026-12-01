@@ -2,6 +2,19 @@
 
 ## 6.0.0
 
+### Major Changes
+
+- Remove the Card `variant="glass"` alias. Use `glass`, `glass="subtle"` or `glass="strong"`
+  instead; `Stat variant="glass"` is unchanged.
+
+- Remove the legacy PhoneInput `countries` picker. Pass `countryOptions` (`LumenPhoneCountry[]`, for
+  example from `getLumenPhoneCountry`) to restrict or reorder countries; per-option `disabled` is no
+  longer supported.
+
+- Remove the 48 renamed Lucide icon re-exports (for example `CircleAlert`, `Trash2`, `Bold`) from the
+  static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
+  `docs/releases/v6.0.0.md` lists every rename. Native icon names are unchanged.
+
 ### Minor Changes
 
 - Add cycle-safe collection movement, optional table width/order/pinning controls, and reviewed record

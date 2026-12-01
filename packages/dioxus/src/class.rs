@@ -53,11 +53,6 @@ impl Glass {
 
         Some(compose([Some(glass.as_str()), intensity]))
     }
-
-    /// Whether any glass treatment is applied.
-    pub(crate) fn is_on(self) -> bool {
-        self != Self::Off
-    }
 }
 
 /// Layout direction shared by separators and tab lists.

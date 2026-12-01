@@ -39,7 +39,7 @@ const cases = {
     h(L.CardContent, null, 'Body'),
     h(L.CardFooter, null, 'Footer')
   ),
-  'card-glass-variant': h(L.Card, { variant: 'glass' }, 'Glass'),
+  'card-glass': h(L.Card, { glass: true }, 'Glass'),
   'card-muted-compact': h(L.Card, { density: 'compact', variant: 'muted' }, 'Muted'),
   'card-strong-glass-class': h(L.Card, { className: 'extra', glass: 'strong' }, 'Strong'),
   'field-error-empty': h(L.FieldError, null),

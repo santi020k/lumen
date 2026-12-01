@@ -1,8 +1,8 @@
-import { scriptRegexRanges } from './source-script-ranges.js'
 import {
   findBalancedEnd, findImportStatements, findMarkupTagEnd,
   getMarkupStart, getTagNameEnd, parseMarkupAttributes, parseNamedImports
-} from './v2-migration.js'
+} from './source-parsing.js'
+import { scriptRegexRanges } from './source-script-ranges.js'
 import { migrateLumenV4Source } from './v4-migration.js'
 import type { LumenMigrationVersion, LumenVersionMigrationFinding, LumenVersionSourceMigration } from './version-migration.js'
 
@@ -313,9 +313,7 @@ const generalFindings = (
       line: 1,
       column: 1,
       kind: 'native-review',
-      message: version === 'v3' ?
-        'Update coordinated native package pins and rebuild. Review exhaustive Swift LumenIconName switches for added cases; no web component rewrites are required.' :
-        'Update coordinated native package pins and rebuild. Review sheet/control initializer signatures and exhaustive Swift LumenIconName switches.' }]
+      message: 'Update coordinated native package pins and rebuild. Review sheet/control initializer signatures and exhaustive Swift LumenIconName switches.' }]
   }
 
   if (version === 'v4' && file.endsWith('.css') && source.includes('.ui-')) {
@@ -365,7 +363,7 @@ export const migrateLumenVersionSource = (
 
   const manualReview = generalFindings(source, file, version)
 
-  if (version === 'v3' || file.endsWith('.css')) return { changes: [], manualReview, source }
+  if (file.endsWith('.css')) return { changes: [], manualReview, source }
 
   const regexRanges = scriptRegexRanges(source, file)
 

@@ -176,8 +176,9 @@ export function SubscribeForm() {
 }
 ```
 
-`PhoneInput` supports a controlled international phone model while preserving the legacy custom
-country-option API:
+`PhoneInput` uses a controlled international phone model. Restrict the picker by passing
+`countryOptions` (`LumenPhoneCountry[]` from `getLumenPhoneCountry`); omit it for every supported
+country:
 
 ```tsx
 const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
@@ -967,8 +968,8 @@ accepts `inputRef`. Web Components use `disabled`, `readonly`, `required`, `erro
 `show-validation-error="false"`, and `input-id`, with native input attributes on the host.
 Both controls lock together and validation remains associated with the input. React forwards
 `inputProps.form` to the country picker and read-only country value as well as the number input,
-so an external form receives both values. Legacy `countries` pickers also retain their selected
-country while read-only and restore it after an accepted native form reset.
+so an external form receives both values. The selected country is retained while read-only and
+restored after an accepted native form reset.
 
 The `phone-input`, `phone-country`, and `country-flag` styling parts plus `--ui-phone-height`,
 `--ui-phone-padding`, and `--ui-phone-country-gap` replace consumer CSS overlays.

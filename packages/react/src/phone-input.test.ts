@@ -258,35 +258,48 @@ test.each([false, true])('submits number and country to an external form with re
   expect([...new FormData(form).entries()]).toEqual([])
 })
 
-test('associates the legacy country picker with the number external form', async () => {
-  const form = document.createElement('form')
-  form.id = 'legacy-phone-form'
-  const container = document.createElement('div')
-  document.body.append(form, container)
-  const extraRoot = createRoot(container)
-  mounted.push(extraRoot)
-  await act(async () => {
-    await Promise.resolve()
-    extraRoot.render(createElement(PhoneInput, {
-      countries: [{ value: 'CO', label: 'Colombia' }],
-      defaultCountryValue: 'CO',
-      defaultValue: '6015550123',
-      inputProps: { form: form.id }
-    }))
-  })
-  expect(new FormData(form).get('country')).toBe('CO')
-  expect(new FormData(form).get('phone')).toBe('6015550123')
+const getCountryOptions = (...regionCodes: string[]) => regionCodes.map(regionCode => {
+  const option = getLumenPhoneCountry(regionCode)
+  if (!option) throw new Error(`Missing ${regionCode} fixture`)
+  return option
 })
 
-test('preserves the legacy selected country when locking and resetting an external form', async () => {
+test('countryOptions drives the picker choices, selection and submitted country', async () => {
+  const { container, select } = await mount({
+    countryOptions: getCountryOptions('CO', 'US'),
+    defaultCountryValue: 'US',
+    defaultValue: '2015550123'
+  })
+  expect([...select.options].map(option => option.value)).toEqual(['CO', 'US'])
+  expect(select.value).toBe('US')
+  expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+1')
+  await act(async () => {
+    await Promise.resolve()
+    select.value = 'CO'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const form = container.querySelector('form')
+  if (!form) throw new Error('Missing phone form')
+  expect(select.value).toBe('CO')
+  expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+57')
+  expect(new FormData(form).get('country')).toBe('CO')
+})
+
+test('countryOptions falls back to its first country when the default is not offered', async () => {
+  const { select } = await mount({ countryOptions: getCountryOptions('CO', 'US'), defaultCountryValue: 'FR' })
+  expect([...select.options].map(option => option.value)).toEqual(['CO', 'US'])
+  expect(select.value).toBe('CO')
+})
+
+test('countryOptions keeps the selected country when locking an external form', async () => {
   const form = document.createElement('form')
-  form.id = 'legacy-readonly-phone-form'
+  form.id = 'options-readonly-phone-form'
   const container = document.createElement('div')
   document.body.append(form, container)
   const extraRoot = createRoot(container)
   mounted.push(extraRoot)
   const props = {
-    countries: [{ value: 'CO', label: 'Colombia' }, { value: 'US', label: 'United States' }],
+    countryOptions: getCountryOptions('CO', 'US'),
     defaultCountryValue: 'CO',
     defaultValue: '6015550123',
     inputProps: { form: form.id }
@@ -296,7 +309,7 @@ test('preserves the legacy selected country when locking and resetting an extern
     extraRoot.render(createElement(PhoneInput, props))
   })
   const select = container.querySelector('select')
-  if (!select) throw new Error('Missing legacy picker')
+  if (!select) throw new Error('Missing phone picker')
   await act(async () => {
     await Promise.resolve()
     select.value = 'US'
@@ -307,20 +320,9 @@ test('preserves the legacy selected country when locking and resetting an extern
     extraRoot.render(createElement(PhoneInput, { ...props, readOnly: true }))
   })
   expect(new FormData(form).get('country')).toBe('US')
-  expect(new FormData(form).get('phone')).toBe('6015550123')
-  const cancel = (event: Event) => {
-    event.preventDefault()
-  }
-  form.addEventListener('reset', cancel)
   await act(async () => {
     form.reset()
-    await Promise.resolve()
-  })
-  expect(new FormData(form).get('country')).toBe('US')
-  form.removeEventListener('reset', cancel)
-  await act(async () => {
-    form.reset()
-    await Promise.resolve()
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
   expect(new FormData(form).get('country')).toBe('CO')
   await act(async () => {
@@ -328,31 +330,4 @@ test('preserves the legacy selected country when locking and resetting an extern
     extraRoot.render(createElement(PhoneInput, { ...props, readOnly: true, disabled: true }))
   })
   expect([...new FormData(form).entries()]).toEqual([])
-})
-
-test('legacy read-only submission follows the remaining enabled country options', async () => {
-  const { container } = await mount({
-    countries: [{ value: 'CO', label: 'Colombia' }, { value: 'US', label: 'United States' }],
-    defaultCountryValue: 'CO',
-    readOnly: true
-  })
-  await act(async () => {
-    await Promise.resolve()
-    root?.render(createElement('form', null, createElement(PhoneInput, {
-      countries: [{ value: 'US', label: 'United States' }], defaultCountryValue: 'CO', readOnly: true
-    })))
-  })
-  const form = container.querySelector('form')
-  if (!form) throw new Error('Missing legacy phone form')
-  expect(new FormData(form).get('country')).toBe('US')
-  await act(async () => {
-    await Promise.resolve()
-    root?.render(createElement('form', null, createElement(PhoneInput, {
-      countries: [{ value: 'CO', label: 'Colombia' }, { value: 'US', label: 'United States' }],
-      defaultCountryValue: 'CO',
-      readOnly: true
-    })))
-  })
-  expect(container.querySelector('select')?.value).toBe('US')
-  expect(new FormData(form).get('country')).toBe('US')
 })

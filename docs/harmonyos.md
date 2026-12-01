@@ -17,7 +17,7 @@ adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
 | Hermes bytecode | Verified | `pnpm run playground:harmony:bundle` compiles the release `hermes_bundle.hbc` the host loads. |
 | Playground types and lint | Verified | `tsc --noEmit` and ESLint pass for `apps/playground-harmony`, including the shared playground source. |
 | DevEco Studio native build | Not yet verified | Needs DevEco Studio, the HarmonyOS SDK and a Huawei developer account for signing. |
-| Device rendering and accessibility | Not yet verified | Needs a HarmonyOS NEXT emulator or device. The React Native on HarmonyOS row of the [native device validation matrix](native-device-validation.md) is pending; record results there and in `registry/native-device-evidence.json`. |
+| Device rendering and accessibility | Not yet verified | Needs a HarmonyOS NEXT emulator or device. The React Native on HarmonyOS row of the [native device validation matrix](native-device-validation.md) is pending; record results there. |
 
 ## Versions
 
