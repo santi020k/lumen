@@ -1322,7 +1322,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(glassExample).toContain('data-ui-theme-export')
     expect(runtime).toContain('data-ui-theme-primary-hex')
     expect(runtime).toContain('data-ui-theme-export-format')
-    expect(runtime).toContain('exportThemeFigmaVariables')
+    expect(runtime).toContain('exportThemeBuilderValue')
     expect(runtime).toContain('\'ui:theme-change\'')
     expect(runtime).toContain('\'ui:theme-export\'')
   })

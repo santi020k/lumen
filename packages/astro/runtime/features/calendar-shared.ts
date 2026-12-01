@@ -1,4 +1,4 @@
-import { isLumenDateBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels, resolveLumenDateLocale } from '@santi020k/lumen-core'
+import { isLumenDateBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels, resolveLumenLocale } from '@santi020k/lumen-core'
 
 const createCalendarDate = (year: number, month: number, day: number): Date => {
   const date = new Date(0)
@@ -34,7 +34,7 @@ export const compareCalendarDates = (date: Date, other: Date | null): number => 
   other ? Math.sign(date.getTime() - other.getTime()) : 0
 )
 
-export const getCalendarLocale = (root: HTMLElement): string => resolveLumenDateLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
+export const getCalendarLocale = (root: HTMLElement): string => resolveLumenLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
 
 export const getCalendarMin = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('min') ?? root.dataset.uiCalendarMin ?? '0001-01-01')
 

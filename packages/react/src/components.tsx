@@ -109,7 +109,7 @@ import {
   scaleLumenChartValue,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
-import { parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
+import { parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenLocale as getCalendarLocale } from '@santi020k/lumen-core'
 import { createLumenRevealController, normalizeLumenRevealThreshold } from '@santi020k/lumen-core/reveal'
 import { renderSVG } from 'uqr'
 

@@ -1,6 +1,6 @@
 // cspell:words siguiente Elegir fecha Selecciona intervalo fechas válido Mois précédent suivant Choisir Sélectionnez plage dates valide anterior próximo Escolher Selecione datas
 // cspell:words الشهر السابق التالي اختيار تاريخ اختر نطاق تواريخ صالحًا
-import { lumenLocales, resolveLumenLocale } from './locale.js'
+import { type LumenLocale, lumenLocales, resolveLumenLocale } from './locale.js'
 
 /** Parse a complete Gregorian calendar date without accepting Date's day overflow. */
 export const parseLumenDate = (value: unknown): Date | null => {
