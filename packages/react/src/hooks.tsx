@@ -3316,15 +3316,20 @@ export const useResizable = ({
     () => parseResizableNumberList(maxSize, panelCount, 88), [maxSize, panelCount]
   )
 
+  const defaultSizesKey = serializeResizableSize(defaultSizes)
+
   const initialSizes = useMemo(
     () => normalizeResizableSizes(
       parseResizableNumberList(
-        defaultSizes, panelCount, 100 / Math.max(1, panelCount)
+        defaultSizesKey ? defaultSizesKey.split(',').map(Number) : [],
+        panelCount,
+        100 / Math.max(1, panelCount)
       ), panelCount
-    ), [defaultSizes, panelCount]
+    ), [defaultSizesKey, panelCount]
   )
 
   const [sizes, setSizes] = useState(initialSizes)
+  const sizesRef = useRef(initialSizes)
   const axis = direction === 'horizontal' ? 'clientX' : 'clientY'
   const sizeProperty = direction === 'horizontal' ? 'width' : 'height'
 
@@ -3340,18 +3345,20 @@ export const useResizable = ({
   )
 
   useEffect(() => {
+    sizesRef.current = initialSizes
+
     setSizes(initialSizes)
   }, [initialSizes])
 
   const updateSizes = useCallback(
     (updater: (currentSizes: number[]) => number[]): void => {
-      setSizes(currentSizes => {
-        const nextSizes = updater(currentSizes)
+      const nextSizes = updater(sizesRef.current)
 
-        onSizesChange?.(nextSizes)
+      sizesRef.current = nextSizes
 
-        return nextSizes
-      })
+      setSizes(nextSizes)
+
+      onSizesChange?.(nextSizes)
     }, [onSizesChange]
   )
 
@@ -3384,6 +3391,27 @@ export const useResizable = ({
   const reset = useCallback<ResizableController['reset']>(() => {
     updateSizes(() => [...initialSizes])
   }, [initialSizes, updateSizes])
+
+  const finishDrag = useCallback(
+    (event: PointerEvent<HTMLButtonElement>): void => {
+      if (event.currentTarget.dataset.active !== 'true') return
+
+      delete event.currentTarget.dataset.active
+
+      if (rootRef.current) {
+        delete rootRef.current.dataset.resizing
+      }
+
+      dragRef.current = null
+
+      if (
+        typeof event.currentTarget.hasPointerCapture === 'function' &&
+        event.currentTarget.hasPointerCapture(event.pointerId)
+      ) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+    }, []
+  )
 
   const getPanelProps = useCallback<ResizableController['getPanelProps']>(
     (index, props = {}) => ({
@@ -3444,6 +3472,8 @@ export const useResizable = ({
 
         resizePair(index, (sizes[index] ?? 0) + delta)
       }),
+      onLostPointerCapture: composeHandlers(props.onLostPointerCapture, finishDrag),
+      onPointerCancel: composeHandlers(props.onPointerCancel, finishDrag),
       onPointerDown: composeHandlers(props.onPointerDown, event => {
         if (event.button !== 0) return
 
@@ -3464,7 +3494,9 @@ export const useResizable = ({
 
         event.currentTarget.dataset.active = 'true'
 
-        event.currentTarget.setPointerCapture(event.pointerId)
+        if (typeof event.currentTarget.setPointerCapture === 'function') {
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }
       }),
       onPointerMove: composeHandlers(props.onPointerMove, event => {
         const drag = dragRef.current
@@ -3482,25 +3514,14 @@ export const useResizable = ({
 
         resizePair(index, drag.startSize + delta * multiplier)
       }),
-      onPointerUp: composeHandlers(props.onPointerUp, event => {
-        if (event.currentTarget.dataset.active !== 'true') return
-
-        delete event.currentTarget.dataset.active
-
-        if (rootRef.current) {
-          delete rootRef.current.dataset.resizing
-        }
-
-        dragRef.current = null
-
-        event.currentTarget.releasePointerCapture(event.pointerId)
-      }),
+      onPointerUp: composeHandlers(props.onPointerUp, finishDrag),
       role: 'separator',
       tabIndex: props.tabIndex ?? 0,
       type: props.type ?? 'button'
     }), [
       axis,
       direction,
+      finishDrag,
       maxSizes,
       minSizes,
       reset,

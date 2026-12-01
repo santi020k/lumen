@@ -167,6 +167,22 @@ test('alert dialogs default to keeping outside presses inside the confirmation f
   expect(onOpenChange).not.toHaveBeenCalled()
 })
 
+test('Dialog with alert prop configures alertdialog semantics without leaking an alert attribute', async () => {
+  const onOpenChange = vi.fn()
+
+  await render(content({ alert: true, onOpenChange, open: true }))
+
+  const dialog = getDialog()
+
+  expect(dialog.getAttribute('role')).toBe('alertdialog')
+  expect(dialog.hasAttribute('data-ui-alert-dialog')).toBe(true)
+  expect(dialog.hasAttribute('alert')).toBe(false)
+  expect(dialog.classList.contains('ui-alert-dialog')).toBe(true)
+
+  await outsideClick(dialog)
+  expect(onOpenChange).not.toHaveBeenCalled()
+})
+
 test('nested dialog closure restores its parent trigger without dismissing the parent', async () => {
   const onParentChange = vi.fn()
   const tree = (childOpen: boolean) => createElement(Dialog, { open: true, onOpenChange: onParentChange }, createElement('button', { id: 'inner-opener' }, 'Open details'), childOpen ? createElement(Dialog, { open: true, id: 'inner-dialog' }, createElement('button', { id: 'inner-action' }, 'Confirm')) : null)

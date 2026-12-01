@@ -175,7 +175,7 @@ describe('component docs snippets', () => {
     expect(imageExample).toContain('alt="Lumen UI logo"')
     expect(imageExample).not.toContain('invertOnDark')
     expect(imageExample).toContain('layout="fixed"')
-    expect(imageExample).toContain('width="310"')
+    expect(imageExample).toContain('width="268"')
     expect(linkExample).toContain('href="/docs"')
     expect(skipLinkExample).toContain('href="#skip-link-demo-target"')
     expect(skipLinkExample).toContain('id="skip-link-demo-target"')
@@ -197,14 +197,20 @@ describe('component docs snippets', () => {
       join(dataDirectory, '..', 'components', 'LumenLogo.astro'),
       'utf8'
     )
-    const monogramPath = 'M305 0L21 0L21 38Q54 38'
+    const monogramPath = 'M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28'
 
     for (const source of [...logoSources, componentSource]) {
       expect(source).toContain(monogramPath)
-      expect(source).toContain('cx="50.5"')
+      expect(source).toContain('cx="51"')
+      expect(source).toContain('stroke-width="6.5"')
+      expect(source).toContain('stroke-linecap="round"')
+      expect(source).not.toContain('M305 0L21 0L21 38Q54 38')
       expect(source).not.toContain('<text')
       expect(source).not.toContain('font-family=')
     }
+
+    expect(readFileSync(join(publicDirectory, '../../../examples/astro-starter/src/assets/lumen-icon.svg'), 'utf8'))
+      .toBe(logoSources[1])
   })
 
   test('keeps Toast as the single documented notification entry point', () => {

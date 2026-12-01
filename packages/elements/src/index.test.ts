@@ -2430,4 +2430,83 @@ describe('@santi020k/lumen-elements', () => {
       'closed'
     )
   })
+
+  test('dropdown menu closes and restores trigger focus on enabled menuitem click and respects disabled triggers and items', () => {
+    document.body.innerHTML = `
+      <lumen-dropdown-menu>
+        <button id="menu-trigger" data-ui-trigger aria-controls="menu-panel">Actions</button>
+        <div id="menu-panel" role="menu" hidden>
+          <button id="menu-enabled" role="menuitem">Rename</button>
+          <button id="menu-disabled" role="menuitem" aria-disabled="true">Delete</button>
+        </div>
+      </lumen-dropdown-menu>
+    `
+
+    const trigger = requireValue(document.querySelector<HTMLButtonElement>('#menu-trigger'))
+    const panel = requireValue(document.querySelector<HTMLElement>('#menu-panel'))
+    const enabled = requireValue(document.querySelector<HTMLButtonElement>('#menu-enabled'))
+    const disabled = requireValue(document.querySelector<HTMLButtonElement>('#menu-disabled'))
+
+    trigger.addEventListener('click', event => {
+      event.preventDefault()
+    }, { once: true })
+    trigger.click()
+    expect(panel.hidden).toBe(true)
+
+    trigger.setAttribute('aria-disabled', 'true')
+    trigger.click()
+    expect(panel.hidden).toBe(true)
+
+    trigger.removeAttribute('aria-disabled')
+    trigger.click()
+    expect(panel.hidden).toBe(false)
+
+    disabled.focus()
+    disabled.click()
+    expect(panel.hidden).toBe(false)
+
+    enabled.focus()
+    enabled.click()
+    expect(panel.hidden).toBe(true)
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test('rating supports readonly attribute styling and bubbling change events, and toast supports glass variants', () => {
+    const rating = document.createElement('lumen-rating')
+
+    rating.innerHTML = '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
+    rating.setAttribute('readonly', '')
+    document.body.append(rating)
+
+    expect(rating.classList.contains('ui-rating--readonly')).toBe(true)
+
+    const changes: { bubbles: boolean, value: number }[] = []
+
+    document.body.addEventListener('change', event => {
+      if (event instanceof CustomEvent) {
+        changes.push({ bubbles: event.bubbles, value: (event.detail as { value: number }).value })
+      }
+    })
+
+    rating.querySelectorAll<HTMLButtonElement>('.ui-rating__star')[1]?.click()
+    expect(changes).toEqual([])
+
+    rating.setAttribute('readonly', 'false')
+    expect(rating.classList.contains('ui-rating--readonly')).toBe(false)
+
+    rating.querySelectorAll<HTMLButtonElement>('.ui-rating__star')[1]?.click()
+    expect(changes).toEqual([{ bubbles: true, value: 2 }])
+
+    const toast = document.createElement('lumen-toast')
+
+    toast.setAttribute('glass', 'subtle')
+    document.body.append(toast)
+    expect(toast.classList.contains('ui-toast--glass')).toBe(true)
+    expect(toast.classList.contains('ui-glass-subtle')).toBe(true)
+
+    toast.setAttribute('glass', 'strong')
+    expect(toast.classList.contains('ui-toast--glass')).toBe(true)
+    expect(toast.classList.contains('ui-glass-strong')).toBe(true)
+  })
 })

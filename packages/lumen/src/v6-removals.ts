@@ -1,0 +1,311 @@
+import {
+  createSourceFile,
+  type ExportDeclaration,
+  type ImportDeclaration,
+  isExportDeclaration,
+  isImportDeclaration,
+  isNamedExports,
+  isNamedImports,
+  isStringLiteral,
+  ScriptKind,
+  ScriptTarget,
+  type SourceFile,
+  type Statement
+} from 'typescript'
+
+import { findMarkupTagEnd, getMarkupStart, getTagNameEnd, parseMarkupAttributes } from './source-parsing.js'
+
+/**
+ * Lucide static web icon exports renamed in Lumen 6. Keep in sync with the "Icon renames" table in
+ * docs/releases/v6.0.0.md.
+ */
+export const lumen6RenamedIconExports = {
+  Album: 'SquareBookmark',
+  ArchiveRestore: 'ArchiveArrowUp',
+  BadgeAlert: 'BadgeExclamationPoint',
+  BatteryWarning: 'BatteryExclamationPoint',
+  Bold: 'LetterB',
+  BookAlert: 'BookExclamationPoint',
+  BookMarked: 'BookBookmark',
+  Building2: 'BuildingComplex',
+  CircleAlert: 'CircleExclamationPoint',
+  CircleArrowOutDownLeft: 'CircleArrowDownLeftExit',
+  CircleArrowOutDownRight: 'CircleArrowDownRightExit',
+  CircleArrowOutUpLeft: 'CircleArrowUpLeftExit',
+  CircleArrowOutUpRight: 'CircleArrowUpRightExit',
+  CircleParking: 'CircleLetterP',
+  CircleParkingOff: 'CircleLetterPOff',
+  ClockAlert: 'ClockExclamationPoint',
+  CloudAlert: 'CloudExclamationPoint',
+  Copyright: 'CircleLetterC',
+  FlipHorizontal2: 'CaretsToAxisDashedHorizontal',
+  FlipVertical2: 'CaretsToAxisDashedVertical',
+  FoldHorizontal: 'ArrowsToAxisDashedVertical',
+  FoldVertical: 'ArrowsToAxisDashedHorizontal',
+  Heading: 'LetterH',
+  MailWarning: 'MailExclamationPoint',
+  MessageCircleWarning: 'MessageCircleExclamationPoint',
+  MessageSquareWarning: 'MessageSquareExclamationPoint',
+  Music: 'EighthNotes',
+  Music2: 'EighthNote',
+  Music3: 'HalfNote',
+  Music4: 'SixteenthNotes',
+  OctagonAlert: 'OctagonExclamationPoint',
+  SearchAlert: 'SearchExclamationPoint',
+  ShieldAlert: 'ShieldExclamationPoint',
+  SquareArrowOutDownLeft: 'SquareArrowDownLeftExit',
+  SquareArrowOutDownRight: 'SquareArrowDownRightExit',
+  SquareArrowOutUpLeft: 'SquareArrowUpLeftExit',
+  SquareArrowOutUpRight: 'SquareArrowUpRightExit',
+  SquareCenterlineDashedHorizontal: 'SquareAxisDashedVertical',
+  SquareCenterlineDashedVertical: 'SquareAxisDashedHorizontal',
+  SquareM: 'SquareLetterM',
+  SquareParking: 'SquareLetterP',
+  SquareParkingOff: 'SquareLetterPOff',
+  Trash2: 'Trash',
+  TriangleAlert: 'TriangleExclamationPoint',
+  TrianglesCenterlineDashedHorizontal: 'CaretsToAxisDashedHorizontal',
+  TrianglesCenterlineDashedVertical: 'CaretsToAxisDashedVertical',
+  UnfoldHorizontal: 'ArrowsFromAxisDashedVertical',
+  UnfoldVertical: 'ArrowsFromAxisDashedHorizontal'
+} as const satisfies Readonly<Record<string, string>>
+
+export type Lumen6RenamedIconExport = keyof typeof lumen6RenamedIconExports
+
+export const lumen6IconModules: ReadonlySet<string> = new Set([
+  '@santi020k/lumen-core/icon-data',
+  '@santi020k/lumen-react/icons'
+])
+
+const isRenamedIconExport = (name: string): name is Lumen6RenamedIconExport => {
+  const renamed: Readonly<Record<string, string>> = lumen6RenamedIconExports
+
+  return Object.hasOwn(renamed, name)
+}
+
+interface Lumen6IconRemoval {
+  kind: 'icon-export'
+  local: string
+  module: string
+  removed: Lumen6RenamedIconExport
+  replacement: string
+}
+
+interface Lumen6MarkupRemoval {
+  kind: 'card-glass-variant' | 'phone-countries'
+  tag: string
+}
+
+export type Lumen6Removal = Lumen6IconRemoval | Lumen6MarkupRemoval
+
+interface ModuleBinding {
+  imported: string
+  local: string
+  module: string
+}
+
+const scriptKind = (file: string): ScriptKind => {
+  if (/\.[cm]?ts$/u.test(file)) return ScriptKind.TS
+
+  if (/\.[cm]?js$/u.test(file)) return ScriptKind.JS
+
+  return ScriptKind.TSX
+}
+
+const parseScript = (body: string, kind: ScriptKind): SourceFile | undefined => {
+  try {
+    return createSourceFile('lumen-v6-removals.tsx', body, ScriptTarget.Latest, false, kind)
+  } catch (error: unknown) {
+    if (!(error instanceof RangeError)) throw error
+
+    return undefined
+  }
+}
+
+const importBindings = (statement: ImportDeclaration, module: string): ModuleBinding[] => {
+  const clause = statement.importClause
+  const bindings = clause?.namedBindings
+  const defaultBinding = clause?.name ? [{ imported: 'default', local: clause.name.text, module }] : []
+
+  if (!bindings || !isNamedImports(bindings)) return defaultBinding
+
+  return [
+    ...defaultBinding,
+    ...bindings.elements.map(element => ({
+      imported: (element.propertyName ?? element.name).text,
+      local: element.name.text,
+      module
+    }))
+  ]
+}
+
+const exportBindings = (statement: ExportDeclaration): ModuleBinding[] => {
+  const { exportClause, moduleSpecifier } = statement
+
+  if (!moduleSpecifier || !isStringLiteral(moduleSpecifier) || !exportClause || !isNamedExports(exportClause)) return []
+
+  const module = moduleSpecifier.text
+
+  return exportClause.elements.map(element => ({
+    imported: (element.propertyName ?? element.name).text,
+    local: element.name.text,
+    module
+  }))
+}
+
+const statementBindings = (statement: Statement): ModuleBinding[] => {
+  if (isImportDeclaration(statement)) {
+    return isStringLiteral(statement.moduleSpecifier) ?
+      importBindings(statement, statement.moduleSpecifier.text) :
+      []
+  }
+
+  return isExportDeclaration(statement) ? exportBindings(statement) : []
+}
+
+const readScriptBody = (source: string, file: string): { body: string, leadingOnly: boolean } | undefined => {
+  if (/\.html?$/u.test(file)) return undefined
+
+  if (!file.endsWith('.astro')) return { body: source, leadingOnly: false }
+
+  const markupStart = getMarkupStart(source, file)
+
+  if (markupStart === 0) return { body: source, leadingOnly: true }
+
+  const opening = source.indexOf('---')
+  const bodyEnd = Math.max(opening + 3, markupStart - '---'.length)
+
+  return { body: source.slice(opening + 3, bodyEnd), leadingOnly: false }
+}
+
+const readModuleBindings = (source: string, file: string): ModuleBinding[] => {
+  const script = readScriptBody(source, file)
+
+  if (!script || (!script.body.includes('import') && !script.body.includes('export'))) return []
+
+  const bindings: ModuleBinding[] = []
+
+  for (const statement of parseScript(script.body, scriptKind(file))?.statements ?? []) {
+    if (script.leadingOnly && !isImportDeclaration(statement)) break
+
+    bindings.push(...statementBindings(statement))
+  }
+
+  return bindings
+}
+
+const lumenComponentModule = /^@santi020k\/lumen-(?:astro|react)(?:\/|$)/u
+
+const normalizedSegment = (module: string): string => (module.split('/').at(-1) ?? '')
+  .replace(/\.[a-z]+$/u, '')
+  .replaceAll('-', '')
+  .toLowerCase()
+
+const componentLocals = (bindings: readonly ModuleBinding[], component: string): Set<string> => new Set(
+  bindings.filter(binding => lumenComponentModule.test(binding.module) && (
+    binding.imported === component ||
+    (binding.imported === 'default' && normalizedSegment(binding.module) === component.toLowerCase())
+  )).map(binding => binding.local)
+)
+
+const isGlassValue = (kind: string, value: string | undefined): boolean => {
+  if (value === undefined) return false
+
+  if (kind === 'literal') return value === 'glass'
+
+  return value === '"glass"' || value === '\'glass\'' || value === '`glass`'
+}
+
+interface TagTargets {
+  cards: ReadonlySet<string>
+  phones: ReadonlySet<string>
+}
+
+const tagRemovals = (
+  tag: string,
+  attributes: ReturnType<typeof parseMarkupAttributes>,
+  targets: TagTargets
+): Lumen6Removal[] => {
+  const isElementCard = tag.toLowerCase() === 'lumen-card'
+  const removals: Lumen6Removal[] = []
+
+  if (
+    (isElementCard || targets.cards.has(tag)) &&
+    attributes.some(attribute => attribute.name === 'variant' && isGlassValue(attribute.valueKind, attribute.value))
+  ) {
+    removals.push({ kind: 'card-glass-variant', tag: isElementCard ? 'lumen-card' : tag })
+  }
+
+  if (targets.phones.has(tag) && attributes.some(attribute => attribute.name === 'countries')) {
+    removals.push({ kind: 'phone-countries', tag })
+  }
+
+  return removals
+}
+
+const isTargetTag = (tag: string, targets: TagTargets): boolean => tag.toLowerCase() === 'lumen-card' ||
+  targets.cards.has(tag) ||
+  targets.phones.has(tag)
+
+// Linear scan: every character is visited by at most one tag scan because the cursor always moves
+// past the end of an inspected tag, and attribute parsing is bounded to the tag slice.
+const markupRemovals = (source: string, file: string, targets: TagTargets): Lumen6Removal[] => {
+  const removals: Lumen6Removal[] = []
+  let cursor = getMarkupStart(source, file)
+
+  while (cursor < source.length) {
+    const open = source.indexOf('<', cursor)
+
+    if (open < 0) break
+
+    if (source.startsWith('<!--', open)) {
+      const close = source.indexOf('-->', open + 4)
+
+      cursor = close < 0 ? source.length : close + 3
+
+      continue
+    }
+
+    const nameEnd = getTagNameEnd(source, open + 1)
+    const tag = source.slice(open + 1, nameEnd)
+
+    if (!tag || !isTargetTag(tag, targets)) {
+      cursor = Math.max(open + 1, nameEnd)
+
+      continue
+    }
+
+    const tagEnd = findMarkupTagEnd(source, nameEnd)
+    const tagSource = source.slice(open, tagEnd)
+
+    removals.push(...tagRemovals(tag, parseMarkupAttributes(tagSource, nameEnd - open, tagSource.length), targets))
+
+    cursor = tagEnd + 1
+  }
+
+  return removals
+}
+
+/** Finds Lumen 6 removed public surfaces used by one consumer source file. */
+const iconRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
+  if (!lumen6IconModules.has(binding.module) || !isRenamedIconExport(binding.imported)) return []
+
+  return [{
+    kind: 'icon-export',
+    local: binding.local,
+    module: binding.module,
+    removed: binding.imported,
+    replacement: lumen6RenamedIconExports[binding.imported]
+  }]
+}
+
+export const findLumen6Removals = (source: string, file: string): Lumen6Removal[] => {
+  if (file.endsWith('.css')) return []
+
+  const bindings = readModuleBindings(source, file)
+  const icons = bindings.flatMap(iconRemovals)
+  const targets = { cards: componentLocals(bindings, 'Card'), phones: componentLocals(bindings, 'PhoneInput') }
+  const markup = source.includes('<') ? markupRemovals(source, file, targets) : []
+
+  return [...icons, ...markup]
+}

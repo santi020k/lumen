@@ -3,8 +3,17 @@ import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { queryScope } from '../scope.js'
 
 const revealControllers = new Map<HTMLElement, { destroy: () => void }>()
+const animatedNumberCleanups = new Map<HTMLElement, () => void>()
 
 const initScrollReveals = (scope: ParentNode): void => {
+  for (const [root, controller] of revealControllers) {
+    if (!root.isConnected) {
+      controller.destroy()
+
+      revealControllers.delete(root)
+    }
+  }
+
   for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]')) {
     if (revealControllers.has(root) || root.dataset.uiScrollRevealBound === 'true') continue
 
@@ -27,6 +36,10 @@ export const cleanupMotionControllers = (): void => {
   for (const controller of revealControllers.values()) controller.destroy()
 
   revealControllers.clear()
+
+  for (const cleanup of animatedNumberCleanups.values()) cleanup()
+
+  animatedNumberCleanups.clear()
 }
 
 const createNumberFormatter = (root: HTMLElement): ((value: number) => string) => {
@@ -43,6 +56,14 @@ const createNumberFormatter = (root: HTMLElement): ((value: number) => string) =
 }
 
 const initAnimatedNumbers = (scope: ParentNode): void => {
+  for (const [root, cleanup] of animatedNumberCleanups) {
+    if (!root.isConnected) {
+      cleanup()
+
+      animatedNumberCleanups.delete(root)
+    }
+  }
+
   for (const root of queryScope(scope, '[data-ui-animated-number]')) {
     if (root.dataset.uiBound === 'true') continue
 
@@ -62,13 +83,20 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
     ) {
       output.textContent = format(value)
 
+      animatedNumberCleanups.set(root, () => {
+        delete root.dataset.uiBound
+      })
+
       continue
     }
 
     output.textContent = format(from)
 
+    let frame = 0
+    let cancelled = false
+
     const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return
+      if (cancelled || !entries.some(entry => entry.isIntersecting)) return
 
       observer.disconnect()
 
@@ -88,16 +116,36 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
       const startedAt = performance.now()
 
       const update = (now: number): void => {
+        if (cancelled) return
+
+        frame = 0
+
         const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
         const eased = 1 - Math.pow(1 - progress, 3)
 
         output.textContent = format(from + ((value - from) * eased))
 
-        if (progress < 1) requestAnimationFrame(update)
+        if (progress < 1) {
+          frame = requestAnimationFrame(update)
+        } else {
+          animatedNumberCleanups.delete(root)
+        }
       }
 
-      requestAnimationFrame(update)
+      frame = requestAnimationFrame(update)
     }, { threshold: 0.15 })
+
+    animatedNumberCleanups.set(root, () => {
+      cancelled = true
+
+      observer.disconnect()
+
+      if (frame) cancelAnimationFrame(frame)
+
+      frame = 0
+
+      delete root.dataset.uiBound
+    })
 
     observer.observe(root)
   }

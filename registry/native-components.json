@@ -149,12 +149,13 @@
     {
       "id": "toggle",
       "tier": "shared",
-      "contract": "Full-row native switch behavior with visible label and disabled state",
-      "accessibility": "Exposes one labeled switch whose full row toggles the controlled state and preserves supporting guidance",
+      "contract": "Labeled native switch with supporting text and disabled state; full-row activation in React Native, SwiftUI, and Compose",
+      "accessibility": "Exposes one labeled switch with controlled state; the ArkUI pilot reserves a native control touch target beside its supporting copy",
       "symbols": {
         "reactNative": "LumenToggle",
         "swiftUI": "LumenToggle",
-        "compose": "LumenToggle"
+        "compose": "LumenToggle",
+        "arkUI": "LumenToggle"
       }
     },
     {
@@ -215,12 +216,13 @@
     {
       "id": "checkbox",
       "tier": "shared",
-      "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware row target",
+      "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware touch target",
       "accessibility": "Exposes native checkbox state, disabled state, and a readable label",
       "symbols": {
         "reactNative": "LumenCheckbox",
         "swiftUI": "LumenCheckbox",
-        "compose": "LumenCheckbox"
+        "compose": "LumenCheckbox",
+        "arkUI": "LumenCheckbox"
       }
     },
     {
@@ -286,7 +288,8 @@
       "symbols": {
         "reactNative": "LumenBadge",
         "swiftUI": "LumenBadge",
-        "compose": "LumenBadge"
+        "compose": "LumenBadge",
+        "arkUI": "LumenBadge"
       }
     },
     {
@@ -297,7 +300,8 @@
       "symbols": {
         "reactNative": "LumenDivider",
         "swiftUI": "LumenDivider",
-        "compose": "LumenDivider"
+        "compose": "LumenDivider",
+        "arkUI": "LumenDivider"
       }
     },
     {
@@ -308,7 +312,8 @@
       "symbols": {
         "reactNative": "LumenSpinner",
         "swiftUI": "LumenSpinner",
-        "compose": "LumenSpinner"
+        "compose": "LumenSpinner",
+        "arkUI": "LumenSpinner"
       }
     },
     {
@@ -364,7 +369,8 @@
       "symbols": {
         "reactNative": "LumenSkeleton",
         "swiftUI": "LumenSkeleton",
-        "compose": "LumenSkeleton"
+        "compose": "LumenSkeleton",
+        "arkUI": "LumenSkeleton"
       }
     },
     {

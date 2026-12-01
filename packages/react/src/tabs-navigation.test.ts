@@ -64,3 +64,27 @@ test.each(['ArrowRight', 'End'])('skips disabled tabs when navigating with %s', 
   expect(changed).toHaveBeenCalledExactlyOnceWith('last')
   expect(getTab('disabled').getAttribute('aria-selected')).toBe('false')
 })
+
+test('mounts and cleans up the moving tab indicator when indicator is enabled', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+
+  await act(async () => {
+    await Promise.resolve()
+    root.render(createElement(Tabs, { defaultValue: 'a', indicator: true }, createElement(TabsList, {}, trigger('a'), trigger('b')), createElement(TabsPanel, { value: 'a' }, 'Panel A'), createElement(TabsPanel, { value: 'b' }, 'Panel B')))
+  })
+
+  const rootElement = container.querySelector('[data-ui-tabs]')
+  const tablist = container.querySelector('[role="tablist"]')
+  const marker = tablist?.querySelector('.ui-tabs__moving-indicator')
+
+  expect(rootElement?.hasAttribute('data-ui-tab-indicator')).toBe(true)
+  expect(marker).not.toBeNull()
+
+  await act(async () => {
+    await Promise.resolve()
+    root.unmount()
+  })
+
+  expect(tablist?.querySelector('.ui-tabs__moving-indicator')).toBeNull()
+  root = createRoot(container)
+})

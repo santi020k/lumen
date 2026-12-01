@@ -192,3 +192,67 @@ test.each(['open', 'closed'] as const)('Popover resolves aria-controls panel wit
   expect(trigger.getAttribute('aria-expanded')).toBe('false')
   expect(shadowPanel.hidden).toBe(true)
 })
+
+test('ThemeToggle and LanguageToggle support keyboard activation, safe reconnection, and resilient storage', () => {
+  vi.stubGlobal('matchMedia', () => ({
+    addEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+    matches: true,
+    media: '(prefers-reduced-motion: reduce)',
+    onchange: null,
+    removeEventListener: vi.fn()
+  }))
+
+  const themeToggle = document.createElement('lumen-theme-toggle')
+  const languageToggle = document.createElement('lumen-language-toggle')
+
+  document.documentElement.lang = 'en'
+  document.body.append(themeToggle, languageToggle)
+
+  expect(themeToggle.getAttribute('tabindex')).toBe('0')
+  expect(languageToggle.getAttribute('role')).toBe('button')
+  expect(languageToggle.getAttribute('tabindex')).toBe('0')
+
+  const themeChanges: unknown[] = []
+  const languageChanges: unknown[] = []
+
+  window.addEventListener('theme-change', event => {
+    if (event instanceof CustomEvent) themeChanges.push(event.detail)
+  })
+  languageToggle.addEventListener('ui:language-change', event => {
+    if (event instanceof CustomEvent) languageChanges.push(event.detail)
+  })
+
+  for (let i = 0; i < 2; i += 1) {
+    themeToggle.remove()
+    languageToggle.remove()
+    document.body.append(themeToggle, languageToggle)
+  }
+
+  const enterTheme = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' })
+
+  themeToggle.dispatchEvent(enterTheme)
+  expect(themeChanges).toEqual(['dark'])
+  expect(themeToggle.getAttribute('aria-checked')).toBe('true')
+
+  const spaceLanguage = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: ' ' })
+
+  languageToggle.dispatchEvent(spaceLanguage)
+  expect(spaceLanguage.defaultPrevented).toBe(true)
+  expect(languageChanges).toEqual([{ previousValue: 'en', value: 'es' }])
+
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('QuotaExceededError')
+  })
+
+  const spaceTheme = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: ' ' })
+
+  themeToggle.dispatchEvent(spaceTheme)
+  expect(spaceTheme.defaultPrevented).toBe(true)
+  expect(themeChanges).toEqual(['dark', 'light'])
+  expect(themeToggle.getAttribute('aria-checked')).toBe('false')
+
+  themeToggle.click()
+  expect(themeChanges).toEqual(['dark', 'light', 'dark'])
+  expect(themeToggle.getAttribute('aria-checked')).toBe('true')
+})

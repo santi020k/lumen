@@ -76,8 +76,41 @@ const toPixelSize = (value: number): string | undefined => (
   Number.isFinite(value) && value >= 0 ? `${value}px` : undefined
 )
 
+const isIdentifierCharacter = (character: string): boolean => (
+  (character >= 'a' && character <= 'z') ||
+  (character >= 'A' && character <= 'Z') ||
+  (character >= '0' && character <= '9') ||
+  character === '_' ||
+  character === '-'
+)
+
+const hasCssUrlCall = (size: string): boolean => {
+  const lower = size.toLowerCase()
+  let index = lower.indexOf('url')
+
+  while (index !== -1) {
+    const previous = index > 0 ? lower[index - 1] : undefined
+
+    if (previous === undefined || !isIdentifierCharacter(previous)) {
+      let cursor = index + 3
+
+      while (cursor < lower.length && lower[cursor] === ' ') {
+        cursor += 1
+      }
+
+      if (lower[cursor] === '(') return true
+    }
+
+    index = lower.indexOf('url', index + 3)
+  }
+
+  return false
+}
+
 const isSafeSizeExpression = (size: string): boolean => {
   if (!size || size.length > maxSizeLength) return false
+
+  if (size.includes('/*') || size.includes('*/') || hasCssUrlCall(size)) return false
 
   for (const character of size) {
     if (!isSafeSizeCharacter(character)) return false

@@ -51,16 +51,25 @@ selected Lumen theme’s typography.
 
 ## Logo
 
-Use the Lumen mark as a lowercase `lu` monogram with one warm point of light. Pair the contained
+Use the Open light mark: a geometric lowercase `lu` monogram with rounded terminals and one warm
+point of light. Keep the tile free of an inner border. Pair the contained
 mark directly with the `lumen ui` wordmark when the brand needs to be explicit; do not add a divider
 or repeat the monogram as text. In tight spaces, the mark can stand alone with an accessible label.
 
 Do not redraw the mark from memory or substitute live text. Use the path-based implementation in
 `apps/docs/src/components/LumenLogo.astro` or the exported `logo.svg`, `icon.svg`, and favicon assets.
 
-Pair the mark with the restrained serif wordmark and keep product UI copy in the app sans face. The
-smaller `ui` suffix is a quiet descriptor, not a separate accent. The contrast should feel editorial
-and intentional, not decorative.
+Pair the mark with the path-based Manrope wordmark and keep product UI copy in the app sans face.
+The `lumen` lettering uses weight 650; the baseline-aligned `ui` suffix uses weight 550 at half the
+wordmark's type size, with a muted foreground color. Preserve the approved optical spacing and the
+mark's 6.5-unit strokes on its 64-unit canvas. Manrope's license lives in `fonts/manrope/OFL.txt`.
+
+The canonical web exports are `apps/docs/public/icon.svg` and `apps/docs/public/logo.svg`.
+After changing them, run `pnpm --filter @santi020k/lumen-docs run generate:brand-assets` to refresh
+favicons, web app icons, and plugin copies. Keep `LumenLogo.astro`, the README artwork, device-frame
+wallpaper, and `apps/store-assets/` sources aligned with those exports. Run
+`pnpm run playground:store-assets` for native app artwork; regenerate current social and Figma listing
+images with their existing generators. Historical release and campaign artwork remains unchanged.
 
 ## Lu mascot
 

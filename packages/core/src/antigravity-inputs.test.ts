@@ -109,3 +109,104 @@ test('rejects inherited names in registered icon packs', () => {
   expect(resolveLumenIconName('audit-pack:constructor')).toBeUndefined()
   expect(renderLumenIconSvg('audit-pack:constructor')).toBe('')
 })
+
+test('tokenizes closed and adversarial unclosed block comments linearly', () => {
+  for (const language of ['ts', 'json', 'sql'] as const) {
+    const simpleTokens = tokenizeLumenCode('/* a */', language)
+    const starTokens = tokenizeLumenCode('/***/', language)
+    const unclosedSlashTokens = tokenizeLumenCode('/*/', language)
+
+    expect(simpleTokens).toEqual([{ kind: 'comment', start: 0, value: '/* a */' }])
+    expect(starTokens).toEqual([{ kind: 'comment', start: 0, value: '/***/' }])
+    expect(unclosedSlashTokens.map(token => token.value).join('')).toBe('/*/')
+
+    let expectedStart = 0
+
+    for (const token of unclosedSlashTokens) {
+      expect(token.start).toBe(expectedStart)
+      expectedStart += token.value.length
+    }
+  }
+
+  expect(tokenizeLumenCode('--[[ a ]]', 'lua')).toEqual([
+    { kind: 'comment', start: 0, value: '--[[ a ]]' }
+  ])
+
+  const start = performance.now()
+  const unclosedBlock = '/* '.repeat(25_000)
+  const unclosedLua = '--[[\n'.repeat(25_000)
+
+  for (const language of ['ts', 'json', 'sql'] as const) {
+    const tokens = tokenizeLumenCode(unclosedBlock, language)
+    let expectedStart = 0
+
+    for (const token of tokens) {
+      expect(token.start).toBe(expectedStart)
+      expectedStart += token.value.length
+    }
+
+    expect(tokens.map(token => token.value).join('')).toBe(unclosedBlock)
+  }
+
+  const luaTokens = tokenizeLumenCode(unclosedLua, 'lua')
+  let luaExpectedStart = 0
+
+  for (const token of luaTokens) {
+    expect(token.start).toBe(luaExpectedStart)
+    luaExpectedStart += token.value.length
+  }
+
+  expect(luaTokens.map(token => token.value).join('')).toBe(unclosedLua)
+  expect(performance.now() - start).toBeLessThan(1_000)
+})
+
+test('keeps Markdown line-start matchers within a single line in linear time', () => {
+  const blankLineList = tokenizeLumenCode('Intro\n  \n\n- item', 'markdown')
+
+  expect(blankLineList.find(token => token.kind === 'symbol')).toEqual({
+    kind: 'symbol',
+    start: 10,
+    value: '- '
+  })
+
+  const newlineAfterDash = tokenizeLumenCode('-\nNext', 'markdown')
+
+  expect(newlineAfterDash.some(token => token.kind === 'symbol')).toBe(false)
+  expect(newlineAfterDash.map(token => token.value).join('')).toBe('-\nNext')
+
+  const blockquoteNewline = tokenizeLumenCode('>\nNext', 'markdown')
+
+  expect(blockquoteNewline.find(token => token.kind === 'symbol')).toEqual({
+    kind: 'symbol',
+    start: 0,
+    value: '>'
+  })
+
+  const start = performance.now()
+  const adversarial = `${' \n'.repeat(25_000)}- item`
+  const tokens = tokenizeLumenCode(adversarial, 'markdown')
+
+  expect(tokens.map(token => token.value).join('')).toBe(adversarial)
+  expect(tokens.at(-2)).toMatchObject({ kind: 'symbol', value: '- ' })
+  expect(performance.now() - start).toBeLessThan(1_000)
+})
+
+test('ignores commented or quoted CSS theme declarations and preserves quoted semicolons', () => {
+  expect(parseThemeCss([
+    ':root {',
+    '  /* --brand: 0 100% 50%; */',
+    '  --ui-font: "A;B", sans-serif;',
+    '  content: "--brand: 0 100% 50%;";',
+    '  --brand: 221 83% 53%;',
+    '}'
+  ].join('\n'))).toEqual({
+    brand: '221 83% 53%',
+    'ui-font': '"A;B", sans-serif'
+  })
+
+  const start = performance.now()
+
+  expect(parseThemeCss('/* '.repeat(25_000))).toEqual({})
+  expect(parseThemeCss('" '.repeat(25_000))).toEqual({})
+  expect(performance.now() - start).toBeLessThan(500)
+})

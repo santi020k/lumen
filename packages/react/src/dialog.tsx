@@ -66,6 +66,7 @@ export const DialogClose = ({ className, onClick, ...props }: DialogCloseProps) 
 }
 
 export const Dialog = ({
+  alert,
   children,
   className,
   defaultOpen,
@@ -81,7 +82,7 @@ export const Dialog = ({
   open,
   ...props
 }: DialogProps) => {
-  const dialog = useDialog({ defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })
+  const dialog = useDialog({ alert, defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })
 
   return (
     <dialog
@@ -89,6 +90,7 @@ export const Dialog = ({
       {...props}
       className={composeClassName(
         'ui-dialog',
+        alert && 'ui-alert-dialog',
         layout === 'fullscreen' && 'ui-dialog--fullscreen',
         layout === 'responsive' && 'ui-dialog--responsive',
         glassSurfaceClass('ui-dialog', glass),

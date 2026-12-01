@@ -3,8 +3,9 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
+import { Tooltip, TooltipContent } from './components.js'
 import { useDropdownMenu, useTooltip } from './index.js'
 
 for (const kind of ['dropdown', 'tooltip'] as const) {
@@ -49,3 +50,48 @@ for (const kind of ['dropdown', 'tooltip'] as const) {
     }
   })
 }
+
+test('Tooltip composes consumer onFocus and onBlur handlers while keeping focus open/close behavior', () => {
+  vi.useFakeTimers()
+  const onFocus = vi.fn()
+  const onBlur = vi.fn()
+  const container = document.createElement('div')
+  const outside = document.createElement('button')
+  const root = createRoot(container)
+
+  document.body.append(container, outside)
+  try {
+    act(() => {
+      root.render(createElement(Tooltip, { onBlur, onFocus }, createElement('button', { id: 'help-trigger', type: 'button' }, 'Help'), createElement(TooltipContent, {}, 'Helpful tip')))
+    })
+
+    const trigger = container.querySelector<HTMLButtonElement>('#help-trigger')
+    const tooltip = container.querySelector<HTMLElement>('[role="tooltip"]')
+
+    if (!trigger || !tooltip) throw new Error('Expected tooltip elements')
+
+    expect(tooltip.hidden).toBe(true)
+
+    act(() => {
+      trigger.focus()
+      vi.advanceTimersByTime(0)
+    })
+
+    expect(onFocus).toHaveBeenCalledOnce()
+    expect(tooltip.hidden).toBe(false)
+
+    act(() => {
+      outside.focus()
+    })
+
+    expect(onBlur).toHaveBeenCalledOnce()
+    expect(tooltip.hidden).toBe(true)
+  } finally {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+    outside.remove()
+    vi.useRealTimers()
+  }
+})

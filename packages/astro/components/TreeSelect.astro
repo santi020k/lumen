@@ -42,6 +42,7 @@ const flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: stri
 }
 
 const rows = flatten(treeData)
+const panelId = `ui-tree-select-${crypto.randomUUID()}-panel`
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-tree-select'
@@ -50,6 +51,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
 
 <div class:list={classList} data-surface="default" data-ui-popover data-ui-tree-select {...passthrough}>
   <button
+    aria-controls={panelId}
     aria-expanded="false"
     aria-haspopup="tree"
     class="ui-select ui-select__trigger ui-tree-select__trigger"
@@ -58,11 +60,12 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   >
     <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>
   </button>
-  <div class="ui-tree-select__panel" data-ui-panel hidden>
-    <div class="ui-tree-select__tree" role="tree">
+  <div class="ui-tree-select__panel" data-ui-panel hidden id={panelId}>
+    <div aria-label={placeholder} class="ui-tree-select__tree" role="tree">
       {rows.map(row => (
         <button
           aria-level={row.depth + 1}
+          aria-selected="false"
           class="ui-tree-select__option"
           data-value={row.value}
           role="treeitem"

@@ -88,3 +88,22 @@ test('streaming text never becomes markup or a token-by-token live region', asyn
   citation.setAttribute('href', 'https://example.com')
   expect(required(citation.querySelector('a')).rel).toBe('noopener noreferrer')
 })
+
+test('tool activity treats open="false" as closed', async () => {
+  defineLumenElements(['ToolActivity'])
+  const activity = document.createElement('lumen-tool-activity')
+
+  activity.setAttribute('open', 'false')
+  document.body.append(activity)
+  await Promise.resolve()
+
+  const details = required(activity.querySelector('details'))
+
+  expect(details.open).toBe(false)
+
+  activity.setAttribute('open', 'true')
+  expect(details.open).toBe(true)
+
+  activity.setAttribute('open', 'false')
+  expect(details.open).toBe(false)
+})

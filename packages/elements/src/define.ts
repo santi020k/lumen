@@ -1148,7 +1148,7 @@ const elementConfigs = {
   },
   ThemeToggle: {
     baseClassName: 'ui-theme-toggle',
-    defaults: { 'data-slot': 'theme-toggle' },
+    defaults: { 'data-slot': 'theme-toggle', tabindex: '0' },
     tagName: 'lumen-theme-toggle'
   },
   TimeField: {
@@ -1158,9 +1158,7 @@ const elementConfigs = {
   },
   Toast: {
     attributeClasses: {
-      glass: {
-        true: 'ui-toast--glass'
-      },
+      ...glassAttributeClasses('ui-toast--glass'),
       variant: {
         destructive: 'ui-toast--destructive',
         success: 'ui-toast--success',
@@ -1210,7 +1208,7 @@ const elementConfigs = {
   VisuallyHidden: lumenVisuallyHiddenElementConfig,
   LanguageToggle: {
     baseClassName: 'ui-language-toggle',
-    defaults: { 'data-ui-language-toggle': '' },
+    defaults: { 'data-ui-language-toggle': '', role: 'button', tabindex: '0' },
     tagName: 'lumen-language-toggle'
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
@@ -1341,7 +1339,11 @@ const elementConfigs = {
     defaults: { 'border-position': 'left' },
     tagName: 'lumen-note'
   },
-  Rating: { baseClassName: 'ui-rating', tagName: 'lumen-rating' },
+  Rating: {
+    attributeClasses: { readonly: { true: 'ui-rating--readonly' } },
+    baseClassName: 'ui-rating',
+    tagName: 'lumen-rating'
+  },
   Timeline: lumenTimelineElementConfig,
   Timer: lumenTimerElementConfig,
   AnimatedLogo: {
@@ -6837,6 +6839,161 @@ class LumenIllustrationBehaviorElement extends LumenElement {
   }
 }
 
+const popconfirmTriggerSelector = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+
+const resolvePopconfirmParts = (root: HTMLElement): { panel: HTMLElement, trigger: HTMLElement } | undefined => {
+  const wrapper = root.querySelector<HTMLElement>('[data-ui-trigger]')
+
+  if (!wrapper) return undefined
+
+  const trigger = wrapper.matches(popconfirmTriggerSelector) ?
+    wrapper :
+    getFocusable(wrapper)[0] ?? wrapper.querySelector<HTMLElement>(popconfirmTriggerSelector)
+
+  if (!trigger) return undefined
+
+  const controlled = (trigger.hasAttribute('aria-controls') ? getControlledPanel(trigger) : null) ??
+    (wrapper.hasAttribute('aria-controls') ? getControlledPanel(wrapper) : null)
+
+  const panel = controlled ?? Array.from(root.querySelectorAll<HTMLElement>('[data-ui-panel]'))
+    .find(candidate => candidate.closest('lumen-popconfirm, [data-ui-popconfirm]') === root)
+
+  if (!panel) return undefined
+
+  if (trigger !== wrapper) {
+    if (!trigger.hasAttribute('aria-expanded') && wrapper.hasAttribute('aria-expanded')) {
+      trigger.setAttribute('aria-expanded', wrapper.getAttribute('aria-expanded') ?? 'false')
+    }
+
+    for (const attribute of ['aria-expanded', 'aria-haspopup', 'aria-controls']) wrapper.removeAttribute(attribute)
+  }
+
+  panel.id ||= createId('ui-popconfirm-panel')
+
+  trigger.setAttribute('aria-controls', panel.id)
+
+  trigger.setAttribute('aria-haspopup', 'dialog')
+
+  panel.setAttribute('role', 'dialog')
+
+  if (!panel.hasAttribute('aria-label') && !panel.hasAttribute('aria-labelledby')) {
+    const message = panel.querySelector<HTMLElement>('.ui-popconfirm__message')
+
+    if (message) {
+      message.id ||= createId('ui-popconfirm-message')
+
+      panel.setAttribute('aria-labelledby', message.id)
+    } else {
+      panel.setAttribute('aria-label', 'Confirmation')
+    }
+  }
+
+  return { panel, trigger }
+}
+
+const resolveDisclosureParts = (root: HTMLElement): { panel: HTMLElement, trigger: HTMLElement } | undefined => {
+  if (root.hasAttribute('data-ui-popconfirm')) return resolvePopconfirmParts(root)
+
+  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
+
+  if (!trigger) return undefined
+
+  const panel = getControlledPanel(trigger)
+
+  return panel ? { panel, trigger } : undefined
+}
+
+const bindPopconfirmActions = (
+  root: HTMLElement, trigger: HTMLElement, panel: HTMLElement, signal: AbortSignal
+): void => {
+  panel.addEventListener('click', event => {
+    const action = event.target instanceof Element ?
+      event.target.closest<HTMLElement>('[data-ui-popconfirm-cancel], [data-ui-popconfirm-confirm]') :
+      null
+
+    if (event.defaultPrevented || !action || !panel.contains(action)) return
+
+    if (action.closest('lumen-popconfirm, [data-ui-popconfirm]') !== root && root.contains(panel)) return
+
+    if (action.matches(':disabled, [aria-disabled="true"]') || action.closest('[hidden], [inert]')) {
+      event.preventDefault()
+
+      return
+    }
+
+    const eventName = action.hasAttribute('data-ui-popconfirm-confirm') ? 'ui:popconfirm-confirm' : 'ui:popconfirm-cancel'
+
+    if (!root.dispatchEvent(new CustomEvent<null>(eventName, { bubbles: true, cancelable: true, detail: null }))) return
+
+    const restoreFocus = shouldRestorePanelFocus(panel)
+
+    setDisclosureOpen(trigger, panel, false)
+
+    if (restoreFocus) trigger.focus({ preventScroll: true })
+  }, { signal })
+}
+
+const bindHoverCardInteractions = (
+  root: HTMLElement,
+  trigger: HTMLElement,
+  panel: HTMLElement,
+  signal: AbortSignal
+): void => {
+  let closeTimer: ReturnType<typeof globalThis.setTimeout> | undefined
+
+  const clearCloseTimer = (): void => {
+    globalThis.clearTimeout(closeTimer)
+
+    closeTimer = undefined
+  }
+
+  const containsTarget = (target: EventTarget | null): boolean => (
+    target instanceof Node && (root.contains(target) || panel.contains(target))
+  )
+
+  const open = (): void => {
+    clearCloseTimer()
+
+    if (trigger.matches(':disabled, [aria-disabled="true"]')) return
+
+    setDisclosureOpen(trigger, panel, true)
+  }
+
+  const close = (): void => {
+    clearCloseTimer()
+
+    setDisclosureOpen(trigger, panel, false)
+  }
+
+  signal.addEventListener('abort', clearCloseTimer, { once: true })
+
+  for (const region of root.contains(panel) ? [root] : [root, panel]) {
+    region.addEventListener('mouseenter', open, { signal })
+
+    region.addEventListener('mouseleave', event => {
+      if (containsTarget(event.relatedTarget) || containsTarget(getScopeActiveElement(root))) return
+
+      clearCloseTimer()
+
+      closeTimer = globalThis.setTimeout(() => {
+        closeTimer = undefined
+
+        if (root.isConnected && !containsTarget(getScopeActiveElement(root))) close()
+      }, 150)
+    }, { signal })
+
+    region.addEventListener('focusin', event => {
+      clearCloseTimer()
+
+      if (!containsTarget(event.relatedTarget)) open()
+    }, { signal })
+
+    region.addEventListener('focusout', event => {
+      if (!containsTarget(event.relatedTarget)) close()
+    }, { signal })
+  }
+}
+
 class LumenDisclosureBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
 
@@ -6859,13 +7016,12 @@ class LumenDisclosureBehaviorElement extends LumenElement {
   }
 
   #setupDisclosure(signal: AbortSignal): void {
-    const trigger = this.querySelector<HTMLElement>('[data-ui-trigger]')
+    const popconfirm = this.hasAttribute('data-ui-popconfirm')
+    const parts = resolveDisclosureParts(this)
 
-    if (!trigger) return
+    if (!parts) return
 
-    const panel = getControlledPanel(trigger)
-
-    if (!panel) return
+    const { panel, trigger } = parts
 
     trigger.setAttribute(
       'aria-haspopup', trigger.getAttribute('aria-haspopup') ?? 'menu'
@@ -6884,7 +7040,9 @@ class LumenDisclosureBehaviorElement extends LumenElement {
     }
 
     trigger.addEventListener(
-      'click', () => {
+      'click', event => {
+        if (event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
         setDisclosureOpen(
           trigger, panel, trigger.getAttribute('aria-expanded') !== 'true'
         )
@@ -6893,7 +7051,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
 
     trigger.addEventListener(
       'keydown', event => {
-        if (event.defaultPrevented || event.isComposing) return
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          trigger.matches(':disabled, [aria-disabled="true"]')
+        ) return
 
         if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
           event.preventDefault()
@@ -6917,6 +7079,38 @@ class LumenDisclosureBehaviorElement extends LumenElement {
         getFocusable(panel)[0]?.focus()
       }, { signal }
     )
+
+    if (
+      this.hasAttribute('data-ui-dropdown-menu') ||
+      this.tagName.toLowerCase() === 'lumen-dropdown-menu'
+    ) {
+      panel.addEventListener(
+        'click', event => {
+          const target = event.target
+
+          if (!(target instanceof Element)) return
+
+          const item = target.closest<HTMLElement>('[role="menuitem"]')
+
+          if (!item || !panel.contains(item)) return
+
+          if (item.matches(':disabled, [aria-disabled="true"]')) {
+            event.preventDefault()
+
+            return
+          }
+
+          if (event.defaultPrevented) return
+
+          const activeElement = getScopeActiveElement(panel)
+          const hadFocus = activeElement !== null && panel.contains(activeElement)
+
+          close()
+
+          if (hadFocus) trigger.focus({ preventScroll: true })
+        }, { signal }
+      )
+    }
 
     panel.addEventListener(
       'keydown', event => {
@@ -6959,6 +7153,10 @@ class LumenDisclosureBehaviorElement extends LumenElement {
       }, { signal }
     )
 
+    if (popconfirm) bindPopconfirmActions(this, trigger, panel, signal)
+
+    if (this.hasAttribute('data-ui-hover-card')) bindHoverCardInteractions(this, trigger, panel, signal)
+
     const handledPointerDowns = new WeakSet<Event>()
 
     this.addEventListener(
@@ -6985,7 +7183,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
           event.composedPath().includes(panel)
         ) return
 
+        const restoreFocus = popconfirm && shouldRestorePanelFocus(panel)
+
         close()
+
+        if (restoreFocus) trigger.focus({ preventScroll: true })
       }, { signal }
     )
   }
@@ -9671,6 +9873,31 @@ class LumenTourBehaviorElement extends LumenElement {
     if (!popover || !steps.length) return
 
     let index = 0
+    let previousFocus: Element | null = null
+
+    if (!popover.hasAttribute('tabindex')) popover.tabIndex = -1
+
+    if (!popover.hasAttribute('role')) popover.setAttribute('role', 'dialog')
+
+    if (!popover.hasAttribute('aria-label') && !popover.hasAttribute('aria-labelledby')) {
+      popover.setAttribute('aria-label', 'Guided tour')
+    }
+
+    const focusStep = (): void => {
+      const target = getFocusable(steps[index] ?? null)[0] ?? popover
+
+      target.focus({ preventScroll: true })
+    }
+
+    const findTarget = (selector: string | undefined): HTMLElement | null => {
+      if (!selector) return null
+
+      try {
+        return this.ownerDocument.querySelector<HTMLElement>(selector)
+      } catch {
+        return null
+      }
+    }
 
     const positionStep = (): void => {
       const step = steps[index]
@@ -9681,9 +9908,7 @@ class LumenTourBehaviorElement extends LumenElement {
         node.hidden = stepIndex !== index
       }
 
-      const target = step.dataset.target ?
-        document.querySelector<HTMLElement>(step.dataset.target) :
-        null
+      const target = findTarget(step.dataset.target)
 
       if (target) {
         const rect = target.getBoundingClientRect()
@@ -9695,15 +9920,29 @@ class LumenTourBehaviorElement extends LumenElement {
     }
 
     const open = (): void => {
+      if (this.hidden) previousFocus = getScopeActiveElement(this)
+
       this.hidden = false
 
       index = 0
 
       positionStep()
+
+      focusStep()
     }
 
     const close = (): void => {
+      if (this.hidden) return
+
       this.hidden = true
+
+      const restore = previousFocus
+
+      previousFocus = null
+
+      if (restore instanceof HTMLElement && restore.isConnected) {
+        restore.focus({ preventScroll: true })
+      }
     }
 
     this.addEventListener(
@@ -9717,6 +9956,8 @@ class LumenTourBehaviorElement extends LumenElement {
             index += 1
 
             positionStep()
+
+            focusStep()
           } else {
             close()
           }
@@ -9725,6 +9966,8 @@ class LumenTourBehaviorElement extends LumenElement {
             index -= 1
 
             positionStep()
+
+            focusStep()
           }
         } else if (
           target.closest('[data-ui-tour-close]') ||
@@ -9735,8 +9978,17 @@ class LumenTourBehaviorElement extends LumenElement {
       }, { signal: this.abortController.signal }
     )
 
+    this.ownerDocument.addEventListener('keydown', event => {
+      if (this.hidden || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
+
+      event.preventDefault()
+
+      close()
+    }, { signal: this.abortController.signal })
+
     this.opener = this.id ?
-      document.querySelector<HTMLElement>(`[data-ui-tour-open="#${this.id}"]`) :
+      Array.from(this.ownerDocument.querySelectorAll<HTMLElement>('[data-ui-tour-open]'))
+        .find(element => element.getAttribute('data-ui-tour-open') === `#${this.id}`) ?? null :
       null
 
     this.opener?.addEventListener('click', open, {
@@ -10314,18 +10566,34 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
       '[data-ui-tree-select-input]'
     )
 
-    for (const item of this.querySelectorAll<HTMLElement>(
-      '[data-ui-panel] [data-value]'
-    )) {
+    const items = [...this.querySelectorAll<HTMLElement>('[data-ui-panel] [data-value]')]
+
+    for (const item of items) {
       item.addEventListener(
-        'click', () => {
+        'click', event => {
+          if (event.defaultPrevented) return
+
+          if (item.matches(':disabled, [aria-disabled="true"]') || item.closest('[hidden], [inert]')) {
+            event.preventDefault()
+
+            return
+          }
+
+          for (const candidate of items) {
+            candidate.setAttribute('aria-selected', String(candidate === item))
+          }
+
           const value = item.dataset.value ?? ''
 
           if (valueLabel) valueLabel.textContent = item.textContent.trim()
 
           if (input) input.value = value
 
+          const restoreFocus = shouldRestorePanelFocus(disclosure.panel)
+
           disclosure.close()
+
+          if (restoreFocus) disclosure.trigger.focus({ preventScroll: true })
 
           this.dispatchEvent(
             new CustomEvent('ui:tree-select-change', {
@@ -11131,16 +11399,41 @@ class LumenLanguageToggleBehaviorElement extends LumenElement {
     }))
   }
 
+  #handleKeyDown = (event: KeyboardEvent): void => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.repeat ||
+      event.target !== this ||
+      this.matches(':disabled, [aria-disabled="true"]')
+    ) return
+
+    if (event.key === ' ') event.preventDefault()
+    else if (event.key !== 'Enter') return
+
+    this.handleClick()
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
     this.#initialize(true)
 
+    this.removeEventListener('click', this.handleClick)
+
     this.addEventListener('click', this.handleClick)
+
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
+    this.addEventListener('keydown', this.#handleKeyDown)
   }
 
   override disconnectedCallback() {
     this.removeEventListener('click', this.handleClick)
+
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
+    super.disconnectedCallback()
   }
 
   override attributeChangedCallback(
@@ -11286,7 +11579,10 @@ class LumenRatingBehaviorElement extends LumenElement {
     this.abortController = new AbortController()
 
     this.addEventListener('click', e => {
-      if (this.getAttribute('data-readonly') === 'true') return
+      const isReadonly = (this.hasAttribute('readonly') && this.getAttribute('readonly') !== 'false') ||
+        this.getAttribute('data-readonly') === 'true'
+
+      if (isReadonly) return
 
       const button = (e.target as HTMLElement).closest<HTMLButtonElement>(
         '.ui-rating__star'
@@ -11311,7 +11607,7 @@ class LumenRatingBehaviorElement extends LumenElement {
       }
 
       this.dispatchEvent(
-        new CustomEvent('change', { detail: { value: newValue } })
+        new CustomEvent('change', { bubbles: true, detail: { value: newValue } })
       )
     }, { signal: this.abortController.signal })
   }
@@ -11505,14 +11801,35 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     this.removeEventListener('click', this.#handleClick)
 
     this.addEventListener('click', this.#handleClick)
+
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
+    this.addEventListener('keydown', this.#handleKeyDown)
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener('click', this.#handleClick)
 
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
     this.#cancelReveal?.()
 
     super.disconnectedCallback()
+  }
+
+  #handleKeyDown = (event: KeyboardEvent): void => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.repeat ||
+      event.target !== this ||
+      this.matches(':disabled, [aria-disabled="true"]')
+    ) return
+
+    if (event.key === ' ') event.preventDefault()
+    else if (event.key !== 'Enter') return
+
+    this.#handleClick()
   }
 
   #handleClick = (): void => {
@@ -11554,7 +11871,11 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
       doc.classList.remove('dark')
     }
 
-    localStorage.setItem('theme', newTheme)
+    try {
+      localStorage.setItem('theme', newTheme)
+    } catch {
+      /* Storage unavailable */
+    }
 
     window.dispatchEvent(new CustomEvent('theme-change', { detail: newTheme }))
 
@@ -12239,6 +12560,7 @@ const behaviorElementClasses: Partial<
   FunnelChart: LumenFunnelChartElement,
   BoxPlot: LumenBoxPlotElement,
   Heatmap: LumenHeatmapBehaviorElement,
+  HoverCard: LumenDisclosureBehaviorElement,
   Histogram: LumenHistogramBehaviorElement,
   WaterfallChart: LumenWaterfallChartBehaviorElement,
   Illustration: LumenIllustrationBehaviorElement,
@@ -12256,6 +12578,7 @@ const behaviorElementClasses: Partial<
   PieChart: LumenPieChartBehaviorElement,
   PhoneInput: LumenPhoneInputBehaviorElement,
   Popover: LumenDisclosureBehaviorElement,
+  Popconfirm: LumenDisclosureBehaviorElement,
   Progress: LumenProgressBehaviorElement,
   PasswordField: LumenPasswordFieldBehaviorElement,
   Rating: LumenRatingBehaviorElement,

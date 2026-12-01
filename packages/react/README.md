@@ -249,6 +249,58 @@ import {
 </DropdownMenu>;
 ```
 
+## Confirmation popovers
+
+`Popconfirm` accepts one trigger element (including a single-child fragment) or a text label.
+Text and noninteractive intrinsic elements are wrapped in a native button.
+Custom trigger components must forward their ref and DOM event/ARIA props to the actual control.
+It opens a named dialog, initially focuses Cancel, and restores trigger focus after dismissal
+when focus was inside the panel. Disabled triggers do not open it. Escape and outside presses
+close without invoking either action callback.
+
+```tsx
+<Popconfirm title="Delete this record?" onConfirm={() => deleteRecord()}>
+  <Button variant="destructive">Delete</Button>
+</Popconfirm>
+```
+
+Use `defaultOpen` for an initial uncontrolled state or `open` and `onOpenChange` for controlled
+state. `onConfirm` and `onCancel` receive a React button mouse event; call `event.preventDefault()`
+to keep the confirmation open (for example, while application-owned validation fails). A callback
+requesting closure does not override a controlled `open` value. Supply translated `title`,
+`confirmLabel`, and `cancelLabel` text. `onCancel` handles the Cancel action; it is no longer
+forwarded as a generic root DOM cancellation handler.
+
+## Transfer lists
+
+`Transfer` moves checked items between labeled source and target lists using native checkboxes
+and buttons. `items` and `targetItems` supply the item catalog; keys must be unique across both
+arrays. If duplicate keys are supplied, the first item wins. Missing target keys are ignored.
+Set an item's `disabled` flag to prevent moving it, or disable the whole transfer with `disabled`.
+
+```tsx
+<Transfer
+  items={[{ key: 'read', label: 'Read' }, { key: 'write', label: 'Write' }]}
+  name="permissions"
+  onValueChange={setSelectedPermissions}
+  value={selectedPermissions}
+/>
+```
+
+Without `value`, membership is local state initialized by `defaultValue`, or by `targetItems`
+keys when `defaultValue` is omitted. Changing those initial keys deliberately resets membership;
+recreating arrays with the same keys preserves moves. Updating item labels or availability
+updates the rendered catalog. With `value`, the application owns the target keys and receives
+requested membership through `onValueChange`; target membership never changes until the
+owner updates `value`. Checked rows are temporary move selections and clear after an accepted move. A controlled
+request that the owner declines keeps the checks and focused action available. Accepted keyboard
+moves focus a moved checkbox unless application code has moved focus elsewhere.
+
+`name` submits one hidden form field per target key. A disabled transfer submits no fields.
+Form reset restores uncontrolled initial membership and clears checks, respecting a canceled
+reset; controlled membership stays application-owned. Supply translated `sourceTitle` and
+`targetTitle` labels; move buttons use the same `Move to …` naming convention as Astro.
+
 ## Language selection
 
 `LanguageToggle` cycles through an ordered locale list and generates an accessible label that
@@ -1489,3 +1541,30 @@ capabilities preserve host ownership of data, revisions, authorization and persi
 entry points are `/components/record-editor`, `/components/data-table-layout` and
 `/collection-movement`. See the [complete workbench recipes](../../docs/workbench-recipes.md) for
 installation, runnable examples and the provider-neutral AI conversation workflow.
+
+
+## Hover card previews
+
+Use `HoverCard` with the existing `PopoverTrigger` and `PopoverPanel` components to enable
+pointer and keyboard previews. Raw children remain supported as static content; they are not
+cloned or automatically bound as triggers.
+
+```tsx
+<HoverCard>
+  <PopoverTrigger>Preview profile</PopoverTrigger>
+  <PopoverPanel>
+    <a href="/profile">View profile</a>
+  </PopoverPanel>
+</HoverCard>
+```
+
+Import these components from `@santi020k/lumen-react`, plus the foundation, hover-card,
+button, and popover component styles. The panel opens on pointer or focus entry and stays open
+while focus moves within the card. Pointer departure waits 150 ms so the pointer can cross the
+panel gap; re-entry cancels that timer. Escape closes it and returns focus to the trigger; outside
+pointer presses and focus departure close it. Disabled triggers do not open previews on hover
+or focus. Root mouse/focus handlers compose with this behavior and can prevent it.
+
+`open` and `onOpenChange` provide controlled state; `defaultOpen` initializes local state.
+Floating placement options match `Popover`. Existing `glass`, class names, aside attributes,
+and static children keep their previous behavior.

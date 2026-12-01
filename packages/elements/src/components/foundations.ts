@@ -331,6 +331,9 @@ export const lumenTypographyElementConfig = {
 } as const satisfies LumenElementConfig
 
 export const lumenVisuallyHiddenElementConfig = {
+  attributeClasses: {
+    focusable: { true: 'ui-visually-hidden--focusable' }
+  },
   baseClassName: 'ui-visually-hidden',
   defaults: { 'data-ui-visually-hidden': '' },
   tagName: 'lumen-visually-hidden'

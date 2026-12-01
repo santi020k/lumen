@@ -663,6 +663,9 @@ describe('lumen product helpers', () => {
     expect(parseThemeCss(css)['ui-font']).toContain('Montserrat')
     expect(parseThemeCss(css)['ui-ease-emphasized']).toBe('cubic-bezier(0.22, 1, 0.36, 1)')
     expect(getContrastRatio('0 0% 0%', '0 0% 100%')).toBe(21)
+    expect(getContrastRatio(' 0 0% 0%', ' 0 0% 100%')).toBe(21)
+    expect(getContrastRatio('420 100% 50%', '0 0% 0%')).toBe(getContrastRatio('60 100% 50%', '0 0% 0%'))
+    expect(getContrastRatio('-30 100% 50%', '0 0% 0%')).toBe(getContrastRatio('330 100% 50%', '0 0% 0%'))
     expect(scoreThemeContrast(palette).wcagAA).toBe(true)
 
     const longBrand = `221 83% ${'0'.repeat(50_000)}%`

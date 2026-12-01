@@ -24,7 +24,8 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     selector: '[data-ui-secret-value]',
     load: () => import('./features/secret-value.js').then(m => ({ init: scope => {
       m.initSecretValues(scope)
-    }  })) },
+    },
+    cleanup: m.cleanupSecretValues })) },
   { name: 'list-box',
     selector: '[data-ui-list-box]',
     load: () => import('./features/list-box.js').then(m => ({ init: scope => {
@@ -35,13 +36,14 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/disclosures.js').then(m => ({ init: scope => {
       m.initDisclosures(scope)
     },
+    cleanup: m.cleanupHoverCardTimers,
     outside: { selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]', isOpen: m.isBoundDisclosure, close: m.closeDisclosure },
     escape: { selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]',
-      isOpen: root => m.isBoundDisclosure(root) && root.querySelector('[data-ui-trigger]')?.getAttribute('aria-expanded') === 'true',
+      isOpen: m.isOpenDisclosure,
       close: root => {
         m.closeDisclosure(root)
 
-        root.querySelector<HTMLElement>('[data-ui-trigger]')?.focus({ preventScroll: true })
+        m.focusDisclosureTrigger(root)
       } } })) },
   { name: 'tabs',
     selector: '[data-ui-tabs]',
@@ -166,12 +168,14 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     selector: '[data-ui-amount-field]',
     load: () => import('./controllers/amount-field.js').then(m => ({ init: scope => {
       m.initAmountFields(scope)
-    }  })) },
+    },
+    cleanup: m.cleanupAmountFields })) },
   { name: 'message-scroller',
     selector: '[data-ui-message-scroller]',
     load: () => import('./controllers/message-scroller.js').then(m => ({ init: scope => {
       m.initMessageFeeds(scope)
-    }  })) },
+    },
+    cleanup: m.cleanupMessageFeeds })) },
   { name: 'code',
     selector: '[data-ui-code], [data-ui-code-copy], [data-ui-copy-button]',
     interactionRoot: '[data-ui-code]',
@@ -258,7 +262,8 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     selector: '[data-ui-tour]',
     load: () => import('./features/tour.js').then(m => ({ init: scope => {
       m.initTours(scope)
-    }  })) },
+    },
+    cleanup: m.cleanupTours })) },
   { name: 'transfer',
     selector: '[data-ui-transfer]',
     load: () => import('./features/transfer.js').then(m => ({ init: scope => {
@@ -338,7 +343,8 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     selector: '[data-ui-attachment-preview]',
     load: () => import('./controllers/attachments.js').then(m => ({ init: scope => {
       m.initAttachmentPreviewControllers(scope)
-    }  })) },
+    },
+    cleanup: m.cleanupAttachmentPreviewControllers })) },
   { name: 'chart-activation',
     selector: '[data-ui-chart-activation]:not([data-ui-chart-adapter="react"]):not([data-ui-chart-adapter="elements"])',
     load: () => import('./controllers/chart-activation.js').then(m => ({ init: scope => {

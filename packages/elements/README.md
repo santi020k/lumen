@@ -1190,3 +1190,40 @@ The host accepts `variant="outline"` (default) or `variant="soft"`. An optional 
 `span data-slot="selection-card-icon" aria-hidden="true"` goes between the input and content.
 Keep label contents non-interactive. The original native input remains the form control;
 registration does not clone it or maintain a second checked state.
+
+## Popconfirm actions
+
+Register `lumen-popconfirm` through `defineLumenElements()`. Provide a native button inside
+`data-ui-trigger`, a `data-ui-panel`, and buttons marked `data-ui-popconfirm-confirm` and
+`data-ui-popconfirm-cancel`. A `.ui-popconfirm__message` supplies the dialog's accessible name;
+an explicit `aria-label` or `aria-labelledby` on the panel takes precedence.
+
+The root emits bubbling, cancelable `ui:popconfirm-confirm` and `ui:popconfirm-cancel`
+events with `null` detail. Handle the operation in the confirm listener. Calling
+`event.preventDefault()` synchronously keeps the panel open; otherwise the action closes it
+and restores focus when focus was inside the panel. Escape and outside dismissal close the
+panel without emitting an action event. Disabled triggers and actions do not activate.
+
+## Hover card interaction
+
+`defineLumenElements()` registers `lumen-hover-card` with pointer and keyboard behavior. Supply
+an interactive `data-ui-trigger` and a panel referenced by its `aria-controls` (or its next
+sibling). The host opens on pointer entry or focus entry and closes when focus leaves. Pointer
+exit waits 150 ms so the pointer can cross the panel gap; entering again cancels that close.
+It keeps the card open while focus is inside. Disabled and `aria-disabled="true"` triggers
+do not open it.
+
+```html
+<lumen-hover-card>
+  <button data-ui-trigger aria-controls="profile-preview" aria-expanded="false">Preview profile</button>
+  <div id="profile-preview" data-ui-panel hidden>
+    <a href="/profile">View profile</a>
+  </div>
+</lumen-hover-card>
+```
+
+Arrow Down, Enter, or Space on the trigger opens the panel and focuses its first focusable
+child. Escape from the panel closes it and returns focus to the trigger; an outside pointer
+press also closes it. Pending close timers and listeners are removed on disconnect and rebound when the element is
+reinserted. The panel may be elsewhere in the same document or shadow root when connected
+through `aria-controls`.

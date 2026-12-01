@@ -3,7 +3,13 @@ import { createLumenAmountFieldController, type LumenAmountFieldController } fro
 import { reportLumenRuntimeError } from '../report-error.js'
 import { queryScope } from '../scope.js'
 
-const enhanced = new WeakMap<HTMLElement, LumenAmountFieldController>()
+const enhanced = new Map<HTMLElement, LumenAmountFieldController>()
+
+export const cleanupAmountFields = (): void => {
+  for (const controller of enhanced.values()) controller.destroy()
+
+  enhanced.clear()
+}
 
 /**
  * Enhances each amount field independently. A field with invalid configuration, such as a `min`
@@ -11,6 +17,14 @@ const enhanced = new WeakMap<HTMLElement, LumenAmountFieldController>()
  * enhancement so later fields still enhance.
  */
 export const initAmountFields = (scope: ParentNode): void => {
+  for (const [root, controller] of enhanced) {
+    if (!root.isConnected) {
+      controller.destroy()
+
+      enhanced.delete(root)
+    }
+  }
+
   for (const root of queryScope(scope, '[data-ui-amount-field]')) {
     try {
       const controller = enhanced.get(root)

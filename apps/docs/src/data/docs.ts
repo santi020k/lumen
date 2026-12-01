@@ -1125,6 +1125,18 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
+    detail: 'null',
+    name: 'ui:popconfirm-confirm',
+    target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
+    when: 'Bubbles when the enabled Confirm action is activated, before the panel closes. Handle the confirmed operation in this listener; Popconfirm does not perform it. Call preventDefault() synchronously to keep the panel open.'
+  },
+  {
+    detail: 'null',
+    name: 'ui:popconfirm-cancel',
+    target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
+    when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
+  },
+  {
     detail: '{ from: string, to: string, values: string[] }',
     name: 'ui:transfer-change',
     target: 'Transfer root ([data-ui-transfer])',
@@ -1282,6 +1294,7 @@ const runtimeEventsByComponent: Partial<
   ImageComparison: runtimeEvents.filter(event => event.name === 'ui:image-comparison-change'),
   Cascader: runtimeEvents.filter(event => event.name === 'ui:cascader-change'),
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
+  Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
   ReorderableList: [{ name: 'ui:reorder', target: 'ReorderableList root ([data-ui-reorderable-list])', detail: '{ id: string, from: number, to: number, order: string[] }', when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.' }],
   LoadMore: [{ name: 'ui:load-more', target: 'LoadMore root ([data-ui-load-more])', detail: '{ retry: boolean }', when: 'The button is pressed, or the sentinel nears the viewport in auto mode. The root is already marked loading; append items, then clear data-loading and set data-has-more="false" or data-error. Call preventDefault to cancel the request.' }],
@@ -2055,7 +2068,15 @@ const apiReferenceByComponent = {
     apiRow('children', 'default slot', '-', 'Adds extra content under the copy.'),
     apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-hero generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
   ],
-  HoverCard: [disclosureTriggerApiRow],
+  HoverCard: [
+    disclosureTriggerApiRow,
+    apiRow(
+      'children (React)', 'PopoverTrigger and PopoverPanel', '—', 'Use the existing popover compound children for hover and keyboard previews. Raw children remain static.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'Controls preview visibility. Hover and focus open the panel; Escape and outside interaction dismiss it.'
+    )
+  ],
   Icon: [
     apiRow(
       'name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'
@@ -3318,6 +3339,15 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'confirmLabel, cancelLabel', 'string', '"Confirm", "Cancel"', 'Sets the action labels.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'React supports controlled or uncontrolled visibility using its native overlay hook.'
+    ),
+    apiRow(
+      'onConfirm, onCancel', 'React mouse event callbacks', '—', 'Handle the action in React. Call preventDefault() synchronously to keep the panel open. Astro and Elements emit cancelable ui:popconfirm-confirm and ui:popconfirm-cancel events instead.'
+    ),
+    apiRow(
+      'disabled', 'boolean (React)', 'false', 'Prevents the confirmation trigger from opening the panel.'
     )
   ],
   Transfer: [
@@ -3327,7 +3357,13 @@ const apiReferenceByComponent = {
     apiRow(
       'sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'
     ),
-    apiRow('name', 'string', '-', 'Sets the submitted values field name.')
+    apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React target key state', 'targetItems keys', 'React supports controlled or uncontrolled target membership. Changing initial target keys resets uncontrolled membership; equivalent arrays preserve moves.'
+    ),
+    apiRow(
+      'disabled, items[].disabled', 'boolean (React)', 'false', 'Disables all movement or individual items. Disabled transfers submit no form values.'
+    )
   ],
   Cascader: [
     apiRow(
@@ -4605,7 +4641,7 @@ export const componentDocs: ComponentDoc[] = (
       'HoverCard',
       'Overlays',
       'Shows extra context on hover and focus.',
-      '<HoverCard><a href="/team/santiago">Santiago</a><div role="tooltip">Maintainer of Lumen UI.</div></HoverCard>'
+      '<HoverCard><PopoverTrigger>About Santiago</PopoverTrigger><PopoverPanel>Maintainer of Lumen UI.</PopoverPanel></HoverCard>'
     ],
     [
       'Icon',
