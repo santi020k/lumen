@@ -34,7 +34,7 @@ export const LumenColors: LumenColorSchemes = {
     line: "#CDCDD5",
     ink: "#1A1A23",
     inkSoft: "#4B4B58",
-    inkMuted: "#656572",
+    inkMuted: "#636370",
     brand: "#4A2CDD",
     brandSolid: "#1A1A23",
     brandSoft: "#EFEDFD",
@@ -96,7 +96,7 @@ export interface LumenChartColorSchemes {
 
 export const LumenChartColors: LumenChartColorSchemes = {
   light: {
-    axis: "#656572",
+    axis: "#636370",
     grid: "#CDCDD5",
     reference: "#4B4B58",
     selection: "#4A2CDD",
