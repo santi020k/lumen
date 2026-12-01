@@ -311,7 +311,7 @@
     border: 0;
     border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: hsl(var(--ink-soft));
+    color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
     padding: var(--ui-density-menu-padding, 0.65rem 0.75rem);
@@ -343,13 +343,13 @@
 
 @layer lumen.components {
   .ui-select__list [role="option"]:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
 }
 
 @layer lumen.components {
-  .ui-select__list [role="option"][aria-selected="true"] {
+  .ui-select__list [role="option"][aria-selected="true"]:not(:disabled, [aria-disabled="true"]) {
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
   }
