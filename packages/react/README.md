@@ -1645,3 +1645,21 @@ or focus. Root mouse/focus handlers compose with this behavior and can prevent i
 `open` and `onOpenChange` provide controlled state; `defaultOpen` initializes local state.
 Floating placement options match `Popover`. Existing `glass`, class names, aside attributes,
 and static children keep their previous behavior.
+
+## Cascading selection
+
+`Cascader` supports controlled `value`/`onValueChange` and uncontrolled `defaultValue` leaf
+selection across nested `options`, with `disabled` propagation on branches, full keyboard column
+navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`ArrowRight`/`ArrowLeft`/`Escape`), form submission
+via a hidden input when `name` is set, and native form `reset` handling. Selecting a leaf closes
+the popover, restores trigger focus, emits a bubbling `ui:cascader-change` event (`{ detail: { value } }`),
+and calls `onValueChange`.
+
+## Guided tours
+
+`Tour` supports controlled `open`/`onOpenChange` and `step`/`onStepChange` alongside uncontrolled
+`defaultOpen`/`defaultStep` (and `hidden={false}` compatibility when `open` and `defaultOpen` are
+omitted). Set `label` for the dialog `aria-label` (default `"Guided tour"`) and `prevLabel` to
+render a Back control on steps after the first. When `id` is provided, matching
+`[data-ui-tour-open="#id"]` triggers open the tour; `Escape`, `[data-ui-tour-close]`,
+`[data-ui-tour-backdrop]`, and advancing past the final step close it and restore opener focus.
