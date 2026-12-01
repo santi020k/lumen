@@ -144,7 +144,21 @@ describe('normalizeLumenSchemaIssues', () => {
 
     const errors = normalizeLumenSchemaIssues(issues)
 
-    expect(errors.fields).toHaveLength(500)
-    expect(errors.fields[0]?.name.split('.')).toHaveLength(32)
+    expect(errors.fields).toHaveLength(0)
+    expect(errors.form).toHaveLength(500)
+  })
+
+  test('keeps paths up to the segment cap and moves longer paths to the form', () => {
+    const atCap = Array.from({ length: 32 }, (_, index) => `s${index}`)
+    const overCap = [...atCap, 'leaf']
+
+    const errors = normalizeLumenSchemaIssues([
+      { message: 'At cap.', path: atCap },
+      { message: 'Over cap.', path: overCap }
+    ])
+
+    expect(errors.fields).toEqual([{ message: 'At cap.', name: atCap.join('.') }])
+    expect(errors.form).toEqual(['Over cap.'])
+    expect(errors.fields.some(error => error.message === 'Over cap.')).toBe(false)
   })
 })

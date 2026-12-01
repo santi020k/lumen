@@ -189,8 +189,21 @@ const toPathKey = (segment: LumenSchemaIssuePathSegment): string | undefined => 
 }
 
 /**
+ * Joins an issue path into a field name, or returns undefined for a form-level issue. A path past the
+ * segment cap can't name a real control, and truncating it would pin the message to an ancestor field.
+ */
+const toFieldName = (path: readonly LumenSchemaIssuePathSegment[] | undefined): string | undefined => {
+  if (!path?.length || path.length > maxSchemaPathSegments) return undefined
+
+  const keys = path.map(toPathKey)
+
+  return keys.includes(undefined) ? undefined : keys.join('.')
+}
+
+/**
  * Maps schema issues to Lumen form errors. A path becomes a dot-joined field name such as
- * `contacts.0.email`; an issue without a path, or with a symbol key, becomes a form-level message.
+ * `contacts.0.email`; an issue without a path, with a symbol key, or with a path longer than 32
+ * segments becomes a form-level message.
  * Pass `getControlId` to link a field name to its visible control.
  */
 export const normalizeLumenSchemaIssues = (
@@ -205,15 +218,14 @@ export const normalizeLumenSchemaIssues = (
 
     if (!message) continue
 
-    const keys = (issue.path ?? []).slice(0, maxSchemaPathSegments).map(toPathKey)
+    const name = toFieldName(issue.path)
 
-    if (keys.length === 0 || keys.includes(undefined)) {
+    if (name === undefined) {
       form.push(message)
 
       continue
     }
 
-    const name = keys.join('.')
     const controlId = getControlId?.(name)
 
     fields.push({ ...(controlId ? { controlId } : {}), message, name })

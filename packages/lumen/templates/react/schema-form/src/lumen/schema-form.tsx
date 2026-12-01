@@ -98,15 +98,25 @@ export const SchemaFormRecipe = <Output,>({
   )
 
   // After the first attempt, edits re-run the schema so fixed fields clear without another submit.
+  // A validator that throws or rejects becomes a form-level message instead of an unhandled rejection.
   const revalidate = async (form: HTMLFormElement): Promise<void> => {
     if (!attemptedRef.current || activeRef.current) return
 
     const run = ++runRef.current
-    const result = await validate(form)
 
-    if (run !== runRef.current || isActive()) return
+    try {
+      const result = await validate(form)
 
-    setErrors(result.issues ? toErrors(form, result.issues) : emptyErrors)
+      if (run !== runRef.current || isActive()) return
+
+      setErrors(result.issues ? toErrors(form, result.issues) : emptyErrors)
+    } catch (error) {
+      if (run !== runRef.current || isActive()) return
+
+      setErrors({ fields: [], form: [failureMessage] })
+
+      onFailure?.(error)
+    }
   }
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>): Promise<void> => {

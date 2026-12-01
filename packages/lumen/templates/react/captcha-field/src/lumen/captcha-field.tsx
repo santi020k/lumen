@@ -35,7 +35,8 @@ export interface CaptchaFieldRecipeProps {
   minBlockSize?: string
   /**
    * Renders the vendor widget into `container` and returns its cleanup. Load the vendor script here;
-   * reject or throw when it cannot load. Lumen never loads a captcha script itself.
+   * reject or throw when it cannot load. Lumen never loads a captcha script itself. It runs once per
+   * attempt: a new function on re-render, such as an inline arrow, does not remount the widget.
    */
   mount: (container: HTMLElement, callbacks: CaptchaCallbacks) => (() => void) | Promise<() => void>
   /** Hidden input name that carries the token. Verify it on the server, never only in the browser. */
@@ -56,6 +57,8 @@ export const CaptchaFieldRecipe = ({
   const slotId = useId()
   const slotRef = useRef<HTMLDivElement>(null)
   const tokenChangeRef = useRef(onTokenChange)
+  // Held in a ref so an inline `mount` function does not tear down and remount the widget each render.
+  const mountRef = useRef(mount)
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<CaptchaFieldStatus>('loading')
   const [token, setToken] = useState('')
@@ -63,6 +66,10 @@ export const CaptchaFieldRecipe = ({
   useEffect(() => {
     tokenChangeRef.current = onTokenChange
   }, [onTokenChange])
+
+  useEffect(() => {
+    mountRef.current = mount
+  }, [mount])
 
   useEffect(() => {
     const container = slotRef.current
@@ -106,7 +113,7 @@ export const CaptchaFieldRecipe = ({
     }
 
     Promise.resolve()
-      .then(() => mount(container, callbacks))
+      .then(() => mountRef.current(container, callbacks))
       .then(dispose => {
         if (active) cleanup = dispose
         else dispose()
@@ -124,7 +131,7 @@ export const CaptchaFieldRecipe = ({
 
       container.replaceChildren()
     }
-  }, [attempt, mount])
+  }, [attempt])
 
   const message = {
     expired: labels.expired,

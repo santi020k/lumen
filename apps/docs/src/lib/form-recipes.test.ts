@@ -183,6 +183,71 @@ describe('SchemaFormRecipe', () => {
     expect(container.textContent).toContain('We couldn\'t save.')
     expect(requiredOf('#schema-fail-email', HTMLInputElement).value).toBe('ada@example.com')
   })
+
+  test('surfaces a rejected revalidation as a form-level error instead of an unhandled rejection', async () => {
+    let calls = 0
+    const onFailure = vi.fn()
+    const unhandled = vi.fn()
+
+    const rejecting: SchemaFormSchema<{ email: string }> = {
+      '~standard': {
+        validate: async () => {
+          calls++
+
+          await Promise.resolve()
+
+          if (calls > 1) throw new Error('validator offline')
+
+          return { issues: [{ message: 'Enter an email.', path: ['email'] }] }
+        }
+      }
+    }
+
+    const props: SchemaFormRecipeProps<{ email: string }> = {
+      ...baseProps,
+      id: 'schema-revalidate',
+      onFailure,
+      schema: rejecting,
+      submit: () => Promise.resolve(undefined),
+      children: () => h(Input, { id: 'schema-revalidate-email', name: 'email', 'aria-label': 'Email' })
+    }
+
+    process.on('unhandledRejection', unhandled)
+
+    try {
+      await render(h(SchemaFormRecipe<{ email: string }>, props))
+
+      const form = requiredOf('form', HTMLFormElement)
+
+      await submit(form)
+
+      expect(container.textContent).toContain('Enter an email.')
+
+      const input = requiredOf('#schema-revalidate-email', HTMLInputElement)
+      const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+
+      act(() => {
+        // The prototype setter bypasses React's value tracker, so the edit reaches onChange.
+        descriptor?.set?.call(input, 'ada')
+
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+
+      await flush()
+
+      await new Promise(resolve => {
+        setTimeout(resolve, 0)
+      })
+
+      expect(calls).toBe(2)
+      expect(onFailure).toHaveBeenCalledWith(expect.objectContaining({ message: 'validator offline' }))
+      expect(required('[data-ui-error-summary]').textContent).toContain('We couldn\'t save.')
+      expect(container.textContent).not.toContain('Enter an email.')
+      expect(unhandled).not.toHaveBeenCalled()
+    } finally {
+      process.off('unhandledRejection', unhandled)
+    }
+  })
 })
 
 describe('FormDialogRecipe', () => {
@@ -328,6 +393,29 @@ describe('CaptchaFieldRecipe', () => {
     expect(mounts).toBe(2)
     expect(cleanup).toHaveBeenCalledTimes(1)
     expect(tokens).toEqual(['token-1', undefined, undefined])
+  })
+
+  test('keeps the widget mounted when the parent re-renders with a new inline mount function', async () => {
+    let mounts = 0
+    const cleanup = vi.fn()
+
+    const props = (): CaptchaFieldRecipeProps => ({
+      id: 'captcha-inline',
+      label: 'Security check',
+      labels: captchaLabels,
+      mount: () => {
+        mounts++
+
+        return cleanup
+      }
+    })
+
+    await render(h(CaptchaFieldRecipe, props()))
+    await render(h(CaptchaFieldRecipe, props()))
+    await flush()
+
+    expect(mounts).toBe(1)
+    expect(cleanup).not.toHaveBeenCalled()
   })
 
   test('shows the failed state when mounting rejects', async () => {
