@@ -16,7 +16,7 @@ lumen-dioxus = "1.0"
 ## Versioning
 
 - The version lives in `packages/dioxus/Cargo.toml`. `node scripts/sync-dioxus-version.mjs`
-  rewrites every documented `lumen-dioxus = "<major>.<minor>"` requirement to match it, and
+  rewrites every documented `lumen-dioxus` requirement to its major and minor version, and
   `pnpm run check:dioxus-version` fails on drift.
 - Follow semantic versioning for the public Rust API. Upgrading Dioxus across a breaking line
   (for example 0.7 to 0.8) is a major crate release.
