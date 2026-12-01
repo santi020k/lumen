@@ -45,7 +45,7 @@
       "DataTable": "c1193c15dafe8c86d3b5679d7d8155e7b22ed01a5d2c00e98498c79ae39e6e05",
       "DatePicker": "f8b632ca1be61a0fb67115fbba0ca232c961aa4ac5cae8e43af5a927aa9b39ab",
       "DateRangePicker": "2df2360d4b8e6bb8d88a87407d637c64e891584511f984d4be414bd8f41164ab",
-      "Dialog": "803552b920e427d7f0e7495a0e62c01df503b5a73d88dd0894820e1035e55347",
+      "Dialog": "d05493c4995cd391b0afdde46423871cac228a91468c2fabd5ef23aec4e84e8a",
       "DialogHeader": "ec152e4cf0fbbcb5f31da4ee24bc662a72fa25c4adb70ad053abab0a3fd40b03",
       "DialogTitle": "50efd54a03d52bc1c10bd3cd380bc47c520977fd4d585847e6fe70affda38360",
       "DialogBody": "e3885cb6c81f7c8dd2a23e160985f09c4f7d8a52f32556caef7382c835c13f6c",
@@ -10968,8 +10968,8 @@
         {
           "attribute": "layout",
           "defaultValue": "\"centered\"",
-          "description": "Uses the standard centered panel or a viewport-filling native dialog shell.",
-          "values": "\"centered\" | \"fullscreen\""
+          "description": "Uses the standard centered panel, a viewport-filling native dialog shell, or a centered panel that becomes a bottom drawer at 40rem and below.",
+          "values": "\"centered\" | \"fullscreen\" | \"responsive\""
         },
         {
           "attribute": "id",
@@ -11002,7 +11002,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dialog.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'dialog'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  layout?: 'centered' | 'fullscreen'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  glass = false,\n  layout = 'centered',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-dialog',\n  layout === 'fullscreen' && 'ui-dialog--fullscreen',\n  glass && 'ui-dialog--glass',\n  glass === 'subtle' && 'ui-glass-subtle',\n  glass === 'strong' && 'ui-glass-strong'\n], classProp, className)\n---\n\n<dialog\n  data-surface={glass ? 'glass' : 'default'}\n  data-layout={layout}\n  data-ui-dialog\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</dialog>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dialog.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'dialog'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  layout?: 'centered' | 'fullscreen' | 'responsive'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  glass = false,\n  layout = 'centered',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-dialog',\n  layout === 'fullscreen' && 'ui-dialog--fullscreen',\n  layout === 'responsive' && 'ui-dialog--responsive',\n  glass && 'ui-dialog--glass',\n  glass === 'subtle' && 'ui-glass-subtle',\n  glass === 'strong' && 'ui-glass-strong'\n], classProp, className)\n---\n\n<dialog\n  data-surface={glass ? 'glass' : 'default'}\n  data-layout={layout}\n  data-ui-dialog\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</dialog>\n",
       "category": "Overlays",
       "collections": [
         "Dialogs and contextual layers"
@@ -11055,11 +11055,11 @@
             {
               "name": "layout",
               "optional": true,
-              "type": "'centered' | 'fullscreen'"
+              "type": "'centered' | 'fullscreen' | 'responsive'"
             }
           ],
           "propsExtends": "HTMLAttributes<'dialog'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dialog.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'dialog'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  layout?: 'centered' | 'fullscreen'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  glass = false,\n  layout = 'centered',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-dialog',\n  layout === 'fullscreen' && 'ui-dialog--fullscreen',\n  glass && 'ui-dialog--glass',\n  glass === 'subtle' && 'ui-glass-subtle',\n  glass === 'strong' && 'ui-glass-strong'\n], classProp, className)\n---\n\n<dialog\n  data-surface={glass ? 'glass' : 'default'}\n  data-layout={layout}\n  data-ui-dialog\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</dialog>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dialog.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'dialog'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  layout?: 'centered' | 'fullscreen' | 'responsive'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  glass = false,\n  layout = 'centered',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-dialog',\n  layout === 'fullscreen' && 'ui-dialog--fullscreen',\n  layout === 'responsive' && 'ui-dialog--responsive',\n  glass && 'ui-dialog--glass',\n  glass === 'subtle' && 'ui-glass-subtle',\n  glass === 'strong' && 'ui-glass-strong'\n], classProp, className)\n---\n\n<dialog\n  data-surface={glass ? 'glass' : 'default'}\n  data-layout={layout}\n  data-ui-dialog\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</dialog>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -11085,7 +11085,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenDialogElementConfig = {\n  attributeClasses: {\n    glass: {\n      strong: 'ui-dialog--glass ui-glass-strong',\n      subtle: 'ui-dialog--glass ui-glass-subtle',\n      true: 'ui-dialog--glass'\n    },\n    layout: { fullscreen: 'ui-dialog--fullscreen' }\n  },\n  baseClassName: 'ui-dialog',\n  defaults: { 'data-ui-dialog': '', layout: 'centered' },\n  tagName: 'lumen-dialog'\n} as const satisfies LumenElementConfig",
+          "source": "lumenDialogElementConfig = {\n  attributeClasses: {\n    glass: {\n      strong: 'ui-dialog--glass ui-glass-strong',\n      subtle: 'ui-dialog--glass ui-glass-subtle',\n      true: 'ui-dialog--glass'\n    },\n    layout: { fullscreen: 'ui-dialog--fullscreen', responsive: 'ui-dialog--responsive' }\n  },\n  baseClassName: 'ui-dialog',\n  defaults: { 'data-ui-dialog': '', layout: 'centered' },\n  tagName: 'lumen-dialog'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dialog"
         },
@@ -11187,11 +11187,11 @@
             {
               "name": "layout",
               "optional": true,
-              "type": "'centered' | 'fullscreen'"
+              "type": "'centered' | 'fullscreen' | 'responsive'"
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> & SurfaceProps & Omit<DialogOptions, 'id'>",
-          "source": "export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &\n  SurfaceProps &\n  Omit<DialogOptions, 'id'> & {\n    layout?: 'centered' | 'fullscreen'\n  }\n\nexport const Dialog = ({\n  children,\n  className,\n  defaultOpen,\n  dismissOnEscape,\n  dismissOnOutsidePress,\n  glass = false,\n  layout = 'centered',\n  onCancel,\n  onClick,\n  onClose,\n  onOpenChange,\n  onPointerDown,\n  open,\n  ...props\n}: DialogProps) => {\n  const dialog = useDialog({ defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })\n\n  return (\n    <dialog\n      {...dialog.dialogProps}\n      {...props}\n      className={composeClassName(\n        'ui-dialog', layout === 'fullscreen' && 'ui-dialog--fullscreen', glassSurfaceClass('ui-dialog', glass), className\n      )}\n      data-layout={layout}\n      data-surface={resolveSurface(glass)}\n      onCancel={composeHandlers(onCancel, dialog.dialogProps.onCancel)}\n      onPointerDown={composeHandlers(onPointerDown, dialog.dialogProps.onPointerDown)}\n      onClick={composeHandlers(onClick, dialog.dialogProps.onClick)}\n      onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}\n    >\n      <DialogCloseContext value={dialog.close}>{children}</DialogCloseContext>\n    </dialog>\n  )\n}",
+          "source": "export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &\n  SurfaceProps &\n  Omit<DialogOptions, 'id'> & {\n    layout?: 'centered' | 'fullscreen' | 'responsive'\n  }\n\nexport const Dialog = ({\n  children,\n  className,\n  defaultOpen,\n  dismissOnEscape,\n  dismissOnOutsidePress,\n  glass = false,\n  layout = 'centered',\n  onCancel,\n  onClick,\n  onClose,\n  onOpenChange,\n  onPointerDown,\n  open,\n  ...props\n}: DialogProps) => {\n  const dialog = useDialog({ defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })\n\n  return (\n    <dialog\n      {...dialog.dialogProps}\n      {...props}\n      className={composeClassName(\n        'ui-dialog',\n        layout === 'fullscreen' && 'ui-dialog--fullscreen',\n        layout === 'responsive' && 'ui-dialog--responsive',\n        glassSurfaceClass('ui-dialog', glass),\n        className\n      )}\n      data-layout={layout}\n      data-surface={resolveSurface(glass)}\n      onCancel={composeHandlers(onCancel, dialog.dialogProps.onCancel)}\n      onPointerDown={composeHandlers(onPointerDown, dialog.dialogProps.onPointerDown)}\n      onClick={composeHandlers(onClick, dialog.dialogProps.onClick)}\n      onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}\n    >\n      <DialogCloseContext value={dialog.close}>{children}</DialogCloseContext>\n    </dialog>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -11265,7 +11265,7 @@
         {
           "name": "layout",
           "optional": true,
-          "type": "'centered' | 'fullscreen'"
+          "type": "'centered' | 'fullscreen' | 'responsive'"
         }
       ],
       "propsExtends": "HTMLAttributes<'dialog'>",

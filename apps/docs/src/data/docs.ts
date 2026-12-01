@@ -1831,7 +1831,7 @@ const apiReferenceByComponent = {
   ],
   Dialog: [
     apiRow(
-      'layout', '"centered" | "fullscreen"', '"centered"', 'Uses the standard centered panel or a viewport-filling native dialog shell.'
+      'layout', '"centered" | "fullscreen" | "responsive"', '"centered"', 'Uses the standard centered panel, a viewport-filling native dialog shell, or a centered panel that becomes a bottom drawer at 40rem and below.'
     ),
     ...dialogTriggerApiRows('dialog')
   ],

@@ -10,7 +10,7 @@ interface Props extends HTMLAttributes<'dialog'> {
   class?: string | null
   className?: string
   glass?: boolean | 'subtle' | 'strong'
-  layout?: 'centered' | 'fullscreen'
+  layout?: 'centered' | 'fullscreen' | 'responsive'
 }
 
 const {
@@ -24,6 +24,7 @@ const {
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-dialog',
   layout === 'fullscreen' && 'ui-dialog--fullscreen',
+  layout === 'responsive' && 'ui-dialog--responsive',
   glass && 'ui-dialog--glass',
   glass === 'subtle' && 'ui-glass-subtle',
   glass === 'strong' && 'ui-glass-strong'

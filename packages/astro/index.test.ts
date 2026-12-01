@@ -405,6 +405,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(css).toContain('.ui-dialog--glass')
     expect(css).toContain('.ui-dialog--fullscreen')
     expect(css).toMatch(
+      /@media \(max-width: 40rem\)\s*\{\s*\.ui-dialog--responsive\s*\{[^}]*inset: auto 0 0/
+    )
+    expect(css).toMatch(
       /\.ui-theme-toggle[^}]*:focus-visible|:where\([^)]*\.ui-theme-toggle[^)]*\):focus-visible/
     )
     expect(css).toContain('.ui-alert--glass')

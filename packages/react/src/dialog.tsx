@@ -14,7 +14,7 @@ import { composeHandlers, glassSurfaceClass, resolveSurface, type SurfaceProps }
 export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &
   SurfaceProps &
   Omit<DialogOptions, 'id'> & {
-    layout?: 'centered' | 'fullscreen'
+    layout?: 'centered' | 'fullscreen' | 'responsive'
   }
 
 const DialogCloseContext = createContext<(() => void) | null>(null)
@@ -88,7 +88,11 @@ export const Dialog = ({
       {...dialog.dialogProps}
       {...props}
       className={composeClassName(
-        'ui-dialog', layout === 'fullscreen' && 'ui-dialog--fullscreen', glassSurfaceClass('ui-dialog', glass), className
+        'ui-dialog',
+        layout === 'fullscreen' && 'ui-dialog--fullscreen',
+        layout === 'responsive' && 'ui-dialog--responsive',
+        glassSurfaceClass('ui-dialog', glass),
+        className
       )}
       data-layout={layout}
       data-surface={resolveSurface(glass)}

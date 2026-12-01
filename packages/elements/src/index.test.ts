@@ -591,6 +591,20 @@ describe('@santi020k/lumen-elements', () => {
     expect(dialog.hasAttribute('surface')).toBe(false)
   })
 
+  test('maps the responsive dialog layout to its drawer class', () => {
+    const dialog = document.createElement('lumen-dialog')
+
+    dialog.setAttribute('layout', 'responsive')
+    document.body.append(dialog)
+
+    expect(dialog.classList.contains('ui-dialog--responsive')).toBe(true)
+    expect(dialog.classList.contains('ui-dialog--fullscreen')).toBe(false)
+
+    dialog.setAttribute('layout', 'centered')
+
+    expect(dialog.classList.contains('ui-dialog--responsive')).toBe(false)
+  })
+
   test('applies code defaults and variant classes', () => {
     const inlineCode = document.createElement('lumen-code')
     const blockCode = document.createElement('lumen-code')
