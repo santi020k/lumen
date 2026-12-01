@@ -1,4 +1,76 @@
 {
+  "Chart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Chart {\n            heading: \"Active users\",\n            description: \"Last 30 days\",\n            value: \"4,210\",\n            caption: \"Source: product analytics\",\n            Sparkline { values: vec![12.0, 18.0, 15.0, 22.0, 27.0] }\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "Sparkline": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Sparkline { area: true, label: \"Sign-ups this week\", tone: ChartTone::Success, values: vec![3.0, 5.0, 4.0, 8.0] }\n    }\n}",
+    "group": "charts"
+  },
+  "BarChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut picked = use_signal(String::new);\n\n    rsx! {\n        BarChart {\n            heading: \"Revenue\",\n            layout: BarChartLayout::Stacked,\n            series: vec![\n                ChartSeries::new(\"online\", \"Online\", [ChartDatum::new(\"Q1\", 42.0), ChartDatum::new(\"Q2\", 58.0)]),\n                ChartSeries::new(\"retail\", \"Retail\", [ChartDatum::new(\"Q1\", 30.0), ChartDatum::new(\"Q2\", 21.0)]),\n            ],\n            on_datum_activate: move |detail: ChartDatumActivation| picked.set(detail.serialize()),\n        }\n        p { \"{picked}\" }\n    }\n}",
+    "group": "charts"
+  },
+  "LineChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut inspected = use_signal(|| None::<ChartX>);\n\n    rsx! {\n        LineChart {\n            heading: \"Weekly revenue\",\n            interactive: true,\n            reference_value: 50.0,\n            on_cursor_change: move |x| inspected.set(x),\n            series: vec![ChartSeries::new(\n                \"revenue\",\n                \"Revenue\",\n                [ChartDatum::new(\"Mon\", 42.0), ChartDatum::new(\"Tue\", 58.0), ChartDatum::new(\"Wed\", 51.0)],\n            )],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "PieChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        PieChart {\n            heading: \"Traffic sources\",\n            center_value: \"79.4k\",\n            center_label: \"Visits\",\n            series: ChartSeries::new(\n                \"traffic\",\n                \"Traffic\",\n                [ChartDatum::new(\"Direct\", 48.0), ChartDatum::new(\"Search\", 31.0), ChartDatum::new(\"Social\", 12.0)],\n            ),\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "ScatterChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ScatterChart {\n            heading: \"Deal size and cycle length\",\n            references: vec![ScatterChartReference {\n                id: \"target\".into(),\n                label: \"Target cycle\".into(),\n                y: Some(30.0),\n                ..ScatterChartReference::default()\n            }],\n            series: vec![ChartSeries::new(\n                \"deals\",\n                \"Deals\",\n                [ChartDatum::new(120, 45.0).with_size(80.0), ChartDatum::new(40, 21.0).with_size(20.0)],\n            )],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "Heatmap": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Heatmap {\n            heading: \"Incidents by shift\",\n            color_scale: HeatmapColorScale::Diverging,\n            data: vec![\n                HeatmapDatum::new(\"Mon\", \"Morning\", 3.0),\n                HeatmapDatum::new(\"Mon\", \"Evening\", -2.0),\n                HeatmapDatum::new(\"Tue\", \"Morning\", None),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "RangeChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        RangeChart {\n            heading: \"Daily temperature\",\n            tone: ChartTone::Warning,\n            data: vec![\n                RangeChartDatum::new(\"Mon\", 9.0, 18.0),\n                RangeChartDatum::new(\"Tue\", 11.0, 21.0),\n                RangeChartDatum::new(\"Wed\", 10.0, 17.0),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "ComboChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ComboChart {\n            heading: \"Revenue and margin\",\n            series: vec![\n                ComboChartSeries::bar(ChartSeries::new(\"revenue\", \"Revenue\", [ChartDatum::new(\"Q1\", 42.0), ChartDatum::new(\"Q2\", 58.0)])),\n                ComboChartSeries::line(ChartSeries::new(\"margin\", \"Margin\", [ChartDatum::new(\"Q1\", 12.0), ChartDatum::new(\"Q2\", 20.0)])),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "CalendarHeatmap": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CalendarHeatmap {\n            heading: \"Deployments\",\n            start_date: \"2024-02-26\",\n            end_date: \"2024-03-10\",\n            data: vec![\n                CalendarHeatmapDatum::new(\"2024-02-26\", 3.0),\n                CalendarHeatmapDatum::new(\"2024-02-29\", 7.0),\n                CalendarHeatmapDatum::new(\"2024-03-04\", None),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "FunnelChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FunnelChart {\n            heading: \"Conversion\",\n            data: vec![\n                FunnelChartDatum::new(\"visits\", \"Visits\", 1200.0),\n                FunnelChartDatum::new(\"leads\", \"Sign-ups\", 300.0),\n                FunnelChartDatum::new(\"paid\", \"Paid\", 45.0).with_tone(ChartTone::Success),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "BoxPlot": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        BoxPlot {\n            heading: \"Latency (ms)\",\n            data: vec![\n                BoxPlotDatum::new(\"api\", \"API\", [40.0, 120.0, 180.0, 260.0, 410.0])\n                    .with_outliers([520.0, 610.0]),\n                BoxPlotDatum::new(\"web\", \"Web\", [90.0, 110.0, 150.0, 210.0, 300.0]),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "BulletChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        BulletChart {\n            heading: \"Quarterly revenue\",\n            value: 72.0,\n            target: 80.0,\n            ranges: vec![\n                BulletChartRange::new(50.0, \"Poor\"),\n                BulletChartRange::new(75.0, \"Fair\"),\n                BulletChartRange::new(100.0, \"Good\").with_tone(ChartTone::Success),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "LollipopChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        LollipopChart {\n            heading: \"Satisfaction by region\",\n            data: vec![\n                ChartComparisonDatum::new(\"north\", \"North\", 64.0),\n                ChartComparisonDatum::new(\"south\", \"South\", -12.0),\n                ChartComparisonDatum::new(\"west\", \"West\", None),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "DumbbellChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DumbbellChart {\n            heading: \"Regional change\",\n            value_label: \"After\",\n            data: vec![\n                ChartComparisonDatum::new(\"north\", \"North\", 64.0).with_reference(40.0),\n                ChartComparisonDatum::new(\"south\", \"South\", 31.0).with_reference(52.0),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "Histogram": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Histogram {\n            heading: \"Response times\",\n            bins: vec![\n                HistogramBin::new(0.0, 100.0, 12.0),\n                HistogramBin::new(100.0, 200.0, 30.0),\n                HistogramBin::new(200.0, 300.0, 9.0),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "WaterfallChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WaterfallChart {\n            heading: \"Cash flow\",\n            data: vec![\n                WaterfallChartDatum::total(\"open\", \"Opening\", 120.0),\n                WaterfallChartDatum::delta(\"sales\", \"Sales\", 45.0),\n                WaterfallChartDatum::delta(\"refunds\", \"Refunds\", -18.0),\n                WaterfallChartDatum::total(\"close\", \"Closing\", 147.0),\n            ],\n        }\n    }\n}",
+    "group": "charts"
+  },
+  "ChartMotion": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut visits = use_signal(|| 1200.0);\n\n    rsx! {\n        ChartMotion {\n            FunnelChart {\n                data: vec![\n                    FunnelChartDatum::new(\"visits\", \"Visits\", visits()),\n                    FunnelChartDatum::new(\"paid\", \"Paid\", 45.0),\n                ],\n            }\n        }\n        Button { onclick: move |_| visits += 100.0, \"Add visits\" }\n    }\n}",
+    "group": "charts"
+  },
   "Button": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut saved = use_signal(|| false);\n\n    rsx! {\n        Button { onclick: move |_| saved.set(true), if saved() { \"Saved\" } else { \"Save\" } }\n        Button { variant: ButtonVariant::Ghost, tone: ButtonTone::Danger, \"Delete\" }\n    }\n}",
     "group": "foundation"

@@ -4,6 +4,492 @@
 #[rustfmt::skip]
 #[allow(unused_mut, unused_variables, clippy::all, clippy::pedantic)]
 mod examples {
+    mod charts_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Chart {
+                    heading: "Active users",
+                    description: "Last 30 days",
+                    value: "4,210",
+                    caption: "Source: product analytics",
+                    Sparkline { values: vec![12.0, 18.0, 15.0, 22.0, 27.0] }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Chart example rendered nothing");
+        }
+    }
+
+    mod charts_sparkline {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Sparkline { area: true, label: "Sign-ups this week", tone: ChartTone::Success, values: vec![3.0, 5.0, 4.0, 8.0] }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Sparkline example rendered nothing");
+        }
+    }
+
+    mod charts_bar_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut picked = use_signal(String::new);
+
+            rsx! {
+                BarChart {
+                    heading: "Revenue",
+                    layout: BarChartLayout::Stacked,
+                    series: vec![
+                        ChartSeries::new("online", "Online", [ChartDatum::new("Q1", 42.0), ChartDatum::new("Q2", 58.0)]),
+                        ChartSeries::new("retail", "Retail", [ChartDatum::new("Q1", 30.0), ChartDatum::new("Q2", 21.0)]),
+                    ],
+                    on_datum_activate: move |detail: ChartDatumActivation| picked.set(detail.serialize()),
+                }
+                p { "{picked}" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the BarChart example rendered nothing");
+        }
+    }
+
+    mod charts_line_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut inspected = use_signal(|| None::<ChartX>);
+
+            rsx! {
+                LineChart {
+                    heading: "Weekly revenue",
+                    interactive: true,
+                    reference_value: 50.0,
+                    on_cursor_change: move |x| inspected.set(x),
+                    series: vec![ChartSeries::new(
+                        "revenue",
+                        "Revenue",
+                        [ChartDatum::new("Mon", 42.0), ChartDatum::new("Tue", 58.0), ChartDatum::new("Wed", 51.0)],
+                    )],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the LineChart example rendered nothing");
+        }
+    }
+
+    mod charts_pie_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                PieChart {
+                    heading: "Traffic sources",
+                    center_value: "79.4k",
+                    center_label: "Visits",
+                    series: ChartSeries::new(
+                        "traffic",
+                        "Traffic",
+                        [ChartDatum::new("Direct", 48.0), ChartDatum::new("Search", 31.0), ChartDatum::new("Social", 12.0)],
+                    ),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PieChart example rendered nothing");
+        }
+    }
+
+    mod charts_scatter_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ScatterChart {
+                    heading: "Deal size and cycle length",
+                    references: vec![ScatterChartReference {
+                        id: "target".into(),
+                        label: "Target cycle".into(),
+                        y: Some(30.0),
+                        ..ScatterChartReference::default()
+                    }],
+                    series: vec![ChartSeries::new(
+                        "deals",
+                        "Deals",
+                        [ChartDatum::new(120, 45.0).with_size(80.0), ChartDatum::new(40, 21.0).with_size(20.0)],
+                    )],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ScatterChart example rendered nothing");
+        }
+    }
+
+    mod charts_heatmap {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Heatmap {
+                    heading: "Incidents by shift",
+                    color_scale: HeatmapColorScale::Diverging,
+                    data: vec![
+                        HeatmapDatum::new("Mon", "Morning", 3.0),
+                        HeatmapDatum::new("Mon", "Evening", -2.0),
+                        HeatmapDatum::new("Tue", "Morning", None),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Heatmap example rendered nothing");
+        }
+    }
+
+    mod charts_range_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                RangeChart {
+                    heading: "Daily temperature",
+                    tone: ChartTone::Warning,
+                    data: vec![
+                        RangeChartDatum::new("Mon", 9.0, 18.0),
+                        RangeChartDatum::new("Tue", 11.0, 21.0),
+                        RangeChartDatum::new("Wed", 10.0, 17.0),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the RangeChart example rendered nothing");
+        }
+    }
+
+    mod charts_combo_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ComboChart {
+                    heading: "Revenue and margin",
+                    series: vec![
+                        ComboChartSeries::bar(ChartSeries::new("revenue", "Revenue", [ChartDatum::new("Q1", 42.0), ChartDatum::new("Q2", 58.0)])),
+                        ComboChartSeries::line(ChartSeries::new("margin", "Margin", [ChartDatum::new("Q1", 12.0), ChartDatum::new("Q2", 20.0)])),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ComboChart example rendered nothing");
+        }
+    }
+
+    mod charts_calendar_heatmap {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                CalendarHeatmap {
+                    heading: "Deployments",
+                    start_date: "2024-02-26",
+                    end_date: "2024-03-10",
+                    data: vec![
+                        CalendarHeatmapDatum::new("2024-02-26", 3.0),
+                        CalendarHeatmapDatum::new("2024-02-29", 7.0),
+                        CalendarHeatmapDatum::new("2024-03-04", None),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CalendarHeatmap example rendered nothing");
+        }
+    }
+
+    mod charts_funnel_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FunnelChart {
+                    heading: "Conversion",
+                    data: vec![
+                        FunnelChartDatum::new("visits", "Visits", 1200.0),
+                        FunnelChartDatum::new("leads", "Sign-ups", 300.0),
+                        FunnelChartDatum::new("paid", "Paid", 45.0).with_tone(ChartTone::Success),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FunnelChart example rendered nothing");
+        }
+    }
+
+    mod charts_box_plot {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                BoxPlot {
+                    heading: "Latency (ms)",
+                    data: vec![
+                        BoxPlotDatum::new("api", "API", [40.0, 120.0, 180.0, 260.0, 410.0])
+                            .with_outliers([520.0, 610.0]),
+                        BoxPlotDatum::new("web", "Web", [90.0, 110.0, 150.0, 210.0, 300.0]),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the BoxPlot example rendered nothing");
+        }
+    }
+
+    mod charts_bullet_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                BulletChart {
+                    heading: "Quarterly revenue",
+                    value: 72.0,
+                    target: 80.0,
+                    ranges: vec![
+                        BulletChartRange::new(50.0, "Poor"),
+                        BulletChartRange::new(75.0, "Fair"),
+                        BulletChartRange::new(100.0, "Good").with_tone(ChartTone::Success),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the BulletChart example rendered nothing");
+        }
+    }
+
+    mod charts_lollipop_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                LollipopChart {
+                    heading: "Satisfaction by region",
+                    data: vec![
+                        ChartComparisonDatum::new("north", "North", 64.0),
+                        ChartComparisonDatum::new("south", "South", -12.0),
+                        ChartComparisonDatum::new("west", "West", None),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the LollipopChart example rendered nothing");
+        }
+    }
+
+    mod charts_dumbbell_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DumbbellChart {
+                    heading: "Regional change",
+                    value_label: "After",
+                    data: vec![
+                        ChartComparisonDatum::new("north", "North", 64.0).with_reference(40.0),
+                        ChartComparisonDatum::new("south", "South", 31.0).with_reference(52.0),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DumbbellChart example rendered nothing");
+        }
+    }
+
+    mod charts_histogram {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Histogram {
+                    heading: "Response times",
+                    bins: vec![
+                        HistogramBin::new(0.0, 100.0, 12.0),
+                        HistogramBin::new(100.0, 200.0, 30.0),
+                        HistogramBin::new(200.0, 300.0, 9.0),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Histogram example rendered nothing");
+        }
+    }
+
+    mod charts_waterfall_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                WaterfallChart {
+                    heading: "Cash flow",
+                    data: vec![
+                        WaterfallChartDatum::total("open", "Opening", 120.0),
+                        WaterfallChartDatum::delta("sales", "Sales", 45.0),
+                        WaterfallChartDatum::delta("refunds", "Refunds", -18.0),
+                        WaterfallChartDatum::total("close", "Closing", 147.0),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the WaterfallChart example rendered nothing");
+        }
+    }
+
+    mod charts_chart_motion {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut visits = use_signal(|| 1200.0);
+
+            rsx! {
+                ChartMotion {
+                    FunnelChart {
+                        data: vec![
+                            FunnelChartDatum::new("visits", "Visits", visits()),
+                            FunnelChartDatum::new("paid", "Paid", 45.0),
+                        ],
+                    }
+                }
+                Button { onclick: move |_| visits += 100.0, "Add visits" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ChartMotion example rendered nothing");
+        }
+    }
+
     mod foundation_button {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

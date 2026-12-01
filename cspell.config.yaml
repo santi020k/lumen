@@ -11,6 +11,8 @@ words:
   - clippy
   - Dioxus
   - gloo
+  - figcaption
+  - srgb
   - MSRV
   - msrv
   - RUSTDOCFLAGS
