@@ -707,7 +707,7 @@ test('Dioxus publication verifies the approved release commit before crates.io c
     'cargo package --locked',
     'name: Authenticate with crates.io Trusted Publishing',
     'rust-lang/crates-io-auth-action@',
-    'cargo publish --locked',
+    'cargo publish --locked --no-verify',
     'name: Smoke-test the published crate',
     `cargo add "lumen-dioxus@=\${LUMEN_DIOXUS_VERSION}"`
   ])
@@ -719,6 +719,14 @@ test('Dioxus publication verifies the approved release commit before crates.io c
   assert.ok(verifyJob.includes('cargo test --locked'), 'the verify job must run the crate tests')
   assert.ok(!verifyJob.includes('id-token'), 'build scripts and tests must run without an OIDC token')
   assert.ok(dioxusWorkflow.includes('crates.io answered HTTP'), 'unexpected registry answers must fail the publication')
+
+  const publishJob = dioxusWorkflow.slice(dioxusWorkflow.indexOf('  publish:'), dioxusWorkflow.indexOf('  smoke:'))
+  const smokeJob = dioxusWorkflow.slice(dioxusWorkflow.indexOf('  smoke:'))
+
+  assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
+  assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
+  assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
+  assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
 
   assert.ok(!dioxusWorkflow.includes('secrets.'), 'Dioxus publication must not use long-lived registry secrets')
 

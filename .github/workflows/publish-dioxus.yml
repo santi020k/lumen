@@ -136,9 +136,26 @@ jobs:
         working-directory: packages/dioxus
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        # The verify job already packaged and built this commit; skipping the verify build keeps
+        # dependency build scripts and proc macros out of the job that holds the registry token.
         run: |
-          cargo publish --locked
+          cargo publish --locked --no-verify
           echo "Published lumen-dioxus ${LUMEN_DIOXUS_VERSION} to crates.io." >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Smoke-test the published crate
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      LUMEN_DIOXUS_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
 
       - name: Smoke-test the published crate
         run: |
