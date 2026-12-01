@@ -189,7 +189,7 @@ catalog does not require user authentication.
 | `lumen_diagnose` | Verify snapshot integrity and report web framework plus native platform coverage when testing a connection. |
 | `lumen_get_tokens` | Return canonical spacing dimensions and role aliases, semantic colors, glass tokens, and the theme attribute. |
 | `lumen_check_compatibility` | Compare resolved installed Lumen versions with the catalog; report mismatches without upgrading. |
-| `lumen_get_migration` | Read the bundled release's migration contract by default (v5 here), or explicitly select `targetVersion: "4.0.0"` or `"5.0.0"`. Separate compatibility reviews from optional adoption without changing files. |
+| `lumen_get_migration` | Read the latest migration contract by default (v6 here), or explicitly select `targetVersion: "5.0.0"` or `"6.0.0"`. Separate compatibility reviews from optional adoption without changing files. The v4 contract is retired; use `npx @santi020k/lumen@5 migrate v4` for older projects. |
 | `lumen_get_rules` | Return the Lumen agent rules from `llms.txt`. |
 
 Every tool returns both readable text and validated `structuredContent`.
@@ -386,7 +386,7 @@ the built React package. A generated example that is syntactically valid but
 uses an unsupported React prop therefore fails before release.
 
 Actual Codex and Claude fixture runs are an opt-in authenticated benchmark, separate from deterministic
-CI. See [v4 AI verification](https://github.com/santi020k/lumen/blob/main/docs/lumen-4-ai.md) for commands, evidence, and limitations.
+CI. See [agent benchmarks](https://github.com/santi020k/lumen/blob/main/docs/agent-benchmarks.md) for commands, evidence, and limitations.
 
 ## License
 

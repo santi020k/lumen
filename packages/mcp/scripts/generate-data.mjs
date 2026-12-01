@@ -1497,8 +1497,8 @@ const main = async () => {
       }
     }))
 
-  const migration = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-4-contract.json'), 'utf8'))
   const migrationV5 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-5-contract.json'), 'utf8'))
+  const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
   const tokens = {
@@ -1544,8 +1544,8 @@ const main = async () => {
   const catalogHash = createCatalogHash({
     components,
     docs,
-    migration,
     migrationV5,
+    migrationV6,
     nativeComponents,
     nativeSources,
     recipes,
@@ -1612,8 +1612,8 @@ const main = async () => {
       schemaVersion: 8,
       serverVersion: packageJson.version
     },
-    migration,
     migrationV5,
+    migrationV6,
     nativeComponents,
     nativeSources,
     recipes,

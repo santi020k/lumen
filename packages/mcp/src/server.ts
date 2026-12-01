@@ -4,7 +4,7 @@ import * as z from 'zod'
 import { checkCompatibility } from './compatibility.js'
 import { compatibilityOutputSchema, componentOutputSchema, nativeComponentOutputSchema, recipeOutputSchema } from './contracts.js'
 import { loadLumenData, type LumenNativePlatform, lumenNativePlatforms } from './data.js'
-import { getMigration } from './migration.js'
+import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import {
   diagnose,
@@ -369,10 +369,10 @@ export const createLumenServer = (): McpServer => {
   server.registerTool(
     'lumen_get_migration', {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen migration guidance' },
-      description: 'Read the explicit v4 or v5 target contract, affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
+      description: 'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
       inputSchema: z.strictObject({
         packageName: z.string().trim().min(1).max(160).optional(),
-        targetVersion: z.enum(['4.0.0', '5.0.0']).optional()
+        targetVersion: z.enum(lumenMigrationTargets).optional()
       }),
       outputSchema: z.strictObject({
         changes: z.array(z.strictObject({

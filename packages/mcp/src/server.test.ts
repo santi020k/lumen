@@ -217,6 +217,10 @@ describe('Lumen MCP protocol server', () => {
     {
       arguments: { limit: 101, query: 'button' },
       name: 'lumen_search'
+    },
+    {
+      arguments: { targetVersion: '4.0.0' },
+      name: 'lumen_get_migration'
     }
   ])('rejects invalid arguments for $name', async ({ arguments: args, name }) => {
     await withClient(async client => {
