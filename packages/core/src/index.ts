@@ -416,6 +416,19 @@ export {
   scrollLumenTabIntoView
 } from './tabs.js'
 export {
+  getLumenTerminalCopyValue,
+  getLumenTerminalLineClassName,
+  lumenTerminalDefaultPrompt,
+  type LumenTerminalLine,
+  type LumenTerminalLineKind,
+  lumenTerminalLineKinds,
+  type LumenTerminalLineTone,
+  lumenTerminalLineTones,
+  parseLumenTerminalLines,
+  resolveLumenTerminalLineKind,
+  resolveLumenTerminalLineTone
+} from './terminal.js'
+export {
   countLumenTextRollGlyphs,
   lumenTextRollDefaultStagger,
   type LumenTextRollGlyph,

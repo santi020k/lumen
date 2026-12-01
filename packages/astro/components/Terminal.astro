@@ -1,0 +1,93 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/terminal.css'
+
+import {
+  getLumenTerminalCopyValue,
+  getLumenTerminalLineClassName,
+  lumenTerminalDefaultPrompt,
+  type LumenTerminalLine,
+  resolveLumenAstroProps,
+  resolveLumenTerminalLineKind
+} from '@santi020k/lumen-core'
+
+import CopyButton from './CopyButton.astro'
+
+interface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {
+  class?: string | null
+  className?: string
+  /** Adds a copy action for the command lines, without prompts. */
+  copy?: boolean
+  copiedLabel?: string
+  copyLabel?: string
+  /** Text copied in children mode, or to override the joined command lines. */
+  copyValue?: string
+  errorLabel?: string
+  /** Accessible name for the scrollable terminal body. Defaults to `title`, then "Terminal". */
+  label?: string
+  /** Lines to render. Omit to pass custom content through the default slot. */
+  lines?: readonly LumenTerminalLine[]
+  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */
+  prompt?: string
+  /** Window title, rendered as the figure caption. */
+  title?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  copy = false,
+  copiedLabel = 'Commands copied to clipboard',
+  copyLabel = 'Copy commands',
+  copyValue,
+  errorLabel = 'Could not copy commands. Select and copy them manually.',
+  label,
+  lines,
+  prompt = lumenTerminalDefaultPrompt,
+  title,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)
+const renderedLines = lines ?? []
+const hasLines = renderedLines.length > 0
+const resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')
+const showCopy = copy && resolvedCopyValue !== ''
+const bodyLabel = label ?? title ?? 'Terminal'
+---
+
+<figure class:list={classList} data-slot="terminal" {...passthrough}>
+  {title && <figcaption class="ui-terminal__title" data-slot="terminal-title">{title}</figcaption>}
+  <div class="ui-terminal__chrome" data-slot="terminal-chrome">
+    <span class="ui-terminal__dots" aria-hidden="true">
+      <span class="ui-terminal__dot"></span>
+      <span class="ui-terminal__dot"></span>
+      <span class="ui-terminal__dot"></span>
+    </span>
+    <span class="ui-terminal__actions" data-slot="terminal-actions">
+      {showCopy && (
+        <CopyButton
+          class="ui-terminal__copy"
+          copiedLabel={copiedLabel}
+          errorLabel={errorLabel}
+          label={copyLabel}
+          size="sm"
+          value={resolvedCopyValue}
+          variant="ghost"
+        >Copy</CopyButton>
+      )}
+    </span>
+  </div>
+  <pre aria-label={bodyLabel} class="ui-terminal__body" data-slot="terminal-body" role="region" tabindex="0">{hasLines ?
+renderedLines.map(line => (
+<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (
+<span
+aria-hidden="true"
+class="ui-terminal__prompt"
+>{prompt}</span>
+)}{line.text}</span>
+)) :
+<slot />}</pre>
+</figure>

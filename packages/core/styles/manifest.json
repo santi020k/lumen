@@ -838,6 +838,18 @@
     ],
     "dependencies": []
   },
+  "InstallCommand": {
+    "stylesheet": "styles/components/install-command.css",
+    "parts": [
+      "button",
+      "textarea",
+      "copy-button",
+      "install-command"
+    ],
+    "dependencies": [
+      "CopyButton"
+    ]
+  },
   "Item": {
     "stylesheet": "styles/components/item.css",
     "parts": [
@@ -1561,6 +1573,18 @@
       "tag-group"
     ],
     "dependencies": []
+  },
+  "Terminal": {
+    "stylesheet": "styles/components/terminal.css",
+    "parts": [
+      "button",
+      "textarea",
+      "copy-button",
+      "terminal"
+    ],
+    "dependencies": [
+      "CopyButton"
+    ]
   },
   "Testimonial": {
     "stylesheet": "styles/components/testimonial.css",

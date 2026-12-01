@@ -167,6 +167,7 @@ import {
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
+import { LumenInstallCommandElement as GranularLumenInstallCommandElement, lumenInstallCommandElementConfig } from './components/install-command.js'
 import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
@@ -182,6 +183,7 @@ import {
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
 import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
+import { LumenTerminalElement as GranularLumenTerminalElement, lumenTerminalElementConfig } from './components/terminal.js'
 import {
   LumenTestimonialElement as GranularLumenTestimonialElement,
   lumenTestimonialElementConfig,
@@ -1035,6 +1037,8 @@ const elementConfigs = {
   Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' },
   Spinner: lumenSpinnerElementConfig,
   StatusDot: lumenStatusDotElementConfig,
+  Terminal: lumenTerminalElementConfig,
+  InstallCommand: lumenInstallCommandElementConfig,
   Switch: {
     baseClassName: 'ui-switch',
     defaults: { role: 'switch', type: 'checkbox' },
@@ -12257,6 +12261,8 @@ const granularElementClasses: Partial<
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
   StatusDot: GranularLumenStatusDotElement,
+  Terminal: GranularLumenTerminalElement,
+  InstallCommand: GranularLumenInstallCommandElement,
   Stack: GranularLumenStackElement,
   Typography: GranularLumenTypographyElement,
   VisuallyHidden: GranularLumenVisuallyHiddenElement,
@@ -12333,7 +12339,9 @@ export const enhanceLumenElements = (scope: ParentNode = document): void => {
 
 // Components whose rendered markup contains other Lumen custom elements.
 const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComponentName[]>> = {
+  InstallCommand: ['CopyButton'],
   ShareLinks: ['CopyButton'],
+  Terminal: ['CopyButton'],
   TestimonialGroup: ['Testimonial']
 }
 
@@ -12612,6 +12620,8 @@ export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
+export { GranularLumenInstallCommandElement as LumenInstallCommandElement }
+export { GranularLumenTerminalElement as LumenTerminalElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'
