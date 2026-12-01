@@ -339,17 +339,17 @@ public extension LumenNamedTheme {
 
     static let santi020k = LumenNamedTheme(
         light: LumenColorPalette(
-            canvas: Color(red: 0.972549, green: 0.968627, blue: 0.992157),
-            surface: Color(red: 0.937255, green: 0.925490, blue: 0.976471),
-            surfaceMuted: Color(red: 0.913725, green: 0.901961, blue: 0.956863),
-            surfaceStrong: Color(red: 0.894118, green: 0.878431, blue: 0.941176),
-            line: Color(red: 0.823529, green: 0.800000, blue: 0.898039),
-            ink: Color(red: 0.192157, green: 0.184314, blue: 0.215686),
-            inkSoft: Color(red: 0.254902, green: 0.219608, blue: 0.317647),
-            inkMuted: Color(red: 0.254902, green: 0.219608, blue: 0.317647),
+            canvas: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            surface: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
+            surfaceMuted: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
+            surfaceStrong: Color(red: 0.929412, green: 0.929412, blue: 0.929412),
+            line: Color(red: 0.890196, green: 0.890196, blue: 0.890196),
+            ink: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
+            inkSoft: Color(red: 0.149020, green: 0.149020, blue: 0.149020),
+            inkMuted: Color(red: 0.149020, green: 0.149020, blue: 0.149020),
             brand: Color(red: 0.388235, green: 0.098039, blue: 0.745098),
             brandSolid: Color(red: 0.349020, green: 0.074510, blue: 0.682353),
-            brandSoft: Color(red: 0.937255, green: 0.905882, blue: 0.976471),
+            brandSoft: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
             onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
             accent: Color(red: 0.439216, green: 0.188235, blue: 0.690196),
             success: Color(red: 0.160784, green: 0.658824, blue: 0.278431),
@@ -358,27 +358,27 @@ public extension LumenNamedTheme {
             onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
         ),
         dark: LumenColorPalette(
-            canvas: Color(red: 0.066667, green: 0.047059, blue: 0.113725),
-            surface: Color(red: 0.109804, green: 0.082353, blue: 0.156863),
-            surfaceMuted: Color(red: 0.137255, green: 0.113725, blue: 0.188235),
-            surfaceStrong: Color(red: 0.196078, green: 0.168627, blue: 0.250980),
-            line: Color(red: 0.286275, green: 0.254902, blue: 0.345098),
-            ink: Color(red: 0.874510, green: 0.866667, blue: 0.890196),
-            inkSoft: Color(red: 0.713725, green: 0.698039, blue: 0.741176),
-            inkMuted: Color(red: 0.552941, green: 0.533333, blue: 0.588235),
+            canvas: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
+            surface: Color(red: 0.078431, green: 0.078431, blue: 0.078431),
+            surfaceMuted: Color(red: 0.101961, green: 0.101961, blue: 0.101961),
+            surfaceStrong: Color(red: 0.141176, green: 0.141176, blue: 0.141176),
+            line: Color(red: 0.200000, green: 0.200000, blue: 0.200000),
+            ink: Color(red: 0.850980, green: 0.850980, blue: 0.850980),
+            inkSoft: Color(red: 0.670588, green: 0.670588, blue: 0.670588),
+            inkMuted: Color(red: 0.670588, green: 0.670588, blue: 0.670588),
             brand: Color(red: 0.705882, green: 0.552941, blue: 0.968627),
             brandSolid: Color(red: 0.352941, green: 0.058824, blue: 0.858824),
-            brandSoft: Color(red: 0.156863, green: 0.098039, blue: 0.262745),
+            brandSoft: Color(red: 0.109804, green: 0.109804, blue: 0.109804),
             onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
             accent: Color(red: 0.705882, green: 0.552941, blue: 0.968627),
             success: Color(red: 0.494118, green: 0.682353, blue: 0.643137),
             warning: Color(red: 0.909804, green: 0.701961, blue: 0.290196),
             danger: Color(red: 0.917647, green: 0.411765, blue: 0.384314),
-            onDanger: Color(red: 0.066667, green: 0.047059, blue: 0.113725)
+            onDanger: Color(red: 0.039216, green: 0.039216, blue: 0.039216)
         ),
         radii: nil, serifHeadings: false, inkActions: true,
         lightChartBrand: Color(red: 0.388235, green: 0.098039, blue: 0.745098), darkChartBrand: Color(red: 0.580392, green: 0.364706, blue: 0.956863),
-        lightOnSuccess: Color(red: 0.000000, green: 0.000000, blue: 0.000000), darkOnSuccess: Color(red: 0.066667, green: 0.047059, blue: 0.113725),
-        lightStatusText: Color(red: 0.192157, green: 0.184314, blue: 0.215686), darkStatusText: nil
+        lightOnSuccess: Color(red: 0.000000, green: 0.000000, blue: 0.000000), darkOnSuccess: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
+        lightStatusText: Color(red: 0.090196, green: 0.090196, blue: 0.090196), darkStatusText: nil
     )
 }

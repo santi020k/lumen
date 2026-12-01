@@ -45,7 +45,9 @@ Default Lumen uses a warm paper canvas with near-white cards in light mode and c
 with warm white text in dark mode. Deep cyan fills identify primary actions; links and selection
 use a brighter cyan on dark surfaces. Use the green accent sparingly and let a fine border carry
 most of the separation between surfaces. The same semantic colors reach every adapter. The docs app may
-use the `santi020k-*` themes for a more personal violet expression.
+use the `santi020k-*` themes for neutral surfaces with violet accents, sourced from Theme 4.
+The docs shell uses Theme 4’s self-hosted Inter typography; component examples retain their
+selected Lumen theme’s typography.
 
 ## Logo
 

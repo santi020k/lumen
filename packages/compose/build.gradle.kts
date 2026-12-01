@@ -111,7 +111,7 @@ android {
 
 dependencies {
     constraints {
-        implementation("androidx.lifecycle:lifecycle-runtime:2.11.0") {
+        implementation("androidx.lifecycle:lifecycle-runtime:2.11.1") {
             because("Android Gradle Plugin 9.5 requires compatible Lifecycle lint checks")
         }
     }

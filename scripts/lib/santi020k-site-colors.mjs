@@ -38,7 +38,7 @@ export const readSanti020kSiteColors = async () => {
 export const mapSanti020kSiteColors = (colors, scheme) => ({
   ...colors,
   brand: scheme === 'dark' ? colors.accent : colors.brand,
-  'ink-muted': scheme === 'light' ? colors['ink-soft'] : colors['ink-muted'],
+  'ink-muted': colors['ink-soft'],
   'ui-website-brand': colors.brand
 })
 

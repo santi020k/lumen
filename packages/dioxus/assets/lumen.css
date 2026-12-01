@@ -1153,19 +1153,19 @@
 
 @layer lumen.tokens {
 /* BEGIN:generated-santi020k-site-colors */
-/* Generated from @santi020k/theme/site.css v3.0.0. */
+/* Generated from @santi020k/theme/site.css v4.0.0. */
 :root[data-theme="santi020k-light"] {
-  --canvas: 257 64% 98%;
-  --surface: 255 50% 95%;
-  --surface-muted: 253 41% 93%;
-  --surface-strong: 254 36% 91%;
-  --line: 254 33% 85%;
-  --ink: 255 8% 20%;
-  --ink-soft: 260 18% 27%;
-  --ink-muted: 260 18% 27%;
+  --canvas: 0 0% 100%;
+  --surface: 0 0% 96%;
+  --surface-muted: 0 0% 95%;
+  --surface-strong: 0 0% 93%;
+  --line: 0 0% 89%;
+  --ink: 0 0% 9%;
+  --ink-soft: 0 0% 15%;
+  --ink-muted: 0 0% 15%;
   --brand: 267 77% 42%;
   --brand-solid: 267 80% 38%;
-  --brand-soft: 267 60% 94%;
+  --brand-soft: 0 0% 95%;
   --accent: 270 57% 44%;
   --success: 134 61% 41%;
   --warning: 36 85% 41%;
@@ -1174,17 +1174,17 @@
 }
 
 :root[data-theme="santi020k-dark"] {
-  --canvas: 258 41% 8%;
-  --surface: 262 31% 12%;
-  --surface-muted: 259 25% 15%;
-  --surface-strong: 260 20% 21%;
-  --line: 261 15% 30%;
-  --ink: 260 10% 88%;
-  --ink-soft: 262 8% 72%;
-  --ink-muted: 261 6% 56%;
+  --canvas: 0 0% 4%;
+  --surface: 0 0% 8%;
+  --surface-muted: 0 0% 10%;
+  --surface-strong: 0 0% 14%;
+  --line: 0 0% 20%;
+  --ink: 0 0% 85%;
+  --ink-soft: 0 0% 67%;
+  --ink-muted: 0 0% 67%;
   --brand: 262 87% 76%;
   --brand-solid: 262 87% 46%;
-  --brand-soft: 262 45% 18%;
+  --brand-soft: 0 0% 11%;
   --accent: 262 87% 76%;
   --success: 167 23% 59%;
   --warning: 40 77% 60%;

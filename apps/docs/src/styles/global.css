@@ -11,8 +11,8 @@
 @source "../../../../packages/elements/src";
 
 :root {
-  --app-font-sans: var(--santi020k-font-sans, "Montserrat", "Avenir Next", "Segoe UI", sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Montserrat", "Avenir Next", sans-serif);
+  --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
   --app-font-brand: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --lumen-logo-mark: 222 47% 11%;
   --lumen-logo-on-mark: 210 40% 98%;
@@ -34,16 +34,16 @@
 :root:not([data-theme]),
 :root[data-theme="light"],
 :root[data-theme="lumen-light"] {
-  --app-font-sans: var(--santi020k-font-sans, "Montserrat", "Avenir Next", "Segoe UI", sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Montserrat", "Avenir Next", sans-serif);
+  --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
   --theme-bg: var(--canvas);
   --glow: 38 92% 50%;
 }
 
 :root[data-theme="dark"],
 :root[data-theme="lumen-dark"] {
-  --app-font-sans: var(--santi020k-font-sans, "Montserrat", "Avenir Next", "Segoe UI", sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Montserrat", "Avenir Next", sans-serif);
+  --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
   --theme-bg: var(--canvas);
   --glow: var(--brand);
 }

@@ -341,17 +341,17 @@ object LumenNamedThemes {
 
     val Santi020k = LumenNamedTheme(
         light = LumenColorPalette(
-            canvas = Color(0xFFF8F7FD),
-            surface = Color(0xFFEFECF9),
-            surfaceMuted = Color(0xFFE9E6F4),
-            surfaceStrong = Color(0xFFE4E0F0),
-            line = Color(0xFFD2CCE5),
-            ink = Color(0xFF312F37),
-            inkSoft = Color(0xFF413851),
-            inkMuted = Color(0xFF413851),
+            canvas = Color(0xFFFFFFFF),
+            surface = Color(0xFFF5F5F5),
+            surfaceMuted = Color(0xFFF2F2F2),
+            surfaceStrong = Color(0xFFEDEDED),
+            line = Color(0xFFE3E3E3),
+            ink = Color(0xFF171717),
+            inkSoft = Color(0xFF262626),
+            inkMuted = Color(0xFF262626),
             brand = Color(0xFF6319BE),
             brandSolid = Color(0xFF5913AE),
-            brandSoft = Color(0xFFEFE7F9),
+            brandSoft = Color(0xFFF2F2F2),
             onBrand = Color(0xFFFFFFFF),
             accent = Color(0xFF7030B0),
             success = Color(0xFF29A847),
@@ -360,27 +360,27 @@ object LumenNamedThemes {
             onDanger = Color(0xFFFFFFFF)
         ),
         dark = LumenColorPalette(
-            canvas = Color(0xFF110C1D),
-            surface = Color(0xFF1C1528),
-            surfaceMuted = Color(0xFF231D30),
-            surfaceStrong = Color(0xFF322B40),
-            line = Color(0xFF494158),
-            ink = Color(0xFFDFDDE3),
-            inkSoft = Color(0xFFB6B2BD),
-            inkMuted = Color(0xFF8D8896),
+            canvas = Color(0xFF0A0A0A),
+            surface = Color(0xFF141414),
+            surfaceMuted = Color(0xFF1A1A1A),
+            surfaceStrong = Color(0xFF242424),
+            line = Color(0xFF333333),
+            ink = Color(0xFFD9D9D9),
+            inkSoft = Color(0xFFABABAB),
+            inkMuted = Color(0xFFABABAB),
             brand = Color(0xFFB48DF7),
             brandSolid = Color(0xFF5A0FDB),
-            brandSoft = Color(0xFF281943),
+            brandSoft = Color(0xFF1C1C1C),
             onBrand = Color(0xFFFFFFFF),
             accent = Color(0xFFB48DF7),
             success = Color(0xFF7EAEA4),
             warning = Color(0xFFE8B34A),
             danger = Color(0xFFEA6962),
-            onDanger = Color(0xFF110C1D)
+            onDanger = Color(0xFF0A0A0A)
         ),
         radii = null, serifHeadings = false, inkActions = true,
         lightChartBrand = Color(0xFF6319BE), darkChartBrand = Color(0xFF945DF4),
-        lightOnSuccess = Color(0xFF000000), darkOnSuccess = Color(0xFF110C1D),
-        lightStatusText = Color(0xFF312F37), darkStatusText = null
+        lightOnSuccess = Color(0xFF000000), darkOnSuccess = Color(0xFF0A0A0A),
+        lightStatusText = Color(0xFF171717), darkStatusText = null
     )
 }

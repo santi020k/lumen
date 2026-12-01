@@ -7,27 +7,30 @@ allowBuilds:
   unrs-resolver: false
   workerd: false
 catalog:
+  # Pawl 0.6 requires this exact Biome peer version.
   "@biomejs/biome": 2.6.8
   "@astrojs/check": ^0.9.12
   "@astrojs/compiler": ^4.0.0
-  "@astrojs/markdown-satteri": 0.4.7
-  "@astrojs/sitemap": ^3.7.4
-  "@astrojs/ts-plugin": ^1.10.12
-  "@changesets/changelog-github": ^1.0.1
-  "@changesets/cli": ^3.0.3
-  "@commitlint/cli": ^21.2.4
-  "@commitlint/config-conventional": ^21.2.4
+  "@astrojs/markdown-satteri": 0.4.10
+  "@astrojs/sitemap": ^3.7.6
+  "@astrojs/ts-plugin": ^1.11.0
+  "@changesets/changelog-github": ^2.0.0
+  "@changesets/cli": ^3.1.0
+  "@commitlint/cli": ^21.3.0
+  # Commitprompt 1.1 bundles rules without the new header-breaking-change rule.
+  "@commitlint/config-conventional": 21.2.4
   "@expo/metro-runtime": ~58.0.17
-  "@figma/plugin-typings": 1.142.0
+  "@figma/plugin-typings": 1.143.0
   "@fortawesome/free-brands-svg-icons": ^7.3.1
-  "@hookform/resolvers": 7.0.3
-  "@lucide/icons": ^1.69.0
+  "@hookform/resolvers": 7.0.9
+  "@lucide/icons": ^1.84.0
   "@modelcontextprotocol/client": ^2.4.0
   "@modelcontextprotocol/express": ^2.0.2
   "@modelcontextprotocol/server": ^2.4.0
-  "@playwright/test": 1.65.0
+  "@playwright/test": 1.65.1
+  # Expo SDK 58 requires 9.2.1; newer native releases fail expo install --check.
   "@react-native-community/datetimepicker": 9.2.1
-  "@rive-app/canvas": 2.49.4
+  "@rive-app/canvas": 2.55.1
   "@santi020k/commitprompt": ^1.1.0
   "@santi020k/eslint-config-astro": ^3.1.7
   "@santi020k/eslint-config-basic": ^3.7.0
@@ -40,65 +43,66 @@ catalog:
   "@santi020k/eslint-config-testing": ^3.1.7
   "@santi020k/eslint-config-tools": ^3.1.6
   "@santi020k/eslint-config-vite": 3.1.5
-  "@santi020k/og": 1.2.1
-  "@santi020k/pawl": 0.4.0
-  "@santi020k/theme": 3.0.0
-  "@tailwindcss/vite": ^4.3.4
+  "@santi020k/og": 1.2.2
+  "@santi020k/pawl": 0.6.0
+  "@santi020k/theme": 4.0.0
+  "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-table": 9.3.1
   "@types/express": ^5.0.6
-  "@types/node": ^26.6.6
-  "@types/react": 19.3.0
+  "@types/node": ^26.6.11
+  "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   "@types/semver": ^7.8.0
-  "@vitest/coverage-v8": ^5.1.0
+  "@vitest/coverage-v8": ^5.1.2
   ajv: ^8.20.0
-  astro: ^7.4.7
-  axe-core: ^4.14.0
-  cspell: ^10.4.0
+  astro: ^7.4.13
+  axe-core: ^4.14.1
+  cspell: ^10.6.0
   esbuild: ^0.28.2
-  eslint: ^10.14.0
-  expo: 58.0.23
+  eslint: ^10.16.0
+  expo: 58.1.0
   expo-build-properties: ~58.0.12
-  expo-splash-screen: ~58.0.13
-  expo-status-bar: ~58.0.4
+  expo-splash-screen: ~58.0.15
+  expo-status-bar: ~58.0.5
   expo-system-ui: ~58.0.7
-  expo-updates: ~58.0.21
+  expo-updates: ~58.0.23
   express: ^5.3.0
   fflate: 0.8.3
   gsap: 3.15.1
-  hyperframes: 0.9.19
-  jsdom: ^31.0.0
-  knip: ^6.44.1
-  libphonenumber-js: ^1.13.15
+  hyperframes: 0.9.107
+  jsdom: ^31.0.1
+  knip: ^6.49.0
+  libphonenumber-js: ^1.13.17
   lighthouse: 13.6.0
-  lint-staged: ^17.6.0
+  lint-staged: ^17.6.3
   lumen-astro-v4: npm:@santi020k/lumen-astro@4.4.0
   lumen-astro-v5: npm:@santi020k/lumen-astro@5.0.0
   lumen-elements-v4: npm:@santi020k/lumen-elements@4.3.0
   lumen-elements-v5: npm:@santi020k/lumen-elements@5.0.0
   lumen-react-v4: npm:@santi020k/lumen-react@4.3.0
   lumen-react-v5: npm:@santi020k/lumen-react@5.0.0
-  motion: 14.9.1
-  next: ^16.4.5
-  oxlint: 1.94.0
-  postcss: 8.5.32
-  postcss-selector-parser: 7.1.7
+  motion: 14.14.0
+  next: ^16.4.6
+  oxlint: 1.95.0
+  postcss: 8.5.34
+  postcss-selector-parser: 7.2.1
+  # Keep React aligned with the Expo SDK 58 runtime and the overrides below.
   react: 19.3.0
   react-dom: 19.3.0
-  react-hook-form: ^7.91.0
+  react-hook-form: ^7.92.0
   react-native: 0.88.1
   react-native-web: ^0.21.4
   semver: ^7.8.6
-  sharp: ^0.35.5
-  tailwindcss: ^4.3.4
+  sharp: ^0.35.6
+  tailwindcss: ^4.3.5
   test-renderer: 1.3.1
-  turbo: ^2.11.10
+  turbo: ^2.11.13
   # TypeScript 7 is held until the current Astro and ESLint peer ranges support it.
   typescript: ~6.0.3
   uqr: ^0.1.3
-  vite: 8.3.6
-  vitest: ^5.1.0
-  wrangler: ^4.158.0
+  vite: 8.4.0
+  vitest: ^5.1.2
+  wrangler: ^4.169.1
   yup: ^1.7.1
   zod: ^4.6.7
 catalogs:
@@ -133,14 +137,12 @@ ignoredBuiltDependencies:
   - workerd
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
-  # Reviewed published tooling pilot; keep the age exception limited to this exact version.
-  - "@santi020k/pawl@0.4.0"
   - "@santi020k/og"
   - "@santi020k/eslint-config-typescript"
 minimumReleaseAgeStrict: true
 overrides:
   # Match the existing ESLint bridge to the Oxlint peer required by Pawl.
-  "@santi020k/eslint-config-extensions@3.1.6>eslint-plugin-oxlint": 1.94.0
+  "@santi020k/eslint-config-extensions@3.1.6>eslint-plugin-oxlint": 1.95.0
   # Harmony's CLI only uses tar.extract; keep its archive handling on the patched release.
   "@react-native-oh/react-native-harmony-cli@0.86.1>tar": 7.5.23
   # json5-writer's older codemod runner uses the compatible micromatch.isMatch API.
@@ -158,7 +160,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.4: 11.0.4
   nanoid@3: 3.3.18
   node-forge@1.4.0: 1.4.3
-  postcss@8: 8.5.32
+  postcss@8: 8.5.34
   qs@6: 6.16.1
   react: 19.3.0
   react-dom: 19.3.0
