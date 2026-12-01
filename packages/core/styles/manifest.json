@@ -1266,6 +1266,13 @@
       "Icon"
     ]
   },
+  "ReorderableList": {
+    "stylesheet": "styles/components/reorderable-list.css",
+    "parts": [
+      "reorderable-list"
+    ],
+    "dependencies": []
+  },
   "Resizable": {
     "stylesheet": "styles/components/resizable.css",
     "parts": [
@@ -1375,6 +1382,17 @@
       "select"
     ],
     "dependencies": []
+  },
+  "SelectionBar": {
+    "stylesheet": "styles/components/selection-bar.css",
+    "parts": [
+      "button",
+      "spinner",
+      "selection-bar"
+    ],
+    "dependencies": [
+      "Button"
+    ]
   },
   "Separator": {
     "stylesheet": "styles/components/separator.css",

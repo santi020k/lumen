@@ -447,6 +447,7 @@ const figmaNodeIdByComponent = {
   RadioGroup: '48:284',
   RangeChart: '610:4321',
   Rating: '269:72',
+  ReorderableList: undefined,
   Resizable: '51:118',
   RevealGroup: '439:179',
   RichTextEditor: '53:114',
@@ -460,6 +461,7 @@ const figmaNodeIdByComponent = {
   SectionHeader: undefined,
   Segmented: '291:28',
   Select: '48:24',
+  SelectionBar: undefined,
   Separator: '69:15',
   ShareLinks: undefined,
   Sheet: '45:45',
@@ -1012,6 +1014,8 @@ const keyboardInteractionsByComponent: Partial<
   SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
+  ReorderableList: keyboardRows(['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'], ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'], ['Escape', 'Cancel the move and return the item to where it started.'], ['Enter, Space on Move up or Move down', 'Move the item one position immediately when move buttons are shown.']),
+  SelectionBar: keyboardRows(['Tab', 'Move through the actions and the clear button.'], ['Escape in the bar', 'Clear the selection when clearOnEscape is set.']),
   Resizable: keyboardRows(
     [
       'ArrowLeft, ArrowRight on a horizontal handle',
@@ -1254,6 +1258,8 @@ const runtimeEventsByComponent: Partial<
   Cascader: runtimeEvents.filter(event => event.name === 'ui:cascader-change'),
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
+  ReorderableList: [{ name: 'ui:reorder', target: 'ReorderableList root ([data-ui-reorderable-list])', detail: '{ id: string, from: number, to: number, order: string[] }', when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.' }],
+  SelectionBar: [{ name: 'ui:selection-clear', target: 'SelectionBar root ([data-ui-selection-bar])', detail: '{ count: number }', when: 'The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0.' }],
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change'
   ),
@@ -2493,6 +2499,24 @@ const apiReferenceByComponent = {
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every range.'
     )
   ],
+  ReorderableList: [
+    apiRow('items', 'Array<{ id: string; label: string; description?: string; disabled?: boolean }>', '[]', 'Items in display order. In React, pass items with onReorder to control the order, or defaultItems for an uncontrolled list. Elements and Astro default-slot items are data-slot="reorderable-list-item" (or li) children with a stable data-value and an optional data-label.'),
+    apiRow('label', 'string', '-', 'Names the list.'),
+    apiRow('onReorder', '(detail: { id, from, to, order }, items) => void', '-', 'React callback after a committed move. Astro and Elements dispatch a cancelable ui:reorder event with the same detail and reorder the DOM themselves.', ['react']),
+    apiRow('moveButtons', 'boolean', 'false', 'Shows Move up and Move down buttons beside each item, a one-step alternative to dragging. Elements use move-buttons.'),
+    apiRow('labels', 'Partial<{ handle, moveUp, moveDown, grabbed, moved, dropped, canceled, instructions }>', 'English copy', 'Localizes control names and announcements. {item}, {position}, and {count} are replaced; for example, moved defaults to "Moved {item} to position {position} of {count}." Elements use handle-label, moved-label, and so on.'),
+    apiRow('renderItem', '(item) => ReactNode', 'label and description', 'Renders custom item content. Keep label as plain text for the controls and announcements.', ['react'])
+  ],
+  SelectionBar: [
+    apiRow('count', 'number', '0', 'Number of selected items. At 0 the bar is hidden with the hidden attribute, so it leaves the accessibility tree. In Astro, update data-count on the root from your script.'),
+    apiRow('label', 'string | { zero?, one?, two?, few?, many?, other }', '"{count} selected"', 'Count text. An object picks the form with Intl.PluralRules for the locale. {count} is the formatted count. Elements use label, label-one, label-other, and so on.'),
+    apiRow('children / default slot', 'actions', '-', 'Bulk actions, usually small Buttons.'),
+    apiRow('onClear / clearable', '() => void | boolean', '- / true', 'React shows the clear button when onClear is set. Astro and Elements show it unless clearable is false, and dispatch ui:selection-clear.'),
+    apiRow('clearOnEscape', 'boolean', 'false', 'Escape inside the bar clears the selection. Elements use clear-on-escape.'),
+    apiRow('placement', '"container" | "viewport"', '"container"', 'container sticks to the bottom of the nearest scroll container. viewport pins the bar to the screen and reserves its own height in the flow, so place it after the list and the last items scroll clear of it. Both respect the bottom safe-area inset.'),
+    apiRow('clearLabel, clearedLabel, regionLabel', 'string', '"Clear selection", "Selection cleared", "Selection actions"', 'Clear button text, the announcement when the count returns to 0, and the action group name.'),
+    apiRow('locale', 'string', 'document language', 'Locale for plural rules and number formatting.')
+  ],
   Resizable: [
     apiRow(
       'defaultSizes', 'number[]', '-', 'Sets initial pane sizes as percentages, serialized for the runtime.'
@@ -3451,6 +3475,14 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  ReorderableList: {
+    when: 'Use when people set the order of a short list, such as photos in a gallery, steps, or priorities. Every item gets a drag handle that also works by keyboard, and moveButtons adds one-step buttons for people who cannot drag.',
+    distinction: 'Use KanbanBoard to move cards between columns and VirtualList for long lists. Persist the new order yourself from onReorder or ui:reorder.'
+  },
+  SelectionBar: {
+    when: 'Use with a multi-select list, table, or grid to show how many items are selected and offer bulk actions such as Download or Delete.',
+    distinction: 'Use Toolbar for actions that are always available. The page owns the selection: clear it on onClear or ui:selection-clear and pass the new count. Keep the bar after the list so it never hides the last items.'
+  },
   SecretValue: {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
     distinction: 'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
@@ -4543,6 +4575,12 @@ export const componentDocs: ComponentDoc[] = (
       '<RadioGroup><label><input type="radio" name="theme" value="light" /> Light</label><label><input type="radio" name="theme" value="dark" /> Dark</label></RadioGroup>'
     ],
     [
+      'ReorderableList',
+      'Data display',
+      'Reorders a vertical list by drag handle, keyboard, or Move up and Move down buttons, with announcements.',
+      '<ReorderableList label="Photos" moveButtons items={[{ id: "p1", label: "Photo 1" }, { id: "p2", label: "Photo 2" }, { id: "p3", label: "Photo 3" }]} />'
+    ],
+    [
       'Resizable',
       'Layout',
       'Frames panes that can be resized.',
@@ -4589,6 +4627,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Provides an enhanced single-choice list when text search is not needed.',
       '<Select name="framework" options={["Astro", "React", "Web Components"]} placeholder="Choose a framework" />'
+    ],
+    [
+      'SelectionBar',
+      'Actions',
+      'Floats a bulk-action bar with a pluralized selected count, actions, and a clear button over a multi-select list.',
+      '<SelectionBar count={3} label={{ one: "{count} photo selected", other: "{count} photos selected" }}><Button size="sm" variant="outline">Download</Button></SelectionBar>'
     ],
     [
       'Separator',

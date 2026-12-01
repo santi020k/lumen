@@ -33,7 +33,9 @@ const [
     'image-comparison',
     'media-viewport',
     'media-selection',
+    'reorderable-list',
     'secret-value',
+    'selection-bar',
     'selection-card',
     'site-chrome',
     'split-text',
@@ -52,7 +54,7 @@ const [
     new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url),
     'utf8'
   ))).then(sources => sources.join('\n')),
-  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal'].map(name => readFile(
+  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'image-comparison', 'media-viewport', 'media-selection', 'reorderable-list', 'secret-value', 'selection-bar', 'site-header', 'split-text', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal'].map(name => readFile(
     new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
   ))).then(sources => sources.join('\n')),
   Promise.all([
@@ -129,10 +131,12 @@ const sharedBehaviorAttributes = [
   'data-ui-popconfirm',
   'data-ui-password-field',
   'data-ui-radio-group',
+  'data-ui-reorderable-list',
   'data-ui-resizable',
   'data-ui-rich-text-editor',
   'data-ui-schedule',
   'data-ui-select',
+  'data-ui-selection-bar',
   'data-ui-sheet',
   'data-ui-site-header',
   'data-ui-speed-dial',

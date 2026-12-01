@@ -2691,6 +2691,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'ReorderableList',
+      type: 'component',
+      description: 'Reorders a vertical list by drag handle, keyboard, or Move up and Move down buttons, with announcements.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/ReorderableList.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Resizable',
       type: 'component',
       description: 'Frames panes that can be resized.',
@@ -2802,6 +2817,21 @@ export const lumenRegistry = {
       category: 'Forms',
       files: [
         'packages/astro/components/Select.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'SelectionBar',
+      type: 'component',
+      description: 'Floats a bulk-action bar with a pluralized selected count, actions, and a clear button over a multi-select list.',
+      category: 'Actions',
+      files: [
+        'packages/astro/components/SelectionBar.astro',
         'packages/astro/styles/lumen.css',
         'packages/astro/runtime/UIPrimitives.astro'
       ],

@@ -67,7 +67,7 @@
       "Graphic": "45bb73544d62279b56746ba13cda6f8883d8ccff1f91619f2080ccb3c41efcc5",
       "Hero": "51e16202760eb9f7dd276b4ac4a94a0040ad7a5ccc0019ab9b1d0230cb1cbab4",
       "HoverCard": "521b523bdf7b578242531d63a68f983a8afaef576b8f15f406f63f681508f7fd",
-      "Icon": "69a0ba7a29cac80b25b08e811371365b206aee6917a0e63bf7f410b698d4e8aa",
+      "Icon": "a994286682b15deb587ab8111ceb4374135d7f063d00ab372132ed81c64a0664",
       "Image": "5997fab5ca3a4fc2c288be0b9bb9c089fc1096233eed120c6b50b60d2495eca5",
       "DeviceFrame": "5fea7dd04aabe1a9661428d8cf5c84ac7e3941b828ef797aaa1ca2549c91c04b",
       "ImageComparison": "258b82ae2968cecc3d2bd901b4d821beea9ac6e1f4caef41c31bdeda917b1b4f",
@@ -106,6 +106,7 @@
       "Prose": "99a09392c3e3745596e741d34de5a1c02a0528d07baf1c6bb2909806bebe7001",
       "RadioCard": "a321d6b49e739b2ce4e438cee071da481fd0273e8bd84324af7053ce948be409",
       "RadioGroup": "d66577982927328ac9ecda04b9f817cccb365b5d7aa8baf89fd7de11c8f77c87",
+      "ReorderableList": "e6e13cbfccca2bb1c0f7e5705d2602705c23aa532e3a84ae80492ab696eb0fca",
       "Resizable": "ef0024d7e05d5f734d433e84f3706a0dbd58a0340cdfc7bc2dabf680684cbd4a",
       "RichTextEditor": "6a9182e04193066af282a1136a137cd2b9fdcb6673e19b82b00552d5aa76f185",
       "ScrollArea": "234f3d085fe300bcf24473131931f654cd03e277e7a90e8de3086cf35696e05e",
@@ -114,6 +115,7 @@
       "SearchField": "3716196751539f302668dda102d262058d6d5d1ad282fdbcdcd31e6e7f75ba74",
       "SectionHeader": "7a531e3bdcf7acbb8c192c888fd2cdc6309434bc863717cd7b8e17f7fd48275e",
       "Select": "ab364c9ab43ce6f41b939290788cd8d5a136e72159918e4509c65688d5706b1f",
+      "SelectionBar": "2f8af425eb932bc56f3c70205d96e8366c11670e8968b1c6fc532d855f84f52c",
       "Separator": "f29759dd83b00c58569117b8e2538aa1fbbdcc2c444303cccb701867b2f211db",
       "Sheet": "61af36b6b0a610875e95af58b3f1a928baccc7c474ab6c0ffe82d6383413db5a",
       "Sidebar": "a37a3cbd6622d4106e89b90d4cedd7acea07bf4068d46b4dfcdde27d61b0c545",
@@ -15974,7 +15976,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface IconProps extends ComponentPropsWithoutRef<'span'> {\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nexport const Icon = ({ name, ...props }: IconProps) => (\n  <IconView {...props} icon={name ? getLumenIcon(name) : undefined} />\n)",
+          "source": "export interface IconProps extends ComponentPropsWithoutRef<'span'> {\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst Icon = ({ path }: { path: string }) => (\n  <svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 24 24\"><path d={path} /></svg>\n)",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -25810,6 +25812,336 @@
     {
       "apiReference": [
         {
+          "attribute": "items",
+          "defaultValue": "[]",
+          "description": "Items in display order. In React, pass items with onReorder to control the order, or defaultItems for an uncontrolled list. Elements and Astro default-slot items are data-slot=\"reorderable-list-item\" (or li) children with a stable data-value and an optional data-label.",
+          "values": "Array<{ id: string; label: string; description?: string; disabled?: boolean }>"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "-",
+          "description": "Names the list.",
+          "values": "string"
+        },
+        {
+          "frameworks": [
+            "react"
+          ],
+          "attribute": "onReorder",
+          "defaultValue": "-",
+          "description": "React callback after a committed move. Astro and Elements dispatch a cancelable ui:reorder event with the same detail and reorder the DOM themselves.",
+          "values": "(detail: { id, from, to, order }, items) => void"
+        },
+        {
+          "attribute": "moveButtons",
+          "defaultValue": "false",
+          "description": "Shows Move up and Move down buttons beside each item, a one-step alternative to dragging. Elements use move-buttons.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "labels",
+          "defaultValue": "English copy",
+          "description": "Localizes control names and announcements. {item}, {position}, and {count} are replaced; for example, moved defaults to \"Moved {item} to position {position} of {count}.\" Elements use handle-label, moved-label, and so on.",
+          "values": "Partial<{ handle, moveUp, moveDown, grabbed, moved, dropped, canceled, instructions }>"
+        },
+        {
+          "frameworks": [
+            "react"
+          ],
+          "attribute": "renderItem",
+          "defaultValue": "label and description",
+          "description": "Renders custom item content. Keep label as plain text for the controls and announcements.",
+          "values": "(item) => ReactNode"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/reorderable-list.css'\n\nimport {\n  formatLumenMessageTemplate,\n  lumenReorderableListIcons,\n  lumenReorderableListLabelAttributes,\n  type LumenReorderableListLabels,\n  resolveLumenAstroProps,\n  resolveLumenReorderableListLabels\n} from '@santi020k/lumen-core'\n\ninterface ReorderableListItem {\n  description?: string\n  disabled?: boolean\n  id: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */\n  items?: readonly ReorderableListItem[]\n  /** Accessible name of the list. */\n  label: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  items = [],\n  label,\n  labels,\n  moveButtons = false,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)\nconst copy = resolveLumenReorderableListLabels(labels)\nconst instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`\n\nconst labelAttributes = Object.fromEntries(Object.entries(lumenReorderableListLabelAttributes)\n  .flatMap(([key, attribute]) => {\n    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)\n\n    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []\n  }))\n---\n\n<div\n  data-slot=\"reorderable-list\"\n  data-ui-reorderable-list\n  data-move-buttons={moveButtons ? '' : undefined}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <ol class=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\" aria-label={label}>\n    {items.map((item, index) => (\n      <li\n        class=\"ui-reorderable-list__item\"\n        data-slot=\"reorderable-list-item\"\n        data-value={item.id}\n        data-label={item.label}\n        data-disabled={item.disabled ? '' : undefined}\n      >\n        <button\n          type=\"button\"\n          class=\"ui-reorderable-list__handle\"\n          data-slot=\"reorderable-list-handle\"\n          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n          aria-describedby={instructionsId}\n          aria-pressed=\"false\"\n          disabled={item.disabled ? true : undefined}\n          hidden\n        >\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d={lumenReorderableListIcons.handle} /></svg>\n        </button>\n        <div class=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n          {item.label}\n          {item.description && <span class=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n        </div>\n        <div class=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-up\"\n            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === 0)}\n          >\n            <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d={lumenReorderableListIcons.up} /></svg>\n          </button>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-down\"\n            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}\n          >\n            <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d={lumenReorderableListIcons.down} /></svg>\n          </button>\n        </div>\n      </li>\n    ))}\n    <slot />\n  </ol>\n  <p class=\"ui-reorderable-list__instructions\" id={instructionsId} data-slot=\"reorderable-list-instructions\">{copy.instructions}</p>\n  <span class=\"ui-reorderable-list__status\" data-slot=\"reorderable-list-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Reorders a vertical list by drag handle, keyboard, or Move up and Move down buttons, with announcements.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/ReorderableList.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<ReorderableList label=\"Photos\" moveButtons items={[{ id: \"p1\", label: \"Photo 1\" }, { id: \"p2\", label: \"Photo 2\" }, { id: \"p3\", label: \"Photo 3\" }]} />",
+          "importStatement": "import { ReorderableList } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "items",
+              "optional": true,
+              "type": "readonly ReorderableListItem[]"
+            },
+            {
+              "name": "label",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<LumenReorderableListLabels>"
+            },
+            {
+              "name": "moveButtons",
+              "optional": true,
+              "type": "boolean"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'div'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/reorderable-list.css'\n\nimport {\n  formatLumenMessageTemplate,\n  lumenReorderableListIcons,\n  lumenReorderableListLabelAttributes,\n  type LumenReorderableListLabels,\n  resolveLumenAstroProps,\n  resolveLumenReorderableListLabels\n} from '@santi020k/lumen-core'\n\ninterface ReorderableListItem {\n  description?: string\n  disabled?: boolean\n  id: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Items in their initial order. Authored `reorderable-list-item` children in the default slot follow them. */\n  items?: readonly ReorderableListItem[]\n  /** Accessible name of the list. */\n  label: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  items = [],\n  label,\n  labels,\n  moveButtons = false,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)\nconst copy = resolveLumenReorderableListLabels(labels)\nconst instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`\n\nconst labelAttributes = Object.fromEntries(Object.entries(lumenReorderableListLabelAttributes)\n  .flatMap(([key, attribute]) => {\n    const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)\n\n    return typeof value === 'string' && value.trim() ? [[attribute, value]] : []\n  }))\n---\n\n<div\n  data-slot=\"reorderable-list\"\n  data-ui-reorderable-list\n  data-move-buttons={moveButtons ? '' : undefined}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <ol class=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\" aria-label={label}>\n    {items.map((item, index) => (\n      <li\n        class=\"ui-reorderable-list__item\"\n        data-slot=\"reorderable-list-item\"\n        data-value={item.id}\n        data-label={item.label}\n        data-disabled={item.disabled ? '' : undefined}\n      >\n        <button\n          type=\"button\"\n          class=\"ui-reorderable-list__handle\"\n          data-slot=\"reorderable-list-handle\"\n          aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n          aria-describedby={instructionsId}\n          aria-pressed=\"false\"\n          disabled={item.disabled ? true : undefined}\n          hidden\n        >\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d={lumenReorderableListIcons.handle} /></svg>\n        </button>\n        <div class=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n          {item.label}\n          {item.description && <span class=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n        </div>\n        <div class=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-up\"\n            aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === 0)}\n          >\n            <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d={lumenReorderableListIcons.up} /></svg>\n          </button>\n          <button\n            type=\"button\"\n            class=\"ui-reorderable-list__move\"\n            data-slot=\"reorderable-list-move-down\"\n            aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n            aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}\n          >\n            <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d={lumenReorderableListIcons.down} /></svg>\n          </button>\n        </div>\n      </li>\n    ))}\n    <slot />\n  </ol>\n  <p class=\"ui-reorderable-list__instructions\" id={instructionsId} data-slot=\"reorderable-list-instructions\">{copy.instructions}</p>\n  <span class=\"ui-reorderable-list__status\" data-slot=\"reorderable-list-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "data-ui-reorderable-list",
+            "label",
+            "move-buttons",
+            "items",
+            "moveButtons",
+            "labels",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-reorderable-list label=\"Photos\" move-buttons>\n  <li data-value=\"p1\" data-label=\"Photo 1\">Photo 1</li>\n  <li data-value=\"p2\" data-label=\"Photo 2\">Photo 2</li>\n  <li data-value=\"p3\" data-label=\"Photo 3\">Photo 3</li>\n</lumen-reorderable-list>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenReorderableListElementConfig = {\n  baseClassName: 'ui-reorderable-list',\n  defaults: { 'data-slot': 'reorderable-list', 'data-ui-reorderable-list': '' },\n  observedAttributes: ['label', 'move-buttons', ...Object.values(labelAttributes)],\n  tagName: 'lumen-reorderable-list'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-reorderable-list"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<ReorderableList label=\"Photos\" moveButtons items={[{ id: \"p1\", label: \"Photo 1\" }, { id: \"p2\", label: \"Photo 2\" }, { id: \"p3\", label: \"Photo 3\" }]} />",
+          "importStatement": "import { ReorderableList } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "defaultItems",
+              "optional": true,
+              "type": "readonly Item[]"
+            },
+            {
+              "name": "items",
+              "optional": true,
+              "type": "readonly Item[]"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<LumenReorderableListLabels>"
+            },
+            {
+              "name": "moveButtons",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "onReorder",
+              "optional": true,
+              "type": "(detail: LumenReorderDetail, items: Item[]) => void"
+            },
+            {
+              "name": "renderItem",
+              "optional": true,
+              "type": "(item: Item) => ReactNode"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'div'>, 'children' | 'defaultValue' | 'onChange'>",
+          "source": "export interface ReorderableListProps<Item extends ReorderableListItem = ReorderableListItem>\n  extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'defaultValue' | 'onChange'> {\n  /** Initial items for an uncontrolled list. */\n  defaultItems?: readonly Item[]\n  /** Items in display order. Pass with `onReorder` to control the order. */\n  items?: readonly Item[]\n  /** Accessible name of the list. */\n  label?: string\n  /** Localized copy. `{item}`, `{position}`, and `{count}` are replaced in each message. */\n  labels?: Partial<LumenReorderableListLabels>\n  /** Shows Move up and Move down buttons beside each item. */\n  moveButtons?: boolean\n  /** Called after an item is dropped at a new position, with the reordered items. */\n  onReorder?: (detail: LumenReorderDetail, items: Item[]) => void\n  /** Renders an item's content. Defaults to its label and description. */\n  renderItem?: (item: Item) => ReactNode\n}\n\nexport const ReorderableList = <Item extends ReorderableListItem = ReorderableListItem>({\n  className,\n  defaultItems,\n  items: controlledItems,\n  label,\n  labels: labelOverrides,\n  moveButtons = false,\n  onKeyDown,\n  onPointerCancel,\n  onPointerMove,\n  onPointerUp,\n  onReorder,\n  ref,\n  renderItem,\n  ...props\n}: ReorderableListProps<Item>) => {\n  const instructionsId = `ui-reorderable-list-${useId().replaceAll(':', '')}-instructions`\n  const [uncontrolledItems, setUncontrolledItems] = useState<readonly Item[]>(() => defaultItems ?? [])\n  const [session, setSession] = useState<Session | null>(null)\n  const [announcement, setAnnouncement] = useState('')\n  // False for the server render and hydration, so the markup matches the no-script contract.\n  const enhanced = useSyncExternalStore(subscribeNothing, () => true, () => false)\n  const sessionRef = useRef<Session | null>(null)\n  const pointerRef = useRef<PointerState | null>(null)\n  const suppressClickRef = useRef(false)\n  const movingRef = useRef(false)\n  const focusRef = useRef<{ id: string, slot: string } | null>(null)\n  const rootRef = useRef<HTMLDivElement | null>(null)\n  const committed: readonly Item[] = controlledItems ?? uncontrolledItems\n  const copy = resolveLumenReorderableListLabels(labelOverrides)\n  const byId = new Map(committed.map(item => [item.id, item]))\n\n  const displayed = session && session.order.every(id => byId.has(id)) && session.order.length === committed.length ?\n    session.order.flatMap(id => byId.get(id) ?? []) :\n    committed\n\n  const updateSession = (next: Session | null): void => {\n    sessionRef.current = next\n\n    setSession(next)\n  }\n\n  const announce = (message: LumenReorderableListMessage, id: string, order: readonly string[]): void => {\n    const item = byId.get(id)\n\n    if (item) setAnnouncement(formatLumenReorderMessage(copy, message, item.label, order.indexOf(id), order.length))\n  }\n\n  const commit = (order: readonly string[], id: string, origin: number): void => {\n    const detail = createLumenReorderDetail(order, id, origin)\n\n    if (!detail) return\n\n    const next = order.flatMap(itemId => byId.get(itemId) ?? [])\n\n    if (controlledItems === undefined) setUncontrolledItems(next)\n\n    onReorder?.(detail, next)\n  }\n\n  const requestFocus = (id: string, slot: string): void => {\n    movingRef.current = true\n\n    focusRef.current = { id, slot }\n  }\n\n  // Moving a list item can blur the control inside it, so focus returns after the DOM update.\n  useLayoutEffect(() => {\n    const request = focusRef.current\n\n    focusRef.current = null\n\n    if (request) {\n      const item = Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[data-slot=\"reorderable-list-item\"]') ?? [])\n        .find(candidate => candidate.dataset.value === request.id)\n\n      const control = item?.querySelector<HTMLElement>(`[data-slot=\"${request.slot}\"]`)\n\n      if (control && control.ownerDocument.activeElement !== control) control.focus({ preventScroll: true })\n    }\n\n    movingRef.current = false\n  })\n\n  const drop = (): void => {\n    const active = sessionRef.current\n\n    if (!active) return\n\n    updateSession(null)\n\n    commit(active.order, active.id, active.origin)\n\n    announce('dropped', active.id, active.order)\n  }\n\n  const cancel = (): void => {\n    const active = sessionRef.current\n\n    pointerRef.current = null\n\n    if (!active) return\n\n    updateSession(null)\n\n    announce('canceled', active.id, committed.map(item => item.id))\n  }\n\n  const moveTo = (active: Session, target: number): void => {\n    const current = active.order.indexOf(active.id)\n\n    if (target === current) return\n\n    const order = moveLumenReorderableItem(active.order.map(id => ({ id })), current, target).map(entry => entry.id)\n\n    updateSession({ ...active, order })\n\n    if (active.input === 'keyboard') {\n      requestFocus(active.id, 'reorderable-list-handle')\n\n      announce('moved', active.id, order)\n    }\n  }\n\n  const handleClick = (item: Item): void => {\n    if (suppressClickRef.current) {\n      suppressClickRef.current = false\n\n      return\n    }\n\n    if (item.disabled) return\n\n    const active = sessionRef.current\n\n    if (active?.id === item.id) {\n      drop()\n\n      return\n    }\n\n    if (active) cancel()\n\n    const order = committed.map(entry => entry.id)\n\n    updateSession({ id: item.id, input: 'keyboard', order, origin: order.indexOf(item.id) })\n\n    announce('grabbed', item.id, order)\n  }\n\n  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {\n    onKeyDown?.(event)\n\n    const active = sessionRef.current\n\n    if (event.defaultPrevented || event.nativeEvent.isComposing || !active) return\n\n    const action = resolveLumenReorderKey(event.key)\n\n    if (!action) return\n\n    event.preventDefault()\n\n    if (action === 'cancel') {\n      cancel()\n\n      return\n    }\n\n    if (active.input === 'keyboard')\n      moveTo(active, resolveLumenReorderKeyTarget(action, active.order.indexOf(active.id), active.order.length))\n  }\n\n  const handleBlur = (event: FocusEvent<HTMLButtonElement>): void => {\n    const active = sessionRef.current\n\n    if (movingRef.current || active?.input !== 'keyboard') return\n\n    const next = event.relatedTarget\n\n    if (next instanceof Node && next.closest('[data-slot=\"reorderable-list-item\"]')?.getAttribute('data-value') === active.id) return\n\n    cancel()\n  }\n\n  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>, item: Item): void => {\n    if (item.disabled || (event.pointerType === 'mouse' && event.button !== 0)) return\n\n    pointerRef.current = {\n      active: false,\n      handle: event.currentTarget,\n      id: item.id,\n      pointerId: event.pointerId,\n      startY: event.clientY\n    }\n  }\n\n  /** Starts a drag once the pointer has moved past the threshold; returns whether it is dragging. */\n  const startPointerDrag = (state: PointerState, pointerId: number, clientY: number): boolean => {\n    if (Math.abs(clientY - state.startY) < lumenReorderDragThreshold) return false\n\n    state.active = true\n\n    if (sessionRef.current) cancel()\n\n    pointerRef.current = state\n\n    try {\n      state.handle.setPointerCapture(pointerId)\n    } catch {\n      // The pointer may already be released; moves still bubble to the list.\n    }\n\n    const order = committed.map(entry => entry.id)\n\n    updateSession({ id: state.id, input: 'pointer', order, origin: order.indexOf(state.id) })\n\n    return true\n  }\n\n  const handlePointerMove = (event: PointerEvent<HTMLDivElement>): void => {\n    onPointerMove?.(event)\n\n    const state = pointerRef.current\n\n    if (state?.pointerId !== event.pointerId) return\n\n    if (!state.active && !startPointerDrag(state, event.pointerId, event.clientY)) return\n\n    event.preventDefault()\n\n    const active = sessionRef.current\n\n    if (!active) return\n\n    const rendered = rootRef.current?.querySelectorAll<HTMLElement>('[data-slot=\"reorderable-list-item\"]') ?? []\n    const elements = new Map(Array.from(rendered).map(element => [element.dataset.value ?? '', element]))\n\n    const midpoints = active.order.filter(id => id !== active.id).map(id => {\n      const rect = elements.get(id)?.getBoundingClientRect()\n\n      return rect ? rect.top + (rect.height / 2) : Number.NaN\n    })\n\n    const current = active.order.indexOf(active.id)\n\n    moveTo(active, resolveLumenReorderPointerIndex(midpoints, event.clientY, current))\n  }\n\n  const finishPointer = (event: PointerEvent<HTMLDivElement>, commitMove: boolean): void => {\n    const state = pointerRef.current\n\n    if (state?.pointerId !== event.pointerId) return\n\n    pointerRef.current = null\n\n    if (!state.active) return\n\n    suppressClickRef.current = commitMove\n\n    if (commitMove) drop()\n    else cancel()\n  }\n\n  const moveBy = (item: Item, direction: -1 | 1): void => {\n    const order = committed.map(entry => entry.id)\n    const from = order.indexOf(item.id)\n    const to = from + direction\n\n    if (sessionRef.current || item.disabled || to < 0 || to >= order.length) return\n\n    const next = moveLumenReorderableItem(order.map(id => ({ id })), from, to).map(entry => entry.id)\n\n    requestFocus(item.id, direction < 0 ? 'reorderable-list-move-up' : 'reorderable-list-move-down')\n\n    commit(next, item.id, from)\n\n    announce('moved', item.id, next)\n  }\n\n  let rootState: 'dragging' | 'grabbed' | undefined\n\n  if (session) rootState = session.input === 'pointer' ? 'dragging' : 'grabbed'\n\n  return (\n    <div\n      className={composeClassName('ui-reorderable-list', className)}\n      data-enhanced={enhanced ? 'true' : undefined}\n      data-move-buttons={moveButtons ? '' : undefined}\n      data-slot=\"reorderable-list\"\n      data-state={rootState}\n      data-ui-owner=\"react\"\n      data-ui-reorderable-list=\"\"\n      onKeyDown={handleKeyDown}\n      onPointerCancel={event => {\n        onPointerCancel?.(event)\n\n        finishPointer(event, false)\n      }}\n      onPointerMove={handlePointerMove}\n      onPointerUp={event => {\n        onPointerUp?.(event)\n\n        finishPointer(event, true)\n      }}\n      ref={element => {\n        rootRef.current = element\n\n        if (typeof ref === 'function') return ref(element)\n\n        if (ref) ref.current = element\n      }}\n      {...props}\n    >\n      <ol aria-label={label} className=\"ui-reorderable-list__items\" data-slot=\"reorderable-list-items\">\n        {displayed.map((item, index) => {\n          const grabbed = session?.id === item.id\n\n          return (\n            <li\n              className=\"ui-reorderable-list__item\"\n              data-disabled={item.disabled ? '' : undefined}\n              data-label={item.label}\n              data-slot=\"reorderable-list-item\"\n              data-state={grabbed ? rootState : undefined}\n              data-value={item.id}\n              key={item.id}\n            >\n              <button\n                aria-describedby={instructionsId}\n                aria-label={formatLumenMessageTemplate(copy.handle, { item: item.label })}\n                aria-pressed={grabbed}\n                className=\"ui-reorderable-list__handle\"\n                data-slot=\"reorderable-list-handle\"\n                disabled={item.disabled}\n                hidden={!enhanced}\n                onBlur={handleBlur}\n                onClick={() => {\n                  handleClick(item)\n                }}\n                onPointerDown={event => {\n                  handlePointerDown(event, item)\n                }}\n                type=\"button\"\n              >\n                <Icon path={lumenReorderableListIcons.handle} />\n              </button>\n              <div className=\"ui-reorderable-list__content\" data-slot=\"reorderable-list-content\">\n                {renderItem ?\n                  renderItem(item) :\n                  (\n                    <>\n                      {item.label}\n                      {item.description === undefined ?\n                        null :\n                        <span className=\"ui-reorderable-list__description\" data-slot=\"reorderable-list-description\">{item.description}</span>}\n                    </>\n                  )}\n              </div>\n              <div className=\"ui-reorderable-list__moves\" data-slot=\"reorderable-list-moves\" hidden={!enhanced || !moveButtons}>\n                <button\n                  aria-disabled={Boolean(item.disabled) || index === 0}\n                  aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}\n                  className=\"ui-reorderable-list__move\"\n                  data-slot=\"reorderable-list-move-up\"\n                  onClick={() => {\n                    if (!item.disabled && index > 0) moveBy(item, -1)\n                  }}\n                  type=\"button\"\n                >\n                  <Icon path={lumenReorderableListIcons.up} />\n                </button>\n                <button\n                  aria-disabled={Boolean(item.disabled) || index === displayed.length - 1}\n                  aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}\n                  className=\"ui-reorderable-list__move\"\n                  data-slot=\"reorderable-list-move-down\"\n                  onClick={() => {\n                    if (!item.disabled && index < displayed.length - 1) moveBy(item, 1)\n                  }}\n                  type=\"button\"\n                >\n                  <Icon path={lumenReorderableListIcons.down} />\n                </button>\n              </div>\n            </li>\n          )\n        })}\n      </ol>\n      <p className=\"ui-reorderable-list__instructions\" data-slot=\"reorderable-list-instructions\" id={instructionsId}>{copy.instructions}</p>\n      <span\n        aria-atomic=\"true\"\n        aria-live=\"polite\"\n        className=\"ui-reorderable-list__status\"\n        data-slot=\"reorderable-list-status\"\n        role=\"status\"\n      >\n        {announcement}\n      </span>\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use when people set the order of a short list, such as photos in a gallery, steps, or priorities. Every item gets a drag handle that also works by keyboard, and moveButtons adds one-step buttons for people who cannot drag.",
+        "distinction": "Use KanbanBoard to move cards between columns and VirtualList for long lists. Persist the new order yourself from onReorder or ui:reorder."
+      },
+      "kebab": "reorderable-list",
+      "keyboardInteractions": [
+        {
+          "action": "Grab the item, or drop a grabbed item at its current position.",
+          "key": "Enter, Space on a handle"
+        },
+        {
+          "action": "Move the grabbed item one position. Home and End move it to the first or last position.",
+          "key": "Arrow Up, Arrow Down"
+        },
+        {
+          "action": "Cancel the move and return the item to where it started.",
+          "key": "Escape"
+        },
+        {
+          "action": "Move the item one position immediately when move buttons are shown.",
+          "key": "Enter, Space on Move up or Move down"
+        }
+      ],
+      "keywords": [
+        "adds",
+        "also",
+        "and",
+        "announcements",
+        "between",
+        "buttons",
+        "cannot",
+        "cards",
+        "columns",
+        "data",
+        "display",
+        "down",
+        "drag",
+        "every",
+        "for",
+        "from",
+        "gallery",
+        "gets",
+        "handle",
+        "item",
+        "kanbanboard",
+        "keyboard",
+        "list",
+        "lists",
+        "long",
+        "move",
+        "movebuttons",
+        "new",
+        "one",
+        "onreorder",
+        "order",
+        "people",
+        "persist",
+        "photos",
+        "priorities",
+        "reorder",
+        "reorderablelist",
+        "reorders",
+        "set",
+        "short",
+        "step",
+        "steps",
+        "such",
+        "that",
+        "the",
+        "use",
+        "vertical",
+        "virtuallist",
+        "when",
+        "who",
+        "with",
+        "works",
+        "yourself"
+      ],
+      "name": "ReorderableList",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "items",
+          "optional": true,
+          "type": "readonly ReorderableListItem[]"
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<LumenReorderableListLabels>"
+        },
+        {
+          "name": "moveButtons",
+          "optional": true,
+          "type": "boolean"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'div'>",
+      "recipes": [],
+      "runtimeEvents": [
+        {
+          "name": "ui:reorder",
+          "target": "ReorderableList root ([data-ui-reorderable-list])",
+          "detail": "{ id: string, from: number, to: number, order: string[] }",
+          "when": "An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back."
+        }
+      ]
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "defaultSizes",
           "defaultValue": "-",
           "description": "Sets initial pane sizes as percentages, serialized for the runtime.",
@@ -27976,6 +28308,399 @@
         }
       ],
       "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "count",
+          "defaultValue": "0",
+          "description": "Number of selected items. At 0 the bar is hidden with the hidden attribute, so it leaves the accessibility tree. In Astro, update data-count on the root from your script.",
+          "values": "number"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "\"{count} selected\"",
+          "description": "Count text. An object picks the form with Intl.PluralRules for the locale. {count} is the formatted count. Elements use label, label-one, label-other, and so on.",
+          "values": "string | { zero?, one?, two?, few?, many?, other }"
+        },
+        {
+          "attribute": "children / default slot",
+          "defaultValue": "-",
+          "description": "Bulk actions, usually small Buttons.",
+          "values": "actions"
+        },
+        {
+          "attribute": "onClear / clearable",
+          "defaultValue": "- / true",
+          "description": "React shows the clear button when onClear is set. Astro and Elements show it unless clearable is false, and dispatch ui:selection-clear.",
+          "values": "() => void | boolean"
+        },
+        {
+          "attribute": "clearOnEscape",
+          "defaultValue": "false",
+          "description": "Escape inside the bar clears the selection. Elements use clear-on-escape.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "placement",
+          "defaultValue": "\"container\"",
+          "description": "container sticks to the bottom of the nearest scroll container. viewport pins the bar to the screen and reserves its own height in the flow, so place it after the list and the last items scroll clear of it. Both respect the bottom safe-area inset.",
+          "values": "\"container\" | \"viewport\""
+        },
+        {
+          "attribute": "clearLabel, clearedLabel, regionLabel",
+          "defaultValue": "\"Clear selection\", \"Selection cleared\", \"Selection actions\"",
+          "description": "Clear button text, the announcement when the count returns to 0, and the action group name.",
+          "values": "string"
+        },
+        {
+          "attribute": "locale",
+          "defaultValue": "document language",
+          "description": "Locale for plural rules and number formatting.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/selection-bar.css'\n\nimport {\n  formatLumenSelectionCount,\n  lumenSelectionBarDefaults,\n  type LumenSelectionBarPlacement,\n  type LumenSelectionCountLabel,\n  normalizeLumenSelectionCount,\n  resolveLumenAstroProps\n} from '@santi020k/lumen-core'\n\nimport Button from './Button.astro'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Shows a clear button that dispatches `ui:selection-clear`. */\n  clearable?: boolean\n  /** Accessible name and text of the clear button. */\n  clearLabel?: string\n  /** Announced when the count returns to 0. */\n  clearedLabel?: string\n  /** Escape inside the bar dispatches `ui:selection-clear`. */\n  clearOnEscape?: boolean\n  /** Selected item count. The bar is hidden, and removed from the accessibility tree, at 0. */\n  count: number\n  /** Count text. Pass an object keyed by plural category, such as `{ one, other }`, to pluralize. */\n  label?: LumenSelectionCountLabel\n  /** Locale used for plural rules and number formatting. Defaults to the document language. */\n  locale?: string\n  /** `container` sticks to the bottom of the scroll container; `viewport` pins to the screen. */\n  placement?: LumenSelectionBarPlacement\n  /** Accessible name of the action group. */\n  regionLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  clearable = true,\n  clearLabel = lumenSelectionBarDefaults.clearLabel,\n  clearedLabel,\n  clearOnEscape = false,\n  count,\n  label = lumenSelectionBarDefaults.countLabel,\n  locale,\n  placement = 'container',\n  regionLabel = lumenSelectionBarDefaults.regionLabel,\n  ...rest\n} = Astro.props\n\nconst value = normalizeLumenSelectionCount(count)\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-selection-bar'], classProp, className)\nconst forms = typeof label === 'string' ? {} : label\n\nconst labelAttributes = Object.fromEntries(Object.entries(forms)\n  .flatMap(([category, form]) => typeof form === 'string' && form.trim() ? [[`data-label-${category}`, form]] : []))\n---\n\n<div\n  data-slot=\"selection-bar\"\n  data-ui-selection-bar\n  data-count={String(value)}\n  data-placement={placement === 'viewport' ? 'viewport' : 'container'}\n  data-state={value === 0 ? 'closed' : 'open'}\n  data-label={typeof label === 'string' ? label : undefined}\n  data-cleared-label={clearedLabel}\n  data-clear-on-escape={clearOnEscape ? '' : undefined}\n  lang={locale}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <div class=\"ui-selection-bar__panel\" data-slot=\"selection-bar-panel\" role=\"group\" aria-label={regionLabel} hidden={value === 0}>\n    <p class=\"ui-selection-bar__count\" data-slot=\"selection-bar-count\">{formatLumenSelectionCount(value, label, locale)}</p>\n    {Astro.slots.has('default') && (\n      <div class=\"ui-selection-bar__actions\" data-slot=\"selection-bar-actions\">\n        <slot />\n      </div>\n    )}\n    {clearable && (\n      <Button class=\"ui-selection-bar__clear\" data-slot=\"selection-bar-clear\" size=\"sm\" variant=\"ghost\">{clearLabel}</Button>\n    )}\n  </div>\n  <span class=\"ui-selection-bar__status\" data-slot=\"selection-bar-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+      "category": "Actions",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Floats a bulk-action bar with a pluralized selected count, actions, and a clear button over a multi-select list.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/SelectionBar.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<SelectionBar count={3} label={{ one: \"{count} photo selected\", other: \"{count} photos selected\" }}><Button size=\"sm\" variant=\"outline\">Download</Button></SelectionBar>",
+          "importStatement": "import { SelectionBar, Button } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "clearable",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "clearLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "clearedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "clearOnEscape",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "count",
+              "optional": false,
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "LumenSelectionCountLabel"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "placement",
+              "optional": true,
+              "type": "LumenSelectionBarPlacement"
+            },
+            {
+              "name": "regionLabel",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'div'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/selection-bar.css'\n\nimport {\n  formatLumenSelectionCount,\n  lumenSelectionBarDefaults,\n  type LumenSelectionBarPlacement,\n  type LumenSelectionCountLabel,\n  normalizeLumenSelectionCount,\n  resolveLumenAstroProps\n} from '@santi020k/lumen-core'\n\nimport Button from './Button.astro'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Shows a clear button that dispatches `ui:selection-clear`. */\n  clearable?: boolean\n  /** Accessible name and text of the clear button. */\n  clearLabel?: string\n  /** Announced when the count returns to 0. */\n  clearedLabel?: string\n  /** Escape inside the bar dispatches `ui:selection-clear`. */\n  clearOnEscape?: boolean\n  /** Selected item count. The bar is hidden, and removed from the accessibility tree, at 0. */\n  count: number\n  /** Count text. Pass an object keyed by plural category, such as `{ one, other }`, to pluralize. */\n  label?: LumenSelectionCountLabel\n  /** Locale used for plural rules and number formatting. Defaults to the document language. */\n  locale?: string\n  /** `container` sticks to the bottom of the scroll container; `viewport` pins to the screen. */\n  placement?: LumenSelectionBarPlacement\n  /** Accessible name of the action group. */\n  regionLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  clearable = true,\n  clearLabel = lumenSelectionBarDefaults.clearLabel,\n  clearedLabel,\n  clearOnEscape = false,\n  count,\n  label = lumenSelectionBarDefaults.countLabel,\n  locale,\n  placement = 'container',\n  regionLabel = lumenSelectionBarDefaults.regionLabel,\n  ...rest\n} = Astro.props\n\nconst value = normalizeLumenSelectionCount(count)\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-selection-bar'], classProp, className)\nconst forms = typeof label === 'string' ? {} : label\n\nconst labelAttributes = Object.fromEntries(Object.entries(forms)\n  .flatMap(([category, form]) => typeof form === 'string' && form.trim() ? [[`data-label-${category}`, form]] : []))\n---\n\n<div\n  data-slot=\"selection-bar\"\n  data-ui-selection-bar\n  data-count={String(value)}\n  data-placement={placement === 'viewport' ? 'viewport' : 'container'}\n  data-state={value === 0 ? 'closed' : 'open'}\n  data-label={typeof label === 'string' ? label : undefined}\n  data-cleared-label={clearedLabel}\n  data-clear-on-escape={clearOnEscape ? '' : undefined}\n  lang={locale}\n  class:list={classList}\n  {...labelAttributes}\n  {...passthrough}\n>\n  <div class=\"ui-selection-bar__panel\" data-slot=\"selection-bar-panel\" role=\"group\" aria-label={regionLabel} hidden={value === 0}>\n    <p class=\"ui-selection-bar__count\" data-slot=\"selection-bar-count\">{formatLumenSelectionCount(value, label, locale)}</p>\n    {Astro.slots.has('default') && (\n      <div class=\"ui-selection-bar__actions\" data-slot=\"selection-bar-actions\">\n        <slot />\n      </div>\n    )}\n    {clearable && (\n      <Button class=\"ui-selection-bar__clear\" data-slot=\"selection-bar-clear\" size=\"sm\" variant=\"ghost\">{clearLabel}</Button>\n    )}\n  </div>\n  <span class=\"ui-selection-bar__status\" data-slot=\"selection-bar-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "clear-label",
+            "clear-on-escape",
+            "clearable",
+            "cleared-label",
+            "count",
+            "data-slot",
+            "data-ui-selection-bar",
+            "label",
+            "locale",
+            "placement",
+            "region-label",
+            "children / default slot",
+            "clearOnEscape",
+            "clearLabel, clearedLabel, regionLabel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-selection-bar count=\"3\" label-one=\"{count} photo selected\" label-other=\"{count} photos selected\" clear-on-escape>\n  <lumen-button size=\"sm\" variant=\"outline\">Download</lumen-button>\n  <lumen-button size=\"sm\" variant=\"destructive\">Delete</lumen-button>\n</lumen-selection-bar>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenSelectionBarElementConfig = {\n  baseClassName: 'ui-selection-bar',\n  defaults: { 'data-slot': 'selection-bar', 'data-ui-selection-bar': '' },\n  observedAttributes: [\n    'clear-label',\n    'clear-on-escape',\n    'clearable',\n    'cleared-label',\n    'count',\n    'label',\n    ...pluralAttributes,\n    'locale',\n    'placement',\n    'region-label'\n  ],\n  tagName: 'lumen-selection-bar'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-selection-bar"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<SelectionBar count={3} label={{ one: \"{count} photo selected\", other: \"{count} photos selected\" }}><Button size=\"sm\" variant=\"outline\">Download</Button></SelectionBar>",
+          "importStatement": "import { SelectionBar, Button } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "announceDelay",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "clearLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "clearedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "clearOnEscape",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "count",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "LumenSelectionCountLabel"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "onClear",
+              "optional": true,
+              "type": "() => void"
+            },
+            {
+              "name": "placement",
+              "optional": true,
+              "type": "LumenSelectionBarPlacement"
+            },
+            {
+              "name": "regionLabel",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'div'>, 'aria-label' | 'role'>",
+          "source": "export interface SelectionBarProps extends Omit<ComponentPropsWithRef<'div'>, 'aria-label' | 'role'> {\n  /** Milliseconds between count announcements; the latest count is announced last. */\n  announceDelay?: number\n  /** Accessible name and text of the clear button. */\n  clearLabel?: string\n  /** Announced when the count returns to 0. */\n  clearedLabel?: string\n  /** Escape inside the bar calls `onClear`. */\n  clearOnEscape?: boolean\n  /** Selected item count. The bar is hidden, and removed from the accessibility tree, at 0. */\n  count?: number\n  /** Count text. Pass an object keyed by plural category, such as `{ one, other }`, to pluralize. */\n  label?: LumenSelectionCountLabel\n  /** Locale used for plural rules and number formatting. Defaults to the document language. */\n  locale?: string\n  /** Clears the selection. Renders the clear button when set. */\n  onClear?: () => void\n  /** `container` sticks to the bottom of the scroll container; `viewport` pins to the screen. */\n  placement?: LumenSelectionBarPlacement\n  /** Accessible name of the action group. */\n  regionLabel?: string\n}\n\nexport const SelectionBar = ({\n  announceDelay = lumenSelectionBarAnnounceDelay,\n  children,\n  className,\n  clearLabel,\n  clearedLabel = lumenSelectionBarDefaults.clearedLabel,\n  clearOnEscape = false,\n  count,\n  label = lumenSelectionBarDefaults.countLabel,\n  locale,\n  onClear,\n  onFocus,\n  onKeyDown,\n  placement = 'container',\n  regionLabel,\n  ...props\n}: SelectionBarProps) => {\n  const value = normalizeLumenSelectionCount(count)\n  const text = formatLumenSelectionCount(value, label, locale)\n  const open = value > 0\n  const statusRef = useRef<HTMLSpanElement | null>(null)\n  const panelRef = useRef<HTMLDivElement | null>(null)\n  const focus = useReturnFocus(open, panelRef)\n\n  useSelectionAnnouncements(statusRef, announceDelay, value, text, clearedLabel)\n\n  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {\n    onKeyDown?.(event)\n\n    if (!clearOnEscape || !onClear || !isEscape(event)) return\n\n    if (!(event.target instanceof Node) || !panelRef.current?.contains(event.target)) return\n\n    event.preventDefault()\n\n    onClear()\n  }\n\n  return (\n    <div\n      className={composeClassName('ui-selection-bar', className)}\n      data-count={String(value)}\n      data-placement={placement === 'viewport' ? 'viewport' : 'container'}\n      data-slot=\"selection-bar\"\n      data-state={open ? 'open' : 'closed'}\n      data-ui-owner=\"react\"\n      data-ui-selection-bar=\"\"\n      lang={locale}\n      onBlur={focus.onBlur}\n      onFocus={event => {\n        onFocus?.(event)\n\n        focus.onFocus(event)\n      }}\n      onKeyDown={handleKeyDown}\n      {...props}\n    >\n      <SelectionBarPanel\n        clearLabel={clearLabel}\n        onClear={onClear}\n        open={open}\n        panelRef={panelRef}\n        regionLabel={regionLabel}\n        text={text}\n      >\n        {children}\n      </SelectionBarPanel>\n      <span\n        aria-atomic=\"true\"\n        aria-live=\"polite\"\n        className=\"ui-selection-bar__status\"\n        data-slot=\"selection-bar-status\"\n        ref={statusRef}\n        role=\"status\"\n      />\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use with a multi-select list, table, or grid to show how many items are selected and offer bulk actions such as Download or Delete.",
+        "distinction": "Use Toolbar for actions that are always available. The page owns the selection: clear it on onClear or ui:selection-clear and pass the new count. Keep the bar after the list so it never hides the last items."
+      },
+      "kebab": "selection-bar",
+      "keyboardInteractions": [
+        {
+          "action": "Move through the actions and the clear button.",
+          "key": "Tab"
+        },
+        {
+          "action": "Clear the selection when clearOnEscape is set.",
+          "key": "Escape in the bar"
+        }
+      ],
+      "keywords": [
+        "action",
+        "actions",
+        "after",
+        "always",
+        "and",
+        "are",
+        "available",
+        "bar",
+        "bulk",
+        "button",
+        "clear",
+        "count",
+        "delete",
+        "download",
+        "floats",
+        "for",
+        "grid",
+        "hides",
+        "how",
+        "items",
+        "keep",
+        "last",
+        "list",
+        "many",
+        "multi",
+        "never",
+        "new",
+        "offer",
+        "onclear",
+        "over",
+        "owns",
+        "page",
+        "pass",
+        "pluralized",
+        "select",
+        "selected",
+        "selection",
+        "selectionbar",
+        "show",
+        "such",
+        "table",
+        "that",
+        "the",
+        "toolbar",
+        "use",
+        "with"
+      ],
+      "name": "SelectionBar",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "clearable",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "clearLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "clearedLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "clearOnEscape",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "count",
+          "optional": false,
+          "type": "number"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "LumenSelectionCountLabel"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "placement",
+          "optional": true,
+          "type": "LumenSelectionBarPlacement"
+        },
+        {
+          "name": "regionLabel",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'div'>",
+      "recipes": [],
+      "runtimeEvents": [
+        {
+          "name": "ui:selection-clear",
+          "target": "SelectionBar root ([data-ui-selection-bar])",
+          "detail": "{ count: number }",
+          "when": "The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0."
+        }
+      ]
     },
     {
       "apiReference": [
@@ -52595,8 +53320,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "c88603d031b742e537c8b9cde213680d10ce16c8c05c4b3725e9d2743c984dbe",
-    "componentCount": 214,
+    "catalogHash": "c4c2a5455daf4ae02be7334ca153ff22daf5a8688aae0df217f9a61fe86ba477",
+    "componentCount": 216,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",

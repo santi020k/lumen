@@ -1053,6 +1053,12 @@
         "Icon"
       ]
     },
+    "ReorderableList": {
+      "parts": [
+        "reorderable-list"
+      ],
+      "dependencies": []
+    },
     "Resizable": {
       "parts": [
         "resizable"
@@ -1141,6 +1147,14 @@
         "select"
       ],
       "dependencies": []
+    },
+    "SelectionBar": {
+      "parts": [
+        "selection-bar"
+      ],
+      "dependencies": [
+        "Button"
+      ]
     },
     "Separator": {
       "parts": [

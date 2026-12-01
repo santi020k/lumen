@@ -302,6 +302,7 @@ export {
   toggleLumenMediaSelection
 } from './media-workspace.js'
 export { createLumenMessageScrollerController, type LumenMessageScrollerController, type LumenMessageScrollerOptions, type LumenMessageScrollState } from './message-scroller.js'
+export { formatLumenMessageTemplate, type LumenMessageTemplateValues, resolveLumenMessageOverrides } from './message-template.js'
 export { animateLumenPresence, type LumenMotionDuration, type LumenMotionPreset, type LumenMotionResult, type LumenPresenceOptions } from './motion.js'
 export * from './motion-workflows.js'
 export {
@@ -336,6 +337,27 @@ export {
   resolveLumenAstroProps,
   resolveLumenGlass
 } from './props.js'
+export {
+  createLumenReorderableListController,
+  createLumenReorderDetail,
+  formatLumenReorderMessage,
+  type LumenReorderableItem,
+  type LumenReorderableListController,
+  type LumenReorderableListControllerOptions,
+  lumenReorderableListIcons,
+  lumenReorderableListLabelAttributes,
+  type LumenReorderableListLabels,
+  lumenReorderableListLabels,
+  type LumenReorderableListMessage,
+  type LumenReorderDetail,
+  lumenReorderDragThreshold,
+  type LumenReorderKeyAction,
+  moveLumenReorderableItem,
+  resolveLumenReorderableListLabels,
+  resolveLumenReorderKey,
+  resolveLumenReorderKeyTarget,
+  resolveLumenReorderPointerIndex
+} from './reorderable-list.js'
 export {
   executeLumenRichTextCommand,
   getLumenRichTextShortcut,
@@ -386,6 +408,22 @@ export {
   resolveLumenSecretValueAutoHide,
   resolveLumenSecretValueLabels
 } from './secret-value.js'
+export {
+  createLumenSelectionBarController,
+  createLumenThrottledAnnouncer,
+  formatLumenSelectionCount,
+  type LumenPluralCategory,
+  lumenSelectionBarAnnounceDelay,
+  type LumenSelectionBarController,
+  type LumenSelectionBarControllerOptions,
+  lumenSelectionBarDefaults,
+  type LumenSelectionBarPlacement,
+  type LumenSelectionCountLabel,
+  type LumenThrottledAnnouncer,
+  normalizeLumenSelectionCount,
+  readLumenSelectionCountLabel,
+  resolveLumenSelectionAnnouncement
+} from './selection-bar.js'
 export {
   canLumenShareNatively,
   createLumenShareHref,

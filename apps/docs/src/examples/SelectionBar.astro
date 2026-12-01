@@ -1,0 +1,43 @@
+---
+import { Button, Checkbox, Label, SelectionBar, Stack } from '@santi020k/lumen-astro'
+
+const photos = ['Harbor at dawn', 'Market street', 'Summit trail', 'Night ferry']
+---
+
+<div id="demo-selection" style="max-block-size: 16rem; overflow: auto; border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg); padding: 0.75rem;">
+  <Stack gap="related">
+    {photos.map((photo, index) => (
+      <Label for={`demo-photo-${index}`}>
+        <Checkbox id={`demo-photo-${index}`} name="photos" value={photo} />
+        {photo}
+      </Label>
+    ))}
+  </Stack>
+  <SelectionBar
+    id="demo-selection-bar"
+    count={0}
+    clearOnEscape
+    label={{ one: '{count} photo selected', other: '{count} photos selected' }}
+  >
+    <Button size="sm" variant="outline">Download</Button>
+    <Button size="sm" variant="destructive">Delete</Button>
+  </SelectionBar>
+</div>
+
+<script>
+  const container = document.getElementById('demo-selection')
+  const bar = document.getElementById('demo-selection-bar')
+  const boxes = (): HTMLInputElement[] => Array.from(container?.querySelectorAll<HTMLInputElement>('input[name="photos"]') ?? [])
+
+  const update = (): void => {
+    bar?.setAttribute('data-count', String(boxes().filter(box => box.checked).length))
+  }
+
+  container?.addEventListener('change', update)
+
+  bar?.addEventListener('ui:selection-clear', () => {
+    for (const box of boxes()) box.checked = false
+
+    update()
+  })
+</script>
