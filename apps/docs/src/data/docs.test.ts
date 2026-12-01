@@ -102,6 +102,13 @@ describe('component docs snippets', () => {
       .toContain('array containing its series')
   })
 
+  test('points React ErrorState readers at ErrorBoundary', () => {
+    const errorState = componentDocs.find(entry => entry.name === 'ErrorState')
+
+    expect(errorState?.adapterNotes?.find(note => note.framework === 'React')?.text).toContain('ErrorBoundary')
+    expect(errorState?.guidance?.distinction).toContain('ErrorBoundary')
+  })
+
   test('group similar components into valid comparison collections', () => {
     const documentedNames = new Set(componentDocs.map(component => component.name))
 

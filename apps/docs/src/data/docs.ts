@@ -3667,7 +3667,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   ErrorState: {
     when: 'Use when a page or region cannot show its primary content and needs a visible recovery path.',
     distinction:
-      'Use FieldError or ErrorSummary for validation, Alert when content remains available, Toast for brief non-blocking feedback, and Empty for a successful result with no data.'
+      'Use FieldError or ErrorSummary for validation, Alert when content remains available, Toast for brief non-blocking feedback, and Empty for a successful result with no data. In React, use ErrorBoundary instead of a hand-written class boundary to show it for render errors.'
   },
   Eyebrow: {
     when: 'Use as a short contextual label immediately above a heading.',
@@ -3915,6 +3915,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   DataTable: [{
     framework: 'React',
     text: 'The React example demonstrates data rendering and sortable columns. The selection-count listener in the Astro demo is tied to Astro runtime events and is omitted from the React example.'
+  }],
+  ErrorState: [{
+    framework: 'React',
+    text: 'Wrap a region in ErrorBoundary from @santi020k/lumen-react to render this ErrorState with a retry Button when a child throws during render. Pass title, description, and retryLabel copy, report through onError, and reset with resetKeys; event handler, async, and server errors stay in your data layer.'
   }],
   KanbanBoard: [{
     framework: 'React',
