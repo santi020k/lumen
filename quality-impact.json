@@ -130,7 +130,7 @@
     },
     "apple-captures": {
       "inputs": [
-        "apps/docs/src/assets/native-components/",
+        "apps/docs/public/native-components/",
         "apps/docs/src/data/native-component-captures.json"
       ],
       "depends_on": [

@@ -111,7 +111,7 @@ internal fun lumenStatusBarIconName(tone: LumenMetricTone): LumenIconName = when
     LumenMetricTone.Danger -> LumenIconName.OctagonX
     LumenMetricTone.Neutral -> LumenIconName.Circle
     LumenMetricTone.Success -> LumenIconName.CircleCheck
-    LumenMetricTone.Warning -> LumenIconName.TriangleAlert
+    LumenMetricTone.Warning -> LumenIconName.TriangleExclamationPoint
 }
 
 @Composable

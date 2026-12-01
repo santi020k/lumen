@@ -2,8 +2,8 @@
 
 import { Badge, Card, Icon, Link, Prose } from '@santi020k/lumen-astro'
 
-import { Content as Lumen41Highlights } from '../../../../docs/lumen-4.1.md'
-import { Content as Lumen42Highlights } from '../../../../docs/lumen-4.2.md'
+import { Content as Lumen41Highlights } from '../../../../docs/releases/v4.1.0.md'
+import { Content as Lumen42Highlights } from '../../../../docs/releases/v4.2.0.md'
 import changelogSource from '../../../../packages/lumen/CHANGELOG.md?raw'
 import DocsActionLink from '../components/DocsActionLink.astro'
 import DocsPageHero from '../components/DocsPageHero.astro'
@@ -51,7 +51,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
       </Fragment>
 
       <div class="changelog-hero-mark" slot="visual" aria-hidden="true">
-        <span><Icon decorative name="history" size="xl" /></span>
+        <span><Icon decorative name="rotate-ccw-clock" size="xl" /></span>
         <div>
           <small>Current release</small>
           <strong>{latestRelease ? `v${latestRelease.version}` : 'Coming soon'}</strong>

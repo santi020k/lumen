@@ -347,27 +347,6 @@ const LumenAlarmSmokeIconGraphic = ({
   </Svg>
 )
 
-const LumenAlbumIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M11 3v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834a.25.25 0 00.406-.195V3" />
-      <Rect x="3" y="3" width="18" height="18" rx="2" />
-  </Svg>
-)
-
 const LumenAlignCenterHorizontalIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -1290,30 +1269,6 @@ const LumenArchiveArrowDownIconGraphic = ({
 )
 
 const LumenArchiveArrowUpIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 13v8" />
-      <Path d="M20 8v11a2 2 0 01-2 2h-2" />
-      <Path d="M4 8v11a2 2 0 002 2h2" />
-      <Path d="m9 16 3-3 3 3" />
-      <Rect x="2" y="3" width="20" height="5" rx="1" />
-  </Svg>
-)
-
-const LumenArchiveRestoreIconGraphic = ({
   color = 'currentColor',
   size = 24,
   strokeWidth = 2
@@ -2973,28 +2928,6 @@ const LumenBadgeIconGraphic = ({
   </Svg>
 )
 
-const LumenBadgeAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
-      <Line x1="12" x2="12" y1="8" y2="12" />
-      <Line x1="12" x2="12.01" y1="16" y2="16" />
-  </Svg>
-)
-
 const LumenBadgeCentIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -3982,30 +3915,6 @@ const LumenBatteryPlusIconGraphic = ({
   </Svg>
 )
 
-const LumenBatteryWarningIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 16h.01" />
-      <Path d="M10 8v4" />
-      <Path d="M14 6h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2" />
-      <Path d="M22 14v-4" />
-      <Path d="M6 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" />
-  </Svg>
-)
-
 const LumenBeachBallIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -4923,26 +4832,6 @@ const LumenBluetoothSearchingIconGraphic = ({
   </Svg>
 )
 
-const LumenBoldIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M6 12h9a4 4 0 010 8H7a1 1 0 01-1-1V5a1 1 0 011-1h7a4 4 0 010 8" />
-  </Svg>
-)
-
 const LumenBoltIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -5070,28 +4959,6 @@ const LumenBookAIconGraphic = ({
       <Path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
       <Path d="m8 13 4-7 4 7" />
       <Path d="M9.1 11h5.7" />
-  </Svg>
-)
-
-const LumenBookAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 13h.01" />
-      <Path d="M12 6v3" />
-      <Path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
   </Svg>
 )
 
@@ -5366,27 +5233,6 @@ const LumenBookLockIconGraphic = ({
       <Path d="M20 15v6a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
       <Path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H10" />
       <Rect x="12" y="6" width="8" height="5" rx="1" />
-  </Svg>
-)
-
-const LumenBookMarkedIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 2v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834A.25.25 0 0016 9.751V2" />
-      <Path d="M4 19.5v-15A2.5 2.5 0 016.5 2H19a1 1 0 011 1v18a1 1 0 01-1 1H6.5a1 1 0 010-5H20" />
   </Svg>
 )
 
@@ -17461,26 +17307,6 @@ const LumenBrandWpressrIconGraphic = ({
   </Svg>
 )
 
-const LumenBrandXIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={color}
-    focusable={false}
-    height={size}
-    stroke={'none'}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={0}
-    viewBox="-32 0 512 512"
-    width={size}
-  >
-      <Path d="M357.2 48L427.8 48 273.6 224.2 455 464 313 464 201.7 318.6 74.5 464 3.8 464 168.7 275.5-5.2 48 140.4 48 240.9 180.9 357.2 48zM332.4 421.8l39.1 0-252.4-333.8-42 0 255.3 333.8z" />
-  </Svg>
-)
-
 const LumenBrandXTwitterIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -18365,30 +18191,6 @@ const LumenBuildingIconGraphic = ({
       <Path d="M8 6h.01" />
       <Path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
       <Rect x="4" y="2" width="16" height="20" rx="2" />
-  </Svg>
-)
-
-const LumenBuilding2IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 12h4" />
-      <Path d="M10 8h4" />
-      <Path d="M14 21v-3a2 2 0 0 0-4 0v3" />
-      <Path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
-      <Path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
   </Svg>
 )
 
@@ -21769,28 +21571,6 @@ const LumenCircleIconGraphic = ({
   </Svg>
 )
 
-const LumenCircleAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Circle cx="12" cy="12" r="10" />
-      <Line x1="12" x2="12" y1="8" y2="12" />
-      <Line x1="12" x2="12.01" y1="16" y2="16" />
-  </Svg>
-)
-
 const LumenCircleArrowDownIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -21876,94 +21656,6 @@ const LumenCircleArrowLeftIconGraphic = ({
       <Circle cx="12" cy="12" r="10" />
       <Path d="m12 8-4 4 4 4" />
       <Path d="M16 12H8" />
-  </Svg>
-)
-
-const LumenCircleArrowOutDownLeftIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M2 12a10 10 0 1 1 10 10" />
-      <Path d="m2 22 10-10" />
-      <Path d="M8 22H2v-6" />
-  </Svg>
-)
-
-const LumenCircleArrowOutDownRightIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 22a10 10 0 1 1 10-10" />
-      <Path d="M22 22 12 12" />
-      <Path d="M22 16v6h-6" />
-  </Svg>
-)
-
-const LumenCircleArrowOutUpLeftIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M2 8V2h6" />
-      <Path d="m2 2 10 10" />
-      <Path d="M12 2A10 10 0 1 1 2 12" />
-  </Svg>
-)
-
-const LumenCircleArrowOutUpRightIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M22 12A10 10 0 1 1 12 2" />
-      <Path d="M22 2 12 12" />
-      <Path d="M16 2h6v6" />
   </Svg>
 )
 
@@ -23277,51 +22969,6 @@ const LumenCircleOffIconGraphic = ({
   </Svg>
 )
 
-const LumenCircleParkingIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16" />
-      <Circle cx="12" cy="12" r="10" />
-  </Svg>
-)
-
-const LumenCircleParkingOffIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 12h1a2 2 0 000-4H9.5a.5.5 0 00-.5.5V9" />
-      <Path d="M15.652 21.31A10 10 0 012.691 8.348" />
-      <Path d="M22 22 2 2" />
-      <Path d="M4.929 4.929a10 10 0 0116.729 4.483 10 10 0 01-2.588 9.658" />
-      <Path d="M9 14.657V16" />
-  </Svg>
-)
-
 const LumenCirclePauseIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -24406,29 +24053,6 @@ const LumenClock9IconGraphic = ({
   </Svg>
 )
 
-const LumenClockAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 6v6l4 2" />
-      <Path d="M20 12v5" />
-      <Path d="M20 21h.01" />
-      <Path d="M21.25 8.2A10 10 0 1 0 16 21.16" />
-  </Svg>
-)
-
 const LumenClockArrowDownIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -24653,28 +24277,6 @@ const LumenCloudIconGraphic = ({
     width={size}
   >
       <Path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-  </Svg>
-)
-
-const LumenCloudAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 12v4" />
-      <Path d="M12 20h.01" />
-      <Path d="M8.128 16.949A7 7 0 1 1 15.71 8h1.79a1 1 0 0 1 0 9h-1.642" />
   </Svg>
 )
 
@@ -25932,27 +25534,6 @@ const LumenCopyleftIconGraphic = ({
   >
       <Circle cx="12" cy="12" r="10" />
       <Path d="M9.17 14.83a4 4 0 1 0 0-5.66" />
-  </Svg>
-)
-
-const LumenCopyrightIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M15 9.354a4 4 0 1 0 0 5.292" />
-      <Circle cx="12" cy="12" r="10" />
   </Svg>
 )
 
@@ -30950,56 +30531,6 @@ const LumenFlaskRoundIconGraphic = ({
   </Svg>
 )
 
-const LumenFlipHorizontal2IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 12H8" />
-      <Path d="M16 12h-2" />
-      <Path d="M22 12h-2" />
-      <Path d="M4 12H2" />
-      <Path d="M7.298 20.288A1 1 0 0 0 8 22h8a1 1 0 0 0 .703-1.712l-3.991-3.99a1 1 0 0 0-1.424-.001z" />
-      <Path d="M7.298 3.712A1 1 0 0 1 8 2h8a1 1 0 0 1 .703 1.712l-3.991 3.99a1 1 0 0 1-1.424.001z" />
-  </Svg>
-)
-
-const LumenFlipVertical2IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 14v2" />
-      <Path d="M12 20v2" />
-      <Path d="M12 2v2" />
-      <Path d="M12 8v2" />
-      <Path d="M20.288 16.703A1 1 0 0 0 22 16V8a1 1 0 0 0-1.712-.703l-3.99 3.991a1 1 0 0 0-.001 1.424z" />
-      <Path d="M3.712 16.703A1 1 0 0 1 2 16V8a1 1 0 0 1 1.712-.703l3.99 3.991a1 1 0 0 1 .001 1.424z" />
-  </Svg>
-)
-
 const LumenFlowerIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -31074,60 +30605,6 @@ const LumenFocusIconGraphic = ({
       <Path d="M17 3h2a2 2 0 0 1 2 2v2" />
       <Path d="M21 17v2a2 2 0 0 1-2 2h-2" />
       <Path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-  </Svg>
-)
-
-const LumenFoldHorizontalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 10V8" />
-      <Path d="M12 16v-2" />
-      <Path d="M12 22v-2" />
-      <Path d="M12 4V2" />
-      <Path d="M16 12h6" />
-      <Path d="m19 15-3-3 3-3" />
-      <Path d="M2 12h6" />
-      <Path d="m5 15 3-3-3-3" />
-  </Svg>
-)
-
-const LumenFoldVerticalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 12H8" />
-      <Path d="M12 22v-6" />
-      <Path d="M12 8V2" />
-      <Path d="m15 19-3-3-3 3" />
-      <Path d="m15 5-3 3-3-3" />
-      <Path d="M16 12h-2" />
-      <Path d="M22 12h-2" />
-      <Path d="M4 12H2" />
   </Svg>
 )
 
@@ -34454,28 +33931,6 @@ const LumenHdmiPortIconGraphic = ({
   >
       <Path d="M22 9a1 1 0 00-1-1H3a1 1 0 00-1 1v4a1 1 0 001 1h.5a2 2 0 011.6.8l.3.4A2 2 0 007 16h10a2 2 0 001.6-.8l.3-.4a2 2 0 011.6-.8h.5a1 1 0 001-1z" />
       <Path d="M8 12h8" />
-  </Svg>
-)
-
-const LumenHeadingIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M18 20V4" />
-      <Path d="M6 12H18" />
-      <Path d="M6 20V4" />
   </Svg>
 )
 
@@ -39423,29 +38878,6 @@ const LumenMailSendIconGraphic = ({
   </Svg>
 )
 
-const LumenMailWarningIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h12.5" />
-      <Path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-      <Path d="M20 14v4" />
-      <Path d="M20 22v.01" />
-  </Svg>
-)
-
 const LumenMailXIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -40620,28 +40052,6 @@ const LumenMessageCircleTextIconGraphic = ({
   </Svg>
 )
 
-const LumenMessageCircleWarningIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
-      <Path d="M12 8v4" />
-      <Path d="M12 16h.01" />
-  </Svg>
-)
-
 const LumenMessageCircleXIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -41018,28 +40428,6 @@ const LumenMessageSquareTextIconGraphic = ({
       <Path d="M7 11h10" />
       <Path d="M7 15h6" />
       <Path d="M7 7h8" />
-  </Svg>
-)
-
-const LumenMessageSquareWarningIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
-      <Path d="M12 15h.01" />
-      <Path d="M12 7v4" />
   </Svg>
 )
 
@@ -42696,93 +42084,6 @@ const LumenMoveVerticalIconGraphic = ({
   </Svg>
 )
 
-const LumenMusicIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" />
-      <Circle cx="18" cy="16" r="3" />
-      <Circle cx="6" cy="19" r="3" />
-  </Svg>
-)
-
-const LumenMusic2IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" />
-      <Circle cx="9" cy="18" r="4" />
-  </Svg>
-)
-
-const LumenMusic3IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Circle cx="12" cy="18" r="4" />
-      <Path d="M16 18V2" />
-  </Svg>
-)
-
-const LumenMusic4IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" />
-      <Path d="M21 6 9 9.5" />
-      <Circle cx="18" cy="16" r="3" />
-      <Circle cx="6" cy="19" r="3" />
-  </Svg>
-)
-
 const LumenNavigationIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -43278,28 +42579,6 @@ const LumenOctagonIconGraphic = ({
     width={size}
   >
       <Path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z" />
-  </Svg>
-)
-
-const LumenOctagonAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 16h.01" />
-      <Path d="M12 8v4" />
-      <Path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" />
   </Svg>
 )
 
@@ -49042,29 +48321,6 @@ const LumenSearchIconGraphic = ({
   </Svg>
 )
 
-const LumenSearchAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Circle cx="11" cy="11" r="8" />
-      <Path d="m21 21-4.3-4.3" />
-      <Path d="M11 7v4" />
-      <Path d="M11 15h.01" />
-  </Svg>
-)
-
 const LumenSearchCheckIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -49660,28 +48916,6 @@ const LumenShieldIconGraphic = ({
     width={size}
   >
       <Path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-  </Svg>
-)
-
-const LumenShieldAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      <Path d="M12 8v4" />
-      <Path d="M12 16h.01" />
   </Svg>
 )
 
@@ -51827,94 +51061,6 @@ const LumenSquareArrowLeftExitIconGraphic = ({
   </Svg>
 )
 
-const LumenSquareArrowOutDownLeftIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M13 21h6a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6" />
-      <Path d="m3 21 9-9" />
-      <Path d="M9 21H3v-6" />
-  </Svg>
-)
-
-const LumenSquareArrowOutDownRightIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
-      <Path d="m21 21-9-9" />
-      <Path d="M21 15v6h-6" />
-  </Svg>
-)
-
-const LumenSquareArrowOutUpLeftIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6" />
-      <Path d="m3 3 9 9" />
-      <Path d="M3 9V3h6" />
-  </Svg>
-)
-
-const LumenSquareArrowOutUpRightIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" />
-      <Path d="m21 3-9 9" />
-      <Path d="M15 3h6v6" />
-  </Svg>
-)
-
 const LumenSquareArrowRightIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -52341,56 +51487,6 @@ const LumenSquareBottomDashedScissorsIconGraphic = ({
       <Path d="M9.56 9.56 12 12" />
       <Circle cx="8.5" cy="15.5" r="1.5" />
       <Circle cx="8.5" cy="8.5" r="1.5" />
-  </Svg>
-)
-
-const LumenSquareCenterlineDashedHorizontalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 14v2" />
-      <Path d="M12 20v2" />
-      <Path d="M12 2v2" />
-      <Path d="M12 8v2" />
-      <Path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
-      <Path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
-  </Svg>
-)
-
-const LumenSquareCenterlineDashedVerticalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 12H8" />
-      <Path d="M16 12h-2" />
-      <Path d="M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3" />
-      <Path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3" />
-      <Path d="M22 12h-2" />
-      <Path d="M4 12H2" />
   </Svg>
 )
 
@@ -53766,27 +52862,6 @@ const LumenSquareLibraryIconGraphic = ({
   </Svg>
 )
 
-const LumenSquareMIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M8 16.001v-7.5a.5.5 0 0 1 .9-.3l2.7 3.599a.5.5 0 0 0 .8 0l2.7-3.6a.5.5 0 0 1 .9.3v7.501" />
-      <Rect width="18" height="18" x="3" y="3" rx="2" />
-  </Svg>
-)
-
 const LumenSquareMenuIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -54023,51 +53098,6 @@ const LumenSquarePaddingVerticalIconGraphic = ({
       <Rect x="3" y="3" width="18" height="18" rx="2" />
       <Path d="M8 17h8" />
       <Path d="M8 7h8" />
-  </Svg>
-)
-
-const LumenSquareParkingIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16" />
-      <Rect width="18" height="18" x="3" y="3" rx="2" />
-  </Svg>
-)
-
-const LumenSquareParkingOffIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 12h1a2 2 0 000-4H9.5a.5.5 0 00-.5.5V9" />
-      <Path d="M15.343 21H5a2 2 0 01-2-2V8.657" />
-      <Path d="M22 22 2 2" />
-      <Path d="M3.586 3.586A2 2 0 015 3h14a2 2 0 012 2v14a2 2 0 01-.586 1.414" />
-      <Path d="M9 14.657V16" />
   </Svg>
 )
 
@@ -58265,30 +57295,6 @@ const LumenTrashIconGraphic = ({
   </Svg>
 )
 
-const LumenTrash2IconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 11v6" />
-      <Path d="M14 11v6" />
-      <Path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-      <Path d="M3 6h18" />
-      <Path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-  </Svg>
-)
-
 const LumenTrashLeafIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -58516,28 +57522,6 @@ const LumenTriangleIconGraphic = ({
   </Svg>
 )
 
-const LumenTriangleAlertIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-      <Path d="M12 9v4" />
-      <Path d="M12 17h.01" />
-  </Svg>
-)
-
 const LumenTriangleDashedIconGraphic = ({
   color = 'currentColor',
   size = 24,
@@ -58605,56 +57589,6 @@ const LumenTriangleRightIconGraphic = ({
     width={size}
   >
       <Path d="M22 18a2 2 0 0 1-2 2H3c-1.1 0-1.3-.6-.4-1.3L20.4 4.3c.9-.7 1.6-.4 1.6.7Z" />
-  </Svg>
-)
-
-const LumenTrianglesCenterlineDashedHorizontalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 12H8" />
-      <Path d="M16 12h-2" />
-      <Path d="M22 12h-2" />
-      <Path d="M4 12H2" />
-      <Path d="M7.298 20.288A1 1 0 0 0 8 22h8a1 1 0 0 0 .703-1.712l-3.991-3.99a1 1 0 0 0-1.424-.001z" />
-      <Path d="M7.298 3.712A1 1 0 0 1 8 2h8a1 1 0 0 1 .703 1.712l-3.991 3.99a1 1 0 0 1-1.424.001z" />
-  </Svg>
-)
-
-const LumenTrianglesCenterlineDashedVerticalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 14v2" />
-      <Path d="M12 20v2" />
-      <Path d="M12 2v2" />
-      <Path d="M12 8v2" />
-      <Path d="M20.288 16.703A1 1 0 0 0 22 16V8a1 1 0 0 0-1.712-.703l-3.99 3.991a1 1 0 0 0-.001 1.424z" />
-      <Path d="M3.712 16.703A1 1 0 0 1 2 16V8a1 1 0 0 1 1.712-.703l3.99 3.991a1 1 0 0 1 .001 1.424z" />
   </Svg>
 )
 
@@ -59057,60 +57991,6 @@ const LumenUndoDotIconGraphic = ({
       <Path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
       <Path d="M3 7v6h6" />
       <Circle cx="12" cy="17" r="1" />
-  </Svg>
-)
-
-const LumenUnfoldHorizontalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M12 10V8" />
-      <Path d="M12 16v-2" />
-      <Path d="M12 22v-2" />
-      <Path d="M12 4V2" />
-      <Path d="m19 15 3-3-3-3" />
-      <Path d="M22 12h-6" />
-      <Path d="m5 15-3-3 3-3" />
-      <Path d="M8 12H2" />
-  </Svg>
-)
-
-const LumenUnfoldVerticalIconGraphic = ({
-  color = 'currentColor',
-  size = 24,
-  strokeWidth = 2
-}: LumenIconGraphicProps): ReactElement => (
-  <Svg
-    fill={'none'}
-    focusable={false}
-    height={size}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={strokeWidth}
-    viewBox="0 0 24 24"
-    width={size}
-  >
-      <Path d="M10 12H8" />
-      <Path d="M12 16v6" />
-      <Path d="M12 2v6" />
-      <Path d="M16 12h-2" />
-      <Path d="M22 12h-2" />
-      <Path d="M4 12H2" />
-      <Path d="m9 19 3 3 3-3" />
-      <Path d="m9 5 3-3 3 3" />
   </Svg>
 )
 
@@ -62214,7 +61094,6 @@ export const lumenIcons = {
   'alarm-clock-off': LumenAlarmClockOffIconGraphic,
   'alarm-clock-plus': LumenAlarmClockPlusIconGraphic,
   'alarm-smoke': LumenAlarmSmokeIconGraphic,
-  'album': LumenAlbumIconGraphic,
   'align-center-horizontal': LumenAlignCenterHorizontalIconGraphic,
   'align-center-vertical': LumenAlignCenterVerticalIconGraphic,
   'align-end-horizontal': LumenAlignEndHorizontalIconGraphic,
@@ -62256,7 +61135,6 @@ export const lumenIcons = {
   'archive': LumenArchiveIconGraphic,
   'archive-arrow-down': LumenArchiveArrowDownIconGraphic,
   'archive-arrow-up': LumenArchiveArrowUpIconGraphic,
-  'archive-restore': LumenArchiveRestoreIconGraphic,
   'archive-x': LumenArchiveXIconGraphic,
   'armchair': LumenArmchairIconGraphic,
   'armenian-dram': LumenArmenianDramIconGraphic,
@@ -62329,7 +61207,6 @@ export const lumenIcons = {
   'backpack': LumenBackpackIconGraphic,
   'bacon': LumenBaconIconGraphic,
   'badge': LumenBadgeIconGraphic,
-  'badge-alert': LumenBadgeAlertIconGraphic,
   'badge-cent': LumenBadgeCentIconGraphic,
   'badge-check': LumenBadgeCheckIconGraphic,
   'badge-dollar-sign': LumenBadgeDollarSignIconGraphic,
@@ -62373,7 +61250,6 @@ export const lumenIcons = {
   'battery-low': LumenBatteryLowIconGraphic,
   'battery-medium': LumenBatteryMediumIconGraphic,
   'battery-plus': LumenBatteryPlusIconGraphic,
-  'battery-warning': LumenBatteryWarningIconGraphic,
   'beach-ball': LumenBeachBallIconGraphic,
   'beaker': LumenBeakerIconGraphic,
   'bean': LumenBeanIconGraphic,
@@ -62414,14 +61290,12 @@ export const lumenIcons = {
   'bluetooth-connected': LumenBluetoothConnectedIconGraphic,
   'bluetooth-off': LumenBluetoothOffIconGraphic,
   'bluetooth-searching': LumenBluetoothSearchingIconGraphic,
-  'bold': LumenBoldIconGraphic,
   'bolt': LumenBoltIconGraphic,
   'bomb': LumenBombIconGraphic,
   'bone': LumenBoneIconGraphic,
   'bone-fracture': LumenBoneFractureIconGraphic,
   'book': LumenBookIconGraphic,
   'book-a': LumenBookAIconGraphic,
-  'book-alert': LumenBookAlertIconGraphic,
   'book-audio': LumenBookAudioIconGraphic,
   'book-bookmark': LumenBookBookmarkIconGraphic,
   'book-check': LumenBookCheckIconGraphic,
@@ -62434,7 +61308,6 @@ export const lumenIcons = {
   'book-image': LumenBookImageIconGraphic,
   'book-key': LumenBookKeyIconGraphic,
   'book-lock': LumenBookLockIconGraphic,
-  'book-marked': LumenBookMarkedIconGraphic,
   'book-minus': LumenBookMinusIconGraphic,
   'book-open': LumenBookOpenIconGraphic,
   'book-open-check': LumenBookOpenCheckIconGraphic,
@@ -63030,7 +61903,6 @@ export const lumenIcons = {
   'brand:wpexplorer': LumenBrandWpexplorerIconGraphic,
   'brand:wpforms': LumenBrandWpformsIconGraphic,
   'brand:wpressr': LumenBrandWpressrIconGraphic,
-  'brand:x': LumenBrandXIconGraphic,
   'brand:x-twitter': LumenBrandXTwitterIconGraphic,
   'brand:xbox': LumenBrandXboxIconGraphic,
   'brand:xing': LumenBrandXingIconGraphic,
@@ -63070,7 +61942,6 @@ export const lumenIcons = {
   'bug-off': LumenBugOffIconGraphic,
   'bug-play': LumenBugPlayIconGraphic,
   'building': LumenBuildingIconGraphic,
-  'building-2': LumenBuilding2IconGraphic,
   'building-complex': LumenBuildingComplexIconGraphic,
   'building-complex-plus': LumenBuildingComplexPlusIconGraphic,
   'bus': LumenBusIconGraphic,
@@ -63214,15 +62085,10 @@ export const lumenIcons = {
   'cigarette-off': LumenCigaretteOffIconGraphic,
   'cinema': LumenCinemaIconGraphic,
   'circle': LumenCircleIconGraphic,
-  'circle-alert': LumenCircleAlertIconGraphic,
   'circle-arrow-down': LumenCircleArrowDownIconGraphic,
   'circle-arrow-down-left-exit': LumenCircleArrowDownLeftExitIconGraphic,
   'circle-arrow-down-right-exit': LumenCircleArrowDownRightExitIconGraphic,
   'circle-arrow-left': LumenCircleArrowLeftIconGraphic,
-  'circle-arrow-out-down-left': LumenCircleArrowOutDownLeftIconGraphic,
-  'circle-arrow-out-down-right': LumenCircleArrowOutDownRightIconGraphic,
-  'circle-arrow-out-up-left': LumenCircleArrowOutUpLeftIconGraphic,
-  'circle-arrow-out-up-right': LumenCircleArrowOutUpRightIconGraphic,
   'circle-arrow-right': LumenCircleArrowRightIconGraphic,
   'circle-arrow-up': LumenCircleArrowUpIconGraphic,
   'circle-arrow-up-left-exit': LumenCircleArrowUpLeftExitIconGraphic,
@@ -63282,8 +62148,6 @@ export const lumenIcons = {
   'circle-letter-z': LumenCircleLetterZIconGraphic,
   'circle-minus': LumenCircleMinusIconGraphic,
   'circle-off': LumenCircleOffIconGraphic,
-  'circle-parking': LumenCircleParkingIconGraphic,
-  'circle-parking-off': LumenCircleParkingOffIconGraphic,
   'circle-pause': LumenCirclePauseIconGraphic,
   'circle-percent': LumenCirclePercentIconGraphic,
   'circle-person-arms-spread': LumenCirclePersonArmsSpreadIconGraphic,
@@ -63333,7 +62197,6 @@ export const lumenIcons = {
   'clock-7': LumenClock7IconGraphic,
   'clock-8': LumenClock8IconGraphic,
   'clock-9': LumenClock9IconGraphic,
-  'clock-alert': LumenClockAlertIconGraphic,
   'clock-arrow-down': LumenClockArrowDownIconGraphic,
   'clock-arrow-left': LumenClockArrowLeftIconGraphic,
   'clock-arrow-right': LumenClockArrowRightIconGraphic,
@@ -63344,7 +62207,6 @@ export const lumenIcons = {
   'clock-plus': LumenClockPlusIconGraphic,
   'closed-caption': LumenClosedCaptionIconGraphic,
   'cloud': LumenCloudIconGraphic,
-  'cloud-alert': LumenCloudAlertIconGraphic,
   'cloud-backup': LumenCloudBackupIconGraphic,
   'cloud-check': LumenCloudCheckIconGraphic,
   'cloud-cog': LumenCloudCogIconGraphic,
@@ -63399,7 +62261,6 @@ export const lumenIcons = {
   'copy-slash': LumenCopySlashIconGraphic,
   'copy-x': LumenCopyXIconGraphic,
   'copyleft': LumenCopyleftIconGraphic,
-  'copyright': LumenCopyrightIconGraphic,
   'corner-down-left': LumenCornerDownLeftIconGraphic,
   'corner-down-right': LumenCornerDownRightIconGraphic,
   'corner-left-down': LumenCornerLeftDownIconGraphic,
@@ -63615,13 +62476,9 @@ export const lumenIcons = {
   'flask-conical': LumenFlaskConicalIconGraphic,
   'flask-conical-off': LumenFlaskConicalOffIconGraphic,
   'flask-round': LumenFlaskRoundIconGraphic,
-  'flip-horizontal-2': LumenFlipHorizontal2IconGraphic,
-  'flip-vertical-2': LumenFlipVertical2IconGraphic,
   'flower': LumenFlowerIconGraphic,
   'flower-2': LumenFlower2IconGraphic,
   'focus': LumenFocusIconGraphic,
-  'fold-horizontal': LumenFoldHorizontalIconGraphic,
-  'fold-vertical': LumenFoldVerticalIconGraphic,
   'folder': LumenFolderIconGraphic,
   'folder-archive': LumenFolderArchiveIconGraphic,
   'folder-bookmark': LumenFolderBookmarkIconGraphic,
@@ -63765,7 +62622,6 @@ export const lumenIcons = {
   'haze': LumenHazeIconGraphic,
   'hd': LumenHdIconGraphic,
   'hdmi-port': LumenHdmiPortIconGraphic,
-  'heading': LumenHeadingIconGraphic,
   'heading-1': LumenHeading1IconGraphic,
   'heading-2': LumenHeading2IconGraphic,
   'heading-3': LumenHeading3IconGraphic,
@@ -63983,7 +62839,6 @@ export const lumenIcons = {
   'mail-question-mark': LumenMailQuestionMarkIconGraphic,
   'mail-search': LumenMailSearchIconGraphic,
   'mail-send': LumenMailSendIconGraphic,
-  'mail-warning': LumenMailWarningIconGraphic,
   'mail-x': LumenMailXIconGraphic,
   'mailbox': LumenMailboxIconGraphic,
   'mails': LumenMailsIconGraphic,
@@ -64036,7 +62891,6 @@ export const lumenIcons = {
   'message-circle-question-mark': LumenMessageCircleQuestionMarkIconGraphic,
   'message-circle-reply': LumenMessageCircleReplyIconGraphic,
   'message-circle-text': LumenMessageCircleTextIconGraphic,
-  'message-circle-warning': LumenMessageCircleWarningIconGraphic,
   'message-circle-x': LumenMessageCircleXIconGraphic,
   'message-square': LumenMessageSquareIconGraphic,
   'message-square-check': LumenMessageSquareCheckIconGraphic,
@@ -64054,7 +62908,6 @@ export const lumenIcons = {
   'message-square-reply': LumenMessageSquareReplyIconGraphic,
   'message-square-share': LumenMessageSquareShareIconGraphic,
   'message-square-text': LumenMessageSquareTextIconGraphic,
-  'message-square-warning': LumenMessageSquareWarningIconGraphic,
   'message-square-x': LumenMessageSquareXIconGraphic,
   'messages-circle': LumenMessagesCircleIconGraphic,
   'messages-square': LumenMessagesSquareIconGraphic,
@@ -64127,10 +62980,6 @@ export const lumenIcons = {
   'move-up-left': LumenMoveUpLeftIconGraphic,
   'move-up-right': LumenMoveUpRightIconGraphic,
   'move-vertical': LumenMoveVerticalIconGraphic,
-  'music': LumenMusicIconGraphic,
-  'music-2': LumenMusic2IconGraphic,
-  'music-3': LumenMusic3IconGraphic,
-  'music-4': LumenMusic4IconGraphic,
   'navigation': LumenNavigationIconGraphic,
   'navigation-2': LumenNavigation2IconGraphic,
   'navigation-2-off': LumenNavigation2OffIconGraphic,
@@ -64152,7 +63001,6 @@ export const lumenIcons = {
   'nut': LumenNutIconGraphic,
   'nut-off': LumenNutOffIconGraphic,
   'octagon': LumenOctagonIconGraphic,
-  'octagon-alert': LumenOctagonAlertIconGraphic,
   'octagon-exclamation-point': LumenOctagonExclamationPointIconGraphic,
   'octagon-minus': LumenOctagonMinusIconGraphic,
   'octagon-pause': LumenOctagonPauseIconGraphic,
@@ -64402,7 +63250,6 @@ export const lumenIcons = {
   'scroll': LumenScrollIconGraphic,
   'scroll-text': LumenScrollTextIconGraphic,
   'search': LumenSearchIconGraphic,
-  'search-alert': LumenSearchAlertIconGraphic,
   'search-check': LumenSearchCheckIconGraphic,
   'search-code': LumenSearchCodeIconGraphic,
   'search-exclamation-point': LumenSearchExclamationPointIconGraphic,
@@ -64429,7 +63276,6 @@ export const lumenIcons = {
   'shell': LumenShellIconGraphic,
   'shelving-unit': LumenShelvingUnitIconGraphic,
   'shield': LumenShieldIconGraphic,
-  'shield-alert': LumenShieldAlertIconGraphic,
   'shield-ban': LumenShieldBanIconGraphic,
   'shield-check': LumenShieldCheckIconGraphic,
   'shield-cog': LumenShieldCogIconGraphic,
@@ -64523,10 +63369,6 @@ export const lumenIcons = {
   'square-arrow-left': LumenSquareArrowLeftIconGraphic,
   'square-arrow-left-enter': LumenSquareArrowLeftEnterIconGraphic,
   'square-arrow-left-exit': LumenSquareArrowLeftExitIconGraphic,
-  'square-arrow-out-down-left': LumenSquareArrowOutDownLeftIconGraphic,
-  'square-arrow-out-down-right': LumenSquareArrowOutDownRightIconGraphic,
-  'square-arrow-out-up-left': LumenSquareArrowOutUpLeftIconGraphic,
-  'square-arrow-out-up-right': LumenSquareArrowOutUpRightIconGraphic,
   'square-arrow-right': LumenSquareArrowRightIconGraphic,
   'square-arrow-right-enter': LumenSquareArrowRightEnterIconGraphic,
   'square-arrow-right-exit': LumenSquareArrowRightExitIconGraphic,
@@ -64546,8 +63388,6 @@ export const lumenIcons = {
   'square-axis-vertical': LumenSquareAxisVerticalIconGraphic,
   'square-bookmark': LumenSquareBookmarkIconGraphic,
   'square-bottom-dashed-scissors': LumenSquareBottomDashedScissorsIconGraphic,
-  'square-centerline-dashed-horizontal': LumenSquareCenterlineDashedHorizontalIconGraphic,
-  'square-centerline-dashed-vertical': LumenSquareCenterlineDashedVerticalIconGraphic,
   'square-chart-gantt': LumenSquareChartGanttIconGraphic,
   'square-check': LumenSquareCheckIconGraphic,
   'square-check-big': LumenSquareCheckBigIconGraphic,
@@ -64607,7 +63447,6 @@ export const lumenIcons = {
   'square-letter-y': LumenSquareLetterYIconGraphic,
   'square-letter-z': LumenSquareLetterZIconGraphic,
   'square-library': LumenSquareLibraryIconGraphic,
-  'square-m': LumenSquareMIconGraphic,
   'square-menu': LumenSquareMenuIconGraphic,
   'square-minus': LumenSquareMinusIconGraphic,
   'square-mouse-pointer': LumenSquareMousePointerIconGraphic,
@@ -64619,8 +63458,6 @@ export const lumenIcons = {
   'square-padding-right': LumenSquarePaddingRightIconGraphic,
   'square-padding-top': LumenSquarePaddingTopIconGraphic,
   'square-padding-vertical': LumenSquarePaddingVerticalIconGraphic,
-  'square-parking': LumenSquareParkingIconGraphic,
-  'square-parking-off': LumenSquareParkingOffIconGraphic,
   'square-pause': LumenSquarePauseIconGraphic,
   'square-pen': LumenSquarePenIconGraphic,
   'square-percent': LumenSquarePercentIconGraphic,
@@ -64803,7 +63640,6 @@ export const lumenIcons = {
   'tram-front': LumenTramFrontIconGraphic,
   'transgender': LumenTransgenderIconGraphic,
   'trash': LumenTrashIconGraphic,
-  'trash-2': LumenTrash2IconGraphic,
   'trash-leaf': LumenTrashLeafIconGraphic,
   'trash-off': LumenTrashOffIconGraphic,
   'tree-deciduous': LumenTreeDeciduousIconGraphic,
@@ -64814,12 +63650,9 @@ export const lumenIcons = {
   'trending-up': LumenTrendingUpIconGraphic,
   'trending-up-down': LumenTrendingUpDownIconGraphic,
   'triangle': LumenTriangleIconGraphic,
-  'triangle-alert': LumenTriangleAlertIconGraphic,
   'triangle-dashed': LumenTriangleDashedIconGraphic,
   'triangle-exclamation-point': LumenTriangleExclamationPointIconGraphic,
   'triangle-right': LumenTriangleRightIconGraphic,
-  'triangles-centerline-dashed-horizontal': LumenTrianglesCenterlineDashedHorizontalIconGraphic,
-  'triangles-centerline-dashed-vertical': LumenTrianglesCenterlineDashedVerticalIconGraphic,
   'trophy': LumenTrophyIconGraphic,
   'truck': LumenTruckIconGraphic,
   'truck-electric': LumenTruckElectricIconGraphic,
@@ -64838,8 +63671,6 @@ export const lumenIcons = {
   'undo': LumenUndoIconGraphic,
   'undo-2': LumenUndo2IconGraphic,
   'undo-dot': LumenUndoDotIconGraphic,
-  'unfold-horizontal': LumenUnfoldHorizontalIconGraphic,
-  'unfold-vertical': LumenUnfoldVerticalIconGraphic,
   'ungroup': LumenUngroupIconGraphic,
   'university': LumenUniversityIconGraphic,
   'unlink': LumenUnlinkIconGraphic,

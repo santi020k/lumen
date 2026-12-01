@@ -85,7 +85,7 @@ assert.ok(
 
 if (version === "5.0.0") {
   const contract = JSON.parse(await readFile(resolve(
-    repositoryRoot, readArgument("--contract") ?? "registry/lumen-5-contract.json",
+    repositoryRoot, readArgument("--contract") ?? `registry/lumen-${Number.parseInt(version, 10)}-contract.json`,
   ), "utf8"));
 
   assert.equal(contract.targetVersion, version, "The publication contract must match the release version");

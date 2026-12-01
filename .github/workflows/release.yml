@@ -64,7 +64,7 @@ jobs:
         if: steps.scope.outputs.has-packages == 'true'
         run: >-
           pnpm run check:release-manifest &&
-          node scripts/check-lumen-4-contract.mjs --require-approved
+          node scripts/check-release-contract.mjs --require-approved
 
       - name: Validate web release contracts
         if: steps.scope.outputs.web == 'true'

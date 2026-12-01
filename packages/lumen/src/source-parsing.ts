@@ -1,7 +1,7 @@
 import { lstat, readdir } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 
-// Shared source scanning helpers for the Lumen CLI migrations and diagnostics.
+// Shared source scanning helpers for the Lumen CLI diagnostics and migrations.
 // cspell:words swiftpm
 
 const SOURCE_EXTENSIONS = new Set([
@@ -35,29 +35,6 @@ const IGNORED_DIRECTORIES = new Set([
   'vendor'
 ])
 
-interface ImportStatement {
-  clause: string
-  end: number
-  module: string
-  quote: '\'' | '"'
-  semicolon: boolean
-  start: number
-}
-
-interface NamedImport {
-  imported: string
-  local: string
-  source: string
-  typeOnly: boolean
-}
-
-interface ParsedNamedImports {
-  close: number
-  complete: boolean
-  imports: NamedImport[]
-  open: number
-}
-
 interface MarkupAttribute {
   end: number
   name: string
@@ -73,115 +50,9 @@ interface ParsedMarkupAttribute {
   cursor: number
 }
 
-const isIdentifierCharacter = (value: string | undefined): boolean => Boolean(value && /[\w$]/u.test(value))
 const isQuote = (value: string | undefined): value is '\'' | '"' | '`' => value === '\'' || value === '"' || value === '`'
 
-const hasKeywordBoundary = (
-  source: string,
-  start: number,
-  keyword: string
-): boolean => !isIdentifierCharacter(source[start - 1]) &&
-  !isIdentifierCharacter(source[start + keyword.length])
-
-const isSafeImportClause = (clause: string): boolean => !clause.includes(';') &&
-  !clause.includes('\'') &&
-  !clause.includes('"') &&
-  !/\bexport\b/u.test(clause)
-
-const isImportContext = (
-  source: string,
-  importStart: number,
-  fromStart: number,
-  moduleStart: number
-): boolean => {
-  if (fromStart < 0 || importStart < 0) return false
-
-  if (!hasKeywordBoundary(source, importStart, 'import')) return false
-
-  if (!hasKeywordBoundary(source, fromStart, 'from')) return false
-
-  const lineStart = source.lastIndexOf('\n', importStart) + 1
-
-  if (source.slice(lineStart, importStart).trim() !== '') return false
-
-  const clause = source.slice(importStart + 'import'.length, fromStart)
-
-  if (!isSafeImportClause(clause)) return false
-
-  return source.slice(fromStart + 'from'.length, moduleStart).trim() === ''
-}
-
-export const findImportStatements = (
-  source: string,
-  module: string
-): ImportStatement[] => {
-  const statements: ImportStatement[] = []
-
-  for (const quote of ['\'', '"'] as const) {
-    const needle = `${quote}${module}${quote}`
-    let moduleStart = source.indexOf(needle)
-
-    while (moduleStart >= 0) {
-      const fromStart = source.lastIndexOf('from', moduleStart)
-
-      const importStart =
-        fromStart >= 0 ? source.lastIndexOf('import', fromStart) : -1
-
-      if (isImportContext(source, importStart, fromStart, moduleStart)) {
-        const afterModule = moduleStart + needle.length
-        const semicolon = source[afterModule] === ';'
-
-        statements.push({
-          clause: source.slice(importStart + 'import'.length, fromStart).trim(),
-          end: afterModule + (semicolon ? 1 : 0),
-          module,
-          quote,
-          semicolon,
-          start: importStart
-        })
-      }
-
-      moduleStart = source.indexOf(needle, moduleStart + needle.length)
-    }
-  }
-
-  return statements.sort((left, right) => left.start - right.start)
-}
-
-export const parseNamedImports = (clause: string): ParsedNamedImports | undefined => {
-  const open = clause.indexOf('{')
-  const close = clause.lastIndexOf('}')
-
-  if (open < 0 || close <= open) return undefined
-
-  const sources = clause
-    .slice(open + 1, close)
-    .split(',')
-    .map(source => source.trim())
-    .filter(Boolean)
-
-  const imports = sources.flatMap(source => {
-    const match =
-      /^(type\s+)?([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/u.exec(
-        source
-      )
-
-    return match?.[2] ?
-      [
-        {
-          imported: match[2],
-          local: match[3] ?? match[2],
-          source,
-          typeOnly: Boolean(match[1])
-        }
-      ] :
-      []
-  })
-
-  return { close, complete: imports.length === sources.length, imports, open }
-}
-
-export const findBalancedEnd = (
+const findBalancedEnd = (
   source: string,
   start: number,
   opening: string,

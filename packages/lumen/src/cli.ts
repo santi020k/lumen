@@ -216,8 +216,8 @@ const help = [
   '  lumen init             Print canonical framework setup without changing files',
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
-  '  lumen migrate v4|v5    Preview source migrations and manual review findings',
-  '  --dependencies        Include coordinated pnpm upgrades for v4/v5 migrations',
+  '  lumen migrate v5       Preview the v5 upgrade review and manual review findings',
+  '  --dependencies        Include coordinated pnpm upgrades for the v5 migration',
   '',
   'Options:',
   '  --cwd <path>           Target directory for lumen add',
@@ -399,11 +399,11 @@ const run = async () => {
     }
 
     case 'migrate': {
-      if (name === 'v2' || name === 'v3') {
+      if (name === 'v2' || name === 'v3' || name === 'v4') {
         throw new Error(`lumen migrate ${name} was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${name} --dry-run`)
       }
 
-      if (name !== 'v4' && name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v4 or v5.')
+      if (name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v5.')
 
       if (applyRollout && dryRun) throw new Error('Choose either --dry-run or --apply for lumen migrate.')
 

@@ -213,15 +213,16 @@ class PrimitivesTest {
     fun sharedIconCatalogHasStableUniqueNames() {
         val icons = LumenIconName.entries
 
-        assertEquals(2_772, icons.size)
-        assertTrue(LumenIconName.Album in icons)
-        assertTrue(LumenIconName.Trash2 in icons)
+        assertEquals(2_723, icons.size)
+        assertTrue(LumenIconName.SquareBookmark in icons)
+        assertTrue(LumenIconName.Trash in icons)
+        assertTrue(icons.none { it.rawValue in setOf("album", "trash-2", "triangle-alert", "brand:x") })
         assertTrue(LumenIconName.BangladeshiTaka in icons)
         assertTrue(LumenIconName.LayoutGridCircles in icons)
         assertTrue(LumenIconName.Letters in icons)
         assertTrue(LumenIconName.Printer3d in icons)
         assertEquals(icons.size, icons.map { it.rawValue }.toSet().size)
-        assertEquals(573, icons.count { it.rawValue.startsWith("brand:") })
+        assertEquals(572, icons.count { it.rawValue.startsWith("brand:") })
         assertEquals(true, LumenIconName.Search in icons)
         assertEquals(true, LumenIconName.Settings in icons)
         assertEquals(true, LumenIconName.BrandGithub in icons)

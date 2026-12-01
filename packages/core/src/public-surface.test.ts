@@ -1,0 +1,30 @@
+import { describe, expect, test } from 'vitest'
+
+import * as lumenCoreFigma from './figma.js'
+import * as lumenCore from './index.js'
+import * as lumenCoreTokens from './tokens.js'
+
+describe('lumen core v6 public surface', () => {
+  test.each([
+    'exportThemeFigmaVariables',
+    'lumenChart',
+    'lumenColors',
+    'lumenDarkChart',
+    'lumenDarkColors',
+    'lumenDateLocales',
+    'resolveLumenDateLocale'
+  ])('no longer exports the removed %s alias', name => {
+    expect(Object.hasOwn(lumenCore, name)).toBe(false)
+    expect(Object.hasOwn(lumenCoreFigma, name)).toBe(false)
+    expect(Object.hasOwn(lumenCoreTokens, name)).toBe(false)
+  })
+
+  test('keeps the canonical replacements for removed aliases', () => {
+    expect(lumenCore.lumenCssColorTokens.light.brand).toBeTruthy()
+    expect(lumenCore.lumenCssColorTokens.dark.brand).toBeTruthy()
+    expect(lumenCore.lumenChartCssColorTokens.light.series1).toBeTruthy()
+    expect(lumenCore.lumenChartCssColorTokens.dark.series1).toBeTruthy()
+    expect(lumenCore.lumenLocales).toContain('en')
+    expect(lumenCore.resolveLumenLocale('es-co')).toBe('es-CO')
+  })
+})
