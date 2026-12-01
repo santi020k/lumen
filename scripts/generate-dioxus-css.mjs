@@ -43,6 +43,11 @@ button.ui-switch {
   background: transparent;
 }
 
+/* Blitz does not hide the content of a closed <details>; browsers already do. */
+details:not([open]) > :not(summary:first-of-type) {
+  display: none;
+}
+
 /* LumenTheme carries the scheme and preset attributes on a wrapper, so it also paints the page. */
 .ui-dioxus-theme {
   min-height: 100%;

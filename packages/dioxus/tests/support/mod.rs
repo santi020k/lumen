@@ -6,6 +6,8 @@
 //! match after normalization: attribute order, quoting, boolean attribute spelling, whitespace
 //! inside `style`, and generated ids (React's `useId` and lumen-dioxus `use_unique_id`) are ignored.
 
+// cspell:words apos
+
 #![allow(dead_code)]
 
 use std::collections::BTreeMap;
@@ -31,13 +33,50 @@ pub enum Token {
     Text(String),
 }
 
+/// Decodes the entities React and Dioxus SSR emit, named or numeric, with one linear scan.
 fn decode_entities(text: &str) -> String {
-    text.replace("&quot;", "\"")
-        .replace("&#x27;", "'")
-        .replace("&#39;", "'")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&amp;", "&")
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+
+    while let Some(start) = rest.find('&') {
+        out.push_str(&rest[..start]);
+        let tail = &rest[start..];
+        let end = tail.find(';').filter(|end| *end <= 10);
+        let decoded = end.and_then(|end| decode_entity(&tail[1..end]));
+
+        match (end, decoded) {
+            (Some(end), Some(character)) => {
+                out.push(character);
+                rest = &tail[end + 1..];
+            }
+            _ => {
+                out.push('&');
+                rest = &tail[1..];
+            }
+        }
+    }
+
+    out.push_str(rest);
+    out
+}
+
+fn decode_entity(name: &str) -> Option<char> {
+    match name {
+        "quot" => Some('"'),
+        "apos" => Some('\''),
+        "lt" => Some('<'),
+        "gt" => Some('>'),
+        "amp" => Some('&'),
+        "nbsp" => Some('\u{a0}'),
+        _ => {
+            let digits = name.strip_prefix('#')?;
+            let code = match digits.strip_prefix(['x', 'X']) {
+                Some(hex) => u32::from_str_radix(hex, 16).ok()?,
+                None => digits.parse().ok()?,
+            };
+            char::from_u32(code)
+        }
+    }
 }
 
 fn normalize_value(name: &str, value: String) -> String {
@@ -313,7 +352,20 @@ pub fn attribute(attributes: &[(String, String)], key: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::normalize_generated_ids;
+    use super::{decode_entities, normalize_generated_ids};
+
+    #[test]
+    fn entities_decode_named_and_numeric_forms() {
+        assert_eq!(
+            decode_entities("&quot;a&#34;b&#x27;c&#39;&lt;&#60;&amp;&#38;"),
+            "\"a\"b'c'<<&&"
+        );
+        assert_eq!(
+            decode_entities("a & b &unknown; &#xZZ;"),
+            "a & b &unknown; &#xZZ;"
+        );
+        assert_eq!(decode_entities(&"&".repeat(10_000)).len(), 10_000);
+    }
 
     #[test]
     fn generated_ids_normalize_in_order() {

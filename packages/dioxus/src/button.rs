@@ -69,7 +69,8 @@ pub enum ButtonSize {
 }
 
 impl ButtonSize {
-    fn class(self) -> &'static str {
+    /// The size modifier class, such as `ui-button--sm`.
+    pub(crate) fn class(self) -> &'static str {
         match self {
             Self::Default => "ui-button--default-size",
             Self::Sm => "ui-button--sm",

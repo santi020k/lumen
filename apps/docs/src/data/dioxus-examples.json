@@ -67,6 +67,102 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut scheme = use_signal(|| LumenScheme::Light);\n\n    rsx! {\n        LumenStyles {}\n        LumenTheme { scheme: scheme(), preset: LumenPreset::Paper,\n            Button { onclick: move |_| scheme.set(scheme().toggled()), \"Toggle dark mode\" }\n        }\n    }\n}",
     "group": "foundation"
   },
+  "Accordion": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut open = use_signal(|| vec![\"billing\".to_string()]);\n\n    rsx! {\n        Accordion {\n            r#type: AccordionType::Single,\n            value: open(),\n            on_value_change: move |next| open.set(next),\n            AccordionItem { value: \"billing\",\n                AccordionTrigger { \"Billing\" }\n                AccordionContent { p { \"Invoices, receipts, and payment methods.\" } }\n            }\n            AccordionItem { value: \"team\",\n                AccordionTrigger { \"Team\" }\n                AccordionContent { p { \"Members, roles, and pending invitations.\" } }\n            }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "AspectRatio": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AspectRatio { ratio: \"4 / 3\",\n            img { alt: \"Workspace preview\", src: \"/preview.png\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Collapsible": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut open = use_signal(|| false);\n\n    rsx! {\n        Collapsible { open: open(), on_open_change: move |next| open.set(next),\n            CollapsibleTrigger { \"Advanced filters\" }\n            CollapsibleContent { p { \"Environment, region, and framework filters.\" } }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Container": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Container { r#as: ContainerElement::Main, size: ContainerSize::Md,\n            h1 { \"Settings\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Direction": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Direction { dir: DirectionValue::Rtl,\n            p { \"نص\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "FeatureGrid": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FeatureGrid { variant: FeatureGridVariant::Card,\n            FeatureGridItem {\n                description: rsx! { \"One token document drives every adapter.\" },\n                index: rsx! { \"01\" },\n                title: rsx! { \"Shared tokens\" },\n            }\n            FeatureGridItem { href: \"/docs\", title: rsx! { \"Markup parity\" } }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Hero": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Hero {\n            actions: rsx! { Button { \"Get started\" } },\n            description: rsx! { \"Accessible primitives for every renderer.\" },\n            eyebrow: rsx! { \"Lumen\" },\n            title: rsx! { \"Build calm interfaces\" },\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "PageHeader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        PageHeader {\n            actions: rsx! { Button { \"Invite\" } },\n            description: rsx! { \"Manage who can edit this workspace.\" },\n            title: rsx! { \"Team\" },\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Prose": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Prose {\n            h2 { \"Release notes\" }\n            p { \"Adapters share one class contract.\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "SectionHeader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SectionHeader {\n            actions: rsx! { Button { variant: ButtonVariant::Secondary, \"Add\" } },\n            count: \"12\",\n            title: rsx! { \"Projects\" },\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Stack": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stack { direction: Orientation::Horizontal, gap: StackGap::Sm, justify: StackJustify::End,\n            Button { variant: ButtonVariant::Secondary, \"Cancel\" }\n            Button { \"Save\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Grid": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Grid { min_item_width: \"12rem\",\n            Card { \"First\" }\n            Card { \"Second\" }\n            Card { \"Third\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Steps": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Steps { layout: StepsLayout::Rail,\n            StepsItem { title: rsx! { \"Add the crate\" }, \"Depend on lumen-dioxus.\" }\n            StepsItem { title: rsx! { \"Render the styles\" }, \"Put LumenStyles near the root.\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Toolbar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Toolbar { aria_label: \"Formatting\",\n            Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, \"Bold\" }\n            Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, \"Italic\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "VisuallyHidden": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Button { size: ButtonSize::Icon, \"×\" VisuallyHidden { \"Close\" } }\n    }\n}",
+    "group": "layout"
+  },
+  "Watermark": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Watermark { content: \"Draft\",\n            p { \"Quarterly plan\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Affix": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Affix { offset: 64.0,\n            Button { \"Save changes\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "ScrollArea": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ScrollArea { aria_label: \"Release notes\", style: \"max-height: 10rem;\",\n            p { \"Semantic markup stays portable.\" }\n            p { \"Tokenized styles stay consistent.\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "Resizable": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut sizes = use_signal(|| vec![30.0, 70.0]);\n\n    rsx! {\n        Resizable {\n            aria_label: \"Workspace\",\n            default_sizes: vec![30.0, 70.0],\n            on_sizes_change: move |next| sizes.set(next),\n            ResizablePanel { r#as: ContainerElement::Aside, \"Navigation\" }\n            ResizablePanel { \"Editor\" }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "GradientDivider": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        GradientDivider {}\n    }\n}",
+    "group": "layout"
+  },
+  "Carousel": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Carousel { aria_label: \"Featured templates\",\n            CarouselViewport {\n                CarouselItem { \"Dashboard\" }\n                CarouselItem { \"Portfolio\" }\n                CarouselItem { \"Storefront\" }\n            }\n            footer {\n                CarouselPrevious {}\n                CarouselNext {}\n            }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "KanbanBoard": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut column = use_signal(|| \"planned\".to_string());\n\n    rsx! {\n        KanbanBoard {\n            aria_label: \"Editorial workflow\",\n            on_move_request: move |detail: KanbanMoveDetail| column.set(detail.to_column),\n            for value in [\"planned\", \"done\"] {\n                KanbanColumn { key: \"{value}\", value,\n                    h3 { \"{value}\" }\n                    if column() == value {\n                        KanbanItem { item_id: \"notes\",\n                            KanbanHandle { aria_label: \"Move release notes\", \"Move\" }\n                            \"Release notes\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "KanbanColumn": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        KanbanBoard { aria_label: \"Review\",\n            KanbanColumn { value: \"review\", h3 { \"Review\" } }\n            KanbanColumn { value: \"done\", h3 { \"Done\" } }\n        }\n    }\n}",
+    "group": "layout"
+  },
+  "MessageScroller": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut messages = use_signal(|| vec![\"Hello\".to_string()]);\n\n    rsx! {\n        MessageScroller { aria_label: \"Conversation\", auto_scroll: true, style: \"max-height: 12rem;\",\n            for (index, message) in messages.read().iter().enumerate() {\n                p { key: \"{index}\", \"{message}\" }\n            }\n            MessageScrollerJump {}\n        }\n        Button { onclick: move |_| messages.write().push(\"New message\".to_string()), \"Send\" }\n    }\n}",
+    "group": "layout"
+  },
   "Particles": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Particles { density: ParticlesDensity::Low,\n            div { style: \"padding: 24px;\", \"Launch week\" }\n        }\n    }\n}",
     "group": "motion"

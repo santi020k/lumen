@@ -847,6 +847,7 @@ ignorePaths:
   - packages/dioxus/src/icons/lucide.rs
   - packages/dioxus/assets/lumen.css
   - packages/dioxus/target/**
+  - packages/dioxus/tests/fixtures/**
   - packages/compose/src/main/res/drawable/lumen_icon_*.xml
   - packages/compose/api/**
   - packages/compose/wear/api/**

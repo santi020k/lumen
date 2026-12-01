@@ -382,6 +382,575 @@ mod examples {
         }
     }
 
+    mod layout_accordion {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut open = use_signal(|| vec!["billing".to_string()]);
+
+            rsx! {
+                Accordion {
+                    r#type: AccordionType::Single,
+                    value: open(),
+                    on_value_change: move |next| open.set(next),
+                    AccordionItem { value: "billing",
+                        AccordionTrigger { "Billing" }
+                        AccordionContent { p { "Invoices, receipts, and payment methods." } }
+                    }
+                    AccordionItem { value: "team",
+                        AccordionTrigger { "Team" }
+                        AccordionContent { p { "Members, roles, and pending invitations." } }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Accordion example rendered nothing");
+        }
+    }
+
+    mod layout_aspect_ratio {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AspectRatio { ratio: "4 / 3",
+                    img { alt: "Workspace preview", src: "/preview.png" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AspectRatio example rendered nothing");
+        }
+    }
+
+    mod layout_collapsible {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut open = use_signal(|| false);
+
+            rsx! {
+                Collapsible { open: open(), on_open_change: move |next| open.set(next),
+                    CollapsibleTrigger { "Advanced filters" }
+                    CollapsibleContent { p { "Environment, region, and framework filters." } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Collapsible example rendered nothing");
+        }
+    }
+
+    mod layout_container {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Container { r#as: ContainerElement::Main, size: ContainerSize::Md,
+                    h1 { "Settings" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Container example rendered nothing");
+        }
+    }
+
+    mod layout_direction {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Direction { dir: DirectionValue::Rtl,
+                    p { "نص" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Direction example rendered nothing");
+        }
+    }
+
+    mod layout_feature_grid {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FeatureGrid { variant: FeatureGridVariant::Card,
+                    FeatureGridItem {
+                        description: rsx! { "One token document drives every adapter." },
+                        index: rsx! { "01" },
+                        title: rsx! { "Shared tokens" },
+                    }
+                    FeatureGridItem { href: "/docs", title: rsx! { "Markup parity" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FeatureGrid example rendered nothing");
+        }
+    }
+
+    mod layout_hero {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Hero {
+                    actions: rsx! { Button { "Get started" } },
+                    description: rsx! { "Accessible primitives for every renderer." },
+                    eyebrow: rsx! { "Lumen" },
+                    title: rsx! { "Build calm interfaces" },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Hero example rendered nothing");
+        }
+    }
+
+    mod layout_page_header {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                PageHeader {
+                    actions: rsx! { Button { "Invite" } },
+                    description: rsx! { "Manage who can edit this workspace." },
+                    title: rsx! { "Team" },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PageHeader example rendered nothing");
+        }
+    }
+
+    mod layout_prose {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Prose {
+                    h2 { "Release notes" }
+                    p { "Adapters share one class contract." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Prose example rendered nothing");
+        }
+    }
+
+    mod layout_section_header {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SectionHeader {
+                    actions: rsx! { Button { variant: ButtonVariant::Secondary, "Add" } },
+                    count: "12",
+                    title: rsx! { "Projects" },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SectionHeader example rendered nothing");
+        }
+    }
+
+    mod layout_stack {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stack { direction: Orientation::Horizontal, gap: StackGap::Sm, justify: StackJustify::End,
+                    Button { variant: ButtonVariant::Secondary, "Cancel" }
+                    Button { "Save" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Stack example rendered nothing");
+        }
+    }
+
+    mod layout_grid {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Grid { min_item_width: "12rem",
+                    Card { "First" }
+                    Card { "Second" }
+                    Card { "Third" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Grid example rendered nothing");
+        }
+    }
+
+    mod layout_steps {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Steps { layout: StepsLayout::Rail,
+                    StepsItem { title: rsx! { "Add the crate" }, "Depend on lumen-dioxus." }
+                    StepsItem { title: rsx! { "Render the styles" }, "Put LumenStyles near the root." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Steps example rendered nothing");
+        }
+    }
+
+    mod layout_toolbar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Toolbar { aria_label: "Formatting",
+                    Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Bold" }
+                    Button { size: ButtonSize::Sm, variant: ButtonVariant::Ghost, "Italic" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Toolbar example rendered nothing");
+        }
+    }
+
+    mod layout_visually_hidden {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Button { size: ButtonSize::Icon, "×" VisuallyHidden { "Close" } }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the VisuallyHidden example rendered nothing");
+        }
+    }
+
+    mod layout_watermark {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Watermark { content: "Draft",
+                    p { "Quarterly plan" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Watermark example rendered nothing");
+        }
+    }
+
+    mod layout_affix {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Affix { offset: 64.0,
+                    Button { "Save changes" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Affix example rendered nothing");
+        }
+    }
+
+    mod layout_scroll_area {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ScrollArea { aria_label: "Release notes", style: "max-height: 10rem;",
+                    p { "Semantic markup stays portable." }
+                    p { "Tokenized styles stay consistent." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ScrollArea example rendered nothing");
+        }
+    }
+
+    mod layout_resizable {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut sizes = use_signal(|| vec![30.0, 70.0]);
+
+            rsx! {
+                Resizable {
+                    aria_label: "Workspace",
+                    default_sizes: vec![30.0, 70.0],
+                    on_sizes_change: move |next| sizes.set(next),
+                    ResizablePanel { r#as: ContainerElement::Aside, "Navigation" }
+                    ResizablePanel { "Editor" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Resizable example rendered nothing");
+        }
+    }
+
+    mod layout_gradient_divider {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                GradientDivider {}
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the GradientDivider example rendered nothing");
+        }
+    }
+
+    mod layout_carousel {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Carousel { aria_label: "Featured templates",
+                    CarouselViewport {
+                        CarouselItem { "Dashboard" }
+                        CarouselItem { "Portfolio" }
+                        CarouselItem { "Storefront" }
+                    }
+                    footer {
+                        CarouselPrevious {}
+                        CarouselNext {}
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Carousel example rendered nothing");
+        }
+    }
+
+    mod layout_kanban_board {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut column = use_signal(|| "planned".to_string());
+
+            rsx! {
+                KanbanBoard {
+                    aria_label: "Editorial workflow",
+                    on_move_request: move |detail: KanbanMoveDetail| column.set(detail.to_column),
+                    for value in ["planned", "done"] {
+                        KanbanColumn { key: "{value}", value,
+                            h3 { "{value}" }
+                            if column() == value {
+                                KanbanItem { item_id: "notes",
+                                    KanbanHandle { aria_label: "Move release notes", "Move" }
+                                    "Release notes"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the KanbanBoard example rendered nothing");
+        }
+    }
+
+    mod layout_kanban_column {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                KanbanBoard { aria_label: "Review",
+                    KanbanColumn { value: "review", h3 { "Review" } }
+                    KanbanColumn { value: "done", h3 { "Done" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the KanbanColumn example rendered nothing");
+        }
+    }
+
+    mod layout_message_scroller {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut messages = use_signal(|| vec!["Hello".to_string()]);
+
+            rsx! {
+                MessageScroller { aria_label: "Conversation", auto_scroll: true, style: "max-height: 12rem;",
+                    for (index, message) in messages.read().iter().enumerate() {
+                        p { key: "{index}", "{message}" }
+                    }
+                    MessageScrollerJump {}
+                }
+                Button { onclick: move |_| messages.write().push("New message".to_string()), "Send" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MessageScroller example rendered nothing");
+        }
+    }
+
     mod motion_particles {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
