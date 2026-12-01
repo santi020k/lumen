@@ -167,6 +167,21 @@ const productTheme: LumenTheme = {
 <LumenProvider theme={productTheme}>{children}</LumenProvider>
 ```
 
+## Divider orientation
+
+`LumenDivider` is horizontal by default. Use `orientation="vertical"` inside a row to
+stretch a one-point separator to the row's height; give the row a defined height or
+content that determines its height. Dividers remain decorative for screen readers.
+Pass `style` to override the separator's height, width, or color when needed.
+
+```tsx
+<View style={{ flexDirection: 'row', alignItems: 'center', height: 44 }}>
+  <LumenText>Overview</LumenText>
+  <LumenDivider orientation="vertical" style={{ marginHorizontal: 12 }} />
+  <LumenText>Details</LumenText>
+</View>
+```
+
 ## Component catalog
 
 React Native foundations and primitives for Lumen UI. The package exposes canonical light and dark

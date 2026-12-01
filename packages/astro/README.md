@@ -1172,9 +1172,9 @@ link to the Figma library overview; exact component design nodes are not yet pub
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action
-labels and confirmation behavior in the application. In Elements, use the `tone` attribute on
-`<lumen-button>`; changing or removing it updates the treatment.
+labels and confirmation behavior in the application.
 
-Omitting tone preserves existing colors, including the filled `destructive` variant. An explicit
-tone takes precedence over that legacy color. Existing consumers need no migration; replace
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
 `variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.

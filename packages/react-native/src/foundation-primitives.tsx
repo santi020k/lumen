@@ -370,10 +370,12 @@ export const LumenBadge = ({
 }
 
 export interface LumenDividerProps extends ViewProps {
+  orientation?: 'horizontal' | 'vertical'
   ref?: LumenViewRef
 }
 
 export const LumenDivider = ({
+  orientation = 'horizontal',
   ref,
   style,
   ...props
@@ -386,7 +388,11 @@ export const LumenDivider = ({
       accessibilityElementsHidden
       importantForAccessibility="no"
       {...props}
-      style={[{ backgroundColor: theme.colors.line, height: 1 }, style]}
+      style={[
+        { backgroundColor: theme.colors.line },
+        orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 },
+        style
+      ]}
     />
   )
 }

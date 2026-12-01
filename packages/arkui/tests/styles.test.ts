@@ -174,7 +174,7 @@ describe('button', () => {
 
   test.each([
     { scheme: 'light', palette: LumenColors.light, foreground: '#FFFFFF' },
-    { scheme: 'dark', palette: LumenColors.dark, foreground: '#000000' }
+    { scheme: 'dark', palette: LumenColors.dark, foreground: '#1A1A23' }
   ])('keeps success labels above normal-text AA in the $scheme palette', ({ palette, foreground }) => {
     const result = lumenButtonPalette(palette, LumenButtonIntent.Success)
 

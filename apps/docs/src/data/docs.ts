@@ -1094,13 +1094,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
   {
     detail: 'null',
     name: 'ui:popconfirm-confirm',
-    target: 'Astro Popconfirm root ([data-ui-popconfirm])',
+    target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
     when: 'Bubbles when the enabled Confirm action is activated, before the panel closes. Handle the confirmed operation in this listener; Popconfirm does not perform it. Call preventDefault() synchronously to keep the panel open.'
   },
   {
     detail: 'null',
     name: 'ui:popconfirm-cancel',
-    target: 'Astro Popconfirm root ([data-ui-popconfirm])',
+    target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
     when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
   },
   {
@@ -1955,7 +1955,15 @@ const apiReferenceByComponent = {
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table for every heatmap cell.'
     )
   ],
-  HoverCard: [disclosureTriggerApiRow],
+  HoverCard: [
+    disclosureTriggerApiRow,
+    apiRow(
+      'children (React)', 'PopoverTrigger and PopoverPanel', '—', 'Use the existing popover compound children for hover and keyboard previews. Raw children remain static.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'Controls preview visibility. Hover and focus open the panel; Escape and outside interaction dismiss it.'
+    )
+  ],
   Icon: [
     apiRow(
       'name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'
@@ -3057,6 +3065,15 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'confirmLabel, cancelLabel', 'string', '"Confirm", "Cancel"', 'Sets the action labels.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'React supports controlled or uncontrolled visibility using its native overlay hook.'
+    ),
+    apiRow(
+      'onConfirm, onCancel', 'React mouse event callbacks', '—', 'Handle the action in React. Call preventDefault() synchronously to keep the panel open. Astro and Elements emit cancelable ui:popconfirm-confirm and ui:popconfirm-cancel events instead.'
+    ),
+    apiRow(
+      'disabled', 'boolean (React)', 'false', 'Prevents the confirmation trigger from opening the panel.'
     )
   ],
   Transfer: [
@@ -3066,7 +3083,13 @@ const apiReferenceByComponent = {
     apiRow(
       'sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'
     ),
-    apiRow('name', 'string', '-', 'Sets the submitted values field name.')
+    apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React target key state', 'targetItems keys', 'React supports controlled or uncontrolled target membership. Changing initial target keys resets uncontrolled membership; equivalent arrays preserve moves.'
+    ),
+    apiRow(
+      'disabled, items[].disabled', 'boolean (React)', 'false', 'Disables all movement or individual items. Disabled transfers submit no form values.'
+    )
   ],
   Cascader: [
     apiRow(
@@ -4188,7 +4211,7 @@ export const componentDocs: ComponentDoc[] = (
       'HoverCard',
       'Overlays',
       'Shows extra context on hover and focus.',
-      '<HoverCard><a href="/team/santiago">Santiago</a><div role="tooltip">Maintainer of Lumen UI.</div></HoverCard>'
+      '<HoverCard><PopoverTrigger>About Santiago</PopoverTrigger><PopoverPanel>Maintainer of Lumen UI.</PopoverPanel></HoverCard>'
     ],
     [
       'Icon',

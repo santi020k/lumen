@@ -277,9 +277,8 @@ of existing primitives covers the need.
     prev/next pager, heading permalink, top route-progress bar.
   - Status and display: segmented quota meter, money display, stat strip container,
     changelog list, notification bell.
-- **P3: Catalog and adoption gaps.** `LumenShortcutRecorder` and `LumenSymbolPicker` exist in
-  the Swift source but are missing from `registry/native-components.json`. Consumers also
-  rebuilt React `ErrorBoundary`, KanbanBoard (check keyboard moves and column counts), native
+- **P3: Catalog and adoption gaps.** Consumers rebuilt React `ErrorBoundary`,
+  KanbanBoard (check keyboard moves and column counts), native
   image comparison, and TextRoll, which suggests discoverability or contract gaps.
 
 ### Web delivery

@@ -27,7 +27,7 @@ import { LumenAlertDialog, LumenMenu, LumenSheet } from './overlay-components.js
 import { LumenPhoneInput } from './phone-components.js'
 import { resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenNavigationBar } from './platform-components.js'
-import { LumenButton, LumenIcon, LumenIconButton, LumenText, LumenTextField } from './primitives.js'
+import { LumenButton, LumenDivider, LumenIcon, LumenIconButton, LumenText, LumenTextField } from './primitives.js'
 import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
@@ -3254,4 +3254,48 @@ test('branded status text stays legible while filled success buttons use their o
   for (const label of ['Status', 'Validation']) {
     expect(readProp(findByAccessibilityLabel(root, label), 'style')).toContainEqual({ color: santi020kTheme.light.ink })
   }
+})
+
+test('dividers default to horizontal and retain decorative semantics in both orientations', async () => {
+  const root = await renderNative(<LumenDivider testID="divider" />)
+  const readDivider = () => {
+    const divider = root.container.queryAll(instance => instance.type === 'View' && readProp(instance, 'testID') === 'divider')[0]
+
+    if (!divider) throw new Error('Expected divider view')
+
+    return divider
+  }
+
+  expect(readProp(readDivider(), 'style')).toContainEqual({ height: 1 })
+  expect(readProp(readDivider(), 'style')).toContainEqual({ backgroundColor: createLumenTheme('light').colors.line })
+
+  for (const orientation of ['vertical', 'horizontal'] as const) {
+    await act(async () => {
+      root.render(<LumenProvider scheme="light"><LumenDivider orientation={orientation} testID="divider" /></LumenProvider>)
+      await Promise.resolve()
+    })
+
+    const divider = readDivider()
+
+    expect(readProp(divider, 'accessibilityElementsHidden')).toBe(true)
+    expect(readProp(divider, 'importantForAccessibility')).toBe('no')
+    expect(readProp(divider, 'orientation')).toBeUndefined()
+    expect(readProp(divider, 'style')).toContainEqual(
+      orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 }
+    )
+  }
+})
+
+test('vertical dividers allow caller dimensions and colors to override the defaults', async () => {
+  const style = { backgroundColor: '#123456', height: 24, width: 2 }
+  const root = await renderNative(<LumenDivider orientation="vertical" style={style} testID="divider" />)
+  const divider = root.container.queryAll(instance => instance.type === 'View' && readProp(instance, 'testID') === 'divider')[0]
+
+  if (!divider) throw new Error('Expected divider view')
+
+  const renderedStyle = readProp(divider, 'style')
+
+  if (!Array.isArray(renderedStyle)) throw new Error('Expected divider style array')
+
+  expect(renderedStyle.at(-1)).toBe(style)
 })

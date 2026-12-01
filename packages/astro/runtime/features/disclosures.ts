@@ -79,6 +79,60 @@ const configureDisclosurePanel = (root: HTMLElement, trigger: HTMLElement, panel
   }
 }
 
+const hoverCardTimers = new Map<HTMLElement, ReturnType<typeof globalThis.setTimeout>>()
+
+const clearHoverCardTimer = (root: HTMLElement): void => {
+  globalThis.clearTimeout(hoverCardTimers.get(root))
+
+  hoverCardTimers.delete(root)
+}
+
+export const cleanupHoverCardTimers = (): void => {
+  for (const root of hoverCardTimers.keys()) clearHoverCardTimer(root)
+}
+
+const bindHoverCardInteractions = (root: HTMLElement, trigger: HTMLElement, panel: HTMLElement): void => {
+  const containsTarget = (target: EventTarget | null): boolean => (
+    target instanceof Node && (root.contains(target) || panel.contains(target))
+  )
+
+  const open = (): void => {
+    clearHoverCardTimer(root)
+
+    if (!trigger.matches(':disabled, [aria-disabled="true"]')) setOpen(trigger, panel, true)
+  }
+
+  for (const region of root.contains(panel) ? [root] : [root, panel]) {
+    region.addEventListener('mouseenter', open)
+
+    region.addEventListener('mouseleave', event => {
+      if (containsTarget(event.relatedTarget) || containsTarget(getScopeActiveElement(root))) return
+
+      clearHoverCardTimer(root)
+
+      hoverCardTimers.set(root, globalThis.setTimeout(() => {
+        hoverCardTimers.delete(root)
+
+        if (root.isConnected && !containsTarget(getScopeActiveElement(root))) setOpen(trigger, panel, false)
+      }, 150))
+    })
+
+    region.addEventListener('focusin', event => {
+      clearHoverCardTimer(root)
+
+      if (!containsTarget(event.relatedTarget)) open()
+    })
+
+    region.addEventListener('focusout', event => {
+      if (containsTarget(event.relatedTarget)) return
+
+      clearHoverCardTimer(root)
+
+      setOpen(trigger, panel, false)
+    })
+  }
+}
+
 const bindDisclosures = (root: HTMLElement): void => {
   if (root.closest('[data-ui-owner]')) return
 
@@ -213,37 +267,7 @@ const bindDisclosures = (root: HTMLElement): void => {
     })
   }
 
-  if (root.hasAttribute('data-ui-hover-card')) {
-    const containsFocusTarget = (target: EventTarget | null): boolean => {
-      try {
-        return Reflect.apply(root.contains.bind(root), root, [target]) === true
-      } catch {
-        return false
-      }
-    }
-
-    root.addEventListener('mouseenter', () => {
-      if (trigger.matches(':disabled, [aria-disabled="true"]')) return
-
-      setOpen(trigger, panel, true)
-    })
-
-    root.addEventListener('mouseleave', () => {
-      if (!root.contains(getScopeActiveElement(root))) setOpen(trigger, panel, false)
-    })
-
-    root.addEventListener('focusin', event => {
-      if (containsFocusTarget(event.relatedTarget) || trigger.matches(':disabled, [aria-disabled="true"]')) return
-
-      setOpen(trigger, panel, true)
-    })
-
-    root.addEventListener('focusout', event => {
-      if (containsFocusTarget(event.relatedTarget)) return
-
-      setOpen(trigger, panel, false)
-    })
-  }
+  if (root.hasAttribute('data-ui-hover-card')) bindHoverCardInteractions(root, trigger, panel)
 }
 
 export const initDisclosures = (scope: ParentNode): void => {

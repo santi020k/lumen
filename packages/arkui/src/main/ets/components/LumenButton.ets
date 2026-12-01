@@ -1,5 +1,6 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenSpinner } from './LumenSpinner'
 import {
   LumenButtonIntent,
   LumenButtonTone,
@@ -30,10 +31,11 @@ export struct LumenButton {
     Button({ type: ButtonType.Normal, stateEffect: true }) {
       Row({ space: LumenSpacing.sm }) {
         if (this.loading) {
-          LoadingProgress()
-            .width(LumenSpacing.lg)
-            .height(LumenSpacing.lg)
-            .color(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).foreground)
+          LumenSpinner({
+            decorative: true,
+            indicatorSize: LumenSpacing.lg,
+            tint: lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).foreground
+          })
         }
         Text(this.label)
           .fontSize(LumenTypography.smSize)

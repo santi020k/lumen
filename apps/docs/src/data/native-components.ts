@@ -1379,7 +1379,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'react-native': 'LumenDivider'
     },
     guidance:
-      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. Avoid creating dense grids of lines.',
+      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation="vertical" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and Compose currently expose horizontal dividers. Avoid creating dense grids of lines.',
     name: 'Divider',
     properties: [
       property(

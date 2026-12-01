@@ -216,8 +216,9 @@ owned.
 ### ArkUI (pilot)
 
 The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is a pilot. It covers
-`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, and `LumenCard`, isn't
-published, and hasn't been compiled with DevEco Studio yet. The tables below describe the React
+`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, `LumenCard`,
+`LumenBadge`, `LumenDivider`, `LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, and `LumenToggle`.
+It is unpublished and has not been compiled with DevEco Studio yet. The tables below describe the React
 Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) tracks the pilot.
 
 ## Supported surface
@@ -246,7 +247,7 @@ Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) 
 | Navigation bar    | `LumenNavigationBar`    | `LumenNavigationBar`     | `LumenNavigationBar`    | Controlled destinations, re-selection, badges, and disabled states            |
 | Chip              | `LumenChip`             | `LumenChip`              | `LumenChip`             | Compact selection with a labeled removal action and 24-unit minimum target    |
 | Badge             | `LumenBadge`            | `LumenBadge`             | `LumenBadge`            | Neutral, accent, success, warning, and danger tones                           |
-| Divider           | `LumenDivider`          | `LumenDivider`           | `LumenDivider`          | Semantic line color and decorative semantics                                  |
+| Divider           | `LumenDivider`          | `LumenDivider`           | `LumenDivider`          | Semantic line color and decorative semantics; React Native supports vertical orientation |
 | Spinner           | `LumenSpinner`          | `LumenSpinner`           | `LumenSpinner`          | Brand default, optional semantic tint, and accessible loading label           |
 | Card              | `LumenCard`             | `LumenCard`              | `LumenCard`             | Neutral and semantic surfaces; optional native action                         |
 | Alert             | `LumenAlert`            | `LumenAlert`             | `LumenAlert`            | Default, destructive, success, and warning variants                           |
