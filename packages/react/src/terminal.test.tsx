@@ -49,6 +49,15 @@ describe('Terminal', () => {
     expect(body?.getAttribute('tabindex')).toBe('0')
   })
 
+  test('treats empty or whitespace title and labels as missing', () => {
+    const root = parse(renderToStaticMarkup(<Terminal copy copiedLabel=" " copyLabel="" label="  " lines={lines} title=" " />))
+
+    expect(root.querySelector('figcaption')).toBeNull()
+    expect(root.querySelector('pre.ui-terminal__body')?.getAttribute('aria-label')).toBe('Terminal')
+    expect(root.querySelector('.ui-terminal__copy')?.getAttribute('aria-label')).toBe('Copy commands')
+    expect(root.querySelector('[data-slot="copy-copied"]')?.textContent).toBe('Commands copied to clipboard')
+  })
+
   test('maps line kinds and tones to shared classes and prompts only command lines', () => {
     const root = parse(renderToStaticMarkup(<Terminal lines={lines} prompt=">" />))
     const rendered = [...root.querySelectorAll('.ui-terminal__line')]

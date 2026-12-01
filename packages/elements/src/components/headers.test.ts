@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { defineLumenHero, defineLumenPageHeader, defineLumenSectionHeader } from './headers.js'
 
@@ -24,6 +24,8 @@ beforeAll(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
+
   document.body.replaceChildren()
 })
 
@@ -113,5 +115,150 @@ describe('lumen-hero', () => {
 
     expect(hero.hasAttribute('aria-labelledby')).toBe(false)
     expect(hero.hasAttribute('role')).toBe(false)
+  })
+})
+
+const slots = (root: Element, selector: string): (string | null)[] => (
+  [...root.querySelectorAll(selector)].map(element => element.getAttribute('data-slot'))
+)
+
+describe('header convenience attributes', () => {
+  test('generate the content parts in order as text for the page header', () => {
+    const page = mount('<lumen-page-header heading="<b>Projects</b>" eyebrow="Workspace" description="Track work."><div data-slot="page-header-leading">P</div><div data-slot="page-header-actions"><button type="button">New</button></div></lumen-page-header>')
+    const content = page.querySelector(':scope > [data-slot="page-header-content"]')
+
+    expect(slots(page, ':scope > *')).toEqual(['page-header-leading', 'page-header-content', 'page-header-actions'])
+    expect(content?.className).toBe('ui-page-header__content')
+    expect(content ? slots(content, ':scope > *') : []).toEqual(['page-header-eyebrow', 'page-header-title', 'page-header-description'])
+
+    const title = page.querySelector('[data-slot="page-header-title"]')
+
+    expect(title?.tagName).toBe('H1')
+    expect(title?.className).toBe('ui-page-header__title')
+    expect(title?.textContent).toBe('<b>Projects</b>')
+    expect(title?.querySelector('b')).toBeNull()
+    expect(page.querySelector('[data-slot="page-header-eyebrow"]')?.className).toBe('ui-eyebrow ui-page-header__eyebrow')
+    expect(page.querySelector('[data-slot="page-header-description"]')?.className).toBe('ui-page-header__description')
+  })
+
+  test('update, re-level, and remove only generated parts', () => {
+    const page = mount('<lumen-page-header heading="Projects" description="Old"></lumen-page-header>')
+
+    page.setAttribute('description', 'New')
+
+    expect(page.querySelector('[data-slot="page-header-description"]')?.textContent).toBe('New')
+
+    page.setAttribute('heading-level', '3')
+
+    expect(page.querySelector('[data-slot="page-header-title"]')?.tagName).toBe('H3')
+    expect(page.querySelectorAll('[data-slot="page-header-title"]')).toHaveLength(1)
+
+    page.setAttribute('heading-level', '9')
+
+    expect(page.querySelector('[data-slot="page-header-title"]')?.tagName).toBe('H6')
+
+    page.removeAttribute('description')
+
+    page.setAttribute('heading', '  ')
+
+    expect(page.querySelector('[data-slot="page-header-description"]')).toBeNull()
+    expect(page.querySelector('[data-slot="page-header-title"]')).toBeNull()
+    expect(page.querySelector('[data-slot="page-header-content"]')).toBeNull()
+  })
+
+  test('never replace or remove authored parts', () => {
+    const page = mount('<lumen-page-header heading="Generated" eyebrow="Generated eyebrow"><div data-slot="page-header-content"><h2 data-slot="page-header-title">Authored</h2></div></lumen-page-header>')
+    const content = page.querySelector('[data-slot="page-header-content"]')
+
+    expect(page.querySelectorAll('[data-slot="page-header-title"]')).toHaveLength(1)
+    expect(page.querySelector('[data-slot="page-header-title"]')?.textContent).toBe('Authored')
+    expect(content ? slots(content, ':scope > *') : []).toEqual(['page-header-eyebrow', 'page-header-title'])
+
+    page.removeAttribute('heading')
+
+    page.removeAttribute('eyebrow')
+
+    expect(page.querySelector('[data-slot="page-header-title"]')?.textContent).toBe('Authored')
+    expect(page.querySelector('[data-slot="page-header-eyebrow"]')).toBeNull()
+    expect(page.querySelector('[data-slot="page-header-content"]')).toBe(content)
+  })
+
+  test('generate a section header h2 with a count read in parentheses', () => {
+    const section = mount('<lumen-section-header heading="Members" count="12"></lumen-section-header>')
+    const title = section.querySelector('[data-slot="section-header-title"]')
+    const count = title?.querySelector('[data-slot="section-header-count"]')
+
+    expect(title?.tagName).toBe('H2')
+    expect(count?.className).toBe('ui-section-header__count')
+    expect(title?.textContent).toBe('Members (12)')
+    expect([...count?.querySelectorAll('.ui-sr-only') ?? []].map(node => node.textContent)).toEqual([' (', ')'])
+
+    section.setAttribute('count', '13')
+
+    section.setAttribute('heading', 'People')
+
+    expect(section.querySelector('[data-slot="section-header-title"]')?.textContent).toBe('People (13)')
+    expect(section.querySelectorAll('[data-slot="section-header-count"]')).toHaveLength(1)
+
+    section.setAttribute('count', ' ')
+
+    expect(section.querySelector('[data-slot="section-header-count"]')).toBeNull()
+  })
+
+  test('add a count to an authored title but keep an authored count', () => {
+    const generated = mount('<lumen-section-header count="4"><div data-slot="section-header-content"><h3 data-slot="section-header-title">Files</h3></div></lumen-section-header>')
+    const authored = mount('<lumen-section-header count="4"><h2 data-slot="section-header-title">Files<span data-slot="section-header-count">9</span></h2></lumen-section-header>')
+
+    expect(generated.querySelector('h3')?.textContent).toBe('Files (4)')
+    expect(authored.querySelectorAll('[data-slot="section-header-count"]')).toHaveLength(1)
+    expect(authored.querySelector('[data-slot="section-header-count"]')?.textContent).toBe('9')
+  })
+
+  test('generate hero parts, including hero-description, and label the region by the generated title', () => {
+    const hero = mount('<lumen-hero id="home" heading="Ship it" eyebrow="Open source" description="Accessible primitives."><div data-slot="hero-aside">Media</div></lumen-hero>')
+    const content = hero.querySelector(':scope > [data-slot="hero-content"]')
+    const title = hero.querySelector('[data-slot="hero-title"]')
+
+    expect(slots(hero, ':scope > *')).toEqual(['hero-content', 'hero-aside'])
+    expect(content ? slots(content, ':scope > *') : []).toEqual(['hero-eyebrow', 'hero-title', 'hero-description'])
+    expect(hero.querySelector('[data-slot="hero-description"]')?.className).toBe('ui-hero__description')
+    expect(title?.tagName).toBe('H1')
+    expect(title?.id).toBe('home-title')
+    expect(hero.getAttribute('aria-labelledby')).toBe('home-title')
+    expect(hero.getAttribute('role')).toBe('region')
+
+    hero.setAttribute('heading-level', '2')
+
+    const updatedTitle = hero.querySelector('[data-slot="hero-title"]')
+
+    expect(updatedTitle?.tagName).toBe('H2')
+    expect(updatedTitle?.id).toBe('home-title')
+    expect(hero.getAttribute('aria-labelledby')).toBe('home-title')
+
+    hero.removeAttribute('heading')
+
+    expect(hero.hasAttribute('aria-labelledby')).toBe(false)
+    expect(hero.hasAttribute('role')).toBe(false)
+  })
+
+  test('waits for parsed children before generating parts', () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+
+    const page = document.createElement('lumen-page-header')
+
+    page.setAttribute('heading', 'Generated')
+
+    document.body.append(page)
+
+    expect(page.querySelector('[data-slot="page-header-title"]')).toBeNull()
+
+    page.innerHTML = '<div data-slot="page-header-content"><h1 data-slot="page-header-title">Authored</h1></div>'
+
+    vi.restoreAllMocks()
+
+    document.dispatchEvent(new Event('DOMContentLoaded'))
+
+    expect(page.querySelectorAll('[data-slot="page-header-title"]')).toHaveLength(1)
+    expect(page.querySelector('[data-slot="page-header-title"]')?.textContent).toBe('Authored')
   })
 })

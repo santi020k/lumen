@@ -1166,15 +1166,15 @@
   gap: 0.375rem;
 }
 
-.ui-badge--default > .ui-status-dot:not([class*="ui-status-dot--"]) {
+.ui-badge--default > .ui-status-dot:not(.ui-status-dot--brand, .ui-status-dot--danger, .ui-status-dot--neutral, .ui-status-dot--success, .ui-status-dot--warning) {
   --ui-status-dot-color: hsl(var(--on-brand));
 }
 
-.ui-badge--success > .ui-status-dot:not([class*="ui-status-dot--"]) {
+.ui-badge--success > .ui-status-dot:not(.ui-status-dot--brand, .ui-status-dot--danger, .ui-status-dot--neutral, .ui-status-dot--success, .ui-status-dot--warning) {
   --ui-status-dot-color: hsl(var(--success));
 }
 
-.ui-badge--warning > .ui-status-dot:not([class*="ui-status-dot--"]) {
+.ui-badge--warning > .ui-status-dot:not(.ui-status-dot--brand, .ui-status-dot--danger, .ui-status-dot--neutral, .ui-status-dot--success, .ui-status-dot--warning) {
   --ui-status-dot-color: hsl(var(--warning));
 }
 

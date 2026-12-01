@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+
+import { defineLumenElements } from '../define.js'
 
 import { LumenTerminalElement, lumenTerminalElementConfig } from './terminal.js'
 
@@ -29,12 +31,16 @@ const required = <T extends Element>(element: T | null): T => {
 }
 
 beforeAll(() => {
+  defineLumenElements(['CopyButton'])
+
   if (!customElements.get(lumenTerminalElementConfig.tagName)) {
     customElements.define(lumenTerminalElementConfig.tagName, LumenTerminalElement)
   }
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
+
   document.body.replaceChildren()
 })
 
@@ -114,5 +120,52 @@ describe('lumen-terminal', () => {
 
     expect(required(invalid.querySelector('.ui-terminal__body')).childNodes).toHaveLength(0)
     expect(invalid.querySelector('lumen-copy-button')).toBeNull()
+  })
+
+  test('configures the copy button before it upgrades so its feedback text uses the labels', () => {
+    const custom = mount({ copy: '', 'copied-label': 'Setup copied', 'error-label': 'Copy failed', lines })
+    const fallback = mount({ copy: '', lines })
+
+    expect(required(custom.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Setup copied')
+    expect(required(custom.querySelector('[data-slot="copy-error"]')).textContent).toBe('Copy failed')
+    expect(required(fallback.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Commands copied to clipboard')
+  })
+
+  test('treats empty or whitespace title and labels as missing', () => {
+    const element = mount({ copy: '', 'copy-label': ' ', label: '  ', lines, 'terminal-title': '   ' })
+    const body = required(element.querySelector('.ui-terminal__body'))
+
+    expect(required(element.querySelector<HTMLElement>('.ui-terminal__title')).hidden).toBe(true)
+    expect(element.hasAttribute('aria-labelledby')).toBe(false)
+    expect(body.getAttribute('aria-label')).toBe('Terminal')
+    expect(required(element.querySelector('lumen-copy-button')).getAttribute('label')).toBe('Copy commands')
+
+    element.setAttribute('terminal-title', 'Setup')
+
+    expect(body.getAttribute('aria-label')).toBe('Setup')
+  })
+
+  test('waits for parsed children when defined before the document finishes loading', () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+
+    const element = document.createElement(lumenTerminalElementConfig.tagName)
+
+    document.body.append(element)
+
+    expect(element.querySelector('.ui-terminal__body')).toBeNull()
+
+    const custom = document.createElement('span')
+
+    custom.className = 'custom'
+
+    custom.textContent = 'make build'
+
+    element.append(custom)
+
+    vi.restoreAllMocks()
+
+    document.dispatchEvent(new Event('DOMContentLoaded'))
+
+    expect(required(element.querySelector('.ui-terminal__body .custom')).textContent).toBe('make build')
   })
 })

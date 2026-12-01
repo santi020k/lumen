@@ -2080,7 +2080,7 @@ export const lumenRegistry = {
     {
       name: 'Hero',
       type: 'component',
-      description: 'Opens a landing page with an eyebrow, title, lede, actions, footnote, and optional media.',
+      description: 'Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.',
       category: 'Layout',
       files: [
         'packages/core/src/headers.ts',

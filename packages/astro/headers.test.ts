@@ -71,6 +71,27 @@ describe('PageHeader, SectionHeader, and Hero', () => {
     expect(source).toContain('{hasFootnote && (')
   })
 
+  test('Hero renders the footnote in a div so it can hold an InstallCommand group', async () => {
+    const source = await read('./components/Hero.astro')
+
+    expect(source).toContain('<div class="ui-hero__footnote" data-slot="hero-footnote"><slot name="footnote">{footnote}</slot></div>')
+    expect(source).not.toMatch(/<p[^>]*hero-footnote/u)
+  })
+
+  test('Hero names its supporting paragraph description, like PageHeader and SectionHeader', async () => {
+    const [source, react, css] = await Promise.all([
+      read('./components/Hero.astro'),
+      read('../react/src/server-components.tsx'),
+      read('../core/styles/parts/hero.css')
+    ])
+
+    expect(source).toContain('<p class="ui-hero__description" data-slot="hero-description"><slot name="description">{description}</slot></p>')
+    expect(react).toContain('<p className="ui-hero__description" data-slot="hero-description">{description}</p>')
+    expect(css).toContain('.ui-hero [data-slot="hero-description"]')
+
+    for (const text of [source, react, css]) expect(text).not.toMatch(/lede/u)
+  })
+
   test('Hero keeps the split layout behind a container query', async () => {
     const css = await read('../core/styles/parts/hero.css')
 

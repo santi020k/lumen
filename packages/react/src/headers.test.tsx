@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import type { LumenHeadingLevel, LumenHeroLayout } from '@santi020k/lumen-core'
 import { describe, expect, test } from 'vitest'
 
+import { InstallCommand } from './index.js'
 import { Hero, PageHeader, SectionHeader } from './server.js'
 
 /** Simulates untyped JavaScript or MDX callers that bypass the TypeScript contract. */
@@ -101,11 +103,11 @@ describe('Hero', () => {
       <Hero
         actions={<a href="/docs">Start</a>}
         aside={<img alt="Preview" src="/preview.png" />}
+        description="Accessible primitives."
         eyebrow="New"
         footnote="pnpm add @santi020k/lumen"
         headingLevel={2}
         layout="centered"
-        lede="Accessible primitives."
         title="Ship it"
       >
         <p>Extra</p>
@@ -115,12 +117,41 @@ describe('Hero', () => {
     expect(markup).toContain('class="ui-hero ui-hero--centered"')
     expect(markup).toContain('<h2 class="ui-hero__title"')
 
-    for (const slot of ['hero-eyebrow', 'hero-lede', 'hero-actions', 'hero-footnote', 'hero-body', 'hero-aside']) {
+    for (const slot of ['hero-eyebrow', 'hero-description', 'hero-actions', 'hero-footnote', 'hero-body', 'hero-aside']) {
       expect(markup).toContain(`data-slot="${slot}"`)
     }
 
     expect(markup.indexOf('hero-actions')).toBeLessThan(markup.indexOf('hero-footnote'))
     expect(markup.indexOf('hero-content')).toBeLessThan(markup.indexOf('hero-aside'))
+  })
+
+  test('renders the description part and a block footnote that can hold an InstallCommand', () => {
+    const markup = renderToStaticMarkup(
+      <Hero
+        description="Accessible primitives."
+        footnote={<InstallCommand command="pnpm add @santi020k/lumen" />}
+        title="Ship it"
+      />
+    )
+    const host = document.createElement('div')
+
+    host.innerHTML = markup
+
+    expect(host.querySelector('p.ui-hero__description[data-slot="hero-description"]')?.textContent).toBe('Accessible primitives.')
+    expect(markup).not.toContain('lede')
+
+    const footnote = host.querySelector('[data-slot="hero-footnote"]')
+
+    expect(footnote?.tagName).toBe('DIV')
+    expect(footnote?.querySelector(':scope > [role="group"].ui-install-command')).not.toBeNull()
+  })
+
+  test('skips whitespace-only text parts', () => {
+    const markup = renderToStaticMarkup(<Hero description="  " eyebrow=" " footnote="" title="Ship it" />)
+
+    expect(markup).not.toContain('hero-description')
+    expect(markup).not.toContain('hero-eyebrow')
+    expect(markup).not.toContain('hero-footnote')
   })
 
   test('falls back to split for an unknown layout', () => {

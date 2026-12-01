@@ -442,6 +442,7 @@ export {
   resolveLumenTerminalLineKind,
   resolveLumenTerminalLineTone
 } from './terminal.js'
+export { resolveLumenOptionalText } from './text.js'
 export {
   countLumenTextRollGlyphs,
   lumenTextRollDefaultStagger,

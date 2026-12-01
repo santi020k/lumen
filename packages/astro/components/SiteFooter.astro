@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/site-footer.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'footer'> {
   class?: string | null
@@ -43,7 +43,7 @@ const hasLegal = Astro.slots.has('legal')
           </div>
         )}
         {hasNavigation && (
-          <nav class="ui-site-footer__nav" aria-label={navLabel} data-slot="site-footer-nav">
+          <nav class="ui-site-footer__nav" aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'} data-slot="site-footer-nav">
             <slot />
           </nav>
         )}

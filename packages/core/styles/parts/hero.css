@@ -48,7 +48,7 @@
 }
 
 @layer lumen.components {
-.ui-hero__lede {
+.ui-hero__description {
   margin: 0;
 }
 }
@@ -72,7 +72,7 @@
 }
 
 @layer lumen.components {
-.ui-hero [data-slot="hero-lede"] {
+.ui-hero [data-slot="hero-description"] {
   margin: 0;
 }
 }
@@ -110,7 +110,7 @@
 }
 
 @layer lumen.components {
-.ui-hero__lede {
+.ui-hero__description {
   max-width: 60ch;
   font-size: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
   line-height: 1.6;
@@ -119,7 +119,7 @@
 }
 
 @layer lumen.components {
-.ui-hero [data-slot="hero-lede"] {
+.ui-hero [data-slot="hero-description"] {
   max-width: 60ch;
   font-size: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
   line-height: 1.6;

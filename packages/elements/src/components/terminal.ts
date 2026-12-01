@@ -8,6 +8,7 @@ import {
 } from '@santi020k/lumen-core'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
+import { readLumenTextAttribute, syncLumenCopyStateText, whenLumenChildrenParsed } from '../parse-ready.js'
 
 export const lumenTerminalElementConfig = {
   baseClassName: 'ui-terminal',
@@ -33,6 +34,8 @@ const isEnabled = (root: HTMLElement, name: string): boolean => root.hasAttribut
  * A terminal window. Pass `lines` as a JSON array of `{ kind, text, tone }` objects, or author
  * custom content as children. `copy` renders a `lumen-copy-button`, so register CopyButton too.
  * The title attribute is `terminal-title` because the global `title` attribute adds a tooltip.
+ * Authored children are read once they are parsed. Empty or whitespace-only labels and titles fall
+ * back to their defaults.
  */
 export class LumenTerminalElement extends LumenElement {
   static override config: LumenElementConfig = lumenTerminalElementConfig
@@ -40,14 +43,37 @@ export class LumenTerminalElement extends LumenElement {
   #authored: Node[] = []
   #body: HTMLPreElement | undefined
   #actions: HTMLSpanElement | undefined
+  #parseWait: AbortController | undefined
   #title: HTMLDivElement | undefined
 
   override connectedCallback(): void {
     super.connectedCallback()
 
-    if (!this.#body) this.#render()
+    if (this.#body) {
+      this.#sync()
 
-    this.#sync()
+      return
+    }
+
+    this.#parseWait?.abort()
+
+    this.#parseWait = whenLumenChildrenParsed(this, () => {
+      this.#parseWait = undefined
+
+      if (!this.isConnected) return
+
+      if (!this.#body) this.#render()
+
+      this.#sync()
+    })
+  }
+
+  override disconnectedCallback(): void {
+    this.#parseWait?.abort()
+
+    this.#parseWait = undefined
+
+    super.disconnectedCallback()
   }
 
   override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null): void {
@@ -127,7 +153,7 @@ export class LumenTerminalElement extends LumenElement {
 
   #syncTitle(): string {
     const title = this.#title
-    const titleText = this.getAttribute('terminal-title') ?? ''
+    const titleText = readLumenTextAttribute(this, 'terminal-title') ?? ''
 
     if (!title) return titleText
 
@@ -150,7 +176,7 @@ export class LumenTerminalElement extends LumenElement {
     const lines = this.#lines()
     const prompt = this.getAttribute('prompt') ?? lumenTerminalDefaultPrompt
 
-    body.setAttribute('aria-label', this.getAttribute('label') ?? (titleText || 'Terminal'))
+    body.setAttribute('aria-label', readLumenTextAttribute(this, 'label') ?? (titleText || 'Terminal'))
 
     body.replaceChildren(...lines.length > 0 ? lines.map(line => this.#renderLine(line, prompt)) : this.#authored)
 
@@ -159,7 +185,7 @@ export class LumenTerminalElement extends LumenElement {
     this.#syncCopy(isEnabled(this, 'copy') && copyValue !== '' ? copyValue : undefined)
   }
 
-  /** Keeps one copy button and updates it in place so focus survives attribute changes. */
+  /** Keeps one copy button, configured before it connects, and updates it in place so focus survives. */
   #syncCopy(value: string | undefined): void {
     const actions = this.#actions
 
@@ -173,6 +199,11 @@ export class LumenTerminalElement extends LumenElement {
       return
     }
 
+    const copyLabel = readLumenTextAttribute(this, 'copy-label') ?? 'Copy commands'
+    const copiedLabel = readLumenTextAttribute(this, 'copied-label') ?? 'Commands copied to clipboard'
+    const errorLabel = readLumenTextAttribute(this, 'error-label') ?? 'Could not copy commands. Select and copy them manually.'
+    const isNew = !copy
+
     if (!copy) {
       copy = this.ownerDocument.createElement('lumen-copy-button')
 
@@ -183,20 +214,20 @@ export class LumenTerminalElement extends LumenElement {
       copy.setAttribute('variant', 'ghost')
 
       copy.textContent = 'Copy'
-
-      actions.append(copy)
     }
-
-    const copyLabel = this.getAttribute('copy-label') ?? 'Copy commands'
 
     copy.setAttribute('aria-label', copyLabel)
 
     copy.setAttribute('label', copyLabel)
 
-    copy.setAttribute('copied-label', this.getAttribute('copied-label') ?? 'Commands copied to clipboard')
+    copy.setAttribute('copied-label', copiedLabel)
 
-    copy.setAttribute('error-label', this.getAttribute('error-label') ?? 'Could not copy commands. Select and copy them manually.')
+    copy.setAttribute('error-label', errorLabel)
 
     copy.setAttribute('value', value)
+
+    syncLumenCopyStateText(copy, copiedLabel, errorLabel)
+
+    if (isNew) actions.append(copy)
   }
 }

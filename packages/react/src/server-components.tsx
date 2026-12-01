@@ -13,7 +13,8 @@ import {
   type LumenHeadingLevel,
   type LumenHeroLayout,
   resolveLumenHeadingLevel,
-  resolveLumenHeroLayout
+  resolveLumenHeroLayout,
+  resolveLumenOptionalText
 } from '@santi020k/lumen-core'
 import {
   type LumenSkeletonAnimation,
@@ -410,7 +411,15 @@ export const SiteFooter = ({
             <div className="ui-site-footer__top" data-slot="site-footer-top">
               {hasBrand ? <div className="ui-site-footer__brand" data-slot="site-footer-brand">{brand}</div> : null}
               {hasNavigation ?
-                <nav aria-label={navLabel} className="ui-site-footer__nav" data-slot="site-footer-nav">{children}</nav> :
+                (
+                  <nav
+                    aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'}
+                    className="ui-site-footer__nav"
+                    data-slot="site-footer-nav"
+                  >
+                    {children}
+                  </nav>
+                ) :
                 null}
             </div>
           ) :
@@ -481,23 +490,29 @@ export const StatusDot = ({
   pulse = false,
   tone = 'current',
   ...props
-}: StatusDotProps) => (
-  <span
-    aria-hidden={label ? undefined : true}
-    aria-label={label}
-    className={composeClassName(
-      'ui-status-dot',
-      tone !== 'current' && `ui-status-dot--${tone}`,
-      pulse && 'ui-status-dot--pulse',
-      className
-    )}
-    data-tone={tone}
-    role={label ? 'img' : undefined}
-    {...props}
-  />
-)
+}: StatusDotProps) => {
+  const resolvedLabel = resolveLumenOptionalText(label)
 
-const hasHeaderContent = (value: ReactNode): boolean => value !== undefined && value !== null && value !== false && value !== ''
+  return (
+    <span
+      aria-hidden={resolvedLabel ? undefined : true}
+      aria-label={resolvedLabel}
+      className={composeClassName(
+        'ui-status-dot',
+        tone !== 'current' && `ui-status-dot--${tone}`,
+        pulse && 'ui-status-dot--pulse',
+        className
+      )}
+      data-tone={tone}
+      role={resolvedLabel ? 'img' : undefined}
+      {...props}
+    />
+  )
+}
+
+const hasHeaderContent = (value: ReactNode): boolean => (
+  typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null && value !== false
+)
 
 interface HeaderLayoutProps {
   actions?: ReactNode
@@ -673,15 +688,15 @@ export interface HeroProps extends Omit<ComponentPropsWithRef<'section'>, 'child
   aside?: ReactNode
   /** Extra content under the copy. */
   children?: ReactNode
+  /** Supporting paragraph under the title. */
+  description?: ReactNode
   /** Short context label above the title. */
   eyebrow?: ReactNode
-  /** Small line under the actions, such as an install command. */
+  /** Small block under the actions, such as an InstallCommand. Rendered in a `<div>`. */
   footnote?: ReactNode
   /** Heading element for the title. Defaults to 1; invalid values clamp to 1-6. */
   headingLevel?: LumenHeadingLevel
   layout?: LumenHeroLayout
-  /** Opening paragraph under the title. */
-  lede?: ReactNode
   title: ReactNode
 }
 
@@ -691,12 +706,12 @@ export const Hero = ({
   aside,
   children,
   className,
+  description,
   eyebrow,
   footnote,
   headingLevel,
   id,
   layout,
-  lede,
   title,
   ...props
 }: HeroProps) => {
@@ -722,12 +737,14 @@ export const Hero = ({
           { className: 'ui-hero__title', 'data-slot': 'hero-title', id: titleId },
           title
         )}
-        {hasHeaderContent(lede) && <p className="ui-hero__lede" data-slot="hero-lede">{lede}</p>}
+        {hasHeaderContent(description) && (
+          <p className="ui-hero__description" data-slot="hero-description">{description}</p>
+        )}
         {hasHeaderContent(actions) && (
           <div className="ui-hero__actions" data-slot="hero-actions">{actions}</div>
         )}
         {hasHeaderContent(footnote) && (
-          <p className="ui-hero__footnote" data-slot="hero-footnote">{footnote}</p>
+          <div className="ui-hero__footnote" data-slot="hero-footnote">{footnote}</div>
         )}
         {hasHeaderContent(children) && (
           <div className="ui-hero__body" data-slot="hero-body">{children}</div>

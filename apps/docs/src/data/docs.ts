@@ -1328,10 +1328,11 @@ const apiReferenceByComponent = {
   AlertDialog: [...dialogTriggerApiRows('alert-dialog')],
   AppHeader: [
     apiRow('children / default slot', 'Astro slot | ReactNode | child nodes', '-', 'Title or context, such as a heading or Breadcrumb. Long titles truncate with an ellipsis.'),
-    apiRow('leading', 'Astro slot | ReactNode | slot="leading"', '-', 'Leading control, usually the sidebar trigger.'),
-    apiRow('status', 'Astro slot | ReactNode | slot="status"', '-', 'Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.'),
-    apiRow('actions', 'Astro slot | ReactNode | slot="actions"', '-', 'Trailing controls such as search, notifications, or the account menu.'),
-    apiRow('sticky', 'boolean', 'false', 'Pins the bar to the top of its scroll container.')
+    apiRow('leading', 'Astro slot | ReactNode | data-slot="app-header-leading"', '-', 'Leading control, usually the sidebar trigger.'),
+    apiRow('status', 'Astro slot | ReactNode | data-slot="app-header-status"', '-', 'Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.'),
+    apiRow('actions', 'Astro slot | ReactNode | data-slot="app-header-actions"', '-', 'Trailing controls such as search, notifications, or the account menu.'),
+    apiRow('sticky', 'boolean', 'false', 'Pins the bar to the top of its scroll container.'),
+    apiRow('role (Elements)', '"banner" | none', 'banner outside sectioning content', 'Like a native header, lumen-app-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.')
   ],
   AspectRatio: [
     apiRow('children / default slot', 'media content', '-', 'Frames image, picture, or video content and owns its corner clipping. Keep interactive cards outside the clipped frame.'),
@@ -1959,13 +1960,14 @@ const apiReferenceByComponent = {
   Hero: [
     apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the hero. The section is labelled by this heading.'),
     apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
-    apiRow('lede', 'string | ReactNode / lede slot', '-', 'Adds the opening paragraph under the title.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds the supporting paragraph under the title, like PageHeader and SectionHeader.'),
     apiRow('layout', '"split" | "centered"', '"split"', 'split puts the aside beside the copy on wide containers and below it on narrow ones. centered stacks everything in the middle.'),
     apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
-    apiRow('actions', 'ReactNode / actions slot', '-', 'Places the main calls to action under the lede.'),
-    apiRow('footnote', 'string | ReactNode / footnote slot', '-', 'Adds a small line under the actions, such as an install command.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places the main calls to action under the description.'),
+    apiRow('footnote', 'string | ReactNode / footnote slot', '-', 'Adds a small block under the actions, rendered in a div so it can hold an InstallCommand.'),
     apiRow('aside', 'ReactNode / aside slot', '-', 'Adds media or a visual next to or under the copy.'),
-    apiRow('children', 'default slot', '-', 'Adds extra content under the copy.')
+    apiRow('children', 'default slot', '-', 'Adds extra content under the copy.'),
+    apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-hero generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
   ],
   HoverCard: [disclosureTriggerApiRow],
   Icon: [
@@ -2359,7 +2361,8 @@ const apiReferenceByComponent = {
     apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
     apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
     apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
-    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.')
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
+    apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-page-header generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
   ],
   Pagination: [
     apiRow(
@@ -2564,7 +2567,8 @@ const apiReferenceByComponent = {
     apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
     apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
     apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
-    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.')
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
+    apiRow('heading, eyebrow, description, count, heading-level (Elements)', 'attributes', '-', 'lumen-section-header generates the title, count, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
   ],
   Select: [
     apiRow(
@@ -2620,18 +2624,20 @@ const apiReferenceByComponent = {
     )
   ],
   SiteFooter: [
-    apiRow('brand', 'Astro slot | ReactNode | slot="brand"', '-', 'Logo lockup and a short description shown before the navigation groups.'),
+    apiRow('brand', 'Astro slot | ReactNode | data-slot="site-footer-brand"', '-', 'Logo lockup and a short description shown before the navigation groups.'),
     apiRow('children / default slot', 'navigation groups', '-', 'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'),
-    apiRow('legal', 'Astro slot | ReactNode | slot="legal"', '-', 'Bottom row for the copyright notice and attribution links.'),
-    apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.')
+    apiRow('legal', 'Astro slot | ReactNode | data-slot="site-footer-legal"', '-', 'Bottom row for the copyright notice and attribution links.'),
+    apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.'),
+    apiRow('role (Elements)', '"contentinfo" | none', 'contentinfo outside sectioning content', 'Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.')
   ],
   SiteHeader: [
-    apiRow('brand', 'Astro slot | ReactNode | slot="brand"', '-', 'Logo lockup, usually a link to the home page.'),
+    apiRow('brand', 'Astro slot | ReactNode | data-slot="site-header-brand"', '-', 'Logo lockup, usually a link to the home page.'),
     apiRow('children / default slot', 'links', '-', 'Primary navigation links, rendered inside a nav landmark. Mark the current page with aria-current="page".'),
-    apiRow('actions', 'Astro slot | ReactNode | slot="actions"', '-', 'Theme toggle, repository link, or call to action. Collapses with the navigation.'),
+    apiRow('actions', 'Astro slot | ReactNode | data-slot="site-header-actions"', '-', 'Theme toggle, repository link, or call to action. Collapses with the navigation.'),
     apiRow('navLabel', 'string', '"Main"', 'Names the primary navigation landmark. Elements use nav-label.'),
     apiRow('menuLabel', 'string', '"Menu"', 'Names the menu toggle shown on narrow widths. Elements use menu-label.'),
-    apiRow('sticky', 'boolean', 'true', 'Pins the header to the top of the viewport. Once the page scrolls past 8px the root gets data-scrolled, which adds a border and shrinks the bar.'),
+    apiRow('sticky', 'boolean', 'true', 'Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.'),
+    apiRow('role (Elements)', '"banner" | none', 'banner outside sectioning content', 'Like a native header, lumen-site-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'),
     apiRow('data-state', '"open" | "closed"', '-', 'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.')
   ],
   Slider: [
@@ -2663,9 +2669,9 @@ const apiReferenceByComponent = {
     )
   ],
   InstallCommand: [
-    apiRow('command', 'string', 'required', 'The exact text that is shown and copied. Elements also reads the authored text when command is omitted.'),
+    apiRow('command', 'string', 'required', 'The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'),
     apiRow('prompt', 'string', '"$"', 'Decorative prompt before the command. It is hidden from assistive technology, cannot be selected, and is never copied. Pass "" to omit it.'),
-    apiRow('label', 'string', '"Install command"', 'Names the group. The copy button becomes "Copy {label}" unless copyLabel is set.'),
+    apiRow('label', 'string', '"Install command"', 'Names the group and its keyboard-scrollable command region. Empty or whitespace values use the default. The copy button becomes "Copy {label}" unless copyLabel is set.'),
     apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback. Elements uses copy-label, copied-label, and error-label.')
   ],
   Terminal: [
@@ -2674,13 +2680,13 @@ const apiReferenceByComponent = {
     apiRow('title', 'string', '-', 'Window title, rendered as the figure caption. Elements uses terminal-title because the global title attribute adds a tooltip.'),
     apiRow('copy', 'boolean', 'false', 'Adds a CopyButton that copies only the command lines, joined by newlines.'),
     apiRow('copyValue', 'string', '-', 'Text to copy in children mode, or to override the joined command lines. Elements uses copy-value.'),
-    apiRow('label', 'string', 'title, then "Terminal"', 'Names the scrollable terminal body region.'),
+    apiRow('label', 'string', 'title, then "Terminal"', 'Names the scrollable terminal body region. Empty or whitespace values use the fallback.'),
     apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback.')
   ],
   StatusDot: [
     apiRow('tone', '"current" | "neutral" | "brand" | "success" | "warning" | "danger"', '"current"', 'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'),
     apiRow('pulse', 'boolean', 'false', 'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'),
-    apiRow('label', 'string', '-', 'Names the dot with role="img". Without it the dot is hidden from assistive technology, so keep the status in nearby text.')
+    apiRow('label', 'string', '-', 'Names the dot with role="img". Without it, or when it is empty, the dot is hidden from assistive technology, so keep the status in nearby text. Elements keeps an authored aria-label or aria-labelledby.')
   ],
   Spinner: [
     apiRow(
@@ -3672,7 +3678,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   PageHeader: {
     when: 'Use at the top of an app or docs view for the title, a short description, and page-level actions.',
-    distinction: 'Use SectionHeader inside the page and Hero for a landing page. PageHeader renders a header element with one heading.'
+    distinction: 'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
   },
   SectionHeader: {
     when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
@@ -4298,8 +4304,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Hero',
       'Layout',
-      'Opens a landing page with an eyebrow, title, lede, actions, footnote, and optional media.',
-      '<Hero eyebrow="Open source" title="Build interfaces that ship" lede="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen"><ButtonLink slot="actions" href="/docs">Get started</ButtonLink></Hero>'
+      'Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.',
+      '<Hero eyebrow="Open source" title="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen"><ButtonLink slot="actions" href="/docs">Get started</ButtonLink></Hero>'
     ],
     [
       'HoverCard',

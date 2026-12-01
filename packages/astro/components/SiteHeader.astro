@@ -4,7 +4,9 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/site-header.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
+
+import { createLumenAstroRenderId } from '../internal/render-id'
 
 interface Props extends HTMLAttributes<'header'> {
   class?: string | null
@@ -32,7 +34,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   sticky && 'ui-site-header--sticky'
 ], classProp, className)
 
-const panelId = `${id ?? `ui-site-header-${crypto.randomUUID()}`}-panel`
+const panelId = `${id || createLumenAstroRenderId(Astro.request, 'ui-site-header')}-panel`
 const hasActions = Astro.slots.has('actions')
 ---
 
@@ -60,10 +62,10 @@ const hasActions = Astro.slots.has('actions')
       hidden
     >
       <span class="ui-site-header__toggle-icon" aria-hidden="true"></span>
-      <span class="ui-site-header__toggle-label">{menuLabel}</span>
+      <span class="ui-site-header__toggle-label">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>
     </button>
     <div class="ui-site-header__panel" id={panelId} data-slot="site-header-panel">
-      <nav class="ui-site-header__nav" aria-label={navLabel} data-slot="site-header-nav">
+      <nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} data-slot="site-header-nav">
         <slot />
       </nav>
       {hasActions && (

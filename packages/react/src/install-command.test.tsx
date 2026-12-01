@@ -26,6 +26,34 @@ afterEach(() => {
 })
 
 describe('InstallCommand', () => {
+  test('names the scrollable command region from label', () => {
+    const named = parse(renderToStaticMarkup(<InstallCommand command="pnpm add lumen" label="Install Lumen" />))
+    const fallback = parse(renderToStaticMarkup(<InstallCommand command="pnpm add lumen" label="  " />))
+
+    for (const [root, name] of [[named, 'Install Lumen'], [fallback, 'Install command']] as const) {
+      const scroll = root.querySelector('[data-slot="install-command-scroll"]')
+
+      expect(scroll?.getAttribute('role')).toBe('region')
+      expect(scroll?.getAttribute('aria-label')).toBe(name)
+      expect(scroll?.getAttribute('tabindex')).toBe('0')
+      expect(root.getAttribute('aria-label')).toBe(name)
+    }
+
+    expect(fallback.querySelector('.ui-install-command__copy')?.getAttribute('aria-label')).toBe('Copy install command')
+  })
+
+  test('treats empty copy labels as missing and skips the copy button for an empty command', () => {
+    const root = parse(renderToStaticMarkup(<InstallCommand command="pnpm add lumen" copiedLabel="" copyLabel=" " errorLabel="" />))
+
+    expect(root.querySelector('.ui-install-command__copy')?.getAttribute('aria-label')).toBe('Copy install command')
+    expect(root.querySelector('[data-slot="copy-copied"]')?.textContent).toBe('Command copied to clipboard')
+
+    const empty = parse(renderToStaticMarkup(<InstallCommand command="  " />))
+
+    expect(empty.querySelector('[data-slot="install-command-actions"]')).toBeNull()
+    expect(empty.querySelector('.ui-install-command__copy')).toBeNull()
+  })
+
   test('renders a named group with a decorative prompt, code, and copy button', () => {
     const root = parse(renderToStaticMarkup(<InstallCommand command="pnpm add @santi020k/lumen" />))
 

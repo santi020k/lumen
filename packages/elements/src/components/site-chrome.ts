@@ -7,12 +7,14 @@ import {
   LumenElement,
   type LumenElementConfig
 } from '../element-base.js'
-
-type SlotTargets = Readonly<Record<string, HTMLElement>> & { readonly default: HTMLElement }
+import { whenLumenChildrenParsed } from '../parse-ready.js'
 
 interface LayoutParts {
+  /** The default part that receives children without a known `data-slot`. */
+  fallback: HTMLElement
   nodes: readonly HTMLElement[]
-  slots: SlotTargets
+  /** Generated wrappers, keyed by the `data-slot` value an authored child can use to replace them. */
+  parts: Readonly<Record<string, HTMLElement>>
 }
 
 const part = <K extends keyof HTMLElementTagNameMap>(
@@ -38,14 +40,39 @@ const textAttribute = (host: HTMLElement, name: string, fallback: string): strin
   host.getAttribute(name)?.trim() || fallback
 )
 
+/** Ancestors that scope a `<header>` or `<footer>` so it no longer maps to a page landmark. */
+const sectioningAncestor = [
+  'article',
+  'aside',
+  'main',
+  'nav',
+  'section',
+  '[role="article"]',
+  '[role="complementary"]',
+  '[role="main"]',
+  '[role="navigation"]',
+  '[role="region"]'
+].join(', ')
+
 /**
- * Light-DOM layout element. Authored children move into named parts by their `slot` attribute;
- * children without one go to the default part. Empty optional parts stay hidden.
+ * Light-DOM layout element. An authored child whose `data-slot` names a known part (for example
+ * `site-header-brand`) becomes that part: it replaces the generated wrapper and receives the part
+ * class. Another child for an already filled part goes inside it. Children without a known
+ * `data-slot` go to the default part. Empty optional parts stay hidden.
+ *
+ * Like `<header>` and `<footer>`, the element exposes its page landmark role only when it is not
+ * inside article, aside, main, nav, or section content (or an element with the matching role).
+ * An author-supplied `role` always wins.
  */
 abstract class LumenSlottedLayoutElement extends LumenElement {
-  protected slotTargets: SlotTargets | undefined
-  private generated = new Set<Node>()
+  /** Landmark role used when the element is scoped to the page body. */
+  protected abstract readonly landmarkRole: string
+  private appliedRole: string | undefined
+  private fallback: HTMLElement | undefined
+  private readonly adopted = new Set<string>()
+  private readonly generated = new Set<Node>()
   private observer: MutationObserver | undefined
+  private parts = new Map<string, HTMLElement>()
   private parseWait: AbortController | undefined
 
   protected abstract build(): LayoutParts
@@ -54,17 +81,29 @@ abstract class LumenSlottedLayoutElement extends LumenElement {
     /* Subclasses reflect attributes and part visibility. */
   }
 
+  /** The current element for a part, authored or generated. */
+  protected partElement(name: string): HTMLElement | undefined {
+    return this.parts.get(name)
+  }
+
   override connectedCallback(): void {
     super.connectedCallback()
 
-    // A synchronous define in <head> can upgrade before the parser appends the children.
-    if (!this.slotTargets && this.ownerDocument.readyState === 'loading') {
-      this.waitForParse()
+    this.syncLandmark()
+
+    if (this.fallback) {
+      this.render()
 
       return
     }
 
-    this.render()
+    this.parseWait?.abort()
+
+    this.parseWait = whenLumenChildrenParsed(this, () => {
+      this.parseWait = undefined
+
+      if (this.isConnected) this.render()
+    })
   }
 
   override disconnectedCallback(): void {
@@ -80,7 +119,7 @@ abstract class LumenSlottedLayoutElement extends LumenElement {
   override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null): void {
     super.attributeChangedCallback(name, previousValue, value)
 
-    if (this.slotTargets) this.sync()
+    if (this.fallback) this.sync()
   }
 
   protected hideWhenEmpty(...elements: readonly (HTMLElement | undefined)[]): void {
@@ -89,30 +128,40 @@ abstract class LumenSlottedLayoutElement extends LumenElement {
     }
   }
 
-  private waitForParse(): void {
-    if (this.parseWait) return
+  private syncLandmark(): void {
+    const current = this.getAttribute('role')
 
-    const wait = new AbortController()
+    if (current !== null && current !== this.appliedRole) {
+      this.appliedRole = undefined
 
-    this.parseWait = wait
+      return
+    }
 
-    this.ownerDocument.addEventListener('DOMContentLoaded', () => {
-      this.parseWait = undefined
+    if (this.parentElement?.closest(sectioningAncestor)) {
+      if (current !== null) this.removeAttribute('role')
 
-      if (this.isConnected) this.render()
-    }, { once: true, signal: wait.signal })
+      this.appliedRole = undefined
+
+      return
+    }
+
+    this.setAttribute('role', this.landmarkRole)
+
+    this.appliedRole = this.landmarkRole
   }
 
   private render(): void {
-    if (!this.slotTargets) {
+    if (!this.fallback) {
       const authored = Array.from(this.childNodes)
-      const { nodes, slots } = this.build()
+      const { fallback, nodes, parts } = this.build()
 
       for (const node of nodes) this.generated.add(node)
 
+      this.parts = new Map(Object.entries(parts))
+
       this.replaceChildren(...nodes)
 
-      this.slotTargets = slots
+      this.fallback = fallback
 
       for (const node of authored) this.place(node)
     }
@@ -123,17 +172,41 @@ abstract class LumenSlottedLayoutElement extends LumenElement {
   }
 
   private place(node: Node): void {
-    const targets = this.slotTargets
+    const fallback = this.fallback
 
-    if (!targets) return
+    if (!fallback) return
 
-    const name = node instanceof Element ? node.getAttribute('slot') : null
-    const target = name !== null && Object.hasOwn(targets, name) ? targets[name] : targets.default
+    const name = node instanceof HTMLElement ? node.dataset.slot : undefined
+    const target = name === undefined ? undefined : this.parts.get(name)
 
-    target?.append(node)
+    if (!(node instanceof HTMLElement) || name === undefined || !target) {
+      fallback.append(node)
+
+      return
+    }
+
+    if (this.adopted.has(name)) {
+      target.append(node)
+
+      return
+    }
+
+    node.classList.add(...target.classList)
+
+    node.append(...Array.from(target.childNodes))
+
+    this.generated.add(node)
+
+    target.replaceWith(node)
+
+    this.generated.delete(target)
+
+    this.parts.set(name, node)
+
+    this.adopted.add(name)
   }
 
-  /** Children appended after the upgrade join their slot, keeping the generated structure intact. */
+  /** Children appended after the upgrade join their part, keeping the generated structure intact. */
   private observe(): void {
     if (typeof MutationObserver === 'undefined') return
 
@@ -164,21 +237,22 @@ export const lumenSiteHeaderElementConfig = {
   baseClassName: 'ui-site-header',
   defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },
   observedAttributes: ['menu-label', 'nav-label', 'sticky'],
-  role: 'banner',
   tagName: 'lumen-site-header'
 } as const satisfies LumenElementConfig
 
 let nextSiteHeaderId = 0
 
 /**
- * Public website header. Children with `slot="brand"` form the logo lockup, `slot="actions"` holds
- * trailing controls, and other children become the primary navigation. On narrow widths the
- * navigation and actions collapse behind a menu toggle.
+ * Public website header. A child with `data-slot="site-header-brand"` becomes the logo lockup, a
+ * child with `data-slot="site-header-actions"` holds trailing controls, and other children become
+ * the primary navigation. On narrow widths the navigation and actions collapse behind a menu
+ * toggle. It is a `banner` landmark unless it sits inside sectioning content, like `<header>`.
  */
 export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenSiteHeaderElementConfig
+  protected readonly landmarkRole = 'banner'
   private controller: LumenSiteHeaderController | undefined
-  private header: { brand: HTMLElement, actions: HTMLElement, label: HTMLElement, nav: HTMLElement } | undefined
+  private header: { label: HTMLElement, nav: HTMLElement } | undefined
 
   /** Opens the collapsed menu. */
   open(): void {
@@ -230,9 +304,13 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     inner.append(brand, toggle, panel)
 
-    this.header = { actions, brand, label, nav }
+    this.header = { label, nav }
 
-    return { nodes: [inner], slots: { actions, brand, default: nav } }
+    return {
+      fallback: nav,
+      nodes: [inner],
+      parts: { 'site-header-actions': actions, 'site-header-brand': brand }
+    }
   }
 
   protected override sync(): void {
@@ -246,7 +324,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     this.dataset.sticky = this.getAttribute('sticky') === 'false' ? 'false' : 'true'
 
-    this.hideWhenEmpty(parts.brand, parts.actions)
+    this.hideWhenEmpty(this.partElement('site-header-brand'), this.partElement('site-header-actions'))
 
     if (this.isConnected) this.controller ??= createLumenSiteHeaderController(this)
   }
@@ -256,18 +334,19 @@ export const lumenSiteFooterElementConfig = {
   baseClassName: 'ui-site-footer',
   defaults: { 'data-slot': 'site-footer' },
   observedAttributes: ['nav-label'],
-  role: 'contentinfo',
   tagName: 'lumen-site-footer'
 } as const satisfies LumenElementConfig
 
 /**
- * Website footer. `slot="brand"` and `slot="legal"` fill the brand column and bottom row; other
- * children are navigation groups, each a `data-slot="site-footer-group"` element with a heading
- * and a list of links.
+ * Website footer. Children with `data-slot="site-footer-brand"` and `data-slot="site-footer-legal"`
+ * become the brand column and bottom row; other children are navigation groups, each a
+ * `data-slot="site-footer-group"` element with a heading and a list of links. It is a
+ * `contentinfo` landmark unless it sits inside sectioning content, like `<footer>`.
  */
 export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenSiteFooterElementConfig
-  private footer: { brand: HTMLElement, legal: HTMLElement, nav: HTMLElement, top: HTMLElement } | undefined
+  protected readonly landmarkRole = 'contentinfo'
+  private footer: { nav: HTMLElement, top: HTMLElement } | undefined
 
   protected build(): LayoutParts {
     const inner = part(this, 'div', 'ui-site-footer__inner', 'site-footer-inner')
@@ -280,9 +359,13 @@ export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
 
     inner.append(top, legal)
 
-    this.footer = { brand, legal, nav, top }
+    this.footer = { nav, top }
 
-    return { nodes: [inner], slots: { brand, default: nav, legal } }
+    return {
+      fallback: nav,
+      nodes: [inner],
+      parts: { 'site-footer-brand': brand, 'site-footer-legal': legal }
+    }
   }
 
   protected override sync(): void {
@@ -292,9 +375,11 @@ export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
 
     parts.nav.setAttribute('aria-label', textAttribute(this, 'nav-label', 'Footer'))
 
-    this.hideWhenEmpty(parts.brand, parts.nav, parts.legal)
+    const brand = this.partElement('site-footer-brand')
 
-    parts.top.hidden = parts.brand.hidden && parts.nav.hidden
+    this.hideWhenEmpty(brand, parts.nav, this.partElement('site-footer-legal'))
+
+    parts.top.hidden = (brand?.hidden ?? true) && parts.nav.hidden
   }
 }
 
@@ -309,12 +394,14 @@ export const lumenAppHeaderElementConfig = {
 } as const satisfies LumenElementConfig
 
 /**
- * Application top bar. `slot="leading"`, `slot="status"`, and `slot="actions"` fill their parts;
- * other children are the title or context, such as a breadcrumb.
+ * Application top bar. Children with `data-slot="app-header-leading"`, `data-slot="app-header-status"`,
+ * and `data-slot="app-header-actions"` become those parts; other children are the title or
+ * context, such as a breadcrumb. Like `<header>`, it is a `banner` landmark only when it is not
+ * inside sectioning content such as `<main>`.
  */
 export class LumenAppHeaderElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenAppHeaderElementConfig
-  private appHeader: { actions: HTMLElement, leading: HTMLElement, status: HTMLElement } | undefined
+  protected readonly landmarkRole = 'banner'
 
   protected build(): LayoutParts {
     const leading = part(this, 'div', 'ui-app-header__leading', 'app-header-leading')
@@ -322,21 +409,23 @@ export class LumenAppHeaderElement extends LumenSlottedLayoutElement {
     const status = part(this, 'div', 'ui-app-header__status', 'app-header-status')
     const actions = part(this, 'div', 'ui-app-header__actions', 'app-header-actions')
 
-    this.appHeader = { actions, leading, status }
-
-    return { nodes: [leading, title, status, actions], slots: { actions, default: title, leading, status } }
+    return {
+      fallback: title,
+      nodes: [leading, title, status, actions],
+      parts: { 'app-header-actions': actions, 'app-header-leading': leading, 'app-header-status': status }
+    }
   }
 
   protected override sync(): void {
-    const parts = this.appHeader
-
-    if (!parts) return
-
     const sticky = this.getAttribute('sticky')
 
     this.dataset.sticky = sticky !== null && sticky !== 'false' ? 'true' : 'false'
 
-    this.hideWhenEmpty(parts.leading, parts.status, parts.actions)
+    this.hideWhenEmpty(
+      this.partElement('app-header-leading'),
+      this.partElement('app-header-status'),
+      this.partElement('app-header-actions')
+    )
   }
 }
 

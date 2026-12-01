@@ -11,6 +11,12 @@ describe('StatusDot', () => {
     expect(markup).toBe('<span aria-hidden="true" class="ui-status-dot" data-tone="current"></span>')
   })
 
+  test('treats an empty or whitespace label as no label', () => {
+    for (const label of ['', '   ']) {
+      expect(renderToStaticMarkup(<StatusDot label={label} />)).toBe('<span aria-hidden="true" class="ui-status-dot" data-tone="current"></span>')
+    }
+  })
+
   test('exposes an accessible name when labelled', () => {
     const markup = renderToStaticMarkup(<StatusDot label="Live" tone="success" />)
 

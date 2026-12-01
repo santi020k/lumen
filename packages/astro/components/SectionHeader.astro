@@ -34,8 +34,8 @@ const {
 
 const Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const
 const countText = count === undefined || count === null ? '' : String(count).trim()
-const hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')
-const hasDescription = Boolean(description) || Astro.slots.has('description')
+const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
+const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-section-header'

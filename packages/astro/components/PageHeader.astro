@@ -30,8 +30,8 @@ const {
 } = Astro.props
 
 const Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const
-const hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')
-const hasDescription = Boolean(description) || Astro.slots.has('description')
+const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
+const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-page-header'

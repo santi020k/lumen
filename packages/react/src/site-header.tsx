@@ -11,7 +11,7 @@ import {
   useSyncExternalStore
 } from 'react'
 
-import { isLumenSiteHeaderScrolled } from '@santi020k/lumen-core'
+import { isLumenSiteHeaderScrolled, resolveLumenOptionalText } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 
 export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {
@@ -199,10 +199,16 @@ export const SiteHeader = ({
           type="button"
         >
           <span aria-hidden="true" className="ui-site-header__toggle-icon" />
-          <span className="ui-site-header__toggle-label">{menuLabel}</span>
+          <span className="ui-site-header__toggle-label">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>
         </button>
         <div className="ui-site-header__panel" data-slot="site-header-panel" id={panelId}>
-          <nav aria-label={navLabel} className="ui-site-header__nav" data-slot="site-header-nav">{children}</nav>
+          <nav
+            aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}
+            className="ui-site-header__nav"
+            data-slot="site-header-nav"
+          >
+            {children}
+          </nav>
           {hasSlotContent(actions) ?
             <div className="ui-site-header__actions" data-slot="site-header-actions">{actions}</div> :
             null}

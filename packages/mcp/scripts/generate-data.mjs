@@ -706,51 +706,38 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
-  Hero: `<lumen-hero id="home-hero" layout="split">
-  <div data-slot="hero-content">
-    <p class="ui-eyebrow" data-slot="hero-eyebrow">Open source</p>
-    <h1 data-slot="hero-title">Build interfaces that ship</h1>
-    <p data-slot="hero-lede">Accessible primitives for Astro, React, and Web Components.</p>
-    <div data-slot="hero-actions"><a class="ui-button-link ui-button ui-button--primary" href="/docs">Get started</a></div>
-    <p data-slot="hero-footnote">pnpm add @santi020k/lumen</p>
-  </div>
+  Hero: `<lumen-hero id="home-hero" layout="split" eyebrow="Open source" heading="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components.">
+  <div data-slot="hero-actions"><a class="ui-button-link ui-button ui-button--primary" href="/docs">Get started</a></div>
+  <div data-slot="hero-footnote"><lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command></div>
   <div data-slot="hero-aside"><img src="/hero.png" alt="Dashboard built with Lumen" width="640" height="480"></div>
 </lumen-hero>`,
   PageHeader: `<header>
-  <lumen-page-header>
-    <div data-slot="page-header-content">
-      <p class="ui-eyebrow" data-slot="page-header-eyebrow">Workspace</p>
-      <h1 data-slot="page-header-title">Projects</h1>
-      <p data-slot="page-header-description">Track every active project in one place.</p>
-    </div>
+  <lumen-page-header eyebrow="Workspace" heading="Projects" description="Track every active project in one place.">
     <div data-slot="page-header-actions"><lumen-button>New project</lumen-button></div>
   </lumen-page-header>
 </header>`,
-  SectionHeader: `<lumen-section-header>
-  <div data-slot="section-header-content">
-    <h2 data-slot="section-header-title">Members<span data-slot="section-header-count"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span></h2>
-  </div>
+  SectionHeader: `<lumen-section-header heading="Members" count="12">
   <div data-slot="section-header-actions"><lumen-button variant="secondary" size="sm">Invite</lumen-button></div>
 </lumen-section-header>`,
   SiteHeader: `<lumen-site-header nav-label="Main" menu-label="Menu">
-  <a slot="brand" href="/">Acme</a>
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
   <a href="/docs" aria-current="page">Docs</a>
   <a href="/pricing">Pricing</a>
-  <lumen-theme-toggle slot="actions"></lumen-theme-toggle>
+  <div data-slot="site-header-actions"><lumen-theme-toggle></lumen-theme-toggle></div>
 </lumen-site-header>`,
   SiteFooter: `<lumen-site-footer>
-  <a slot="brand" href="/">Acme</a>
+  <div data-slot="site-footer-brand"><a href="/">Acme</a></div>
   <div data-slot="site-footer-group">
     <h2>Product</h2>
     <ul><li><a href="/docs">Docs</a></li><li><a href="/pricing">Pricing</a></li></ul>
   </div>
-  <p slot="legal">© 2026 Acme</p>
+  <p data-slot="site-footer-legal">© 2026 Acme</p>
 </lumen-site-footer>`,
   AppHeader: `<lumen-app-header sticky>
-  <lumen-button slot="leading" variant="ghost">Sidebar</lumen-button>
+  <div data-slot="app-header-leading"><lumen-button variant="ghost">Sidebar</lumen-button></div>
   <h1>Billing</h1>
-  <lumen-badge slot="status" variant="success">Live</lumen-badge>
-  <lumen-button slot="actions">Invite</lumen-button>
+  <div data-slot="app-header-status"><lumen-badge variant="success">Live</lumen-badge></div>
+  <div data-slot="app-header-actions"><lumen-button>Invite</lumen-button></div>
 </lumen-app-header>`,
   InstallCommand: '<lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command>',
   Terminal: '<lumen-terminal terminal-title="Setup" copy lines=\'[{"text":"pnpm add @santi020k/lumen"},{"kind":"output","text":"Done","tone":"success"}]\'></lumen-terminal>',

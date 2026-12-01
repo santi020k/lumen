@@ -6,6 +6,7 @@ import {
   getLumenTerminalLineClassName,
   lumenTerminalDefaultPrompt,
   type LumenTerminalLine,
+  resolveLumenOptionalText,
   resolveLumenTerminalLineKind
 } from '@santi020k/lumen-core'
 
@@ -78,16 +79,16 @@ interface TerminalCopyProps {
 }
 
 const TerminalCopy = ({
-  copiedLabel = 'Commands copied to clipboard',
-  copyLabel = 'Copy commands',
-  errorLabel = 'Could not copy commands. Select and copy them manually.',
+  copiedLabel,
+  copyLabel,
+  errorLabel,
   value
 }: TerminalCopyProps) => (
   <CopyButton
     className="ui-terminal__copy"
-    copiedLabel={copiedLabel}
-    errorLabel={errorLabel}
-    label={copyLabel}
+    copiedLabel={resolveLumenOptionalText(copiedLabel) ?? 'Commands copied to clipboard'}
+    errorLabel={resolveLumenOptionalText(errorLabel) ?? 'Could not copy commands. Select and copy them manually.'}
+    label={resolveLumenOptionalText(copyLabel) ?? 'Copy commands'}
     size="sm"
     value={value}
     variant="ghost"
@@ -108,7 +109,7 @@ interface TerminalBodyProps extends TerminalLinesProps {
 
 const TerminalBody = ({ children, label, lines, prompt, title }: TerminalBodyProps) => (
   <pre
-    aria-label={label ?? title ?? 'Terminal'}
+    aria-label={resolveLumenOptionalText(label) ?? resolveLumenOptionalText(title) ?? 'Terminal'}
     className="ui-terminal__body"
     data-slot="terminal-body"
     role="region"
@@ -137,10 +138,11 @@ export const Terminal = ({
   ...props
 }: TerminalProps) => {
   const value = resolveTerminalCopyValue(copyValue, lines)
+  const resolvedTitle = resolveLumenOptionalText(title)
 
   return (
     <figure className={composeClassName('ui-terminal', className)} data-slot="terminal" {...props}>
-      {title && <figcaption className="ui-terminal__title" data-slot="terminal-title">{title}</figcaption>}
+      {resolvedTitle && <figcaption className="ui-terminal__title" data-slot="terminal-title">{resolvedTitle}</figcaption>}
       <div className="ui-terminal__chrome" data-slot="terminal-chrome">
         <span aria-hidden="true" className="ui-terminal__dots">
           <span className="ui-terminal__dot" />

@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/status-dot.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'span'> {
   class?: string | null
@@ -26,6 +26,8 @@ const {
   ...rest
 } = Astro.props
 
+const resolvedLabel = resolveLumenOptionalText(label)
+
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-status-dot',
   tone !== 'current' && `ui-status-dot--${tone}`,
@@ -36,8 +38,8 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
 <span
   data-tone={tone}
   class:list={classList}
-  role={label ? 'img' : undefined}
-  aria-label={label}
-  aria-hidden={label ? undefined : 'true'}
+  role={resolvedLabel ? 'img' : undefined}
+  aria-label={resolvedLabel}
+  aria-hidden={resolvedLabel ? undefined : 'true'}
   {...passthrough}
 ></span>

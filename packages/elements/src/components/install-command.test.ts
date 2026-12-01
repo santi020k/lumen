@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+
+import { defineLumenElements } from '../define.js'
 
 import { LumenInstallCommandElement, lumenInstallCommandElementConfig } from './install-command.js'
 
@@ -22,12 +24,16 @@ const required = <T extends Element>(element: T | null): T => {
 }
 
 beforeAll(() => {
+  defineLumenElements(['CopyButton'])
+
   if (!customElements.get(lumenInstallCommandElementConfig.tagName)) {
     customElements.define(lumenInstallCommandElementConfig.tagName, LumenInstallCommandElement)
   }
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
+
   document.body.replaceChildren()
 })
 
@@ -79,5 +85,74 @@ describe('lumen-install-command', () => {
 
     expect(element.getAttribute('aria-label')).toBe('Setup')
     expect(required(element.querySelector('lumen-copy-button')).getAttribute('value')).toBe('bun add lumen')
+  })
+
+  test('configures the copy button before it upgrades so its feedback text uses the labels', () => {
+    const custom = mount({ command: 'pnpm add a', 'copied-label': 'Install copied', 'error-label': 'Copy failed' })
+    const fallback = mount({ command: 'pnpm add b' })
+
+    expect(required(custom.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Install copied')
+    expect(required(custom.querySelector('[data-slot="copy-error"]')).textContent).toBe('Copy failed')
+    expect(required(fallback.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Command copied to clipboard')
+
+    custom.setAttribute('copied-label', 'Done')
+
+    expect(required(custom.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Done')
+  })
+
+  test('names the scroll container as a region from the label', () => {
+    const element = mount({ command: 'pnpm add a', label: 'Install A' })
+    const scroll = required(element.querySelector('.ui-install-command__scroll'))
+
+    expect(scroll.getAttribute('role')).toBe('region')
+    expect(scroll.getAttribute('aria-label')).toBe('Install A')
+
+    element.setAttribute('label', '  ')
+
+    expect(scroll.getAttribute('aria-label')).toBe('Install command')
+    expect(element.getAttribute('aria-label')).toBe('Install command')
+  })
+
+  test('treats empty or whitespace labels as missing', () => {
+    const element = mount({ command: 'pnpm add a', 'copied-label': ' ', 'copy-label': '', label: '   ' })
+    const copy = required(element.querySelector('lumen-copy-button'))
+
+    expect(element.getAttribute('aria-label')).toBe('Install command')
+    expect(copy.getAttribute('label')).toBe('Copy install command')
+    expect(copy.getAttribute('copied-label')).toBe('Command copied to clipboard')
+  })
+
+  test('omits the copy button while the command is empty', () => {
+    const element = mount({ command: '   ' })
+
+    expect(element.querySelector('lumen-copy-button')).toBeNull()
+    expect(required(element.querySelector<HTMLElement>('.ui-install-command__actions')).hidden).toBe(true)
+
+    element.setAttribute('command', 'pnpm add a')
+
+    expect(required(element.querySelector('lumen-copy-button')).getAttribute('value')).toBe('pnpm add a')
+
+    element.setAttribute('command', '')
+
+    expect(element.querySelector('lumen-copy-button')).toBeNull()
+  })
+
+  test('waits for parsed children when defined before the document finishes loading', () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+
+    const element = document.createElement(lumenInstallCommandElementConfig.tagName)
+
+    document.body.append(element)
+
+    expect(element.querySelector('code')).toBeNull()
+
+    element.textContent = 'pnpm add late'
+
+    vi.restoreAllMocks()
+
+    document.dispatchEvent(new Event('DOMContentLoaded'))
+
+    expect(required(element.querySelector('code')).textContent).toBe('pnpm add late')
+    expect(required(element.querySelector('lumen-copy-button')).getAttribute('value')).toBe('pnpm add late')
   })
 })

@@ -45,7 +45,7 @@ describe('SiteHeader', () => {
     expect(source).toContain('aria-controls={panelId}')
     expect(source).toContain('aria-expanded="false"')
     expect(source).toMatch(/data-ui-site-header-toggle[\s\S]*?\n\s+hidden\n/u)
-    expect(source).toContain('<nav class="ui-site-header__nav" aria-label={navLabel} data-slot="site-header-nav">')
+    expect(source).toContain('<nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Main\'} data-slot="site-header-nav">')
     expect(source).toContain('navLabel = \'Main\'')
     expect(source).toContain('menuLabel = \'Menu\'')
     expect(source).toContain('sticky = true')
@@ -147,7 +147,7 @@ describe('SiteFooter and AppHeader', () => {
     const [footer, appHeader] = await Promise.all([read('./components/SiteFooter.astro'), read('./components/AppHeader.astro')])
 
     expect(footer).toContain('<footer')
-    expect(footer).toContain('<nav class="ui-site-footer__nav" aria-label={navLabel} data-slot="site-footer-nav">')
+    expect(footer).toContain('<nav class="ui-site-footer__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Footer\'} data-slot="site-footer-nav">')
     expect(footer).toContain('navLabel = \'Footer\'')
 
     for (const slot of ['site-footer-brand', 'site-footer-legal']) expect(footer).toContain(`data-slot="${slot}"`)

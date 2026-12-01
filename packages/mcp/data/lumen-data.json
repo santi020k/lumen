@@ -5,7 +5,7 @@
       "Alert": "cb0e7f3d9645cd7b824198606fbab4628a86f415133cc31bea633f85672ce9db",
       "AlertDialog": "c718456a359a48b81c101da340d52ba33bcfcc7373c3ddda3972a78daafd2396",
       "Agenda": "97721daa6325523f3b915e58dceeb83699d6888c653edb04460fc16b1a23e9f1",
-      "AppHeader": "484bc07166c2b1a5f98245da323ae0ae3b9acf4be6b32b377042259fc6c69f18",
+      "AppHeader": "e180a8b8109c220ba53729b7c7a6f4fb7c5a4c029b4562bbd1da1fd702d53d70",
       "AspectRatio": "6f92ed78c1b1c446828e31426a7aadc1d9d8f56759241f08a844d36262d8ae13",
       "Attachment": "24a57f0ae019c89934c5cdc5ce24f8ce82fd9f760a7f6a982b922ee417c73d55",
       "AttachmentList": "d0c87f9a6585965c58d0ac1bc9d52abc05ec2a5d83e7af958b32177d4597b103",
@@ -65,7 +65,7 @@
       "Form": "f841deb6b6aafaf3809ae8310d4b4700bf46f249f276951a1e4553b55a686686",
       "FormattedDate": "7ef101634ba6ef20e83c81fdd28fbc84bc06441349f8fece8806710f59ad27b9",
       "Graphic": "45bb73544d62279b56746ba13cda6f8883d8ccff1f91619f2080ccb3c41efcc5",
-      "Hero": "51e16202760eb9f7dd276b4ac4a94a0040ad7a5ccc0019ab9b1d0230cb1cbab4",
+      "Hero": "ee75546cffb69149ac3789e5d1be44bd9b1e9b8d04640e965c4ea8055bdb9e65",
       "HoverCard": "521b523bdf7b578242531d63a68f983a8afaef576b8f15f406f63f681508f7fd",
       "Icon": "69a0ba7a29cac80b25b08e811371365b206aee6917a0e63bf7f410b698d4e8aa",
       "Image": "5997fab5ca3a4fc2c288be0b9bb9c089fc1096233eed120c6b50b60d2495eca5",
@@ -78,7 +78,7 @@
       "Input": "53a28d8590d473ef92a12e6c8408d0657ff587f5463f8e279be6f6f7bbea4482",
       "InputGroup": "9acb1f446ac4ecda65bd6aec88343991355740d117554a0d10f23d72b026c325",
       "InputOTP": "4215cce9c7c3128f64ac660d950c509643faea3cf66a1a84e39587fca52c9168",
-      "InstallCommand": "5d96d902a5bae70570ebb86de590ea98dbef7b7d977ce32ec9e04e3acb735e12",
+      "InstallCommand": "8b4d4a5434a1837198d871df3915dc64e289180545608de95c5445dbc8f18cb7",
       "Item": "fd448e9decf1ddf8726c1c7ff843097813a6279466f9b5f1b545ccacc617474c",
       "KanbanBoard": "362a4def0f75267a114cfa88ec3ebd414d71e20e8af92e722de603b4dfa80a64",
       "KanbanColumn": "769376f352077962e7da4ac2117d9c2ee9092711d996cbde673f15905d8f3f67",
@@ -95,7 +95,7 @@
       "NavigationMenu": "871f0a5ed2f184eaee05e0ee42fec71184d9dcf220d9253f55d17e2e09b7bdb3",
       "AmountField": "02863d29de49786478c05684691c2d750b99172af6a245a0456117195474ff62",
       "NumberField": "3ba8b060f58da0ce8d694f2f6f87e633458b102cc208d6940e5899923370dab8",
-      "PageHeader": "c74657a27fdfb92ebaa2d98e496a8fad598b16ef51697636ea49e1475cc81529",
+      "PageHeader": "563739b60749f991955491dce63545b8106eec003a8683acf00c32d6fa1a1940",
       "Pagination": "46a334816f13f896ce100025e522017a485e4ee1f7e2480ea529830373e35f58",
       "PasswordField": "30acb7feecb072f39b0399f965712c4b9adcbab21ac5b72108a2906c1a020eaf",
       "PhoneInput": "ad8df72ffbd2a96b10e5309a6daea2cd0c26b1b094927ccf9e75025d71550a43",
@@ -112,24 +112,24 @@
       "ScrollProgress": "84ae761b3351af09c66bd15081bcbd0b454c65d386c3905658b5709a7bd5c08f",
       "Schedule": "019f4e8d3059a9f6ea9c75498bfaf24c0cf9216b39f6ec92d25ac56dcdca9189",
       "SearchField": "3716196751539f302668dda102d262058d6d5d1ad282fdbcdcd31e6e7f75ba74",
-      "SectionHeader": "7a531e3bdcf7acbb8c192c888fd2cdc6309434bc863717cd7b8e17f7fd48275e",
+      "SectionHeader": "ddc2756b0c549e45e45a79990ad5f14500705aee844ffafc2bea469efe57f9d5",
       "Select": "ab364c9ab43ce6f41b939290788cd8d5a136e72159918e4509c65688d5706b1f",
       "Separator": "f29759dd83b00c58569117b8e2538aa1fbbdcc2c444303cccb701867b2f211db",
       "Sheet": "61af36b6b0a610875e95af58b3f1a928baccc7c474ab6c0ffe82d6383413db5a",
       "Sidebar": "a37a3cbd6622d4106e89b90d4cedd7acea07bf4068d46b4dfcdde27d61b0c545",
-      "SiteFooter": "ec5b57269a164ce3b1503164643f0d5532b33f12171806172e299f7f3f91bf82",
-      "SiteHeader": "301b22423f95d1ca65e46bf0e36f6467daeca34354fbb2fbe2f3079241f30cc7",
+      "SiteFooter": "bd70317f8d536da13d998284cbf3df95e68050bd4663aee2acb8b9388f62d127",
+      "SiteHeader": "d0bd34887a7a4d38cc2271261b9bb3ce5a7e9bf3da6169a04da3a859e2be3eb0",
       "Skeleton": "662e65e7930a11a6e30790d62ea66210a13e842a40957dfbe20487ad111fc153",
       "SkipLink": "31f23819b59bf66aff62de97773ee7986470b36ab2bdd0e264b98f0c3d50307f",
       "Slider": "0e5fee7836ce61a539f12b28bf29f66f5780d8ddf306631e97808c3992301684",
       "Sparkline": "ef792bae4141a969206370e6a2f65b543b0275c2ec624e8619ab04d5c24ca14b",
       "Spinner": "76ba2165e33f320d03eb3defdaf68600289b61047897626d351ac62d6d225e31",
-      "StatusDot": "f66fb94eda974304d8b7c7ed42d0d99701be5ca496baa8176b5adeb00484f1bd",
+      "StatusDot": "b2680bb61ffb923a1be57c54ec331b68015791bda73ddf526a123178a868cfa2",
       "Switch": "8a81f07613ce36f41ca076c73d5574cfa42e19d321d24df9db30e6ab53d1b75a",
       "Table": "40749d0c798e68e83b2ec13fd1ff32a617072d51c99ef9c005640e0614a6fbbf",
       "Tabs": "3c167f3fa367d445d2308a424e6805f6f4d6fb029018f86288d6f682991209b8",
       "TagGroup": "1add288d64495fe6c99c250b7b920e09363c0542f5f8465eb97de31081f21c44",
-      "Terminal": "f911b7cb2802b22e304eb9f4fab23a1ced99ec87ae970c695706229a640bee00",
+      "Terminal": "9f374f3ea3173c6124bac4caf4cd179aafb2b313768f692d5e9ee06abdb86d4b",
       "Textarea": "5d2a3b9304d07c1dafd3d6c5d49bf28acf840755933cc61104a9ecfdd23f027c",
       "ThemeBuilder": "01f917fc73a087e7e2e9c3f779b935cd5b4120a154b28ea022b76108738893ae",
       "ThemeToggle": "d42f070f8dfd6bb042c33e4277b4759364ed319d1b4d38f668b16c4371794073",
@@ -1319,25 +1319,31 @@
           "attribute": "leading",
           "defaultValue": "-",
           "description": "Leading control, usually the sidebar trigger.",
-          "values": "Astro slot | ReactNode | slot=\"leading\""
+          "values": "Astro slot | ReactNode | data-slot=\"app-header-leading\""
         },
         {
           "attribute": "status",
           "defaultValue": "-",
           "description": "Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.",
-          "values": "Astro slot | ReactNode | slot=\"status\""
+          "values": "Astro slot | ReactNode | data-slot=\"app-header-status\""
         },
         {
           "attribute": "actions",
           "defaultValue": "-",
           "description": "Trailing controls such as search, notifications, or the account menu.",
-          "values": "Astro slot | ReactNode | slot=\"actions\""
+          "values": "Astro slot | ReactNode | data-slot=\"app-header-actions\""
         },
         {
           "attribute": "sticky",
           "defaultValue": "false",
           "description": "Pins the bar to the top of its scroll container.",
           "values": "boolean"
+        },
+        {
+          "attribute": "role (Elements)",
+          "defaultValue": "banner outside sectioning content",
+          "description": "Like a native header, lumen-app-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.",
+          "values": "\"banner\" | none"
         },
         {
           "attribute": "class, className",
@@ -1405,6 +1411,7 @@
             "leading",
             "status",
             "actions",
+            "role (Elements)",
             "class, className",
             "...native attributes"
           ],
@@ -1413,7 +1420,7 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
           },
-          "example": "<lumen-app-header sticky>\n  <lumen-button slot=\"leading\" variant=\"ghost\">Sidebar</lumen-button>\n  <h1>Billing</h1>\n  <lumen-badge slot=\"status\" variant=\"success\">Live</lumen-badge>\n  <lumen-button slot=\"actions\">Invite</lumen-button>\n</lumen-app-header>",
+          "example": "<lumen-app-header sticky>\n  <div data-slot=\"app-header-leading\"><lumen-button variant=\"ghost\">Sidebar</lumen-button></div>\n  <h1>Billing</h1>\n  <div data-slot=\"app-header-status\"><lumen-badge variant=\"success\">Live</lumen-badge></div>\n  <div data-slot=\"app-header-actions\"><lumen-button>Invite</lumen-button></div>\n</lumen-app-header>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
@@ -15314,10 +15321,10 @@
           "values": "string | ReactNode / eyebrow slot"
         },
         {
-          "attribute": "lede",
+          "attribute": "description",
           "defaultValue": "-",
-          "description": "Adds the opening paragraph under the title.",
-          "values": "string | ReactNode / lede slot"
+          "description": "Adds the supporting paragraph under the title, like PageHeader and SectionHeader.",
+          "values": "string | ReactNode / description slot"
         },
         {
           "attribute": "layout",
@@ -15334,13 +15341,13 @@
         {
           "attribute": "actions",
           "defaultValue": "-",
-          "description": "Places the main calls to action under the lede.",
+          "description": "Places the main calls to action under the description.",
           "values": "ReactNode / actions slot"
         },
         {
           "attribute": "footnote",
           "defaultValue": "-",
-          "description": "Adds a small line under the actions, such as an install command.",
+          "description": "Adds a small block under the actions, rendered in a div so it can hold an InstallCommand.",
           "values": "string | ReactNode / footnote slot"
         },
         {
@@ -15356,6 +15363,12 @@
           "values": "default slot"
         },
         {
+          "attribute": "heading, eyebrow, description, heading-level (Elements)",
+          "defaultValue": "-",
+          "description": "lumen-hero generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.",
+          "values": "attributes"
+        },
+        {
           "attribute": "class, className",
           "defaultValue": "\"\"",
           "description": "Merges custom classes with the generated ui-* root classes.",
@@ -15368,7 +15381,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/hero.css'\n\nimport {\n  type LumenHeadingLevel,\n  type LumenHeroLayout,\n  resolveLumenAstroProps,\n  resolveLumenHeadingLevel,\n  resolveLumenHeroLayout\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'section'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Small line under the actions, such as an install command. The `footnote` slot replaces it. */\n  footnote?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */\n  layout?: LumenHeroLayout\n  /** Opening paragraph under the title. The `lede` slot replaces it. */\n  lede?: string\n  /** Hero title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  lede,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst resolvedLayout = resolveLumenHeroLayout(layout)\nconst titleId = `${id ?? `ui-hero-${crypto.randomUUID()}`}-title`\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasLede = Boolean(lede) || Astro.slots.has('lede')\nconst hasFootnote = Boolean(footnote) || Astro.slots.has('footnote')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-hero',\n  `ui-hero--${resolvedLayout}`\n], classProp, className)\n---\n\n<section\n  aria-labelledby={titleId}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"hero\"\n  id={id}\n  {...passthrough}\n>\n  <div class=\"ui-hero__content\" data-slot=\"hero-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-hero__title\" data-slot=\"hero-title\" id={titleId}><slot name=\"title\">{title}</slot></Heading>\n    {hasLede && (\n      <p class=\"ui-hero__lede\" data-slot=\"hero-lede\"><slot name=\"lede\">{lede}</slot></p>\n    )}\n    {Astro.slots.has('actions') && (\n      <div class=\"ui-hero__actions\" data-slot=\"hero-actions\"><slot name=\"actions\" /></div>\n    )}\n    {hasFootnote && (\n      <p class=\"ui-hero__footnote\" data-slot=\"hero-footnote\"><slot name=\"footnote\">{footnote}</slot></p>\n    )}\n    {Astro.slots.has('default') && (\n      <div class=\"ui-hero__body\" data-slot=\"hero-body\"><slot /></div>\n    )}\n  </div>\n  {Astro.slots.has('aside') && (\n    <div class=\"ui-hero__aside\" data-slot=\"hero-aside\"><slot name=\"aside\" /></div>\n  )}\n</section>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/hero.css'\n\nimport {\n  type LumenHeadingLevel,\n  type LumenHeroLayout,\n  resolveLumenAstroProps,\n  resolveLumenHeadingLevel,\n  resolveLumenHeroLayout\n} from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\ninterface Props extends Omit<HTMLAttributes<'section'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting paragraph under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Small block under the actions, such as an InstallCommand. The `footnote` slot replaces it. */\n  footnote?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */\n  layout?: LumenHeroLayout\n  /** Hero title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst resolvedLayout = resolveLumenHeroLayout(layout)\nconst titleId = `${id || createLumenAstroRenderId(Astro.request, 'ui-hero')}-title`\nconst hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')\nconst hasFootnote = Boolean(footnote?.trim()) || Astro.slots.has('footnote')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-hero',\n  `ui-hero--${resolvedLayout}`\n], classProp, className)\n---\n\n<section\n  aria-labelledby={titleId}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"hero\"\n  id={id}\n  {...passthrough}\n>\n  <div class=\"ui-hero__content\" data-slot=\"hero-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-hero__title\" data-slot=\"hero-title\" id={titleId}><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-hero__description\" data-slot=\"hero-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n    {Astro.slots.has('actions') && (\n      <div class=\"ui-hero__actions\" data-slot=\"hero-actions\"><slot name=\"actions\" /></div>\n    )}\n    {hasFootnote && (\n      <div class=\"ui-hero__footnote\" data-slot=\"hero-footnote\"><slot name=\"footnote\">{footnote}</slot></div>\n    )}\n    {Astro.slots.has('default') && (\n      <div class=\"ui-hero__body\" data-slot=\"hero-body\"><slot /></div>\n    )}\n  </div>\n  {Astro.slots.has('aside') && (\n    <div class=\"ui-hero__aside\" data-slot=\"hero-aside\"><slot name=\"aside\" /></div>\n  )}\n</section>\n",
       "category": "Layout",
       "collections": [],
       "contract": null,
@@ -15376,7 +15389,7 @@
         "Eyebrow",
         "styles"
       ],
-      "description": "Opens a landing page with an eyebrow, title, lede, actions, footnote, and optional media.",
+      "description": "Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.",
       "behavior": {
         "astro": "none",
         "elements": "registered-element",
@@ -15390,7 +15403,7 @@
       "frameworkDetails": {
         "astro": {
           "available": true,
-          "example": "<Hero eyebrow=\"Open source\" title=\"Build interfaces that ship\" lede=\"Accessible primitives for Astro, React, and Web Components.\" footnote=\"pnpm add @santi020k/lumen\"><ButtonLink slot=\"actions\" href=\"/docs\">Get started</ButtonLink></Hero>",
+          "example": "<Hero eyebrow=\"Open source\" title=\"Build interfaces that ship\" description=\"Accessible primitives for Astro, React, and Web Components.\" footnote=\"pnpm add @santi020k/lumen\"><ButtonLink slot=\"actions\" href=\"/docs\">Get started</ButtonLink></Hero>",
           "importStatement": "import { Hero, ButtonLink } from '@santi020k/lumen-astro'",
           "language": "astro",
           "packageName": "@santi020k/lumen-astro",
@@ -15402,6 +15415,11 @@
             },
             {
               "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "description",
               "optional": true,
               "type": "string"
             },
@@ -15426,18 +15444,13 @@
               "type": "LumenHeroLayout"
             },
             {
-              "name": "lede",
-              "optional": true,
-              "type": "string"
-            },
-            {
               "name": "title",
               "optional": true,
               "type": "string"
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'section'>, 'title'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/hero.css'\n\nimport {\n  type LumenHeadingLevel,\n  type LumenHeroLayout,\n  resolveLumenAstroProps,\n  resolveLumenHeadingLevel,\n  resolveLumenHeroLayout\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'section'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Small line under the actions, such as an install command. The `footnote` slot replaces it. */\n  footnote?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */\n  layout?: LumenHeroLayout\n  /** Opening paragraph under the title. The `lede` slot replaces it. */\n  lede?: string\n  /** Hero title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  lede,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst resolvedLayout = resolveLumenHeroLayout(layout)\nconst titleId = `${id ?? `ui-hero-${crypto.randomUUID()}`}-title`\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasLede = Boolean(lede) || Astro.slots.has('lede')\nconst hasFootnote = Boolean(footnote) || Astro.slots.has('footnote')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-hero',\n  `ui-hero--${resolvedLayout}`\n], classProp, className)\n---\n\n<section\n  aria-labelledby={titleId}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"hero\"\n  id={id}\n  {...passthrough}\n>\n  <div class=\"ui-hero__content\" data-slot=\"hero-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-hero__title\" data-slot=\"hero-title\" id={titleId}><slot name=\"title\">{title}</slot></Heading>\n    {hasLede && (\n      <p class=\"ui-hero__lede\" data-slot=\"hero-lede\"><slot name=\"lede\">{lede}</slot></p>\n    )}\n    {Astro.slots.has('actions') && (\n      <div class=\"ui-hero__actions\" data-slot=\"hero-actions\"><slot name=\"actions\" /></div>\n    )}\n    {hasFootnote && (\n      <p class=\"ui-hero__footnote\" data-slot=\"hero-footnote\"><slot name=\"footnote\">{footnote}</slot></p>\n    )}\n    {Astro.slots.has('default') && (\n      <div class=\"ui-hero__body\" data-slot=\"hero-body\"><slot /></div>\n    )}\n  </div>\n  {Astro.slots.has('aside') && (\n    <div class=\"ui-hero__aside\" data-slot=\"hero-aside\"><slot name=\"aside\" /></div>\n  )}\n</section>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/hero.css'\n\nimport {\n  type LumenHeadingLevel,\n  type LumenHeroLayout,\n  resolveLumenAstroProps,\n  resolveLumenHeadingLevel,\n  resolveLumenHeroLayout\n} from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\ninterface Props extends Omit<HTMLAttributes<'section'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting paragraph under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Small block under the actions, such as an InstallCommand. The `footnote` slot replaces it. */\n  footnote?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */\n  layout?: LumenHeroLayout\n  /** Hero title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst resolvedLayout = resolveLumenHeroLayout(layout)\nconst titleId = `${id || createLumenAstroRenderId(Astro.request, 'ui-hero')}-title`\nconst hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')\nconst hasFootnote = Boolean(footnote?.trim()) || Astro.slots.has('footnote')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-hero',\n  `ui-hero--${resolvedLayout}`\n], classProp, className)\n---\n\n<section\n  aria-labelledby={titleId}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"hero\"\n  id={id}\n  {...passthrough}\n>\n  <div class=\"ui-hero__content\" data-slot=\"hero-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-hero__title\" data-slot=\"hero-title\" id={titleId}><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-hero__description\" data-slot=\"hero-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n    {Astro.slots.has('actions') && (\n      <div class=\"ui-hero__actions\" data-slot=\"hero-actions\"><slot name=\"actions\" /></div>\n    )}\n    {hasFootnote && (\n      <div class=\"ui-hero__footnote\" data-slot=\"hero-footnote\"><slot name=\"footnote\">{footnote}</slot></div>\n    )}\n    {Astro.slots.has('default') && (\n      <div class=\"ui-hero__body\" data-slot=\"hero-body\"><slot /></div>\n    )}\n  </div>\n  {Astro.slots.has('aside') && (\n    <div class=\"ui-hero__aside\" data-slot=\"hero-aside\"><slot name=\"aside\" /></div>\n  )}\n</section>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -15446,12 +15459,13 @@
             "layout",
             "title",
             "eyebrow",
-            "lede",
+            "description",
             "headingLevel",
             "actions",
             "footnote",
             "aside",
             "children",
+            "heading, eyebrow, description, heading-level (Elements)",
             "class, className",
             "...native attributes"
           ],
@@ -15460,20 +15474,20 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
           },
-          "example": "<lumen-hero id=\"home-hero\" layout=\"split\">\n  <div data-slot=\"hero-content\">\n    <p class=\"ui-eyebrow\" data-slot=\"hero-eyebrow\">Open source</p>\n    <h1 data-slot=\"hero-title\">Build interfaces that ship</h1>\n    <p data-slot=\"hero-lede\">Accessible primitives for Astro, React, and Web Components.</p>\n    <div data-slot=\"hero-actions\"><a class=\"ui-button-link ui-button ui-button--primary\" href=\"/docs\">Get started</a></div>\n    <p data-slot=\"hero-footnote\">pnpm add @santi020k/lumen</p>\n  </div>\n  <div data-slot=\"hero-aside\"><img src=\"/hero.png\" alt=\"Dashboard built with Lumen\" width=\"640\" height=\"480\"></div>\n</lumen-hero>",
+          "example": "<lumen-hero id=\"home-hero\" layout=\"split\" eyebrow=\"Open source\" heading=\"Build interfaces that ship\" description=\"Accessible primitives for Astro, React, and Web Components.\">\n  <div data-slot=\"hero-actions\"><a class=\"ui-button-link ui-button ui-button--primary\" href=\"/docs\">Get started</a></div>\n  <div data-slot=\"hero-footnote\"><lumen-install-command command=\"pnpm add @santi020k/lumen\" label=\"Install Lumen\"></lumen-install-command></div>\n  <div data-slot=\"hero-aside\"><img src=\"/hero.png\" alt=\"Dashboard built with Lumen\" width=\"640\" height=\"480\"></div>\n</lumen-hero>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenHeroElementConfig = {\n  attributeClasses: {\n    layout: {\n      centered: 'ui-hero--centered',\n      split: 'ui-hero--split'\n    }\n  },\n  baseClassName: 'ui-hero',\n  defaults: { 'data-slot': 'hero', layout: 'split' },\n  tagName: 'lumen-hero'\n} as const satisfies LumenElementConfig",
+          "source": "lumenHeroElementConfig = {\n  attributeClasses: {\n    layout: {\n      centered: 'ui-hero--centered',\n      split: 'ui-hero--split'\n    }\n  },\n  baseClassName: 'ui-hero',\n  defaults: { 'data-slot': 'hero', layout: 'split' },\n  observedAttributes: [...headerTextAttributes, 'layout'],\n  tagName: 'lumen-hero'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-hero"
         },
         "react": {
           "available": true,
-          "example": "<Hero eyebrow=\"Open source\" title=\"Build interfaces that ship\" lede=\"Accessible primitives for Astro, React, and Web Components.\" footnote=\"pnpm add @santi020k/lumen\"><ButtonLink slot=\"actions\" href=\"/docs\">Get started</ButtonLink></Hero>",
+          "example": "<Hero eyebrow=\"Open source\" title=\"Build interfaces that ship\" description=\"Accessible primitives for Astro, React, and Web Components.\" footnote=\"pnpm add @santi020k/lumen\"><ButtonLink slot=\"actions\" href=\"/docs\">Get started</ButtonLink></Hero>",
           "importStatement": "import { Hero, ButtonLink } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
@@ -15494,6 +15508,11 @@
               "type": "ReactNode"
             },
             {
+              "name": "description",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
               "name": "eyebrow",
               "optional": true,
               "type": "ReactNode"
@@ -15514,18 +15533,13 @@
               "type": "LumenHeroLayout"
             },
             {
-              "name": "lede",
-              "optional": true,
-              "type": "ReactNode"
-            },
-            {
               "name": "title",
               "optional": false,
               "type": "ReactNode"
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'>",
-          "source": "export interface HeroProps extends Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'> {\n  actions?: ReactNode\n  /** Media or visual. Sits beside the copy on wide `split` containers and below it otherwise. */\n  aside?: ReactNode\n  /** Extra content under the copy. */\n  children?: ReactNode\n  /** Short context label above the title. */\n  eyebrow?: ReactNode\n  /** Small line under the actions, such as an install command. */\n  footnote?: ReactNode\n  /** Heading element for the title. Defaults to 1; invalid values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  layout?: LumenHeroLayout\n  /** Opening paragraph under the title. */\n  lede?: ReactNode\n  title: ReactNode\n}\n\nexport const Hero = ({\n  actions,\n  aside,\n  children,\n  className,\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  lede,\n  title,\n  ...props\n}: HeroProps) => {\n  const generatedId = useId()\n  const titleId = `${id ?? generatedId}-title`\n  const resolvedLayout = resolveLumenHeroLayout(layout)\n\n  return (\n    <section\n      aria-labelledby={titleId}\n      className={composeClassName('ui-hero', `ui-hero--${resolvedLayout}`, className)}\n      data-layout={resolvedLayout}\n      data-slot=\"hero\"\n      id={id}\n      {...props}\n    >\n      <div className=\"ui-hero__content\" data-slot=\"hero-content\">\n        {hasHeaderContent(eyebrow) && (\n          <p className=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\">{eyebrow}</p>\n        )}\n        {createElement(\n          `h${resolveLumenHeadingLevel(headingLevel, 1)}`,\n          { className: 'ui-hero__title', 'data-slot': 'hero-title', id: titleId },\n          title\n        )}\n        {hasHeaderContent(lede) && <p className=\"ui-hero__lede\" data-slot=\"hero-lede\">{lede}</p>}\n        {hasHeaderContent(actions) && (\n          <div className=\"ui-hero__actions\" data-slot=\"hero-actions\">{actions}</div>\n        )}\n        {hasHeaderContent(footnote) && (\n          <p className=\"ui-hero__footnote\" data-slot=\"hero-footnote\">{footnote}</p>\n        )}\n        {hasHeaderContent(children) && (\n          <div className=\"ui-hero__body\" data-slot=\"hero-body\">{children}</div>\n        )}\n      </div>\n      {hasHeaderContent(aside) && <div className=\"ui-hero__aside\" data-slot=\"hero-aside\">{aside}</div>}\n    </section>\n  )\n}",
+          "source": "export interface HeroProps extends Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'> {\n  actions?: ReactNode\n  /** Media or visual. Sits beside the copy on wide `split` containers and below it otherwise. */\n  aside?: ReactNode\n  /** Extra content under the copy. */\n  children?: ReactNode\n  /** Supporting paragraph under the title. */\n  description?: ReactNode\n  /** Short context label above the title. */\n  eyebrow?: ReactNode\n  /** Small block under the actions, such as an InstallCommand. Rendered in a `<div>`. */\n  footnote?: ReactNode\n  /** Heading element for the title. Defaults to 1; invalid values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  layout?: LumenHeroLayout\n  title: ReactNode\n}\n\nexport const Hero = ({\n  actions,\n  aside,\n  children,\n  className,\n  description,\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  title,\n  ...props\n}: HeroProps) => {\n  const generatedId = useId()\n  const titleId = `${id ?? generatedId}-title`\n  const resolvedLayout = resolveLumenHeroLayout(layout)\n\n  return (\n    <section\n      aria-labelledby={titleId}\n      className={composeClassName('ui-hero', `ui-hero--${resolvedLayout}`, className)}\n      data-layout={resolvedLayout}\n      data-slot=\"hero\"\n      id={id}\n      {...props}\n    >\n      <div className=\"ui-hero__content\" data-slot=\"hero-content\">\n        {hasHeaderContent(eyebrow) && (\n          <p className=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\">{eyebrow}</p>\n        )}\n        {createElement(\n          `h${resolveLumenHeadingLevel(headingLevel, 1)}`,\n          { className: 'ui-hero__title', 'data-slot': 'hero-title', id: titleId },\n          title\n        )}\n        {hasHeaderContent(description) && (\n          <p className=\"ui-hero__description\" data-slot=\"hero-description\">{description}</p>\n        )}\n        {hasHeaderContent(actions) && (\n          <div className=\"ui-hero__actions\" data-slot=\"hero-actions\">{actions}</div>\n        )}\n        {hasHeaderContent(footnote) && (\n          <div className=\"ui-hero__footnote\" data-slot=\"hero-footnote\">{footnote}</div>\n        )}\n        {hasHeaderContent(children) && (\n          <div className=\"ui-hero__body\" data-slot=\"hero-body\">{children}</div>\n        )}\n      </div>\n      {hasHeaderContent(aside) && <div className=\"ui-hero__aside\" data-slot=\"hero-aside\">{aside}</div>}\n    </section>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -15546,6 +15560,7 @@
         "and",
         "app",
         "call",
+        "description",
         "docs",
         "eyebrow",
         "footnote",
@@ -15557,7 +15572,6 @@
         "landing",
         "landmark",
         "layout",
-        "lede",
         "main",
         "marketing",
         "media",
@@ -15590,6 +15604,11 @@
           "type": "string"
         },
         {
+          "name": "description",
+          "optional": true,
+          "type": "string"
+        },
+        {
           "name": "eyebrow",
           "optional": true,
           "type": "string"
@@ -15608,11 +15627,6 @@
           "name": "layout",
           "optional": true,
           "type": "LumenHeroLayout"
-        },
-        {
-          "name": "lede",
-          "optional": true,
-          "type": "string"
         },
         {
           "name": "title",
@@ -18688,7 +18702,7 @@
         {
           "attribute": "command",
           "defaultValue": "required",
-          "description": "The exact text that is shown and copied. Elements also reads the authored text when command is omitted.",
+          "description": "The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.",
           "values": "string"
         },
         {
@@ -18700,7 +18714,7 @@
         {
           "attribute": "label",
           "defaultValue": "\"Install command\"",
-          "description": "Names the group. The copy button becomes \"Copy {label}\" unless copyLabel is set.",
+          "description": "Names the group and its keyboard-scrollable command region. Empty or whitespace values use the default. The copy button becomes \"Copy {label}\" unless copyLabel is set.",
           "values": "string"
         },
         {
@@ -18722,7 +18736,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/install-command.css'\n\nimport { lumenTerminalDefaultPrompt, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)\nconst groupLabel = label ?? 'Install command'\nconst resolvedCopyLabel = copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)\n---\n\n<div aria-label={groupLabel} class:list={classList} data-slot=\"install-command\" role=\"group\" {...passthrough}>\n  <span class=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" tabindex=\"0\">{prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-install-command__prompt\"\n>{prompt}</span>\n)}<code class=\"ui-install-command__code\">{command}</code></span>\n  <span class=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n    <CopyButton\n      class=\"ui-install-command__copy\"\n      copiedLabel={copiedLabel}\n      errorLabel={errorLabel}\n      label={resolvedCopyLabel}\n      size=\"sm\"\n      value={command}\n      variant=\"ghost\"\n    >Copy</CopyButton>\n  </span>\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/install-command.css'\n\nimport { lumenTerminalDefaultPrompt, resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group and its scrollable command region. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)\nconst authoredLabel = resolveLumenOptionalText(label)\nconst groupLabel = authoredLabel ?? 'Install command'\nconst resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? (authoredLabel === undefined ? 'Copy install command' : `Copy ${authoredLabel}`)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Command copied to clipboard'\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy the command. Select and copy it manually.'\nconst showCopy = resolveLumenOptionalText(command) !== undefined\n---\n\n<div aria-label={groupLabel} class:list={classList} data-slot=\"install-command\" role=\"group\" {...passthrough}>\n  <span aria-label={groupLabel} class=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" role=\"region\" tabindex=\"0\">{prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-install-command__prompt\"\n>{prompt}</span>\n)}<code class=\"ui-install-command__code\">{command}</code></span>\n  {showCopy && (\n    <span class=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n      <CopyButton\n        class=\"ui-install-command__copy\"\n        copiedLabel={resolvedCopiedLabel}\n        errorLabel={resolvedErrorLabel}\n        label={resolvedCopyLabel}\n        size=\"sm\"\n        value={command}\n        variant=\"ghost\"\n      >Copy</CopyButton>\n    </span>\n  )}\n</div>\n",
       "category": "Data display",
       "collections": [],
       "contract": null,
@@ -18799,7 +18813,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'div'>, 'children'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/install-command.css'\n\nimport { lumenTerminalDefaultPrompt, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)\nconst groupLabel = label ?? 'Install command'\nconst resolvedCopyLabel = copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)\n---\n\n<div aria-label={groupLabel} class:list={classList} data-slot=\"install-command\" role=\"group\" {...passthrough}>\n  <span class=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" tabindex=\"0\">{prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-install-command__prompt\"\n>{prompt}</span>\n)}<code class=\"ui-install-command__code\">{command}</code></span>\n  <span class=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n    <CopyButton\n      class=\"ui-install-command__copy\"\n      copiedLabel={copiedLabel}\n      errorLabel={errorLabel}\n      label={resolvedCopyLabel}\n      size=\"sm\"\n      value={command}\n      variant=\"ghost\"\n    >Copy</CopyButton>\n  </span>\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/install-command.css'\n\nimport { lumenTerminalDefaultPrompt, resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group and its scrollable command region. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)\nconst authoredLabel = resolveLumenOptionalText(label)\nconst groupLabel = authoredLabel ?? 'Install command'\nconst resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? (authoredLabel === undefined ? 'Copy install command' : `Copy ${authoredLabel}`)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Command copied to clipboard'\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy the command. Select and copy it manually.'\nconst showCopy = resolveLumenOptionalText(command) !== undefined\n---\n\n<div aria-label={groupLabel} class:list={classList} data-slot=\"install-command\" role=\"group\" {...passthrough}>\n  <span aria-label={groupLabel} class=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" role=\"region\" tabindex=\"0\">{prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-install-command__prompt\"\n>{prompt}</span>\n)}<code class=\"ui-install-command__code\">{command}</code></span>\n  {showCopy && (\n    <span class=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n      <CopyButton\n        class=\"ui-install-command__copy\"\n        copiedLabel={resolvedCopiedLabel}\n        errorLabel={resolvedErrorLabel}\n        label={resolvedCopyLabel}\n        size=\"sm\"\n        value={command}\n        variant=\"ghost\"\n      >Copy</CopyButton>\n    </span>\n  )}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -18875,7 +18889,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithRef<'div'>, 'children'>",
-          "source": "export interface InstallCommandProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nexport const InstallCommand = ({\n  className,\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...props\n}: InstallCommandProps) => (\n  <div\n    aria-label={label ?? 'Install command'}\n    className={composeClassName('ui-install-command', className)}\n    data-slot=\"install-command\"\n    role=\"group\"\n    {...props}\n  >\n    <span className=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" tabIndex={0}>\n      {prompt !== '' && (\n        <span\n          aria-hidden=\"true\"\n          className=\"ui-install-command__prompt\"\n        >\n          {prompt}\n        </span>\n      )}\n      <code className=\"ui-install-command__code\">{command}</code>\n    </span>\n    <span className=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n      <CopyButton\n        className=\"ui-install-command__copy\"\n        copiedLabel={copiedLabel}\n        errorLabel={errorLabel}\n        label={copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)}\n        size=\"sm\"\n        value={command}\n        variant=\"ghost\"\n      >\n        Copy\n      </CopyButton>\n    </span>\n  </div>\n)",
+          "source": "export interface InstallCommandProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group and its scrollable command region. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nexport const InstallCommand = ({\n  className,\n  command,\n  copiedLabel,\n  copyLabel,\n  errorLabel,\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...props\n}: InstallCommandProps) => {\n  const authoredLabel = resolveLumenOptionalText(label)\n  const groupLabel = authoredLabel ?? 'Install command'\n\n  return (\n    <div\n      aria-label={groupLabel}\n      className={composeClassName('ui-install-command', className)}\n      data-slot=\"install-command\"\n      role=\"group\"\n      {...props}\n    >\n      <span\n        aria-label={groupLabel}\n        className=\"ui-install-command__scroll\"\n        data-slot=\"install-command-scroll\"\n        role=\"region\"\n        tabIndex={0}\n      >\n        {prompt !== '' && (\n          <span\n            aria-hidden=\"true\"\n            className=\"ui-install-command__prompt\"\n          >\n            {prompt}\n          </span>\n        )}\n        <code className=\"ui-install-command__code\">{command}</code>\n      </span>\n      {resolveLumenOptionalText(command) !== undefined && (\n        <span className=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n          <CopyButton\n            className=\"ui-install-command__copy\"\n            copiedLabel={resolveLumenOptionalText(copiedLabel) ?? 'Command copied to clipboard'}\n            errorLabel={resolveLumenOptionalText(errorLabel) ?? 'Could not copy the command. Select and copy it manually.'}\n            label={resolveLumenOptionalText(copyLabel) ?? (authoredLabel === undefined ? 'Copy install command' : `Copy ${authoredLabel}`)}\n            size=\"sm\"\n            value={command}\n            variant=\"ghost\"\n          >\n            Copy\n          </CopyButton>\n        </span>\n      )}\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -22714,6 +22728,12 @@
           "values": "default slot"
         },
         {
+          "attribute": "heading, eyebrow, description, heading-level (Elements)",
+          "defaultValue": "-",
+          "description": "lumen-page-header generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.",
+          "values": "attributes"
+        },
+        {
           "attribute": "class, className",
           "defaultValue": "\"\"",
           "description": "Merges custom classes with the generated ui-* root classes.",
@@ -22726,7 +22746,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Page title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-page-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"page-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-page-header__leading\" data-slot=\"page-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-page-header__content\" data-slot=\"page-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-page-header__eyebrow\" data-slot=\"page-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-page-header__title\" data-slot=\"page-header-title\"><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-page-header__description\" data-slot=\"page-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-page-header__actions\" data-slot=\"page-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-page-header__body\" data-slot=\"page-header-body\"><slot /></div>\n  )}\n</header>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Page title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-page-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"page-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-page-header__leading\" data-slot=\"page-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-page-header__content\" data-slot=\"page-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-page-header__eyebrow\" data-slot=\"page-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-page-header__title\" data-slot=\"page-header-title\"><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-page-header__description\" data-slot=\"page-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-page-header__actions\" data-slot=\"page-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-page-header__body\" data-slot=\"page-header-body\"><slot /></div>\n  )}\n</header>\n",
       "category": "Layout",
       "collections": [],
       "contract": null,
@@ -22785,7 +22805,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Page title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-page-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"page-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-page-header__leading\" data-slot=\"page-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-page-header__content\" data-slot=\"page-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-page-header__eyebrow\" data-slot=\"page-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-page-header__title\" data-slot=\"page-header-title\"><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-page-header__description\" data-slot=\"page-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-page-header__actions\" data-slot=\"page-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-page-header__body\" data-slot=\"page-header-body\"><slot /></div>\n  )}\n</header>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Page title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-page-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"page-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-page-header__leading\" data-slot=\"page-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-page-header__content\" data-slot=\"page-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-page-header__eyebrow\" data-slot=\"page-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-page-header__title\" data-slot=\"page-header-title\"><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-page-header__description\" data-slot=\"page-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-page-header__actions\" data-slot=\"page-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-page-header__body\" data-slot=\"page-header-body\"><slot /></div>\n  )}\n</header>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -22798,6 +22818,7 @@
             "actions",
             "leading",
             "children",
+            "heading, eyebrow, description, heading-level (Elements)",
             "class, className",
             "...native attributes"
           ],
@@ -22806,14 +22827,14 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
           },
-          "example": "<header>\n  <lumen-page-header>\n    <div data-slot=\"page-header-content\">\n      <p class=\"ui-eyebrow\" data-slot=\"page-header-eyebrow\">Workspace</p>\n      <h1 data-slot=\"page-header-title\">Projects</h1>\n      <p data-slot=\"page-header-description\">Track every active project in one place.</p>\n    </div>\n    <div data-slot=\"page-header-actions\"><lumen-button>New project</lumen-button></div>\n  </lumen-page-header>\n</header>",
+          "example": "<header>\n  <lumen-page-header eyebrow=\"Workspace\" heading=\"Projects\" description=\"Track every active project in one place.\">\n    <div data-slot=\"page-header-actions\"><lumen-button>New project</lumen-button></div>\n  </lumen-page-header>\n</header>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenPageHeaderElementConfig = {\n  baseClassName: 'ui-page-header',\n  defaults: { 'data-slot': 'page-header' },\n  tagName: 'lumen-page-header'\n} as const satisfies LumenElementConfig",
+          "source": "lumenPageHeaderElementConfig = {\n  baseClassName: 'ui-page-header',\n  defaults: { 'data-slot': 'page-header' },\n  observedAttributes: headerTextAttributes,\n  tagName: 'lumen-page-header'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-page-header"
         },
@@ -22836,7 +22857,7 @@
       },
       "guidance": {
         "when": "Use at the top of an app or docs view for the title, a short description, and page-level actions.",
-        "distinction": "Use SectionHeader inside the page and Hero for a landing page. PageHeader renders a header element with one heading."
+        "distinction": "Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page."
       },
       "kebab": "page-header",
       "keyboardInteractions": [],
@@ -22844,25 +22865,31 @@
         "actions",
         "and",
         "app",
+        "astro",
         "description",
         "docs",
         "element",
         "eyebrow",
         "for",
+        "has",
         "header",
         "heading",
         "heads",
         "hero",
         "inside",
         "landing",
+        "landmark",
         "layout",
         "leading",
         "level",
+        "lumen",
         "one",
         "optional",
         "page",
         "pageheader",
+        "react",
         "renders",
+        "role",
         "sectionheader",
         "short",
         "the",
@@ -22871,7 +22898,9 @@
         "top",
         "use",
         "view",
-        "with"
+        "when",
+        "with",
+        "wrap"
       ],
       "name": "PageHeader",
       "props": [
@@ -27290,6 +27319,12 @@
           "values": "default slot"
         },
         {
+          "attribute": "heading, eyebrow, description, count, heading-level (Elements)",
+          "defaultValue": "-",
+          "description": "lumen-section-header generates the title, count, eyebrow, and description parts from these attributes when you do not author them as data-slot children.",
+          "values": "attributes"
+        },
+        {
           "attribute": "class, className",
           "defaultValue": "\"\"",
           "description": "Merges custom classes with the generated ui-* root classes.",
@@ -27302,7 +27337,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/section-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Section title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const\nconst countText = count === undefined || count === null ? '' : String(count).trim()\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-section-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"section-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-section-header__leading\" data-slot=\"section-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-section-header__content\" data-slot=\"section-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-section-header__eyebrow\" data-slot=\"section-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-section-header__title\" data-slot=\"section-header-title\">\n      <slot name=\"title\">{title}</slot>\n      {countText && (\n        <span class=\"ui-section-header__count\" data-slot=\"section-header-count\">\n          <span class=\"ui-sr-only\"> (</span>\n          {countText}\n          <span class=\"ui-sr-only\">)</span>\n        </span>\n      )}\n    </Heading>\n    {hasDescription && (\n      <p class=\"ui-section-header__description\" data-slot=\"section-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-section-header__actions\" data-slot=\"section-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-section-header__body\" data-slot=\"section-header-body\"><slot /></div>\n  )}\n</header>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/section-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Section title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const\nconst countText = count === undefined || count === null ? '' : String(count).trim()\nconst hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-section-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"section-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-section-header__leading\" data-slot=\"section-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-section-header__content\" data-slot=\"section-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-section-header__eyebrow\" data-slot=\"section-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-section-header__title\" data-slot=\"section-header-title\">\n      <slot name=\"title\">{title}</slot>\n      {countText && (\n        <span class=\"ui-section-header__count\" data-slot=\"section-header-count\">\n          <span class=\"ui-sr-only\"> (</span>\n          {countText}\n          <span class=\"ui-sr-only\">)</span>\n        </span>\n      )}\n    </Heading>\n    {hasDescription && (\n      <p class=\"ui-section-header__description\" data-slot=\"section-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-section-header__actions\" data-slot=\"section-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-section-header__body\" data-slot=\"section-header-body\"><slot /></div>\n  )}\n</header>\n",
       "category": "Layout",
       "collections": [],
       "contract": null,
@@ -27366,20 +27401,21 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/section-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Section title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const\nconst countText = count === undefined || count === null ? '' : String(count).trim()\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-section-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"section-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-section-header__leading\" data-slot=\"section-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-section-header__content\" data-slot=\"section-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-section-header__eyebrow\" data-slot=\"section-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-section-header__title\" data-slot=\"section-header-title\">\n      <slot name=\"title\">{title}</slot>\n      {countText && (\n        <span class=\"ui-section-header__count\" data-slot=\"section-header-count\">\n          <span class=\"ui-sr-only\"> (</span>\n          {countText}\n          <span class=\"ui-sr-only\">)</span>\n        </span>\n      )}\n    </Heading>\n    {hasDescription && (\n      <p class=\"ui-section-header__description\" data-slot=\"section-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-section-header__actions\" data-slot=\"section-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-section-header__body\" data-slot=\"section-header-body\"><slot /></div>\n  )}\n</header>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/section-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Section title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const\nconst countText = count === undefined || count === null ? '' : String(count).trim()\nconst hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-section-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"section-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-section-header__leading\" data-slot=\"section-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-section-header__content\" data-slot=\"section-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-section-header__eyebrow\" data-slot=\"section-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-section-header__title\" data-slot=\"section-header-title\">\n      <slot name=\"title\">{title}</slot>\n      {countText && (\n        <span class=\"ui-section-header__count\" data-slot=\"section-header-count\">\n          <span class=\"ui-sr-only\"> (</span>\n          {countText}\n          <span class=\"ui-sr-only\">)</span>\n        </span>\n      )}\n    </Heading>\n    {hasDescription && (\n      <p class=\"ui-section-header__description\" data-slot=\"section-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-section-header__actions\" data-slot=\"section-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-section-header__body\" data-slot=\"section-header-body\"><slot /></div>\n  )}\n</header>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
+            "count",
             "data-slot",
             "title",
-            "count",
             "description",
             "headingLevel",
             "eyebrow",
             "actions",
             "leading",
             "children",
+            "heading, eyebrow, description, count, heading-level (Elements)",
             "class, className",
             "...native attributes"
           ],
@@ -27388,14 +27424,14 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
           },
-          "example": "<lumen-section-header>\n  <div data-slot=\"section-header-content\">\n    <h2 data-slot=\"section-header-title\">Members<span data-slot=\"section-header-count\"><span class=\"ui-sr-only\"> (</span>12<span class=\"ui-sr-only\">)</span></span></h2>\n  </div>\n  <div data-slot=\"section-header-actions\"><lumen-button variant=\"secondary\" size=\"sm\">Invite</lumen-button></div>\n</lumen-section-header>",
+          "example": "<lumen-section-header heading=\"Members\" count=\"12\">\n  <div data-slot=\"section-header-actions\"><lumen-button variant=\"secondary\" size=\"sm\">Invite</lumen-button></div>\n</lumen-section-header>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenSectionHeaderElementConfig = {\n  baseClassName: 'ui-section-header',\n  defaults: { 'data-slot': 'section-header' },\n  tagName: 'lumen-section-header'\n} as const satisfies LumenElementConfig",
+          "source": "lumenSectionHeaderElementConfig = {\n  baseClassName: 'ui-section-header',\n  defaults: { 'data-slot': 'section-header' },\n  observedAttributes: [...headerTextAttributes, 'count'],\n  tagName: 'lumen-section-header'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-section-header"
         },
@@ -28618,7 +28654,7 @@
           "attribute": "brand",
           "defaultValue": "-",
           "description": "Logo lockup and a short description shown before the navigation groups.",
-          "values": "Astro slot | ReactNode | slot=\"brand\""
+          "values": "Astro slot | ReactNode | data-slot=\"site-footer-brand\""
         },
         {
           "attribute": "children / default slot",
@@ -28630,13 +28666,19 @@
           "attribute": "legal",
           "defaultValue": "-",
           "description": "Bottom row for the copyright notice and attribution links.",
-          "values": "Astro slot | ReactNode | slot=\"legal\""
+          "values": "Astro slot | ReactNode | data-slot=\"site-footer-legal\""
         },
         {
           "attribute": "navLabel",
           "defaultValue": "\"Footer\"",
           "description": "Names the footer navigation landmark. Elements use nav-label.",
           "values": "string"
+        },
+        {
+          "attribute": "role (Elements)",
+          "defaultValue": "contentinfo outside sectioning content",
+          "description": "Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.",
+          "values": "\"contentinfo\" | none"
         },
         {
           "attribute": "class, className",
@@ -28651,7 +28693,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-footer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'footer'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  navLabel = 'Footer',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-footer'\n], classProp, className)\n\nconst hasBrand = Astro.slots.has('brand')\nconst hasNavigation = Astro.slots.has('default')\nconst hasLegal = Astro.slots.has('legal')\n---\n\n<footer\n  data-slot=\"site-footer\"\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n    {(hasBrand || hasNavigation) && (\n      <div class=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n        {hasBrand && (\n          <div class=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">\n            <slot name=\"brand\" />\n          </div>\n        )}\n        {hasNavigation && (\n          <nav class=\"ui-site-footer__nav\" aria-label={navLabel} data-slot=\"site-footer-nav\">\n            <slot />\n          </nav>\n        )}\n      </div>\n    )}\n    {hasLegal && (\n      <div class=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">\n        <slot name=\"legal\" />\n      </div>\n    )}\n  </div>\n</footer>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-footer.css'\n\nimport { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'footer'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  navLabel = 'Footer',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-footer'\n], classProp, className)\n\nconst hasBrand = Astro.slots.has('brand')\nconst hasNavigation = Astro.slots.has('default')\nconst hasLegal = Astro.slots.has('legal')\n---\n\n<footer\n  data-slot=\"site-footer\"\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n    {(hasBrand || hasNavigation) && (\n      <div class=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n        {hasBrand && (\n          <div class=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">\n            <slot name=\"brand\" />\n          </div>\n        )}\n        {hasNavigation && (\n          <nav class=\"ui-site-footer__nav\" aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'} data-slot=\"site-footer-nav\">\n            <slot />\n          </nav>\n        )}\n      </div>\n    )}\n    {hasLegal && (\n      <div class=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">\n        <slot name=\"legal\" />\n      </div>\n    )}\n  </div>\n</footer>\n",
       "category": "Navigation",
       "collections": [],
       "contract": null,
@@ -28693,7 +28735,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'footer'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-footer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'footer'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  navLabel = 'Footer',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-footer'\n], classProp, className)\n\nconst hasBrand = Astro.slots.has('brand')\nconst hasNavigation = Astro.slots.has('default')\nconst hasLegal = Astro.slots.has('legal')\n---\n\n<footer\n  data-slot=\"site-footer\"\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n    {(hasBrand || hasNavigation) && (\n      <div class=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n        {hasBrand && (\n          <div class=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">\n            <slot name=\"brand\" />\n          </div>\n        )}\n        {hasNavigation && (\n          <nav class=\"ui-site-footer__nav\" aria-label={navLabel} data-slot=\"site-footer-nav\">\n            <slot />\n          </nav>\n        )}\n      </div>\n    )}\n    {hasLegal && (\n      <div class=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">\n        <slot name=\"legal\" />\n      </div>\n    )}\n  </div>\n</footer>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-footer.css'\n\nimport { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'footer'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  navLabel = 'Footer',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-footer'\n], classProp, className)\n\nconst hasBrand = Astro.slots.has('brand')\nconst hasNavigation = Astro.slots.has('default')\nconst hasLegal = Astro.slots.has('legal')\n---\n\n<footer\n  data-slot=\"site-footer\"\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n    {(hasBrand || hasNavigation) && (\n      <div class=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n        {hasBrand && (\n          <div class=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">\n            <slot name=\"brand\" />\n          </div>\n        )}\n        {hasNavigation && (\n          <nav class=\"ui-site-footer__nav\" aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'} data-slot=\"site-footer-nav\">\n            <slot />\n          </nav>\n        )}\n      </div>\n    )}\n    {hasLegal && (\n      <div class=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">\n        <slot name=\"legal\" />\n      </div>\n    )}\n  </div>\n</footer>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -28704,6 +28746,7 @@
             "children / default slot",
             "legal",
             "navLabel",
+            "role (Elements)",
             "class, className",
             "...native attributes"
           ],
@@ -28712,14 +28755,14 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
           },
-          "example": "<lumen-site-footer>\n  <a slot=\"brand\" href=\"/\">Acme</a>\n  <div data-slot=\"site-footer-group\">\n    <h2>Product</h2>\n    <ul><li><a href=\"/docs\">Docs</a></li><li><a href=\"/pricing\">Pricing</a></li></ul>\n  </div>\n  <p slot=\"legal\">© 2026 Acme</p>\n</lumen-site-footer>",
+          "example": "<lumen-site-footer>\n  <div data-slot=\"site-footer-brand\"><a href=\"/\">Acme</a></div>\n  <div data-slot=\"site-footer-group\">\n    <h2>Product</h2>\n    <ul><li><a href=\"/docs\">Docs</a></li><li><a href=\"/pricing\">Pricing</a></li></ul>\n  </div>\n  <p data-slot=\"site-footer-legal\">© 2026 Acme</p>\n</lumen-site-footer>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenSiteFooterElementConfig = {\n  baseClassName: 'ui-site-footer',\n  defaults: { 'data-slot': 'site-footer' },\n  observedAttributes: ['nav-label'],\n  role: 'contentinfo',\n  tagName: 'lumen-site-footer'\n} as const satisfies LumenElementConfig",
+          "source": "lumenSiteFooterElementConfig = {\n  baseClassName: 'ui-site-footer',\n  defaults: { 'data-slot': 'site-footer' },\n  observedAttributes: ['nav-label'],\n  tagName: 'lumen-site-footer'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-site-footer"
         },
@@ -28747,7 +28790,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithRef<'footer'>",
-          "source": "export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {\n  /** Logo lockup and a short description shown before the navigation groups. */\n  brand?: ReactNode\n  /** Bottom row for the copyright notice and attribution links. */\n  legal?: ReactNode\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nexport const SiteFooter = ({\n  brand,\n  children,\n  className,\n  legal,\n  navLabel = 'Footer',\n  ...props\n}: SiteFooterProps) => {\n  const hasBrand = hasSlotContent(brand)\n  const hasNavigation = hasSlotContent(children)\n\n  return (\n    <footer className={composeClassName('ui-site-footer', className)} data-slot=\"site-footer\" {...props}>\n      <div className=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n        {hasBrand || hasNavigation ?\n          (\n            <div className=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n              {hasBrand ? <div className=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">{brand}</div> : null}\n              {hasNavigation ?\n                <nav aria-label={navLabel} className=\"ui-site-footer__nav\" data-slot=\"site-footer-nav\">{children}</nav> :\n                null}\n            </div>\n          ) :\n          null}\n        {hasSlotContent(legal) ?\n          <div className=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">{legal}</div> :\n          null}\n      </div>\n    </footer>\n  )\n}",
+          "source": "export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {\n  /** Logo lockup and a short description shown before the navigation groups. */\n  brand?: ReactNode\n  /** Bottom row for the copyright notice and attribution links. */\n  legal?: ReactNode\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nexport const SiteFooter = ({\n  brand,\n  children,\n  className,\n  legal,\n  navLabel = 'Footer',\n  ...props\n}: SiteFooterProps) => {\n  const hasBrand = hasSlotContent(brand)\n  const hasNavigation = hasSlotContent(children)\n\n  return (\n    <footer className={composeClassName('ui-site-footer', className)} data-slot=\"site-footer\" {...props}>\n      <div className=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n        {hasBrand || hasNavigation ?\n          (\n            <div className=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n              {hasBrand ? <div className=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">{brand}</div> : null}\n              {hasNavigation ?\n                <nav aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'} className=\"ui-site-footer__nav\" data-slot=\"site-footer-nav\">{children}</nav> :\n                null}\n            </div>\n          ) :\n          null}\n        {hasSlotContent(legal) ?\n          <div className=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">{legal}</div> :\n          null}\n      </div>\n    </footer>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -28823,7 +28866,7 @@
           "attribute": "brand",
           "defaultValue": "-",
           "description": "Logo lockup, usually a link to the home page.",
-          "values": "Astro slot | ReactNode | slot=\"brand\""
+          "values": "Astro slot | ReactNode | data-slot=\"site-header-brand\""
         },
         {
           "attribute": "children / default slot",
@@ -28835,7 +28878,7 @@
           "attribute": "actions",
           "defaultValue": "-",
           "description": "Theme toggle, repository link, or call to action. Collapses with the navigation.",
-          "values": "Astro slot | ReactNode | slot=\"actions\""
+          "values": "Astro slot | ReactNode | data-slot=\"site-header-actions\""
         },
         {
           "attribute": "navLabel",
@@ -28852,8 +28895,14 @@
         {
           "attribute": "sticky",
           "defaultValue": "true",
-          "description": "Pins the header to the top of the viewport. Once the page scrolls past 8px the root gets data-scrolled, which adds a border and shrinks the bar.",
+          "description": "Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.",
           "values": "boolean"
+        },
+        {
+          "attribute": "role (Elements)",
+          "defaultValue": "banner outside sectioning content",
+          "description": "Like a native header, lumen-site-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.",
+          "values": "\"banner\" | none"
         },
         {
           "attribute": "data-state",
@@ -28874,7 +28923,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-header.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-header',\n  sticky && 'ui-site-header--sticky'\n], classProp, className)\n\nconst panelId = `${id ?? `ui-site-header-${crypto.randomUUID()}`}-panel`\nconst hasActions = Astro.slots.has('actions')\n---\n\n<header\n  id={id}\n  data-slot=\"site-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  data-ui-site-header\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-header__inner\" data-slot=\"site-header-inner\">\n    {Astro.slots.has('brand') && (\n      <div class=\"ui-site-header__brand\" data-slot=\"site-header-brand\">\n        <slot name=\"brand\" />\n      </div>\n    )}\n    <button\n      type=\"button\"\n      class=\"ui-site-header__toggle\"\n      data-slot=\"site-header-toggle\"\n      data-ui-site-header-toggle\n      aria-controls={panelId}\n      aria-expanded=\"false\"\n      hidden\n    >\n      <span class=\"ui-site-header__toggle-icon\" aria-hidden=\"true\"></span>\n      <span class=\"ui-site-header__toggle-label\">{menuLabel}</span>\n    </button>\n    <div class=\"ui-site-header__panel\" id={panelId} data-slot=\"site-header-panel\">\n      <nav class=\"ui-site-header__nav\" aria-label={navLabel} data-slot=\"site-header-nav\">\n        <slot />\n      </nav>\n      {hasActions && (\n        <div class=\"ui-site-header__actions\" data-slot=\"site-header-actions\">\n          <slot name=\"actions\" />\n        </div>\n      )}\n    </div>\n  </div>\n</header>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-header.css'\n\nimport { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-header',\n  sticky && 'ui-site-header--sticky'\n], classProp, className)\n\nconst panelId = `${id || createLumenAstroRenderId(Astro.request, 'ui-site-header')}-panel`\nconst hasActions = Astro.slots.has('actions')\n---\n\n<header\n  id={id}\n  data-slot=\"site-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  data-ui-site-header\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-header__inner\" data-slot=\"site-header-inner\">\n    {Astro.slots.has('brand') && (\n      <div class=\"ui-site-header__brand\" data-slot=\"site-header-brand\">\n        <slot name=\"brand\" />\n      </div>\n    )}\n    <button\n      type=\"button\"\n      class=\"ui-site-header__toggle\"\n      data-slot=\"site-header-toggle\"\n      data-ui-site-header-toggle\n      aria-controls={panelId}\n      aria-expanded=\"false\"\n      hidden\n    >\n      <span class=\"ui-site-header__toggle-icon\" aria-hidden=\"true\"></span>\n      <span class=\"ui-site-header__toggle-label\">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>\n    </button>\n    <div class=\"ui-site-header__panel\" id={panelId} data-slot=\"site-header-panel\">\n      <nav class=\"ui-site-header__nav\" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} data-slot=\"site-header-nav\">\n        <slot />\n      </nav>\n      {hasActions && (\n        <div class=\"ui-site-header__actions\" data-slot=\"site-header-actions\">\n          <slot name=\"actions\" />\n        </div>\n      )}\n    </div>\n  </div>\n</header>\n",
       "category": "Navigation",
       "collections": [],
       "contract": null,
@@ -28932,7 +28981,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'header'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-header.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-header',\n  sticky && 'ui-site-header--sticky'\n], classProp, className)\n\nconst panelId = `${id ?? `ui-site-header-${crypto.randomUUID()}`}-panel`\nconst hasActions = Astro.slots.has('actions')\n---\n\n<header\n  id={id}\n  data-slot=\"site-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  data-ui-site-header\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-header__inner\" data-slot=\"site-header-inner\">\n    {Astro.slots.has('brand') && (\n      <div class=\"ui-site-header__brand\" data-slot=\"site-header-brand\">\n        <slot name=\"brand\" />\n      </div>\n    )}\n    <button\n      type=\"button\"\n      class=\"ui-site-header__toggle\"\n      data-slot=\"site-header-toggle\"\n      data-ui-site-header-toggle\n      aria-controls={panelId}\n      aria-expanded=\"false\"\n      hidden\n    >\n      <span class=\"ui-site-header__toggle-icon\" aria-hidden=\"true\"></span>\n      <span class=\"ui-site-header__toggle-label\">{menuLabel}</span>\n    </button>\n    <div class=\"ui-site-header__panel\" id={panelId} data-slot=\"site-header-panel\">\n      <nav class=\"ui-site-header__nav\" aria-label={navLabel} data-slot=\"site-header-nav\">\n        <slot />\n      </nav>\n      {hasActions && (\n        <div class=\"ui-site-header__actions\" data-slot=\"site-header-actions\">\n          <slot name=\"actions\" />\n        </div>\n      )}\n    </div>\n  </div>\n</header>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-header.css'\n\nimport { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-header',\n  sticky && 'ui-site-header--sticky'\n], classProp, className)\n\nconst panelId = `${id || createLumenAstroRenderId(Astro.request, 'ui-site-header')}-panel`\nconst hasActions = Astro.slots.has('actions')\n---\n\n<header\n  id={id}\n  data-slot=\"site-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  data-ui-site-header\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-header__inner\" data-slot=\"site-header-inner\">\n    {Astro.slots.has('brand') && (\n      <div class=\"ui-site-header__brand\" data-slot=\"site-header-brand\">\n        <slot name=\"brand\" />\n      </div>\n    )}\n    <button\n      type=\"button\"\n      class=\"ui-site-header__toggle\"\n      data-slot=\"site-header-toggle\"\n      data-ui-site-header-toggle\n      aria-controls={panelId}\n      aria-expanded=\"false\"\n      hidden\n    >\n      <span class=\"ui-site-header__toggle-icon\" aria-hidden=\"true\"></span>\n      <span class=\"ui-site-header__toggle-label\">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>\n    </button>\n    <div class=\"ui-site-header__panel\" id={panelId} data-slot=\"site-header-panel\">\n      <nav class=\"ui-site-header__nav\" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} data-slot=\"site-header-nav\">\n        <slot />\n      </nav>\n      {hasActions && (\n        <div class=\"ui-site-header__actions\" data-slot=\"site-header-actions\">\n          <slot name=\"actions\" />\n        </div>\n      )}\n    </div>\n  </div>\n</header>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -28947,6 +28996,7 @@
             "actions",
             "navLabel",
             "menuLabel",
+            "role (Elements)",
             "data-state",
             "class, className",
             "...native attributes"
@@ -28956,14 +29006,14 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
           },
-          "example": "<lumen-site-header nav-label=\"Main\" menu-label=\"Menu\">\n  <a slot=\"brand\" href=\"/\">Acme</a>\n  <a href=\"/docs\" aria-current=\"page\">Docs</a>\n  <a href=\"/pricing\">Pricing</a>\n  <lumen-theme-toggle slot=\"actions\"></lumen-theme-toggle>\n</lumen-site-header>",
+          "example": "<lumen-site-header nav-label=\"Main\" menu-label=\"Menu\">\n  <div data-slot=\"site-header-brand\"><a href=\"/\">Acme</a></div>\n  <a href=\"/docs\" aria-current=\"page\">Docs</a>\n  <a href=\"/pricing\">Pricing</a>\n  <div data-slot=\"site-header-actions\"><lumen-theme-toggle></lumen-theme-toggle></div>\n</lumen-site-header>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenSiteHeaderElementConfig = {\n  attributeClasses: {\n    sticky: { true: 'ui-site-header--sticky' }\n  },\n  baseClassName: 'ui-site-header',\n  defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },\n  observedAttributes: ['menu-label', 'nav-label', 'sticky'],\n  role: 'banner',\n  tagName: 'lumen-site-header'\n} as const satisfies LumenElementConfig",
+          "source": "lumenSiteHeaderElementConfig = {\n  attributeClasses: {\n    sticky: { true: 'ui-site-header--sticky' }\n  },\n  baseClassName: 'ui-site-header',\n  defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },\n  observedAttributes: ['menu-label', 'nav-label', 'sticky'],\n  tagName: 'lumen-site-header'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-site-header"
         },
@@ -29005,7 +29055,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithRef<'header'>",
-          "source": "export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {\n  /** Theme toggle, repository link, or call to action. Collapses with the navigation. */\n  actions?: ReactNode\n  /** Logo lockup, usually a link to the home page. */\n  brand?: ReactNode\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nexport const SiteHeader = ({\n  actions,\n  brand,\n  children,\n  className,\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...props\n}: SiteHeaderProps) => {\n  const generatedId = useId()\n  const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`\n  const toggleRef = useRef<HTMLButtonElement>(null)\n  const innerRef = useRef<HTMLDivElement>(null)\n  const [open, setOpen] = useState(false)\n  // False for the server render and hydration, so the markup matches the no-script contract.\n  const enhanced = useSyncExternalStore(subscribeNothing, () => true, () => false)\n  const scrolled = useSyncExternalStore(subscribeScroll, readScrolled, () => false)\n\n  useSiteHeaderDismissal(innerRef, toggleRef, setOpen)\n\n  useCloseWhenWide(open, innerRef, toggleRef, setOpen)\n\n  return (\n    <header\n      className={composeClassName('ui-site-header', sticky && 'ui-site-header--sticky', className)}\n      data-slot=\"site-header\"\n      {...siteHeaderRootData({ enhanced, open, scrolled, sticky })}\n      data-ui-owner=\"react\"\n      data-ui-site-header\n      id={id}\n      {...props}\n    >\n      <div className=\"ui-site-header__inner\" data-slot=\"site-header-inner\" ref={innerRef}>\n        {hasSlotContent(brand) ?\n          <div className=\"ui-site-header__brand\" data-slot=\"site-header-brand\">{brand}</div> :\n          null}\n        <button\n          aria-controls={panelId}\n          aria-expanded={open}\n          className=\"ui-site-header__toggle\"\n          data-slot=\"site-header-toggle\"\n          data-ui-site-header-toggle\n          hidden={!enhanced}\n          onClick={() => {\n            setOpen(current => !current)\n          }}\n          ref={toggleRef}\n          type=\"button\"\n        >\n          <span aria-hidden=\"true\" className=\"ui-site-header__toggle-icon\" />\n          <span className=\"ui-site-header__toggle-label\">{menuLabel}</span>\n        </button>\n        <div className=\"ui-site-header__panel\" data-slot=\"site-header-panel\" id={panelId}>\n          <nav aria-label={navLabel} className=\"ui-site-header__nav\" data-slot=\"site-header-nav\">{children}</nav>\n          {hasSlotContent(actions) ?\n            <div className=\"ui-site-header__actions\" data-slot=\"site-header-actions\">{actions}</div> :\n            null}\n        </div>\n      </div>\n    </header>\n  )\n}",
+          "source": "export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {\n  /** Theme toggle, repository link, or call to action. Collapses with the navigation. */\n  actions?: ReactNode\n  /** Logo lockup, usually a link to the home page. */\n  brand?: ReactNode\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nexport const SiteHeader = ({\n  actions,\n  brand,\n  children,\n  className,\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...props\n}: SiteHeaderProps) => {\n  const generatedId = useId()\n  const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`\n  const toggleRef = useRef<HTMLButtonElement>(null)\n  const innerRef = useRef<HTMLDivElement>(null)\n  const [open, setOpen] = useState(false)\n  // False for the server render and hydration, so the markup matches the no-script contract.\n  const enhanced = useSyncExternalStore(subscribeNothing, () => true, () => false)\n  const scrolled = useSyncExternalStore(subscribeScroll, readScrolled, () => false)\n\n  useSiteHeaderDismissal(innerRef, toggleRef, setOpen)\n\n  useCloseWhenWide(open, innerRef, toggleRef, setOpen)\n\n  return (\n    <header\n      className={composeClassName('ui-site-header', sticky && 'ui-site-header--sticky', className)}\n      data-slot=\"site-header\"\n      {...siteHeaderRootData({ enhanced, open, scrolled, sticky })}\n      data-ui-owner=\"react\"\n      data-ui-site-header\n      id={id}\n      {...props}\n    >\n      <div className=\"ui-site-header__inner\" data-slot=\"site-header-inner\" ref={innerRef}>\n        {hasSlotContent(brand) ?\n          <div className=\"ui-site-header__brand\" data-slot=\"site-header-brand\">{brand}</div> :\n          null}\n        <button\n          aria-controls={panelId}\n          aria-expanded={open}\n          className=\"ui-site-header__toggle\"\n          data-slot=\"site-header-toggle\"\n          data-ui-site-header-toggle\n          hidden={!enhanced}\n          onClick={() => {\n            setOpen(current => !current)\n          }}\n          ref={toggleRef}\n          type=\"button\"\n        >\n          <span aria-hidden=\"true\" className=\"ui-site-header__toggle-icon\" />\n          <span className=\"ui-site-header__toggle-label\">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>\n        </button>\n        <div className=\"ui-site-header__panel\" data-slot=\"site-header-panel\" id={panelId}>\n          <nav aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} className=\"ui-site-header__nav\" data-slot=\"site-header-nav\">{children}</nav>\n          {hasSlotContent(actions) ?\n            <div className=\"ui-site-header__actions\" data-slot=\"site-header-actions\">{actions}</div> :\n            null}\n        </div>\n      </div>\n    </header>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -30150,7 +30200,7 @@
         {
           "attribute": "label",
           "defaultValue": "-",
-          "description": "Names the dot with role=\"img\". Without it the dot is hidden from assistive technology, so keep the status in nearby text.",
+          "description": "Names the dot with role=\"img\". Without it, or when it is empty, the dot is hidden from assistive technology, so keep the status in nearby text. Elements keeps an authored aria-label or aria-labelledby.",
           "values": "string"
         },
         {
@@ -30166,7 +30216,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/status-dot.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  /** Accessible name. Omit when nearby text already states the status. */\n  label?: string\n  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */\n  pulse?: boolean\n  /** Semantic color. `current` follows the surrounding text or Badge variant. */\n  tone?: 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label,\n  pulse = false,\n  tone = 'current',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-status-dot',\n  tone !== 'current' && `ui-status-dot--${tone}`,\n  pulse && 'ui-status-dot--pulse'\n], classProp, className)\n---\n\n<span\n  data-tone={tone}\n  class:list={classList}\n  role={label ? 'img' : undefined}\n  aria-label={label}\n  aria-hidden={label ? undefined : 'true'}\n  {...passthrough}\n></span>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/status-dot.css'\n\nimport { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  /** Accessible name. Omit when nearby text already states the status. */\n  label?: string\n  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */\n  pulse?: boolean\n  /** Semantic color. `current` follows the surrounding text or Badge variant. */\n  tone?: 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label,\n  pulse = false,\n  tone = 'current',\n  ...rest\n} = Astro.props\n\nconst resolvedLabel = resolveLumenOptionalText(label)\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-status-dot',\n  tone !== 'current' && `ui-status-dot--${tone}`,\n  pulse && 'ui-status-dot--pulse'\n], classProp, className)\n---\n\n<span\n  data-tone={tone}\n  class:list={classList}\n  role={resolvedLabel ? 'img' : undefined}\n  aria-label={resolvedLabel}\n  aria-hidden={resolvedLabel ? undefined : 'true'}\n  {...passthrough}\n></span>\n",
       "category": "Feedback",
       "collections": [],
       "contract": null,
@@ -30218,7 +30268,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'span'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/status-dot.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  /** Accessible name. Omit when nearby text already states the status. */\n  label?: string\n  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */\n  pulse?: boolean\n  /** Semantic color. `current` follows the surrounding text or Badge variant. */\n  tone?: 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label,\n  pulse = false,\n  tone = 'current',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-status-dot',\n  tone !== 'current' && `ui-status-dot--${tone}`,\n  pulse && 'ui-status-dot--pulse'\n], classProp, className)\n---\n\n<span\n  data-tone={tone}\n  class:list={classList}\n  role={label ? 'img' : undefined}\n  aria-label={label}\n  aria-hidden={label ? undefined : 'true'}\n  {...passthrough}\n></span>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/status-dot.css'\n\nimport { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  /** Accessible name. Omit when nearby text already states the status. */\n  label?: string\n  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */\n  pulse?: boolean\n  /** Semantic color. `current` follows the surrounding text or Badge variant. */\n  tone?: 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label,\n  pulse = false,\n  tone = 'current',\n  ...rest\n} = Astro.props\n\nconst resolvedLabel = resolveLumenOptionalText(label)\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-status-dot',\n  tone !== 'current' && `ui-status-dot--${tone}`,\n  pulse && 'ui-status-dot--pulse'\n], classProp, className)\n---\n\n<span\n  data-tone={tone}\n  class:list={classList}\n  role={resolvedLabel ? 'img' : undefined}\n  aria-label={resolvedLabel}\n  aria-hidden={resolvedLabel ? undefined : 'true'}\n  {...passthrough}\n></span>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -30269,7 +30319,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithRef<'span'>, 'children'>",
-          "source": "export interface StatusDotProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {\n  /** Accessible name. Omit when nearby text already states the status. */\n  label?: string\n  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */\n  pulse?: boolean\n  /** Semantic color. `current` follows the surrounding text or Badge variant. */\n  tone?: StatusDotTone\n}\n\nexport const StatusDot = ({\n  className,\n  label,\n  pulse = false,\n  tone = 'current',\n  ...props\n}: StatusDotProps) => (\n  <span\n    aria-hidden={label ? undefined : true}\n    aria-label={label}\n    className={composeClassName(\n      'ui-status-dot',\n      tone !== 'current' && `ui-status-dot--${tone}`,\n      pulse && 'ui-status-dot--pulse',\n      className\n    )}\n    data-tone={tone}\n    role={label ? 'img' : undefined}\n    {...props}\n  />\n)",
+          "source": "export interface StatusDotProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {\n  /** Accessible name. Omit when nearby text already states the status. */\n  label?: string\n  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */\n  pulse?: boolean\n  /** Semantic color. `current` follows the surrounding text or Badge variant. */\n  tone?: StatusDotTone\n}\n\nexport const StatusDot = ({\n  className,\n  label,\n  pulse = false,\n  tone = 'current',\n  ...props\n}: StatusDotProps) => {\n  const resolvedLabel = resolveLumenOptionalText(label)\n\n  return (\n    <span\n      aria-hidden={resolvedLabel ? undefined : true}\n      aria-label={resolvedLabel}\n      className={composeClassName(\n        'ui-status-dot',\n        tone !== 'current' && `ui-status-dot--${tone}`,\n        pulse && 'ui-status-dot--pulse',\n        className\n      )}\n      data-tone={tone}\n      role={resolvedLabel ? 'img' : undefined}\n      {...props}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -31246,7 +31296,7 @@
         {
           "attribute": "label",
           "defaultValue": "title, then \"Terminal\"",
-          "description": "Names the scrollable terminal body region.",
+          "description": "Names the scrollable terminal body region. Empty or whitespace values use the fallback.",
           "values": "string"
         },
         {
@@ -31268,7 +31318,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/terminal.css'\n\nimport {\n  getLumenTerminalCopyValue,\n  getLumenTerminalLineClassName,\n  lumenTerminalDefaultPrompt,\n  type LumenTerminalLine,\n  resolveLumenAstroProps,\n  resolveLumenTerminalLineKind\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to pass custom content through the default slot. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = false,\n  copiedLabel = 'Commands copied to clipboard',\n  copyLabel = 'Copy commands',\n  copyValue,\n  errorLabel = 'Could not copy commands. Select and copy them manually.',\n  label,\n  lines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)\nconst renderedLines = lines ?? []\nconst hasLines = renderedLines.length > 0\nconst resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')\nconst showCopy = copy && resolvedCopyValue !== ''\nconst bodyLabel = label ?? title ?? 'Terminal'\n---\n\n<figure class:list={classList} data-slot=\"terminal\" {...passthrough}>\n  {title && <figcaption class=\"ui-terminal__title\" data-slot=\"terminal-title\">{title}</figcaption>}\n  <div class=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n    <span class=\"ui-terminal__dots\" aria-hidden=\"true\">\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n    </span>\n    <span class=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n      {showCopy && (\n        <CopyButton\n          class=\"ui-terminal__copy\"\n          copiedLabel={copiedLabel}\n          errorLabel={errorLabel}\n          label={copyLabel}\n          size=\"sm\"\n          value={resolvedCopyValue}\n          variant=\"ghost\"\n        >Copy</CopyButton>\n      )}\n    </span>\n  </div>\n  <pre aria-label={bodyLabel} class=\"ui-terminal__body\" data-slot=\"terminal-body\" role=\"region\" tabindex=\"0\">{hasLines ?\nrenderedLines.map(line => (\n<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-terminal__prompt\"\n>{prompt}</span>\n)}{line.text}</span>\n)) :\n<slot />}</pre>\n</figure>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/terminal.css'\n\nimport {\n  getLumenTerminalCopyValue,\n  getLumenTerminalLineClassName,\n  lumenTerminalDefaultPrompt,\n  type LumenTerminalLine,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenTerminalLineKind\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to pass custom content through the default slot. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = false,\n  copiedLabel = 'Commands copied to clipboard',\n  copyLabel = 'Copy commands',\n  copyValue,\n  errorLabel = 'Could not copy commands. Select and copy them manually.',\n  label,\n  lines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)\nconst renderedLines = lines ?? []\nconst hasLines = renderedLines.length > 0\nconst resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')\nconst showCopy = copy && resolvedCopyValue !== ''\nconst resolvedTitle = resolveLumenOptionalText(title)\nconst bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? 'Terminal'\nconst resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? 'Copy commands'\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Commands copied to clipboard'\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy commands. Select and copy them manually.'\n---\n\n<figure class:list={classList} data-slot=\"terminal\" {...passthrough}>\n  {resolvedTitle && <figcaption class=\"ui-terminal__title\" data-slot=\"terminal-title\">{resolvedTitle}</figcaption>}\n  <div class=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n    <span class=\"ui-terminal__dots\" aria-hidden=\"true\">\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n    </span>\n    <span class=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n      {showCopy && (\n        <CopyButton\n          class=\"ui-terminal__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          label={resolvedCopyLabel}\n          size=\"sm\"\n          value={resolvedCopyValue}\n          variant=\"ghost\"\n        >Copy</CopyButton>\n      )}\n    </span>\n  </div>\n  <pre aria-label={bodyLabel} class=\"ui-terminal__body\" data-slot=\"terminal-body\" role=\"region\" tabindex=\"0\">{hasLines ?\nrenderedLines.map(line => (\n<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-terminal__prompt\"\n>{prompt}</span>\n)}{line.text}</span>\n)) :\n<slot />}</pre>\n</figure>\n",
       "category": "Data display",
       "collections": [],
       "contract": null,
@@ -31360,7 +31410,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'figure'>, 'title'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/terminal.css'\n\nimport {\n  getLumenTerminalCopyValue,\n  getLumenTerminalLineClassName,\n  lumenTerminalDefaultPrompt,\n  type LumenTerminalLine,\n  resolveLumenAstroProps,\n  resolveLumenTerminalLineKind\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to pass custom content through the default slot. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = false,\n  copiedLabel = 'Commands copied to clipboard',\n  copyLabel = 'Copy commands',\n  copyValue,\n  errorLabel = 'Could not copy commands. Select and copy them manually.',\n  label,\n  lines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)\nconst renderedLines = lines ?? []\nconst hasLines = renderedLines.length > 0\nconst resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')\nconst showCopy = copy && resolvedCopyValue !== ''\nconst bodyLabel = label ?? title ?? 'Terminal'\n---\n\n<figure class:list={classList} data-slot=\"terminal\" {...passthrough}>\n  {title && <figcaption class=\"ui-terminal__title\" data-slot=\"terminal-title\">{title}</figcaption>}\n  <div class=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n    <span class=\"ui-terminal__dots\" aria-hidden=\"true\">\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n    </span>\n    <span class=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n      {showCopy && (\n        <CopyButton\n          class=\"ui-terminal__copy\"\n          copiedLabel={copiedLabel}\n          errorLabel={errorLabel}\n          label={copyLabel}\n          size=\"sm\"\n          value={resolvedCopyValue}\n          variant=\"ghost\"\n        >Copy</CopyButton>\n      )}\n    </span>\n  </div>\n  <pre aria-label={bodyLabel} class=\"ui-terminal__body\" data-slot=\"terminal-body\" role=\"region\" tabindex=\"0\">{hasLines ?\nrenderedLines.map(line => (\n<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-terminal__prompt\"\n>{prompt}</span>\n)}{line.text}</span>\n)) :\n<slot />}</pre>\n</figure>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/terminal.css'\n\nimport {\n  getLumenTerminalCopyValue,\n  getLumenTerminalLineClassName,\n  lumenTerminalDefaultPrompt,\n  type LumenTerminalLine,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenTerminalLineKind\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to pass custom content through the default slot. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = false,\n  copiedLabel = 'Commands copied to clipboard',\n  copyLabel = 'Copy commands',\n  copyValue,\n  errorLabel = 'Could not copy commands. Select and copy them manually.',\n  label,\n  lines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)\nconst renderedLines = lines ?? []\nconst hasLines = renderedLines.length > 0\nconst resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')\nconst showCopy = copy && resolvedCopyValue !== ''\nconst resolvedTitle = resolveLumenOptionalText(title)\nconst bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? 'Terminal'\nconst resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? 'Copy commands'\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Commands copied to clipboard'\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy commands. Select and copy them manually.'\n---\n\n<figure class:list={classList} data-slot=\"terminal\" {...passthrough}>\n  {resolvedTitle && <figcaption class=\"ui-terminal__title\" data-slot=\"terminal-title\">{resolvedTitle}</figcaption>}\n  <div class=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n    <span class=\"ui-terminal__dots\" aria-hidden=\"true\">\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n    </span>\n    <span class=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n      {showCopy && (\n        <CopyButton\n          class=\"ui-terminal__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          label={resolvedCopyLabel}\n          size=\"sm\"\n          value={resolvedCopyValue}\n          variant=\"ghost\"\n        >Copy</CopyButton>\n      )}\n    </span>\n  </div>\n  <pre aria-label={bodyLabel} class=\"ui-terminal__body\" data-slot=\"terminal-body\" role=\"region\" tabindex=\"0\">{hasLines ?\nrenderedLines.map(line => (\n<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-terminal__prompt\"\n>{prompt}</span>\n)}{line.text}</span>\n)) :\n<slot />}</pre>\n</figure>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -31456,7 +31506,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithRef<'figure'>, 'title'>",
-          "source": "export interface TerminalProps extends Omit<ComponentPropsWithRef<'figure'>, 'title'> {\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to render `children` as custom content. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nexport const Terminal = ({\n  children,\n  className,\n  copy = false,\n  copiedLabel,\n  copyLabel,\n  copyValue,\n  errorLabel,\n  label,\n  lines = noLines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...props\n}: TerminalProps) => {\n  const value = resolveTerminalCopyValue(copyValue, lines)\n\n  return (\n    <figure className={composeClassName('ui-terminal', className)} data-slot=\"terminal\" {...props}>\n      {title && <figcaption className=\"ui-terminal__title\" data-slot=\"terminal-title\">{title}</figcaption>}\n      <div className=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n        <span aria-hidden=\"true\" className=\"ui-terminal__dots\">\n          <span className=\"ui-terminal__dot\" />\n          <span className=\"ui-terminal__dot\" />\n          <span className=\"ui-terminal__dot\" />\n        </span>\n        <span className=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n          {copy && value !== '' && <TerminalCopy copiedLabel={copiedLabel} copyLabel={copyLabel} errorLabel={errorLabel} value={value} />}\n        </span>\n      </div>\n      <TerminalBody label={label} lines={lines} prompt={prompt} title={title}>{children}</TerminalBody>\n    </figure>\n  )\n}",
+          "source": "export interface TerminalProps extends Omit<ComponentPropsWithRef<'figure'>, 'title'> {\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to render `children` as custom content. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nexport const Terminal = ({\n  children,\n  className,\n  copy = false,\n  copiedLabel,\n  copyLabel,\n  copyValue,\n  errorLabel,\n  label,\n  lines = noLines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...props\n}: TerminalProps) => {\n  const value = resolveTerminalCopyValue(copyValue, lines)\n  const resolvedTitle = resolveLumenOptionalText(title)\n\n  return (\n    <figure className={composeClassName('ui-terminal', className)} data-slot=\"terminal\" {...props}>\n      {resolvedTitle && <figcaption className=\"ui-terminal__title\" data-slot=\"terminal-title\">{resolvedTitle}</figcaption>}\n      <div className=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n        <span aria-hidden=\"true\" className=\"ui-terminal__dots\">\n          <span className=\"ui-terminal__dot\" />\n          <span className=\"ui-terminal__dot\" />\n          <span className=\"ui-terminal__dot\" />\n        </span>\n        <span className=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n          {copy && value !== '' && <TerminalCopy copiedLabel={copiedLabel} copyLabel={copyLabel} errorLabel={errorLabel} value={value} />}\n        </span>\n      </div>\n      <TerminalBody label={label} lines={lines} prompt={prompt} title={title}>{children}</TerminalBody>\n    </figure>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -52595,7 +52645,7 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "c88603d031b742e537c8b9cde213680d10ce16c8c05c4b3725e9d2743c984dbe",
+    "catalogHash": "bbf5fc5cb0b070be1213acb00cdf4e6d65ee701f4e8a0b365cea4c011c756b92",
     "componentCount": 214,
     "nativeComponentCount": 125,
     "packages": [

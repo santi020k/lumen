@@ -299,9 +299,7 @@
       "dependencies": []
     },
     "CheckboxCard": {
-      "parts": [
-        "selection-card"
-      ],
+      "parts": ["selection-card"],
       "dependencies": []
     },
     "CheckboxGroup": {
@@ -1024,9 +1022,7 @@
       "dependencies": []
     },
     "RadioCard": {
-      "parts": [
-        "selection-card"
-      ],
+      "parts": ["selection-card"],
       "dependencies": []
     },
     "RadioGroup": {

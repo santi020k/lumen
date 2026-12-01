@@ -60,7 +60,8 @@ describe('Terminal', () => {
 
     expect(source).toMatch(/<span\s+aria-hidden="true"\s+class="ui-terminal__prompt"\s*>\{prompt\}<\/span>/)
     expect(source).toContain('<span class="ui-terminal__dots" aria-hidden="true">')
-    expect(source).toContain('<figcaption class="ui-terminal__title" data-slot="terminal-title">{title}</figcaption>')
+    expect(source).toContain('<figcaption class="ui-terminal__title" data-slot="terminal-title">{resolvedTitle}</figcaption>')
+    expect(source).toContain('const bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? \'Terminal\'')
     expect(source).toContain('role="region" tabindex="0"')
     expect(source).toMatch(/:\s*<slot \/>\}<\/pre>/)
   })
@@ -119,6 +120,21 @@ describe('InstallCommand', () => {
     expect(source).toContain('value={command}')
     expect(source).toMatch(/<span\s+aria-hidden="true"\s+class="ui-install-command__prompt"\s*>\{prompt\}<\/span>/)
     expect(source).toContain('role="group"')
+  })
+
+  test('names the scrollable command region and treats empty labels as missing', async () => {
+    const source = await read('./components/InstallCommand.astro')
+
+    expect(source).toContain('<span aria-label={groupLabel} class="ui-install-command__scroll" data-slot="install-command-scroll" role="region" tabindex="0">')
+    expect(source).toContain('const authoredLabel = resolveLumenOptionalText(label)')
+    expect(source).toContain('const groupLabel = authoredLabel ?? \'Install command\'')
+  })
+
+  test('skips the copy button when the command is empty', async () => {
+    const source = await read('./components/InstallCommand.astro')
+
+    expect(source).toContain('const showCopy = resolveLumenOptionalText(command) !== undefined')
+    expect(source).toMatch(/\{showCopy && \(\s*<span class="ui-install-command__actions"/u)
   })
 
   test('keeps class and data hooks identical across adapters', async () => {

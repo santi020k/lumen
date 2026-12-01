@@ -4,6 +4,7 @@ import {
   LumenElement,
   type LumenElementConfig
 } from '../element-base.js'
+import { readLumenTextAttribute } from '../parse-ready.js'
 
 export const lumenStatusDotElementConfig = {
   attributeClasses: {
@@ -21,9 +22,17 @@ export const lumenStatusDotElementConfig = {
   tagName: 'lumen-status-dot'
 } as const satisfies LumenElementConfig
 
-/** Names the dot when `label` is set; otherwise hides it from assistive technology. */
+const statusDotTones = new Set(['brand', 'danger', 'neutral', 'success', 'warning'])
+
+/**
+ * Names the dot when `label` is set; otherwise hides it from assistive technology. An author
+ * `aria-label` or `aria-labelledby` without `label` is kept and leaves the dot exposed.
+ * `data-tone` mirrors the resolved tone, `current` when the tone is missing or unknown.
+ */
 export class LumenStatusDotElement extends LumenElement {
   static override config: LumenElementConfig = lumenStatusDotElementConfig
+  /** The name this element applied, so an author name is never overwritten or removed. */
+  #appliedLabel: string | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -41,8 +50,25 @@ export class LumenStatusDotElement extends LumenElement {
     if (this.isConnected) this.syncSemantics()
   }
 
+  /** Drops the name this element applied, leaving any author name in place. */
+  private releaseAppliedLabel() {
+    if (this.#appliedLabel === undefined) return
+
+    if (this.getAttribute('aria-label') === this.#appliedLabel) {
+      this.removeAttribute('aria-label')
+
+      if (this.getAttribute('role') === 'img') this.removeAttribute('role')
+    }
+
+    this.#appliedLabel = undefined
+  }
+
   private syncSemantics() {
-    const label = this.getAttribute('label')?.trim()
+    const tone = this.getAttribute('tone') ?? ''
+
+    this.dataset.tone = statusDotTones.has(tone) ? tone : 'current'
+
+    const label = readLumenTextAttribute(this, 'label')
 
     if (label) {
       this.setAttribute('role', 'img')
@@ -51,12 +77,22 @@ export class LumenStatusDotElement extends LumenElement {
 
       this.removeAttribute('aria-hidden')
 
+      this.#appliedLabel = label
+
+      return
+    }
+
+    this.releaseAppliedLabel()
+
+    if (this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby')) {
+      this.removeAttribute('aria-hidden')
+
+      if (!this.hasAttribute('role')) this.setAttribute('role', 'img')
+
       return
     }
 
     if (this.getAttribute('role') === 'img') this.removeAttribute('role')
-
-    this.removeAttribute('aria-label')
 
     this.setAttribute('aria-hidden', 'true')
   }

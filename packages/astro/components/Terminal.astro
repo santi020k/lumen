@@ -10,6 +10,7 @@ import {
   lumenTerminalDefaultPrompt,
   type LumenTerminalLine,
   resolveLumenAstroProps,
+  resolveLumenOptionalText,
   resolveLumenTerminalLineKind
 } from '@santi020k/lumen-core'
 
@@ -55,11 +56,15 @@ const renderedLines = lines ?? []
 const hasLines = renderedLines.length > 0
 const resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')
 const showCopy = copy && resolvedCopyValue !== ''
-const bodyLabel = label ?? title ?? 'Terminal'
+const resolvedTitle = resolveLumenOptionalText(title)
+const bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? 'Terminal'
+const resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? 'Copy commands'
+const resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Commands copied to clipboard'
+const resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy commands. Select and copy them manually.'
 ---
 
 <figure class:list={classList} data-slot="terminal" {...passthrough}>
-  {title && <figcaption class="ui-terminal__title" data-slot="terminal-title">{title}</figcaption>}
+  {resolvedTitle && <figcaption class="ui-terminal__title" data-slot="terminal-title">{resolvedTitle}</figcaption>}
   <div class="ui-terminal__chrome" data-slot="terminal-chrome">
     <span class="ui-terminal__dots" aria-hidden="true">
       <span class="ui-terminal__dot"></span>
@@ -70,9 +75,9 @@ const bodyLabel = label ?? title ?? 'Terminal'
       {showCopy && (
         <CopyButton
           class="ui-terminal__copy"
-          copiedLabel={copiedLabel}
-          errorLabel={errorLabel}
-          label={copyLabel}
+          copiedLabel={resolvedCopiedLabel}
+          errorLabel={resolvedErrorLabel}
+          label={resolvedCopyLabel}
           size="sm"
           value={resolvedCopyValue}
           variant="ghost"
