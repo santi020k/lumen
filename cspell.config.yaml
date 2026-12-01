@@ -804,6 +804,8 @@ words:
   - hvigorfile
   - mediaquery
   - ohpmignore
+  - anysphere
+  - deeplink
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
 ignorePaths:

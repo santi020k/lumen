@@ -127,6 +127,12 @@ Add this server to `.cursor/mcp.json`:
 }
 ```
 
+### VS Code, Devin Desktop, Zed, Gemini CLI, Cline, and Continue
+
+Each client wraps the same `npx -y @santi020k/lumen-mcp` command in its own configuration file.
+Copy the ready-made configuration for your client, or the hosted-endpoint variant that needs no
+local Node.js, from [Connect a client](https://lumen.santi020k.com/docs/mcp/clients).
+
 ### Any stdio MCP client
 
 Use the equivalent of this generic configuration:
