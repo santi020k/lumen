@@ -132,7 +132,8 @@
       "symbols": {
         "reactNative": "LumenTextarea",
         "swiftUI": "LumenTextarea",
-        "compose": "LumenTextarea"
+        "compose": "LumenTextarea",
+        "arkUI": "LumenTextarea"
       }
     },
     {
@@ -233,7 +234,8 @@
       "symbols": {
         "reactNative": "LumenRadioGroup",
         "swiftUI": "LumenRadioGroup",
-        "compose": "LumenRadioGroup"
+        "compose": "LumenRadioGroup",
+        "arkUI": "LumenRadioGroup"
       }
     },
     {
@@ -336,7 +338,8 @@
       "symbols": {
         "reactNative": "LumenAlert",
         "swiftUI": "LumenAlert",
-        "compose": "LumenAlert"
+        "compose": "LumenAlert",
+        "arkUI": "LumenAlert"
       }
     },
     {
