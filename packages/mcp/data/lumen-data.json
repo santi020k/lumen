@@ -78,6 +78,7 @@
       "Input": "53a28d8590d473ef92a12e6c8408d0657ff587f5463f8e279be6f6f7bbea4482",
       "InputGroup": "9acb1f446ac4ecda65bd6aec88343991355740d117554a0d10f23d72b026c325",
       "InputOTP": "4215cce9c7c3128f64ac660d950c509643faea3cf66a1a84e39587fca52c9168",
+      "InstallCommand": "5d96d902a5bae70570ebb86de590ea98dbef7b7d977ce32ec9e04e3acb735e12",
       "Item": "fd448e9decf1ddf8726c1c7ff843097813a6279466f9b5f1b545ccacc617474c",
       "KanbanBoard": "362a4def0f75267a114cfa88ec3ebd414d71e20e8af92e722de603b4dfa80a64",
       "KanbanColumn": "769376f352077962e7da4ac2117d9c2ee9092711d996cbde673f15905d8f3f67",
@@ -128,6 +129,7 @@
       "Table": "40749d0c798e68e83b2ec13fd1ff32a617072d51c99ef9c005640e0614a6fbbf",
       "Tabs": "3c167f3fa367d445d2308a424e6805f6f4d6fb029018f86288d6f682991209b8",
       "TagGroup": "1add288d64495fe6c99c250b7b920e09363c0542f5f8465eb97de31081f21c44",
+      "Terminal": "f911b7cb2802b22e304eb9f4fab23a1ced99ec87ae970c695706229a640bee00",
       "Textarea": "5d2a3b9304d07c1dafd3d6c5d49bf28acf840755933cc61104a9ecfdd23f027c",
       "ThemeBuilder": "01f917fc73a087e7e2e9c3f779b935cd5b4120a154b28ea022b76108738893ae",
       "ThemeToggle": "d42f070f8dfd6bb042c33e4277b4759364ed319d1b4d38f668b16c4371794073",
@@ -18684,6 +18686,304 @@
     {
       "apiReference": [
         {
+          "attribute": "command",
+          "defaultValue": "required",
+          "description": "The exact text that is shown and copied. Elements also reads the authored text when command is omitted.",
+          "values": "string"
+        },
+        {
+          "attribute": "prompt",
+          "defaultValue": "\"$\"",
+          "description": "Decorative prompt before the command. It is hidden from assistive technology, cannot be selected, and is never copied. Pass \"\" to omit it.",
+          "values": "string"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "\"Install command\"",
+          "description": "Names the group. The copy button becomes \"Copy {label}\" unless copyLabel is set.",
+          "values": "string"
+        },
+        {
+          "attribute": "copyLabel, copiedLabel, errorLabel",
+          "defaultValue": "localized defaults",
+          "description": "Sets the copy button name and its success and failure feedback. Elements uses copy-label, copied-label, and error-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/install-command.css'\n\nimport { lumenTerminalDefaultPrompt, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)\nconst groupLabel = label ?? 'Install command'\nconst resolvedCopyLabel = copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)\n---\n\n<div aria-label={groupLabel} class:list={classList} data-slot=\"install-command\" role=\"group\" {...passthrough}>\n  <span class=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" tabindex=\"0\">{prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-install-command__prompt\"\n>{prompt}</span>\n)}<code class=\"ui-install-command__code\">{command}</code></span>\n  <span class=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n    <CopyButton\n      class=\"ui-install-command__copy\"\n      copiedLabel={copiedLabel}\n      errorLabel={errorLabel}\n      label={resolvedCopyLabel}\n      size=\"sm\"\n      value={command}\n      variant=\"ghost\"\n    >Copy</CopyButton>\n  </span>\n</div>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "CopyButton",
+        "styles",
+        "runtime"
+      ],
+      "description": "Shows a one-line install or setup command with a copy action that copies the command without its prompt.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/InstallCommand.astro",
+        "packages/react/src/install-command.tsx",
+        "packages/elements/src/components/install-command.ts",
+        "packages/core/src/terminal.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<InstallCommand command=\"pnpm add @santi020k/lumen-astro\" label=\"Install Lumen for Astro\" />",
+          "importStatement": "import { InstallCommand } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "command",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "prompt",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'div'>, 'children'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/install-command.css'\n\nimport { lumenTerminalDefaultPrompt, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)\nconst groupLabel = label ?? 'Install command'\nconst resolvedCopyLabel = copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)\n---\n\n<div aria-label={groupLabel} class:list={classList} data-slot=\"install-command\" role=\"group\" {...passthrough}>\n  <span class=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" tabindex=\"0\">{prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-install-command__prompt\"\n>{prompt}</span>\n)}<code class=\"ui-install-command__code\">{command}</code></span>\n  <span class=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n    <CopyButton\n      class=\"ui-install-command__copy\"\n      copiedLabel={copiedLabel}\n      errorLabel={errorLabel}\n      label={resolvedCopyLabel}\n      size=\"sm\"\n      value={command}\n      variant=\"ghost\"\n    >Copy</CopyButton>\n  </span>\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "command",
+            "copied-label",
+            "copy-label",
+            "data-slot",
+            "error-label",
+            "label",
+            "prompt",
+            "role",
+            "copyLabel, copiedLabel, errorLabel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-install-command command=\"pnpm add @santi020k/lumen\" label=\"Install Lumen\"></lumen-install-command>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenInstallCommandElementConfig = {\n  baseClassName: 'ui-install-command',\n  defaults: { 'data-slot': 'install-command', role: 'group' },\n  observedAttributes: ['command', 'copied-label', 'copy-label', 'error-label', 'label', 'prompt'],\n  tagName: 'lumen-install-command'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-install-command"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "adapter",
+            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+          },
+          "example": "<InstallCommand command=\"pnpm add @santi020k/lumen-astro\" label=\"Install Lumen for Astro\" />",
+          "importStatement": "import { InstallCommand } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "command",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "prompt",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'div'>, 'children'>",
+          "source": "export interface InstallCommandProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {\n  /** The exact text that is shown and copied. */\n  command: string\n  copiedLabel?: string\n  /** Accessible name for the copy button. Defaults to \"Copy install command\", or \"Copy {label}\". */\n  copyLabel?: string\n  errorLabel?: string\n  /** Accessible name for the group. */\n  label?: string\n  /** Decorative prompt. Hidden from assistive technology and never copied. Pass \"\" to omit it. */\n  prompt?: string\n}\n\nexport const InstallCommand = ({\n  className,\n  command,\n  copiedLabel = 'Command copied to clipboard',\n  copyLabel,\n  errorLabel = 'Could not copy the command. Select and copy it manually.',\n  label,\n  prompt = lumenTerminalDefaultPrompt,\n  ...props\n}: InstallCommandProps) => (\n  <div\n    aria-label={label ?? 'Install command'}\n    className={composeClassName('ui-install-command', className)}\n    data-slot=\"install-command\"\n    role=\"group\"\n    {...props}\n  >\n    <span className=\"ui-install-command__scroll\" data-slot=\"install-command-scroll\" tabIndex={0}>\n      {prompt !== '' && (\n        <span\n          aria-hidden=\"true\"\n          className=\"ui-install-command__prompt\"\n        >\n          {prompt}\n        </span>\n      )}\n      <code className=\"ui-install-command__code\">{command}</code>\n    </span>\n    <span className=\"ui-install-command__actions\" data-slot=\"install-command-actions\">\n      <CopyButton\n        className=\"ui-install-command__copy\"\n        copiedLabel={copiedLabel}\n        errorLabel={errorLabel}\n        label={copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)}\n        size=\"sm\"\n        value={command}\n        variant=\"ghost\"\n      >\n        Copy\n      </CopyButton>\n    </span>\n  </div>\n)",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use for a single install or setup command on a landing page, README-style section, or getting-started step.",
+        "distinction": "Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code."
+      },
+      "kebab": "install-command",
+      "keyboardInteractions": [],
+      "keywords": [
+        "action",
+        "and",
+        "code",
+        "codetabs",
+        "command",
+        "commands",
+        "copies",
+        "copy",
+        "data",
+        "differs",
+        "display",
+        "for",
+        "getting",
+        "install",
+        "installcommand",
+        "its",
+        "landing",
+        "line",
+        "manager",
+        "one",
+        "output",
+        "package",
+        "page",
+        "per",
+        "prompt",
+        "readme",
+        "section",
+        "setup",
+        "several",
+        "shows",
+        "single",
+        "source",
+        "started",
+        "step",
+        "style",
+        "terminal",
+        "that",
+        "the",
+        "use",
+        "when",
+        "with",
+        "without"
+      ],
+      "name": "InstallCommand",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "command",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "copiedLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copyLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "errorLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "prompt",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'div'>, 'children'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "glass",
           "defaultValue": "false",
           "description": "Applies the tokenized liquid-glass surface treatment with backdrop-filter fallbacks; \"subtle\" and \"strong\" adjust the fill intensity.",
@@ -30910,6 +31210,373 @@
           "when": "Fires after a [data-ui-tag-remove] control removes its closest tag or list item."
         }
       ]
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "lines",
+          "defaultValue": "[]",
+          "description": "Lines to render. kind defaults to command. Omit it to pass custom content as children. Elements reads a JSON lines attribute.",
+          "values": "Array<{ kind?: \"command\" | \"output\" | \"comment\"; text: string; tone?: \"default\" | \"muted\" | \"success\" | \"warning\" | \"danger\" | \"brand\" }>"
+        },
+        {
+          "attribute": "prompt",
+          "defaultValue": "\"$\"",
+          "description": "Decorative prompt before command lines. It is hidden from assistive technology, cannot be selected, and is never copied.",
+          "values": "string"
+        },
+        {
+          "attribute": "title",
+          "defaultValue": "-",
+          "description": "Window title, rendered as the figure caption. Elements uses terminal-title because the global title attribute adds a tooltip.",
+          "values": "string"
+        },
+        {
+          "attribute": "copy",
+          "defaultValue": "false",
+          "description": "Adds a CopyButton that copies only the command lines, joined by newlines.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "copyValue",
+          "defaultValue": "-",
+          "description": "Text to copy in children mode, or to override the joined command lines. Elements uses copy-value.",
+          "values": "string"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "title, then \"Terminal\"",
+          "description": "Names the scrollable terminal body region.",
+          "values": "string"
+        },
+        {
+          "attribute": "copyLabel, copiedLabel, errorLabel",
+          "defaultValue": "localized defaults",
+          "description": "Sets the copy button name and its success and failure feedback.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/terminal.css'\n\nimport {\n  getLumenTerminalCopyValue,\n  getLumenTerminalLineClassName,\n  lumenTerminalDefaultPrompt,\n  type LumenTerminalLine,\n  resolveLumenAstroProps,\n  resolveLumenTerminalLineKind\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to pass custom content through the default slot. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = false,\n  copiedLabel = 'Commands copied to clipboard',\n  copyLabel = 'Copy commands',\n  copyValue,\n  errorLabel = 'Could not copy commands. Select and copy them manually.',\n  label,\n  lines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)\nconst renderedLines = lines ?? []\nconst hasLines = renderedLines.length > 0\nconst resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')\nconst showCopy = copy && resolvedCopyValue !== ''\nconst bodyLabel = label ?? title ?? 'Terminal'\n---\n\n<figure class:list={classList} data-slot=\"terminal\" {...passthrough}>\n  {title && <figcaption class=\"ui-terminal__title\" data-slot=\"terminal-title\">{title}</figcaption>}\n  <div class=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n    <span class=\"ui-terminal__dots\" aria-hidden=\"true\">\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n    </span>\n    <span class=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n      {showCopy && (\n        <CopyButton\n          class=\"ui-terminal__copy\"\n          copiedLabel={copiedLabel}\n          errorLabel={errorLabel}\n          label={copyLabel}\n          size=\"sm\"\n          value={resolvedCopyValue}\n          variant=\"ghost\"\n        >Copy</CopyButton>\n      )}\n    </span>\n  </div>\n  <pre aria-label={bodyLabel} class=\"ui-terminal__body\" data-slot=\"terminal-body\" role=\"region\" tabindex=\"0\">{hasLines ?\nrenderedLines.map(line => (\n<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-terminal__prompt\"\n>{prompt}</span>\n)}{line.text}</span>\n)) :\n<slot />}</pre>\n</figure>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "CopyButton",
+        "styles",
+        "runtime"
+      ],
+      "description": "Shows commands and their output in a terminal window, with a decorative prompt and an optional copy action for the commands.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/Terminal.astro",
+        "packages/react/src/terminal.tsx",
+        "packages/elements/src/components/terminal.ts",
+        "packages/core/src/terminal.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<Terminal title=\"Setup\" copy lines={[{ text: \"pnpm add @santi020k/lumen-astro\" }, { kind: \"output\", text: \"Done in 1.4s\", tone: \"success\" }, { kind: \"comment\", text: \"# start the docs\" }, { text: \"pnpm dev\" }]} />",
+          "importStatement": "import { Terminal } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copy",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyValue",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "lines",
+              "optional": true,
+              "type": "readonly LumenTerminalLine[]"
+            },
+            {
+              "name": "prompt",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'figure'>, 'title'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/terminal.css'\n\nimport {\n  getLumenTerminalCopyValue,\n  getLumenTerminalLineClassName,\n  lumenTerminalDefaultPrompt,\n  type LumenTerminalLine,\n  resolveLumenAstroProps,\n  resolveLumenTerminalLineKind\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to pass custom content through the default slot. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = false,\n  copiedLabel = 'Commands copied to clipboard',\n  copyLabel = 'Copy commands',\n  copyValue,\n  errorLabel = 'Could not copy commands. Select and copy them manually.',\n  label,\n  lines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-terminal'], classProp, className)\nconst renderedLines = lines ?? []\nconst hasLines = renderedLines.length > 0\nconst resolvedCopyValue = copyValue ?? (hasLines ? getLumenTerminalCopyValue(renderedLines) : '')\nconst showCopy = copy && resolvedCopyValue !== ''\nconst bodyLabel = label ?? title ?? 'Terminal'\n---\n\n<figure class:list={classList} data-slot=\"terminal\" {...passthrough}>\n  {title && <figcaption class=\"ui-terminal__title\" data-slot=\"terminal-title\">{title}</figcaption>}\n  <div class=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n    <span class=\"ui-terminal__dots\" aria-hidden=\"true\">\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n      <span class=\"ui-terminal__dot\"></span>\n    </span>\n    <span class=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n      {showCopy && (\n        <CopyButton\n          class=\"ui-terminal__copy\"\n          copiedLabel={copiedLabel}\n          errorLabel={errorLabel}\n          label={copyLabel}\n          size=\"sm\"\n          value={resolvedCopyValue}\n          variant=\"ghost\"\n        >Copy</CopyButton>\n      )}\n    </span>\n  </div>\n  <pre aria-label={bodyLabel} class=\"ui-terminal__body\" data-slot=\"terminal-body\" role=\"region\" tabindex=\"0\">{hasLines ?\nrenderedLines.map(line => (\n<span class={getLumenTerminalLineClassName(line)} data-kind={resolveLumenTerminalLineKind(line)}>{resolveLumenTerminalLineKind(line) === 'command' && prompt !== '' && (\n<span\naria-hidden=\"true\"\nclass=\"ui-terminal__prompt\"\n>{prompt}</span>\n)}{line.text}</span>\n)) :\n<slot />}</pre>\n</figure>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "copied-label",
+            "copy",
+            "copy-label",
+            "copy-value",
+            "data-slot",
+            "error-label",
+            "label",
+            "lines",
+            "prompt",
+            "role",
+            "terminal-title",
+            "title",
+            "copyValue",
+            "copyLabel, copiedLabel, errorLabel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-terminal terminal-title=\"Setup\" copy lines='[{\"text\":\"pnpm add @santi020k/lumen\"},{\"kind\":\"output\",\"text\":\"Done\",\"tone\":\"success\"}]'></lumen-terminal>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenTerminalElementConfig = {\n  baseClassName: 'ui-terminal',\n  defaults: { 'data-slot': 'terminal', role: 'figure' },\n  observedAttributes: [\n    'copied-label',\n    'copy',\n    'copy-label',\n    'copy-value',\n    'error-label',\n    'label',\n    'lines',\n    'prompt',\n    'terminal-title'\n  ],\n  tagName: 'lumen-terminal'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-terminal"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "adapter",
+            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+          },
+          "example": "<Terminal title=\"Setup\" copy lines={[{ text: \"pnpm add @santi020k/lumen-astro\" }, { kind: \"output\", text: \"Done in 1.4s\", tone: \"success\" }, { kind: \"comment\", text: \"# start the docs\" }, { text: \"pnpm dev\" }]} />",
+          "importStatement": "import { Terminal } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "copy",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyValue",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "lines",
+              "optional": true,
+              "type": "readonly LumenTerminalLine[]"
+            },
+            {
+              "name": "prompt",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'figure'>, 'title'>",
+          "source": "export interface TerminalProps extends Omit<ComponentPropsWithRef<'figure'>, 'title'> {\n  /** Adds a copy action for the command lines, without prompts. */\n  copy?: boolean\n  copiedLabel?: string\n  copyLabel?: string\n  /** Text copied in children mode, or to override the joined command lines. */\n  copyValue?: string\n  errorLabel?: string\n  /** Accessible name for the scrollable terminal body. Defaults to `title`, then \"Terminal\". */\n  label?: string\n  /** Lines to render. Omit to render `children` as custom content. */\n  lines?: readonly LumenTerminalLine[]\n  /** Decorative prompt shown before command lines. Hidden from assistive technology and never copied. */\n  prompt?: string\n  /** Window title, rendered as the figure caption. */\n  title?: string\n}\n\nexport const Terminal = ({\n  children,\n  className,\n  copy = false,\n  copiedLabel,\n  copyLabel,\n  copyValue,\n  errorLabel,\n  label,\n  lines = noLines,\n  prompt = lumenTerminalDefaultPrompt,\n  title,\n  ...props\n}: TerminalProps) => {\n  const value = resolveTerminalCopyValue(copyValue, lines)\n\n  return (\n    <figure className={composeClassName('ui-terminal', className)} data-slot=\"terminal\" {...props}>\n      {title && <figcaption className=\"ui-terminal__title\" data-slot=\"terminal-title\">{title}</figcaption>}\n      <div className=\"ui-terminal__chrome\" data-slot=\"terminal-chrome\">\n        <span aria-hidden=\"true\" className=\"ui-terminal__dots\">\n          <span className=\"ui-terminal__dot\" />\n          <span className=\"ui-terminal__dot\" />\n          <span className=\"ui-terminal__dot\" />\n        </span>\n        <span className=\"ui-terminal__actions\" data-slot=\"terminal-actions\">\n          {copy && value !== '' && <TerminalCopy copiedLabel={copiedLabel} copyLabel={copyLabel} errorLabel={errorLabel} value={value} />}\n        </span>\n      </div>\n      <TerminalBody label={label} lines={lines} prompt={prompt} title={title}>{children}</TerminalBody>\n    </figure>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use to show a short shell session: commands, their output, and comments, in a terminal window.",
+        "distinction": "Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text."
+      },
+      "kebab": "terminal",
+      "keyboardInteractions": [],
+      "keywords": [
+        "action",
+        "alone",
+        "and",
+        "carries",
+        "code",
+        "codetabs",
+        "color",
+        "command",
+        "commands",
+        "comments",
+        "copy",
+        "copyable",
+        "data",
+        "decorative",
+        "display",
+        "files",
+        "for",
+        "installcommand",
+        "keep",
+        "line",
+        "manager",
+        "meaning",
+        "never",
+        "one",
+        "optional",
+        "output",
+        "package",
+        "prompt",
+        "session",
+        "shell",
+        "short",
+        "show",
+        "shows",
+        "source",
+        "status",
+        "terminal",
+        "text",
+        "the",
+        "their",
+        "use",
+        "variants",
+        "window",
+        "with"
+      ],
+      "name": "Terminal",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copy",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "copiedLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copyLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copyValue",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "errorLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "lines",
+          "optional": true,
+          "type": "readonly LumenTerminalLine[]"
+        },
+        {
+          "name": "prompt",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'figure'>, 'title'>",
+      "recipes": [],
+      "runtimeEvents": []
     },
     {
       "apiReference": [
@@ -51928,8 +52595,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "20c56a6871027c0afcc87c3f54acd868352489b84b1ad72b833b29f2c3e745e7",
-    "componentCount": 212,
+    "catalogHash": "c88603d031b742e537c8b9cde213680d10ce16c8c05c4b3725e9d2743c984dbe",
+    "componentCount": 214,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",

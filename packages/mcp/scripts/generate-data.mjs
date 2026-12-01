@@ -752,6 +752,8 @@ const elementsExampleOverrides = {
   <lumen-badge slot="status" variant="success">Live</lumen-badge>
   <lumen-button slot="actions">Invite</lumen-button>
 </lumen-app-header>`,
+  InstallCommand: '<lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command>',
+  Terminal: '<lumen-terminal terminal-title="Setup" copy lines=\'[{"text":"pnpm add @santi020k/lumen"},{"kind":"output","text":"Done","tone":"success"}]\'></lumen-terminal>',
   DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
@@ -1048,6 +1050,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
     await readIfExists(p('packages/elements/src/components/headers.ts')),
     await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
+    await readIfExists(p('packages/elements/src/components/install-command.ts')),
+    await readIfExists(p('packages/elements/src/components/terminal.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
     await readIfExists(p('packages/elements/src/components/image-comparison.ts')),
@@ -1072,6 +1076,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
     await readIfExists(p('packages/react/src/secret-value.tsx')),
     await readIfExists(p('packages/react/src/site-header.tsx')),
+    await readIfExists(p('packages/react/src/install-command.tsx')),
+    await readIfExists(p('packages/react/src/terminal.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),
     await readIfExists(p('packages/react/src/split-text.tsx')),
     await readIfExists(p('packages/react/src/editorial-controls.tsx')),

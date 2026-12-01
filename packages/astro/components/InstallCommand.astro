@@ -1,0 +1,61 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/install-command.css'
+
+import { lumenTerminalDefaultPrompt, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+import CopyButton from './CopyButton.astro'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'children'> {
+  class?: string | null
+  className?: string
+  /** The exact text that is shown and copied. */
+  command: string
+  copiedLabel?: string
+  /** Accessible name for the copy button. Defaults to "Copy install command", or "Copy {label}". */
+  copyLabel?: string
+  errorLabel?: string
+  /** Accessible name for the group. */
+  label?: string
+  /** Decorative prompt. Hidden from assistive technology and never copied. Pass "" to omit it. */
+  prompt?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  command,
+  copiedLabel = 'Command copied to clipboard',
+  copyLabel,
+  errorLabel = 'Could not copy the command. Select and copy it manually.',
+  label,
+  prompt = lumenTerminalDefaultPrompt,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-install-command'], classProp, className)
+const groupLabel = label ?? 'Install command'
+const resolvedCopyLabel = copyLabel ?? (label === undefined ? 'Copy install command' : `Copy ${label}`)
+---
+
+<div aria-label={groupLabel} class:list={classList} data-slot="install-command" role="group" {...passthrough}>
+  <span class="ui-install-command__scroll" data-slot="install-command-scroll" tabindex="0">{prompt !== '' && (
+<span
+aria-hidden="true"
+class="ui-install-command__prompt"
+>{prompt}</span>
+)}<code class="ui-install-command__code">{command}</code></span>
+  <span class="ui-install-command__actions" data-slot="install-command-actions">
+    <CopyButton
+      class="ui-install-command__copy"
+      copiedLabel={copiedLabel}
+      errorLabel={errorLabel}
+      label={resolvedCopyLabel}
+      size="sm"
+      value={command}
+      variant="ghost"
+    >Copy</CopyButton>
+  </span>
+</div>

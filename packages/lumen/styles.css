@@ -543,6 +543,7 @@
   .ui-input-group,
   .ui-input-otp-field,
   .ui-input-otp,
+  .ui-install-command,
   .ui-image,
   .ui-illustration,
   .ui-item,
@@ -591,6 +592,7 @@
   .ui-table-wrap,
   .ui-tabs,
   .ui-tag-group,
+  .ui-terminal,
   .ui-testimonial,
   .ui-testimonial-group,
   .ui-textarea,
@@ -4149,6 +4151,267 @@ lumen-dialog-close {
 
 .ui-tabs [role="tabpanel"] {
   color: hsl(var(--ink-soft));
+}
+
+/* Terminal keeps a dark surface in every theme; tones are lightened theme colors so they stay legible. */
+.ui-terminal {
+  --ui-terminal-bg: hsl(224 24% 8%);
+  --ui-terminal-border: hsl(222 14% 26%);
+  --ui-terminal-brand: color-mix(in oklab, hsl(var(--brand)) 55%, white);
+  --ui-terminal-chrome-bg: hsl(224 18% 12%);
+  --ui-terminal-danger: color-mix(in oklab, hsl(var(--danger)) 55%, white);
+  --ui-terminal-fg: hsl(210 20% 94%);
+  --ui-terminal-muted: hsl(216 12% 68%);
+  --ui-terminal-prompt: var(--ui-terminal-brand);
+  --ui-terminal-success: color-mix(in oklab, hsl(var(--success)) 55%, white);
+  --ui-terminal-warning: color-mix(in oklab, hsl(var(--warning)) 55%, white);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(2.75rem, auto) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-terminal-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-terminal-chrome-bg);
+  box-shadow: var(--ui-shadow-sm);
+  color: var(--ui-terminal-fg);
+  color-scheme: dark;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.ui-terminal__chrome {
+  display: contents;
+}
+
+.ui-terminal__dots {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  gap: 0.4rem;
+  padding-inline-start: 0.875rem;
+}
+
+.ui-terminal__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--ui-terminal-danger);
+  opacity: 0.8;
+}
+
+.ui-terminal__dot:nth-child(2) {
+  background: var(--ui-terminal-warning);
+}
+
+.ui-terminal__dot:nth-child(3) {
+  background: var(--ui-terminal-success);
+}
+
+.ui-terminal__title {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ui-terminal-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-terminal__actions {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  justify-content: flex-end;
+  min-inline-size: 0.875rem;
+  padding-inline-end: 0.375rem;
+}
+
+.ui-terminal .ui-terminal__copy {
+  border-color: var(--ui-terminal-border);
+  background: transparent;
+  color: var(--ui-terminal-fg);
+  font-family: inherit;
+}
+
+.ui-terminal .ui-terminal__copy:hover {
+  background: color-mix(in oklab, var(--ui-terminal-fg) 12%, transparent);
+}
+
+.ui-terminal .ui-terminal__copy[data-state="copied"] {
+  border-color: currentColor;
+  color: var(--ui-terminal-success);
+}
+
+.ui-terminal .ui-terminal__copy[data-state="error"] {
+  border-color: currentColor;
+  color: var(--ui-terminal-danger);
+}
+
+.ui-terminal__body {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  border-top: 1px solid var(--ui-terminal-border);
+  background: var(--ui-terminal-bg);
+  padding: 1rem 1.25rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.ui-terminal__body:focus-visible {
+  outline: 2px solid var(--ui-terminal-prompt);
+  outline-offset: -2px;
+}
+
+.ui-terminal__line {
+  display: block;
+  min-block-size: 1.65em;
+}
+
+/* The prompt is decorative: hidden from assistive technology and left out of selections and copies. */
+.ui-terminal__prompt {
+  margin-inline-end: 1ch;
+  color: var(--ui-terminal-prompt);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ui-terminal__line--comment,
+.ui-terminal__line--muted {
+  color: var(--ui-terminal-muted);
+}
+
+.ui-terminal__line--comment {
+  font-style: italic;
+}
+
+.ui-terminal__line--success {
+  color: var(--ui-terminal-success);
+}
+
+.ui-terminal__line--warning {
+  color: var(--ui-terminal-warning);
+}
+
+.ui-terminal__line--danger {
+  color: var(--ui-terminal-danger);
+}
+
+.ui-terminal__line--brand {
+  color: var(--ui-terminal-brand);
+}
+
+@media print {
+  .ui-terminal__actions {
+    display: none;
+  }
+
+  .ui-terminal__body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-terminal,
+  .ui-terminal__body {
+    border-color: CanvasText;
+  }
+
+  .ui-terminal__dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .ui-terminal__body:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* One-line install command: the code scrolls inside its own area so the copy action stays visible. */
+.ui-install-command {
+  --ui-install-command-bg: hsl(var(--surface-muted));
+  --ui-install-command-border: hsl(var(--line));
+  --ui-install-command-prompt: hsl(var(--brand));
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  border: 1px solid var(--ui-install-command-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-install-command-bg);
+  padding-block: 0.25rem;
+  padding-inline: 0.875rem 0.25rem;
+  color: hsl(var(--ink));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.ui-install-command__scroll {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding-block: 0.5rem;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+
+.ui-install-command__scroll:focus-visible {
+  border-radius: var(--ui-radius-sm);
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+.ui-install-command__prompt {
+  margin-inline-end: 1ch;
+  color: var(--ui-install-command-prompt);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ui-install-command__code {
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+
+.ui-install-command__actions {
+  display: flex;
+  flex: none;
+}
+
+.ui-install-command .ui-install-command__copy {
+  font-family: inherit;
+}
+
+@media (forced-colors: active) {
+  .ui-install-command {
+    border-color: CanvasText;
+  }
+
+  .ui-install-command__scroll:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 .ui-code-tabs {

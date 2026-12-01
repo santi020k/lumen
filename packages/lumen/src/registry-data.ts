@@ -2267,6 +2267,25 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'InstallCommand',
+      type: 'component',
+      description: 'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/InstallCommand.astro',
+        'packages/react/src/install-command.tsx',
+        'packages/elements/src/components/install-command.ts',
+        'packages/core/src/terminal.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'CopyButton',
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Item',
       type: 'component',
       description: 'Creates a compact row for lists and search results.',
@@ -2992,6 +3011,25 @@ export const lumenRegistry = {
         'packages/astro/runtime/UIPrimitives.astro'
       ],
       dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'Terminal',
+      type: 'component',
+      description: 'Shows commands and their output in a terminal window, with a decorative prompt and an optional copy action for the commands.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/Terminal.astro',
+        'packages/react/src/terminal.tsx',
+        'packages/elements/src/components/terminal.ts',
+        'packages/core/src/terminal.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'CopyButton',
         'styles',
         'runtime'
       ]

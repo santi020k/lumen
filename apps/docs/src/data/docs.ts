@@ -404,6 +404,7 @@ const figmaNodeIdByComponent = {
   Input: '14:21',
   InputGroup: '42:6',
   InputOTP: '40:76',
+  InstallCommand: undefined,
   Item: '44:12',
   KanbanBoard: '610:3249',
   KanbanColumn: '610:3287',
@@ -487,6 +488,7 @@ const figmaNodeIdByComponent = {
   Table: '44:39',
   Tabs: '355:43',
   TagGroup: '48:298',
+  Terminal: undefined,
   Testimonial: undefined,
   TestimonialGroup: undefined,
   TextRoll: undefined,
@@ -2660,6 +2662,21 @@ const apiReferenceByComponent = {
       'href', 'fragment URL', 'required', 'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
     )
   ],
+  InstallCommand: [
+    apiRow('command', 'string', 'required', 'The exact text that is shown and copied. Elements also reads the authored text when command is omitted.'),
+    apiRow('prompt', 'string', '"$"', 'Decorative prompt before the command. It is hidden from assistive technology, cannot be selected, and is never copied. Pass "" to omit it.'),
+    apiRow('label', 'string', '"Install command"', 'Names the group. The copy button becomes "Copy {label}" unless copyLabel is set.'),
+    apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback. Elements uses copy-label, copied-label, and error-label.')
+  ],
+  Terminal: [
+    apiRow('lines', 'Array<{ kind?: "command" | "output" | "comment"; text: string; tone?: "default" | "muted" | "success" | "warning" | "danger" | "brand" }>', '[]', 'Lines to render. kind defaults to command. Omit it to pass custom content as children. Elements reads a JSON lines attribute.'),
+    apiRow('prompt', 'string', '"$"', 'Decorative prompt before command lines. It is hidden from assistive technology, cannot be selected, and is never copied.'),
+    apiRow('title', 'string', '-', 'Window title, rendered as the figure caption. Elements uses terminal-title because the global title attribute adds a tooltip.'),
+    apiRow('copy', 'boolean', 'false', 'Adds a CopyButton that copies only the command lines, joined by newlines.'),
+    apiRow('copyValue', 'string', '-', 'Text to copy in children mode, or to override the joined command lines. Elements uses copy-value.'),
+    apiRow('label', 'string', 'title, then "Terminal"', 'Names the scrollable terminal body region.'),
+    apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback.')
+  ],
   StatusDot: [
     apiRow('tone', '"current" | "neutral" | "brand" | "success" | "warning" | "danger"', '"current"', 'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'),
     apiRow('pulse', 'boolean', 'false', 'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'),
@@ -3693,6 +3710,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use as the top bar of an application shell, beside a Sidebar, with a sidebar trigger, a title or Breadcrumb, status, and actions.',
     distinction: 'Pure layout with no script. Use SiteHeader for a public website header with collapsible navigation.'
   },
+  InstallCommand: {
+    when: 'Use for a single install or setup command on a landing page, README-style section, or getting-started step.',
+    distinction: 'Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code.'
+  },
+  Terminal: {
+    when: 'Use to show a short shell session: commands, their output, and comments, in a terminal window.',
+    distinction: 'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
+  },
   StatusDot: {
     when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
     distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
@@ -4350,6 +4375,12 @@ export const componentDocs: ComponentDoc[] = (
       '<InputOTP name="code" length={6} inputmode="numeric" />'
     ],
     [
+      'InstallCommand',
+      'Data display',
+      'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
+      '<InstallCommand command="pnpm add @santi020k/lumen-astro" label="Install Lumen for Astro" />'
+    ],
+    [
       'Item',
       'Data display',
       'Aligns primary content, supporting metadata, and optional actions in a compact row.',
@@ -4648,6 +4679,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Groups removable or selectable tags.',
       '<TagGroup><span data-ui-tag role="listitem">Astro</span><span data-ui-tag role="listitem">Accessible</span></TagGroup>'
+    ],
+    [
+      'Terminal',
+      'Data display',
+      'Shows commands and their output in a terminal window, with a decorative prompt and an optional copy action for the commands.',
+      '<Terminal title="Setup" copy lines={[{ text: "pnpm add @santi020k/lumen-astro" }, { kind: "output", text: "Done in 1.4s", tone: "success" }, { kind: "comment", text: "# start the docs" }, { text: "pnpm dev" }]} />'
     ],
     [
       'Textarea',

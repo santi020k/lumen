@@ -721,6 +721,14 @@
       ],
       "dependencies": []
     },
+    "InstallCommand": {
+      "parts": [
+        "install-command"
+      ],
+      "dependencies": [
+        "CopyButton"
+      ]
+    },
     "Item": {
       "parts": [
         "item"
@@ -1336,6 +1344,14 @@
         "tag-group"
       ],
       "dependencies": []
+    },
+    "Terminal": {
+      "parts": [
+        "terminal"
+      ],
+      "dependencies": [
+        "CopyButton"
+      ]
     },
     "Testimonial": {
       "parts": [
