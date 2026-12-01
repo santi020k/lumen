@@ -154,6 +154,8 @@ It should never compete with the content.
 - Keep stagger intervals short and ordered. Do not stagger long reading surfaces.
 - Use `AnimatedNumber` only when the change in value is meaningful.
 - Do not use marquees, endlessly moving text, or decorative motion on every card.
+- Keep scroll-linked motion (`Parallax`, `ViewProgress`) to a few editorial moments, such as a
+  framed cover or a section edge. Offsets stay small, and text never moves out of reading order.
 - Every animation must preserve readable server-rendered content and honor
   `prefers-reduced-motion`.
 

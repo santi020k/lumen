@@ -507,7 +507,7 @@ jobs:
           pnpm exec turbo run "${tasks[@]}" "${scope[@]}" --concurrency=50%
 
       - name: Validate portable AI plugin and migration artifacts
-        run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v4-migration
+        run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v5-migration
       - name: Assert the generated MCP snapshot is committed
         if: >-
           ${{

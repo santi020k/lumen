@@ -100,7 +100,7 @@ const eventItems: DocsSearchItem[] = runtimeEvents.map(event => {
 
 const recipeItems: DocsSearchItem[] = [
   { category: 'Packages', description: 'Browse published npm packages by purpose.', href: '/docs/packages', keywords: 'npm install packages adapters foundations integrations', title: 'Package directory', type: 'Recipe' },
-  ...packageGuides.map(pkg => ({ category: 'Packages', description: pkg.packageName, href: `/docs/packages#${pkg.slug}`, keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group), title: pkg.name, type: 'Recipe' as const })),
+  ...packageGuides.map(pkg => ({ category: 'Packages', description: `${pkg.packageName}: ${pkg.description}`, href: `/docs/packages#${pkg.slug}`, keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group), title: pkg.name, type: 'Recipe' as const })),
   ...worldMapTopics.slice(0, 2).map(topic => ({ category: 'WorldMap guides', description: topic.description, href: topic.href, keywords: normalizeKeywords(topic.label, topic.description, 'zoom drag fit visited countries'), title: topic.label, type: 'Recipe' as const })),
   ...chartTopics.map(topic => ({
     category: 'Data visualization',
@@ -440,6 +440,14 @@ const recipeItems: DocsSearchItem[] = [
     href: '/docs/migrations/v4-to-v5',
     keywords: normalizeKeywords('migration upgrade v4 v5 version 4 version 5 modular selective CSS CLI async runtime recipes rollback'),
     title: 'Migrating from Lumen 4 to Lumen 5',
+    type: 'Recipe'
+  },
+  {
+    category: 'Migrations',
+    description: 'Replace removed v6 compatibility aliases, renamed icons, and legacy migration commands found by lumen doctor.',
+    href: '/docs/migrations/v5-to-v6',
+    keywords: normalizeKeywords('migration upgrade v5 v6 version 5 version 6 removed aliases icons doctor popconfirm phone card glass rollback'),
+    title: 'Migrating from Lumen 5 to Lumen 6',
     type: 'Recipe'
   },
   {

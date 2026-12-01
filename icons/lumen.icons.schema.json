@@ -16,30 +16,22 @@
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "source", "selection", "aliases"],
+            "required": ["name", "source", "selection"],
             "properties": {
               "name": { "const": "interface" },
               "source": { "const": "lucide" },
-              "selection": { "const": "all" },
-              "aliases": {
-                "type": "object",
-                "additionalProperties": { "type": "string" }
-              }
+              "selection": { "const": "all" }
             }
           },
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "source", "prefix", "selection", "aliases"],
+            "required": ["name", "source", "prefix", "selection"],
             "properties": {
               "name": { "const": "brand" },
               "source": { "const": "font-awesome-free-brands" },
               "prefix": { "const": "brand" },
-              "selection": { "const": "all" },
-              "aliases": {
-                "type": "object",
-                "additionalProperties": { "type": "string" }
-              }
+              "selection": { "const": "all" }
             }
           }
         ]

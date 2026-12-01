@@ -12,8 +12,8 @@ assert.equal(pack?.source, 'lucide')
 
 assert.equal(pack?.selection, 'all')
 
-// Catalog aliases keep legacy Lucide names for the native adapters only. Web static exports use
-// the canonical Lucide names so renamed icons are not re-exported under their former names.
+// Web static exports use the canonical Lucide names only; renamed icons are not re-exported under
+// their former names.
 const names = Object.keys(icons).sort()
 
 assert.ok(!names.includes('Icon'), 'Static icon definitions must not shadow the React renderer.')

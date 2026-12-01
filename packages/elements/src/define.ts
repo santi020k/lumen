@@ -88,7 +88,7 @@ import {
   renderLumenIllustrationSvg,
   resolveLumenChartTone,
   resolveLumenDateLabels,
-  resolveLumenDateLocale,
+  resolveLumenLocale,
   resolveLumenPaginationTemplateHref,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
@@ -198,6 +198,12 @@ import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMe
 import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
 import { LumenReorderableListElement as GranularLumenReorderableListElement, lumenReorderableListElementConfig } from './components/reorderable-list.js'
 import { LumenRouteProgressElement as GranularLumenRouteProgressElement, lumenRouteProgressElementConfig } from './components/route-progress.js'
+import {
+  LumenParallaxElement as GranularLumenParallaxElement,
+  lumenParallaxElementConfig,
+  LumenViewProgressElement as GranularLumenViewProgressElement,
+  lumenViewProgressElementConfig
+} from './components/scroll-motion.js'
 import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
 import { LumenSelectionBarElement as GranularLumenSelectionBarElement, lumenSelectionBarElementConfig } from './components/selection-bar.js'
 import {
@@ -808,6 +814,8 @@ const elementConfigs = {
   Testimonial: lumenTestimonialElementConfig,
   TestimonialGroup: lumenTestimonialGroupElementConfig,
   TextRoll: lumenTextRollElementConfig,
+  Parallax: lumenParallaxElementConfig,
+  ViewProgress: lumenViewProgressElementConfig,
   ImageComparison: lumenImageComparisonElementConfig,
   MediaViewport: lumenMediaViewportElementConfig,
   MediaThumbnail: lumenMediaThumbnailElementConfig,
@@ -2049,6 +2057,11 @@ const initLumenForms = (scope: ParentNode): void => {
   }
 }
 
+const passwordToggleIconHtml = (
+  state: 'hide' | 'show',
+  icon: 'eye' | 'eye-off'
+): string => `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconSvg(icon)}</span>`
+
 export const enhanceLumenPasswordFields = (
   scope: ParentNode = document
 ): void => {
@@ -2108,17 +2121,23 @@ export const enhanceLumenPasswordFields = (
 
       toggle.type = 'button'
 
-      toggle.innerHTML = '<span aria-hidden="true">Show</span>'
+      const icons = passwordToggleIconHtml('show', 'eye') + passwordToggleIconHtml('hide', 'eye-off')
+
+      toggle.innerHTML = `<span class="ui-button__content">${icons}</span>`
 
       root.append(toggle)
     }
 
+    // The element hosts the input and toggle directly, so it is also the control
+    // that positions the toggle and swaps its icons, like the Astro and React markup.
+    if (root.localName === 'lumen-password-field') root.classList.add('ui-password-field__control')
+
     root.dataset.uiPasswordBound = 'true'
 
-    const showLabel = root.dataset.showLabel ?? 'Show password'
-    const hideLabel = root.dataset.hideLabel ?? 'Hide password'
-    const visibleLabel = toggle.querySelector<HTMLElement>('span')
+    const showLabel = root.dataset.showLabel ?? toggle.dataset.showLabel ?? 'Show password'
+    const hideLabel = root.dataset.hideLabel ?? toggle.dataset.hideLabel ?? 'Hide password'
 
+    // CSS swaps the eye and eye-off icons from aria-pressed, so only state is written here.
     const setVisible = (visible: boolean): void => {
       input.type = visible ? 'text' : 'password'
 
@@ -2127,8 +2146,6 @@ export const enhanceLumenPasswordFields = (
       toggle.setAttribute('aria-label', visible ? hideLabel : showLabel)
 
       toggle.setAttribute('aria-pressed', String(visible))
-
-      if (visibleLabel) visibleLabel.textContent = visible ? 'Hide' : 'Show'
     }
 
     toggle.addEventListener('click', () => {
@@ -3772,7 +3789,7 @@ const compareCalendarDates = (date: Date, other: Date | null): number => (
   other ? Math.sign(date.getTime() - other.getTime()) : 0
 )
 
-const getCalendarLocale = (root: HTMLElement): string => resolveLumenDateLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
+const getCalendarLocale = (root: HTMLElement): string => resolveLumenLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
 const getCalendarMin = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('min') ?? root.dataset.uiCalendarMin ?? '0001-01-01')
 const getCalendarMax = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('max') ?? root.dataset.uiCalendarMax ?? '9999-12-31')
 const isCalendarDisabled = (root: HTMLElement): boolean => root.hasAttribute('disabled') || root.dataset.disabled === 'true' || !isLumenDateBoundsValid(root.getAttribute('min') ?? root.dataset.uiCalendarMin, root.getAttribute('max') ?? root.dataset.uiCalendarMax)
@@ -12574,6 +12591,280 @@ class LumenAttachmentPreviewBehaviorElement extends LumenElement {
   }
 }
 
+const speedDialRootSelector = 'lumen-speed-dial, [data-ui-speed-dial]'
+const speedDialItemSelector = '[role="menuitem"], button, a[href]'
+const speedDialNavigationKeys = ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'End', 'Home']
+
+const isSpeedDialDisabled = (element: HTMLElement): boolean => (
+  element.matches(':disabled, [aria-disabled="true"]')
+)
+
+const isSpeedDialHiddenOrInert = (element: HTMLElement): boolean => (
+  element.closest('[hidden], [inert]') !== null
+)
+
+const isSpeedDialForeignOwned = (element: Element): boolean => (
+  isOwnedByAnotherAdapter(element) || element.closest('[data-ui-owner]') !== null
+)
+
+const getSpeedDialItems = (root: HTMLElement, actions: HTMLElement): HTMLElement[] => [
+  ...actions.querySelectorAll<HTMLElement>(speedDialItemSelector)
+].filter(item => (
+  item.closest(speedDialRootSelector) === root &&
+  !isSpeedDialForeignOwned(item) &&
+  !item.matches(':disabled') &&
+  !isSpeedDialHiddenOrInert(item)
+))
+
+const getSpeedDialFocusPosition = (key: string): 'first' | 'last' | undefined => {
+  if (key === 'ArrowDown' || key === 'ArrowRight') return 'first'
+
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return 'last'
+
+  return undefined
+}
+
+const getSpeedDialTargetIndex = (key: string, currentIndex: number, count: number): number => {
+  if (currentIndex < 0 && ['ArrowUp', 'ArrowLeft'].includes(key)) return count - 1
+
+  return getLoopedIndex(key, currentIndex, count, ['ArrowDown', 'ArrowRight'])
+}
+
+const isOwnedSpeedDialKeydown = (root: HTMLElement, event: KeyboardEvent): boolean => {
+  if (shouldIgnoreKeydown(event)) return false
+
+  const target = event.target instanceof Element ? event.target : null
+
+  if (target && isSpeedDialForeignOwned(target)) return false
+
+  const ownerRoot = target?.closest<HTMLElement>(speedDialRootSelector) ?? null
+
+  return ownerRoot === null || ownerRoot === root
+}
+
+const resolveSpeedDialParts = (
+  root: HTMLElement
+): { actions: HTMLElement, trigger: HTMLElement } | null => {
+  if (isSpeedDialForeignOwned(root)) return null
+
+  const trigger = root.querySelector<HTMLElement>('[data-ui-speed-dial-trigger]')
+  const actions = root.querySelector<HTMLElement>('[data-ui-speed-dial-actions]')
+
+  if (!trigger || !actions) return null
+
+  if (isSpeedDialForeignOwned(trigger) || isSpeedDialForeignOwned(actions)) return null
+
+  if (
+    trigger.closest(speedDialRootSelector) !== root ||
+    actions.closest(speedDialRootSelector) !== root
+  ) return null
+
+  return { actions, trigger }
+}
+
+class LumenSpeedDialBehaviorElement extends LumenElement {
+  private abortController: AbortController | undefined
+
+  override connectedCallback() {
+    super.connectedCallback()
+
+    if (!hasDocument()) return
+
+    this.abortController?.abort()
+
+    this.abortController = new AbortController()
+
+    this.#setupSpeedDial(this.abortController.signal)
+  }
+
+  override disconnectedCallback() {
+    this.abortController?.abort()
+
+    this.abortController = undefined
+  }
+
+  #setupSpeedDial(signal: AbortSignal): void {
+    const parts = resolveSpeedDialParts(this)
+
+    if (!parts) return
+
+    const { actions, trigger } = parts
+    const initiallyOpen = this.dataset.state === 'open'
+
+    this.dataset.state = initiallyOpen ? 'open' : 'closed'
+
+    trigger.setAttribute('aria-expanded', String(initiallyOpen))
+
+    this.#bindTrigger(trigger, actions, signal)
+
+    this.#bindActions(actions, trigger, signal)
+
+    this.#bindDocumentDismissal(trigger, signal)
+  }
+
+  #openSpeedDial(
+    trigger: HTMLElement,
+    actions: HTMLElement,
+    focusPosition?: 'first' | 'last'
+  ): void {
+    const items = getSpeedDialItems(this, actions)
+
+    this.dataset.state = 'open'
+
+    trigger.setAttribute('aria-expanded', 'true')
+
+    if (focusPosition === 'first') items[0]?.focus()
+
+    if (focusPosition === 'last') items.at(-1)?.focus()
+  }
+
+  #closeSpeedDial(trigger: HTMLElement, restoreFocus = false): void {
+    this.dataset.state = 'closed'
+
+    trigger.setAttribute('aria-expanded', 'false')
+
+    if (restoreFocus) trigger.focus()
+  }
+
+  #bindTrigger(trigger: HTMLElement, actions: HTMLElement, signal: AbortSignal): void {
+    trigger.addEventListener(
+      'click', event => {
+        this.#handleTriggerClick(trigger, actions, event)
+      }, { signal }
+    )
+
+    trigger.addEventListener(
+      'keydown', event => {
+        this.#handleTriggerKeydown(trigger, actions, event)
+      }, { signal }
+    )
+  }
+
+  #handleTriggerClick(trigger: HTMLElement, actions: HTMLElement, event: Event): void {
+    if (event.defaultPrevented || isSpeedDialDisabled(trigger) || isSpeedDialHiddenOrInert(trigger)) return
+
+    if (this.dataset.state === 'open') {
+      this.#closeSpeedDial(trigger)
+
+      return
+    }
+
+    this.#openSpeedDial(trigger, actions)
+  }
+
+  #handleTriggerKeydown(trigger: HTMLElement, actions: HTMLElement, event: KeyboardEvent): void {
+    if (
+      shouldIgnoreKeydown(event) ||
+      isSpeedDialDisabled(trigger) ||
+      isSpeedDialHiddenOrInert(trigger)
+    ) return
+
+    if (event.key === 'Escape' && this.dataset.state === 'open') {
+      event.preventDefault()
+
+      this.#closeSpeedDial(trigger)
+
+      return
+    }
+
+    const focusPosition = getSpeedDialFocusPosition(event.key)
+
+    if (!focusPosition) return
+
+    event.preventDefault()
+
+    this.#openSpeedDial(trigger, actions, focusPosition)
+  }
+
+  #bindActions(actions: HTMLElement, trigger: HTMLElement, signal: AbortSignal): void {
+    actions.addEventListener(
+      'click', event => {
+        this.#handleActionsClick(trigger, event)
+      }, { signal }
+    )
+
+    actions.addEventListener(
+      'keydown', event => {
+        this.#handleActionsKeydown(actions, trigger, event)
+      }, { signal }
+    )
+  }
+
+  #handleActionsClick(trigger: HTMLElement, event: Event): void {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return
+
+    const item = event.target.closest<HTMLElement>(speedDialItemSelector)
+
+    if (!item || isSpeedDialForeignOwned(item)) return
+
+    if (item.closest(speedDialRootSelector) !== this || isSpeedDialHiddenOrInert(item)) return
+
+    if (isSpeedDialDisabled(item)) {
+      event.preventDefault()
+
+      return
+    }
+
+    this.#closeSpeedDial(trigger)
+  }
+
+  #handleActionsKeydown(actions: HTMLElement, trigger: HTMLElement, event: KeyboardEvent): void {
+    if (!isOwnedSpeedDialKeydown(this, event)) return
+
+    if (event.key === 'Escape') {
+      event.preventDefault()
+
+      this.#closeSpeedDial(trigger, true)
+
+      return
+    }
+
+    if (!speedDialNavigationKeys.includes(event.key)) return
+
+    const items = getSpeedDialItems(this, actions)
+
+    if (!items.length) return
+
+    const active = getScopeActiveElement(this)
+    const currentIndex = items.findIndex(item => item === active)
+    const targetIndex = getSpeedDialTargetIndex(event.key, currentIndex, items.length)
+
+    event.preventDefault()
+
+    items[targetIndex]?.focus()
+  }
+
+  #bindDocumentDismissal(trigger: HTMLElement, signal: AbortSignal): void {
+    const handledPointerDowns = new WeakSet<Event>()
+
+    this.addEventListener(
+      'pointerdown', event => {
+        handledPointerDowns.add(event)
+      }, { capture: true, signal }
+    )
+
+    document.addEventListener(
+      'pointerdown', event => {
+        if (this.dataset.state !== 'open') return
+
+        if (handledPointerDowns.has(event) || event.composedPath().includes(this)) return
+
+        this.#closeSpeedDial(trigger)
+      }, { signal }
+    )
+
+    document.addEventListener(
+      'keydown', event => {
+        if (this.dataset.state !== 'open' || shouldIgnoreKeydown(event) || event.key !== 'Escape') return
+
+        event.preventDefault()
+
+        this.#closeSpeedDial(trigger, this.contains(getScopeActiveElement(this)))
+      }, { signal }
+    )
+  }
+}
+
 const withObservedAttributes = (
   config: LumenElementConfig
 ): LumenElementConfig => ({ ...config, observedAttributes: observedAttributeNames })
@@ -12619,6 +12910,7 @@ const behaviorElementClasses: Partial<
   CopyButton: LumenCopyButtonBehaviorElement,
   DataTable: LumenDataTableBehaviorElement,
   Dialog: LumenDialogBehaviorElement,
+  Drawer: LumenDialogBehaviorElement,
   DropdownMenu: LumenDisclosureBehaviorElement,
   FileUpload: LumenFileUploadBehaviorElement,
   Graphic: LumenGraphicBehaviorElement,
@@ -12655,8 +12947,10 @@ const behaviorElementClasses: Partial<
   ScatterChart: LumenScatterChartBehaviorElement,
   SearchField: LumenScalarFormControlElement,
   Select: LumenSelectBehaviorElement,
+  Sheet: LumenDialogBehaviorElement,
   Slider: LumenScalarFormControlElement,
   Sparkline: LumenSparklineBehaviorElement,
+  SpeedDial: LumenSpeedDialBehaviorElement,
   Switch: LumenScalarFormControlElement,
   Tabs: LumenTabsBehaviorElement,
   Textarea: LumenTextareaFormControlElement,
@@ -12735,6 +13029,8 @@ const granularElementClasses: Partial<
   Testimonial: GranularLumenTestimonialElement,
   TestimonialGroup: GranularLumenTestimonialGroupElement,
   TextRoll: GranularLumenTextRollElement,
+  Parallax: GranularLumenParallaxElement,
+  ViewProgress: GranularLumenViewProgressElement,
   ImageComparison: GranularLumenImageComparisonElement,
   MediaViewport: GranularLumenMediaViewportElement,
   MediaThumbnail: GranularLumenMediaThumbnailElement,
@@ -13145,6 +13441,8 @@ export const LumenShareLinksElement = GranularLumenShareLinksElement
 export const LumenTestimonialElement = GranularLumenTestimonialElement
 export const LumenTestimonialGroupElement = GranularLumenTestimonialGroupElement
 export const LumenTextRollElement = GranularLumenTextRollElement
+export const LumenParallaxElement = GranularLumenParallaxElement
+export const LumenViewProgressElement = GranularLumenViewProgressElement
 export const LumenMotionGroupElement = GranularLumenMotionGroupElement
 export const LumenVisualEffectElement = GranularLumenVisualEffectElement
 export const LumenApprovalCardElement = GranularLumenApprovalCardElement

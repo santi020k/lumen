@@ -438,6 +438,7 @@ const figmaNodeIdByComponent = {
   PageHeader: undefined,
   PageNav: undefined,
   Pagination: '67:75',
+  Parallax: undefined,
   Particles: '284:74',
   PasswordField: '513:55',
   PhoneInput: '289:22',
@@ -525,6 +526,7 @@ const figmaNodeIdByComponent = {
   TreeGrid: '51:143',
   TreeSelect: '305:40',
   Typography: '53:10',
+  ViewProgress: undefined,
   VirtualList: '44:24',
   VisualEffect: '610:2971',
   VisuallyHidden: '513:374',
@@ -2917,7 +2919,7 @@ const apiReferenceByComponent = {
       'label', 'string', '"Actions"', 'Names both the trigger and its action menu for assistive technology.'
     ),
     apiRow(
-      'UIPrimitives', 'Astro runtime', 'required', 'Adds click-away dismissal and complete trigger and menu keyboard behavior. React provides equivalent behavior.'
+      'UIPrimitives', 'Astro runtime', 'required for Astro', 'Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.'
     )
   ],
   Switch: [
@@ -3142,7 +3144,7 @@ const apiReferenceByComponent = {
       'text', 'string', 'required', 'Sets the text that is split during render and announced once to assistive technology.'
     ),
     apiRow(
-      'by', '"word" | "char"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact.'
+      'by', '"word" | "char" | "line"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact. Line renders words and, once the runtime runs, staggers each rendered line as one step and regroups after resizes; before that, and without JavaScript, the words rise one by one. Pair line with trigger visible or none, because a load animation may start before the lines are grouped.'
     ),
     apiRow(
       'as', '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"', '"span"', 'Sets the root element. Keep the span default inside an existing heading.'
@@ -3152,6 +3154,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'
+    ),
+    apiRow(
+      'maxDelay', 'number', '-', 'Caps the delay of the last item in milliseconds, so long headings shorten the stagger to fit instead of dragging on. It counts this run\'s offset, and lines in line mode, and applies to this run only: give every run in a multi-run heading the same stagger, or the shorter run can fall behind. Elements use max-delay.'
     ),
     apiRow(
       'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'
@@ -3297,10 +3302,19 @@ const apiReferenceByComponent = {
   ],
   Tour: [
     apiRow(
-      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored guidance steps.'
+      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.'
     ),
     apiRow(
-      'nextLabel, closeLabel', 'string', '"Next", "Close"', 'Sets the tour navigation action labels.'
+      'nextLabel, closeLabel', 'string', '"Next", "Done"', 'Sets the tour navigation action labels.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React boolean state and change callback', 'closed', 'Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.'
+    ),
+    apiRow(
+      'step, defaultStep, onStepChange', 'React numeric state and change callback', '0', 'Controls or initializes the zero-based active step. onStepChange receives the requested step index.'
+    ),
+    apiRow(
+      'label, prevLabel', 'string (React)', '"Guided tour", unset', 'label names the dialog. Supply prevLabel to show a Back button after the first step.'
     )
   ],
   Anchor: [
@@ -3380,7 +3394,13 @@ const apiReferenceByComponent = {
     ),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow(
-      'placeholder', 'string', '"Select"', 'Sets the trigger text before a path is selected.'
+      'placeholder', 'string', '"Select…"', 'Sets the trigger text before a path is selected.'
+    ),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React string state and change callback', 'unselected', 'Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.'
+    ),
+    apiRow(
+      'disabled, options[].disabled', 'boolean (React)', 'false', 'Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.'
     )
   ],
   TreeSelect: [
@@ -3666,6 +3686,23 @@ const apiReferenceByComponent = {
     apiRow('stagger', 'number (ms)', '18', 'Delay between glyphs in chars mode, clamped to 0–60.'),
     apiRow('trigger', 'nearest a, button, or [data-ui-text-roll-trigger]', '-', 'Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.')
   ],
+  Parallax: [
+    apiRow('as', '"div" | "figure" | "section"', '"div"', 'Sets the semantic root. The React root is a div and the Elements root is the element itself.', ['astro']),
+    apiRow('from', 'number (% of each child\'s height)', '-6', 'Starting vertical offset of every direct child as the root enters the viewport, clamped to -50–50. Non-finite values use the default.'),
+    apiRow('to', 'number (% of each child\'s height)', '6', 'Ending vertical offset as the root leaves the viewport, clamped to -50–50. A column that drifts up past copy uses from={0} to={-20}. Keep unclipped drift modest: a moving child paints above its neighbors and can cover their links.'),
+    apiRow('zoom', 'number', '1', 'Constant scale of every direct child, clamped to 1–1.5, so a clipped image keeps covering its frame while it moves. Cover the travel with at least 1 + 2 × the largest offset (for example zoom={1.08} for ±3), so clipped offsets beyond ±25 cannot stay covered. Without clip, zoom can widen the page; pair it with clip.'),
+    apiRow('clip', 'boolean', 'false', 'Clips the moving children to the root\'s box for framed images. Elements use the boolean clip attribute.'),
+    apiRow('children', 'block or replaced direct children', 'required', 'Every direct child moves with the individual translate and scale properties, so the observed root never moves. Inline boxes and display: contents wrappers do not move, so use block content or media such as img and svg, and give a picture display: block. A figcaption or a nested Parallax root stays put. Lumen owns translate, scale and animation on direct children; wrap a child that already sets them or runs its own animation, such as a ScrollReveal. Parallax follows its nearest scroll container, so an overflow: hidden ancestor stops it.'),
+    apiRow('scroll-driven animation / reduced motion', 'view-timeline on the root, range cover', '-', 'Pure CSS with no runtime. Children stay in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor. Content order, reading order and focus never change.'),
+    apiRow('CSS variables', '--ui-parallax-from / --ui-parallax-to / --ui-parallax-zoom', 'set from props', 'Written on the root from the clamped props. Prefer the props; .ui-parallax and .ui-parallax--clip are the documented class hooks.')
+  ],
+  ViewProgress: [
+    apiRow('as', '"div" | "section" | "article"', '"div"', 'Sets the semantic root. The React root is a div and the Elements root is the element itself.', ['astro']),
+    apiRow('range', '"cover" | "contain" | "entry" | "exit"', '"cover"', 'Selects the part of the root\'s pass through the viewport that maps to 0–1. Unknown values use cover. Adds the matching .ui-view-progress--{range} class.'),
+    apiRow('CSS variables', '--ui-view-progress: registered <number>, 0–1, not inherited', '1', 'Runs from 0 to 1 on the root itself while it crosses the viewport, with no JavaScript. Style the root through class with calc(), for example calc((1 - var(--ui-view-progress)) * 4rem). Because it is not inherited, only the root restyles; a descendant opts in with --ui-view-progress: inherit.'),
+    apiRow('static state / reduced motion', 'system preference or data-ui-motion="reduce"', '1', 'Rests at 1 where scroll-driven animations are unsupported and under reduced motion. Design the 1 state as the intended static appearance and keep text readable at every value.'),
+    apiRow('CSS hooks', '.ui-view-progress / .ui-view-progress--cover | --contain | --entry | --exit', '-', 'Class hooks on the root. Target the root through your own class rather than these hooks when styling a scrubbed frame.')
+  ],
   SourceCitation: [
     apiRow('href, label', 'string', 'required', 'Provides a meaningful source link. Unsafe destinations render a text label without a link.'),
     apiRow('destination policy', 'HTTP(S) URL or local absolute path', '-', 'Rejects executable schemes, credentials, protocol-relative paths, control characters, and backslashes.'),
@@ -3925,6 +3962,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Progress for task completion supplied by application state. ScrollProgress derives its value from the document scroll position.'
   },
+  Parallax: {
+    when: 'Use for decorative depth on editorial sections, such as a framed photo that drifts inside its frame or a column that moves past copy while the section scrolls. For a framed photo, combine clip with a zoom that covers the travel, for example from={-3} to={3} zoom={1.08}.',
+    distinction: 'Use ScrollReveal or RevealGroup for a one-time entrance and ViewProgress to scrub your own styles on one element. Parallax owns translate, scale and animation on its direct children, so wrap a child that already uses them, and keep text readable at every offset.'
+  },
+  ViewProgress: {
+    when: 'Use when a single element should restyle itself as it crosses the viewport, such as flattening a sheet\'s top arc or fading a decorative band, without JavaScript.',
+    distinction: 'Use ScrollProgress for a visible reading-position indicator and Parallax to move content. ViewProgress renders nothing visible itself: style its root through class with calc() on --ui-view-progress, and make the value 1 the intended static appearance.'
+  },
   PageHeader: {
     when: 'Use at the top of an app or docs view for the title, a short description, and page-level actions.',
     distinction: 'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
@@ -4182,6 +4227,20 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ScrollReveal: [{
     framework: 'React',
     text: 'The React root is a div. Compose a semantic section inside it when needed rather than copying the Astro as prop.'
+  }],
+  Parallax: [{
+    framework: 'React',
+    text: 'The React root is a div; the Astro as prop is not part of the React API. Pass from, to, and zoom as numbers. A style prop is merged with the generated --ui-parallax-* properties.'
+  }, {
+    framework: 'Elements',
+    text: 'lumen-parallax is the root, so its direct children move. Set from, to, and zoom as numeric attributes and clip as a boolean attribute. For a framed photo, compose a native img inside lumen-image.'
+  }],
+  ViewProgress: [{
+    framework: 'React',
+    text: 'The React root is a div; the Astro as prop is not part of the React API. Style it through className and read --ui-view-progress with calc().'
+  }, {
+    framework: 'Elements',
+    text: 'lumen-view-progress is the root that carries --ui-view-progress. Set range as an attribute; an unknown range keeps the cover pass.'
   }],
   SplitText: [{
     framework: 'Elements',
@@ -5425,7 +5484,7 @@ export const componentDocs: ComponentDoc[] = (
       'SpeedDial',
       'Navigation',
       'Expands a floating primary action into a compact set of related actions.',
-      '<SpeedDial actions={[{ icon: "file-plus-2", label: "New document" }, { icon: "folder-plus", label: "New folder" }]} label="Create new" />'
+      '<SpeedDial actions={[{ icon: "file-plus-corner", label: "New document" }, { icon: "folder-plus", label: "New folder" }]} label="Create new" />'
     ],
     [
       'Grid',
@@ -5534,6 +5593,8 @@ export const componentDocs: ComponentDoc[] = (
     ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" authorRole="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
     ['TestimonialGroup', 'Data display', 'Spotlight or grid layout for several testimonials.', '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'],
     ['TextRoll', 'Actions', 'Rolls a short link or button label upward on hover or keyboard focus.', '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'],
+    ['Parallax', 'Layout', 'Moves its direct children with CSS scroll-driven animation while the root crosses the viewport, and stays static under reduced motion.', '<Parallax clip from={-3} to={3} zoom={1.08}><Image alt="Team planning around a whiteboard" src={cover} /></Parallax>'],
+    ['ViewProgress', 'Layout', 'Scrubs a --ui-view-progress number from 0 to 1 on its own root for scroll-linked styles without JavaScript.', '<ViewProgress class="arc-sheet" range="entry"><h2>Release notes</h2></ViewProgress>'],
     ['StreamMessage', 'Data display', 'Separates streamed content from accessible state announcements.', '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'],
     ['ToolActivity', 'Feedback', 'Discloses observable tool activity and application-owned results.', '<ToolActivity label="Read project documentation" status="success" statusLabel="Documentation retrieved"><p>Two relevant guides are available.</p></ToolActivity>'],
     [

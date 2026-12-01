@@ -1,4 +1,5 @@
-// Runs every offline generator in --check mode and reports all drift at once.
+// Runs every offline generator in --check mode and reports all drift at once. Generators that read
+// built package output (Dioxus fixtures, shadcn registry) run through their own check:* scripts.
 // Use it before pushing after touching tokens, icons, registry data, or native catalogs.
 // `pnpm run validate` remains the complete release gate.
 import { spawn } from 'node:child_process'
@@ -18,6 +19,7 @@ export const generatedChecks = [
   ['world map data', 'scripts/generate-world-map-data.mjs'],
   ['critical web CSS', 'scripts/generate-critical-web-css.mjs'],
   ['component CSS', 'scripts/generate-component-css.mjs'],
+  ['Dioxus CSS', 'scripts/generate-dioxus-css.mjs'],
   ['native playground catalogs', 'scripts/generate-native-playground-catalogs.mjs'],
   ['native CLI registry', 'scripts/sync-native-cli-registry.mjs'],
   ['registry', 'scripts/sync-registry.mjs'],
@@ -25,7 +27,6 @@ export const generatedChecks = [
   ['Compose version', 'scripts/sync-compose-version.mjs'],
   ['Swift version', 'scripts/sync-swift-version.mjs'],
   ['plugin package', 'scripts/generate-plugin-package.mjs'],
-  ['v4 migration', 'scripts/generate-v4-migration.mjs'],
   ['v5 migration', 'scripts/generate-v5-migration.mjs']
 ]
 

@@ -41,7 +41,7 @@ export const resolveLumenStatusBarIconName = (
 
   if (tone === 'success') return 'circle-check'
 
-  if (tone === 'warning') return 'triangle-alert'
+  if (tone === 'warning') return 'triangle-exclamation-point'
 
   return 'circle'
 }

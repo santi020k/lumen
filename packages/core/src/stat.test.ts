@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { hslTokenToHexColor } from './figma.js'
 import { getLumenStatToneClassName, lumenStatTones } from './stat.js'
-import { lumenColors, lumenDarkColors } from './tokens.js'
+import { lumenCssColorTokens } from './tokens.js'
 
 test('stat tones map to modifier classes and keep default and unknown values unchanged', () => {
   expect(lumenStatTones).toEqual(['default', 'success', 'warning', 'danger', 'brand'])
@@ -49,7 +49,7 @@ const contrast = (foreground: Rgb, background: Rgb): number => {
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05)
 }
 
-test.each([['light', lumenColors], ['dark', lumenDarkColors]] as const)(
+test.each([['light', lumenCssColorTokens.light], ['dark', lumenCssColorTokens.dark]] as const)(
   'stat status tones meet WCAG AA text contrast on stat surfaces in %s mode',
   (_scheme, colors) => {
     const ink = toRgb(colors.ink)

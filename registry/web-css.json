@@ -963,6 +963,12 @@
       ],
       "dependencies": []
     },
+    "Parallax": {
+      "parts": [
+        "parallax"
+      ],
+      "dependencies": []
+    },
     "Particles": {
       "parts": [
         "particles"
@@ -1627,6 +1633,12 @@
     "Typography": {
       "parts": [
         "typography"
+      ],
+      "dependencies": []
+    },
+    "ViewProgress": {
+      "parts": [
+        "view-progress"
       ],
       "dependencies": []
     },

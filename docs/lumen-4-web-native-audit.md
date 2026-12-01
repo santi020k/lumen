@@ -265,6 +265,8 @@ or store update is implied by this audit.
 | `Testimonial` | Composition | `surface` plus `avatar` and consumer-owned quote and attribution. |
 | `TestimonialGroup` | Composition | `surface` grid of testimonials; consumer-owned layout and ordering. |
 | `TextRoll` | Platform / host | Web CSS glyph roll for hover and focus motion; native text animation remains adapter-owned. |
+| `Parallax` | Platform / host | Web CSS scroll-driven drift on a view timeline; native scroll effects remain adapter-owned. |
+| `ViewProgress` | Platform / host | Web CSS scroll-driven progress property; native scroll observation remains adapter-owned. |
 | `StreamMessage` | Composition | `surface` plus consumer-owned streamed content and accessible status. |
 | `ToolActivity` | Composition | `surface` plus consumer-owned disclosure and tool status. |
 | `WorldMap` | Gap | Web-only SVG visualization; native map renderers are not implemented. Consumers own travel data and routing. |

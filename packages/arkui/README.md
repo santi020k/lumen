@@ -30,7 +30,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and thirteen primitives that follow the same
+foundations generated from Lumen's canonical design tokens and sixteen primitives that follow the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Action hierarchy and semantic tone
@@ -157,13 +157,16 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 | `LumenSurface` | Canvas, surface, muted, and strong backgrounds with token padding and radius |
 | `LumenButton` | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
 | `LumenTextField` | Labeled single-line entry with error and disabled states |
+| `LumenTextarea` | Labeled multiline entry with line-clamped minimum height, supporting copy, and error state |
 | `LumenCard` | Neutral or semantic bordered container; `onPress` renders a native button |
+| `LumenAlert` | Non-live bordered feedback container in default, destructive, success, and warning variants |
 | `LumenBadge` | Noninteractive status text; neutral, accent, danger, success, and warning tones |
 | `LumenDivider` | One-vp horizontal semantic separator; decorative for screen readers |
 | `LumenSkeleton` | Static text, rectangle, and circle placeholders; decorative unless labeled |
 | `LumenSpinner` | Native indeterminate activity; brand tint by default, named unless decorative |
 | `LumenProgress` | Native determinate progress bar with a named range and a configurable maximum |
 | `LumenCheckbox` | Native Boolean selection with label, supporting description, and disabled state |
+| `LumenRadioGroup` | Named native single selection from labeled options with descriptions and disabled states |
 | `LumenToggle` | Native on/off switch with label, supporting description, and disabled state |
 
 Some property names differ from the other adapters because a custom component can't redeclare
@@ -230,7 +233,10 @@ in the callbacks to keep the native state synchronized. Both controls default to
 and provides the native control's accessible name and description without duplicate announcements.
 Supply a meaningful `label` (default empty) and an optional `description` (default empty).
 Native controls preserve their checked state and keyboard behavior; disabled or unchanged native
-notifications do not call the consumer callback. These controls still need DevEco compilation and
+notifications do not call the consumer callback. When `groupName` is omitted, `LumenRadioGroup`
+isolates each instance in its own generated native `Radio` group by default so sibling groups
+(including groups with identical or blank labels) never deselect each other; pass an explicit
+`groupName` when shared grouping is intentional. These controls still need DevEco compilation and
 native interaction verification, including screen readers and touch-target behavior.
 
 ## Maintainer checks

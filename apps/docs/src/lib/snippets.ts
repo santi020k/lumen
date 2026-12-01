@@ -1438,6 +1438,22 @@ if (chart instanceof LumenBulletChartElement) {
   <p>Illustrative color treatment with matching framing.</p>
 </lumen-image-comparison>
 `,
+  Parallax: `${elementsHeader}
+
+<lumen-grid style="align-items: start;">
+  <lumen-parallax clip from="-8" to="8" zoom="1.2" style="border-radius: var(--ui-radius-lg);">
+    <lumen-image radius="none">
+      <img alt="A mountain lake illustration in warm evening light" src="/comparison-after.svg" width="960" height="600" />
+    </lumen-image>
+  </lumen-parallax>
+  <lumen-parallax from="10" to="-10">
+    <lumen-card>
+      <strong>Depth without JavaScript</strong>
+      <p>The framed image drifts inside its clipped frame and this card moves past it while the section scrolls. Reduced motion keeps both still.</p>
+    </lumen-card>
+  </lumen-parallax>
+</lumen-grid>
+`,
   Code: `${elementsHeader}
 
 <lumen-code data-code-theme="auto" variant="block">

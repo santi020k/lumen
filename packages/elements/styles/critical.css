@@ -14,7 +14,7 @@
   --line: 240 8% 82%;
   --ink: 240 16% 12%;
   --ink-soft: 240 8% 32%;
-  --ink-muted: 240 6% 42%;
+  --ink-muted: 240 6% 41%;
   --brand: 250 72% 52%;
   --brand-solid: 240 16% 12%;
   --brand-soft: 250 80% 96%;
@@ -1084,9 +1084,36 @@
 .ui-toast {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.ui-toast:has(> :is(.ui-toast__action, .ui-toast__dismiss)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ui-toast:has(> .ui-toast__action):has(> .ui-toast__dismiss) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.ui-toast > * {
+  margin-block: 0;
+}
+
+.ui-toast > :not(.ui-toast__action, .ui-toast__dismiss) {
+  grid-column: 1;
+}
+
+.ui-toast > .ui-toast__action {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.ui-toast > .ui-toast__dismiss {
+  grid-row: 1;
+  grid-column: -2;
 }
 
 .ui-alert {
@@ -1098,8 +1125,7 @@
   color: hsl(var(--ink));
 }
 
-.ui-alert > * + *,
-.ui-toast > * + * {
+.ui-alert > * + * {
   margin-block-start: 0.25rem;
 }
 
@@ -1143,23 +1169,31 @@
 
 .ui-alert--destructive,
 .ui-toast--destructive {
-  border-color: hsl(var(--danger) / 0.36);
-  background: hsl(var(--danger) / 0.08);
+  border-color: color-mix(in srgb, hsl(var(--danger)) 24%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--danger)) 6%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 
 .ui-alert--success,
 .ui-toast--success {
-  border-color: hsl(var(--success) / 0.36);
-  background: hsl(var(--success) / 0.08);
+  border-color: color-mix(in srgb, hsl(var(--success)) 24%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--success)) 6%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 
 .ui-alert--warning,
 .ui-toast--warning {
-  border-color: hsl(var(--warning) / 0.42);
-  background: hsl(var(--warning) / 0.1);
+  border-color: color-mix(in srgb, hsl(var(--warning)) 30%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--warning)) 8%, hsl(var(--surface)));
   color: hsl(var(--ink));
+}
+
+.ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+  box-shadow: none;
+}
+
+.ui-alert > :is(strong, b, h2, h3, h4, h5, h6, .ui-alert__title) {
+  font-weight: 600;
 }
 
 .ui-alert:has(> :is(.ui-icon, svg):first-child) {
@@ -1551,6 +1585,7 @@ lumen-date-picker.ui-date-picker-field {
 }
 
 .ui-checkbox {
+  position: relative;
   display: inline-grid;
   place-content: center;
   width: 1rem;
@@ -1571,6 +1606,9 @@ lumen-date-picker.ui-date-picker-field {
 }
 
 .ui-checkbox:checked::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   box-sizing: content-box;
   width: 0.45rem;
   height: 0.25rem;
@@ -2526,6 +2564,7 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
 
 .ui-tvp > .ui-toast {
   pointer-events: auto;
+  box-shadow: var(--ui-shadow-lg);
 }
 
 .ui-toast {
@@ -2942,6 +2981,9 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
   }
 
 .ui-checkbox:indeterminate::before {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     box-sizing: content-box;
     width: 0.5rem;
     height: 0;
@@ -3150,18 +3192,29 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
 
 .ui-password-field__control > .ui-input {
     grid-area: 1 / 1;
-    padding-inline-end: 3.25rem;
+    padding-inline-end: 2.75rem;
   }
 
 .ui-password-field__control > .ui-button {
     z-index: 1;
     grid-area: 1 / 1;
     justify-self: end;
-    margin-inline-end: 0.25rem;
+    inline-size: max(2rem, var(--ui-density-target-min, 0rem));
+    min-inline-size: 0;
+    block-size: max(2rem, var(--ui-density-target-min, 0rem));
+    min-block-size: 0;
+    margin-inline-end: 0.375rem;
+    padding: 0;
+    color: hsl(var(--ink-muted));
   }
 
-.ui-password-field__control > .ui-button span {
-    font-size: 0.6875rem;
+.ui-password-field__control > .ui-button:hover {
+    color: hsl(var(--ink));
+  }
+
+.ui-password-field__control > .ui-button:not([aria-pressed="true"]) .ui-password-field__icon[data-ui-password-icon="hide"],
+  .ui-password-field__control > .ui-button[aria-pressed="true"] .ui-password-field__icon[data-ui-password-icon="show"] {
+    display: none;
   }
 }
 
@@ -3252,7 +3305,7 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
   --_ld-c4: 240 8% 82%;
   --_ld-c5: 240 16% 12%;
   --_ld-c6: 240 8% 32%;
-  --_ld-c7: 240 6% 42%;
+  --_ld-c7: 240 6% 41%;
   --_ld-c8: 250 72% 52%;
   --_ld-c9: 240 16% 12%;
   --_ld-c10: 250 80% 96%;
@@ -3502,7 +3555,7 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
   --_lg-c4: 240 8% 82%;
   --_lg-c5: 240 16% 12%;
   --_lg-c6: 240 8% 32%;
-  --_lg-c7: 240 6% 42%;
+  --_lg-c7: 240 6% 41%;
   --_lg-c8: 250 72% 52%;
   --_lg-c9: 240 16% 12%;
   --_lg-c10: 250 80% 96%;

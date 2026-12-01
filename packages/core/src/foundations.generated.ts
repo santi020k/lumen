@@ -9,7 +9,7 @@ export const lumenColorTokens = {
     line: "#CDCDD5",
     ink: "#1A1A23",
     inkSoft: "#4B4B58",
-    inkMuted: "#656572",
+    inkMuted: "#636370",
     brand: "#4A2CDD",
     brandSolid: "#1A1A23",
     brandSoft: "#EFEDFD",
@@ -50,7 +50,7 @@ export const lumenCssColorTokens = {
     line: "240 8% 82%",
     ink: "240 16% 12%",
     inkSoft: "240 8% 32%",
-    inkMuted: "240 6% 42%",
+    inkMuted: "240 6% 41%",
     brand: "250 72% 52%",
     brandSolid: "240 16% 12%",
     brandSoft: "250 80% 96%",
@@ -84,7 +84,7 @@ export const lumenCssColorTokens = {
 
 export const lumenChartColorTokens = {
   light: {
-    axis: "#656572",
+    axis: "#636370",
     grid: "#CDCDD5",
     reference: "#4B4B58",
     selection: "#4A2CDD",

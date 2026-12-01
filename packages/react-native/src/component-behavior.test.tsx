@@ -12,11 +12,13 @@ import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generat
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
+import { signalTheme } from './themes/signal.js'
 import { LumenButtonGroup, LumenChip, LumenFieldGroup, LumenTextarea, LumenToast } from './additional-components.js'
 import { LumenAutocomplete, LumenInputOTP, LumenNumberField, LumenPasswordField } from './advanced-form-components.js'
 import { LumenBreadcrumb } from './breadcrumb-components.js'
 import { LumenBarChart, LumenComboChart, LumenHeatmap, LumenHistogram, LumenLineChart, LumenRangeChart, LumenScatterChart, LumenWaterfallChart } from './chart-components.js'
 import { LumenImageComparison } from './comparison-components.js'
+import { LumenControlContentContext } from './control-content-context.js'
 import { LumenDateField, LumenDateRangeField } from './datetime-components.js'
 import { LumenSearchField, LumenToggle } from './form-components.js'
 import { LumenIcon as GraphicIcon, LumenIconButton as GraphicIconButton, type LumenIconGraphicProps } from './graphics.js'
@@ -27,11 +29,24 @@ import { LumenAlertDialog, LumenMenu, LumenSheet } from './overlay-components.js
 import { LumenPhoneInput } from './phone-components.js'
 import { resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenNavigationBar } from './platform-components.js'
-import { LumenButton, LumenDivider, LumenIcon, LumenIconButton, LumenText, LumenTextField } from './primitives.js'
+import {
+  LumenButton,
+  LumenDivider,
+  LumenIcon,
+  LumenIconButton,
+  LumenSpinner,
+  LumenText,
+  LumenTextField
+} from './primitives.js'
 import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
-import { LumenCheckbox, LumenTabs } from './selection-components.js'
+import {
+  LumenCheckbox,
+  LumenRadioGroup,
+  LumenSegmentedControl,
+  LumenTabs
+} from './selection-components.js'
 import { LumenStepper } from './stepper-components.js'
 import { resolveLumenStepState } from './stepper-recipes.js'
 import { LumenBanner, LumenErrorState, LumenStatusBar } from './structured-components.js'
@@ -228,13 +243,17 @@ const callAction = (value: unknown, missingActionMessage: string): void => {
   Reflect.apply(value, undefined, [])
 }
 
-const callKeyboardAction = (value: unknown, key: string): ReturnType<typeof vi.fn> => {
+type TestKeyModifiers = Partial<Record<'altKey' | 'ctrlKey' | 'isComposing' | 'metaKey' | 'shiftKey', boolean>>
+
+const callKeyboardAction = (
+  value: unknown, key: string, modifiers: TestKeyModifiers = {}
+): ReturnType<typeof vi.fn> => {
   if (typeof value !== 'function') throw new Error('Tab is missing its keyboard action.')
 
   const preventDefault = vi.fn()
 
   Reflect.apply(value, undefined, [{
-    nativeEvent: { code: key, key },
+    nativeEvent: { code: key, key, ...modifiers },
     preventDefault
   }])
 
@@ -3298,4 +3317,203 @@ test('vertical dividers allow caller dimensions and colors to override the defau
   if (!Array.isArray(renderedStyle)) throw new Error('Expected divider style array')
 
   expect(renderedStyle.at(-1)).toBe(style)
+})
+
+test('spinners expose default or custom loading labels, hide when decorative, and inherit button color', async () => {
+  const defaultRoot = await renderNative(<LumenSpinner />)
+  const defaultSpinner = findByAccessibilityRole(defaultRoot, 'progressbar')
+
+  expect(readProp(defaultSpinner, 'accessibilityLabel')).toBe('Loading')
+  expect(readProp(defaultSpinner, 'color')).toBe(createLumenTheme('light').colors.brand)
+
+  const customRoot = await renderNative(<LumenSpinner accessibilityLabel="Syncing records" color="#123456" />)
+  const customSpinner = findByAccessibilityRole(customRoot, 'progressbar')
+
+  expect(readProp(customSpinner, 'accessibilityLabel')).toBe('Syncing records')
+  expect(readProp(customSpinner, 'color')).toBe('#123456')
+
+  const inheritedRoot = await renderNative(
+    <LumenControlContentContext value="#445566"><LumenSpinner accessibilityRole="image" /></LumenControlContentContext>
+  )
+  expect(readProp(findByAccessibilityRole(inheritedRoot, 'image'), 'color')).toBe('#445566')
+
+  const decorativeRoot = await renderNative(<LumenSpinner accessibilityLabel="Ignored" decorative />)
+  const decorativeSpinner = findHostComponent(decorativeRoot, 'ActivityIndicator')
+
+  expect(readProp(decorativeSpinner, 'accessibilityElementsHidden')).toBe(true)
+  expect(readProp(decorativeSpinner, 'importantForAccessibility')).toBe('no')
+  expect(readProp(decorativeSpinner, 'aria-hidden')).toBe(true)
+  expect(readProp(decorativeSpinner, 'accessibilityRole')).toBeUndefined()
+  expect(readProp(decorativeSpinner, 'accessibilityLabel')).toBeUndefined()
+
+  const buttonRoot = await renderNative(<LumenButton loading>Saving</LumenButton>)
+  const nestedSpinner = findHostComponent(buttonRoot, 'ActivityIndicator')
+
+  expect(readProp(nestedSpinner, 'color')).toBe(createLumenTheme('light').colors.onBrand)
+  expect(readProp(nestedSpinner, 'accessibilityElementsHidden')).toBe(true)
+  expect(readProp(nestedSpinner, 'importantForAccessibility')).toBe('no')
+  expect(readProp(nestedSpinner, 'accessibilityRole')).toBeUndefined()
+  expect(readProp(nestedSpinner, 'accessibilityLabel')).toBeUndefined()
+})
+
+test('icon buttons expose loading busy state, hide icons while loading, and match offset theme borders', async () => {
+  const onNamedPress = vi.fn()
+  const onStaticPress = vi.fn()
+  const StaticGraphic = ({ color, size }: LumenIconGraphicProps): ReactElement => (
+    <LumenText>{`Static ${String(color)} ${String(size)}`}</LumenText>
+  )
+  const root = await renderNative(
+    <LumenThemeScope definition={signalTheme}>
+      <LumenIconButton intent="primary" label="Sync item" loading name="search" onPress={onNamedPress} size="lg" />
+      <GraphicIconButton
+        icon={StaticGraphic}
+        intent="secondary"
+        label="Refresh item"
+        loading
+        onPress={onStaticPress}
+      />
+      <LumenIconButton intent="quiet" label="Dismiss item" loading name="search" />
+    </LumenThemeScope>
+  )
+  const named = findByAccessibilityLabel(root, 'Sync item')
+  const graphic = findByAccessibilityLabel(root, 'Refresh item')
+  const quiet = findByAccessibilityLabel(root, 'Dismiss item')
+
+  for (const button of [named, graphic, quiet]) {
+    expect(readProp(button, 'disabled')).toBe(true)
+    expect(readProp(button, 'accessibilityState')).toEqual({ busy: true, disabled: true })
+    expect(readProp(button, 'aria-busy')).toBe(true)
+  }
+  for (const spinner of root.container.queryAll(instance => instance.type === 'ActivityIndicator')) {
+    expect(readProp(spinner, 'aria-hidden')).toBe(true)
+  }
+
+  expect(root.container.queryAll(instance => instance.type === 'Svg')).toHaveLength(0)
+  expect(root.container.queryAll(instance => instance.type === 'ActivityIndicator')).toHaveLength(3)
+
+  const readStyle = (instance: TestInstance, pressed: boolean) => {
+    const style = readProp(instance, 'style')
+
+    if (typeof style !== 'function') throw new Error('Icon button is missing its pressable style.')
+
+    return Reflect.apply(style, undefined, [{ pressed }]) as unknown[]
+  }
+
+  const hasBoxShadow = (entries: unknown[]): boolean => entries.some(
+    entry => typeof entry === 'object' && entry !== null && 'boxShadow' in entry
+  )
+
+  expect(readStyle(named, false)).toEqual(expect.arrayContaining([
+    expect.objectContaining({ borderColor: signalTheme.light.line, height: 52, width: 52 }),
+    expect.objectContaining({ boxShadow: [{ blurRadius: 0, color: signalTheme.light.line, offsetX: 2, offsetY: 2 }] })
+  ]))
+  expect(hasBoxShadow(readStyle(named, true))).toBe(false)
+  expect(readStyle(graphic, false)).toEqual(expect.arrayContaining([
+    expect.objectContaining({ borderColor: signalTheme.light.line, height: 44, width: 44 })
+  ]))
+  expect(readStyle(quiet, false)).toEqual(expect.arrayContaining([
+    expect.objectContaining({ backgroundColor: 'transparent', borderColor: 'transparent' })
+  ]))
+  expect(hasBoxShadow(readStyle(quiet, false))).toBe(false)
+})
+
+test('radio group and segmented control support web arrow/home/end keyboard selection and option labels', async () => {
+  nativePlatform.OS = 'web'
+  const radioChange = vi.fn()
+  const segmentChange = vi.fn()
+  const options = [
+    { description: 'Tight row spacing', label: 'Compact', value: 'compact' },
+    { description: 'Unavailable option', disabled: true, label: 'Locked', value: 'locked' },
+    { description: 'Generous row spacing', label: 'Comfortable', value: 'comfortable' }
+  ]
+  const root = await renderNative(
+    <>
+      <LumenRadioGroup label="Density" onValueChange={radioChange} options={options} value="compact" />
+      <LumenSegmentedControl label="View" onValueChange={segmentChange} options={options} value="compact" />
+    </>
+  )
+  const radios = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'radio')
+  const radioAt = (index: number): TestInstance => {
+    const node = radios[index]
+
+    if (!node) throw new Error(`Missing radio ${index}`)
+
+    return node
+  }
+
+  expect(radios.map(radio => readProp(radio, 'tabIndex'))).toEqual([0, -1, -1, 0, -1, -1])
+  const descriptionId = readProp(radioAt(0), 'aria-describedby')
+  expect(typeof descriptionId).toBe('string')
+  const descriptions = root.container.queryAll(instance => readProp(instance, 'nativeID') === descriptionId)
+  expect(descriptions.map(node => readProp(node, 'children'))).toEqual(['Tight row spacing'])
+
+  const modifiers = [
+    { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { isComposing: true }
+  ]
+  for (const modifier of modifiers) {
+    expect(callKeyboardAction(readProp(radioAt(0), 'onKeyDown'), 'ArrowRight', modifier)).not.toHaveBeenCalled()
+  }
+  expect(readProp(radioAt(0), 'accessibilityLabel')).toBe('Compact')
+  expect(readProp(radioAt(0), 'accessibilityHint')).toBe('Tight row spacing')
+  expect(readProp(radioAt(2), 'accessibilityLabel')).toBe('Comfortable')
+  expect(readProp(radioAt(2), 'accessibilityHint')).toBe('Generous row spacing')
+
+  callAction(readProp(radioAt(1), 'onPress'), 'Missing disabled radio onPress')
+  callAction(readProp(radioAt(4), 'onPress'), 'Missing disabled segment onPress')
+  expect(radioChange).not.toHaveBeenCalled()
+  expect(segmentChange).not.toHaveBeenCalled()
+
+  callKeyboardAction(readProp(radioAt(0), 'onKeyDown'), 'ArrowDown')
+  callKeyboardAction(readProp(radioAt(2), 'onKeyDown'), 'Home')
+  callKeyboardAction(readProp(radioAt(0), 'onKeyDown'), 'End')
+  expect(radioChange.mock.calls).toEqual([['comfortable'], ['compact'], ['comfortable']])
+
+  callKeyboardAction(readProp(radioAt(3), 'onKeyDown'), 'ArrowRight')
+  callKeyboardAction(readProp(radioAt(5), 'onKeyDown'), 'ArrowLeft')
+  callKeyboardAction(readProp(radioAt(3), 'onKeyDown'), ' ')
+  expect(segmentChange.mock.calls).toEqual([['comfortable'], ['compact'], ['compact']])
+})
+
+test('a missing or disabled radio selection uses the first enabled web tab stop', async () => {
+  nativePlatform.OS = 'web'
+  const options = [
+    { disabled: true, label: 'Unavailable', value: 'disabled' },
+    { label: 'First enabled', value: 'first' },
+    { label: 'Second enabled', value: 'second' }
+  ]
+  const root = await renderNative(
+    <>
+      <LumenRadioGroup label="Density" onValueChange={vi.fn()} options={options} value="disabled" />
+      <LumenSegmentedControl label="View" onValueChange={vi.fn()} options={options} value="missing" />
+    </>
+  )
+  const radios = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'radio')
+
+  expect(radios.map(radio => readProp(radio, 'tabIndex'))).toEqual([-1, 0, -1, -1, 0, -1])
+})
+
+test('grouped textareas inherit field validation and description without duplicating inline errors', async () => {
+  const root = await renderNative(
+    <LumenFieldGroup
+      description="Summarize what changed."
+      errorMessage="Release notes are required"
+      label="Release notes"
+      required
+    >
+      <LumenTextarea label="Summary" onChangeText={() => {}} value="" />
+    </LumenFieldGroup>
+  )
+  const input = findByAccessibilityLabel(root, 'Summary')
+  const errorNodes = root.container.queryAll(
+    instance => instance.type === 'Text' && readProp(instance, 'children') === 'Release notes are required'
+  )
+
+  expect(errorNodes).toHaveLength(1)
+  expect(readProp(input, 'aria-invalid')).toBe(true)
+  expect(readProp(input, 'aria-required')).toBe(true)
+  expect(readProp(input, 'accessibilityHint')).toBe('Release notes are required')
+  expect(typeof readProp(input, 'aria-describedby')).toBe('string')
+  expect(readProp(input, 'style')).toEqual(expect.arrayContaining([
+    expect.objectContaining({ borderColor: createLumenTheme('light').colors.danger })
+  ]))
 })

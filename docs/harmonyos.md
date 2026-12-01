@@ -7,7 +7,7 @@ Lumen's React Native adapter targets HarmonyOS NEXT through
 Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.86.2 or newer, and
 RNOH's 0.86 line is still a release candidate. The latest stable RNOH line, 0.82, is below the
 adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
-[thirteen-component pilot](#native-arkui-adapter-pilot).
+[sixteen-component pilot](#native-arkui-adapter-pilot).
 
 ## Status
 
@@ -90,8 +90,9 @@ pnpm run playground:harmony         # Metro server for debug builds
 
 [`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS. It
 doesn't use React Native. The pilot covers `LumenTheme`, `LumenText`, `LumenSurface`,
-`LumenButton`, `LumenTextField`, `LumenCard`, `LumenBadge`, `LumenDivider`,
-`LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, `LumenToggle`, and `LumenProgress`, plus every foundation token group.
+`LumenButton`, `LumenTextField`, `LumenTextarea`, `LumenCard`, `LumenAlert`, `LumenBadge`,
+`LumenDivider`, `LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, `LumenRadioGroup`, `LumenToggle`,
+and `LumenProgress`, plus every foundation token group.
 
 | Layer | State | Evidence |
 | --- | --- | --- |

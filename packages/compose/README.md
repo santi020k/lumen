@@ -94,12 +94,22 @@ argument (`null` preserves the legacy appearance), so calls without tone remain 
 
 ## Install
 
-### 4.2.0 release notes
+### 5.0.0 release notes
 
-Add `LumenNamedThemes.Clay`, the generated Clay product theme with light and dark schemes. Existing
-themes and public component APIs are unchanged.
-Compose and Wear share the 4.2.0 release coordinate; applications can update both Maven dependencies
-without a source migration. To return to the previous release, restore the 4.1.1 dependency pin.
+Compose 5.0.0 ships with Lumen 6. It contains breaking changes, so review these before you update:
+
+- The 48 legacy `LumenIconName` values kept for renamed Lucide icons and the brand `X` alias are
+  removed. Use the current names, for example `TriangleExclamationPoint` instead of `TriangleAlert`
+  and `BrandXTwitter` instead of `BrandX`. The
+  [v5 to v6 guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md#icon-names)
+  lists every rename.
+- The hidden Compose 4.1 `LumenNamedTheme` constructor and `copy` overloads are removed. Recompile
+  binaries built against 4.1; source code needs no change.
+
+It also adds the Clay, Luminous, Voltage, Signal, KinJar and Classic named themes, and tone-aware
+button overloads that take an explicit tone. Existing button signatures keep working.
+Compose and Wear share the 5.0.0 release coordinate. To return to the previous release, restore the
+4.1.1 dependency pin and the previous icon names.
 
 Add Maven Central to the application's repositories, then add Lumen to `app/build.gradle.kts`:
 
@@ -109,7 +119,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:4.2.0")
+    implementation("com.santi020k:lumen-compose:5.0.0")
 }
 ```
 
@@ -409,7 +419,7 @@ See the [native compatibility matrix](https://github.com/santi020k/lumen/blob/ma
 JDK, Gradle, Kotlin, and Compose baselines.
 
 Wear OS applications should use the sibling
-[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:4.2.0`). It provides a
+[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:5.0.0`). It provides a
 deliberately small round-screen tier without
 forcing phone applications to acquire wearable contracts or requiring consumers to migrate their
 selected Wear Material version.

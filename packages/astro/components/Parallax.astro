@@ -1,0 +1,52 @@
+---
+/**
+ * Moves its direct children while the root crosses the viewport with a CSS scroll-driven
+ * animation. Decorative only: no JavaScript, and children rest in place where scroll-driven
+ * animations are unsupported or motion is reduced.
+ */
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/parallax.css'
+
+import { lumenParallaxStyleProperties, resolveLumenAstroProps, resolveLumenParallax } from '@santi020k/lumen-core'
+
+import { appendLumenAstroStyle } from '../internal/style'
+
+interface Props extends HTMLAttributes<'div'> {
+  as?: 'div' | 'figure' | 'section'
+  class?: string | null
+  className?: string
+  /** Clips the moving children to the root's box, for framed images. */
+  clip?: boolean
+  /** Starting offset as a percentage of each child's height, clamped to -50–50. */
+  from?: number
+  /** Ending offset as a percentage of each child's height, clamped to -50–50. */
+  to?: number
+  /** Constant scale, clamped to 1–1.5, so a clipped image covers its frame while it moves. */
+  zoom?: number
+}
+
+const {
+  as: Tag = 'div',
+  class: classProp = '',
+  className = '',
+  clip = false,
+  from,
+  style,
+  to,
+  zoom,
+  ...rest
+} = Astro.props
+
+const motionStyle = appendLumenAstroStyle(style, lumenParallaxStyleProperties(resolveLumenParallax({ from, to, zoom })))
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-parallax',
+  clip && 'ui-parallax--clip'
+], classProp, className)
+---
+
+<Tag class:list={classList} style={motionStyle} {...passthrough}>
+  <slot />
+</Tag>

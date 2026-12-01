@@ -798,15 +798,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -814,6 +805,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -10897,15 +10897,6 @@
           "precise": "s:7LumenUI0A8IconNameO10audioLinesyA2CmF"
         },
         {
-          "declaration": "case badgeAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "badgeAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10badgeAlertyA2CmF"
-        },
-        {
           "declaration": "case badgeCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -10958,15 +10949,6 @@
             "bookDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO10bookDashedyA2CmF"
-        },
-        {
-          "declaration": "case bookMarked",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookMarked"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10bookMarkedyA2CmF"
         },
         {
           "declaration": "case bookSearch",
@@ -11572,15 +11554,6 @@
           "precise": "s:7LumenUI0A8IconNameO10clipboardXyA2CmF"
         },
         {
-          "declaration": "case clockAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "clockAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10clockAlertyA2CmF"
-        },
-        {
           "declaration": "case clockCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -11588,15 +11561,6 @@
             "clockCheck"
           ],
           "precise": "s:7LumenUI0A8IconNameO10clockCheckyA2CmF"
-        },
-        {
-          "declaration": "case cloudAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "cloudAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10cloudAlertyA2CmF"
         },
         {
           "declaration": "case cloudCheck",
@@ -13786,15 +13750,6 @@
           "precise": "s:7LumenUI0A8IconNameO11chevronLeftyA2CmF"
         },
         {
-          "declaration": "case circleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11circleAlertyA2CmF"
-        },
-        {
           "declaration": "case circleCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -14272,15 +14227,6 @@
           "precise": "s:7LumenUI0A8IconNameO11lockKeyholeyA2CmF"
         },
         {
-          "declaration": "case mailWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "mailWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11mailWarningyA2CmF"
-        },
-        {
           "declaration": "case mapPinCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -14614,15 +14560,6 @@
           "precise": "s:7LumenUI0A8IconNameO11screwdriveryA2CmF"
         },
         {
-          "declaration": "case searchAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "searchAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11searchAlertyA2CmF"
-        },
-        {
           "declaration": "case searchCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -14648,15 +14585,6 @@
             "serverCrash"
           ],
           "precise": "s:7LumenUI0A8IconNameO11serverCrashyA2CmF"
-        },
-        {
-          "declaration": "case shieldAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "shieldAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11shieldAlertyA2CmF"
         },
         {
           "declaration": "case shieldCheck",
@@ -16081,15 +16009,6 @@
           "precise": "s:7LumenUI0A8IconNameO12folderSearchyA2CmF"
         },
         {
-          "declaration": "case foldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12foldVerticalyA2CmF"
-        },
-        {
           "declaration": "case georgianLari",
           "kind": "swift.enum.case",
           "path": [
@@ -16340,15 +16259,6 @@
             "notebookText"
           ],
           "precise": "s:7LumenUI0A8IconNameO12notebookTextyA2CmF"
-        },
-        {
-          "declaration": "case octagonAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "octagonAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12octagonAlertyA2CmF"
         },
         {
           "declaration": "case octagonMinus",
@@ -17755,15 +17665,6 @@
           "precise": "s:7LumenUI0A8IconNameO13circleLetterZyA2CmF"
         },
         {
-          "declaration": "case circleParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13circleParkingyA2CmF"
-        },
-        {
           "declaration": "case circlePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -17960,15 +17861,6 @@
             "flashlightOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO13flashlightOffyA2CmF"
-        },
-        {
-          "declaration": "case flipVertical2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipVertical2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13flipVertical2yA2CmF"
         },
         {
           "declaration": "case folderArchive",
@@ -18610,15 +18502,6 @@
           "precise": "s:7LumenUI0A8IconNameO13squarePaddingyA2CmF"
         },
         {
-          "declaration": "case squareParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13squareParkingyA2CmF"
-        },
-        {
           "declaration": "case squarePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -18689,15 +18572,6 @@
             "treeDeciduous"
           ],
           "precise": "s:7LumenUI0A8IconNameO13treeDeciduousyA2CmF"
-        },
-        {
-          "declaration": "case triangleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "triangleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13triangleAlertyA2CmF"
         },
         {
           "declaration": "case triangleRight",
@@ -18817,15 +18691,6 @@
           "precise": "s:7LumenUI0A8IconNameO14archiveArrowUpyA2CmF"
         },
         {
-          "declaration": "case archiveRestore",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "archiveRestore"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14archiveRestoreyA2CmF"
-        },
-        {
           "declaration": "case arrowBigUpDash",
           "kind": "swift.enum.case",
           "path": [
@@ -18878,15 +18743,6 @@
             "arrowUpFromDot"
           ],
           "precise": "s:7LumenUI0A8IconNameO14arrowUpFromDotyA2CmF"
-        },
-        {
-          "declaration": "case batteryWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "batteryWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14batteryWarningyA2CmF"
         },
         {
           "declaration": "case bookHeadphones",
@@ -19564,15 +19420,6 @@
           "precise": "s:7LumenUI0A8IconNameO14folderBookmarkyA2CmF"
         },
         {
-          "declaration": "case foldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14foldHorizontalyA2CmF"
-        },
-        {
           "declaration": "case footballHelmet",
           "kind": "swift.enum.case",
           "path": [
@@ -20048,15 +19895,6 @@
             "triangleDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO14triangleDashedyA2CmF"
-        },
-        {
-          "declaration": "case unfoldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14unfoldVerticalyA2CmF"
         },
         {
           "declaration": "case userRoundCheck",
@@ -20885,15 +20723,6 @@
             "flaskConicalOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO15flaskConicalOffyA2CmF"
-        },
-        {
-          "declaration": "case flipHorizontal2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipHorizontal2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO15flipHorizontal2yA2CmF"
         },
         {
           "declaration": "case galleryVertical",
@@ -21814,15 +21643,6 @@
           "precise": "s:7LumenUI0A8IconNameO16circleLetterPOffyA2CmF"
         },
         {
-          "declaration": "case circleParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16circleParkingOffyA2CmF"
-        },
-        {
           "declaration": "case circleSpeedLines",
           "kind": "swift.enum.case",
           "path": [
@@ -22174,15 +21994,6 @@
           "precise": "s:7LumenUI0A8IconNameO16squarePaddingTopyA2CmF"
         },
         {
-          "declaration": "case squareParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16squareParkingOffyA2CmF"
-        },
-        {
           "declaration": "case squarePlusCorner",
           "kind": "swift.enum.case",
           "path": [
@@ -22235,15 +22046,6 @@
             "trainFrontTunnel"
           ],
           "precise": "s:7LumenUI0A8IconNameO16trainFrontTunnelyA2CmF"
-        },
-        {
-          "declaration": "case unfoldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16unfoldHorizontalyA2CmF"
         },
         {
           "declaration": "case appWindowMacMinus",
@@ -24433,15 +24235,6 @@
           "precise": "s:7LumenUI0A8IconNameO20chevronsDownUpOffsetyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20circleArrowOutUpLeftyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlyFrowning",
           "kind": "swift.enum.case",
           "path": [
@@ -24494,24 +24287,6 @@
             "mailExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO20mailExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case messageCircleWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageCircleWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageCircleWarningyA2CmF"
-        },
-        {
-          "declaration": "case messageSquareWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageSquareWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageSquareWarningyA2CmF"
         },
         {
           "declaration": "case panelLeftRightDashed",
@@ -24575,15 +24350,6 @@
             "squareArrowLeftEnter"
           ],
           "precise": "s:7LumenUI0A8IconNameO20squareArrowLeftEnteryA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20squareArrowOutUpLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowRightExit",
@@ -24757,15 +24523,6 @@
           "precise": "s:7LumenUI0A8IconNameO21chartColumnIncreasingyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21circleArrowOutUpRightyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpLeftExit",
           "kind": "swift.enum.case",
           "path": [
@@ -24827,15 +24584,6 @@
             "lineDotLeftHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO21lineDotLeftHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21squareArrowOutUpRightyA2CmF"
         },
         {
           "declaration": "case squareArrowRightEnter",
@@ -25036,15 +24784,6 @@
           "precise": "s:7LumenUI0A8IconNameO22chevronsToAxisVerticalyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22circleArrowOutDownLeftyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpRightExit",
           "kind": "swift.enum.case",
           "path": [
@@ -25106,15 +24845,6 @@
             "shieldExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO22shieldExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22squareArrowOutDownLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowUpLeftEnter",
@@ -25225,15 +24955,6 @@
           "precise": "s:7LumenUI0A8IconNameO23circleArrowDownLeftExityA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23circleArrowOutDownRightyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlySmilingPlus",
           "kind": "swift.enum.case",
           "path": [
@@ -25277,15 +24998,6 @@
             "squareArrowDownLeftExit"
           ],
           "precise": "s:7LumenUI0A8IconNameO23squareArrowDownLeftExityA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23squareArrowOutDownRightyA2CmF"
         },
         {
           "declaration": "case squareArrowUpRightEnter",
@@ -25981,15 +25693,6 @@
           "precise": "s:7LumenUI0A8IconNameO30chevronsToAxisDashedHorizontalyA2CmF"
         },
         {
-          "declaration": "case squareCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO30squareCenterlineDashedVerticalyA2CmF"
-        },
-        {
           "declaration": "case alignHorizontalDistributeCenter",
           "kind": "swift.enum.case",
           "path": [
@@ -26015,33 +25718,6 @@
             "chevronsFromAxisDashedHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO32chevronsFromAxisDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO32squareCenterlineDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO33trianglesCenterlineDashedVerticalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO35trianglesCenterlineDashedHorizontalyA2CmF"
         },
         {
           "declaration": "case axe",
@@ -26492,15 +26168,6 @@
             "bird"
           ],
           "precise": "s:7LumenUI0A8IconNameO4birdyA2CmF"
-        },
-        {
-          "declaration": "case bold",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bold"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO4boldyA2CmF"
         },
         {
           "declaration": "case bolt",
@@ -27178,15 +26845,6 @@
           "precise": "s:7LumenUI0A8IconNameO4wormyA2CmF"
         },
         {
-          "declaration": "case album",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "album"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5albumyA2CmF"
-        },
-        {
           "declaration": "case angle",
           "kind": "swift.enum.case",
           "path": [
@@ -27833,15 +27491,6 @@
             "mouth"
           ],
           "precise": "s:7LumenUI0A8IconNameO5mouthyA2CmF"
-        },
-        {
-          "declaration": "case music",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5musicyA2CmF"
         },
         {
           "declaration": "case omega",
@@ -28510,15 +28159,6 @@
           "precise": "s:7LumenUI0A8IconNameO6bracesyA2CmF"
         },
         {
-          "declaration": "case brandX",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "brandX"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6brandXyA2CmF"
-        },
-        {
           "declaration": "case bridge",
           "kind": "swift.enum.case",
           "path": [
@@ -29122,33 +28762,6 @@
           "precise": "s:7LumenUI0A8IconNameO6moveUpyA2CmF"
         },
         {
-          "declaration": "case music2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music2yA2CmF"
-        },
-        {
-          "declaration": "case music3",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music3"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music3yA2CmF"
-        },
-        {
-          "declaration": "case music4",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music4"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music4yA2CmF"
-        },
-        {
           "declaration": "case nutOff",
           "kind": "swift.enum.case",
           "path": [
@@ -29543,15 +29156,6 @@
             "toilet"
           ],
           "precise": "s:7LumenUI0A8IconNameO6toiletyA2CmF"
-        },
-        {
-          "declaration": "case trash2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trash2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6trash2yA2CmF"
         },
         {
           "declaration": "case trophy",
@@ -30337,15 +29941,6 @@
           "precise": "s:7LumenUI0A8IconNameO7hardHatyA2CmF"
         },
         {
-          "declaration": "case heading",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "heading"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7headingyA2CmF"
-        },
-        {
           "declaration": "case headset",
           "kind": "swift.enum.case",
           "path": [
@@ -31109,15 +30704,6 @@
             "speaker"
           ],
           "precise": "s:7LumenUI0A8IconNameO7speakeryA2CmF"
-        },
-        {
-          "declaration": "case squareM",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareM"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7squareMyA2CmF"
         },
         {
           "declaration": "case squareX",
@@ -33730,15 +33316,6 @@
           "precise": "s:7LumenUI0A8IconNameO9bluetoothyA2CmF"
         },
         {
-          "declaration": "case bookAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9bookAlertyA2CmF"
-        },
-        {
           "declaration": "case bookAudio",
           "kind": "swift.enum.case",
           "path": [
@@ -34180,15 +33757,6 @@
           "precise": "s:7LumenUI0A8IconNameO9briefcaseyA2CmF"
         },
         {
-          "declaration": "case building2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "building2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9building2yA2CmF"
-        },
-        {
           "declaration": "case cakeSlice",
           "kind": "swift.enum.case",
           "path": [
@@ -34457,15 +34025,6 @@
             "copyMinus"
           ],
           "precise": "s:7LumenUI0A8IconNameO9copyMinusyA2CmF"
-        },
-        {
-          "declaration": "case copyright",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "copyright"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9copyrightyA2CmF"
         },
         {
           "declaration": "case copySlash",
@@ -38251,15 +37810,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -38267,6 +37817,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -48342,15 +47901,6 @@
           "precise": "s:7LumenUI0A8IconNameO10audioLinesyA2CmF"
         },
         {
-          "declaration": "case badgeAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "badgeAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10badgeAlertyA2CmF"
-        },
-        {
           "declaration": "case badgeCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -48403,15 +47953,6 @@
             "bookDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO10bookDashedyA2CmF"
-        },
-        {
-          "declaration": "case bookMarked",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookMarked"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10bookMarkedyA2CmF"
         },
         {
           "declaration": "case bookSearch",
@@ -49017,15 +48558,6 @@
           "precise": "s:7LumenUI0A8IconNameO10clipboardXyA2CmF"
         },
         {
-          "declaration": "case clockAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "clockAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10clockAlertyA2CmF"
-        },
-        {
           "declaration": "case clockCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -49033,15 +48565,6 @@
             "clockCheck"
           ],
           "precise": "s:7LumenUI0A8IconNameO10clockCheckyA2CmF"
-        },
-        {
-          "declaration": "case cloudAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "cloudAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10cloudAlertyA2CmF"
         },
         {
           "declaration": "case cloudCheck",
@@ -51231,15 +50754,6 @@
           "precise": "s:7LumenUI0A8IconNameO11chevronLeftyA2CmF"
         },
         {
-          "declaration": "case circleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11circleAlertyA2CmF"
-        },
-        {
           "declaration": "case circleCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -51717,15 +51231,6 @@
           "precise": "s:7LumenUI0A8IconNameO11lockKeyholeyA2CmF"
         },
         {
-          "declaration": "case mailWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "mailWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11mailWarningyA2CmF"
-        },
-        {
           "declaration": "case mapPinCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -52059,15 +51564,6 @@
           "precise": "s:7LumenUI0A8IconNameO11screwdriveryA2CmF"
         },
         {
-          "declaration": "case searchAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "searchAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11searchAlertyA2CmF"
-        },
-        {
           "declaration": "case searchCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -52093,15 +51589,6 @@
             "serverCrash"
           ],
           "precise": "s:7LumenUI0A8IconNameO11serverCrashyA2CmF"
-        },
-        {
-          "declaration": "case shieldAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "shieldAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11shieldAlertyA2CmF"
         },
         {
           "declaration": "case shieldCheck",
@@ -53526,15 +53013,6 @@
           "precise": "s:7LumenUI0A8IconNameO12folderSearchyA2CmF"
         },
         {
-          "declaration": "case foldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12foldVerticalyA2CmF"
-        },
-        {
           "declaration": "case georgianLari",
           "kind": "swift.enum.case",
           "path": [
@@ -53785,15 +53263,6 @@
             "notebookText"
           ],
           "precise": "s:7LumenUI0A8IconNameO12notebookTextyA2CmF"
-        },
-        {
-          "declaration": "case octagonAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "octagonAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12octagonAlertyA2CmF"
         },
         {
           "declaration": "case octagonMinus",
@@ -55200,15 +54669,6 @@
           "precise": "s:7LumenUI0A8IconNameO13circleLetterZyA2CmF"
         },
         {
-          "declaration": "case circleParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13circleParkingyA2CmF"
-        },
-        {
           "declaration": "case circlePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -55405,15 +54865,6 @@
             "flashlightOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO13flashlightOffyA2CmF"
-        },
-        {
-          "declaration": "case flipVertical2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipVertical2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13flipVertical2yA2CmF"
         },
         {
           "declaration": "case folderArchive",
@@ -56055,15 +55506,6 @@
           "precise": "s:7LumenUI0A8IconNameO13squarePaddingyA2CmF"
         },
         {
-          "declaration": "case squareParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13squareParkingyA2CmF"
-        },
-        {
           "declaration": "case squarePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -56134,15 +55576,6 @@
             "treeDeciduous"
           ],
           "precise": "s:7LumenUI0A8IconNameO13treeDeciduousyA2CmF"
-        },
-        {
-          "declaration": "case triangleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "triangleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13triangleAlertyA2CmF"
         },
         {
           "declaration": "case triangleRight",
@@ -56262,15 +55695,6 @@
           "precise": "s:7LumenUI0A8IconNameO14archiveArrowUpyA2CmF"
         },
         {
-          "declaration": "case archiveRestore",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "archiveRestore"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14archiveRestoreyA2CmF"
-        },
-        {
           "declaration": "case arrowBigUpDash",
           "kind": "swift.enum.case",
           "path": [
@@ -56323,15 +55747,6 @@
             "arrowUpFromDot"
           ],
           "precise": "s:7LumenUI0A8IconNameO14arrowUpFromDotyA2CmF"
-        },
-        {
-          "declaration": "case batteryWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "batteryWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14batteryWarningyA2CmF"
         },
         {
           "declaration": "case bookHeadphones",
@@ -57009,15 +56424,6 @@
           "precise": "s:7LumenUI0A8IconNameO14folderBookmarkyA2CmF"
         },
         {
-          "declaration": "case foldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14foldHorizontalyA2CmF"
-        },
-        {
           "declaration": "case footballHelmet",
           "kind": "swift.enum.case",
           "path": [
@@ -57493,15 +56899,6 @@
             "triangleDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO14triangleDashedyA2CmF"
-        },
-        {
-          "declaration": "case unfoldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14unfoldVerticalyA2CmF"
         },
         {
           "declaration": "case userRoundCheck",
@@ -58330,15 +57727,6 @@
             "flaskConicalOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO15flaskConicalOffyA2CmF"
-        },
-        {
-          "declaration": "case flipHorizontal2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipHorizontal2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO15flipHorizontal2yA2CmF"
         },
         {
           "declaration": "case galleryVertical",
@@ -59259,15 +58647,6 @@
           "precise": "s:7LumenUI0A8IconNameO16circleLetterPOffyA2CmF"
         },
         {
-          "declaration": "case circleParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16circleParkingOffyA2CmF"
-        },
-        {
           "declaration": "case circleSpeedLines",
           "kind": "swift.enum.case",
           "path": [
@@ -59619,15 +58998,6 @@
           "precise": "s:7LumenUI0A8IconNameO16squarePaddingTopyA2CmF"
         },
         {
-          "declaration": "case squareParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16squareParkingOffyA2CmF"
-        },
-        {
           "declaration": "case squarePlusCorner",
           "kind": "swift.enum.case",
           "path": [
@@ -59680,15 +59050,6 @@
             "trainFrontTunnel"
           ],
           "precise": "s:7LumenUI0A8IconNameO16trainFrontTunnelyA2CmF"
-        },
-        {
-          "declaration": "case unfoldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16unfoldHorizontalyA2CmF"
         },
         {
           "declaration": "case appWindowMacMinus",
@@ -61878,15 +61239,6 @@
           "precise": "s:7LumenUI0A8IconNameO20chevronsDownUpOffsetyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20circleArrowOutUpLeftyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlyFrowning",
           "kind": "swift.enum.case",
           "path": [
@@ -61939,24 +61291,6 @@
             "mailExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO20mailExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case messageCircleWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageCircleWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageCircleWarningyA2CmF"
-        },
-        {
-          "declaration": "case messageSquareWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageSquareWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageSquareWarningyA2CmF"
         },
         {
           "declaration": "case panelLeftRightDashed",
@@ -62020,15 +61354,6 @@
             "squareArrowLeftEnter"
           ],
           "precise": "s:7LumenUI0A8IconNameO20squareArrowLeftEnteryA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20squareArrowOutUpLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowRightExit",
@@ -62202,15 +61527,6 @@
           "precise": "s:7LumenUI0A8IconNameO21chartColumnIncreasingyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21circleArrowOutUpRightyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpLeftExit",
           "kind": "swift.enum.case",
           "path": [
@@ -62272,15 +61588,6 @@
             "lineDotLeftHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO21lineDotLeftHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21squareArrowOutUpRightyA2CmF"
         },
         {
           "declaration": "case squareArrowRightEnter",
@@ -62481,15 +61788,6 @@
           "precise": "s:7LumenUI0A8IconNameO22chevronsToAxisVerticalyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22circleArrowOutDownLeftyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpRightExit",
           "kind": "swift.enum.case",
           "path": [
@@ -62551,15 +61849,6 @@
             "shieldExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO22shieldExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22squareArrowOutDownLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowUpLeftEnter",
@@ -62670,15 +61959,6 @@
           "precise": "s:7LumenUI0A8IconNameO23circleArrowDownLeftExityA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23circleArrowOutDownRightyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlySmilingPlus",
           "kind": "swift.enum.case",
           "path": [
@@ -62722,15 +62002,6 @@
             "squareArrowDownLeftExit"
           ],
           "precise": "s:7LumenUI0A8IconNameO23squareArrowDownLeftExityA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23squareArrowOutDownRightyA2CmF"
         },
         {
           "declaration": "case squareArrowUpRightEnter",
@@ -63426,15 +62697,6 @@
           "precise": "s:7LumenUI0A8IconNameO30chevronsToAxisDashedHorizontalyA2CmF"
         },
         {
-          "declaration": "case squareCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO30squareCenterlineDashedVerticalyA2CmF"
-        },
-        {
           "declaration": "case alignHorizontalDistributeCenter",
           "kind": "swift.enum.case",
           "path": [
@@ -63460,33 +62722,6 @@
             "chevronsFromAxisDashedHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO32chevronsFromAxisDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO32squareCenterlineDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO33trianglesCenterlineDashedVerticalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO35trianglesCenterlineDashedHorizontalyA2CmF"
         },
         {
           "declaration": "case axe",
@@ -63937,15 +63172,6 @@
             "bird"
           ],
           "precise": "s:7LumenUI0A8IconNameO4birdyA2CmF"
-        },
-        {
-          "declaration": "case bold",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bold"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO4boldyA2CmF"
         },
         {
           "declaration": "case bolt",
@@ -64623,15 +63849,6 @@
           "precise": "s:7LumenUI0A8IconNameO4wormyA2CmF"
         },
         {
-          "declaration": "case album",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "album"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5albumyA2CmF"
-        },
-        {
           "declaration": "case angle",
           "kind": "swift.enum.case",
           "path": [
@@ -65278,15 +64495,6 @@
             "mouth"
           ],
           "precise": "s:7LumenUI0A8IconNameO5mouthyA2CmF"
-        },
-        {
-          "declaration": "case music",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5musicyA2CmF"
         },
         {
           "declaration": "case omega",
@@ -65955,15 +65163,6 @@
           "precise": "s:7LumenUI0A8IconNameO6bracesyA2CmF"
         },
         {
-          "declaration": "case brandX",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "brandX"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6brandXyA2CmF"
-        },
-        {
           "declaration": "case bridge",
           "kind": "swift.enum.case",
           "path": [
@@ -66567,33 +65766,6 @@
           "precise": "s:7LumenUI0A8IconNameO6moveUpyA2CmF"
         },
         {
-          "declaration": "case music2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music2yA2CmF"
-        },
-        {
-          "declaration": "case music3",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music3"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music3yA2CmF"
-        },
-        {
-          "declaration": "case music4",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music4"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music4yA2CmF"
-        },
-        {
           "declaration": "case nutOff",
           "kind": "swift.enum.case",
           "path": [
@@ -66988,15 +66160,6 @@
             "toilet"
           ],
           "precise": "s:7LumenUI0A8IconNameO6toiletyA2CmF"
-        },
-        {
-          "declaration": "case trash2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trash2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6trash2yA2CmF"
         },
         {
           "declaration": "case trophy",
@@ -67782,15 +66945,6 @@
           "precise": "s:7LumenUI0A8IconNameO7hardHatyA2CmF"
         },
         {
-          "declaration": "case heading",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "heading"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7headingyA2CmF"
-        },
-        {
           "declaration": "case headset",
           "kind": "swift.enum.case",
           "path": [
@@ -68554,15 +67708,6 @@
             "speaker"
           ],
           "precise": "s:7LumenUI0A8IconNameO7speakeryA2CmF"
-        },
-        {
-          "declaration": "case squareM",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareM"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7squareMyA2CmF"
         },
         {
           "declaration": "case squareX",
@@ -71175,15 +70320,6 @@
           "precise": "s:7LumenUI0A8IconNameO9bluetoothyA2CmF"
         },
         {
-          "declaration": "case bookAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9bookAlertyA2CmF"
-        },
-        {
           "declaration": "case bookAudio",
           "kind": "swift.enum.case",
           "path": [
@@ -71625,15 +70761,6 @@
           "precise": "s:7LumenUI0A8IconNameO9briefcaseyA2CmF"
         },
         {
-          "declaration": "case building2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "building2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9building2yA2CmF"
-        },
-        {
           "declaration": "case cakeSlice",
           "kind": "swift.enum.case",
           "path": [
@@ -71902,15 +71029,6 @@
             "copyMinus"
           ],
           "precise": "s:7LumenUI0A8IconNameO9copyMinusyA2CmF"
-        },
-        {
-          "declaration": "case copyright",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "copyright"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9copyrightyA2CmF"
         },
         {
           "declaration": "case copySlash",
@@ -75547,15 +74665,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -75563,6 +74672,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -82787,15 +81905,6 @@
           "precise": "s:7LumenUI0A8IconNameO10audioLinesyA2CmF"
         },
         {
-          "declaration": "case badgeAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "badgeAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10badgeAlertyA2CmF"
-        },
-        {
           "declaration": "case badgeCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -82848,15 +81957,6 @@
             "bookDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO10bookDashedyA2CmF"
-        },
-        {
-          "declaration": "case bookMarked",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookMarked"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10bookMarkedyA2CmF"
         },
         {
           "declaration": "case bookSearch",
@@ -83462,15 +82562,6 @@
           "precise": "s:7LumenUI0A8IconNameO10clipboardXyA2CmF"
         },
         {
-          "declaration": "case clockAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "clockAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10clockAlertyA2CmF"
-        },
-        {
           "declaration": "case clockCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -83478,15 +82569,6 @@
             "clockCheck"
           ],
           "precise": "s:7LumenUI0A8IconNameO10clockCheckyA2CmF"
-        },
-        {
-          "declaration": "case cloudAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "cloudAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10cloudAlertyA2CmF"
         },
         {
           "declaration": "case cloudCheck",
@@ -85676,15 +84758,6 @@
           "precise": "s:7LumenUI0A8IconNameO11chevronLeftyA2CmF"
         },
         {
-          "declaration": "case circleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11circleAlertyA2CmF"
-        },
-        {
           "declaration": "case circleCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -86162,15 +85235,6 @@
           "precise": "s:7LumenUI0A8IconNameO11lockKeyholeyA2CmF"
         },
         {
-          "declaration": "case mailWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "mailWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11mailWarningyA2CmF"
-        },
-        {
           "declaration": "case mapPinCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -86504,15 +85568,6 @@
           "precise": "s:7LumenUI0A8IconNameO11screwdriveryA2CmF"
         },
         {
-          "declaration": "case searchAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "searchAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11searchAlertyA2CmF"
-        },
-        {
           "declaration": "case searchCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -86538,15 +85593,6 @@
             "serverCrash"
           ],
           "precise": "s:7LumenUI0A8IconNameO11serverCrashyA2CmF"
-        },
-        {
-          "declaration": "case shieldAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "shieldAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11shieldAlertyA2CmF"
         },
         {
           "declaration": "case shieldCheck",
@@ -87971,15 +87017,6 @@
           "precise": "s:7LumenUI0A8IconNameO12folderSearchyA2CmF"
         },
         {
-          "declaration": "case foldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12foldVerticalyA2CmF"
-        },
-        {
           "declaration": "case georgianLari",
           "kind": "swift.enum.case",
           "path": [
@@ -88230,15 +87267,6 @@
             "notebookText"
           ],
           "precise": "s:7LumenUI0A8IconNameO12notebookTextyA2CmF"
-        },
-        {
-          "declaration": "case octagonAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "octagonAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12octagonAlertyA2CmF"
         },
         {
           "declaration": "case octagonMinus",
@@ -89645,15 +88673,6 @@
           "precise": "s:7LumenUI0A8IconNameO13circleLetterZyA2CmF"
         },
         {
-          "declaration": "case circleParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13circleParkingyA2CmF"
-        },
-        {
           "declaration": "case circlePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -89850,15 +88869,6 @@
             "flashlightOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO13flashlightOffyA2CmF"
-        },
-        {
-          "declaration": "case flipVertical2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipVertical2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13flipVertical2yA2CmF"
         },
         {
           "declaration": "case folderArchive",
@@ -90500,15 +89510,6 @@
           "precise": "s:7LumenUI0A8IconNameO13squarePaddingyA2CmF"
         },
         {
-          "declaration": "case squareParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13squareParkingyA2CmF"
-        },
-        {
           "declaration": "case squarePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -90579,15 +89580,6 @@
             "treeDeciduous"
           ],
           "precise": "s:7LumenUI0A8IconNameO13treeDeciduousyA2CmF"
-        },
-        {
-          "declaration": "case triangleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "triangleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13triangleAlertyA2CmF"
         },
         {
           "declaration": "case triangleRight",
@@ -90707,15 +89699,6 @@
           "precise": "s:7LumenUI0A8IconNameO14archiveArrowUpyA2CmF"
         },
         {
-          "declaration": "case archiveRestore",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "archiveRestore"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14archiveRestoreyA2CmF"
-        },
-        {
           "declaration": "case arrowBigUpDash",
           "kind": "swift.enum.case",
           "path": [
@@ -90768,15 +89751,6 @@
             "arrowUpFromDot"
           ],
           "precise": "s:7LumenUI0A8IconNameO14arrowUpFromDotyA2CmF"
-        },
-        {
-          "declaration": "case batteryWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "batteryWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14batteryWarningyA2CmF"
         },
         {
           "declaration": "case bookHeadphones",
@@ -91454,15 +90428,6 @@
           "precise": "s:7LumenUI0A8IconNameO14folderBookmarkyA2CmF"
         },
         {
-          "declaration": "case foldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14foldHorizontalyA2CmF"
-        },
-        {
           "declaration": "case footballHelmet",
           "kind": "swift.enum.case",
           "path": [
@@ -91938,15 +90903,6 @@
             "triangleDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO14triangleDashedyA2CmF"
-        },
-        {
-          "declaration": "case unfoldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14unfoldVerticalyA2CmF"
         },
         {
           "declaration": "case userRoundCheck",
@@ -92775,15 +91731,6 @@
             "flaskConicalOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO15flaskConicalOffyA2CmF"
-        },
-        {
-          "declaration": "case flipHorizontal2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipHorizontal2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO15flipHorizontal2yA2CmF"
         },
         {
           "declaration": "case galleryVertical",
@@ -93704,15 +92651,6 @@
           "precise": "s:7LumenUI0A8IconNameO16circleLetterPOffyA2CmF"
         },
         {
-          "declaration": "case circleParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16circleParkingOffyA2CmF"
-        },
-        {
           "declaration": "case circleSpeedLines",
           "kind": "swift.enum.case",
           "path": [
@@ -94064,15 +93002,6 @@
           "precise": "s:7LumenUI0A8IconNameO16squarePaddingTopyA2CmF"
         },
         {
-          "declaration": "case squareParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16squareParkingOffyA2CmF"
-        },
-        {
           "declaration": "case squarePlusCorner",
           "kind": "swift.enum.case",
           "path": [
@@ -94125,15 +93054,6 @@
             "trainFrontTunnel"
           ],
           "precise": "s:7LumenUI0A8IconNameO16trainFrontTunnelyA2CmF"
-        },
-        {
-          "declaration": "case unfoldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16unfoldHorizontalyA2CmF"
         },
         {
           "declaration": "case appWindowMacMinus",
@@ -96323,15 +95243,6 @@
           "precise": "s:7LumenUI0A8IconNameO20chevronsDownUpOffsetyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20circleArrowOutUpLeftyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlyFrowning",
           "kind": "swift.enum.case",
           "path": [
@@ -96384,24 +95295,6 @@
             "mailExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO20mailExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case messageCircleWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageCircleWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageCircleWarningyA2CmF"
-        },
-        {
-          "declaration": "case messageSquareWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageSquareWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageSquareWarningyA2CmF"
         },
         {
           "declaration": "case panelLeftRightDashed",
@@ -96465,15 +95358,6 @@
             "squareArrowLeftEnter"
           ],
           "precise": "s:7LumenUI0A8IconNameO20squareArrowLeftEnteryA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20squareArrowOutUpLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowRightExit",
@@ -96647,15 +95531,6 @@
           "precise": "s:7LumenUI0A8IconNameO21chartColumnIncreasingyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21circleArrowOutUpRightyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpLeftExit",
           "kind": "swift.enum.case",
           "path": [
@@ -96717,15 +95592,6 @@
             "lineDotLeftHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO21lineDotLeftHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21squareArrowOutUpRightyA2CmF"
         },
         {
           "declaration": "case squareArrowRightEnter",
@@ -96926,15 +95792,6 @@
           "precise": "s:7LumenUI0A8IconNameO22chevronsToAxisVerticalyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22circleArrowOutDownLeftyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpRightExit",
           "kind": "swift.enum.case",
           "path": [
@@ -96996,15 +95853,6 @@
             "shieldExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO22shieldExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22squareArrowOutDownLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowUpLeftEnter",
@@ -97115,15 +95963,6 @@
           "precise": "s:7LumenUI0A8IconNameO23circleArrowDownLeftExityA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23circleArrowOutDownRightyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlySmilingPlus",
           "kind": "swift.enum.case",
           "path": [
@@ -97167,15 +96006,6 @@
             "squareArrowDownLeftExit"
           ],
           "precise": "s:7LumenUI0A8IconNameO23squareArrowDownLeftExityA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23squareArrowOutDownRightyA2CmF"
         },
         {
           "declaration": "case squareArrowUpRightEnter",
@@ -97871,15 +96701,6 @@
           "precise": "s:7LumenUI0A8IconNameO30chevronsToAxisDashedHorizontalyA2CmF"
         },
         {
-          "declaration": "case squareCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO30squareCenterlineDashedVerticalyA2CmF"
-        },
-        {
           "declaration": "case alignHorizontalDistributeCenter",
           "kind": "swift.enum.case",
           "path": [
@@ -97905,33 +96726,6 @@
             "chevronsFromAxisDashedHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO32chevronsFromAxisDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO32squareCenterlineDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO33trianglesCenterlineDashedVerticalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO35trianglesCenterlineDashedHorizontalyA2CmF"
         },
         {
           "declaration": "case axe",
@@ -98382,15 +97176,6 @@
             "bird"
           ],
           "precise": "s:7LumenUI0A8IconNameO4birdyA2CmF"
-        },
-        {
-          "declaration": "case bold",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bold"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO4boldyA2CmF"
         },
         {
           "declaration": "case bolt",
@@ -99068,15 +97853,6 @@
           "precise": "s:7LumenUI0A8IconNameO4wormyA2CmF"
         },
         {
-          "declaration": "case album",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "album"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5albumyA2CmF"
-        },
-        {
           "declaration": "case angle",
           "kind": "swift.enum.case",
           "path": [
@@ -99723,15 +98499,6 @@
             "mouth"
           ],
           "precise": "s:7LumenUI0A8IconNameO5mouthyA2CmF"
-        },
-        {
-          "declaration": "case music",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5musicyA2CmF"
         },
         {
           "declaration": "case omega",
@@ -100400,15 +99167,6 @@
           "precise": "s:7LumenUI0A8IconNameO6bracesyA2CmF"
         },
         {
-          "declaration": "case brandX",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "brandX"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6brandXyA2CmF"
-        },
-        {
           "declaration": "case bridge",
           "kind": "swift.enum.case",
           "path": [
@@ -101012,33 +99770,6 @@
           "precise": "s:7LumenUI0A8IconNameO6moveUpyA2CmF"
         },
         {
-          "declaration": "case music2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music2yA2CmF"
-        },
-        {
-          "declaration": "case music3",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music3"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music3yA2CmF"
-        },
-        {
-          "declaration": "case music4",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music4"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music4yA2CmF"
-        },
-        {
           "declaration": "case nutOff",
           "kind": "swift.enum.case",
           "path": [
@@ -101433,15 +100164,6 @@
             "toilet"
           ],
           "precise": "s:7LumenUI0A8IconNameO6toiletyA2CmF"
-        },
-        {
-          "declaration": "case trash2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trash2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6trash2yA2CmF"
         },
         {
           "declaration": "case trophy",
@@ -102227,15 +100949,6 @@
           "precise": "s:7LumenUI0A8IconNameO7hardHatyA2CmF"
         },
         {
-          "declaration": "case heading",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "heading"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7headingyA2CmF"
-        },
-        {
           "declaration": "case headset",
           "kind": "swift.enum.case",
           "path": [
@@ -102999,15 +101712,6 @@
             "speaker"
           ],
           "precise": "s:7LumenUI0A8IconNameO7speakeryA2CmF"
-        },
-        {
-          "declaration": "case squareM",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareM"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7squareMyA2CmF"
         },
         {
           "declaration": "case squareX",
@@ -105620,15 +104324,6 @@
           "precise": "s:7LumenUI0A8IconNameO9bluetoothyA2CmF"
         },
         {
-          "declaration": "case bookAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9bookAlertyA2CmF"
-        },
-        {
           "declaration": "case bookAudio",
           "kind": "swift.enum.case",
           "path": [
@@ -106070,15 +104765,6 @@
           "precise": "s:7LumenUI0A8IconNameO9briefcaseyA2CmF"
         },
         {
-          "declaration": "case building2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "building2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9building2yA2CmF"
-        },
-        {
           "declaration": "case cakeSlice",
           "kind": "swift.enum.case",
           "path": [
@@ -106347,15 +105033,6 @@
             "copyMinus"
           ],
           "precise": "s:7LumenUI0A8IconNameO9copyMinusyA2CmF"
-        },
-        {
-          "declaration": "case copyright",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "copyright"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9copyrightyA2CmF"
         },
         {
           "declaration": "case copySlash",
@@ -109563,15 +108240,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -109579,6 +108247,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -119654,15 +118331,6 @@
           "precise": "s:7LumenUI0A8IconNameO10audioLinesyA2CmF"
         },
         {
-          "declaration": "case badgeAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "badgeAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10badgeAlertyA2CmF"
-        },
-        {
           "declaration": "case badgeCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -119715,15 +118383,6 @@
             "bookDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO10bookDashedyA2CmF"
-        },
-        {
-          "declaration": "case bookMarked",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookMarked"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10bookMarkedyA2CmF"
         },
         {
           "declaration": "case bookSearch",
@@ -120329,15 +118988,6 @@
           "precise": "s:7LumenUI0A8IconNameO10clipboardXyA2CmF"
         },
         {
-          "declaration": "case clockAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "clockAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10clockAlertyA2CmF"
-        },
-        {
           "declaration": "case clockCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -120345,15 +118995,6 @@
             "clockCheck"
           ],
           "precise": "s:7LumenUI0A8IconNameO10clockCheckyA2CmF"
-        },
-        {
-          "declaration": "case cloudAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "cloudAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10cloudAlertyA2CmF"
         },
         {
           "declaration": "case cloudCheck",
@@ -122543,15 +121184,6 @@
           "precise": "s:7LumenUI0A8IconNameO11chevronLeftyA2CmF"
         },
         {
-          "declaration": "case circleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11circleAlertyA2CmF"
-        },
-        {
           "declaration": "case circleCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -123029,15 +121661,6 @@
           "precise": "s:7LumenUI0A8IconNameO11lockKeyholeyA2CmF"
         },
         {
-          "declaration": "case mailWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "mailWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11mailWarningyA2CmF"
-        },
-        {
           "declaration": "case mapPinCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -123371,15 +121994,6 @@
           "precise": "s:7LumenUI0A8IconNameO11screwdriveryA2CmF"
         },
         {
-          "declaration": "case searchAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "searchAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11searchAlertyA2CmF"
-        },
-        {
           "declaration": "case searchCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -123405,15 +122019,6 @@
             "serverCrash"
           ],
           "precise": "s:7LumenUI0A8IconNameO11serverCrashyA2CmF"
-        },
-        {
-          "declaration": "case shieldAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "shieldAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11shieldAlertyA2CmF"
         },
         {
           "declaration": "case shieldCheck",
@@ -124838,15 +123443,6 @@
           "precise": "s:7LumenUI0A8IconNameO12folderSearchyA2CmF"
         },
         {
-          "declaration": "case foldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12foldVerticalyA2CmF"
-        },
-        {
           "declaration": "case georgianLari",
           "kind": "swift.enum.case",
           "path": [
@@ -125097,15 +123693,6 @@
             "notebookText"
           ],
           "precise": "s:7LumenUI0A8IconNameO12notebookTextyA2CmF"
-        },
-        {
-          "declaration": "case octagonAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "octagonAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12octagonAlertyA2CmF"
         },
         {
           "declaration": "case octagonMinus",
@@ -126512,15 +125099,6 @@
           "precise": "s:7LumenUI0A8IconNameO13circleLetterZyA2CmF"
         },
         {
-          "declaration": "case circleParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13circleParkingyA2CmF"
-        },
-        {
           "declaration": "case circlePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -126717,15 +125295,6 @@
             "flashlightOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO13flashlightOffyA2CmF"
-        },
-        {
-          "declaration": "case flipVertical2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipVertical2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13flipVertical2yA2CmF"
         },
         {
           "declaration": "case folderArchive",
@@ -127367,15 +125936,6 @@
           "precise": "s:7LumenUI0A8IconNameO13squarePaddingyA2CmF"
         },
         {
-          "declaration": "case squareParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13squareParkingyA2CmF"
-        },
-        {
           "declaration": "case squarePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -127446,15 +126006,6 @@
             "treeDeciduous"
           ],
           "precise": "s:7LumenUI0A8IconNameO13treeDeciduousyA2CmF"
-        },
-        {
-          "declaration": "case triangleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "triangleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13triangleAlertyA2CmF"
         },
         {
           "declaration": "case triangleRight",
@@ -127574,15 +126125,6 @@
           "precise": "s:7LumenUI0A8IconNameO14archiveArrowUpyA2CmF"
         },
         {
-          "declaration": "case archiveRestore",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "archiveRestore"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14archiveRestoreyA2CmF"
-        },
-        {
           "declaration": "case arrowBigUpDash",
           "kind": "swift.enum.case",
           "path": [
@@ -127635,15 +126177,6 @@
             "arrowUpFromDot"
           ],
           "precise": "s:7LumenUI0A8IconNameO14arrowUpFromDotyA2CmF"
-        },
-        {
-          "declaration": "case batteryWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "batteryWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14batteryWarningyA2CmF"
         },
         {
           "declaration": "case bookHeadphones",
@@ -128321,15 +126854,6 @@
           "precise": "s:7LumenUI0A8IconNameO14folderBookmarkyA2CmF"
         },
         {
-          "declaration": "case foldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14foldHorizontalyA2CmF"
-        },
-        {
           "declaration": "case footballHelmet",
           "kind": "swift.enum.case",
           "path": [
@@ -128805,15 +127329,6 @@
             "triangleDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO14triangleDashedyA2CmF"
-        },
-        {
-          "declaration": "case unfoldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14unfoldVerticalyA2CmF"
         },
         {
           "declaration": "case userRoundCheck",
@@ -129642,15 +128157,6 @@
             "flaskConicalOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO15flaskConicalOffyA2CmF"
-        },
-        {
-          "declaration": "case flipHorizontal2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipHorizontal2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO15flipHorizontal2yA2CmF"
         },
         {
           "declaration": "case galleryVertical",
@@ -130571,15 +129077,6 @@
           "precise": "s:7LumenUI0A8IconNameO16circleLetterPOffyA2CmF"
         },
         {
-          "declaration": "case circleParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16circleParkingOffyA2CmF"
-        },
-        {
           "declaration": "case circleSpeedLines",
           "kind": "swift.enum.case",
           "path": [
@@ -130931,15 +129428,6 @@
           "precise": "s:7LumenUI0A8IconNameO16squarePaddingTopyA2CmF"
         },
         {
-          "declaration": "case squareParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16squareParkingOffyA2CmF"
-        },
-        {
           "declaration": "case squarePlusCorner",
           "kind": "swift.enum.case",
           "path": [
@@ -130992,15 +129480,6 @@
             "trainFrontTunnel"
           ],
           "precise": "s:7LumenUI0A8IconNameO16trainFrontTunnelyA2CmF"
-        },
-        {
-          "declaration": "case unfoldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16unfoldHorizontalyA2CmF"
         },
         {
           "declaration": "case appWindowMacMinus",
@@ -133190,15 +131669,6 @@
           "precise": "s:7LumenUI0A8IconNameO20chevronsDownUpOffsetyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20circleArrowOutUpLeftyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlyFrowning",
           "kind": "swift.enum.case",
           "path": [
@@ -133251,24 +131721,6 @@
             "mailExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO20mailExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case messageCircleWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageCircleWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageCircleWarningyA2CmF"
-        },
-        {
-          "declaration": "case messageSquareWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageSquareWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageSquareWarningyA2CmF"
         },
         {
           "declaration": "case panelLeftRightDashed",
@@ -133332,15 +131784,6 @@
             "squareArrowLeftEnter"
           ],
           "precise": "s:7LumenUI0A8IconNameO20squareArrowLeftEnteryA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20squareArrowOutUpLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowRightExit",
@@ -133514,15 +131957,6 @@
           "precise": "s:7LumenUI0A8IconNameO21chartColumnIncreasingyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21circleArrowOutUpRightyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpLeftExit",
           "kind": "swift.enum.case",
           "path": [
@@ -133584,15 +132018,6 @@
             "lineDotLeftHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO21lineDotLeftHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21squareArrowOutUpRightyA2CmF"
         },
         {
           "declaration": "case squareArrowRightEnter",
@@ -133793,15 +132218,6 @@
           "precise": "s:7LumenUI0A8IconNameO22chevronsToAxisVerticalyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22circleArrowOutDownLeftyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpRightExit",
           "kind": "swift.enum.case",
           "path": [
@@ -133863,15 +132279,6 @@
             "shieldExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO22shieldExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22squareArrowOutDownLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowUpLeftEnter",
@@ -133982,15 +132389,6 @@
           "precise": "s:7LumenUI0A8IconNameO23circleArrowDownLeftExityA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23circleArrowOutDownRightyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlySmilingPlus",
           "kind": "swift.enum.case",
           "path": [
@@ -134034,15 +132432,6 @@
             "squareArrowDownLeftExit"
           ],
           "precise": "s:7LumenUI0A8IconNameO23squareArrowDownLeftExityA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23squareArrowOutDownRightyA2CmF"
         },
         {
           "declaration": "case squareArrowUpRightEnter",
@@ -134738,15 +133127,6 @@
           "precise": "s:7LumenUI0A8IconNameO30chevronsToAxisDashedHorizontalyA2CmF"
         },
         {
-          "declaration": "case squareCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO30squareCenterlineDashedVerticalyA2CmF"
-        },
-        {
           "declaration": "case alignHorizontalDistributeCenter",
           "kind": "swift.enum.case",
           "path": [
@@ -134772,33 +133152,6 @@
             "chevronsFromAxisDashedHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO32chevronsFromAxisDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO32squareCenterlineDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO33trianglesCenterlineDashedVerticalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO35trianglesCenterlineDashedHorizontalyA2CmF"
         },
         {
           "declaration": "case axe",
@@ -135249,15 +133602,6 @@
             "bird"
           ],
           "precise": "s:7LumenUI0A8IconNameO4birdyA2CmF"
-        },
-        {
-          "declaration": "case bold",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bold"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO4boldyA2CmF"
         },
         {
           "declaration": "case bolt",
@@ -135935,15 +134279,6 @@
           "precise": "s:7LumenUI0A8IconNameO4wormyA2CmF"
         },
         {
-          "declaration": "case album",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "album"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5albumyA2CmF"
-        },
-        {
           "declaration": "case angle",
           "kind": "swift.enum.case",
           "path": [
@@ -136590,15 +134925,6 @@
             "mouth"
           ],
           "precise": "s:7LumenUI0A8IconNameO5mouthyA2CmF"
-        },
-        {
-          "declaration": "case music",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5musicyA2CmF"
         },
         {
           "declaration": "case omega",
@@ -137267,15 +135593,6 @@
           "precise": "s:7LumenUI0A8IconNameO6bracesyA2CmF"
         },
         {
-          "declaration": "case brandX",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "brandX"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6brandXyA2CmF"
-        },
-        {
           "declaration": "case bridge",
           "kind": "swift.enum.case",
           "path": [
@@ -137879,33 +136196,6 @@
           "precise": "s:7LumenUI0A8IconNameO6moveUpyA2CmF"
         },
         {
-          "declaration": "case music2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music2yA2CmF"
-        },
-        {
-          "declaration": "case music3",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music3"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music3yA2CmF"
-        },
-        {
-          "declaration": "case music4",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music4"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music4yA2CmF"
-        },
-        {
           "declaration": "case nutOff",
           "kind": "swift.enum.case",
           "path": [
@@ -138300,15 +136590,6 @@
             "toilet"
           ],
           "precise": "s:7LumenUI0A8IconNameO6toiletyA2CmF"
-        },
-        {
-          "declaration": "case trash2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trash2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6trash2yA2CmF"
         },
         {
           "declaration": "case trophy",
@@ -139094,15 +137375,6 @@
           "precise": "s:7LumenUI0A8IconNameO7hardHatyA2CmF"
         },
         {
-          "declaration": "case heading",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "heading"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7headingyA2CmF"
-        },
-        {
           "declaration": "case headset",
           "kind": "swift.enum.case",
           "path": [
@@ -139866,15 +138138,6 @@
             "speaker"
           ],
           "precise": "s:7LumenUI0A8IconNameO7speakeryA2CmF"
-        },
-        {
-          "declaration": "case squareM",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareM"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7squareMyA2CmF"
         },
         {
           "declaration": "case squareX",
@@ -142487,15 +140750,6 @@
           "precise": "s:7LumenUI0A8IconNameO9bluetoothyA2CmF"
         },
         {
-          "declaration": "case bookAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9bookAlertyA2CmF"
-        },
-        {
           "declaration": "case bookAudio",
           "kind": "swift.enum.case",
           "path": [
@@ -142937,15 +141191,6 @@
           "precise": "s:7LumenUI0A8IconNameO9briefcaseyA2CmF"
         },
         {
-          "declaration": "case building2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "building2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9building2yA2CmF"
-        },
-        {
           "declaration": "case cakeSlice",
           "kind": "swift.enum.case",
           "path": [
@@ -143214,15 +141459,6 @@
             "copyMinus"
           ],
           "precise": "s:7LumenUI0A8IconNameO9copyMinusyA2CmF"
-        },
-        {
-          "declaration": "case copyright",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "copyright"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9copyrightyA2CmF"
         },
         {
           "declaration": "case copySlash",
@@ -146859,15 +145095,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -146875,6 +145102,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -154253,15 +152489,6 @@
           "precise": "s:7LumenUI0A8IconNameO10audioLinesyA2CmF"
         },
         {
-          "declaration": "case badgeAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "badgeAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10badgeAlertyA2CmF"
-        },
-        {
           "declaration": "case badgeCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -154314,15 +152541,6 @@
             "bookDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO10bookDashedyA2CmF"
-        },
-        {
-          "declaration": "case bookMarked",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookMarked"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10bookMarkedyA2CmF"
         },
         {
           "declaration": "case bookSearch",
@@ -154928,15 +153146,6 @@
           "precise": "s:7LumenUI0A8IconNameO10clipboardXyA2CmF"
         },
         {
-          "declaration": "case clockAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "clockAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10clockAlertyA2CmF"
-        },
-        {
           "declaration": "case clockCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -154944,15 +153153,6 @@
             "clockCheck"
           ],
           "precise": "s:7LumenUI0A8IconNameO10clockCheckyA2CmF"
-        },
-        {
-          "declaration": "case cloudAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "cloudAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO10cloudAlertyA2CmF"
         },
         {
           "declaration": "case cloudCheck",
@@ -157142,15 +155342,6 @@
           "precise": "s:7LumenUI0A8IconNameO11chevronLeftyA2CmF"
         },
         {
-          "declaration": "case circleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11circleAlertyA2CmF"
-        },
-        {
           "declaration": "case circleCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -157628,15 +155819,6 @@
           "precise": "s:7LumenUI0A8IconNameO11lockKeyholeyA2CmF"
         },
         {
-          "declaration": "case mailWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "mailWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11mailWarningyA2CmF"
-        },
-        {
           "declaration": "case mapPinCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -157970,15 +156152,6 @@
           "precise": "s:7LumenUI0A8IconNameO11screwdriveryA2CmF"
         },
         {
-          "declaration": "case searchAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "searchAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11searchAlertyA2CmF"
-        },
-        {
           "declaration": "case searchCheck",
           "kind": "swift.enum.case",
           "path": [
@@ -158004,15 +156177,6 @@
             "serverCrash"
           ],
           "precise": "s:7LumenUI0A8IconNameO11serverCrashyA2CmF"
-        },
-        {
-          "declaration": "case shieldAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "shieldAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO11shieldAlertyA2CmF"
         },
         {
           "declaration": "case shieldCheck",
@@ -159437,15 +157601,6 @@
           "precise": "s:7LumenUI0A8IconNameO12folderSearchyA2CmF"
         },
         {
-          "declaration": "case foldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12foldVerticalyA2CmF"
-        },
-        {
           "declaration": "case georgianLari",
           "kind": "swift.enum.case",
           "path": [
@@ -159696,15 +157851,6 @@
             "notebookText"
           ],
           "precise": "s:7LumenUI0A8IconNameO12notebookTextyA2CmF"
-        },
-        {
-          "declaration": "case octagonAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "octagonAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO12octagonAlertyA2CmF"
         },
         {
           "declaration": "case octagonMinus",
@@ -161111,15 +159257,6 @@
           "precise": "s:7LumenUI0A8IconNameO13circleLetterZyA2CmF"
         },
         {
-          "declaration": "case circleParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13circleParkingyA2CmF"
-        },
-        {
           "declaration": "case circlePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -161316,15 +159453,6 @@
             "flashlightOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO13flashlightOffyA2CmF"
-        },
-        {
-          "declaration": "case flipVertical2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipVertical2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13flipVertical2yA2CmF"
         },
         {
           "declaration": "case folderArchive",
@@ -161966,15 +160094,6 @@
           "precise": "s:7LumenUI0A8IconNameO13squarePaddingyA2CmF"
         },
         {
-          "declaration": "case squareParking",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParking"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13squareParkingyA2CmF"
-        },
-        {
           "declaration": "case squarePercent",
           "kind": "swift.enum.case",
           "path": [
@@ -162045,15 +160164,6 @@
             "treeDeciduous"
           ],
           "precise": "s:7LumenUI0A8IconNameO13treeDeciduousyA2CmF"
-        },
-        {
-          "declaration": "case triangleAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "triangleAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO13triangleAlertyA2CmF"
         },
         {
           "declaration": "case triangleRight",
@@ -162173,15 +160283,6 @@
           "precise": "s:7LumenUI0A8IconNameO14archiveArrowUpyA2CmF"
         },
         {
-          "declaration": "case archiveRestore",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "archiveRestore"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14archiveRestoreyA2CmF"
-        },
-        {
           "declaration": "case arrowBigUpDash",
           "kind": "swift.enum.case",
           "path": [
@@ -162234,15 +160335,6 @@
             "arrowUpFromDot"
           ],
           "precise": "s:7LumenUI0A8IconNameO14arrowUpFromDotyA2CmF"
-        },
-        {
-          "declaration": "case batteryWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "batteryWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14batteryWarningyA2CmF"
         },
         {
           "declaration": "case bookHeadphones",
@@ -162920,15 +161012,6 @@
           "precise": "s:7LumenUI0A8IconNameO14folderBookmarkyA2CmF"
         },
         {
-          "declaration": "case foldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "foldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14foldHorizontalyA2CmF"
-        },
-        {
           "declaration": "case footballHelmet",
           "kind": "swift.enum.case",
           "path": [
@@ -163404,15 +161487,6 @@
             "triangleDashed"
           ],
           "precise": "s:7LumenUI0A8IconNameO14triangleDashedyA2CmF"
-        },
-        {
-          "declaration": "case unfoldVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO14unfoldVerticalyA2CmF"
         },
         {
           "declaration": "case userRoundCheck",
@@ -164241,15 +162315,6 @@
             "flaskConicalOff"
           ],
           "precise": "s:7LumenUI0A8IconNameO15flaskConicalOffyA2CmF"
-        },
-        {
-          "declaration": "case flipHorizontal2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "flipHorizontal2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO15flipHorizontal2yA2CmF"
         },
         {
           "declaration": "case galleryVertical",
@@ -165170,15 +163235,6 @@
           "precise": "s:7LumenUI0A8IconNameO16circleLetterPOffyA2CmF"
         },
         {
-          "declaration": "case circleParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16circleParkingOffyA2CmF"
-        },
-        {
           "declaration": "case circleSpeedLines",
           "kind": "swift.enum.case",
           "path": [
@@ -165530,15 +163586,6 @@
           "precise": "s:7LumenUI0A8IconNameO16squarePaddingTopyA2CmF"
         },
         {
-          "declaration": "case squareParkingOff",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareParkingOff"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16squareParkingOffyA2CmF"
-        },
-        {
           "declaration": "case squarePlusCorner",
           "kind": "swift.enum.case",
           "path": [
@@ -165591,15 +163638,6 @@
             "trainFrontTunnel"
           ],
           "precise": "s:7LumenUI0A8IconNameO16trainFrontTunnelyA2CmF"
-        },
-        {
-          "declaration": "case unfoldHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "unfoldHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO16unfoldHorizontalyA2CmF"
         },
         {
           "declaration": "case appWindowMacMinus",
@@ -167789,15 +165827,6 @@
           "precise": "s:7LumenUI0A8IconNameO20chevronsDownUpOffsetyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20circleArrowOutUpLeftyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlyFrowning",
           "kind": "swift.enum.case",
           "path": [
@@ -167850,24 +165879,6 @@
             "mailExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO20mailExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case messageCircleWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageCircleWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageCircleWarningyA2CmF"
-        },
-        {
-          "declaration": "case messageSquareWarning",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "messageSquareWarning"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20messageSquareWarningyA2CmF"
         },
         {
           "declaration": "case panelLeftRightDashed",
@@ -167931,15 +165942,6 @@
             "squareArrowLeftEnter"
           ],
           "precise": "s:7LumenUI0A8IconNameO20squareArrowLeftEnteryA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO20squareArrowOutUpLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowRightExit",
@@ -168113,15 +166115,6 @@
           "precise": "s:7LumenUI0A8IconNameO21chartColumnIncreasingyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21circleArrowOutUpRightyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpLeftExit",
           "kind": "swift.enum.case",
           "path": [
@@ -168183,15 +166176,6 @@
             "lineDotLeftHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO21lineDotLeftHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutUpRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutUpRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO21squareArrowOutUpRightyA2CmF"
         },
         {
           "declaration": "case squareArrowRightEnter",
@@ -168392,15 +166376,6 @@
           "precise": "s:7LumenUI0A8IconNameO22chevronsToAxisVerticalyA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22circleArrowOutDownLeftyA2CmF"
-        },
-        {
           "declaration": "case circleArrowUpRightExit",
           "kind": "swift.enum.case",
           "path": [
@@ -168462,15 +166437,6 @@
             "shieldExclamationPoint"
           ],
           "precise": "s:7LumenUI0A8IconNameO22shieldExclamationPointyA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownLeft",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownLeft"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO22squareArrowOutDownLeftyA2CmF"
         },
         {
           "declaration": "case squareArrowUpLeftEnter",
@@ -168581,15 +166547,6 @@
           "precise": "s:7LumenUI0A8IconNameO23circleArrowDownLeftExityA2CmF"
         },
         {
-          "declaration": "case circleArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "circleArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23circleArrowOutDownRightyA2CmF"
-        },
-        {
           "declaration": "case faceSlightlySmilingPlus",
           "kind": "swift.enum.case",
           "path": [
@@ -168633,15 +166590,6 @@
             "squareArrowDownLeftExit"
           ],
           "precise": "s:7LumenUI0A8IconNameO23squareArrowDownLeftExityA2CmF"
-        },
-        {
-          "declaration": "case squareArrowOutDownRight",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareArrowOutDownRight"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO23squareArrowOutDownRightyA2CmF"
         },
         {
           "declaration": "case squareArrowUpRightEnter",
@@ -169337,15 +167285,6 @@
           "precise": "s:7LumenUI0A8IconNameO30chevronsToAxisDashedHorizontalyA2CmF"
         },
         {
-          "declaration": "case squareCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO30squareCenterlineDashedVerticalyA2CmF"
-        },
-        {
           "declaration": "case alignHorizontalDistributeCenter",
           "kind": "swift.enum.case",
           "path": [
@@ -169371,33 +167310,6 @@
             "chevronsFromAxisDashedHorizontal"
           ],
           "precise": "s:7LumenUI0A8IconNameO32chevronsFromAxisDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case squareCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO32squareCenterlineDashedHorizontalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedVertical",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedVertical"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO33trianglesCenterlineDashedVerticalyA2CmF"
-        },
-        {
-          "declaration": "case trianglesCenterlineDashedHorizontal",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trianglesCenterlineDashedHorizontal"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO35trianglesCenterlineDashedHorizontalyA2CmF"
         },
         {
           "declaration": "case axe",
@@ -169848,15 +167760,6 @@
             "bird"
           ],
           "precise": "s:7LumenUI0A8IconNameO4birdyA2CmF"
-        },
-        {
-          "declaration": "case bold",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bold"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO4boldyA2CmF"
         },
         {
           "declaration": "case bolt",
@@ -170534,15 +168437,6 @@
           "precise": "s:7LumenUI0A8IconNameO4wormyA2CmF"
         },
         {
-          "declaration": "case album",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "album"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5albumyA2CmF"
-        },
-        {
           "declaration": "case angle",
           "kind": "swift.enum.case",
           "path": [
@@ -171189,15 +169083,6 @@
             "mouth"
           ],
           "precise": "s:7LumenUI0A8IconNameO5mouthyA2CmF"
-        },
-        {
-          "declaration": "case music",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO5musicyA2CmF"
         },
         {
           "declaration": "case omega",
@@ -171866,15 +169751,6 @@
           "precise": "s:7LumenUI0A8IconNameO6bracesyA2CmF"
         },
         {
-          "declaration": "case brandX",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "brandX"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6brandXyA2CmF"
-        },
-        {
           "declaration": "case bridge",
           "kind": "swift.enum.case",
           "path": [
@@ -172478,33 +170354,6 @@
           "precise": "s:7LumenUI0A8IconNameO6moveUpyA2CmF"
         },
         {
-          "declaration": "case music2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music2yA2CmF"
-        },
-        {
-          "declaration": "case music3",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music3"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music3yA2CmF"
-        },
-        {
-          "declaration": "case music4",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "music4"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6music4yA2CmF"
-        },
-        {
           "declaration": "case nutOff",
           "kind": "swift.enum.case",
           "path": [
@@ -172899,15 +170748,6 @@
             "toilet"
           ],
           "precise": "s:7LumenUI0A8IconNameO6toiletyA2CmF"
-        },
-        {
-          "declaration": "case trash2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "trash2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO6trash2yA2CmF"
         },
         {
           "declaration": "case trophy",
@@ -173693,15 +171533,6 @@
           "precise": "s:7LumenUI0A8IconNameO7hardHatyA2CmF"
         },
         {
-          "declaration": "case heading",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "heading"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7headingyA2CmF"
-        },
-        {
           "declaration": "case headset",
           "kind": "swift.enum.case",
           "path": [
@@ -174465,15 +172296,6 @@
             "speaker"
           ],
           "precise": "s:7LumenUI0A8IconNameO7speakeryA2CmF"
-        },
-        {
-          "declaration": "case squareM",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "squareM"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO7squareMyA2CmF"
         },
         {
           "declaration": "case squareX",
@@ -177086,15 +174908,6 @@
           "precise": "s:7LumenUI0A8IconNameO9bluetoothyA2CmF"
         },
         {
-          "declaration": "case bookAlert",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "bookAlert"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9bookAlertyA2CmF"
-        },
-        {
           "declaration": "case bookAudio",
           "kind": "swift.enum.case",
           "path": [
@@ -177536,15 +175349,6 @@
           "precise": "s:7LumenUI0A8IconNameO9briefcaseyA2CmF"
         },
         {
-          "declaration": "case building2",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "building2"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9building2yA2CmF"
-        },
-        {
           "declaration": "case cakeSlice",
           "kind": "swift.enum.case",
           "path": [
@@ -177813,15 +175617,6 @@
             "copyMinus"
           ],
           "precise": "s:7LumenUI0A8IconNameO9copyMinusyA2CmF"
-        },
-        {
-          "declaration": "case copyright",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenIconName",
-            "copyright"
-          ],
-          "precise": "s:7LumenUI0A8IconNameO9copyrightyA2CmF"
         },
         {
           "declaration": "case copySlash",

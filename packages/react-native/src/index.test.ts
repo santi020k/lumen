@@ -50,13 +50,13 @@ describe('Lumen React Native foundations', () => {
     expect(Object.keys(lumenColorTokens.light)).toEqual(
       Object.keys(lumenColorTokens.dark)
     )
-    expect(lumenLightTheme.colors.brand).toBe('#0E6077')
-    expect(lumenDarkTheme.colors.brand).toBe('#90D9E0')
+    expect(lumenLightTheme.colors.brand).toBe('#4A2CDD')
+    expect(lumenDarkTheme.colors.brand).toBe('#AA99FF')
     expect(Object.keys(lumenChartColorTokens.light)).toEqual(
       Object.keys(lumenChartColorTokens.dark)
     )
-    expect(lumenLightTheme.chartColors.series1).toBe('#0E6077')
-    expect(lumenDarkTheme.chartColors.series1).toBe('#90D9E0')
+    expect(lumenLightTheme.chartColors.series1).toBe('#4A2CDD')
+    expect(lumenDarkTheme.chartColors.series1).toBe('#AA99FF')
   })
 
   test('creates a complete theme for the requested scheme', () => {
@@ -64,7 +64,7 @@ describe('Lumen React Native foundations', () => {
 
     expect(theme.scheme).toBe('dark')
     expect(theme.spacing.lg).toBe(16)
-    expect(theme.radii.md).toBe(10)
+    expect(theme.radii.md).toBe(12)
     expect(theme.durations.standard).toBe(160)
   })
 
@@ -91,13 +91,14 @@ describe('Lumen React Native foundations', () => {
   })
 
   test('exposes the complete unique interface and brand icon catalog', () => {
-    expect(lumenIconNames).toHaveLength(2_772)
-    expect(new Set(lumenIconNames).size).toBe(2_772)
+    expect(lumenIconNames).toHaveLength(2_723)
+    expect(new Set(lumenIconNames).size).toBe(2_723)
     expect(lumenIconNames).toEqual(expect.arrayContaining(['bangladeshi-taka', 'layout-grid-circles', 'letters', 'printer-3d']))
-    expect(lumenIconNames.filter(name => name.startsWith('brand:'))).toHaveLength(573)
+    expect(lumenIconNames.filter(name => name.startsWith('brand:'))).toHaveLength(572)
     expect(lumenIconNames).toContain('search')
-    expect(lumenIconNames).toContain('album')
-    expect(lumenIconNames).toContain('trash-2')
+    expect(lumenIconNames).toContain('square-bookmark')
+    expect(lumenIconNames).toContain('trash')
+    expect(lumenIconNames.filter(name => ['album', 'trash-2', 'triangle-alert', 'brand:x'].includes(name))).toEqual([])
     expect(lumenIconNames).toContain('brand:github')
   })
 })

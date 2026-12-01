@@ -23,6 +23,38 @@
 }
 
 @layer lumen.components {
+.ui-prose :where(ul:not([class])) {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+}
+
+@layer lumen.components {
+.ui-prose :where(ol:not([class])) {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+}
+
+@layer lumen.components {
+.ui-prose :where(li ul:not([class])) {
+  list-style: circle;
+}
+}
+
+@layer lumen.components {
+.ui-prose :where(ul:not([class]), ol:not([class])) > :where(li)::marker {
+  color: hsl(var(--ink-muted));
+}
+}
+
+@layer lumen.components {
+.ui-prose :where(ul:not([class]), ol:not([class])) > :where(li + li) {
+  margin-block-start: 0.375em;
+}
+}
+
+@layer lumen.components {
 :where(.ui-prose) :where(a:not(.ui-link, .ui-button)) {
   color: hsl(var(--brand));
   text-decoration: underline;

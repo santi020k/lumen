@@ -382,13 +382,21 @@ for application events such as destination changes or completing a refresh.
 The package intentionally uses native numeric dimensions and hexadecimal colors instead of CSS
 values. Components use native accessibility roles, states, touch targets, and refs without depending
 on the DOM or the Lumen web runtime. `LumenIcon` and `LumenIconButton` accept every canonical Lucide
-name, such as `search`, `settings`, and `circle-alert`, plus namespaced Font Awesome Free brands such
-as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose, and web
-adapters. The exported `lumenIconNames` array contains the complete 2,433-entry native catalog.
+name, such as `search`, `settings`, and `circle-exclamation-point`, plus namespaced Font Awesome Free
+brands such as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose,
+and web adapters. The exported `lumenIconNames` array contains the complete 2,723-entry native
+catalog. Former Lucide names such as `trash-2` and `triangle-alert` were removed in 6.0.
 Applications can still pass any graphic component with `color`, `size`, and `strokeWidth` props
 through `icon`; Lucide React Native components work directly. Standalone icons are decorative unless
-given a label, while every `LumenIconButton` requires an accessible label. See
-`THIRD_PARTY_NOTICES.md` for the artwork licenses and brand attribution.
+given a label, while every `LumenIconButton` requires an accessible label and supports `loading` to
+swap its artwork for a hidden spinner while marking the button `busy` and `disabled`. `LumenSpinner`
+defaults to `"Loading"` (`progressbar`), inherits control content color, and accepts `decorative` to
+hide redundant indicators inside labeled controls. See `THIRD_PARTY_NOTICES.md` for the artwork
+licenses and brand attribution.
+
+On React Native Web, each radio group and segmented control has one tab stop. Arrow keys move
+selection between enabled options. Home and End choose the first and last enabled options.
+Modified keys remain available for browser and assistive technology shortcuts.
 
 Use `LumenPhoneInput` when an application needs a localized country picker and a validated E.164
 result:

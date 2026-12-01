@@ -68,7 +68,7 @@ public enum LumenColors {
         line: Color(red: 0.803922, green: 0.803922, blue: 0.835294),
         ink: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
         inkSoft: Color(red: 0.294118, green: 0.294118, blue: 0.345098),
-        inkMuted: Color(red: 0.396078, green: 0.396078, blue: 0.447059),
+        inkMuted: Color(red: 0.388235, green: 0.388235, blue: 0.439216),
         brand: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
         brandSolid: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
         brandSoft: Color(red: 0.937255, green: 0.929412, blue: 0.992157),
@@ -170,7 +170,7 @@ public struct LumenChartColorPalette: Sendable {
 
 public enum LumenChartColors {
     public static let light = LumenChartColorPalette(
-        axis: Color(red: 0.396078, green: 0.396078, blue: 0.447059),
+        axis: Color(red: 0.388235, green: 0.388235, blue: 0.439216),
         grid: Color(red: 0.803922, green: 0.803922, blue: 0.835294),
         reference: Color(red: 0.294118, green: 0.294118, blue: 0.345098),
         selection: Color(red: 0.290196, green: 0.172549, blue: 0.866667),

@@ -206,11 +206,8 @@ export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,
-  type LumenDateLocale,
-  lumenDateLocales,
   parseLumenDate,
-  resolveLumenDateLabels,
-  resolveLumenDateLocale
+  resolveLumenDateLabels
 } from './dates.js'
 export { type LumenDeviceFrameColor, type LumenDeviceFrameDevice, type LumenDeviceFrameOrientation, lumenDeviceFrameSizes, type LumenDeviceFrameTone, observeLumenDeviceFrame, resolveLumenDeviceFrame, resolveLumenDeviceFrameColor } from './device-frame.js'
 export { getLumenDirectionalKey } from './direction.js'
@@ -227,7 +224,6 @@ export * from './extended-charts.js'
 export {
   createFigmaVariableName,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables,
   hslTokenToFigmaColor,
   hslTokenToHexColor,
   type LumenDesignToken,
@@ -504,6 +500,21 @@ export {
   scheduleEventsOverlap,
   serializeScheduleEvents } from './schedule.js'
 export {
+  lumenParallaxDefaultFrom,
+  lumenParallaxDefaultTo,
+  lumenParallaxMaxOffset,
+  lumenParallaxMaxZoom,
+  type LumenParallaxModel,
+  type LumenParallaxOptions,
+  lumenParallaxStyleProperties,
+  type LumenViewProgressRange,
+  lumenViewProgressRanges,
+  normalizeLumenParallaxOffset,
+  normalizeLumenParallaxZoom,
+  normalizeLumenViewProgressRange,
+  resolveLumenParallax
+} from './scroll-motion.js'
+export {
   createLumenSecretValueController,
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
@@ -570,14 +581,18 @@ export {
   lumenSiteHeaderScrollThreshold
 } from './site-header.js'
 export {
+  bindLumenSplitTextLines,
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,
   type LumenSplitTextPart,
   type LumenSplitTextResult,
+  type LumenSplitTextStyleOptions,
+  lumenSplitTextStyleProperties,
   type LumenSplitTextTrigger,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextMaxDelay,
   normalizeLumenSplitTextTrigger,
   splitLumenText
 } from './split-text.js'
@@ -774,12 +789,10 @@ export {
 } from './timer.js'
 export {
   composeClassName,
-  lumenChart,
-  lumenColors,
+  lumenChartCssColorTokens,
   type LumenColorScheme,
   lumenColorTokens,
   lumenCssColorTokens,
-  lumenDarkColors,
   lumenDarkTheme,
   lumenDurations,
   lumenEasings,

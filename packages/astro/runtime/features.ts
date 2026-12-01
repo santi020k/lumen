@@ -328,7 +328,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     },
     cleanup: m.cleanupBackToTopButtons })) },
   { name: 'motion',
-    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-animated-number]',
+    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-split-text][data-by="line"], [data-ui-animated-number]',
     load: () => import('./controllers/motion.js').then(m => ({ init: scope => {
       m.initMotionControllers(scope)
     },

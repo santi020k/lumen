@@ -142,7 +142,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:4.2.0")
+    implementation("com.santi020k:lumen-compose:5.0.0")
 }
 ```
 
@@ -156,7 +156,7 @@ mapped Lumen values when the application needs them independently.
 
 ### Cross-platform icon catalog
 
-The native adapters include all 2,199 interface icon names and all 573 namespaced Font
+The native adapters include all 2,151 interface icon names and all 572 namespaced Font
 Awesome Free brand entries used by Lumen on the web. Use a semantic Lumen name when the artwork
 should remain consistent across the product:
 
@@ -200,7 +200,7 @@ contracts:
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:4.2.0")
+    implementation("com.santi020k:lumen-compose-wear:5.0.0")
 }
 ```
 
@@ -216,9 +216,9 @@ owned.
 ### ArkUI (pilot)
 
 The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is a pilot. It covers
-`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, `LumenCard`,
-`LumenBadge`, `LumenDivider`, `LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, `LumenToggle`,
-and `LumenProgress`.
+`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, `LumenTextarea`,
+`LumenCard`, `LumenAlert`, `LumenBadge`, `LumenDivider`, `LumenSkeleton`, `LumenSpinner`,
+`LumenCheckbox`, `LumenRadioGroup`, `LumenToggle`, and `LumenProgress`.
 It is unpublished and has not been compiled with DevEco Studio yet. The tables below describe the React
 Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) tracks the pilot.
 
@@ -229,7 +229,7 @@ Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) 
 | Theme             | `LumenProvider`         | `.lumenTheme`            | `LumenTheme`            | Light, dark, and semantic tokens                                              |
 | Text              | `LumenText`             | `LumenText`              | `LumenText`             | Body, caption, label, and title roles                                         |
 | Icon              | `LumenIcon`             | `LumenIcon`              | `LumenIcon`             | Shared names, native escape hatches, 16/20/24 sizes; decorative by default    |
-| Icon button       | `LumenIconButton`       | `LumenIconButton`        | `LumenIconButton`       | Required label and shared intents; SwiftUI adds semantic roles and loading    |
+| Icon button       | `LumenIconButton`       | `LumenIconButton`        | `LumenIconButton`       | Required label and shared intents; React Native and SwiftUI support loading   |
 | Surface           | `LumenSurface`          | `LumenSurface`           | `LumenSurface`          | Semantic surface, padding, and radius roles                                   |
 | Button            | `LumenButton`           | `LumenButton`            | `LumenButton`           | Semantic intents, loading, disabled; SwiftUI keeps platform role independent  |
 | Button group      | `LumenButtonGroup`      | `LumenButtonGroup`       | `LumenButtonGroup`      | Horizontal or vertical layout for related actions                             |

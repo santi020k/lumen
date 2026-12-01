@@ -101,7 +101,8 @@ describe('themed primitives', () => {
     const root = render(undefined, sample)
     const button = styleOf(first(root, 'Pressable'))
 
-    expect(styleOf(first(root, 'Text'))).not.toHaveProperty('fontFamily')
+    // The default theme names Inter; hosts that don't register it fall back to the system font.
+    expect(styleOf(first(root, 'Text'))).toHaveProperty('fontFamily', 'Inter')
     expect(styleOf(first(root, 'Text'))).not.toHaveProperty('letterSpacing')
     expect(button).toMatchObject({ borderRadius: lumenRadii.sm, borderWidth: 1 })
     expect(button).not.toHaveProperty('boxShadow')

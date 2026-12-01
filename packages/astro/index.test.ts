@@ -795,6 +795,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(splitText).toContain('style={indexStyle(item.index)}')
     expect(splitText).toContain('splitLumenText(label, { by: safeBy, offset })')
     expect(runtime).toContain('[data-ui-split-text][data-trigger="visible"]')
+    expect(runtime).toContain('[data-ui-split-text][data-by="line"]')
+    expect(motionController).toContain('splitLineCleanups.set(root, bindLumenSplitTextLines(root))')
+    expect(splitText).toContain('lumenSplitTextStyleProperties({ count, maxDelay, offset, stagger })')
     expect(styles).toContain('@keyframes ui-split-text-rise')
     expect(styles).toContain(
       'var(--ui-duration-slow) var(--ui-ease-emphasized)'
@@ -1339,7 +1342,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(glassExample).toContain('data-ui-theme-export')
     expect(runtime).toContain('data-ui-theme-primary-hex')
     expect(runtime).toContain('data-ui-theme-export-format')
-    expect(runtime).toContain('exportThemeFigmaVariables')
+    expect(runtime).toContain('exportThemeBuilderValue')
     expect(runtime).toContain('\'ui:theme-change\'')
     expect(runtime).toContain('\'ui:theme-export\'')
   })
