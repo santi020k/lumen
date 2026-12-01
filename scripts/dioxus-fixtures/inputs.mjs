@@ -21,6 +21,13 @@ const selectPlans = ['Free', 'Pro', { disabled: true, label: 'Team', value: 'tea
 const comboboxFrameworks = ['Astro', 'React', 'Web Components']
 const mentionsPeople = ['alice', 'bob', 'carol']
 
+const tagGroupRemovable = (h, value, label) => h(
+  'span',
+  { 'data-ui-tag': true, 'data-value': value, role: 'listitem' },
+  label,
+  h('button', { 'aria-label': `Remove ${label}`, 'data-ui-tag-remove': true, type: 'button' }, 'Remove')
+)
+
 export default ({ h, L }) => ({
   'amount-field-default': h(L.AmountField, { 'aria-label': 'Amount', defaultValue: '1234.5', name: 'amount' }),
   'amount-field-disabled-readonly': h(L.AmountField, {
@@ -61,6 +68,19 @@ export default ({ h, L }) => ({
     readOnly: true,
     value: 'Mango'
   }),
+  'checkbox-group-default': h(
+    L.CheckboxGroup,
+    { legend: 'Notifications' },
+    h('label', null, h('input', { name: 'alerts', type: 'checkbox', value: 'product' }), ' Product alerts'),
+    h('label', null, h('input', { name: 'alerts', type: 'checkbox', value: 'billing' }), ' Billing updates')
+  ),
+  'checkbox-group-disabled': h(L.CheckboxGroup, { disabled: true, legend: 'Locked' }, h('span', null, 'Managed by an admin')),
+  'checkbox-group-horizontal-invalid': h(
+    L.CheckboxGroup,
+    { 'aria-label': 'Days', className: 'extra', invalid: true, orientation: 'horizontal' },
+    h('span', null, 'Monday')
+  ),
+  'checkbox-group-no-legend': h(L.CheckboxGroup, { legend: '' }, 'Choices'),
   'combobox-aria-label': h(L.Combobox, { 'aria-label': 'Framework', list: 'framework-aria', options: comboboxFrameworks }),
   'combobox-aria-labelledby': h(L.Combobox, {
     'aria-labelledby': 'framework-heading',
@@ -227,6 +247,18 @@ export default ({ h, L }) => ({
     readOnly: true,
     value: '7'
   }),
+  'radio-group-class-disabled': h(
+    L.RadioGroup,
+    { 'aria-label': 'Plan', className: 'extra', disabled: true },
+    h('label', null, h('input', { name: 'plan', type: 'radio', value: 'team' }), ' Team')
+  ),
+  'radio-group-default': h(
+    L.RadioGroup,
+    null,
+    h('legend', null, 'Theme'),
+    h('label', null, h('input', { name: 'theme', type: 'radio', value: 'light' }), ' Light'),
+    h('label', null, h('input', { defaultChecked: true, name: 'theme', type: 'radio', value: 'dark' }), ' Dark')
+  ),
   'select-aria': h(L.Select, {
     'aria-describedby': 'plan-hint',
     'aria-errormessage': 'plan-error',
@@ -285,5 +317,22 @@ export default ({ h, L }) => ({
     max: 1,
     min: 0,
     step: 0.1
-  })
+  }),
+  'tag-group-default': h(
+    L.TagGroup,
+    { 'aria-label': 'Selected tags' },
+    h('span', { 'data-ui-tag': true, role: 'listitem' }, 'Astro'),
+    h('span', { 'data-ui-tag': true, role: 'listitem' }, 'Accessible')
+  ),
+  'tag-group-removable': h(
+    L.TagGroup,
+    { 'aria-label': 'Filters' },
+    tagGroupRemovable(h, 'astro', 'Astro'),
+    tagGroupRemovable(h, 'rust', 'Rust')
+  ),
+  'tag-group-role-class': h(
+    L.TagGroup,
+    { className: 'extra', role: 'group' },
+    h('span', { className: 'tag-pinned', 'data-ui-tag': true, role: 'listitem' }, 'Pinned')
+  )
 })

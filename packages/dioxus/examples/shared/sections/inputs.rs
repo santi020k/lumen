@@ -12,6 +12,10 @@ pub fn InputsSection() -> Element {
             AmountFieldDemo {}
             h3 { class: "ui-label", "Autocomplete" }
             AutocompleteDemo {}
+            h3 { class: "ui-label", "CheckboxCard" }
+            CheckboxCardDemo {}
+            h3 { class: "ui-label", "CheckboxGroup" }
+            CheckboxGroupDemo {}
             h3 { class: "ui-label", "Combobox" }
             ComboboxDemo {}
             h3 { class: "ui-label", "InputOTP" }
@@ -24,10 +28,18 @@ pub fn InputsSection() -> Element {
             NativeSelectDemo {}
             h3 { class: "ui-label", "NumberField" }
             NumberFieldDemo {}
+            h3 { class: "ui-label", "RadioCard" }
+            RadioCardDemo {}
+            h3 { class: "ui-label", "RadioGroup" }
+            RadioGroupDemo {}
+            h3 { class: "ui-label", "Segmented" }
+            SegmentedDemo {}
             h3 { class: "ui-label", "Select" }
             SelectDemo {}
             h3 { class: "ui-label", "Slider" }
             SliderDemo {}
+            h3 { class: "ui-label", "TagGroup" }
+            TagGroupDemo {}
         }
     }
 }
@@ -323,5 +335,209 @@ fn InputOTPDemo() -> Element {
             }
         }
         InputOTP { aria_invalid: "true", aria_label: "Expired code", default_value: "4821", length: 4 }
+    }
+}
+
+#[component]
+fn CheckboxCardDemo() -> Element {
+    let mut updates = use_signal(|| true);
+    let mut resources = use_signal(|| false);
+    let summary = match (updates(), resources()) {
+        (true, true) => "Product updates and design resources",
+        (true, false) => "Product updates only",
+        (false, true) => "Design resources only",
+        (false, false) => "No emails",
+    };
+
+    rsx! {
+        CheckboxGroup { legend: "Stay informed",
+            CheckboxCard {
+                checked: updates(),
+                description: "A monthly summary of new features and improvements.",
+                label: "Product updates",
+                name: "card-notifications",
+                onchange: move |next| updates.set(next),
+                value: "product",
+                "Delivered monthly"
+            }
+            CheckboxCard {
+                checked: resources(),
+                description: "Tips for creating consistent interfaces with your team.",
+                label: "Design resources",
+                name: "card-notifications",
+                onchange: move |next| resources.set(next),
+                value: "resources",
+                variant: CheckboxCardVariant::Soft,
+            }
+            CheckboxCard {
+                description: "Your workspace administrator manages these notifications.",
+                disabled: true,
+                label: "Security notices",
+                value: "security",
+            }
+        }
+        p { class: "ui-label", "Emails: {summary}" }
+    }
+}
+
+#[component]
+fn RadioCardDemo() -> Element {
+    let mut workspace = use_signal(|| "personal".to_string());
+
+    rsx! {
+        RadioGroup {
+            name: "card-workspace",
+            on_value_change: move |next| workspace.set(next),
+            value: workspace(),
+            legend { "Choose a workspace" }
+            RadioCard {
+                description: "A focused space for your own projects.",
+                label: "Personal",
+                value: "personal",
+                "One member"
+            }
+            RadioCard {
+                description: "Shared projects, resources, and team settings.",
+                label: "Team",
+                value: "team",
+                variant: RadioCardVariant::Soft,
+                "Up to ten members"
+            }
+            RadioCard {
+                description: "Contact your administrator to enable organization workspaces.",
+                disabled: true,
+                label: "Organization",
+                value: "organization",
+            }
+        }
+        p { class: "ui-label", "Workspace: {workspace}" }
+    }
+}
+
+#[component]
+fn CheckboxGroupDemo() -> Element {
+    let mut product = use_signal(|| true);
+    let mut billing = use_signal(|| false);
+    let all = product() && billing();
+    let some = product() || billing();
+
+    rsx! {
+        CheckboxGroup { legend: "Notifications",
+            CheckboxGroupItem {
+                checked: all,
+                indeterminate: some && !all,
+                onchange: move |next| {
+                    product.set(next);
+                    billing.set(next);
+                },
+                "All alerts"
+            }
+            CheckboxGroupItem {
+                checked: product(),
+                name: "alerts",
+                onchange: move |next| product.set(next),
+                value: "product",
+                "Product alerts"
+            }
+            CheckboxGroupItem {
+                checked: billing(),
+                name: "alerts",
+                onchange: move |next| billing.set(next),
+                value: "billing",
+                "Billing updates"
+            }
+        }
+        CheckboxGroup {
+            invalid: !some,
+            legend: "Delivery days",
+            orientation: Orientation::Horizontal,
+            CheckboxGroupItem { default_checked: true, value: "mon", "Mon" }
+            CheckboxGroupItem { value: "wed", "Wed" }
+            CheckboxGroupItem { disabled: true, value: "sun", "Sun" }
+        }
+    }
+}
+
+#[component]
+fn RadioGroupDemo() -> Element {
+    let mut theme = use_signal(|| "dark".to_string());
+
+    rsx! {
+        RadioGroup {
+            default_value: "dark",
+            name: "theme",
+            on_value_change: move |next| theme.set(next),
+            legend { "Theme" }
+            RadioGroupItem { value: "light", "Light" }
+            RadioGroupItem { value: "dark", "Dark" }
+            RadioGroupItem { value: "system", "Match the system" }
+            RadioGroupItem { disabled: true, value: "contrast", "High contrast (coming soon)" }
+        }
+        p { class: "ui-label", "Theme: {theme}" }
+    }
+}
+
+#[component]
+fn SegmentedDemo() -> Element {
+    let mut range = use_signal(|| "week".to_string());
+    let options: Vec<SelectOption> = vec![
+        SelectOption::new("day", "Day"),
+        SelectOption::new("week", "Week"),
+        SelectOption::new("month", "Month"),
+        SelectOption::new("year", "Year").disabled(true),
+    ];
+
+    rsx! {
+        div { style: "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;",
+            Segmented {
+                aria_label: "Date range",
+                name: "range",
+                on_value_change: move |next| range.set(next),
+                options: options.clone(),
+                value: range(),
+            }
+            Segmented {
+                aria_label: "Density",
+                default_value: "Compact",
+                options: vec!["Compact".into(), "Comfortable".into()],
+                visual_size: ControlSize::Sm,
+            }
+        }
+        p { class: "ui-label", "Showing the last {range}" }
+    }
+}
+
+#[component]
+fn TagGroupDemo() -> Element {
+    let mut tags = use_signal(|| {
+        vec![
+            "Astro".to_string(),
+            "Accessible".to_string(),
+            "Rust".to_string(),
+        ]
+    });
+    let mut removed = use_signal(|| None::<String>);
+
+    rsx! {
+        TagGroup {
+            aria_label: "Selected tags",
+            on_remove: move |value: String| {
+                tags.retain(|tag| *tag != value);
+                removed.set(Some(value));
+            },
+            for tag in tags() {
+                TagGroupItem {
+                    key: "{tag}",
+                    remove_label: format!("Remove {tag}"),
+                    removable: true,
+                    value: tag.clone(),
+                    "{tag}"
+                }
+            }
+            TagGroupItem { value: "pinned", "Pinned" }
+        }
+        if let Some(tag) = removed() {
+            p { class: "ui-label", "Removed {tag}" }
+        }
     }
 }

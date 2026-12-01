@@ -49,6 +49,17 @@ fn frameworks() -> Vec<SelectOption> {
     vec!["Astro".into(), "React".into(), "Web Components".into()]
 }
 
+/// Event handlers need the Dioxus runtime, so this case renders inside a component.
+#[component]
+fn RemovableTags() -> Element {
+    rsx! {
+        TagGroup { aria_label: "Filters", on_remove: move |_| {},
+            TagGroupItem { removable: true, remove_label: "Remove Astro", value: "astro", "Astro" }
+            TagGroupItem { on_remove: move |_| {}, remove_label: "Remove Rust", value: "rust", "Rust" }
+        }
+    }
+}
+
 #[allow(clippy::too_many_lines)]
 fn cases() -> Vec<(&'static str, Element)> {
     vec![
@@ -546,6 +557,92 @@ fn cases() -> Vec<(&'static str, Element)> {
                     max: 1.0,
                     min: 0.0,
                     step: 0.1,
+                }
+            },
+        ),
+        (
+            "checkbox-group-default",
+            rsx! {
+                CheckboxGroup { legend: "Notifications",
+                    label {
+                        input { name: "alerts", r#type: "checkbox", value: "product" }
+                        " Product alerts"
+                    }
+                    label {
+                        input { name: "alerts", r#type: "checkbox", value: "billing" }
+                        " Billing updates"
+                    }
+                }
+            },
+        ),
+        (
+            "checkbox-group-disabled",
+            rsx! {
+                CheckboxGroup { disabled: true, legend: "Locked",
+                    span { "Managed by an admin" }
+                }
+            },
+        ),
+        (
+            "checkbox-group-horizontal-invalid",
+            rsx! {
+                CheckboxGroup {
+                    aria_label: "Days",
+                    class: "extra",
+                    invalid: true,
+                    orientation: Orientation::Horizontal,
+                    span { "Monday" }
+                }
+            },
+        ),
+        (
+            "checkbox-group-no-legend",
+            rsx! {
+                CheckboxGroup { legend: "", "Choices" }
+            },
+        ),
+        (
+            "radio-group-class-disabled",
+            rsx! {
+                RadioGroup { aria_label: "Plan", class: "extra", disabled: true,
+                    label {
+                        input { name: "plan", r#type: "radio", value: "team" }
+                        " Team"
+                    }
+                }
+            },
+        ),
+        (
+            "radio-group-default",
+            rsx! {
+                RadioGroup {
+                    legend { "Theme" }
+                    label {
+                        input { name: "theme", r#type: "radio", value: "light" }
+                        " Light"
+                    }
+                    label {
+                        input { checked: true, name: "theme", r#type: "radio", value: "dark" }
+                        " Dark"
+                    }
+                }
+            },
+        ),
+        (
+            "tag-group-default",
+            rsx! {
+                TagGroup { aria_label: "Selected tags",
+                    TagGroupItem { "Astro" }
+                    TagGroupItem { "Accessible" }
+                }
+            },
+        ),
+        ("tag-group-removable", rsx! { RemovableTags {} }),
+        (
+            "tag-group-role-class",
+            rsx! {
+                TagGroup { class: "extra", role: "group",
+                    TagGroupItem { class: "tag-pinned", "Pinned" }
                 }
             },
         ),

@@ -116,6 +116,101 @@ datalist popup, so there the input is a plain search field; use `Combobox` when 
 must show on every renderer. Without `options` the markup matches lumen-react exactly; the
 `options` datalist is a lumen-dioxus convenience (lumen-react expects you to render the datalist).
 
+## CheckboxCard
+
+A descriptive checkbox choice drawn as a card: label, optional description, icon, and metadata.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | `String` | required | Visible label; names the control unless `aria_label` or `aria_labelledby` is set |
+| `description` | `Option<String>` | `None` | Added to the control's `aria-describedby` |
+| `icon` | `Option<Element>` | `None` | Decorative, rendered with `aria-hidden="true"` |
+| `children` | `Element` | empty | Non-interactive metadata below the description |
+| `variant` | `CheckboxCardVariant` | `Outline` | `Outline` or `Soft` |
+| `checked` / `default_checked` | `Option<bool>` / `bool` | `None` / `false` | Controlled or uncontrolled state |
+| `onchange` | `Option<EventHandler<bool>>` | `None` | Receives the new state |
+| `name` / `value` | `Option<String>` / `String` | `None` / `"on"` | A named, checked, enabled card renders a hidden input |
+| `disabled` / `invalid` | `bool` | `false` | `invalid` sets `aria-invalid="true"` |
+| `id` | `Option<String>` | generated | The label and description ids derive from it |
+| `aria_label` / `aria_labelledby` / `aria_describedby` | `Option<String>` | `None` | Merged like lumen-react; external descriptions come first |
+
+```rust
+let mut updates = use_signal(|| true);
+
+rsx! {
+    CheckboxGroup { legend: "Stay informed",
+        CheckboxCard {
+            checked: updates(),
+            description: "A monthly summary of new features.",
+            label: "Product updates",
+            name: "notifications",
+            onchange: move |next| updates.set(next),
+            value: "product",
+            "Delivered monthly"
+        }
+    }
+}
+```
+
+`class` goes on the card root; every other attribute goes on the control. A click anywhere on the
+card toggles it, and so does Space, on every renderer.
+
+Deviations from lumen-react: the control is a `<button role="checkbox" class="ui-checkbox">` with
+`aria-checked` instead of a native `<input type="checkbox">`, because Blitz ignores
+`appearance: none` on native inputs. The hidden form input sits after the `<label>`, inside the card
+root. The root also carries `data-state="checked|unchecked"`, `data-disabled`, and `data-invalid`,
+because Blitz cannot parse the `:has()` selectors that style a checked, disabled, or invalid web
+card. There is no native constraint validation (`required`) and `form.reset()` does not reset the
+card; use `aria_required` and app state instead. Put the card in a `CheckboxGroup` and set the
+group's `disabled` prop (not a raw `disabled` attribute) to disable it with the group.
+
+## CheckboxGroup
+
+A fieldset without a frame that groups related checkboxes under one legend.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `legend` | `Option<String>` | `None` | Rendered as `<legend>`; empty strings are skipped |
+| `orientation` | `Orientation` | `Vertical` | Adds `ui-checkbox-group--{orientation}` and `data-orientation` |
+| `invalid` | `bool` | `false` | Sets `aria-invalid` and `data-invalid` |
+| `disabled` | `bool` | `false` | Disables the fieldset and the items and cards inside it |
+
+`CheckboxGroupItem` is a labelled checkbox row for the group:
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `children` | `Element` | empty | The visible label |
+| `checked` / `default_checked` | `Option<bool>` / `bool` | `None` / `false` | Controlled or uncontrolled state |
+| `indeterminate` | `bool` | `false` | `aria-checked="mixed"`; activating it reports `true` |
+| `onchange` | `Option<EventHandler<bool>>` | `None` | Receives the new state |
+| `name` / `value` | `Option<String>` / `String` | `None` / `"on"` | A named, checked, enabled item renders a hidden input |
+| `disabled` | `bool` | `false` | Also disabled by a disabled group |
+
+```rust
+let mut product = use_signal(|| true);
+
+rsx! {
+    CheckboxGroup { legend: "Notifications",
+        CheckboxGroupItem {
+            checked: product(),
+            name: "alerts",
+            onchange: move |next| product.set(next),
+            value: "product",
+            "Product alerts"
+        }
+        CheckboxGroupItem { name: "alerts", value: "billing", "Billing updates" }
+    }
+}
+```
+
+The fieldset markup matches lumen-react. Like native checkboxes that share a `name`, every item
+keeps its own state and submits its own value; the group has no selection state. Build a "select
+all" row from a controlled item with `indeterminate`. `CheckboxGroupItem` renders
+`<label class="ui-label">` around the same `<button role="checkbox" class="ui-checkbox">` as
+`Checkbox`, then the label text; `class` goes on the label and other attributes on the control. A
+click anywhere on the row and Space toggle it on every renderer, which a `Checkbox` inside a plain
+`Label` does not do on Dioxus Native.
+
 ## Combobox
 
 A text input with a list of suggestions that filters as you type. Lumen's default for searchable
@@ -436,6 +531,118 @@ Renderer notes:
   `number_field_in_bounds` port lumen-core's `native-input` contracts, with the same 128-character
   limit and errors (`NumberFieldError`) where lumen-core throws a `RangeError`.
 
+## RadioCard
+
+A descriptive radio choice drawn as a card. It takes the same props as `CheckboxCard`
+(`RadioCardProps` and `RadioCardVariant` are aliases).
+
+```rust
+let mut workspace = use_signal(|| "team".to_string());
+
+rsx! {
+    RadioGroup {
+        name: "workspace",
+        on_value_change: move |next| workspace.set(next),
+        value: workspace(),
+        legend { "Choose a workspace" }
+        RadioCard { label: "Personal", value: "personal", "One member" }
+        RadioCard { label: "Team", value: "team", variant: RadioCardVariant::Soft }
+        RadioCard { disabled: true, label: "Organization", value: "organization" }
+    }
+}
+```
+
+Inside a `RadioGroup`, the group owns the selection: each card selects its `value`, the group's
+hidden input submits it, and arrow keys move between the group's cards and items. The card's
+`checked`, `default_checked`, `name`, and `onchange` are ignored there. Outside a group, a radio
+card keeps its own state: a click or Space selects it, selecting it again does nothing, and
+`onchange` only reports `true`, so exclusive standalone cards need `checked` from app state.
+
+Deviations from lumen-react: the control is a `<button role="radio" class="ui-dioxus-radio">`
+instead of a native `<input type="radio">`, styled by adapter CSS, and the root carries the same
+state attributes as `CheckboxCard`. Native radios with a shared `name` are exclusive in a browser
+without any group; these cards need a `RadioGroup` (or app state) for that.
+
+## RadioGroup
+
+A fieldset without a frame for one choice among several, with native-safe radios.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `value` / `default_value` | `Option<String>` | `None` | Controlled or uncontrolled selection |
+| `on_value_change` | `Option<EventHandler<String>>` | `None` | Receives the value the user selects |
+| `name` | `Option<String>` | `None` | A hidden input submits the selected value |
+| `disabled` | `bool` | `false` | Disables the fieldset and every radio in it |
+
+`RadioGroupItem` is one labelled radio:
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `value` | `String` | required | The value this radio selects |
+| `disabled` | `bool` | `false` | Skipped by keyboard navigation |
+| `children` | `Element` | empty | The visible label |
+
+```rust
+rsx! {
+    RadioGroup { default_value: "dark", name: "theme",
+        legend { "Theme" }
+        RadioGroupItem { value: "light", "Light" }
+        RadioGroupItem { value: "dark", "Dark" }
+        RadioGroupItem { disabled: true, value: "contrast", "High contrast" }
+    }
+}
+```
+
+The group has one Tab stop: the selected radio, or the first enabled one. Arrow keys move the
+selection to the next or previous enabled radio and wrap; Space selects the current radio; a click
+anywhere on a row selects it. `RadioCard`s inside the group take part in the same selection.
+
+Deviations from lumen-react: lumen-react's `RadioGroup` is only the fieldset (its markup matches)
+around consumer-rendered native radios. Blitz draws native radios itself, ignores
+`appearance: none`, has no arrow-key navigation, and cannot keep a controlled radio unchecked, so
+`RadioGroupItem` renders `<label class="ui-label">` around a
+`<button role="radio" class="ui-dioxus-radio">` (styled by adapter CSS), and the group adds a
+hidden input after its children. Native radio children still work on the web. Dioxus Native cannot
+move focus, so arrow keys continue from the last selected radio instead; `form.reset()` does not
+reset the selection.
+
+## Segmented
+
+A compact single-choice control drawn as a segmented button.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `options` | `Vec<SelectOption>` | empty | Disabled options are skipped |
+| `value` / `default_value` | `Option<String>` | `None` | Controlled or uncontrolled selection |
+| `on_value_change` | `Option<EventHandler<String>>` | `None` | Receives the value the user selects |
+| `name` | `String` | `"segmented"` | Name of the hidden input that submits the selection |
+| `visual_size` | `ControlSize` | `Default` | `Sm` and `Lg` add the size classes |
+| `children` | `Element` | empty | Extra content after the options |
+
+```rust
+let mut range = use_signal(|| "Week".to_string());
+
+rsx! {
+    Segmented {
+        aria_label: "Date range",
+        on_value_change: move |next| range.set(next),
+        options: vec!["Day".into(), "Week".into(), SelectOption::new("year", "Year").disabled(true)],
+        value: range(),
+    }
+}
+```
+
+Click an option to select it; arrow keys move the selection (wrapping and skipping disabled
+options) and Space selects the focused option, on every renderer.
+
+Deviations from lumen-react: each option is a `<button role="radio" class="ui-segmented__input">`
+with `aria-checked` inside the same `<label class="ui-segmented__option">`, instead of a native
+radio, and the container has `role="radiogroup"` instead of `role="group"`, because ARIA radios
+need a radio group for their semantics. Blitz paints native radios itself, has no arrow-key
+navigation, and cannot keep a controlled radio unchecked. A hidden input after the options submits
+the selection. The shared CSS styles the checked option through an adapter twin of its `:checked`
+rule. Dioxus Native cannot move focus, so arrow keys continue from the last selected option.
+
 ## Select
 
 Lumen's default option list: a `combobox` trigger that opens a `listbox` of options, with a hidden
@@ -545,3 +752,41 @@ Renderer notes:
   slider receives focus with Tab. A hidden input submits the value under `name`. Values snap to
   `step` from `min` and clamp like a range input.
 - The Native slider needs the `ui-dioxus-slider` rules of the bundled stylesheet to be visible.
+
+## TagGroup
+
+A wrapping list of tags, such as selected filters, with optional remove buttons.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `role` | `String` | `"list"` | Override for non-list groupings |
+| `on_remove` | `Option<EventHandler<String>>` | `None` | Receives a removed tag's value, like the web runtime's `ui:tag-remove` |
+
+`TagGroupItem` is one `role="listitem"` tag:
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `value` | `Option<String>` | `None` | Rendered as `data-value` and reported on removal (empty without one) |
+| `removable` | `bool` | `false` | Shows the remove button for group-level handling |
+| `on_remove` | `Option<EventHandler<String>>` | `None` | Shows the remove button and receives the value |
+| `remove_label` | `Option<String>` | `Remove {value}` | The remove button's accessible name |
+| `children` | `Element` | empty | The tag text |
+
+```rust
+let mut tags = use_signal(|| vec!["Design".to_string(), "Rust".to_string()]);
+
+rsx! {
+    TagGroup { aria_label: "Filters", on_remove: move |value: String| tags.retain(|tag| *tag != value),
+        for tag in tags() {
+            TagGroupItem { key: "{tag}", remove_label: format!("Remove {tag}"), removable: true, value: tag.clone(), "{tag}" }
+        }
+    }
+}
+```
+
+The markup matches lumen-react's documented tag markup: `<span data-ui-tag role="listitem">` with an
+optional `<button data-ui-tag-remove aria-label="…">Remove</button>`. Removal is state-driven:
+lumen-react relies on the Lumen web runtime to delete the element and emit `ui:tag-remove`, while
+here the button calls the item's and the group's `on_remove` and the app drops the tag. The remove
+button responds once to click, Enter, and Space on every renderer, including Dioxus Native, where
+buttons do not activate from the keyboard by themselves.
