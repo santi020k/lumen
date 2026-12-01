@@ -46,7 +46,7 @@ Start at <https://lumen.santi020k.com/docs>.
 
 Use the three square cards in numeric order. The corresponding alt text is in
 [`artwork.json`](../assets/releases/v5.0.0/artwork.json). Portrait and landscape cards carry the same
-story; their text is kept within the safe areas in [the asset briefs](ASSET_BRIEFS.md).
+story; their text is kept within the safe areas in [the asset briefs](../marketing/ASSET_BRIEFS.md).
 
 ## Store metadata
 
@@ -66,11 +66,11 @@ Existing app icons retain the canonical monogram.
 - Review the raw screenshots at full size, the carousel at phone size, and the storefront preview.
   Keep React Native browser images out of Apple and Google Play screenshot slots.
 - Obtain explicit approval for the exact channel, copy, assets, and timing before publication;
-  record approved execution in [the publishing queue](PUBLISHING_QUEUE.md).
+  record approved execution in [the publishing queue](../marketing/PUBLISHING_QUEUE.md).
 
 ## Sources for claims
 
-- [V5 plan](../archive/lumen-5-plan.md): modular delivery, editable recipes, and their evidence boundaries.
+- [V5 plan](lumen-5-plan.md): modular delivery, editable recipes, and their evidence boundaries.
 - [Playground guide](../playgrounds.md): platform distribution and capture workflows.
 - Application READMEs: named themes, category navigation, and composed example behavior.
 - [Brand guide](../brand-guidelines.md): palette, mark, voice, and motion.

@@ -1,8 +1,9 @@
 # Native API audit
 
 This audit records the reviewed native API inventory and the external evidence required for
-publication. The [v4 readiness record](lumen-4-readiness.md) describes the current candidate;
-[Lumen 2 readiness](archive/lumen-2-readiness.md) preserves the original graduation history.
+publication. The [current release policy](native-release-runbook.md#current-release-policy) governs
+native publication; the archived [v4 readiness record](archive/lumen-4-readiness.md) and
+[Lumen 2 readiness](archive/lumen-2-readiness.md) preserve earlier graduation history.
 
 The reviewed defaults, state semantics, ownership boundaries, and intentional platform differences
 are recorded in the [Native contract review](archive/native-contract-review.md).
