@@ -24,12 +24,12 @@ const LumenCalendarClockIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M16 14v2.2l1.6 1" />
       <Path d="M16 2v3" />
-      <Path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338" />
-      <Path d="M3 9h5.859" />
+      <Path d="M17 15.5v1.7l1 .625" />
+      <Path d="M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935" />
+      <Path d="M3 9h9.873" />
       <Path d="M8 2v3" />
-      <Circle cx="16" cy="16" r="6" />
+      <Circle cx="17" cy="17" r="5" />
   </Svg>
 )
 

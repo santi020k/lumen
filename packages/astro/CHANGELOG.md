@@ -1,28 +1,39 @@
 # @santi020k/lumen-astro
 
-## 5.5.0
+## 6.0.0
 
 ### Minor Changes
+
+- Add the optional KinJar product theme for family money apps: an oat canvas, sprout-green actions, a honey accent, deep night ink and generous rounded controls, with a matching night-garden dark scheme. Every text and line pair meets WCAG AA in both schemes. Import `styles/themes/kinjar.css` and set `data-lumen-preset="kinjar"` on the web, or use `kinjarTheme`, `LumenNamedTheme.kinjar` and `LumenNamedThemes.Kinjar` on React Native, SwiftUI and Compose. Full CSS includes KinJar.
+
+- Add three optional product themes with bundled open-licensed fonts. Luminous pairs cool neutrals and cyan-teal actions with Manrope, pill buttons and soft brand-tinted shadows. Luminous remains an optional product theme. Voltage is a dense product theme with graphite neutrals, indigo actions, Inter, tabular numbers, ring outlines and compact controls on fine pointers. Signal is a graphic theme with vermilion actions, Bricolage Grotesque display headings, 1.5px ink borders and solid offset shadows. Import `styles/themes/<name>.css` and set `data-lumen-preset="luminous|voltage|signal"` on the web; each stylesheet self-hosts its OFL font from `fonts/` and loads it only when themed text renders. React Native, SwiftUI and Compose expose the same themes with bundled variable fonts. Font licenses ship in `FONT_NOTICES.md`.
+
+- Adopt Theme 4 neutral surfaces with violet accents for the santi020k themes and refresh
+  compatible runtime dependencies. Preserve accessible muted text contrast across web and
+  native adapters. The documentation shell now uses self-hosted Inter typography.
+
+  Consumers using the santi020k themes should review their visual baselines and custom color
+  overrides. Other Lumen theme typography remains unchanged.
 
 - Add the optional Clay product theme: a cream canvas with white surfaces, terracotta actions, an amber accent, warm neutral text and rounded controls, with a matching warm charcoal dark scheme. Import `styles/themes/clay.css` and set `data-lumen-preset="clay"` on the web, or use `clayTheme`, `LumenNamedTheme.clay` and `LumenNamedThemes.Clay` on React Native, SwiftUI and Compose. Full CSS includes Clay.
 
 - Add two components for Astro, React, and Web Components:
-  
+
   - `SplitText` splits text into masked word or character spans with a staggered reveal. It keeps
     grapheme clusters whole, exposes one accessible copy, and stays visible without JavaScript.
   - `SecretValue` masks a credential and reveals it on demand. It can load the value on reveal, shows
     loading and retry states, offers copy only after reveal, and keeps hidden values out of the
     accessibility tree.
-  
+
   React adds an `ErrorBoundary` utility with a safe `ErrorState` fallback, retry, and `resetKeys`.
-  
+
   Improve existing components:
-  
+
   - React `Select` accepts declarative `<option>` and `<optgroup>` children, takes its name from an
     associated label, sends label clicks and native focus to the styled trigger, wraps long labels,
     and adds `emptyMessage`. Astro `Select` resolves labels added after setup and leaves option text
     out of a wrapping label's name.
-  
+
     **Behavior change (React `Select`):** when no option is selected, the native select now submits an
     empty value instead of silently submitting the first option. The visible trigger already showed
     placeholder text in that state, so a `required` Select now correctly blocks submission. To keep
@@ -37,28 +48,41 @@
   - Calendar, `DatePicker`, and `DateRangeInput` keep focus and stay open when Safari clicks a day or
     month button, and calendar grids reset inherited table styles.
 
-- Add the `santi020k-mono-light` and `santi020k-mono-dark` web themes to `styles/themes/santi020k.css`. They pair ink-on-white and white-on-near-black surfaces with ink actions, keep the santi020k violet for charts through `--ui-website-brand`, and share the santi020k editorial component styling. The existing `santi020k-light` and `santi020k-dark` themes are unchanged.
+- Add the `santi020k-mono-light` and `santi020k-mono-dark` web themes to `styles/themes/santi020k.css`. They pair ink-on-white and white-on-near-black surfaces with ink actions, keep the santi020k violet for charts through `--ui-website-brand`, and share the santi020k editorial component styling. The `santi020k-light` and `santi020k-dark` themes also adopt the Theme 4 neutral surfaces and violet accents in this release.
 
 - Add five web components shaped by patterns proven on santi020k.com:
-  
+
   - `Marquee`: a CSS-only scrolling band of short items with a pause checkbox that works without JavaScript. It rests as one static line under reduced motion and pauses while focus is inside. Pass `items`, or `<li>` children (Astro slot, React children, Elements direct children); the content renders once in a visible list and again in an `aria-hidden`, `inert` clone without `id` attributes. `decorative` defaults to true for `items` and false for children, so pass `label` with children. `direction` (`start`, `end`, `up`, `down`), `gap`, `fade`, and `duration` (seconds, clamped to 2–600, overriding `speed`) shape the loop. Core adds `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`, `lumenMarqueeDurationBounds`, and the `LumenMarqueeDirection` and `LumenMarqueeGap` types; React adds the `MarqueeGap` type.
   - `TextRoll`: a hover and focus label roll for links and buttons. Assistive technology reads the label once. Long labels fall back from per-character to line mode, so untrusted input stays bounded.
   - `Testimonial` and `TestimonialGroup`: an attributed quote figure with a validated `cite`, the author's job title as `authorRole` (Elements: `author-role`, so an ARIA `role` still reaches the figure), a decorative avatar, and spotlight or grid layouts.
   - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit.
-  
+
   New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`.
-  
+
   Improve existing components. Both changes are additive; without the new props, behavior is unchanged.
-  
+
   - `BackToTop` accepts `revealAfter`, which keeps the button hidden and `inert` until the page has scrolled past that distance, and `focusTarget`, which moves focus to that element after activation or before a focused button hides.
   - `Pagination` gains a data mode: from `current`, `total`, and an `href` builder (Elements: `href-template`) it renders boundary pages, a sibling window, and ellipses. It never hides a single page behind an ellipsis, renders `aria-disabled` previous and next controls at the ends, and accepts localized labels.
-  
+
   `defineLumenElements(['ShareLinks'])` also defines `CopyButton`, and `TestimonialGroup` also defines `Testimonial`.
 
 ### Patch Changes
 
-- Updated dependencies [`ec5d7ed`, `4a77473`, `807406c`, `c51f3f4`]:
-  - @santi020k/lumen-core@5.5.0
+- Polish the Luminous, Voltage, Signal and KinJar themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. KinJar also aligns statistic and table numbers with tabular figures. Desktop layouts and the classic themes are unchanged.
+
+- Tune the default Lumen status and chart colors to the brand palette. Danger, success, and warning
+  now meet 4.5:1 as text on light surfaces, destructive buttons use white text on a deeper red, and
+  chart series 3–8 are less saturated while keeping 3:1 against surfaces.
+
+  Polish component states: loading buttons keep their label, disabled buttons use flat neutral colors,
+  only solid buttons lift on hover, the select chevron is a line chevron, glass fields keep a visible
+  border and chevron, and an alert with a leading icon places it in its own column with a tone color.
+
+  Remove doubled table borders: the last body row and its row header no longer draw a line under
+  the frame, row headers share the body divider tone, prose table rules no longer restyle Table or
+  DataTable markup, and sticky-column tables give the whole header row the pinned cell's fill.
+- Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
+  - @santi020k/lumen-core@6.0.0
 
 ## 5.3.0
 

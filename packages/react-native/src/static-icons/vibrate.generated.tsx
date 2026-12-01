@@ -26,7 +26,7 @@ const LumenVibrateIconGraphic = ({
   >
       <Path d="m2 8 2 2-2 2 2 2-2 2" />
       <Path d="m22 8-2 2 2 2-2 2 2 2" />
-      <Rect width="8" height="14" x="8" y="5" rx="1" />
+      <Rect x="8" y="5" width="8" height="14" rx="2" />
   </Svg>
 )
 

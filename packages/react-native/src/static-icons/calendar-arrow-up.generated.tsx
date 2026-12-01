@@ -24,10 +24,10 @@ const LumenCalendarArrowUpIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="m14 17 4-4 4 4" />
+      <Path d="m15 18 3-3 3 3" />
       <Path d="M16 2v3" />
-      <Path d="M18 21v-8" />
-      <Path d="M21 10.343V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h9" />
+      <Path d="M18 21v-6" />
+      <Path d="M21 12.343V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h7" />
       <Path d="M3 9h18" />
       <Path d="M8 2v3" />
   </Svg>

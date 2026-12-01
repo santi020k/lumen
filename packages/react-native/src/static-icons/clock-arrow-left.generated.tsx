@@ -24,10 +24,10 @@ const LumenClockArrowLeftIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M12 6v6l1.5.8" />
-      <Path d="M12.338 21.994a10 10 0 1 1 9.587-8.767" />
-      <Path d="M14 18h8" />
-      <Path d="m18 22-4-4 4-4" />
+      <Path d="M12 6v6l2.229 1.114" />
+      <Path d="M13.265 21.92a10 10 0 118.565-8.073" />
+      <Path d="M15 18h6" />
+      <Path d="m18 15-3 3 3 3" />
   </Svg>
 )
 

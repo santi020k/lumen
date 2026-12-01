@@ -24,13 +24,13 @@ const LumenFoldHorizontalIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
+      <Path d="M12 10V8" />
+      <Path d="M12 16v-2" />
+      <Path d="M12 22v-2" />
+      <Path d="M12 4V2" />
+      <Path d="M16 12h6" />
+      <Path d="m19 15-3-3 3-3" />
       <Path d="M2 12h6" />
-      <Path d="M22 12h-6" />
-      <Path d="M12 2v2" />
-      <Path d="M12 8v2" />
-      <Path d="M12 14v2" />
-      <Path d="M12 20v2" />
-      <Path d="m19 9-3 3 3 3" />
       <Path d="m5 15 3-3-3-3" />
   </Svg>
 )

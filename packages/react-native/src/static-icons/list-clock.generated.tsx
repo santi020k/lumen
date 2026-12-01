@@ -24,11 +24,11 @@ const LumenListClockIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M16 13v2.2l1.6 1" />
-      <Path d="M3 12h3.458" />
-      <Path d="M3 19h3.832" />
+      <Path d="M17 13.5v1.7l1 .625" />
+      <Path d="M3 12h5.341" />
+      <Path d="M3 19h5.462" />
       <Path d="M3 5h18" />
-      <Circle cx="16" cy="15" r="6" />
+      <Circle cx="17" cy="15" r="5" />
   </Svg>
 )
 

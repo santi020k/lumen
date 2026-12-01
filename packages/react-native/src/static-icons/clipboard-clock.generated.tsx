@@ -24,10 +24,10 @@ const LumenClipboardClockIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M16 14v2.2l1.6 1" />
-      <Path d="M16 4h2a2 2 0 0 1 2 2v.832" />
-      <Path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2" />
-      <Circle cx="16" cy="16" r="6" />
+      <Path d="M16 4h2a2 2 0 012 2v2.512" />
+      <Path d="M17 15.5v1.7l1 .625" />
+      <Path d="M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h3.516" />
+      <Circle cx="17" cy="17" r="5" />
       <Rect x="8" y="2" width="8" height="4" rx="1" />
   </Svg>
 )

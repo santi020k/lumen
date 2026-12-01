@@ -1,5 +1,12 @@
 # @santi020k/lumen-icons-brand
 
+## 4.0.2
+
+### Patch Changes
+
+- Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
+  - @santi020k/lumen-core@6.0.0
+
 ## 4.0.1
 
 ### Patch Changes

@@ -210,6 +210,31 @@ describe('lumen icon helpers', () => {
     expect(renderLumenIconSvg('missing')).toBe('')
   })
 
+  test.each([
+    'circle-arrow-out-down-left',
+    'circle-arrow-out-down-right',
+    'circle-arrow-out-up-left',
+    'circle-arrow-out-up-right',
+    'fold-horizontal',
+    'fold-vertical',
+    'square-arrow-out-down-left',
+    'square-arrow-out-down-right',
+    'square-arrow-out-up-left',
+    'square-arrow-out-up-right',
+    'square-centerline-dashed-horizontal',
+    'square-centerline-dashed-vertical',
+    'triangles-centerline-dashed-horizontal',
+    'triangles-centerline-dashed-vertical',
+    'unfold-horizontal',
+    'unfold-vertical',
+    'flip-horizontal-2',
+    'flip-vertical-2'
+  ])('preserves the public %s icon after upstream renames', name => {
+    expect(getLumenIcon(name)).toBeDefined()
+
+    expect(renderLumenIconSvg(name)).toContain('<svg')
+  })
+
   test('registers namespaced filled icon packs without changing Lucide names', () => {
     registerLumenIconPack('test-brand', {
       example: {

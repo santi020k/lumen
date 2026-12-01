@@ -4,7 +4,7 @@
  */
 
 import type { ReactElement } from 'react'
-import { Line, Path, Svg } from 'react-native-svg'
+import { Path, Svg } from 'react-native-svg'
 
 import type { LumenIconGraphicProps } from '../icon-primitives.js'
 
@@ -24,11 +24,11 @@ const LumenVibrateOffIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
+      <Path d="M10.657 5H14a2 2 0 012 2v3.343" />
+      <Path d="M16 16v1a2 2 0 01-2 2h-4a2 2 0 01-2-2V8" />
+      <Path d="m2 2 20 20" />
       <Path d="m2 8 2 2-2 2 2 2-2 2" />
       <Path d="m22 8-2 2 2 2-2 2 2 2" />
-      <Path d="M8 8v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2" />
-      <Path d="M16 10.34V6c0-.55-.45-1-1-1h-4.34" />
-      <Line x1="2" x2="22" y1="2" y2="22" />
   </Svg>
 )
 

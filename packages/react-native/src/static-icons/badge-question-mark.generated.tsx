@@ -4,7 +4,7 @@
  */
 
 import type { ReactElement } from 'react'
-import { Line, Path, Svg } from 'react-native-svg'
+import { Path, Svg } from 'react-native-svg'
 
 import type { LumenIconGraphicProps } from '../icon-primitives.js'
 
@@ -25,8 +25,8 @@ const LumenBadgeQuestionMarkIconGraphic = ({
     width={size}
   >
       <Path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
-      <Path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-      <Line x1="12" x2="12.01" y1="17" y2="17" />
+      <Path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5" />
+      <Path d="M12 17h.01" />
   </Svg>
 )
 

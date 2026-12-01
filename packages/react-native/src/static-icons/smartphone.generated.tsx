@@ -24,7 +24,7 @@ const LumenSmartphoneIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+      <Rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
       <Path d="M12 18h.01" />
   </Svg>
 )

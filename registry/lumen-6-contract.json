@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "targetVersion": "6.0.0",
+  "status": "draft",
+  "publication": "unverified",
+  "swiftApiBaseline": "v5.4.0",
+  "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
+  "versionStrategy": "The umbrella and linked web packages use the Changesets release plan; companion packages retain their independently generated release versions.",
+  "changes": [
+    {
+      "area": "components and themes",
+      "description": "Consolidate unreleased 5.5 and 5.6 components, interaction fixes, optional themes, and visual polish.",
+      "migration": "Review component changelogs and custom theme overrides; application-owned data remains unchanged."
+    },
+    {
+      "area": "connected workflows",
+      "description": "Add project creation, portable theme packs, and editable product workbenches.",
+      "migration": "Existing applications do not need to regenerate source. Create requires a new destination and supports dry runs."
+    },
+    {
+      "area": "dependencies and appearance",
+      "description": "Upgrade compatible stable dependencies and adopt Theme 4 neutral surfaces and Inter typography.",
+      "migration": "Review custom colors and font overrides. Preserve the documented Expo, Harmony, TypeScript, and Android compatibility boundaries."
+    },
+    {
+      "area": "experimental adapters",
+      "description": "Include the experimental Dioxus adapter without asserting full framework parity or crate publication.",
+      "migration": "Consult the adapter README for its supported surface and renderer limitations."
+    }
+  ],
+  "documentation": ["docs/releases/v6.0.0.md", "CONTRIBUTING.md"],
+  "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",
+  "recovery": "Keep published tags and package artifacts immutable. Correct failures through a reviewed follow-up release; consumers may pin their previous working package versions."
+}
