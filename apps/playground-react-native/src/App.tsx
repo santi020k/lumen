@@ -109,6 +109,7 @@ import {
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 
 import { AdvancedInputExamples } from './AdvancedInputExamples'
+import { AdaptiveModalExample, EntranceExample, ScreenExample } from './AppStructureExamples'
 import { CatalogParityExamples } from './CatalogParityExamples'
 import { MediaWorkspaceExamples } from './MediaWorkspaceExamples'
 import { MotionExample } from './MotionExample'
@@ -2207,6 +2208,23 @@ const Playground = ({
               value={notificationsEnabled}
             />
           </LumenSheet>
+        </Visibility>
+
+        <Visibility visible={isAnyVisible('Screen', 'Entrance', 'Adaptive modal')}>
+          <ComponentSection
+            description="A safe-area screen scaffold, staggered entrance motion, and a modal that adapts from sheet to dialog."
+            title="App structure"
+          >
+            <Visibility visible={isVisible('Screen')}>
+              <ScreenExample />
+            </Visibility>
+            <Visibility visible={isVisible('Entrance')}>
+              <EntranceExample />
+            </Visibility>
+            <Visibility visible={isVisible('Adaptive modal')}>
+              <AdaptiveModalExample initiallyVisible={initialComponent === 'Adaptive modal'} />
+            </Visibility>
+          </ComponentSection>
         </Visibility>
 
         <Visibility
