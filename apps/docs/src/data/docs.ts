@@ -2922,7 +2922,7 @@ const apiReferenceByComponent = {
       'label', 'string', '"Actions"', 'Names both the trigger and its action menu for assistive technology.'
     ),
     apiRow(
-      'UIPrimitives', 'Astro runtime', 'required', 'Adds click-away dismissal and complete trigger and menu keyboard behavior. React provides equivalent behavior.'
+      'UIPrimitives', 'Astro runtime', 'required for Astro', 'Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.'
     )
   ],
   Switch: [
@@ -3150,7 +3150,7 @@ const apiReferenceByComponent = {
       'text', 'string', 'required', 'Sets the text that is split during render and announced once to assistive technology.'
     ),
     apiRow(
-      'by', '"word" | "char"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact.'
+      'by', '"word" | "char" | "line"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact. Line renders words and, once the runtime runs, staggers each rendered line as one step and regroups after resizes; before that, and without JavaScript, the words rise one by one. Pair line with trigger visible or none, because a load animation may start before the lines are grouped.'
     ),
     apiRow(
       'as', '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"', '"span"', 'Sets the root element. Keep the span default inside an existing heading.'
@@ -3160,6 +3160,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'
+    ),
+    apiRow(
+      'maxDelay', 'number', '-', 'Caps the delay of the last item in milliseconds, so long headings shorten the stagger to fit instead of dragging on. It counts this run\'s offset, and lines in line mode, and applies to this run only: give every run in a multi-run heading the same stagger, or the shorter run can fall behind. Elements use max-delay.'
     ),
     apiRow(
       'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'
@@ -3305,10 +3308,19 @@ const apiReferenceByComponent = {
   ],
   Tour: [
     apiRow(
-      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored guidance steps.'
+      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.'
     ),
     apiRow(
-      'nextLabel, closeLabel', 'string', '"Next", "Close"', 'Sets the tour navigation action labels.'
+      'nextLabel, closeLabel', 'string', '"Next", "Done"', 'Sets the tour navigation action labels.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React boolean state and change callback', 'closed', 'Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.'
+    ),
+    apiRow(
+      'step, defaultStep, onStepChange', 'React numeric state and change callback', '0', 'Controls or initializes the zero-based active step. onStepChange receives the requested step index.'
+    ),
+    apiRow(
+      'label, prevLabel', 'string (React)', '"Guided tour", unset', 'label names the dialog. Supply prevLabel to show a Back button after the first step.'
     )
   ],
   Anchor: [
@@ -3388,7 +3400,13 @@ const apiReferenceByComponent = {
     ),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow(
-      'placeholder', 'string', '"Select"', 'Sets the trigger text before a path is selected.'
+      'placeholder', 'string', '"Select…"', 'Sets the trigger text before a path is selected.'
+    ),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React string state and change callback', 'unselected', 'Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.'
+    ),
+    apiRow(
+      'disabled, options[].disabled', 'boolean (React)', 'false', 'Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.'
     )
   ],
   TreeSelect: [
@@ -3639,6 +3657,7 @@ const apiReferenceByComponent = {
     apiRow('pauseControl', 'boolean', 'true', 'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'),
     apiRow('pauseLabel', 'string', '"Pause animation"', 'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'),
     apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Focus inside the loop always pauses it. Elements uses pause-on-hover="false" to disable.'),
+    apiRow('velocity', '"none" | "boost" | "follow"', '"none"', 'Boost speeds the loop up with window scroll speed (one extra speed per 220 px/s, up to seven times) and eases it back; follow also reverses it while the page scrolls up. Inner scroll containers do not drive it. In Astro it requires <UIPrimitives />, which loads a small controller only for these bands. A paused loop stays paused and reduced motion stays still.'),
     apiRow('outline', '"none" | "alternate"', '"none"', 'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'),
     apiRow('decorative', 'boolean', 'true for items, false for children', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group. With children, true hides the whole track with aria-hidden and inert.'),
     apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false. Required with children, which are not decorative by default.')

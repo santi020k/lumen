@@ -114,7 +114,7 @@ const hostedConfigurations = mcpClients.flatMap(client => client.hosted === null
           The plugin bundles the workflow skill and hosted, read-only public catalog, with no
           separate Lumen account, API key, or local server setup.
         </p>
-        <p>The repository's plugin 1.1.0 candidate bundles build, review and migration skills for the v5 catalog. Publishing the MCP package, deploying the hosted catalog and approving the directory update are separate steps; installing the published plugin does not establish v5 availability.</p>
+        <p>The repository's plugin 1.1.0 pins the Lumen 6 catalog (<code>@santi020k/lumen-mcp@6.0.0</code>) and bundles the build, review and migration skills, including the Lumen 5 to 6 upgrade. Publishing the MCP package, deploying the hosted catalog and approving the directory update are separate steps; ask the agent to run <code>lumen_get_meta</code> to see which catalog a connection serves.</p>
       </div>
       <p>Try: “Find the right Lumen components for an accessible React settings screen.”</p>
       <DocsActionLink href={pluginUrl} target="_blank" rel="noopener noreferrer">

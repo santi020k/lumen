@@ -10,10 +10,21 @@
 @source "../../../../packages/react/src";
 @source "../../../../packages/elements/src";
 
+/* Display headings otherwise inherit the 1.5 body line-height from the reset. The base layer
+   keeps Lumen component and page-level heading styles in charge. */
+@layer base {
+  :where(h1, h2, h3) {
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+
 :root {
   --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
   --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
   --app-font-brand: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Chrome ignores the ui-monospace keyword, so name real system mono fonts before the generic. */
+  --docs-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --lumen-logo-mark: 222 47% 11%;
   --lumen-logo-on-mark: 210 40% 98%;
   --lumen-logo-dot: 38 92% 50%;
@@ -172,7 +183,7 @@ body {
 
 .docs-header-count {
   border-color: hsl(var(--line) / 0.7);
-  font-family: var(--santi020k-font-mono, ui-monospace, monospace);
+  font-family: var(--docs-font-mono);
   font-size: 0.64rem;
 }
 
@@ -899,7 +910,7 @@ pre:where(:not(.ui-code pre)) code {
   border-radius: 0.35rem;
   background: hsl(var(--surface-muted));
   color: hsl(var(--brand));
-  font-family: var(--santi020k-font-mono, ui-monospace, monospace);
+  font-family: var(--docs-font-mono);
   font-size: 0.68rem;
   font-weight: 800;
 }

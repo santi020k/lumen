@@ -2301,6 +2301,9 @@
 /* Bare prose tables only: a table inside Table or DataTable keeps the component's frame, width, and dividers. */
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table)) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { padding: .625rem .75rem; border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line)); text-align: start; }
+/* Prose wraps long tokens anywhere, but in auto-sized table columns that also shrinks the minimum
+ * width and splits ordinary words. Cells break only overflowing words; wide tables scroll. */
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) th) { color: hsl(var(--ink)); font-weight: 600; }
 
 /* Editorial prose preserves authored HTML and leaves technical/media blocks wide. */
@@ -2995,6 +2998,13 @@
   animation: none;
 }
 
+/* The step between items: the stagger, shortened when maxDelay would otherwise be exceeded by
+   the last stagger index. Adapters write --ui-split-last; line grouping updates it to the last
+   line. The 3600s fallback leaves the stagger unchanged when no maxDelay is set. */
+.ui-split-text {
+  --ui-split-step: min(var(--ui-split-stagger, 40ms), var(--ui-split-max-delay, 3600s) / max(var(--ui-split-last, 1), 1));
+}
+
 /* Words stay on one line; whitespace between them remains ordinary text. */
 .ui-split-text__word {
   white-space: nowrap;
@@ -3020,9 +3030,9 @@
 [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-trigger="none"] .ui-split-text__item {
   transition:
     opacity var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-      calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms)),
+      calc(var(--ui-split-index, 0) * var(--ui-split-step, 40ms)),
     transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-      calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms));
+      calc(var(--ui-split-index, 0) * var(--ui-split-step, 40ms));
 }
 
 .ui-split-text[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text__item,
@@ -3034,7 +3044,7 @@
 /* A finite CSS animation always ends visible, so load reveals never depend on JavaScript. */
 .ui-split-text[data-trigger="load"] .ui-split-text__item {
   animation: ui-split-text-rise var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-    calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms)) both;
+    calc(var(--ui-split-index, 0) * var(--ui-split-step, 40ms)) both;
 }
 
 @keyframes ui-split-text-rise {
@@ -13390,9 +13400,9 @@ a.ui-pill:focus-visible {
   --_ld-c14: 33 88% 36%;
   --_ld-c15: 3 70% 44%;
   --_ld-c16: 0 0% 100%;
-  --_ld-ui-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
-  --_ld-ui-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
-  --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
+  --_ld-ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
+  --_ld-ui-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
+  --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
   --_ld-glass-bg: 0 0% 100% / 0.55;
   --_ld-glass-bg-subtle: 0 0% 100% / 0.38;
   --_ld-glass-bg-strong: 0 0% 100% / 0.72;

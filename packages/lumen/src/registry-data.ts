@@ -3590,7 +3590,7 @@ export const lumenRegistry = {
           },
           {
             name: 'by',
-            type: 'word | char',
+            type: 'word | char | line',
             default: 'word'
           },
           {
@@ -3609,6 +3609,11 @@ export const lumenRegistry = {
             default: '40'
           },
           {
+            name: 'maxDelay',
+            type: 'number',
+            default: 'none'
+          },
+          {
             name: 'offset',
             type: 'number',
             default: '0'
@@ -3622,9 +3627,11 @@ export const lumenRegistry = {
         composition: [
           'Text is split during render; assistive technology reads one visually hidden copy while the split spans are aria-hidden.',
           'Use offset to continue one stagger across several SplitText runs inside the same heading.',
-          'Use trigger="none" inside ScrollReveal or RevealGroup to let that reveal drive the words.'
+          'Use trigger="none" inside ScrollReveal or RevealGroup to let that reveal drive the words.',
+          'maxDelay caps the last item\'s delay for this run only, so long headings shorten the stagger instead of dragging on; runs that continue one sequence with offset each derive their own step.',
+          'by="line" renders words and the runtime staggers each rendered line as one step, regrouping after resizes; without JavaScript the words rise one by one. Pair it with trigger visible or none. Keep a count or badge outside SplitText as a sibling so it is not split.'
         ],
-        runtime: 'Mount the Astro runtime once for trigger="visible"; load reveals are CSS-only, and text stays visible before JavaScript and with reduced motion.',
+        runtime: 'Mount the Astro runtime once for trigger="visible" or by="line"; load reveals are CSS-only, and text stays visible before JavaScript and with reduced motion.',
         tokens: [
           'motion-duration-fast',
           'motion-duration-standard',
@@ -4476,10 +4483,12 @@ export const lumenRegistry = {
       name: 'Marquee',
       type: 'component',
       category: 'Layout',
-      description: 'Decorative CSS-only scrolling band of short items with a no-JavaScript pause control that rests as a static line under reduced motion.',
+      description: 'Decorative CSS-only scrolling band of short items with a no-JavaScript pause control that rests as a static line under reduced motion. Optional velocity speeds the loop with page scroll and can reverse it while scrolling up.',
       files: [
         'packages/astro/components/Marquee.astro',
+        'packages/astro/runtime/controllers/marquee.ts',
         'packages/react/src/marquee.tsx',
+        'packages/react/src/marquee-velocity.tsx',
         'packages/elements/src/components/marquee.ts',
         'packages/astro/styles/lumen.css'
       ],

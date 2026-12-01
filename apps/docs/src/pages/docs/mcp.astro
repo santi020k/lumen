@@ -1,5 +1,5 @@
 ---
-import { Badge, Card, Icon, Link } from '@santi020k/lumen-astro'
+import { Badge, Card, Icon, InstallCommand, Link } from '@santi020k/lumen-astro'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
@@ -61,8 +61,8 @@ const movedSections = [
           <p><strong>lumen_get_native_component</strong><small>Native contracts</small></p>
         </div>
         <div>
-          <span><Icon decorative name="scroll-text" /></span>
-          <p><strong>lumen_get_rules</strong><small>Stay on-system</small></p>
+          <span><Icon decorative name="shield-check" /></span>
+          <p><strong>lumen_validate</strong><small>Check generated code</small></p>
         </div>
       </div>
     </DocsPageHero>
@@ -94,7 +94,7 @@ const movedSections = [
           recipes, accessibility interactions, runtime events, and llms.txt.
         </p>
       </div>
-      <code>npx -y {packageName}</code>
+      <InstallCommand command={`npx -y ${packageName}`} copyLabel="Copy the MCP server command" label="Run the MCP server" />
       <DocsActionLink
         href={npmUrl}
         target="_blank"

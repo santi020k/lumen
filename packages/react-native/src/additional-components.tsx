@@ -15,7 +15,11 @@ import {
   type ViewProps } from 'react-native'
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
-import { LumenFieldContext, type LumenFieldContextValue } from './field-context.js'
+import {
+  LumenFieldContext,
+  type LumenFieldContextValue,
+  useLumenFieldContext
+} from './field-context.js'
 import type { LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
 import {
   resolveLumenAriaInvalid,
@@ -29,10 +33,35 @@ import { useLumenTheme } from './theme-context.js'
 const resolveOptional = <Value,>(value: Value | undefined, fallback: Value): Value => value ?? fallback
 
 const resolveTextareaBorderColor = (
-  errorMessage: string | undefined,
+  invalid: boolean | string | undefined,
   dangerColor: string,
   lineColor: string
-): string => errorMessage ? dangerColor : lineColor
+): string => invalid ? dangerColor : lineColor
+
+const resolveTextareaDescribedBy = (
+  ariaDescribedBy: string | undefined,
+  field: LumenFieldContextValue | null
+): string | undefined => {
+  const inherited = [field?.descriptionId, field?.errorId]
+    .filter((entry): entry is string => Boolean(entry))
+    .join(' ')
+
+  return ariaDescribedBy ?? (inherited || undefined)
+}
+
+const resolveTextareaValidation = (
+  field: LumenFieldContextValue | null,
+  errorMessage: string | undefined,
+  description: string | undefined,
+  hint: string | undefined
+) => {
+  const error = errorMessage ?? field?.errorMessage
+
+  return {
+    hint: resolveLumenValidationHint(error, description ?? field?.description, hint),
+    invalid: Boolean(error || field?.error)
+  }
+}
 
 const resolveTextareaOpacity = (editable: boolean): number => editable ? 1 : 0.52
 
@@ -135,6 +164,8 @@ export interface LumenTextareaProps extends Omit<
   TextInputProps,
   'multiline' | 'onChangeText' | 'value'
 > {
+  'aria-describedby'?: string
+  'aria-required'?: boolean
   description?: string
   errorMessage?: string
   label: string
@@ -147,6 +178,8 @@ export const LumenTextarea = ({
   accessibilityHint,
   accessibilityLabel,
   accessibilityState,
+  'aria-describedby': ariaDescribedBy,
+  'aria-required': ariaRequired,
   description,
   editable = true,
   errorMessage,
@@ -161,6 +194,9 @@ export const LumenTextarea = ({
   ...props
 }: LumenTextareaProps): ReactElement => {
   const theme = useLumenTheme()
+  const field = useLumenFieldContext()
+  const validation = resolveTextareaValidation(field, errorMessage, description, accessibilityHint)
+  const describedBy = resolveTextareaDescribedBy(ariaDescribedBy, field)
 
   const supportingColor = resolveTextareaBorderColor(
     errorMessage,
@@ -184,10 +220,12 @@ export const LumenTextarea = ({
       <TextInput
         ref={ref}
         {...props}
-        accessibilityHint={resolveLumenValidationHint(errorMessage, description, accessibilityHint)}
+        accessibilityHint={validation.hint}
         accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ ...accessibilityState, disabled: !editable }}
-        aria-invalid={resolveLumenAriaInvalid(errorMessage)}
+        aria-describedby={describedBy}
+        aria-invalid={resolveLumenAriaInvalid(validation.invalid)}
+        aria-required={ariaRequired ?? field?.required}
         editable={editable}
         multiline
         numberOfLines={numberOfLines}
@@ -198,7 +236,7 @@ export const LumenTextarea = ({
           {
             backgroundColor: theme.colors.surface,
             borderColor: resolveTextareaBorderColor(
-              errorMessage,
+              validation.invalid,
               theme.colors.danger,
               theme.colors.line
             ),

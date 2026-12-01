@@ -228,3 +228,13 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     let custom = LumenTextStyles(body: .system(.body, design: .monospaced))
     #expect(LumenTheme(preset: .default, scheme: .light, textStyles: custom).textStyles.body == custom.body)
 }
+
+@Test func classicKeepsItsHistoricalFoundation() {
+    for scheme in [LumenColorScheme.light, .dark] {
+        let theme = LumenTheme(.classic, scheme: scheme)
+        #expect(theme.fontFamily == "Montserrat")
+        #expect(theme.controlRadius == 6)
+        #expect(theme.actionFill == theme.colors.brandSolid)
+        #expect(theme.chartColors.series1 == theme.colors.brand)
+    }
+}

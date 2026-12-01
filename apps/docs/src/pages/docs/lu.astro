@@ -1,5 +1,5 @@
 ---
-import { Card, CodeTabs, Link } from '@santi020k/lumen-astro'
+import { Card, CodeTabs, Link, Typography } from '@santi020k/lumen-astro'
 
 import CodeBlock from '../../components/CodeBlock.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
@@ -137,6 +137,7 @@ const examples = [
 
   <section class="lu-guide-section" id="accessibility">
     <h2>Keep Lu considerate</h2>
+    <Typography class="lu-guide-list">
     <ul>
       <li>Playback starts paused. If you enable autoplay, provide a visible pause control.</li>
       <li>Reduced motion shows a still pose while keeping state selection available.</li>
@@ -145,6 +146,7 @@ const examples = [
       <li>Use product text for progress, success, and errors. Lu is an additional visual cue.</li>
       <li>Keep an accessible name, or hide the whole mascot from assistive technology when it is decorative.</li>
     </ul>
+    </Typography>
   </section>
 
   <section class="lu-guide-section" id="assets">
@@ -157,7 +159,7 @@ const examples = [
     </p>
     <p>
       Set <code>--lu-size</code> on the host to change its width while preserving the aspect ratio.
-      Keep the palette, proportions, and warm flame intact. Lu complements the
+      Keep the palette, proportions, and warm flame intact. Lu complements the{' '}
       <Link href="/docs/foundations">shared foundations</Link> and does not replace the Lumen logo.
     </p>
   </section>
@@ -174,9 +176,11 @@ const examples = [
   .lu-guide-section p { margin: 0; }
 
   .lu-guide-section h2 {
-    font-size: clamp(1.35rem, 2vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.3;
+    color: hsl(var(--ink));
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 850;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
   }
 
   .lu-guide-section p,

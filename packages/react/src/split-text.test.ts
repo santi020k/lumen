@@ -118,3 +118,28 @@ test('renders empty text instead of "undefined" when a JavaScript caller omits t
   expect(markup).not.toContain('undefined')
   expect(markup).toContain('<span class="ui-sr-only ui-split-text__label"></span>')
 })
+
+test('writes the last stagger index and an optional maxDelay for the capped step', () => {
+  const html = renderToStaticMarkup(createElement(SplitText, { by: 'char', maxDelay: 500, stagger: 20, text: 'Lumen', trigger: 'load' }))
+  const host = document.createElement('div')
+
+  host.innerHTML = html
+
+  const element = host.querySelector<HTMLElement>('[data-ui-split-text]')
+
+  expect(element?.style.getPropertyValue('--ui-split-stagger')).toBe('20ms')
+  expect(element?.style.getPropertyValue('--ui-split-last')).toBe('4')
+  expect(element?.style.getPropertyValue('--ui-split-max-delay')).toBe('500ms')
+})
+
+test('line mode groups the rendered words by line after mount', () => {
+  stubBrowser(false)
+
+  // jsdom lays every word out at the origin, so all of them share the first line.
+  const element = mount({ by: 'line', offset: 2, text: 'Ship calm interfaces', trigger: 'load' })
+
+  expect(element.dataset.by).toBe('line')
+  expect([...element.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item => item.style.getPropertyValue('--ui-split-index')))
+    .toEqual(['2', '2', '2'])
+  expect(element.style.getPropertyValue('--ui-split-last')).toBe('2')
+})

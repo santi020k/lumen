@@ -811,7 +811,9 @@ to repeat the entrance as the content leaves and enters the viewport.
 `SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)
 with one visually hidden accessible copy. `trigger` accepts `visible` (default), `load`
 (CSS-only), or `none` to follow an enclosing `ScrollReveal` or `RevealGroup`; `as` selects the root
-element and `offset` continues a stagger across several runs.
+element and `offset` continues a stagger across several runs. `maxDelay` caps the last item's
+delay in milliseconds, and `by="line"` staggers each rendered line as one step after mount,
+regrouping after resizes.
 
 ```tsx
 <SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
@@ -1396,7 +1398,9 @@ named by `label`, and again in an `aria-hidden`, `inert` loop clone with every `
 children; `decorative` with children hides the whole track.
 `direction` adds `up` and `down`, `gap` (`sm`, `md`, `lg`, `xl`) and `fade` style the band, and
 `duration` sets seconds per loop (clamped to 2–600) over `speed`. Focus inside the loop pauses it,
-and reduced motion renders a static result.
+and reduced motion renders a static result. `velocity="boost"` speeds the loop up with page scroll
+speed, and `velocity="follow"` also reverses it while scrolling up; only then does `Marquee` add a
+small client binder, so a band without `velocity` still renders on the server.
 
 ```tsx
 <Marquee fade gap="sm" label="Partner organizations">
@@ -1645,3 +1649,36 @@ or focus. Root mouse/focus handlers compose with this behavior and can prevent i
 `open` and `onOpenChange` provide controlled state; `defaultOpen` initializes local state.
 Floating placement options match `Popover`. Existing `glass`, class names, aside attributes,
 and static children keep their previous behavior.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
+
+## Cascading selection
+
+`Cascader` supports controlled `value`/`onValueChange` and uncontrolled `defaultValue` leaf
+selection across nested `options`, with `disabled` propagation on branches, full keyboard column
+navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`ArrowRight`/`ArrowLeft`/`Escape`), form submission
+via a hidden input when `name` is set, and native form `reset` handling. Selecting a leaf closes
+the popover, emits a bubbling `ui:cascader-change` event with `{ value }` in its detail, and calls
+`onValueChange`. Focus returns to the trigger when it was in the panel or fell back to the page
+or enclosing dialog. A control that your application explicitly focused keeps focus.
+
+## Guided tours
+
+`Tour` supports controlled `open`/`onOpenChange` and `step`/`onStepChange` alongside uncontrolled
+`defaultOpen`/`defaultStep` (and `hidden={false}` compatibility when `open` and `defaultOpen` are
+omitted). Set `label` for the dialog `aria-label` (default `"Guided tour"`) and `prevLabel` to
+render a Back control on steps after the first. When `id` is provided, matching
+`[data-ui-tour-open="#id"]` triggers request opening the tour. Escape, `[data-ui-tour-close]`,
+`[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
+mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When
+the tour closes, focus returns to the element that had focus before opening if it is still connected.

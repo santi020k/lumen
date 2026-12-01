@@ -80,8 +80,8 @@
     {
       "id": "icon-button",
       "tier": "universal",
-      "contract": "Shared intent and native touch target; SwiftUI supports semantic roles and loading",
-      "accessibility": "Requires an action label; SwiftUI loading preserves the name and disables repeat activation",
+      "contract": "Shared intent and native touch target; React Native and SwiftUI support loading",
+      "accessibility": "Requires an action label; React Native and SwiftUI loading preserve the name and disable repeat activation",
       "symbols": {
         "reactNative": "LumenIconButton",
         "swiftUI": "LumenIconButton",

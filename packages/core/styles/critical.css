@@ -1069,6 +1069,8 @@
 
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { padding: .625rem .75rem; border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line)); text-align: start; }
 
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }
+
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) th) { color: hsl(var(--ink)); font-weight: 600; }
 
 .ui-alert,
@@ -3400,9 +3402,9 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
   --_ld-c14: 33 88% 36%;
   --_ld-c15: 3 70% 44%;
   --_ld-c16: 0 0% 100%;
-  --_ld-ui-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
-  --_ld-ui-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
-  --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
+  --_ld-ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
+  --_ld-ui-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
+  --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
   --_ld-glass-bg: 0 0% 100% / 0.55;
   --_ld-glass-bg-subtle: 0 0% 100% / 0.38;
   --_ld-glass-bg-strong: 0 0% 100% / 0.72;

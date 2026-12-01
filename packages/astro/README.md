@@ -638,7 +638,13 @@ rise-in. The split spans are `aria-hidden` and one visually hidden copy carries 
 announced once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
 reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
 `ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
-Text is fully visible without JavaScript and with reduced motion.
+`maxDelay` caps the last item's delay in milliseconds, so a long heading shortens its stagger
+instead of dragging on; it applies to each run on its own. `by="line"` renders words, and the
+runtime staggers each rendered line as one step and regroups after resizes; without JavaScript the
+words rise one by one. Pair line mode with `trigger="visible"` or `"none"`, because a load
+animation can start before the lines are grouped. Keep a count or
+badge outside `SplitText` as a sibling so it is not split. Text is fully visible without
+JavaScript and with reduced motion.
 
 ```astro
 <h1>
@@ -647,8 +653,10 @@ Text is fully visible without JavaScript and with reduced motion.
 </h1>
 
 <ScrollReveal>
-  <h2><SplitText by="char" text="Release highlights" trigger="none" /></h2>
+  <h2><SplitText by="char" maxDelay={500} text="Release highlights" trigger="none" /></h2>
 </ScrollReveal>
+
+<p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
 With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
@@ -734,6 +742,16 @@ The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through
 `pauseControl` checkbox. Reduced motion stops the loop, hides the clone and lets children wrap.
 `separator` and `outline` apply to `items` only. `decorative` defaults to true for `items` and false
 for children, so always pass `label` with children.
+
+`velocity="boost"` speeds the loop up with window scroll speed and eases it back;
+`velocity="follow"` also reverses it while the page scrolls up. These bands require
+`<UIPrimitives />`, which loads a small controller only for them; it changes the CSS animation's
+playback rate, so a paused loop stays paused and reduced motion stays still. Inner scroll
+containers do not drive it.
+
+```astro
+<Marquee items={['Design systems', 'Native apps', 'Developer experience']} velocity="follow" />
+```
 
 ## Glass surfaces
 
@@ -1240,3 +1258,15 @@ Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tint
 variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
 variant’s semantic color. The API is unchanged; replace
 `variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.

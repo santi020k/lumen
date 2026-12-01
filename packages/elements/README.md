@@ -612,6 +612,8 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
 accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger across runs.
+`max-delay` caps the last item's delay in milliseconds, and `by="line"` staggers each rendered line
+as one step, regrouping after resizes.
 
 ```html
 <h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
@@ -816,6 +818,8 @@ picked up until then. `decorative` defaults to true for `items` and false for ch
 set `label` with children; `decorative` with children hides the whole track. The `direction`
 attribute adds `up` and `down`; `gap` (`sm`, `md`, `lg`, `xl`), `fade` and `duration` (seconds,
 clamped to 2–600, overriding `speed`) are attributes too. Focus inside the loop pauses it.
+`velocity="boost"` speeds the loop up with page scroll speed, and `velocity="follow"` also reverses
+it while scrolling up.
 
 ```html
 <lumen-marquee label="Partner organizations" fade gap="sm">
@@ -1292,3 +1296,15 @@ child. Escape from the panel closes it and returns focus to the trigger; an outs
 press also closes it. Pending close timers and listeners are removed on disconnect and rebound when the element is
 reinserted. The panel may be elsewhere in the same document or shadow root when connected
 through `aria-controls`.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.

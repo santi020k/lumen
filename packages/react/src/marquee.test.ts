@@ -215,3 +215,17 @@ describe('Marquee', () => {
     expect(sets[1]?.hasAttribute('inert')).toBe(true)
   })
 })
+
+describe('Marquee velocity', () => {
+  test('marks the band and adds one hidden client binder only when velocity is set', () => {
+    const boosted = required(render({ items: ['Build', 'Ship'], velocity: 'follow' }))
+
+    expect(boosted.dataset.velocity).toBe('follow')
+    expect(boosted.querySelectorAll(':scope > span[hidden]')).toHaveLength(1)
+
+    const still = required(render({ items: ['Build', 'Ship'], velocity: 'none' }))
+
+    expect(still.hasAttribute('data-velocity')).toBe(false)
+    expect(still.querySelectorAll(':scope > span[hidden]')).toHaveLength(0)
+  })
+})

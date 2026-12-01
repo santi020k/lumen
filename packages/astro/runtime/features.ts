@@ -321,6 +321,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./controllers/charts.js').then(m => ({ init: scope => {
       m.initChartControllers(scope)
     }  })) },
+  { name: 'marquee-velocity',
+    selector: '[data-ui-marquee-velocity]',
+    load: () => import('./controllers/marquee.js').then(m => ({ init: scope => {
+      m.initMarqueeVelocity(scope)
+    },
+    cleanup: m.cleanupMarqueeVelocity })) },
   { name: 'back-to-top',
     selector: '[data-ui-back-to-top]',
     load: () => import('./controllers/back-to-top.js').then(m => ({ init: scope => {
@@ -328,7 +334,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     },
     cleanup: m.cleanupBackToTopButtons })) },
   { name: 'motion',
-    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-animated-number]',
+    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-split-text][data-by="line"], [data-ui-animated-number]',
     load: () => import('./controllers/motion.js').then(m => ({ init: scope => {
       m.initMotionControllers(scope)
     },

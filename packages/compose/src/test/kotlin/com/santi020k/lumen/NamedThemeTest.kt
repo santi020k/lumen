@@ -18,6 +18,17 @@ import org.junit.Test
 
 class NamedThemeTest {
     @Test
+    fun classicPreservesTealActionsAndBundledMontserrat() {
+        val definition = LumenNamedThemes.Classic
+        assertEquals("Montserrat", definition.typography?.family)
+        assertEquals(LumenThemeRadii(6f, 10f, 12f), definition.radii)
+        for (dark in listOf(false, true)) {
+            val values = definition.values(dark)
+            assertEquals(values.colors.brand, values.chartColors.series1)
+        }
+    }
+
+    @Test
     fun customThemesOverrideOneRoleAndKeepTheirChartChoices() {
         val base = LumenNamedThemes.Santi020k
         val harbor = base.copy(light = base.light.copy(accent = Color.Blue))
