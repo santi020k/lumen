@@ -22,6 +22,8 @@ change is either a direct replacement that `lumen doctor` reports or an appearan
 | Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                             | Use the [current names](#icons)                                                                 |
 | Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                    | Use the [current names](#icon-names)                                                            |
 | Compose            | Hidden 4.1 `LumenNamedTheme` binary overloads removed                                                | Recompile; source is unchanged                                                                  |
+| Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                        | Remove host workarounds that kept space for an always-open panel                                |
+| Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows          | Review native snapshots; see [native components](#native-components)                            |
 | CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                         | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
 
 ## 1. Update packages together
@@ -294,6 +296,24 @@ Review these areas before accepting new visual baselines:
    contrast in both schemes.
 4. React Native: register Inter with the host if you want it. Without registration, text uses the
    system font. Android keeps its system fallback unless static Inter weights are registered.
+
+### Native components
+
+React Native, SwiftUI and Compose now follow the same v6 component language as the web in the
+default theme. Named themes with their own elevation keep it.
+
+- Cards, neutral alerts, primary buttons and fields rest on the token shadow; toasts, menus,
+  dialogs and sheets use the larger one. Alert, toast, banner, badge and stat tones are opaque.
+- Fields show a brand focus edge with a halo, a danger-mixed border when invalid, and a solid
+  muted fill when read-only or disabled. Disabled buttons turn neutral instead of fading, and
+  large controls are 48 points/dp.
+- Tabs use the segmented track, steppers and timelines use web markers, breadcrumbs use chevron
+  separators, and tables render in one frame with hairline rows. `LumenTableColumn` adds an
+  optional end alignment for numbers.
+- Tree, tree-select, cascader and command rows are quiet rows with chevrons instead of filled
+  buttons. Words that only described state, such as a tree level or a step state, are announced
+  rather than printed; update UI tests that matched that visible text.
+- Cascader opens its panel from a select-style trigger and closes it after a leaf is chosen.
 
 ## Keep the Lumen 5 look with Classic
 

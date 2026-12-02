@@ -1,5 +1,5 @@
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Link } from '@santi020k/lumen-react/components/link'
 import { createElement } from 'react'
@@ -30,6 +30,20 @@ await rm(targetRoot, { force: true, recursive: true })
 await mkdir(targetRoot, { recursive: true })
 
 await cp(sourceRoot, targetRoot, { recursive: true })
+
+// Metro asset modules, such as the bundled theme fonts, export root-relative "/assets/" URLs.
+// The export is served below the docs root, so rebase them next to the copied assets.
+const bundleDirectory = resolve(targetRoot, '_expo', 'static', 'js', 'web')
+
+for (const entry of await readdir(bundleDirectory, { withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith('.js')) continue
+
+  const bundlePath = join(bundleDirectory, entry.name)
+  const bundle = await readFile(bundlePath, 'utf8')
+  const rebased = bundle.replaceAll('"/assets/', `"${publicPath}/assets/`)
+
+  if (rebased !== bundle) await writeFile(bundlePath, rebased)
+}
 
 const linkStylesheet = import.meta.resolve('@santi020k/lumen-core/styles/components/link.css')
 
