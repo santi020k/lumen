@@ -18,7 +18,11 @@
       "!maps/world-map.source.json",
       "!registry/swift-api-baseline.json",
       "!packages/mcp/data/lumen-data.json",
-      "!packages/dioxus/assets/lumen.css"
+      "!packages/dioxus/assets/lumen.css",
+      "!apps/motion/public/assets",
+      "!apps/figma-plugin/.verification",
+      "!apps/playground-harmony/.harmony-check",
+      "!apps/playground-react-native/.expo"
     ]
   },
   "vcs": {

@@ -103,7 +103,8 @@ swift test
 - Change rules in `pawl.config.ts`. `biome.json` and `.pawl/` are written by `pnpm exec pawl sync`,
   and `eslint.config.js` is a one-line bridge; don't edit them by hand.
 - `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
-  `pnpm run build`, because the typed rules read built workspace declarations.
+  `pnpm run build`, because the typed rules read built workspace declarations. Both give Node an 8 GB
+  heap: one ESLint run type-checks every workspace project and needs about 7 GB.
 - `pnpm run lint:affected` checks changed files with Pawl and cspell. `pnpm run check:pawl` is the
   repository-level gate for files outside `apps/` and `packages/`; it runs before the build.
 - Generators format their output through `scripts/format-generated.mjs`, so committed output already

@@ -2,7 +2,6 @@
 "@santi020k/lumen": major
 "@santi020k/lumen-core": major
 "@santi020k/lumen-tokens": major
-"@santi020k/lumen-arkui": major
 "@santi020k/lumen-astro": major
 "@santi020k/lumen-react": major
 "@santi020k/lumen-elements": major

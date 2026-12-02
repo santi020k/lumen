@@ -367,14 +367,24 @@ describe('native component tools', () => {
   it('lists exactly the ArkUI pilot components for harmonyos', () => {
     const result = listNativeComponents({ platform: 'harmonyos' })
 
-    expect(result.data.count).toBe(6)
+    expect(result.data.count).toBe(16)
     expect(result.data.components.map(component => component.id).sort()).toEqual([
+      'alert',
+      'badge',
       'button',
       'card',
+      'checkbox',
+      'divider',
+      'progress',
+      'radio-group',
+      'skeleton',
+      'spinner',
       'surface',
       'text',
       'text-field',
-      'theme'
+      'textarea',
+      'theme',
+      'toggle'
     ])
     expect(result.data.components.every(component => component.platforms.includes('harmonyos'))).toBe(true)
   })
@@ -385,7 +395,17 @@ describe('native component tools', () => {
     ['Surface', 'LumenSurface'],
     ['Button', 'LumenButton'],
     ['Text field', 'LumenTextField'],
-    ['Card', 'LumenCard']
+    ['Textarea', 'LumenTextarea'],
+    ['Toggle', 'LumenToggle'],
+    ['Checkbox', 'LumenCheckbox'],
+    ['Radio group', 'LumenRadioGroup'],
+    ['Badge', 'LumenBadge'],
+    ['Divider', 'LumenDivider'],
+    ['Spinner', 'LumenSpinner'],
+    ['Card', 'LumenCard'],
+    ['Alert', 'LumenAlert'],
+    ['Progress', 'LumenProgress'],
+    ['Skeleton', 'LumenSkeleton']
   ])('returns pilot ArkTS usage and source for %s on harmonyos', (name, symbol) => {
     const result = getNativeComponent({ detail: 'source', name, platform: 'harmonyos' })
     const component = result.data.component
@@ -410,12 +430,12 @@ describe('native component tools', () => {
   })
 
   it('reports components outside the ArkUI pilot as unavailable for harmonyos', () => {
-    const result = getNativeComponent({ name: 'badge', platform: 'harmonyos' })
+    const result = getNativeComponent({ name: 'tabs', platform: 'harmonyos' })
 
     expect(result.isError).toBe(true)
     expect(result.data.found).toBe(false)
     expect(result.data.component).toBeUndefined()
-    expect(result.text).toContain('Badge is not available for harmonyos.')
+    expect(result.text).toContain('Tabs is not available for harmonyos.')
     expect(result.text).toContain('Available platforms: compose, react-native, swiftui.')
   })
 
@@ -879,7 +899,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(6)
+    expect(result.data.nativeCoverage.harmonyos).toBe(16)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -887,7 +907,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 6'
+        'ArkUI (pilot): 16'
     )
   })
 

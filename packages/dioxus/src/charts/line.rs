@@ -692,6 +692,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
         on_mounted: None,
     };
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
+    let viewbox_width = js_number(width);
     let inner = (
         js_number(clip.x),
         js_number(clip.y),
@@ -856,6 +857,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                 svg {
                     "aria-hidden": "true",
                     "preserveAspectRatio": "xMidYMid meet",
+                    "style": "--ui-chart-viewbox-width: {viewbox_width}",
                     "viewBox": "{view_box}",
                     onmounted: move |event| {
                         let mut svg = measurements.svg;

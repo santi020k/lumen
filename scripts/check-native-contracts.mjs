@@ -310,13 +310,30 @@ const webCatalogSource = await readFile(join(repositoryRoot, 'packages/core/src/
 const webCatalogBlock = webCatalogSource.split('] as const')[0]
 const webNames = [...webCatalogBlock.matchAll(/^ {2}'([^']+)'/gm)].map(match => match[1])
 const webAudit = await readFile(join(repositoryRoot, 'docs/lumen-4-web-native-audit.md'), 'utf8')
+
+// The Markdown formatter pads cells to align columns, so trim each cell instead of relying on
+// single-space separators. The audit table has no escaped pipes, so a plain split is exact.
+const tableCells = line => {
+  const cells = line
+    .trim()
+    .split('|')
+    .map(cell => cell.trim())
+
+  return cells.slice(1, cells.at(-1) === '' ? -1 : cells.length)
+}
+
 const auditRows = webAudit
   .split('\n')
-  .filter(line => line.startsWith('| `'))
-  .map(line => line.split(' | '))
+  .filter(line => line.trimStart().startsWith('|'))
+  .map(tableCells)
+  .filter(cells => cells[0].startsWith('`'))
+
+for (const row of auditRows) {
+  assert.equal(row.length, 3, `Web/native audit row must have three cells: ${row[0]}`)
+}
 
 assert.deepEqual(
-  auditRows.map(row => row[0].slice(3, -1)),
+  auditRows.map(row => (row[0].length > 1 && row[0].endsWith('`') ? row[0].slice(1, -1) : row[0])),
   webNames,
   'Web/native audit must cover the exact reference catalog in order'
 )

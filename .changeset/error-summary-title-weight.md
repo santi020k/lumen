@@ -7,5 +7,5 @@
 ---
 
 Keep the `ErrorSummary` title bold when a CSS reset, such as Tailwind's preflight, makes headings
-inherit normal weight. The title now uses the heading weight token, so it no longer reads lighter
-than the linked errors below it.
+inherit normal weight. The title now sets an explicit weight, so it no longer reads lighter than the
+linked errors below it.

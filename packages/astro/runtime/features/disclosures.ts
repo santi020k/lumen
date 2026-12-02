@@ -19,7 +19,7 @@ const isNestedMenuEvent = (panel: HTMLElement, event: Event): boolean =>
 const getDisclosureItems = (panel: HTMLElement): HTMLElement[] =>
   getFocusable(panel).filter(item => !panel.matches('[role="menu"]') || item.closest('[role="menu"]') === panel)
 
-export const resolveDisclosureTrigger = (root: HTMLElement): HTMLElement | null => {
+const resolveDisclosureTrigger = (root: HTMLElement): HTMLElement | null => {
   const wrapper = root.querySelector<HTMLElement>('[data-ui-trigger]')
 
   if (!wrapper) return null

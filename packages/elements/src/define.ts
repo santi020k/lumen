@@ -5747,7 +5747,7 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
     const showTable = chartBooleanAttribute(this, 'show-table', true)
 
     this.renderChartContent(
-      `${chartHeaderHtml(this)}${chartSummaryHtml(this, series, chartLabels)}${showLegend ? chartLegendHtml(series, chartLabels) : ''}<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${geometry.width} ${geometry.height}">${axes}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${showTable ? chartDataTableHtml(categories, series, this.detailCategoryFormatter, this.valueFormatter, chartLabels) : ''}${chartCaptionHtml(this)}`
+      `${chartHeaderHtml(this)}${chartSummaryHtml(this, series, chartLabels)}${showLegend ? chartLegendHtml(series, chartLabels) : ''}<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" style="--ui-chart-viewbox-width: ${geometry.width}" viewBox="0 0 ${geometry.width} ${geometry.height}">${axes}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${showTable ? chartDataTableHtml(categories, series, this.detailCategoryFormatter, this.valueFormatter, chartLabels) : ''}${chartCaptionHtml(this)}`
     )
   }
 }
@@ -5912,7 +5912,7 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
         chartSummaryHtml(this, series, chartLabels),
         showLegend ? chartLegendHtml(series, chartLabels, interactive) : '',
         `<div ${interactive ? 'data-ui-chart-interaction-plot' : ''} class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true"`,
-        ` preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${width} ${height}">`,
+        ` preserveAspectRatio="xMidYMid meet" style="--ui-chart-viewbox-width: ${width}" viewBox="0 0 ${width} ${height}">`,
         axes,
         `<svg x="${clip.x}" y="${clip.y}" width="${clip.width}" height="${clip.height}" viewBox="${clip.x} ${clip.y} ${clip.width} ${clip.height}" overflow="hidden">${reference}${paths}</svg>${chartAnnotationHtml(model)}${interactive ? `<line class="ui-chart__crosshair" data-ui-chart-crosshair style="display:none" y1="${paddingTop}" y2="${plotBottom}"></line>` : ''}</svg></div>`,
         `<ul class="ui-sr-only">${model.annotationMarks.map(mark => `<li>${escapeChartHtml(mark.label)}: ${escapeChartHtml(mark.axis === 'x' ? this.categoryFormatter(mark.value) : this.valueFormatter(Number(mark.value)))}</li>`).join('')}</ul>`,
@@ -6268,7 +6268,7 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
         chartHeaderHtml(this),
         chartSummaryHtml(this, series, chartLabels),
         chartBooleanAttribute(this, 'show-legend', true) ? chartLegendHtml(series, chartLabels) : '',
-        `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${width} ${height}">`,
+        `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: ${width}" viewBox="0 0 ${width} ${height}">`,
         `${axes}<g class="ui-bar-chart__marks">${barMarks}</g>${lineMarks}</svg></div>`,
         chartBooleanAttribute(this, 'show-table', true)
           ? chartDataTableHtml(categories, series, this.categoryFormatter, this.valueFormatter, chartLabels)
@@ -6369,7 +6369,7 @@ class LumenHeatmapBehaviorElement extends LumenStructuredChartBehaviorElement {
     const plot =
       geometry.cells.length === 0
         ? ''
-        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" viewBox="0 0 640 320"><g class="ui-chart__axis-labels">${axis}</g><g class="ui-heatmap__cells">${cells}</g></svg></div>`
+        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: 640" viewBox="0 0 640 320"><g class="ui-chart__axis-labels">${axis}</g><g class="ui-heatmap__cells">${cells}</g></svg></div>`
     const legend =
       geometry.cells.length > 0 && chartBooleanAttribute(this, 'show-legend', true)
         ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span>× ${escapeChartHtml(labels.notAvailable)}</span></div>`
@@ -6769,7 +6769,7 @@ class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement
     const plotHtml =
       geometry.points.length === 0
         ? `<p class="ui-chart__empty" role="status">${escapeChartHtml(chartLabels.empty)}</p>`
-        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${width} ${height}">${axes}<path class="ui-range-chart__area" d="${geometry.areaPath}"></path>${intervals}</svg></div>`
+        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: ${width}" viewBox="0 0 ${width} ${height}">${axes}<path class="ui-range-chart__area" d="${geometry.areaPath}"></path>${intervals}</svg></div>`
 
     const table = chartBooleanAttribute(this, 'show-table', true) ? rangeDataTableHtml(data, chartLabels) : ''
 
@@ -7115,20 +7115,31 @@ class LumenDisclosureBehaviorElement extends LumenElement {
       setDisclosureOpen(trigger, panel, true)
     }
 
-    trigger.addEventListener(
+    // The trigger always sits inside the host, so its activation is handled as the event bubbles
+    // through the host. Listeners on the trigger itself then run first and can cancel it.
+    const fromTrigger = (event: Event): boolean => event.composedPath().includes(trigger)
+
+    this.addEventListener(
       'click',
       event => {
-        if (event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]')) return
+        if (!fromTrigger(event) || event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]'))
+          return
 
         setDisclosureOpen(trigger, panel, trigger.getAttribute('aria-expanded') !== 'true')
       },
       { signal }
     )
 
-    trigger.addEventListener(
+    this.addEventListener(
       'keydown',
       event => {
-        if (event.defaultPrevented || event.isComposing || trigger.matches(':disabled, [aria-disabled="true"]')) return
+        if (
+          !fromTrigger(event) ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          trigger.matches(':disabled, [aria-disabled="true"]')
+        )
+          return
 
         if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
           event.preventDefault()

@@ -72,7 +72,7 @@ export const clampTourStep = (stepIndex: number, count: number): number => {
   return Math.max(0, Math.min(Math.trunc(stepIndex), count - 1))
 }
 
-export const findTourTarget = (ownerDocument: Document, selector: string | undefined): HTMLElement | null => {
+const findTourTarget = (ownerDocument: Document, selector: string | undefined): HTMLElement | null => {
   if (!selector) return null
 
   try {
@@ -104,7 +104,7 @@ const isTourElementVisible = (element: HTMLElement, boundary: HTMLElement): bool
   return true
 }
 
-export const getTourFocusable = (step: HTMLElement): HTMLElement[] =>
+const getTourFocusable = (step: HTMLElement): HTMLElement[] =>
   [...step.querySelectorAll<HTMLElement>(focusableSelector)].filter(
     element =>
       !element.matches(':disabled') && !element.closest('[hidden], [inert]') && isTourElementVisible(element, step)

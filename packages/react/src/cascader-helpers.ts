@@ -106,7 +106,7 @@ export const getCascaderDataLabel = (label: ReactNode): string | undefined =>
 export const ignoreCascaderKey = (event: KeyboardEvent): boolean =>
   event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey
 
-export const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean =>
+const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean =>
   !option.matches(':disabled') && !option.closest('[hidden], [inert]')
 
 const isCascaderOptionEnabled = (option: HTMLButtonElement): boolean =>

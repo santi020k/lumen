@@ -11,7 +11,8 @@ const render = (markup: string): HTMLElement => {
 
   host.innerHTML = markup
 
-  const root = host.firstElementChild
+  // React's server renderer emits `<link rel="preload">` hints for images ahead of the markup.
+  const root = Array.from(host.children).find(child => !child.matches('link[rel="preload"]'))
 
   if (!(root instanceof HTMLElement)) throw new Error('Expected a rendered root')
 
