@@ -648,6 +648,30 @@ test('cards use the surface line and the theme small shadow', async () => {
   }
 })
 
+test('inline toned alerts rely on their tint and chart data draws no inner frame', async () => {
+  const css = await read('packages/lumen/styles.css')
+
+  assert.match(
+    css,
+    /\.ui-alert:is\(\.ui-alert--destructive, \.ui-alert--success, \.ui-alert--warning\) \{\s*border-color: transparent;/u
+  )
+  assert.match(
+    css,
+    /@media \(forced-colors: active\) \{\s*\.ui-alert:is\(\.ui-alert--destructive, \.ui-alert--success, \.ui-alert--warning\) \{\s*border-color: CanvasText;/u
+  )
+
+  // Toasts float over arbitrary content, so they keep a toned hairline.
+  assert.match(
+    css,
+    /\.ui-alert--success,\s*\.ui-toast--success \{\s*border-color: color-mix\(in srgb, hsl\(var\(--success\)\) 24%, hsl\(var\(--line\)\)\);/u
+  )
+
+  const data = css.indexOf('  .ui-chart__data > div {')
+
+  assert.ok(data > 0)
+  assert.doesNotMatch(css.slice(data, css.indexOf('\n  }', data)), /border:/u)
+})
+
 test('open pickers keep the field focus ring', async () => {
   const css = await read('packages/lumen/styles.css')
 
