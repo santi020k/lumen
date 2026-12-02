@@ -511,7 +511,7 @@ catalogs:
       version: 15.15.5
 
 overrides:
-  '@react-native-oh/react-native-harmony-cli@0.86.1>tar': 7.5.23
+  '@react-native-oh/react-native-harmony-cli@0.86.1>tar': 8.0.4
   jscodeshift@0.9.0>micromatch: 4.0.8
   ajv@>=8.0.0 <8.18.0: 8.20.0
   body-parser@>=2.0.0 <2.4.0: 2.4.0
@@ -537,7 +537,7 @@ overrides:
   yaml@>=2.0.0 <2.8.3: 2.8.3
 
 patchedDependencies:
-  '@react-native-oh/react-native-harmony-cli@0.86.1': 6507beebaa607b70e86ca14ee9b711729a27c45f50aa45409b8d35129a7b0dd6
+  '@react-native-oh/react-native-harmony-cli@0.86.1': e828c7cb4c38d954b09b5fa0853bbaa9b741ea713b8a848890f362ae24654bdd
   braces@3.0.3: bfdb0c171556074c2785f98d0a7355209223df8e29dbc2ff489240c16a47da97
   react-native@0.88.1: 45a1b58cf80e17a3561cba9896791263bfaa3ea81f533b8dada65c7cb77ddee7
 
@@ -939,7 +939,7 @@ importers:
         version: 20.1.0(supports-color@10.2.2)(typescript@6.0.3)
       '@react-native-oh/react-native-harmony-cli':
         specifier: catalog:harmony
-        version: 0.86.1(patch_hash=6507beebaa607b70e86ca14ee9b711729a27c45f50aa45409b8d35129a7b0dd6)(@babel/core@7.29.7(supports-color@10.2.2))(@babel/preset-env@7.29.14(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@26.6.11)(metro@0.84.6(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 0.86.1(patch_hash=e828c7cb4c38d954b09b5fa0853bbaa9b741ea713b8a848890f362ae24654bdd)(@babel/core@7.29.7(supports-color@10.2.2))(@babel/preset-env@7.29.14(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@26.6.11)(metro@0.84.6(supports-color@10.2.2))(supports-color@10.2.2)
       '@react-native/babel-preset':
         specifier: catalog:harmony
         version: 0.86.3(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
@@ -3822,10 +3822,6 @@ packages:
       '@types/node':
         optional: true
 
-  '@isaacs/fs-minipass@4.0.1':
-    resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
-    engines: {node: '>=18.0.0'}
-
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
@@ -6248,10 +6244,6 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
-  chownr@3.0.0:
-    resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
-    engines: {node: '>=18'}
-
   chrome-launcher@0.15.2:
     resolution: {integrity: sha512-zdLEwNo3aUVzIhKhTtXfxhdvZhUghrnmkvcAq2NoDd+LeOHKf03H5jwZ8T/STsAlzyALkBVK552iaG1fGf1xVQ==}
     engines: {node: '>=12.13.0'}
@@ -8558,10 +8550,6 @@ packages:
     resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
     engines: {node: '>=16 || 14 >=14.17'}
 
-  minizlib@3.1.0:
-    resolution: {integrity: sha512-KZxYo1BUkWD2TVFLr0MQoM8vUUigWD3LlD83a/75BqC+4qE0Hb1Vo5v1FgcfaNXvfXzr+5EhQ6ing/CaBijTlw==}
-    engines: {node: '>= 18'}
-
   mitt@3.0.1:
     resolution: {integrity: sha512-vKivATfr97l2/QBCYAkXYDbrIWPM2IIKEl7YPhjCvKlG3kE2gm+uBo6nEXK3M5/Ffh/FLpKExzOQ3JJoJGFKBw==}
 
@@ -9685,9 +9673,9 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
-  tar@7.5.23:
-    resolution: {integrity: sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==}
-    engines: {node: '>=18'}
+  tar@8.0.4:
+    resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==}
+    engines: {node: '>=22'}
 
   temp@0.8.4:
     resolution: {integrity: sha512-s0ZZzd0BzYv5tLSptZooSjK8oj6C+c19p7Vqta9+6NPOf7r+fxq0cJe6/oN4LTC79sy5NY8ucOJNgwsKCSbfqg==}
@@ -10464,10 +10452,6 @@ packages:
 
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
-
-  yallist@5.0.0:
-    resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
-    engines: {node: '>=18'}
 
   yaml-eslint-parser@2.1.0:
     resolution: {integrity: sha512-1zo9KRfp6vIAXBEhWAz09ex3hUwh3T+/6dGbGteHvNseA0Uk4FgQnPES55klZ6cDzSy9FpgKS0D/CoLUvCCj4w==}
@@ -13362,10 +13346,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.11
 
-  '@isaacs/fs-minipass@4.0.1':
-    dependencies:
-      minipass: 7.1.3
-
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
   '@isaacs/ttlcache@1.4.1': {}
@@ -13983,7 +13963,7 @@ snapshots:
       - '@expo/log-box'
       - '@expo/metro-runtime'
 
-  '@react-native-oh/react-native-harmony-cli@0.86.1(patch_hash=6507beebaa607b70e86ca14ee9b711729a27c45f50aa45409b8d35129a7b0dd6)(@babel/core@7.29.7(supports-color@10.2.2))(@babel/preset-env@7.29.14(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@26.6.11)(metro@0.84.6(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@react-native-oh/react-native-harmony-cli@0.86.1(patch_hash=e828c7cb4c38d954b09b5fa0853bbaa9b741ea713b8a848890f362ae24654bdd)(@babel/core@7.29.7(supports-color@10.2.2))(@babel/preset-env@7.29.14(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@26.6.11)(metro@0.84.6(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@react-native-community/cli-tools': 13.6.9
       '@react-native/codegen': 0.86.3(@babel/core@7.29.7(supports-color@10.2.2))
@@ -13998,7 +13978,7 @@ snapshots:
       memfs: 4.12.0
       metro: 0.84.6(supports-color@10.2.2)
       mustache: 4.2.0
-      tar: 7.5.23
+      tar: 8.0.4
       tmp: 0.2.7
     transitivePeerDependencies:
       - '@babel/core'
@@ -15745,8 +15725,6 @@ snapshots:
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.1.1
-
-  chownr@3.0.0: {}
 
   chrome-launcher@0.15.2(supports-color@10.2.2):
     dependencies:
@@ -18949,10 +18927,6 @@ snapshots:
 
   minipass@7.1.3: {}
 
-  minizlib@3.1.0:
-    dependencies:
-      minipass: 7.1.3
-
   mitt@3.0.1: {}
 
   mkdirp@1.0.4: {}
@@ -20254,13 +20228,7 @@ snapshots:
 
   tapable@2.3.3: {}
 
-  tar@7.5.23:
-    dependencies:
-      '@isaacs/fs-minipass': 4.0.1
-      chownr: 3.0.0
-      minipass: 7.1.3
-      minizlib: 3.1.0
-      yallist: 5.0.0
+  tar@8.0.4: {}
 
   temp@0.8.4:
     dependencies:
@@ -20885,8 +20853,6 @@ snapshots:
   y18n@5.0.8: {}
 
   yallist@3.1.1: {}
-
-  yallist@5.0.0: {}
 
   yaml-eslint-parser@2.1.0:
     dependencies:
