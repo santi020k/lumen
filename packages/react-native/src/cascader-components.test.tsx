@@ -1,26 +1,72 @@
 import { act, createElement, type ReactElement } from 'react'
+import type { PressableProps } from 'react-native'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenCascader, type LumenCascaderProps } from './cascader-components.js'
+import { createLumenTheme } from './theme.js'
+
+const layout = vi.hoisted(() => ({ rtl: false }))
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-vi.mock('react-native', () => ({
-  View: (props: Record<string, unknown>): ReactElement => createElement('View', props)
-}))
+vi.mock('react-native', () => {
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+
+  return {
+    FlatList: host('FlatList'),
+    I18nManager: {
+      get isRTL() {
+        return layout.rtl
+      }
+    },
+    Platform: { OS: 'ios' },
+    Pressable: ({ children, style, ...props }: PressableProps): ReactElement => {
+      const state = { pressed: false }
+
+      return createElement(
+        'Pressable',
+        { ...props, style: typeof style === 'function' ? style(state) : style },
+        typeof children === 'function' ? children(state) : children
+      )
+    },
+    Text: host('Text'),
+    View: host('View')
+  }
+})
+vi.mock('react-native-svg', () => {
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+
+  return Object.fromEntries(['Svg', 'Path'].map(name => [name, host(name)]))
+})
 vi.mock('./primitives.js', () => ({
-  LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { sm: 8 } }) }))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
+const theme = createLumenTheme('light')
 const roots: Root[] = []
+// Lucide paths for the trigger, branch and back glyphs.
+const chevronsUpDownPath = 'm7 15 5 5 5-5'
+const chevronRightPath = 'm9 18 6-6-6-6'
+const chevronLeftPath = 'm15 18-6-6 6-6'
 
 afterEach(() => {
   act(() => {
     for (const root of roots) root.unmount()
   })
   roots.length = 0
+  layout.rtl = false
 })
 const render = (element: ReactElement): Root => {
   const root = createRoot()
@@ -33,14 +79,14 @@ const render = (element: ReactElement): Root => {
   return root
 }
 const read = (instance: TestInstance, key: string): unknown => {
-  const props = instance.props as Record<string, unknown>
+  const props: Record<string, unknown> = instance.props
 
   return props[key]
 }
+const all = (root: Root | TestInstance, type: string): TestInstance[] =>
+  ('container' in root ? root.container : root).queryAll(instance => instance.type === type)
 const button = (root: Root, name: string): TestInstance => {
-  const match = root.container.queryAll(
-    instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === name
-  )[0]
+  const match = all(root, 'Pressable').find(instance => read(instance, 'accessibilityLabel') === name)
 
   if (!match) throw new Error(`Missing button ${name}`)
 
@@ -55,12 +101,53 @@ const press = (instance: TestInstance): void => {
     Reflect.apply(action, undefined, [])
   })
 }
+const flattenStyle = (style: unknown): Record<string, unknown> => {
+  const result: Record<string, unknown> = {}
+
+  const visit = (entry: unknown): void => {
+    if (Array.isArray(entry)) {
+      for (const item of entry as readonly unknown[]) visit(item)
+
+      return
+    }
+
+    if (typeof entry === 'object' && entry !== null) Object.assign(result, entry)
+  }
+
+  visit(style)
+
+  return result
+}
+const style = (instance: TestInstance): Record<string, unknown> => flattenStyle(read(instance, 'style'))
+const firstText = (row: TestInstance): TestInstance => {
+  const [match] = all(row, 'Text')
+
+  if (!match) throw new Error('Missing text')
+
+  return match
+}
+const textNode = (root: Root, content: string): TestInstance => {
+  const match = all(root, 'Text').find(text => read(text, 'children') === content)
+
+  if (!match) throw new Error(`Missing text ${content}`)
+
+  return match
+}
+const panelOf = (root: Root): TestInstance => {
+  const match = all(root, 'View').find(instance => style(instance).borderRadius === theme.radii.md)
+
+  if (!match) throw new Error('Missing panel')
+
+  return match
+}
+const paths = (row: Root | TestInstance, d: string): TestInstance[] =>
+  all(row, 'Path').filter(path => read(path, 'd') === d)
 const nodes = [
   { id: 'r', label: 'Root' },
   { id: 'c', label: 'Child', parentId: 'r' }
 ]
 
-test('drills into branches without committing; emits canonical leaf path and supports back', () => {
+test('drills into branches without committing; emits canonical leaf path, supports back and closes', () => {
   const selection = vi.fn()
   const root = render(
     <LumenCascader
@@ -73,11 +160,18 @@ test('drills into branches without committing; emits canonical leaf path and sup
     />
   )
 
+  // The panel is closed until the trigger opens it.
+  expect(all(root, 'Pressable')).toHaveLength(1)
+  press(button(root, 'Place: Unavailable selection'))
   press(button(root, 'Abrir Root'))
   expect(selection).not.toHaveBeenCalled()
+  press(button(root, 'Volver'))
+  press(button(root, 'Abrir Root'))
   press(button(root, 'Child'))
   expect(selection).toHaveBeenCalledWith(['r', 'c'])
-  press(button(root, 'Volver'))
+  expect(all(root, 'Pressable')).toHaveLength(1)
+  // Reopening starts again from the top level.
+  press(button(root, 'Place: Unavailable selection'))
   expect(button(root, 'Abrir Root')).toBeDefined()
 })
 test('read-only allows browsing but blocks leaf writes, including manually invoked handlers', () => {
@@ -86,26 +180,31 @@ test('read-only allows browsing but blocks leaf writes, including manually invok
     <LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} readOnly />
   )
 
+  press(button(root, 'Place: Select…'))
   press(button(root, 'Open Root'))
   expect(read(button(root, 'Child'), 'disabled')).toBe(true)
   press(button(root, 'Child'))
   expect(selection).not.toHaveBeenCalled()
+  expect(button(root, 'Child')).toBeDefined()
 })
 test('disabled and status surfaces hide or block controls', () => {
   const selection = vi.fn()
   const root = render(
     <LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} disabled />
   )
+  const trigger = button(root, 'Place: Select…')
 
-  press(button(root, 'Open Root'))
-  expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(1)
+  expect(read(trigger, 'disabled')).toBe(true)
+  expect(read(trigger, 'accessibilityState')).toEqual({ disabled: true, expanded: false })
+  press(trigger)
+  expect(all(root, 'Pressable')).toHaveLength(1)
   for (const state of [{ loading: true }, { error: 'Offline' }]) {
     act(() => {
       root.render(
         <LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} {...state} />
       )
     })
-    expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
+    expect(all(root, 'Pressable')).toHaveLength(0)
   }
 
   expect(selection).not.toHaveBeenCalled()
@@ -123,9 +222,78 @@ test('treats malformed decoded controlled paths as unavailable in every content 
       }
       Object.defineProperty(props, 'selectedPath', { value, enumerable: true })
       const root = render(<LumenCascader {...props} />)
-      expect(
-        root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Unavailable selection')
-      ).toHaveLength(1)
+      expect(all(root, 'Text').filter(node => read(node, 'children') === 'Unavailable selection')).toHaveLength(1)
     }
   }
+})
+
+test('a field-styled trigger toggles the framed drill-down panel and announces the selection politely', () => {
+  const root = render(<LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={vi.fn()} />)
+  const closed = button(root, 'Place: Select…')
+
+  expect(read(closed, 'accessibilityRole')).toBe('button')
+  expect(read(closed, 'accessibilityState')).toEqual({ disabled: false, expanded: false })
+  expect(style(closed)).toMatchObject({
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.line,
+    borderRadius: theme.radii.sm,
+    minHeight: 44
+  })
+  expect(read(firstText(closed), 'accessibilityLiveRegion')).toBe('polite')
+  expect(style(firstText(closed)).color).toBe(theme.colors.inkMuted)
+  expect(paths(closed, chevronsUpDownPath)).toHaveLength(1)
+
+  press(closed)
+  const open = button(root, 'Place: Select…')
+
+  expect(read(open, 'accessibilityState')).toEqual({ disabled: false, expanded: true })
+  expect(style(open).borderColor).toBe(theme.colors.brand)
+
+  expect(style(panelOf(root))).toMatchObject({
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.line,
+    borderWidth: 1,
+    padding: 6
+  })
+
+  const branch = button(root, 'Open Root')
+
+  expect(read(branch, 'hitSlop')).toEqual({ bottom: 6, top: 6 })
+  expect(style(branch)).toMatchObject({
+    backgroundColor: 'transparent',
+    borderRadius: theme.radii.sm,
+    minHeight: 32,
+    paddingVertical: 6
+  })
+  // Branches end with a chevron-right instead of a text glyph.
+  expect(paths(branch, chevronRightPath)).toHaveLength(1)
+  expect(all(root, 'Text').some(text => String(read(text, 'children')).includes('›'))).toBe(false)
+
+  press(branch)
+  expect(paths(button(root, 'Back'), chevronLeftPath)).toHaveLength(1)
+  // The ancestry trail is muted caption text.
+  expect(read(textNode(root, 'Root'), 'tone')).toBe('muted')
+  expect(read(textNode(root, 'Root'), 'variant')).toBe('caption')
+
+  press(button(root, 'Place: Select…'))
+  expect(all(root, 'Pressable')).toHaveLength(1)
+})
+
+test('the selected leaf fills brand-soft and horizontal chevrons mirror in right-to-left layouts', () => {
+  layout.rtl = true
+
+  const root = render(
+    <LumenCascader label="Place" nodes={nodes} selectedPath={['r', 'c']} onSelectionChange={vi.fn()} />
+  )
+
+  expect(style(firstText(button(root, 'Place: Root / Child'))).color).toBe(theme.colors.ink)
+  press(button(root, 'Place: Root / Child'))
+  expect(JSON.stringify(button(root, 'Open Root').toJSON())).toContain('"scaleX":-1')
+  press(button(root, 'Open Root'))
+
+  const leaf = button(root, 'Child')
+
+  expect(read(leaf, 'accessibilityState')).toEqual({ disabled: false, selected: true })
+  expect(style(leaf).backgroundColor).toBe(theme.colors.brandSoft)
+  expect(style(firstText(leaf))).toMatchObject({ color: theme.colors.ink, fontWeight: '500' })
 })
