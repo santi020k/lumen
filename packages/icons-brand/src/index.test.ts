@@ -9,7 +9,7 @@ import { describe, expect, test as it } from 'vitest'
 import { lumenBrandIconNames, lumenBrandIcons, registerLumenBrandIcons } from './index.js'
 
 describe('Lumen brand icons', () => {
-  it('ships the complete free brand catalog and the X convenience alias', () => {
+  it('ships the complete free brand catalog without the retired X alias', () => {
     expect(lumenBrandIconNames.length).toBeGreaterThan(570)
     expect(lumenBrandIconNames).toEqual(
       expect.arrayContaining([
@@ -25,7 +25,9 @@ describe('Lumen brand icons', () => {
       ])
     )
     expect(lumenBrandIcons.github?.style).toBe('fill')
-    expect(lumenBrandIcons.x?.node).toEqual(lumenBrandIcons['x-twitter']?.node)
+    // Lumen 6 removed the brand:x alias; brand:x-twitter is the only X mark.
+    expect(Object.hasOwn(lumenBrandIcons, 'x')).toBe(false)
+    expect(lumenBrandIcons['x-twitter']?.style).toBe('fill')
   })
 
   it('registers namespaced icons with the shared renderer', () => {
