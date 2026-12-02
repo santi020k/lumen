@@ -1,5 +1,13 @@
-import type { LumenComponentSnapshot, LumenData, LumenFramework, LumenFrameworkSnapshot } from './data.js'
+import type {
+  LumenComponentSnapshot,
+  LumenData,
+  LumenFramework,
+  LumenFrameworkSnapshot,
+  LumenIconPack,
+  LumenRemovedExportSnapshot
+} from './data.js'
 import { loadLumenData } from './data.js'
+import { iconNameStatus, nearestIconNames } from './icons.js'
 import type { LumenToolResult } from './tools.js'
 import {
   type ImportScan,
@@ -15,20 +23,25 @@ import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
 
 type ValidationSeverity = 'error' | 'info' | 'warning'
 
-export type ValidationRuleId =
-  | 'astro-runtime'
-  | 'elements-registration'
-  | 'framework-package-mismatch'
-  | 'hand-rolled-component'
-  | 'invalid-prop-value'
-  | 'missing-accessible-name'
-  | 'missing-alt'
-  | 'missing-required-prop'
-  | 'native-element'
-  | 'palette-class'
-  | 'raw-color'
-  | 'removed-api'
-  | 'unknown-component'
+/** Every rule `lumen_validate` reports; the MCP output schema enumerates the same list. */
+export const validationRuleIds = [
+  'astro-runtime',
+  'elements-registration',
+  'framework-package-mismatch',
+  'hand-rolled-component',
+  'invalid-prop-value',
+  'missing-accessible-name',
+  'missing-alt',
+  'missing-required-prop',
+  'native-element',
+  'palette-class',
+  'raw-color',
+  'removed-api',
+  'unknown-component',
+  'unknown-icon'
+] as const
+
+export type ValidationRuleId = (typeof validationRuleIds)[number]
 
 interface ValidationIssue {
   column: number
@@ -120,6 +133,8 @@ interface ValidationContext {
   code: string
   data: LumenData
   framework: LumenFramework
+  /** Nearest-name suggestions per unknown icon, bounded by maxIconSuggestionLookups. */
+  iconSuggestions: Map<string, string[]>
   imports: ImportScan
   index: CatalogIndex
   report: (offset: number, issue: IssueInput) => void
@@ -300,11 +315,165 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
   return component ? { component, detail: component.frameworkDetails[context.framework] } : 'unknown'
 }
 
+// --- Lumen 6 removals and icon names --------------------------------------------------------------
+// Data comes from the snapshot: icons (icons/lumen.icons.json plus the lumen doctor removal tables)
+// and removalsV6 (registry/lumen-6-contract.json removedExports with v6-removals.ts replacements).
+
+const maxIconSuggestionLookups = 20
+const maxQuotedValueLength = 80
+
+const quoted = (value: string): string =>
+  value.length > maxQuotedValueLength ? `${value.slice(0, maxQuotedValueLength)}…` : value
+
+const reportRemovedPropValue = (
+  context: ValidationContext,
+  component: LumenComponentSnapshot,
+  entry: TagAttribute & { value: string }
+): boolean => {
+  if (component.name !== 'Card' || entry.name !== 'variant' || entry.value !== 'glass') return false
+
+  context.report(entry.start, {
+    component: component.name,
+    message: 'Card variant="glass" was removed in Lumen 6.',
+    ruleId: 'removed-api',
+    severity: 'error',
+    suggestion: 'Use the glass prop instead: glass, glass="subtle" or glass="strong".'
+  })
+
+  return true
+}
+
+const iconSuggestions = (context: ValidationContext, key: string, pack: LumenIconPack): string[] => {
+  const cacheKey = `${pack}:${key}`
+  const cached = context.iconSuggestions.get(cacheKey)
+
+  if (cached) return cached
+
+  const suggestions =
+    context.iconSuggestions.size < maxIconSuggestionLookups ? nearestIconNames(key, pack, context.data) : []
+
+  context.iconSuggestions.set(cacheKey, suggestions)
+
+  return suggestions
+}
+
+const checkIconAttribute = (
+  context: ValidationContext,
+  component: LumenComponentSnapshot,
+  entry: TagAttribute & { value: string },
+  reportUnknown: boolean
+): void => {
+  const status = iconNameStatus(entry.value, context.data)
+  const written = `${entry.name}="${quoted(entry.value)}"`
+
+  if (status.kind === 'removed') {
+    context.report(entry.start, {
+      component: component.name,
+      message: `${component.name} ${written} uses an icon name Lumen 6 removed.`,
+      ruleId: 'removed-api',
+      severity: 'error',
+      suggestion: `Use ${entry.name}="${status.replacement}".`
+    })
+
+    return
+  }
+
+  if (!reportUnknown || status.kind !== 'unknown') return
+
+  const suggestions = iconSuggestions(context, status.key, status.pack)
+  const lookup = 'Confirm the canonical name with lumen_search_icons.'
+
+  context.report(entry.start, {
+    component: component.name,
+    message: `${component.name} ${written} is not in the bundled ${status.catalog} icon catalog.`,
+    ruleId: 'unknown-icon',
+    // Brand names depend on the installed Font Awesome Free release and registerLumenBrandIcons().
+    severity: status.pack === 'brand' ? 'warning' : 'error',
+    suggestion:
+      suggestions.length > 0
+        ? `Did you mean ${suggestions.map(name => `name="${name}"`).join(', ')}? ${lookup}`
+        : `${lookup} Icons with unknown names render nothing.`
+  })
+}
+
+const checkRemovedMarkup = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
+  for (const entry of tag.attributes) {
+    const { value } = entry
+
+    if (component.name === 'PhoneInput' && entry.name === 'countries') {
+      context.report(entry.start, {
+        component: component.name,
+        message: 'The PhoneInput countries prop was removed in Lumen 6.',
+        ruleId: 'removed-api',
+        severity: 'error',
+        suggestion: 'Pass countryOptions with LumenPhoneCountry entries instead.'
+      })
+    } else if (value !== null && (entry.name === 'icon' || (component.name === 'Icon' && entry.name === 'name'))) {
+      checkIconAttribute(context, component, { ...entry, value }, entry.name === 'name')
+    }
+  }
+}
+
+const removedExportCache = new WeakMap<LumenData, Map<string, LumenRemovedExportSnapshot>>()
+
+const removedExportIndex = (data: LumenData): Map<string, LumenRemovedExportSnapshot> => {
+  const cached = removedExportCache.get(data)
+
+  if (cached) return cached
+
+  const index = new Map(data.removalsV6.exports.map(entry => [`${entry.module}#${entry.name}`, entry]))
+
+  removedExportCache.set(data, index)
+
+  return index
+}
+
+const removedExportSuggestion = (removed: LumenRemovedExportSnapshot): string => {
+  const { importName, note, replacement, replacementModule } = removed
+
+  if (importName === undefined || replacement === undefined || replacementModule === undefined) {
+    return removed.guidance ?? 'Remove the import; lumen_get_migration lists the Lumen 6 replacements.'
+  }
+
+  const binding = removed.typeOnly ? `type ${importName}` : importName
+  const use = replacement === importName ? '' : ` and use ${replacement}`
+
+  return `Import ${binding} from ${replacementModule}${use} instead.${note ? ` ${note}` : ''}`
+}
+
+const checkRemovedImports = (context: ValidationContext): void => {
+  const removedExports = removedExportIndex(context.data)
+  const { modules, renames } = context.data.removalsV6.iconExports
+
+  for (const { imported, source, start } of context.imports.specifiers) {
+    const removed = removedExports.get(`${source}#${imported}`)
+    const renamed = modules.includes(source) && Object.hasOwn(renames, imported) ? renames[imported] : undefined
+
+    if (removed) {
+      context.report(start, {
+        message: `${imported} was removed from ${source} in Lumen 6.`,
+        ruleId: 'removed-api',
+        severity: 'error',
+        suggestion: removedExportSuggestion(removed)
+      })
+    } else if (renamed !== undefined) {
+      context.report(start, {
+        message: `The ${imported} icon export was renamed in Lumen 6.`,
+        ruleId: 'removed-api',
+        severity: 'error',
+        suggestion: `Import ${renamed} from ${source} instead.`
+      })
+    }
+  }
+}
+
 const checkPropValue = (
   context: ValidationContext,
   component: LumenComponentSnapshot,
   entry: TagAttribute & { value: string }
 ): void => {
+  if (reportRemovedPropValue(context, component, entry)) return
+
   if (entry.name === 'surface' && entry.value === 'glass') {
     context.report(entry.start, {
       component: component.name,
@@ -399,6 +568,8 @@ const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved
     reportMissingAlt(context, tag, 'Image')
 
   if (labelledComponents.has(component.name)) reportMissingName(context, tag, component.name)
+
+  checkRemovedMarkup(context, tag, component)
 }
 
 interface HandRolledMatch {
@@ -569,6 +740,7 @@ export const validateCode = (
     code,
     data,
     framework,
+    iconSuggestions: new Map(),
     imports: scanImports(code),
     index: catalogIndex(data),
     report: (offset, issue) => {
@@ -583,6 +755,8 @@ export const validateCode = (
   const markup = scanMarkup(code)
 
   checkImports(context)
+
+  checkRemovedImports(context)
 
   for (const tag of markup.tags) checkTag(context, tag)
 

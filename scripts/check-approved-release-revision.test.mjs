@@ -659,13 +659,16 @@ test('real generated MCP catalog hash ignores only approval metadata', async () 
 
   const payload = {
     components: reviewed.components,
+    dioxus: reviewed.dioxus,
     docs: reviewed.docs,
+    icons: reviewed.icons,
     migrationV5: reviewed.migrationV5,
     migrationV6: reviewed.migrationV6,
     nativeComponents: reviewed.nativeComponents,
     nativeSources: reviewed.nativeSources,
     recipes: reviewed.recipes,
     releaseManifest: reviewed.releaseManifest,
+    removalsV6: reviewed.removalsV6,
     rules: reviewed.rules,
     tokens: reviewed.tokens
   }

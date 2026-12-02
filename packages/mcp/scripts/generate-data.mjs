@@ -6,8 +6,9 @@
 // runtime. This keeps @santi020k/lumen-mcp installable without the whole repo.
 import { createHash, randomUUID } from 'node:crypto'
 import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import ts from 'typescript'
 
@@ -1524,6 +1525,273 @@ const loadDioxusContracts = async (repoRoot, p) => {
   return { contracts, crate }
 }
 
+// --- Icon catalog and Lumen 6 removal tables ------------------------------------------------------
+// lumen_search_icons and lumen_validate read canonical icon names from the installed packs that
+// icons/lumen.icons.json names, and the removal tables `lumen doctor` uses. The tables are parsed
+// from packages/lumen/src, so nothing here is copied by hand.
+
+const readPackageVersion = async (entryPath, packageName) => {
+  let dir = dirname(entryPath)
+
+  for (let depth = 0; depth < 8; depth += 1) {
+    const manifestPath = join(dir, 'package.json')
+
+    if (await exists(manifestPath)) {
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+      if (manifest.name === packageName) return manifest.version
+    }
+
+    const parent = dirname(dir)
+
+    if (parent === dir) break
+
+    dir = parent
+  }
+
+  throw new Error(`Could not read the installed ${packageName} version.`)
+}
+
+const importInstalledPackage = async (repoRoot, workspacePackage, packageName) => {
+  const entryPath = createRequire(join(repoRoot, workspacePackage, 'package.json')).resolve(packageName)
+
+  return {
+    module: await import(pathToFileURL(entryPath).href),
+    version: await readPackageVersion(entryPath, packageName)
+  }
+}
+
+const readIconCatalogPacks = async repoRoot => {
+  const catalog = JSON.parse(await readFile(join(repoRoot, 'icons/lumen.icons.json'), 'utf8'))
+  const packs = Array.isArray(catalog.packs) ? catalog.packs : []
+  const lucide = packs.find(pack => pack.source === 'lucide')
+  const brand = packs.find(pack => pack.source === 'font-awesome-free-brands')
+
+  if (catalog.schemaVersion !== 2 || lucide?.selection !== 'all' || brand?.selection !== 'all' || !brand.prefix) {
+    throw new Error('icons/lumen.icons.json must contain the complete Lucide and brand packs.')
+  }
+
+  return { brand, lucide }
+}
+
+const compareText = (left, right) => left.localeCompare(right, 'en')
+
+const sortedRecord = record =>
+  Object.fromEntries(Object.entries(record).sort(([left], [right]) => compareText(left, right)))
+
+const buildIconCatalog = async repoRoot => {
+  const catalog = await readIconCatalogPacks(repoRoot)
+  const lucidePackage = await importInstalledPackage(repoRoot, 'packages/core', '@lucide/icons')
+
+  const brandPackage = await importInstalledPackage(
+    repoRoot,
+    'packages/icons-brand',
+    '@fortawesome/free-brands-svg-icons'
+  )
+
+  const lucideEntries = Object.entries(lucidePackage.module.icons)
+  const lucideNames = [...new Set(lucideEntries.map(([, icon]) => icon.name))].sort(compareText)
+  const lucideNameSet = new Set(lucideNames)
+  const brandNames = [...new Set(Object.values(brandPackage.module.fab).map(icon => icon.iconName))].sort(compareText)
+  const webAliases = {}
+
+  // lumen-core also resolves each kebab-case export name, such as arrow-down01 for arrow-down-0-1.
+  for (const [exportName, icon] of lucideEntries) {
+    const key = toKebab(exportName)
+
+    if (!lucideNameSet.has(key) && !Object.hasOwn(webAliases, key)) webAliases[key] = icon.name
+  }
+
+  return {
+    brandNames,
+    lucideNames,
+    packs: [
+      { count: lucideNames.length, id: 'lucide', source: catalog.lucide.source, version: lucidePackage.version },
+      {
+        count: brandNames.length,
+        id: 'brand',
+        prefix: catalog.brand.prefix,
+        source: catalog.brand.source,
+        version: brandPackage.version
+      }
+    ],
+    webAliases: sortedRecord(webAliases)
+  }
+}
+
+const readTopLevelConstants = (source, fileName) => {
+  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const constants = new Map()
+
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+
+    for (const declaration of statement.declarationList.declarations) {
+      if (ts.isIdentifier(declaration.name) && declaration.initializer) {
+        constants.set(declaration.name.text, declaration.initializer)
+      }
+    }
+  }
+
+  return constants
+}
+
+const isTableWrapper = expression => {
+  if (expression.arguments?.length !== 1) return false
+
+  if (ts.isNewExpression(expression))
+    return ts.isIdentifier(expression.expression) && expression.expression.text === 'Set'
+
+  return (
+    ts.isCallExpression(expression) &&
+    ts.isPropertyAccessExpression(expression.expression) &&
+    ts.isIdentifier(expression.expression.expression) &&
+    expression.expression.expression.text === 'Object' &&
+    expression.expression.name.text === 'freeze'
+  )
+}
+
+const tablePropertyName = (property, fileName) => {
+  if (
+    ts.isPropertyAssignment(property) &&
+    (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) || ts.isNumericLiteral(property.name))
+  ) {
+    return property.name.text
+  }
+
+  throw new Error(`${fileName}: unsupported table property ${ts.SyntaxKind[property.kind]}.`)
+}
+
+// Evaluates the literal subset the removal tables use: strings, booleans, arrays, objects, `new Set`
+// and `Object.freeze` wrappers, and references to other top-level constants. Anything else fails.
+const evaluateTableLiteral = (node, constants, fileName) => {
+  const expression = unwrapExpression(node)
+  const evaluate = child => evaluateTableLiteral(child, constants, fileName)
+
+  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return expression.text
+
+  if (expression.kind === ts.SyntaxKind.TrueKeyword) return true
+
+  if (expression.kind === ts.SyntaxKind.FalseKeyword) return false
+
+  if (ts.isArrayLiteralExpression(expression)) return expression.elements.map(evaluate)
+
+  if (ts.isIdentifier(expression) && constants.has(expression.text)) return evaluate(constants.get(expression.text))
+
+  if ((ts.isNewExpression(expression) || ts.isCallExpression(expression)) && isTableWrapper(expression)) {
+    return evaluate(expression.arguments[0])
+  }
+
+  if (ts.isObjectLiteralExpression(expression)) {
+    return Object.fromEntries(
+      expression.properties.map(property => [tablePropertyName(property, fileName), evaluate(property.initializer)])
+    )
+  }
+
+  throw new Error(`${fileName}: unsupported table syntax ${ts.SyntaxKind[expression.kind]}.`)
+}
+
+const readRemovalTables = async repoRoot => {
+  const tableReader = async file => {
+    const fileName = `packages/lumen/src/${file}`
+    const constants = readTopLevelConstants(await readFile(join(repoRoot, fileName), 'utf8'), fileName)
+
+    return name => {
+      if (!constants.has(name)) throw new Error(`${fileName} no longer declares ${name}.`)
+
+      return evaluateTableLiteral(constants.get(name), constants, fileName)
+    }
+  }
+
+  const removals = await tableReader('v6-removals.ts')
+  const iconNames = await tableReader('v6-removed-icon-names.ts')
+
+  return {
+    coreExports: removals('lumen6RemovedCoreExports'),
+    coreModules: removals('lumen6CoreModules'),
+    iconExportModules: removals('lumen6IconModules'),
+    iconExportRenames: removals('lumen6RenamedIconExports'),
+    removedNativeNames: iconNames('lumen6RemovedNativeIconNames'),
+    removedWebNames: iconNames('lumen6RemovedIconNames')
+  }
+}
+
+// Mirrors the invariants in packages/lumen/src/v6-removed-icon-names.test.ts against this catalog.
+const assertIconReplacements = (table, label, resolves) => {
+  for (const [removed, replacement] of Object.entries(table)) {
+    if (resolves(removed)) throw new Error(`Removed ${label} icon name ${removed} still resolves.`)
+
+    if (!resolves(replacement)) {
+      throw new Error(`Removed ${label} icon name ${removed} points to ${replacement}, which does not resolve.`)
+    }
+  }
+}
+
+const buildIconSnapshot = (catalog, tables) => {
+  const lucide = new Set(catalog.lucideNames)
+  const brand = new Set(catalog.brandNames)
+  const brandPrefix = `${catalog.packs[1].prefix}:`
+
+  assertIconReplacements(
+    tables.removedWebNames,
+    'web',
+    name => lucide.has(name) || Object.hasOwn(catalog.webAliases, name)
+  )
+
+  assertIconReplacements(tables.removedNativeNames, 'native', name =>
+    name.startsWith(brandPrefix) ? brand.has(name.slice(brandPrefix.length)) : lucide.has(name)
+  )
+
+  return {
+    names: { brand: catalog.brandNames, lucide: catalog.lucideNames },
+    packs: catalog.packs,
+    removedAliases: { native: tables.removedNativeNames, web: tables.removedWebNames },
+    webAliases: catalog.webAliases
+  }
+}
+
+/** True when contract prose names the export directly or through a `prefix*` wildcard. */
+const mentionsExport = (text, name) =>
+  text
+    .split(/[^\w$*]+/u)
+    .some(token => token === name || (token.length > 1 && token.endsWith('*') && name.startsWith(token.slice(0, -1))))
+
+const removedExportEntry = (entry, tables, migrationV6) => {
+  const separator = entry.indexOf('#')
+  const source = entry.slice(0, separator)
+  const name = entry.slice(separator + 1)
+  const change = migrationV6.changes.find(candidate => mentionsExport(candidate.currentContract ?? '', name))
+
+  const replacement =
+    tables.coreModules.includes(source) && Object.hasOwn(tables.coreExports, name) ? tables.coreExports[name] : null
+
+  // A drop-in replacement from v6-removals.ts wins; otherwise point to the contract's migration text.
+  const direct = replacement
+    ? {
+        importName: replacement.importName,
+        ...(replacement.note ? { note: replacement.note } : {}),
+        replacement: replacement.replacement,
+        replacementModule: replacement.modules.includes(source) ? source : '@santi020k/lumen-core',
+        ...(replacement.typeOnly ? { typeOnly: true } : {})
+      }
+    : null
+
+  const guidance = direct ?? (change ? { guidance: change.migration } : {})
+
+  return { ...(change ? { change: change.id } : {}), ...guidance, module: source, name }
+}
+
+const buildRemovalsV6 = (tables, migrationV6) => {
+  if (!Array.isArray(migrationV6.removedExports)) {
+    throw new Error('registry/lumen-6-contract.json must list removedExports.')
+  }
+
+  return {
+    exports: migrationV6.removedExports.map(entry => removedExportEntry(entry, tables, migrationV6)),
+    iconExports: { modules: tables.iconExportModules, renames: tables.iconExportRenames }
+  }
+}
+
 const main = async () => {
   const repoRoot = await findRepoRoot(scriptDir)
   const p = (...parts) => resolve(repoRoot, ...parts)
@@ -1725,6 +1993,11 @@ const main = async () => {
   const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
+  // Icon catalog and Lumen 6 removal tables for lumen_search_icons and lumen_validate.
+  const removalTables = await readRemovalTables(repoRoot)
+  const icons = buildIconSnapshot(await buildIconCatalog(repoRoot), removalTables)
+  const removalsV6 = buildRemovalsV6(removalTables, migrationV6)
+
   const tokens = {
     presets: {
       attribute: 'data-lumen-preset',
@@ -1771,12 +2044,14 @@ const main = async () => {
     components,
     dioxus: dioxus.crate,
     docs,
+    icons,
     migrationV5,
     migrationV6,
     nativeComponents,
     nativeSources,
     recipes,
     releaseManifest,
+    removalsV6,
     rules,
     tokens
   })
@@ -1816,6 +2091,7 @@ const main = async () => {
     components,
     dioxus: dioxus.crate,
     docs,
+    icons,
     meta: {
       catalogHash,
       componentCount: components.length,
@@ -1844,6 +2120,7 @@ const main = async () => {
     nativeSources,
     recipes,
     releaseManifest,
+    removalsV6,
     rules,
     tokens
   }

@@ -83,6 +83,7 @@ export interface LumenData {
     aiUsage: string
     readme: string
   }
+  icons: LumenIconSnapshot
   meta: {
     catalogHash: string
     componentCount: number
@@ -100,6 +101,7 @@ export interface LumenData {
   nativeSources: Record<LumenNativePlatform, Record<string, string>>
   recipes: LumenRecipeSnapshot[]
   releaseManifest: LumenReleaseManifest
+  removalsV6: LumenRemovalsSnapshot
   rules: string
   tokens: {
     presets: {
@@ -299,6 +301,58 @@ export interface LumenRecipeSnapshot {
   install: Record<LumenFramework, string>
   name: string
   type: string
+}
+
+// --- Icon catalog and Lumen 6 removals (lumen_search_icons, lumen_validate) ---------------------
+
+/** Icon packs in the canonical catalog: Lucide interface icons and Font Awesome Free brands. */
+export const lumenIconPacks = ['lucide', 'brand'] as const
+
+export type LumenIconPack = (typeof lumenIconPacks)[number]
+
+export interface LumenIconSnapshot {
+  /** Canonical names per pack; brand names omit the `brand:` prefix. */
+  names: Record<LumenIconPack, string[]>
+  packs: {
+    count: number
+    id: LumenIconPack
+    prefix?: string
+    source: string
+    version: string
+  }[]
+  /** Names Lumen 6 no longer resolves, mapped to their canonical replacement. */
+  removedAliases: {
+    /** Native adapters; prefixed entries such as `brand:x` also apply on the web. */
+    native: Record<string, string>
+    /** Unprefixed web names (Lucide aliases). */
+    web: Record<string, string>
+  }
+  /** Kebab-case Lucide export names that lumen-core still resolves on the web, mapped to the canonical name. */
+  webAliases: Record<string, string>
+}
+
+export interface LumenRemovedExportSnapshot {
+  /** Lumen 6 contract change that covers the removal. */
+  change?: string
+  /** Contract migration text when there is no drop-in replacement. */
+  guidance?: string
+  importName?: string
+  module: string
+  name: string
+  note?: string
+  /** Expression or type that replaces each use. */
+  replacement?: string
+  replacementModule?: string
+  typeOnly?: boolean
+}
+
+export interface LumenRemovalsSnapshot {
+  exports: LumenRemovedExportSnapshot[]
+  /** Static Lucide icon exports renamed in Lumen 6, per module. */
+  iconExports: {
+    modules: string[]
+    renames: Record<string, string>
+  }
 }
 
 let cached: LumenData | undefined
