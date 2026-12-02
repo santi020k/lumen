@@ -1,0 +1,150 @@
+package com.santi020k.lumen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** The column and card chrome shared by the kanban board and column. */
+@Immutable
+internal data class LumenKanbanChrome(
+    val columnFill: Color,
+    val columnPadding: Dp,
+    val columnGap: Dp,
+    val cardFill: Color,
+    val cardBorder: Color,
+    val cardShadow: LumenShadowLevel,
+    val cardHorizontalPadding: Dp,
+    val cardVerticalPadding: Dp
+)
+
+/**
+ * Kanban columns are a quiet surface-muted fill with no frame, so cards are the only bordered
+ * layer: a surface with the card hairline, the small token shadow, and 12 × 14 dp padding, as on
+ * the web. Named themes with their own elevation keep the full line color for the card edge.
+ */
+internal fun lumenKanbanChrome(colors: LumenColorPalette, elevation: LumenThemeElevation? = null): LumenKanbanChrome {
+    val card = lumenCardPalette(colors, LumenCardVariant.Default, elevation)
+    return LumenKanbanChrome(
+        columnFill = colors.surfaceMuted,
+        columnPadding = LumenSpacing.Md,
+        columnGap = LumenSpacing.Sm,
+        cardFill = card.background,
+        cardBorder = card.border,
+        cardShadow = LumenShadowLevel.Sm,
+        cardHorizontalPadding = 14.dp,
+        cardVerticalPadding = LumenSpacing.Md
+    )
+}
+
+/** The size of a kanban column heading. */
+internal val LumenKanbanTitleSize: TextUnit = 13.sp
+
+/** The visual size of a kanban move control inside its 48 dp hit slot. */
+internal val LumenKanbanMoveVisualSize: Dp = 32.dp
+
+/** The glyph size of a kanban move control. */
+internal val LumenKanbanMoveIconSize: Dp = 16.dp
+
+/**
+ * The glyph of a move control: a chevron toward the start or end for another column (mirrored in
+ * right-to-left layouts), and an arrow up or down within the same column.
+ */
+internal fun lumenKanbanMoveIcon(fromColumn: Int, toColumn: Int, fromIndex: Int, toIndex: Int): LumenIconName = when {
+    toColumn < fromColumn -> LumenIconName.ChevronLeft
+    toColumn > fromColumn -> LumenIconName.ChevronRight
+    toIndex < fromIndex -> LumenIconName.ArrowUp
+    else -> LumenIconName.ArrowDown
+}
+
+/** A kanban column's resolved shape, fill, and inset. */
+@Immutable
+internal class LumenKanbanColumnFrame(
+    val shape: Shape,
+    val fill: Color,
+    val padding: Dp
+)
+
+@Composable
+internal fun lumenKanbanColumnFrame(): LumenKanbanColumnFrame {
+    val theme = LocalLumenTheme.current
+    val chrome = lumenKanbanChrome(theme.colors, LocalLumenNamedTheme.current?.elevation)
+    return LumenKanbanColumnFrame(
+        shape = lumenScopedShape(LumenSurfaceRadius.Lg),
+        fill = chrome.columnFill,
+        padding = chrome.columnPadding * theme.appearance.spacingScale
+    )
+}
+
+/** Draws a kanban column's quiet fill and insets its content. */
+internal fun Modifier.lumenKanbanColumn(frame: LumenKanbanColumnFrame): Modifier =
+    clip(frame.shape).background(frame.fill).padding(frame.padding)
+
+/** A kanban column heading: 13 sp semibold ink, as the web's column heading. */
+@Composable
+internal fun LumenKanbanColumnTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier = modifier.semantics { heading() },
+        color = LocalLumenTheme.current.colors.ink,
+        style = lumenTextStyle(LumenKanbanTitleSize, LumenTypography.SemiboldWeight, 20.sp)
+    )
+}
+
+/** A status or empty line inside a kanban column, in 13 sp muted ink. */
+@Composable
+internal fun LumenKanbanNote(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier = modifier.padding(horizontal = LumenSpacing.Xs),
+        color = LocalLumenTheme.current.colors.inkMuted,
+        style = lumenTextStyle(13.sp, lineHeight = 19.sp)
+    )
+}
+
+/** One kanban card surface around [content]. */
+@Composable
+internal fun LumenKanbanCardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val theme = LocalLumenTheme.current
+    val named = LocalLumenNamedTheme.current
+    val chrome = lumenKanbanChrome(theme.colors, named?.elevation)
+    val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
+    val scale = theme.appearance.spacingScale
+    Box(
+        modifier
+            .fillMaxWidth()
+            .lumenDepth(lumenScopedDepth(chrome.cardShadow), shape)
+            .clip(shape)
+            .background(chrome.cardFill)
+            .border(lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp), chrome.cardBorder, shape)
+            .padding(horizontal = chrome.cardHorizontalPadding * scale, vertical = chrome.cardVerticalPadding * scale)
+    ) {
+        CompositionLocalProvider(LocalContentColor provides theme.colors.ink) { content() }
+    }
+}
+
+/** The default kanban card body: the card label in 14 sp medium ink. */
+@Composable
+internal fun LumenKanbanCardLabel(card: LumenKanbanCard) {
+    Text(
+        card.label,
+        color = LocalLumenTheme.current.colors.ink,
+        style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.MediumWeight, 20.sp)
+    )
+}

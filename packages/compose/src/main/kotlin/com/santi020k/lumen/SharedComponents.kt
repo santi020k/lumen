@@ -28,9 +28,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 enum class LumenCardVariant {
     Accent,
@@ -244,6 +244,10 @@ enum class LumenAvatarSize(val dimension: Dp) {
     Lg(56.dp)
 }
 
+/**
+ * A round avatar: [painter] cropped to the circle, or [fallback] initials in 14 sp bold ink on
+ * surface muted inside a line hairline.
+ */
 @Composable
 fun LumenAvatar(
     modifier: Modifier = Modifier,
@@ -269,7 +273,8 @@ fun LumenAvatar(
             Text(
                 text = fallback,
                 color = colors.ink,
-                fontWeight = FontWeight.Bold
+                maxLines = 1,
+                style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.BoldWeight, 20.sp)
             )
         } else {
             Image(

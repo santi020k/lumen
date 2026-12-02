@@ -1,7 +1,13 @@
 // cspell:ignore drawscope
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
@@ -21,13 +27,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,6 +50,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,6 +77,37 @@ fun resolveLumenSkeletonHeight(height: Dp): Dp = if (height.value.isFinite() && 
     16.dp
 }
 
+/** How a skeleton pulses: whether it animates, its lowest opacity, and each half of the cycle. */
+@Immutable
+internal data class LumenSkeletonMotion(
+    val animated: Boolean,
+    val minAlpha: Float,
+    val halfCycleMillis: Int
+)
+
+/** The lowest opacity of the skeleton pulse, as the web's 0.55. */
+internal const val LumenSkeletonPulseMinAlpha: Float = 0.55f
+
+/** The skeleton pulse curve: CSS `ease-in-out`, as the web's `ui-skeleton-pulse`. */
+internal val LumenSkeletonPulseEasing: CubicBezierEasing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+
+/** One full skeleton pulse, from full opacity to [LumenSkeletonPulseMinAlpha] and back. */
+internal const val LumenSkeletonPulseCycleMillis: Int = 1_600
+
+/**
+ * Skeletons pulse slowly between full opacity and [LumenSkeletonPulseMinAlpha]. With reduced
+ * motion they stay static at full opacity.
+ */
+internal fun lumenSkeletonMotion(reducedMotion: Boolean): LumenSkeletonMotion = if (reducedMotion) {
+    LumenSkeletonMotion(animated = false, minAlpha = 1f, halfCycleMillis = 0)
+} else {
+    LumenSkeletonMotion(animated = true, minAlpha = LumenSkeletonPulseMinAlpha, halfCycleMillis = LumenSkeletonPulseCycleMillis / 2)
+}
+
+/**
+ * A loading placeholder in surface strong with the small radius (the medium radius for
+ * rectangles). It pulses slowly unless the system removes animations.
+ */
 @Composable
 fun LumenSkeleton(
     modifier: Modifier = Modifier,
@@ -86,8 +125,8 @@ fun LumenSkeleton(
     }
     val cornerShape = when (shape) {
         LumenSkeletonShape.Circle -> CircleShape
-        LumenSkeletonShape.Rectangle -> RoundedCornerShape(LumenRadius.Md)
-        LumenSkeletonShape.Text -> RoundedCornerShape(LumenRadius.Sm)
+        LumenSkeletonShape.Rectangle -> lumenScopedShape(LumenSurfaceRadius.Md)
+        LumenSkeletonShape.Text -> lumenScopedShape(LumenSurfaceRadius.Sm)
     }
     val semanticsModifier = if (label == null) {
         Modifier.clearAndSetSemantics {}
@@ -97,13 +136,29 @@ fun LumenSkeleton(
             progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
         }
     }
+    val motion = lumenSkeletonMotion(lumenReducedMotion())
+    val pulse: State<Float>? = if (motion.animated) {
+        rememberInfiniteTransition(label = "Lumen skeleton pulse").animateFloat(
+            initialValue = 1f,
+            targetValue = motion.minAlpha,
+            animationSpec = infiniteRepeatable(
+                animation = tween(motion.halfCycleMillis, easing = LumenSkeletonPulseEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "Lumen skeleton opacity"
+        )
+    } else {
+        null
+    }
 
     Box(
         modifier = modifier
             .then(shapeModifier)
             .then(semanticsModifier)
+            // Reading the pulse while drawing keeps it from recomposing every frame.
+            .graphicsLayer { alpha = pulse?.value ?: 1f }
             .clip(cornerShape)
-            .background(colors.surfaceStrong.copy(alpha = 0.72f))
+            .background(colors.surfaceStrong)
     )
 }
 

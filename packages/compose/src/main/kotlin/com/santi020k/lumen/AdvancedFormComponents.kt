@@ -151,7 +151,10 @@ fun LumenTimeField(
         val valid = isLumenTimeInBounds(draft, minTime, maxTime)
         AlertDialog(
             onDismissRequest = { visible = false },
-            title = { Text(label) },
+            title = {
+                LumenDialogScrim()
+                Text(label)
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -172,7 +175,8 @@ fun LumenTimeField(
                 LumenButton(onClick = { onValueChange(draft); visible = false }, enabled = valid) { Text(confirmLabel) }
             },
             dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } },
-            containerColor = LocalLumenTheme.current.colors.surface
+            containerColor = LocalLumenTheme.current.colors.surface,
+            tonalElevation = 0.dp
         )
     }
 }

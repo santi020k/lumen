@@ -35,7 +35,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -107,6 +109,11 @@ fun LumenToggle(
     }
 }
 
+/**
+ * One settings row: an optional leading [graphic], a 15 sp semibold ink [title] over a 13 sp
+ * muted [description], and a trailing [control]. Stack rows inside a framed group with hairlines
+ * between them, as the web settings list does.
+ */
 @Composable
 fun LumenSettingsRow(
     title: String,
@@ -120,8 +127,8 @@ fun LumenSettingsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(vertical = LumenSpacing.Sm),
+            .heightIn(min = LumenSettingsRowMinHeight)
+            .padding(vertical = LumenSpacing.Md),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -133,15 +140,18 @@ fun LumenSettingsRow(
             Text(
                 text = title,
                 color = colors.ink,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, 21.sp)
             )
             if (description != null) {
-                Text(text = description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+                Text(text = description, color = colors.inkMuted, style = lumenTextStyle(13.sp, lineHeight = 19.sp))
             }
         }
         control()
     }
 }
+
+/** A settings row is at least 56 dp tall, as the web's 3.5 rem. */
+internal val LumenSettingsRowMinHeight: Dp = 56.dp
 
 /**
  * A search field: [prompt] shows as the placeholder and stays the field's accessible name once it
@@ -334,6 +344,7 @@ fun LumenDateField(
                 }
             }
         ) {
+            LumenDialogScrim()
             DatePicker(state = state, title = { Text(label) })
         }
     }
@@ -415,6 +426,7 @@ fun LumenDateRangeField(
                 }
             }
         ) {
+            LumenDialogScrim()
             DateRangePicker(state = state, title = { Text(label) })
         }
     }

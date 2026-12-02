@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Easing
@@ -31,9 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -82,6 +86,32 @@ internal fun Modifier.lumenFramedSurface(
     depth: LumenDepth,
     borderWidth: Dp
 ): Modifier = lumenDepth(depth, shape).clip(shape).background(colors.surface).border(borderWidth, colors.line, shape)
+
+/**
+ * Draws a [width] hairline of [color] across the top or bottom edge, over the node's own
+ * background, as the web's border-block hairlines on bars.
+ */
+internal fun Modifier.lumenEdgeHairline(color: Color, width: Dp, top: Boolean): Modifier = drawWithContent {
+    drawContent()
+    val stroke = width.toPx()
+    val y = if (top) stroke / 2f else size.height - stroke / 2f
+    drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
+}
+
+/**
+ * True when the user turned animations off. Android's Remove animations setting sets the animator
+ * duration scale to zero; any other scale keeps motion.
+ */
+internal fun lumenReducedMotion(animatorDurationScale: Float): Boolean = animatorDurationScale == 0f
+
+/** Reads the system animator duration scale and reports whether motion should stop. */
+@Composable
+internal fun lumenReducedMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) {
+        lumenReducedMotion(Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f))
+    }
+}
 
 /** A theme radius as a rounded shape, scaled by the scope's appearance. */
 @Composable

@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Immutable
 data class LumenNavigationItem<Value>(
@@ -159,8 +160,49 @@ fun Modifier.lumenNavigationBarScrollBehavior(
     state: LumenNavigationBarScrollState
 ): Modifier = nestedScroll(state.nestedScrollConnection)
 
+/** The opacity of a disabled navigation destination. */
+internal const val LumenNavigationDisabledOpacity: Float = 0.52f
+
+/** One navigation destination's icon, label, and indicator colors. */
+@Immutable
+internal data class LumenNavigationItemStyle(
+    val icon: Color,
+    val label: Color,
+    val indicator: Color
+)
+
 /**
- * A Material-native controlled destination bar. Navigation stacks and screen content remain app-owned.
+ * The selected destination sits on a brand-soft pill with a brand icon and an ink label; other
+ * destinations use muted ink. Disabled destinations fade to [LumenNavigationDisabledOpacity].
+ */
+internal fun lumenNavigationItemStyle(
+    colors: LumenColorPalette,
+    selected: Boolean,
+    enabled: Boolean
+): LumenNavigationItemStyle {
+    val alpha = if (enabled) 1f else LumenNavigationDisabledOpacity
+    return if (selected) {
+        LumenNavigationItemStyle(colors.brand.copy(alpha = alpha), colors.ink.copy(alpha = alpha), colors.brandSoft)
+    } else {
+        LumenNavigationItemStyle(colors.inkMuted.copy(alpha = alpha), colors.inkMuted.copy(alpha = alpha), Color.Transparent)
+    }
+}
+
+/** A navigation label: 12 sp medium, as the web's compact navigation text. */
+@Composable
+private fun LumenNavigationLabel(text: String, color: Color) {
+    Text(
+        text,
+        color = color,
+        maxLines = 1,
+        style = lumenTextStyle(LumenTypography.XsSize, LumenTypography.MediumWeight, 16.sp)
+    )
+}
+
+/**
+ * A Material-native controlled destination bar on the surface with a top hairline. The selected
+ * destination shows a brand-soft pill behind a brand icon with an ink label. Navigation stacks and
+ * screen content remain app-owned.
  */
 @Composable
 fun <Value> LumenNavigationBar(
@@ -173,6 +215,8 @@ fun <Value> LumenNavigationBar(
     scrollState: LumenNavigationBarScrollState? = null
 ) {
     val colors = LocalLumenTheme.current.colors
+    val hairline = lumenSurfaceLine()
+    val hairlineWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
 
     AnimatedVisibility(
         visible = scrollState?.isVisible ?: true,
@@ -180,12 +224,17 @@ fun <Value> LumenNavigationBar(
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
     ) {
         MaterialNavigationBar(
-            modifier = modifier.semantics { contentDescription = accessibilityLabel },
+            modifier = modifier
+                .semantics { contentDescription = accessibilityLabel }
+                .lumenEdgeHairline(hairline, hairlineWidth, top = true),
             containerColor = colors.surface,
-            contentColor = colors.inkMuted
+            contentColor = colors.inkMuted,
+            // Tonal elevation would tint the surface with brand.
+            tonalElevation = 0.dp
         ) {
             items.forEach { item ->
                 val selected = isLumenNavigationItemSelected(item.value, selectedValue)
+                val style = lumenNavigationItemStyle(colors, selected, item.enabled)
 
                 NavigationBarItem(
                     selected = selected,
@@ -209,22 +258,20 @@ fun <Value> LumenNavigationBar(
                                 imageVector = if (selected) item.selectedIcon else item.icon,
                                 contentDescription = null,
                                 size = LumenIconSize.Md,
-                                tint = (if (selected) colors.brand else colors.inkMuted).copy(
-                                    alpha = if (item.enabled) 1f else 0.52f
-                                )
+                                tint = style.icon
                             )
                         }
                     },
                     enabled = item.enabled,
-                    label = { Text(item.label, maxLines = 1) },
+                    label = { LumenNavigationLabel(item.label, style.label) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = colors.brand,
-                        selectedTextColor = colors.brand,
+                        selectedTextColor = colors.ink,
                         indicatorColor = colors.brandSoft,
                         unselectedIconColor = colors.inkMuted,
                         unselectedTextColor = colors.inkMuted,
-                        disabledIconColor = colors.inkMuted.copy(alpha = 0.52f),
-                        disabledTextColor = colors.inkMuted.copy(alpha = 0.52f)
+                        disabledIconColor = colors.inkMuted.copy(alpha = LumenNavigationDisabledOpacity),
+                        disabledTextColor = colors.inkMuted.copy(alpha = LumenNavigationDisabledOpacity)
                     )
                 )
             }
@@ -297,6 +344,7 @@ fun <Value> LumenAdaptiveNavigationScaffold(
         navigationSuiteItems = {
             items.forEach { navigationItem ->
                 val selected = navigationItem.value == selectedValue
+                val style = lumenNavigationItemStyle(colors, selected, navigationItem.enabled)
 
                 item(
                     selected = selected,
@@ -313,19 +361,11 @@ fun <Value> LumenAdaptiveNavigationScaffold(
                             imageVector = if (selected) navigationItem.selectedIcon else navigationItem.icon,
                             contentDescription = null,
                             size = LumenIconSize.Md,
-                            tint = if (selected) colors.brand else colors.inkMuted
+                            tint = style.icon
                         )
                     },
                     enabled = navigationItem.enabled,
-                    label = {
-                        Text(
-                            navigationItem.label,
-                            color = (if (selected) colors.brand else colors.inkMuted).copy(
-                                alpha = if (navigationItem.enabled) 1f else 0.52f
-                            ),
-                            maxLines = 1
-                        )
-                    },
+                    label = { LumenNavigationLabel(navigationItem.label, style.label) },
                     badge = navigationItem.badge?.let { badge ->
                         { LumenNavigationBadgeView(badge) }
                     }

@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal fun validateLumenMultiSelectOptions(options: List<LumenSelectionOption>) {
@@ -112,7 +113,10 @@ fun LumenMultiSelect(
     }
     if (open && editable) AlertDialog(
         onDismissRequest = { open = false },
-        title = { LumenText(label, variant = LumenTextVariant.Title) },
+        title = {
+            LumenDialogScrim()
+            LumenText(label, variant = LumenTextVariant.Title)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                 LumenSearchField(query, onQueryChange, prompt = searchLabel, clearLabel = clearSearchLabel)
@@ -153,6 +157,7 @@ fun LumenMultiSelect(
             }
         },
         confirmButton = { LumenButton(onClick = { open = false }) { Text(doneLabel) } },
-        containerColor = LocalLumenTheme.current.colors.surface
+        containerColor = LocalLumenTheme.current.colors.surface,
+        tonalElevation = 0.dp
     )
 }

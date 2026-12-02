@@ -117,6 +117,20 @@ eight-digit codes split into two groups with a dash between them. `LumenRating` 
 `LumenStat` puts the label above the value, and empty states, error states and disclosures use the
 web panels.
 
+Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in dark ones.
+`LumenAlertDialog` and `LumenSheet` draw a surface panel with an 18 sp semibold title and a soft
+14 sp description, and a sheet shows hairlines above and below its body only while it scrolls.
+`LumenMenu` draws a hairline surface panel with 14 sp rows that fill muted while pressed, and a
+separator before the first destructive action. `LumenTooltip` is an inverted ink bubble with 12 sp
+text. The selected `LumenNavigationBar` destination sits on a brand-soft pill with an ink label, and
+`LumenTopAppBar` is a 56 dp surface whose bottom hairline appears when content scrolls beneath it.
+`LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
+`LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
+label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
+hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanban columns are
+quiet muted lanes with framed cards, and each reachable move is a quiet icon button named by
+`formatMove`.
+
 ## Install
 
 ### 5.0.0 release notes

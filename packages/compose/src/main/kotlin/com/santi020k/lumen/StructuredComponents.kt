@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -580,6 +582,57 @@ fun LumenStat(
     }
 }
 
+/** A count pill's fill, hairline, and text colors. */
+@Immutable
+internal data class LumenCountPillStyle(
+    val fill: Color,
+    val border: Color,
+    val text: Color
+)
+
+/** Count pills are soft ink on surface muted inside a line hairline, as the web section count. */
+internal fun lumenCountPillStyle(colors: LumenColorPalette): LumenCountPillStyle =
+    LumenCountPillStyle(fill = colors.surfaceMuted, border = colors.line, text = colors.inkSoft)
+
+/** The shortest a count pill gets, as the web's 1.375 rem. */
+internal val LumenCountPillMinHeight: Dp = 22.dp
+
+/** The weight of count pill text, as the web's 700. */
+internal const val LumenCountPillWeight: Int = LumenTypography.BoldWeight
+
+/** The padding inside a count pill: 8 dp at the sides, as the web's 0 0.5rem within the minimum height. */
+internal val LumenCountPillPadding: PaddingValues = PaddingValues(horizontal = LumenSpacing.Sm)
+
+/** A fully rounded count next to a heading: 12 sp bold tabular soft ink on surface muted, 22 dp tall. */
+@Composable
+internal fun LumenCountPill(text: String, modifier: Modifier = Modifier) {
+    val style = lumenCountPillStyle(LocalLumenTheme.current.colors)
+    Box(
+        modifier
+            .heightIn(min = LumenCountPillMinHeight)
+            .background(style.fill, CircleShape)
+            .border(1.dp, style.border, CircleShape)
+            .padding(LumenCountPillPadding),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = style.text,
+            maxLines = 1,
+            // The web sets line-height 1; the 22 dp minimum height carries the vertical rhythm.
+            style = lumenTextStyle(LumenTypography.XsSize, LumenCountPillWeight, LumenTypography.XsSize)
+                .copy(fontFeatureSettings = "tnum")
+        )
+    }
+}
+
+/** The tracking of a section title, as the web heading scale. */
+internal const val LumenSectionTitleTracking: Float = -0.01f
+
+/**
+ * A section heading: an 18 sp bold ink title with an optional count pill, a 14 sp muted-ink
+ * subtitle, and trailing [actions], which should be quiet buttons.
+ */
 @Composable
 fun LumenSectionHeader(
     title: String,
@@ -605,15 +658,20 @@ fun LumenSectionHeader(
             ) {
                 Text(
                     text = title,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.weight(1f, fill = false).semantics { heading() },
                     color = colors.ink,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    style = lumenTextStyle(LumenTypography.LgSize, LumenTypography.BoldWeight, 22.5.sp)
+                        .copy(letterSpacing = LumenSectionTitleTracking.em)
                 )
-                if (count != null) LumenBadge(count)
+                if (count != null) LumenCountPill(count)
             }
 
             if (subtitle != null) {
-                Text(text = subtitle, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = subtitle,
+                    color = colors.inkMuted,
+                    style = lumenTextStyle(LumenTypography.SmSize, lineHeight = 21.sp)
+                )
             }
         }
 

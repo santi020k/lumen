@@ -1,6 +1,8 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -30,6 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -44,7 +49,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 enum class LumenButtonGroupOrientation {
     Horizontal,
@@ -355,6 +362,33 @@ fun LumenSlider(
     }
 }
 
+/** The gauge ring geometry, shared with the React Native and SwiftUI gauges. */
+internal object LumenGaugeMetrics {
+    /** The square the ring draws in. */
+    val Size: Dp = 108.dp
+
+    /** The ring's centerline radius. */
+    val Radius: Dp = 44.dp
+
+    val StrokeWidth: Dp = 10.dp
+
+    /** The arc starts at twelve o'clock and runs clockwise. */
+    const val StartAngle: Float = -90f
+}
+
+/** The inset from the gauge square to the ring's centerline oval. */
+internal fun lumenGaugeArcInset(size: Dp = LumenGaugeMetrics.Size, radius: Dp = LumenGaugeMetrics.Radius): Dp =
+    size / 2 - radius
+
+/** The sweep, in degrees, of an arc filled to [fraction] of the range; out-of-range values clamp. */
+internal fun lumenGaugeSweep(fraction: Float): Float =
+    if (fraction.isFinite()) fraction.coerceIn(0f, 1f) * 360f else 0f
+
+/**
+ * A ring gauge: a 108 dp [tone] arc on a surface strong track with the value centered in 18 sp
+ * semibold ink and the [label] below in 13 sp muted ink. Assistive technology reads one node with
+ * the label, the range, and [valueLabel].
+ */
 @Composable
 fun LumenGauge(
     label: String,
@@ -367,27 +401,66 @@ fun LumenGauge(
 ) {
     val progress = LumenProgressValue.resolve(value, max)
     val colors = LocalLumenTheme.current.colors
+    val arcColor = lumenMetricColor(colors, tone)
+    val sweep = lumenGaugeSweep(progress.fraction)
 
-    Box(
-        modifier = modifier
-            .size(72.dp)
-            .semantics {
-                contentDescription = label
-                progressBarRangeInfo = ProgressBarRangeInfo(
-                    current = progress.value,
-                    range = 0f..progress.max,
-                    steps = 0
-                )
-                stateDescription = valueLabel
-            },
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier.semantics {
+            contentDescription = label
+            progressBarRangeInfo = ProgressBarRangeInfo(
+                current = progress.value,
+                range = 0f..progress.max,
+                steps = 0
+            )
+            stateDescription = valueLabel
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        CircularProgressIndicator(
-            progress = { progress.value / progress.max },
-            modifier = Modifier.size(72.dp),
-            color = lumenMetricColor(colors, tone),
-            trackColor = colors.surfaceStrong
+        Box(Modifier.size(LumenGaugeMetrics.Size), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.matchParentSize()) {
+                val stroke = LumenGaugeMetrics.StrokeWidth.toPx()
+                val inset = lumenGaugeArcInset().toPx()
+                val oval = Size(size.width - inset * 2, size.height - inset * 2)
+                drawArc(
+                    color = colors.surfaceStrong,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = oval,
+                    style = Stroke(width = stroke)
+                )
+                if (sweep > 0f) {
+                    drawArc(
+                        color = arcColor,
+                        startAngle = LumenGaugeMetrics.StartAngle,
+                        sweepAngle = sweep,
+                        useCenter = false,
+                        topLeft = Offset(inset, inset),
+                        size = oval,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round)
+                    )
+                }
+            }
+            if (center != null) {
+                center()
+            } else {
+                Text(
+                    valueLabel,
+                    modifier = Modifier.clearAndSetSemantics {},
+                    color = colors.ink,
+                    maxLines = 1,
+                    style = lumenTextStyle(LumenTypography.LgSize, LumenTypography.SemiboldWeight, 24.sp)
+                        .copy(fontFeatureSettings = "tnum")
+                )
+            }
+        }
+        Text(
+            label,
+            modifier = Modifier.clearAndSetSemantics {},
+            color = colors.inkMuted,
+            style = lumenTextStyle(13.sp, lineHeight = 18.sp)
         )
-        if (center != null) center() else Text(valueLabel, style = MaterialTheme.typography.labelSmall)
     }
 }

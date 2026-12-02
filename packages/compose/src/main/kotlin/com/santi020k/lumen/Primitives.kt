@@ -686,6 +686,10 @@ fun LumenSpinner(
     LumenSpinner(modifier = modifier, label = label, tint = null)
 }
 
+/**
+ * A compact indeterminate loading ring: a brand arc on a line track, 20 dp unless [modifier] sizes
+ * it. A [tint] colors the arc for nested use, such as inside a filled control, and drops the track.
+ */
 @Composable
 fun LumenSpinner(
     modifier: Modifier = Modifier,
@@ -695,9 +699,23 @@ fun LumenSpinner(
     val colors = LocalLumenTheme.current.colors
 
     CircularProgressIndicator(
-        modifier = modifier.semantics { contentDescription = label },
-        color = lumenSpinnerColor(colors, tint)
+        modifier = modifier
+            .size(LumenSpinnerSize)
+            .semantics { contentDescription = label },
+        color = lumenSpinnerColor(colors, tint),
+        strokeWidth = LumenSpinnerStrokeWidth,
+        trackColor = lumenSpinnerTrackColor(colors, tint)
     )
 }
 
+/** The default spinner diameter; Material's 40 dp ring is too heavy beside 14 sp text. */
+internal val LumenSpinnerSize: Dp = 20.dp
+
+/** The spinner stroke, in proportion to the web's 2 px ring at 16 px. */
+internal val LumenSpinnerStrokeWidth: Dp = 2.5.dp
+
 internal fun lumenSpinnerColor(colors: LumenColorPalette, tint: Color?): Color = tint ?: colors.brand
+
+/** The ring behind the arc: the line color by default, none when the arc takes a nested tint. */
+internal fun lumenSpinnerTrackColor(colors: LumenColorPalette, tint: Color?): Color =
+    if (tint == null) colors.line else Color.Transparent
