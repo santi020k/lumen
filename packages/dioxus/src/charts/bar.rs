@@ -279,6 +279,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
         js_number(geometry.width),
         js_number(geometry.height)
     );
+    let viewbox_width = js_number(geometry.width);
     let left = js_number(margin.left);
     let right = js_number(plot_end);
     let top = js_number(margin.top);
@@ -304,6 +305,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
             svg {
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
+                "style": "--ui-chart-viewbox-width: {viewbox_width}",
                 "viewBox": "{view_box}",
                 g { class: "ui-chart__grid",
                     for (key, coordinate, text) in grid {

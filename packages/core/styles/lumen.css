@@ -10595,6 +10595,56 @@
     font-size: 0.6875rem;
   }
 
+  /*
+   * Chart labels are SVG text, so their size is in viewBox units and scales with the plot. A plot
+   * SVG that declares its viewBox width keeps labels at a steady rendered size instead:
+   * size × viewBox width ÷ plot width. These families stretch the SVG across the chart, so the plot
+   * width is 100cqi; tan(atan2()) turns it into a number. The clamp keeps labels inside the room
+   * the chart geometry reserves for them, so very narrow plots still shrink their labels.
+   */
+  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
+    .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+      --_ui-chart-label-size: 0.6875rem;
+      --_ui-chart-label-max: 22px;
+    }
+
+    @container (width < 480px) {
+      .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+        --_ui-chart-label-size: 0.75rem;
+      }
+    }
+
+    .ui-bar-chart .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+      --_ui-chart-label-max: 18px;
+    }
+
+    /* Heatmap row labels end at x=108, so a weekday such as "Wednesday" must stay under 19 units. */
+    .ui-heatmap .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+      --_ui-chart-label-max: 19px;
+    }
+
+    :is(
+        .ui-line-chart,
+        .ui-bar-chart,
+        .ui-waterfall-chart,
+        .ui-histogram,
+        .ui-heatmap,
+        .ui-scatter-chart,
+        .ui-combo-chart,
+        .ui-range-chart
+      )
+      .ui-chart__plot
+      > svg[style*="--ui-chart-viewbox-width"]
+      :is(.ui-chart__grid, .ui-chart__axis-labels, .ui-chart__annotation)
+      text {
+      font-size: clamp(
+        6px,
+        calc(var(--_ui-chart-label-size) * var(--ui-chart-viewbox-width) / tan(atan2(100cqi, 1px))),
+        var(--_ui-chart-label-max)
+      );
+    }
+  }
+
   .ui-chart__annotation text {
     paint-order: stroke;
     stroke: hsl(var(--surface));

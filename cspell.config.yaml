@@ -774,6 +774,7 @@ words:
   - valuemax
   - valuenow
   - viewports
+  - viewbox
   - vite
   - vitejs
   - vitest
