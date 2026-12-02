@@ -110,6 +110,12 @@ const bootstrapThemes = Object.fromEntries(
     if (theme.family.preset) root.dataset.lumenPreset = theme.family.preset
     else delete root.dataset.lumenPreset
 
+    const canvasColor = getComputedStyle(root).backgroundColor
+
+    for (const meta of document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = canvasColor
+    }
+
     for (const select of document.querySelectorAll<HTMLSelectElement>('[data-showcase-theme]')) {
       select.value = theme.family.value
       select.dispatchEvent(new Event('change'))
