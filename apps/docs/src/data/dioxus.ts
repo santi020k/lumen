@@ -32,7 +32,7 @@ export interface DioxusRendererNote {
   title: string
 }
 
-export interface DioxusCoverageComponent {
+interface DioxusCoverageComponent {
   hasExample: boolean
   href: string
   name: string
