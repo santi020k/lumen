@@ -149,7 +149,7 @@
       "Toast": "6a63dd4d40526b97f2726cce1c157409710566261f38db439c43e49097cad6ee",
       "ToastViewport": "ea7a36dfce58126990a0028c84e7504604ccc18633cc36477a58f89496bd2e94",
       "Toggle": "005964856ce3ffc548d3402583684df99d0e18ed05e51dbfd43d6cd91ac25466",
-      "ToggleGroup": "22e4aef20a3dbeaa85b283ccd6b0f51a490a42450d8fda0a93c4069578db2a1b",
+      "ToggleGroup": "d6be89551ce4126f8be05254c6fdd7d3672d2f8c788c8d61afcc4f4cff5f2fdb",
       "Tooltip": "c712d59a1acb64b5c49e2d73233596e22485ea82fb9bad0ff7ed7ffd2cb4b32c",
       "Tree": "5fb34b1b992d0d8b9b2921acb8bcf968c5b782fa0fead0d88ffd76f0c0620873",
       "TreeGrid": "030d34508b9f913979df666462bd52530b870daa601ecfe1afc340e87b04ece9",
@@ -45260,16 +45260,16 @@
         "react": {
           "available": true,
           "behavior": {
-            "mode": "adapter",
-            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
           },
           "example": "<ToggleGroup><Toggle>Grid</Toggle><Toggle pressed>List</Toggle><Toggle>Compact</Toggle></ToggleGroup>",
           "importStatement": "import { ToggleGroup, Toggle } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [],
-          "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export type ToggleGroupProps = ComponentPropsWithoutRef<'div'>\n\nexport const ToggleGroup = ({ className, ...props }: ToggleGroupProps) => (\n  <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} />\n)",
+          "propsExtends": "ComponentPropsWithRef<'div'>",
+          "source": "export type ToggleGroupProps = ComponentPropsWithRef<'div'>\n\nexport const ToggleGroup = ({ className, onFocus, onKeyDown, ref, ...props }: ToggleGroupProps) => {\n  const rovingProps = useToggleGroupRoving({ onFocus, onKeyDown, ref })\n\n  return (\n    <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} {...rovingProps} />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -75558,7 +75558,7 @@
     }
   },
   "meta": {
-    "catalogHash": "53b3aa40cee18bc02394ab631451f5ba44eb7c542fb1af2fba984976f7a65828",
+    "catalogHash": "49530d47f029f165496ea2d92a99572edc1fdcc74bf671fdb3fb00be558da040",
     "componentCount": 234,
     "nativeComponentCount": 128,
     "packages": [
