@@ -1,3 +1,4 @@
+// cspell:words janv févr
 import { describe, expect, test as it, test } from 'vitest'
 
 import {
@@ -10,7 +11,8 @@ import {
   type LumenBoxPlotDatum,
   type LumenCalendarHeatmapDatum,
   type LumenFunnelDatum,
-  parseLumenCalendarDate
+  parseLumenCalendarDate,
+  resolveLumenCalendarHeatmapMonthLabels
 } from './extended-charts.js'
 
 const sparseRows = <T>(row: T, populatedIndex: number | null): T[] => {
@@ -114,6 +116,151 @@ describe('calendar heatmap', () => {
         domain: { min: 0, max: 1 }
       }).valid
     ).toBe(false)
+  })
+})
+
+describe('calendar heatmap month labels', () => {
+  const monthLabels = (
+    startDate: string,
+    endDate: string,
+    options: { weekStartsOn?: 0 | 1; locale?: string | readonly string[] } = {}
+  ) =>
+    resolveLumenCalendarHeatmapMonthLabels(
+      createLumenCalendarHeatmapGeometry([], { startDate, endDate, weekStartsOn: options.weekStartsOn }),
+      { locale: options.locale }
+    )
+  const placements = (labels: readonly { date: string; week: number; label: string }[]) =>
+    labels.map(label => [label.label, label.date, label.week])
+
+  it('names every month once, at the column of its first day, instead of every fourth week', () => {
+    expect(placements(monthLabels('2024-01-01', '2024-12-31'))).toEqual([
+      ['Jan', '2024-01-01', 0],
+      ['Feb', '2024-02-01', 4],
+      ['Mar', '2024-03-01', 8],
+      ['Apr', '2024-04-01', 13],
+      ['May', '2024-05-01', 17],
+      ['Jun', '2024-06-01', 21],
+      ['Jul', '2024-07-01', 26],
+      ['Aug', '2024-08-01', 30],
+      ['Sep', '2024-09-01', 35],
+      ['Oct', '2024-10-01', 39],
+      ['Nov', '2024-11-01', 43],
+      ['Dec', '2024-12-01', 48]
+    ])
+    expect(placements(monthLabels('2023-01-01', '2023-12-31', { weekStartsOn: 1 })).slice(0, 3)).toEqual([
+      ['Jan', '2023-01-01', 0],
+      ['Feb', '2023-02-01', 5],
+      ['Mar', '2023-03-01', 9]
+    ])
+  })
+
+  it('reads month boundaries from date identities, so the first of a month starts that month', () => {
+    expect(placements(monthLabels('2024-03-01', '2024-04-30'))).toEqual([
+      ['Mar', '2024-03-01', 0],
+      ['Apr', '2024-04-01', 5]
+    ])
+    expect(placements(monthLabels('2024-02-29', '2024-02-29'))).toEqual([['Feb', '2024-02-29', 0]])
+  })
+
+  it('continues across year boundaries', () => {
+    expect(placements(monthLabels('2024-12-01', '2025-02-28'))).toEqual([
+      ['Dec', '2024-12-01', 0],
+      ['Jan', '2025-01-01', 4],
+      ['Feb', '2025-02-01', 8]
+    ])
+  })
+
+  it('counts the leap day in February before placing later months', () => {
+    expect(placements(monthLabels('2024-02-01', '2024-04-30'))).toEqual([
+      ['Feb', '2024-02-01', 0],
+      ['Mar', '2024-03-01', 4],
+      ['Apr', '2024-04-01', 9]
+    ])
+    expect(placements(monthLabels('2023-02-01', '2023-04-30'))).toEqual([
+      ['Feb', '2023-02-01', 0],
+      ['Mar', '2023-03-01', 4],
+      ['Apr', '2023-04-01', 8]
+    ])
+  })
+
+  it('drops a partial first or last month whose name would collide or run past the plot', () => {
+    // January's three days share a column with February's first days.
+    expect(placements(monthLabels('2024-01-29', '2024-03-05'))).toEqual([
+      ['Feb', '2024-02-01', 0],
+      ['Mar', '2024-03-01', 4]
+    ])
+    // December starts in the last column, which leaves no room for its name.
+    const year = monthLabels('2024-01-01', '2024-12-03')
+    expect(year.at(-1)).toEqual({ date: '2024-11-01', week: 43, label: 'Nov' })
+    expect(year).toHaveLength(11)
+  })
+
+  it('keeps every name at least two columns from the next one and from the end of the plot', () => {
+    for (const weekStartsOn of [0, 1] as const) {
+      for (let offset = 0; offset < 366; offset += 3) {
+        const start = new Date(Date.UTC(2023, 0, 1 + offset)).toISOString().slice(0, 10)
+        const end = new Date(Date.UTC(2023, 0, 1 + offset + 100)).toISOString().slice(0, 10)
+        const model = createLumenCalendarHeatmapGeometry([], { startDate: start, endDate: end, weekStartsOn })
+        const labels = resolveLumenCalendarHeatmapMonthLabels(model)
+
+        expect(labels.length).toBeGreaterThanOrEqual(3)
+
+        for (const [index, label] of labels.entries()) {
+          const next = labels[index + 1]?.week ?? model.weekCount
+
+          expect(next - label.week).toBeGreaterThanOrEqual(2)
+          expect(model.cells.find(cell => cell.week === label.week && cell.date === label.date)).toBeDefined()
+        }
+      }
+    }
+  })
+
+  it('names the first month of a plot too narrow for any name', () => {
+    expect(placements(monthLabels('2024-03-15', '2024-03-15'))).toEqual([['Mar', '2024-03-15', 0]])
+    expect(placements(monthLabels('2024-01-31', '2024-02-01'))).toEqual([['Jan', '2024-01-31', 0]])
+  })
+
+  it('localizes Gregorian short month names and falls back to English for unusable locales', () => {
+    const names = (locale?: string | readonly string[]) =>
+      monthLabels('2024-01-01', '2024-03-31', locale === undefined ? {} : { locale }).map(label => label.label)
+
+    expect(names()).toEqual(['Jan', 'Feb', 'Mar'])
+    expect(names('es')).toEqual(['ene', 'feb', 'mar'])
+    expect(names(['fr-FR', 'en'])).toEqual(['janv.', 'févr.', 'mars'])
+    // A locale whose own calendar is not Gregorian still names the Gregorian month.
+    expect(names('en-u-ca-islamic')).toEqual(['Jan', 'Feb', 'Mar'])
+    for (const locale of ['', 'not_a_locale', 'xx-YY', [], ['not_a_locale']]) {
+      expect(names(locale)).toEqual(['Jan', 'Feb', 'Mar'])
+    }
+  })
+
+  it('returns no names for invalid geometry and skips malformed cells', () => {
+    const invalid = createLumenCalendarHeatmapGeometry([], { startDate: 'bad', endDate: '2024-01-01' })
+    expect(resolveLumenCalendarHeatmapMonthLabels(invalid)).toEqual([])
+    const malformed: unknown = Reflect.apply(resolveLumenCalendarHeatmapMonthLabels, undefined, [
+      { cells: 'cells', weekCount: 4 }
+    ])
+    expect(malformed).toEqual([])
+    // Without a usable week count, the last cell's column bounds the plot.
+    const skipped: unknown = Reflect.apply(resolveLumenCalendarHeatmapMonthLabels, undefined, [
+      {
+        cells: [
+          null,
+          { date: '1'.repeat(100_000), week: 0 },
+          { date: '2024-02-30', week: 0 },
+          { date: '2024-03-01', week: -1 },
+          { date: '2024-03-01', week: 0.5 },
+          { date: '2024-03-01', week: 2 },
+          { date: '2024-04-01', week: 6 },
+          { date: '2024-04-02', week: 7 }
+        ],
+        weekCount: Number.NaN
+      }
+    ])
+    expect(skipped).toEqual([
+      { date: '2024-03-01', week: 2, label: 'Mar' },
+      { date: '2024-04-01', week: 6, label: 'Apr' }
+    ])
   })
 })
 

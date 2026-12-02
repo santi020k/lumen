@@ -1277,7 +1277,8 @@ values and expose exact data. See the [shared visualization contract](https://gi
 CalendarHeatmap takes date-only UTC `startDate`/`endDate`, nullable `{ date, value }` data and optional
 `weekStartsOn` (0 for Sunday or 1 for Monday). It fills omitted dates as missing, keeps zero distinct,
 and limits the inclusive range to 3,660 days. `weekdayLabels` always indexes Sunday through Saturday;
-`formatDate` customizes readable dates without changing their identity.
+`formatDate` customizes readable dates without changing their identity. The axis names each month
+once in the chart's `lang` (English by default), for example `lang="es"` for `ene`, `feb`.
 
 FunnelChart takes ordered `{ id, label, value, tone? }` stages with nonnegative nullable values.
 Stages retain the supplied order, including increasing values; the chart derives no conversion rates.

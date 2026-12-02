@@ -33,6 +33,13 @@
 }
 
 @layer lumen.components {
+  .ui-calendar-heatmap__month {
+    fill: hsl(var(--chart-axis));
+    font-size: 11px;
+  }
+}
+
+@layer lumen.components {
   .ui-calendar-heatmap__cell {
     fill: hsl(var(--chart-series-1));
   }
@@ -286,6 +293,14 @@
 @layer lumen.components {
   @media (forced-colors: active) {
     .ui-calendar-heatmap__weekday {
+      fill: CanvasText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-calendar-heatmap__month {
       fill: CanvasText;
     }
   }

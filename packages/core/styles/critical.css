@@ -4841,7 +4841,8 @@
     min-width: 240px;
   }
 
-  .ui-calendar-heatmap__weekday {
+  .ui-calendar-heatmap__weekday,
+  .ui-calendar-heatmap__month {
     fill: hsl(var(--chart-axis));
     font-size: 11px;
   }
@@ -4909,7 +4910,8 @@
     }
 
     .ui-calendar-heatmap__missing,
-    .ui-calendar-heatmap__weekday {
+    .ui-calendar-heatmap__weekday,
+    .ui-calendar-heatmap__month {
       fill: CanvasText;
     }
   }

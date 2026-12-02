@@ -261,6 +261,125 @@ export const createLumenCalendarHeatmapGeometry = (
   return { valid: true, domain, cells, weekCount }
 }
 
+/** A month name on the calendar heatmap axis. */
+export interface LumenCalendarHeatmapMonthLabel {
+  /** The month's first day in the range, as `YYYY-MM-DD`. */
+  date: string
+  /** The zero-based week column that holds that day. */
+  week: number
+  /** The short month name, such as `Jan`. */
+  label: string
+}
+
+export interface LumenCalendarHeatmapMonthLabelOptions {
+  /** BCP 47 locale for the month names. Omitted, malformed, or unsupported locales use English. */
+  locale?: string | readonly string[] | undefined
+}
+
+interface CalendarMonthStart {
+  date: string
+  month: number
+  week: number
+}
+
+const englishMonthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+/** Week columns (18px each) a month name needs before the next name or the end of the plot. */
+const monthLabelColumns = 2
+
+const englishMonthLabel = (month: number): string => englishMonthLabels[month] ?? ''
+
+const monthLabelLocales = (locale: LumenCalendarHeatmapMonthLabelOptions['locale']): string[] => {
+  if (typeof locale === 'string') return locale ? [locale] : []
+
+  if (locale === undefined || !isArrayCollection(locale)) return []
+
+  return Array.from(locale).filter(item => typeof item === 'string' && item.length > 0)
+}
+
+// Locales are untrusted: malformed tags throw, and unsupported ones would fall back to the runtime's
+// own locale. Both use English, so server and client renders stay identical.
+const createMonthLabelFormatter = (locale: LumenCalendarHeatmapMonthLabelOptions['locale']) => {
+  const locales = monthLabelLocales(locale)
+
+  if (locales.length === 0) return englishMonthLabel
+
+  try {
+    if (Intl.DateTimeFormat.supportedLocalesOf(locales).length === 0) return englishMonthLabel
+
+    // Gregorian names in UTC, so neither the locale's own calendar nor a time zone moves the month.
+    const format = new Intl.DateTimeFormat(locales, { calendar: 'gregory', month: 'short', timeZone: 'UTC' })
+
+    return (month: number): string => format.format(Date.UTC(2000, month, 1))
+  } catch {
+    return englishMonthLabel
+  }
+}
+
+const isMonthLabelCell = (cell: unknown): cell is { date: string; week: number } =>
+  typeof cell === 'object' &&
+  cell !== null &&
+  'date' in cell &&
+  'week' in cell &&
+  typeof cell.date === 'string' &&
+  parseLumenCalendarDate(cell.date) !== null &&
+  typeof cell.week === 'number' &&
+  Number.isSafeInteger(cell.week) &&
+  cell.week >= 0
+
+const calendarMonthStarts = (cells: readonly unknown[]) => {
+  const starts: CalendarMonthStart[] = []
+  let previous = ''
+  let lastWeek = -1
+
+  for (const cell of cells) {
+    if (!isMonthLabelCell(cell)) continue
+
+    lastWeek = Math.max(lastWeek, cell.week)
+
+    const month = cell.date.slice(0, 7)
+
+    if (month === previous) continue
+
+    previous = month
+
+    starts.push({ date: cell.date, month: Number(cell.date.slice(5, 7)) - 1, week: cell.week })
+  }
+
+  return { starts, columns: lastWeek + 1 }
+}
+
+/**
+ * Names each month on a calendar heatmap axis at the week column of its first day in the range,
+ * using the geometry from `createLumenCalendarHeatmapGeometry`. A name that would collide with the
+ * next one or run past the end of the plot is dropped, so a partial first or last month gives way;
+ * a plot too narrow for any name keeps its first month. Months come from the `YYYY-MM-DD`
+ * identities, never from local time.
+ */
+export const resolveLumenCalendarHeatmapMonthLabels = (
+  model: { readonly cells: readonly { readonly date: string; readonly week: number }[]; readonly weekCount: number },
+  options: LumenCalendarHeatmapMonthLabelOptions = {}
+): LumenCalendarHeatmapMonthLabel[] => {
+  const { starts, columns } = calendarMonthStarts(isArrayCollection(model.cells) ? Array.from(model.cells) : [])
+  const kept: CalendarMonthStart[] = []
+  let boundary = Math.max(Number.isSafeInteger(model.weekCount) ? model.weekCount : 0, columns)
+
+  for (const start of [...starts].reverse()) {
+    if (boundary - start.week < monthLabelColumns) continue
+
+    kept.push(start)
+
+    boundary = start.week
+  }
+
+  const first = starts[0]
+
+  if (kept.length === 0 && first !== undefined) kept.push(first)
+
+  const formatMonth = createMonthLabelFormatter(options.locale)
+
+  return kept.reverse().map(start => ({ date: start.date, week: start.week, label: formatMonth(start.month) }))
+}
+
 export const createLumenFunnelGeometry = (data: readonly LumenFunnelDatum[]) => {
   const ids = new Set<string>()
   let max = 0
