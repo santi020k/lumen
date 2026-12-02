@@ -66,7 +66,9 @@ const components = available.filter(component => !requested || requested.include
 
 await mkdir(outputDirectory, { recursive: true })
 
-const browser = await chromium.launch()
+// Set LUMEN_PLAYWRIGHT_CHANNEL=chrome to capture with an installed Chrome instead of the bundled browser.
+const channel = process.env.LUMEN_PLAYWRIGHT_CHANNEL
+const browser = await chromium.launch(channel ? { channel } : {})
 const page = await browser.newPage({ viewport: { height: 900, width: 1280 } })
 
 try {
