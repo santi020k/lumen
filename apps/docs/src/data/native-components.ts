@@ -37,7 +37,7 @@ interface NativeApiRow {
 type NativeComponentMaturity = 'Experimental' | 'Pilot' | 'Supported'
 
 /** One named, self-contained usage example for a native platform. */
-export interface NativeExample {
+interface NativeExample {
   code: string
   description?: string
   id: string
