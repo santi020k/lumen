@@ -125,11 +125,63 @@ export default ({ h, L }) => ({
     },
     h('span', null, 'Controls')
   ),
+  'message-actions-disabled': h(L.MessageActions, {
+    copyValue: 'Draft answer',
+    disabled: true,
+    feedback: 'negative',
+    messageId: 'm3',
+    retry: true
+  }),
+  'message-actions-rated': h(L.MessageActions, {
+    copyValue: 'The quarterly total is 4,200.',
+    defaultFeedback: 'positive',
+    messageId: 'm1',
+    retry: true
+  }),
+  'message-actions-unrated': h(
+    L.MessageActions,
+    {
+      className: 'extra',
+      label: 'Reply actions',
+      messageId: 'm2',
+      negativeLabel: 'Not helpful',
+      positiveLabel: 'Helpful'
+    },
+    h('span', null, 'Shared')
+  ),
+  'message-actions-without-id': h(L.MessageActions, { messageId: '', retry: true, showFeedback: false }),
   'meter-default': h(L.Meter, { 'aria-label': 'Storage', max: 100, min: 0, value: 42 }),
   'meter-segmented': h(L.Meter, { 'aria-label': 'Seats', max: 5, min: 0, segments: 5, value: 3 }),
   'meter-value-label': h(L.Meter, { max: 2000, min: 0, value: 1250, valueLabel: '{value} MB of {max} MB' }),
+  'prompt-suggestions-disabled': h(
+    L.PromptSuggestions,
+    { disabled: true, label: 'Try asking', suggestions: [{ label: 'Plan a trip' }] },
+    h('span', null, 'More ideas')
+  ),
+  'prompt-suggestions-empty': h(L.PromptSuggestions, { suggestions: [{ label: '   ' }] }),
+  'prompt-suggestions-target': h(L.PromptSuggestions, {
+    submitOnSelect: true,
+    suggestions: [
+      { label: 'Summarize', value: 'Summarize this thread' },
+      { label: ' Draft a reply ', value: '  ' },
+      { label: '' },
+      { label: 'Summarize', value: 'Summarize this thread' }
+    ],
+    target: 'composer'
+  }),
   'rating-default': h(L.Rating, { value: 3 }),
   'rating-readonly': h(L.Rating, { className: 'extra', max: 3, readonly: true, value: 2 }),
+  'reasoning-complete': h(L.Reasoning, { className: 'extra', label: 'Thought for 12 seconds' }, 'Checked the totals'),
+  'reasoning-default-open': h(
+    L.Reasoning,
+    { collapseOnComplete: false, defaultOpen: true, label: 'Thought for 3 seconds', status: 'complete' },
+    h('p', null, 'Compared both plans')
+  ),
+  'reasoning-streaming': h(
+    L.Reasoning,
+    { label: 'Thinking…', status: 'streaming' },
+    h('p', null, 'Comparing the two plans')
+  ),
   'source-citation-safe': h(L.SourceCitation, { href: 'https://example.com/report', label: 'Annual report' }),
   'source-citation-local': h(L.SourceCitation, { href: '/docs/guide', label: 'Guide' }, ' (p. 4)'),
   'source-citation-unsafe': h(L.SourceCitation, { href: 'javascript:alert(1)', label: 'Blocked' }),
