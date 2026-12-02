@@ -24,3 +24,13 @@ test('removing pseudo-elements preserves the actual element selector', () => {
 
   assert.equal(compositionMatchingSelector('.missing::before'), '.missing')
 })
+
+test('pseudo-classes for other engines never reach the Chrome composition', () => {
+  assert.equal(compositionMatchingSelector('.ui-meter:-moz-meter-sub-optimum::-moz-meter-bar'), null)
+
+  assert.equal(compositionMatchingSelector('.ui-input:-ms-input-placeholder'), null)
+
+  assert.equal(compositionMatchingSelector('.ui-meter::-webkit-meter-optimum-value'), '.ui-meter')
+
+  assert.equal(compositionMatchingSelector('.ui-input:-webkit-autofill'), '.ui-input:-webkit-autofill')
+})

@@ -126,8 +126,8 @@
     margin-left: 0.6rem;
   }
 
-  /* Toolbars own their control spacing; the loose-row margin would split their groups. */
-  & :is(.ui-toolbar, [role="toolbar"]) :is(.ui-button, .ui-toggle) {
+  /* Toolbars and button groups own their control spacing; the loose-row margin would split them. */
+  & :is(.ui-toolbar, [role="toolbar"], .ui-button-group, .ui-toggle-group) :is(.ui-button, .ui-toggle) {
     margin-left: 0;
   }
 }
