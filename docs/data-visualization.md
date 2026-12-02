@@ -277,6 +277,11 @@ Use categorical colors for unrelated series, sequential colors for ordered magni
 diverging colors only when a meaningful midpoint separates negative and positive outcomes. Keep
 semantic success, warning, and danger tones for data that truly carries those meanings.
 
+The categorical series run indigo, green, gold, teal, rose, purple, orange and slate. Adjacent
+series differ in hue and lightness, and the first three stay distinct under common color vision
+deficiencies, so charts with few series need no manual tones. WaterfallChart uses `series-1` for
+totals, `series-2` for increases and `series-5` for decreases unless a step sets its own `tone`.
+
 ## Platform implementation
 
 - Astro, React, and Elements ship sparkline, line, bar, pie, scatter, heatmap, range, combo,
