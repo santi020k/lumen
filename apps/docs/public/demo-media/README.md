@@ -17,6 +17,7 @@ customer, or product photo.
 | `portrait-beard.webp`   | AnimatedPortrait                                                       |
 | `portrait-curly.webp`   | Avatar                                                                 |
 | `portrait-glasses.webp` | Avatar                                                                 |
+| `workspace-desk.webp`   | CoverImage                                                             |
 
 ## Provenance
 
@@ -42,8 +43,9 @@ c2patool apps/docs/public/demo-media/lake-dusk.webp
 
 ## Rules for changes
 
-- Keep these files in `public/` and reference them by string `src`. Routing them through
-  `astro:assets` or any other optimizer re-encodes them and drops the manifest.
+- Keep these files in `public/` and reference them by URL string (`src`, or `image` on
+  `CoverImage`). Importing them through `astro:assets` or any other optimizer re-encodes them and
+  drops the manifest.
 - Don't edit, crop, or re-export a file in place. Regenerate it from the source PNG and sign it
   again.
 - Write alt text that describes the scene. Keep person names fictional.

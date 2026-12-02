@@ -1,0 +1,65 @@
+---
+import { Image } from '@santi020k/lumen-astro'
+
+import { getBlogCover } from '../lib/blog-covers'
+
+interface Props {
+  alt: string
+  class?: string
+  loading?: 'eager' | 'lazy'
+  sizes: string
+  slug: string
+  widths: number[]
+}
+
+const { alt, class: className = '', loading = 'lazy', sizes, slug, widths } = Astro.props
+---
+
+<!-- Both covers share one frame; the docs theme decides which one is shown. -->
+<span class:list={['blog-cover', className]}>
+  <Image
+    alt={alt}
+    class="blog-cover__image blog-cover__image--light"
+    loading={loading}
+    radius="none"
+    sizes={sizes}
+    src={getBlogCover(slug)}
+    widths={widths}
+  />
+  <Image
+    alt={alt}
+    class="blog-cover__image blog-cover__image--dark"
+    loading={loading}
+    radius="none"
+    sizes={sizes}
+    src={getBlogCover(slug, 'dark')}
+    widths={widths}
+  />
+</span>
+
+<style>
+  .blog-cover {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid hsl(var(--line) / 0.7);
+    border-radius: 1rem;
+    background: hsl(var(--surface-muted));
+  }
+
+  .blog-cover :global(.blog-cover__image) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .blog-cover :global(.blog-cover__image--dark),
+  :global(.dark) .blog-cover :global(.blog-cover__image--light) {
+    display: none;
+  }
+
+  :global(.dark) .blog-cover :global(.blog-cover__image--dark) {
+    display: block;
+  }
+</style>

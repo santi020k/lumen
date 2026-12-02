@@ -30,6 +30,8 @@ test('selects section visuals for chart and agent guides and labels each native 
   expect(getSocialCardMetadata(page('/docs/mcp/reference')).eyebrow).toBe('AI & developer tools')
   expect(getSocialCardMetadata(page('/docs/android/components/button')).badge).toBe('Android / Compose')
   expect(getSocialCardMetadata(page('/docs/react-native/components/button')).badge).toBe('React Native')
+  expect(getSocialCardMetadata(page('/blog/what-makes-a-ui-primitive')).badge).toBe('Blog')
+  expect(getSocialCardMetadata(page('/blog')).badge).toBe('Blog')
   expect(getSocialCardMetadata(page('/templates/saas-admin', 'SaaS Admin — Lumen templates')).cardTitle).toBe(
     'SaaS Admin'
   )

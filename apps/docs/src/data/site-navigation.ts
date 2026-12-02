@@ -21,6 +21,11 @@ export const siteNavigationItems: readonly SiteNavigationItem[] = [
     matches: ['/templates']
   },
   {
+    href: '/blog',
+    label: 'Blog',
+    matches: ['/blog']
+  },
+  {
     href: '/community',
     label: 'Community',
     matches: ['/community', '/teams']
