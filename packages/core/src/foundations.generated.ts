@@ -201,9 +201,9 @@ export const lumenSpacing = {
 } as const
 
 export const lumenRadii = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 6,
+  md: 10,
+  lg: 12,
   xl: 16,
   "2xl": 20,
   "3xl": 24,

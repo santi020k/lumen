@@ -164,9 +164,9 @@ object LumenSpacing {
 }
 
 object LumenRadius {
-    val Sm = 8f.dp
-    val Md = 12f.dp
-    val Lg = 16f.dp
+    val Sm = 6f.dp
+    val Md = 10f.dp
+    val Lg = 12f.dp
     val Xl = 16f.dp
     val Size2xl = 20f.dp
     val Size3xl = 24f.dp

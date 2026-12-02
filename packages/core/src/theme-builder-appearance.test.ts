@@ -21,6 +21,6 @@ describe('theme builder typography and elevation', () => {
     expect(normalizeThemeBuilderHue(null, 221)).toBe(221)
     expect(normalizeThemeBuilderHue('   ', 221)).toBe(221)
     expect(createThemeBuilderTokens({ accentHue: null, hue: 260 }).accentHue).toBe(50)
-    expect(createThemeBuilderTokens({ radiusScale: '   ' }).tokens['ui-radius']).toBe('0.75rem')
+    expect(createThemeBuilderTokens({ radiusScale: '   ' }).tokens['ui-radius']).toBe('0.625rem')
   })
 })
