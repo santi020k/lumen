@@ -31,8 +31,10 @@ export const auditSocialCardMetadata = async ({ directory, pages }) => {
           issue('social-description-drift', 'Social card description differs from the final page description.')
         )
 
-      if (!page.schemaTypes.includes('WebPage') && !page.schemaTypes.includes('TechArticle')) {
-        issues.push(issue('missing-page-schema', 'Public page needs WebPage or TechArticle structured data.'))
+      if (!['WebPage', 'TechArticle', 'BlogPosting'].some(type => page.schemaTypes.includes(type))) {
+        issues.push(
+          issue('missing-page-schema', 'Public page needs WebPage, TechArticle, or BlogPosting structured data.')
+        )
       }
 
       return issues

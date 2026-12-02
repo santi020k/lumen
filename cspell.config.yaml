@@ -839,6 +839,7 @@ words:
   - deeplink
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
+  - c2patool
 ignorePaths:
   - node_modules
   - dist

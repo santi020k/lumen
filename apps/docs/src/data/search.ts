@@ -3,6 +3,7 @@ import { lumenComponentNames } from '@santi020k/lumen-core'
 import type { DocsSearchItem } from '../lib/docs-search'
 import { toSlug } from '../lib/routes'
 
+import { getBlogPostHref, publishedBlogPosts } from './blog'
 import { getChartGuide } from './chart-guides'
 import { chartTopics } from './chart-topics'
 import { dioxusCargoToml, dioxusCrate, dioxusGuideHref, dioxusInstallCommand, dioxusSummary } from './dioxus'
@@ -356,6 +357,14 @@ const recipeItems: DocsSearchItem[] = [
     href: guide.href,
     keywords: normalizeKeywords('guide tutorial', guide.title, guide.description),
     title: guide.title,
+    type: 'Recipe' as const
+  })),
+  ...publishedBlogPosts.map(post => ({
+    category: 'Blog',
+    description: post.description,
+    href: getBlogPostHref(post),
+    keywords: normalizeKeywords('blog article post', post.title, post.description, post.tags.join(' ')),
+    title: post.title,
     type: 'Recipe' as const
   })),
   {
