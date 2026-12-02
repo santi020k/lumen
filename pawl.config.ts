@@ -48,7 +48,14 @@ export default definePolicy({
     'packages/mcp/data/lumen-data.json',
     // The Dioxus bundle is a generated subset of the linted packages/lumen/styles.css and is over Biome's size limit;
     // scripts/generate-dioxus-css.mjs formats it.
-    'packages/dioxus/assets/lumen.css'
+    'packages/dioxus/assets/lumen.css',
+    // Local output that only a nested .gitignore lists, which pawl doesn't read: the minified GSAP files
+    // prepare-assets.mjs copies from node_modules, the figma-plugin's generated consumer projects, the Harmony
+    // bundle:check bundle and Expo's local state.
+    'apps/motion/public/assets/**',
+    'apps/figma-plugin/.verification/**',
+    'apps/playground-harmony/.harmony-check/**',
+    'apps/playground-react-native/.expo/**'
   ],
   rules: {
     // Lumen ships its own `ui-*` classes, which Tailwind's class list doesn't know.
