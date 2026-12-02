@@ -1,3 +1,4 @@
+// cspell:words subheadline
 import SwiftUI
 
 public enum LumenEmptyStateLayout: Sendable {
@@ -743,36 +744,50 @@ public struct LumenSectionHeader<Actions: View>: View {
         self.actions = actions()
     }
 
+    // `.ui-section-header`: an 18-point bold ink title with tightened tracking, a count pill, a
+    // 14-point muted description, and quiet trailing actions 0.75rem × 1rem away.
     public var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: LumenSpacing.md))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: LumenSpacing.lg))
 
         layout {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
                     Text(title)
-                        .font(.headline)
+                        .lumenFont(size: LumenSectionHeaderMetrics.titleSize, weight: .bold, relativeTo: .title3,
+                                   tracking: LumenSectionHeaderMetrics.titleTracking)
                         .foregroundStyle(theme.colors.ink)
 
                     if let count {
-                        LumenBadge(.verbatim(count), tone: .neutral)
-                            .monospacedDigit()
+                        LumenCountPill(text: count)
                     }
                 }
 
                 if let subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .lumenFont(size: LumenSectionHeaderMetrics.descriptionSize, relativeTo: .subheadline)
                         .foregroundStyle(theme.colors.inkMuted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
+            // Plain buttons read as quiet actions; Lumen buttons keep their own intent.
             actions
+                .buttonStyle(LumenButtonStyle(intent: .quiet, size: .sm))
         }
         .accessibilityElement(children: .contain)
     }
+}
+
+/// Section header type sizes from `.ui-section-header` at its compact container width.
+enum LumenSectionHeaderMetrics {
+    /// `1.125rem`.
+    static let titleSize: CGFloat = 18
+    /// `-0.01em`.
+    static let titleTracking: CGFloat = -0.01
+    /// `0.875rem`.
+    static let descriptionSize: CGFloat = 14
 }
 
 public extension LumenSectionHeader where Actions == EmptyView {

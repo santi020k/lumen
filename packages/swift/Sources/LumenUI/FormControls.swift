@@ -1,3 +1,4 @@
+// cspell:words subheadline
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
@@ -52,6 +53,8 @@ public struct LumenSettingsRow<Control: View>: View {
         self.control = control()
     }
 
+    // `.ui-settings-row`: a 15-point semibold ink label over a 13-point muted description, with
+    // 0.75rem block padding inside a 3.5rem minimum height.
     public var body: some View {
         HStack(alignment: .center, spacing: LumenSpacing.lg) {
             if let systemName {
@@ -60,12 +63,12 @@ public struct LumenSettingsRow<Control: View>: View {
 
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(title)
-                    .font(.callout.weight(.semibold))
+                    .lumenFont(size: 15, weight: .semibold, relativeTo: .subheadline)
                     .foregroundStyle(theme.colors.ink)
 
                 if let description {
                     Text(description)
-                        .font(.caption)
+                        .lumenFont(size: 13, relativeTo: .footnote)
                         .foregroundStyle(theme.colors.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -75,6 +78,7 @@ public struct LumenSettingsRow<Control: View>: View {
             control
                 .fixedSize(horizontal: true, vertical: false)
         }
+        .padding(.vertical, LumenSpacing.md)
         .frame(minHeight: 56)
         .accessibilityElement(children: .contain)
     }

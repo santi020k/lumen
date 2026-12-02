@@ -259,14 +259,12 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
                         onReselect: onReselect
                     )
                 } label: {
-                    VStack(spacing: LumenSpacing.xs) {
+                    let style = LumenNavigationItemStyle.resolve(theme: theme, selected: selected)
+
+                    VStack(spacing: LumenNavigationItemStyle.contentSpacing) {
                         if let systemName = selected ? item.selectedSystemName ?? item.systemName : item.systemName {
                             ZStack(alignment: .topTrailing) {
-                                LumenIcon(
-                                    systemName: systemName,
-                                    size: .md,
-                                    color: selected ? theme.colors.brand : theme.colors.inkMuted
-                                )
+                                LumenIcon(systemName: systemName, size: .md, color: style.icon)
 
                                 if let badge = item.badge {
                                     LumenNavigationBadgeView(badge: badge)
@@ -276,10 +274,13 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
                         }
 
                         Text(item.label)
-                            .font(.caption.weight(selected ? .semibold : .medium))
-                            .foregroundStyle(selected ? theme.colors.brand : theme.colors.inkMuted)
+                            .lumenFont(size: LumenNavigationItemStyle.labelSize, weight: .medium, relativeTo: .caption)
+                            .foregroundStyle(style.label)
                             .lineLimit(1)
                     }
+                    .padding(.horizontal, LumenNavigationItemStyle.pillHorizontalPadding)
+                    .padding(.vertical, LumenNavigationItemStyle.pillVerticalPadding)
+                    .background(Capsule().fill(style.pill))
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(Rectangle())
                 }
@@ -301,6 +302,26 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
+    }
+}
+
+/// One destination's look in `LumenNavigationBar`: the selected destination sits on a brand-soft
+/// pill with a brand icon and an ink label, and the rest stay muted. Labels are 12-point medium in
+/// both states, so selecting a destination never reflows the bar.
+struct LumenNavigationItemStyle: Equatable {
+    let pill: Color
+    let icon: Color
+    let label: Color
+
+    static let labelSize: CGFloat = 12
+    static let contentSpacing: CGFloat = 2
+    static let pillHorizontalPadding: CGFloat = LumenSpacing.md
+    static let pillVerticalPadding: CGFloat = LumenSpacing.xs
+
+    static func resolve(theme: LumenTheme, selected: Bool) -> Self {
+        selected
+            ? Self(pill: theme.colors.brandSoft, icon: theme.colors.brand, label: theme.colors.ink)
+            : Self(pill: .clear, icon: theme.colors.inkMuted, label: theme.colors.inkMuted)
     }
 }
 

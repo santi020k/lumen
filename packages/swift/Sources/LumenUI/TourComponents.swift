@@ -4,6 +4,7 @@ import SwiftUI
 public struct LumenTour<Content: View>: View {
     @Binding private var open: Bool
     @Binding private var index: Int
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenTheme) private var theme
     @AccessibilityFocusState private var focused: Bool
@@ -64,16 +65,18 @@ public struct LumenTour<Content: View>: View {
                 GeometryReader { proxy in
                     let viewport = LumenTourRect(x: 0, y: 0, width: Double(proxy.size.width), height: Double(proxy.size.height))
                     let layout = resolveLumenTourLayout(status == nil ? step.flatMap { anchors[$0.targetId] } : nil, viewport: viewport)
+                    // The shared modal scrim, so the tour dims like every other Lumen overlay.
+                    let scrim = LumenScrim.resolve(scheme: theme.scheme, reduceTransparency: reduceTransparency).fill
                     ZStack(alignment: .topLeading) {
                         Color.clear.contentShape(Rectangle()).onTapGesture { close() }.accessibilityHidden(true)
                         if let target = layout?.highlight {
-                            rectangle(.init(x: 0, y: 0, width: viewport.width, height: target.y), color: theme.colors.ink.opacity(0.45))
-                            rectangle(.init(x: 0, y: target.y, width: target.x, height: target.height), color: theme.colors.ink.opacity(0.45))
-                            rectangle(.init(x: target.x + target.width, y: target.y, width: viewport.width - target.x - target.width, height: target.height), color: theme.colors.ink.opacity(0.45))
-                            rectangle(.init(x: 0, y: target.y + target.height, width: viewport.width, height: viewport.height - target.y - target.height), color: theme.colors.ink.opacity(0.45))
+                            rectangle(.init(x: 0, y: 0, width: viewport.width, height: target.y), color: scrim)
+                            rectangle(.init(x: 0, y: target.y, width: target.x, height: target.height), color: scrim)
+                            rectangle(.init(x: target.x + target.width, y: target.y, width: viewport.width - target.x - target.width, height: target.height), color: scrim)
+                            rectangle(.init(x: 0, y: target.y + target.height, width: viewport.width, height: viewport.height - target.y - target.height), color: scrim)
                             RoundedRectangle(cornerRadius: LumenRadius.sm).stroke(theme.colors.brand, lineWidth: 3)
                                 .frame(width: CGFloat(target.width), height: CGFloat(target.height)).offset(x: CGFloat(target.x), y: CGFloat(target.y)).accessibilityHidden(true).allowsHitTesting(false)
-                        } else { theme.colors.ink.opacity(0.45).allowsHitTesting(false).accessibilityHidden(true) }
+                        } else { scrim.allowsHitTesting(false).accessibilityHidden(true) }
                         panel(unavailable: layout?.highlight == nil)
                             .frame(width: CGFloat(layout?.panel.width ?? viewport.width), height: CGFloat(layout?.panel.height ?? viewport.height))
                             .modifier(LumenPanelChrome(radius: .md, depth: .lg))

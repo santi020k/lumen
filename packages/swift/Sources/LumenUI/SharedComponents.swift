@@ -240,6 +240,16 @@ public enum LumenAvatarSize: Sendable {
         case .sm: 32
         }
     }
+
+    /// Initials size. The web avatar is the 2.5rem size with 0.875rem initials; the other sizes keep
+    /// that proportion on whole points.
+    var fallbackFontSize: CGFloat {
+        switch self {
+        case .lg: 20
+        case .md: 14
+        case .sm: 12
+        }
+    }
 }
 
 public struct LumenAvatar: View {
@@ -271,22 +281,22 @@ public struct LumenAvatar: View {
                     .resizable()
                     .scaledToFill()
             } else {
+                // `.ui-avatar`: bold ink initials that shrink rather than spill out of the circle.
                 Text(fallback)
-                    .font(fallbackFont)
+                    .lumenFont(size: size.fallbackFontSize, weight: .bold, relativeTo: .callout)
                     .foregroundStyle(theme.colors.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, LumenSpacing.xs / 2)
             }
         }
         .frame(width: size.dimension, height: size.dimension)
         .clipShape(Circle())
         .overlay {
-            Circle().stroke(theme.colors.line, lineWidth: 1)
+            Circle().strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityHidden(label == nil)
         .accessibilityLabel(Text(label ?? ""))
-    }
-
-    private var fallbackFont: Font {
-        size == .lg ? .headline.weight(.bold) : .callout.weight(.bold)
     }
 }

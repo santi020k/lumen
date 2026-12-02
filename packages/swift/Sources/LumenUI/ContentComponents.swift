@@ -1,3 +1,4 @@
+// cspell:words autoreverses
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
@@ -7,8 +8,35 @@ public enum LumenSkeletonShape: Sendable {
     case text
 }
 
+/// The skeleton pulse (`.ui-skeleton--pulse`): opacity eases from 1 to 0.55 and back over 1.6
+/// seconds. Reduce Motion holds the placeholder still at full opacity.
+struct LumenSkeletonMotion: Equatable {
+    let animates: Bool
+    let dimmedOpacity: Double
+    /// One full fade out and back, in seconds.
+    let cycleDuration: Double
+
+    static let pulseOpacity = 0.55
+    static let pulseCycle = 1.6
+
+    static func resolve(reduceMotion: Bool) -> Self {
+        reduceMotion
+            ? Self(animates: false, dimmedOpacity: 1, cycleDuration: 0)
+            : Self(animates: true, dimmedOpacity: pulseOpacity, cycleDuration: pulseCycle)
+    }
+
+    func opacity(dimmed: Bool) -> Double { dimmed ? dimmedOpacity : 1 }
+
+    /// Each half of the cycle eases in and out, as the web keyframes do; nil when the pulse is still.
+    var animation: Animation? {
+        animates ? .easeInOut(duration: cycleDuration / 2).repeatForever(autoreverses: true) : nil
+    }
+}
+
 public struct LumenSkeleton: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.lumenTheme) private var theme
+    @State private var dimmed = false
 
     private let height: CGFloat
     private let label: String?
@@ -28,14 +56,27 @@ public struct LumenSkeleton: View {
     }
 
     public var body: some View {
+        let motion = LumenSkeletonMotion.resolve(reduceMotion: reduceMotion)
         skeletonShape
-            .foregroundStyle(theme.colors.surfaceStrong.opacity(0.72))
+            .foregroundStyle(theme.colors.surfaceStrong)
+            .opacity(motion.opacity(dimmed: dimmed))
             .frame(maxWidth: fillsAvailableWidth ? .infinity : nil, alignment: .leading)
             .frame(width: resolvedWidth, height: height)
             .accessibilityElement(children: .ignore)
             .accessibilityHidden(label == nil)
             .accessibilityLabel(Text(label ?? ""))
             .accessibilityValue(Text(label == nil ? "" : "Loading"))
+            .onAppear { updatePulse(motion) }
+            .lumenOnValueChange(of: reduceMotion) { updatePulse(LumenSkeletonMotion.resolve(reduceMotion: $0)) }
+    }
+
+    /// Starts the repeating fade, or settles at full opacity without animating when motion is reduced.
+    private func updatePulse(_ motion: LumenSkeletonMotion) {
+        var still = Transaction(animation: nil)
+        still.disablesAnimations = true
+        withTransaction(still) { dimmed = false }
+        guard let animation = motion.animation else { return }
+        withAnimation(animation) { dimmed = true }
     }
 
     private var fillsAvailableWidth: Bool {
@@ -51,10 +92,8 @@ public struct LumenSkeleton: View {
         switch shape {
         case .circle:
             Circle()
-        case .rectangle:
-            RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-        case .text:
-            RoundedRectangle(cornerRadius: LumenRadius.sm, style: .continuous)
+        case .rectangle, .text:
+            RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
         }
     }
 }

@@ -189,22 +189,138 @@ struct LumenCheckIndicator: View {
 
 /// A floating or framed surface: the surface fill, a hairline line border and an optional depth
 /// token. Content is clipped to the shape; the shadow and border are not.
+///
+/// `usesCardBorder` draws the softer card border the web gives panels such as Agenda and Schedule
+/// (`--_ui-surface-line`); increased contrast restores the full line.
 struct LumenPanelChrome: ViewModifier {
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
     var radius: LumenSurfaceRadius = .md
     var depth: LumenDepthLevel? = nil
+    var usesCardBorder = false
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(radius), style: .continuous)
+        let border = usesCardBorder ? theme.cardBorder(increasedContrast: contrast == .increased) : theme.colors.line
         content
             .clipShape(shape)
             .background {
                 shape.fill(theme.colors.surface).lumenShadow(depth.flatMap { theme.depthShadow($0) })
             }
             .overlay {
-                shape.strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth)
+                shape.strokeBorder(border, lineWidth: theme.appearance.borderWidth)
                     .allowsHitTesting(false)
             }
+    }
+}
+
+/// Text at a web point size in the theme family. The size follows Dynamic Type relative to `style`,
+/// and `tracking` is letter spacing in em, scaled with the size.
+struct LumenScaledFont: ViewModifier {
+    @Environment(\.lumenTheme) private var theme
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+    private let tracking: CGFloat
+    private let monospacedDigits: Bool
+
+    init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle, tracking: CGFloat, monospacedDigits: Bool) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+        self.tracking = tracking
+        self.monospacedDigits = monospacedDigits
+    }
+
+    func body(content: Content) -> some View {
+        let font = theme.font(size: size, weight: weight)
+        content
+            .font(monospacedDigits ? font.monospacedDigit() : font)
+            .tracking(tracking * size)
+    }
+}
+
+extension View {
+    /// Sets the theme family at a web point size that still scales with Dynamic Type.
+    func lumenFont(size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body,
+                   tracking: CGFloat = 0, monospacedDigits: Bool = false) -> some View {
+        modifier(LumenScaledFont(size: size, weight: weight, relativeTo: style, tracking: tracking,
+                                 monospacedDigits: monospacedDigits))
+    }
+
+    /// A pointer tooltip on macOS, where an icon-only control otherwise hides its name from mouse
+    /// users. Touch platforms already speak the accessibility label, so they add nothing.
+    @ViewBuilder
+    func lumenPointerHelp(_ text: String) -> some View {
+        #if os(macOS)
+        help(Text(verbatim: text))
+        #else
+        self
+        #endif
+    }
+}
+
+/// The one modal scrim every Lumen overlay draws (`.ui-dialog::backdrop`, `.ui-tour__backdrop`).
+///
+/// Light schemes use the web's ink-tinted `hsl(240 16% 8% / 0.48)`. Dark surfaces sit close to that
+/// tint, so dark schemes use black at 60% to keep the layer apart, and Reduce Transparency uses the
+/// denser 60% wash the web gives `prefers-reduced-transparency`.
+struct LumenScrim: Equatable {
+    let color: Color
+    let opacity: Double
+
+    var fill: Color { color.opacity(opacity) }
+
+    /// `hsl(240 16% 8%)` in 8-bit sRGB.
+    static let lightTint = Color(.sRGB, red: 17 / 255, green: 17 / 255, blue: 24 / 255, opacity: 1)
+    static let darkTint = Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 1)
+    static let lightOpacity = 0.48
+    static let denseOpacity = 0.6
+
+    static func resolve(scheme: LumenColorScheme, reduceTransparency: Bool) -> Self {
+        switch scheme {
+        case .light: Self(color: lightTint, opacity: reduceTransparency ? denseOpacity : lightOpacity)
+        case .dark: Self(color: darkTint, opacity: denseOpacity)
+        }
+    }
+}
+
+/// The count pill beside a section or column title (`.ui-section-header__count`): small bold
+/// tabular digits in the soft ink on a muted capsule with a hairline line border.
+struct LumenCountPillStyle: Equatable {
+    let fill: Color
+    let border: Color
+    let foreground: Color
+
+    static let fontSize: CGFloat = 12
+    static let weight: Font.Weight = .bold
+    static let horizontalPadding: CGFloat = 8
+    static let verticalPadding: CGFloat = 2
+    /// `1.375rem`.
+    static let minHeight: CGFloat = 22
+    static let borderWidth: CGFloat = 1
+
+    static func resolve(theme: LumenTheme) -> Self {
+        Self(fill: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.inkSoft)
+    }
+}
+
+/// A count pill that shows host-resolved text verbatim, so Markdown characters stay literal.
+struct LumenCountPill: View {
+    @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var minHeight: CGFloat = LumenCountPillStyle.minHeight
+    let text: String
+
+    var body: some View {
+        let style = LumenCountPillStyle.resolve(theme: theme)
+        Text(verbatim: text)
+            .lumenFont(size: LumenCountPillStyle.fontSize, weight: LumenCountPillStyle.weight, relativeTo: .caption,
+                       monospacedDigits: true)
+            .foregroundStyle(style.foreground)
+            .lineLimit(1)
+            .padding(.horizontal, LumenCountPillStyle.horizontalPadding)
+            .padding(.vertical, LumenCountPillStyle.verticalPadding)
+            .frame(minHeight: minHeight)
+            .background(Capsule().fill(style.fill))
+            .overlay(Capsule().strokeBorder(style.border, lineWidth: LumenCountPillStyle.borderWidth))
     }
 }
 

@@ -39,42 +39,66 @@ public struct LumenKanbanBoard<CardContent: View>: View {
             else if columns.isEmpty { LumenText(.verbatim(emptyLabel)) }
             else {
                 ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: LumenSpacing.md) {
-                        ForEach(columns) { column in
-                            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                                LumenText(.verbatim(column.label)).accessibilityAddTraits(.isHeader)
-                                if column.cards.isEmpty { LumenText(.verbatim(emptyLabel)) }
-                                ForEach(Array(column.cards.enumerated()), id: \.element.id) { index, card in
-                                    VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                                        if interactive && !column.disabled && !card.disabled {
-                                            LumenCard(padding: .md, radius: .md) { cardContent(card) }.draggable(card.id)
-                                        } else { LumenCard(padding: .md, radius: .md) { cardContent(card) } }
-                                        ForEach(columns) { target in
-                                            let positions = target.id == column.id ? [index - 1, index + 1].filter { column.cards.indices.contains($0) } : [target.cards.count]
-                                            ForEach(positions, id: \.self) { position in
-                                                LumenButton(disabled: !interactive || model.moving(card.id, toColumnId: target.id, toIndex: position) == nil,
-                                                            action: { _ = move(card.id, to: target.id, index: position) }) {
-                                                    Text(formatMove(card.label, target.label, position + 1))
-                                                }
-                                            }
-                                        }
-                                    }.dropDestination(for: String.self) { ids, _ in
-                                        guard ids.count == 1, let id = ids.first else { return false }
-                                        let currentIndex = column.cards.firstIndex(where: { $0.id == id })
-                                        return move(id, to: column.id, index: currentIndex.map { $0 < index ? index - 1 : index } ?? index)
-                                    }
-                                }
-                            }.padding(LumenSpacing.md).frame(width: 272, alignment: .leading).frame(minHeight: 88, alignment: .topLeading)
-                                .dropDestination(for: String.self) { ids, _ in
-                                    guard ids.count == 1, let id = ids.first else { return false }
-                                    let count = column.cards.filter { $0.id != id }.count
-                                    return move(id, to: column.id, index: count)
-                                }
+                    HStack(alignment: .top, spacing: LumenKanbanChrome.boardSpacing) {
+                        ForEach(Array(columns.enumerated()), id: \.element.id) { columnIndex, column in
+                            columnView(column, at: columnIndex)
                         }
                     }
                 }
             }
         }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
+    }
+    private func columnView(_ column: LumenKanbanColumnData, at columnIndex: Int) -> some View {
+        VStack(alignment: .leading, spacing: LumenKanbanChrome.cardSpacing) {
+            // The title and its card count read as one heading.
+            LumenKanbanColumnHeader(title: column.label, count: column.cards.count.formatted())
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+            if column.cards.isEmpty { LumenKanbanEmptyText(text: emptyLabel) }
+            ForEach(Array(column.cards.enumerated()), id: \.element.id) { index, card in
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    if interactive && !column.disabled && !card.disabled {
+                        LumenKanbanCardView { cardContent(card) }.draggable(card.id)
+                    } else { LumenKanbanCardView { cardContent(card) } }
+                    moveControls(card, at: index, in: column, columnIndex: columnIndex)
+                }.dropDestination(for: String.self) { ids, _ in
+                    guard ids.count == 1, let id = ids.first else { return false }
+                    let currentIndex = column.cards.firstIndex(where: { $0.id == id })
+                    return move(id, to: column.id, index: currentIndex.map { $0 < index ? index - 1 : index } ?? index)
+                }
+            }
+        }
+        .modifier(LumenKanbanColumnSurface(width: LumenKanbanChrome.boardColumnWidth))
+        .dropDestination(for: String.self) { ids, _ in
+            guard ids.count == 1, let id = ids.first else { return false }
+            let count = column.cards.filter { $0.id != id }.count
+            return move(id, to: column.id, index: count)
+        }
+    }
+    /// Every move stays a visible, labelled control: quiet chevrons up and down within the column,
+    /// and left or right toward other columns, doubled for columns further away.
+    private func moveControls(_ card: LumenKanbanCard, at index: Int, in column: LumenKanbanColumnData,
+                              columnIndex: Int) -> some View {
+        LumenFlowLayout(spacing: 0) {
+            ForEach(Array(columns.enumerated()), id: \.element.id) { targetIndex, target in
+                let positions = target.id == column.id
+                    ? [index - 1, index + 1].filter { column.cards.indices.contains($0) } : [target.cards.count]
+                ForEach(positions, id: \.self) { position in
+                    moveButton(card, to: target, position: position,
+                               icon: LumenKanbanMoveIcon.resolve(sourceColumn: columnIndex, targetColumn: targetIndex,
+                                                                 sourceIndex: index, position: position))
+                }
+            }
+        }
+    }
+    private func moveButton(_ card: LumenKanbanCard, to target: LumenKanbanColumnData, position: Int,
+                            icon: LumenIconName) -> some View {
+        let moveLabel = formatMove(card.label, target.label, position + 1)
+        return LumenGhostIconButton(icon: icon, label: moveLabel, mirrorsInRightToLeft: true) {
+            _ = move(card.id, to: target.id, index: position)
+        }
+        .disabled(!interactive || model.moving(card.id, toColumnId: target.id, toIndex: position) == nil)
+        .lumenPointerHelp(moveLabel)
     }
 }
 public extension LumenKanbanBoard where CardContent == Text {

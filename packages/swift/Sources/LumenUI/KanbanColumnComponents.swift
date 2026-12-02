@@ -1,3 +1,4 @@
+// cspell:words subheadline
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
@@ -41,30 +42,21 @@ public struct LumenKanbanColumn<CardContent: View>: View {
         return true
     }
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenText(.verbatim(column.label)).accessibilityAddTraits(.isHeader)
+        let showsCount = !loading && error == nil && model.valid
+        VStack(alignment: .leading, spacing: LumenKanbanChrome.cardSpacing) {
+            LumenKanbanColumnHeader(title: column.label,
+                                    count: showsCount ? formatCount(column.cards.count, column.capacity) : nil)
             if loading { LumenText(.verbatim(loadingLabel)) }
             else if let error { LumenText(.verbatim(error)) }
             else if !model.valid { LumenText(.verbatim(invalidLabel)) }
             else {
-                LumenText(.verbatim(formatCount(column.cards.count, column.capacity)))
-                if column.cards.isEmpty { LumenText(.verbatim(emptyLabel)) }
+                if column.cards.isEmpty { LumenKanbanEmptyText(text: emptyLabel) }
                 ForEach(Array(column.cards.enumerated()), id: \.element.id) { index, card in
                     VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                         if interactive && !card.disabled {
-                            LumenCard(padding: .md, radius: .md) { cardContent(card) }.draggable(card.id)
-                        } else { LumenCard(padding: .md, radius: .md) { cardContent(card) } }
-                        if let onCardPress {
-                            LumenButton(disabled: column.disabled || card.disabled, action: {
-                                if enabled && !column.disabled && !card.disabled { onCardPress(card.id) }
-                            }) { Text(formatOpen(card.label)) }
-                        }
-                        ForEach([index - 1, index + 1].filter { column.cards.indices.contains($0) }, id: \.self) { position in
-                            LumenButton(disabled: !interactive || model.moving(card.id, toColumnId: column.id, toIndex: position) == nil,
-                                        action: { _ = move(card.id, index: position) }) {
-                                Text(formatMove(card.label, position + 1))
-                            }
-                        }
+                            LumenKanbanCardView { cardContent(card) }.draggable(card.id)
+                        } else { LumenKanbanCardView { cardContent(card) } }
+                        cardControls(card, at: index)
                     }.dropDestination(for: String.self) { ids, _ in
                         guard ids.count == 1, let id = ids.first else { return false }
                         let current = column.cards.firstIndex(where: { $0.id == id })
@@ -72,18 +64,43 @@ public struct LumenKanbanColumn<CardContent: View>: View {
                     }
                 }
                 if let onAdd {
-                    LumenButton(disabled: !interactive || column.capacity.map { column.cards.count >= $0 } == true,
+                    LumenButton(intent: .quiet, size: .sm,
+                                disabled: !interactive || column.capacity.map { column.cards.count >= $0 } == true,
                                 action: { if interactive && column.capacity.map({ column.cards.count < $0 }) != false { onAdd() } }) {
-                        Text(addLabel)
+                        HStack(spacing: LumenSpacing.xs) {
+                            LumenGlyph(.plus, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout)
+                            Text(addLabel)
+                        }
                     }
                 }
             }
-        }.frame(minHeight: 88, alignment: .topLeading)
-            .accessibilityElement(children: .contain).accessibilityLabel(Text(column.label))
-            .dropDestination(for: String.self) { ids, _ in
-                guard ids.count == 1, let id = ids.first else { return false }
-                return move(id, index: column.cards.filter { $0.id != id }.count)
+        }
+        .modifier(LumenKanbanColumnSurface(width: nil))
+        .accessibilityElement(children: .contain).accessibilityLabel(Text(column.label))
+        .dropDestination(for: String.self) { ids, _ in
+            guard ids.count == 1, let id = ids.first else { return false }
+            return move(id, index: column.cards.filter { $0.id != id }.count)
+        }
+    }
+    /// The open action stays a labelled quiet button; moves become quiet chevrons with their names.
+    private func cardControls(_ card: LumenKanbanCard, at index: Int) -> some View {
+        LumenFlowLayout(spacing: 0) {
+            if let onCardPress {
+                LumenButton(intent: .quiet, size: .sm, disabled: column.disabled || card.disabled, action: {
+                    if enabled && !column.disabled && !card.disabled { onCardPress(card.id) }
+                }) { Text(formatOpen(card.label)) }
             }
+            ForEach([index - 1, index + 1].filter { column.cards.indices.contains($0) }, id: \.self) { position in
+                let moveLabel = formatMove(card.label, position + 1)
+                LumenGhostIconButton(icon: LumenKanbanMoveIcon.resolve(sourceColumn: 0, targetColumn: 0,
+                                                                       sourceIndex: index, position: position),
+                                     label: moveLabel) {
+                    _ = move(card.id, index: position)
+                }
+                .disabled(!interactive || model.moving(card.id, toColumnId: column.id, toIndex: position) == nil)
+                .lumenPointerHelp(moveLabel)
+            }
+        }
     }
 }
 public extension LumenKanbanColumn where CardContent == Text {
@@ -98,6 +115,124 @@ public extension LumenKanbanColumn where CardContent == Text {
                   onCardPress: onCardPress, addLabel: addLabel, loadingLabel: loadingLabel,
                   emptyLabel: emptyLabel, invalidLabel: invalidLabel, formatCount: formatCount,
                   formatMove: formatMove, formatOpen: formatOpen, cardContent: { Text($0.label) })
+    }
+}
+
+/// Kanban visuals from `.ui-kanban`: quiet muted columns with no frame, so the cards inside are the
+/// only bordered layer. Cards use the shared card surface at the large radius with small depth.
+struct LumenKanbanChrome: Equatable {
+    let columnFill: Color
+    let columnRadius: CGFloat
+    let card: LumenCardSurface
+    let cardRadius: CGFloat
+    let cardTitle: Color
+
+    /// `--ui-kanban-gap: 0.875rem`.
+    static let boardSpacing: CGFloat = 14
+    static let boardColumnWidth: CGFloat = 272
+    static let columnMinHeight: CGFloat = 88
+    static let columnPadding: CGFloat = 12
+    /// Space between a column's header and cards.
+    static let cardSpacing: CGFloat = 8
+    /// Column headings: `0.8125rem` semibold, inset `0.25rem`.
+    static let headerSize: CGFloat = 13
+    static let headerInset: CGFloat = 4
+    /// `--ui-card-padding: 0.75rem 0.875rem`.
+    static let cardVerticalPadding: CGFloat = 12
+    static let cardHorizontalPadding: CGFloat = 14
+    /// Card text: `0.875rem` medium.
+    static let cardTitleSize: CGFloat = 14
+
+    static func resolve(theme: LumenTheme, increasedContrast: Bool) -> Self {
+        Self(columnFill: theme.colors.surfaceMuted, columnRadius: theme.surfaceRadius(.lg),
+             card: LumenCardSurface.resolve(theme: theme, variant: .default, increasedContrast: increasedContrast),
+             cardRadius: theme.surfaceRadius(.lg), cardTitle: theme.colors.ink)
+    }
+}
+
+/// The glyph for a visible kanban move: up or down within a column, left or right toward an adjacent
+/// column, and doubled chevrons toward columns further away. Callers mirror left and right glyphs in
+/// right-to-left layouts, where the board's columns also reverse.
+enum LumenKanbanMoveIcon {
+    static func resolve(sourceColumn: Int, targetColumn: Int, sourceIndex: Int, position: Int) -> LumenIconName {
+        guard targetColumn != sourceColumn else { return position < sourceIndex ? .chevronUp : .chevronDown }
+        switch targetColumn - sourceColumn {
+        case ..<(-1): return .chevronsLeft
+        case -1: return .chevronLeft
+        case 1: return .chevronRight
+        default: return .chevronsRight
+        }
+    }
+}
+
+/// A column's quiet muted fill and padding. A nil width lets a standalone column fill its container.
+struct LumenKanbanColumnSurface: ViewModifier {
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.lumenTheme) private var theme
+    let width: CGFloat?
+
+    func body(content: Content) -> some View {
+        let chrome = LumenKanbanChrome.resolve(theme: theme, increasedContrast: contrast == .increased)
+        content
+            .padding(LumenKanbanChrome.columnPadding)
+            .frame(width: width, alignment: .leading)
+            .frame(maxWidth: width == nil ? .infinity : nil, minHeight: LumenKanbanChrome.columnMinHeight,
+                   alignment: .topLeading)
+            .background {
+                RoundedRectangle(cornerRadius: chrome.columnRadius, style: .continuous).fill(chrome.columnFill)
+            }
+    }
+}
+
+/// A column title with its count pill.
+struct LumenKanbanColumnHeader: View {
+    @Environment(\.lumenTheme) private var theme
+    let title: String
+    let count: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
+            Text(verbatim: title)
+                .lumenFont(size: LumenKanbanChrome.headerSize, weight: .semibold, relativeTo: .footnote)
+                .foregroundStyle(theme.colors.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let count { LumenCountPill(text: count) }
+        }
+        .padding(.horizontal, LumenKanbanChrome.headerInset)
+        .padding(.bottom, LumenSpacing.xs)
+    }
+}
+
+/// A column's empty message in muted caption text.
+struct LumenKanbanEmptyText: View {
+    let text: String
+
+    var body: some View {
+        LumenText(.verbatim(text), variant: .caption, tone: .muted)
+            .padding(.horizontal, LumenKanbanChrome.headerInset)
+    }
+}
+
+/// A kanban card: the shared card surface at the large radius with `0.75rem 0.875rem` padding and
+/// small depth. Card text defaults to the 14-point medium ink title; host content may restyle it.
+struct LumenKanbanCardView<Content: View>: View {
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.lumenTheme) private var theme
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let chrome = LumenKanbanChrome.resolve(theme: theme, increasedContrast: contrast == .increased)
+        let shape = RoundedRectangle(cornerRadius: chrome.cardRadius, style: .continuous)
+        content()
+            .lumenFont(size: LumenKanbanChrome.cardTitleSize, weight: .medium, relativeTo: .subheadline)
+            .foregroundStyle(chrome.cardTitle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, LumenKanbanChrome.cardVerticalPadding)
+            .padding(.horizontal, LumenKanbanChrome.cardHorizontalPadding)
+            .background(shape.fill(chrome.card.fill))
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(chrome.card.border, lineWidth: theme.appearance.borderWidth) }
+            .modifier(LumenElevationEffect(cornerRadius: chrome.cardRadius, shadowFill: chrome.card.fill))
     }
 }
 #endif

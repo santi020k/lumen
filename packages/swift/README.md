@@ -326,15 +326,27 @@ Native presentation is available through `.lumenAlertDialog`, `.lumenSheet`, `Lu
 Application-resolved MultiSelect labels and SectionHeader count strings remain verbatim, including
 Markdown characters and strings that also occur in a localization catalog.
 Sheets scroll their content by default and keep actions outside the ordinary scrolling body.
+They fill with the theme surface (iOS 16.4, macOS 13.3, tvOS 16.4, and watchOS 9.4 or later) and
+use the web dialog type: an 18 pt semibold ink title over a 14 pt soft description. The header and
+footer hairlines appear only while the body scrolls beneath them; the dimming behind the sheet and
+the confirmation alert stay system-owned, as do `LumenMenu` and the Tooltip popover.
 At accessibility text sizes or compact iPhone heights, the complete sheet scrolls so headings and
 actions remain reachable. Set `scrollable: false` when the content already owns a native `List` or
 scroll container. Set `dismissible: false` to prevent interactive dismissal while saving; the
 application can still close the sheet through its binding. Dense list rows and section headers
-stack their independent content and actions at accessibility text sizes.
+stack their independent content and actions at accessibility text sizes. Section headers use an
+18 pt bold title, a muted 14 pt description, a capsule count pill, and quiet styling for plain
+trailing buttons. Settings rows use a 15 pt semibold label over a 13 pt muted description, and
+avatar initials are bold ink sized to the avatar. Skeletons pulse between full and 55% opacity
+every 1.6 seconds and hold still when Reduce Motion is on. `LumenTour` dims its surroundings with
+the shared modal scrim: the web's ink tint at 48% in light schemes and black at 60% in dark schemes
+or with Reduce Transparency.
 `LumenNavigationBar` selects among a small set of peer destinations while the application retains
 ownership of its `NavigationStack`, `NavigationSplitView`, deep links, and restoration state. Items
 support accessible dot, text, and capped count badges; `onReselect` lets the application scroll its
-active content to the top or pop its nested stack.
+active content to the top or pop its nested stack. The selected destination sits on a brand-soft
+pill with a brand icon and an ink label; every label is 12 pt medium, so selection never reflows the
+bar.
 Native `TabView` screens can opt into `.lumenTabBarMinimizeBehavior(...)` and attach adaptive
 expanded/compact content with `.lumenTabViewBottomAccessory` and `LumenTabAccessory`. iOS 26 uses
 the system tab behavior; earlier supported iOS releases retain the normal tab bar and use a
@@ -819,8 +831,17 @@ Hosts retain dataset and persistence ownership. See the native contracts for
 [KanbanBoard](https://github.com/santi020k/lumen/blob/main/docs/native-parity/kanban-board.md), and
 [KanbanColumn](https://github.com/santi020k/lumen/blob/main/docs/native-parity/kanban-column.md).
 
+Agenda and Schedule sit in one framed panel. Agenda rows lead with the event title and trail
+the time in tabular digits, divided by hairlines; with `onEventPress` they become pressable rows.
+Kanban columns are muted fills with a title and count pill around bordered cards, and every move
+remains a visible, labelled control drawn as a quiet chevron button: up and down within a column,
+left and right toward other columns, doubled for columns further away. Previous and next range
+controls are quiet chevrons that keep their localized labels.
+
 `LumenSchedule` adds a controlled day/week time grid using Agenda events, overlap
-lanes and accessible host move requests. See the [Schedule contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/schedule.md)
+lanes and accessible host move requests. Events are brand-soft blocks with a brand leading bar,
+a 13 pt title, and a 12 pt time line that short blocks drop.
+See the [Schedule contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/schedule.md)
 for bounded ranges, wall-clock conversion ownership and adapter APIs.
 
 `LumenColorPicker` provides validated controlled color text, HSV channels and an
