@@ -18640,10 +18640,13 @@ a.ui-pill:focus-visible {
 
 /* Photo-picker tiles: the image is the surface, selection is an inset brand ring with a check
    badge, and the caption is one quiet line. */
+/* A definite width keeps a standalone thumbnail from growing to its image's intrinsic size. */
 .ui-media-thumbnail {
   position: relative;
   display: block;
+  width: var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
+  max-width: 100%;
   height: auto;
   padding: 0.25rem;
   white-space: normal;
@@ -18803,7 +18806,7 @@ button.ui-media-thumbnail:hover {
   list-style: none;
 }
 .ui-media-filmstrip__items > li {
-  flex: 0 0 9rem;
+  flex: 0 0 var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
   display: grid;
   align-content: start;
