@@ -121,7 +121,9 @@ describe('structured usage contracts', () => {
     const result = getNativeComponent({ name: 'Button', platform: 'react-native' }, data).data
     const parsed = nativeComponentOutputSchema.parse(result)
 
-    if (!parsed.found || !result.component) throw new Error('Missing Button React Native fixture')
+    const { component } = result
+
+    if (!parsed.found || !component) throw new Error('Missing Button React Native fixture')
 
     const examples = parsed.component.implementation.examples ?? []
     const [first] = examples
@@ -132,8 +134,8 @@ describe('structured usage contracts', () => {
     const withExamples = (value: unknown) => ({
       ...result,
       component: {
-        ...result.component,
-        implementation: { ...result.component.implementation, examples: value }
+        ...component,
+        implementation: { ...component.implementation, examples: value }
       }
     })
 

@@ -167,7 +167,7 @@ export interface LumenNativeComponentSnapshot {
 }
 
 /** A named native usage example; the first one is also the implementation's `example`. */
-export interface LumenNativeExampleSnapshot {
+interface LumenNativeExampleSnapshot {
   code: string
   description?: string
   id: string
@@ -247,7 +247,7 @@ export interface LumenDioxusGroup {
   title: string
 }
 
-export interface LumenDioxusCrate {
+interface LumenDioxusCrate {
   crate: 'lumen-dioxus'
   docsUrl: string
   features: {
@@ -321,7 +321,7 @@ export const lumenIconPacks = ['lucide', 'brand'] as const
 
 export type LumenIconPack = (typeof lumenIconPacks)[number]
 
-export interface LumenIconSnapshot {
+interface LumenIconSnapshot {
   /** Canonical names per pack; brand names omit the `brand:` prefix. */
   names: Record<LumenIconPack, string[]>
   packs: {
@@ -357,7 +357,7 @@ export interface LumenRemovedExportSnapshot {
   typeOnly?: boolean
 }
 
-export interface LumenRemovalsSnapshot {
+interface LumenRemovalsSnapshot {
   exports: LumenRemovedExportSnapshot[]
   /** Static Lucide icon exports renamed in Lumen 6, per module. */
   iconExports: {
@@ -368,12 +368,12 @@ export interface LumenRemovalsSnapshot {
 
 // --- Themes (lumen_get_tokens) and setup (lumen_get_setup) -------------------------------
 
-export type LumenThemeScheme = 'dark' | 'light'
+type LumenThemeScheme = 'dark' | 'light'
 
 /** Native and Rust adapters with a theme API. */
 export const lumenThemeNativePlatforms = ['react-native', 'swiftui', 'compose', 'dioxus'] as const
 
-export type LumenThemeNativePlatform = (typeof lumenThemeNativePlatforms)[number]
+type LumenThemeNativePlatform = (typeof lumenThemeNativePlatforms)[number]
 
 export interface LumenThemeNativeSnapshot {
   api: string
@@ -441,7 +441,7 @@ export interface LumenSetupTargetSnapshot {
   }
 }
 
-export interface LumenSetupSnapshot {
+interface LumenSetupSnapshot {
   cli: {
     createFrameworks: string[]
     createThemes: string[]

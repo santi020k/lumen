@@ -40,7 +40,7 @@ export interface LumenSetupArgs {
   theme?: string | undefined
 }
 
-export interface LumenSetupPackage {
+interface LumenSetupPackage {
   ecosystem: LumenSetupEcosystem
   name: string
   optional: boolean
@@ -49,7 +49,7 @@ export interface LumenSetupPackage {
   version: string
 }
 
-export interface LumenSetupComponent {
+interface LumenSetupComponent {
   imports: string[]
   name: string
   packageName: string
