@@ -1,9 +1,14 @@
 // cspell:ignore drawscope
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -17,10 +22,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,9 +50,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -405,6 +414,17 @@ private fun illustrationPointPath(
     if (closesPath) close()
 }
 
+/** The web accordion header: at least 56 dp tall, with a 32 dp neutral circle holding the chevron. */
+internal val LumenDisclosureHeaderMinHeight: Dp = 56.dp
+internal val LumenDisclosureIndicatorSize: Dp = 32.dp
+
+/** The disclosure chevron points down when collapsed and turns over when expanded. */
+internal fun lumenDisclosureIndicatorRotation(expanded: Boolean): Float = if (expanded) 180f else 0f
+
+/** The header fill: surface muted while pressed, else none. */
+internal fun lumenDisclosureHeaderFill(colors: LumenColorPalette, pressed: Boolean): Color =
+    if (pressed) colors.surfaceMuted else Color.Transparent
+
 @Composable
 fun LumenDisclosure(
     title: String,
@@ -416,21 +436,37 @@ fun LumenDisclosure(
     graphic: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val named = LocalLumenNamedTheme.current
+    val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val rotation by animateFloatAsState(
+        lumenDisclosureIndicatorRotation(expanded),
+        lumenTween(LumenMotion.StandardDurationMillis),
+        label = "disclosure indicator"
+    )
 
     Surface(
         modifier = modifier,
         color = colors.surface,
         contentColor = colors.ink,
-        shape = RoundedCornerShape(LumenRadius.Md),
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.line)
+        shape = shape,
+        border = BorderStroke(
+            lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
+            lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation).border
+        )
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = LumenDisclosureHeaderMinHeight)
                     .clickable(
+                        interactionSource = interaction,
+                        indication = null,
                         enabled = enabled,
                         role = Role.Button,
                         onClick = { onExpandedChange(!expanded) }
@@ -439,7 +475,9 @@ fun LumenDisclosure(
                         contentDescription = title
                         stateDescription = if (expanded) "Expanded" else "Collapsed"
                     }
-                    .padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md),
+                    .background(lumenDisclosureHeaderFill(colors, pressed && enabled))
+                    .lumenFocusRing(focused && enabled, colors.brand, shape)
+                    .padding(LumenSpacing.Lg),
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -451,27 +489,38 @@ fun LumenDisclosure(
                     Text(
                         text = title,
                         color = colors.ink,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                        style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, 22.5.sp)
                     )
                     if (description != null) {
-                        Text(text = description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = description,
+                            color = colors.inkMuted,
+                            style = lumenTextStyle(13.sp, lineHeight = 19.5.sp)
+                        )
                     }
                 }
-                Text(
-                    text = if (expanded) "−" else "+",
-                    modifier = Modifier.clearAndSetSemantics {},
-                    color = colors.inkSoft,
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Box(
+                    modifier = Modifier
+                        .size(LumenDisclosureIndicatorSize)
+                        .clearAndSetSemantics {}
+                        .background(colors.surfaceMuted, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LumenGlyph(LumenIconName.ChevronDown, 16.dp, colors.inkSoft, rotation = rotation)
+                }
             }
             if (expanded) {
-                LumenDivider()
+                // The body continues the panel without a divider, like the web accordion.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(LumenSpacing.Lg)
+                        .padding(start = LumenSpacing.Lg, end = LumenSpacing.Lg, bottom = LumenSpacing.Lg)
                 ) {
-                    content()
+                    CompositionLocalProvider(LocalContentColor provides colors.inkSoft) {
+                        ProvideTextStyle(lumenTextStyle(14.sp, lineHeight = 21.sp)) {
+                            content()
+                        }
+                    }
                 }
             }
         }

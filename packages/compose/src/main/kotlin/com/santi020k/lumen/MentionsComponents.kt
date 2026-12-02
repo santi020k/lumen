@@ -1,12 +1,11 @@
 package com.santi020k.lumen
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 enum class LumenMentionsStatus { Ready, Loading, Error }
 data class LumenMentionsLabels(
@@ -70,8 +71,12 @@ fun LumenMentions(
             ?: return
         insertLumenMention(value, current, trigger)?.let(onValueChange)
     }
-    Column(modifier.fillMaxWidth()) {
-        LumenText(label)
+    val colors = LocalLumenTheme.current.colors
+    val frame = lumenFieldFrame()
+    val chrome = lumenFieldChrome(colors, enabled = !disabled, readOnly = readOnly, invalid = !valid, focused = focused,
+        restBorderWidth = frame.restBorderWidth)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
+        LumenFieldLabel(label)
         BasicTextField(
             value = nativeValue, enabled = !disabled, readOnly = readOnly,
             onValueChange = { next ->
@@ -83,9 +88,10 @@ fun LumenMentions(
                         LumenMentionsSelection(minOf(range.start, range.end), maxOf(range.start, range.end))))
                 }
             },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+            textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = chrome.text),
+            cursorBrush = SolidColor(if (valid) colors.brand else colors.danger),
             modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
-                .background(MaterialTheme.colorScheme.surface).padding(12.dp)
+                .lumenFieldChrome(chrome, frame).padding(LumenSpacing.Md)
                 .semantics { contentDescription = if (readOnly) "$label, ${labels.readOnly}" else label
                     if (!valid) error(labels.invalid) }
                 .onFocusChanged {
@@ -111,18 +117,27 @@ fun LumenMentions(
                     }
                 }
         )
-        if (!valid) LumenText(labels.invalid)
+        if (!valid) LumenFieldMessage(labels.invalid, isError = true)
         when (status) {
-            LumenMentionsStatus.Loading -> LumenText(labels.loading)
-            LumenMentionsStatus.Error -> LumenText(labels.error)
+            LumenMentionsStatus.Loading -> LumenFieldMessage(labels.loading, isError = false)
+            LumenMentionsStatus.Error -> LumenFieldMessage(labels.error, isError = true)
             LumenMentionsStatus.Ready -> Unit
         }
-        if (query != null && matches.isEmpty()) LumenText(labels.empty)
-        if (matches.isNotEmpty()) {
-            LumenText(labels.suggestions)
-            matches.forEach { option ->
-                LumenButton(onClick = { insert(option.id) }, enabled = !option.disabled,
-                    modifier = Modifier.fillMaxWidth()) { LumenText(option.label) }
+        if (query != null) {
+            LumenListSurface {
+                if (matches.isEmpty()) {
+                    LumenListStatus(labels.empty, announce = false)
+                } else {
+                    LumenListSectionHeader(labels.suggestions)
+                    matches.forEach { option ->
+                        LumenListOption(
+                            label = option.label,
+                            onClick = { insert(option.id) },
+                            enabled = !option.disabled,
+                            highlighted = option.id == active?.id
+                        )
+                    }
+                }
             }
         }
     }

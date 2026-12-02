@@ -1,16 +1,20 @@
 package com.santi020k.lumen
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /** The container, border, and text colors of a field in one state. */
 @Immutable
@@ -49,54 +53,93 @@ internal fun lumenFieldPalette(
 }
 
 /**
- * The interaction source, shape, and colors every Lumen outlined field shares. Material draws the
- * focused border at 2 dp, which matches [LumenControlMetrics.FocusRingWidth]. Pass
- * [interactionSource] to the field so the invalid border can follow focus.
+ * The chrome of a field container in one state. [halo] is transparent unless the field is focused;
+ * [raised] fields rest on the small token shadow, which the focus ring replaces as on the web.
  */
-internal class LumenFieldStyle(
-    val interactionSource: MutableInteractionSource,
+@Immutable
+internal data class LumenFieldChrome(
+    val container: Color,
+    val border: Color,
+    val borderWidth: Dp,
+    val halo: Color,
+    val text: Color,
+    val raised: Boolean
+)
+
+/**
+ * Resolves the web field chrome: a [restBorderWidth] line at rest on the small shadow; when
+ * focused, a 2 dp brand edge with a [LumenControlMetrics.FocusHaloWidth] brand halo at
+ * [LumenControlMetrics.FocusHaloOpacity] (danger for an invalid field); a muted fill when read-only
+ * or disabled. Disabled fields are flat and never show focus.
+ */
+internal fun lumenFieldChrome(
+    colors: LumenColorPalette,
+    enabled: Boolean,
+    readOnly: Boolean,
+    invalid: Boolean,
+    focused: Boolean,
+    restBorderWidth: Dp = 1.dp
+): LumenFieldChrome {
+    val active = enabled && focused
+    val palette = lumenFieldPalette(colors, enabled = enabled, readOnly = readOnly, invalid = invalid, focused = active)
+    val tone = if (invalid) colors.danger else colors.brand
+
+    return LumenFieldChrome(
+        container = palette.container,
+        border = palette.border,
+        borderWidth = if (active) LumenControlMetrics.FocusRingWidth else restBorderWidth,
+        halo = if (active) tone.copy(alpha = LumenControlMetrics.FocusHaloOpacity) else Color.Transparent,
+        text = palette.text,
+        raised = enabled && !active
+    )
+}
+
+/** The theme-scoped geometry every field container shares: the small radius, shadow, and hairline width. */
+@Immutable
+internal class LumenFieldFrame(
     val shape: Shape,
-    val colors: TextFieldColors
+    val cornerRadius: Dp,
+    val depth: LumenDepth,
+    val restBorderWidth: Dp
 )
 
 @Composable
-internal fun lumenFieldStyle(
-    readOnly: Boolean = false,
-    errorLabelColor: Color = lumenStatusTextColor(Color.Unspecified),
-    errorSupportingTextColor: Color = lumenStatusTextColor(Color.Unspecified)
-): LumenFieldStyle {
-    val colors = LocalLumenTheme.current.colors
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val rest = lumenFieldPalette(colors, enabled = true, readOnly = readOnly, invalid = false, focused = false)
-    val active = lumenFieldPalette(colors, enabled = true, readOnly = readOnly, invalid = false, focused = true)
-    val invalid = lumenFieldPalette(colors, enabled = true, readOnly = readOnly, invalid = true, focused = focused)
-    val disabled = lumenFieldPalette(colors, enabled = false, readOnly = readOnly, invalid = false, focused = false)
-
-    return LumenFieldStyle(
-        interactionSource = interactionSource,
-        shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped()),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = active.text,
-            unfocusedTextColor = rest.text,
-            disabledTextColor = disabled.text,
-            errorTextColor = invalid.text,
-            focusedContainerColor = active.container,
-            unfocusedContainerColor = rest.container,
-            disabledContainerColor = disabled.container,
-            errorContainerColor = invalid.container,
-            cursorColor = colors.brand,
-            focusedBorderColor = active.border,
-            unfocusedBorderColor = rest.border,
-            disabledBorderColor = disabled.border,
-            errorBorderColor = invalid.border,
-            disabledLeadingIconColor = colors.inkMuted,
-            disabledTrailingIconColor = colors.inkMuted,
-            disabledLabelColor = colors.inkMuted,
-            errorLabelColor = errorLabelColor,
-            disabledPlaceholderColor = colors.inkMuted,
-            disabledSupportingTextColor = colors.inkMuted,
-            errorSupportingTextColor = errorSupportingTextColor
-        )
+internal fun lumenFieldFrame(): LumenFieldFrame {
+    val radius = LumenSurfaceRadius.Sm.scoped(LocalLumenTheme.current.appearance.radiusScale)
+    return LumenFieldFrame(
+        shape = RoundedCornerShape(radius),
+        cornerRadius = radius,
+        depth = lumenScopedDepth(LumenShadowLevel.Sm),
+        restBorderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
     )
 }
+
+/**
+ * Draws [chrome] on a field container: the focus halo outside the shape, the small shadow at rest,
+ * then the fill and the edge inside the shape.
+ */
+internal fun Modifier.lumenFieldChrome(chrome: LumenFieldChrome, frame: LumenFieldFrame): Modifier =
+    lumenFocusHalo(chrome.halo, frame.cornerRadius)
+        .lumenDepth(if (chrome.raised) frame.depth else LumenDepth.None, frame.shape)
+        .background(chrome.container, frame.shape)
+        .border(chrome.borderWidth, chrome.border, frame.shape)
+
+/**
+ * A [LumenControlMetrics.FocusHaloWidth] ring of [color] just outside a rounded rectangle of
+ * [cornerRadius], like the web's spread focus shadow. A transparent color draws nothing.
+ */
+internal fun Modifier.lumenFocusHalo(color: Color, cornerRadius: Dp): Modifier =
+    if (color.alpha == 0f) {
+        this
+    } else {
+        drawBehind {
+            val halo = LumenControlMetrics.FocusHaloWidth.toPx()
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(-halo / 2f, -halo / 2f),
+                size = Size(size.width + halo, size.height + halo),
+                cornerRadius = CornerRadius(cornerRadius.toPx() + halo / 2f),
+                style = Stroke(width = halo)
+            )
+        }
+    }

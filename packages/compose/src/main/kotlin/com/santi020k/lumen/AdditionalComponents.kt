@@ -1,6 +1,7 @@
 package com.santi020k.lumen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,34 +13,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -112,6 +112,7 @@ fun LumenFieldGroup(
     }
 }
 
+/** A multiline text field with its label above the container and its description or error below. */
 @Composable
 fun LumenTextarea(
     value: String,
@@ -123,9 +124,7 @@ fun LumenTextarea(
     enabled: Boolean = true,
     minLines: Int = 4
 ) {
-    val field = lumenFieldStyle()
-
-    OutlinedTextField(
+    LumenStackedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
@@ -133,17 +132,13 @@ fun LumenTextarea(
             .semantics {
                 if (errorMessage != null) error(errorMessage)
             },
+        label = label,
         enabled = enabled,
-        isError = errorMessage != null,
-        minLines = minLines.coerceAtLeast(2),
-        label = { Text(label) },
-        supportingText = {
-            val message = errorMessage ?: description
-            if (message != null) Text(message)
-        },
-        interactionSource = field.interactionSource,
-        shape = field.shape,
-        colors = field.colors
+        invalid = errorMessage != null,
+        message = lumenFieldSupportingText(description, errorMessage),
+        messageIsError = errorMessage != null,
+        singleLine = false,
+        minLines = minLines.coerceAtLeast(2)
     )
 }
 
@@ -176,16 +171,45 @@ fun LumenChip(
         Row(
             modifier = Modifier
                 .heightIn(min = 32.dp)
-                .padding(horizontal = LumenSpacing.Md),
+                .padding(start = LumenSpacing.Md, end = if (onRemove != null) 0.dp else LumenSpacing.Md),
             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
-            if (onRemove != null) {
-                TextButton(enabled = enabled, onClick = onRemove) {
-                    Text("×", modifier = Modifier.semantics { contentDescription = removeLabel })
-                }
-            }
+            if (onRemove != null) LumenChipRemoveButton(removeLabel, enabled, onRemove)
+        }
+    }
+}
+
+/** The size of the round remove visual inside a chip, as the web tag's remove control. */
+internal val LumenChipRemoveVisualSize = 18.dp
+
+/** The opacity of ink in the chip remove control's round fill. */
+internal const val LumenChipRemoveFillOpacity = 0.1f
+
+/**
+ * A chip's remove control: a small round x inside a [LumenMinTouchTarget] hit slot, named by
+ * [label]. Disabled controls fade like ghost buttons.
+ */
+@Composable
+private fun LumenChipRemoveButton(label: String, enabled: Boolean, onRemove: () -> Unit) {
+    val colors = LocalLumenTheme.current.colors
+
+    Box(
+        modifier = Modifier
+            .size(LumenMinTouchTarget)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onRemove)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(LumenChipRemoveVisualSize)
+                .alpha(if (enabled) 1f else LumenGhostDisabledOpacity)
+                .background(colors.ink.copy(alpha = LumenChipRemoveFillOpacity), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            LumenGlyph(LumenIconName.X, 12.dp, colors.inkSoft)
         }
     }
 }
@@ -248,6 +272,10 @@ data class LumenPickerOption<T>(
     val enabled: Boolean = true
 )
 
+/**
+ * A select-style picker: a field trigger with the selected label and a chevron opens an anchored
+ * option list as wide as the trigger. The selected option shows a check.
+ */
 @Composable
 fun <T> LumenPicker(
     label: String,
@@ -258,28 +286,37 @@ fun <T> LumenPicker(
     enabled: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var anchorWidth by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
     val selectedLabel = options.firstOrNull { it.value == value }?.label ?: value.toString()
     val controlEnabled = enabled && options.isNotEmpty()
+    val open = expanded && controlEnabled
 
     LaunchedEffect(controlEnabled) {
         if (!controlEnabled) expanded = false
     }
 
-    Box(modifier = modifier) {
-        Button(
-            onClick = { expanded = true },
+    Box(modifier = modifier.onSizeChanged { anchorWidth = it.width }) {
+        LumenFieldTrigger(
+            text = selectedLabel,
+            trailingIcon = LumenIconName.ChevronDown,
+            expanded = open,
             enabled = controlEnabled,
+            onClick = { expanded = !expanded },
             modifier = Modifier.semantics {
                 contentDescription = label
                 stateDescription = selectedLabel
             }
+        )
+        LumenListMenu(
+            expanded = open,
+            onDismissRequest = { expanded = false },
+            width = with(density) { anchorWidth.toDp() }
         ) {
-            Text(selectedLabel)
-        }
-        DropdownMenu(expanded = expanded && controlEnabled, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(option.label) },
+                LumenListOption(
+                    label = option.label,
+                    selected = option.value == value,
                     enabled = controlEnabled && option.enabled,
                     onClick = {
                         onValueChange(option.value)

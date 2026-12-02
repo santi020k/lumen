@@ -187,9 +187,10 @@ internal fun LumenGhostIconButton(
 
 /**
  * A quiet pressable row: a [LumenMinTouchTarget] hit slot around a rounded visual at least
- * [visualMinHeight] tall that fills brand soft when [selected] and surface muted while pressed,
- * with a brand focus ring for keyboard users. Put semantics on [modifier]; the slot merges its
- * descendants into one accessible node. [content] receives whether the row is pressed.
+ * [visualMinHeight] tall that fills brand soft when [selected] and surface muted while pressed or
+ * [highlighted] (an active keyboard option), with a brand focus ring for keyboard users. Put
+ * semantics on [modifier]; the slot merges its descendants into one accessible node. [content]
+ * receives whether the row is pressed.
  */
 @Composable
 internal fun LumenQuietRow(
@@ -197,6 +198,7 @@ internal fun LumenQuietRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     selected: Boolean = false,
+    highlighted: Boolean = false,
     role: Role = Role.Button,
     visualMinHeight: Dp = 32.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs),
@@ -227,7 +229,7 @@ internal fun LumenQuietRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = visualMinHeight)
-                .background(lumenQuietFill(colors, selected, active), shape)
+                .background(lumenQuietFill(colors, selected, active || (highlighted && enabled)), shape)
                 .lumenFocusRing(focused, colors.brand, shape)
                 .padding(contentPadding),
             horizontalArrangement = horizontalArrangement,
@@ -239,10 +241,11 @@ internal fun LumenQuietRow(
 }
 
 /**
- * Select-style field chrome: the shared field palette and radius, a 48 dp minimum height,
- * start-aligned text, and a trailing [trailingIcon] in muted ink. A chevron-down turns over while
- * [expanded]. With [onClick] null the field is a display, such as a cascader's path summary.
- * Put semantics on [modifier].
+ * Select-style field chrome: the shared field chrome (small shadow at rest; brand edge and focus
+ * halo while focused or [expanded]), a 48 dp minimum height, start-aligned text, and a trailing
+ * [trailingIcon] in muted ink. A chevron-down turns over while [expanded]. With [onClick] null the
+ * field is a display, such as a cascader's path summary; [clickEnabled] lets a read-only trigger
+ * keep its read-only look while refusing clicks. Put semantics on [modifier].
  */
 @Composable
 internal fun LumenFieldTrigger(
@@ -253,19 +256,22 @@ internal fun LumenFieldTrigger(
     expanded: Boolean = false,
     enabled: Boolean = true,
     readOnly: Boolean = false,
+    invalid: Boolean = false,
+    clickEnabled: Boolean = enabled,
     onClick: (() -> Unit)? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val active = expanded || focused
-    val palette = lumenFieldPalette(colors, enabled = enabled, readOnly = readOnly, invalid = false, focused = active)
-    val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
-    val borderWidth = if (active && enabled) {
-        LumenControlMetrics.FocusRingWidth
-    } else {
-        lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
-    }
+    val frame = lumenFieldFrame()
+    val chrome = lumenFieldChrome(
+        colors,
+        enabled = enabled,
+        readOnly = readOnly,
+        invalid = invalid,
+        focused = expanded || focused,
+        restBorderWidth = frame.restBorderWidth
+    )
     val rotation by animateFloatAsState(
         if (expanded && trailingIcon == LumenIconName.ChevronDown) 180f else 0f,
         lumenTween(LumenMotion.StandardDurationMillis),
@@ -281,7 +287,7 @@ internal fun LumenFieldTrigger(
                     Modifier.clickable(
                         interactionSource = interaction,
                         indication = null,
-                        enabled = enabled,
+                        enabled = clickEnabled,
                         role = Role.Button,
                         onClick = onClick
                     )
@@ -289,15 +295,14 @@ internal fun LumenFieldTrigger(
                     Modifier
                 }
             )
-            .background(palette.container, shape)
-            .border(borderWidth, palette.border, shape)
+            .lumenFieldChrome(chrome, frame)
             .padding(horizontal = LumenSpacing.Md, vertical = LumenSpacing.Sm),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
-            color = if (placeholder) colors.inkMuted else palette.text,
+            color = if (placeholder) colors.inkMuted else chrome.text,
             style = lumenTextStyle(16.sp, lineHeight = 24.sp),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

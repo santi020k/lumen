@@ -22,20 +22,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -49,7 +48,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val defaultHeadlineFamily = androidx.compose.material3.Typography().headlineSmall.fontFamily
-private val LocalLumenControlInheritsContentColor = staticCompositionLocalOf { false }
+/** True inside a control slot whose icons and default text inherit [LocalContentColor]. */
+internal val LocalLumenControlInheritsContentColor = staticCompositionLocalOf { false }
 
 enum class LumenTextTone {
     Danger,
@@ -558,6 +558,10 @@ fun LumenButton(
     }
 }
 
+/**
+ * A single-line text field. The label sits above a container drawn with the web field chrome, and
+ * [errorMessage] shows below it; label and message stay part of the field's accessible node.
+ */
 @Composable
 fun LumenTextField(
     value: String,
@@ -572,25 +576,20 @@ fun LumenTextField(
 ) {
     val metrics = LumenButtonMetrics.resolve(size)
     val isInvalid = resolveLumenFieldError(error, errorMessage)
-    val field = lumenFieldStyle()
 
-    OutlinedTextField(
+    LumenStackedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier
-            .defaultMinSize(minHeight = metrics.minHeight)
-            .semantics {
-                if (isInvalid) error(errorMessage ?: "Invalid value")
-            },
+        modifier = modifier.semantics {
+            if (isInvalid) error(errorMessage ?: "Invalid value")
+        },
+        label = label,
         enabled = enabled,
-        isError = isInvalid,
-        singleLine = true,
-        label = { Text(label) },
-        supportingText = errorMessage?.let { message -> ({ Text(message) }) },
-        visualTransformation = visualTransformation,
-        interactionSource = field.interactionSource,
-        shape = field.shape,
-        colors = field.colors
+        invalid = isInvalid,
+        message = errorMessage,
+        messageIsError = true,
+        minHeight = metrics.minHeight,
+        visualTransformation = visualTransformation
     )
 }
 

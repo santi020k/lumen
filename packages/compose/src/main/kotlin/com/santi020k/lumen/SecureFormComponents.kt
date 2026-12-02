@@ -1,27 +1,48 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.maxTextLength
 import androidx.compose.ui.semantics.password
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Password entry with platform autofill hints; visibility is transient and never saved. */
@@ -43,9 +64,7 @@ fun LumenPasswordField(
     var revealed by remember { mutableStateOf(false) }
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) revealed = false }
-    val ink = LocalLumenTheme.current.colors.ink
-    val field = lumenFieldStyle(readOnly = readOnly, errorLabelColor = ink, errorSupportingTextColor = ink)
-    OutlinedTextField(
+    LumenStackedTextField(
         value = value,
         onValueChange = { if (editable) onValueChange(it) },
         modifier = modifier.onFocusChanged { if (!it.isFocused) revealed = false }.semantics {
@@ -53,12 +72,12 @@ fun LumenPasswordField(
             password()
             if (errorMessage != null) error(errorMessage)
         },
-        label = { Text(label) },
-        supportingText = { (errorMessage ?: description)?.let { Text(it) } },
-        singleLine = true,
+        label = label,
         enabled = enabled,
         readOnly = readOnly,
-        isError = errorMessage != null,
+        invalid = errorMessage != null,
+        message = lumenFieldSupportingText(description, errorMessage),
+        messageIsError = errorMessage != null,
         visualTransformation = if (revealed && editable) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (editable) onSubmit?.invoke() }),
@@ -70,10 +89,7 @@ fun LumenPasswordField(
                 enabled = editable,
                 onClick = { if (editable) revealed = !revealed }
             )
-        },
-        interactionSource = field.interactionSource,
-        shape = field.shape,
-        colors = field.colors
+        }
     )
 }
 
@@ -93,7 +109,69 @@ internal fun normalizeLumenOtp(proposal: String, length: Int): String? {
     return digits.toString()
 }
 
-/** Controlled numeric one-time code input. Verification and submission remain application-owned. */
+/** The widest a one-time code cell grows. */
+internal val LumenOtpCellMaxWidth: Dp = 40.dp
+
+/** The minimum height of a one-time code cell. */
+internal val LumenOtpCellMinHeight: Dp = 44.dp
+
+/** The gap between one-time code cells. */
+internal val LumenOtpCellGap: Dp = 6.dp
+
+/** The dash between the two halves of a six- or eight-digit code. */
+internal val LumenOtpDashWidth: Dp = 8.dp
+internal val LumenOtpDashHeight: Dp = 2.dp
+internal const val LumenOtpDashOpacity: Float = 0.6f
+
+/** Six- and eight-digit codes read as two equal groups, as on the web; other lengths stay whole. */
+internal fun lumenOtpGroups(length: Int): List<Int> = when (length) {
+    6 -> listOf(3, 3)
+    8 -> listOf(4, 4)
+    else -> listOf(length)
+}
+
+/** The natural width of a code row: full-width cells, the gaps between every item, and the dash. */
+internal fun lumenOtpRowMaxWidth(length: Int): Dp {
+    val groups = lumenOtpGroups(length)
+    val dashes = groups.size - 1
+    val items = length + dashes
+    return LumenOtpCellMaxWidth * length + LumenOtpDashWidth * dashes + LumenOtpCellGap * (items - 1).coerceAtLeast(0)
+}
+
+/**
+ * The cell that takes the next digit: shown only while the enabled field has focus. A complete
+ * code keeps its last cell active.
+ */
+internal fun lumenOtpActiveCell(filled: Int, length: Int, focused: Boolean, enabled: Boolean): Int? =
+    if (!focused || !enabled || length <= 0) null else filled.coerceIn(0, length - 1)
+
+/** The edge of one code cell; [halo] is transparent unless the cell is active. */
+@Immutable
+internal data class LumenOtpCellChrome(
+    val border: Color,
+    val halo: Color,
+    val raised: Boolean
+)
+
+/**
+ * Web code cells: a line edge on the small shadow, a danger-mixed edge when invalid, and a brand
+ * edge with a brand halo on the active cell, which wins over the invalid edge as on the web.
+ */
+internal fun lumenOtpCellChrome(colors: LumenColorPalette, active: Boolean, invalid: Boolean): LumenOtpCellChrome = when {
+    active -> LumenOtpCellChrome(colors.brand, colors.brand.copy(alpha = LumenControlMetrics.FocusHaloOpacity), raised = false)
+    invalid -> LumenOtpCellChrome(lumenColorMix(colors.danger, colors.line, LumenColorMix.InvalidBorder), Color.Transparent, raised = true)
+    else -> LumenOtpCellChrome(colors.line, Color.Transparent, raised = true)
+}
+
+/** The character a filled cell shows: the digit, or a bullet while [masked]. */
+internal fun lumenOtpCellText(value: String, index: Int, masked: Boolean): String =
+    value.getOrNull(index)?.let { if (masked) "\u2022" else it.toString() } ?: ""
+
+/**
+ * Controlled numeric one-time code input. Verification and submission remain application-owned.
+ * One native text input keeps typing, paste, deletion, and one-time-code autofill; it is drawn
+ * transparent under decorative segment cells, so the field announces its label, value, and length.
+ */
 @Composable
 fun LumenInputOTP(
     label: String,
@@ -111,9 +189,15 @@ fun LumenInputOTP(
     require(length in 1..12) { "OTP length must be between 1 and 12." }
     require(value.length <= length && value.all { it in '0'..'9' }) { "OTP value must contain at most length ASCII digits." }
     val editable = enabled && !readOnly
-    val ink = LocalLumenTheme.current.colors.ink
-    val field = lumenFieldStyle(readOnly = readOnly, errorLabelColor = ink, errorSupportingTextColor = ink)
-    OutlinedTextField(
+    val colors = LocalLumenTheme.current.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val frame = lumenFieldFrame()
+    val invalid = errorMessage != null
+    val activeCell = lumenOtpActiveCell(value.length, length, focused, enabled)
+    val message = lumenFieldSupportingText(description, errorMessage)
+
+    BasicTextField(
         value = value,
         onValueChange = { proposal ->
             if (editable) normalizeLumenOtp(proposal, length)?.let { normalized ->
@@ -125,18 +209,84 @@ fun LumenInputOTP(
         },
         modifier = modifier.semantics {
             contentType = ContentType.SmsOtpCode
+            maxTextLength = length
             if (masked) password()
             if (errorMessage != null) error(errorMessage)
         },
-        label = { Text(label) },
-        supportingText = { (errorMessage ?: description)?.let { Text(it) } },
-        singleLine = true, enabled = enabled, readOnly = readOnly,
-        isError = errorMessage != null,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(letterSpacing = 4.sp),
+        enabled = enabled,
+        readOnly = readOnly,
+        singleLine = true,
+        textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = Color.Transparent),
+        cursorBrush = SolidColor(Color.Transparent),
         visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-        interactionSource = field.interactionSource,
-        shape = field.shape,
-        colors = field.colors
+        interactionSource = interaction,
+        decorationBox = { innerTextField ->
+            LumenFieldStack(
+                label = { LumenFieldLabel(label) },
+                field = {
+                    Box {
+                        // The native input stays composed for focus, IME, paste, and autofill, but draws nothing.
+                        Box(Modifier.matchParentSize().alpha(0f)) { innerTextField() }
+                        Row(
+                            // A bounded row lets the weighted cells share the width even inside a horizontal scroll.
+                            modifier = Modifier
+                                .widthIn(max = lumenOtpRowMaxWidth(length))
+                                .alpha(if (enabled) 1f else LumenControlMetrics.DisabledOpacity)
+                                .clearAndSetSemantics {},
+                            horizontalArrangement = Arrangement.spacedBy(LumenOtpCellGap),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            var index = 0
+                            lumenOtpGroups(length).forEachIndexed { group, size ->
+                                if (group > 0) {
+                                    Box(
+                                        Modifier
+                                            .size(LumenOtpDashWidth, LumenOtpDashHeight)
+                                            .background(colors.inkMuted.copy(alpha = LumenOtpDashOpacity), RoundedCornerShape(1.dp))
+                                    )
+                                }
+                                repeat(size) {
+                                    val cell = index
+                                    LumenOtpCell(
+                                        text = lumenOtpCellText(value, cell, masked),
+                                        chrome = lumenOtpCellChrome(colors, active = cell == activeCell, invalid = invalid),
+                                        frame = frame,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    index += 1
+                                }
+                            }
+                        }
+                    }
+                },
+                message = { if (message != null) LumenFieldMessage(message, isError = invalid) },
+                textFitsField = false
+            )
+        }
     )
+}
+
+/** One decorative code cell: surface fill, small radius, and an 18 sp medium tabular digit. */
+@Composable
+private fun LumenOtpCell(text: String, chrome: LumenOtpCellChrome, frame: LumenFieldFrame, modifier: Modifier = Modifier) {
+    val colors = LocalLumenTheme.current.colors
+    Box(
+        modifier = modifier
+            .widthIn(max = LumenOtpCellMaxWidth)
+            .fillMaxWidth()
+            .heightIn(min = LumenOtpCellMinHeight)
+            .lumenFocusHalo(chrome.halo, frame.cornerRadius)
+            .lumenDepth(if (chrome.raised) frame.depth else LumenDepth.None, frame.shape)
+            .background(colors.surface, frame.shape)
+            .border(frame.restBorderWidth, chrome.border, frame.shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = colors.ink,
+            style = lumenTextStyle(18.sp, LumenTypography.MediumWeight, 18.sp).copy(fontFeatureSettings = "tnum"),
+            maxLines = 1
+        )
+    }
 }

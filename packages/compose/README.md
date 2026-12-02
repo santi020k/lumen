@@ -93,6 +93,30 @@ The released 4.x function signatures remain as forwarding overloads, preserving 
 compatibility, including positional content lambdas. The new overloads require an explicit `tone`
 argument (`null` preserves the legacy appearance), so calls without tone remain unambiguous.
 
+## Fields and option lists
+
+Text fields follow the web field: the label sits above the field, and the description or error
+sits below it. The field has a line border, the small radius and the small token shadow. Focus
+draws a 2 dp brand edge with a soft brand halo. An invalid field mixes danger into its border, and
+read-only and disabled fields use the muted surface. Fields are at least 48 dp tall. A field
+without a width keeps the 280 dp minimum of the Material outlined fields it replaces.
+`LumenTextField`, `LumenTextarea`, `LumenNumberField`, `LumenPasswordField` and `LumenAutocomplete`
+share this structure. The label, value, message and error semantics stay on the one editable node,
+together with IME actions, autofill hints and password masking. `LumenSearchField` keeps its prompt
+as the placeholder and as the field's accessible name. It also shows a leading search icon.
+
+`LumenPicker` and `LumenMultiSelect` open from a select-style field trigger with a chevron instead
+of a filled button, so a picker now fills its width like other fields. Picker and autocomplete
+results open in an anchored option list on the surface color with a hairline border. Options are
+start-aligned rows. The selected option is tinted brand-soft and marked with a check; disabled
+options fade. The multi-select trigger shows the selection count, its options mark every selected
+value with a check, and the chips use an `x` remove control. Mention suggestions use the same rows.
+
+`LumenInputOTP` draws one cell per digit over a single transparent native input. Six- and
+eight-digit codes split into two groups with a dash between them. `LumenRating` draws solid stars,
+`LumenStat` puts the label above the value, and empty states, error states and disclosures use the
+web panels.
+
 ## Install
 
 ### 5.0.0 release notes
@@ -521,6 +545,8 @@ saved. `newPassword` selects the native new-password autofill hint. `onSubmit` h
 action; the application owns authentication and credential lifecycle.
 
 OTP uses one native input with the SMS code autofill hint, preserving paste, selection, and deletion.
+The input is drawn transparent under decorative digit cells, and the field announces its label,
+value, and maximum length.
 `length` is 1–12, and the controlled value contains ASCII digits. Input converts localized digits
 and removes spaces/hyphens; invalid or excess input is rejected without truncation. `onComplete`
 reports a newly completed edit; it does not verify or submit. `masked` is optional. Supply translated

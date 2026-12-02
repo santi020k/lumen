@@ -14,7 +14,6 @@ import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -144,6 +143,11 @@ fun LumenSettingsRow(
     }
 }
 
+/**
+ * A search field: [prompt] shows as the placeholder and stays the field's accessible name once it
+ * has text. A leading search icon (or [graphic]) and a trailing x clear action sit inside the
+ * field chrome; [clearLabel] names the clear action.
+ */
 @Composable
 fun LumenSearchField(
     value: String,
@@ -154,39 +158,30 @@ fun LumenSearchField(
     enabled: Boolean = true,
     graphic: (@Composable () -> Unit)? = null
 ) {
+    val colors = LocalLumenTheme.current.colors
     val searchState = LumenSearchFieldState.resolve(value, enabled)
-    val field = lumenFieldStyle()
-    // A compact x icon clears the query; clearLabel stays its accessible name.
     val trailingIcon: (@Composable () -> Unit)? = if (searchState.showClearAction) {
-        {
-            LumenIconButton(
-                name = LumenIconName.X,
-                contentDescription = clearLabel,
-                onClick = { onValueChange("") },
-                intent = LumenButtonIntent.Quiet,
-                size = LumenControlSize.Sm
-            )
-        }
+        { LumenGhostIconButton(name = LumenIconName.X, contentDescription = clearLabel, onClick = { onValueChange("") }) }
     } else {
         null
     }
 
-    OutlinedTextField(
+    LumenStackedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight),
+        modifier = modifier.fillMaxWidth(),
+        label = null,
         enabled = enabled,
-        singleLine = true,
-        label = { Text(prompt) },
-        leadingIcon = graphic,
-        trailingIcon = trailingIcon,
-        interactionSource = field.interactionSource,
-        shape = field.shape,
-        colors = field.colors
+        placeholder = prompt,
+        accessibleName = prompt,
+        minHeight = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight,
+        leadingIcon = graphic ?: { LumenGlyph(LumenIconName.Search, LumenSearchIconSize, colors.inkMuted) },
+        trailingIcon = trailingIcon
     )
 }
+
+/** The leading search icon of search and autocomplete fields. */
+internal val LumenSearchIconSize = 16.dp
 
 data class LumenDateRangeSelection(
     val startDateMillis: Long?,

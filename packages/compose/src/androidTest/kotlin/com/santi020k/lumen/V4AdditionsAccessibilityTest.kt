@@ -79,13 +79,13 @@ class V4AdditionsAccessibilityTest {
             LumenMultiSelect("Teams", options.filter { it.label.contains(query.value, true) }, values.value,
                 { values.value = it }, query.value, { query.value = it }, readOnly = readOnly.value)
         } }
-        rule.onNodeWithText("Choose options · 1 selected").performClick()
+        rule.onNodeWithText("1 selected").performClick()
         rule.onNodeWithText("Locked").assertIsNotEnabled()
         rule.onNodeWithText("Search options").performTextReplacement("Second")
         rule.onNodeWithContentDescription("Second").performClick()
         rule.runOnIdle { assertEquals(setOf("first", "second"), values.value); readOnly.value = true }
         rule.onNodeWithText("Done").assertDoesNotExist()
-        rule.onNodeWithText("Choose options · 2 selected").assertIsNotEnabled()
+        rule.onNodeWithText("2 selected").assertIsNotEnabled()
     }
 
     @Test fun multiSelectLoadingErrorRetryAndEmptyStates() {
@@ -97,7 +97,7 @@ class V4AdditionsAccessibilityTest {
                 resultsErrorMessage = if (failed.value) "Search failed" else null,
                 onRetry = { retries++; failed.value = false })
         } }
-        rule.onNodeWithText("Choose options · 0 selected").performClick()
+        rule.onNodeWithText("Choose options").performClick()
         rule.onNodeWithContentDescription("Loading options").assertExists()
         rule.runOnIdle { loading.value = false; failed.value = true }
         rule.onNodeWithText("Search failed").assertExists()

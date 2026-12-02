@@ -1,3 +1,4 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
 import androidx.compose.foundation.BorderStroke
@@ -7,24 +8,33 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,7 +42,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 
 enum class LumenBannerVariant {
     Accent,
@@ -147,6 +160,53 @@ internal fun LumenDismissButton(label: String, onDismiss: () -> Unit) {
     )
 }
 
+/** The share of muted ink in the empty state's dashed border, as on the web. */
+internal const val LumenEmptyStateBorderMix: Float = 0.35f
+
+/** The share of the muted surface in the empty state's fill, as on the web. */
+internal const val LumenEmptyStateFillMix: Float = 0.55f
+
+/** The empty state's dashed border: muted ink mixed toward the line color. */
+internal fun lumenEmptyStateBorder(colors: LumenColorPalette): Color =
+    lumenColorMix(colors.inkMuted, colors.line, LumenEmptyStateBorderMix)
+
+/** The empty state's quiet fill: the muted surface mixed toward the surface so it stays opaque. */
+internal fun lumenEmptyStateFill(colors: LumenColorPalette): Color =
+    lumenColorMix(colors.surfaceMuted, colors.surface, LumenEmptyStateFillMix)
+
+/** An error state's graphic carries the tone: danger for errors and muted ink while offline. */
+internal fun lumenErrorStateGraphicColor(colors: LumenColorPalette, kind: LumenErrorStateKind): Color =
+    when (kind) {
+        LumenErrorStateKind.Error -> colors.danger
+        LumenErrorStateKind.Offline -> colors.inkMuted
+    }
+
+/** Gives a caller graphic [color] so default-tinted Lumen icons and text inside it take that color. */
+@Composable
+internal fun LumenTintedSlot(color: Color, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalContentColor provides color,
+        LocalLumenControlInheritsContentColor provides true,
+        content = content
+    )
+}
+
+/** A dashed hairline inside a rounded rectangle of [radius], as the web draws the empty state edge. */
+private fun Modifier.lumenDashedBorder(color: Color, radius: Dp, width: Dp): Modifier = drawBehind {
+    val stroke = width.toPx()
+    val inset = stroke / 2f
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(inset, inset),
+        size = Size(size.width - stroke, size.height - stroke),
+        cornerRadius = CornerRadius((radius.toPx() - inset).coerceAtLeast(0f)),
+        style = Stroke(
+            width = stroke,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
+        )
+    )
+}
+
 @Composable
 fun LumenEmptyState(
     title: String,
@@ -156,38 +216,31 @@ fun LumenEmptyState(
     graphic: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val compact = layout == LumenEmptyStateLayout.Compact
+    val radius = (if (compact) LumenSurfaceRadius.Md else LumenSurfaceRadius.Lg).scoped(theme.appearance.radiusScale)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .widthIn(max = if (layout == LumenEmptyStateLayout.Page) 520.dp else 440.dp)
-            .padding(if (layout == LumenEmptyStateLayout.Compact) LumenSpacing.Lg else LumenSpacing.Xl),
+            .background(lumenEmptyStateFill(colors), RoundedCornerShape(radius))
+            .lumenDashedBorder(lumenEmptyStateBorder(colors), radius, 1.dp)
+            .padding(if (compact) LumenSpacing.Md else LumenSpacing.Size2xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(
-            if (layout == LumenEmptyStateLayout.Compact) LumenSpacing.Md else LumenSpacing.Lg
-        )
+        verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else LumenSpacing.Md)
     ) {
-        if (graphic != null) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(colors.surfaceMuted),
-                contentAlignment = Alignment.Center
-            ) {
-                graphic()
-            }
-        }
+        if (graphic != null) LumenTintedSlot(colors.inkMuted, graphic)
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+            verticalArrangement = Arrangement.spacedBy(if (compact) LumenSpacing.Xs else 6.dp)
         ) {
             Text(
                 text = title,
                 color = colors.ink,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, 21.sp),
                 textAlign = TextAlign.Center
             )
 
@@ -195,7 +248,7 @@ fun LumenEmptyState(
                 Text(
                     text = description,
                     color = colors.inkMuted,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = lumenTextStyle(14.sp, lineHeight = 21.sp),
                     textAlign = TextAlign.Center
                 )
             }
@@ -218,30 +271,49 @@ fun LumenErrorState(
     graphic: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val named = LocalLumenNamedTheme.current
     val compact = layout == LumenErrorStateLayout.Compact
+    val page = layout == LumenErrorStateLayout.Page
+    val shape = RoundedCornerShape(
+        (if (compact) LumenSurfaceRadius.Md else LumenSurfaceRadius.Lg).scoped(theme.appearance.radiusScale)
+    )
     val liveRegionMode = lumenErrorStateLiveRegion(announcement)
+    // A neutral panel keeps recovery calm; the page layout drops the frame like the web.
+    val frame = if (page) {
+        Modifier
+    } else {
+        Modifier
+            .background(colors.surface, shape)
+            .border(
+                lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
+                lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation).border,
+                shape
+            )
+    }
     val stateModifier = modifier
         .fillMaxWidth()
         .widthIn(max = 520.dp)
-        .then(if (layout == LumenErrorStateLayout.Page) Modifier.fillMaxHeight() else Modifier)
+        .then(if (page) Modifier.fillMaxHeight() else Modifier)
         .then(
             if (liveRegionMode == null) Modifier else Modifier.semantics {
                 liveRegion = liveRegionMode
             }
         )
-        .padding(if (compact) LumenSpacing.Lg else LumenSpacing.Xl)
+        .then(frame)
+        .padding(if (compact) 20.dp else LumenSpacing.Size2xl)
 
     Column(
         modifier = stateModifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
-            if (compact) LumenSpacing.Md else LumenSpacing.Lg,
+            if (compact) LumenSpacing.Md else 20.dp,
             Alignment.CenterVertically
         )
     ) {
         if (graphic != null) {
-            graphic()
+            LumenTintedSlot(lumenErrorStateGraphicColor(colors, kind), graphic)
         } else {
             LumenIllustration(
                 variant = if (kind == LumenErrorStateKind.Error) {
@@ -261,15 +333,16 @@ fun LumenErrorState(
                 text = title,
                 modifier = Modifier.semantics { heading() },
                 color = colors.ink,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = lumenTextStyle(16.sp, LumenTypography.SemiboldWeight, 20.sp)
+                    .copy(letterSpacing = (-0.01).em),
                 textAlign = TextAlign.Center
             )
 
             if (description != null) {
                 Text(
                     text = description,
-                    color = colors.inkMuted,
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.inkSoft,
+                    style = lumenTextStyle(14.sp, lineHeight = 21.sp),
                     textAlign = TextAlign.Center
                 )
             }
@@ -277,8 +350,8 @@ fun LumenErrorState(
             if (reference != null) {
                 Text(
                     text = "$referenceLabel: $reference",
-                    color = colors.inkSoft,
-                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.inkMuted,
+                    style = lumenTextStyle(12.sp, lineHeight = 18.sp),
                     textAlign = TextAlign.Center
                 )
             }
@@ -392,6 +465,42 @@ fun LumenBanner(
     }
 }
 
+/** The share of a tone in a stat's icon tile, mixed over the surface so the tile stays opaque. */
+internal const val LumenStatIconFillMix: Float = 0.12f
+
+/** The web stat icon tile and its negative block margin, which keeps it from heightening the label row. */
+internal val LumenStatIconSize: Dp = 32.dp
+private val LumenStatIconOverhang: Dp = 4.dp
+
+/**
+ * A stat value's color: ink when neutral, brand for the brand tone, and status hues mixed with ink
+ * so the value keeps contrast on the surface.
+ */
+internal fun lumenStatValueColor(colors: LumenColorPalette, tone: LumenMetricTone): Color = when (tone) {
+    LumenMetricTone.Brand -> colors.brand
+    LumenMetricTone.Neutral -> colors.ink
+    LumenMetricTone.Accent, LumenMetricTone.Danger, LumenMetricTone.Success, LumenMetricTone.Warning ->
+        lumenColorMix(lumenMetricColor(colors, tone), colors.ink, LumenToneTextMix)
+}
+
+/**
+ * A stat icon tile's fill: brand soft for brand and neutral stats, like the web's default stat, else the
+ * tone over the surface.
+ */
+/** A stat icon's color: brand on neutral stats, whose value stays ink, else the value color. */
+internal fun lumenStatIconColor(colors: LumenColorPalette, tone: LumenMetricTone): Color =
+    if (tone == LumenMetricTone.Neutral) colors.brand else lumenStatValueColor(colors, tone)
+
+internal fun lumenStatIconFill(colors: LumenColorPalette, tone: LumenMetricTone): Color = when (tone) {
+    LumenMetricTone.Brand, LumenMetricTone.Neutral -> colors.brandSoft
+    LumenMetricTone.Accent, LumenMetricTone.Danger, LumenMetricTone.Success, LumenMetricTone.Warning ->
+        lumenColorMix(lumenMetricColor(colors, tone), colors.surface, LumenStatIconFillMix)
+}
+
+/**
+ * A metric on a neutral framed surface: the label leads, the value follows in the tone color, and
+ * an optional [graphic] sits in a tinted tile that closes the label row.
+ */
 @Composable
 fun LumenStat(
     label: String,
@@ -399,45 +508,74 @@ fun LumenStat(
     modifier: Modifier = Modifier,
     detail: String? = null,
     density: LumenStatDensity = LumenStatDensity.Default,
-    tone: LumenMetricTone = LumenMetricTone.Brand,
+    tone: LumenMetricTone = LumenMetricTone.Neutral,
     graphic: (@Composable () -> Unit)? = null
 ) {
     val theme = LocalLumenTheme.current
     val colors = theme.colors
-    val surface = lumenToneSurface(colors, tone)
+    val named = LocalLumenNamedTheme.current
+    val compact = density == LumenStatDensity.Compact
     val shape = RoundedCornerShape(LumenSurfaceRadius.Lg.scoped(theme.appearance.radiusScale))
-    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, theme.appearance.borderWidth.dp)
+    val borderWidth = lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp)
+    val border = lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation).border
+    val valueColor = lumenStatValueColor(colors, tone)
+    val valueSize = if (compact) 22.sp else 28.sp
     val accessibleText = listOfNotNull(label, value, detail).joinToString(", ")
+    val labelStyle = lumenTextStyle(13.sp, LumenTypography.MediumWeight, 20.sp)
 
     Column(
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = accessibleText }
-            .background(surface.background, shape)
-            .border(borderWidth, surface.border, shape)
-            .padding(if (density == LumenStatDensity.Compact) LumenSpacing.Md else LumenSpacing.Lg),
-        verticalArrangement = Arrangement.spacedBy(
-            if (density == LumenStatDensity.Compact) LumenSpacing.Xs else LumenSpacing.Sm
-        )
+            // With a tile, rows share the widest part's width so the tile closes the label row.
+            .then(if (graphic != null) Modifier.width(IntrinsicSize.Max) else Modifier)
+            .background(colors.surface, shape)
+            .border(borderWidth, border, shape)
+            .padding(if (compact) LumenSpacing.Md else 20.dp),
+        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
     ) {
-        graphic?.invoke()
+        if (graphic == null) {
+            Text(text = label, color = colors.inkMuted, style = labelStyle)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = label, color = colors.inkMuted, style = labelStyle, modifier = Modifier.weight(1f))
+                Box(
+                    modifier = Modifier
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val overhang = LumenStatIconOverhang.roundToPx()
+                            layout(placeable.width, (placeable.height - overhang * 2).coerceAtLeast(0)) {
+                                placeable.place(0, -overhang)
+                            }
+                        }
+                        .size(LumenStatIconSize)
+                        .background(lumenStatIconFill(colors, tone), lumenScopedShape(LumenSurfaceRadius.Sm)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LumenTintedSlot(lumenStatIconColor(colors, tone), graphic)
+                }
+            }
+        }
 
         Text(
             text = value,
-            color = colors.ink,
-            style = (if (density == LumenStatDensity.Compact) {
-                MaterialTheme.typography.titleMedium
-            } else {
-                MaterialTheme.typography.headlineSmall
-            }).copy(fontWeight = FontWeight.Bold)
-        )
-        Text(
-            text = label,
-            color = colors.inkSoft,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
+            modifier = if (detail != null) Modifier.padding(bottom = LumenSpacing.Xs) else Modifier,
+            color = valueColor,
+            style = lumenTextStyle(
+                valueSize,
+                named?.typography?.headingWeight ?: LumenTypography.SemiboldWeight,
+                valueSize * 1.2f
+            ).copy(
+                fontFeatureSettings = "tnum",
+                letterSpacing = (named?.typography?.headingTracking ?: -0.02f).em
+            )
         )
 
         if (detail != null) {
-            Text(text = detail, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+            Text(text = detail, color = colors.inkMuted, style = lumenTextStyle(13.sp, lineHeight = 20.sp))
         }
     }
 }
