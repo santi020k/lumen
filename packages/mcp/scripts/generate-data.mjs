@@ -692,6 +692,8 @@ const elementsExampleOverrides = {
     <img alt="Team planning around a whiteboard" height="800" src="/team.jpg" width="1200">
   </lumen-image>
 </lumen-parallax>`,
+  PhoneInput:
+    '<lumen-phone-input name="phone" country="CO" locale="en-US" placeholder="Phone number"></lumen-phone-input>',
   SidebarItem: `<lumen-sidebar>
   <nav aria-label="Workspace">
     <lumen-sidebar-item current>
