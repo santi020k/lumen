@@ -11,6 +11,7 @@ import {
 import {
   AccessibilityInfo,
   type HostInstance,
+  I18nManager,
   Modal,
   Platform,
   Pressable,
@@ -22,7 +23,12 @@ import {
   type ViewProps
 } from 'react-native'
 
+import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenButton, LumenText } from './primitives.js'
+import { resolveLumenBorderWidth, resolveLumenOverlayShadowStyle } from './recipes.js'
+import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import {
   isLumenTourStepsValid,
@@ -161,6 +167,9 @@ interface TourPanelProps {
   advance: () => void
 }
 
+// Web `.ui-tour__title` is 15pt semibold (the label weight) at a 1.4 line height, between the 14pt and 16pt steps.
+const tourTitle = { fontSize: 15, lineHeight: 21 } as const
+
 const TourPanel = ({
   props,
   step,
@@ -176,43 +185,77 @@ const TourPanel = ({
 }: TourPanelProps): ReactElement => {
   const copy = { ...labels, ...props }
   const theme = useLumenTheme()
+  // The header reaches into the panel padding so the close action keeps its 44pt target while its
+  // icon lines up with the first line of the title.
+  const closeInset = theme.spacing.md
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-      <LumenText
-        ref={headingRef}
-        variant="title"
-        accessibilityRole="header"
-        onLayout={() => {
-          focusControl(headingRef.current)
+    <>
+      <View
+        style={{
+          alignItems: 'flex-start',
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          marginEnd: -closeInset,
+          marginTop: -closeInset
         }}
       >
-        {status ?? step?.title ?? props.label}
-      </LumenText>
+        <View style={{ flex: 1, gap: 2, paddingTop: closeInset }}>
+          <LumenText
+            ref={headingRef}
+            variant="label"
+            accessibilityRole="header"
+            onLayout={() => {
+              focusControl(headingRef.current)
+            }}
+            style={tourTitle}
+          >
+            {status ?? step?.title ?? props.label}
+          </LumenText>
+          {status === null && step && (
+            <LumenText tone="muted" variant="caption" style={{ fontVariant: ['tabular-nums'] }}>
+              {copy.formatProgress(props.index, props.steps.length)}
+            </LumenText>
+          )}
+        </View>
+        <LumenStaticIconButton icon={LumenXIconGraphic} label={copy.closeLabel} size="sm" onPress={close} />
+      </View>
       {status === null && step && (
-        <>
-          <LumenText>{copy.formatProgress(props.index, props.steps.length)}</LumenText>
-          <LumenText>{step.content}</LumenText>
-          {!target && <LumenText accessibilityLiveRegion="polite">{copy.unavailableLabel}</LumenText>}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-            <LumenButton
+        <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+          <View style={{ gap: theme.spacing.xs, marginTop: theme.spacing.sm }}>
+            <LumenText tone="soft" style={{ fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }}>
+              {step.content}
+            </LumenText>
+            {!target && (
+              <LumenText accessibilityLiveRegion="polite" tone="muted" variant="caption">
+                {copy.unavailableLabel}
+              </LumenText>
+            )}
+          </View>
+          <View
+            style={{
+              alignItems: 'center',
+              flexDirection: 'row',
+              gap: theme.spacing.sm,
+              justifyContent: 'space-between',
+              marginTop: theme.spacing.lg
+            }}
+          >
+            <LumenStaticIconButton
+              icon={I18nManager.isRTL ? LumenChevronRightIconGraphic : LumenChevronLeftIconGraphic}
+              label={copy.previousLabel}
               disabled={locked || previous === null}
               onPress={() => {
                 navigate(previous)
               }}
-            >
-              <LumenText>{copy.previousLabel}</LumenText>
-            </LumenButton>
+            />
             <LumenButton disabled={locked} onPress={advance}>
-              <LumenText>{next === null ? copy.finishLabel : copy.nextLabel}</LumenText>
+              {next === null ? copy.finishLabel : copy.nextLabel}
             </LumenButton>
           </View>
-        </>
+        </ScrollView>
       )}
-      <LumenButton intent="quiet" onPress={close}>
-        <LumenText>{copy.closeLabel}</LumenText>
-      </LumenButton>
-    </ScrollView>
+    </>
   )
 }
 
@@ -320,16 +363,21 @@ const TourOverlay = ({
         <TourScrim viewport={viewport} target={target} close={close} />
         <View
           accessibilityLabel={props.label}
-          style={{
-            position: 'absolute',
-            left: panel.x,
-            top: panel.y,
-            width: panel.width,
-            maxHeight: panel.height,
-            backgroundColor: theme.colors.surface,
-            borderRadius: theme.radii.md,
-            padding: theme.spacing.sm
-          }}
+          style={[
+            {
+              position: 'absolute',
+              left: panel.x,
+              top: panel.y,
+              width: panel.width,
+              maxHeight: panel.height,
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.line,
+              borderRadius: theme.radii.md,
+              borderWidth: resolveLumenBorderWidth(theme),
+              padding: theme.spacing.lg
+            },
+            resolveLumenOverlayShadowStyle(theme)
+          ]}
         >
           <TourPanel
             props={props}

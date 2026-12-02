@@ -913,9 +913,10 @@ owns routing, event ordering and workflow updates. See the
 
 ## Tables
 
-`LumenTable` renders stable, labelled records using host-formatted cells, with a
-horizontal table layout available. `LumenDataTable` adds controlled sorting and
-row selection. Manual sorting preserves server order by default; explicit client
+`LumenTable` renders stable, labelled records using host-formatted cells in one framed
+container, with a horizontal table layout available. Set a column's `align` to `'end'` to
+right-align numeric values with tabular digits; columns default to `'start'`. `LumenDataTable`
+adds controlled sorting through inline header buttons and row selection. Manual sorting preserves server order by default; explicit client
 sorting is stable and keeps missing values last. Selections retain filtered IDs;
 visible bulk actions skip disabled rows. Loading/error states hide stale controls.
 Controlled selections require a native Set of string IDs; malformed restored selections render
@@ -940,7 +941,8 @@ quiet zones and scanner-safe contrast. See the [QRCode contract](https://github.
 The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Image
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 
-`LumenCascader` treats malformed decoded paths as unavailable selections, browses validated tree branches and emits controlled leaf paths,
+`LumenCascader` opens its drill-down panel from a field-style trigger and closes it after a leaf
+selection. It treats malformed decoded paths as unavailable selections, browses validated tree branches and emits controlled leaf paths,
 with localized navigation and safe loading/error states. See the
 [Cascader contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/cascader.md).
 

@@ -1,7 +1,15 @@
 import type { ReactElement } from 'react'
-import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
+import { I18nManager, Platform, Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
+import { LumenGlyphIcon } from './glyph-icon.js'
+import { resolveLumenFontFamilyStyle } from './recipes.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { useLumenTheme } from './theme-context.js'
+
+// Web `.ui-breadcrumb li + li::before`: a small chevron in the muted ink at 70% opacity, about 11px from each label.
+const separatorSize = 10
+const separatorOpacity = 0.7
+const separatorMargin = 11
 
 export interface LumenBreadcrumbItem {
   id: string
@@ -50,26 +58,38 @@ export const LumenBreadcrumb = ({
 }: LumenBreadcrumbProps): ReactElement => {
   const theme = useLumenTheme()
   const valid = validBreadcrumbItems(items)
+  const font = resolveLumenFontFamilyStyle(theme, Platform.OS)
+
+  const text = (current: boolean): TextStyle => ({
+    color: current ? theme.colors.ink : theme.colors.inkSoft,
+    fontSize: theme.fontSizes.sm,
+    fontWeight: String(current ? theme.fontWeights.semibold : theme.fontWeights.medium) as TextStyle['fontWeight'],
+    ...font
+  })
 
   return (
     <View {...props} accessibilityLabel={label} style={style}>
-      <ScrollView horizontal>
-        <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View style={{ alignItems: 'center', flexDirection: 'row' }}>
           {(valid ? items : []).map((item, index) => {
             const current = index === items.length - 1
             const locked = disabled || Boolean(item.disabled)
 
             return (
-              <View key={item.id} style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs }}>
+              <View key={item.id} style={{ alignItems: 'center', flexDirection: 'row' }}>
                 {index > 0 ? (
-                  <Text
-                    aria-hidden
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={{ color: theme.colors.inkMuted }}
-                  >
-                    /
-                  </Text>
+                  <LumenGlyphIcon
+                    color={theme.colors.inkMuted}
+                    icon={LumenChevronRightIconGraphic}
+                    size={separatorSize}
+                    strokeWidth={2.5}
+                    style={{
+                      marginHorizontal: separatorMargin,
+                      opacity: separatorOpacity,
+                      // The trail reads toward the current page, so the chevron mirrors in right-to-left layouts.
+                      transform: I18nManager.isRTL ? [{ scaleX: -1 }] : []
+                    }}
+                  />
                 ) : null}
                 {current ? (
                   <Text
@@ -77,7 +97,7 @@ export const LumenBreadcrumb = ({
                     accessibilityLabel={`${item.label}, ${currentLabel}`}
                     aria-current="page"
                     accessibilityState={{ selected: true }}
-                    style={{ color: theme.colors.ink }}
+                    style={text(true)}
                   >
                     {item.label}
                   </Text>
@@ -90,15 +110,16 @@ export const LumenBreadcrumb = ({
                     onPress={() => {
                       if (!locked) onNavigate(item.id)
                     }}
+                    // Labels keep their web spacing; the 44pt minimum keeps the touch target.
                     style={{
+                      alignItems: 'center',
                       justifyContent: 'center',
                       minHeight: 44,
                       minWidth: 44,
-                      paddingHorizontal: theme.spacing.sm,
                       opacity: locked ? 0.52 : 1
                     }}
                   >
-                    <Text style={{ color: theme.colors.brand }}>{item.label}</Text>
+                    <Text style={text(false)}>{item.label}</Text>
                   </Pressable>
                 )}
               </View>

@@ -166,6 +166,9 @@ const withAlpha = (color: string, alpha: number): string =>
     ? `rgba(${hexChannel(color, 1)}, ${hexChannel(color, 3)}, ${hexChannel(color, 5)}, ${alpha})`
     : `rgba(0, 0, 0, ${alpha})`
 
+/** A six-digit hex token at `alpha` as `rgba()`; other color strings fall back to a neutral black tint. */
+export const withLumenAlpha = (color: string, alpha: number): string => withAlpha(color, alpha)
+
 /**
  * Mixes two opaque `#RRGGBB` colors like CSS `color-mix(in srgb, first weight, second)`: each
  * gamma-encoded channel becomes `round(first * weight + second * (1 - weight))`, and the result is an

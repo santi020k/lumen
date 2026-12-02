@@ -1,3 +1,7 @@
+import type { TextStyle } from 'react-native'
+
+import type { LumenTheme } from './theme.js'
+
 export interface LumenTreeNode {
   id: string
   label: string
@@ -190,3 +194,147 @@ export class LumenTreeModel {
     return next
   }
 }
+
+/**
+ * Row geometry shared by Tree rows and the TreeSelect and Cascader options, from web `.ui-tree`: a 32pt
+ * row with 4×8 padding, a 14pt disclosure slot, a 6pt gap and a 20pt indent per level. The vertical
+ * hit slop lifts the 32pt visual row to the 44pt minimum touch target.
+ */
+export const lumenTreeRowMetrics = {
+  blockedOpacity: 0.5,
+  chevronSize: 14,
+  gap: 6,
+  guideInset: 4,
+  guideWidth: 1,
+  hitSlop: 6,
+  indent: 20,
+  listGap: 1,
+  listPadding: 6,
+  maxIndentLevels: 8,
+  minHeight: 32,
+  paddingHorizontal: 8,
+  paddingVertical: 4
+} as const
+
+const indentLevels = (depth: number): number =>
+  Number.isFinite(depth) ? Math.min(Math.max(0, Math.floor(depth)), lumenTreeRowMetrics.maxIndentLevels) : 0
+
+/** The leading inset of a row at a zero-based depth. Indentation stops growing after eight levels. */
+export const resolveLumenTreeIndent = (depth: number): number => indentLevels(depth) * lumenTreeRowMetrics.indent
+
+/**
+ * Degrees to rotate the chevron-right disclosure icon: it points down when expanded and toward the
+ * reading direction's end when collapsed, so it points left in right-to-left layouts.
+ */
+export const resolveLumenTreeChevronRotation = (expanded: boolean, rtl: boolean): number => {
+  if (expanded) return 90
+
+  return rtl ? 180 : 0
+}
+
+export interface LumenTreeGuide {
+  /** Inset from the row's leading edge. */
+  start: number
+  top: number
+  bottom: number
+}
+
+/**
+ * The vertical guides beside a visible row: one per indented ancestor level, centered under that
+ * ancestor's chevron. A guide starts and ends 4pt inside its group, like the web `inset-block`, and
+ * otherwise reaches over the 1pt list gap so consecutive rows draw one continuous line. Depths are
+ * those of the neighboring visible rows; `undefined` marks the start or end of the list.
+ */
+export const resolveLumenTreeGuides = (
+  depth: number,
+  previousDepth: number | undefined,
+  nextDepth: number | undefined
+): readonly LumenTreeGuide[] => {
+  const { chevronSize, guideInset, guideWidth, indent, listGap, paddingHorizontal } = lumenTreeRowMetrics
+  const guides: LumenTreeGuide[] = []
+
+  for (let level = 0; level < indentLevels(depth); level += 1) {
+    const last = nextDepth === undefined || nextDepth <= level
+
+    guides.push({
+      start: level * indent + paddingHorizontal + (chevronSize - guideWidth) / 2,
+      top: previousDepth === level ? guideInset : 0,
+      bottom: last ? guideInset : -listGap
+    })
+  }
+
+  return guides
+}
+
+export interface LumenTreeRowState {
+  disabled: boolean
+  parent: boolean
+  pressed: boolean
+  selected: boolean
+}
+
+export interface LumenTreeRowAppearance {
+  backgroundColor: string
+  chevronColor: string
+  color: string
+  fontWeight: TextStyle['fontWeight']
+}
+
+const treeRowFill = (theme: LumenTheme, state: LumenTreeRowState): string => {
+  if (state.selected) return theme.colors.brandSoft
+
+  return state.pressed && !state.disabled ? theme.colors.surfaceMuted : 'transparent'
+}
+
+const treeRowColor = (theme: LumenTheme, state: LumenTreeRowState): string => {
+  if (state.disabled) return theme.colors.inkMuted
+
+  return state.parent || state.selected || state.pressed ? theme.colors.ink : theme.colors.inkSoft
+}
+
+/**
+ * Tree rows form a quiet list with fills only. Leaves read in soft ink at regular weight and parents in
+ * ink at medium weight. A pressed row fills with the muted surface; a selected row keeps the brand-soft
+ * fill, reads in ink at medium weight and turns its chevron brand. Disabled rows mute their text.
+ */
+export const resolveLumenTreeRowAppearance = (theme: LumenTheme, state: LumenTreeRowState): LumenTreeRowAppearance => ({
+  backgroundColor: treeRowFill(theme, state),
+  chevronColor: state.selected ? theme.colors.brand : theme.colors.inkMuted,
+  color: treeRowColor(theme, state),
+  fontWeight: String(
+    state.parent || state.selected ? theme.fontWeights.medium : theme.fontWeights.regular
+  ) as TextStyle['fontWeight']
+})
+
+export interface LumenTreeOptionState {
+  blocked: boolean
+  pressed: boolean
+  selected: boolean
+}
+
+export interface LumenTreeOptionAppearance {
+  backgroundColor: string
+  color: string
+  fontWeight: TextStyle['fontWeight']
+  opacity: number
+}
+
+const treeOptionFill = (theme: LumenTheme, state: LumenTreeOptionState): string => {
+  if (state.selected) return theme.colors.brandSoft
+
+  return state.pressed && !state.blocked ? theme.colors.surfaceMuted : 'transparent'
+}
+
+/**
+ * TreeSelect and Cascader options read in ink, fill with the muted surface while pressed and with the
+ * brand-soft fill at medium weight when selected. Options that cannot be chosen mute and fade.
+ */
+export const resolveLumenTreeOptionAppearance = (
+  theme: LumenTheme,
+  state: LumenTreeOptionState
+): LumenTreeOptionAppearance => ({
+  backgroundColor: treeOptionFill(theme, state),
+  color: state.blocked ? theme.colors.inkMuted : theme.colors.ink,
+  fontWeight: String(state.selected ? theme.fontWeights.medium : theme.fontWeights.regular) as TextStyle['fontWeight'],
+  opacity: state.blocked ? lumenTreeRowMetrics.blockedOpacity : 1
+})

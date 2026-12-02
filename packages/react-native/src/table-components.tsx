@@ -1,20 +1,32 @@
 import type { ReactElement, ReactNode } from 'react'
-import { ScrollView, View, type ViewProps } from 'react-native'
+import { Platform, Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
+import { LumenGlyphIcon } from './glyph-icon.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenButton, LumenText } from './primitives.js'
+import { resolveLumenBorderWidth, resolveLumenButtonOpacity, resolveLumenFontFamilyStyle } from './recipes.js'
 import { LumenCheckbox } from './selection-components.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
+import { LumenChevronUpIconGraphic } from './static-icons/chevron-up.generated.js'
+import { LumenChevronsUpDownIconGraphic } from './static-icons/chevrons-up-down.generated.js'
 import {
   getLumenTableCell,
   type LumenTableColumn,
   type LumenTableRow,
   type LumenTableSort,
+  type LumenTableSortIcon,
   type LumenTableSortMode,
   nextLumenTableSort,
+  resolveLumenTableCellAlignment,
+  resolveLumenTableCellColor,
+  resolveLumenTableRowAppearance,
+  resolveLumenTableSortIndicator,
   sortLumenTableRows,
   toggleLumenTableRow,
   toggleLumenTableVisibleRows,
   validateLumenTable
 } from './table-recipes.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenTableProps extends Omit<ViewProps, 'children'> {
@@ -48,6 +60,7 @@ export interface LumenDataTableProps extends LumenTableProps {
 interface TableContentProps extends LumenTableProps {
   header?: ((column: LumenTableColumn) => ReactNode) | undefined
   selection?: ((row: LumenTableRow) => ReactNode) | undefined
+  isSelected?: ((row: LumenTableRow) => boolean) | undefined
 }
 
 const emptySelection: ReadonlySet<string> = new Set()
@@ -58,59 +71,242 @@ const isTableSelectionValid = (selection: unknown): boolean =>
 
 const formatTableSort = (sort: LumenTableSort | null): string => sort?.direction ?? ''
 
+// Web table geometry (styles.css `.ui-table-wrap`): 40pt rows with 10x16 cell padding, 13pt column
+// headers and 14pt cells on a 20pt line; phone records pad 16pt and stack 12pt labels over values.
+const columnWidth = 180
+const cellPaddingHorizontal = 16
+const cellPaddingVertical = 10
+const rowMinHeight = 40
+const cellLineHeight = 20
+const headerFontSize = 13
+const recordPadding = 16
+const recordFieldMinWidth = 144
+const sortIconSize = 14
+const sortHitSlop = { bottom: 2, top: 2 }
+
+const sortIcons: Record<LumenTableSortIcon, LumenIconGraphic> = {
+  'chevron-down': LumenChevronDownIconGraphic,
+  'chevron-up': LumenChevronUpIconGraphic,
+  'chevrons-up-down': LumenChevronsUpDownIconGraphic
+}
+
+const tableWeight = (weight: number): TextStyle['fontWeight'] => String(weight) as TextStyle['fontWeight']
+
+const headerTextStyle = (theme: LumenTheme, color: string): TextStyle => ({
+  color,
+  fontSize: headerFontSize,
+  fontWeight: tableWeight(theme.fontWeights.medium),
+  lineHeight: cellLineHeight,
+  ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+})
+
+/** Body cell text. Stacked records keep the natural edge but still use the column's tabular digits. */
+const cellTextStyle = (
+  theme: LumenTheme,
+  column: LumenTableColumn,
+  columnIndex: number,
+  stacked: boolean
+): TextStyle => {
+  const { fontVariant, textAlign } = resolveLumenTableCellAlignment(column.align).text
+
+  return {
+    color: resolveLumenTableCellColor(theme, columnIndex),
+    fontSize: theme.fontSizes.sm,
+    lineHeight: cellLineHeight,
+    ...(fontVariant ? { fontVariant } : {}),
+    ...(textAlign && !stacked ? { textAlign } : {}),
+    ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+  }
+}
+
+/** One framed container: a line edge on the surface with the large radius, and no per-row cards. */
+const TableFrame = ({ children }: { children: ReactNode }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.line,
+        borderRadius: theme.radii.lg,
+        borderWidth: resolveLumenBorderWidth(theme),
+        overflow: 'hidden'
+      }}
+    >
+      {children}
+    </View>
+  )
+}
+
+const HeaderLabel = ({ column }: { column: LumenTableColumn }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      style={{
+        alignItems: resolveLumenTableCellAlignment(column.align).alignItems,
+        justifyContent: 'center',
+        minHeight: rowMinHeight,
+        paddingHorizontal: cellPaddingHorizontal,
+        paddingVertical: cellPaddingVertical
+      }}
+    >
+      <Text style={headerTextStyle(theme, theme.colors.inkMuted)}>{column.label}</Text>
+    </View>
+  )
+}
+
+interface CellProps {
+  column: LumenTableColumn
+  columnIndex: number
+  missingLabel: string
+  row: LumenTableRow
+}
+
+const cellText = (row: LumenTableRow, column: LumenTableColumn, missingLabel: string): string =>
+  getLumenTableCell(row, column.key)?.text ?? missingLabel
+
+const GridCell = ({ column, columnIndex, missingLabel, row }: CellProps): ReactElement => {
+  const theme = useLumenTheme()
+  const text = cellText(row, column, missingLabel)
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${column.label}, ${text}`}
+      style={{
+        alignItems: resolveLumenTableCellAlignment(column.align).alignItems,
+        justifyContent: 'center',
+        paddingHorizontal: cellPaddingHorizontal,
+        paddingVertical: cellPaddingVertical,
+        width: columnWidth
+      }}
+    >
+      <Text style={cellTextStyle(theme, column, columnIndex, false)}>{text}</Text>
+    </View>
+  )
+}
+
+/** A phone record field: the column label above the value, announced together as one element. */
+const RecordField = ({ column, columnIndex, missingLabel, row }: CellProps): ReactElement => {
+  const theme = useLumenTheme()
+  const text = cellText(row, column, missingLabel)
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${column.label}, ${text}`}
+      style={{ flexBasis: recordFieldMinWidth, flexGrow: 1, gap: theme.spacing.xs, minWidth: 0 }}
+    >
+      <Text
+        style={{
+          color: theme.colors.inkSoft,
+          fontSize: theme.fontSizes.xs,
+          fontWeight: tableWeight(theme.fontWeights.semibold),
+          ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+        }}
+      >
+        {column.label}
+      </Text>
+      <Text style={cellTextStyle(theme, column, columnIndex, true)}>{text}</Text>
+    </View>
+  )
+}
+
 const TableContent = ({
   columns,
   rows,
   layout = 'records',
   missingLabel = '',
   header,
-  selection
+  selection,
+  isSelected
 }: TableContentProps): ReactElement => {
   const theme = useLumenTheme()
-  const scroll = layout === 'scroll'
+  const divider = resolveLumenBorderWidth(theme)
 
-  const content = (
-    <View style={{ gap: theme.spacing.md }}>
-      {scroll ? (
-        <View style={{ flexDirection: 'row', paddingHorizontal: theme.spacing.sm }}>
-          {columns.map(column => (
-            <View key={column.key} style={{ width: 180, padding: theme.spacing.sm }}>
-              {header ? header(column) : <LumenText>{column.label}</LumenText>}
+  if (layout === 'scroll') {
+    return (
+      <TableFrame>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View>
+            <View style={{ borderBottomColor: theme.colors.line, borderBottomWidth: divider, flexDirection: 'row' }}>
+              {selection ? <View style={{ width: columnWidth }} /> : null}
+              {columns.map(column => (
+                <View key={column.key} style={{ justifyContent: 'center', width: columnWidth }}>
+                  {header ? header(column) : <HeaderLabel column={column} />}
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-      ) : null}
-      {rows.map(row => (
+            {rows.map((row, rowIndex) => (
+              <View
+                key={row.id}
+                accessibilityLabel={row.label}
+                style={{
+                  alignItems: 'stretch',
+                  flexDirection: 'row',
+                  minHeight: rowMinHeight,
+                  ...resolveLumenTableRowAppearance(theme, {
+                    last: rowIndex === rows.length - 1,
+                    selected: isSelected?.(row) ?? false
+                  })
+                }}
+              >
+                {selection ? (
+                  <View style={{ justifyContent: 'center', paddingHorizontal: theme.spacing.md, width: columnWidth }}>
+                    {selection(row)}
+                  </View>
+                ) : null}
+                {columns.map((column, columnIndex) => (
+                  <GridCell
+                    key={column.key}
+                    column={column}
+                    columnIndex={columnIndex}
+                    missingLabel={missingLabel}
+                    row={row}
+                  />
+                ))}
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      </TableFrame>
+    )
+  }
+
+  return (
+    <TableFrame>
+      {rows.map((row, rowIndex) => (
         <View
           key={row.id}
           accessibilityLabel={row.label}
           style={{
-            borderColor: theme.colors.line,
-            borderWidth: 1,
-            borderRadius: theme.radii.md,
-            padding: theme.spacing.sm
+            gap: theme.spacing.md,
+            padding: recordPadding,
+            ...resolveLumenTableRowAppearance(theme, {
+              last: rowIndex === rows.length - 1,
+              selected: isSelected?.(row) ?? false
+            })
           }}
         >
           {selection?.(row)}
-          <View style={{ flexDirection: scroll ? 'row' : 'column', gap: scroll ? 0 : theme.spacing.sm }}>
-            {columns.map(column => (
-              <View key={column.key} style={{ width: scroll ? 180 : undefined, padding: theme.spacing.sm }}>
-                {scroll ? null : <LumenText>{column.label}</LumenText>}
-                <View
-                  accessible
-                  accessibilityLabel={`${column.label}, ${getLumenTableCell(row, column.key)?.text ?? missingLabel}`}
-                >
-                  <LumenText>{getLumenTableCell(row, column.key)?.text ?? missingLabel}</LumenText>
-                </View>
-              </View>
+          <View
+            style={{ columnGap: theme.spacing.lg, flexDirection: 'row', flexWrap: 'wrap', rowGap: theme.spacing.md }}
+          >
+            {columns.map((column, columnIndex) => (
+              <RecordField
+                key={column.key}
+                column={column}
+                columnIndex={columnIndex}
+                missingLabel={missingLabel}
+                row={row}
+              />
             ))}
           </View>
         </View>
       ))}
-    </View>
+    </TableFrame>
   )
-
-  return scroll ? <ScrollView horizontal>{content}</ScrollView> : content
 }
 
 const TableBody = ({
@@ -139,20 +335,24 @@ export const LumenTable = ({
   missingLabel,
   style,
   ...props
-}: LumenTableProps): ReactElement => (
-  <View {...props} accessibilityLabel={label} style={style}>
-    <LumenText>{label}</LumenText>
-    <TableBody
-      label={label}
-      columns={columns}
-      rows={rows}
-      layout={layout}
-      emptyLabel={emptyLabel}
-      invalidLabel={invalidLabel}
-      missingLabel={missingLabel}
-    />
-  </View>
-)
+}: LumenTableProps): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View {...props} accessibilityLabel={label} style={[{ gap: theme.spacing.sm }, style]}>
+      <LumenText>{label}</LumenText>
+      <TableBody
+        label={label}
+        columns={columns}
+        rows={rows}
+        layout={layout}
+        emptyLabel={emptyLabel}
+        invalidLabel={invalidLabel}
+        missingLabel={missingLabel}
+      />
+    </View>
+  )
+}
 
 const tableOptions = ({
   label,
@@ -193,6 +393,49 @@ const selectionOptions = ({
   deselectAllLabel
 })
 
+interface SortHeaderProps {
+  column: LumenTableColumn
+  formatSort: (sort: LumenTableSort | null) => string
+  locked: boolean
+  onSortChange: (sort: LumenTableSort | null) => void
+  sort: LumenTableSort | null
+}
+
+/** An inline header button: the direction shows as a chevron and is announced through the label. */
+const SortHeader = ({ column, formatSort, locked, onSortChange, sort }: SortHeaderProps): ReactElement => {
+  const theme = useLumenTheme()
+  const direction = sort?.key === column.key ? sort.direction : null
+  const indicator = resolveLumenTableSortIndicator(theme, direction)
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={column.label + (direction === null ? '' : `, ${formatSort(sort)}`)}
+      accessibilityState={{ disabled: locked }}
+      disabled={locked}
+      // A 40pt header row plus the slop keeps the 44pt touch target.
+      hitSlop={sortHitSlop}
+      onPress={() => {
+        if (!locked) onSortChange(nextLumenTableSort(sort, column.key))
+      }}
+      style={({ pressed }) => ({
+        alignItems: 'center',
+        backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent',
+        flexDirection: 'row',
+        gap: 6,
+        justifyContent: column.align === 'end' ? 'flex-end' : 'flex-start',
+        minHeight: rowMinHeight,
+        opacity: resolveLumenButtonOpacity(locked, false),
+        paddingHorizontal: cellPaddingHorizontal,
+        paddingVertical: cellPaddingVertical
+      })}
+    >
+      <Text style={headerTextStyle(theme, indicator.labelColor)}>{column.label}</Text>
+      <LumenGlyphIcon color={indicator.iconColor} icon={sortIcons[indicator.icon]} size={sortIconSize} />
+    </Pressable>
+  )
+}
+
 const TableInteractive = (props: LumenDataTableProps): ReactElement => {
   const theme = useLumenTheme()
 
@@ -206,18 +449,9 @@ const TableInteractive = (props: LumenDataTableProps): ReactElement => {
 
   const header = (column: LumenTableColumn): ReactNode =>
     column.sortable && onSortChange ? (
-      <LumenButton
-        accessibilityLabel={column.label + (sort?.key === column.key ? `, ${formatSort(sort)}` : '')}
-        disabled={locked}
-        onPress={() => {
-          if (!locked) onSortChange(nextLumenTableSort(sort, column.key))
-        }}
-      >
-        {column.label}
-        {sort?.key === column.key ? `, ${formatSort(sort)}` : ''}
-      </LumenButton>
+      <SortHeader column={column} formatSort={formatSort} locked={locked} onSortChange={onSortChange} sort={sort} />
     ) : (
-      <LumenText>{column.label}</LumenText>
+      <HeaderLabel column={column} />
     )
 
   const selection = onSelectionChange
@@ -237,7 +471,7 @@ const TableInteractive = (props: LumenDataTableProps): ReactElement => {
   return (
     <>
       {layout === 'records' && onSortChange ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
           {columns
             .filter(column => column.sortable)
             .map(column => (
@@ -249,9 +483,11 @@ const TableInteractive = (props: LumenDataTableProps): ReactElement => {
         <LumenButton
           accessibilityLabel={allSelected ? deselectAllLabel : selectAllLabel}
           disabled={locked || available.length === 0}
+          intent="secondary"
           onPress={() => {
             if (!locked) onSelectionChange(toggleLumenTableVisibleRows(selectedIds, rows))
           }}
+          style={{ alignSelf: 'flex-start' }}
         >
           {allSelected ? deselectAllLabel : selectAllLabel}
         </LumenButton>
@@ -264,6 +500,7 @@ const TableInteractive = (props: LumenDataTableProps): ReactElement => {
         missingLabel={missingLabel}
         header={header}
         selection={selection}
+        isSelected={row => selectedIds.has(row.id)}
       />
     </>
   )

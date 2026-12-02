@@ -5,10 +5,14 @@ import { createRoot, type TestInstance } from 'test-renderer'
 import { expect, test, vi } from 'vitest'
 
 import { LumenCarousel, type LumenCarouselProps } from './carousel-components.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenQRCode, type LumenQRCodeProps } from './qrcode-components.js'
+import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { LumenStepper, type LumenStepperProps } from './stepper-components.js'
 
 const scrollFixture = vi.hoisted(() => ({ scrollTo: vi.fn() }))
+const direction = vi.hoisted(() => ({ isRTL: false }))
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
@@ -32,6 +36,7 @@ vi.mock('react-native', () => {
     Pressable: host('Pressable'),
     TextInput: host('TextInput'),
     ActivityIndicator: host('ActivityIndicator'),
+    I18nManager: direction,
     Platform: { OS: 'ios' }
   }
 })
@@ -165,6 +170,104 @@ test('controls navigation, reconciles swipes and guards disabled and status stat
   expect(
     root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Invalid fixture')
   ).toHaveLength(1)
+  await act(async () => {
+    await Promise.resolve()
+    root.unmount()
+  })
+})
+
+const paths = (instance: TestInstance): string[] =>
+  instance
+    .queryAll(node => node.type === 'Path')
+    .map(node => {
+      const path = readProp(node, 'd')
+      return typeof path === 'string' ? path : ''
+    })
+
+const graphicPaths = async (graphic: LumenIconGraphic): Promise<string[]> => {
+  const root = createRoot()
+  await act(async () => {
+    await Promise.resolve()
+    root.render(createElement(graphic))
+  })
+  const result = paths(root.container)
+  await act(async () => {
+    await Promise.resolve()
+    root.unmount()
+  })
+  return result
+}
+
+test('previous and next are ghost chevron icon buttons that keep their labels, guards and navigation', async () => {
+  const root = createRoot()
+  const slides = [
+    { id: 'a', label: 'A' },
+    { id: 'b', label: 'B' },
+    { id: 'c', label: 'C' }
+  ]
+  const onIndexChange = vi.fn()
+  const render = async (props: Partial<Pick<LumenCarouselProps, 'disabled' | 'index' | 'labels'>>): Promise<void> => {
+    await act(async () => {
+      await Promise.resolve()
+      root.render(
+        <LumenCarousel
+          label="Slides"
+          slides={slides}
+          index={0}
+          onIndexChange={onIndexChange}
+          renderSlide={slide => <View accessibilityLabel={slide.label} />}
+          {...props}
+        />
+      )
+    })
+  }
+  const control = (label: string): TestInstance => {
+    const found = root.container.queryAll(
+      node =>
+        node.type === 'Pressable' &&
+        readProp(node, 'accessibilityRole') === 'button' &&
+        readProp(node, 'accessibilityLabel') === label
+    )[0]
+    if (!found) throw new Error(`Missing ${label}`)
+    return found
+  }
+  const press = async (label: string): Promise<void> => {
+    const callback = readProp(control(label), 'onPress')
+    if (typeof callback !== 'function') throw new Error('Missing handler')
+    await act(async () => {
+      await Promise.resolve()
+      Reflect.apply(callback, undefined, [])
+    })
+  }
+  const left = await graphicPaths(LumenChevronLeftIconGraphic)
+  const right = await graphicPaths(LumenChevronRightIconGraphic)
+  await render({})
+  expect(control('Previous slide').queryAll(node => node.type === 'Text')).toHaveLength(0)
+  expect(paths(control('Previous slide'))).toEqual(left)
+  expect(paths(control('Next slide'))).toEqual(right)
+  expect(readProp(control('Previous slide'), 'disabled')).toBe(true)
+  expect(readProp(control('Previous slide'), 'accessibilityState')).toEqual({ disabled: true })
+  expect(readProp(control('Next slide'), 'accessibilityState')).toEqual({ disabled: false })
+  await press('Next slide')
+  expect(onIndexChange).toHaveBeenLastCalledWith(1)
+  await render({ index: 2, labels: { previous: 'Back', next: 'Forward' } })
+  expect(readProp(control('Forward'), 'disabled')).toBe(true)
+  await press('Back')
+  expect(onIndexChange).toHaveBeenLastCalledWith(1)
+  await render({ index: 1, disabled: true })
+  expect(readProp(control('Previous slide'), 'disabled')).toBe(true)
+  expect(readProp(control('Next slide'), 'disabled')).toBe(true)
+  await press('Previous slide')
+  await press('Next slide')
+  expect(onIndexChange).toHaveBeenCalledTimes(2)
+  direction.isRTL = true
+  try {
+    await render({ index: 1 })
+    expect(paths(control('Previous slide'))).toEqual(right)
+    expect(paths(control('Next slide'))).toEqual(left)
+  } finally {
+    direction.isRTL = false
+  }
   await act(async () => {
     await Promise.resolve()
     root.unmount()

@@ -8,8 +8,10 @@ import {
   lumenCalendarDayKey,
   lumenCalendarEventsForDay,
   lumenCalendarGrid,
-  parseLumenCalendarDay
+  parseLumenCalendarDay,
+  resolveLumenCalendarDayAppearance
 } from './calendar-recipes.js'
+import { createLumenTheme } from './theme.js'
 
 const march = { year: 2026, month: 3, day: 8 }
 test('ignores malformed decoded event rows and collections', () => {
@@ -79,4 +81,62 @@ test.each([
 ])('rejects malformed decoded calendar days: %s', value => {
   expect(isLumenCalendarDay(value)).toBe(false)
   expect(Reflect.apply(lumenCalendarGrid, undefined, [value])).toEqual([])
+})
+
+describe('calendar day appearance', () => {
+  const theme = createLumenTheme('light')
+  const { colors } = theme
+  const rest = { disabled: false, hasEvents: false, outside: false, pressed: false, selected: false, today: false }
+
+  it('draws ink numerals on a clear cell and mutes days outside the month', () => {
+    expect(resolveLumenCalendarDayAppearance(theme, rest)).toEqual({
+      backgroundColor: 'transparent',
+      color: colors.ink,
+      fontWeight: 400,
+      markerColor: null,
+      opacity: 1
+    })
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, outside: true }).color).toBe(colors.inkMuted)
+  })
+
+  it('marks today with a semibold numeral and a brand dot, even outside the month', () => {
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, today: true, outside: true })).toMatchObject({
+      color: colors.ink,
+      fontWeight: 600,
+      markerColor: colors.brand
+    })
+  })
+
+  it('fills the selection with the solid brand and turns its numeral and dot on-brand', () => {
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, selected: true, today: true })).toEqual({
+      backgroundColor: colors.brandSolid,
+      color: colors.onBrand,
+      fontWeight: 600,
+      markerColor: colors.onBrand,
+      opacity: 1
+    })
+  })
+
+  it('shows the muted surface while pressed but never on unavailable or selected days', () => {
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, pressed: true }).backgroundColor).toBe(
+      colors.surfaceMuted
+    )
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, pressed: true, disabled: true })).toMatchObject({
+      backgroundColor: 'transparent',
+      opacity: 0.42
+    })
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, pressed: true, selected: true }).backgroundColor).toBe(
+      colors.brandSolid
+    )
+  })
+
+  it('dots event days in muted ink while today keeps its brand dot', () => {
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, hasEvents: true }).markerColor).toBe(colors.inkMuted)
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, hasEvents: true, today: true }).markerColor).toBe(
+      colors.brand
+    )
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, hasEvents: true, selected: true }).markerColor).toBe(
+      colors.onBrand
+    )
+  })
 })

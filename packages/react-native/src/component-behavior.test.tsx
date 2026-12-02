@@ -7,6 +7,7 @@ import {
   act,
   type ComponentRef,
   createRef,
+  isValidElement,
   type ReactElement,
   type Ref,
   StrictMode,
@@ -3438,8 +3439,12 @@ describe('progress and history contracts', () => {
       instance => instance.type === 'Text' && readProp(instance, 'children') === 'Home'
     )
     expect(homeLabel).toHaveLength(1)
+    // Ancestor links read in soft ink at medium weight, like web `.ui-breadcrumb a`.
     for (const label of homeLabel) {
-      expect(readProp(label, 'style')).toMatchObject({ color: createLumenTheme('light').colors.brand })
+      expect(readProp(label, 'style')).toMatchObject({
+        color: createLumenTheme('light').colors.inkSoft,
+        fontWeight: '500'
+      })
     }
     const home = findByAccessibilityLabel(root, 'Home')
     act(() => {
@@ -3985,4 +3990,140 @@ test('grouped textareas inherit field validation and description without duplica
       expect.objectContaining({ borderColor: mixLumenColors(colors.danger, colors.line, lumenColorMix.invalidBorder) })
     ])
   )
+})
+
+describe('v6 selection visuals', () => {
+  const pressableStyle = (instance: TestInstance): unknown => {
+    const style = readProp(instance, 'style')
+
+    return typeof style === 'function' ? Reflect.apply(style, undefined, [{ pressed: false }]) : style
+  }
+
+  it('tabs sit on a muted track and the selected tab lifts onto the surface without a weight jump', async () => {
+    const theme = createLumenTheme('light')
+    const root = await renderNative(
+      <LumenProvider theme={theme}>
+        <LumenTabs
+          label="Workspace views"
+          onValueChange={vi.fn()}
+          options={[
+            { label: 'Overview', value: 'overview' },
+            { label: 'Activity', value: 'activity' }
+          ]}
+          value="overview"
+        >
+          <LumenText>Panel</LumenText>
+        </LumenTabs>
+      </LumenProvider>
+    )
+    const tabList = findByAccessibilityRole(root, 'tablist')
+
+    expect(readProp(tabList, 'style')).toMatchObject({
+      backgroundColor: theme.colors.surfaceMuted,
+      borderColor: 'transparent',
+      borderRadius: theme.radii.md
+    })
+    expect(readProp(tabList, 'contentContainerStyle')).toEqual({ gap: 4, padding: 4 })
+    const [selected, idle] = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')
+
+    if (!selected || !idle) throw new Error('Expected two tabs.')
+
+    expect(pressableStyle(selected)).toEqual([
+      expect.objectContaining({ backgroundColor: theme.colors.surface, borderRadius: theme.radii.sm, minHeight: 36 }),
+      resolveLumenShadowStyle(theme, 'sm')
+    ])
+    expect(pressableStyle(idle)).toEqual([expect.objectContaining({ backgroundColor: 'transparent' }), {}])
+    expect(readProp(selected, 'hitSlop')).toEqual({ bottom: 4, top: 4 })
+    const labelStyle = (tab: TestInstance): unknown => {
+      const text = tab.queryAll(instance => instance.type === 'Text')[0]
+
+      if (!text) throw new Error('Expected a tab label.')
+
+      return readProp(text, 'style')
+    }
+
+    expect(labelStyle(selected)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: theme.colors.ink, fontWeight: '600' })])
+    )
+    expect(labelStyle(idle)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: theme.colors.inkSoft, fontWeight: '600' })])
+    )
+    expect(
+      root.container.queryAll(instance => {
+        const style = readProp(instance, 'style')
+
+        return typeof style === 'object' && style !== null && 'borderBottomWidth' in style
+      })
+    ).toHaveLength(0)
+  })
+
+  it('segmented options sit on the strong track and disabled options fade to half', async () => {
+    const theme = createLumenTheme('light')
+    const root = await renderNative(
+      <LumenProvider theme={theme}>
+        <LumenSegmentedControl
+          label="View"
+          onValueChange={vi.fn()}
+          options={[
+            { label: 'List', value: 'list' },
+            { disabled: true, label: 'Board', value: 'board' }
+          ]}
+          value="list"
+        />
+      </LumenProvider>
+    )
+
+    expect(readProp(findByAccessibilityRole(root, 'radiogroup'), 'style')).toMatchObject({
+      backgroundColor: theme.colors.surfaceStrong,
+      borderColor: theme.colors.line,
+      gap: 3,
+      padding: 3
+    })
+    const [list, board] = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'radio')
+
+    if (!list || !board) throw new Error('Expected two segments.')
+
+    expect(pressableStyle(list)).toEqual([
+      expect.objectContaining({ backgroundColor: theme.colors.surface, paddingHorizontal: 14, paddingVertical: 6 }),
+      expect.objectContaining({ boxShadow: [expect.objectContaining({ offsetY: 1, blurRadius: 2 })] })
+    ])
+    expect(pressableStyle(board)).toEqual(expect.arrayContaining([expect.objectContaining({ opacity: 0.5 })]))
+    expect(readProp(list, 'hitSlop')).toEqual({ bottom: 6, top: 6 })
+  })
+
+  it('checked checkboxes draw a check icon in an 18pt brand box instead of a text glyph', async () => {
+    const theme = createLumenTheme('light')
+    const root = await renderNative(
+      <LumenProvider theme={theme}>
+        <LumenCheckbox checked label="Notify me" onCheckedChange={vi.fn()} />
+      </LumenProvider>
+    )
+    const content = readProp(findByAccessibilityRole(root, 'checkbox'), 'children')
+    // The Pressable mock does not call render-function children, so render the resting content directly.
+    const resting: unknown =
+      typeof content === 'function' ? Reflect.apply(content, undefined, [{ pressed: false }]) : null
+
+    if (!isValidElement(resting)) throw new Error('Expected checkbox content.')
+
+    const contentRoot = await renderNative(<LumenProvider theme={theme}>{resting}</LumenProvider>)
+    const box = contentRoot.container.queryAll(
+      instance => instance.type === 'View' && readProp(instance, 'importantForAccessibility') === 'no-hide-descendants'
+    )[0]
+
+    if (!box) throw new Error('Expected the checkbox box.')
+
+    expect(readProp(box, 'style')).toMatchObject({
+      backgroundColor: theme.colors.brandSolid,
+      borderColor: theme.colors.brandSolid,
+      borderRadius: 4,
+      height: 18,
+      width: 18
+    })
+    const [svg] = box.queryAll(instance => instance.type === 'Svg')
+
+    if (!svg) throw new Error('Expected the check icon.')
+
+    expect(readProp(svg, 'stroke')).toBe(theme.colors.onBrand)
+    expect(root.container.queryAll(instance => readProp(instance, 'children') === '✓')).toHaveLength(0)
+  })
 })

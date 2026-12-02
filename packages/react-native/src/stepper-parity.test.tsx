@@ -4,7 +4,13 @@ import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenStepper, type LumenStepperProps } from './stepper-components.js'
-import { isLumenStepItemsValid, resolveLumenStepState } from './stepper-recipes.js'
+import {
+  isLumenStepItemsValid,
+  lumenStepperMetrics,
+  resolveLumenStepAppearance,
+  resolveLumenStepState
+} from './stepper-recipes.js'
+import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const platform = vi.hoisted(() => ({ OS: 'web' }))
@@ -17,13 +23,16 @@ vi.mock('react-native', () => ({
 vi.mock('./primitives.js', () => ({
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({
-    colors: { surfaceMuted: '#ddd', brandSolid: '#08f', ink: '#111', onBrand: '#fff' },
-    spacing: { md: 16, sm: 8 },
-    radii: { full: 999 }
-  })
+vi.mock('react-native-svg', () => ({
+  Path: (props: Record<string, unknown>): ReactElement => createElement('Path', props),
+  Svg: (props: Record<string, unknown>): ReactElement => createElement('Svg', props)
 }))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
 const roots: Root[] = []
 afterEach(() => {
   act(() => {
@@ -109,11 +118,65 @@ test('localized noninteractive steps expose current/state once; markers remain d
   expect(nativeRows[1]?.props.accessibilityLabel).toBe('2 / 3, Review, Details')
   platform.OS = 'web'
   expect(rows.every(row => row.props.onPress === undefined)).toBe(true)
+  // Three markers, three content blocks, two connectors and the complete step's check stay decorative.
   expect(
     root.container.queryAll(
       instance => instance.type === 'View' && instance.props.importantForAccessibility === 'no-hide-descendants'
     )
-  ).toHaveLength(6)
+  ).toHaveLength(9)
+})
+
+test('state words are announced but not drawn; complete markers show a check instead of the number', () => {
+  const root = render({
+    label: 'Progreso',
+    steps,
+    currentStep: 1,
+    formatState: state => ({ complete: 'Completado', current: 'Actual', upcoming: 'Pendiente' })[state]
+  })
+  const texts = root.container
+    .queryAll(instance => instance.type === 'Text')
+    .map(instance => read(instance, 'children'))
+
+  expect(texts).not.toContain('Completado')
+  expect(texts).not.toContain('Actual')
+  expect(texts).not.toContain('Pendiente')
+  expect(texts).toEqual(expect.arrayContaining([2, 3]))
+  expect(texts).not.toContain(1)
+  expect(root.container.queryAll(instance => instance.type === 'Svg')).toHaveLength(1)
+})
+
+test('step appearance follows the web stepper states', () => {
+  const theme = createLumenTheme('light')
+  const { colors } = theme
+  const complete = resolveLumenStepAppearance(theme, 'complete')
+  const current = resolveLumenStepAppearance(theme, 'current')
+  const upcoming = resolveLumenStepAppearance(theme, 'upcoming')
+
+  expect(complete).toMatchObject({
+    marker: { backgroundColor: colors.brand, borderColor: colors.brand, boxShadow: [] },
+    showCheck: true,
+    checkColor: colors.onBrand,
+    titleColor: colors.inkSoft,
+    connectorColor: colors.brand
+  })
+  expect(current).toMatchObject({
+    marker: { backgroundColor: colors.brandSoft, borderColor: colors.brand },
+    numberColor: colors.brand,
+    showCheck: false,
+    titleColor: colors.ink,
+    connectorColor: colors.line
+  })
+  expect(current.marker.boxShadow).toEqual([
+    expect.objectContaining({ blurRadius: 0, spreadDistance: lumenStepperMetrics.ringWidth })
+  ])
+  expect(String(current.marker.boxShadow[0]?.color)).toMatch(/^rgba\(\d+, \d+, \d+, 0\.1\)$/u)
+  expect(upcoming).toMatchObject({
+    marker: { backgroundColor: colors.surface, borderColor: colors.line, boxShadow: [] },
+    numberColor: colors.inkMuted,
+    showCheck: false,
+    titleColor: colors.inkMuted,
+    connectorColor: colors.line
+  })
 })
 test('horizontal layout scrolls and vertical layout preserves long text; empty renders no steps', () => {
   const root = render({ label: 'Progress', steps, currentStep: 0, orientation: 'horizontal' })

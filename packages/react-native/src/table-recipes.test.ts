@@ -1,16 +1,22 @@
 import { describe, expect, test as it, test } from 'vitest'
 
+import { mixLumenColors } from './recipes.js'
 import {
   getLumenTableCell,
   type LumenTableColumn,
   type LumenTableRow,
   type LumenTableSortValue,
   nextLumenTableSort,
+  resolveLumenTableCellAlignment,
+  resolveLumenTableCellColor,
+  resolveLumenTableRowAppearance,
+  resolveLumenTableSortIndicator,
   sortLumenTableRows,
   toggleLumenTableRow,
   toggleLumenTableVisibleRows,
   validateLumenTable
 } from './table-recipes.js'
+import { createLumenTheme } from './theme.js'
 
 const columns: readonly LumenTableColumn[] = [{ key: 'amount', label: 'Amount', sortable: true }]
 const row = (id: string, value: LumenTableSortValue): LumenTableRow => ({
@@ -106,8 +112,67 @@ test('rejects decoded table collections, identities and nested cells before rend
     [{ key: 42, label: '' }],
     [{ key: 'a', label: null }],
     [{ key: 'a', label: '', sortable: 'false' }],
+    [{ key: 'a', label: '', align: 'center' }],
+    [{ key: 'a', label: '', align: null }],
     new Array<unknown>(1)
   ]) {
     expect(Reflect.apply(validateLumenTable, undefined, [input, [validRow]])).toBe(false)
   }
+})
+
+describe('table appearance', () => {
+  const theme = createLumenTheme('light')
+
+  it('accepts start and end column alignment', () => {
+    const aligned: readonly LumenTableColumn[] = [
+      { key: 'name', label: 'Name', align: 'start' },
+      { key: 'amount', label: 'Amount', align: 'end' }
+    ]
+
+    expect(validateLumenTable(aligned, [])).toBe(true)
+  })
+
+  it('right-aligns end columns with tabular digits and keeps start columns natural', () => {
+    expect(resolveLumenTableCellAlignment('end')).toEqual({
+      alignItems: 'flex-end',
+      text: { fontVariant: ['tabular-nums'], textAlign: 'right' }
+    })
+    expect(resolveLumenTableCellAlignment('start')).toEqual({ alignItems: 'flex-start', text: {} })
+    expect(resolveLumenTableCellAlignment(undefined)).toEqual(resolveLumenTableCellAlignment('start'))
+  })
+
+  it('divides body rows with a soft hairline, none after the last, and fills selected rows', () => {
+    const divider = mixLumenColors(theme.colors.line, theme.colors.surface, 0.72)
+
+    expect(resolveLumenTableRowAppearance(theme, { last: false, selected: false })).toEqual({
+      backgroundColor: 'transparent',
+      borderBottomColor: divider,
+      borderBottomWidth: 1
+    })
+    expect(resolveLumenTableRowAppearance(theme, { last: true, selected: true })).toEqual({
+      backgroundColor: theme.colors.brandSoft,
+      borderBottomColor: divider,
+      borderBottomWidth: 0
+    })
+  })
+
+  it('leads with an ink column and reads the remaining cells in soft ink', () => {
+    expect(resolveLumenTableCellColor(theme, 0)).toBe(theme.colors.ink)
+    expect(resolveLumenTableCellColor(theme, 1)).toBe(theme.colors.inkSoft)
+    expect(resolveLumenTableCellColor(theme, 4)).toBe(theme.colors.inkSoft)
+  })
+
+  it('shows a muted up-down chevron until sorted, then a brand direction chevron beside ink text', () => {
+    expect(resolveLumenTableSortIndicator(theme, null)).toEqual({
+      icon: 'chevrons-up-down',
+      iconColor: theme.colors.inkMuted,
+      labelColor: theme.colors.inkMuted
+    })
+    expect(resolveLumenTableSortIndicator(theme, 'ascending')).toEqual({
+      icon: 'chevron-up',
+      iconColor: theme.colors.brandSolid,
+      labelColor: theme.colors.ink
+    })
+    expect(resolveLumenTableSortIndicator(theme, 'descending')).toMatchObject({ icon: 'chevron-down' })
+  })
 })

@@ -1,16 +1,23 @@
 import { type ReactElement, useState } from 'react'
-import { Pressable, ScrollView, View, type ViewProps } from 'react-native'
+import { I18nManager, Platform, Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
 import {
   addLumenCalendarMonths,
   isLumenCalendarSelectable,
   type LumenCalendarDay,
+  type LumenCalendarDayState,
   type LumenCalendarEvent,
   lumenCalendarDayKey,
   lumenCalendarEventsForDay,
-  lumenCalendarGrid
+  lumenCalendarGrid,
+  resolveLumenCalendarDayAppearance
 } from './calendar-recipes.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenText } from './primitives.js'
+import { resolveLumenBorderWidth, resolveLumenFontFamilyStyle, resolveLumenShadowStyle } from './recipes.js'
+import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenCalendarProps extends Pick<ViewProps, 'style' | 'testID' | 'onLayout'> {
@@ -41,6 +48,128 @@ export interface LumenCalendarProps extends Pick<ViewProps, 'style' | 'testID' |
 }
 
 const defaultEvents: readonly LumenCalendarEvent[] = []
+
+// Web calendar geometry (styles.css `.ui-calendar`): 16pt padding, 36pt ghost navigation, 32pt
+// weekday labels and 36pt day cells; native rows stay 44pt tall so every day keeps its touch target.
+const calendarPadding = 16
+const navSize = 36
+const navIconSize = 18
+const navHitSlop = 4
+const navDisabledOpacity = 0.5
+const weekdayHeight = 32
+const dayCellSize = 36
+const dayRowHeight = 44
+const dayMarkerSize = 4
+const dayMarkerInset = 3
+const minimumGridWidth = dayRowHeight * 7
+const dayColumn = '14.285714%'
+
+const calendarWeight = (weight: number): TextStyle['fontWeight'] => String(weight) as TextStyle['fontWeight']
+
+interface CalendarDayCellProps {
+  accessibilityLabel: string
+  onPress: () => void
+  state: Omit<LumenCalendarDayState, 'pressed'>
+  text: string
+  theme: LumenTheme
+}
+
+/** A 36pt day inside a 44pt touch row; the dot under the numeral marks today or an event day. */
+const CalendarDayCell = ({ accessibilityLabel, onPress, state, text, theme }: CalendarDayCellProps): ReactElement => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={accessibilityLabel}
+    accessibilityState={{ selected: state.selected, disabled: state.disabled }}
+    disabled={state.disabled}
+    onPress={onPress}
+    style={{ alignItems: 'center', justifyContent: 'center', minHeight: dayRowHeight, width: dayColumn }}
+  >
+    {({ pressed }) => {
+      const appearance = resolveLumenCalendarDayAppearance(theme, { ...state, pressed })
+
+      return (
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: appearance.backgroundColor,
+            borderRadius: theme.radii.sm,
+            height: dayCellSize,
+            justifyContent: 'center',
+            opacity: appearance.opacity,
+            width: dayCellSize
+          }}
+        >
+          <Text
+            style={{
+              color: appearance.color,
+              fontSize: theme.fontSizes.sm,
+              fontVariant: ['tabular-nums'],
+              fontWeight: calendarWeight(appearance.fontWeight),
+              ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+            }}
+          >
+            {text}
+          </Text>
+          {appearance.markerColor === null ? null : (
+            <View
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                backgroundColor: appearance.markerColor,
+                borderRadius: dayMarkerSize / 2,
+                bottom: dayMarkerInset,
+                height: dayMarkerSize,
+                position: 'absolute',
+                width: dayMarkerSize
+              }}
+            />
+          )}
+        </View>
+      )
+    }}
+  </Pressable>
+)
+
+interface CalendarNavProps {
+  direction: -1 | 1
+  disabled: boolean
+  label: string
+  onPress: () => void
+  theme: LumenTheme
+}
+
+/** A 36pt ghost icon button; the slop keeps the 44pt touch target. Chevrons mirror in right-to-left layouts. */
+const CalendarNav = ({ direction, disabled, label, onPress, theme }: CalendarNavProps): ReactElement => {
+  const previous = direction < 0
+  const pointsLeft = previous !== I18nManager.isRTL
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      accessibilityState={{ disabled }}
+      hitSlop={navHitSlop}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        alignItems: 'center',
+        backgroundColor: pressed && !disabled ? theme.colors.surfaceMuted : 'transparent',
+        borderRadius: theme.radii.sm,
+        height: navSize,
+        justifyContent: 'center',
+        opacity: disabled ? navDisabledOpacity : 1,
+        width: navSize
+      })}
+    >
+      <LumenGlyphIcon
+        color={theme.colors.inkSoft}
+        icon={pointsLeft ? LumenChevronLeftIconGraphic : LumenChevronRightIconGraphic}
+        size={navIconSize}
+      />
+    </Pressable>
+  )
+}
 const defaultWeekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 const validWeekdays = (value: unknown): value is readonly string[] => {
@@ -99,7 +228,7 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
     style
   } = resolved
 
-  const [gridWidth, setGridWidth] = useState(308)
+  const [gridWidth, setGridWidth] = useState(minimumGridWidth)
   const theme = useLumenTheme()
   const cells = lumenCalendarGrid(visibleMonth, firstWeekday)
   const boundsValid = isLumenCalendarSelectable(min ?? max ?? visibleMonth, min, max)
@@ -120,69 +249,104 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
     return next
   }
 
+  const frameInset = 2 * (calendarPadding + resolveLumenBorderWidth(theme))
+  const font = resolveLumenFontFamilyStyle(theme, Platform.OS)
+
   return (
     <View
-      style={style}
+      style={[{ gap: theme.spacing.sm }, style]}
       accessibilityLabel={label}
       testID={input.testID}
       onLayout={event => {
         const width = event.nativeEvent.layout.width
 
-        if (Number.isFinite(width) && width > 0) setGridWidth(Math.max(308, width))
+        // The grid fills the padded frame and keeps at least a 44pt column for every weekday.
+        if (Number.isFinite(width) && width > 0) setGridWidth(Math.max(minimumGridWidth, width - frameInset))
 
         input.onLayout?.(event)
       }}
     >
       <LumenText>{label}</LumenText>
       {status === null ? (
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            {[-1, 1].map(amount => (
-              <Pressable
+        <View
+          style={[
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.line,
+              borderRadius: theme.radii.lg,
+              borderWidth: resolveLumenBorderWidth(theme),
+              gap: theme.spacing.sm,
+              padding: calendarPadding
+            },
+            resolveLumenShadowStyle(theme, 'sm')
+          ]}
+        >
+          <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
+            {([-1, 1] as const).map(amount => (
+              <CalendarNav
                 key={amount}
-                accessibilityRole="button"
-                accessibilityLabel={
+                direction={amount}
+                disabled={locked || !navigate(amount)}
+                label={
                   amount < 0 ? (input.previousMonthLabel ?? 'Previous month') : (input.nextMonthLabel ?? 'Next month')
                 }
-                disabled={locked || !navigate(amount)}
-                accessibilityState={{ disabled: locked || !navigate(amount) }}
                 onPress={() => {
                   const next = navigate(amount)
 
                   if (!locked && next) onVisibleMonthChange(next)
                 }}
-                style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
-              >
-                <LumenText>{amount < 0 ? '‹' : '›'}</LumenText>
-              </Pressable>
+                theme={theme}
+              />
             ))}
-            <LumenText style={{ position: 'absolute', left: 44, right: 44, textAlign: 'center' }}>
+            <Text
+              style={{
+                color: theme.colors.ink,
+                fontSize: 15,
+                fontWeight: calendarWeight(theme.fontWeights.semibold),
+                left: navSize + theme.spacing.sm,
+                letterSpacing: -0.075,
+                position: 'absolute',
+                right: navSize + theme.spacing.sm,
+                textAlign: 'center',
+                ...font
+              }}
+            >
               {formatMonth(visibleMonth)}
-            </LumenText>
+            </Text>
           </View>
-          <ScrollView horizontal>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={{ width: gridWidth }}>
               <View style={{ flexDirection: 'row' }}>
                 {Array.from({ length: 7 }, (_, index) => (firstWeekday + index) % 7).map(weekday => (
-                  <View key={weekday} style={{ width: '14.285714%' }}>
-                    <LumenText style={{ textAlign: 'center' }}>{weekdayLabels[weekday]}</LumenText>
+                  <View key={weekday} style={{ height: weekdayHeight, justifyContent: 'center', width: dayColumn }}>
+                    <Text
+                      style={{
+                        color: theme.colors.inkMuted,
+                        fontSize: theme.fontSizes.xs,
+                        fontWeight: calendarWeight(theme.fontWeights.medium),
+                        textAlign: 'center',
+                        ...font
+                      }}
+                    >
+                      {weekdayLabels[weekday]}
+                    </Text>
                   </View>
                 ))}
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                 {cells.map((day, index) => {
                   if (!day)
-                    return <View key={`blank-${String(index)}`} style={{ width: '14.285714%', minHeight: 44 }} />
+                    return <View key={`blank-${String(index)}`} style={{ width: dayColumn, minHeight: dayRowHeight }} />
 
                   const key = lumenCalendarDayKey(day)
                   const selected = selectedDay ? lumenCalendarDayKey(selectedDay) === key : false
+                  const isToday = today ? lumenCalendarDayKey(today) === key : false
                   const indicators = lumenCalendarEventsForDay(events, day)
                   const unavailable = locked || !isLumenCalendarSelectable(day, min, max)
 
                   return (
-                    <Pressable
+                    <CalendarDayCell
                       key={key}
-                      accessibilityRole="button"
                       accessibilityLabel={[
                         formatDay(day),
                         todayName(day, today, input.todayLabel),
@@ -190,29 +354,25 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
                       ]
                         .filter(Boolean)
                         .join(', ')}
-                      accessibilityState={{ selected, disabled: unavailable }}
-                      disabled={unavailable}
                       onPress={() => {
                         if (!unavailable) onSelectedDayChange(day)
                       }}
-                      style={{
-                        width: '14.285714%',
-                        minHeight: 44,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: selected ? theme.colors.brandSoft : undefined,
-                        opacity: unavailable || day.month !== visibleMonth.month ? 0.52 : 1
+                      state={{
+                        disabled: unavailable,
+                        hasEvents: indicators.length > 0,
+                        outside: day.month !== visibleMonth.month,
+                        selected,
+                        today: isToday
                       }}
-                    >
-                      <LumenText>{day.day}</LumenText>
-                      {indicators.length > 0 && <LumenText accessibilityElementsHidden>•</LumenText>}
-                    </Pressable>
+                      text={String(day.day)}
+                      theme={theme}
+                    />
                   )
                 })}
               </View>
             </View>
           </ScrollView>
-        </>
+        </View>
       ) : (
         <LumenText accessibilityRole="text" accessibilityLiveRegion="polite">
           {status}

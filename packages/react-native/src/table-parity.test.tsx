@@ -8,8 +8,15 @@ import type { LumenTableCell, LumenTableRow } from './table-recipes.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => ({
-  View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
-  ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props)
+  Platform: { OS: 'ios' },
+  Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props),
+  ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props),
+  Text: (props: Record<string, unknown>): ReactElement => createElement('Text', props),
+  View: (props: Record<string, unknown>): ReactElement => createElement('View', props)
+}))
+vi.mock('react-native-svg', () => ({
+  Path: (props: Record<string, unknown>): ReactElement => createElement('Path', props),
+  Svg: (props: Record<string, unknown>): ReactElement => createElement('Svg', props)
 }))
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
@@ -18,9 +25,12 @@ vi.mock('./primitives.js', () => ({
 vi.mock('./selection-components.js', () => ({
   LumenCheckbox: (props: Record<string, unknown>): ReactElement => createElement('Checkbox', props)
 }))
-vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 }, radii: { md: 8 }, colors: { line: '#888' } })
-}))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
 const read = (node: TestInstance, key: string): unknown => (node.props as Record<string, unknown>)[key]
 const columns = [
   { key: 'description', label: 'Long description' },
@@ -106,6 +116,45 @@ test('scroll layout puts every full-width column inside one native horizontal vi
   expect(viewports).toHaveLength(1)
   expect(viewports[0] && read(viewports[0], 'horizontal')).toBe(true)
   expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === multiline)).toHaveLength(1)
+  act(() => {
+    root.unmount()
+  })
+})
+
+test('end-aligned columns right-align with tabular digits in the grid and keep digits tabular in records', () => {
+  const root = createRoot()
+  const aligned = [
+    { key: 'item', label: 'Item' },
+    { key: 'amount', label: 'Amount', align: 'end' as const }
+  ]
+  const records: readonly LumenTableRow[] = [
+    { id: 'one', label: 'One', cells: { item: { text: 'Seats' }, amount: { text: '1,204' } } }
+  ]
+  const textStyle = (text: string): Record<string, unknown> => {
+    const node = root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === text)[0]
+    const style = node ? read(node, 'style') : undefined
+
+    return typeof style === 'object' && style !== null && !Array.isArray(style) ? { ...style } : {}
+  }
+
+  act(() => {
+    root.render(<LumenTable label="Usage" columns={aligned} rows={records} layout="scroll" />)
+  })
+  expect(textStyle('1,204')).toMatchObject({ fontVariant: ['tabular-nums'], textAlign: 'right' })
+  expect(textStyle('Seats')).not.toHaveProperty('textAlign')
+  expect(textStyle('Seats')).not.toHaveProperty('fontVariant')
+  const cell = root.container.queryAll(item => read(item, 'accessibilityLabel') === 'Amount, 1,204')[0]
+
+  expect(cell && read(cell, 'style')).toMatchObject({ alignItems: 'flex-end', width: 180 })
+  // Column headers are quiet 13pt labels; the first column reads in ink and the rest in soft ink.
+  expect(textStyle('Item')).toMatchObject({ fontSize: 13, fontWeight: '500' })
+  expect(textStyle('Seats').color).not.toBe(textStyle('1,204').color)
+
+  act(() => {
+    root.render(<LumenTable label="Usage" columns={aligned} rows={records} />)
+  })
+  expect(textStyle('1,204')).toMatchObject({ fontVariant: ['tabular-nums'] })
+  expect(textStyle('1,204')).not.toHaveProperty('textAlign')
   act(() => {
     root.unmount()
   })

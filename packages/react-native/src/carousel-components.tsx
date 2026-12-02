@@ -1,5 +1,6 @@
 import { type ComponentRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
 import {
+  I18nManager,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -11,8 +12,11 @@ import {
 } from 'react-native'
 
 import { type LumenCarouselSlide, lumenCarouselTarget, resolveLumenCarousel } from './carousel-recipes.js'
-import { LumenButton, LumenText } from './primitives.js'
+import { LumenStaticIconButton } from './icon-primitives.js'
+import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
+import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenCarouselLabels {
@@ -68,6 +72,8 @@ export const LumenCarousel = ({
   const validSlides = state.status === 'ready' ? slides : []
   const ids = JSON.stringify(validSlides.map(slide => slide.id))
   const validHeight = Number.isFinite(height) && height > 0 && height <= 4096
+  // Right-to-left layouts mirror the row, so previous sits on the right and its chevron points right.
+  const rtl = I18nManager.isRTL
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: new slides or a settled scroll must snap the viewport back to the index.
   useEffect(() => {
@@ -145,23 +151,23 @@ export const LumenCarousel = ({
               </View>
             ))}
           </ScrollView>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-            <LumenButton
+          <View style={{ flexDirection: 'row', gap: theme.spacing.xs }}>
+            <LumenStaticIconButton
+              icon={rtl ? LumenChevronRightIconGraphic : LumenChevronLeftIconGraphic}
+              label={text.previous}
               disabled={disabled || index === 0}
               onPress={() => {
                 navigate(index - 1)
               }}
-            >
-              {text.previous}
-            </LumenButton>
-            <LumenButton
+            />
+            <LumenStaticIconButton
+              icon={rtl ? LumenChevronLeftIconGraphic : LumenChevronRightIconGraphic}
+              label={text.next}
               disabled={disabled || index === slides.length - 1}
               onPress={() => {
                 navigate(index + 1)
               }}
-            >
-              {text.next}
-            </LumenButton>
+            />
           </View>
           <View
             accessibilityRole="radiogroup"

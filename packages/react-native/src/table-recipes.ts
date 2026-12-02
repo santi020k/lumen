@@ -1,3 +1,8 @@
+import type { TextStyle } from 'react-native'
+
+import { mixLumenColors, resolveLumenBorderWidth } from './recipes.js'
+import type { LumenTheme } from './theme.js'
+
 export type LumenTableSortValue = boolean | number | string | null
 export interface LumenTableCell {
   text: string
@@ -7,6 +12,8 @@ export interface LumenTableColumn {
   key: string
   label: string
   sortable?: boolean
+  /** Cell alignment. `end` right-aligns the column (left in right-to-left layouts) with tabular digits. */
+  align?: 'end' | 'start'
 }
 export interface LumenTableRow {
   id: string
@@ -33,10 +40,12 @@ const validSortValue = (value: unknown): boolean =>
 const validCell = (value: unknown): value is LumenTableCell =>
   isRecord(value) && typeof value.text === 'string' && validSortValue(value.sortValue)
 
+const validColumnAlign = (value: unknown): boolean => value === undefined || value === 'start' || value === 'end'
+
 const validColumn = (value: unknown): value is LumenTableColumn => {
   if (!isRecord(value) || typeof value.key !== 'string' || typeof value.label !== 'string') return false
 
-  return value.sortable === undefined || typeof value.sortable === 'boolean'
+  return (value.sortable === undefined || typeof value.sortable === 'boolean') && validColumnAlign(value.align)
 }
 
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
@@ -186,4 +195,68 @@ export const toggleLumenTableVisibleRows = (
   }
 
   return next
+}
+
+export interface LumenTableCellAlignment {
+  alignItems: 'flex-end' | 'flex-start'
+  text: Pick<TextStyle, 'fontVariant' | 'textAlign'>
+}
+
+/**
+ * Cell alignment for a column. End-aligned columns, such as amounts, right-align with tabular digits so
+ * figures line up; `right` follows React Native's right-to-left swap. Other columns keep the natural edge.
+ */
+export const resolveLumenTableCellAlignment = (align: LumenTableColumn['align']): LumenTableCellAlignment =>
+  align === 'end'
+    ? { alignItems: 'flex-end', text: { fontVariant: ['tabular-nums'], textAlign: 'right' } }
+    : { alignItems: 'flex-start', text: {} }
+
+// Web body rows divide with the line at 72% (styles.css `.ui-table-wrap td`); native mixes it into the surface.
+const rowDividerWeight = 0.72
+
+export interface LumenTableRowAppearance {
+  backgroundColor: string
+  borderBottomColor: string
+  borderBottomWidth: number
+}
+
+/** Body rows divide with a soft hairline, none after the last row; selected rows fill with the soft brand. */
+export const resolveLumenTableRowAppearance = (
+  theme: LumenTheme,
+  state: { last: boolean; selected: boolean }
+): LumenTableRowAppearance => ({
+  backgroundColor: state.selected ? theme.colors.brandSoft : 'transparent',
+  borderBottomColor: mixLumenColors(theme.colors.line, theme.colors.surface, rowDividerWeight),
+  borderBottomWidth: state.last ? 0 : resolveLumenBorderWidth(theme)
+})
+
+/** The leading column reads in ink; the remaining body cells use the soft ink. */
+export const resolveLumenTableCellColor = (theme: LumenTheme, columnIndex: number): string =>
+  columnIndex === 0 ? theme.colors.ink : theme.colors.inkSoft
+
+export type LumenTableSortIcon = 'chevron-down' | 'chevron-up' | 'chevrons-up-down'
+
+export interface LumenTableSortIndicator {
+  icon: LumenTableSortIcon
+  iconColor: string
+  labelColor: string
+}
+
+/**
+ * The inline sort header: an unsorted column shows a muted up-down chevron, and the sorted column
+ * reads in ink beside a brand chevron for its direction (styles.css `.ui-data-table__sort`).
+ */
+export const resolveLumenTableSortIndicator = (
+  theme: LumenTheme,
+  direction: LumenTableSort['direction'] | null
+): LumenTableSortIndicator => {
+  if (direction === null) {
+    return { icon: 'chevrons-up-down', iconColor: theme.colors.inkMuted, labelColor: theme.colors.inkMuted }
+  }
+
+  return {
+    icon: direction === 'ascending' ? 'chevron-up' : 'chevron-down',
+    iconColor: theme.colors.brandSolid,
+    labelColor: theme.colors.ink
+  }
 }

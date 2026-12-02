@@ -1,20 +1,40 @@
-import { act, createElement, type ReactElement } from 'react'
+import { act, createElement, isValidElement, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenCalendar, type LumenCalendarProps } from './calendar-components.js'
+import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+const direction = vi.hoisted(() => ({ isRTL: false }))
 vi.mock('react-native', () => ({
+  I18nManager: direction,
+  Platform: { OS: 'ios' },
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props),
-  Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props)
+  // Function children render in the resting (not pressed) state, as React Native does.
+  Pressable: ({ children, ...props }: Record<string, unknown>): ReactElement => {
+    const rendered: unknown =
+      typeof children === 'function' ? Reflect.apply(children, undefined, [{ pressed: false }]) : children
+
+    return createElement('Pressable', props, isValidElement(rendered) ? rendered : null)
+  },
+  Text: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
+}))
+vi.mock('react-native-svg', () => ({
+  Path: (props: Record<string, unknown>): ReactElement => createElement('Path', props),
+  Svg: (props: Record<string, unknown>): ReactElement => createElement('Svg', props)
 }))
 vi.mock('./primitives.js', () => ({
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { brandSoft: '#eee' } }) }))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
 const roots: Root[] = []
 afterEach(() => {
   act(() => {
@@ -99,7 +119,8 @@ test('container measurement fits the seven-day grid and retains minimum touch wi
   if (!outer) throw new Error('Missing calendar container')
   const callback = read(outer, 'onLayout')
   if (typeof callback !== 'function') throw new Error('Missing layout callback')
-  for (const width of [350, 280, Number.NaN]) {
+  // The frame pads 16pt and draws a 1pt edge on each side, so a 400pt calendar lays out a 366pt grid.
+  for (const width of [400, 280, Number.NaN]) {
     const event = { nativeEvent: { layout: { width, height: 500, x: 0, y: 0 } } }
     act(() => {
       Reflect.apply(callback, undefined, [event])
@@ -109,7 +130,7 @@ test('container measurement fits the seven-day grid and retains minimum touch wi
         instance.type === 'View' &&
         read(instance, 'style') !== null &&
         typeof read(instance, 'style') === 'object' &&
-        Reflect.get(read(instance, 'style') as Record<string, unknown>, 'width') === (width === 350 ? 350 : 308)
+        Reflect.get(read(instance, 'style') as Record<string, unknown>, 'width') === (width === 400 ? 366 : 308)
     )
     expect(grid).toHaveLength(1)
     expect(onLayout).toHaveBeenLastCalledWith(event)
@@ -132,4 +153,78 @@ test('rejects decoded weekday labels unless exactly seven strings are supplied',
       root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Invalid calendar')
     ).toHaveLength(1)
   }
+})
+
+const mergeStyle = (style: unknown): Record<string, unknown> => {
+  if (Array.isArray(style)) {
+    const layers: readonly unknown[] = style
+
+    return layers.reduce<Record<string, unknown>>((merged, layer) => Object.assign(merged, mergeStyle(layer)), {})
+  }
+
+  return typeof style === 'object' && style !== null ? { ...style } : {}
+}
+const styleOf = (instance: TestInstance): Record<string, unknown> => {
+  const style = read(instance, 'style')
+
+  return mergeStyle(typeof style === 'function' ? Reflect.apply(style, undefined, [{ pressed: false }]) : style)
+}
+
+test('the frame, header and day states follow the web calendar', () => {
+  const { colors } = createLumenTheme('light')
+  const root = render({ ...props(), today: { year: 2026, month: 3, day: 8 } })
+  const frame = root.container.queryAll(
+    instance => instance.type === 'View' && styleOf(instance).padding === 16 && styleOf(instance).borderRadius === 16
+  )[0]
+
+  if (!frame) throw new Error('Missing calendar frame')
+  expect(styleOf(frame)).toMatchObject({ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 })
+  expect(styleOf(frame)).toHaveProperty('boxShadow')
+  const next = find(root, 'Next month')
+
+  expect(styleOf(next)).toMatchObject({ backgroundColor: 'transparent', borderRadius: 8, height: 36, width: 36 })
+  expect(read(next, 'hitSlop')).toBe(4)
+  expect(next.queryAll(instance => instance.type === 'Svg')).toHaveLength(1)
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === '›')
+  ).toHaveLength(0)
+
+  const dayFace = (label: string): TestInstance => {
+    const face = find(root, label).queryAll(instance => instance.type === 'View')[0]
+
+    if (!face) throw new Error(`Missing face for ${label}`)
+
+    return face
+  }
+  const numeral = (label: string): Record<string, unknown> => {
+    const text = find(root, label).queryAll(instance => instance.type === 'Text')[0]
+
+    if (!text) throw new Error(`Missing numeral for ${label}`)
+
+    return styleOf(text)
+  }
+
+  // The selected day is also today: a solid brand fill, on-brand semibold numeral and an on-brand dot.
+  expect(styleOf(dayFace('2026-03-08, Today'))).toMatchObject({
+    backgroundColor: colors.brandSolid,
+    borderRadius: 8,
+    height: 36,
+    width: 36
+  })
+  expect(numeral('2026-03-08, Today')).toMatchObject({
+    color: colors.onBrand,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600'
+  })
+  const marker = find(root, '2026-03-08, Today').queryAll(
+    instance => instance.type === 'View' && read(instance, 'aria-hidden') === true
+  )
+
+  expect(marker.map(styleOf)).toEqual([
+    expect.objectContaining({ backgroundColor: colors.onBrand, bottom: 3, height: 4 })
+  ])
+  expect(numeral('2026-03-09')).toMatchObject({ color: colors.ink, fontWeight: '400' })
+  // Days outside the visible month read in muted ink.
+  expect(numeral('2026-02-28')).toMatchObject({ color: colors.inkMuted })
+  expect(find(root, '2026-03-09').queryAll(instance => read(instance, 'aria-hidden') === true)).toHaveLength(0)
 })

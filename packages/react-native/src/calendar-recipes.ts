@@ -1,3 +1,5 @@
+import type { LumenTheme } from './theme.js'
+
 export interface LumenCalendarDay {
   year: number
   month: number
@@ -155,4 +157,65 @@ export const lumenCalendarEventsForDay = (
 
     return isLumenCalendarSelectable(day, event.startDay, event.endDay ?? event.startDay)
   })
+}
+
+export interface LumenCalendarDayState {
+  disabled: boolean
+  hasEvents: boolean
+  outside: boolean
+  pressed: boolean
+  selected: boolean
+  today: boolean
+}
+
+export interface LumenCalendarDayAppearance {
+  backgroundColor: string
+  color: string
+  fontWeight: number
+  /** The 4pt dot under the numeral: brand for today, muted for event days, `null` for none. */
+  markerColor: string | null
+  opacity: number
+}
+
+// Web `.ui-calendar td[aria-disabled="true"]` fades unavailable days to 42%.
+const unavailableDayOpacity = 0.42
+
+const calendarDayColor = (theme: LumenTheme, state: LumenCalendarDayState): string => {
+  if (state.selected) return theme.colors.onBrand
+
+  if (state.today) return theme.colors.ink
+
+  return state.outside ? theme.colors.inkMuted : theme.colors.ink
+}
+
+const calendarDayMarker = (theme: LumenTheme, state: LumenCalendarDayState): string | null => {
+  if (!state.today && !state.hasEvents) return null
+
+  if (state.selected) return theme.colors.onBrand
+
+  return state.today ? theme.colors.brand : theme.colors.inkMuted
+}
+
+/**
+ * Day cell colors (styles.css `.ui-calendar td`): ink numerals, muted days outside the month, a
+ * semibold today with a brand dot, a solid brand fill for the selection with on-brand text and dot,
+ * the muted surface while pressed and a 42% fade for unavailable days. Event days reuse the dot in
+ * muted ink; today's brand dot takes precedence, and events stay in the accessible name.
+ */
+export const resolveLumenCalendarDayAppearance = (
+  theme: LumenTheme,
+  state: LumenCalendarDayState
+): LumenCalendarDayAppearance => {
+  let backgroundColor = 'transparent'
+
+  if (state.selected) backgroundColor = theme.colors.brandSolid
+  else if (state.pressed && !state.disabled) backgroundColor = theme.colors.surfaceMuted
+
+  return {
+    backgroundColor,
+    color: calendarDayColor(theme, state),
+    fontWeight: state.selected || state.today ? theme.fontWeights.semibold : theme.fontWeights.regular,
+    markerColor: calendarDayMarker(theme, state),
+    opacity: state.disabled ? unavailableDayOpacity : 1
+  }
 }

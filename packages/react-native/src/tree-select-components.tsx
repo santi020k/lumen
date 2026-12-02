@@ -1,9 +1,28 @@
-import { type ReactElement, useState } from 'react'
-import { FlatList, View, type ViewProps } from 'react-native'
+import { type ReactElement, type ReactNode, useState } from 'react'
+import { FlatList, Platform, Pressable, Text, View, type ViewProps } from 'react-native'
 
-import { LumenButton, LumenText } from './primitives.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
+import { LumenText } from './primitives.js'
+import {
+  resolveLumenBorderWidth,
+  resolveLumenControlBorderWidth,
+  resolveLumenControlMinHeight,
+  resolveLumenControlPaddingVertical,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle,
+  resolveLumenShadowStyle
+} from './recipes.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
-import type { LumenTreeNode, LumenTreeRow } from './tree-recipes.js'
+import {
+  type LumenTreeNode,
+  type LumenTreeOptionAppearance,
+  type LumenTreeRow,
+  lumenTreeRowMetrics,
+  resolveLumenTreeIndent,
+  resolveLumenTreeOptionAppearance
+} from './tree-recipes.js'
 import { LumenTreeSelectModel } from './tree-select-recipes.js'
 
 export interface LumenTreeSelectProps extends Pick<ViewProps, 'style' | 'testID' | 'nativeID' | 'accessibilityHint'> {
@@ -23,6 +42,182 @@ export interface LumenTreeSelectProps extends Pick<ViewProps, 'style' | 'testID'
   expandedLabel?: string | undefined
   collapsedLabel?: string | undefined
   formatOption?: ((label: string, path: readonly string[], level: number) => string) | undefined
+}
+
+// Picker panels sit 6pt below their trigger, with 6pt padding and 2pt between options.
+const panelMetrics = { gap: 2, offset: 6, padding: 6 } as const
+const triggerIconSize = 16
+const optionHitSlop = { bottom: lumenTreeRowMetrics.hitSlop, top: lumenTreeRowMetrics.hitSlop }
+
+export interface LumenTreeFieldTriggerProps {
+  accessibilityLabel: string
+  accessibilityValue?: { text: string } | undefined
+  disabled: boolean
+  expanded: boolean
+  icon: LumenIconGraphic
+  /** Degrees the trailing icon turns; TreeSelect flips its chevron while open. */
+  iconRotation?: number | undefined
+  /** Makes the selection text a polite live region, so Android announces selection changes. */
+  liveRegion?: boolean | undefined
+  onPress: () => void
+  /** Draws the text in muted ink, as an empty field draws its placeholder. */
+  placeholder: boolean
+  readOnly: boolean
+  text: string
+}
+
+/**
+ * A field-styled disclosure for picker panels, shared by TreeSelect and Cascader. It uses the text
+ * field chrome, drawing the focus edge while its panel is open. Internal to the package.
+ */
+export const LumenTreeFieldTrigger = (props: LumenTreeFieldTriggerProps): ReactElement => {
+  const theme = useLumenTheme()
+
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: props.disabled,
+    focused: props.expanded,
+    invalid: false,
+    readOnly: props.readOnly
+  })
+
+  const rotation = props.iconRotation ?? 0
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityState={{ disabled: props.disabled, expanded: props.expanded }}
+      accessibilityValue={props.accessibilityValue}
+      disabled={props.disabled}
+      onPress={() => {
+        if (!props.disabled) props.onPress()
+      }}
+      style={{
+        alignItems: 'center',
+        backgroundColor: chrome.backgroundColor,
+        borderColor: chrome.borderColor,
+        borderRadius: theme.radii.sm,
+        borderWidth: resolveLumenControlBorderWidth(theme),
+        boxShadow: chrome.boxShadow,
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        minHeight: resolveLumenControlMinHeight('md'),
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: resolveLumenControlPaddingVertical(theme)
+      }}
+    >
+      <Text
+        accessibilityLiveRegion={props.liveRegion ? 'polite' : undefined}
+        style={[
+          { color: props.placeholder ? theme.colors.inkMuted : chrome.color, flex: 1, fontSize: theme.fontSizes.md },
+          resolveLumenFontFamilyStyle(theme, Platform.OS)
+        ]}
+      >
+        {props.text}
+      </Text>
+      <LumenGlyphIcon
+        color={theme.colors.inkMuted}
+        icon={props.icon}
+        size={triggerIconSize}
+        style={rotation === 0 ? undefined : { transform: [{ rotate: `${rotation}deg` }] }}
+      />
+    </Pressable>
+  )
+}
+
+/** The surface that holds picker options below a field trigger. Internal to the package. */
+export const LumenTreePanel = ({ children }: { children: ReactNode }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.line,
+          borderRadius: theme.radii.md,
+          borderWidth: resolveLumenBorderWidth(theme),
+          gap: panelMetrics.gap,
+          marginTop: panelMetrics.offset,
+          padding: panelMetrics.padding
+        },
+        resolveLumenShadowStyle(theme, 'lg')
+      ]}
+    >
+      {children}
+    </View>
+  )
+}
+
+export interface LumenTreeOptionRowProps {
+  accessibilityLabel: string
+  blocked: boolean
+  /** Extra leading inset for hierarchy depth. */
+  indent?: number | undefined
+  label: string
+  leading?: ReactNode
+  onPress: () => void
+  paddingVertical: number
+  selected: boolean
+  trailing?: ReactNode
+}
+
+/**
+ * A TreeSelect or Cascader option: a quiet 32pt row whose hit slop reaches the 44pt touch target.
+ * Internal to the package.
+ */
+export const LumenTreeOptionRow = (props: LumenTreeOptionRowProps): ReactElement => {
+  const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
+
+  const appearance = (pressed: boolean): LumenTreeOptionAppearance =>
+    resolveLumenTreeOptionAppearance(theme, { blocked: props.blocked, pressed, selected: props.selected })
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityState={{ disabled: props.blocked, selected: props.selected }}
+      disabled={props.blocked}
+      hitSlop={optionHitSlop}
+      onPress={props.onPress}
+      style={({ pressed }) => {
+        const colors = appearance(pressed)
+
+        return {
+          alignItems: 'center',
+          backgroundColor: colors.backgroundColor,
+          borderRadius: theme.radii.sm,
+          flexDirection: 'row',
+          gap: lumenTreeRowMetrics.gap,
+          minHeight: lumenTreeRowMetrics.minHeight,
+          opacity: colors.opacity,
+          paddingEnd: lumenTreeRowMetrics.paddingHorizontal,
+          paddingStart: lumenTreeRowMetrics.paddingHorizontal + (props.indent ?? 0),
+          paddingVertical: props.paddingVertical
+        }
+      }}
+    >
+      {({ pressed }) => {
+        const colors = appearance(pressed)
+
+        return (
+          <>
+            {props.leading}
+            <Text
+              style={[
+                { color: colors.color, flex: 1, fontSize: theme.fontSizes.sm, fontWeight: colors.fontWeight },
+                fontFamily
+              ]}
+            >
+              {props.label}
+            </Text>
+            {props.trailing}
+          </>
+        )
+      }}
+    </Pressable>
+  )
 }
 
 const defaultOption = (_label: string, path: readonly string[], level: number): string =>
@@ -55,24 +250,35 @@ const TreeSelectOption = ({
   const name = (props.formatOption ?? defaultOption)(row.node.label, path, row.depth + 1)
 
   return (
-    <View style={{ marginStart: Math.min(row.depth, 8) * theme.spacing.sm }}>
-      <LumenButton
-        disabled={blocked}
-        accessibilityLabel={name}
-        accessibilityState={{ selected: props.value === row.node.id, disabled: blocked }}
-        onPress={() => {
-          if (blocked) return
+    <LumenTreeOptionRow
+      accessibilityLabel={name}
+      blocked={blocked}
+      indent={resolveLumenTreeIndent(row.depth)}
+      label={row.node.label}
+      leading={
+        // Every branch is shown open, so parents carry a static down chevron and leaves reserve its slot.
+        row.hasChildren ? (
+          <LumenGlyphIcon
+            color={theme.colors.inkMuted}
+            icon={LumenChevronDownIconGraphic}
+            size={lumenTreeRowMetrics.chevronSize}
+          />
+        ) : (
+          <View style={{ height: lumenTreeRowMetrics.chevronSize, width: lumenTreeRowMetrics.chevronSize }} />
+        )
+      }
+      onPress={() => {
+        if (blocked) return
 
-          const next = model.selecting(row.node.id, props.value)
+        const next = model.selecting(row.node.id, props.value)
 
-          if (next !== null && next !== props.value) props.onValueChange(next)
+        if (next !== null && next !== props.value) props.onValueChange(next)
 
-          close()
-        }}
-      >
-        {row.node.label}
-      </LumenButton>
-    </View>
+        close()
+      }}
+      paddingVertical={lumenTreeRowMetrics.paddingVertical}
+      selected={props.value === row.node.id}
+    />
   )
 }
 
@@ -98,41 +304,47 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
       <LumenText>{props.label}</LumenText>
       {status === null ? null : <LumenText accessibilityLiveRegion="polite">{selection}</LumenText>}
       {status === null ? (
-        <>
-          <LumenButton
-            disabled={props.disabled}
+        <View>
+          <LumenTreeFieldTrigger
             accessibilityLabel={`${props.label}: ${selection}`}
-            accessibilityState={{ expanded: open }}
             accessibilityValue={{
               text: open ? (props.expandedLabel ?? 'Expanded') : (props.collapsedLabel ?? 'Collapsed')
             }}
+            disabled={props.disabled ?? false}
+            expanded={open}
+            icon={LumenChevronDownIconGraphic}
+            iconRotation={open ? 180 : 0}
             onPress={() => {
-              if (!props.disabled) setOpen(current => !current)
+              setOpen(current => !current)
             }}
-          >
-            {selection}
-          </LumenButton>
+            placeholder={props.value === null}
+            readOnly={props.readOnly ?? false}
+            text={selection}
+          />
           {open ? (
-            <FlatList
-              nestedScrollEnabled
-              style={{ maxHeight: 320 }}
-              accessibilityLabel={props.label}
-              data={model.rows}
-              keyExtractor={row => row.node.id}
-              ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No options'}</LumenText>}
-              renderItem={({ item }) => (
-                <TreeSelectOption
-                  props={props}
-                  model={model}
-                  row={item}
-                  close={() => {
-                    setOpen(false)
-                  }}
-                />
-              )}
-            />
+            <LumenTreePanel>
+              <FlatList
+                nestedScrollEnabled
+                style={{ maxHeight: 320 }}
+                contentContainerStyle={{ gap: panelMetrics.gap }}
+                accessibilityLabel={props.label}
+                data={model.rows}
+                keyExtractor={row => row.node.id}
+                ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No options'}</LumenText>}
+                renderItem={({ item }) => (
+                  <TreeSelectOption
+                    props={props}
+                    model={model}
+                    row={item}
+                    close={() => {
+                      setOpen(false)
+                    }}
+                  />
+                )}
+              />
+            </LumenTreePanel>
           ) : null}
-        </>
+        </View>
       ) : (
         <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
       )}
