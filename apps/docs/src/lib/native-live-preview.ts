@@ -28,8 +28,8 @@ interface NativeLivePreviewLabelOptions {
   platformLabel: string
 }
 
-export const nativeLivePreviewPath = '/native-previews/react-native-live/index.html'
-export const nativeLivePreviewPlaygroundHref = '/docs/react-native/playground'
+const nativeLivePreviewPath = '/native-previews/react-native-live/index.html'
+const nativeLivePreviewPlaygroundHref = '/docs/react-native/playground'
 
 export const getNativeLivePreviewSource = ({ componentName, embedded }: NativeLivePreviewSourceOptions): string => {
   const search = new URLSearchParams({ embed: String(embedded), scheme: 'light', theme: 'lumen' })

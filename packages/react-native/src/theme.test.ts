@@ -55,7 +55,8 @@ describe('native appearance presets', () => {
     expect(resolveLumenTextStyle(theme, 'body', 'ios').fontSize).toBe(18)
     expect(resolveLumenTextStyle(theme, 'body', 'ios').lineHeight).toBe(27)
     expect(theme.appearance?.borderWidth).toBe(2)
-    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBeCloseTo(7.2)
+    // Studio scales the 10px v6 radius by 0.6.
+    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBeCloseTo(6)
   })
 })
 

@@ -65,7 +65,8 @@ describe('appearance presets', () => {
   it('validates appearance values and exports each adjusted dimension', () => {
     const result = createThemeBuilderTokens({ preset: 'studio', radiusScale: 2, spacingScale: 1.5, borderWidth: 0 })
 
-    expect(Number.parseFloat(result.tokens['ui-radius'] ?? '')).toBeCloseTo(0.9)
+    // The v6 radius is 10px, so the studio radius (0.6 × 10px) doubles to 0.75rem.
+    expect(Number.parseFloat(result.tokens['ui-radius'] ?? '')).toBeCloseTo(0.75)
     expect(result.tokens['ui-space-lg']).toBe('1.5rem')
     expect(result.tokens['ui-border-width']).toBe('0px')
     expect(
@@ -76,7 +77,7 @@ describe('appearance presets', () => {
           spacingScale: Number.POSITIVE_INFINITY
         }).tokens['ui-radius'] ?? ''
       )
-    ).toBeCloseTo(0.45)
+    ).toBeCloseTo(0.375)
   })
   it.each(['default', 'studio', 'glass'] as const)('rejects overflowing spacing scales for %s', preset => {
     const baseline = createThemeBuilderTokens({ preset }).tokens

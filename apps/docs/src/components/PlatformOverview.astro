@@ -199,7 +199,7 @@ const nativeGuideLinks = [
       <p>Platform contract</p>
       <h2 id="principles-title">{guide.id === 'foundations' ? 'Shared contract, native implementation' : `Designed for ${guide.label}`}</h2>
     </div>
-    <div class="platform-principles">
+    <div class="platform-principles" data-count={guide.principles.length}>
       {guide.principles.map((principle, index) => (
         <Card as="article" class="platform-principle" variant="muted">
           <span aria-hidden="true">0{index + 1}</span>
@@ -550,6 +550,11 @@ const nativeGuideLinks = [
 
     .platform-principles {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Four principles read as two rows of two instead of three and a stray card. */
+    .platform-principles[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .platform-prerequisites {

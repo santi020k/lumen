@@ -6,8 +6,9 @@ const gradlePropertiesPath = new URL('../packages/compose/gradle.properties', im
 
 const consumerGradlePropertiesPath = new URL('../apps/playground-android/gradle.properties', import.meta.url)
 
+// apps/docs/src/data/platforms.ts reads the version from registry/release-manifest.json, which is
+// generated from gradle.properties, so only its test pins the literal coordinate.
 const documentationPaths = [
-  '../apps/docs/src/data/platforms.ts',
   '../apps/docs/src/data/platforms.test.ts',
   '../docs/ai-usage.md',
   '../docs/native-components.md',
@@ -16,7 +17,6 @@ const documentationPaths = [
 ].map(path => new URL(path, import.meta.url))
 
 const wearableDocumentationPaths = [
-  '../apps/docs/src/data/platforms.ts',
   '../apps/docs/src/data/platforms.test.ts',
   '../docs/ai-usage.md',
   '../docs/native-components.md',

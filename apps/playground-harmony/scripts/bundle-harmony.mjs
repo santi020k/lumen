@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
+import { prepareHarmonyFonts } from './prepare-fonts.mjs'
+
 /**
  * Builds the Hermes bytecode bundle that `harmony/entry/src/main/ets/pages/Index.ets` loads in
  * release mode. React Native 0.86 ships `hermesc` in `hermes-compiler` instead of
@@ -12,6 +14,8 @@ const reactNativeDirectory = dirname(require.resolve('react-native/package.json'
 const hermesCompilerDirectory = dirname(
   require.resolve('hermes-compiler/package.json', { paths: [reactNativeDirectory] })
 )
+
+await prepareHarmonyFonts()
 
 const result = spawnSync(
   'react-native',

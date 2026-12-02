@@ -14,7 +14,9 @@ describe('platform documentation', () => {
     for (const guide of platformGuides) {
       expect(guide.codeExamples.length).toBeGreaterThan(0)
       expect(guide.components.length).toBeGreaterThan(0)
-      expect(guide.principles).toHaveLength(3)
+      // The overview lays principles out three across, or two across when there are four.
+      expect(guide.principles.length).toBeGreaterThanOrEqual(3)
+      expect(guide.principles.length).toBeLessThanOrEqual(6)
       expect(guide.relatedLinks.length).toBeGreaterThan(0)
     }
   })

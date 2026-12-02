@@ -1329,9 +1329,9 @@ describe('@santi020k/lumen-react', () => {
 
     expect(theme.preset).toBe('studio')
     expect(theme.tokens.canvas).toBe('0 0% 7%')
-    // v6 corners are 8/12/16px, so the studio radius (0.6 × 12px) doubles to 0.9rem, as in core.
+    // v6 corners are 6/10/12px, so the studio radius (0.6 × 10px) doubles to 0.75rem, as in core.
     expect(theme.tokens['ui-radius']).toMatch(/^\d+(?:\.\d+)?rem$/u)
-    expect(Number.parseFloat(theme.tokens['ui-radius'] ?? '')).toBeCloseTo(0.9)
+    expect(Number.parseFloat(theme.tokens['ui-radius'] ?? '')).toBeCloseTo(0.75)
     expect(theme.getPresetProps('studio')['aria-pressed']).toBe(true)
     expect(theme.getPresetProps('default')['aria-pressed']).toBe(false)
     expect(theme.outputProps.value).toContain('--ui-shadow-sm: none;')
