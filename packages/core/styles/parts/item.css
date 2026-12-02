@@ -17,3 +17,23 @@
     color: hsl(var(--ink));
   }
 }
+
+@layer lumen.components {
+  .ui-item :where(strong, b) {
+    color: hsl(var(--ink));
+    font-weight: 600;
+  }
+}
+
+@layer lumen.components {
+  .ui-item :where(small) {
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-item > :where(.ui-badge, .ui-button, .ui-button-link):last-child:not(:first-child) {
+    margin-inline-start: auto;
+  }
+}

@@ -3,7 +3,8 @@ import { checkBundleSize } from './lib/bundle-size.mjs'
 // Catalog sizes are reported as the component surface grows. Focused modules and
 // selective consumer bundles retain enforced limits; see CONTRIBUTING.md.
 const measurements = [
-  { file: 'packages/lumen/styles/world-map.css', gzip: 1_200, packageName: '@santi020k/lumen', raw: 4_000 },
+  // 7ac2ff6f7 formatting (+469 raw bytes) and the 426042152 reduced-motion zoom fit (+230, with a changeset).
+  { file: 'packages/lumen/styles/world-map.css', gzip: 1_300, packageName: '@santi020k/lumen', raw: 4_400 },
   { file: 'packages/core/dist/world-map-pan.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-navigation.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-zoom.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
@@ -13,14 +14,16 @@ const measurements = [
     packageName: '@santi020k/lumen-core',
     raw: 225_000
   },
+  // tsc keeps source line breaks here; 7ac2ff6f7 formatting alone moved it from 13,981 to 14,369 raw bytes.
   {
     file: 'packages/elements/dist/components/world-map.js',
     gzip: 3_500,
     packageName: '@santi020k/lumen-elements',
-    raw: 14_000
+    raw: 15_100
   },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
-  { file: 'packages/lumen/styles/motion.css', gzip: 1_000, packageName: '@santi020k/lumen', raw: 3_800 },
+  // 7ac2ff6f7 formatting and lint comments (+600 raw bytes) and the b90ac3742 reveal mask fix (+508, with a changeset).
+  { file: 'packages/lumen/styles/motion.css', gzip: 1_150, packageName: '@santi020k/lumen', raw: 4_900 },
   { file: 'packages/lumen/styles/route-motion.css', gzip: 1_600, packageName: '@santi020k/lumen', raw: 7_500 },
   {
     file: 'packages/elements/dist/consumer-behaviors.js',
@@ -51,7 +54,8 @@ const measurements = [
   { file: 'packages/core/dist/virtual-list.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/react/dist/virtual-list.js', gzip: 1_000, packageName: '@santi020k/lumen-react', raw: 3_000 },
   { file: 'packages/react/dist/rich-text-editor.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
-  { file: 'packages/react/dist/data-table.js', gzip: 3_100, packageName: '@santi020k/lumen-react', raw: 11_000 },
+  // 80bc1d141 added expandable records, a selection column and multi-sort: 9,173 to 13,223 raw bytes.
+  { file: 'packages/react/dist/data-table.js', gzip: 4_250, packageName: '@santi020k/lumen-react', raw: 13_900 },
   { file: 'packages/react/dist/floating-panel.js', gzip: 2_100, packageName: '@santi020k/lumen-react', raw: 7_000 },
   { file: 'packages/react/dist/dashboard.js', gzip: 800, packageName: '@santi020k/lumen-react', raw: 2_000 },
   { file: 'packages/react/dist/change-summary.js', gzip: 550, packageName: '@santi020k/lumen-react', raw: 1_500 },
@@ -99,17 +103,19 @@ const measurements = [
     packageName: '@santi020k/lumen-astro',
     raw: 5_000
   },
+  // 7ac2ff6f7 formatting alone moved this source from 2,963 to 3,053 raw bytes.
   {
     file: 'packages/astro/runtime/controllers/file-upload.ts',
     gzip: 1_100,
     packageName: '@santi020k/lumen-astro',
-    raw: 3_000
+    raw: 3_300
   },
+  // 7ac2ff6f7 split the inline imports into lint-clean helpers (979 to 1,356 raw bytes) with no behavior change.
   {
     file: 'packages/astro/runtime/controllers/optional-media.ts',
     gzip: 500,
     packageName: '@santi020k/lumen-astro',
-    raw: 1_000
+    raw: 1_500
   },
   {
     file: 'packages/astro/runtime/controllers/comparison-reset.ts',

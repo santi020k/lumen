@@ -1,6 +1,5 @@
 ---
 "@santi020k/lumen-react-native": minor
-"@santi020k/lumen-arkui": minor
 ---
 
 Add optional danger and success button tone independently of primary, secondary, and quiet action

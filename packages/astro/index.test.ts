@@ -249,6 +249,28 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(range).not.toContain('data.filter(item => item.low !== null')
   })
 
+  it('exposes each scaled plot viewBox width so chart labels keep a steady rendered size', async () => {
+    const sources = await Promise.all(
+      [
+        ['components/BarChart.astro', 'geometry.width'],
+        ['components/ComboChart.astro', 'width'],
+        ['components/Heatmap.astro', 'geometry.width'],
+        ['components/LineChart.astro', 'width'],
+        ['components/RangeChart.astro', 'width'],
+        ['components/ScatterChart.astro', 'geometry.width'],
+        ['internal/IntervalChart.astro', 'model.width']
+      ].map(async ([path, width]) => ({
+        source: await readFile(new URL(`./${path}`, packageRoot), 'utf8'),
+        width
+      }))
+    )
+
+    for (const { source, width } of sources) {
+      expect(source).toContain(`style={\`--ui-chart-viewbox-width: \${${width}}\`}`)
+      expect(source).toContain(`viewBox={\`0 0 \${${width}} `)
+    }
+  })
+
   it('keeps chart disclosures within finite rendered value domains', async () => {
     const [bars, combo, line, scatter] = await Promise.all([
       readFile(new URL('./components/BarChart.astro', packageRoot), 'utf8'),

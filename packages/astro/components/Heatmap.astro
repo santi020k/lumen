@@ -80,7 +80,7 @@ role="region"
 tabindex="0"
 hidden={geometry.cells.length === 0}
   >
-    <svg aria-hidden="true" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
+    <svg aria-hidden="true" style={`--ui-chart-viewbox-width: ${geometry.width}`} viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
       <g class="ui-chart__axis-labels">
         {geometry.xTicks.map(tick => <text text-anchor={tick.textAnchor} x={tick.position} y="298">{tick.label}</text>)}
         {geometry.yTicks.map(tick => <text class="ui-heatmap__row-label" text-anchor="end" dominant-baseline="middle" x="108" y={tick.position}>{tick.label}</text>)}
