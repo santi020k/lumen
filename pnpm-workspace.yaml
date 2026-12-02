@@ -153,9 +153,9 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.12: 5.0.12
   fast-uri@3: 3.1.9
   fflate@>=0.7.0 <0.7.5: 0.7.5
-  glob@>=9.0.0 <14.0.3: 14.0.3
+  glob@>=9.0.0 <14.0.7: 14.0.7
   js-yaml@4: 4.3.2
-  minimatch@>=7.0.0 <11.0.4: 11.0.4
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
   nanoid@3: 3.3.18
   node-forge@1.4.0: 1.4.3
   postcss@8: 8.5.34
@@ -167,6 +167,8 @@ overrides:
   katex@<0.19.1: 0.19.1
   launch-editor@<2.14.2: 2.14.2
   undici@>=8.0.0 <8.12.4: 8.12.4
+  # Wrangler's local runtime pins ws 8.21.0 exactly; lift every 8.x below the GHSA-37g9-w4hg-h9qr fix.
+  ws@>=8.0.0 <8.23.1: 8.23.1
   yaml@>=2.0.0 <2.8.3: 2.8.3
 patchedDependencies:
   "@react-native-oh/react-native-harmony-cli@0.86.1": patches/@react-native-oh__react-native-harmony-cli@0.86.1.patch
