@@ -316,6 +316,57 @@ test('preserves read-only phone models beside uncontrolled phone inputs', () => 
   expect(code).toContain('<PhoneNumber value={contact} link />')
 })
 
+test('documents usable uncontrolled and controlled React toggles', () => {
+  const source = readFileSync(new URL('../examples/Toggle.astro', import.meta.url), 'utf8')
+  const code = buildSnippets('Toggle', source)[1]?.code
+
+  expect(code).toContain('<Toggle defaultPressed>Starred</Toggle>')
+  expect(code).toContain('pressed={pinned} onPressedChange={setPinned}')
+  expect(code).not.toContain('<Toggle pressed>')
+})
+
+test('uses the public Elements phone country and input labeling contract', () => {
+  const source = readFileSync(new URL('../examples/PhoneInput.astro', import.meta.url), 'utf8')
+  const code = buildSnippets('PhoneInput', source)[2]?.code
+
+  expect(code).toContain('country="CO"')
+  expect(code).toContain('input-id="contact-phone"')
+  expect(code).toContain('for="contact-phone"')
+  expect(code).toContain('visual-size="default"')
+  expect(code).not.toContain('country-value=')
+  expect(code).not.toContain('country-options=')
+})
+
+test('keeps v6 collection examples interactive with React-owned state', () => {
+  const reorder = buildSnippets('ReorderableList', '<ReorderableList />')[1]?.code
+  const selection = buildSnippets('SelectionBar', '<SelectionBar />')[1]?.code
+  const loadMore = buildSnippets('LoadMore', '<LoadMore />')[1]?.code
+
+  expect(reorder).toContain('defaultItems={[')
+  expect(selection).toContain('count={selected.length}')
+  expect(selection).toContain('onClear={() => setSelected([])}')
+  expect(selection).toContain('checked={selected.includes(photo)}')
+  expect(loadMore).toContain('hasMore={visibleCount < posts.length}')
+  expect(loadMore).toContain('loading={loading}')
+  expect(loadMore).toContain('onLoadMore={() => setLoading(true)}')
+  expect(loadMore).toContain('setVisibleCount(count => Math.min(count + 3, posts.length))')
+  expect(loadMore).toContain('posts.slice(0, visibleCount)')
+})
+
+test('documents Elements collection markup and event ownership without Astro expressions', () => {
+  const reorder = buildSnippets('ReorderableList', '<ReorderableList />')[2]?.code
+  const selection = buildSnippets('SelectionBar', '<SelectionBar />')[2]?.code
+  const loadMore = buildSnippets('LoadMore', '<LoadMore />')[2]?.code
+
+  expect(reorder).toContain('data-slot="reorderable-list-item" data-value="cover"')
+  expect(reorder).not.toContain('items={')
+  expect(selection).toContain("addEventListener('ui:selection-clear', clearSelection)")
+  expect(selection).toContain("setAttribute('count', '0')")
+  expect(loadMore).toContain("addEventListener('ui:load-more'")
+  expect(loadMore).toContain("root.removeAttribute('loading')")
+  expect(loadMore).toContain("root.setAttribute('has-more', 'false')")
+})
+
 test('terminates for repeated unfinished textarea markup', () => {
   const source = '<Textarea>'.repeat(20_000)
 

@@ -891,9 +891,11 @@ attributes, and accessible markup.
 
 ## Figma Handoff
 
-Use `exportThemeFigmaVariables` from `@santi020k/lumen-core/figma` when a design workflow needs
-Figma variable-friendly color values, and `exportThemeDesignTokens` when exporting standard design
-token JSON for token importers. See [docs/figma.md](figma.md) for the recommended Figma workflow.
+Use `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core` to export a `LumenThemePack`
+with paired light and dark Figma modes. For single-mode theme builder output, use
+`exportThemeBuilderValue(tokens, scheme, 'figma')`. The earlier `exportThemeFigmaVariables`
+export was removed in v6. Use `exportThemeDesignTokens` from `@santi020k/lumen-core/figma` for
+standard design-token JSON. See [docs/figma.md](figma.md) for the complete workflow and examples.
 
 ## When Editing This Repo
 
@@ -953,7 +955,7 @@ shared requirement for a locale-aware draft parser. Applications needing decimal
 lossless monetary drafts or currency rules should retain their explicit parsing and validation
 policy; Lumen must not infer currency units or precision from locale.
 
-## Combobox keyboard behavior in v4
+## Combobox keyboard behavior
 
 Combobox keeps DOM focus in its input while Arrow Up/Down changes the active option through
 `aria-activedescendant`. Enter commits the active option only while the list is open; without an

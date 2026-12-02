@@ -37,6 +37,11 @@ describe('documentation context navigation', () => {
     }
   })
 
+  it('makes the v6 overview discoverable from shared documentation', () => {
+    expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/whats-new')?.label).toBe('New in Lumen 6')
+    expect(sharedDocumentationLinks.some(link => link.href === '/docs/whats-new')).toBe(true)
+  })
+
   it('links the Lumen Classic guide from shared documentation', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/classic')?.label).toBe('Lumen Classic')
     expect(sharedDocumentationLinks.some(link => link.href === '/docs/classic')).toBe(true)

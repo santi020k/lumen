@@ -1,0 +1,205 @@
+---
+import { Badge, Link, Prose, Stack } from '@santi020k/lumen-astro'
+import type { LumenComponentName } from '@santi020k/lumen-core'
+
+import DocsActionLink from '../../components/DocsActionLink.astro'
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+import { toSlug } from '../../lib/routes'
+
+// Additions relative to the published 5.4 catalog; component pages own the API reference.
+const componentGroups = [
+  {
+    title: 'Page structure and navigation',
+    description: 'Compose site and application chrome, section hierarchy, and previous/next navigation.',
+    names: [
+      'AppHeader',
+      'SiteHeader',
+      'SiteFooter',
+      'PageHeader',
+      'SectionHeader',
+      'SidebarItem',
+      'PageNav',
+      'HeadingAnchor'
+    ]
+  },
+  {
+    title: 'Product and editorial sections',
+    description: 'Build landing pages, feature explanations, testimonials, and share controls from public primitives.',
+    names: ['Hero', 'FeatureGrid', 'Steps', 'Testimonial', 'TestimonialGroup', 'ShareLinks']
+  },
+  {
+    title: 'Forms, records, and collection actions',
+    description:
+      'Show character limits, settings rows and selection actions; reorder items or request another page through application callbacks.',
+    names: ['CharacterCount', 'SettingsRow', 'SelectionBar', 'ReorderableList', 'SwipeCard', 'LoadMore', 'SecretValue']
+  },
+  {
+    title: 'Status, numbers, and developer content',
+    description: 'Format values, group metrics, communicate status and time, and present copyable commands.',
+    names: ['FormattedNumber', 'StatGroup', 'StatusDot', 'Timer', 'Terminal', 'InstallCommand']
+  },
+  {
+    title: 'Motion and route feedback',
+    description:
+      'Add text reveals, decorative movement, scroll-linked effects, and route loading feedback with reduced-motion behavior.',
+    names: ['SplitText', 'Marquee', 'TextRoll', 'Parallax', 'ViewProgress', 'RouteProgress']
+  },
+  {
+    title: 'AI conversation controls',
+    description:
+      'Present supplied reasoning content, message actions, and suggested prompts. Your application owns model access, feedback, and persistence.',
+    names: ['Reasoning', 'MessageActions', 'PromptSuggestions']
+  }
+] satisfies { title: string; description: string; names: LumenComponentName[] }[]
+
+const addedComponentCount = componentGroups.reduce((count, group) => count + group.names.length, 0)
+---
+
+<DocsLayout
+  description="Explore Lumen 6: new components, the updated default and Classic theme, responsive dialogs, product workflows, Dioxus, native improvements, and migration guidance."
+  title="What's new in Lumen 6 - Lumen UI"
+>
+  <Stack gap="section">
+    <DocsPageHero
+      compact
+      description="A refreshed foundation, more complete product building blocks, and connected workflows across web and native. Start here, then follow the API guide for your framework."
+      eyebrow="Lumen 6"
+      title="What's new in Lumen 6"
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="/docs/migrations/v5-to-v6">Upgrade from v5</DocsActionLink>
+        <DocsActionLink href="#new-components" variant="outline">Explore new components</DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <Prose appearance="editorial">
+      <p>
+        This guide covers the prepared v6 release, including work consolidated from the unreleased
+        5.5 and 5.6 drafts. Package registries and app stores publish independently; consult the{' '}
+        <Link href="/docs/packages">package directory</Link> and the relevant installation guide
+        before choosing a version. The <Link href="/changelog">changelog</Link> carries package history.
+      </p>
+
+      <h2 id="design-foundation">A new default, with Classic available</h2>
+      <p>
+        The default now uses cool neutrals, graphite primary actions, violet selection accents,
+        bundled Inter, and 8px, 12px, and 16px corner sizes. Cards are softer and flatter, fields
+        have clearer borders and focus treatment, and phone fields keep readable text and touch targets.
+        Applications using the default foundation adopt this appearance on upgrade; review custom
+        colors, fonts, and component overrides.
+      </p>
+      <p>
+        <Link href="/docs/classic">Lumen Classic</Link> preserves the earlier warm/teal foundation
+        as an opt-in theme. Clay, Luminous, Voltage, Signal, and KinJar add distinct product
+        directions. Luminous is an optional theme; it does not replace the default. Use the{' '}
+        <Link href="/docs/theme-playground">theme playground</Link> to compare appearances and{' '}
+        <Link href="/docs/web/themes">theme guidance</Link> for imports and custom palettes.
+      </p>
+
+      <h2 id="new-components">{addedComponentCount} new components since Lumen 5.4</h2>
+      <p>
+        Each link opens the canonical web reference with examples and framework-specific contracts.
+        These are additions to the web catalog; use the <Link href="/docs/parity">platform coverage matrix</Link>{' '}
+        and native component pages to check an adapter's equivalent and limits.
+      </p>
+      {componentGroups.map(group => (
+        <section aria-label={group.title}>
+          <h3>{group.title}</h3>
+          <p>{group.description}</p>
+          <ul>
+            {group.names.map(name => (
+              <li><Link href={`/docs/components/${toSlug(name)}`}>{name}</Link></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <h2 id="existing-components">More capable existing components</h2>
+      <ul>
+        <li>
+          <Link href="/docs/components/button">Button</Link> separates semantic tone from prominence:{' '}
+          <code>variant="ghost" tone="danger"</code> creates a quiet destructive action. Existing{' '}
+          <code>variant="destructive"</code> remains available.
+        </li>
+        <li>
+          <Link href="/docs/components/dialog">Dialog</Link> adds opt-in{' '}
+          <code>layout="responsive"</code>: a centered panel becomes a bottom drawer at 40rem and
+          below while retaining the same dialog and form state. Centered remains the default.
+        </li>
+        <li>
+          <Link href="/docs/components/data-table">DataTable</Link> expands record selection and actions.
+          The React <Link href="/docs/web/workbenches#records">records workbench</Link> uses{' '}
+          <code>DataTableView</code> for column width, order, and pinning controls. React DataTable
+          selection now uses typed callbacks; review the migration guide before carrying forward
+          event listeners or row-seeded state.
+        </li>
+        <li>
+          <Link href="/docs/components/meter">Meter</Link> adds segmented quotas.{' '}
+          <Link href="/docs/components/animated-number">AnimatedNumber</Link> adds odometer motion,{' '}
+          <Link href="/docs/components/motion-group">MotionGroup</Link> adds staggering, and{' '}
+          <Link href="/docs/components/split-text">SplitText</Link> supports line reveals.
+        </li>
+        <li>
+          Charts improve axis spacing and compact labels; trees, toggles, overlays, and selection
+          controls improve keyboard behavior and state handling. Start with the{' '}
+          <Link href="/docs/web/data-visualization">chart guides</Link> and each component's accessibility notes.
+        </li>
+      </ul>
+
+      <h2 id="product-workflows">From a component to a working product</h2>
+      <ul>
+        <li>
+          <Link href="/create">Lumen Create</Link> and <code>lumen create</code> connect framework,
+          theme, and template selection to a local project or native screen starter with a file preview.
+          A dry run previews files; creation does not install dependencies or publish an application.
+        </li>
+        <li>
+          <Link href="/docs/theme-packs">Portable theme packs</Link> carry a versioned theme between
+          the web editor and supported native outputs.
+        </li>
+        <li>
+          <Link href="/docs/web/workbenches">Product workbenches</Link> provide editable record,
+          AI conversation, and collection movement recipes with typed integration points.
+          Their demos use local illustrative data; connect your own services and persistence.
+        </li>
+        <li>
+          <Link href="/docs/web/adaptive-overlay">Adaptive overlay recipes</Link> and refreshed{' '}
+          <Link href="/templates">product templates</Link> show how to compose the primitives into
+          complete responsive screens. The <Link href="/starters/astro">Astro starter</Link>{' '}
+          includes ready-to-edit landing, commerce, dashboard, and portfolio layouts.
+        </li>
+      </ul>
+
+      <h2 id="platforms-and-tools">Frameworks, native foundations, and design tools</h2>
+      <p>
+        <Link href="/docs/frameworks/dioxus">Dioxus</Link> joins the adapter family with{' '}
+        <code>lumen-dioxus</code>, independently versioned at 1.0.0 for the v6 release. It covers
+        the web component registry with Rust APIs, themes, icons, and target-specific setup.
+        Review the guide's web, desktop, mobile, and Native boundaries before adopting it.
+      </p>
+      <p>
+        <Link href="/docs/react-native">React Native</Link>, <Link href="/docs/apple">SwiftUI</Link>,
+        and <Link href="/docs/android">Compose</Link> share the new surface, shadow, control, and
+        color-mixing foundations. Navigation, table, picker, and feedback treatments are closer
+        across platforms, with named examples in native references. Native conventions, font
+        registration, and material fallbacks still differ; the coverage matrix documents those boundaries.
+      </p>
+      <p>
+        The <Link href="/docs/figma">Figma workflow</Link> includes v6 export targets and component
+        mappings. The <Link href="/docs/mcp">MCP catalog</Link> and{' '}
+        <Link href="/docs/ai-skill">agent skill</Link> provide current contracts and composition guidance.
+        Select the matching version and framework when generating or handing off a design.
+      </p>
+
+      <h2 id="upgrade">Upgrade deliberately</h2>
+      <p>
+        Read the <Link href="/docs/migrations/v5-to-v6">v5 to v6 migration guide</Link> for Card glass,
+        PhoneInput country options, renamed icons, removed core aliases, React Select and DataTable
+        behavior, and native recompilation. Run <code>lumen doctor</code>, then review your application's
+        interactions and appearance. Classic keeps the earlier visual foundation; it does not restore removed APIs.
+      </p>
+      <Badge variant="outline">Existing application data stays application-owned</Badge>
+    </Prose>
+  </Stack>
+</DocsLayout>

@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>
-  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.
+  An open-source UI system for Astro, React, Web Components, Dioxus, React Native, SwiftUI, and Jetpack Compose.
 </p>
 
 <p align="center">
@@ -75,7 +75,8 @@ Astro requires Astro 5+; React requires React 19+; Dioxus requires Dioxus 0.7 an
 and complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)
 for tokens, icons, integrations, and focused native packages.
 
-> **Upgrading to Lumen 6?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
+> **Explore Lumen 6:** [New components, design, and workflows](https://lumen.santi020k.com/docs/whats-new).
+> Upgrading? Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
 > and [selective installation guide](docs/selective-installation.md). Package versions and store
 > builds follow their own release schedules; check availability before upgrading.
 

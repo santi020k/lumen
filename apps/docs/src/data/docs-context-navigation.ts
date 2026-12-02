@@ -9,6 +9,7 @@ export interface DocsContextLink {
 export const sharedDocumentationLinks = [
   { href: '/docs', label: 'Project overview' },
   { href: '/docs/foundations', label: 'Shared foundations' },
+  { href: '/docs/whats-new', label: 'New in Lumen 6' },
   { href: '/docs/classic', label: 'Lumen Classic' },
   { href: '/docs/packages', label: 'Packages' },
   { href: '/docs/figma', label: 'Figma' },
@@ -38,6 +39,7 @@ const contextLinks: Record<DocsPlatformId | 'all', DocsContextLink[]> = {
   all: [
     { href: '/docs', label: 'Project overview', match: 'exact' },
     { href: '/docs/foundations', label: 'Foundations', match: 'prefix' },
+    { href: '/docs/whats-new', label: 'New in Lumen 6', match: 'exact' },
     { href: '/docs/classic', label: 'Lumen Classic', match: 'prefix' },
     { href: '/docs/packages', label: 'Packages', match: 'prefix' },
     { href: '/docs/figma', label: 'Figma', match: 'prefix' },

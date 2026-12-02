@@ -733,6 +733,104 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  ReorderableList: `'use client'
+
+import { ReorderableList } from '@santi020k/lumen-react'
+
+export function Example() {
+  return (
+    <ReorderableList
+      label="Gallery order"
+      moveButtons
+      defaultItems={[
+        { id: 'cover', label: 'Cover photo', description: 'Shown first in the gallery' },
+        { id: 'harbor', label: 'Harbor at dawn' },
+        { id: 'market', label: 'Market street' },
+        { id: 'summit', label: 'Summit trail' },
+        { id: 'archive', label: 'Archived draft', disabled: true }
+      ]}
+    />
+  )
+}
+`,
+  SelectionBar: `'use client'
+
+import { useState } from 'react'
+import { Button, Checkbox, Label, SelectionBar, Stack } from '@santi020k/lumen-react'
+
+const photos = ['Harbor at dawn', 'Market street', 'Summit trail', 'Night ferry']
+
+export function Example() {
+  const [selected, setSelected] = useState<string[]>(photos.slice(0, 2))
+
+  return (
+    <Stack gap="related">
+      {photos.map((photo, index) => (
+        <Label htmlFor={\`photo-\${index}\`} key={photo}>
+          <Checkbox
+            checked={selected.includes(photo)}
+            id={\`photo-\${index}\`}
+            name="photos"
+            value={photo}
+            onChange={event => {
+              const checked = event.currentTarget.checked
+              setSelected(current => checked ? [...current, photo] : current.filter(value => value !== photo))
+            }}
+          />
+          {photo}
+        </Label>
+      ))}
+      <SelectionBar
+        clearOnEscape
+        count={selected.length}
+        label={{ one: '{count} photo selected', other: '{count} photos selected' }}
+        onClear={() => setSelected([])}
+      >
+        <Button onClick={() => setSelected([])} size="sm" variant="outline">Done selecting</Button>
+      </SelectionBar>
+    </Stack>
+  )
+}
+`,
+  LoadMore: `'use client'
+
+import { useEffect, useState } from 'react'
+import { LoadMore } from '@santi020k/lumen-react'
+
+const posts = Array.from({ length: 9 }, (_, index) => ({ id: index + 1, title: \`Post \${index + 1}\` }))
+
+export function Example() {
+  const [visibleCount, setVisibleCount] = useState(3)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!loading) return
+
+    // Simulate loading the next page from this local sample.
+    const timeout = window.setTimeout(() => {
+      setVisibleCount(count => Math.min(count + 3, posts.length))
+      setLoading(false)
+    }, 600)
+
+    return () => window.clearTimeout(timeout)
+  }, [loading])
+
+  return (
+    <>
+      <ul id="posts-feed">
+        {posts.slice(0, visibleCount).map(post => <li key={post.id}>{post.title}</li>)}
+      </ul>
+      <LoadMore
+        addedLabel={{ one: '{count} post added', other: '{count} posts added' }}
+        hasMore={visibleCount < posts.length}
+        loading={loading}
+        onLoadMore={() => setLoading(true)}
+        target="posts-feed"
+      />
+    </>
+  )
+}
+`,
   RouteProgress: `'use client'
 
 import { useState } from 'react'
@@ -1100,6 +1198,24 @@ export const Example = () => (
   </ScrollReveal>
 )
 `,
+  Toggle: `'use client'
+
+import { useState } from 'react'
+import { Stack, Toggle } from '@santi020k/lumen-react'
+
+export function Example() {
+  const [pinned, setPinned] = useState(false)
+
+  return (
+    <Stack direction="horizontal" gap="sm" wrap>
+      <Toggle>Pin project</Toggle>
+      <Toggle defaultPressed>Starred</Toggle>
+      <Toggle pressed={pinned} onPressedChange={setPinned}>Pin to workspace</Toggle>
+      <Toggle disabled>Archived (disabled)</Toggle>
+    </Stack>
+  )
+}
+`,
   ThemeToggle: `'use client'
 
 import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'
@@ -1211,6 +1327,88 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  ReorderableList: `${elementsHeader}
+
+<lumen-reorderable-list label="Gallery order" move-buttons>
+  <div data-slot="reorderable-list-item" data-value="cover" data-label="Cover photo">Cover photo</div>
+  <div data-slot="reorderable-list-item" data-value="harbor" data-label="Harbor at dawn">Harbor at dawn</div>
+  <div data-slot="reorderable-list-item" data-value="market" data-label="Market street">Market street</div>
+  <div data-slot="reorderable-list-item" data-value="summit" data-label="Summit trail">Summit trail</div>
+</lumen-reorderable-list>
+`,
+  SelectionBar: `${elementsHeader}
+
+<lumen-button id="select-photos">Select four photos</lumen-button>
+<lumen-selection-bar
+  clear-on-escape
+  count="0"
+  id="photo-selection"
+  label-one="{count} photo selected"
+  label-other="{count} photos selected"
+>
+  <lumen-button id="finish-selection" variant="outline">Done selecting</lumen-button>
+</lumen-selection-bar>
+
+<script type="module">
+  const bar = document.getElementById('photo-selection')
+  const clearSelection = () => bar?.setAttribute('count', '0')
+
+  document.getElementById('select-photos')?.addEventListener('click', () => {
+    bar?.setAttribute('count', '4')
+  })
+  document.getElementById('finish-selection')?.addEventListener('click', clearSelection)
+  bar?.addEventListener('ui:selection-clear', clearSelection)
+</script>
+`,
+  LoadMore: `${elementsHeader}
+
+<ul id="posts-feed"><li>Post 1</li><li>Post 2</li><li>Post 3</li></ul>
+<lumen-load-more
+  added-label-one="{count} post added"
+  added-label-other="{count} posts added"
+  id="more-posts"
+  target="posts-feed"
+></lumen-load-more>
+
+<script type="module">
+  const root = document.getElementById('more-posts')
+  const feed = document.getElementById('posts-feed')
+
+  root?.addEventListener('ui:load-more', () => {
+    if (!feed) {
+      root.removeAttribute('loading')
+      root.setAttribute('error', 'The feed is unavailable.')
+      return
+    }
+
+    // Simulate loading the next page from this local sample.
+    window.setTimeout(() => {
+      for (let index = 0; index < 3; index += 1) {
+        const item = document.createElement('li')
+        item.textContent = \`Post \${feed.children.length + 1}\`
+        feed.append(item)
+      }
+      if (feed.children.length >= 9) root.setAttribute('has-more', 'false')
+      root.removeAttribute('loading')
+    }, 600)
+  })
+</script>
+`,
+  PhoneInput: `${elementsHeader}
+
+<lumen-field>
+  <lumen-label for="contact-phone">Phone number</lumen-label>
+  <lumen-phone-input
+    country="CO"
+    input-id="contact-phone"
+    locale="en-US"
+    name="phone"
+    placeholder="601 5550123"
+    required
+    visual-size="default"
+  ></lumen-phone-input>
+</lumen-field>
+`,
   SettingsRow: `${elementsHeader}
 
 <lumen-card>
