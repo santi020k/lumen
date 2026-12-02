@@ -638,8 +638,14 @@ const elementsStatContent = (body: string): string =>
     return { end: tag.end, text: `<Stat${attributes.join('')}>${children.join('')}</Stat>` }
   })
 
+// Function props can't be attributes, so copied Elements examples assign them to element properties.
+const elementsChartProperties: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  CalendarHeatmap: { formatDate: 'dateFormatter' }
+}
+
 const chartDataBinding = (body: string, name: string, attribute: string, id: string) => {
   let expression = attribute
+  const properties: { expression: string; property: string }[] = []
 
   const markup = transformMarkup(body, (tag, start) => {
     if (tag.closing || tag.name !== name) return { end: tag.end, text: body.slice(start, tag.end) }
@@ -655,8 +661,12 @@ const chartDataBinding = (body: string, name: string, attribute: string, id: str
 
       const binding = snippetAttribute(body, nameStart)
 
+      const property = elementsChartProperties[name]?.[binding.name]
+
       if (binding.name === attribute && binding.expression !== undefined) {
         expression = binding.expression
+      } else if (property && binding.expression !== undefined) {
+        properties.push({ expression: binding.expression, property })
       } else {
         attributes.push(body.slice(cursor, binding.end))
       }
@@ -670,7 +680,7 @@ const chartDataBinding = (body: string, name: string, attribute: string, id: str
     }
   })
 
-  return { expression, markup }
+  return { expression, markup, properties }
 }
 
 const toElementsDataChartSnippet = (name: string, body: string, frontmatter: string): string => {
@@ -696,7 +706,7 @@ const toElementsDataChartSnippet = (name: string, body: string, frontmatter: str
 ${declarations}
 
 const chart = document.getElementById('${id}')
-
+${binding.properties.map(({ expression, property }) => `\nif (chart) chart.${property} = ${expression}\n`).join('')}
 chart?.setAttribute('${attribute}', JSON.stringify(${dataExpression}))
 </script>
 `
@@ -1396,6 +1406,22 @@ if (chart instanceof LumenBulletChartElement) {
   <p>coast-morning.webp</p>
   <div data-slot="attachment-preview-actions"><a href="/demo-media/coast-morning.webp" download>Download</a></div>
 </lumen-attachment-preview>`,
+  // lumen-cover-image styles its image child; it has no image attribute.
+  CoverImage: `${elementsHeader}
+
+<lumen-grid gap="md" min-item-width="14rem">
+  <lumen-cover-image>
+    <lumen-image radius="none">
+      <img alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+  <lumen-cover-image hover>
+    <lumen-image radius="none">
+      <img alt="Waves breaking over dark rocks on a misty coastline at sunrise" src="/demo-media/coast-morning.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+</lumen-grid>
+`,
   Descriptions: compoundDescriptionsElementsExample,
   DescriptionItem: compoundDescriptionsElementsExample,
   DescriptionTerm: compoundDescriptionsElementsExample,

@@ -1,3 +1,4 @@
+// cspell:words févr
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
 import { parseChartAnnotations } from './chart-html.js'
@@ -214,6 +215,29 @@ test('calendar custom element exposes UTC dates, zero, localized weekdays and mi
   element.setAttribute('week-starts-on', '0')
   element.setAttribute('data', '[{"date":"2026-02-30","value":2}]')
   expect(element.querySelector('[role="status"]')?.textContent).toContain('invalid')
+})
+
+test('calendar custom element names each month once in its lang and orders the legend like Astro', () => {
+  const attributes = {
+    'start-date': '2024-01-29',
+    'end-date': '2024-03-05',
+    data: JSON.stringify([{ date: '2024-02-26', value: 2 }])
+  }
+  const element = chart('lumen-calendar-heatmap', attributes)
+  const months = [...element.querySelectorAll('.ui-calendar-heatmap__month')]
+  expect(months.map(month => [month.textContent, month.getAttribute('x')])).toEqual([
+    ['Feb', '36'],
+    ['Mar', '108']
+  ])
+  expect(element.querySelectorAll('svg > text.ui-calendar-heatmap__weekday')).toHaveLength(7)
+  expect(
+    [...element.querySelectorAll('.ui-calendar-heatmap__legend > span')].map(span => span.className || span.textContent)
+  ).toEqual(['Low: 1', 'ui-calendar-heatmap__scale', 'High: 3', '× Not available'])
+  const french = chart('lumen-calendar-heatmap', { ...attributes, lang: 'fr' })
+  expect([...french.querySelectorAll('.ui-calendar-heatmap__month')].map(month => month.textContent)).toEqual([
+    'févr.',
+    'mars'
+  ])
 })
 
 test('funnel custom element keeps stage order and fails safely for negative and malformed observations', () => {

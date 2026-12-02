@@ -1,8 +1,10 @@
+// cspell:words qwertyzzz serach
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import type { McpServer } from '@modelcontextprotocol/server'
 import { describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
+import { iconSearchOutputSchema } from './icons.js'
 import { createLumenServer } from './server.js'
 
 const isTextContent = (item: unknown): item is { text: string; type: 'text' } =>
@@ -81,6 +83,62 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('searches icons and reports removed names through the tool contract', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({ arguments: { limit: 3, query: 'trash-2' }, name: 'lumen_search_icons' })
+      const structured = resultStructuredContent(result)
+
+      expect(result.isError).toBe(false)
+      expect(iconSearchOutputSchema.safeParse(structured).success).toBe(true)
+      expect(structured).toMatchObject({ limit: 3, removedAlias: 'trash-2', replacedBy: 'trash' })
+      expect(iconSearchOutputSchema.parse(structured).matches[0]).toMatchObject({
+        matchedBy: 'replacement',
+        name: 'trash',
+        pack: 'lucide',
+        usage: { swiftui: 'LumenIcon(name: .trash)', web: '<Icon name="trash" />' }
+      })
+      expect(resultText(result)).toContain('"trash-2" was removed in Lumen 6. Use "trash" instead.')
+
+      const brand = await client.callTool({ arguments: { pack: 'brand', query: 'github' }, name: 'lumen_search_icons' })
+
+      expect(brand.isError).toBe(false)
+      expect(iconSearchOutputSchema.safeParse(resultStructuredContent(brand)).success).toBe(true)
+      expect(resultStructuredContent(brand)).toMatchObject({ pack: 'brand' })
+
+      const none = await client.callTool({ arguments: { query: 'qwertyzzz' }, name: 'lumen_search_icons' })
+
+      expect(none.isError).toBe(false)
+      expect(resultStructuredContent(none)).toMatchObject({ matches: [], total: 0 })
+    })
+  })
+
+  it('reports Lumen 6 removals and unknown icons through the validation contract', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({
+        arguments: {
+          code: [
+            "import { lumenColors } from '@santi020k/lumen-core'",
+            "import { Icon } from '@santi020k/lumen-react'",
+            '<Icon name="serach" />',
+            '<Icon name="trash-2" />'
+          ].join('\n'),
+          framework: 'react'
+        },
+        name: 'lumen_validate'
+      })
+
+      expect(result.isError).toBe(false)
+      expect(resultStructuredContent(result)).toMatchObject({
+        issues: [
+          { column: 10, line: 1, ruleId: 'removed-api' },
+          { column: 7, line: 3, ruleId: 'unknown-icon' },
+          { column: 7, line: 4, ruleId: 'removed-api' }
+        ],
+        valid: false
+      })
+    })
+  })
+
   it('registers the complete read-only tool surface with unique display titles', async () => {
     await withClient(async client => {
       const response = await client.listTools()
@@ -91,6 +149,7 @@ describe('Lumen MCP protocol server', () => {
         'lumen_list_native_components',
         'lumen_get_native_component',
         'lumen_get_recipe',
+        'lumen_get_setup',
         'lumen_search',
         'lumen_check_compatibility',
         'lumen_get_migration',
@@ -99,6 +158,7 @@ describe('Lumen MCP protocol server', () => {
         'lumen_diff_catalog',
         'lumen_diagnose',
         'lumen_get_tokens',
+        'lumen_search_icons',
         'lumen_validate',
         'lumen_get_rules'
       ])
@@ -230,12 +290,36 @@ describe('Lumen MCP protocol server', () => {
       name: 'lumen_get_component'
     },
     {
+      arguments: { framework: 'rust', name: 'Button' },
+      name: 'lumen_get_component'
+    },
+    {
+      arguments: { code: '<Button>Save</Button>', framework: 'dioxus' },
+      name: 'lumen_validate'
+    },
+    {
       arguments: { limit: 101, query: 'button' },
       name: 'lumen_search'
     },
     {
       arguments: { targetVersion: '4.0.0' },
       name: 'lumen_get_migration'
+    },
+    {
+      arguments: { pack: 'material', query: 'trash' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { limit: 101, query: 'trash' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { query: '   ' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { query: 'x'.repeat(201) },
+      name: 'lumen_search_icons'
     }
   ])('rejects invalid arguments for $name', async ({ arguments: args, name }) => {
     await withClient(async client => {
@@ -243,6 +327,89 @@ describe('Lumen MCP protocol server', () => {
 
       expect(result.isError).toBe(true)
       expect(resultText(result)).toContain('Invalid arguments')
+    })
+  })
+
+  it('serves lumen-dioxus contracts over MCP while recipes stay web-only', async () => {
+    await withClient(async client => {
+      const componentCount = loadLumenData().components.length
+
+      const [usage, source, summary, list, searchResult, recipe, unknown, diagnostics, astroResource] =
+        await Promise.all([
+          client.callTool({
+            arguments: { framework: 'dioxus', name: 'date-range-picker' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({
+            arguments: { detail: 'source', framework: 'dioxus', name: 'Button' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({
+            arguments: { detail: 'summary', framework: 'dioxus', name: 'Button' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({ arguments: { framework: 'dioxus' }, name: 'lumen_list_components' }),
+          client.callTool({
+            arguments: { framework: 'dioxus', limit: 5, query: 'searchable select options' },
+            name: 'lumen_search'
+          }),
+          client.callTool({ arguments: { framework: 'dioxus', name: 'scheduler' }, name: 'lumen_get_recipe' }),
+          client.callTool({
+            arguments: { framework: 'dioxus', name: 'NotARealComponent' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({ arguments: {}, name: 'lumen_diagnose' }),
+          client.readResource({ uri: 'lumen://components/button' })
+        ])
+
+      expect(usage.isError).toBe(false)
+      expect(resultText(usage)).toContain('# DateRangePicker')
+      expect(resultText(usage)).toContain('use lumen_dioxus::prelude::*;')
+      expect(resultStructuredContent(usage)).toMatchObject({
+        component: { framework: { crate: 'lumen-dioxus', language: 'rust' }, name: 'DateRangePicker' },
+        found: true
+      })
+
+      expect(source.isError).toBe(false)
+      expect(resultStructuredContent(source)).toMatchObject({
+        component: { framework: { sourceFile: 'packages/dioxus/src/button.rs' } },
+        found: true
+      })
+      expect(summary.isError).toBe(false)
+      expect(resultText(summary)).not.toContain('## Example')
+
+      expect(list.isError).toBe(false)
+      expect(resultStructuredContent(list)).toMatchObject({ count: componentCount })
+
+      expect(searchResult.isError).toBe(false)
+      expect(JSON.stringify(resultStructuredContent(searchResult))).toContain('"Combobox"')
+      expect(resultText(searchResult)).not.toContain('recipe:')
+
+      expect(recipe.isError).toBe(true)
+      expect(resultText(recipe)).toContain('dioxus starter files are not available')
+      expect(resultText(recipe)).not.toContain('Invalid arguments')
+      expect(resultStructuredContent(recipe)).toMatchObject({ found: false })
+
+      expect(unknown.isError).toBe(true)
+      expect(resultText(unknown)).toContain('Unknown component')
+
+      expect(diagnostics.isError).toBe(false)
+      expect(resultStructuredContent(diagnostics)).toMatchObject({
+        frameworkCoverage: { dioxus: componentCount },
+        status: 'healthy'
+      })
+      expect(resultText(diagnostics)).toContain(`Dioxus: ${componentCount}`)
+
+      const [resource] = astroResource.contents
+      const astroComponent: unknown = resource && 'text' in resource ? JSON.parse(resource.text) : undefined
+
+      expect(astroComponent).toMatchObject({
+        component: {
+          framework: { packageName: '@santi020k/lumen-astro' },
+          frameworks: ['astro', 'elements', 'react', 'dioxus']
+        },
+        found: true
+      })
     })
   })
 

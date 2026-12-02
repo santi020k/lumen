@@ -3,7 +3,9 @@
 .ui-media-thumbnail {
   position: relative;
   display: block;
+  width: var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
+  max-width: 100%;
   height: auto;
   padding: 0.25rem;
   white-space: normal;

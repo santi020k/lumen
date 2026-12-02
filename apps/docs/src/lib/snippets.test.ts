@@ -224,6 +224,15 @@ describe('data-driven snippets', () => {
     expect(code).not.toContain('@santi020k/lumen-astro')
   })
 
+  it('assigns the CalendarHeatmap date formatter as an Elements property', () => {
+    const raw = readFileSync(new URL('../examples/CalendarHeatmap.astro', import.meta.url), 'utf8')
+    const code = buildSnippets('CalendarHeatmap', raw)[2]?.code
+
+    expect(code).toContain('if (chart) chart.dateFormatter = formatDate')
+    expect(code).not.toContain('format-date')
+    expect(code).not.toContain('formatDate}')
+  })
+
   it.each(['BarChart', 'ComboChart', 'Heatmap', 'LineChart', 'PieChart', 'RangeChart', 'ScatterChart'])(
     'binds %s data through JSON attributes in Elements',
     name => {

@@ -230,7 +230,8 @@ checks. Archive generation validates snapshots first, includes only explicit plu
 preserves existing output. It requires the system `zip` executable.
 
 Before uploading, verify the deployed catalog reports the pinned MCP package version and matches
-the released snapshot hash. Check all fifteen tools, including `lumen_check_compatibility` and
+the released snapshot hash. Check all seventeen tools and the three workflow prompts, including
+`lumen_get_setup`, `lumen_search_icons`, `lumen_check_compatibility`, and
 `lumen_get_migration` with an explicit v5 target. Check both a consumer matching the
 [release manifest](../registry/release-manifest.json) and an older consumer: the latter must use
 installed contracts without silently upgrading. Native and companion packages have independent

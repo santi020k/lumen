@@ -32,10 +32,19 @@ interface ImportBinding {
   source: string
 }
 
+/** One named import specifier and the offset of its imported name. */
+export interface ImportSpecifier {
+  imported: string
+  source: string
+  start: number
+}
+
 export interface ImportScan {
   bindings: Map<string, ImportBinding>
   namespaces: Map<string, string>
   sources: { source: string; start: number }[]
+  /** Named specifiers, type-only ones included, for removed-export checks. */
+  specifiers: ImportSpecifier[]
 }
 
 interface TagState {
@@ -342,6 +351,83 @@ const parseImportClause = (clause: string, source: string, scan: ImportScan): vo
   parseDefaultOrNamespace(text, source, scan)
 }
 
+const findInRange = (code: string, char: string, start: number, end: number): number => {
+  for (let index = start; index < end; index++) {
+    if (code[index] === char) return index
+  }
+
+  return -1
+}
+
+const identifierEnd = (code: string, start: number): number => {
+  let index = start
+
+  while (isIdentifierChar(code[index])) index++
+
+  return index
+}
+
+/**
+ * Replace `//` and `/* *\/` comment text with spaces, keeping newlines and every offset, so braces,
+ * commas, and names inside comments never read as specifiers. One linear pass over a bounded clause.
+ */
+const maskComments = (segment: string): string => {
+  const parts: string[] = []
+  let index = 0
+
+  while (index < segment.length) {
+    const lineComment = segment.startsWith('//', index)
+
+    if (lineComment || segment.startsWith('/*', index)) {
+      const terminator = lineComment ? segment.indexOf('\n', index) : segment.indexOf('*/', index + 2)
+      let stop = segment.length
+
+      if (terminator !== -1) stop = lineComment ? terminator : terminator + 2
+
+      for (let position = index; position < stop; position++) parts.push(segment[position] === '\n' ? '\n' : ' ')
+
+      index = stop
+
+      continue
+    }
+
+    parts.push(segment[index] ?? '')
+
+    index++
+  }
+
+  return parts.join('')
+}
+
+/** Record each named specifier inside the `{ ... }` of one bounded import clause, with offsets. */
+const collectSpecifiers = (code: string, start: number, end: number, source: string, scan: ImportScan): void => {
+  const clause = maskComments(code.slice(start, end))
+  const open = findInRange(clause, '{', 0, clause.length)
+  const close = open === -1 ? -1 : findInRange(clause, '}', open + 1, clause.length)
+
+  if (close === -1) return
+
+  let index = open + 1
+
+  while (index < close) {
+    let nameStart = skipWhitespace(clause, index)
+    let nameEnd = identifierEnd(clause, nameStart)
+
+    if (clause.slice(nameStart, nameEnd) === 'type' && isWhitespace(clause[nameEnd])) {
+      nameStart = skipWhitespace(clause, nameEnd)
+
+      nameEnd = identifierEnd(clause, nameStart)
+    }
+
+    if (nameEnd > nameStart && nameEnd <= close)
+      scan.specifiers.push({ imported: clause.slice(nameStart, nameEnd), source, start: start + nameStart })
+
+    const comma = findInRange(clause, ',', Math.max(nameEnd, index), close)
+
+    index = comma === -1 ? close : comma + 1
+  }
+}
+
 const isImportKeyword = (code: string, index: number): boolean =>
   (index === 0 || importPreviousPattern.test(code[index - 1] ?? '')) && importNextPattern.test(code[index + 6] ?? '')
 
@@ -368,12 +454,16 @@ const readImport = (code: string, index: number, scan: ImportScan): void => {
 
   scan.sources.push({ source, start: index })
 
-  if (clause.length > 0) parseImportClause(clause.slice(0, -4), source, scan)
+  if (clause.length > 0) {
+    parseImportClause(clause.slice(0, -4), source, scan)
+
+    collectSpecifiers(code, cursor, quoteAt, source, scan)
+  }
 }
 
 /** Collect static import bindings; the bounded clause scan keeps repeated `import` text linear. */
 export const scanImports = (code: string): ImportScan => {
-  const scan: ImportScan = { bindings: new Map(), namespaces: new Map(), sources: [] }
+  const scan: ImportScan = { bindings: new Map(), namespaces: new Map(), sources: [], specifiers: [] }
   let index = code.indexOf('import')
 
   while (index !== -1) {

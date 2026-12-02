@@ -3,11 +3,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test as it } from 'vitest'
 
 import {
+  type BlogPostMetadata,
   blogPosts,
   formatBlogDate,
   getAdjacentBlogPosts,
   getBlogPost,
   getBlogPostHref,
+  getBlogTopics,
   getVisibleBlogPosts,
   publishedBlogPosts
 } from './blog'
@@ -49,15 +51,28 @@ describe('blog publishing metadata', () => {
     }
   })
 
-  it('pairs every post with one Markdown body and one cover, and leaves no orphans', () => {
+  it('pairs every post with one Markdown body and a light and dark cover, and leaves no orphans', () => {
     const slugs = new Set(blogPosts.map(post => post.slug))
     const bodies = readdirSync(bodyDirectory).filter(file => file.endsWith('.md'))
-    const covers = readdirSync(coverDirectory).filter(file => file.endsWith('.png'))
+    const covers = new Set(readdirSync(coverDirectory).filter(file => file.endsWith('.png')))
+    const expectedCovers = new Set([...slugs].flatMap(slug => [`${slug}.png`, `${slug}-dark.png`]))
 
     expect(new Set(bodies.map(file => file.replace(/\.md$/u, '')))).toEqual(slugs)
-    expect(new Set(covers.map(file => file.replace(/\.png$/u, '')))).toEqual(slugs)
+    expect(covers).toEqual(expectedCovers)
 
-    for (const slug of slugs) expect(existsSync(new URL(`${slug}.png`, coverDirectory))).toBe(true)
+    for (const file of expectedCovers) expect(existsSync(new URL(file, coverDirectory))).toBe(true)
+  })
+
+  it('lists topics by how often posts use them', () => {
+    const base = getBlogPost('what-makes-a-ui-primitive')
+    const posts: BlogPostMetadata[] = [
+      { ...base, tags: ['motion', 'ux'] },
+      { ...base, tags: ['ux', 'forms'] }
+    ]
+    const topics = getBlogTopics(posts)
+
+    expect(topics).toEqual(['ux', 'motion', 'forms'])
+    expect(getBlogTopics([])).toEqual([])
   })
 
   it('gives each body a table of contents and leaves the page title to the layout', () => {

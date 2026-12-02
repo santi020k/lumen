@@ -1,24 +1,28 @@
 ---
 import { CoverImage, Grid } from '@santi020k/lumen-astro'
-
-import dummyImage from '../assets/cover-dummy.jpg'
 ---
 
 <Grid gap="md" minItemWidth="14rem">
   <CoverImage
-    alt="Cover image"
-    image={dummyImage}
+    alt="A tidy desk with an open notebook, a mug and a plant in soft daylight"
+    image="/demo-media/workspace-desk.webp"
+    imageHeight={960}
+    imageWidth={1440}
     sizes="(min-width: 1024px) 400px, 100vw"
   />
   <CoverImage
-    alt="Cover image with hover lift"
+    alt="The same desk scene with a hover lift"
     hover
-    image={dummyImage}
+    image="/demo-media/workspace-desk.webp"
+    imageHeight={960}
+    imageWidth={1440}
     sizes="(min-width: 1024px) 400px, 100vw"
   />
   <CoverImage
-    alt="Cover image with bottom gradient"
-    image={dummyImage}
+    alt="The same desk scene with a bottom gradient"
+    image="/demo-media/workspace-desk.webp"
+    imageHeight={960}
+    imageWidth={1440}
     showBottomGradient
     sizes="(min-width: 1024px) 400px, 100vw"
   />

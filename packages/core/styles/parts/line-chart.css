@@ -113,7 +113,19 @@
 
 @layer lumen.components {
   .ui-range-chart__interval {
+    stroke: color-mix(in srgb, var(--ui-chart-color) 45%, transparent);
+    stroke-dasharray: 2 3;
+    stroke-width: 1px;
+    transition:
+      stroke var(--ui-duration, 160ms) var(--ui-ease, ease),
+      stroke-width var(--ui-duration, 160ms) var(--ui-ease, ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-range-chart__interval:hover {
     stroke: var(--ui-chart-color);
+    stroke-dasharray: none;
     stroke-width: var(--chart-stroke-reference, 2px);
   }
 }

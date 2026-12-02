@@ -47,7 +47,7 @@ test('connects the copied Elements Toast example through the public controller',
 })
 
 test.each([
-  { name: 'CalendarHeatmap', value: '2026-08-31', label: 'Not available', rows: 184 },
+  { name: 'CalendarHeatmap', value: 'Aug 31, 2026', label: 'Not available', rows: 184 },
   { name: 'FunnelChart', value: '600', label: 'Activated', rows: 3 },
   { name: 'BoxPlot', value: '190 ms', label: 'Median', rows: 2 },
   { name: 'LollipopChart', value: '91', label: 'Score', rows: 3 },

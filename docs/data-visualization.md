@@ -468,8 +468,11 @@ and must contain every observation. Duplicate dates, invalid dates, and non-fini
 produce the invalid-data state. Omitted days and explicit `null` values stay missing; zero is measured.
 
 `weekStartsOn` defaults to `0` (Sunday); use `1` for Monday. Custom `weekdayLabels` use Sunday-first
-indexing. The plot scrolls within its card for long ranges; missing cells display a cross. A numeric
-legend explains the intensity scale. `domain` must be finite, increasing and contain all measurements.
+indexing. The axis names each month once (`Jan`, `Feb`, …) under the week column of its first day;
+a partial first or last month without two columns of room stays unnamed so names never overlap.
+Web month names follow the chart's `lang` attribute and default to English; Dioxus takes
+`month_labels`. The plot scrolls within its card for long ranges; missing cells display a cross. A
+numeric legend explains the intensity scale. `domain` must be finite, increasing and contain all measurements.
 Supply `formatDate` and `formatValue` for application language and units (native number formatting
 uses the existing chart labels contract). Elements uses `start-date`, `end-date`, `week-starts-on`,
 and `domain-min` / `domain-max`, plus typed formatter and label properties.

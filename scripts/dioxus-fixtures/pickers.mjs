@@ -134,6 +134,7 @@ export default ({ h, L }) => ({
   'time-field-step': h(L.TimeField, { className: 'extra', max: '18:00', min: '08:00', step: 60 }),
   'transfer-disabled-named': h(L.Transfer, { className: 'extra', disabled: true, name: 'members' }),
   'transfer-empty': h(L.Transfer, { sourceTitle: 'People', targetTitle: 'Team' }),
+  'transfer-empty-label': h(L.Transfer, { emptyLabel: 'Nothing to show' }),
   'tree-select-default': h(L.TreeSelect, { 'aria-label': 'Team', name: 'team', treeData }),
   'tree-select-disabled': h(L.TreeSelect, { disabled: true, treeData: [{ label: 'Solo', value: 'solo' }] }),
   'tree-select-value': h(L.TreeSelect, { defaultValue: 'tokens', placeholder: 'Pick a team', treeData })

@@ -45,26 +45,26 @@ const initialItems: MediaWorkspaceItem[] = [
   {
     id: 'lake',
     label: 'Lake landscape',
-    src: '/comparison-after.svg',
-    alt: 'Illustrative lake and mountains',
-    width: 960,
-    height: 600
+    src: '/demo-media/lake-dusk.webp',
+    alt: 'A still mountain lake at dusk with warm light on the peaks',
+    width: 1440,
+    height: 960
   },
   {
     id: 'original',
     label: 'Original landscape',
-    src: '/comparison-before.svg',
-    alt: 'Illustrative landscape before adjustment',
-    width: 960,
-    height: 600
+    src: '/demo-media/lake-dusk-muted.webp',
+    alt: 'The same mountain lake before adjustment, muted and low in contrast',
+    width: 1440,
+    height: 960
   },
   {
     id: 'second',
-    label: 'Another landscape',
-    src: '/comparison-after.svg',
-    alt: 'Another illustrative landscape',
-    width: 960,
-    height: 600
+    label: 'Coast landscape',
+    src: '/demo-media/coast-morning.webp',
+    alt: 'Waves breaking over dark rocks on a misty coastline at sunrise',
+    width: 1440,
+    height: 960
   }
 ]
 
@@ -134,10 +134,10 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
 
   const adjusted = (
     <Image
-      src="/comparison-after.svg"
-      alt="Illustrative landscape with adjustable brightness and saturation"
-      width={960}
-      height={600}
+      src="/demo-media/lake-dusk.webp"
+      alt="A mountain lake at dusk with adjustable brightness and saturation"
+      width={1440}
+      height={960}
       radius="none"
       style={{ filter: `brightness(${2 ** exposure}) saturate(${saturation / 100})` }}
     />
@@ -187,7 +187,7 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
       }
       preview={
         inspect ? (
-          <MediaViewport label="Inspect the landscape" ratio={1.6} value={viewport} onValueChange={setViewport}>
+          <MediaViewport label="Inspect the landscape" ratio={1.5} value={viewport} onValueChange={setViewport}>
             {adjusted}
           </MediaViewport>
         ) : (
@@ -198,13 +198,13 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
             label="Compare the landscape treatment"
             beforeLabel="Original"
             afterLabel="Adjusted"
-            ratio={1.6}
+            ratio={1.5}
             before={
               <Image
-                src="/comparison-before.svg"
-                alt="Original illustrative landscape"
-                width={960}
-                height={600}
+                src="/demo-media/lake-dusk-muted.webp"
+                alt="The mountain lake before adjustment, muted and low in contrast"
+                width={1440}
+                height={960}
                 radius="none"
               />
             }
