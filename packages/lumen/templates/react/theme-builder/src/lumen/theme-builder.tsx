@@ -1,5 +1,5 @@
 import { createThemeFromHue, exportThemeCss } from '@santi020k/lumen-core'
-import { Button, Card, Input, ThemeBuilder } from '@santi020k/lumen-react'
+import { Button, Card, Slider, ThemeBuilder } from '@santi020k/lumen-react'
 import { type CSSProperties, useMemo, useState } from 'react'
 
 export const ThemeBuilderRecipe = () => {
@@ -31,18 +31,17 @@ export const ThemeBuilderRecipe = () => {
         <span data-ui-swatch style={{ '--ui-swatch': 'hsl(var(--accent))' } as CSSProperties} />
       </Card>
       <Card>
-        <Input
+        <Slider
           aria-label="Brand hue"
           max="359"
           min="0"
-          type="range"
           value={hue}
           onChange={event => {
             setHue(Number(event.currentTarget.value))
           }}
         />
       </Card>
-      <textarea aria-label="Theme CSS" readOnly value={css} />
+      <textarea aria-label="Theme CSS" data-ui-theme-output readOnly value={css} />
     </ThemeBuilder>
   )
 }

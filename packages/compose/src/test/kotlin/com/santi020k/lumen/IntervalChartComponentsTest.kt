@@ -16,7 +16,7 @@ class IntervalChartComponentsTest {
         assertTrue(model.valid)
         assertEquals(listOf(0.0, 100.0, 140.0, 0.0), model.marks.map { it.start })
         assertEquals(listOf(100.0, 140.0, -40.0, -40.0), model.marks.map { it.end })
-        assertEquals(listOf(LumenChartTone.Series1, LumenChartTone.Series2, LumenChartTone.Series3, LumenChartTone.Series1), model.marks.map { it.tone })
+        assertEquals(listOf(LumenChartTone.Series1, LumenChartTone.Series2, LumenChartTone.Series5, LumenChartTone.Series1), model.marks.map { it.tone })
     }
 
     @Test fun waterfallRejectsInvalidStepsWithoutPartialBalances() {

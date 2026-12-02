@@ -51,8 +51,8 @@ still works for the current page.
 | [`packages/lumen/templates`](../../packages/lumen/templates) | Installable consumer recipes                             |
 
 Keep shared template changes in the package rather than duplicating them in this app. Update
-previews and CLI recipes together. The login examples keep authentication actions disabled until a
-consumer connects a real service; the showcase never creates a session.
+previews and CLI recipes together. The auth preview keeps controls inert until a consumer
+connects a real authentication service; it never creates a session.
 
 ## Validate
 

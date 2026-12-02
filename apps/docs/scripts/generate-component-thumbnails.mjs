@@ -62,6 +62,19 @@ const captureMode = async mode => {
 
         await preview.waitFor({ state: 'visible' })
 
+        // Sticky and fixed docs chrome (site header, "On this page" bar) covers the top of tall previews
+        // once they scroll into view. Hiding it without removing it keeps the preview position unchanged.
+        await preview.evaluate(target => {
+          for (const element of document.body.querySelectorAll('*')) {
+            if (target.contains(element) || element.contains(target)) continue
+
+            const { position } = getComputedStyle(element)
+
+            if (position === 'sticky' || position === 'fixed')
+              element.style.setProperty('visibility', 'hidden', 'important')
+          }
+        })
+
         await page.waitForTimeout(250)
 
         const box = await preview.boundingBox()

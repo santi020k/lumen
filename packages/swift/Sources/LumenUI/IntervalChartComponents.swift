@@ -69,7 +69,7 @@ func lumenWaterfallModel(_ data: [LumenWaterfallDatum]) -> LumenIntervalModel {
         }
         marks.append(LumenIntervalMark(
             id: datum.id, label: datum.label, start: start, end: end, value: datum.value,
-            tone: datum.tone ?? (datum.kind == .total ? .series1 : datum.value < 0 ? .series3 : .series2), count: nil
+            tone: datum.tone ?? (datum.kind == .total ? .series1 : datum.value < 0 ? .series5 : .series2), count: nil
         ))
         balance = end
     }

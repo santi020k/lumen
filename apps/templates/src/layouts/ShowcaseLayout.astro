@@ -28,6 +28,8 @@ const bootstrapThemes = Object.fromEntries(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111114" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
     <script define:vars={{ bootstrapThemes, templateThemeStorageKey }}>
       let key = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'lumen-dark' : 'lumen-light'
@@ -165,9 +167,21 @@ const bootstrapThemes = Object.fromEntries(
 </script>
 
 <style is:global>
-  :root { --template-sticky-offset: 5rem; }
-  * { box-sizing: border-box; }
-  html { background: hsl(var(--canvas)); }
+  /* The showcase uses Lumen foundations unchanged; its toolbar owns the layout offset. */
+  :root {
+    --template-sticky-offset: 5rem;
+  }
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: hsl(var(--canvas));
+  }
+
   body {
     min-width: 20rem;
     min-height: 100vh;

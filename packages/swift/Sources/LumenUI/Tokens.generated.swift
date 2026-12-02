@@ -184,11 +184,11 @@ public enum LumenChartColors {
         divergingPositive: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
         series1: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
         series2: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
-        series3: Color(red: 0.537255, green: 0.262745, blue: 0.694118),
-        series4: Color(red: 0.819608, green: 0.388235, blue: 0.101961),
+        series3: Color(red: 0.682353, green: 0.521569, blue: 0.074510),
+        series4: Color(red: 0.145098, green: 0.490196, blue: 0.615686),
         series5: Color(red: 0.725490, green: 0.192157, blue: 0.388235),
-        series6: Color(red: 0.145098, green: 0.490196, blue: 0.615686),
-        series7: Color(red: 0.682353, green: 0.521569, blue: 0.074510),
+        series6: Color(red: 0.537255, green: 0.262745, blue: 0.694118),
+        series7: Color(red: 0.819608, green: 0.388235, blue: 0.101961),
         series8: Color(red: 0.396078, green: 0.450980, blue: 0.525490)
     )
 
@@ -207,11 +207,11 @@ public enum LumenChartColors {
         divergingPositive: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
         series1: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
         series2: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
-        series3: Color(red: 0.792157, green: 0.584314, blue: 0.894118),
-        series4: Color(red: 0.945098, green: 0.619608, blue: 0.333333),
+        series3: Color(red: 0.925490, green: 0.803922, blue: 0.317647),
+        series4: Color(red: 0.305882, green: 0.760784, blue: 0.854902),
         series5: Color(red: 0.917647, green: 0.525490, blue: 0.654902),
-        series6: Color(red: 0.305882, green: 0.760784, blue: 0.854902),
-        series7: Color(red: 0.925490, green: 0.803922, blue: 0.317647),
+        series6: Color(red: 0.792157, green: 0.584314, blue: 0.894118),
+        series7: Color(red: 0.945098, green: 0.619608, blue: 0.333333),
         series8: Color(red: 0.627451, green: 0.670588, blue: 0.729412)
     )
 }

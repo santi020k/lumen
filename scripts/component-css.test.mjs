@@ -580,33 +580,110 @@ test('buttons and fields share one default height outside density scopes', async
   )
 })
 
-test('cards use a softened, overridable border and the theme small shadow', async () => {
+test('surfaces share a softer, overridable line that each element mixes from its own theme', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/foundation.css']) {
+    const css = await read(path)
+
+    // Declared on every element: a value declared once on :root would keep the root theme's line
+    // inside nested theme scopes.
+    assert.match(
+      css,
+      /:where\(\*, ::before, ::after\) \{\s*--_ui-surface-line: var\(\s*--ui-surface-border-color,\s*color-mix\(in srgb, hsl\(var\(--line\)\) var\(--_ui-surface-border-mix, 55%\), hsl\(var\(--surface\)\)\)\s*\);/u
+    )
+
+    // High-contrast mode restores the full line color.
+    assert.match(css, /@media \(prefers-contrast: more\) \{\s*:root \{\s*--_ui-surface-border-mix: 100%;/u)
+  }
+
+  const css = await read('packages/lumen/styles.css')
+  const frame = (selector, property = 'border') =>
+    new RegExp(`${selector} \\{[^}]*${property}: [^;]*var\\(--_ui-surface-line\\)`, 'u')
+
+  // Surfaces, overlays and the dividers inside them soften.
+  for (const [selector, property] of [
+    ['\\.ui-table-wrap,\\s*\\.ui-data-table', 'border'],
+    ['\\.ui-dialog-header', 'border-block-end'],
+    ['\\.ui-menu', 'border'],
+    ['\\.ui-code-tabs', 'border'],
+    ['\\.ui-chart', 'border']
+  ]) {
+    assert.match(css, frame(selector, property), selector)
+  }
+
+  // Controls keep the full line, and the rich text editor is a field.
+  assert.match(css, /\.ui-checkbox \{[^}]*border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
+  assert.match(css, /\.ui-input-group \{[^}]*border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
+  assert.match(css, /\.ui-rich-text-editor \{\s*border-color: hsl\(var\(--line\)\);/u)
+})
+
+test('cards use the surface line and the theme small shadow', async () => {
   for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/card.css']) {
     const css = await read(path)
 
-    assert.match(
-      css,
-      /var\(--ui-card-border-color, color-mix\(in srgb, hsl\(var\(--line\)\) 55%, hsl\(var\(--surface\)\)\)\)/u
-    )
+    assert.match(css, /solid var\(--ui-card-border-color, var\(--_ui-surface-line\)\);/u)
 
     assert.match(css, /box-shadow: var\(--ui-card-shadow, var\(--ui-shadow-sm\)\);/u)
-
-    // High-contrast mode restores the full line color.
-    assert.match(
-      css,
-      /@media \(prefers-contrast: more\) \{[^}]*\.ui-card \{\s*border-color: var\(--ui-card-border-color, hsl\(var\(--line\)\)\);/u
-    )
   }
 
   const themes = {
-    classic: /\.ui-card \{\s*--ui-card-border-color: hsl\(var\(--line\)\);\s*--ui-card-shadow: none;/u,
-    signal: /\.ui-card \{\s*--ui-card-border-color: hsl\(var\(--line\)\);/u,
+    classic: /:scope \{\s*--_ui-surface-border-mix: 100%;\s*\}\s*\.ui-card \{\s*--ui-card-shadow: none;/u,
+    signal: /:scope \{\s*--_ui-surface-border-mix: 100%;/u,
     voltage: /\.ui-card \{\s*--ui-card-shadow: none;/u
   }
 
   for (const [theme, pattern] of Object.entries(themes)) {
     assert.match(await read(`packages/lumen/styles/themes/${theme}.css`), pattern, theme)
   }
+
+  // A preset nested inside Classic or Signal starts from the default mix again.
+  for (const theme of ['classic', 'signal']) {
+    assert.match(
+      await read(`packages/lumen/styles/themes/${theme}.css`),
+      new RegExp(
+        `\\[data-lumen-preset\\]:not\\(\\[data-lumen-preset="${theme}"\\]\\)\\) \\{\\s*--_ui-surface-border-mix: initial;`,
+        'u'
+      ),
+      theme
+    )
+  }
+})
+
+test('inline toned alerts rely on their tint and chart data draws no inner frame', async () => {
+  const css = await read('packages/lumen/styles.css')
+
+  assert.match(
+    css,
+    /\.ui-alert:is\(\.ui-alert--destructive, \.ui-alert--success, \.ui-alert--warning\) \{\s*border-color: transparent;/u
+  )
+  assert.match(
+    css,
+    /@media \(forced-colors: active\) \{\s*\.ui-alert:is\(\.ui-alert--destructive, \.ui-alert--success, \.ui-alert--warning\) \{\s*border-color: CanvasText;/u
+  )
+
+  // Toasts float over arbitrary content, so they keep a toned hairline.
+  assert.match(
+    css,
+    /\.ui-alert--success,\s*\.ui-toast--success \{\s*border-color: color-mix\(in srgb, hsl\(var\(--success\)\) 24%, hsl\(var\(--line\)\)\);/u
+  )
+
+  const data = css.indexOf('  .ui-chart__data > div {')
+
+  assert.ok(data > 0)
+  assert.doesNotMatch(css.slice(data, css.indexOf('\n  }', data)), /border:/u)
+})
+
+test('open pickers keep the field focus ring', async () => {
+  const css = await read('packages/lumen/styles.css')
+
+  assert.match(
+    css,
+    /\.ui-select__trigger\[aria-expanded="true"\],\s*\.ui-date-picker__trigger\[aria-expanded="true"\] \{\s*border-color: hsl\(var\(--brand\)\);\s*box-shadow:\s*0 0 0 1px hsl\(var\(--brand\)\),\s*0 0 0 4px hsl\(var\(--brand\) \/ 0\.18\);/u
+  )
+
+  // The default appearance's resting border would otherwise win over the open state. Each selector
+  // names one component so the generator keeps the DatePicker part separate from Input.
+  assert.match(css, /\.ui-date-picker__trigger\[aria-haspopup\]:not\(/u)
+  assert.doesNotMatch(css, /\.ui-input\.ui-date-picker__trigger/u)
 })
 
 test('fields draw an attached focus ring and keep hover neutral', async () => {

@@ -55,10 +55,11 @@ lumen-dialog[data-native-dialog] {
 .portable-dialog {
   inline-size: min(54rem, calc(100% - 1.25rem));
   max-block-size: calc(100dvh - 1.25rem);
-  border: 1px solid hsl(var(--line));
-  border-radius: 1rem;
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: var(--ui-radius-lg);
   background: hsl(var(--surface));
   color: hsl(var(--ink));
+  box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
   padding: 0;
   overflow: auto;
   overflow-wrap: anywhere;
