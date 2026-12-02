@@ -8,7 +8,7 @@ describe('normalizeLumenButtonLinkVariant', () => {
   })
 
   it('falls back to primary for Button-only, unknown, and non-string values', () => {
-    for (const value of ['outline', 'destructive', 'link', 'Primary', '', ' primary', undefined, null, 1, {}])
+    for (const value of ['destructive', 'link', 'default', 'Outline', '', ' primary', undefined, null, 1, {}])
       expect(normalizeLumenButtonLinkVariant(value)).toBe('primary')
   })
 })

@@ -117,14 +117,15 @@ A link styled as a button.
 rsx! {
     ButtonLink { href: "/start", "Get started" }
     ButtonLink { href: "/docs", variant: ButtonLinkVariant::Secondary, "Docs" }
+    ButtonLink { href: "/blog/rss.xml", variant: ButtonLinkVariant::Outline, "Follow via RSS" }
 }
 ```
 
-| Prop      | Type                               | Default   | Notes                                                  |
-| --------- | ---------------------------------- | --------- | ------------------------------------------------------ |
-| `variant` | `ButtonLinkVariant`                | `Primary` | `Primary`, `Secondary`, `Ghost`, `Inline`, `Unstyled`. |
-| `shape`   | `ButtonLinkShape`                  | `Default` | `Icon` for icon-only links; give them an `aria_label`. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none      | Call `prevent_default` to route inside the app.        |
+| Prop      | Type                               | Default   | Notes                                                             |
+| --------- | ---------------------------------- | --------- | ----------------------------------------------------------------- |
+| `variant` | `ButtonLinkVariant`                | `Primary` | `Primary`, `Secondary`, `Outline`, `Ghost`, `Inline`, `Unstyled`. |
+| `shape`   | `ButtonLinkShape`                  | `Default` | `Icon` for icon-only links; give them an `aria_label`.            |
+| `onclick` | `Option<EventHandler<MouseEvent>>` | none      | Call `prevent_default` to route inside the app.                   |
 
 lumen-react's `asChild` has no Dioxus equivalent.
 

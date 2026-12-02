@@ -54,6 +54,7 @@ export default ({ h, L }) => ({
   ),
   'button-link-ghost-icon': h(L.ButtonLink, { 'aria-label': 'Home', href: '/', shape: 'icon', variant: 'ghost' }, 'H'),
   'button-link-inline-icon': h(L.ButtonLink, { href: '/', shape: 'icon', variant: 'inline' }, 'Inline'),
+  'button-link-outline': h(L.ButtonLink, { href: '/blog/rss.xml', variant: 'outline' }, 'Follow via RSS'),
   'button-link-primary': h(L.ButtonLink, { href: '/start' }, 'Get started'),
   'button-link-secondary-class': h(L.ButtonLink, { className: 'extra', href: '/docs', variant: 'secondary' }, 'Docs'),
   'button-link-unstyled': h(L.ButtonLink, { href: '/', variant: 'unstyled' }, 'Plain'),

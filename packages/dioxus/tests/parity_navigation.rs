@@ -194,6 +194,11 @@ fn cases() -> Vec<Case> {
                 }
             }
         }),
+        ("button-link-outline", || {
+            rsx! {
+                ButtonLink { href: "/blog/rss.xml", variant: ButtonLinkVariant::Outline, "Follow via RSS" }
+            }
+        }),
         (
             "button-link-primary",
             || rsx! { ButtonLink { href: "/start", "Get started" } },

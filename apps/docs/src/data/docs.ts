@@ -1888,9 +1888,9 @@ const apiReferenceByComponent = {
     apiRow('href', 'string', '-', 'Sets the link destination.'),
     apiRow(
       'variant',
-      '"primary" | "secondary" | "ghost" | "inline" | "unstyled"',
+      '"primary" | "secondary" | "outline" | "ghost" | "inline" | "unstyled"',
       '"primary"',
-      'Controls the link emphasis or removes presentation for migration use.'
+      'Controls the link emphasis, matching Button variants, or removes presentation for migration use. An unsupported value renders as "primary".'
     ),
     apiRow('shape', '"default" | "icon"', '"default"', 'Renders a round icon-only link when set to "icon".'),
     apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.'),

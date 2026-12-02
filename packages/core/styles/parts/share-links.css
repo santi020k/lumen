@@ -43,13 +43,19 @@
 
 @layer lumen.components {
   .ui-share-links__item > * {
-    min-block-size: max(var(--ui-density-control-height, 2.5rem), var(--ui-density-target-min, 0rem));
+    min-block-size: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
   }
 }
 
 @layer lumen.components {
   .ui-share-links__native {
-    min-block-size: max(var(--ui-density-control-height, 2.5rem), var(--ui-density-target-min, 0rem));
+    min-block-size: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
   }
 }
 
@@ -65,7 +71,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    min-block-size: max(var(--ui-density-control-height, 2.5rem), var(--ui-density-target-min, 0rem));
+    min-block-size: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
     min-inline-size: 2.75rem;
     padding: 0.5rem 0.75rem;
     border: 1px solid hsl(var(--line));

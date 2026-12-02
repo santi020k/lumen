@@ -16,7 +16,7 @@ interface Props extends HTMLAttributes<'a'> {
   newTab?: boolean
   shape?: 'default' | 'icon'
   showArrow?: boolean
-  variant?: 'ghost' | 'inline' | 'primary' | 'secondary' | 'unstyled'
+  variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'
 }
 
 const {
@@ -31,7 +31,7 @@ const {
   ...rest
 } = Astro.props
 
-// Untyped markup can pass a Button-only variant such as `outline`; render the default style instead.
+// Untyped markup can pass a Button-only variant such as `destructive`; render the default style instead.
 const variant = normalizeLumenButtonLinkVariant(variantProp)
 
 const { classList, passthrough } = resolveLumenAstroProps(
@@ -40,9 +40,10 @@ const { classList, passthrough } = resolveLumenAstroProps(
     'ui-button-link',
     variant !== 'unstyled' &&
       'group inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold tracking-[0.01em]',
-    variant !== 'inline' && variant !== 'unstyled' && 'min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border',
+    variant !== 'inline' && variant !== 'unstyled' && 'rounded-[var(--ui-button-link-radius,9999px)] border',
     variant === 'primary' && 'ui-button ui-button--primary',
     variant === 'secondary' && 'ui-button ui-button--secondary',
+    variant === 'outline' && 'ui-button ui-button--outline',
     variant === 'ghost' && 'ui-button ui-button--ghost',
     variant === 'inline' && 'ui-button ui-button--inline',
     variant === 'unstyled' && 'ui-button-link--unstyled',

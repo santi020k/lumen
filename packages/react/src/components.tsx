@@ -7487,7 +7487,7 @@ export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps)
 export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {
   asChild?: boolean
   shape?: 'default' | 'icon'
-  variant?: 'ghost' | 'inline' | 'primary' | 'secondary' | 'unstyled'
+  variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'
 }
 
 const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant']>): string => {
@@ -7495,7 +7495,7 @@ const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant
 
   if (variant === 'inline') return 'ui-button ui-button--inline'
 
-  return `ui-button ui-button--${variant} min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border`
+  return `ui-button ui-button--${variant} rounded-[var(--ui-button-link-radius,9999px)] border`
 }
 
 export const ButtonLink = ({
@@ -7507,7 +7507,7 @@ export const ButtonLink = ({
   variant: variantProp = 'primary',
   ...props
 }: ButtonLinkProps) => {
-  // Untyped callers can pass a Button-only variant such as `outline`; render the default style instead.
+  // Untyped callers can pass a Button-only variant such as `destructive`; render the default style instead.
   const variant = normalizeLumenButtonLinkVariant(variantProp)
   const variantClass = getButtonLinkVariantClass(variant)
 

@@ -134,12 +134,14 @@ pub fn SkipLink(props: SkipLinkProps) -> Element {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ButtonLinkVariant {
-    /// Solid brand pill.
+    /// Solid brand button.
     #[default]
     Primary,
-    /// Quiet filled pill.
+    /// Quiet filled button.
     Secondary,
-    /// Pill without a fill.
+    /// Bordered button without a fill, like Button's outline variant.
+    Outline,
+    /// Button without a fill or border.
     Ghost,
     /// A button-styled inline link.
     Inline,
@@ -148,19 +150,23 @@ pub enum ButtonLinkVariant {
 }
 
 impl ButtonLinkVariant {
-    /// The variant classes, including the pill utilities lumen-react adds to styled variants.
+    /// The variant classes, including the radius and border utilities lumen-react adds to styled
+    /// variants. Height comes from the shared Button token.
     fn class(self) -> &'static str {
         match self {
             Self::Unstyled => "ui-button-link--unstyled",
             Self::Inline => "ui-button ui-button--inline",
             Self::Primary => {
-                "ui-button ui-button--primary min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border"
+                "ui-button ui-button--primary rounded-[var(--ui-button-link-radius,9999px)] border"
             }
             Self::Secondary => {
-                "ui-button ui-button--secondary min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border"
+                "ui-button ui-button--secondary rounded-[var(--ui-button-link-radius,9999px)] border"
+            }
+            Self::Outline => {
+                "ui-button ui-button--outline rounded-[var(--ui-button-link-radius,9999px)] border"
             }
             Self::Ghost => {
-                "ui-button ui-button--ghost min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border"
+                "ui-button ui-button--ghost rounded-[var(--ui-button-link-radius,9999px)] border"
             }
         }
     }

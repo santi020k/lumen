@@ -14610,10 +14610,11 @@ a.ui-pill:focus-visible {
   }
 }
 
+/* Square at the Button height, so an icon link lines up with icon Buttons and grows on touch screens. */
 .ui-button-link--icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  min-height: 2.75rem;
+  width: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
+  height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
+  min-height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
   padding: 0;
   aspect-ratio: 1 / 1;
 }
@@ -19330,7 +19331,7 @@ lumen-media-thumbnail > .ui-media-thumbnail {
       letter-spacing: -0.055em;
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary, .ui-button--secondary) {
+    .ui-button:is(.ui-button--default, .ui-button--primary, .ui-button--secondary, .ui-button--outline) {
       --ui-button-radius: 0.75rem;
       --ui-button-link-radius: var(--ui-button-radius);
       max-width: 100%;
@@ -19733,7 +19734,10 @@ lumen-media-thumbnail > .ui-media-thumbnail {
    that opens a new tab ends with an outbound arrow. Brand logos stay out of the contract. */
   .ui-share-links__item > *,
   .ui-share-links__native {
-    min-block-size: max(var(--ui-density-control-height, 2.5rem), var(--ui-density-target-min, 0rem));
+    min-block-size: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
   }
 
   .ui-share-links__item > .ui-button {
@@ -19751,7 +19755,10 @@ lumen-media-thumbnail > .ui-media-thumbnail {
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    min-block-size: max(var(--ui-density-control-height, 2.5rem), var(--ui-density-target-min, 0rem));
+    min-block-size: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
     min-inline-size: 2.75rem;
     padding: 0.5rem 0.75rem;
     border: 1px solid hsl(var(--line));

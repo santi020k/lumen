@@ -428,9 +428,9 @@
 }
 
 .ui-button-link--icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  min-height: 2.75rem;
+  width: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
+  height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
+  min-height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
   padding: 0;
   aspect-ratio: 1 / 1;
 }

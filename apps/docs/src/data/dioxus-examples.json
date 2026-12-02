@@ -692,7 +692,7 @@
     "group": "navigation"
   },
   "ButtonLink": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ButtonLink { href: \"/start\", \"Get started\" }\n        ButtonLink { href: \"/docs\", variant: ButtonLinkVariant::Secondary, \"Docs\" }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ButtonLink { href: \"/start\", \"Get started\" }\n        ButtonLink { href: \"/docs\", variant: ButtonLinkVariant::Secondary, \"Docs\" }\n        ButtonLink { href: \"/blog/rss.xml\", variant: ButtonLinkVariant::Outline, \"Follow via RSS\" }\n    }\n}",
     "group": "navigation"
   },
   "Command": {

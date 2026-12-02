@@ -1,9 +1,9 @@
 /**
- * ButtonLink variants shared by the Astro and React adapters. An unknown variant, such as a
- * Button-only `outline` or a value from untyped markup, falls back to the default `primary` style
- * instead of rendering a link with a border and no button styling.
+ * ButtonLink variants shared by the Astro and React adapters. `outline` matches Button's outline
+ * style. An unknown variant, such as a Button-only `destructive` or a value from untyped markup,
+ * falls back to the default `primary` style instead of rendering a link with no button styling.
  */
-export const lumenButtonLinkVariants = ['primary', 'secondary', 'ghost', 'inline', 'unstyled'] as const
+export const lumenButtonLinkVariants = ['primary', 'secondary', 'outline', 'ghost', 'inline', 'unstyled'] as const
 
 export type LumenButtonLinkVariant = (typeof lumenButtonLinkVariants)[number]
 

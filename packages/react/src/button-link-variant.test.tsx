@@ -16,7 +16,11 @@ const render = (variant: LumenButtonLinkVariant): string =>
 
 describe('ButtonLink variant', () => {
   it.each(lumenButtonLinkVariants.filter(variant => variant !== 'unstyled'))('styles %s as a button', variant => {
-    expect(render(variant)).toContain(`ui-button ui-button--${variant}`)
+    const html = render(variant)
+
+    expect(html).toContain(`ui-button ui-button--${variant}`)
+    // Height comes from the shared Button token, so a ButtonLink lines up with the Buttons beside it.
+    expect(html).not.toContain('min-h-11')
   })
 
   it('keeps unstyled links free of button styling', () => {
@@ -26,7 +30,7 @@ describe('ButtonLink variant', () => {
     expect(html).not.toContain('ui-button ')
   })
 
-  it.each(['outline', 'destructive', 'link', 'Primary', ''])('renders unknown %j with the primary style', value => {
+  it.each(['destructive', 'link', 'default', 'Primary', ''])('renders unknown %j with the primary style', value => {
     const html = render(invalidVariant(value))
 
     expect(html).toContain('ui-button ui-button--primary')

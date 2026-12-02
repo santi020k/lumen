@@ -4012,9 +4012,9 @@
 }
 
 .ui-button-link--icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  min-height: 2.75rem;
+  width: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
+  height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
+  min-height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
   padding: 0;
   aspect-ratio: 1 / 1;
 }
@@ -5093,7 +5093,7 @@
       line-height: 1.85;
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary, .ui-button--secondary) {
+    .ui-button:is(.ui-button--default, .ui-button--primary, .ui-button--secondary, .ui-button--outline) {
       --ui-button-radius: 0.75rem;
       --ui-button-link-radius: var(--ui-button-radius);
       max-width: 100%;

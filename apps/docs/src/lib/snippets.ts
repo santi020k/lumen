@@ -1129,6 +1129,9 @@ export const Example = () => (
     <ButtonLink href="https://santi020k.com" target="_blank" rel="noopener noreferrer">
       Visit Santiago <Icon decorative name="arrow-up-right" />
     </ButtonLink>
+    <ButtonLink href="/docs" variant="outline">
+      Read the docs
+    </ButtonLink>
     <ButtonLink aria-label="Santiago's website" href="https://santi020k.com" shape="icon" variant="secondary" target="_blank" rel="noopener noreferrer">
       <Icon decorative name="globe" />
     </ButtonLink>

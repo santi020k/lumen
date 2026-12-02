@@ -4181,6 +4181,7 @@ mod examples {
             rsx! {
                 ButtonLink { href: "/start", "Get started" }
                 ButtonLink { href: "/docs", variant: ButtonLinkVariant::Secondary, "Docs" }
+                ButtonLink { href: "/blog/rss.xml", variant: ButtonLinkVariant::Outline, "Follow via RSS" }
             }
         }
 
