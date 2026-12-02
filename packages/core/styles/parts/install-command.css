@@ -3,7 +3,7 @@
 @layer lumen.components {
   .ui-install-command {
     --ui-install-command-bg: hsl(var(--surface-muted));
-    --ui-install-command-border: hsl(var(--line));
+    --ui-install-command-border: var(--_ui-surface-line);
     --ui-install-command-prompt: hsl(var(--brand));
     display: flex;
     align-items: center;

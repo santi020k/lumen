@@ -15,7 +15,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
   min-width: 0;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   border-radius: var(--ui-radius);
   overflow: hidden;
   background: hsl(var(--surface));
@@ -65,7 +65,7 @@
   grid-row: 2;
   min-height: 10rem;
   margin: 0;
-  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   padding: 0.375rem;
   list-style: none;
   overflow-y: auto;

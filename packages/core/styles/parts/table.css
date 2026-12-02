@@ -6,7 +6,7 @@
 
     width: 100%;
     overflow-x: auto;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
   }
@@ -47,7 +47,7 @@
     inset-inline-start: 0;
     z-index: 1;
     background: hsl(var(--surface));
-    box-shadow: inset var(--ui-table-pinned-edge) 0 0 hsl(var(--line));
+    box-shadow: inset var(--ui-table-pinned-edge) 0 0 var(--_ui-surface-line);
   }
 }
 
@@ -175,7 +175,7 @@
 @layer lumen.components {
   @media (max-width: 48rem) {
     .ui-table-wrap--records tbody tr + tr {
-      border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
+      border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     }
   }
 }
@@ -235,7 +235,7 @@
 
 @layer lumen.components {
   .ui-table-wrap th {
-    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     color: hsl(var(--ink));
     font-weight: 500;
     padding: var(--ui-table-cell-padding);

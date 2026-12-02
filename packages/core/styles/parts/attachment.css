@@ -10,7 +10,7 @@
     grid-template-rows: 1fr min-content min-content 1fr;
     align-items: center;
     column-gap: 0.75rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));

@@ -1,9 +1,10 @@
 ---
+import '../../styles/blog.css'
+
 import {
   Alert,
   Avatar,
   Breadcrumb,
-  ButtonLink,
   Card,
   CopyButton,
   Eyebrow,
@@ -15,7 +16,6 @@ import {
   Pill,
   Prose,
   RevealGroup,
-  ScrollReveal,
   SectionHeader,
   ShareLinks,
   TagGroup
@@ -25,9 +25,9 @@ import type { MarkdownInstance } from 'astro'
 import ArticleReading from '../../../../../packages/lumen/templates/astro/article-reading/src/lumen/article-reading.astro'
 import BlogBlocks from '../../components/BlogBlocks.astro'
 import BlogCover from '../../components/BlogCover.astro'
+import BlogFollow from '../../components/BlogFollow.astro'
 import {
   type BlogPostMetadata,
-  blogFeedHref,
   blogIndexHref,
   formatBlogDate,
   getAdjacentBlogPosts,
@@ -55,8 +55,8 @@ const body = bodies[`../../blog/${post.slug}.md`]
 
 if (!body) throw new Error(`Missing Markdown body for blog post: ${post.slug}`)
 
-// Each second-level section renders through HeadingAnchor, so readers can link to and copy any part,
-// and each code block through Code, paired in order with its fence for a faithful copy.
+// Each second-level section renders through HeadingAnchor, so readers can link to any part, and
+// each code block through Code, paired in order with its fence so a copy returns the original source.
 const fences = extractCodeFences(body.rawContent())
 const fenceCursor = { next: 0 }
 const { intro, sections } = splitBlogSections(await body.compiledContent())
@@ -69,7 +69,7 @@ const chapters = body
   .getHeadings()
   .filter(heading => heading.depth === 2)
   .map(heading => ({ id: heading.slug, label: heading.text }))
-const words = countBlogWords(body.rawContent())
+const wordCount = new Intl.NumberFormat('en').format(countBlogWords(body.rawContent()))
 const href = getBlogPostHref(post)
 const canonicalUrl = new URL(href, Astro.site ?? 'https://lumen.santi020k.com').href
 const visiblePosts = getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV })
@@ -80,7 +80,11 @@ const initials = post.author
   .map(part => part.charAt(0))
   .join('')
   .slice(0, 2)
-const wordCount = new Intl.NumberFormat('en').format(words)
+const nextReads = [
+  ...(older ? [{ href: getBlogPostHref(older), label: 'Previous post', title: older.title }] : []),
+  ...(newer ? [{ href: getBlogPostHref(newer), label: 'Next post', title: newer.title }] : []),
+  { href: blogIndexHref, label: 'Archive', title: 'Back to the blog' }
+]
 ---
 
 <BaseLayout
@@ -98,9 +102,10 @@ const wordCount = new Intl.NumberFormat('en').format(words)
   noindex={post.draft ?? false}
   title={`${post.title} — Lumen UI`}
 >
-  <main class="blog-article">
-    <header class="blog-stage">
-      <div class="blog-stage__inner">
+  <main class="blog-page blog-article">
+    <!-- The masthead holds the stage and the cover on one tint; the sheet curves up over its end. -->
+    <div class="blog-masthead">
+      <header class="blog-stage">
         <Breadcrumb
           class="blog-stage__crumbs"
           items={[
@@ -134,92 +139,87 @@ const wordCount = new Intl.NumberFormat('en').format(words)
         <TagGroup aria-label="Topics" class="blog-stage__topics">
           {post.tags.map(tag => <Pill variant="outline">{tag}</Pill>)}
         </TagGroup>
-      </div>
-    </header>
+      </header>
 
-    <figure class="blog-cover-frame">
-      <Parallax class="blog-cover-frame__media" clip from={-2} to={2} zoom={1.05}>
-        <BlogCover
-          alt={post.coverAlt}
-          class="blog-cover-frame__image"
-          loading="eager"
-          sizes="(min-width: 80rem) 76rem, 100vw"
-          slug={post.slug}
-          widths={[640, 1024, 1600]}
-        />
-      </Parallax>
-    </figure>
+      <figure class="blog-cover-frame">
+        <Parallax class="blog-cover-frame__media" clip from={-2} to={2} zoom={1.05}>
+          <BlogCover
+            alt={post.coverAlt}
+            class="blog-cover-frame__image"
+            loading="eager"
+            sizes="(min-width: 80rem) 80rem, 100vw"
+            slug={post.slug}
+            widths={[640, 1024, 1600]}
+          />
+        </Parallax>
+      </figure>
+    </div>
 
     <div class="blog-sheet">
-      <ArticleReading articleId="blog-article" chapters={chapters}>
-        <Prose appearance="editorial" class="blog-prose">
-          <BlogBlocks blocks={introBlocks} />
-          {sectionBlocks.map(section => (
-            <section class="blog-prose__section">
-              <HeadingAnchor id={section.id} level={2}><Fragment set:html={section.headingHtml} /></HeadingAnchor>
-              <BlogBlocks blocks={section.blocks} />
-            </section>
-          ))}
-        </Prose>
+      <div class="blog-sheet__inner">
+        <ArticleReading articleId="blog-article" chapters={chapters}>
+          <Prose appearance="editorial" class="blog-prose">
+            <BlogBlocks blocks={introBlocks} />
+            {sectionBlocks.map(section => (
+              <section class="blog-prose__section">
+                <HeadingAnchor copy={false} id={section.id} level={2}><Fragment set:html={section.headingHtml} /></HeadingAnchor>
+                <BlogBlocks blocks={section.blocks} />
+              </section>
+            ))}
+          </Prose>
 
-        <RevealGroup animation="slide-up" as="div" class="blog-closing" stagger={80}>
-          <section aria-labelledby="blog-share-title" class="blog-closing__row">
-            <Eyebrow>Share</Eyebrow>
-            <div class="blog-closing__body">
-              <div class="blog-closing__heading">
-                <h2 id="blog-share-title">Pass it on.</h2>
-                <CopyButton copiedLabel="Link copied" label="Copy link" value={canonicalUrl} variant="outline">
-                  Copy link
-                </CopyButton>
+          <RevealGroup animation="slide-up" as="div" class="blog-closing" stagger={80}>
+            <section aria-labelledby="blog-share-title" class="blog-closing__row">
+              <Eyebrow>Share</Eyebrow>
+              <div class="blog-closing__body">
+                <div class="blog-closing__heading">
+                  <h2 id="blog-share-title">Pass it on.</h2>
+                  <CopyButton copiedLabel="Link copied" label="Copy link" value={canonicalUrl} variant="outline">
+                    <Icon decorative name="link" size="sm" />
+                    Copy link
+                  </CopyButton>
+                </div>
+                <ShareLinks copy={false} targets={['linkedin', 'x', 'bluesky', 'email']} title={post.title} url={canonicalUrl} />
               </div>
-              <ShareLinks copy={false} targets={['linkedin', 'x', 'bluesky', 'email']} title={post.title} url={canonicalUrl} />
-            </div>
-          </section>
+            </section>
 
-          <section aria-labelledby="blog-topics-title" class="blog-closing__row">
-            <Eyebrow>Topics</Eyebrow>
-            <div class="blog-closing__body">
-              <h2 class="blog-closing__quiet" id="blog-topics-title">Filed under</h2>
-              <TagGroup aria-label="Topics">
-                {post.tags.map(tag => <Pill variant="outline">{tag}</Pill>)}
-              </TagGroup>
-            </div>
-          </section>
+            <section aria-labelledby="blog-topics-title" class="blog-closing__row">
+              <Eyebrow>Topics</Eyebrow>
+              <div class="blog-closing__body">
+                <h2 class="blog-closing__quiet" id="blog-topics-title">Filed under</h2>
+                <TagGroup aria-label="Topics">
+                  {post.tags.map(tag => <Pill variant="outline">{tag}</Pill>)}
+                </TagGroup>
+              </div>
+            </section>
 
-          {(newer || older) && (
-            <nav aria-label="More posts" class="blog-closing__row">
-              <Eyebrow>Continue</Eyebrow>
-              <div class="blog-neighbors">
-                {older && (
-                  <Card class="blog-neighbor" variant="interactive">
-                    <span class="blog-neighbor__label">
-                      <Icon decorative name="arrow-left" size="sm" />
-                      Previous post
-                    </span>
-                    <Link class="blog-neighbor__link" href={getBlogPostHref(older)}>{older.title}</Link>
-                  </Card>
-                )}
-                {newer && (
-                  <Card class="blog-neighbor blog-neighbor--next" variant="interactive">
-                    <span class="blog-neighbor__label">
-                      Next post
-                      <Icon decorative name="arrow-right" size="sm" />
-                    </span>
-                    <Link class="blog-neighbor__link" href={getBlogPostHref(newer)}>{newer.title}</Link>
-                  </Card>
-                )}
+            <nav aria-labelledby="blog-next-title" class="blog-closing__row">
+              <Eyebrow>Keep reading</Eyebrow>
+              <div class="blog-closing__body">
+                <h2 class="blog-closing__quiet" id="blog-next-title">Find your next read</h2>
+                <ul class="blog-next">
+                  {nextReads.map(read => (
+                    <li>
+                      <span class="blog-next__label">{read.label}</span>
+                      <Link class="blog-next__link" href={read.href}>
+                        <span>{read.title}</span>
+                        <Icon decorative name="arrow-right" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </nav>
-          )}
-        </RevealGroup>
-      </ArticleReading>
+          </RevealGroup>
+        </ArticleReading>
+      </div>
     </div>
 
     {related.length > 0 && (
       <section aria-labelledby="blog-related-title" class="blog-related">
-        <SectionHeader count={related.length} description="Keep reading in the same thread." eyebrow="Keep reading">
-          <span id="blog-related-title" slot="title">Related writing</span>
-          <ButtonLink href={blogIndexHref} showArrow slot="actions" variant="inline">All posts</ButtonLink>
+        <SectionHeader class="blog-display" count={related.length} eyebrow="Related writing">
+          <span id="blog-related-title" slot="title">More on {post.tags[0]}</span>
+          <p slot="actions">Posts that share this one's topics, so you can keep reading in the same thread.</p>
         </SectionHeader>
         <RevealGroup animation="slide-up" as="div" class="blog-related__list" stagger={100}>
           {related.map(entry => (
@@ -252,37 +252,24 @@ const wordCount = new Intl.NumberFormat('en').format(words)
       </section>
     )}
 
-    <ScrollReveal animation="slide-up" aria-labelledby="blog-follow-title" as="section" class="blog-follow">
-      <div>
-        <Eyebrow>Follow along</Eyebrow>
-        <h2 id="blog-follow-title">Keep up with new writing<span aria-hidden="true" class="blog-dot">.</span></h2>
-        <p class="blog-follow__text">One new post a month on design, accessibility, and components.</p>
-      </div>
-      <div class="blog-follow__actions">
-        <ButtonLink href={blogFeedHref}>
-          <Icon decorative name="rss" size="sm" />
-          Subscribe via RSS
-        </ButtonLink>
-        <ButtonLink href={blogIndexHref} showArrow variant="inline">Back to the blog</ButtonLink>
-      </div>
-    </ScrollReveal>
+    <BlogFollow secondaryHref={blogIndexHref} secondaryLabel="Back to the blog" />
   </main>
 </BaseLayout>
 
 <style>
   .blog-article {
     overflow-x: clip;
+
+    --blog-measure: 42rem;
   }
 
-  /* Stage: a tinted, centered header that curves into the cover. */
-  .blog-stage {
-    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(9rem, 20vw, 16rem);
-    border-end-start-radius: 50% clamp(2rem, 5vw, 4.5rem);
-    border-end-end-radius: 50% clamp(2rem, 5vw, 4.5rem);
+  /* Masthead: one tinted band for the stage and the cover. */
+  .blog-masthead {
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(5rem, 11vw, 8rem);
     background: hsl(var(--brand-soft) / 0.55);
   }
 
-  .blog-stage__inner {
+  .blog-stage {
     display: grid;
     width: min(100% - 2.5rem, 80rem);
     justify-items: center;
@@ -290,17 +277,17 @@ const wordCount = new Intl.NumberFormat('en').format(words)
     text-align: center;
   }
 
-  .blog-stage__inner :global(.blog-stage__crumbs) {
+  .blog-stage :global(.blog-stage__crumbs) {
     justify-self: start;
   }
 
-  .blog-stage__inner :global(.blog-stage__draft) {
+  .blog-stage :global(.blog-stage__draft) {
     max-width: 40rem;
     margin-top: 1.5rem;
     text-align: start;
   }
 
-  .blog-stage__inner :global(.blog-stage__eyebrow) {
+  .blog-stage :global(.blog-stage__eyebrow) {
     margin-top: clamp(2.5rem, 6vw, 4.5rem);
   }
 
@@ -308,16 +295,16 @@ const wordCount = new Intl.NumberFormat('en').format(words)
     max-width: 18ch;
     margin-top: 1.5rem;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 6.4vw, 5.5rem);
-    font-weight: 850;
-    letter-spacing: -0.055em;
-    line-height: 0.98;
+    font-size: clamp(2.4rem, 5.6vw, 5rem);
+    font-weight: 760;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
     text-wrap: balance;
   }
 
   .blog-stage__lede {
     max-width: 38rem;
-    margin-top: 1.75rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
     color: hsl(var(--ink-soft));
     font-size: clamp(1.05rem, 1.7vw, 1.25rem);
     font-weight: 500;
@@ -364,23 +351,21 @@ const wordCount = new Intl.NumberFormat('en').format(words)
     margin: 0;
   }
 
-  .blog-stage__inner :global(.blog-stage__topics) {
+  .blog-stage :global(.blog-stage__topics) {
     justify-content: center;
     margin-top: 1.5rem;
   }
 
-  /* Cover: rises into the stage's curve, with a slow drift while it scrolls past. */
+  /* Cover: the full content width, on the masthead tint, drifting slightly as it scrolls past. */
   .blog-cover-frame {
-    position: relative;
-    z-index: 1;
-    width: min(100% - 2.5rem, 76rem);
-    margin: calc(-1 * clamp(7rem, 17vw, 13.5rem)) auto 0;
+    width: min(100% - 2.5rem, 80rem);
+    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
   }
 
   .blog-cover-frame :global(.blog-cover-frame__media) {
     overflow: hidden;
     border-radius: clamp(1rem, 2.5vw, 2rem);
-    box-shadow: 0 2rem 4rem -2.5rem hsl(var(--ink) / 0.45);
+    box-shadow: var(--ui-shadow-lg);
   }
 
   .blog-cover-frame :global(.blog-cover-frame__image) {
@@ -388,49 +373,130 @@ const wordCount = new Intl.NumberFormat('en').format(words)
     border-radius: 0;
   }
 
+  /* Sheet: the canvas curves up over the end of the masthead, then holds the article. */
   .blog-sheet {
+    position: relative;
+    margin-top: calc(-1 * clamp(2.5rem, 6vw, 4.5rem));
+    padding-top: clamp(3.5rem, 8vw, 6rem);
+    border-start-start-radius: 50% clamp(2.5rem, 6vw, 4.5rem);
+    border-start-end-radius: 50% clamp(2.5rem, 6vw, 4.5rem);
+    background: hsl(var(--canvas));
+  }
+
+  .blog-sheet__inner {
     width: min(100% - 2.5rem, 80rem);
-    margin: clamp(3rem, 7vw, 5rem) auto 0;
+    margin-inline: auto;
   }
 
-  :global(.blog-sheet .article-reading) {
+  .blog-sheet :global(.article-reading) {
     --article-reading-sticky-offset: 7rem;
+    --article-reading-heading-offset: 8rem;
   }
 
-  /* The opening paragraph reads as a lede, like the editorial guides. */
+  /* One measure for everything in the article: prose, code, the progress bar, and the closing rows. */
+  .blog-sheet :global(.article-text) {
+    max-inline-size: var(--blog-measure);
+  }
+
+  .blog-sheet :global(.article-progress) {
+    height: 2px;
+    background: transparent;
+  }
+
+  .blog-sheet :global(.chapter-rail)::before {
+    display: block;
+    margin-bottom: 0.85rem;
+    color: hsl(var(--brand));
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    content: "On this page" / "";
+  }
+
+  .blog-sheet :global(.blog-prose) {
+    --ui-prose-measure: 100%;
+
+    font-size: 1.0625rem;
+  }
+
+  /* The opening paragraph reads as a lede: larger, but at body weight. */
   .blog-sheet :global(.blog-prose > p:first-child) {
-    max-inline-size: 40rem;
+    margin-bottom: 1.5rem;
     color: hsl(var(--ink));
-    font-size: clamp(1.2rem, 2vw, 1.45rem);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.5;
+    font-size: clamp(1.2rem, 1.8vw, 1.375rem);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    line-height: 1.55;
   }
 
   .blog-sheet :global(.blog-prose__section) {
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    margin-top: clamp(2.75rem, 5vw, 3.75rem);
   }
 
+  /* Section headings: the title, a hairline to the edge, and a visible permalink. */
   .blog-sheet :global(.blog-prose__section .ui-heading-anchor) {
-    margin-bottom: 1rem;
-    scroll-margin-top: 8rem;
-  }
-
-  .blog-sheet :global(.blog-prose .blog-code) {
-    margin-block: 1.5rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
   }
 
   .blog-sheet :global(.blog-prose__section .ui-heading-anchor__heading) {
+    flex: 0 1 auto;
+    min-width: 0;
     margin: 0;
-    font-size: clamp(1.6rem, 2.8vw, 2.15rem);
-    font-weight: 800;
+    font-size: clamp(1.55rem, 2.6vw, 2rem);
+    font-weight: 700;
     letter-spacing: -0.035em;
+    line-height: 1.15;
   }
 
-  /* Closing rows: a label column and a content column, like the article's own measure. */
+  .blog-sheet :global(.blog-prose__section .ui-heading-anchor__actions) {
+    display: flex;
+    flex: 1 0 2.75rem;
+    gap: 1rem;
+    align-items: center;
+    opacity: 1;
+  }
+
+  .blog-sheet :global(.blog-prose__section .ui-heading-anchor__actions)::before {
+    flex: 1;
+    height: 1px;
+    background: hsl(var(--line));
+    content: "";
+  }
+
+  .blog-sheet :global(.blog-prose__section .ui-heading-anchor__link) {
+    display: grid;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid hsl(var(--line));
+    border-radius: 999px;
+    color: hsl(var(--ink-soft));
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  .blog-sheet :global(.blog-prose__section .ui-heading-anchor__link:hover) {
+    border-color: hsl(var(--brand));
+    color: hsl(var(--brand));
+  }
+
+  .blog-sheet :global(.blog-prose .blog-code) {
+    margin-block: 1.75rem;
+  }
+
+  .blog-sheet :global(.blog-prose .blog-code .ui-code__language) {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Closing rows: a label column and a content column, on the article's own measure. */
   .blog-sheet :global(.blog-closing) {
     display: grid;
-    max-width: 52rem;
     margin-top: clamp(3.5rem, 7vw, 5rem);
     border-top: 1px solid hsl(var(--line));
   }
@@ -459,76 +525,79 @@ const wordCount = new Intl.NumberFormat('en').format(words)
   .blog-closing__row h2 {
     color: hsl(var(--ink));
     font-size: 1.6rem;
-    font-weight: 850;
+    font-weight: 800;
     letter-spacing: -0.035em;
   }
 
   .blog-closing__row h2.blog-closing__quiet {
     font-size: 1.15rem;
-    font-weight: 750;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
-  .blog-neighbors {
+  .blog-next {
     display: grid;
-    gap: 1rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .blog-sheet :global(.blog-neighbor.ui-card) {
-    position: relative;
+  .blog-next li {
     display: grid;
-    gap: 0.55rem;
-    align-content: start;
-    padding: 1.15rem 1.35rem;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid hsl(var(--line) / 0.7);
   }
 
-  .blog-sheet :global(.blog-neighbor--next.ui-card) {
-    justify-items: end;
-    text-align: end;
-  }
-
-  .blog-neighbor__label {
-    display: inline-flex;
-    gap: 0.35rem;
-    align-items: center;
+  .blog-next__label {
     color: hsl(var(--ink-muted));
     font-size: 0.75rem;
-    font-weight: 750;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .blog-sheet :global(.blog-neighbor__link),
+  .blog-next :global(.blog-next__link) {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    color: hsl(var(--ink));
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .blog-next :global(.blog-next__link:hover span) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.16em;
+  }
+
   .blog-article :global(.blog-related__link) {
     color: hsl(var(--ink));
     text-decoration: none;
   }
 
-  .blog-sheet :global(.blog-neighbor__link) {
-    font-size: 1.05rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    line-height: 1.35;
-  }
-
   /* One link per card, stretched over it: one target, one accessible name. */
-  .blog-article :global(:is(.blog-neighbor__link, .blog-related__link))::after {
+  .blog-article :global(.blog-related__link)::after {
     position: absolute;
     inset: 0;
     border-radius: inherit;
     content: "";
   }
 
-  .blog-article :global(:is(.blog-neighbor__link, .blog-related__link):focus-visible) {
+  .blog-article :global(.blog-related__link:focus-visible) {
     outline: none;
   }
 
-  .blog-article :global(:is(.blog-neighbor, .blog-related__card).ui-card:has(:focus-visible)) {
+  .blog-article :global(.blog-related__card.ui-card:has(:focus-visible)) {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 3px;
   }
 
-  .blog-article :global(:is(.blog-neighbor, .blog-related__card).ui-card:hover :is(.blog-neighbor__link, h3)) {
+  .blog-article :global(.blog-related__card.ui-card:hover h3) {
     text-decoration: underline;
     text-decoration-thickness: 0.06em;
     text-underline-offset: 0.16em;
@@ -537,13 +606,6 @@ const wordCount = new Intl.NumberFormat('en').format(words)
   .blog-related {
     width: min(100% - 2.5rem, 80rem);
     margin: clamp(5rem, 10vw, 8rem) auto 0;
-  }
-
-  .blog-related :global(.ui-section-header__title) {
-    font-size: clamp(2.5rem, 6vw, 4.75rem);
-    font-weight: 850;
-    letter-spacing: -0.055em;
-    line-height: 0.98;
   }
 
   .blog-article :global(.blog-related__list) {
@@ -578,13 +640,13 @@ const wordCount = new Intl.NumberFormat('en').format(words)
   .blog-related__copy h3 {
     color: hsl(var(--ink));
     font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 850;
+    font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 1.05;
     text-wrap: balance;
   }
 
-  .blog-related__copy p {
+  .blog-related__copy > p:not(.blog-related__meta) {
     max-width: 32rem;
     color: hsl(var(--ink-soft));
     line-height: 1.6;
@@ -603,57 +665,9 @@ const wordCount = new Intl.NumberFormat('en').format(words)
     font-weight: 700;
   }
 
-  .blog-dot {
-    color: hsl(var(--brand));
-  }
-
-  .blog-article :global(.blog-follow) {
-    display: grid;
-    width: min(100% - 2.5rem, 80rem);
-    gap: 1.5rem;
-    align-items: end;
-    margin: clamp(4rem, 9vw, 7rem) auto 0;
-    padding: clamp(1.75rem, 5vw, 3.5rem);
-    border-radius: 2rem;
-    background: hsl(var(--surface-muted));
-  }
-
-  .blog-article :global(.blog-follow) h2 {
-    margin-top: 0.75rem;
-    color: hsl(var(--ink));
-    font-size: clamp(2rem, 4.5vw, 3.5rem);
-    font-weight: 850;
-    letter-spacing: -0.05em;
-    line-height: 1;
-  }
-
-  .blog-follow__text {
-    margin-top: 0.85rem;
-    color: hsl(var(--ink-soft));
-  }
-
-  .blog-follow__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
-    align-items: center;
-  }
-
   @media (min-width: 48rem) {
     .blog-closing__row {
       grid-template-columns: 8rem minmax(0, 1fr);
-    }
-
-    .blog-neighbors {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .blog-sheet :global(.blog-neighbor--next.ui-card:only-child) {
-      grid-column: 2;
-    }
-
-    .blog-article :global(.blog-follow) {
-      grid-template-columns: minmax(0, 1.2fr) auto;
     }
   }
 
@@ -663,10 +677,19 @@ const wordCount = new Intl.NumberFormat('en').format(words)
     }
   }
 
+  @media (max-width: 39.999rem) {
+    .blog-sheet :global(.blog-prose__section .ui-heading-anchor__actions) {
+      flex: none;
+    }
+
+    .blog-sheet :global(.blog-prose__section .ui-heading-anchor__actions)::before {
+      display: none;
+    }
+  }
+
   @media print {
     .blog-sheet :global(.blog-closing),
-    .blog-related,
-    .blog-article :global(.blog-follow) {
+    .blog-related {
       display: none;
     }
   }

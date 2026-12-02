@@ -1,0 +1,88 @@
+---
+import { ButtonLink, CopyButton, Eyebrow, Icon, ScrollReveal } from '@santi020k/lumen-astro'
+
+import { blogFeedHref } from '../data/blog'
+
+interface Props {
+  /** Offer a button that copies the absolute feed URL for feed readers that ask for one. */
+  copyFeed?: boolean
+  secondaryHref: string
+  secondaryLabel: string
+}
+
+const { copyFeed = false, secondaryHref, secondaryLabel } = Astro.props
+const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com').href
+---
+
+<ScrollReveal animation="slide-up" aria-labelledby="blog-follow-title" as="section" class="blog-follow" id="follow">
+  <div class="blog-follow__lead">
+    <Eyebrow>Follow along</Eyebrow>
+    <h2 id="blog-follow-title">Keep up with new writing<span aria-hidden="true" class="blog-follow__dot">.</span></h2>
+  </div>
+  <div class="blog-follow__side">
+    <p>One new post a month on design, accessibility, and components. Subscribe in any feed reader.</p>
+    <div class="blog-follow__actions">
+      <ButtonLink href={blogFeedHref}>
+        <Icon decorative name="rss" size="sm" />
+        Subscribe via RSS
+      </ButtonLink>
+      {copyFeed && (
+        <CopyButton copiedLabel="Feed URL copied" label="Copy feed URL" value={feedUrl} variant="outline">
+          Copy feed URL
+        </CopyButton>
+      )}
+      <ButtonLink class="blog-follow__secondary" href={secondaryHref} showArrow variant="inline">{secondaryLabel}</ButtonLink>
+    </div>
+  </div>
+</ScrollReveal>
+
+<style>
+  /* An open section under a rule, so it doesn't stack a second boxed band on the footer's own call to action. */
+  :global(.blog-follow) {
+    display: grid;
+    width: min(100% - 2.5rem, 80rem);
+    gap: 1.5rem 3rem;
+    align-items: end;
+    margin: clamp(4.5rem, 9vw, 7rem) auto clamp(2rem, 4vw, 3rem);
+    padding-top: clamp(1.75rem, 4vw, 2.5rem);
+    border-top: 1px solid hsl(var(--line));
+    scroll-margin-top: 6rem;
+  }
+
+  .blog-follow__lead h2 {
+    margin-top: 0.75rem;
+    color: hsl(var(--ink));
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .blog-follow__dot {
+    color: hsl(var(--brand));
+  }
+
+  .blog-follow__side {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .blog-follow__side p {
+    max-width: 30rem;
+    color: hsl(var(--ink-soft));
+    line-height: 1.6;
+  }
+
+  .blog-follow__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 48rem) {
+    :global(.blog-follow) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+  }
+</style>
