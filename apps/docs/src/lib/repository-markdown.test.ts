@@ -1,7 +1,7 @@
 import { satteri } from '@astrojs/markdown-satteri'
 import { describe, expect, test as it } from 'vitest'
 
-import { repositoryMarkdownLinks, resolveRepositoryLink } from './repository-markdown'
+import { heroDocumentTitles, repositoryMarkdownLinks, resolveRepositoryLink } from './repository-markdown'
 
 describe('repository document links', () => {
   it.each([
@@ -64,5 +64,19 @@ describe('repository document links', () => {
     expect(migration.code).toContain(
       'href="https://github.com/santi020k/lumen/blob/main/registry/lumen-5-contract.json"'
     )
+  })
+})
+
+describe('hero document titles', () => {
+  it('demotes the title only in documents shown under a page hero', async () => {
+    const renderer = await satteri({ mdastPlugins: [heroDocumentTitles] }).createRenderer({ syntaxHighlight: false })
+    const source = '# Lumen Classic\n\n## When to choose Classic'
+    const classic = await renderer.render(source, { fileURL: new URL('file:///repo/docs/lumen-classic.md') })
+    const migration = await renderer.render(source, { fileURL: new URL('file:///repo/docs/migrating-v5-to-v6.md') })
+
+    expect(classic.code).not.toContain('<h1')
+    expect(classic.code).toMatch(/<h2[^>]*>Lumen Classic<\/h2>/u)
+    expect(classic.code).toMatch(/<h2[^>]*>When to choose Classic<\/h2>/u)
+    expect(migration.code).toMatch(/<h1[^>]*>Lumen Classic<\/h1>/u)
   })
 })

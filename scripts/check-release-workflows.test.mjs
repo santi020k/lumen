@@ -68,7 +68,7 @@ const assertSelectsCanary = (input, canary) => {
   assert.equal(classifyCanaryPaths([input])[canary], true, `${input} must select the ${canary} canary`)
 }
 
-const v2Inputs = [
+const releaseInputs = [
   '.github/workflows/publish-compose.yml',
   '.github/workflows/publish-dioxus.yml',
   '.github/workflows/release.yml',
@@ -103,7 +103,7 @@ const v2Inputs = [
   'scripts/check-npm-release-provenance.test.mjs',
   'scripts/check-published-package-family.mjs',
   'scripts/check-published-package-family.test.mjs',
-  'scripts/check-v2-release-workflows.test.mjs'
+  'scripts/check-release-workflows.test.mjs'
 ]
 
 const swiftWidgetInputs = [
@@ -125,8 +125,8 @@ const assertOrderedCommands = (workflow, workflowName, commands) => {
   }
 }
 
-test('v2 release inputs trigger the workflow and select the web canary', () => {
-  for (const input of v2Inputs) {
+test('release inputs trigger the workflow and select the web canary', () => {
+  for (const input of releaseInputs) {
     assert.ok(canaryWorkflow.includes(`      - "${input}"`), `${input} must trigger the workflow`)
 
     assertSelectsCanary(input, 'web')
@@ -144,7 +144,7 @@ test('Astro starter source and regression tests trigger browser canaries', () =>
   }
 })
 
-test('the web canary executes every v2 release gate', () => {
+test('the web canary executes every release gate', () => {
   assertOrderedCommands(canaryWorkflow, 'release canary', [
     'pnpm run check:release-manifest',
     'node --test scripts/generate-release-manifest.test.mjs',
@@ -160,7 +160,7 @@ test('the web canary executes every v2 release gate', () => {
     'pnpm run test:maven-release-artifacts',
     'pnpm run test:npm-release-provenance',
     'pnpm run test:published-package-family',
-    'pnpm run test:v2-release-workflows',
+    'pnpm run test:release-workflows',
     'uses: ./.github/actions/setup-playwright',
     'pnpm run test:a11y',
     'LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS: chromium',
@@ -678,7 +678,7 @@ test('initial Compose publication verifies the shared release commit before cred
     'fetch-depth: 0',
     'if [[ "$GITHUB_REF" != "refs/tags/compose-v$LUMEN_COMPOSE_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
-    'name: Verify coordinated Lumen 2 revision',
+    'name: Verify coordinated release revision',
     'node scripts/check-coordinated-release-revision.mjs',
     ' --candidate-ref "$GITHUB_SHA"',
     'name: Verify approved release candidate',
@@ -760,7 +760,7 @@ test('canonical package commands enforce release gates before publication', asyn
     'pnpm run test:maven-release-artifacts',
     'pnpm run test:npm-release-provenance',
     'pnpm run test:published-package-family',
-    'pnpm run test:v2-release-workflows'
+    'pnpm run test:release-workflows'
   ])
 
   assertOrderedCommands(packageManifest.scripts.release, 'direct release', [

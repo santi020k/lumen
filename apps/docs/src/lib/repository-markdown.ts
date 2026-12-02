@@ -38,3 +38,20 @@ export const repositoryMarkdownLinks: NonNullable<MarkdownProcessorOptions['mdas
     name: 'repository-document-links'
   }
 }
+
+// Pages that show these documents under their own hero already have the page's only h1.
+const heroDocuments = ['/docs/lumen-classic.md']
+
+// Demote the document title to h2 so the page keeps a single h1.
+export const heroDocumentTitles: NonNullable<MarkdownProcessorOptions['mdastPlugins']>[number] = context => {
+  const pathname = context.fileURL?.pathname
+
+  if (!pathname || !heroDocuments.some(path => pathname.endsWith(path))) return false
+
+  return {
+    heading(node, ctx) {
+      if (node.depth === 1) ctx.setField(node, 'depth', 2)
+    },
+    name: 'hero-document-titles'
+  }
+}

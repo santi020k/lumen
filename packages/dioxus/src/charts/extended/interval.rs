@@ -459,22 +459,19 @@ pub(crate) fn histogram_geometry(
     } else {
         Vec::new()
     };
-    let mut boundaries: Vec<f64> = Vec::new();
+    // `[...new Set(boundaries)].sort((a, b) => a - b)`: `Set` treats 0 and -0 as one value and
+    // stores +0, so -0 is normalized before sorting; every value is finite here.
+    let mut boundaries: Vec<f64> = if finite {
+        bins.iter()
+            .flat_map(|bin| [bin.start, bin.end])
+            .map(|value| if value == 0.0 { 0.0 } else { value })
+            .collect()
+    } else {
+        Vec::new()
+    };
 
-    if finite {
-        for bin in &bins {
-            for value in [bin.start, bin.end] {
-                // `Set` treats 0 and -0 as one value and stores +0.
-                let value = if value == 0.0 { 0.0 } else { value };
-
-                if !boundaries.contains(&value) {
-                    boundaries.push(value);
-                }
-            }
-        }
-
-        boundaries.sort_by(f64::total_cmp);
-    }
+    boundaries.sort_by(f64::total_cmp);
+    boundaries.dedup();
 
     let boundary = TickFormatter::new(&boundaries, format_boundary);
     let trailing_label = boundaries
@@ -940,6 +937,38 @@ mod tests {
         assert_eq!(model.marks[0].label, "0–10");
         assert_eq!(model.category_ticks.len(), 3);
         assert!(model.density_counts.is_none());
+    }
+
+    #[test]
+    fn histogram_boundaries_are_unique_sorted_and_normalize_negative_zero() {
+        let model = histogram_geometry(
+            &[
+                HistogramBin::new(20.0, 30.0, 1.0),
+                HistogramBin::new(-0.0, 10.0, 2.0),
+                HistogramBin::new(10.0, 20.0, 3.0),
+            ],
+            HistogramFrequency::Count,
+            ChartTone::Series1,
+            None,
+            None,
+        );
+        let labels: Vec<&str> = model
+            .category_ticks
+            .iter()
+            .map(|tick| tick.label.as_str())
+            .collect();
+
+        // `Set` stores -0 as +0, so the first boundary reads `0`. The bar label formats the bin's
+        // own start, and `Intl.NumberFormat` keeps the sign of -0, exactly as lumen-core does.
+        assert_eq!(labels, ["0", "10", "20", "30"]);
+        assert_eq!(
+            model
+                .marks
+                .iter()
+                .map(|mark| mark.label.as_str())
+                .collect::<Vec<_>>(),
+            ["-0–10", "10–20", "20–30"]
+        );
     }
 
     #[test]

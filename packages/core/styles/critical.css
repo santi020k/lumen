@@ -2278,6 +2278,10 @@
     padding: 0.25rem;
   }
 
+  .ui-button-group > .ui-button {
+    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
+  }
+
   .ui-tabs {
     display: grid;
     min-width: 0;

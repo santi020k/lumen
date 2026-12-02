@@ -6,13 +6,13 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 import { cachedLumenThemes } from './src/lib/lumen-shiki-themes'
-import { repositoryMarkdownLinks } from './src/lib/repository-markdown'
+import { heroDocumentTitles, repositoryMarkdownLinks } from './src/lib/repository-markdown'
 
 export default defineConfig({
   // CI measures application layout without the development toolbar's overlay.
   devToolbar: { enabled: !process.env.CI },
   markdown: {
-    processor: satteri({ mdastPlugins: [repositoryMarkdownLinks] }),
+    processor: satteri({ mdastPlugins: [repositoryMarkdownLinks, heroDocumentTitles] }),
     shikiConfig: { theme: cachedLumenThemes.dark }
   },
   integrations: [
