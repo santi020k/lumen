@@ -2267,6 +2267,34 @@ describe('@santi020k/lumen-elements', () => {
     expect(targetEmpty.hidden).toBe(false)
   })
 
+  it('transfer follows items that application code adds or removes', async () => {
+    document.body.innerHTML = `
+      <lumen-transfer>
+        <ul data-side="source" data-ui-transfer-list>
+          <li class="ui-transfer__item"><input data-ui-transfer-item value="alpha"></li>
+        </ul>
+        <p class="ui-transfer__empty" data-ui-transfer-empty="source" hidden>Nothing to show</p>
+        <ul data-side="target" data-ui-transfer-list></ul>
+        <p class="ui-transfer__empty" data-ui-transfer-empty="target">Nothing to show</p>
+      </lumen-transfer>
+    `
+
+    const root = requireValue(document.querySelector<HTMLElement>('lumen-transfer'))
+    const settle = () =>
+      new Promise(resolve => {
+        setTimeout(resolve, 0)
+      })
+
+    root.querySelector('[data-side="source"]')?.replaceChildren()
+    root
+      .querySelector('[data-side="target"]')
+      ?.insertAdjacentHTML('beforeend', '<li class="ui-transfer__item"><input data-ui-transfer-item value="beta"></li>')
+    await settle()
+
+    expect(root.querySelector<HTMLElement>('[data-ui-transfer-empty="source"]')?.hidden).toBe(false)
+    expect(root.querySelector<HTMLElement>('[data-ui-transfer-empty="target"]')?.hidden).toBe(true)
+  })
+
   it('mentions filters suggestions and inserts the selected value at the caret', () => {
     document.body.innerHTML = `
       <lumen-mentions data-ui-mentions-trigger="@">

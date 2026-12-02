@@ -24,6 +24,11 @@ const bindTransfers = (root: HTMLElement): void => {
 
   syncEmptyMessages()
 
+  // Application code can also add or remove items, for example after loading them.
+  const listObserver = new MutationObserver(syncEmptyMessages)
+
+  for (const list of lists.values()) listObserver.observe(list, { childList: true, subtree: true })
+
   const move = (fromSide: string, toSide: string): void => {
     const from = lists.get(fromSide)
     const to = lists.get(toSide)

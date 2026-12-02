@@ -1,6 +1,7 @@
 ---
 "@santi020k/lumen": patch
 "@santi020k/lumen-astro": patch
+"@santi020k/lumen-mcp": patch
 ---
 
 Hide the rows under a collapsed `TreeGrid` row. Tree grid rows are flat siblings, so the Astro

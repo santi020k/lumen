@@ -10070,6 +10070,7 @@ class LumenTourBehaviorElement extends LumenElement {
 
 class LumenTransferBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
+  private listObserver: MutationObserver | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -10094,6 +10095,13 @@ class LumenTransferBehaviorElement extends LumenElement {
     }
 
     syncEmptyMessages()
+
+    // Application code can also add or remove items, for example after loading them.
+    this.listObserver?.disconnect()
+
+    this.listObserver = new MutationObserver(syncEmptyMessages)
+
+    for (const list of lists.values()) this.listObserver.observe(list, { childList: true, subtree: true })
 
     const move = (fromSide: string, toSide: string): void => {
       const from = lists.get(fromSide)
@@ -10148,6 +10156,10 @@ class LumenTransferBehaviorElement extends LumenElement {
     this.abortController?.abort()
 
     this.abortController = undefined
+
+    this.listObserver?.disconnect()
+
+    this.listObserver = undefined
   }
 }
 
