@@ -1,10 +1,12 @@
 ---
 interface Props {
   kind: 'lamp' | 'chair' | 'table' | 'vase'
-  label: string
+  /** Accessible description of the artwork. Omit it when nearby text already names the product. */
+  label?: string
+  class?: string
 }
 
-const { kind, label } = Astro.props
+const { kind, label, class: className } = Astro.props
 
 const artClasses = {
   lamp: 'starter-product-art-lamp',
@@ -14,8 +16,8 @@ const artClasses = {
 }
 ---
 
-<div class:list={['starter-product-art', artClasses[kind]]}>
-  <svg viewBox="0 0 320 300" role="img" aria-label={label}>
+<div class:list={['starter-product-art', artClasses[kind], className]}>
+  <svg viewBox="0 0 320 300" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
     <ellipse
       cx="160"
       cy="258"

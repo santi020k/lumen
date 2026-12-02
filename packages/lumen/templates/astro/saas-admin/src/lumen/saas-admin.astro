@@ -1,100 +1,223 @@
 ---
 import './lumen-template.css'
 
-import { Alert, Badge, Button, Card, Progress, SearchField, Sidebar, Stat, Table } from '@santi020k/lumen-astro'
+import {
+  Alert,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Eyebrow,
+  Icon,
+  Item,
+  Link,
+  Meter,
+  SearchField,
+  SectionHeader,
+  Sidebar,
+  Stat,
+  StatDescription,
+  StatGroup,
+  StatLabel,
+  StatTrend,
+  StatValue,
+  Table
+} from '@santi020k/lumen-astro'
+
+interface Metric {
+  change: string
+  comparison: string
+  label: string
+  tone: 'danger' | 'neutral' | 'success' | 'warning'
+  trend?: 'down' | 'up'
+  value: string
+}
+
+interface Member {
+  id: string
+  manager: string
+  name: string
+  role: string
+  status: 'Active' | 'Pending'
+  team: string
+}
+
+const metrics: readonly Metric[] = [
+  {
+    change: '24',
+    comparison: 'joined this month',
+    label: 'Workspace members',
+    tone: 'success',
+    trend: 'up',
+    value: '248'
+  },
+  { change: '4 pts', comparison: 'vs. May', label: 'Seat activation', tone: 'success', trend: 'up', value: '91%' },
+  { change: '3 pending', comparison: 'due July 12', label: 'Access reviews', tone: 'warning', value: '8' },
+  { change: 'Healthy', comparison: 'last 30 days', label: 'Service availability', tone: 'success', value: '99.99%' }
+]
+
+const trendIcon = {
+  down: { label: 'Down', name: 'trending-down' },
+  up: { label: 'Up', name: 'trending-up' }
+} as const
+
+const securityControls = [
+  { icon: 'key-round', label: 'Single sign-on', status: 'Enforced', variant: 'success' },
+  { icon: 'globe', label: 'Domain verification', status: 'Verified', variant: 'success' },
+  { icon: 'shield-check', label: 'Two-factor authentication', status: 'Required', variant: 'success' },
+  { icon: 'refresh-cw', label: 'Recovery codes', status: '3 to rotate', variant: 'warning' }
+] as const
+
+const members: readonly Member[] = [
+  {
+    id: 'USR-482',
+    manager: 'Nora Singh',
+    name: 'Amina Bello',
+    role: 'Admin',
+    status: 'Active',
+    team: 'Product design'
+  },
+  { id: 'USR-417', manager: 'Maya Chen', name: 'Jon Bell', role: 'Member', status: 'Active', team: 'Engineering' },
+  {
+    id: 'USR-394',
+    manager: 'Amina Bello',
+    name: 'Theo Martin',
+    role: 'Member',
+    status: 'Pending',
+    team: 'Customer success'
+  },
+  { id: 'USR-365', manager: 'Maya Chen', name: 'Nora Singh', role: 'Billing', status: 'Active', team: 'Finance' }
+]
+
+const initials = (name: string): string =>
+  name
+    .split(' ')
+    .map(part => part.charAt(0))
+    .join('')
 ---
 
 <div class="lumen-template lumen-template__shell">
   <Sidebar class="lumen-template__sidebar">
     <strong>Orbit Admin</strong>
     <nav aria-label="Administration">
-      <a aria-current="page" href="#overview">Overview</a>
-      <a href="#members">Members</a>
-      <a href="#billing">Billing</a>
+      <Link aria-current="page" href="#overview">Overview</Link>
+      <Link href="#members">Members</Link>
+      <Link href="#billing">Billing</Link>
     </nav>
   </Sidebar>
   <main class="lumen-template__main" id="overview">
     <header class="lumen-template__header">
       <div>
-        <Badge variant="outline">Workspace administration</Badge>
+        <Eyebrow>Workspace administration</Eyebrow>
         <h1>Good morning, Maya</h1>
         <p>Access, billing, and operational health.</p>
       </div>
-      <Button>Invite members</Button>
+      <Button>
+        <Icon decorative name="user-round-plus" size="sm" />
+        Invite members
+      </Button>
     </header>
+
     <Alert>
+      <Icon decorative name="shield-check" />
       <strong>Quarterly access review is ready.</strong>
-      {' '}
-      Confirm eight elevated roles before July 12.
+      <span>Confirm eight elevated roles before July 12.</span>
+      <Button size="sm" variant="secondary">Start review</Button>
     </Alert>
-    <section class="lumen-template__metrics" aria-label="Workspace metrics">
-      <Card class="lumen-template__metric">
-        <Stat label="Workspace members" value="248" />
-        <Badge variant="success">+24</Badge>
+
+    <StatGroup aria-label="Workspace metrics" class="lumen-template__summary" dividers>
+      {metrics.map(metric => (
+        <Stat>
+          <StatLabel>{metric.label}</StatLabel>
+          <StatValue>{metric.value}</StatValue>
+          <StatTrend tone={metric.tone}>
+            {metric.trend && <Icon {...trendIcon[metric.trend]} size="sm" />}
+            {metric.change}
+          </StatTrend>
+          <StatDescription>{metric.comparison}</StatDescription>
+        </Stat>
+      ))}
+    </StatGroup>
+
+    <div class="lumen-template__grid" id="billing">
+      <Card as="section" class="lumen-template__region" variant="muted">
+        <SectionHeader description="Enterprise plan · renews September 1" title="Plan utilization">
+          <Button size="sm" slot="actions" variant="ghost">Manage plan</Button>
+        </SectionHeader>
+        <Stat variant="bare">
+          <StatLabel>Seats used</StatLabel>
+          <StatValue>248 of 300</StatValue>
+          <Meter aria-label="Seats used" max={300} value={248} />
+          <StatDescription>52 seats available · 83% utilized</StatDescription>
+        </Stat>
       </Card>
-      <Card class="lumen-template__metric">
-        <Stat label="Seat activation" value="91%" />
-        <Badge variant="success">Healthy</Badge>
-      </Card>
-      <Card class="lumen-template__metric">
-        <Stat label="Access reviews" value="8" />
-        <Badge variant="warning">3 pending</Badge>
-      </Card>
-      <Card class="lumen-template__metric">
-        <Stat label="Availability" value="99.99%" />
-        <Badge variant="success">Normal</Badge>
-      </Card>
-    </section>
-    <section class="lumen-template__grid" id="billing">
-      <Card class="lumen-template__panel">
-        <h2>Plan utilization</h2>
-        <Stat label="Seats used" value="248 / 300" />
-        <Progress aria-label="248 of 300 seats used" max={300} value={248} />
-        <p class="lumen-template__muted">52 seats available</p>
-      </Card>
-      <Card class="lumen-template__panel">
-        <h2>Security posture</h2>
+      <section class="lumen-template__region">
+        <SectionHeader description="Recommended controls for this workspace." title="Security posture" />
         <ul class="lumen-template__list">
-          <li>Single sign-on enforced</li>
-          <li>Domain verification complete</li>
-          <li>3 recovery codes need rotation</li>
+          {securityControls.map(control => (
+            <li>
+              <Item>
+                <Icon decorative name={control.icon} />
+                <span class="lumen-template__list-text">{control.label}</span>
+                <Badge variant={control.variant}>{control.status}</Badge>
+              </Item>
+            </li>
+          ))}
         </ul>
-      </Card>
-    </section>
-    <Card class="lumen-template__panel" id="members">
-      <div class="lumen-template__section-header">
-        <div>
-          <h2>Recently active members</h2>
-          <p>Access changes from the last 30 days.</p>
-        </div>
-        <SearchField aria-label="Search members" placeholder="Search members" />
-      </div>
-      <Table class="lumen-template__table">
-        <table>
-          <thead>
-            <tr>
-              <th>Member</th>
-              <th>Team</th>
-              <th>Status</th>
-              <th>Role</th>
+      </section>
+    </div>
+
+    <section class="lumen-template__region" id="members">
+      <SectionHeader description="Access and role changes from the last 30 days." title="Recently active members">
+        <SearchField aria-label="Search members" name="member-search" placeholder="Search members" slot="actions" />
+      </SectionHeader>
+      <Table aria-label="Recently active members" layout="records" role="region" tabindex="0">
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Member</th>
+              <th role="columnheader" scope="col">Manager</th>
+              <th role="columnheader" scope="col">Status</th>
+              <th role="columnheader" scope="col">Role</th>
+              <th role="columnheader" scope="col">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>Amina Bello</td>
-              <td>Design</td>
-              <td><Badge variant="success">Active</Badge></td>
-              <td>Admin</td>
-            </tr>
-            <tr>
-              <td>Theo Martin</td>
-              <td>Success</td>
-              <td><Badge variant="warning">Pending</Badge></td>
-              <td>Member</td>
-            </tr>
+          <tbody role="rowgroup">
+            {members.map(member => (
+              <tr role="row">
+                <td class="ui-table__cell--wide" role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Member</span>
+                  <span class="lumen-template__record">
+                    <strong>{member.name}</strong>
+                    <small>{member.id} · {member.team}</small>
+                  </span>
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Manager</span>
+                  <span class="lumen-template__person">
+                    <Avatar aria-hidden="true" fallback={initials(member.manager)} />
+                    {member.manager}
+                  </span>
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Status</span>
+                  <Badge variant={member.status === 'Active' ? 'success' : 'warning'}>{member.status}</Badge>
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Role</span>
+                  {member.role}
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Actions</span>
+                  <Button aria-label={`Open actions for ${member.name}`} size="icon" variant="ghost">
+                    <Icon decorative name="ellipsis" />
+                  </Button>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </Table>
-    </Card>
+    </section>
   </main>
 </div>

@@ -1,162 +1,213 @@
 ---
-import { Badge, Card, Icon, Label, LineChart, Link, Select, Stat, Table } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Container,
+  Field,
+  FormattedNumber,
+  Icon,
+  Label,
+  LineChart,
+  PageHeader,
+  SectionHeader,
+  Select,
+  Sidebar,
+  SidebarItem,
+  Sparkline,
+  Stat,
+  StatDescription,
+  StatGroup,
+  StatLabel,
+  StatTrend,
+  StatusDot,
+  StatValue,
+  Table
+} from '@santi020k/lumen-astro'
 
 const periods = [
   {
     id: '7',
     label: 'Last 7 days',
-    revenue: '$4,820',
-    orders: '42',
-    average: '$114.76',
-    growth: '+8.2%',
-    points: [420, 610, 580, 720, 690, 840, 960],
+    interval: 'Daily',
+    revenue: 4820,
+    orders: 42,
+    revenueChange: '+8.2%',
+    ordersChange: '+7.7%',
+    averageChange: '+0.5%',
+    revenuePoints: [420, 610, 580, 720, 690, 840, 960],
+    orderPoints: [4, 5, 5, 6, 6, 7, 9],
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
   },
   {
     id: '30',
     label: 'Last 30 days',
-    revenue: '$18,640',
-    orders: '164',
-    average: '$113.66',
-    growth: '+12.4%',
-    points: [3800, 4220, 4800, 5820],
+    interval: 'Weekly',
+    revenue: 18640,
+    orders: 164,
+    revenueChange: '+12.4%',
+    ordersChange: '+10.1%',
+    averageChange: '+2.1%',
+    revenuePoints: [3800, 4220, 4800, 5820],
+    orderPoints: [34, 38, 42, 50],
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4']
   },
   {
     id: '90',
     label: 'Last 90 days',
-    revenue: '$51,280',
-    orders: '456',
-    average: '$112.46',
-    growth: '+16.8%',
-    points: [15200, 17440, 18640],
+    interval: 'Monthly',
+    revenue: 51280,
+    orders: 456,
+    revenueChange: '+16.8%',
+    ordersChange: '+12.3%',
+    averageChange: '+4.0%',
+    revenuePoints: [15200, 17440, 18640],
+    orderPoints: [138, 154, 164],
     labels: ['Month 1', 'Month 2', 'Month 3']
   }
-]
+] as const
+
+const defaultPeriod = '30'
 
 const orders = [
-  {
-    id: '#FM-1048',
-    item: 'Arc table lamp',
-    date: 'Nov 8',
-    amount: '$89.00',
-    status: 'Delivered'
-  },
-  {
-    id: '#FM-1047',
-    item: 'Form lounge chair',
-    date: 'Nov 8',
-    amount: '$249.00',
-    status: 'Shipped'
-  },
-  {
-    id: '#FM-1046',
-    item: 'Still ceramic vase',
-    date: 'Nov 7',
-    amount: '$45.00',
-    status: 'Delivered'
-  },
-  {
-    id: '#FM-1045',
-    item: 'Column side table',
-    date: 'Nov 7',
-    amount: '$129.00',
-    status: 'Processing'
-  }
-]
+  { id: '#FM-1048', item: 'Arc table lamp', date: 'Nov 8', amount: 89, status: 'Delivered' },
+  { id: '#FM-1047', item: 'Form lounge chair', date: 'Nov 8', amount: 249, status: 'Shipped' },
+  { id: '#FM-1046', item: 'Still ceramic vase', date: 'Nov 7', amount: 45, status: 'Delivered' },
+  { id: '#FM-1045', item: 'Column side table', date: 'Nov 7', amount: 129, status: 'Processing' }
+] as const
+
+type OrderStatus = (typeof orders)[number]['status']
+
+const statusVariant = (status: OrderStatus) => {
+  if (status === 'Delivered') return 'success'
+
+  if (status === 'Processing') return 'warning'
+
+  return 'secondary'
+}
+
+const usd = new Intl.NumberFormat('en-US', { currency: 'USD', maximumFractionDigits: 0, style: 'currency' })
+
+const compactUsd = new Intl.NumberFormat('en-US', {
+  currency: 'USD',
+  maximumFractionDigits: 1,
+  // Currency formats default to two minimum fraction digits, which would print "$6.0K".
+  minimumFractionDigits: 0,
+  notation: 'compact',
+  style: 'currency'
+})
+
+const formatRevenue = (value: number) => compactUsd.format(value)
+
+const averagePoints = (revenue: readonly number[], count: readonly number[]) =>
+  revenue.map((value, index) => value / (count[index] ?? 1))
 ---
 
-<div class="starter-container starter-dashboard">
-  <aside class="starter-dashboard-sidebar" aria-label="Dashboard sections">
-    <strong>
-      form<span> / studio</span>
-    </strong>
-    <p class="starter-eyebrow">Workspace</p>
-    <nav>
-      <Link href="#overview" aria-current="page">
-        <Icon name="layout-dashboard" /> Overview
-      </Link>
-      <Link href="#revenue">
-        <Icon name="chart-no-axes-combined" /> Revenue
-      </Link>
-      <Link href="#orders">
-        <Icon name="shopping-bag" /> Recent orders
-      </Link>
+<Container size="lg" class="starter-dashboard">
+  <Sidebar class="starter-dashboard-sidebar" aria-label="Dashboard">
+    <p class="starter-workspace">form<span> / studio</span></p>
+    <nav aria-label="Dashboard sections">
+      <SidebarItem current href="#overview" label="Overview">
+        <Icon slot="icon" name="layout-dashboard" size="sm" />
+      </SidebarItem>
+      <SidebarItem href="#revenue" label="Revenue">
+        <Icon slot="icon" name="chart-no-axes-combined" size="sm" />
+      </SidebarItem>
+      <SidebarItem badge={orders.length} href="#orders" label="Recent orders">
+        <Icon slot="icon" name="receipt-text" size="sm" />
+      </SidebarItem>
     </nav>
     <div class="starter-sidebar-note">
-      <Icon name="sparkles" />
+      <Badge variant="secondary">
+        <StatusDot tone="neutral" />
+        Illustrative data
+      </Badge>
       <p>A little clarity goes a long way.</p>
-      <span>Illustrative business data</span>
     </div>
-  </aside>
+  </Sidebar>
   <div class="starter-dashboard-content" id="overview">
-    <header class="starter-dashboard-header">
-      <div>
-        <p class="starter-eyebrow">Your business, in perspective</p>
-        <h1>
-          A good day
-          <br />
-          <em>to see the bigger picture.</em>
-        </h1>
-      </div>
-      <div class="starter-period-control">
+    <PageHeader eyebrow="Your business, in perspective" title="A good day to see the bigger picture.">
+      <span slot="description" data-period-status role="status">Showing illustrative results for the last 30 days.</span>
+      <Field slot="actions" class="starter-period-field">
         <Label for="starter-period">Reporting period</Label>
         <Select
           id="starter-period"
-          value="30"
+          value={defaultPeriod}
           options={periods.map(period => ({
             value: period.id,
             label: period.label
           }))}
         />
-      </div>
-    </header>
-    <p class="starter-muted" data-period-status role="status">
-      Showing illustrative results for the last 30 days.
-    </p>
+      </Field>
+    </PageHeader>
     {periods.map(period => (
       <section
+        class="starter-period"
         data-period-panel={period.id}
-        hidden={period.id !== '30'}
+        hidden={period.id !== defaultPeriod}
         aria-label={`${period.label} results`}
       >
-        <div class="starter-metrics">
-          <Card>
-            <Stat variant="bare" label="Revenue" value={period.revenue} />
-            <Badge variant="success">{period.growth}</Badge>
-            <p class="starter-fine">vs. previous period</p>
-          </Card>
-          <Card>
-            <Stat variant="bare" label="Orders" value={period.orders} />
-            <p class="starter-fine">A little joy, delivered</p>
-          </Card>
-          <Card>
-            <Stat variant="bare" label="Average order" value={period.average} />
-            <p class="starter-fine">Revenue per order</p>
-          </Card>
-        </div>
-        <Card
-          class="starter-chart"
-          id={period.id === '30' ? 'revenue' : undefined}
-        >
-          <div class="starter-between">
-            <div>
-              <p class="starter-eyebrow">Steady progress</p>
-              <h2>Revenue over time</h2>
-            </div>
-            <Badge variant="outline">{period.label}</Badge>
-          </div>
+        <StatGroup aria-label="Key metrics" class="starter-metrics" dividers>
+          <Stat as="article">
+            <StatLabel>Revenue</StatLabel>
+            <StatValue>
+              <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={period.revenue} />
+            </StatValue>
+            <StatTrend tone="success">
+              <Icon name="trending-up" size="sm" />
+              {period.revenueChange}
+            </StatTrend>
+            <StatDescription>vs. previous period</StatDescription>
+            <Sparkline tone="brand" label={`${period.interval} revenue trend`} values={period.revenuePoints} />
+          </Stat>
+          <Stat as="article">
+            <StatLabel>Orders</StatLabel>
+            <StatValue>
+              <FormattedNumber value={period.orders} />
+            </StatValue>
+            <StatTrend tone="success">
+              <Icon name="trending-up" size="sm" />
+              {period.ordersChange}
+            </StatTrend>
+            <StatDescription>A little joy, delivered</StatDescription>
+            <Sparkline tone="brand" label={`${period.interval} order trend`} values={period.orderPoints} />
+          </Stat>
+          <Stat as="article">
+            <StatLabel>Average order</StatLabel>
+            <StatValue>
+              <FormattedNumber currency="USD" format="currency" value={period.revenue / period.orders} />
+            </StatValue>
+            <StatTrend tone="success">
+              <Icon name="trending-up" size="sm" />
+              {period.averageChange}
+            </StatTrend>
+            <StatDescription>Revenue per order</StatDescription>
+            <Sparkline
+              tone="brand"
+              label={`${period.interval} average order trend`}
+              values={averagePoints(period.revenuePoints, period.orderPoints)}
+            />
+          </Stat>
+        </StatGroup>
+        <Card as="section" data-revenue-chart id={period.id === defaultPeriod ? 'revenue' : undefined}>
+          <CardHeader>
+            <CardTitle as="h2">Revenue over time</CardTitle>
+            <CardDescription as="p">{period.interval} revenue in US dollars, {period.label.toLowerCase()}.</CardDescription>
+          </CardHeader>
           <LineChart
             area
-            heading={`Revenue, ${period.label.toLowerCase()}`}
+            aria-label={`Revenue chart, ${period.label.toLowerCase()}`}
+            formatValue={formatRevenue}
             presentation="bare"
-            formatValue={(value: number) => `$${value.toLocaleString('en-US')}`}
+            summary={`Revenue rose from ${usd.format(period.revenuePoints[0])} to ${usd.format(period.revenuePoints.at(-1) ?? 0)}.`}
             series={[
               {
                 id: 'revenue',
                 label: 'Revenue (USD)',
                 tone: 'brand',
-                data: period.points.map((y, index) => ({
+                data: period.revenuePoints.map((y, index) => ({
                   x: period.labels[index] ?? String(index),
                   y
                 }))
@@ -166,13 +217,10 @@ const orders = [
         </Card>
       </section>
     ))}
-    <Card class="starter-orders" id="orders">
-      <div class="starter-between">
-        <div>
-          <p class="starter-eyebrow">The latest</p>
-          <h2>Recent orders</h2>
-        </div>
-        <div class="starter-order-filter">
+    <section class="starter-orders" id="orders" aria-labelledby="orders-title">
+      <SectionHeader eyebrow="The latest" description="Filter the sample orders by fulfillment status.">
+        <span slot="title" id="orders-title">Recent orders</span>
+        <Field slot="actions" class="starter-period-field">
           <Label for="starter-order-status">Order status</Label>
           <Select
             id="starter-order-status"
@@ -184,59 +232,61 @@ const orders = [
               { value: 'Processing', label: 'Processing' }
             ]}
           />
-        </div>
-      </div>
-      <Table aria-label="Recent sample orders" scrollCue stickyFirstColumn>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Order</th>
-              <th scope="col">Product</th>
-              <th scope="col">Date</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Status</th>
+        </Field>
+      </SectionHeader>
+      <Table layout="records">
+        <table aria-label="Recent sample orders" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Product</th>
+              <th role="columnheader" scope="col">Date</th>
+              <th role="columnheader" scope="col">Status</th>
+              <th class="starter-numeric" role="columnheader" scope="col">Amount</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {orders.map(order => (
-              <tr data-order-status={order.status}>
-                <td>{order.id}</td>
-                <td>{order.item}</td>
-                <td>{order.date}</td>
-                <td>{order.amount}</td>
-                <td>
-                  <Badge
-                    variant={
-                      order.status === 'Delivered' ? 'success' : 'secondary'
-                    }
-                  >
-                    {order.status}
-                  </Badge>
+              <tr data-order-status={order.status} role="row">
+                <th class="ui-table__cell--wide starter-order" role="rowheader" scope="row">
+                  <span>{order.item}</span>
+                  <small>{order.id}</small>
+                </th>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Date</span>
+                  {order.date}
+                </td>
+                <td role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Status</span>
+                  <Badge variant={statusVariant(order.status)}>{order.status}</Badge>
+                </td>
+                <td class="starter-numeric" role="cell">
+                  <span class="ui-table__label" aria-hidden="true">Amount</span>
+                  <FormattedNumber currency="USD" format="currency" value={order.amount} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </Table>
-      <p class="starter-fine" data-order-status-message role="status">
-        Showing all 4 sample orders.
-      </p>
-    </Card>
+      <p class="starter-fine" data-order-status-message role="status">Showing all 4 sample orders.</p>
+    </section>
   </div>
-</div>
+</Container>
 <script>
-  const periodSelect =
-    document.querySelector<HTMLSelectElement>('#starter-period')
+  const periodSelect = document.querySelector<HTMLSelectElement>('#starter-period')
 
   periodSelect?.addEventListener('change', () => {
-    for (const panel of document.querySelectorAll<HTMLElement>(
-      '[data-period-panel]'
-  )) {
-      const selected = panel.dataset.periodPanel === periodSelect.value
+    const selectedPanel = document.querySelector<HTMLElement>(`[data-period-panel="${CSS.escape(periodSelect.value)}"]`)
+
+    if (!selectedPanel) return
+
+    for (const panel of document.querySelectorAll<HTMLElement>('[data-period-panel]')) {
+      const selected = panel === selectedPanel
 
       panel.hidden = !selected
 
-      const chart = panel.querySelector<HTMLElement>('.starter-chart')
+      // The sidebar's Revenue link always targets the visible chart.
+      const chart = panel.querySelector<HTMLElement>('[data-revenue-chart]')
 
       if (chart) {
         if (selected) chart.id = 'revenue'
@@ -246,32 +296,22 @@ const orders = [
 
     document
       .querySelector('[data-period-status]')
-      ?.replaceChildren(
-        `Showing illustrative results for the last ${periodSelect.value} days.`
-    )
+      ?.replaceChildren(`Showing illustrative results for the last ${periodSelect.value} days.`)
   })
 
-  const orderStatus = document.querySelector<HTMLSelectElement>(
-    '#starter-order-status'
-)
+  const orderStatus = document.querySelector<HTMLSelectElement>('#starter-order-status')
 
   orderStatus?.addEventListener('change', () => {
     let count = 0
 
-    for (const row of document.querySelectorAll<HTMLTableRowElement>(
-      '[data-order-status]'
-  )) {
-      row.hidden =
-        orderStatus.value !== 'all' &&
-        row.dataset.orderStatus !== orderStatus.value
+    for (const row of document.querySelectorAll<HTMLTableRowElement>('[data-order-status]')) {
+      row.hidden = orderStatus.value !== 'all' && row.dataset.orderStatus !== orderStatus.value
 
       if (!row.hidden) count += 1
     }
 
     document
       .querySelector('[data-order-status-message]')
-      ?.replaceChildren(
-        `Showing ${count} sample ${count === 1 ? 'order' : 'orders'}.`
-    )
+      ?.replaceChildren(`Showing ${count} sample ${count === 1 ? 'order' : 'orders'}.`)
   })
 </script>

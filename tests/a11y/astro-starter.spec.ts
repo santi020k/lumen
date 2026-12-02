@@ -1,3 +1,4 @@
+// cspell:words spinbutton
 import { expect, test } from '@playwright/test'
 
 test('starter keeps appearance across templates and supports keyboard theme selection', async ({ page }) => {
@@ -34,6 +35,28 @@ test('starter cart restores quantities and totals and returns to an empty state'
   await expect(page.getByRole('button', { name: 'Preview checkout' })).toBeDisabled()
 })
 
+test('starter cart quantity fields update totals and stay within bounds', async ({ page }) => {
+  await page.goto('/starters/astro/ecommerce')
+  await page.getByRole('button', { name: 'Add to bag' }).first().click()
+  const quantity = page.getByRole('spinbutton', { name: 'Quantity, Arc table lamp' })
+  await quantity.fill('3')
+  await quantity.press('Tab')
+  await expect(page.locator('[data-cart-total]')).toContainText('$267.00')
+  await expect(page.locator('[data-cart-count]')).toHaveText('3')
+  await quantity.fill('150')
+  await quantity.press('Tab')
+  await expect(quantity).toHaveValue('99')
+  await expect(page.locator('[data-cart-status]')).toContainText('up to 99')
+  await expect(page.locator('[data-cart-total]')).toContainText('$8,811.00')
+  await quantity.fill('')
+  await quantity.press('Tab')
+  await expect(quantity).toHaveValue('99')
+  await expect(page.locator('[data-cart-status]')).toContainText('Enter a quantity from 1 to 99')
+  await page.getByRole('button', { name: 'Remove Arc table lamp' }).click()
+  await expect(page.locator('[data-cart-empty]')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Browse the collection' })).toBeFocused()
+})
+
 test('starter cart ignores invalid stored quantities and bounds additions', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lumen-starter-cart', JSON.stringify({ arc: 99, form: -1, column: 100, still: '2' }))
@@ -68,10 +91,15 @@ test('dashboard periods and portfolio categories update the visible content', as
   await expect(page.locator('[data-order-status]:visible')).toHaveCount(1)
   await expect(page.locator('[data-order-status="Shipped"]')).toBeVisible()
   await page.getByRole('navigation', { name: 'Template previews' }).getByRole('link', { name: 'Portfolio' }).click()
-  await page.getByRole('button', { name: 'Product', exact: true }).click()
+  const projectFilters = page.getByRole('group', { name: 'Filter projects' })
+  await projectFilters.getByRole('radio', { name: 'Product', exact: true }).check()
   await expect(page.locator('[data-project-category]:visible')).toHaveCount(2)
   await expect(page.locator('[data-project-status]')).toContainText('Showing 2 product')
-  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await page.keyboard.press('ArrowRight')
+  await expect(projectFilters.getByRole('radio', { name: 'Editorial', exact: true })).toBeChecked()
+  await expect(page.locator('[data-project-category]:visible')).toHaveCount(1)
+  await expect(page.locator('[data-project-status]')).toContainText('Showing 1 editorial')
+  await projectFilters.getByRole('radio', { name: 'All', exact: true }).check()
   await expect(page.locator('[data-project-category]:visible')).toHaveCount(4)
 })
 

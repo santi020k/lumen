@@ -56,7 +56,34 @@
 
 @layer lumen.components {
   .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+    border-color: transparent;
     box-shadow: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-alert.ui-alert--destructive {
+    background: color-mix(in srgb, hsl(var(--danger)) 9%, hsl(var(--surface)));
+  }
+}
+
+@layer lumen.components {
+  .ui-alert.ui-alert--success {
+    background: color-mix(in srgb, hsl(var(--success)) 9%, hsl(var(--surface)));
+  }
+}
+
+@layer lumen.components {
+  .ui-alert.ui-alert--warning {
+    background: color-mix(in srgb, hsl(var(--warning)) 12%, hsl(var(--surface)));
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+      border-color: CanvasText;
+    }
   }
 }
 

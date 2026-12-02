@@ -18,13 +18,7 @@ import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
 import { voltageTheme } from './themes/voltage.js'
-import {
-  lumenChartColorTokens,
-  lumenColorTokens,
-  lumenRadii,
-  lumenShadows,
-  lumenSpacing
-} from './tokens.generated.js'
+import { lumenChartColorTokens, lumenColorTokens, lumenRadii, lumenShadows, lumenSpacing } from './tokens.generated.js'
 
 describe('native appearance presets', () => {
   it.each(['light', 'dark'] as const)('retains default foundations in %s', scheme => {
@@ -289,6 +283,15 @@ describe('product theme appearance', () => {
 
     expect(Object.keys(sources).sort()).toEqual(['Bricolage Grotesque', 'Manrope'])
     expect(sources.Manrope).toBe(lumenThemeFonts.manrope.source)
+  })
+
+  it('accepts named themes that keep the system font', () => {
+    const systemThemes = [clayTheme, fieldTheme, paperTheme, santi020kTheme] as const
+
+    expect(lumenThemeFontSources(...systemThemes)).toEqual({})
+    expect(lumenThemeFontSources(...systemThemes, luminousTheme)).toEqual({
+      Manrope: lumenThemeFonts.manrope.source
+    })
   })
 })
 

@@ -10,7 +10,8 @@
       <lumen-button data-ui-editor-command="bold" type="button">Bold</lumen-button>
       <lumen-button data-ui-editor-command="italic" type="button">Italic</lumen-button>
     </lumen-button-group>
-    <lumen-toggle-group><button data-ui-editor-command="insertUnorderedList" type="button">List</button></lumen-toggle-group>
+    <!-- The editor owns the pressed state of its command toggles. -->
+    <lumen-toggle-group><lumen-toggle controlled data-ui-editor-command="insertUnorderedList">List</lumen-toggle></lumen-toggle-group>
   </div>
   <div contenteditable="true">Draft release notes...</div>
   <lumen-textarea name="fallback" placeholder="Plain text fallback"></lumen-textarea>
