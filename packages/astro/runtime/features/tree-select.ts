@@ -21,36 +21,39 @@ const bindTreeSelects = (root: HTMLElement): void => {
   const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
   const panel = root.querySelector<HTMLElement>('[data-ui-panel]')
   const items = [...root.querySelectorAll<HTMLElement>('[data-ui-panel] [data-value]')]
+  const host = panel ?? root
 
-  for (const item of items) {
-    item.addEventListener('click', event => {
-      if (event.defaultPrevented) return
+  // Delegated like the dropdown menu and Popconfirm: a click handler on an item runs before this
+  // bubbling listener, so a consumer that calls preventDefault() cancels the selection.
+  host.addEventListener('click', event => {
+    const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-value]') : null
 
-      if (item.matches(':disabled, [aria-disabled="true"]') || item.closest('[hidden], [inert]')) {
-        event.preventDefault()
+    if (event.defaultPrevented || !item || !items.includes(item)) return
 
-        return
-      }
+    if (item.matches(':disabled, [aria-disabled="true"]') || item.closest('[hidden], [inert]')) {
+      event.preventDefault()
 
-      const value = item.dataset.value ?? ''
+      return
+    }
 
-      for (const candidate of items) {
-        candidate.setAttribute('aria-selected', String(candidate === item))
-      }
+    const value = item.dataset.value ?? ''
 
-      if (valueLabel) {
-        valueLabel.textContent = item.textContent.trim()
-      }
+    for (const candidate of items) {
+      candidate.setAttribute('aria-selected', String(candidate === item))
+    }
 
-      if (input) {
-        input.value = value
-      }
+    if (valueLabel) {
+      valueLabel.textContent = item.textContent.trim()
+    }
 
-      closeTreeSelectPanel(trigger, panel)
+    if (input) {
+      input.value = value
+    }
 
-      root.dispatchEvent(new CustomEvent('ui:tree-select-change', { bubbles: true, detail: { value } }))
-    })
-  }
+    closeTreeSelectPanel(trigger, panel)
+
+    root.dispatchEvent(new CustomEvent('ui:tree-select-change', { bubbles: true, detail: { value } }))
+  })
 }
 
 export const initTreeSelects = (scope: ParentNode): void => {
