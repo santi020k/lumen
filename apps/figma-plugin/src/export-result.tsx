@@ -53,7 +53,7 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
   }))
 
   return (
-    <Card aria-labelledby="findings-title" as="section" className="result-card">
+    <Card aria-labelledby="findings-title" as="section" className="result-card" variant="unstyled">
       <div className="section-heading">
         <h2 id="findings-title" ref={headingRef} tabIndex={-1}>
           <Icon icon={ListChecks} />
@@ -106,7 +106,7 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
         </p>
       )}
       <div className="step-actions">
-        <Button onClick={onBack} variant="outline">
+        <Button onClick={onBack} variant="ghost">
           <Icon icon={ArrowLeft} />
           Back to setup
         </Button>
@@ -128,7 +128,7 @@ export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
   if (result.target === 'astro') setupFile = 'LumenLayout.astro'
 
   return (
-    <Card aria-labelledby="handoff-title" as="section" className="result-card">
+    <Card aria-labelledby="handoff-title" as="section" className="result-card" variant="unstyled">
       <div className="section-heading">
         <h2 id="handoff-title" ref={headingRef} tabIndex={-1}>
           <Icon icon={CodeXml} />

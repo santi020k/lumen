@@ -1,5 +1,12 @@
 # Lumen for Figma
 
+## Unreleased
+
+- Default to the Lumen 6 preview contract while retaining Lumen 5 and 4.4 web exports and previous native targets. Label candidate contracts in setup and handoff without implying publication.
+- Add Classic, Clay, Luminous, Voltage, Signal and Kinjar web appearances and independent danger/success Button tones for the v6 web and native contracts.
+- Match native defaults to React Native 4.3.0, Compose 5.0.0 and Swift v6.0.0; keep native version selection and generated setup aligned.
+- Refresh the plugin interface and Community artwork with the Lumen v6 brand.
+
 ## 1.1.0
 
 - Polish the Figma export flow with filterable review notes, preserved review and handoff positions,

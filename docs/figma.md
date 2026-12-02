@@ -12,10 +12,9 @@ AI agents maintaining the library itself should follow the reusable
 
 ## Figma plugin
 
-Lumen for Figma 1.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. Select Lumen **5.0.0** for selective styles and optional appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin matches 21 components by library key, including controls, editorial content, timelines and reveal groups. Review detached instances, custom layers, responsive behavior and application actions before integration.
+Lumen for Figma 1.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.0.0 preview** adds the current named appearances and independent Button tones. Select retained **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin matches 21 components by library key, including controls, editorial content, timelines and reveal groups. Review detached instances, custom layers, responsive behavior and application actions before integration.
 
-React Native
-and Android Compose use the 4.1.0 adapters. Choose iPhone or Mac for the v5.0.0 Swift package.
+Native previews use React Native **4.3.0**, Android Compose **5.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Candidate labels describe bundled APIs, not public artifact availability.
 Native exports support linked components including labels and checkboxes, text and nested layouts. Unmapped components and
 custom layers stay in the handoff with review findings.
 
@@ -45,17 +44,39 @@ Open a Community listing to get your own copy, or use the working file to inspec
 
 The [Community artwork](../apps/docs/src/assets/figma-community/README.md) contains each cover and its four gallery screenshots.
 
-Set **Theme** on a frame to Lumen, Studio, Paper, Field, santi020k or Glass. Set **Color** to
-Light or Dark. Child instances inherit both choices. Set either control on a nested frame for a
-local appearance. The existing santi020k Light and Dark **Color** modes retain their pinned colors
-for older designs. For a new branded frame, choose santi020k under **Theme** to get its colors,
-type and corner treatments together.
+The working library source now uses the v6 foundation values and Inter text styles while preserving
+existing component and variable IDs. This source update has not been published to the team library
+or Community; the v5 Community listing above remains the last recorded public release. The update
+refreshes foundations and theme specimens, and does not establish full v6 component-catalog parity.
+
+The current Figma workspace allows ten modes per collection, so appearances use two selectors:
+
+| Appearance                                                                        | Theme                                     | Theme extension |
+| --------------------------------------------------------------------------------- | ----------------------------------------- | --------------- |
+| Lumen, Studio, Paper, Field, santi020k, Glass, Classic, Clay, Luminous or Voltage | Choose that appearance                    | Inherit         |
+| Signal                                                                            | Keep the underlying Theme, normally Lumen | Signal          |
+| Kinjar                                                                            | Keep the underlying Theme, normally Lumen | Kinjar          |
+
+Set **Color** to Light or Dark independently. **Theme extension → Inherit** is the default and
+forwards values from **Theme**. Signal and Kinjar override that underlying appearance. Child
+instances inherit the selectors; when nesting one of the ten main themes inside Signal or Kinjar,
+explicitly set **Theme extension → Inherit** on the nested frame as well as its **Theme**.
+Public Light/Dark colors and shared font and radius variables resolve through this extension.
+
+The existing santi020k Light and Dark **Color** modes retain their pinned values for older designs.
+For a new branded frame, use **Theme → santi020k**, **Theme extension → Inherit**, and
+**Color → Light** or **Dark** to change its colors, type and corner treatments together.
+
+The [Themes specimen](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3)
+contains twelve appearance rows, each paired in Light and Dark, with 48 linked Button and Card
+instances. Use these instances to compare the source update and check inherited or nested modes.
 
 The variables expose web CSS names in Dev Mode. The [appearance guide](appearance-presets.md)
 documents the matching runtime choices and component-level glass treatment. Paper reading headings
 use Tinos in Figma as a substitute for the web serif fallback. The
-[base and website token contract](../registry/figma-theme-tokens.json) covers four named palettes.
-Check Studio, Paper, Field, Glass and component-specific roles against the resolved release CSS.
+[base and website token contract](../registry/figma-theme-tokens.json) covers the two Lumen and two
+pinned website color modes; it is not the complete appearance catalog. Compare each named theme
+with the canonical token document and its resolved release CSS, preserving its font bindings.
 
 The component catalog includes editable text, boolean, instance-swap, and variant properties where
 the code API has a meaningful match. `Button`, for example, provides 24 `Variant` x `Size`
@@ -70,53 +91,35 @@ reference, selection and tooltip roles. Use the semantic variables when adapting
 
 ## Theme Tokens
 
-Use `@santi020k/lumen-core/figma` to export the shared semantic colors in formats that Figma-oriented
-tools can consume.
+Use a portable theme pack to export a complete light/dark pair from the current Core API:
 
 ```ts
-import { exportThemeDesignTokens, exportThemeFigmaVariables } from '@santi020k/lumen-core/figma'
-import { createThemePalette } from '@santi020k/lumen-core'
+import {
+  createLumenThemePack,
+  createThemeBuilderTokens,
+  exportLumenThemePackFigma,
+  exportThemeDesignTokens
+} from '@santi020k/lumen-core'
 
-const theme = createThemePalette('221 83% 53%', '168 76% 36%')
-
-const figmaVariables = exportThemeFigmaVariables(theme, {
-  collectionName: 'Lumen',
-  modeName: 'Light'
+const light = createThemeBuilderTokens({ hue: 215, scheme: 'light' }).tokens
+const dark = createThemeBuilderTokens({ hue: 215, scheme: 'dark' }).tokens
+const pack = createLumenThemePack({
+  name: 'Harbor',
+  rootFontSize: 16,
+  modes: { light, dark }
 })
 
-const designTokens = exportThemeDesignTokens(theme)
+const figmaVariables = exportLumenThemePackFigma(pack)
+const designTokens = exportThemeDesignTokens(light)
 ```
 
-`exportThemeFigmaVariables` returns color values in the shape used by Figma variable automation:
-
-```json
-{
-  "collectionName": "Lumen",
-  "modes": [
-    {
-      "name": "Light",
-      "variables": [
-        {
-          "name": "color/brand",
-          "type": "COLOR",
-          "value": { "r": 0.141, "g": 0.388, "b": 0.922, "a": 1 },
-          "cssValue": "hsl(221 83% 53%)"
-        }
-      ]
-    }
-  ]
-}
-```
-
-`exportThemeDesignTokens` returns standard color tokens with hex values. That is a practical
-interchange format for token importers and design-system sync scripts.
-
-For a complete light/dark pair, use `createLumenThemePack` and `exportLumenThemePackFigma` from the
-Core root. The collection contains matching named variables in Light and Dark modes: semantic
+`exportLumenThemePackFigma` returns matching named variables in Light and Dark modes: semantic
 colors, numeric dimensions in pixels, and preserved CSS-only values as strings. The pack's
 explicit `rootFontSize` converts rem dimensions. Strings for shadows, motion and font stacks
 require a consumer mapping to appropriate Figma styles; they are not executable expressions.
-The old single-mode exporter above remains color-only for compatibility.
+`exportThemeDesignTokens` returns design-token JSON, including semantic colors as hex values,
+for token importers. The single-mode `exportThemeFigmaVariables` API was removed in Lumen 6; migrate
+to the paired theme-pack exporter.
 
 Keep the validated JSON pack as the interchange source of truth. `serializeLumenThemePack` and
 `parseLumenThemePack` preserve its original values and units. To return a reviewed collection from

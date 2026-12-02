@@ -1,18 +1,21 @@
 import { expect, test } from '@playwright/test'
 
-for (const [platform, prefix] of [
-  ['astro', ''],
-  ['react', ''],
-  ['elements', ''],
-  ['react', 'workspace/'],
-  ['elements', 'workspace/']
+for (const [platform, prefix, version, port] of [
+  ['astro', '', '6.0.0', 4764],
+  ['react', 'workspace/', '6.0.0', 4764],
+  ['elements', 'workspace/', '6.0.0', 4764],
+  ['astro', '', '5.0.0', 4762],
+  ['react', '', '5.0.0', 4762],
+  ['elements', '', '5.0.0', 4762],
+  ['react', 'workspace/', '5.0.0', 4762],
+  ['elements', 'workspace/', '5.0.0', 4762]
 ] as const) {
-  test(`static ${prefix}${platform} export renders at mobile and desktop sizes`, async ({ page }) => {
+  test(`static ${prefix}${platform} ${version} export renders at mobile and desktop sizes`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 })
-      await page.goto(`http://127.0.0.1:4762/${prefix}${platform === 'astro' ? '' : `${platform}/`}static/`)
+      await page.goto(`http://127.0.0.1:${port}/${prefix}${platform === 'astro' ? '' : `${platform}/`}static/`)
       await expect(page.getByRole('heading', { name: 'Static card' })).toBeVisible()
       await expect(page.getByText('Static content')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -35,6 +38,7 @@ for (const [platform, prefix] of [
 
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
+    ['6.0.0', 4764, 'workspace/'],
     ['5.0.0', 4762, ''],
     ['4.4.0', 4763, ''],
     ['5.0.0', 4762, 'workspace/']
@@ -48,6 +52,10 @@ for (const platform of ['react', 'elements'] as const) {
       await input.fill('Edited workspace')
       await expect(input).toHaveAccessibleDescription('Shown to everyone in your workspace.')
       await expect(page.getByRole('heading', { name: 'Workspace settings' })).toBeVisible()
+      if (version === '6.0.0') {
+        await expect(page.getByRole('button', { name: 'Remove item' })).toHaveClass(/ui-button--tone-danger/u)
+        await expect(page.getByRole('button', { name: 'Confirm changes' })).toHaveClass(/ui-button--tone-success/u)
+      }
       await page.getByRole('tab', { name: 'Profile' }).press('ArrowRight')
       await expect(page.getByRole('tab', { name: 'Team' })).toBeFocused()
       await expect(page.getByRole('tabpanel', { name: 'Team' })).toContainText('details content')

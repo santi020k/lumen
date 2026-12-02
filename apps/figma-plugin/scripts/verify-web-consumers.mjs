@@ -64,10 +64,19 @@ const verifiedAdapter = async (platform, pkg, source, expected) => {
   return adapter
 }
 
-// Export targets stay pinned to published adapters even when the workspace advances.
-// The workspace gets a separate consumer so candidate compatibility remains covered.
+// Older exports keep their published baselines. The v6 candidate uses the matching
+// workspace package; a passing consumer check does not establish publication.
 export const webConsumerAdapters = async (platform, version) => {
   const pkg = `@santi020k/lumen-${platform}`
+
+  if (version === '6.0.0') {
+    const adapter = await verifiedAdapter(platform, pkg, 'current', version)
+
+    return [{ adapter, version, scope: 'workspace' }]
+  }
+
+  if (version !== '5.0.0' && version !== '4.4.0') throw new Error(`Unsupported Lumen export target: ${version}`)
+
   const legacy = version === '4.4.0'
   const expected = legacy ? '4.3.0' : '5.0.0'
   const baseline = await verifiedAdapter(platform, pkg, legacy ? 'legacy' : 'baseline', expected)
@@ -161,6 +170,7 @@ createRoot(root).render(<LumenSelection />)
     bundle: true,
     format: 'esm',
     jsx: 'automatic',
+    loader: { '.woff2': 'dataurl' }, // cspell:word dataurl
     minify: scenario === 'static',
     metafile: true,
     define: { 'process.env.NODE_ENV': '"production"' }

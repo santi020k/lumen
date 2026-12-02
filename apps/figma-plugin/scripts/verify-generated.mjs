@@ -56,9 +56,11 @@ for (const version of versions) {
   const legacy = version === '4.4.0'
   const fixture = join(verification, version)
   const modules = join(fixture, 'node_modules')
-  const manifest = legacy
+  const publishedManifest = legacy
     ? import.meta.resolve('lumen-astro-v4/package.json')
     : import.meta.resolve('lumen-astro-v5/package.json')
+  const manifest =
+    version === '6.0.0' ? new URL('../../../packages/astro/package.json', import.meta.url) : publishedManifest
   const adapter = dirname(fileURLToPath(manifest))
   const installed = JSON.parse(await readFile(join(adapter, 'package.json'), 'utf8'))
 
@@ -73,7 +75,17 @@ for (const version of versions) {
   await mkdir(join(fixture, 'src/pages'), { recursive: true })
 
   const target = { version, appearance: legacy ? 'studio' : 'paper' }
-  const settings = analyzeSelection(settingsFixture, target)
+  const toneButtons =
+    version === '6.0.0'
+      ? [
+          componentNode('Button', { Label: 'Remove item', Variant: 'Ghost', Size: 'Sm', Tone: 'Danger' }),
+          componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' })
+        ]
+      : []
+  const settings = analyzeSelection(
+    { ...settingsFixture, children: [...settingsFixture.children, ...toneButtons] },
+    target
+  )
   const editorial = analyzeSelection(editorialFixture, target)
 
   await writeFile(join(fixture, 'src/Selection.astro'), settings.code)
@@ -159,6 +171,7 @@ import Layout from '../Layout.astro'
       ...settingsFixture,
       children: [
         ...settingsFixture.children,
+        ...toneButtons,
         editorialFixture,
         componentNode(
           'Code',

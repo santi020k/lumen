@@ -5,6 +5,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
     await expect(page.getByText('Local preview · Synthetic settings screen. No Figma file is connected.')).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Target version' })).toHaveText('Lumen Astro 6.0.0 · Preview')
     await page.getByRole('button', { name: 'Inspect selection' }).click()
     await expect(page.getByRole('heading', { name: 'Design review' })).toBeFocused()
     await expect(page.getByText('6 verified')).toBeVisible()
@@ -50,6 +51,7 @@ for (const width of [390, 1440]) {
   })
 
   for (const [version, port] of [
+    ['6.0.0', 4764],
     ['5.0.0', 4762],
     ['4.4.0', 4763]
   ] as const)
@@ -62,7 +64,11 @@ for (const width of [390, 1440]) {
       await page.keyboard.press('ArrowRight')
       await expect(page.getByRole('tab', { name: 'Team' })).toHaveAttribute('aria-selected', 'true')
       await expect(page.getByRole('tabpanel').filter({ hasText: 'details content' })).toContainText('details content')
-      await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', version === '5.0.0' ? 'paper' : 'studio')
+      await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', version === '4.4.0' ? 'studio' : 'paper')
+      if (version === '6.0.0') {
+        await expect(page.getByRole('button', { name: 'Remove item' })).toHaveClass(/ui-button--tone-danger/u)
+        await expect(page.getByRole('button', { name: 'Confirm changes' })).toHaveClass(/ui-button--tone-success/u)
+      }
       await expect(page.getByRole('tab', { name: 'npm', exact: true })).toHaveAttribute('aria-selected', 'true')
       await page.getByRole('tab', { name: 'yarn' }).click()
       await expect(page.getByRole('tabpanel').filter({ hasText: 'yarn install' })).toBeVisible()

@@ -1,10 +1,16 @@
-export const versions = ['5.0.0', '4.4.0'] as const
+export const versions = ['6.0.0', '5.0.0', '4.4.0'] as const
 export type LumenVersion = (typeof versions)[number]
 
 const appearanceOptions = {
   project: 'Use project appearance',
   paper: 'Paper',
   field: 'Field',
+  classic: 'Lumen Classic',
+  clay: 'Clay',
+  luminous: 'Luminous',
+  voltage: 'Voltage',
+  signal: 'Signal',
+  kinjar: 'Kinjar',
   studio: 'Studio',
   glass: 'Glass'
 } as const
@@ -42,9 +48,19 @@ export const platforms = {
 
 export type Platform = keyof typeof platforms
 export type NativePlatform = Exclude<Platform, WebPlatform>
+const nativeVersions = {
+  'react-native': ['4.3.0', '4.1.0'],
+  compose: ['5.0.0', '4.1.0'],
+  'swiftui-ios': ['6.0.0', '5.0.0'],
+  'swiftui-macos': ['6.0.0', '5.0.0']
+} as const satisfies Record<NativePlatform, readonly string[]>
+
+export const nativeVersionsFor = (platform: NativePlatform) => nativeVersions[platform]
+
 export type NativeTarget =
-  | { platform: 'react-native' | 'compose'; version: '4.1.0'; appearance: 'project' }
-  | { platform: 'swiftui-ios' | 'swiftui-macos'; version: '5.0.0'; appearance: 'project' }
+  | { platform: 'react-native'; version: '4.3.0' | '4.1.0'; appearance: 'project' }
+  | { platform: 'compose'; version: '5.0.0' | '4.1.0'; appearance: 'project' }
+  | { platform: 'swiftui-ios' | 'swiftui-macos'; version: '6.0.0' | '5.0.0'; appearance: 'project' }
 export type ExportTarget = WebTarget | NativeTarget
 export const isNativeTarget = (target: ExportTarget): target is NativeTarget => {
   const platform = target.platform ?? 'astro'
@@ -57,11 +73,23 @@ export const isPlatform = (value: unknown): value is Platform =>
 export const defaultFor = (platform: Platform): ExportTarget => {
   if (isWebPlatform(platform)) return { ...defaultTarget, platform }
 
-  if (platform === 'react-native' || platform === 'compose')
-    return { platform, version: '4.1.0', appearance: 'project' }
+  if (platform === 'react-native') return { platform, version: '4.3.0', appearance: 'project' }
 
-  return { platform, version: '5.0.0', appearance: 'project' }
+  if (platform === 'compose') return { platform, version: '5.0.0', appearance: 'project' }
+
+  return { platform, version: '6.0.0', appearance: 'project' }
 }
+
+export const isV6Target = (target: ExportTarget) => {
+  if (target.platform === 'react-native') return target.version === '4.3.0'
+
+  if (target.platform === 'compose') return target.version === '5.0.0'
+
+  return target.version === '6.0.0'
+}
+
+export const v6ReleaseNotice =
+  'Lumen 6 release candidate: this bundled contract does not establish package publication. Confirm the matching package is available or use the release workspace before installing.'
 
 export const nativeBaseline = {
   'react-native': 'iOS 15.1+ and Android API 24+',
@@ -69,27 +97,35 @@ export const nativeBaseline = {
   'swiftui-ios': 'iOS 16+',
   'swiftui-macos': 'macOS 13+'
 }
-export const nativeSetup = {
-  'react-native':
-    'Use @santi020k/lumen-react-native 4.1.0 with React 19.2+ and React Native 0.86.2+ (iOS 15.1+ or Android API 24+). Mount LumenProvider with scheme="system" at the app root, or keep the existing provider.',
-  compose:
-    'Use com.santi020k:lumen-compose:4.1.0 in an Android app (API 23+). Place LumenSelection() inside your existing LumenTheme. Add the app package declaration to the generated Kotlin file.',
-  'swiftui-ios':
-    'Link the LumenUI Swift package product (v5.0.0 contract, Swift tools 6.0) to the iPhone app target, iOS 16+. Present LumenSelection() under the existing app theme.',
-  'swiftui-macos':
-    'Link the LumenUI Swift package product (v5.0.0 contract, Swift tools 6.0) to the Mac app target, macOS 13+. Present LumenSelection() under the existing app theme.'
-} satisfies Record<NativePlatform, string>
+const nativeSetup = {
+  'react-native': (version: string) =>
+    `Use @santi020k/lumen-react-native ${version} with React 19.2+ and React Native 0.86.2+ (iOS 15.1+ or Android API 24+). Mount LumenProvider with scheme="system" at the app root, or keep the existing provider.`,
+  compose: (version: string) =>
+    `Use com.santi020k:lumen-compose:${version} in an Android app (API 23+). Place LumenSelection() inside your existing LumenTheme. Add the app package declaration to the generated Kotlin file.`,
+  'swiftui-ios': (version: string) =>
+    `Link the LumenUI Swift package product (v${version} contract, Swift tools 6.0) to the iPhone app target, iOS 16+. Present LumenSelection() under the existing app theme.`,
+  'swiftui-macos': (version: string) =>
+    `Link the LumenUI Swift package product (v${version} contract, Swift tools 6.0) to the Mac app target, macOS 13+. Present LumenSelection() under the existing app theme.`
+} satisfies Record<NativePlatform, (version: string) => string>
+
+export const nativeSetupFor = (target: NativeTarget) => {
+  const setup = nativeSetup[target.platform](target.version)
+
+  return isV6Target(target) ? `${v6ReleaseNotice}\n\n${setup}` : setup
+}
 
 export const isVersion = (value: unknown): value is LumenVersion => versions.some(version => version === value)
 
 export const supportsAppearance = (version: LumenVersion, value: unknown): value is Appearance => {
   if (isBrandMode(value)) return true
 
-  return (
-    typeof value === 'string' &&
-    Object.hasOwn(appearanceOptions, value) &&
-    (version === '5.0.0' || (value !== 'paper' && value !== 'field'))
-  )
+  if (typeof value !== 'string' || !Object.hasOwn(appearanceOptions, value)) return false
+
+  if (version === '6.0.0') return true
+
+  if (['classic', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'].includes(value)) return false
+
+  return version === '5.0.0' || (value !== 'paper' && value !== 'field')
 }
 
 export const readTarget = (platform: unknown, version: unknown, appearance: unknown): ExportTarget | null => {
@@ -103,9 +139,17 @@ export const readTarget = (platform: unknown, version: unknown, appearance: unkn
 
   if (!isPlatform(platform)) return null
 
-  const native = defaultFor(platform)
+  if (appearance !== 'project') return null
 
-  return version === native.version && appearance === 'project' ? native : null
+  if (platform === 'react-native' && (version === '4.3.0' || version === '4.1.0'))
+    return { platform, version, appearance }
+
+  if (platform === 'compose' && (version === '5.0.0' || version === '4.1.0')) return { platform, version, appearance }
+
+  if ((platform === 'swiftui-ios' || platform === 'swiftui-macos') && (version === '6.0.0' || version === '5.0.0'))
+    return { platform, version, appearance }
+
+  return null
 }
 
 export const appearancesFor = (version: LumenVersion) => [
@@ -116,7 +160,7 @@ export const appearancesFor = (version: LumenVersion) => [
 ]
 
 export const needsGlassEffect = (target: WebTarget, used: boolean) =>
-  used && target.version === '5.0.0' && target.appearance !== 'glass'
+  used && target.version !== '4.4.0' && target.appearance !== 'glass'
 
 export const appearanceStylesheet = (appearance: Appearance) =>
   appearance === 'glass' ? 'effects/glass' : `themes/${appearance.startsWith('santi020k-') ? 'santi020k' : appearance}`
