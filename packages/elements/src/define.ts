@@ -7115,20 +7115,31 @@ class LumenDisclosureBehaviorElement extends LumenElement {
       setDisclosureOpen(trigger, panel, true)
     }
 
-    trigger.addEventListener(
+    // The trigger always sits inside the host, so its activation is handled as the event bubbles
+    // through the host. Listeners on the trigger itself then run first and can cancel it.
+    const fromTrigger = (event: Event): boolean => event.composedPath().includes(trigger)
+
+    this.addEventListener(
       'click',
       event => {
-        if (event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]')) return
+        if (!fromTrigger(event) || event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]'))
+          return
 
         setDisclosureOpen(trigger, panel, trigger.getAttribute('aria-expanded') !== 'true')
       },
       { signal }
     )
 
-    trigger.addEventListener(
+    this.addEventListener(
       'keydown',
       event => {
-        if (event.defaultPrevented || event.isComposing || trigger.matches(':disabled, [aria-disabled="true"]')) return
+        if (
+          !fromTrigger(event) ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          trigger.matches(':disabled, [aria-disabled="true"]')
+        )
+          return
 
         if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
           event.preventDefault()

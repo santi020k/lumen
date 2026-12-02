@@ -2457,6 +2457,17 @@ describe('@santi020k/lumen-elements', () => {
     trigger.click()
     expect(panel.hidden).toBe(true)
 
+    trigger.addEventListener(
+      'keydown',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
+    press(trigger, 'ArrowDown')
+    expect(panel.hidden).toBe(true)
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
     trigger.setAttribute('aria-disabled', 'true')
     trigger.click()
     expect(panel.hidden).toBe(true)
