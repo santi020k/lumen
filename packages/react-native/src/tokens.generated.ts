@@ -273,6 +273,50 @@ export const lumenGraphicOpacities = {
   orbit: 0.24
 } as const
 
+/** Default surface depth per scheme; draw one layer at `opacity` over `color`. */
+export const lumenShadows = {
+  light: {
+    sm: { color: "#1A1A23", opacity: 0.05, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#1A1A23", opacity: 0.14, offsetX: 0, offsetY: 4, blur: 12, spread: -3 },
+    lg: { color: "#1A1A23", opacity: 0.2, offsetX: 0, offsetY: 16, blur: 40, spread: -10 }
+  },
+  dark: {
+    sm: { color: "#000000", opacity: 0.24, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#000000", opacity: 0.36, offsetX: 0, offsetY: 4, blur: 14, spread: -3 },
+    lg: { color: "#000000", opacity: 0.48, offsetX: 0, offsetY: 18, blur: 44, spread: -10 }
+  }
+} as const
+
+/** Minimum control heights on touch platforms. */
+export const lumenControlHeights = {
+  sm: 36,
+  md: 44,
+  lg: 48
+} as const
+
+export const lumenControlMetrics = {
+  disabledOpacity: 0.55,
+  focusHaloOpacity: 0.18,
+  focusHaloWidth: 3,
+  focusRingWidth: 2
+} as const
+
+/** sRGB color-mix weights: the share of the first color in each derived surface. */
+export const lumenColorMix = {
+  cardBorder: 0.55,
+  invalidBorder: 0.7,
+  toneBorder: {
+    danger: 0.24,
+    success: 0.24,
+    warning: 0.3
+  },
+  toneSurface: {
+    danger: 0.06,
+    success: 0.06,
+    warning: 0.08
+  }
+} as const
+
 export type LumenColorScheme = keyof typeof lumenColorTokens
 export type LumenChartColor = keyof typeof lumenChartColorTokens.light
 export type LumenSemanticColor = keyof typeof lumenColorTokens.light

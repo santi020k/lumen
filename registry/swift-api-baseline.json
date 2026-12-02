@@ -2841,6 +2841,121 @@
           "precise": "s:7LumenUI0A11SettingsRowV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenShadowScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowScale"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV"
+        },
+        {
+          "declaration": "let lg: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2lgAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "let md: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2mdAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "init(sm: LumenShadowToken, md: LumenShadowToken, lg: LumenShadowToken)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowScale",
+            "init(sm:md:lg:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2sm2md2lgAcA0aC5TokenV_A2Htcfc"
+        },
+        {
+          "declaration": "let sm: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2smAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "struct LumenShadowToken",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowToken"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV"
+        },
+        {
+          "declaration": "let x: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "x"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1x14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let y: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "y"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1y14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let blur: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "blur"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV4blur14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let color: Color",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "color"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color05SwiftB05ColorVvp"
+        },
+        {
+          "declaration": "init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowToken",
+            "init(color:opacity:x:y:blur:spread:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color7opacity1x1y4blur6spreadAC05SwiftB05ColorV_Sd14CoreFoundation7CGFloatVA3Otcfc"
+        },
+        {
+          "declaration": "let spread: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "spread"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV6spread14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let opacity: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "opacity"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV7opacitySdvp"
+        },
+        {
           "declaration": "@MainActor struct LumenShareButton",
           "kind": "swift.struct",
           "path": [
@@ -6015,6 +6130,77 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "enum LumenControlMetrics",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlMetrics"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO"
+        },
+        {
+          "declaration": "static let focusHaloWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusHaloWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let focusRingWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusRingWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusRingWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let disabledOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "disabledOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO15disabledOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let focusHaloOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO16focusHaloOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let lgHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "lgHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8lgHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let mdHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "mdHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8mdHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let smHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "smHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8smHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenDateRangeField",
@@ -10299,6 +10485,32 @@
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
         },
         {
+          "declaration": "enum LumenShadows",
+          "kind": "swift.enum",
+          "path": [
+            "LumenShadows"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO"
+        },
+        {
+          "declaration": "static let dark: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO4darkAA0A11ShadowScaleVvpZ"
+        },
+        {
+          "declaration": "static let light: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO5lightAA0A11ShadowScaleVvpZ"
+        },
+        {
           "declaration": "enum LumenSpacing",
           "kind": "swift.enum",
           "path": [
@@ -10717,6 +10929,86 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenColorMix",
+          "kind": "swift.enum",
+          "path": [
+            "LumenColorMix"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO"
+        },
+        {
+          "declaration": "static let cardBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "cardBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO10cardBorderSdvpZ"
+        },
+        {
+          "declaration": "static let invalidBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "invalidBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO13invalidBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO16dangerToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17dangerToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let successToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17successToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17warningToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let successToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18successToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18warningToneSurfaceSdvpZ"
         },
         {
           "declaration": "enum LumenGraphics",
@@ -39853,6 +40145,121 @@
           "precise": "s:7LumenUI0A11SettingsRowV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenShadowScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowScale"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV"
+        },
+        {
+          "declaration": "let lg: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2lgAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "let md: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2mdAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "init(sm: LumenShadowToken, md: LumenShadowToken, lg: LumenShadowToken)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowScale",
+            "init(sm:md:lg:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2sm2md2lgAcA0aC5TokenV_A2Htcfc"
+        },
+        {
+          "declaration": "let sm: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2smAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "struct LumenShadowToken",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowToken"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV"
+        },
+        {
+          "declaration": "let x: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "x"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1x14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let y: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "y"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1y14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let blur: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "blur"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV4blur14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let color: Color",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "color"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color05SwiftB05ColorVvp"
+        },
+        {
+          "declaration": "init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowToken",
+            "init(color:opacity:x:y:blur:spread:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color7opacity1x1y4blur6spreadAC05SwiftB05ColorV_Sd14CoreFoundation7CGFloatVA3Otcfc"
+        },
+        {
+          "declaration": "let spread: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "spread"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV6spread14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let opacity: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "opacity"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV7opacitySdvp"
+        },
+        {
           "declaration": "@MainActor struct LumenShareButton",
           "kind": "swift.struct",
           "path": [
@@ -42939,6 +43346,77 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "enum LumenControlMetrics",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlMetrics"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO"
+        },
+        {
+          "declaration": "static let focusHaloWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusHaloWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let focusRingWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusRingWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusRingWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let disabledOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "disabledOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO15disabledOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let focusHaloOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO16focusHaloOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let lgHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "lgHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8lgHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let mdHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "mdHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8mdHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let smHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "smHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8smHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenDateRangeField",
@@ -47303,6 +47781,32 @@
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
         },
         {
+          "declaration": "enum LumenShadows",
+          "kind": "swift.enum",
+          "path": [
+            "LumenShadows"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO"
+        },
+        {
+          "declaration": "static let dark: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO4darkAA0A11ShadowScaleVvpZ"
+        },
+        {
+          "declaration": "static let light: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO5lightAA0A11ShadowScaleVvpZ"
+        },
+        {
           "declaration": "enum LumenSpacing",
           "kind": "swift.enum",
           "path": [
@@ -47721,6 +48225,86 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenColorMix",
+          "kind": "swift.enum",
+          "path": [
+            "LumenColorMix"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO"
+        },
+        {
+          "declaration": "static let cardBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "cardBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO10cardBorderSdvpZ"
+        },
+        {
+          "declaration": "static let invalidBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "invalidBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO13invalidBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO16dangerToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17dangerToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let successToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17successToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17warningToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let successToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18successToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18warningToneSurfaceSdvpZ"
         },
         {
           "declaration": "enum LumenGraphics",
@@ -76123,6 +76707,121 @@
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
         },
         {
+          "declaration": "struct LumenShadowScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowScale"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV"
+        },
+        {
+          "declaration": "let lg: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2lgAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "let md: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2mdAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "init(sm: LumenShadowToken, md: LumenShadowToken, lg: LumenShadowToken)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowScale",
+            "init(sm:md:lg:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2sm2md2lgAcA0aC5TokenV_A2Htcfc"
+        },
+        {
+          "declaration": "let sm: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2smAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "struct LumenShadowToken",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowToken"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV"
+        },
+        {
+          "declaration": "let x: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "x"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1x14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let y: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "y"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1y14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let blur: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "blur"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV4blur14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let color: Color",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "color"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color05SwiftB05ColorVvp"
+        },
+        {
+          "declaration": "init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowToken",
+            "init(color:opacity:x:y:blur:spread:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color7opacity1x1y4blur6spreadAC05SwiftB05ColorV_Sd14CoreFoundation7CGFloatVA3Otcfc"
+        },
+        {
+          "declaration": "let spread: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "spread"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV6spread14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let opacity: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "opacity"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV7opacitySdvp"
+        },
+        {
           "declaration": "enum LumenStatDensity",
           "kind": "swift.enum",
           "path": [
@@ -78563,6 +79262,77 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "enum LumenControlMetrics",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlMetrics"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO"
+        },
+        {
+          "declaration": "static let focusHaloWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusHaloWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let focusRingWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusRingWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusRingWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let disabledOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "disabledOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO15disabledOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let focusHaloOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO16focusHaloOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let lgHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "lgHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8lgHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let mdHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "mdHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8mdHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let smHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "smHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8smHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "enum LumenErrorStateKind",
@@ -81463,6 +82233,32 @@
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
         },
         {
+          "declaration": "enum LumenShadows",
+          "kind": "swift.enum",
+          "path": [
+            "LumenShadows"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO"
+        },
+        {
+          "declaration": "static let dark: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO4darkAA0A11ShadowScaleVvpZ"
+        },
+        {
+          "declaration": "static let light: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO5lightAA0A11ShadowScaleVvpZ"
+        },
+        {
           "declaration": "enum LumenSpacing",
           "kind": "swift.enum",
           "path": [
@@ -81725,6 +82521,86 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CarouselV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenColorMix",
+          "kind": "swift.enum",
+          "path": [
+            "LumenColorMix"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO"
+        },
+        {
+          "declaration": "static let cardBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "cardBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO10cardBorderSdvpZ"
+        },
+        {
+          "declaration": "static let invalidBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "invalidBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO13invalidBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO16dangerToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17dangerToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let successToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17successToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17warningToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let successToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18successToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18warningToneSurfaceSdvpZ"
         },
         {
           "declaration": "enum LumenGraphics",
@@ -110283,6 +111159,121 @@
           "precise": "s:7LumenUI0A11SettingsRowV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenShadowScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowScale"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV"
+        },
+        {
+          "declaration": "let lg: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2lgAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "let md: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2mdAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "init(sm: LumenShadowToken, md: LumenShadowToken, lg: LumenShadowToken)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowScale",
+            "init(sm:md:lg:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2sm2md2lgAcA0aC5TokenV_A2Htcfc"
+        },
+        {
+          "declaration": "let sm: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2smAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "struct LumenShadowToken",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowToken"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV"
+        },
+        {
+          "declaration": "let x: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "x"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1x14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let y: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "y"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1y14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let blur: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "blur"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV4blur14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let color: Color",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "color"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color05SwiftB05ColorVvp"
+        },
+        {
+          "declaration": "init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowToken",
+            "init(color:opacity:x:y:blur:spread:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color7opacity1x1y4blur6spreadAC05SwiftB05ColorV_Sd14CoreFoundation7CGFloatVA3Otcfc"
+        },
+        {
+          "declaration": "let spread: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "spread"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV6spread14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let opacity: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "opacity"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV7opacitySdvp"
+        },
+        {
           "declaration": "@MainActor struct LumenShareButton",
           "kind": "swift.struct",
           "path": [
@@ -113369,6 +114360,77 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "enum LumenControlMetrics",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlMetrics"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO"
+        },
+        {
+          "declaration": "static let focusHaloWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusHaloWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let focusRingWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusRingWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusRingWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let disabledOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "disabledOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO15disabledOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let focusHaloOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO16focusHaloOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let lgHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "lgHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8lgHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let mdHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "mdHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8mdHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let smHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "smHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8smHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "@MainActor struct LumenDateRangeField",
@@ -117733,6 +118795,32 @@
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
         },
         {
+          "declaration": "enum LumenShadows",
+          "kind": "swift.enum",
+          "path": [
+            "LumenShadows"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO"
+        },
+        {
+          "declaration": "static let dark: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO4darkAA0A11ShadowScaleVvpZ"
+        },
+        {
+          "declaration": "static let light: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO5lightAA0A11ShadowScaleVvpZ"
+        },
+        {
           "declaration": "enum LumenSpacing",
           "kind": "swift.enum",
           "path": [
@@ -118151,6 +119239,86 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenColorMix",
+          "kind": "swift.enum",
+          "path": [
+            "LumenColorMix"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO"
+        },
+        {
+          "declaration": "static let cardBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "cardBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO10cardBorderSdvpZ"
+        },
+        {
+          "declaration": "static let invalidBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "invalidBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO13invalidBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO16dangerToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17dangerToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let successToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17successToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17warningToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let successToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18successToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18warningToneSurfaceSdvpZ"
         },
         {
           "declaration": "enum LumenGraphics",
@@ -146553,6 +147721,121 @@
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
         },
         {
+          "declaration": "struct LumenShadowScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowScale"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV"
+        },
+        {
+          "declaration": "let lg: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2lgAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "let md: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2mdAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "init(sm: LumenShadowToken, md: LumenShadowToken, lg: LumenShadowToken)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowScale",
+            "init(sm:md:lg:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2sm2md2lgAcA0aC5TokenV_A2Htcfc"
+        },
+        {
+          "declaration": "let sm: LumenShadowToken",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowScale",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A11ShadowScaleV2smAA0aC5TokenVvp"
+        },
+        {
+          "declaration": "struct LumenShadowToken",
+          "kind": "swift.struct",
+          "path": [
+            "LumenShadowToken"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV"
+        },
+        {
+          "declaration": "let x: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "x"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1x14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let y: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "y"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV1y14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let blur: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "blur"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV4blur14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let color: Color",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "color"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color05SwiftB05ColorVvp"
+        },
+        {
+          "declaration": "init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat)",
+          "kind": "swift.init",
+          "path": [
+            "LumenShadowToken",
+            "init(color:opacity:x:y:blur:spread:)"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV5color7opacity1x1y4blur6spreadAC05SwiftB05ColorV_Sd14CoreFoundation7CGFloatVA3Otcfc"
+        },
+        {
+          "declaration": "let spread: CGFloat",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "spread"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV6spread14CoreFoundation7CGFloatVvp"
+        },
+        {
+          "declaration": "let opacity: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenShadowToken",
+            "opacity"
+          ],
+          "precise": "s:7LumenUI0A11ShadowTokenV7opacitySdvp"
+        },
+        {
           "declaration": "@MainActor struct LumenShareButton",
           "kind": "swift.struct",
           "path": [
@@ -149148,6 +150431,77 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "enum LumenControlMetrics",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlMetrics"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO"
+        },
+        {
+          "declaration": "static let focusHaloWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusHaloWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let focusRingWidth: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusRingWidth"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO14focusRingWidth14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let disabledOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "disabledOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO15disabledOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let focusHaloOpacity: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "focusHaloOpacity"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO16focusHaloOpacitySdvpZ"
+        },
+        {
+          "declaration": "static let lgHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "lgHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8lgHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let mdHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "mdHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8mdHeight14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "static let smHeight: CGFloat",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenControlMetrics",
+            "smHeight"
+          ],
+          "precise": "s:7LumenUI0A14ControlMetricsO8smHeight14CoreFoundation7CGFloatVvpZ"
         },
         {
           "declaration": "enum LumenErrorStateKind",
@@ -152047,6 +153401,32 @@
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
         },
         {
+          "declaration": "enum LumenShadows",
+          "kind": "swift.enum",
+          "path": [
+            "LumenShadows"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO"
+        },
+        {
+          "declaration": "static let dark: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO4darkAA0A11ShadowScaleVvpZ"
+        },
+        {
+          "declaration": "static let light: LumenShadowScale",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenShadows",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A7ShadowsO5lightAA0A11ShadowScaleVvpZ"
+        },
+        {
           "declaration": "enum LumenSpacing",
           "kind": "swift.enum",
           "path": [
@@ -152309,6 +153689,86 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CarouselV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenColorMix",
+          "kind": "swift.enum",
+          "path": [
+            "LumenColorMix"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO"
+        },
+        {
+          "declaration": "static let cardBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "cardBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO10cardBorderSdvpZ"
+        },
+        {
+          "declaration": "static let invalidBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "invalidBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO13invalidBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO16dangerToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let dangerToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "dangerToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17dangerToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let successToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17successToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneBorder: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneBorder"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO17warningToneBorderSdvpZ"
+        },
+        {
+          "declaration": "static let successToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "successToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18successToneSurfaceSdvpZ"
+        },
+        {
+          "declaration": "static let warningToneSurface: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenColorMix",
+            "warningToneSurface"
+          ],
+          "precise": "s:7LumenUI0A8ColorMixO18warningToneSurfaceSdvpZ"
         },
         {
           "declaration": "enum LumenGraphics",
