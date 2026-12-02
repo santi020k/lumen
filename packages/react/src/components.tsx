@@ -9568,7 +9568,7 @@ export const Watermark = ({
     ` width="${tileSize}" height="${tileSize}" viewBox="0 0 ${tileSize} ${tileSize}">`,
     `<text x="${tileSize / 2}" y="${tileSize / 2}" dominant-baseline="middle" text-anchor="middle"`,
     ` transform="rotate(${rotate} ${tileSize / 2} ${tileSize / 2})"`,
-    ' fill="black" font-family="Montserrat, Avenir Next, Segoe UI, sans-serif" font-size="16" font-weight="500" letter-spacing="1.6">',
+    ' fill="black" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="500" letter-spacing="1.6">',
     `${escapedWatermarkText}</text></svg>`
   ].join('')
 
