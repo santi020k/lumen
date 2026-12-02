@@ -83,6 +83,18 @@ describe('Lumen workflow prompts', () => {
     )
   })
 
+  it('routes Dioxus to its component contracts, never the native tool', () => {
+    const build = buildPromptText({ request: 'A settings card', target: 'dioxus' })
+    const review = reviewPromptText({ scope: 'src/settings.rs', target: 'dioxus' })
+
+    expect(build).toContain('lumen_get_component, framework "dioxus"')
+    expect(review).toContain('lumen_get_component and framework "dioxus"')
+
+    for (const text of [build, review]) {
+      expect(text).not.toContain('lumen_get_native_component')
+    }
+  })
+
   it('asks for project detection when no target is given', () => {
     expect(buildPromptText({ request: 'A dashboard' })).toContain('detect the framework or native platform')
     expect(reviewPromptText({ scope: 'src/pages' })).toContain('Run lumen_validate on each reviewed')

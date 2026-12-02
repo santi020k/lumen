@@ -380,6 +380,25 @@ describe('Lumen 6 removals and icon names', () => {
     ])
   })
 
+  it('reads removed imports around comments inside the braces', () => {
+    const report = validate(
+      [
+        "import { /* tokens */ lumenColors } from '@santi020k/lumen-core'",
+        'import {',
+        '  lumenChart, // legacy chart colors',
+        '  /* lumenDarkColors, */ lumenDarkColors',
+        "} from '@santi020k/lumen-core'",
+        "import { lumenCssColorTokens /* lumenColors, lumenChart */ } from '@santi020k/lumen-core'"
+      ].join('\n')
+    )
+
+    expect(report.issues.map(issue => [issue.line, issue.column, issue.ruleId])).toEqual([
+      [1, 23, 'removed-api'],
+      [3, 3, 'removed-api'],
+      [4, 26, 'removed-api']
+    ])
+  })
+
   it('flags every removed export the Lumen 6 contract lists and nothing else', () => {
     const data = loadLumenData()
     const removed = data.removalsV6.exports

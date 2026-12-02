@@ -305,6 +305,28 @@ describe('lumen_get_setup components and recipes', () => {
     expect(unavailable.text).toContain('Button is not available for React')
   })
 
+  it('rejects Dioxus components without a crate contract and imports each from its contract', () => {
+    const data = loadLumenData()
+    const withoutDioxusButton = {
+      ...data,
+      components: data.components.map(component =>
+        component.name === 'Button' && component.dioxus
+          ? { ...component, dioxus: { ...component.dioxus, available: false } }
+          : component
+      )
+    }
+    const unavailable = getSetup({ components: ['Button'], target: 'dioxus' }, withoutDioxusButton)
+    const unknown = failureFor({ components: ['Buton'], target: 'dioxus' })
+    const card = setupFor({ components: ['Card'], target: 'dioxus' })
+
+    expect(unavailable.isError).toBe(true)
+    expect(unavailable.text).toContain('Button is not available for Dioxus')
+    expect(unknown.message).toContain('lumen_list_components with framework "dioxus"')
+    expect(card.components[0]?.imports).toEqual([
+      data.components.find(component => component.name === 'Card')?.dioxus?.importStatement
+    ])
+  })
+
   it('installs recipes only where the CLI supports them', () => {
     const recipe = setupFor({ recipe: 'Article Reading', target: 'react' })
 

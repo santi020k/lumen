@@ -303,6 +303,12 @@ interface ResolvedInputs {
   theme: LumenThemeSnapshot | undefined
 }
 
+const listToolHint = (target: LumenSetupTarget): string => {
+  if (isNativeTarget(target)) return 'lumen_list_native_components'
+
+  return target === 'dioxus' ? 'lumen_list_components with framework "dioxus"' : 'lumen_list_components'
+}
+
 const resolveComponents = (
   names: readonly string[],
   target: LumenSetupTarget,
@@ -347,6 +353,8 @@ const resolveComponents = (
       })
     } else if (isWebTarget(target) && !component.frameworks[target]) {
       unavailable.push(component.name)
+    } else if (target === 'dioxus' && !component.dioxus?.available) {
+      unavailable.push(component.name)
     } else if (!components.includes(component)) {
       components.push(component)
     }
@@ -360,9 +368,9 @@ const resolveComponents = (
     )
 
     return setupError(
-      `Unknown component${missing.length === 1 ? '' : 's'} for ${label}: ${details.join('; ')}. Use ${
-        isNativeTarget(target) ? 'lumen_list_native_components' : 'lumen_list_components'
-      } to see available names.`,
+      `Unknown component${missing.length === 1 ? '' : 's'} for ${label}: ${details.join('; ')}. Use ${listToolHint(
+        target
+      )} to see available names.`,
       unique(missing.flatMap(entry => entry.suggestions))
     )
   }
@@ -495,7 +503,7 @@ const componentSetups = (
   const prelude = snapshot.runtime.code?.code.split('\n').find(line => line.startsWith('use lumen_dioxus::')) ?? ''
 
   return inputs.components.map(component => ({
-    imports: prelude ? [prelude] : [],
+    imports: [component.dioxus?.importStatement ?? prelude].filter(statement => statement !== ''),
     name: component.name,
     packageName: basePackage,
     setup: [],

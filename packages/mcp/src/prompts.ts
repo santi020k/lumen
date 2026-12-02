@@ -1,20 +1,13 @@
 import { completable, type GetPromptResult, type McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod'
 
+import { type LumenSetupTarget, lumenSetupTargets } from './data.js'
 import { lumenMigrationTargets } from './migration.js'
 
-/** Web frameworks and native platforms a Lumen workflow prompt can target. */
-export const lumenPromptTargets = [
-  'astro',
-  'react',
-  'elements',
-  'dioxus',
-  'react-native',
-  'swiftui',
-  'compose'
-] as const
+/** Web frameworks, Dioxus, and native platforms a workflow prompt can target; the same set as lumen_get_setup. */
+export const lumenPromptTargets = lumenSetupTargets
 
-export type LumenPromptTarget = (typeof lumenPromptTargets)[number]
+export type LumenPromptTarget = LumenSetupTarget
 
 /** Upper bound for free-text prompt arguments, so one request cannot inflate every message. */
 export const maxPromptArgumentLength = 4000
@@ -51,11 +44,27 @@ const targetLine = (target: LumenPromptTarget | undefined): string =>
 const isWebTarget = (target: LumenPromptTarget | undefined): boolean =>
   target === undefined || webTargets.includes(target)
 
+const isNativeTarget = (target: LumenPromptTarget | undefined): boolean =>
+  target === 'react-native' || target === 'swiftui' || target === 'compose'
+
 const contractStep = (target: LumenPromptTarget | undefined): string => {
-  if (target === 'react-native' || target === 'swiftui' || target === 'compose')
+  if (isNativeTarget(target))
     return 'Read each selected contract with lumen_get_native_component at detail "usage" for that platform.'
 
+  if (target === 'dioxus')
+    return 'Read each selected contract with lumen_get_component, framework "dioxus", at detail "usage"; request "source" only for a specific missing detail.'
+
   return 'Read each selected contract with lumen_get_component at detail "usage" for the target framework; request "source" only for a specific missing detail.'
+}
+
+const reviewContractStep = (target: LumenPromptTarget | undefined): string => {
+  if (isWebTarget(target))
+    return '2. Run lumen_validate on each reviewed Astro, React, or Elements file as a first pass, then confirm every reported issue in context before listing it.'
+
+  if (target === 'dioxus')
+    return '2. Compare usage with lumen_get_component and framework "dioxus"; lumen_validate checks web files only, so check Rust against the installed crate.'
+
+  return '2. Compare usage with lumen_get_native_component for the platform; lumen_validate checks web files only.'
 }
 
 const userMessage = (text: string): GetPromptResult => ({
@@ -90,9 +99,7 @@ export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarg
     quoted('Scope', args.scope),
     'Workflow:',
     '1. Resolve the installed Lumen versions and call lumen_check_compatibility. When versions differ, review against the installed public types instead of this catalog.',
-    isWebTarget(args.target)
-      ? '2. Run lumen_validate on each reviewed Astro, React, or Elements file as a first pass, then confirm every reported issue in context before listing it.'
-      : '2. Compare usage with lumen_get_native_component for the platform; lumen_validate checks web files only.',
+    reviewContractStep(args.target),
     '3. Check setup once per app: the Astro UIPrimitives runtime, React behavior hooks, Elements registration, Dioxus LumenStyles and LumenTheme, or the native provider and theme.',
     '4. Look for duplicate primitive implementations, incorrect compound children, raw palettes, removed Lumen 6 APIs, and unknown icon names (lumen_search_icons).',
     '5. Review interactions and states: keyboard and focus paths, dismissal, accessible names, validation, loading, empty, and error feedback, touch targets, reduced motion, and phone and desktop layout.',
@@ -111,7 +118,7 @@ export const migratePromptText = (args: {
     `2. Call lumen_get_migration with targetVersion "${args.targetVersion}". Treat compatibility-review changes as required checks and adoption opportunities as optional.`,
     args.targetVersion === '5.0.0'
       ? '3. Preview the codemod with lumen migrate v5 --dry-run --json in the consumer before applying it. Projects older than Lumen 4 upgrade step by step.'
-      : '3. Upgrade from Lumen 5 first, then run lumen doctor --json in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 run npx @santi020k/lumen@5 migrate first.',
+      : '3. Upgrade from Lumen 5 first, then run lumen doctor --json in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 first run the Lumen 5 CLI migrations from their version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply).',
     '4. Update every Lumen package in the family to the versions the release manifest requires; companion packages may keep their own versions.',
     '5. Re-run lumen_check_compatibility, run lumen_validate on changed web files, and replace removed icon names using lumen_search_icons.',
     '6. Run the consumer typecheck, tests, lint, and build, and verify the affected rendered or native screens.',
@@ -123,7 +130,7 @@ export const registerLumenPrompts = (server: McpServer): void => {
   server.registerPrompt(
     'lumen-build',
     {
-      argsSchema: z.object({
+      argsSchema: z.strictObject({
         request: textArgument('The interface or change to build with Lumen.'),
         target: targetArgument
       }),
@@ -137,7 +144,7 @@ export const registerLumenPrompts = (server: McpServer): void => {
   server.registerPrompt(
     'lumen-review',
     {
-      argsSchema: z.object({
+      argsSchema: z.strictObject({
         scope: textArgument('The files, screen, or change to review.'),
         target: targetArgument
       }),
@@ -150,7 +157,7 @@ export const registerLumenPrompts = (server: McpServer): void => {
   server.registerPrompt(
     'lumen-migrate',
     {
-      argsSchema: z.object({
+      argsSchema: z.strictObject({
         target: targetArgument,
         targetVersion: completable(
           z

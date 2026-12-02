@@ -367,29 +367,62 @@ const identifierEnd = (code: string, start: number): number => {
   return index
 }
 
+/**
+ * Replace `//` and `/* *\/` comment text with spaces, keeping newlines and every offset, so braces,
+ * commas, and names inside comments never read as specifiers. One linear pass over a bounded clause.
+ */
+const maskComments = (segment: string): string => {
+  const parts: string[] = []
+  let index = 0
+
+  while (index < segment.length) {
+    const lineComment = segment.startsWith('//', index)
+
+    if (lineComment || segment.startsWith('/*', index)) {
+      const terminator = lineComment ? segment.indexOf('\n', index) : segment.indexOf('*/', index + 2)
+      let stop = segment.length
+
+      if (terminator !== -1) stop = lineComment ? terminator : terminator + 2
+
+      for (let position = index; position < stop; position++) parts.push(segment[position] === '\n' ? '\n' : ' ')
+
+      index = stop
+
+      continue
+    }
+
+    parts.push(segment[index] ?? '')
+
+    index++
+  }
+
+  return parts.join('')
+}
+
 /** Record each named specifier inside the `{ ... }` of one bounded import clause, with offsets. */
 const collectSpecifiers = (code: string, start: number, end: number, source: string, scan: ImportScan): void => {
-  const open = findInRange(code, '{', start, end)
-  const close = open === -1 ? -1 : findInRange(code, '}', open + 1, end)
+  const clause = maskComments(code.slice(start, end))
+  const open = findInRange(clause, '{', 0, clause.length)
+  const close = open === -1 ? -1 : findInRange(clause, '}', open + 1, clause.length)
 
   if (close === -1) return
 
   let index = open + 1
 
   while (index < close) {
-    let nameStart = skipWhitespace(code, index)
-    let nameEnd = identifierEnd(code, nameStart)
+    let nameStart = skipWhitespace(clause, index)
+    let nameEnd = identifierEnd(clause, nameStart)
 
-    if (code.slice(nameStart, nameEnd) === 'type' && isWhitespace(code[nameEnd])) {
-      nameStart = skipWhitespace(code, nameEnd)
+    if (clause.slice(nameStart, nameEnd) === 'type' && isWhitespace(clause[nameEnd])) {
+      nameStart = skipWhitespace(clause, nameEnd)
 
-      nameEnd = identifierEnd(code, nameStart)
+      nameEnd = identifierEnd(clause, nameStart)
     }
 
-    if (nameEnd > nameStart)
-      scan.specifiers.push({ imported: code.slice(nameStart, nameEnd), source, start: nameStart })
+    if (nameEnd > nameStart && nameEnd <= close)
+      scan.specifiers.push({ imported: clause.slice(nameStart, nameEnd), source, start: start + nameStart })
 
-    const comma = findInRange(code, ',', Math.max(nameEnd, index), close)
+    const comma = findInRange(clause, ',', Math.max(nameEnd, index), close)
 
     index = comma === -1 ? close : comma + 1
   }

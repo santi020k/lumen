@@ -11,7 +11,15 @@ import { createLumenServer } from './server.js'
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
 export type { LumenData } from './data.js'
 export { loadLumenData } from './data.js'
+export {
+  type IconNameStatus,
+  type IconSearchReport,
+  iconNameStatus,
+  iconSearchOutputSchema,
+  searchIcons
+} from './icons.js'
 export { getMigration } from './migration.js'
+export { lumenPromptTargets, registerLumenPrompts } from './prompts.js'
 export { createLumenServer } from './server.js'
 export {
   getSetup,

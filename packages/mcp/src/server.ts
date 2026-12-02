@@ -371,7 +371,7 @@ export const createLumenServer = (): McpServer => {
   server.registerTool(
     'lumen_list_components',
     {
-      annotations: { ...readOnlyAnnotations, title: 'List Lumen web components' },
+      annotations: { ...readOnlyAnnotations, title: 'List Lumen web and Dioxus components' },
       description:
         'List Lumen components with descriptions, categories, framework availability, collections, ' +
         'and recipes. Filter by framework, recipe, or a natural-language query. ' +
@@ -402,7 +402,7 @@ export const createLumenServer = (): McpServer => {
   server.registerTool(
     'lumen_get_component',
     {
-      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web component' },
+      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web or Dioxus component' },
       description:
         'Get framework-specific Lumen component usage: description, imports, styles, typed props or ' +
         'attributes, examples, guidance, accessibility, events, and optional reference source. ' +
