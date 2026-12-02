@@ -4915,6 +4915,10 @@
 }
 
 @layer lumen.components {
+  .ui-message-actions > [data-ui-message-action]:is(:disabled, .ui-button--disabled) {
+    opacity: 0.45;
+  }
+
   .ui-message-actions
     > :is([data-ui-message-action], .ui-copy-button)
     > :is(.ui-button__content, [data-slot^="copy-"]) {

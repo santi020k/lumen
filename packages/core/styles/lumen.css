@@ -18425,6 +18425,10 @@ a.ui-pill:focus-visible {
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
   }
+  /* Ghost buttons already rest at the muted ink, so disabled actions fade to stay distinguishable. */
+  .ui-message-actions > [data-ui-message-action]:is(:disabled, .ui-button--disabled) {
+    opacity: 0.45;
+  }
   .ui-message-actions > :is(.ui-copy-button)[data-state="error"] {
     color: hsl(var(--danger));
   }

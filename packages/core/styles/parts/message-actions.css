@@ -30,6 +30,12 @@
 }
 
 @layer lumen.components {
+  .ui-message-actions > [data-ui-message-action]:is(:disabled, .ui-button--disabled) {
+    opacity: 0.45;
+  }
+}
+
+@layer lumen.components {
   .ui-message-actions > :is(.ui-copy-button)[data-state="error"] {
     color: hsl(var(--danger));
   }
