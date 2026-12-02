@@ -5,6 +5,8 @@
     container-type: inline-size;
     position: relative;
     display: flex;
+    /* Charts render as <figure>; drop the user-agent inline margin for consumers without a CSS reset. */
+    margin: 0;
     flex-direction: column;
     gap: 1.25rem;
     overflow: hidden;
