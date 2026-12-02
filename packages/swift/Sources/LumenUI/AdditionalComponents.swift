@@ -230,16 +230,28 @@ public struct LumenChip: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
-    private let label: LocalizedStringKey
+    private let label: LumenTextContent
     private let onPress: (() -> Void)?
     private let onRemove: (() -> Void)?
-    private let removeLabel: LocalizedStringKey
+    private let removeLabel: LumenTextContent
     private let selected: Bool
 
     public init(
         _ label: LocalizedStringKey,
         selected: Bool = false,
         removeLabel: LocalizedStringKey = "Remove",
+        onPress: (() -> Void)? = nil,
+        onRemove: (() -> Void)? = nil
+    ) {
+        self.init(content: .localized(label), selected: selected, removeLabel: .localized(removeLabel),
+                  onPress: onPress, onRemove: onRemove)
+    }
+
+    /// Chips for application data, such as selected values, whose text is already localized.
+    init(
+        content label: LumenTextContent,
+        selected: Bool = false,
+        removeLabel: LumenTextContent,
         onPress: (() -> Void)? = nil,
         onRemove: (() -> Void)? = nil
     ) {
@@ -254,21 +266,22 @@ public struct LumenChip: View {
         HStack(spacing: LumenSpacing.xs) {
             if let onPress {
                 Button(action: onPress) {
-                    Text(label).font(.caption.weight(.semibold))
+                    label.text.font(.caption.weight(.semibold))
                 }
                 .buttonStyle(.plain)
                 .frame(minHeight: 24)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             } else {
-                Text(label).font(.caption.weight(.semibold))
+                label.text.font(.caption.weight(.semibold))
             }
             if let onRemove {
                 Button(action: onRemove) {
-                    Image(systemName: "xmark").font(.caption2.weight(.bold))
+                    LumenGlyph(.x, size: 12, relativeTo: .caption)
                 }
                 .buttonStyle(.plain)
                 .frame(minWidth: 24, minHeight: 24)
-                .accessibilityLabel(removeLabel)
+                .contentShape(Rectangle())
+                .accessibilityLabel(removeLabel.text)
             }
         }
         .foregroundStyle(selected ? theme.colors.brand : theme.colors.inkSoft)
@@ -279,7 +292,7 @@ public struct LumenChip: View {
             Capsule().stroke(selected ? theme.colors.brand : theme.colors.line, lineWidth: 1)
         }
         .clipShape(Capsule())
-        .opacity(isEnabled ? 1 : 0.52)
+        .opacity(isEnabled ? 1 : LumenControlMetrics.disabledOpacity)
         .accessibilityElement(children: .contain)
     }
 }

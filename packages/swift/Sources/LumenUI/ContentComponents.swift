@@ -455,8 +455,51 @@ public struct LumenIllustration: View {
     }
 }
 
-public struct LumenDisclosure<Content: View>: View {
+/// Disclosure geometry, matching the web `.ui-accordion` item.
+enum LumenDisclosureMetrics {
+    static let headerMinHeight: CGFloat = 56
+    static let inset: CGFloat = LumenSpacing.lg
+    static let indicatorSize: CGFloat = 32
+    static let glyphSize: CGFloat = 16
+}
+
+/// The neutral circle that holds the disclosure chevron. The chevron points down while collapsed
+/// and turns over while expanded.
+struct LumenDisclosureIndicatorStyle: Equatable {
+    let fill: Color
+    let icon: Color
+    let rotation: Double
+
+    static func resolve(theme: LumenTheme, expanded: Bool) -> Self {
+        Self(fill: theme.colors.surfaceMuted, icon: theme.colors.inkSoft, rotation: expanded ? 180 : 0)
+    }
+}
+
+/// The disclosure header: no fill at rest and the muted fill while pressed or hovered.
+private struct LumenDisclosureHeaderStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        LumenDisclosureHeaderBody(configuration: configuration)
+    }
+}
+
+private struct LumenDisclosureHeaderBody: View {
     @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
+        configuration.label
+            .background(configuration.isPressed || hovering ? theme.colors.surfaceMuted : .clear)
+            .contentShape(Rectangle())
+            .lumenHover($hovering)
+    }
+}
+
+public struct LumenDisclosure<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .callout) private var indicatorSize: CGFloat = LumenDisclosureMetrics.indicatorSize
     @State private var internalIsExpanded: Bool
 
     private let content: Content
@@ -519,23 +562,53 @@ public struct LumenDisclosure<Content: View>: View {
         self.title = nil
     }
 
+    /// A surface panel with a pressable header row and a neutral chevron indicator. The body
+    /// follows the header directly, without a divider.
     public var body: some View {
-        DisclosureGroup(isExpanded: expansionBinding) {
-            content
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, LumenSpacing.md)
-        } label: {
-            disclosureLabel
+        let expanded = expansionBinding.wrappedValue
+        let indicator = LumenDisclosureIndicatorStyle.resolve(theme: theme, expanded: expanded)
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                let animation: Animation? = reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration)
+                withAnimation(animation) { expansionBinding.wrappedValue.toggle() }
+            } label: {
+                HStack(alignment: .center, spacing: LumenSpacing.md) {
+                    disclosureLabel
+                        .font(theme.font(.callout, weight: .semibold))
+                        .foregroundStyle(theme.colors.ink)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    LumenGlyph(.chevronDown, size: LumenDisclosureMetrics.glyphSize, relativeTo: .callout,
+                               color: indicator.icon, rotation: .degrees(indicator.rotation))
+                        .frame(width: indicatorSize, height: indicatorSize)
+                        .background(indicator.fill, in: Circle())
+                        .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration),
+                                   value: expanded)
+                }
+                .padding(LumenDisclosureMetrics.inset)
+                .frame(maxWidth: .infinity, minHeight: LumenDisclosureMetrics.headerMinHeight, alignment: .leading)
+            }
+            .buttonStyle(LumenDisclosureHeaderStyle())
+            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+
+            if expanded {
+                content
+                    .font(theme.font(.callout, weight: .regular))
+                    .foregroundStyle(theme.colors.inkSoft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, LumenDisclosureMetrics.inset)
+                    .padding(.bottom, LumenDisclosureMetrics.inset)
+                    .transition(.opacity)
+            }
         }
-        .tint(theme.colors.brandSolid)
-        .padding(.horizontal, LumenSpacing.lg)
-        .padding(.vertical, LumenSpacing.md)
         .background(theme.colors.surface)
+        .clipShape(shape)
         .overlay {
-            RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-                .stroke(theme.colors.line, lineWidth: 1)
+            shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
+                               lineWidth: theme.appearance.borderWidth)
+                .allowsHitTesting(false)
         }
-        .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
     }
 
     private var expansionBinding: Binding<Bool> {
@@ -552,12 +625,12 @@ public struct LumenDisclosure<Content: View>: View {
         } else if let title {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(title)
-                    .font(.callout.weight(.semibold))
+                    .font(theme.font(.callout, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
 
                 if let description {
                     Text(description)
-                        .font(.caption)
+                        .font(theme.font(.caption, weight: .regular))
                         .foregroundStyle(theme.colors.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }

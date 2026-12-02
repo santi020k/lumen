@@ -202,11 +202,16 @@ translation dictionaries, and persistence remain application-owned; changing the
 environment or application copy state updates mounted views normally.
 
 Selection controls also use native localization keys for their accessibility state values.
-Translate `Checked` and `Not checked` for Checkbox, and `Selected` and `Not selected` for
-RadioGroup, SegmentedControl, and Tabs in the consuming application's string catalog.
+Translate `Checked` and `Not checked` for Checkbox, `Selected` and `Not selected` for
+RadioGroup, SegmentedControl, and Tabs, `Expanded` and `Collapsed` for Disclosure, and the
+interpolated `"\(length) digits"` length InputOTP announces in the consuming application's string
+catalog.
 
 `LumenPicker("Theme", selection: ...)` displays the selected option using the native picker label.
-Use `currentValueLabel` only when supplying a custom selected-value presentation.
+Use `currentValueLabel` only when supplying a custom selected-value presentation. On iOS and
+visionOS, automatic and menu pickers sit in field chrome and keep the system menu; the title stays
+the accessible name, so pair the picker with `LumenFieldGroup` for a visible label. macOS keeps its
+native pop-up button.
 
 Rich native form composition remains controlled by the application:
 
@@ -655,7 +660,8 @@ cancellation and clearing stale selection as the query changes. Loading, empty, 
 retry states are explicit, and disabling/read-only dismisses results. Keep suggestions to a small
 useful set. Password visibility resets on blur and when editing is disabled; native autofill hints
 use a password fallback for new passwords on macOS 13. OTP uses one native editor, preserves paste
-and selection, and never submits or verifies its completion automatically. Provider suggestions
+and selection, and never submits or verifies its completion automatically. Decorative segment cells
+draw the code over that transparent editor, and six- and eight-digit codes split into two groups. Provider suggestions
 require consumer validation.
 
 Image comparison accepts before/after view builders and a `Binding<Double>` for the visible after
@@ -736,7 +742,8 @@ Loading or search failure hides stale results; `errorMessage` is form validation
 close the sheet. Localize all action/result labels and count/removal formatters.
 `LumenSearchField` also accepts `clearLabel` to localize its clear action.
 
-Removal actions are sorted by their selected string values for deterministic presentation.
+Selected values render as removable chips sorted by their selected string values for deterministic
+presentation.
 The `Set<String>` binding represents membership and does not preserve selection chronology.
 
 ```swift
@@ -746,7 +753,8 @@ LumenMultiSelect("Teams", values: $teams, query: $query, options: matchingTeams,
 
 ## Rating
 
-`LumenRating` renders controlled whole-star selection. Zero means unrated; the
+`LumenRating` renders controlled whole-star selection with solid stars: `warning` for the score
+and the line color for the rest of the scale. Zero means unrated; the
 maximum is clamped to 1 through 100. Out-of-range display values are clamped without
 rewriting host state. Disabled and read-only controls cannot emit edits. Supply
 `formatOption` to localize accessible option names (the neutral default is `3 / 5`).

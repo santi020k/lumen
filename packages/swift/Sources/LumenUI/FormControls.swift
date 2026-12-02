@@ -138,12 +138,16 @@ public struct LumenPicker<SelectionValue: Hashable, Content: View>: View {
     private var styledPicker: some View {
         switch style {
         case .automatic:
-            picker
-        case .menu:
-            #if os(watchOS)
+            #if os(macOS)
             picker
             #else
+            LumenPickerField { picker.pickerStyle(.menu).labelsHidden() }
+            #endif
+        case .menu:
+            #if os(macOS)
             picker.pickerStyle(.menu)
+            #else
+            LumenPickerField { picker.pickerStyle(.menu).labelsHidden() }
             #endif
         case .segmented:
             picker.pickerStyle(.segmented)
@@ -175,6 +179,32 @@ public struct LumenPicker<SelectionValue: Hashable, Content: View>: View {
 
             if showsLabel { picker } else { picker.labelsHidden() }
         }
+    }
+}
+
+/// Field chrome around the native menu picker, so the trigger reads as a form field rather than a
+/// tinted button. The system menu, its selected-value label and its accessibility stay native: the
+/// picker's tagged content does not expose the selected option's label to draw a custom trigger.
+/// macOS keeps its pop-up button, which is already a field-like native control.
+private struct LumenPickerField<Content: View>: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.lumenTheme) private var theme
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: false, invalid: false,
+                                              readOnly: false, disabled: !isEnabled)
+        content
+            .tint(chrome.foreground)
+            .font(theme.font(.callout, weight: .regular))
+            .padding(.horizontal, LumenSpacing.xs)
+            .frame(maxWidth: .infinity, minHeight: LumenFieldMetrics.minHeight(.md, density: density), alignment: .leading)
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
     }
 }
 

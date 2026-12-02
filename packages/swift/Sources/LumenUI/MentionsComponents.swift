@@ -52,17 +52,32 @@ public struct LumenMentions: View {
                 keyboard: handleKey, commit: insert)
                 .frame(minHeight: 120).background(theme.colors.surface)
             if !LumenMentionEngine.isSelectionValid(value) { Text(labels.invalid).foregroundStyle(theme.statusText(theme.colors.danger)) }
-            if status == .loading { Text(labels.loading) }
-            if status == .error { Text(labels.error) }
-            if query != nil && matches.isEmpty { Text(labels.empty) }
-            if !matches.isEmpty {
-                Text(labels.suggestions)
-                ForEach(matches) { option in
-                    LumenButton(disabled: option.disabled, action: { insert(option.id) }) { Text(option.label) }
-                        .accessibilityAddTraits(active?.id == option.id ? .isSelected : [])
+            suggestions
+        }.opacity(disabled ? LumenControlMetrics.disabledOpacity : 1)
+    }
+    /// Status rows and suggestions share the option list surface. The keyboard-active suggestion
+    /// keeps the neutral highlight that pressed rows use.
+    @ViewBuilder private var suggestions: some View {
+        let showsEmpty = query != nil && matches.isEmpty
+        if status != .ready || showsEmpty || !matches.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                if status == .loading { LumenOptionStatusRow(text: labels.loading, loading: true) }
+                if status == .error { LumenOptionStatusRow(text: labels.error) }
+                if showsEmpty { LumenOptionStatusRow(text: labels.empty) }
+                if !matches.isEmpty {
+                    LumenOptionSectionHeader(title: labels.suggestions)
+                    LumenOptionStack(count: matches.count) {
+                        ForEach(matches) { option in
+                            Button { insert(option.id) } label: { Text(verbatim: option.label) }
+                                .buttonStyle(LumenOptionButtonStyle(highlighted: active?.id == option.id))
+                                .disabled(option.disabled)
+                                .accessibilityAddTraits(active?.id == option.id ? .isSelected : [])
+                        }
+                    }
                 }
             }
-        }.opacity(disabled ? 0.52 : 1)
+            .modifier(LumenOptionListSurface())
+        }
     }
     private func insert(_ id: String) {
         guard editable, !composing, bridge.matches(value), status == .ready, let option = matches.first(where: { $0.id == id }),

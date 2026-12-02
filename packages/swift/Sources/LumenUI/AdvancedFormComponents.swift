@@ -27,16 +27,24 @@ private struct LumenAdvancedInputStyle: ViewModifier {
     let error: String?
     var focused = false
     var readOnly = false
+    /// A decorative catalog icon before the editor, such as the autocomplete search glyph.
+    var leadingIcon: LumenIconName? = nil
 
     func body(content: Content) -> some View {
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: error != nil,
                                               readOnly: readOnly, disabled: !isEnabled)
-        content
-            .modifier(LumenAdvancedInputText(label: label, error: error, foreground: chrome.foreground))
-            .padding(.horizontal, LumenSpacing.md)
-            .padding(.vertical, LumenSpacing.sm)
-            .frame(minHeight: 44)
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+        HStack(spacing: LumenSpacing.sm) {
+            if let leadingIcon {
+                LumenGlyph(leadingIcon, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
+                           color: theme.colors.inkMuted)
+            }
+            content
+                .modifier(LumenAdvancedInputText(label: label, error: error, foreground: chrome.foreground))
+        }
+        .padding(.horizontal, LumenSpacing.md)
+        .padding(.vertical, LumenSpacing.sm)
+        .frame(minHeight: 44)
+        .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
     }
 }
 
@@ -125,11 +133,18 @@ public struct LumenPasswordField: View {
     }
 }
 
-/// One native editor retains paste, selection and OS one-time-code suggestions.
+/// One native editor retains paste, selection and OS one-time-code suggestions. Segment cells are
+/// drawn over that transparent editor; they are decorative, so assistive technologies read the
+/// editor's label, length and value.
 public struct LumenInputOTP: View {
     @Binding private var text: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
+    @ScaledMetric(relativeTo: .title3) private var digitSize: CGFloat = LumenOTPMetrics.digitSize
+    @ScaledMetric(relativeTo: .title3) private var cellWidth: CGFloat = LumenOTPMetrics.maxCellWidth
+    @ScaledMetric(relativeTo: .title3) private var cellHeight: CGFloat = LumenOTPMetrics.minCellHeight
     private let label: String
     private let description: String?
     private let errorMessage: String?
@@ -153,6 +168,8 @@ public struct LumenInputOTP: View {
         self.onComplete = onComplete
     }
 
+    private var editable: Bool { isEnabled && !readOnly }
+
     private var codeBinding: Binding<String> {
         Binding(get: { text }, set: { proposal in
             guard isEnabled && !readOnly, let normalized = normalizeLumenNumericOTP(proposal, length: length), normalized != text else { return }
@@ -163,18 +180,82 @@ public struct LumenInputOTP: View {
 
     public var body: some View {
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: errorMessage.map(LumenTextContent.verbatim)) {
-            Group {
-                if masked { SecureField(text: codeBinding) { Text(verbatim: label) } }
-                else { TextField(text: codeBinding) { Text(verbatim: label) } }
+            // Taps fall through the cells to the editor underneath, which spans the whole row.
+            segments
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .background { editor }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The single real editor. Its text and caret are transparent; the cells show the code.
+    private var editor: some View {
+        Group {
+            if masked { SecureField(text: codeBinding) { Text(verbatim: label) } }
+            else { TextField(text: codeBinding) { Text(verbatim: label) } }
+        }
+        #if os(iOS) || os(visionOS)
+        .keyboardType(.numberPad)
+        .textContentType(.oneTimeCode)
+        #endif
+        .autocorrectionDisabled()
+        .textFieldStyle(.plain)
+        .foregroundStyle(.clear)
+        .tint(.clear)
+        .focused($focused)
+        .disabled(!editable)
+        .modifier(LumenOTPEditorFocusEffect())
+        .accessibilityLabel(Text(verbatim: label) + Text(verbatim: ", ") + Text("\(length) digits"))
+        .lumenAccessibilityHint(errorMessage.map(LumenTextContent.verbatim))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { if editable { focused = true } }
+    }
+
+    private var segments: some View {
+        let cells = LumenOTPCell.cells(text: text, length: length, focused: focused && editable, masked: masked)
+        return HStack(spacing: LumenOTPMetrics.gap) {
+            ForEach(Array(LumenOTPLayout.groups(length: length).enumerated()), id: \.offset) { group, range in
+                if group > 0 {
+                    RoundedRectangle(cornerRadius: LumenOTPMetrics.dashHeight / 2, style: .continuous)
+                        .fill(theme.colors.inkMuted.opacity(LumenOTPMetrics.dashOpacity))
+                        .frame(width: LumenOTPMetrics.dashWidth, height: LumenOTPMetrics.dashHeight)
+                }
+                ForEach(range, id: \.self) { index in segment(cells[index]) }
             }
-            #if os(iOS) || os(visionOS)
-            .keyboardType(.numberPad)
-            .textContentType(.oneTimeCode)
-            #endif
-            .autocorrectionDisabled()
-            .focused($focused)
-            .disabled(!isEnabled || readOnly)
-            .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage, focused: focused, readOnly: readOnly))
+        }
+    }
+
+    private func segment(_ cell: LumenOTPCell) -> some View {
+        let style = LumenOTPCellStyle.resolve(theme: theme, active: cell.active, invalid: errorMessage != nil,
+                                              disabled: !isEnabled)
+        let shape = RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
+        let halo = LumenControlMetrics.focusHaloWidth
+        return Text(verbatim: cell.character ?? " ")
+            .font(theme.font(size: digitSize, weight: .medium).monospacedDigit())
+            .foregroundStyle(style.foreground)
+            .lineLimit(1)
+            .frame(maxWidth: cellWidth, minHeight: cellHeight)
+            .background { shape.fill(style.fill).lumenShadow(style.shadow) }
+            .overlay { shape.strokeBorder(style.border, lineWidth: style.borderWidth) }
+            .overlay {
+                RoundedRectangle(cornerRadius: theme.controlRadius + halo, style: .continuous)
+                    .strokeBorder((style.haloColor ?? .clear).opacity(LumenControlMetrics.focusHaloOpacity), lineWidth: halo)
+                    .padding(-halo)
+            }
+            .opacity(style.opacity)
+            .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: style)
+    }
+}
+
+/// The cells draw the focus state, so the transparent editor shows no platform focus effect.
+private struct LumenOTPEditorFocusEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            content.focusEffectDisabled()
+        } else {
+            content
         }
     }
 }
@@ -276,6 +357,7 @@ public struct LumenAutocomplete<Value: Hashable>: View {
     @Binding private var query: String
     @Binding private var selection: Value?
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
     @State private var expanded = false
     private let label: String
@@ -319,7 +401,8 @@ public struct LumenAutocomplete<Value: Hashable>: View {
             TextField(text: queryBinding) { Text(verbatim: label) }
                 .focused($focused)
                 .disabled(!editable)
-                .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage, focused: focused, readOnly: readOnly))
+                .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage, focused: focused,
+                                                  readOnly: readOnly, leadingIcon: .search))
                 .onTapGesture { if editable { expanded = true } }
             if expanded && editable { results }
         }
@@ -327,32 +410,47 @@ public struct LumenAutocomplete<Value: Hashable>: View {
         .task(id: editable) { if !editable { expanded = false } }
     }
 
+    /// Results float in the shared option list surface; the dismiss control stays below it.
     @ViewBuilder private var results: some View {
-        if loading { LumenSpinner(.verbatim(loadingLabel)) }
-        else if let resultsErrorMessage {
-            LumenText(.verbatim(resultsErrorMessage))
-            if let onRetry { LumenButton(.verbatim(retryLabel), intent: .quiet, action: onRetry) }
-        } else if options.isEmpty { LumenText(.verbatim(emptyLabel)) }
-        else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+        VStack(alignment: .leading, spacing: 0) {
+            if loading {
+                LumenOptionStatusRow(text: loadingLabel, loading: true)
+            } else if let resultsErrorMessage {
+                LumenOptionStatusRow(text: resultsErrorMessage)
+                if let onRetry {
+                    LumenButton(.verbatim(retryLabel), intent: .quiet, action: onRetry)
+                        .padding(.horizontal, LumenSpacing.xs)
+                        .padding(.bottom, LumenSpacing.xs)
+                }
+            } else if options.isEmpty {
+                LumenOptionStatusRow(text: emptyLabel)
+            } else {
+                LumenOptionStack(count: options.count) {
                     ForEach(options) { option in
-                        LumenButton(intent: .quiet, disabled: option.disabled) {
+                        let selected = selection == option.value
+                        Button {
                             guard editable && !loading && !option.disabled else { return }
                             query = option.label
                             selection = option.value
                             expanded = false
                         } label: {
-                            VStack(alignment: .leading) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: option.label)
-                                if let description = option.description { Text(verbatim: description).font(.caption) }
+                                if let description = option.description {
+                                    Text(verbatim: description)
+                                        .font(theme.font(.caption, weight: .regular))
+                                        .foregroundStyle(theme.colors.inkMuted)
+                                }
                             }
                         }
-                        .accessibilityAddTraits(selection == option.value ? .isSelected : [])
+                        .buttonStyle(LumenOptionButtonStyle(selected: selected))
+                        .disabled(option.disabled)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-            }.frame(maxHeight: 240)
+            }
         }
+        .modifier(LumenOptionListSurface())
         LumenButton(.verbatim(dismissLabel), intent: .quiet) { expanded = false }
     }
 }

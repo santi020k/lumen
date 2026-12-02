@@ -12,6 +12,8 @@ public struct LumenMultiSelect: View {
     @Binding private var values: Set<String>
     @Binding private var query: String
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.lumenTheme) private var theme
     @State private var open = false
     private let label: String
     private let options: [LumenAutocompleteOption<String>]
@@ -67,17 +69,17 @@ public struct LumenMultiSelect: View {
 
     public var body: some View {
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: errorMessage.map(LumenTextContent.verbatim)) {
-            LumenButton(.verbatim("\(chooseLabel) · \(selectionLabel(values.count))"), intent: .secondary) {
-                if editable { open = true }
-            }
-            .disabled(!editable)
-            ForEach(values.sorted(), id: \.self) { value in
-                let option = options.first { $0.value == value }
-                LumenButton(.verbatim(removeLabel(option?.label ?? value)), intent: .quiet) {
-                    if editable && option?.disabled != true { values.remove(value) }
+            trigger
+            if !values.isEmpty {
+                // Selected values read as removable chips; unavailable values keep their raw value.
+                LumenFlowLayout(spacing: LumenSpacing.xs) {
+                    ForEach(values.sorted(), id: \.self) { value in
+                        let option = options.first { $0.value == value }
+                        let name = option?.label ?? value
+                        let remove: (() -> Void)? = editable && option?.disabled != true ? { _ = values.remove(value) } : nil
+                        LumenChip(content: .verbatim(name), removeLabel: .verbatim(removeLabel(name)), onRemove: remove)
+                    }
                 }
-                .accessibilityLabel(Text(verbatim: removeLabel(option?.label ?? value)))
-                .disabled(!editable || option?.disabled == true)
             }
         }
         .task(id: editable) { if !editable { open = false } }
@@ -92,25 +94,69 @@ public struct LumenMultiSelect: View {
         }
     }
 
-    @ViewBuilder private var results: some View {
-        if loading { LumenSpinner(.verbatim(loadingLabel)) }
-        else if let resultsErrorMessage {
-            LumenText(.verbatim(resultsErrorMessage))
-            if let onRetry { LumenButton(.verbatim(retryLabel)) { if editable { onRetry() } } }
-        } else if options.isEmpty { LumenText(.verbatim(emptyLabel)) }
-        else {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: LumenSpacing.sm) {
+    /// A field-styled trigger that summarizes the selection and opens the option sheet.
+    private var trigger: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: open && editable, invalid: errorMessage != nil,
+                                              readOnly: readOnly, disabled: !isEnabled)
+        return Button { if editable { open = true } } label: {
+            HStack(spacing: LumenSpacing.sm) {
+                Text(verbatim: values.isEmpty ? chooseLabel : selectionLabel(values.count))
+                    .font(theme.font(.callout, weight: .regular))
+                    .foregroundStyle(values.isEmpty ? theme.colors.inkMuted : chrome.foreground)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                LumenGlyph(.chevronDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
+                           color: theme.colors.inkMuted)
+            }
+            .padding(.horizontal, LumenSpacing.md)
+            .frame(minHeight: LumenFieldMetrics.minHeight(.md, density: density))
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!editable)
+        .accessibilityLabel(Text(verbatim: chooseLabel))
+        .accessibilityValue(Text(verbatim: selectionLabel(values.count)))
+    }
+
+    /// Options float in the shared option list surface, with a check on every selected option.
+    private var results: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if loading {
+                LumenOptionStatusRow(text: loadingLabel, loading: true)
+            } else if let resultsErrorMessage {
+                LumenOptionStatusRow(text: resultsErrorMessage)
+                if let onRetry {
+                    LumenButton(.verbatim(retryLabel)) { if editable { onRetry() } }
+                        .padding(.horizontal, LumenSpacing.xs)
+                        .padding(.bottom, LumenSpacing.xs)
+                }
+            } else if options.isEmpty {
+                LumenOptionStatusRow(text: emptyLabel)
+            } else {
+                LumenOptionStack(count: options.count) {
                     ForEach(options) { option in
-                        LumenCheckbox(option.label, isChecked: Binding(get: { values.contains(option.value) }, set: { _ in
+                        let selected = values.contains(option.value)
+                        Button {
                             if editable && !option.disabled { values = toggleLumenMultiSelection(values, value: option.value) }
-                        }), description: option.description)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: option.label)
+                                if let description = option.description {
+                                    Text(verbatim: description)
+                                        .font(theme.font(.caption, weight: .regular))
+                                        .foregroundStyle(theme.colors.inkMuted)
+                                }
+                            }
+                        }
+                        .buttonStyle(LumenOptionButtonStyle(selected: selected))
                         .disabled(!editable || option.disabled)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
             }
-            .frame(maxHeight: 280)
         }
+        .modifier(LumenOptionListSurface())
     }
 }
 #endif

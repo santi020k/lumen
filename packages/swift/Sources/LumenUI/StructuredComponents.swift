@@ -6,6 +6,33 @@ public enum LumenEmptyStateLayout: Sendable {
     case page
 }
 
+/// Empty and error state panels, matching the web `.ui-empty` and `.ui-error-state`.
+enum LumenStatePanelMetrics {
+    /// The empty panel's dashed border mixes 35% of the muted ink into the line.
+    static let emptyBorderWeight = 0.35
+    /// The empty panel's fill is the muted surface at 55% over the surface.
+    static let emptyFillWeight = 0.55
+    /// The dash pattern of the empty panel's 1-point border.
+    static let emptyDash: [CGFloat] = [4, 3]
+    static let emptyPadding: CGFloat = LumenSpacing.size2xl
+    static let emptyCompactPadding: CGFloat = LumenSpacing.md
+    static let errorPadding: CGFloat = LumenSpacing.size2xl
+    static let errorCompactPadding: CGFloat = 20
+    static let errorPagePadding: CGFloat = LumenSpacing.size3xl
+    static let errorGap: CGFloat = 20
+}
+
+/// The quiet dashed panel behind an empty state.
+struct LumenEmptyStateStyle: Equatable {
+    let fill: Color
+    let border: Color
+
+    static func resolve(theme: LumenTheme) -> Self {
+        Self(fill: lumenColorMix(theme.colors.surfaceMuted, LumenStatePanelMetrics.emptyFillWeight, theme.colors.surface),
+             border: lumenColorMix(theme.colors.inkMuted, LumenStatePanelMetrics.emptyBorderWeight, theme.colors.line))
+    }
+}
+
 public struct LumenEmptyState<Actions: View>: View {
     @Environment(\.lumenTheme) private var theme
 
@@ -44,31 +71,45 @@ public struct LumenEmptyState<Actions: View>: View {
         self.actions = actions()
     }
 
+    /// A centered panel with a dashed border on a faint muted fill. Page layouts drop the panel and
+    /// fill the available height instead.
     public var body: some View {
-        VStack(spacing: layout == .compact ? LumenSpacing.md : LumenSpacing.lg) {
-            LumenIcon(systemName: systemName, size: .lg, color: theme.colors.inkMuted)
-                .padding(LumenSpacing.md)
-                .background(theme.colors.surfaceMuted, in: Circle())
+        let style = LumenEmptyStateStyle.resolve(theme: theme)
+        let compact = layout == .compact
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(compact ? .md : .lg), style: .continuous)
+        VStack(spacing: compact ? LumenSpacing.sm : LumenSpacing.md) {
+            LumenIcon(systemName: systemName, size: compact ? .md : .lg, color: theme.colors.inkMuted)
 
-            VStack(spacing: LumenSpacing.sm) {
+            VStack(spacing: LumenSpacing.xs + 2) {
                 Text(title)
-                    .font(.headline)
+                    .font(theme.font(.headline, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
 
                 if let description {
                     Text(description)
-                        .font(.callout)
+                        .font(theme.font(.callout, weight: .regular))
                         .foregroundStyle(theme.colors.inkMuted)
-                        .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             actions
         }
+        .multilineTextAlignment(.center)
         .frame(maxWidth: layout == .page ? 520 : 440)
-        .padding(layout == .compact ? LumenSpacing.lg : LumenSpacing.xl)
-        .frame(maxWidth: .infinity, maxHeight: layout == .compact ? nil : .infinity)
+        .padding(compact ? LumenStatePanelMetrics.emptyCompactPadding : LumenStatePanelMetrics.emptyPadding)
+        .frame(maxWidth: .infinity, maxHeight: layout == .page ? .infinity : nil)
+        .background {
+            if layout != .page {
+                shape.fill(style.fill)
+            }
+        }
+        .overlay {
+            if layout != .page {
+                shape.strokeBorder(style.border, style: StrokeStyle(lineWidth: 1, dash: LumenStatePanelMetrics.emptyDash))
+                    .allowsHitTesting(false)
+            }
+        }
         .accessibilityElement(children: .contain)
     }
 }
@@ -113,6 +154,7 @@ public enum LumenErrorStateLayout: Sendable {
 /// replacing existing content with this state. The state itself keeps its title and recovery
 /// actions discoverable without posting repeated announcements during SwiftUI updates.
 public struct LumenErrorState<Graphic: View, Actions: View>: View {
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
@@ -144,31 +186,36 @@ public struct LumenErrorState<Graphic: View, Actions: View>: View {
         self.actions = actions()
     }
 
+    /// A calm, centered panel on the neutral surface; the tone lives on the graphic. Page layouts
+    /// drop the panel frame and fill the available height.
     public var body: some View {
-        VStack(spacing: layout == .compact ? LumenSpacing.md : LumenSpacing.lg) {
+        let compact = layout == .compact
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(compact ? .md : .lg), style: .continuous)
+        VStack(spacing: compact ? LumenSpacing.md : LumenStatePanelMetrics.errorGap) {
             graphic
+                .foregroundStyle(toneColor)
 
             VStack(spacing: LumenSpacing.sm) {
                 Text(title)
-                    .font(.headline)
+                    .font(theme.font(.headline, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
                     .accessibilityAddTraits(.isHeader)
 
                 if let description {
                     Text(description)
-                        .font(.callout)
-                        .foregroundStyle(theme.colors.inkMuted)
-                        .multilineTextAlignment(.center)
+                        .font(theme.font(.callout, weight: .regular))
+                        .foregroundStyle(theme.colors.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let reference {
                     HStack(spacing: LumenSpacing.xs) {
                         Text(referenceLabel)
+                            .foregroundStyle(theme.colors.inkMuted)
                         Text(verbatim: reference)
+                            .foregroundStyle(theme.colors.inkSoft)
                     }
                     .font(.caption.monospaced())
-                    .foregroundStyle(theme.colors.inkSoft)
                     #if os(iOS) || os(macOS) || os(visionOS)
                     .textSelection(.enabled)
                     #endif
@@ -179,9 +226,34 @@ public struct LumenErrorState<Graphic: View, Actions: View>: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 520, maxHeight: layout == .page ? .infinity : nil)
-        .padding(layout == .compact ? LumenSpacing.lg : LumenSpacing.xl)
+        .padding(padding)
         .frame(maxWidth: .infinity, maxHeight: layout == .page ? .infinity : nil)
+        .background {
+            if layout != .page {
+                shape.fill(theme.colors.surface)
+            }
+        }
+        .overlay {
+            if layout != .page {
+                shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
+                                   lineWidth: theme.appearance.borderWidth)
+                    .allowsHitTesting(false)
+            }
+        }
         .accessibilityElement(children: .contain)
+    }
+
+    private var padding: CGFloat {
+        switch layout {
+        case .compact: LumenStatePanelMetrics.errorCompactPadding
+        case .default: LumenStatePanelMetrics.errorPadding
+        case .page: LumenStatePanelMetrics.errorPagePadding
+        }
+    }
+
+    /// Danger for failures and the muted ink for offline states, as the web `--ui-error-state-tone`.
+    private var toneColor: Color {
+        kind == .offline ? theme.colors.inkMuted : theme.colors.danger
     }
 }
 
@@ -446,8 +518,50 @@ public enum LumenStatDensity: Sendable {
     case `default`
 }
 
+/// Stat colors. The value stays ink by default; brand stats use the brand, and status tones mix
+/// 55% of the hue with ink so the value keeps AA contrast. The icon tile takes the brand soft fill,
+/// or the tone at 12% over the surface, and the icon follows the value color.
+struct LumenStatStyle: Equatable {
+    let value: Color
+    let iconFill: Color
+    let icon: Color
+
+    static let toneTextWeight = 0.55
+    static let iconTileWeight = 0.12
+
+    static func resolve(theme: LumenTheme, tone: LumenMetricTone) -> Self {
+        switch tone {
+        case .brand:
+            return Self(value: theme.colors.brand, iconFill: theme.colors.brandSoft, icon: theme.colors.brand)
+        case .neutral:
+            // The web's default stat: an ink value beside a brand icon on the brand-soft tile.
+            return Self(value: theme.colors.ink, iconFill: theme.colors.brandSoft, icon: theme.colors.brand)
+        case .accent, .danger, .success, .warning:
+            let hue = tone.toneRole.color(in: theme)
+            let text = theme.toneText(hue, weight: toneTextWeight)
+            return Self(value: text, iconFill: lumenColorMix(hue, iconTileWeight, theme.colors.surface), icon: text)
+        }
+    }
+}
+
+enum LumenStatMetrics {
+    static let padding: CGFloat = 20
+    static let compactPadding: CGFloat = LumenSpacing.md
+    static let valueSize: CGFloat = 28
+    static let compactValueSize: CGFloat = 22
+    static let iconTileSize: CGFloat = 32
+    /// The web value tracking (`--ui-heading-tracking`, -0.02em) unless a named theme sets its own.
+    static func valueTracking(_ theme: LumenTheme) -> CGFloat {
+        theme.named?.typography.map { CGFloat($0.headingTracking) } ?? -0.02
+    }
+}
+
 public struct LumenStat: View {
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .title) private var valueSize: CGFloat = LumenStatMetrics.valueSize
+    @ScaledMetric(relativeTo: .title2) private var compactValueSize: CGFloat = LumenStatMetrics.compactValueSize
+    @ScaledMetric(relativeTo: .footnote) private var iconTileSize: CGFloat = LumenStatMetrics.iconTileSize
 
     private let detail: LocalizedStringKey?
     private let density: LumenStatDensity
@@ -461,7 +575,7 @@ public struct LumenStat: View {
         value: String,
         detail: LocalizedStringKey? = nil,
         systemName: String? = nil,
-        tone: LumenMetricTone = .brand
+        tone: LumenMetricTone = .neutral
     ) {
         self.init(
             label,
@@ -479,7 +593,7 @@ public struct LumenStat: View {
         detail: LocalizedStringKey? = nil,
         density: LumenStatDensity = .default,
         systemName: String? = nil,
-        tone: LumenMetricTone = .brand
+        tone: LumenMetricTone = .neutral
     ) {
         self.label = label
         self.value = value
@@ -489,45 +603,49 @@ public struct LumenStat: View {
         self.tone = tone
     }
 
+    /// A card that reads label, value, then description, on a neutral surface; the tone colors the
+    /// value and icon only.
     public var body: some View {
-        VStack(alignment: .leading, spacing: density == .compact ? LumenSpacing.xs : LumenSpacing.sm) {
-            if let systemName {
-                LumenIcon(systemName: systemName, size: .sm, color: accentColor)
+        let style = LumenStatStyle.resolve(theme: theme, tone: tone)
+        let size = density == .compact ? compactValueSize : valueSize
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            HStack(alignment: .center, spacing: LumenSpacing.sm) {
+                Text(label)
+                    .font(theme.font(.footnote, weight: .medium))
+                    .foregroundStyle(theme.colors.inkMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let systemName {
+                    // The tile closes the label row without making it taller.
+                    LumenIcon(systemName: systemName, size: .sm, color: style.icon)
+                        .frame(width: iconTileSize, height: iconTileSize)
+                        .background(style.iconFill, in: RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
+                        .padding(.vertical, -LumenSpacing.xs)
+                }
             }
 
             Text(value)
-                .font(theme.font(density == .compact ? .headline : .title2, weight: .bold))
+                .font(theme.font(size: size, weight: .semibold))
+                .tracking(size * LumenStatMetrics.valueTracking(theme))
                 .monospacedDigit()
-                .foregroundStyle(theme.colors.ink)
-
-            Text(label)
-                .font(theme.font(.caption, weight: .semibold))
-                .foregroundStyle(theme.colors.inkSoft)
+                .foregroundStyle(style.value)
+                .padding(.bottom, detail == nil ? 0 : LumenSpacing.xs)
 
             if let detail {
                 Text(detail)
-                    .font(theme.font(.caption, weight: .regular))
+                    .font(theme.font(.footnote, weight: .regular))
                     .foregroundStyle(theme.colors.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(density == .compact ? LumenSpacing.md : LumenSpacing.lg)
-        .background { shape.fill(surface.fill) }
-        .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
+        .padding(density == .compact ? LumenStatMetrics.compactPadding : LumenStatMetrics.padding)
+        .background { shape.fill(theme.colors.surface) }
+        .overlay {
+            shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
+                               lineWidth: theme.appearance.borderWidth)
+        }
         .accessibilityElement(children: .combine)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
-    }
-
-    /// An opaque tinted surface, so a stat over imagery or a gradient keeps its contrast.
-    private var surface: LumenToneSurface {
-        theme.toneSurface(tone.toneRole)
-    }
-
-    private var accentColor: Color {
-        metricColor(tone, theme: theme)
     }
 }
 

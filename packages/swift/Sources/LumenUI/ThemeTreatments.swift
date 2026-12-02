@@ -170,6 +170,13 @@ extension LumenTheme {
         return lumenCustomFont(fontFamily, style, weight: weight)
     }
 
+    /// The theme family at an explicit point size. Pass a `@ScaledMetric` size so the text still
+    /// follows Dynamic Type.
+    func font(size: CGFloat, weight: Font.Weight) -> Font {
+        guard let fontFamily else { return Font.system(size: size, weight: weight) }
+        return Font.custom(fontFamily, fixedSize: size).weight(weight)
+    }
+
     /// Title letter spacing in em; zero unless a named theme sets it.
     var headingTracking: CGFloat { named?.typography.map { CGFloat($0.headingTracking) } ?? 0 }
 
