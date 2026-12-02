@@ -2810,7 +2810,12 @@ const apiReferenceByComponent = {
     )
   ],
   Icon: [
-    apiRow('name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Renders any Lucide icon by its canonical kebab-case name. Lumen 6 removed the old Lucide alias names.'
+    ),
     apiRow('label', 'string', '-', 'Adds an accessible name and exposes the icon as an image.'),
     apiRow('decorative', 'boolean', 'true when unlabelled', 'Keeps decorative icons hidden from assistive technology.'),
     apiRow('size', '"default" | "sm" | "lg" | "xl"', '"default"', 'Controls the icon box size.')
@@ -3418,6 +3423,7 @@ const apiReferenceByComponent = {
       'Inclusive Gregorian range, at most 3660 days. Duplicate or out-of-range observations are invalid.'
     ),
     apiRow('weekStartsOn', '0 | 1', '0', 'Sunday or Monday. weekdayLabels always uses Sunday-first indexing.'),
+    apiRow('lang', 'string', 'English', 'Localizes the short month names on the axis, such as es for ene and feb.'),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Finite increasing domain enclosing every supplied observation.'),
     apiRow(
       'formatDate, formatValue, weekdayLabels, labels',

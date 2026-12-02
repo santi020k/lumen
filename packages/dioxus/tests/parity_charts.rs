@@ -610,6 +610,11 @@ fn core_cases() -> Vec<(&'static str, Element)> {
     ]
 }
 
+/// The short month names `Intl.DateTimeFormat('es', { month: 'short' })` gives lumen-react.
+const SPANISH_MONTHS: [&str; 12] = [
+    "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic",
+];
+
 /// The `currency` formatter of the fixture module: a dollar sign before the number.
 fn currency(value: f64) -> String {
     format!("${value}")
@@ -838,6 +843,18 @@ fn extended_cases() -> Vec<(&'static str, Element)> {
                     data: vec![CalendarHeatmapDatum::new("2024-04-01", 3.0)],
                     end_date: "2024-03-05",
                     start_date: "2024-03-01",
+                }
+            },
+        ),
+        (
+            "calendar-heatmap-localized",
+            rsx! {
+                CalendarHeatmap {
+                    data: calendar_data(),
+                    end_date: "2024-03-05",
+                    lang: "es",
+                    month_labels: SPANISH_MONTHS.map(String::from).to_vec(),
+                    start_date: "2024-01-29",
                 }
             },
         ),

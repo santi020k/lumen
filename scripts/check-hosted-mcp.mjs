@@ -61,6 +61,7 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
     'lumen_list_native_components',
     'lumen_get_native_component',
     'lumen_get_recipe',
+    'lumen_get_setup',
     'lumen_search',
     'lumen_check_compatibility',
     'lumen_get_migration',
@@ -69,6 +70,7 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
     'lumen_diff_catalog',
     'lumen_diagnose',
     'lumen_get_tokens',
+    'lumen_search_icons',
     'lumen_validate',
     'lumen_get_rules'
   ]) {

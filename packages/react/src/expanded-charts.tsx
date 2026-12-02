@@ -13,6 +13,7 @@ import {
   type LumenCalendarHeatmapOptions,
   type LumenChartLabels,
   type LumenFunnelDatum,
+  resolveLumenCalendarHeatmapMonthLabels,
   resolveLumenChartLabels
 } from '@santi020k/lumen-core'
 import type { ReactNode } from 'react'
@@ -106,6 +107,7 @@ export const CalendarHeatmap = ({
   const dateFormatter = calendarDateFormatter(formatDate)
   const text = resolveLumenChartLabels(labels)
   const model = createLumenCalendarHeatmapGeometry(data, { startDate, endDate, weekStartsOn, domain })
+  const months = resolveLumenCalendarHeatmapMonthLabels(model, { locale: props.lang })
   const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
   const available = model.cells.filter(cell => cell.value !== null).length
 
@@ -167,24 +169,22 @@ export const CalendarHeatmap = ({
                   )}
                 </g>
               ))}
-              {model.cells
-                .filter(cell => cell.day === 0 && cell.week % 4 === 0)
-                .map(cell => (
-                  <text className="ui-calendar-heatmap__weekday" key={cell.date} x={cell.week * 18 + 36} y="142">
-                    {cell.date.slice(5)}
-                  </text>
-                ))}
+              {months.map(month => (
+                <text className="ui-calendar-heatmap__month" key={month.date} x={month.week * 18 + 36} y="142">
+                  {month.label}
+                </text>
+              ))}
             </svg>
           </div>
           <div className="ui-calendar-heatmap__legend">
             <span>
               {text.low}: {formatValue(model.domain.min)}
             </span>
+            <span className="ui-calendar-heatmap__scale" aria-hidden="true" />
             <span>
               {text.high}: {formatValue(model.domain.max)}
             </span>
-            <span className="ui-calendar-heatmap__scale" aria-hidden="true" />
-            <span>×{text.notAvailable}</span>
+            <span>× {text.notAvailable}</span>
           </div>
           {!showTable && (
             <ul className="ui-sr-only">

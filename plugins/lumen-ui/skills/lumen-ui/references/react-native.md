@@ -25,5 +25,6 @@ export function App() {
 
 React and React Native are application-provided peers. Do not import web styles or mount the Astro
 runtime. Keep navigation and state in the host app. Verify public component props against the
-installed package before generating code. Icons accept an application-provided native graphic
-component with the documented `color`, `size`, and `strokeWidth` contract.
+installed package before generating code. Icons take a canonical catalog `name` or an
+application-provided native graphic component with the documented `color`, `size`, and
+`strokeWidth` contract.

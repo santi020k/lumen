@@ -321,14 +321,20 @@ Use this sequence:
 
 1. Read `lumen://meta` and `lumen://diagnostics` to identify and verify the snapshot.
 2. Read `lumen://rules`.
-3. Search for the use case with `lumen_search`, passing the target `framework` when known.
-4. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
-5. Follow its framework behavior setup and hook/controller contract.
-6. Read related multi-component guidance with `lumen_get_recipe`.
-7. Request `detail: "source"` only when the usage contract is insufficient.
-8. Read `lumen://tokens` before introducing custom styling.
-9. Check generated web code with `lumen_validate` and fix reported errors.
-10. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+3. For a new setup, call `lumen_get_setup` with the target, package manager, and theme.
+4. Search for the use case with `lumen_search`, passing the target `framework` (including
+   `dioxus`) when known.
+5. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
+6. Follow its framework behavior setup and hook/controller contract.
+7. Read related multi-component guidance with `lumen_get_recipe`.
+8. Request `detail: "source"` only when the usage contract is insufficient.
+9. Read `lumen://tokens` before introducing custom styling, and look up icon names with
+   `lumen_search_icons`.
+10. Check generated web code with `lumen_validate` and fix reported errors.
+11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+
+Clients that support MCP prompts also list `lumen-build`, `lumen-review`, and `lumen-migrate`, which
+run the same workflows as the Lumen agent skills.
 
 Example framework-aware component request:
 
@@ -651,7 +657,8 @@ The shared catalog includes:
   `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
   changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
-  names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
+  names work; Lumen 6 removed the old Lucide alias names, so look names up with
+  `lumen_search_icons` or the icon catalog. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
   `@santi020k/lumen-icons-brand` for supported brand marks; native adapters include those names.
   Then use `brand:github` or the adapter's generated equivalent. Render project-specific or

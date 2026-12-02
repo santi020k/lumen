@@ -16,6 +16,7 @@ const server = createLumenServer()
 await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
 let evaluatedContracts = 0
+let evaluatedDioxusContracts = 0
 let evaluatedNativeContracts = 0
 
 try {
@@ -73,6 +74,35 @@ try {
     for (const component of data.components) {
       await evaluateComponent(component)
     }
+
+    // lumen-dioxus contracts are Rust; packages/dioxus/tests/doc_examples.rs compiles their examples.
+    for (const component of data.components) {
+      if (!component.dioxus?.available) continue
+
+      const result = await client.callTool({
+        arguments: { detail: 'usage', framework: 'dioxus', name: component.name },
+        name: 'lumen_get_component'
+      })
+
+      assert.equal(result.isError, false, `${component.name} returned an MCP error for dioxus`)
+
+      assert.equal(result.structuredContent?.found, true, `${component.name} was not found for dioxus`)
+
+      assert.match(
+        String(result.content[0]?.text),
+        /## Example\n```rust/,
+        `${component.name} omitted its Dioxus example`
+      )
+
+      evaluatedDioxusContracts += 1
+    }
+
+    const dioxusRecipe = await client.callTool({
+      arguments: { framework: 'dioxus', name: 'scheduler' },
+      name: 'lumen_get_recipe'
+    })
+
+    assert.equal(dioxusRecipe.isError, true, 'Recipes must stay web-only for dioxus')
 
     for (const component of data.nativeComponents) {
       for (const platform of Object.keys(component.implementations)) {
@@ -167,7 +197,7 @@ try {
 
   const evaluationSummary = searchOnly
     ? '\n'
-    : `; ${evaluatedContracts} web framework contracts and ` +
+    : `; ${evaluatedContracts} web framework contracts, ${evaluatedDioxusContracts} Dioxus contracts, and ` +
       `${evaluatedNativeContracts} native platform contracts passed end-to-end\n`
 
   process.stdout.write(`lumen-mcp: ${searchCases.length} search cases passed${evaluationSummary}`)
