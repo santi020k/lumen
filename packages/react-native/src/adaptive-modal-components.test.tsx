@@ -51,9 +51,11 @@ vi.mock('./primitives.js', () => ({
 vi.mock('./theme-context.js', () => ({
   useLumenTheme: () => ({
     colors: { ink: '#111111', inkSoft: '#444444', line: '#dddddd', surface: '#ffffff' },
+    elevation: { overlay: 6, raised: 3, resting: 1 },
     fontSizes: { lg: 18, sm: 14 },
     fontWeights: { semibold: 600 },
     radii: { lg: 16 },
+    scheme: 'light',
     spacing: { lg: 16, sm: 8, xl: 24 }
   })
 }))

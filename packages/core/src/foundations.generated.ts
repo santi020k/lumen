@@ -98,11 +98,11 @@ export const lumenChartColorTokens = {
     divergingPositive: "#4A2CDD",
     series1: "#4A2CDD",
     series2: "#22624D",
-    series3: "#8943B1",
-    series4: "#D1631A",
+    series3: "#AE8513",
+    series4: "#257D9D",
     series5: "#B93163",
-    series6: "#257D9D",
-    series7: "#AE8513",
+    series6: "#8943B1",
+    series7: "#D1631A",
     series8: "#657386"
   },
   dark: {
@@ -120,11 +120,11 @@ export const lumenChartColorTokens = {
     divergingPositive: "#AA99FF",
     series1: "#AA99FF",
     series2: "#89D1B1",
-    series3: "#CA95E4",
-    series4: "#F19E55",
+    series3: "#ECCD51",
+    series4: "#4EC2DA",
     series5: "#EA86A7",
-    series6: "#4EC2DA",
-    series7: "#ECCD51",
+    series6: "#CA95E4",
+    series7: "#F19E55",
     series8: "#A0ABBA"
   }
 } as const
@@ -145,11 +145,11 @@ export const lumenChartCssColorTokens = {
     divergingPositive: "250 72% 52%",
     series1: "250 72% 52%",
     series2: "160 48% 26%",
-    series3: "278 45% 48%",
-    series4: "24 78% 46%",
+    series3: "44 80% 38%",
+    series4: "196 62% 38%",
     series5: "338 58% 46%",
-    series6: "196 62% 38%",
-    series7: "44 80% 38%",
+    series6: "278 45% 48%",
+    series7: "24 78% 46%",
     series8: "215 14% 46%"
   },
   dark: {
@@ -167,11 +167,11 @@ export const lumenChartCssColorTokens = {
     divergingPositive: "250 100% 80%",
     series1: "250 100% 80%",
     series2: "153 44% 68%",
-    series3: "280 60% 74%",
-    series4: "28 85% 64%",
+    series3: "48 80% 62%",
+    series4: "190 65% 58%",
     series5: "340 70% 72%",
-    series6: "190 65% 58%",
-    series7: "48 80% 62%",
+    series6: "280 60% 74%",
+    series7: "28 85% 64%",
     series8: "215 16% 68%"
   }
 } as const
@@ -271,6 +271,50 @@ export const lumenGraphicOpacities = {
   wash: 0.1,
   grid: 0.18,
   orbit: 0.24
+} as const
+
+/** Default surface depth per scheme; draw one layer at `opacity` over `color`. */
+export const lumenShadows = {
+  light: {
+    sm: { color: "#1A1A23", opacity: 0.05, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#1A1A23", opacity: 0.14, offsetX: 0, offsetY: 4, blur: 12, spread: -3 },
+    lg: { color: "#1A1A23", opacity: 0.2, offsetX: 0, offsetY: 16, blur: 40, spread: -10 }
+  },
+  dark: {
+    sm: { color: "#000000", opacity: 0.24, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#000000", opacity: 0.36, offsetX: 0, offsetY: 4, blur: 14, spread: -3 },
+    lg: { color: "#000000", opacity: 0.48, offsetX: 0, offsetY: 18, blur: 44, spread: -10 }
+  }
+} as const
+
+/** Minimum control heights on touch platforms. */
+export const lumenControlHeights = {
+  sm: 36,
+  md: 44,
+  lg: 48
+} as const
+
+export const lumenControlMetrics = {
+  disabledOpacity: 0.55,
+  focusHaloOpacity: 0.18,
+  focusHaloWidth: 3,
+  focusRingWidth: 2
+} as const
+
+/** sRGB color-mix weights: the share of the first color in each derived surface. */
+export const lumenColorMix = {
+  cardBorder: 0.55,
+  invalidBorder: 0.7,
+  toneBorder: {
+    danger: 0.24,
+    success: 0.24,
+    warning: 0.3
+  },
+  toneSurface: {
+    danger: 0.06,
+    success: 0.06,
+    warning: 0.08
+  }
 } as const
 
 export type LumenColorScheme = keyof typeof lumenColorTokens

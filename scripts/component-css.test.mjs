@@ -355,6 +355,28 @@ test('prose table cells keep whole words when columns size themselves', async ()
   }
 })
 
+test('collapsed tree branches hide the group they own in every web stylesheet', async () => {
+  const collapse = css => css.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
+
+  const hidden =
+    '.ui-tree :where([role="treeitem"][aria-expanded="false"] + [role="group"], [role="treeitem"][aria-expanded="false"] > [role="group"]) { display: none; }'
+
+  for (const path of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/parts/tree.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    const css = collapse(await read(path))
+    const shown = css.indexOf('.ui-tree :where([role="group"]) { position: relative; display: grid;')
+
+    assert.ok(shown >= 0, `${path} lays out tree groups`)
+
+    // Both rules have the same specificity, so the collapsed rule must come later to win.
+    assert.ok(css.indexOf(hidden) > shown, `${path} hides collapsed tree groups`)
+  }
+})
+
 test('error summary titles keep their weight under CSS resets', async () => {
   // The v6 form refresh gives the title the same semibold weight as the alert and empty state
   // titles. It must stay explicit, because resets such as Tailwind preflight make headings inherit 400.
@@ -366,6 +388,17 @@ test('error summary titles keep their weight under CSS resets', async () => {
 test('the world map plot never transitions its zoomed width', async () => {
   for (const path of ['packages/lumen/styles/world-map.css', 'packages/core/styles/parts/world-map.css']) {
     assert.match(await read(path), /\.ui-world-map__plot \{[^}]*transition-property: none;/u, path)
+  }
+})
+
+test('transfer empty states come from localizable markup instead of generated CSS text', async () => {
+  // Components render the empty message with their translatable emptyLabel; CSS only places it.
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/transfer.css']) {
+    const css = await read(path)
+
+    assert.doesNotMatch(css, /\.ui-transfer[^{]*::(?:before|after)\s*\{[^}]*content:\s*"[^"]/u, path)
+    assert.doesNotMatch(css, /No items/u, path)
+    assert.match(css, /\.ui-transfer__empty \{[^}]*grid-row: 2;/u, path)
   }
 })
 
@@ -518,7 +551,7 @@ test('buttons and fields share one default height outside density scopes', async
     // Touch screens and narrow viewports keep 44px targets.
     assert.match(
       css,
-      /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;/u
+      /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*(?:@layer lumen\.tokens\.foundation \{\s*)?:root \{\s*--_ui-control-height: 2\.75rem;/u
     )
   }
 
@@ -528,7 +561,7 @@ test('buttons and fields share one default height outside density scopes', async
   // outside a density scope.
   assert.match(
     css,
-    /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;\s*--_ui-input-font-size: 1rem;/u
+    /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*(?:@layer lumen\.tokens\.foundation \{\s*)?:root \{\s*--_ui-control-height: 2\.75rem;\s*--_ui-input-font-size: 1rem;/u
   )
 
   assert.doesNotMatch(css, /var\(--ui-density-input-font-size, 0\.8?\d*rem\)/u)
@@ -602,7 +635,11 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     // The old inset well and the violet hover are gone; hover yields to focus.
     assert.doesNotMatch(css, /inset 0 1px 2px hsl\(222 47% 11% \/ 0\.04\)/u)
 
-    assert.doesNotMatch(css, /border-color: hsl\(var\(--brand\) \/ 0\.42\);/u)
+    // Linked attachments and pills keep that hover; fields must not.
+    assert.doesNotMatch(
+      css,
+      /\.ui-(?:input|textarea|select|input-otp)\b[^{}]*:hover[^{}]*\{[^}]*border-color: hsl\(var\(--brand\) \/ 0\.42\);/u
+    )
 
     assert.match(css, /:user-invalid, :focus-visible\):hover/u)
 

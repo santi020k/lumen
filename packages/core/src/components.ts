@@ -232,7 +232,10 @@ export const lumenComponentNames = [
   'StreamMessage',
   'ToolActivity',
   'WorldMap',
-  'SecretValue'
+  'SecretValue',
+  'Reasoning',
+  'MessageActions',
+  'PromptSuggestions'
 ] as const
 
 export type LumenComponentName = (typeof lumenComponentNames)[number]
@@ -251,6 +254,9 @@ export const lumenComponentBehavior = {
   SourceCitation: { astro: 'none', elements: 'registered-element', react: 'component' },
   StreamMessage: { astro: 'none', elements: 'registered-element', react: 'component' },
   ToolActivity: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Reasoning: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  MessageActions: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  PromptSuggestions: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   ChartMotion: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MotionGroup: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   VisualEffect: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },

@@ -23,13 +23,14 @@ class PrimitivesTest {
         for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
             for (tone in LumenButtonTone.entries) {
                 val accent = if (tone == LumenButtonTone.Danger) colors.danger else colors.success
+                val toneText = lumenColorMix(accent, colors.ink, LumenToneTextMix)
                 val quiet = lumenToneButtonPalette(colors, LumenButtonIntent.Quiet, tone)
                 assertEquals(Color.Transparent, quiet.background)
-                assertEquals(Color.Transparent, lumenDisabledButtonContainerColor(quiet.background))
-                assertEquals(accent, quiet.foreground)
+                assertEquals(toneText, quiet.foreground)
                 val secondary = lumenToneButtonPalette(colors, LumenButtonIntent.Secondary, tone)
-                assertEquals(colors.surfaceMuted, secondary.background)
-                assertEquals(accent, secondary.border)
+                assertEquals(lumenColorMix(accent, colors.surface, LumenToneButtonSurfaceMix), secondary.background)
+                assertEquals(Color.Transparent, secondary.border)
+                assertEquals(toneText, secondary.foreground)
                 val primary = lumenToneButtonPalette(colors, LumenButtonIntent.Primary, tone)
                 assertEquals(accent, primary.background)
                 assertEquals(if (tone == LumenButtonTone.Danger) colors.onDanger else if (colors == LumenColors.Dark) Color.Black else colors.onBrand, primary.foreground)
@@ -155,35 +156,28 @@ class PrimitivesTest {
     fun buttonMetricsPreserveNativeTouchTargets() {
         assertEquals(36.dp, LumenButtonMetrics.resolve(LumenControlSize.Sm).minHeight)
         assertEquals(44.dp, LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
-        assertEquals(52.dp, LumenButtonMetrics.resolve(LumenControlSize.Lg).minHeight)
+        assertEquals(48.dp, LumenButtonMetrics.resolve(LumenControlSize.Lg).minHeight)
     }
 
     @Test
     fun disabledQuietButtonContainersStayTransparentAcrossThemes() {
-        assertEquals(Color.Transparent, lumenDisabledButtonContainerColor(Color.Transparent))
-        assertEquals(
-            Color.Transparent,
-            lumenDisabledButtonContainerColor(LumenColors.Light.canvas.copy(alpha = 0f))
-        )
-        assertEquals(
-            Color.Transparent,
-            lumenDisabledButtonContainerColor(LumenColors.Dark.canvas.copy(alpha = 0f))
-        )
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            val disabled = lumenDisabledButtonPalette(colors, LumenButtonIntent.Quiet)
+            assertEquals(Color.Transparent, disabled.background)
+            assertEquals(Color.Transparent, disabled.border)
+            assertEquals(colors.inkMuted, disabled.foreground)
+        }
     }
 
     @Test
-    fun disabledFilledButtonContainersKeepTheirSemanticColorAtReducedOpacity() {
-        listOf(
-            LumenColors.Light.brandSolid,
-            LumenColors.Light.surfaceMuted,
-            LumenColors.Light.danger,
-            LumenColors.Light.success,
-            LumenColors.Dark.brandSolid,
-            LumenColors.Dark.surfaceMuted,
-            LumenColors.Dark.danger,
-            LumenColors.Dark.success
-        ).forEach { background ->
-            assertEquals(background.copy(alpha = 0.52f), lumenDisabledButtonContainerColor(background))
+    fun disabledFilledButtonsUseOpaqueNeutralColors() {
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            for (intent in LumenButtonIntent.entries.filter { it != LumenButtonIntent.Quiet }) {
+                val disabled = lumenDisabledButtonPalette(colors, intent)
+                assertEquals(LumenButtonPalette(colors.surfaceMuted, colors.line, colors.inkMuted), disabled)
+                assertEquals(1f, disabled.background.alpha)
+                assertEquals(1f, disabled.foreground.alpha)
+            }
         }
     }
 
@@ -206,7 +200,7 @@ class PrimitivesTest {
         assertEquals(LumenIconSize.Sm, LumenIconButtonMetrics.resolve(LumenControlSize.Sm).iconSize)
         assertEquals(44.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Sm).touchTarget)
         assertEquals(44.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Md).touchTarget)
-        assertEquals(52.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Lg).touchTarget)
+        assertEquals(48.dp, LumenIconButtonMetrics.resolve(LumenControlSize.Lg).touchTarget)
     }
 
     @Test
@@ -438,11 +432,11 @@ class PrimitivesTest {
     @Test
     fun cardVariantsUseSemanticSurfaces() {
         assertEquals(
-            LumenCardPalette(LumenColors.Light.surfaceMuted, LumenColors.Light.line),
+            LumenCardPalette(LumenColors.Light.surfaceMuted, Color.Transparent),
             lumenCardPalette(LumenColors.Light, LumenCardVariant.Muted)
         )
         assertEquals(
-            LumenColors.Dark.warning.copy(alpha = 0.24f),
+            lumenColorMix(LumenColors.Dark.warning, LumenColors.Dark.line, LumenColorMix.WarningToneBorder),
             lumenCardPalette(LumenColors.Dark, LumenCardVariant.Warning).border
         )
     }

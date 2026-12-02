@@ -108,6 +108,7 @@ fun LumenMultiSelect(
                 }
             }
         },
-        confirmButton = { LumenButton(onClick = { open = false }) { Text(doneLabel) } }
+        confirmButton = { LumenButton(onClick = { open = false }) { Text(doneLabel) } },
+        containerColor = LocalLumenTheme.current.colors.surface
     )
 }

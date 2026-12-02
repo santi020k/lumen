@@ -207,18 +207,32 @@ func lumenReadableButtonForeground(background: Color, preferred: Color) -> Color
     return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? .black : .white
 }
 
-struct LumenButtonPalette {
+struct LumenButtonPalette: Equatable {
     let background: Color
     let border: Color
     let foreground: Color
 
-    static func resolve(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?) -> Self {
+    /// Share of a tone in secondary tone fills, as `.ui-button--secondary` tones mix 8% into the surface.
+    static let toneSecondarySurface = 0.08
+    /// Share of a tone in secondary, quiet and link tone text, mixed with ink for contrast.
+    static let toneText = 0.55
+
+    /// Disabled actions use flat neutral colors at full opacity instead of a faded fill; quiet
+    /// actions only mute their text.
+    static func resolve(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?, enabled: Bool = true) -> Self {
+        guard enabled else {
+            return intent == .quiet
+                ? Self(background: .clear, border: .clear, foreground: theme.colors.inkMuted)
+                : Self(background: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.inkMuted)
+        }
         if let tone {
             let accent = tone == .danger ? theme.colors.danger : theme.colors.success
-            let foreground = theme.statusText(accent)
+            let foreground = theme.toneText(accent, weight: toneText)
             switch intent {
             case .quiet: return Self(background: .clear, border: .clear, foreground: foreground)
-            case .secondary: return Self(background: theme.colors.surfaceMuted, border: accent, foreground: foreground)
+            case .secondary:
+                return Self(background: lumenColorMix(accent, toneSecondarySurface, theme.colors.surface),
+                            border: .clear, foreground: foreground)
             default: return Self(background: accent, border: accent,
                                  foreground: tone == .danger ? theme.colors.onDanger : theme.successForeground)
             }
@@ -227,9 +241,15 @@ struct LumenButtonPalette {
         case .danger: return Self(background: theme.colors.danger, border: theme.colors.danger, foreground: theme.colors.onDanger)
         case .primary: return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
         case .quiet: return Self(background: .clear, border: .clear, foreground: theme.colors.inkSoft)
-        case .secondary: return Self(background: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.ink)
+        // Secondary keeps the tinted muted surface as its only edge.
+        case .secondary: return Self(background: theme.colors.surfaceMuted, border: .clear, foreground: theme.colors.ink)
         case .success: return Self(background: theme.colors.success, border: theme.colors.success, foreground: theme.successForeground)
         }
+    }
+
+    /// Primary actions sit on the theme's small shadow while they can be used.
+    static func shadow(theme: LumenTheme, intent: LumenButtonIntent, enabled: Bool) -> LumenResolvedShadow? {
+        intent == .primary && enabled ? theme.depthShadow(.sm) : nil
     }
 }
 
@@ -357,30 +377,26 @@ public struct LumenIconButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
+        let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
+        // Loading disables the button but keeps its palette, so the spinner stays on the action color.
+        let active = isEnabled || loading
+        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active)
 
         configuration.label
-            .environment(\.lumenControlContentColor, foregroundColor)
-            .foregroundStyle(foregroundColor)
+            .environment(\.lumenControlContentColor, palette.foreground)
+            .foregroundStyle(palette.foreground)
             .frame(width: metrics.touchTarget, height: metrics.touchTarget)
-            .background(backgroundColor)
+            .background(palette.background)
             .overlay {
-                RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: theme.controlBorderWidth)
+                shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
             }
-            .clipShape(RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous))
-            .opacity(loading ? 1 : (isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52))
-    }
-
-    private var backgroundColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).background
-    }
-
-    private var foregroundColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
-    }
-
-    private var borderColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).border
+            .clipShape(shape)
+            .background {
+                if let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active) {
+                    shape.fill(palette.background).lumenShadow(shadow)
+                }
+            }
+            .opacity(isEnabled && !loading && configuration.isPressed ? 0.84 : 1)
     }
 }
 
@@ -581,7 +597,7 @@ public struct LumenIconButton: View {
     }
 
     private var foregroundColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled && !disabled).foreground
     }
 }
 
@@ -601,11 +617,11 @@ public struct LumenButtonMetrics: Equatable, Sendable {
         case (.compact, .sm):
             LumenButtonMetrics(horizontalPadding: LumenSpacing.md, minHeight: 28)
         case (.regular, .lg):
-            LumenButtonMetrics(horizontalPadding: LumenSpacing.xl, minHeight: 52)
+            LumenButtonMetrics(horizontalPadding: LumenSpacing.xl, minHeight: LumenControlMetrics.lgHeight)
         case (.regular, .md):
-            LumenButtonMetrics(horizontalPadding: LumenSpacing.lg, minHeight: 44)
+            LumenButtonMetrics(horizontalPadding: LumenSpacing.lg, minHeight: LumenControlMetrics.mdHeight)
         case (.regular, .sm):
-            LumenButtonMetrics(horizontalPadding: LumenSpacing.md, minHeight: 36)
+            LumenButtonMetrics(horizontalPadding: LumenSpacing.md, minHeight: LumenControlMetrics.smHeight)
         }
     }
 }
@@ -635,43 +651,39 @@ public struct LumenButtonStyle: ButtonStyle {
 
         let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
         let outlined = theme.elevation == .offset && intent != .quiet
+        // Loading disables the button but keeps its palette, so the spinner stays on the action color.
+        let active = isEnabled || loading
+        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active)
 
         configuration.label
-            .environment(\.lumenControlContentColor, foregroundColor)
+            .environment(\.lumenControlContentColor, palette.foreground)
             .font(labelFont(outlined: outlined))
-            .foregroundStyle(foregroundColor)
+            .foregroundStyle(palette.foreground)
             .frame(minHeight: theme.visibleControlHeight(metrics.minHeight))
             .padding(.horizontal, metrics.horizontalPadding)
-            .background(backgroundColor)
+            .background(palette.background)
             .overlay {
-                shape.stroke(outlined ? theme.colors.line : borderColor, lineWidth: theme.controlBorderWidth)
+                shape.strokeBorder(outlined ? theme.colors.line : palette.border, lineWidth: theme.controlBorderWidth)
             }
             .clipShape(shape)
+            .background {
+                if let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active) {
+                    shape.fill(palette.background).lumenShadow(shadow)
+                }
+            }
             // Offset-elevation themes give outlined actions a solid shadow that drops while pressed.
             .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
                                               color: theme.colors.line))
             // Compact themes tighten the chrome while the hit target keeps its full height.
             .frame(minHeight: metrics.minHeight)
             .contentShape(shape)
-            .opacity(loading ? 1 : (isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52))
+            .opacity(isEnabled && !loading && configuration.isPressed ? 0.84 : 1)
     }
 
     private func labelFont(outlined: Bool) -> Font {
         let weight: Font.Weight = outlined ? .bold : .semibold
         guard theme.fontFamily != nil else { return size == .lg ? .body.weight(weight) : .callout.weight(weight) }
         return theme.font(size == .lg ? .body : .callout, weight: weight)
-    }
-
-    private var backgroundColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).background
-    }
-
-    private var borderColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).border
-    }
-
-    private var foregroundColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
     }
 }
 
@@ -783,7 +795,7 @@ public struct LumenButton<Label: View>: View {
     }
 
     private var foregroundColor: Color {
-        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled && !disabled).foreground
     }
 }
 
@@ -911,6 +923,7 @@ public struct LumenTextField: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @FocusState private var focused: Bool
 
     private let error: Bool
     private let errorMessage: LumenTextContent?
@@ -949,22 +962,19 @@ public struct LumenTextField: View {
         let validationMessage = error || errorMessage != nil
             ? errorMessage ?? .localized(LocalizedStringKey("Invalid value"))
             : nil
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
+                                              readOnly: false, disabled: !isEnabled)
 
         TextField(text: $text) {
             title.text
         }
             .textFieldStyle(.plain)
-            .font(size == .lg ? .body : .callout)
-            .foregroundStyle(theme.colors.ink)
-            .frame(minHeight: LumenButtonMetrics.resolve(size, density: density).minHeight)
+            .font(theme.font(size == .lg ? .body : .callout, weight: .regular))
+            .foregroundStyle(chrome.foreground)
+            .focused($focused)
+            .frame(minHeight: LumenFieldMetrics.minHeight(size, density: density))
             .padding(.horizontal, LumenSpacing.md)
-            .background(theme.colors.surface)
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(validationMessage == nil ? theme.colors.line : theme.colors.danger, lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-            .opacity(isEnabled ? 1 : 0.52)
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
             .lumenAccessibilityHint(validationMessage)
             .accessibilityValue(Text(verbatim: text))
     }
@@ -1001,34 +1011,49 @@ public struct LumenBadge: View {
     }
 
     public var body: some View {
+        let palette = LumenBadgePalette.resolve(theme: theme, tone: tone)
+
         content.text
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(foregroundColor)
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(palette.foreground)
             .padding(.horizontal, LumenSpacing.sm)
             .padding(.vertical, LumenSpacing.xs)
-            .background(backgroundColor)
-            .clipShape(Capsule())
+            .background(Capsule().fill(palette.fill))
+            .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
     }
+}
 
-    private var foregroundColor: Color {
+/// Badge colors: opaque tone surfaces with hairline borders, and text that keeps contrast on them.
+struct LumenBadgePalette: Equatable {
+    let fill: Color
+    let border: Color
+    let foreground: Color
+
+    /// Share of the success hue in success badge text, as `.ui-badge--success` mixes 65% into ink.
+    static let successText = 0.65
+
+    static func resolve(theme: LumenTheme, tone: LumenBadgeTone) -> Self {
+        let role: LumenToneRole
+        let foreground: Color
         switch tone {
-        case .danger, .success, .warning: theme.statusText(toneColor)
-        case .accent, .neutral: toneColor
+        case .neutral:
+            return Self(fill: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.inkSoft)
+        case .accent:
+            role = .accent
+            foreground = theme.colors.accent
+        case .danger:
+            role = .danger
+            foreground = theme.statusText(theme.colors.danger)
+        case .success:
+            role = .success
+            foreground = theme.toneText(theme.colors.success, weight: successText)
+        case .warning:
+            // Warning hues are too light for small text, so warning badges read in ink.
+            role = .warning
+            foreground = theme.statusText(theme.colors.ink)
         }
-    }
-
-    private var toneColor: Color {
-        switch tone {
-        case .accent: theme.colors.accent
-        case .danger: theme.colors.danger
-        case .neutral: theme.colors.inkSoft
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
-        }
-    }
-
-    private var backgroundColor: Color {
-        tone == .neutral ? theme.colors.surfaceMuted : toneColor.opacity(0.12)
+        let surface = theme.toneSurface(role)
+        return Self(fill: surface.fill, border: surface.border, foreground: foreground)
     }
 }
 

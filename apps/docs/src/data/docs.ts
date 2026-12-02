@@ -416,6 +416,7 @@ const figmaNodeIdByComponent = {
   Mentions: '306:22',
   Menubar: '45:100',
   Message: '51:53',
+  MessageActions: undefined,
   MessageScroller: '51:56',
   Meter: '267:28',
   MotionGroup: '610:6696',
@@ -436,12 +437,14 @@ const figmaNodeIdByComponent = {
   Popover: '45:61',
   Progress: '264:18',
   PromptComposer: '608:176',
+  PromptSuggestions: undefined,
   Prose: '295:4',
   QRCode: '298:619',
   RadioCard: undefined,
   RadioGroup: '48:284',
   RangeChart: '610:4321',
   Rating: '269:72',
+  Reasoning: undefined,
   ReorderableList: undefined,
   Resizable: '51:118',
   RevealGroup: '439:179',
@@ -1030,6 +1033,18 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'],
     ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']
   ),
+  MessageActions: keyboardRows(
+    ['Tab', 'Move between Copy, Retry, and the two rating buttons.'],
+    ['Enter / Space', 'Copy the message, request a retry, or press a rating. Pressing the selected rating clears it.']
+  ),
+  PromptSuggestions: keyboardRows(
+    ['Tab', 'Move between suggestions.'],
+    ['Enter / Space', 'Put the suggestion into the target composer and move focus to its text.']
+  ),
+  Reasoning: keyboardRows(
+    ['Tab', 'Focus the summary.'],
+    ['Enter / Space', 'Show or hide the reasoning. Once you choose, a status change no longer opens or closes it.']
+  ),
   RadioCard: keyboardRows(
     ['Tab', 'Enter or leave the native radio group.'],
     ['Arrow keys', 'Move and select within enabled choices sharing a name.'],
@@ -1150,6 +1165,24 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:secret-value-change',
     target: 'SecretValue root',
     when: 'Fires after the reveal state changes. The event never includes the value.'
+  },
+  {
+    detail: 'LumenMessageRetryDetail: { messageId: string }',
+    name: 'ui:message-retry',
+    target: 'MessageActions root ([data-ui-message-actions] or lumen-message-actions)',
+    when: 'Bubbles when Retry is pressed. It only requests a new response; the application regenerates it. React uses onRetry instead.'
+  },
+  {
+    detail: 'LumenMessageFeedbackDetail: { messageId: string, value: "positive" | "negative" | null }',
+    name: 'ui:message-feedback',
+    target: 'MessageActions root ([data-ui-message-actions] or lumen-message-actions)',
+    when: 'Cancelable. Bubbles when a rating is pressed; null clears the earlier choice. Unless canceled, the root updates data-feedback. The application stores the rating. React uses onFeedback instead.'
+  },
+  {
+    detail: 'LumenPromptSuggestionDetail: { value: string }',
+    name: 'ui:prompt-suggestion',
+    target: 'PromptSuggestions root ([data-ui-prompt-suggestions] or lumen-prompt-suggestions)',
+    when: 'Cancelable. Bubbles when a suggestion is chosen. Unless canceled, the prompt fills the target composer and submits it with submitOnSelect. React also calls onSuggestionSelect.'
   },
   {
     detail: 'null',
@@ -1327,6 +1360,8 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
+  MessageActions: runtimeEvents.filter(event => event.name.startsWith('ui:message-')),
+  PromptSuggestions: runtimeEvents.filter(event => event.name === 'ui:prompt-suggestion'),
   ReorderableList: [
     {
       name: 'ui:reorder',
@@ -1615,7 +1650,12 @@ const apiReferenceByComponent = {
     apiRow('--ui-animated-logo-delay', 'CSS time', '"0ms"', 'Delays the reveal for coordinated compositions.')
   ],
   AnimatedPortrait: [
-    apiRow('src', 'ImageMetadata | string', 'required', 'Sets the portrait image source.'),
+    apiRow(
+      'src',
+      'ImageMetadata | string',
+      'required',
+      'Sets the portrait image source. A URL string that Astro cannot transform, such as a public/ file, is served unchanged as a plain img.'
+    ),
     apiRow('alt', 'string', 'required', 'Provides the portrait image accessible text.'),
     apiRow(
       'showFloatingBadges',
@@ -2139,7 +2179,18 @@ const apiReferenceByComponent = {
     )
   ],
   CoverImage: [
-    apiRow('image', 'ImageMetadata', 'required', 'Sets the source image processed by astro:assets.'),
+    apiRow(
+      'image',
+      'ImageMetadata | string',
+      'required',
+      'Sets the source image. Imported images are processed by astro:assets. A URL string is optimized when Astro can transform it and is otherwise served unchanged as a plain img.'
+    ),
+    apiRow(
+      'imageWidth / imageHeight',
+      'number',
+      'required with a string image',
+      'Gives the intrinsic size of a URL string image so the frame keeps its aspect ratio and orientation.'
+    ),
     apiRow('alt', 'string', 'required', 'Sets the alt text, or pass ariaHidden for decorative covers.'),
     apiRow('mode', '"card" | "detail"', '"card"', 'Switches between the card crop and the contained detail frame.'),
     apiRow('hover', 'boolean', 'false', 'Lifts the cover on hover (respects reduced motion).'),
@@ -2759,7 +2810,12 @@ const apiReferenceByComponent = {
     )
   ],
   Icon: [
-    apiRow('name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Renders any Lucide icon by its canonical kebab-case name. Lumen 6 removed the old Lucide alias names.'
+    ),
     apiRow('label', 'string', '-', 'Adds an accessible name and exposes the icon as an image.'),
     apiRow('decorative', 'boolean', 'true when unlabelled', 'Keeps decorative icons hidden from assistive technology.'),
     apiRow('size', '"default" | "sm" | "lg" | "xl"', '"default"', 'Controls the icon box size.')
@@ -2865,6 +2921,12 @@ const apiReferenceByComponent = {
       '"ready" | "loading" | "error" / string / boolean',
       '"ready" / English fallback / false',
       'Loading and failed media retain framing and disable selection. Localize stateLabel for non-ready items.'
+    ),
+    apiRow(
+      'CSS variable',
+      '--ui-media-thumbnail-size',
+      '9rem',
+      'Sets the thumbnail width, standalone or as a MediaFilmstrip item, so it never grows to the intrinsic width of its image.'
     )
   ],
   MediaFilmstrip: [
@@ -3361,6 +3423,7 @@ const apiReferenceByComponent = {
       'Inclusive Gregorian range, at most 3660 days. Duplicate or out-of-range observations are invalid.'
     ),
     apiRow('weekStartsOn', '0 | 1', '0', 'Sunday or Monday. weekdayLabels always uses Sunday-first indexing.'),
+    apiRow('lang', 'string', 'English', 'Localizes the short month names on the axis, such as es for ene and feb.'),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Finite increasing domain enclosing every supplied observation.'),
     apiRow(
       'formatDate, formatValue, weekdayLabels, labels',
@@ -4720,10 +4783,33 @@ const apiReferenceByComponent = {
   ],
   Tree: [
     apiRow('role', 'ARIA role', '"tree"', 'Generated tree role for the root element.'),
-    apiRow('aria-expanded, aria-level', 'ARIA attributes', '-', 'Use on child items to indicate nested tree structure.')
+    apiRow(
+      'aria-expanded, aria-level',
+      'ARIA attributes',
+      '-',
+      'Use on child items to indicate nested tree structure.'
+    ),
+    apiRow(
+      'role="group"',
+      'ARIA role',
+      '-',
+      'Wraps the children of a branch, placed right after its treeitem or inside it. The group stays hidden while the branch has aria-expanded="false", including in server-rendered markup; the Astro runtime toggles aria-expanded from the keyboard and skips hidden items.'
+    )
   ],
   TreeGrid: [
     apiRow('role', 'ARIA role', '"treegrid"', 'Generated treegrid role for the root element.'),
+    apiRow(
+      'aria-expanded, aria-level',
+      'ARIA attributes',
+      '-',
+      'Set on rows to describe the hierarchy. A row belongs to the nearest earlier row with a lower aria-level, so the Astro runtime hides the rows under a row with aria-expanded="false" and shows them again when it expands, from the keyboard or from application code.'
+    ),
+    apiRow(
+      'data-ui-tree-grid-collapsed',
+      'boolean attribute',
+      '-',
+      'Marks a row the runtime hid under a collapsed row. Render rows under a collapsed row with this attribute and hidden so they start closed without a flash; rows hidden without it stay hidden.'
+    ),
     apiRow(
       'role="row", role="gridcell"',
       'ARIA roles',
@@ -5279,7 +5365,18 @@ const apiReferenceByComponent = {
   ],
   Transfer: [
     apiRow('items, targetItems', 'TransferItem[]', '[]', 'Defines the available and initially chosen collections.'),
-    apiRow('sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'),
+    apiRow(
+      'sourceTitle, targetTitle',
+      'string',
+      '"Available", "Selected"',
+      'Labels the two collections and names each list for assistive technology.'
+    ),
+    apiRow(
+      'emptyLabel',
+      'string (Astro) | ReactNode (React)',
+      '"No items"',
+      'Text shown in a list with no items. Pass a translated label for other locales.'
+    ),
     apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
     apiRow(
       'value, defaultValue, onValueChange',
@@ -6061,6 +6158,127 @@ const apiReferenceByComponent = {
       'Controls a native keyboard-operable disclosure. Children describe observable tool results.'
     )
   ],
+  Reasoning: [
+    apiRow(
+      'label',
+      'string',
+      'required',
+      'Summary text, such as "Thinking…" or "Thought for 12 seconds". Localize it and update it with the status.'
+    ),
+    apiRow(
+      'status',
+      '"idle" | "streaming" | "complete" | "error" | "canceled"',
+      '"complete"',
+      'Opens the disclosure while streaming and marks the content busy. The content is never a live region.'
+    ),
+    apiRow(
+      'collapseOnComplete',
+      'boolean',
+      'true',
+      'Closes the disclosure once when streaming ends, unless the person opened or closed it. Elements uses collapse-on-complete.'
+    ),
+    apiRow('open', 'boolean', 'open while streaming', 'Sets the initial state. A toggle by the person always wins.', [
+      'astro',
+      'elements'
+    ]),
+    apiRow(
+      'defaultOpen',
+      'boolean',
+      'open while streaming',
+      'Sets the initial state. A toggle by the person always wins.',
+      ['react']
+    ),
+    apiRow('children', 'reasoning content', '-', 'Plain or safely rendered reasoning text from the application.')
+  ],
+  MessageActions: [
+    apiRow(
+      'messageId',
+      'string',
+      'required',
+      'Identifies the message in retry and feedback details. An empty ID disables Retry and rating. Elements uses message-id.'
+    ),
+    apiRow(
+      'copyValue',
+      'string',
+      '-',
+      'Text the Copy action writes to the clipboard. Omit it to leave Copy out. Elements uses copy-value.'
+    ),
+    apiRow('retry', 'boolean', 'false', 'Shows Retry, which requests a new response.'),
+    apiRow(
+      'showFeedback',
+      'boolean',
+      'true',
+      'Shows the Good response and Bad response pair. Elements uses show-feedback.'
+    ),
+    apiRow(
+      'feedback',
+      '"positive" | "negative"',
+      'unrated',
+      'The current rating, shown as the pressed button. The root updates it unless ui:message-feedback is canceled.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'feedback / defaultFeedback',
+      '"positive" | "negative" | null',
+      'unrated',
+      'Pass feedback with onFeedback to control the rating, or defaultFeedback to start uncontrolled.',
+      ['react']
+    ),
+    apiRow(
+      'disabled',
+      'boolean',
+      'false',
+      'Turns off Retry and rating, for example while the answer streams. Copy stays available.'
+    ),
+    apiRow('label', 'string', 'Message actions', 'Names the action group.'),
+    apiRow(
+      'copyLabel, copiedLabel, copyErrorLabel, retryLabel, positiveLabel, negativeLabel',
+      'string',
+      'Copy, Copied, Could not copy, Retry, Good response, Bad response',
+      'Localizes the accessible names. The buttons show icons and keep these labels as names. Elements uses kebab-case attributes.'
+    ),
+    apiRow(
+      'onRetry / ui:message-retry',
+      '{ messageId: string }',
+      '-',
+      'React callback or bubbling runtime event. The application regenerates the response.'
+    ),
+    apiRow(
+      'onFeedback / ui:message-feedback',
+      '{ messageId: string; value: "positive" | "negative" | null }',
+      '-',
+      'React callback or cancelable runtime event. The application stores the rating and asks any follow-up question.'
+    ),
+    apiRow('children', 'extra actions', '-', 'Adds application actions after the built-in buttons.')
+  ],
+  PromptSuggestions: [
+    apiRow(
+      'suggestions',
+      '{ label: string; value?: string }[]',
+      'required',
+      'Starter prompts. value defaults to label, and blank labels are skipped. Nothing renders without suggestions or children.'
+    ),
+    apiRow(
+      'target',
+      'id',
+      '-',
+      'The id of a PromptComposer textarea or form. Choosing a suggestion fills it and moves focus to the text.'
+    ),
+    apiRow(
+      'submitOnSelect',
+      'boolean',
+      'false',
+      'Submits the composer after filling it. Use it only for prompts that are complete. Elements uses submit-on-select.'
+    ),
+    apiRow('disabled', 'boolean', 'false', 'Disables every suggestion.'),
+    apiRow('label', 'string', 'Suggested prompts', 'Names the suggestion group.'),
+    apiRow(
+      'onSuggestionSelect / ui:prompt-suggestion',
+      '{ value: string }',
+      '-',
+      'React callback or cancelable runtime event. Cancel the event to handle the prompt yourself instead of filling the composer.'
+    )
+  ],
   VisuallyHidden: [
     apiRow(
       'focusable',
@@ -6087,6 +6305,21 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
     distinction:
       'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+  },
+  Reasoning: {
+    when: 'Use to show model reasoning above its answer. It opens while the status is streaming and closes once the answer is ready, unless the person already opened or closed it.',
+    distinction:
+      'Use ToolActivity for one tool step and StreamMessage for the answer. Reasoning content is never announced token by token; announce progress once through the StreamMessage statusLabel.'
+  },
+  MessageActions: {
+    when: 'Use under an assistant response for Copy, Retry, and a good or bad rating. Disable it while the answer streams; Copy stays available.',
+    distinction:
+      'Retry and rating only report intent. The application regenerates the response, stores the rating, and asks any follow-up question. Use ApprovalCard for a decision about a proposed action.'
+  },
+  PromptSuggestions: {
+    when: 'Use above a PromptComposer in an empty conversation to offer a few starter prompts. Choosing one fills the composer, so people can edit the prompt before sending it.',
+    distinction:
+      'Set submitOnSelect only when a suggestion is complete on its own. Use Command for searchable actions and Button for actions that do not write a prompt.'
   },
   CalendarHeatmap: {
     when: 'Use for daily observations where calendar position reveals a pattern. Supply strict date-only identities and an inclusive date range; missing days remain unavailable.',
@@ -6733,6 +6966,22 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'Elements',
       text: 'Pass series as a JSON attribute or through the public element property. The Elements pie chart expects an array containing its series; Astro and React accept one series object.'
+    }
+  ],
+  MessageActions: [
+    {
+      framework: 'React',
+      text: 'Pass feedback with onFeedback to control the rating, or defaultFeedback to start uncontrolled; null means no rating. Pass the actions to StreamMessage through its actions prop.'
+    }
+  ],
+  PromptSuggestions: [
+    {
+      framework: 'React',
+      text: 'PromptComposer puts its id on the form, so target the form id. onSuggestionSelect receives the chosen prompt.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Pass suggestions as a JSON attribute or through the suggestions property. Astro expression bindings are not HTML attributes.'
     }
   ]
 }
@@ -8116,6 +8365,24 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Masks a credential or PIN until the user reveals it, loads the value on demand, and offers copy only after reveal.',
       '<SecretValue id="api-key" label="API key" autoHideAfter={30000} />'
+    ],
+    [
+      'Reasoning',
+      'Feedback',
+      'Discloses model reasoning while it streams and collapses once when the answer is ready.',
+      '<Reasoning label="Thought for 12 seconds"><p>The release notes list three breaking changes.</p></Reasoning>'
+    ],
+    [
+      'MessageActions',
+      'Actions',
+      'Groups copy, retry, and rating controls under a response; the application regenerates responses and stores ratings.',
+      '<MessageActions copyValue="Your release preview is ready." messageId="release-preview" retry />'
+    ],
+    [
+      'PromptSuggestions',
+      'Forms',
+      'Offers starter prompts that fill a PromptComposer, so an empty conversation has a clear first step.',
+      '<PromptSuggestions suggestions={[{ label: "Summarize the release" }, { label: "Find breaking changes" }]} target="composer" />'
     ]
   ] as const satisfies readonly ComponentDocTuple[]
 ).map(([name, category, summary, example]) => ({

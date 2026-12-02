@@ -2,7 +2,6 @@ import type { ReactElement, ReactNode } from 'react'
 import {
   ActivityIndicator,
   type ActivityIndicatorProps,
-  type ColorValue,
   Platform,
   Pressable,
   type PressableProps,
@@ -12,24 +11,25 @@ import {
   type TextProps,
   type TextStyle,
   View,
-  type ViewProps
+  type ViewProps,
+  type ViewStyle
 } from 'react-native'
 
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
-import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
 import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import {
+  resolveLumenActionAppearance,
+  resolveLumenBadgeColors,
   resolveLumenBadgeOutline,
-  resolveLumenButtonColors,
-  resolveLumenButtonOpacity,
   resolveLumenButtonSize,
   resolveLumenControlBorderWidth,
   resolveLumenControlMinHeight,
   resolveLumenControlPaddingVertical,
   resolveLumenControlRadius,
+  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenPressableStyle,
-  resolveLumenShadowStyle,
   resolveLumenSurfaceColor,
   resolveLumenTextColor,
   resolveLumenTextStyle
@@ -167,11 +167,10 @@ export const LumenButton = ({
   ...props
 }: LumenButtonProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance, tone)
+  const action = { disabled, intent, loading, tone }
+  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: false })
   const dimensions = resolveLumenButtonSize(theme, size)
   const isDisabled = disabled || loading
-  // Offset themes draw actions as graphic outlines with a hard shadow that settles on press.
-  const outlined = theme.appearance?.elevation === 'offset' && intent !== 'quiet'
 
   return (
     <Pressable
@@ -184,22 +183,26 @@ export const LumenButton = ({
         disabled: isDisabled
       }}
       disabled={isDisabled}
-      style={state => [
-        {
-          alignItems: 'center',
-          backgroundColor: colors.backgroundColor,
-          borderColor: outlined ? theme.colors.line : colors.borderColor,
-          borderRadius: resolveLumenControlRadius(theme),
-          borderWidth: resolveLumenControlBorderWidth(theme),
-          flexDirection: 'row',
-          gap: theme.spacing.sm,
-          justifyContent: 'center',
-          opacity: resolveLumenButtonOpacity(isDisabled, state.pressed)
-        },
-        outlined && !state.pressed && resolveLumenShadowStyle(theme, 'sm'),
-        dimensions.container,
-        resolveLumenPressableStyle(style, state)
-      ]}
+      style={state => {
+        const appearance = resolveLumenActionAppearance(theme, { ...action, pressed: state.pressed })
+
+        return [
+          {
+            alignItems: 'center',
+            backgroundColor: appearance.backgroundColor,
+            borderColor: appearance.borderColor,
+            borderRadius: resolveLumenControlRadius(theme),
+            borderWidth: resolveLumenControlBorderWidth(theme),
+            flexDirection: 'row',
+            gap: theme.spacing.sm,
+            justifyContent: 'center',
+            opacity: appearance.opacity
+          },
+          appearance.shadow,
+          dimensions.container,
+          resolveLumenPressableStyle(style, state)
+        ]
+      }}
     >
       {loading ? <LumenSpinner decorative color={colors.color} size="small" /> : null}
       <Text
@@ -244,20 +247,6 @@ const resolveLumenTextFieldDescribedBy = (
   return ariaDescribedBy ?? (inheritedDescription || undefined)
 }
 
-const resolveLumenTextFieldFontSize = (
-  size: LumenControlSize,
-  mediumFontSize: number,
-  smallFontSize: number
-): number => (size === 'lg' ? mediumFontSize : smallFontSize)
-
-const resolveLumenTextFieldBorderColor = (
-  isInvalid: boolean,
-  dangerColor: ColorValue,
-  lineColor: ColorValue
-): ColorValue => (isInvalid ? dangerColor : lineColor)
-
-const resolveLumenTextFieldOpacity = (editable: boolean): number => (editable ? 1 : 0.52)
-
 interface LumenTextFieldAccessibility {
   label: string | undefined
   labelledBy: string | undefined
@@ -278,27 +267,61 @@ const resolveLumenTextFieldAccessibility = (
   }
 }
 
-export const LumenTextField = ({
+interface LumenTextFieldControlProps extends LumenTextFieldProps {
+  /** A control drawn inside the field frame after the text, such as a visibility toggle. */
+  trailing?: ReactNode
+}
+
+const LumenTextFieldControl = ({
   'aria-describedby': ariaDescribedBy,
   'aria-required': ariaRequired,
   accessibilityState,
   editable = true,
   error = false,
+  onBlur,
+  onFocus,
   placeholderTextColor,
+  readOnly = false,
   ref,
   size = 'md',
   style,
+  trailing,
   ...props
-}: LumenTextFieldProps): ReactElement => {
+}: LumenTextFieldControlProps): ReactElement => {
   const theme = useLumenTheme()
   const field = useLumenFieldContext()
-  const minHeight = resolveLumenControlMinHeight(size)
-  const fontSize = resolveLumenTextFieldFontSize(size, theme.fontSizes.md, theme.fontSizes.sm)
+  const focus = useLumenFieldFocus(onFocus, onBlur)
   const accessibility = resolveLumenTextFieldAccessibility(props, field, ariaRequired)
   const describedBy = resolveLumenTextFieldDescribedBy(ariaDescribedBy, field)
   const isInvalid = error || (field?.error ?? false)
+  const borderWidth = resolveLumenControlBorderWidth(theme)
+  const minHeight = resolveLumenControlMinHeight(size)
 
-  return (
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: !editable,
+    focused: focus.focused,
+    invalid: isInvalid,
+    readOnly
+  })
+
+  const frame = {
+    backgroundColor: chrome.backgroundColor,
+    borderColor: chrome.borderColor,
+    borderRadius: theme.radii.sm,
+    borderWidth,
+    boxShadow: chrome.boxShadow,
+    minHeight
+  } satisfies ViewStyle
+
+  // Field text is 16pt at every size, matching web touch fields and avoiding browser zoom on focus.
+  const text = {
+    color: chrome.color,
+    fontSize: theme.fontSizes.md,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: resolveLumenControlPaddingVertical(theme)
+  } satisfies TextStyle
+
+  const input = (
     <TextInput
       ref={ref}
       {...props}
@@ -312,26 +335,41 @@ export const LumenTextField = ({
       aria-labelledby={accessibility.labelledBy}
       aria-required={accessibility.required}
       editable={editable}
+      onBlur={focus.onBlur}
+      onFocus={focus.onFocus}
       placeholderTextColor={placeholderTextColor ?? theme.colors.inkMuted}
+      // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
+      readOnly={readOnly || undefined}
       style={[
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: resolveLumenTextFieldBorderColor(isInvalid, theme.colors.danger, theme.colors.line),
-          borderRadius: theme.radii.sm,
-          borderWidth: resolveLumenControlBorderWidth(theme),
-          color: theme.colors.ink,
-          fontSize,
-          minHeight,
-          opacity: resolveLumenTextFieldOpacity(editable),
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: resolveLumenControlPaddingVertical(theme)
-        },
+        trailing === undefined
+          ? { ...frame, ...text }
+          : { ...text, flex: 1, minHeight: minHeight - borderWidth * 2, paddingRight: 0 },
         resolveLumenFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
   )
+
+  if (trailing === undefined) return input
+
+  return (
+    <View style={{ ...frame, alignItems: 'center', flexDirection: 'row' }}>
+      {input}
+      {/* The accessory keeps its full touch target by overlapping the frame's own border. */}
+      <View style={{ marginVertical: -borderWidth }}>{trailing}</View>
+    </View>
+  )
 }
+
+export const LumenTextField = (props: LumenTextFieldProps): ReactElement => <LumenTextFieldControl {...props} />
+
+/**
+ * A text field with a trailing accessory inside its frame. Internal to the package: the password
+ * field uses it for its visibility toggle; it is not re-exported from the public entry points.
+ */
+export const LumenAccessoryTextField = (props: LumenTextFieldProps & { trailing: ReactNode }): ReactElement => (
+  <LumenTextFieldControl {...props} />
+)
 
 export interface LumenBadgeProps extends ViewProps {
   children: ReactNode
@@ -341,9 +379,7 @@ export interface LumenBadgeProps extends ViewProps {
 
 export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }: LumenBadgeProps): ReactElement => {
   const theme = useLumenTheme()
-  const color = tone === 'neutral' ? theme.colors.inkSoft : theme.colors[tone]
-  const textColor = tone === 'neutral' || tone === 'accent' ? color : (theme.appearance?.statusText ?? color)
-  const backgroundColor = tone === 'neutral' ? theme.colors.surfaceMuted : `${color}1F`
+  const colors = resolveLumenBadgeColors(theme, tone)
   const outline = resolveLumenBadgeOutline(theme)
 
   return (
@@ -353,8 +389,10 @@ export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }:
       style={[
         {
           alignSelf: 'flex-start',
-          backgroundColor,
+          backgroundColor: colors.backgroundColor,
+          borderColor: colors.borderColor,
           borderRadius: theme.radii.full,
+          borderWidth: 1,
           paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs
         },
@@ -364,7 +402,7 @@ export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }:
     >
       <Text
         style={[
-          { color: textColor, fontSize: theme.fontSizes.xs, fontWeight: outline.fontWeight },
+          { color: colors.color, fontSize: theme.fontSizes.xs, fontWeight: outline.fontWeight },
           resolveLumenFontFamilyStyle(theme, Platform.OS)
         ]}
       >

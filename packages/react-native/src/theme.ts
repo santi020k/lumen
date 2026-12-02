@@ -34,7 +34,8 @@ export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope' | 'mo
 
 /**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
- * `useFonts(lumenThemeFontSources(definition))`. Unregistered families fall back to the system font.
+ * `useFonts(lumenThemeFontSources(definition))`. Unregistered families fall back to the system font,
+ * and to the token sans stack on the web renderer.
  */
 export interface LumenThemeTypography {
   family: string

@@ -16,7 +16,14 @@ import {
   resolveLumenDateRangeStartChange
 } from './form-recipes.js'
 import { NativeDatePicker, type NativeDatePickerProps } from './native-date-picker.js'
-import { resolveLumenAriaInvalid, resolveLumenButtonOpacity, resolveLumenValidationHint } from './recipes.js'
+import {
+  resolveLumenAriaInvalid,
+  resolveLumenButtonOpacity,
+  resolveLumenControlBorderWidth,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle,
+  resolveLumenValidationHint
+} from './recipes.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -67,7 +74,8 @@ const DateSupportingText = ({ description, errorMessage }: DateSupportingTextPro
       accessibilityLiveRegion={errorMessage ? 'polite' : 'none'}
       style={{
         color: errorMessage ? resolveStatusText(theme, 'danger') : theme.colors.inkMuted,
-        fontSize: theme.fontSizes.xs
+        fontSize: theme.fontSizes.xs,
+        ...resolveLumenFontFamilyStyle(theme, Platform.OS)
       }}
     >
       {supportingText}
@@ -160,6 +168,15 @@ const LumenDateFieldControl = ({
   )
 
   const pickerBounds = resolveLumenDateBounds(minimumDate, maximumDate)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
+
+  // An open inline picker reads as the field's focus, so the trigger draws the focus ring.
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: !enabled,
+    focused: pickerExpanded,
+    invalid: Boolean(errorMessage),
+    readOnly: false
+  })
 
   useEffect(
     () => () => {
@@ -231,7 +248,8 @@ const LumenDateFieldControl = ({
         style={{
           color: errorMessage ? resolveStatusText(theme, 'danger') : theme.colors.ink,
           fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          ...fontFamily
         }}
       >
         {label}
@@ -246,21 +264,23 @@ const LumenDateFieldControl = ({
         onPress={openPicker}
         style={({ pressed }) => ({
           alignItems: 'center',
-          backgroundColor: theme.colors.surface,
-          borderColor: errorMessage ? theme.colors.danger : theme.colors.line,
+          backgroundColor: chrome.backgroundColor,
+          borderColor: chrome.borderColor,
           borderRadius: theme.radii.sm,
-          borderWidth: 1,
+          borderWidth: resolveLumenControlBorderWidth(theme),
+          boxShadow: chrome.boxShadow,
           flexDirection: 'row',
           minHeight: 44,
-          opacity: enabled ? resolveLumenButtonOpacity(false, pressed) : 0.52,
+          opacity: resolveLumenButtonOpacity(false, enabled && pressed),
           paddingHorizontal: theme.spacing.md
         })}
       >
         <Text
           style={{
-            color: validValue ? theme.colors.ink : theme.colors.inkMuted,
+            color: validValue ? chrome.color : theme.colors.inkMuted,
             flex: 1,
-            fontSize: theme.fontSizes.sm
+            fontSize: theme.fontSizes.md,
+            ...fontFamily
           }}
         >
           {displayValue}

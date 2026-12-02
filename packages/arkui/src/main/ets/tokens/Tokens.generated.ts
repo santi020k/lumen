@@ -110,11 +110,11 @@ export const LumenChartColors: LumenChartColorSchemes = {
     divergingPositive: "#4A2CDD",
     series1: "#4A2CDD",
     series2: "#22624D",
-    series3: "#8943B1",
-    series4: "#D1631A",
+    series3: "#AE8513",
+    series4: "#257D9D",
     series5: "#B93163",
-    series6: "#257D9D",
-    series7: "#AE8513",
+    series6: "#8943B1",
+    series7: "#D1631A",
     series8: "#657386"
   },
   dark: {
@@ -132,11 +132,11 @@ export const LumenChartColors: LumenChartColorSchemes = {
     divergingPositive: "#AA99FF",
     series1: "#AA99FF",
     series2: "#89D1B1",
-    series3: "#CA95E4",
-    series4: "#F19E55",
+    series3: "#ECCD51",
+    series4: "#4EC2DA",
     series5: "#EA86A7",
-    series6: "#4EC2DA",
-    series7: "#ECCD51",
+    series6: "#CA95E4",
+    series7: "#F19E55",
     series8: "#A0ABBA"
   }
 }
@@ -270,6 +270,81 @@ export const LumenElevation: LumenElevationTokens = {
   resting: 1,
   raised: 3,
   overlay: 6
+}
+
+export interface LumenShadowToken {
+  readonly color: string
+  readonly opacity: number
+  readonly offsetX: number
+  readonly offsetY: number
+  readonly blur: number
+  readonly spread: number
+}
+
+export interface LumenShadowScale {
+  readonly sm: LumenShadowToken
+  readonly md: LumenShadowToken
+  readonly lg: LumenShadowToken
+}
+
+export interface LumenShadowSchemes {
+  readonly light: LumenShadowScale
+  readonly dark: LumenShadowScale
+}
+
+export const LumenShadows: LumenShadowSchemes = {
+  light: {
+    sm: { color: "#1A1A23", opacity: 0.05, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#1A1A23", opacity: 0.14, offsetX: 0, offsetY: 4, blur: 12, spread: -3 },
+    lg: { color: "#1A1A23", opacity: 0.2, offsetX: 0, offsetY: 16, blur: 40, spread: -10 }
+  },
+  dark: {
+    sm: { color: "#000000", opacity: 0.24, offsetX: 0, offsetY: 1, blur: 2, spread: 0 },
+    md: { color: "#000000", opacity: 0.36, offsetX: 0, offsetY: 4, blur: 14, spread: -3 },
+    lg: { color: "#000000", opacity: 0.48, offsetX: 0, offsetY: 18, blur: 44, spread: -10 }
+  }
+}
+
+export interface LumenControlMetricsTokens {
+  readonly smHeight: number
+  readonly mdHeight: number
+  readonly lgHeight: number
+  readonly focusRingWidth: number
+  readonly focusHaloWidth: number
+  readonly focusHaloOpacity: number
+  readonly disabledOpacity: number
+}
+
+export const LumenControlMetrics: LumenControlMetricsTokens = {
+  smHeight: 36,
+  mdHeight: 44,
+  lgHeight: 48,
+  focusRingWidth: 2,
+  focusHaloWidth: 3,
+  focusHaloOpacity: 0.18,
+  disabledOpacity: 0.55
+}
+
+export interface LumenColorMixTokens {
+  readonly cardBorder: number
+  readonly invalidBorder: number
+  readonly dangerToneSurface: number
+  readonly successToneSurface: number
+  readonly warningToneSurface: number
+  readonly dangerToneBorder: number
+  readonly successToneBorder: number
+  readonly warningToneBorder: number
+}
+
+export const LumenColorMix: LumenColorMixTokens = {
+  cardBorder: 0.55,
+  invalidBorder: 0.7,
+  dangerToneSurface: 0.06,
+  successToneSurface: 0.06,
+  warningToneSurface: 0.08,
+  dangerToneBorder: 0.24,
+  successToneBorder: 0.24,
+  warningToneBorder: 0.3
 }
 
 export interface LumenGraphicsTokens {

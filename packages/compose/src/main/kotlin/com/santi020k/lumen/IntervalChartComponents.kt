@@ -54,7 +54,7 @@ internal fun lumenWaterfallModel(data: List<LumenWaterfallDatum>): LumenInterval
         }
         val tone = datum.tone ?: when {
             datum.kind == LumenWaterfallKind.Total -> LumenChartTone.Series1
-            datum.value < 0 -> LumenChartTone.Series3
+            datum.value < 0 -> LumenChartTone.Series5
             else -> LumenChartTone.Series2
         }
         marks += LumenIntervalMark(datum.id, datum.label, start, end, datum.value, tone)

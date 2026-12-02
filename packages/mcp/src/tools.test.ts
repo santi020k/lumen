@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
-import { loadLumenData } from './data.js'
+import { type LumenData, loadLumenData } from './data.js'
 import {
   diagnose,
   diffCatalog,
@@ -337,6 +338,20 @@ describe('native component tools', () => {
     expect(reactNative.text).toContain('Reference source')
     expect(swiftUI.text).toContain('import LumenUI')
     expect(compose.text).toContain('import com.santi020k.lumen.LumenSettingsRow')
+  })
+
+  it('lists every named native example and keeps a single example compact', () => {
+    const button = getNativeComponent({ name: 'Button', platform: 'react-native' })
+    const settingsRow = getNativeComponent({ name: 'Settings row', platform: 'compose' })
+    const buttonExamples = resolveNativeComponent('Button')?.implementations['react-native']?.examples ?? []
+
+    expect(buttonExamples.length).toBeGreaterThan(1)
+    expect(button.text).toContain('## Examples')
+
+    for (const example of buttonExamples) expect(button.text).toContain(`### ${example.label}`)
+
+    expect(settingsRow.text).toContain('## Example\n')
+    expect(settingsRow.text).not.toContain('## Examples')
   })
 
   it('routes wearable Compose components to the Wear OS artifact', () => {
@@ -937,5 +952,265 @@ describe('catalog freshness and diagnostics', () => {
     expect(missingNativeManifest.data.checks.find(check => check.name === 'native-component-manifest')?.status).toBe(
       'fail'
     )
+  })
+})
+
+describe('Dioxus contracts', () => {
+  const withoutDioxus = (name: string): LumenData => {
+    const data = loadLumenData()
+
+    return {
+      ...data,
+      components: data.components.map(component => {
+        if (component.name !== name) return component
+
+        const { dioxus: _dioxus, ...webOnly } = component
+
+        return webOnly
+      })
+    }
+  }
+
+  it('bundles a lumen-dioxus contract for every catalog component', () => {
+    const data = loadLumenData()
+    const button = resolveComponent('Button', data)?.dioxus
+
+    expect(data.components.every(component => component.dioxus?.available)).toBe(true)
+    expect(data.dioxus?.version).toMatch(/^\d+\.\d+\.\d+/)
+    expect(data.meta.packageVersions['lumen-dioxus']).toBe(data.dioxus?.version)
+    expect(data.meta.packages).toContain('lumen-dioxus')
+    expect(data.dioxus?.features).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ default: true, name: 'icon-names' }),
+        expect.objectContaining({ default: false, name: 'brand-icons' })
+      ])
+    )
+    expect(data.dioxus?.groups.map(group => group.name)).toEqual(
+      expect.arrayContaining(['charts', 'content', 'foundation', 'navigation'])
+    )
+    expect(button).toMatchObject({
+      crate: 'lumen-dioxus',
+      docsUrl: 'https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#button',
+      group: 'foundation',
+      importStatement: 'use lumen_dioxus::prelude::*;',
+      install: 'cargo add lumen-dioxus',
+      language: 'rust',
+      sourceFile: 'packages/dioxus/src/button.rs'
+    })
+    expect(button?.props).toContainEqual({
+      default: 'Default',
+      description: '`Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link`',
+      name: 'variant',
+      type: 'ButtonVariant'
+    })
+    expect(button?.example).toContain('use lumen_dioxus::prelude::*;')
+    expect(button?.example).toContain('rsx!')
+    expect(button?.setup).toContain('LumenTheme')
+
+    for (const component of data.components) {
+      expect(component.dioxus?.docsUrl, `${component.name} reference`).toMatch(
+        /^https:\/\/github\.com\/santi020k\/lumen\/blob\/main\/packages\/dioxus\/docs\/components\/[a-z]+\.md#[a-z0-9]+$/
+      )
+      expect(component.dioxus?.sourceFile, `${component.name} source`).toMatch(/^packages\/dioxus\/src\/.+\.rs$/)
+    }
+  })
+
+  it('fingerprints Dioxus contracts in the catalog manifest', () => {
+    const data = loadLumenData()
+    const button = resolveComponent('Button', data)
+
+    if (!button) throw new Error('Missing Button fixture')
+
+    expect(createHash('sha256').update(JSON.stringify(button)).digest('hex')).toBe(
+      data.catalogManifest.components.Button
+    )
+    expect(
+      createHash('sha256')
+        .update(JSON.stringify({ ...button, dioxus: undefined }))
+        .digest('hex')
+    ).not.toBe(data.catalogManifest.components.Button)
+  })
+
+  it('returns Rust usage with crate setup, props, an example, and renderer notes', () => {
+    const result = getComponent({ framework: 'dioxus', name: 'Button' })
+
+    expect(result.isError).toBeFalsy()
+    expect(result.text).toContain('# Button')
+    expect(result.text).toContain('Framework: dioxus')
+    expect(result.text).toContain('Install: cargo add lumen-dioxus')
+    expect(result.text).toContain('Crate features: icon-names (default), brand-icons')
+    expect(result.text).toContain('Import: use lumen_dioxus::prelude::*;')
+    expect(result.text).toContain('- `variant`: `ButtonVariant` (default: Default)')
+    expect(result.text).toContain('```rust')
+    expect(result.text).toContain('## Renderer notes')
+    expect(result.text).toContain('## Shared notes (Foundation components)')
+    expect(result.text).not.toContain('## Rust source')
+    expect(result.text).not.toContain('@santi020k/lumen-astro')
+    expect(result.data.component).toMatchObject({
+      framework: {
+        crate: 'lumen-dioxus',
+        group: { name: 'foundation', title: 'Foundation components' },
+        language: 'rust'
+      },
+      frameworks: ['astro', 'elements', 'react', 'dioxus'],
+      name: 'Button'
+    })
+    expect(result.data.component).not.toHaveProperty('framework.sourceFile')
+    expect(result.data.component).not.toHaveProperty('apiReference')
+  })
+
+  it('supports compact summary and source detail', () => {
+    const summary = getComponent({ detail: 'summary', framework: 'dioxus', name: 'Button' })
+    const source = getComponent({ detail: 'source', framework: 'dioxus', name: 'Button' })
+
+    expect(summary.text).not.toContain('## Example')
+    expect(summary.data.component?.framework).toEqual({
+      available: true,
+      crate: 'lumen-dioxus',
+      docsUrl: 'https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#button'
+    })
+    expect(source.text).toContain('## Rust source')
+    expect(source.text).toContain('`packages/dioxus/src/button.rs`')
+    expect(source.data.component).toMatchObject({
+      framework: {
+        sourceFile: 'packages/dioxus/src/button.rs',
+        sourceUrl: 'https://github.com/santi020k/lumen/blob/main/packages/dioxus/src/button.rs'
+      }
+    })
+  })
+
+  it('keeps compound parts, extra tables, and shared group notes', () => {
+    const command = getComponent({ framework: 'dioxus', name: 'Command' })
+    const group = getComponent({ framework: 'dioxus', name: 'CheckboxGroup' })
+    const code = getComponent({ framework: 'dioxus', name: 'Code' })
+
+    expect(command.text).toContain('Props: none listed in the reference section.')
+    expect(command.text).toContain('| `CommandInput` |')
+    expect(group.text).toContain('`CheckboxGroupItem` is a labelled checkbox row for the group:')
+    const groupFramework = group.data.component?.framework
+    const groupProps = groupFramework && 'props' in groupFramework ? groupFramework.props.map(prop => prop.name) : []
+
+    expect(groupProps).toContain('legend')
+    expect(groupProps).not.toContain('indeterminate')
+    expect(code.text).toContain('## Shared notes (Content)')
+    expect(code.text).toContain('`lumen_dioxus::Code`')
+  })
+
+  it('reports unknown and unavailable Dioxus components as domain errors', () => {
+    const unknown = getComponent({ framework: 'dioxus', name: 'Nope' })
+    const unavailable = getComponent({ framework: 'dioxus', name: 'Button' }, withoutDioxus('Button'))
+
+    expect(unknown.isError).toBe(true)
+    expect(unknown.text).toContain('Unknown component "Nope"')
+    expect(unavailable).toMatchObject({
+      data: { found: false, message: 'Button is not available for dioxus.' },
+      isError: true
+    })
+  })
+
+  it('lists and filters components by Dioxus availability', () => {
+    const data = loadLumenData()
+    const all = listComponents({ framework: 'dioxus' })
+    const filtered = listComponents({ framework: 'dioxus', query: 'date range' })
+    const partial = listComponents({ framework: 'dioxus' }, withoutDioxus('Button'))
+
+    expect(all.data.count).toBe(data.components.length)
+    expect(all.data.components.every(component => component.frameworks.includes('dioxus'))).toBe(true)
+    expect(all.text).toContain('astro, elements, react, dioxus')
+    expect(filtered.data.components.map(component => component.name)).toContain('DateRangePicker')
+    expect(partial.data.count).toBe(data.components.length - 1)
+    expect(partial.data.components.map(component => component.name)).not.toContain('Button')
+    expect(listComponents({ framework: 'react' }, withoutDioxus('Button')).data.components).toContainEqual(
+      expect.objectContaining({ frameworks: ['astro', 'elements', 'react'], name: 'Button' })
+    )
+  })
+
+  it('searches Dioxus contracts without web-only recipes', () => {
+    const results = search({ framework: 'dioxus', limit: 5, query: 'searchable select options' }).data.results
+    const snapshot = loadLumenData()
+    const sentinel = {
+      ...snapshot,
+      components: snapshot.components.map(component =>
+        component.name === 'Button' && component.dioxus
+          ? {
+              ...component,
+              dioxus: {
+                ...component.dioxus,
+                props: [{ default: '', description: 'Rust-only sentinel', name: 'marmalade', type: 'bool' }]
+              }
+            }
+          : component
+      )
+    }
+    const rustProps = search({ framework: 'dioxus', kind: 'component', query: 'marmalade' }, sentinel).data.results
+    const webProps = search({ framework: 'react', kind: 'component', query: 'marmalade' }, sentinel).data.results
+    const scheduler = search({ framework: 'dioxus', query: 'scheduler' }).data.results
+
+    expect(results.map(result => result.name)).toContain('Combobox')
+    expect(results.every(result => result.frameworks?.includes('dioxus') ?? true)).toBe(true)
+    expect(rustProps.map(result => result.name)).toEqual(['Button'])
+    expect(webProps).toEqual([])
+    expect(listComponents({ framework: 'dioxus', query: 'marmalade' }, sentinel).data.count).toBe(1)
+    expect(scheduler.some(result => result.kind === 'recipe')).toBe(false)
+    expect(search({ query: 'scheduler' }).data.results.some(result => result.kind === 'recipe')).toBe(true)
+    expect(
+      search({ framework: 'dioxus', kind: 'component', query: 'button' }, withoutDioxus('Button')).data.results.map(
+        result => result.name
+      )
+    ).not.toContain('Button')
+  })
+
+  it('keeps recipes web-only', () => {
+    const result = getRecipe({ framework: 'dioxus', name: 'scheduler' })
+
+    expect(result).toMatchObject({
+      data: {
+        found: false,
+        message: 'Recipe "scheduler" supports astro, react, elements; dioxus starter files are not available.'
+      },
+      isError: true
+    })
+    expect(getRecipe({ framework: 'dioxus', name: 'all-components' }).text).toBe(
+      'Recipe "all-components" supports astro, elements, react; dioxus starter files are not available.'
+    )
+    expect(getRecipe({ framework: 'dioxus', name: 'nope' }).text).toContain('Unknown recipe "nope"')
+  })
+
+  it('reports Dioxus coverage and contract health', () => {
+    const data = loadLumenData()
+    const result = diagnose()
+    const button = resolveComponent('Button', data)
+
+    if (!button?.dioxus) throw new Error('Missing Button Dioxus fixture')
+
+    const brokenContract = diagnose({
+      ...data,
+      components: data.components.map(component =>
+        component.name === 'Button' && component.dioxus
+          ? { ...component, dioxus: { ...component.dioxus, example: ' ' } }
+          : component
+      )
+    })
+    const unknownGroup = diagnose({
+      ...data,
+      components: data.components.map(component =>
+        component.name === 'Button' && component.dioxus
+          ? { ...component, dioxus: { ...component.dioxus, group: 'missing' } }
+          : component
+      )
+    })
+    const staleVersion = diagnose({
+      ...data,
+      meta: { ...data.meta, packageVersions: { ...data.meta.packageVersions, 'lumen-dioxus': '0.0.1' } }
+    })
+
+    expect(result.data.status).toBe('healthy')
+    expect(result.data.frameworkCoverage.dioxus).toBe(data.components.length)
+    expect(result.text).toContain(`Dioxus: ${data.components.length}`)
+    expect(result.data.checks).toContainEqual(expect.objectContaining({ name: 'dioxus-contracts', status: 'pass' }))
+    expect(diagnose(withoutDioxus('Button')).data.frameworkCoverage.dioxus).toBe(data.components.length - 1)
+    expect(brokenContract.data.checks.find(check => check.name === 'dioxus-contracts')?.status).toBe('fail')
+    expect(unknownGroup.data.status).toBe('issues')
+    expect(staleVersion.data.checks.find(check => check.name === 'dioxus-crate-version')?.status).toBe('fail')
   })
 })

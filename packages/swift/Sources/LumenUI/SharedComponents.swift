@@ -10,6 +10,7 @@ public enum LumenCardVariant: Sendable {
 }
 
 public struct LumenCard<Content: View>: View {
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
     private let action: (() -> Void)?
@@ -64,40 +65,49 @@ public struct LumenCard<Content: View>: View {
         }
     }
 
+    @ViewBuilder
     private var cardSurface: some View {
-        content
+        let cornerRadius = theme.surfaceRadius(radius)
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let resolvedMaterial = variant == .default ? material : .solid
+        let surface = LumenCardSurface.resolve(theme: theme, variant: variant, increasedContrast: contrast == .increased)
+        let card = content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding.value * theme.appearance.spacingScale)
-            .modifier(LumenSurfaceBackground(color: backgroundColor, material: variant == .default ? material : .solid))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.surfaceRadius(radius), style: .continuous)
-                    .stroke(borderColor, lineWidth: theme.appearance.borderWidth)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(radius), style: .continuous))
-            .modifier(LumenElevationEffect(cornerRadius: theme.surfaceRadius(radius)))
-    }
+            .modifier(LumenSurfaceBackground(color: surface.fill, material: resolvedMaterial))
+            .clipShape(shape)
+            // An inside border stays whole; a centered stroke lost its outer half to the clip.
+            .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
 
-    private var accentColor: Color? {
-        switch variant {
-        case .accent: theme.colors.accent
-        case .default, .muted: nil
-        case .destructive: theme.colors.danger
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
+        // Tonal groups have no floating edge, so muted cards skip elevation entirely.
+        if variant == .muted {
+            card
+        } else {
+            card.modifier(LumenElevationEffect(cornerRadius: cornerRadius,
+                                               shadowFill: resolvedMaterial == .glass ? nil : surface.fill))
         }
     }
+}
 
-    private var backgroundColor: Color {
+/// Card fill and border for a variant. Status variants use opaque tone surfaces.
+struct LumenCardSurface: Equatable {
+    let fill: Color
+    let border: Color
+
+    static func resolve(theme: LumenTheme, variant: LumenCardVariant, increasedContrast: Bool) -> Self {
+        let role: LumenToneRole
         switch variant {
-        case .default: theme.colors.surface
-        case .muted: theme.colors.surfaceMuted
-        case .accent, .destructive, .success, .warning:
-            accentColor?.opacity(0.06) ?? theme.colors.surface
+        case .default:
+            return Self(fill: theme.colors.surface, border: theme.cardBorder(increasedContrast: increasedContrast))
+        case .muted:
+            return Self(fill: theme.colors.surfaceMuted, border: increasedContrast ? theme.colors.line : .clear)
+        case .accent: role = .accent
+        case .destructive: role = .danger
+        case .success: role = .success
+        case .warning: role = .warning
         }
-    }
-
-    private var borderColor: Color {
-        accentColor?.opacity(0.24) ?? theme.colors.line
+        let surface = theme.toneSurface(role)
+        return Self(fill: surface.fill, border: surface.border)
     }
 }
 
@@ -131,38 +141,44 @@ public struct LumenAlert<Content: View>: View {
     }
 
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+        let surface = LumenStatusSurface.resolve(theme: theme, role: role)
+
+        // Text stays in ink on every tone; the opaque tinted surface carries the status.
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, LumenSpacing.lg)
             .padding(.vertical, LumenSpacing.md)
-            .foregroundStyle(foregroundColor)
-            .background(backgroundColor)
-            .overlay {
-                RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
+            .foregroundStyle(theme.colors.ink)
+            .background { shape.fill(surface.fill).lumenShadow(surface.shadow) }
+            .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
     }
 
-    private var accentColor: Color {
+    private var role: LumenToneRole? {
         switch variant {
-        case .default: theme.colors.ink
-        case .destructive: theme.colors.danger
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
+        case .default: nil
+        case .destructive: .danger
+        case .success: .success
+        case .warning: .warning
         }
     }
+}
 
-    private var backgroundColor: Color {
-        variant == .default ? theme.colors.surface : accentColor.opacity(0.08)
-    }
+/// The opaque surface of an alert, toast or banner. Neutral surfaces sit on the given depth;
+/// toned surfaces stay flat, except floating surfaces that request depth for every tone.
+struct LumenStatusSurface: Equatable {
+    let fill: Color
+    let border: Color
+    let shadow: LumenResolvedShadow?
 
-    private var borderColor: Color {
-        variant == .default ? theme.colors.line : accentColor.opacity(0.36)
-    }
-
-    private var foregroundColor: Color {
-        variant == .default ? theme.colors.ink : theme.statusText(accentColor)
+    static func resolve(theme: LumenTheme, role: LumenToneRole?, depth: LumenDepthLevel? = .sm,
+                        tonedDepth: Bool = false) -> Self {
+        let shadow = depth.flatMap { theme.depthShadow($0) }
+        guard let role else {
+            return Self(fill: theme.colors.surface, border: theme.colors.line, shadow: shadow)
+        }
+        let surface = theme.toneSurface(role)
+        return Self(fill: surface.fill, border: surface.border, shadow: tonedDepth ? shadow : nil)
     }
 }
 

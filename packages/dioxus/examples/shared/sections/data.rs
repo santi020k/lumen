@@ -73,6 +73,8 @@ pub fn DataSection() -> Element {
     let mut approval = use_signal(ApprovalCardStatus::default);
     let mut pending = use_signal(|| false);
     let mut last_prompt = use_signal(String::new);
+    let mut draft = use_signal(String::new);
+    let mut feedback = use_signal(|| None::<MessageFeedback>);
     let mut country = use_signal(|| "CO".to_string());
     let log_lines: Vec<String> = (1..=200).map(|line| format!("Log line {line}")).collect();
     let columns = vec![
@@ -327,7 +329,23 @@ pub fn DataSection() -> Element {
                 p { "The agent wants to remove build output." }
             }
 
+            Reasoning {
+                label: if pending() { "Thinking…" } else { "Thought for a moment" },
+                status: if pending() { StreamMessageStatus::Streaming } else { StreamMessageStatus::Complete },
+                p { "Reading the question and checking the annual report." }
+            }
             StreamMessage {
+                actions: rsx! {
+                    MessageActions {
+                        copy_value: "You asked: {last_prompt}",
+                        disabled: pending(),
+                        feedback: Some(feedback()),
+                        message_id: "reply-1",
+                        on_feedback: move |detail: MessageFeedbackDetail| feedback.set(detail.value),
+                        on_retry: move |_: MessageRetryDetail| pending.set(true),
+                        retry: true,
+                    }
+                },
                 sources: rsx! { SourceCitation { href: "https://example.com/report", label: "Annual report" } },
                 status: if pending() { StreamMessageStatus::Streaming } else { StreamMessageStatus::Complete },
                 status_label: if pending() { "Writing a reply" } else { "Done" },
@@ -343,14 +361,26 @@ pub fn DataSection() -> Element {
                 status_label: "3 sources found",
                 SourceCitation { href: "/docs/guide", label: "Guide" }
             }
+            PromptSuggestions {
+                disabled: pending(),
+                on_suggestion_select: move |detail: PromptSuggestionDetail| draft.set(detail.value),
+                suggestions: vec![
+                    PromptSuggestion::new("Summarize").with_value("Summarize the annual report"),
+                    PromptSuggestion::new("Draft a reply"),
+                    PromptSuggestion::new("List open risks"),
+                ],
+            }
             PromptComposer {
                 on_prompt_submit: move |detail: PromptComposerSubmitDetail| {
                     last_prompt.set(detail.text);
+                    draft.set(String::new());
                     pending.set(true);
                 },
                 on_stop: move |()| pending.set(false),
+                on_value_change: move |text: String| draft.set(text),
                 pending: pending(),
                 submit_on_enter: true,
+                value: draft(),
             }
         }
     }

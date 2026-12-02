@@ -1,0 +1,20 @@
+---
+import { MessageActions, Stack, StreamMessage } from '@santi020k/lumen-astro'
+---
+
+<Stack gap="group">
+  <StreamMessage label="Assistant response" status="complete" statusLabel="Response complete">
+    <p>Your release preview includes the updated documentation and focused regression checks.</p>
+    <MessageActions
+      slot="actions"
+      copyValue="Your release preview includes the updated documentation and focused regression checks."
+      feedback="positive"
+      messageId="release-preview"
+      retry
+    />
+  </StreamMessage>
+  <StreamMessage label="Assistant response" status="streaming" statusLabel="Writing a response">
+    <p>Checking the migration guide for renamed tokens</p>
+    <MessageActions slot="actions" copyValue="Checking the migration guide for renamed tokens" disabled messageId="migration-check" retry />
+  </StreamMessage>
+</Stack>

@@ -1,4 +1,5 @@
 import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
+import { type LumenToneMixTone, resolveLumenCardBorderColor, resolveLumenToneSurface } from './recipes.js'
 import type { LumenTheme } from './theme.js'
 
 export type LumenAlertVariant = 'default' | 'destructive' | 'success' | 'warning'
@@ -11,36 +12,26 @@ export const resolveLumenSurfacePadding = (theme: LumenTheme, padding: LumenSurf
 export const resolveLumenSurfaceRadius = (theme: LumenTheme, radius: LumenSurfaceRadius): number =>
   radius === 'none' ? 0 : theme.radii[radius]
 
-export const resolveLumenAlertColors = (
-  colors: LumenTheme['colors'],
-  variant: LumenAlertVariant,
-  statusText?: string
-) => {
-  if (variant === 'destructive') {
-    return {
-      backgroundColor: `${colors.danger}14`,
-      borderColor: `${colors.danger}5C`,
-      color: statusText ?? colors.danger
-    }
-  }
+const alertTone = (variant: Exclude<LumenAlertVariant, 'default'>): LumenToneMixTone =>
+  variant === 'destructive' ? 'danger' : variant
 
-  if (variant === 'success') {
-    return {
-      backgroundColor: `${colors.success}14`,
-      borderColor: `${colors.success}5C`,
-      color: statusText ?? colors.success
-    }
-  }
+export interface LumenAlertColors {
+  backgroundColor: string
+  borderColor: string
+  /** Title color; descriptions use `inkSoft`. */
+  color: string
+}
 
-  if (variant === 'warning') {
-    return {
-      backgroundColor: `${colors.warning}1A`,
-      borderColor: `${colors.warning}6B`,
-      color: statusText ?? colors.warning
-    }
-  }
+/**
+ * Alert and toast surfaces. Tones mix into the surface and line instead of using alpha, so a floating
+ * toast stays opaque over content, and copy stays in ink for every tone, like web.
+ */
+export const resolveLumenAlertColors = (colors: LumenTheme['colors'], variant: LumenAlertVariant): LumenAlertColors => {
+  if (variant === 'default') return { backgroundColor: colors.surface, borderColor: colors.line, color: colors.ink }
 
-  return { backgroundColor: colors.surface, borderColor: colors.line, color: colors.ink }
+  const tone = alertTone(variant)
+
+  return { ...resolveLumenToneSurface(colors, colors[tone], tone), color: colors.ink }
 }
 
 export const resolveLumenAvatarSize = (size: LumenAvatarSize): number => {
@@ -51,25 +42,33 @@ export const resolveLumenAvatarSize = (size: LumenAvatarSize): number => {
   return 40
 }
 
-export const resolveLumenCardColors = (colors: LumenTheme['colors'], variant: LumenCardVariant) => {
-  if (variant === 'default') {
-    return { backgroundColor: colors.surface, borderColor: colors.line }
-  }
+export interface LumenCardColors {
+  backgroundColor: string
+  borderColor: string
+}
 
-  if (variant === 'muted') {
-    return { backgroundColor: colors.surfaceMuted, borderColor: colors.line }
-  }
+const cardTone = (variant: 'accent' | 'destructive' | 'success' | 'warning'): LumenToneMixTone => {
+  if (variant === 'destructive') return 'danger'
+
+  // Accent has no dedicated weights, so it uses the danger and success tone mix.
+  return variant === 'accent' ? 'success' : variant
+}
+
+export const resolveLumenCardColors = (theme: LumenTheme, variant: LumenCardVariant): LumenCardColors => {
+  const { colors } = theme
+
+  if (variant === 'default') return { backgroundColor: colors.surface, borderColor: resolveLumenCardBorderColor(theme) }
+
+  // Tonal grouping has no floating edge.
+  if (variant === 'muted') return { backgroundColor: colors.surfaceMuted, borderColor: 'transparent' }
 
   const accentColor = variant === 'destructive' ? colors.danger : colors[variant]
 
-  return {
-    backgroundColor: `${accentColor}0F`,
-    borderColor: `${accentColor}3D`
-  }
+  return resolveLumenToneSurface(colors, accentColor, cardTone(variant))
 }
 
-export const resolveLumenCardColor = (colors: LumenTheme['colors'], variant: LumenCardVariant): string =>
-  resolveLumenCardColors(colors, variant).backgroundColor
+export const resolveLumenCardColor = (theme: LumenTheme, variant: LumenCardVariant): string =>
+  resolveLumenCardColors(theme, variant).backgroundColor
 
 export interface LumenProgressValue {
   max: number

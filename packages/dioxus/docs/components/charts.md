@@ -343,6 +343,7 @@ A grid of days between two ISO dates, grouped into week columns and shaded by va
 | `format_value`           | `Option<Callback<f64, String>>`    | `String(value)` | Formats values in tooltips, legend, and table.             |
 | `format_date`            | `Option<Callback<String, String>>` | the ISO date    | Formats dates in the range, tooltips, and table.           |
 | `weekday_labels`         | `Option<Vec<String>>`              | `Sun`…`Sat`     | Seven labels indexed Sunday through Saturday.              |
+| `month_labels`           | `Option<Vec<String>>`              | `Jan`…`Dec`     | Twelve short month names, January first, for the axis.     |
 | `show_table`             | `bool`                             | `true`          | When `false`, a screen reader list carries the values.     |
 
 ```rust
@@ -366,6 +367,11 @@ the data. Invalid input
 (an unparsable or out-of-range date, a duplicate date, a non-finite value, or a domain that does
 not enclose the values) renders the invalid-data status instead of a partial chart. Dates are
 calendar days in UTC, independent of the device time zone.
+
+The axis names each month once, under the week column of its first day in the range. A partial
+first or last month without two columns of room is left unnamed so names never overlap. Month names
+are English by default because JavaScript `Intl` is not available on every renderer; pass
+`month_labels` to localize them, as lumen-react does from the chart's `lang`.
 
 ## FunnelChart
 
@@ -567,7 +573,7 @@ rsx! {
 }
 ```
 
-Renderer notes: default tones are series-1 for totals, series-2 for increases, and series-3 for
+Renderer notes: default tones are series-1 for totals, series-2 for increases, and series-5 for
 decreases. A duplicate id, a non-finite value, or an overflowing balance marks the chart invalid,
 because dropping one step would misstate every later balance. Dioxus Native (Blitz) draws inline SVG as an image built from the element's own markup, so
 Lumen's stylesheet does not reach the SVG marks there; the legend, summary, and table still carry

@@ -3,11 +3,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test as it } from 'vitest'
 
 import {
+  type BlogPostMetadata,
   blogPosts,
   formatBlogDate,
   getAdjacentBlogPosts,
   getBlogPost,
   getBlogPostHref,
+  getBlogTopicCounts,
+  getRelatedBlogPosts,
   getVisibleBlogPosts,
   publishedBlogPosts
 } from './blog'
@@ -49,15 +52,52 @@ describe('blog publishing metadata', () => {
     }
   })
 
-  it('pairs every post with one Markdown body and one cover, and leaves no orphans', () => {
+  it('pairs every post with one Markdown body and a light and dark cover, and leaves no orphans', () => {
     const slugs = new Set(blogPosts.map(post => post.slug))
     const bodies = readdirSync(bodyDirectory).filter(file => file.endsWith('.md'))
-    const covers = readdirSync(coverDirectory).filter(file => file.endsWith('.png'))
+    const covers = new Set(readdirSync(coverDirectory).filter(file => file.endsWith('.png')))
+    const expectedCovers = new Set([...slugs].flatMap(slug => [`${slug}.png`, `${slug}-dark.png`]))
 
     expect(new Set(bodies.map(file => file.replace(/\.md$/u, '')))).toEqual(slugs)
-    expect(new Set(covers.map(file => file.replace(/\.png$/u, '')))).toEqual(slugs)
+    expect(covers).toEqual(expectedCovers)
 
-    for (const slug of slugs) expect(existsSync(new URL(`${slug}.png`, coverDirectory))).toBe(true)
+    for (const file of expectedCovers) expect(existsSync(new URL(file, coverDirectory))).toBe(true)
+  })
+
+  it('counts topics by how often posts use them', () => {
+    const base = getBlogPost('what-makes-a-ui-primitive')
+    const posts: BlogPostMetadata[] = [
+      { ...base, tags: ['motion', 'ux'] },
+      { ...base, tags: ['ux', 'forms'] }
+    ]
+
+    expect(getBlogTopicCounts(posts)).toEqual([
+      { count: 2, topic: 'ux' },
+      { count: 1, topic: 'motion' },
+      { count: 1, topic: 'forms' }
+    ])
+    expect(getBlogTopicCounts([])).toEqual([])
+  })
+
+  it('relates posts by shared topics, then recency, and never includes the post itself', () => {
+    const base = getBlogPost('what-makes-a-ui-primitive')
+    const current: BlogPostMetadata = { ...base, slug: 'current', tags: ['motion', 'ux'] }
+    const posts: BlogPostMetadata[] = [
+      current,
+      { ...base, publishedAt: '2026-01-01', slug: 'two-shared', tags: ['motion', 'ux'] },
+      { ...base, publishedAt: '2026-03-01', slug: 'one-shared-new', tags: ['ux'] },
+      { ...base, publishedAt: '2026-02-01', slug: 'one-shared-old', tags: ['motion'] },
+      { ...base, publishedAt: '2026-04-01', slug: 'unrelated', tags: ['forms'] }
+    ]
+
+    expect(getRelatedBlogPosts(current, posts).map(post => post.slug)).toEqual([
+      'two-shared',
+      'one-shared-new',
+      'one-shared-old'
+    ])
+    expect(getRelatedBlogPosts(current, posts, 5).at(-1)?.slug).toBe('unrelated')
+    expect(getRelatedBlogPosts(current, [current])).toEqual([])
+    expect(getRelatedBlogPosts(current, posts, 0)).toEqual([])
   })
 
   it('gives each body a table of contents and leaves the page title to the layout', () => {

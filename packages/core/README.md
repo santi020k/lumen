@@ -595,6 +595,11 @@ observations; invalid datasets return no plotted rows or cells.
 See [data visualization](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md) for date-only identities, ordered
 stages, precomputed quartiles, missing values, and domain rules.
 
+`resolveLumenCalendarHeatmapMonthLabels(model, { locale })` names the months on a calendar heatmap
+axis: one short Gregorian month name per month, at the week column of its first day in the range.
+Names that would overlap the next one or run past the plot are dropped. Omitted, malformed, or
+unsupported locales use English (`Jan`…`Dec`).
+
 `isLumenTimeSelection` narrows unknown decoded values to valid same-day wall-clock selections.
 `isLumenTimeInBounds` returns false for malformed selections and preserves explicit bounds validation.
 

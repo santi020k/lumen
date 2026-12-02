@@ -55,7 +55,7 @@ class ButtonTextContrastTest {
             composeRule.runOnIdle { dark.value = isDark }
             composeRule.waitForIdle()
             val colors = LumenThemeValues.preset(LumenThemePreset.Default, isDark).colors
-            assertTextColor("quiet-label", colors.danger)
+            assertTextColor("quiet-label", lumenColorMix(colors.danger, colors.ink, LumenToneTextMix))
             assertTextColor("positive-label", if (isDark) Color.Black else colors.onBrand)
             composeRule.onNodeWithTag("quiet-action").assertHasClickAction()
             composeRule.onNodeWithTag("loading-action").assertIsNotEnabled()

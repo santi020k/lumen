@@ -10,8 +10,11 @@ import { type ReactElement, useState } from 'react'
 import { ScrollView, type TextInputProps, View } from 'react-native'
 
 import { LumenFieldGroup } from './additional-components.js'
-import { LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
+import { LumenAccessoryTextField, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
+import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenTextInputRef } from './native-ref-types.js'
+import { LumenEyeIconGraphic } from './static-icons/eye.generated.js'
+import { LumenEyeOffIconGraphic } from './static-icons/eye-off.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 interface ControlledFieldProps extends Omit<TextInputProps, 'editable' | 'onChangeText' | 'value'> {
@@ -26,6 +29,12 @@ interface ControlledFieldProps extends Omit<TextInputProps, 'editable' | 'onChan
 }
 
 const isEditable = (enabled?: boolean, readOnly?: boolean): boolean => (enabled ?? true) && !(readOnly ?? false)
+
+// Disabled and read-only fields look different, so the native field receives each state separately.
+const fieldEditableProps = (enabled?: boolean, readOnly?: boolean) => ({
+  editable: enabled ?? true,
+  readOnly: readOnly ?? false
+})
 
 const fieldGroupProps = (label: string, description?: string, errorMessage?: string) => ({
   ...(description === undefined ? {} : { description }),
@@ -61,13 +70,13 @@ const LumenPasswordFieldControl = ({
 
   return (
     <LumenFieldGroup {...fieldGroupProps(label, description, errorMessage)}>
-      <LumenTextField
+      <LumenAccessoryTextField
         {...(ref ? { ref } : {})}
         {...props}
+        {...fieldEditableProps(enabled, readOnly)}
         autoCapitalize="none"
         autoComplete={newPassword ? 'new-password' : 'current-password'}
         autoCorrect={false}
-        editable={editable}
         onBlur={event => {
           setRevealed(false)
 
@@ -78,18 +87,19 @@ const LumenPasswordFieldControl = ({
         }}
         secureTextEntry={!visible}
         textContentType={newPassword ? 'newPassword' : 'password'}
+        trailing={
+          <LumenStaticIconButton
+            disabled={!editable}
+            icon={visible ? LumenEyeOffIconGraphic : LumenEyeIconGraphic}
+            label={visible ? hideLabel : showLabel}
+            onPress={() => {
+              if (editable) setRevealed(current => !current)
+            }}
+            size="sm"
+          />
+        }
         value={value}
       />
-      <LumenButton
-        disabled={!editable}
-        intent="quiet"
-        accessibilityLabel={visible ? hideLabel : showLabel}
-        onPress={() => {
-          if (editable) setRevealed(current => !current)
-        }}
-      >
-        {visible ? hideLabel : showLabel}
-      </LumenButton>
     </LumenFieldGroup>
   )
 }
@@ -132,9 +142,9 @@ export const LumenInputOTP = ({
       <LumenTextField
         {...(ref ? { ref } : {})}
         {...props}
+        {...fieldEditableProps(enabled, readOnly)}
         autoComplete="one-time-code"
         autoCorrect={false}
-        editable={editable}
         keyboardType="number-pad"
         onChangeText={proposal => {
           if (!editable) return
@@ -247,7 +257,7 @@ export const LumenNumberField = ({
       <LumenTextField
         {...(ref ? { ref } : {})}
         {...props}
-        editable={editable}
+        {...fieldEditableProps(enabled, readOnly)}
         keyboardType="decimal-pad"
         onChangeText={proposal => {
           if (editable) onValueChange(proposal)
@@ -371,7 +381,7 @@ const LumenAutocompleteControl = ({
         {...props}
         accessibilityRole="combobox"
         accessibilityState={{ expanded }}
-        editable={editable}
+        {...fieldEditableProps(enabled, readOnly)}
         onChangeText={proposal => {
           if (editable) {
             onQueryChange(proposal)

@@ -277,6 +277,11 @@ Use categorical colors for unrelated series, sequential colors for ordered magni
 diverging colors only when a meaningful midpoint separates negative and positive outcomes. Keep
 semantic success, warning, and danger tones for data that truly carries those meanings.
 
+The categorical series run indigo, green, gold, teal, rose, purple, orange and slate. Adjacent
+series differ in hue and lightness, and the first three stay distinct under common color vision
+deficiencies, so charts with few series need no manual tones. WaterfallChart uses `series-1` for
+totals, `series-2` for increases and `series-5` for decreases unless a step sets its own `tone`.
+
 ## Platform implementation
 
 - Astro, React, and Elements ship sparkline, line, bar, pie, scatter, heatmap, range, combo,
@@ -468,8 +473,11 @@ and must contain every observation. Duplicate dates, invalid dates, and non-fini
 produce the invalid-data state. Omitted days and explicit `null` values stay missing; zero is measured.
 
 `weekStartsOn` defaults to `0` (Sunday); use `1` for Monday. Custom `weekdayLabels` use Sunday-first
-indexing. The plot scrolls within its card for long ranges; missing cells display a cross. A numeric
-legend explains the intensity scale. `domain` must be finite, increasing and contain all measurements.
+indexing. The axis names each month once (`Jan`, `Feb`, …) under the week column of its first day;
+a partial first or last month without two columns of room stays unnamed so names never overlap.
+Web month names follow the chart's `lang` attribute and default to English; Dioxus takes
+`month_labels`. The plot scrolls within its card for long ranges; missing cells display a cross. A
+numeric legend explains the intensity scale. `domain` must be finite, increasing and contain all measurements.
 Supply `formatDate` and `formatValue` for application language and units (native number formatting
 uses the existing chart labels contract). Elements uses `start-date`, `end-date`, `week-starts-on`,
 and `domain-min` / `domain-max`, plus typed formatter and label properties.

@@ -21,6 +21,8 @@ const recordCompilerDiagnostics = (label, diagnostics = []) => {
 }
 
 try {
+  // Only web examples are checked here. Dioxus examples (`component.dioxus`) are Rust; the crate compiles and
+  // renders every one in packages/dioxus/tests/doc_examples.rs.
   for (const component of data.components) {
     if (component.frameworks.astro) {
       const framework = component.frameworkDetails.astro

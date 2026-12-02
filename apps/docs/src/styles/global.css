@@ -127,7 +127,9 @@
   }
 
   /* Toolbars and button groups own their control spacing; the loose-row margin would split them. */
-  & :is(.ui-toolbar, [role="toolbar"], .ui-button-group, .ui-toggle-group) :is(.ui-button, .ui-toggle) {
+  &
+    :is(.ui-toolbar, [role="toolbar"], .ui-button-group, .ui-toggle-group, .ui-message-actions, .ui-prompt-suggestions)
+    :is(.ui-button, .ui-toggle) {
     margin-left: 0;
   }
 }

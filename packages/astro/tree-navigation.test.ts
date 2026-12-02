@@ -70,3 +70,158 @@ test('tree honors canceled activation and isolates nested collections', () => {
   press(innerFirst, 'ArrowDown')
   expect(document.activeElement).toBe(innerLast)
 })
+
+const branchFixture = () => {
+  document.body.innerHTML =
+    '<div role="tree"><div id="src" role="treeitem" aria-expanded="true">src</div><div role="group"><div id="components" role="treeitem" aria-expanded="false">components</div><div role="group"><div id="button" role="treeitem">Button.astro</div></div><div id="index" role="treeitem">index.ts</div></div><div id="tests" role="treeitem" aria-expanded="false">tests</div><div role="group"><div id="unit" role="treeitem">unit.ts</div></div><div id="package" role="treeitem">package.json</div></div>'
+  initTreeCollections(document)
+}
+
+const focusTrail = (start: HTMLElement, key: string, steps: number): string[] => {
+  const trail: string[] = []
+  let current = start
+  current.focus()
+  for (let step = 0; step < steps; step += 1) {
+    press(current, key)
+    if (!(document.activeElement instanceof HTMLElement)) throw new Error('Focus left the tree')
+    current = document.activeElement
+    trail.push(current.id)
+  }
+  return trail
+}
+
+test('tree navigation skips the group of a collapsed branch, including server-rendered closed branches', () => {
+  branchFixture()
+  expect(focusTrail(element('#src'), 'ArrowDown', 5)).toEqual(['components', 'index', 'tests', 'package', 'src'])
+  expect(focusTrail(element('#src'), 'End', 1)).toEqual(['package'])
+  expect(focusTrail(element('#package'), 'ArrowUp', 2)).toEqual(['tests', 'index'])
+})
+
+test('tree branches reveal and hide their group as the keyboard expands and collapses them', () => {
+  branchFixture()
+  const src = element('#src')
+  const tests = element('#tests')
+  tests.focus()
+  press(tests, 'ArrowRight')
+  expect(tests.getAttribute('aria-expanded')).toBe('true')
+  expect(focusTrail(tests, 'ArrowDown', 2)).toEqual(['unit', 'package'])
+  press(src, 'ArrowLeft')
+  expect(src.getAttribute('aria-expanded')).toBe('false')
+  expect(focusTrail(src, 'ArrowDown', 3)).toEqual(['tests', 'unit', 'package'])
+  press(src, 'Enter')
+  expect(src.getAttribute('aria-expanded')).toBe('true')
+  expect(focusTrail(src, 'ArrowDown', 1)).toEqual(['components'])
+})
+
+test('collapsing a branch moves the tab stop out of the hidden group', () => {
+  branchFixture()
+  const src = element('#src')
+  const index = element('#index')
+  focusTrail(src, 'ArrowDown', 2)
+  expect(index.tabIndex).toBe(0)
+  // A pointer can focus the branch without moving the roving tab stop.
+  src.focus()
+  press(src, 'ArrowLeft')
+  expect(src.tabIndex).toBe(0)
+  expect(index.tabIndex).toBe(-1)
+  expect(document.querySelectorAll('[role="treeitem"][tabindex="0"]')).toHaveLength(1)
+})
+
+test('tree navigation also follows groups nested inside their branch item', () => {
+  document.body.innerHTML =
+    '<ul role="tree"><li id="docs" role="treeitem" aria-expanded="false">Docs<ul role="group"><li id="guide" role="treeitem">Guide</li></ul></li><li id="faq" role="treeitem">FAQ</li></ul>'
+  initTreeCollections(document)
+  const docs = element('#docs')
+  expect(focusTrail(docs, 'ArrowDown', 1)).toEqual(['faq'])
+  docs.focus()
+  press(docs, 'ArrowRight')
+  expect(docs.getAttribute('aria-expanded')).toBe('true')
+  expect(focusTrail(docs, 'ArrowDown', 2)).toEqual(['guide', 'faq'])
+})
+
+const row = (id: string, level: number, label: string, attributes = ''): string =>
+  `<div id="${id}" role="row" aria-level="${level}" ${attributes}><span role="gridcell">${label}</span></div>`
+
+const gridFixture = () => {
+  document.body.innerHTML = `<div role="treegrid"><div role="row"><span role="columnheader">Name</span></div>${[
+    row('packages', 1, 'packages', 'aria-expanded="true"'),
+    row('astro', 2, 'astro', 'aria-expanded="false"'),
+    row('runtime', 3, 'runtime'),
+    row('react', 2, 'react'),
+    row('filtered', 2, 'filtered', 'hidden'),
+    row('apps', 1, 'apps', 'aria-expanded="false"'),
+    row('docs', 2, 'docs', 'data-ui-tree-grid-collapsed hidden'),
+    row('playground', 2, 'playground'),
+    row('readme', 1, 'README.md')
+  ].join('')}</div>`
+  initTreeCollections(document)
+}
+
+const visibleRows = (): string[] =>
+  [...document.querySelectorAll<HTMLElement>('[role="row"][aria-level]')]
+    .filter(item => !item.hidden)
+    .map(item => item.id)
+
+test('tree grid hides the rows under a collapsed row when it binds', () => {
+  gridFixture()
+
+  // A row belongs to the nearest earlier row with a lower level, so "runtime" sits under the
+  // collapsed "astro" and both "apps" children sit under the collapsed "apps".
+  expect(visibleRows()).toEqual(['packages', 'astro', 'react', 'apps', 'readme'])
+  expect(element('#playground').hasAttribute('data-ui-tree-grid-collapsed')).toBe(true)
+  expect(element('#runtime').tabIndex).toBe(-1)
+})
+
+test('tree grid keys reveal direct children and keep collapsed descendants closed', () => {
+  gridFixture()
+  const apps = element('#apps')
+  const packages = element('#packages')
+
+  apps.focus()
+  press(apps, 'ArrowRight')
+  // Server-rendered rows marked as collapsed open with their parent.
+  expect(visibleRows()).toEqual(['packages', 'astro', 'react', 'apps', 'docs', 'playground', 'readme'])
+
+  press(packages, 'ArrowLeft')
+  expect(visibleRows()).toEqual(['packages', 'apps', 'docs', 'playground', 'readme'])
+
+  press(packages, 'ArrowRight')
+  // "runtime" stays hidden because "astro" is still collapsed, and a row the consumer hid stays hidden.
+  expect(visibleRows()).toEqual(['packages', 'astro', 'react', 'apps', 'docs', 'playground', 'readme'])
+  expect(element('#filtered').hidden).toBe(true)
+  expect(element('#filtered').hasAttribute('data-ui-tree-grid-collapsed')).toBe(false)
+})
+
+test('tree grid arrows skip hidden rows', () => {
+  gridFixture()
+  const packages = element('#packages')
+
+  packages.focus()
+
+  const trail = focusTrail(packages, 'ArrowDown', 4)
+
+  expect(trail).toEqual(['astro', 'react', 'apps', 'readme'])
+})
+
+test('tree grid follows rows collapsed by application code and keeps focus on a visible row', async () => {
+  gridFixture()
+  const packages = element('#packages')
+  const react = element('#react')
+
+  react.focus()
+  press(react, 'ArrowDown')
+  press(element('#apps'), 'ArrowUp')
+  expect(document.activeElement).toBe(react)
+  expect(react.tabIndex).toBe(0)
+
+  packages.setAttribute('aria-expanded', 'false')
+  // The runtime observes aria-expanded; let its mutation callback run.
+  await new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+
+  expect(visibleRows()).toEqual(['packages', 'apps', 'readme'])
+  expect(document.activeElement).toBe(packages)
+  expect(packages.tabIndex).toBe(0)
+  expect(react.tabIndex).toBe(-1)
+})

@@ -191,5 +191,23 @@
     "query": "review changes before after",
     "expectedInTop": ["ChangeSummary"],
     "top": 5
+  },
+  {
+    "framework": "dioxus",
+    "query": "confirm a destructive delete",
+    "expectedInTop": ["AlertDialog"],
+    "top": 5
+  },
+  {
+    "framework": "dioxus",
+    "query": "date range picker",
+    "expectedInTop": ["DateRangePicker"],
+    "top": 5
+  },
+  {
+    "framework": "dioxus",
+    "query": "command palette",
+    "expectedInTop": ["Command"],
+    "top": 5
   }
 ]
