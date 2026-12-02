@@ -41,7 +41,7 @@ ordinary docs development does not require Xcode or Android Studio.
 | `src/pages/docs`                   | Platform setup, component reference, and playground routes       |
 | `src/pages/guides`                 | Task-oriented tutorials                                          |
 | `src/pages/blog` and `src/blog`    | Blog routes and the Markdown body of each post                   |
-| `src/assets/blog`                  | Blog covers, one 1600×900 PNG per post                           |
+| `src/assets/blog`                  | Blog covers, a light and a dark 1600×900 PNG per post            |
 | `src/examples`                     | Live component examples and copyable snippets                    |
 | `src/data`                         | Navigation, guide, component, and search metadata                |
 | `src/components` and `src/layouts` | Documentation shell and shared page composition                  |
@@ -90,9 +90,11 @@ without narrowing technical examples or media. Code and chart figures retain the
 
 Each post has metadata in `src/data/blog.ts` and a Markdown body at `src/blog/<slug>.md`. The body
 starts with an introduction, has no front matter or H1, and uses `##` headings for the contents
-rail. Its cover lives at `src/assets/blog/<slug>.png`. Covers are designed with Lumen color
-variables in the "Lumen blog covers" Figma file and exported at 1600×900. The same image feeds the
-generated social card.
+rail. The post page renders each `##` section through `HeadingAnchor` and each fenced block through
+`Code`, which copies the fence's original source, so name every fence's language. Its covers live at `src/assets/blog/<slug>.png` and `<slug>-dark.png`. They are designed with
+Lumen color variables in the "Lumen blog covers" Figma file, where each dark frame is a copy of the
+light one with the Lumen collection set to Dark, and exported at 1600×900. The page shows the cover
+that matches the docs theme, and the light cover feeds the generated social card.
 
 Mark a post `draft: true` to keep it out of production. A draft renders only on the development
 server, with a notice and `noindex`, and it stays out of the feed, search, the sitemap, and social

@@ -10,75 +10,20 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import {
+  dioxusReferenceLink,
+  dioxusReferenceUrl,
+  indentCode,
+  parseSections,
+  presentableExample,
+  readReferenceTitle
+} from './lib/dioxus-catalog.mjs'
+
 const root = fileURLToPath(new URL('../', import.meta.url))
 const check = process.argv.includes('--check')
 const docsDirectory = join(root, 'packages/dioxus/docs/components')
 const testPath = join(root, 'packages/dioxus/tests/doc_examples.rs')
 const dataPath = join(root, 'apps/docs/src/data/dioxus-examples.json')
-
-const indent = (code, prefix) =>
-  code
-    .split('\n')
-    .map(line => (line.trim() ? `${prefix}${line}` : ''))
-    .join('\n')
-
-const headingLevel = line => {
-  if (line.startsWith('### ')) return 4
-
-  return line.startsWith('## ') ? 3 : 0
-}
-
-/**
- * Reads a `##` or `###` heading. Returns a new component section for a bare PascalCase name,
- * null for any other heading (which ends the current section), and undefined for other lines.
- */
-const readSectionHeading = line => {
-  const level = headingLevel(line)
-
-  if (!level) return
-
-  const name = line.slice(level).trim()
-
-  return /^[A-Z][A-Za-z0-9]*$/u.test(name) ? { example: undefined, name } : null
-}
-
-const closeFence = (fence, section) => {
-  if (fence.capture && section && section.example === undefined) {
-    section.example = fence.lines.join('\n').trimEnd()
-  }
-}
-
-/** Splits a reference file into `{ name, example }` sections with a line scan. */
-export const parseSections = source => {
-  const sections = []
-  const state = { current: undefined, fence: undefined }
-
-  for (const line of source.split('\n')) {
-    const isFence = line.startsWith('```')
-
-    if (state.fence) {
-      if (line.trim() === '```') {
-        closeFence(state.fence, state.current)
-
-        state.fence = undefined
-      } else {
-        state.fence.lines.push(line)
-      }
-    } else if (isFence) {
-      state.fence = { capture: line.trim() === '```rust', lines: [] }
-    } else {
-      const heading = readSectionHeading(line)
-
-      if (heading !== undefined) state.current = heading ?? undefined
-
-      if (heading) sections.push(heading)
-    }
-  }
-
-  if (state.fence) throw new Error('Unterminated code fence.')
-
-  return sections
-}
 
 const snakeCase = name => {
   let output = ''
@@ -94,36 +39,17 @@ const snakeCase = name => {
   return output
 }
 
-export const presentableExample = example =>
-  [
-    'use dioxus::prelude::*;',
-    'use lumen_dioxus::prelude::*;',
-    '',
-    '#[component]',
-    'fn Example() -> Element {',
-    indent(example, '    '),
-    '}'
-  ].join('\n')
-
 const files = (await readdir(docsDirectory)).filter(file => file.endsWith('.md')).sort()
 const examples = []
 const seen = new Map()
 const groups = []
-
-const readTitle = (source, file) => {
-  const line = source.split('\n').find(candidate => candidate.startsWith('# '))
-
-  if (!line) throw new Error(`${file} must start with a "# Title" heading.`)
-
-  return line.slice(2).trim()
-}
 
 for (const file of files) {
   const group = basename(file, '.md')
   const source = await readFile(join(docsDirectory, file), 'utf8')
   const sections = parseSections(source)
 
-  groups.push({ file, names: sections.map(section => section.name), title: readTitle(source, file) })
+  groups.push({ file, names: sections.map(section => section.name), title: readReferenceTitle(source, file) })
 
   for (const section of sections) {
     if (seen.has(section.name)) {
@@ -162,7 +88,7 @@ ${examples
 
         #[component]
         fn Example() -> Element {
-${indent(example, '            ')}
+${indentCode(example, '            ')}
         }
 
         #[test]
@@ -187,14 +113,12 @@ const data = `${JSON.stringify(
 const readmePath = join(root, 'packages/dioxus/README.md')
 const readmeStart = '<!-- BEGIN:generated-components -->'
 const readmeEnd = '<!-- END:generated-components -->'
-const referenceUrl = 'https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components'
-const anchor = name => name.toLowerCase()
 
 const componentIndex = groups
   .map(({ file, names, title }) =>
     [
-      `**[${title}](${referenceUrl}/${file})** (${names.length}): `,
-      names.map(name => `[\`${name}\`](${referenceUrl}/${file}#${anchor(name)})`).join(', ')
+      `**[${title}](${dioxusReferenceUrl}/${file})** (${names.length}): `,
+      names.map(name => `[\`${name}\`](${dioxusReferenceLink(file, name)})`).join(', ')
     ].join('')
   )
   .join('\n\n')

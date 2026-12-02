@@ -165,7 +165,6 @@
 
 @layer lumen.components {
   .ui-animated-portrait__badge--location {
-    border-left: 4px solid hsl(var(--brand) / 0.55);
     bottom: 2rem;
     left: -1rem;
     min-width: 10rem;
@@ -175,7 +174,6 @@
 @layer lumen.components {
   .ui-animated-portrait__badge--experience {
     animation-delay: -3s;
-    border-right: 4px solid hsl(var(--accent) / 0.55);
     min-width: 8rem;
     right: -1rem;
     top: 2rem;
@@ -185,9 +183,9 @@
 @layer lumen.components {
   .ui-animated-portrait__label {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     line-height: 1rem;
     margin: 0;
     text-transform: uppercase;
@@ -238,7 +236,8 @@
   .ui-animated-portrait__experience {
     color: hsl(var(--ink));
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 2rem;
   }
 }

@@ -3254,6 +3254,31 @@
     display: none;
   }
 
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segments {
+    grid-template-columns: repeat(3, minmax(0, 2.5rem)) 0.5rem repeat(3, minmax(0, 2.5rem));
+  }
+
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segments {
+    grid-template-columns: repeat(4, minmax(0, 2.5rem)) 0.5rem repeat(4, minmax(0, 2.5rem));
+  }
+
+  .ui-input-otp-field:is([data-ui-input-otp-length="6"], [data-ui-input-otp-length="8"])
+    .ui-input-otp__segments::after {
+    content: "";
+    order: 1;
+    width: 0.5rem;
+    height: 2px;
+    align-self: center;
+    justify-self: center;
+    border-radius: 1px;
+    background: hsl(var(--ink-muted) / 0.6);
+  }
+
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
+    order: 2;
+  }
+
   .ui-input-otp__segment {
     display: inline-grid;
     width: 100%;
@@ -3266,14 +3291,11 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     cursor: text;
-    font:
-      600 1rem / 1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      "Liberation Mono",
-      monospace;
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
     padding: 0;
     transition:
       border-color 160ms ease,
@@ -4819,7 +4841,8 @@
     min-width: 240px;
   }
 
-  .ui-calendar-heatmap__weekday {
+  .ui-calendar-heatmap__weekday,
+  .ui-calendar-heatmap__month {
     fill: hsl(var(--chart-axis));
     font-size: 11px;
   }
@@ -4887,13 +4910,32 @@
     }
 
     .ui-calendar-heatmap__missing,
-    .ui-calendar-heatmap__weekday {
+    .ui-calendar-heatmap__weekday,
+    .ui-calendar-heatmap__month {
       fill: CanvasText;
     }
   }
 }
 
 @layer lumen.components {
+  .ui-message-actions > [data-ui-message-action]:is(:disabled, .ui-button--disabled) {
+    opacity: 0.45;
+  }
+
+  .ui-message-actions
+    > :is([data-ui-message-action], .ui-copy-button)
+    > :is(.ui-button__content, [data-slot^="copy-"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * > .ui-button {
     --ui-button-min-height: var(--_ui-prompt-composer-control);
   }

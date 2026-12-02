@@ -545,6 +545,20 @@ import hero from '../assets/hero.jpg'
 For monochrome artwork whose pixels were authored for a light background, add `invertOnDark`.
 Colorful photography should keep the default so its colors remain unchanged.
 
+`CoverImage` and `AnimatedPortrait` also take a URL string. Astro optimizes it when it can, for
+example a remote host listed in `image.domains`. A file in `public/` or on an unlisted host renders
+as a plain `img` and is served unchanged, which keeps embedded metadata such as C2PA provenance.
+`CoverImage` needs the file's intrinsic size for a string source:
+
+```astro
+<CoverImage
+  alt="A desk with an open notebook in soft daylight"
+  image="/media/workspace.webp"
+  imageHeight={960}
+  imageWidth={1440}
+/>
+```
+
 `AnimatedLogo` accepts your own inline SVG rather than imposing brand artwork. Put the accessible
 name on the SVG itself.
 

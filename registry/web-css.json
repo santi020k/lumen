@@ -534,6 +534,10 @@
       "parts": ["message"],
       "dependencies": []
     },
+    "MessageActions": {
+      "parts": ["message-actions"],
+      "dependencies": ["Button", "CopyButton"]
+    },
     "MessageScroller": {
       "parts": ["message-scroller"],
       "dependencies": []
@@ -626,6 +630,10 @@
       "parts": ["prompt-composer"],
       "dependencies": ["Button", "Form", "Label", "Stack", "Textarea"]
     },
+    "PromptSuggestions": {
+      "parts": ["prompt-suggestions"],
+      "dependencies": ["Button"]
+    },
     "Prose": {
       "parts": ["prose"],
       "dependencies": []
@@ -649,6 +657,10 @@
     "Rating": {
       "parts": ["rating"],
       "dependencies": ["Icon"]
+    },
+    "Reasoning": {
+      "parts": ["reasoning"],
+      "dependencies": []
     },
     "ReorderableList": {
       "parts": ["reorderable-list"],

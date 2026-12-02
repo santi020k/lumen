@@ -127,6 +127,31 @@ The project-workspace, commerce-dashboard, and editorial templates demonstrate t
 patterns. Copy their public component structure and wire actions to the consuming product; their
 illustrative data is not a persistence or authorization implementation.
 
+## AI conversation surfaces
+
+Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
+`MessageActions`, `SourceCitation`, `ToolActivity`, and `ApprovalCard`. Lumen never contacts a model;
+the application owns requests, streaming, cancellation, storage, and authorization.
+
+- Use `PromptSuggestions` above the `PromptComposer` of an empty conversation. Give the composer an
+  `id` and pass the same value as `target`. Choosing a suggestion fills the composer and moves focus
+  there, so people can edit before sending. Set `submitOnSelect` only for prompts that are complete
+  on their own.
+- Use `Reasoning` above the streamed answer for the model's reasoning text; tool steps belong in
+  `ToolActivity`. Set its `status` to `streaming` while reasoning arrives and to `complete` once the
+  answer starts, so it closes as the answer appears, unless the person already opened or closed it.
+  Localize `label` in the application and update it with the status, such as "Thinking…" and then
+  "Thought for 12 seconds".
+- Do not announce every token. `Reasoning` and `StreamMessage` content stays out of live regions;
+  announce progress once through the `StreamMessage` `statusLabel`.
+- Use `MessageActions` under an assistant response for Copy, Retry, and a good or bad rating. Pass
+  `disabled` while the answer streams; Copy stays available. Retry and rating only report intent:
+  `onRetry` and `onFeedback` in React, `ui:message-retry` and `ui:message-feedback` in Astro and
+  Elements. The application regenerates the response, stores the rating, and asks any follow-up
+  question, such as what was wrong with a bad response.
+- Do not rebuild these controls from `ui-*` classes or a raw `<details>` element. The `ai-workbench`
+  recipe composes all of them in a complete React conversation.
+
 ## Pick the Right Package
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.
@@ -296,14 +321,20 @@ Use this sequence:
 
 1. Read `lumen://meta` and `lumen://diagnostics` to identify and verify the snapshot.
 2. Read `lumen://rules`.
-3. Search for the use case with `lumen_search`, passing the target `framework` when known.
-4. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
-5. Follow its framework behavior setup and hook/controller contract.
-6. Read related multi-component guidance with `lumen_get_recipe`.
-7. Request `detail: "source"` only when the usage contract is insufficient.
-8. Read `lumen://tokens` before introducing custom styling.
-9. Check generated web code with `lumen_validate` and fix reported errors.
-10. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+3. For a new setup, call `lumen_get_setup` with the target, package manager, and theme.
+4. Search for the use case with `lumen_search`, passing the target `framework` (including
+   `dioxus`) when known.
+5. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
+6. Follow its framework behavior setup and hook/controller contract.
+7. Read related multi-component guidance with `lumen_get_recipe`.
+8. Request `detail: "source"` only when the usage contract is insufficient.
+9. Read `lumen://tokens` before introducing custom styling, and look up icon names with
+   `lumen_search_icons`.
+10. Check generated web code with `lumen_validate` and fix reported errors.
+11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+
+Clients that support MCP prompts also list `lumen-build`, `lumen-review`, and `lumen-migrate`, which
+run the same workflows as the Lumen agent skills.
 
 Example framework-aware component request:
 
@@ -626,7 +657,8 @@ The shared catalog includes:
   `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
   changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
-  names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
+  names work; Lumen 6 removed the old Lucide alias names, so look names up with
+  `lumen_search_icons` or the icon catalog. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
   `@santi020k/lumen-icons-brand` for supported brand marks; native adapters include those names.
   Then use `brand:github` or the adapter's generated equivalent. Render project-specific or

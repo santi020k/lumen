@@ -18,6 +18,8 @@
       "!maps/world-map.source.json",
       "!registry/swift-api-baseline.json",
       "!packages/mcp/data/lumen-data.json",
+      "!**/SKILL.md",
+      "!plugins/*/agents",
       "!packages/dioxus/assets/lumen.css",
       "!apps/motion/public/assets",
       "!apps/figma-plugin/.verification",

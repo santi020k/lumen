@@ -19,7 +19,7 @@
     "check:critical-web-css": "node scripts/generate-critical-web-css.mjs --check && node --test scripts/generate-critical-web-css.test.mjs",
     "check:dioxus-coverage": "node scripts/check-dioxus-coverage.mjs",
     "check:dioxus-css": "node scripts/generate-dioxus-css.mjs --check && node --test scripts/generate-dioxus-css.test.mjs",
-    "check:dioxus-docs": "node scripts/generate-dioxus-docs.mjs --check",
+    "check:dioxus-docs": "node scripts/generate-dioxus-docs.mjs --check && node --test scripts/dioxus-catalog.test.mjs",
     "check:dioxus-fixtures": "node scripts/generate-dioxus-fixtures.mjs --check",
     "check:dioxus-icons": "node scripts/generate-dioxus-icons.mjs --check",
     "check:dioxus-version": "node scripts/sync-dioxus-version.mjs --check && node --test scripts/sync-dioxus-version.test.mjs",

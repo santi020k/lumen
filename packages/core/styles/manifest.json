@@ -664,6 +664,11 @@
     "parts": ["message"],
     "dependencies": []
   },
+  "MessageActions": {
+    "stylesheet": "styles/components/message-actions.css",
+    "parts": ["button", "spinner", "input", "copy-button", "message-actions"],
+    "dependencies": ["Button", "CopyButton"]
+  },
   "MessageScroller": {
     "stylesheet": "styles/components/message-scroller.css",
     "parts": ["message-scroller"],
@@ -779,6 +784,11 @@
     "parts": ["stack", "button", "spinner", "input", "label", "form"],
     "dependencies": ["Button", "Form", "Label", "Stack", "Textarea"]
   },
+  "PromptSuggestions": {
+    "stylesheet": "styles/components/prompt-suggestions.css",
+    "parts": ["button", "spinner", "prompt-suggestions"],
+    "dependencies": ["Button"]
+  },
   "Prose": {
     "stylesheet": "styles/components/prose.css",
     "parts": ["prose"],
@@ -808,6 +818,11 @@
     "stylesheet": "styles/components/rating.css",
     "parts": ["icon", "rating"],
     "dependencies": ["Icon"]
+  },
+  "Reasoning": {
+    "stylesheet": "styles/components/reasoning.css",
+    "parts": ["reasoning"],
+    "dependencies": []
   },
   "ReorderableList": {
     "stylesheet": "styles/components/reorderable-list.css",

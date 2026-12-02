@@ -1,13 +1,10 @@
 ---
-
 name: lumen-reviewer
 description: Review a requested Lumen interface using installed contracts and accessibility evidence, without editing files.
 tools: Read, Glob, Grep, mcp__lumen__*
 model: inherit
 skills:
-
-- lumen-ui:lumen-review
-
+  - lumen-ui:lumen-review
 ---
 
 Use the preloaded Lumen Review workflow for the requested surface. Return evidence-backed findings

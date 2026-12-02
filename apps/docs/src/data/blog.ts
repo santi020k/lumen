@@ -28,7 +28,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2026-08-13',
     readingTime: '6 min read',
     slug: 'what-makes-a-ui-primitive',
-    tags: ['components', 'design systems', 'api design', 'progressive enhancement'],
+    tags: ['Components', 'Design systems', 'API design', 'Progressive enhancement'],
     title: 'What makes a UI primitive, and why its API stays small'
   },
   {
@@ -40,7 +40,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2026-09-17',
     readingTime: '6 min read',
     slug: 'one-design-native-everywhere',
-    tags: ['design systems', 'design tokens', 'swiftui', 'jetpack compose', 'react native'],
+    tags: ['Design systems', 'Design tokens', 'SwiftUI', 'Jetpack Compose', 'React Native'],
     title: 'One design, native everywhere: web, SwiftUI, Compose, and React Native'
   },
   {
@@ -52,7 +52,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2026-10-15',
     readingTime: '7 min read',
     slug: 'accessible-by-default-keyboard-and-focus',
-    tags: ['accessibility', 'keyboard', 'focus management', 'wcag', 'testing'],
+    tags: ['Accessibility', 'Keyboard', 'Focus management', 'WCAG', 'Testing'],
     title: 'Accessible by default: the keyboard and focus contract behind every component'
   },
   {
@@ -64,7 +64,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2026-11-12',
     readingTime: '6 min read',
     slug: 'semantic-tokens-that-survive-every-theme',
-    tags: ['design tokens', 'theming', 'dark mode', 'color contrast', 'cross-platform'],
+    tags: ['Design tokens', 'Theming', 'Dark mode', 'Color contrast', 'Cross-platform'],
     title: 'Semantic tokens that survive every theme'
   },
   {
@@ -77,7 +77,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2026-12-10',
     readingTime: '6 min read',
     slug: 'six-themes-one-set-of-roles',
-    tags: ['theming', 'design tokens', 'typography', 'dark mode', 'lumen 6'],
+    tags: ['Theming', 'Design tokens', 'Typography', 'Dark mode', 'Lumen 6'],
     title: 'Six themes, one set of roles: designing the Lumen 6 themes'
   },
   {
@@ -90,7 +90,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2027-01-14',
     readingTime: '6 min read',
     slug: 'from-figma-to-code-without-a-second-palette',
-    tags: ['figma', 'design tokens', 'design handoff', 'theming'],
+    tags: ['Figma', 'Design tokens', 'Design handoff', 'Theming'],
     title: 'From Figma to code without a second palette'
   },
   {
@@ -103,7 +103,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2027-02-11',
     readingTime: '6 min read',
     slug: 'select-combobox-or-native-select',
-    tags: ['forms', 'accessibility', 'ux', 'components', 'keyboard'],
+    tags: ['Forms', 'Accessibility', 'UX', 'Components', 'Keyboard'],
     title: 'Select, Combobox, or NativeSelect: choosing the right option list'
   },
   {
@@ -116,7 +116,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     publishedAt: '2027-03-11',
     readingTime: '6 min read',
     slug: 'motion-with-intent',
-    tags: ['motion', 'accessibility', 'reduced motion', 'design tokens', 'ux'],
+    tags: ['Motion', 'Accessibility', 'Reduced motion', 'Design tokens', 'UX'],
     title: 'Motion with intent: transitions that respect the reader'
   }
 ]
@@ -146,6 +146,44 @@ export const getBlogPost = (slug: string): BlogPostMetadata => {
 const blogDateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' })
 
 export const formatBlogDate = (date: string): string => blogDateFormat.format(new Date(`${date}T00:00:00Z`))
+
+export interface BlogTopicCount {
+  count: number
+  topic: string
+}
+
+/** Topics across the given posts with how many posts use each, most frequent first, ties in first-seen order. */
+export const getBlogTopicCounts = (posts: readonly BlogPostMetadata[]): BlogTopicCount[] => {
+  const counts = new Map<string, number>()
+
+  for (const post of posts) for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+
+  return [...counts.entries()]
+    .map(([topic, count]) => ({ count, topic }))
+    .sort((first, second) => second.count - first.count)
+}
+
+/**
+ * Other posts that share the most topics with this one, newest first among equals. Posts with no
+ * shared topic fill any remaining places so the list is never empty while other posts exist.
+ */
+export const getRelatedBlogPosts = (
+  post: BlogPostMetadata,
+  posts: readonly BlogPostMetadata[],
+  limit = 3
+): BlogPostMetadata[] => {
+  const topics = new Set(post.tags)
+
+  return posts
+    .filter(candidate => candidate.slug !== post.slug)
+    .map(candidate => ({ candidate, shared: candidate.tags.filter(tag => topics.has(tag)).length }))
+    .sort(
+      (first, second) =>
+        second.shared - first.shared || second.candidate.publishedAt.localeCompare(first.candidate.publishedAt)
+    )
+    .slice(0, Math.max(0, limit))
+    .map(({ candidate }) => candidate)
+}
 
 /** The neighboring posts in reading order, so a reader can continue from the end of an article. */
 export const getAdjacentBlogPosts = (

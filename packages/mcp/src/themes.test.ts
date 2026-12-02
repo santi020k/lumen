@@ -1,0 +1,167 @@
+import { readdir, readFile } from 'node:fs/promises'
+
+import { describe, expect, test as it } from 'vitest'
+
+import { loadLumenData } from './data.js'
+import { getTokens } from './tools.js'
+
+const repoRoot = new URL('../../../', import.meta.url)
+const readText = (path: string): Promise<string> => readFile(new URL(path, repoRoot), 'utf8')
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const packageExports = async (directory: string): Promise<Record<string, unknown>> => {
+  const manifest: unknown = JSON.parse(await readText(`${directory}/package.json`))
+  const exportsField = isRecord(manifest) ? manifest.exports : undefined
+
+  return isRecord(exportsField) ? exportsField : {}
+}
+
+const adapterDirectories: Record<string, string> = {
+  '@santi020k/lumen': 'packages/lumen',
+  '@santi020k/lumen-astro': 'packages/astro',
+  '@santi020k/lumen-elements': 'packages/elements',
+  '@santi020k/lumen-react': 'packages/react'
+}
+
+const hslChannels = /^\d{1,3} \d{1,3}% \d{1,3}%$/
+
+describe('lumen_get_tokens themes', () => {
+  const { themes } = getTokens().data.tokens
+
+  it('keeps the core preset names and lists each theme once', () => {
+    const { tokens } = getTokens().data
+    const ids = themes.map(theme => theme.id)
+
+    expect(tokens.presets.names).toEqual(['default', 'studio', 'glass'])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(themes.filter(theme => theme.kind === 'core-preset').map(theme => theme.id)).toEqual(tokens.presets.names)
+
+    for (const id of ['classic', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'santi020k']) {
+      expect(themes.find(theme => theme.id === id)?.kind).toBe('stylesheet-theme')
+    }
+  })
+
+  it('matches the theme stylesheets that exist, so a new or removed file fails', async () => {
+    const files = (await readdir(new URL('packages/core/styles/themes/', repoRoot)))
+      .filter(file => file.endsWith('.css'))
+      .map(file => `styles/themes/${file}`)
+      .sort()
+
+    const listed = [
+      ...new Set(themes.flatMap(theme => (theme.stylesheet?.startsWith('styles/themes/') ? [theme.stylesheet] : [])))
+    ].sort()
+
+    expect(listed).toEqual(files)
+    expect(themes.find(theme => theme.id === 'glass')?.stylesheet).toBe('styles/effects/glass.css')
+    expect(themes.find(theme => theme.id === 'default')?.stylesheet).toBeNull()
+  })
+
+  it('applies each theme through a selector its stylesheet declares', async () => {
+    for (const theme of themes) {
+      const css = await readText(`packages/core/${theme.stylesheet ?? 'styles/foundation.css'}`)
+
+      const selectors = [
+        ...(theme.presetAttribute ? [`[data-lumen-preset="${theme.presetAttribute}"]`] : []),
+        ...(theme.themeAttribute
+          ? [`[data-theme="${theme.themeAttribute.light}"]`, `[data-theme="${theme.themeAttribute.dark}"]`]
+          : [])
+      ]
+
+      expect(selectors.length).toBeGreaterThan(0)
+
+      for (const selector of selectors) expect(css).toContain(selector)
+
+      expect(theme.fonts.selfHosted).toBe(css.includes('@font-face'))
+    }
+  })
+
+  it('imports every stylesheet through a path its web adapter exports', async () => {
+    expect(themes.filter(theme => !theme.stylesheet).flatMap(theme => theme.imports)).toEqual([])
+
+    for (const theme of themes.filter(candidate => candidate.stylesheet)) {
+      const stylesheet = theme.stylesheet ?? ''
+
+      expect(theme.imports.map(entry => entry.packageName).sort()).toEqual(Object.keys(adapterDirectories).sort())
+
+      for (const entry of theme.imports) {
+        const directory = adapterDirectories[entry.packageName] ?? ''
+        const target = (await packageExports(directory))[`./${stylesheet}`]
+
+        expect(entry.statement).toBe(`import '${entry.packageName}/${stylesheet}'`)
+        expect(typeof target).toBe('string')
+        await expect(readText(`${directory}/${String(target)}`)).resolves.not.toBe('')
+      }
+    }
+  })
+
+  it('names native theme APIs that the adapters export', async () => {
+    const reactNativeExports = await packageExports('packages/react-native')
+    const swift = await readText('packages/swift/Sources/LumenUI/NamedThemes.generated.swift')
+    const compose = await readText('packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt')
+    const dioxus = await readText('packages/dioxus/src/theme.rs')
+
+    const reactNativeThemes = Object.keys(reactNativeExports)
+      .filter(key => key.startsWith('./themes/'))
+      .map(key => key.slice('./themes/'.length))
+      .sort()
+
+    const listedReactNativeThemes = themes
+      .filter(theme => theme.native.some(entry => entry.platform === 'react-native' && entry.api.endsWith('Theme')))
+      .map(theme => theme.id)
+      .sort()
+
+    expect(listedReactNativeThemes).toEqual(reactNativeThemes)
+
+    const declarations = themes.flatMap(theme =>
+      theme.native.flatMap(entry => {
+        if (entry.platform === 'swiftui' && entry.api.startsWith('LumenNamedTheme.')) {
+          return [
+            { source: swift, text: `static let ${entry.api.slice('LumenNamedTheme.'.length)} = LumenNamedTheme(` }
+          ]
+        }
+
+        if (entry.platform === 'compose' && entry.api.startsWith('LumenNamedThemes.')) {
+          return [{ source: compose, text: `val ${entry.api.slice('LumenNamedThemes.'.length)} = LumenNamedTheme(` }]
+        }
+
+        return entry.platform === 'dioxus'
+          ? [{ source: dioxus, text: `Self::${entry.api.slice('LumenPreset::'.length)} => "${theme.id}",` }]
+          : []
+      })
+    )
+
+    expect(declarations.length).toBeGreaterThan(20)
+
+    for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
+
+    expect(themes.find(theme => theme.id === 'santi020k-mono')?.native).toEqual([])
+    expect(themes.find(theme => theme.id === 'glass')?.native.map(entry => entry.platform)).not.toContain('dioxus')
+  })
+
+  it('reports HSL key colors for both schemes and a readable summary', () => {
+    const { text } = getTokens()
+
+    for (const theme of themes) {
+      for (const scheme of ['light', 'dark'] as const) {
+        for (const role of ['brand', 'canvas', 'ink'] as const) expect(theme.colors[scheme][role]).toMatch(hslChannels)
+      }
+
+      expect(text).toContain(`- ${theme.id}: ${theme.label}`)
+    }
+
+    expect(text).toContain(`## Themes (${themes.length})`)
+    expect(text).toContain('lumen_get_setup')
+    expect(text).toContain('React Native paperTheme')
+    expect(text).toContain('data-lumen-preset="voltage"')
+  })
+
+  it('derives default colors from the token document', () => {
+    const data = loadLumenData()
+    const fallback = themes.find(theme => theme.id === 'default')
+
+    expect(fallback?.colors.light.canvas).toBe(data.tokens.colors.canvas)
+    expect(fallback?.fonts).toMatchObject({ family: 'Inter', selfHosted: true })
+  })
+})

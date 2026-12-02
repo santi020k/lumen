@@ -1913,6 +1913,88 @@ mod examples {
         }
     }
 
+    mod data_reasoning {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut streaming = use_signal(|| true);
+
+            rsx! {
+                Reasoning {
+                    label: if streaming() { "Thinking…" } else { "Thought for 12 seconds" },
+                    status: if streaming() { StreamMessageStatus::Streaming } else { StreamMessageStatus::Complete },
+                    p { "Comparing the two plans before answering." }
+                }
+                Button { onclick: move |_| streaming.set(false), "Finish" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Reasoning example rendered nothing");
+        }
+    }
+
+    mod data_message_actions {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut rating = use_signal(|| None::<MessageFeedback>);
+
+            rsx! {
+                MessageActions {
+                    copy_value: "The quarterly total is 4,200.",
+                    feedback: Some(rating()),
+                    message_id: "m1",
+                    on_feedback: move |detail: MessageFeedbackDetail| rating.set(detail.value),
+                    on_retry: move |_: MessageRetryDetail| {},
+                    retry: true,
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MessageActions example rendered nothing");
+        }
+    }
+
+    mod data_prompt_suggestions {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut draft = use_signal(String::new);
+
+            rsx! {
+                PromptSuggestions {
+                    on_suggestion_select: move |detail: PromptSuggestionDetail| draft.set(detail.value),
+                    suggestions: vec![
+                        PromptSuggestion::new("Summarize").with_value("Summarize this thread"),
+                        PromptSuggestion::new("Draft a reply"),
+                    ],
+                }
+                PromptComposer { value: draft(), on_value_change: move |text: String| draft.set(text) }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PromptSuggestions example rendered nothing");
+        }
+    }
+
     mod foundation_button {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

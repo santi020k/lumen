@@ -1,6 +1,6 @@
 # React Setup
 
-This example targets Lumen 5. Install the runtime adapter, then load the shared foundation once
+This example targets Lumen 5 and 6. Install the runtime adapter, then load the shared foundation once
 and the styles for each rendered component. V4 consumers retain their existing full stylesheet.
 
 ```bash

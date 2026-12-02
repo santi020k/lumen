@@ -3,8 +3,9 @@ import { checkBundleSize } from './lib/bundle-size.mjs'
 // Catalog sizes are reported as the component surface grows. Focused modules and
 // selective consumer bundles retain enforced limits; see CONTRIBUTING.md.
 const measurements = [
-  // 7ac2ff6f7 formatting (+469 raw bytes) and the 426042152 reduced-motion zoom fit (+230, with a changeset).
-  { file: 'packages/lumen/styles/world-map.css', gzip: 1_300, packageName: '@santi020k/lumen', raw: 4_400 },
+  // 7ac2ff6f7 formatting (+469 raw bytes), the 426042152 reduced-motion zoom fit (+230), and the
+  // 7ef2dd51f zoom toolbar with country chips (+3,114), each with a changeset.
+  { file: 'packages/lumen/styles/world-map.css', gzip: 1_950, packageName: '@santi020k/lumen', raw: 7_700 },
   { file: 'packages/core/dist/world-map-pan.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-navigation.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-zoom.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },

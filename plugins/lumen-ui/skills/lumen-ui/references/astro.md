@@ -1,6 +1,6 @@
 # Astro Setup
 
-This example targets Lumen 5. Components import their own CSS and shared foundation automatically.
+This example targets Lumen 5 and 6. Components import their own CSS and shared foundation automatically.
 For v4, retain the full stylesheet at the app boundary until upgrading. Install the runtime adapter:
 
 ```bash

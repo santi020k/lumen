@@ -50,6 +50,26 @@ fn transfer_lists_items_with_aria_checkboxes_and_submits_target_keys() {
     assert_eq!(attribute(&lists[0], "data-side").as_deref(), Some("source"));
     assert_eq!(attribute(&lists[1], "data-side").as_deref(), Some("target"));
 
+    // Each list is named by its heading, and both lists have items, so both empty messages hide.
+    let paragraphs = opening_tags(&html, "p");
+    let titles = paragraphs
+        .iter()
+        .filter(|tag| attribute(tag, "class").as_deref() == Some("ui-transfer__title"))
+        .collect::<Vec<_>>();
+    assert_eq!(titles.len(), 2, "{html}");
+    for (list, title) in lists.iter().zip(&titles) {
+        let name = attribute(list, "aria-labelledby");
+        assert!(name.is_some(), "{html}");
+        assert_eq!(name, attribute(title, "id"));
+    }
+    let empty = paragraphs
+        .iter()
+        .filter(|tag| attribute(tag, "data-ui-transfer-empty").is_some())
+        .collect::<Vec<_>>();
+    assert_eq!(empty.len(), 2, "{html}");
+    assert!(empty.iter().all(|tag| attribute(tag, "hidden").is_some()
+        && attribute(tag, "class").as_deref() == Some("ui-transfer__empty")));
+
     let hidden = opening_tags(&html, "input");
     assert_eq!(hidden.len(), 1, "{html}");
     assert_eq!(attribute(&hidden[0], "value").as_deref(), Some("cy"));
@@ -62,6 +82,36 @@ fn transfer_lists_items_with_aria_checkboxes_and_submits_target_keys() {
         .collect::<Vec<_>>();
     assert_eq!(moves.len(), 2);
     assert!(moves.iter().all(|tag| attribute(tag, "disabled").is_some()));
+}
+
+#[test]
+fn transfer_shows_the_translated_empty_label_in_lists_without_items() {
+    let html = render(|| {
+        rsx! {
+            Transfer {
+                items: vec![TransferItem::new("ana", "Ana")],
+                empty_label: "Nothing to show",
+            }
+        }
+    });
+
+    let empty = opening_tags(&html, "p")
+        .into_iter()
+        .filter(|tag| attribute(tag, "data-ui-transfer-empty").is_some())
+        .collect::<Vec<_>>();
+    assert_eq!(empty.len(), 2, "{html}");
+    assert_eq!(
+        attribute(&empty[0], "data-ui-transfer-empty").as_deref(),
+        Some("source")
+    );
+    assert!(attribute(&empty[0], "hidden").is_some(), "{html}");
+    assert_eq!(
+        attribute(&empty[1], "data-ui-transfer-empty").as_deref(),
+        Some("target")
+    );
+    assert_eq!(attribute(&empty[1], "hidden"), None, "{html}");
+    assert_eq!(html.matches("Nothing to show").count(), 2, "{html}");
+    assert!(!html.contains("No items"), "{html}");
 }
 
 #[test]

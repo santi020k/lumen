@@ -110,9 +110,20 @@ pause/resume and replay without changing the library's default treatment.
   React exposes `onPromptSubmit({ text })`, `onStop`, and `onValueChange`. Astro and Elements emit
   `ui:prompt-submit` and `ui:prompt-stop`. Cancel the submit event when handling it yourself.
   An explicit native form `action` works without the Astro controller; requests use POST.
+- `PromptSuggestions` offers starter prompts for an empty conversation. Choosing one fills the
+  PromptComposer named by `target` and moves focus to its text; `submitOnSelect` also sends it.
+  React exposes `onSuggestionSelect({ value })`; Astro and Elements emit a cancelable
+  `ui:prompt-suggestion`. Cancel it to handle the prompt yourself.
 - `StreamMessage` keeps token updates outside a live region. Supply a concise localized `statusLabel`
-  and `status` (`idle`, `streaming`, `complete`, `error`, or `canceled`). Compose retry controls in its
+  and `status` (`idle`, `streaming`, `complete`, `error`, or `canceled`). Compose `MessageActions` in its
   actions slot/prop and sources in its sources slot/prop. Elements exposes a plain-text `text` property.
+- `Reasoning` is a disclosure for model reasoning above the answer. It opens while `status` is
+  `streaming` and closes once when streaming ends, unless the person already opened or closed it.
+  Its content is never a live region. Localize `label`, such as "Thought for 12 seconds".
+- `MessageActions` groups Copy, Retry, and a good or bad rating. `disabled` turns off Retry and rating
+  while the answer streams. React exposes `onRetry` and `onFeedback`, with controlled `feedback` or
+  `defaultFeedback`; Astro and Elements emit `ui:message-retry` and a cancelable `ui:message-feedback`.
+  The application regenerates responses, stores ratings, and asks any follow-up question.
 - `SourceCitation` accepts safe HTTP(S) URLs without embedded credentials and local absolute paths.
   Invalid URLs render inert text. Link names should describe the evidence, not just its numeric index.
 - `ToolActivity` is an ordinary disclosure with application-owned progress and result content.
