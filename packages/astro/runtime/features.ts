@@ -600,7 +600,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
     name: 'visual-interactions',
     selector:
-      '[data-ui-tab-indicator], [data-ui-chart-motion], [data-ui-motion-group], [data-ui-visual-effect="spotlight"], [data-ui-prompt-composer], [data-ui-approval-card]',
+      '[data-ui-tab-indicator], [data-ui-chart-motion], [data-ui-motion-group], [data-ui-visual-effect="spotlight"], [data-ui-prompt-composer], [data-ui-approval-card], [data-ui-reasoning], [data-ui-message-actions], [data-ui-prompt-suggestions]',
     load: () =>
       import('./controllers/visual-interactions.js').then(m => ({
         init: scope => {

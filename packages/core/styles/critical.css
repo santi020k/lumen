@@ -4832,6 +4832,20 @@
     border: 0;
   }
 
+  .ui-message-actions
+    > :is([data-ui-message-action], .ui-copy-button)
+    > :is(.ui-button__content, [data-slot^="copy-"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .ui-tabs__moving-indicator {
     position: absolute;
     left: 0;
