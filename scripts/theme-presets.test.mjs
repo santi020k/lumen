@@ -25,6 +25,17 @@ test('preset dimensions follow canonical radius and spacing tokens', () => {
   assert.match(css, /data-lumen-scheme="dark"/u)
 })
 
+test('glass keeps the bundled default foundation font', () => {
+  const presets = readThemePresets(source)
+  const foundationFont = source.typography['font-family'].sans.$value
+
+  assert.deepEqual(presets.default.fontFamily, foundationFont)
+
+  assert.deepEqual(presets.glass.fontFamily, foundationFont)
+
+  assert.doesNotMatch(generatePresetCss(source, presets), /Montserrat/u)
+})
+
 test('rejects incomplete presets, invalid appearance values and unknown color roles', () => {
   const missing = structuredClone(source)
 

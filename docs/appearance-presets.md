@@ -7,7 +7,7 @@ components. Presets change presentation; they preserve component behavior and ap
 | --------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `default` | Cool near-white or graphite surfaces, graphite primary actions, violet focus and selection, Inter and 6/10/12px corners | Solid                                 |
 | `studio`  | PostLens-inspired neutral surfaces, monochrome actions, smaller radii and restrained elevation                          | Solid                                 |
-| `glass`   | Default semantic colors with more generous radii and glass effect tokens                                                | Glass on selected supporting surfaces |
+| `glass`   | Default semantic colors and Inter with more generous radii and glass effect tokens                                      | Glass on selected supporting surfaces |
 
 Status colors retain their semantic roles. Light and dark schemes remain independent from the
 preset. A preset does not reproduce PostLens's editor layout or bring photo workflows into Lumen.

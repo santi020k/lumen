@@ -17396,7 +17396,7 @@ a.ui-pill:focus-visible {
     --ui-radius: 0.875rem;
     --ui-radius-lg: 1.0499999999999998rem;
     --ui-border-width: 1px;
-    --ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+    --ui-font: "Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif;
     --ui-shadow-sm: var(--_lg-ui-shadow-sm);
     --ui-shadow-md: var(--_lg-ui-shadow-md);
     --ui-shadow-lg: var(--_lg-ui-shadow-lg);
