@@ -1,7 +1,7 @@
 # Lumen Figma Library — AI Working Guide
 
 This is the operational guide for AI agents maintaining the Lumen Figma library. It records the
-first-release baseline, the code sources of truth, safe editing conventions, audit procedures,
+historical release baselines, the current working-source contract, safe editing conventions, audit procedures,
 publishing workflow, and tool limitations discovered while preparing the library.
 
 Use this guide for code-to-Figma library maintenance. For implementing a Figma design in code, use
@@ -41,6 +41,7 @@ Use sources in this order:
 | Figma component coverage and semantic roles | [`registry/figma-design-map.json`](../registry/figma-design-map.json)                       |
 | Canonical Lumen theme values                | [`tokens/lumen.tokens.json`](../tokens/lumen.tokens.json)                                   |
 | Web theme variables                         | [`packages/lumen/styles.css`](../packages/lumen/styles.css)                                 |
+| Theme font catalog                          | [`fonts/lumen.fonts.json`](../fonts/lumen.fonts.json)                                       |
 | Astro component appearance and behavior     | [`packages/astro`](../packages/astro)                                                       |
 | Shared component contracts and metadata     | [`packages/core`](../packages/core)                                                         |
 | santi020k theme values                      | Pinned `@santi020k/theme/site.css` and the generated Lumen theme stylesheet                 |
@@ -95,8 +96,8 @@ from a consuming file. Record Community publication separately.
 
 On November 13, 2026, a visual QA pass published 38 component changes with no invalid assets, and
 both companions accepted the update on all pages. It fixed clipped and stacked variant sets,
-spacing and contrast defects, unbound chart paints and stray Inter text. The structural audit still
-returns 239 assets (203 public, 36 hidden) with no missing descriptions or unused properties.
+spacing and contrast defects, unbound chart paints and stray Inter text. That structural audit
+returned 239 assets (203 public, 36 hidden) with no missing descriptions or unused properties.
 
 Keep these findings in mind for future passes:
 
@@ -105,7 +106,8 @@ Keep these findings in mind for future passes:
 - Template status tables use the records layout on narrow screens, matching `StatusTable`.
 - The React Native, SwiftUI and Compose pages in Playgrounds are static captures of the running
   apps, not library instances. Their version labels follow each native package version.
-- Companion covers intentionally pair Instrument Serif, DM Sans and Montserrat.
+- That published QA revision used Instrument Serif, DM Sans and Montserrat on companion covers.
+  Current cover work follows the v6 brand guide; do not restore the historical font pairing as a rule.
 
 ## Published v5 Community file
 
@@ -113,6 +115,25 @@ On November 6, 2026, Santi020k updated the existing [Lumen UI Library v5 listing
 The published thumbnail shows the v5 cover. The description and Getting Started page link to the
 companion files. Following the public listing links while signed out exposed all six Templates
 pages and the Web, React Native, SwiftUI and Compose pages in Playgrounds.
+
+## V6 working-source update
+
+The December 1, 2026 source update refreshed foundation values and local interface text styles for
+v6 while preserving existing component and variable IDs. The 203 public assets were retained;
+this foundation update does not establish full v6 component-catalog parity. Team-library and
+Community publication have not been performed for this update. Keep the published v5 evidence
+above separate from the working file's state.
+
+The Themes page (`600:2`) retains its specimen frame (`600:3`) with twelve paired Light/Dark rows
+and 48 linked Button/Card instances. Use the collection selectors described below. Main-theme
+variable IDs and the pinned santi020k Color modes remain intact. Update existing variables in place
+and keep linked instances and theme font bindings; do not recreate the library to refresh its look.
+
+The Library, Templates and Playgrounds covers now use the canonical Open light vector logo,
+Inter typography and the shared decorative artwork. Their navigation remains editable. Templates
+and Playgrounds retain their published component references; their cover-only `Lumen 6 cover preview`
+variables are hidden from publication and should be replaced with published v6 roles after the team
+library update. Their existing product screens and native captures are not evidence of v6 parity.
 
 ## Page organization
 
@@ -132,7 +153,8 @@ Use:
 
 - `Cover` for release identity and high-level status.
 - `Getting Started` for consumption instructions and theme guidance.
-- `Foundations` for color, radius, effect, typography, and theme specimens.
+- `Foundations` for color, radius, effect and typography references.
+- `Themes` for the twelve paired appearance specimens using linked Button and Card instances.
 - `Icons` for the public icon specimen and icon guidance.
 - Category pages for canonical component assets and their nearby specimens.
 - `Utilities` for cross-cutting and helper primitives.
@@ -141,44 +163,55 @@ Use:
 
 ### Collections
 
-- **Color** exposes public semantic roles. Light and Dark select the scheme. The two original
-  santi020k modes retain their stored color values for older designs.
-- **Theme** supplies Lumen, Studio, Paper, Field, santi020k and Glass values to the public roles.
+- **Color** exposes public semantic roles. Light and Dark select the scheme and resolve through
+  **Theme extension**. The two original santi020k modes retain their stored values for older designs.
+- **Theme** contains ten modes: Lumen, Studio, Paper, Field, santi020k, Glass, Classic, Clay,
+  Luminous and Voltage.
+- **Theme extension** contains Inherit, Signal and Kinjar. Inherit is the default and aliases
+  **Theme**; the other modes supply their own appearance values. Public Light/Dark colors and
+  shared font and radius roles use this collection so all twelve appearances remain selectable.
 - **Radius**, **Effects** and **Foundations** hold dimensions, glass settings, fonts and shadow
   geometry. Use the public roles on component layers. Keep a description, suitable scopes and
   the matching web code syntax on every variable.
 
-Set Theme and Color independently on the Themes page. Test both schemes for each appearance on
-real instances, check explicit nested modes and verify that editable overrides survive. Verify the
-two pinned colors separately. See [the file guide](figma.md#design-files) for designer instructions.
+The current workspace enforces ten modes per collection. Preserve the ten existing **Theme** modes
+and use **Theme extension** for Signal and Kinjar; do not delete or repurpose a main mode to make
+space. Keep Inherit as the extension's default and preserve its aliases to the main collection.
+This is the observed limit for this workspace, not a claim about every Figma plan.
+
+For one of the ten main appearances, set **Theme** to that appearance, **Theme extension** to
+Inherit, and **Color** to Light or Dark. For Signal or Kinjar, select that extension mode and use
+**Color** for its scheme. Children inherit these choices. A nested main appearance must explicitly
+select Inherit to stop an inherited Signal or Kinjar extension masking its **Theme** choice.
+
+Test both schemes for all twelve appearances on real instances, including nested overrides and
+editable component properties. Check the two pinned website colors separately. For new branded
+frames use Theme=santi020k, Theme extension=Inherit, and Color=Light/Dark. See
+[the file guide](figma.md#design-files) for designer instructions.
 
 The core Lumen semantic names are:
 
 `canvas`, `surface`, `surface-muted`, `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`,
 `brand`, `brand-solid`, `brand-soft`, `accent`, `success`, `warning`, and `danger`.
 
-The library also has the supporting `color/on-danger` variable:
-
-- CSS equivalent: `--ui-on-danger`.
-- Light modes use a dark foreground.
-- Dark modes alias the canvas foreground.
-- Use it for text and icons on solid danger surfaces.
-- It is currently bound to destructive buttons and floating badges.
-
-Do not hard-code a white foreground on danger fills. The light danger color does not provide
-adequate contrast with white.
+Use `color/on-danger` (`--ui-on-danger`) for text and icons on solid danger surfaces, including
+destructive buttons and floating badges. Resolve its foreground from the matching release theme
+and scheme instead of hard-coding white, dark ink or a canvas alias. The v6 canonical light
+palette uses white on danger; dark and named-theme values must follow their own tokens. Verify
+contrast on the actual resolved pair, including the retained website color modes.
 
 ## Typography
 
-- Runtime CSS default: `"Montserrat", "Avenir Next", "Segoe UI", sans-serif`.
-- Current canonical Figma family: `Montserrat`.
-- Code-only family: `Cascadia Mono`.
-- Cascadia Mono is intentionally limited to the small amount of code-style text.
-- The file contains 38 text styles.
-- Figma expects the Montserrat style names `SemiBold` and `ExtraBold`, not `Semi Bold` or
-  `Extra Bold`.
-- Keep all interface and documentation text on Montserrat. Preserve Cascadia Mono only for
-  intentional code specimens.
+- Runtime default: `"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif`.
+- Current canonical Figma interface family and local interface text styles: `Inter`.
+- Preserve variable-bound theme typography. Classic retains Montserrat, Signal uses Bricolage
+  Grotesque, and Luminous and Kinjar use Manrope according to their release sources. Do not flatten
+  those bindings to Inter when refreshing the default.
+- Preserve intentional code specimens and their code-only style; the v6 interface-style migration
+  excludes `Code/md`.
+- Read the [font catalog](../fonts/lumen.fonts.json) and theme stylesheets before changing a family.
+  Load the exact available Figma font style before editing text; style spelling can differ by family.
+- Audit text-style counts after a change rather than treating the historical count as a v6 target.
 
 ## Effects and visual bindings
 
@@ -263,7 +296,9 @@ For any theme or shared component change:
 
 1. Create a temporary QA page or frame.
 2. Place actual component instances, not reconstructed lookalikes.
-3. Render the same grid in both schemes across the six Theme modes, then check historical pinned colors.
+3. Render the same grid in both schemes across all twelve appearances: ten Theme modes with
+   Theme extension=Inherit, then Signal and Kinjar extension modes. Check nested mode resets and
+   historical pinned colors separately.
 4. Compare backgrounds, borders, primary text, muted text, brand actions, status colors, and danger
    surfaces.
 5. Inspect focus, disabled, hover, selected, and open states where available.
@@ -385,7 +420,7 @@ Before publishing:
 2. Confirm no invalid assets, unused properties, missing descriptions, or duplicate names.
 3. Confirm all intended variables, styles, and assets are selected.
 4. Run the theme and scheme visual checks above and capture each completed page.
-5. Run the repository validations below.
+5. At the push or publication boundary, run the repository validations below under the active AGENTS.md policy.
 6. Add concise release notes.
 
 Figma UI paths:
@@ -419,7 +454,7 @@ The initial templates are:
 | Tabs      | `355:43`   | [`figma/Tabs.figma.ts`](../figma/Tabs.figma.ts)     |
 | Dialog    | `45:12`    | [`figma/Dialog.figma.ts`](../figma/Dialog.figma.ts) |
 
-Validate locally:
+At the validation boundary, validate locally:
 
 ```bash
 pnpm dlx @figma/code-connect@1.5.0 connect parse --config figma.config.json
@@ -432,7 +467,10 @@ Validate published mappings on an instance after the team library receives its r
 
 ## Repository validation
 
-From the repository root:
+Follow the active [AGENTS.md](../AGENTS.md) validation budget. During local implementation, write
+regression coverage and run required committed-source generators; defer builds, type checks, lint
+and test suites until the push boundary. Rendered Figma inspection and screenshots are not deferred.
+For an authorized push or publication, run the relevant checks from the repository root:
 
 ```bash
 pnpm dlx @figma/code-connect@1.5.0 connect parse --config figma.config.json
@@ -448,7 +486,8 @@ For a broad component or token release, also run:
 pnpm run validate
 ```
 
-If components, tokens, or `llms.txt` change, regenerate the MCP snapshot:
+If components, tokens, the root `README.md`, `docs/ai-usage.md`, or `llms.txt` change, regenerate
+the MCP snapshot during implementation:
 
 ```bash
 pnpm --filter @santi020k/lumen-mcp run generate
@@ -469,7 +508,7 @@ Documentation-only changes do not need a changeset. User-visible package changes
 - [ ] Test representative instances in both schemes for each theme, including nested scopes and legacy pins.
 - [ ] Check accessibility contrast, focus, and disabled states.
 - [ ] Run the structural Figma audit.
-- [ ] Run repository validation.
+- [ ] Run repository validation at the required push or publication boundary; record deferred checks for local work.
 - [ ] Publish only when the dialog has no invalid assets.
 - [ ] Confirm the post-publication dialog reports `Unchanged`.
 - [ ] Update this guide if the workflow or release baseline changes.

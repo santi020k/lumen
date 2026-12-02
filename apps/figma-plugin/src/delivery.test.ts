@@ -13,19 +13,22 @@ test('the shared server component inventory agrees with the React server exports
   expect([...reactServerComponents].sort()).toEqual(exported)
 })
 
-test('a static v5 Card needs no Astro runtime and uses React server exports', () => {
-  const selection = componentNode('Card', { Title: 'Static card', Body: 'Static content' })
-  const astro = analyzeSelection(selection, { platform: 'astro', version: '5.0.0', appearance: 'project' })
-  expect(astro.layout).not.toContain('UIPrimitives')
-  expect(astro.code).toContain('@santi020k/lumen-astro/components/Card')
+test.each(['5.0.0', '6.0.0'] as const)(
+  'a static %s Card needs no Astro runtime and uses React server exports',
+  version => {
+    const selection = componentNode('Card', { Title: 'Static card', Body: 'Static content' })
+    const astro = analyzeSelection(selection, { platform: 'astro', version, appearance: 'project' })
+    expect(astro.layout).not.toContain('UIPrimitives')
+    expect(astro.code).toContain('@santi020k/lumen-astro/components/Card')
 
-  const react = analyzeSelection(selection, { platform: 'react', version: '5.0.0', appearance: 'project' })
-  expect(react.code).not.toContain('use client')
-  expect(react.code).toContain(
-    "import { Card, CardContent, CardHeader, CardTitle } from '@santi020k/lumen-react/server'"
-  )
-  expect(react.layout).toContain('styles/components/card-title.css')
-})
+    const react = analyzeSelection(selection, { platform: 'react', version, appearance: 'project' })
+    expect(react.code).not.toContain('use client')
+    expect(react.code).toContain(
+      "import { Card, CardContent, CardHeader, CardTitle } from '@santi020k/lumen-react/server'"
+    )
+    expect(react.layout).toContain('styles/components/card-title.css')
+  }
+)
 
 test('v5 compound card parts register through the shared granular entries', () => {
   const result = analyzeSelection(componentNode('Card'), {

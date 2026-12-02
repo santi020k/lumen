@@ -16,6 +16,7 @@ import '@santi020k/lumen-react/styles/components/link.css'
 import '@santi020k/lumen-react/styles/components/scroll-area.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
+import '@santi020k/lumen-react/styles/components/note.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'
@@ -30,7 +31,7 @@ import {
   SlidersHorizontal
 } from '@santi020k/lumen-react/icons'
 
-import pluginIcon from '../community/assets/icon.png'
+import pluginLogo from '../../docs/public/logo.svg'
 
 import { DesignReview, ProjectHandoff } from './export-result.js'
 import { ExportSettings } from './export-settings.js'
@@ -81,7 +82,7 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
   const platform = target.platform ?? 'astro'
 
   return (
-    <Card aria-labelledby="selection-title" as="section" className="selection-card" data-theme="dark">
+    <Card aria-labelledby="selection-title" as="section" className="selection-card" variant="muted">
       <div className="selection-copy">
         <Eyebrow>
           <Icon icon={Frame} size="sm" />
@@ -89,7 +90,9 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
         </Eyebrow>
         <h2 id="selection-title">{selection ?? 'Nothing selected'}</h2>
         <p>
-          {selection ? `Ready to inspect for ${platforms[platform].label}.` : 'Select one frame or component to begin.'}
+          {selection
+            ? `Your ${platforms[platform].label} starter begins here.`
+            : 'Select one frame or component to begin.'}
         </p>
       </div>
       <SelectionArt />
@@ -190,22 +193,22 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
   return (
     <main className="plugin-panel">
       <header className="plugin-header">
-        <Image alt="" height={36} loading="eager" radius="none" src={pluginIcon} width={36} />
-        <h1>
-          Lumen <span>for Figma</span>
+        <h1 className="plugin-brand">
+          <Image alt="Lumen UI" height={64} loading="eager" radius="none" src={pluginLogo} width={214.32} />
+          <span>for Figma</span>
         </h1>
-        <span className="offline-label">Runs locally</span>
+        <span className="offline-label">Offline</span>
       </header>
       <SelectionSummary selection={selection} step={step} target={target} />
       <Stepper aria-label="Export progress" className="flow-steps" currentStep={stepIndex[step.page]} steps={stages} />
       {step.page === 'setup' && (
-        <Card aria-labelledby="settings-title" as="section" className="settings-card">
+        <Card aria-labelledby="settings-title" as="section" className="settings-card" variant="unstyled">
           <h2 id="settings-title" ref={setupHeadingRef} tabIndex={-1}>
             <Icon icon={SlidersHorizontal} />
             Export settings
           </h2>
           <ExportSettings busy={busy} changeTarget={changeTarget} target={target} />
-          <Button disabled={!selection || busy} loading={busy} onClick={inspect}>
+          <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
             <Icon icon={action.icon} />
             {action.label}
           </Button>

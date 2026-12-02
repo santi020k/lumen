@@ -69,18 +69,20 @@ test('the built sandbox and offline UI exchange versioned web exports', async ({
   expect(errors).toEqual([])
 })
 
-for (const [label, extension, version] of [
-  ['React Native', 'tsx', '4.1.0'],
-  ['Android · Jetpack Compose', 'kt', '4.1.0'],
-  ['iPhone · SwiftUI', 'swift', '5.0.0'],
-  ['Mac · SwiftUI', 'swift', '5.0.0']
+for (const [label, extension, version, previous] of [
+  ['React Native', 'tsx', '4.3.0', '4.1.0'],
+  ['Android · Jetpack Compose', 'kt', '5.0.0', '4.1.0'],
+  ['iPhone · SwiftUI', 'swift', '6.0.0', '5.0.0'],
+  ['Mac · SwiftUI', 'swift', '6.0.0', '5.0.0']
 ] as const)
   test(`the offline inspector exports a ${label} starter`, async ({ page }) => {
     const { panel, errors } = await openBundle(page)
     await panel.getByRole('combobox', { name: 'Export target' }).click()
     await panel.getByRole('option', { name: label, exact: true }).click()
     await expect(panel.getByRole('tablist')).toHaveCount(0)
-    await expect(panel.getByText(`${version} ·`, { exact: false })).toBeVisible()
+    const versionPicker = panel.getByRole('combobox', { name: 'Target version' })
+    await expect(versionPicker).toHaveText(`${version} · v6 preview`)
+    await expect(panel.getByText('Lumen 6 preview', { exact: true })).toBeVisible()
     await expect(panel.getByRole('combobox', { name: 'Project appearance' })).toHaveCount(0)
     await panel.getByRole('button', { name: 'Inspect selection' }).click()
     await panel.getByRole('button', { name: 'Open handoff' }).click()
@@ -88,6 +90,16 @@ for (const [label, extension, version] of [
     const download = page.waitForEvent('download')
     await panel.getByRole('button', { name: 'Save starter' }).click()
     expect((await download).suggestedFilename()).toBe(`LumenSelection.${extension}`)
+    await panel.getByRole('button', { name: 'Back to review' }).click()
+    await panel.getByRole('button', { name: 'Back to setup' }).click()
+    await versionPicker.click()
+    await panel.getByRole('option', { name: previous, exact: true }).click()
+    await expect(versionPicker).toHaveText(previous)
+    await expect(panel.getByText('Lumen 6 preview', { exact: true })).toHaveCount(0)
+    await panel.getByRole('button', { name: 'Inspect selection' }).click()
+    await panel.getByRole('button', { name: 'Open handoff' }).click()
+    await panel.getByRole('tab', { name: 'AI handoff' }).click()
+    await expect(panel.getByRole('tabpanel')).toContainText(previous)
     expect(errors).toEqual([])
   })
 
@@ -183,7 +195,7 @@ test('keeps the handoff available for an unsupported design and resets on a new 
           type: 'result',
           result: {
             target: 'astro',
-            lumenVersion: '5.0.0',
+            lumenVersion: '6.0.0',
             selectionName: 'Artwork',
             code: '',
             layout: 'Setup',

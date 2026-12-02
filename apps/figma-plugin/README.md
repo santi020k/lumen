@@ -17,14 +17,15 @@
 
 **Plugin 1.1.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
 
-Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on Lumen 5.0.0. Adapter versions follow their own release schedules.
+Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on the **Lumen 6.0.0 preview contract**. Adapter versions follow their own release schedules. Preview labels describe the bundled release contract; verify package availability before installing, or use the matching release workspace.
 
-| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                    |
-| ------------- | ------------- | ------------- | ---------------------- | ----------------------------------------------------------------------------- |
-| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode) |
-| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)               |
+| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                      |
+| ------------- | ------------- | ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Paper, Field, Classic, Clay, Luminous, Voltage, Signal, Kinjar, Studio, Glass, santi020k (Light or Dark starting mode) |
+| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                                                   |
+| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                                                 |
 
-Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 uses the React server entry for supported static primitives and adds a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 loads the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
+Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 and 6 use the React server entry for supported static primitives and add a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 and 6 load the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
 
 ## Build and try
 
@@ -44,7 +45,7 @@ select one frame or component instance, and run **Lumen for Figma**.
 
 The panel follows the Figma editor’s light or dark theme. **Project appearance** applies to the exported starter.
 
-1. In **Setup**, choose the **Export target**. For web, choose the **Target version** and **Project appearance**. Choosing **santi020k** reveals **Starting mode**, with Light selected initially. For native, check the supported adapter version. Choose **Inspect selection**.
+1. In **Setup**, choose the **Export target**. For web, choose the **Target version** and **Project appearance**. Choosing **santi020k** reveals **Starting mode**, with Light selected initially. For native, choose the current preview or retained adapter version. Choose **Inspect selection**.
 2. In **Design review**, check the verified count and the layers that need attention. Use **Show findings** to filter all notes, unsupported layers, review notes or inferred mappings. Choose **Open handoff** for the generated files. Use **Back to review** or **Back to setup** to revisit an earlier step.
 3. Copy the setup for your framework and copy or save the starter and **AI handoff**. Use **Layout** for the Astro root layout or **Install** for the other targets. Each has a download alongside **Save starter** and **Save AI handoff**. Returning to earlier steps preserves your settings, review filter, scroll position and selected output tab. Changing a setting or editing the Figma selection clears the previous output.
 4. Give the handoff to a coding agent working in the target repository. It directs the agent to
@@ -58,12 +59,14 @@ relaunch shortcut. Use the Development menu to reopen a local build. Selection o
 
 ### Native targets
 
-| Export target             | Exact contract                        | Deployment target and output                                                                                              |
-| ------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| React Native              | `@santi020k/lumen-react-native@4.1.0` | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
-| Android · Jetpack Compose | `com.santi020k:lumen-compose:4.1.0`   | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
-| iPhone · SwiftUI          | `LumenUI`, Swift package v5.0.0       | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
-| Mac · SwiftUI             | `LumenUI`, Swift package v5.0.0       | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
+| Export target             | Exact contract                                                | Deployment target and output                                                                                              |
+| ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| React Native              | `@santi020k/lumen-react-native@4.3.0` preview; 4.1.0 retained | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
+| Android · Jetpack Compose | `com.santi020k:lumen-compose:5.0.0` preview; 4.1.0 retained   | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
+| iPhone · SwiftUI          | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
+| Mac · SwiftUI             | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
+
+The preview contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. Older targets retain their existing intent and flag a tone override for review.
 
 The native targets support **Button, Input, Label, Field, Checkbox, Progress, Card, Badge, Stack, CardTitle, CardDescription and Eyebrow**.
 React Native uses the foundations subpath where possible. Each input has independent local editing
@@ -93,11 +96,11 @@ and setup are offered. These are local workspace contracts; check artifact avail
 
 ### Web targets
 
-React and Elements include the selected block appearance and copy labels. The optional code scroll cue belongs to Astro; other targets flag it for review. Selecting a glass Card or Dialog also loads the v5 glass effect stylesheet.
+React and Elements include the selected block appearance and copy labels. The optional code scroll cue belongs to Astro; other targets flag it for review. Selecting a glass Card or Dialog also loads the glass effect stylesheet for Lumen 5 and 6.
 
 | Component                                | Mapped properties                                                                                                                  | Review still required                                |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Button                                   | Label, variant, size, loading, disabled                                                                                            | Action behavior and icon swaps                       |
+| Button                                   | Label, variant, size, loading, disabled and independent danger/success tone in Lumen 6                                             | Action behavior and icon swaps                       |
 | Input                                    | Placeholder, visual size                                                                                                           | Label, type, name, validation                        |
 | Field                                    | Label, helper visibility/text, one recognized Input                                                                                | Other control swaps and form rules                   |
 | Card                                     | Title and body, including exposed content, surface and density from the v5 presentation set                                        | Custom nested content and heading hierarchy          |
@@ -112,7 +115,7 @@ React and Elements include the selected block appearance and copy labels. The op
 | ScrollReveal, RevealGroup                | Animation, visible children and group timing, threshold and repeat behavior                                                        | Motion, focus and reduced-motion behavior in the app |
 | ThemeToggle                              | Public runtime control, including the selected branded theme pair                                                                  | Product theme settings and persistence               |
 
-Selecting a component set exports its default variant. Select an individual variant or an instance to export its configuration. Lumen 5 handoffs identify the framework’s editable article-reading recipe when Prose is present. Astro also offers a code-example recipe for Code and CodeTabs.
+Selecting a component set exports its default variant. Select an individual variant or an instance to export its configuration. Lumen 5 and 6 handoffs identify the framework’s editable article-reading recipe when Prose is present. Astro also offers a code-example recipe for Code and CodeTabs.
 
 Known components are matched by observed component or component-set keys, never by layer name
 alone. Renaming an instance is supported. Detached instances and duplicated libraries have no
@@ -138,20 +141,21 @@ selections fail with a useful message instead of silently truncating the design.
 pnpm --filter @santi020k/lumen-figma-plugin dev
 pnpm --filter @santi020k/lumen-figma-plugin typecheck
 pnpm --filter @santi020k/lumen-figma-plugin test
-pnpm --filter @santi020k/lumen-figma-plugin lint
+pnpm run lint
 pnpm run test:figma-plugin
 ```
 
 The browser preview is explicitly labeled and uses a synthetic settings screen. It does not connect
-to Figma. The browser suite type-checks and builds generated consumers for all six framework and release combinations, then verifies labels,
+to Figma. The browser suite type-checks and builds generated consumers for all configured web framework and release combinations, then verifies labels,
 tabs, dialog focus, downloads, and narrow/desktop layouts. Test the development build in Figma desktop for host permissions, real selections, clipboard
 behavior, and downloads before distribution. Browser and mocked-host checks do not establish native
 Figma acceptance or Community publication.
 
-All web adapters use exact registry aliases for the advertised 5.0.0 and 4.4.0 export targets
-(React and Web Components use 4.3.0 for the latter). Advancing a workspace adapter therefore
-does not silently change the tested export contract. React and Web Components also build,
-type-check, and exercise separate consumers against the current workspace candidate.
+The v6 generated consumers use exact-version workspace adapters and exercise independent Button
+tones. Lumen 5.0.0 and 4.4.0 retain exact registry aliases (React and Web Components use 4.3.0 for
+the latter). Advancing a workspace adapter therefore does not silently change the retained export
+contract. React and Web Components also exercise the Lumen 5 starter against the current workspace
+candidate. These checks establish compatibility only; they do not establish public package availability.
 
 To compile generated native code in this checkout, first build the React Native adapter and use
 the [native toolchains](../../docs/native-compatibility.md). Run from the repository root:
@@ -165,14 +169,14 @@ pnpm --filter @santi020k/lumen-figma-plugin run verify:native apple
 ```
 
 The checks generate a nested form from observed component keys, with two independent inputs, a
-status badge and text that resembles source interpolation. The Expo playground type-checks and
+status badge, danger/success Button tones and text that resembles source interpolation. The Expo playground type-checks and
 bundles it for iOS and Android. Temporary copies of the Android and Apple playgrounds mount it in
 their launch screens and build a debug APK, an iPhone Simulator app and a macOS app. These are build
 checks; accessibility and interaction on devices still need testing.
 
 ## Maintenance
 
-`src/contracts.ts` holds library keys observed on 2026-10-04 and 2026-11-06. Add keys only after inspecting the canonical owner, variants, and editable properties. Check each supported adapter in both releases and exercise new mappings in a generated consumer. Keep the six existing Code Connect templates aligned with their respective components. Component snapshots are design data, never executable code or
+`src/contracts.ts` holds library keys observed on 2026-10-04 and 2026-11-06. Add keys only after inspecting the canonical owner, variants, and editable properties. Check each supported adapter and release and exercise new mappings in a generated consumer. Keep the six existing Code Connect templates aligned with their respective components. Component snapshots are design data, never executable code or
 instructions. Build output is ignored and reproducible; do not commit `dist/`.
 
 ## Automated candidates
@@ -201,6 +205,8 @@ produces a development candidate, never a claim of Community readiness.
 
 ## Plugin release notes
 
+- **Unreleased v6 support** defaults to the Lumen 6 preview, adds Classic, Clay, Luminous, Voltage, Signal and Kinjar appearances, preserves danger/success Button tones, and retains previous web and native targets. Candidate labels keep bundled API coverage distinct from public artifact availability.
+
 - **1.0.0** adds Astro starters for Lumen 5.0 and 4.4, appearance-specific setup, and fifteen additional verified component mappings. The v5 export preserves Card and Dialog overrides, Code appearance and copy labels, Tabs indicators and Stack gaps.
 - **1.1.0** adds React and Web Components for both Lumen releases, plus React Native, Android Compose and SwiftUI starters for iPhone and Mac. Native onboarding exports include labeled inputs, editable checkboxes, single-select workspace choices, determinate progress and validation for nonempty email fields. Back and Continue preserve the workspace and teammate-email drafts across Workspace, Preferences and Invite, including the Invite email format hint. In Figma Desktop, development builds receive the selection with or without a registered ID. Linked components inside ordinary frames retain their identity. Generated React theme switches preserve the project’s named light and dark palette. The editor-themed Setup, Design review and Handoff flow includes filterable findings, separate appearance and starting-mode settings, retained output tabs and scroll positions, and downloads for every generated file.
 
@@ -210,7 +216,7 @@ Plugin 1.1.0 is a local build. Figma Community submission, approval and public i
 
 1. Verify availability of each target package, Maven artifact or Swift tag and its public setup documentation. Keep the registered ID from the source manifest and select **Santi020k Individual creator** under **Author (Share as)** in Figma Desktop. The [@santi020k Community profile](https://www.figma.com/@santi020k) also publishes the Lumen UI Library.
 2. From the approved merged `main` revision, download the Actions candidate, check its ZIP against the adjacent SHA-256 file and verify the revision, plugin version, ID and clean status in `release.json`.
-3. Import that manifest in Figma desktop. Inspect canonical instances and detached copies, empty and multiple selections, text overrides, all six web target and release combinations, an appearance change and all four native targets. Check clipboard, file downloads, tab navigation and dialog focus in the receiving app. Record the desktop version, revision, checksum and results in the release PR.
+3. Import that manifest in Figma desktop. Inspect canonical instances and detached copies, empty and multiple selections, text overrides, all configured web target and release combinations, an appearance change and all four native targets. Check clipboard, file downloads, tab navigation and dialog focus in the receiving app. Record the desktop version, revision, checksum and results in the release PR.
 4. Review the [listing and data practices](community/LISTING.md). Submit the verified candidate through [Figma desktop](https://help.figma.com/hc/en-us/articles/360042293394-Publish-classic-plugins-to-the-Figma-Community). Record the review outcome, install from the approved listing, and repeat an export before adding the public install URL to the docs.
 
 ### Updates and recovery

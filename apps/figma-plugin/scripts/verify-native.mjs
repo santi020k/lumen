@@ -43,7 +43,7 @@ try {
   await build({
     stdin: {
       contents:
-        "export { analyzeSelection } from './src/convert'; export { defaultFor } from './src/targets'; export { nativeFixture, designNode } from './src/fixtures'",
+        "export { analyzeSelection } from './src/convert'; export { defaultFor } from './src/targets'; export { nativeFixture, designNode, componentNode } from './src/fixtures'",
       resolveDir: plugin
     },
     bundle: true,
@@ -52,16 +52,20 @@ try {
     outfile: generator
   })
 
-  const { analyzeSelection, defaultFor, nativeFixture, designNode } = await import(pathToFileURL(generator).href)
+  const { analyzeSelection, defaultFor, nativeFixture, designNode, componentNode } = await import(
+    pathToFileURL(generator).href
+  )
 
   const code = target => {
-    const selection =
-      target === 'compose'
-        ? {
-            ...nativeFixture,
-            children: [...nativeFixture.children, designNode({ type: 'TEXT', text: '界'.repeat(24_000) })]
-          }
-        : nativeFixture
+    const selection = {
+      ...nativeFixture,
+      children: [
+        ...nativeFixture.children,
+        componentNode('Button', { Label: 'Remove item', Variant: 'Ghost', Size: 'Sm', Tone: 'Danger' }),
+        componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' }),
+        ...(target === 'compose' ? [designNode({ type: 'TEXT', text: '界'.repeat(24_000) })] : [])
+      ]
+    }
 
     const result = analyzeSelection(selection, defaultFor(target))
 

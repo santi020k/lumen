@@ -4,7 +4,7 @@ import { nativeDesign } from './native-design.js'
 import { bindOnboarding } from './native-onboarding.js'
 import { renderNative } from './native-render.js'
 import { createReview } from './review.js'
-import { type NativeTarget, nativeSetup, platforms } from './targets.js'
+import { type NativeTarget, nativeSetupFor, platforms } from './targets.js'
 
 const nativeChecks = {
   'swiftui-macos': 'Build the Mac target and check keyboard focus, window resizing and VoiceOver.',
@@ -13,12 +13,13 @@ const nativeChecks = {
   'react-native': 'Type-check in the React Native app and test on the intended iOS or Android device.'
 }
 
-export const analyzeNative = (selection: DesignNode, { platform, version }: NativeTarget): Analysis => {
+export const analyzeNative = (selection: DesignNode, target: NativeTarget): Analysis => {
+  const { platform, version } = target
   const review = createReview()
 
   review.auditTokens(selection)
 
-  const { root, ...state } = nativeDesign(selection, platform, review)
+  const { root, ...state } = nativeDesign(selection, target, review)
   const flow = bindOnboarding(selection, root, () => ++state.fields)
 
   if (flow)
@@ -29,7 +30,7 @@ export const analyzeNative = (selection: DesignNode, { platform, version }: Nati
     )
 
   const code = root ? renderNative(platform, root, state, flow) : ''
-  const layout = nativeSetup[platform]
+  const layout = nativeSetupFor(target)
   const { findings } = review
 
   const handoff = [
