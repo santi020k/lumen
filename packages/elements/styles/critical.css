@@ -2856,6 +2856,13 @@
     --ui-card-padding: 0.75rem 0.875rem;
 
     box-shadow: var(--ui-shadow-sm);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .ui-kanban__column > :where(.ui-card) :where(strong, b) {
+    color: hsl(var(--ink));
+    font-weight: 600;
   }
 
   .ui-selection-bar {
@@ -2956,6 +2963,10 @@
     .ui-selection-bar__panel {
       border-color: CanvasText;
     }
+  }
+
+  .ui-item > :where(.ui-badge, .ui-button, .ui-button-link):last-child:not(:first-child) {
+    margin-inline-start: auto;
   }
 
   .ui-attachment:where(:has(> :is(.ui-icon, .ui-avatar, .ui-spinner, img, svg):first-child)) {

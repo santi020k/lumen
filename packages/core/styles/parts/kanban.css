@@ -59,6 +59,13 @@
 }
 
 @layer lumen.components {
+  .ui-kanban__column > :where(.ui-card) :where(strong, b) {
+    color: hsl(var(--ink));
+    font-weight: 600;
+  }
+}
+
+@layer lumen.components {
   .ui-kanban__column[data-state="drop-target"] {
     border-color: hsl(var(--brand));
     background: hsl(var(--brand-soft));
