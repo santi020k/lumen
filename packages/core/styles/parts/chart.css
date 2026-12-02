@@ -8,7 +8,8 @@
     flex-direction: column;
     gap: 1.25rem;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -367,7 +368,8 @@
     min-width: 0;
     align-self: stretch;
     margin-block-start: auto;
-    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-top: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     color: hsl(var(--ink-soft));
     font-size: 0.8125rem;
     padding-block-start: 0.5rem;
@@ -445,8 +447,6 @@
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     margin-block-start: 0.5rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
   }
 }
 
@@ -461,7 +461,8 @@
 
 @layer lumen.components {
   .ui-chart__data :where(th, td) {
-    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-bottom: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     padding: 0.75rem;
     text-align: end;
     white-space: nowrap;
@@ -552,7 +553,7 @@
     inset: var(--ui-chart-inspection-y, 7rem) auto auto var(--ui-chart-inspection-x, 1.5rem);
     max-width: calc(100% - 3rem);
     min-width: min(12rem, 70%);
-    border: 1px solid hsl(var(--line));
+    border: 1px solid color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: 0 8px 24px hsl(var(--ink) / 0.12);

@@ -14,7 +14,8 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid
+    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
   border-radius: var(--ui-radius);
   background: hsl(var(--surface-muted));
 }
@@ -66,7 +67,8 @@
   align-self: start;
   justify-self: end;
   margin: 0.5rem;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid
+    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
   border-radius: 999px;
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-sm);
@@ -95,7 +97,8 @@
   justify-content: center;
   gap: 0.125rem;
   margin-block-end: 0.5rem;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid
+    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
   border-radius: calc(var(--ui-radius-sm) + 0.25rem + var(--ui-border-width, 1px));
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-md);

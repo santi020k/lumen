@@ -4,7 +4,8 @@
   .ui-dialog {
     width: min(100% - 2rem, 34rem);
     max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -17,7 +18,8 @@
   .ui-alert-dialog {
     width: min(100% - 2rem, 34rem);
     max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -30,7 +32,8 @@
   .ui-drawer {
     width: min(100% - 2rem, 34rem);
     max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -43,7 +46,8 @@
   .ui-sheet {
     width: min(100% - 2rem, 34rem);
     max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -359,7 +363,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     padding-block-start: 0.75rem;
   }
 }
@@ -370,7 +375,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     padding-block-start: 0.75rem;
   }
 }

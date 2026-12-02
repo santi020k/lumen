@@ -95,7 +95,8 @@
     width: 100%;
     max-height: min(16rem, 50vh);
     overflow-y: auto;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-md);

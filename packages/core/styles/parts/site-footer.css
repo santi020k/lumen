@@ -7,7 +7,8 @@
 
     container: ui-site-footer / inline-size;
     display: block;
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
     font-size: 0.9375rem;
@@ -134,7 +135,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     color: hsl(var(--ink-muted));
     font-size: 0.8125rem;
     padding-block-start: 1.5rem;

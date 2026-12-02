@@ -11,7 +11,8 @@
     width: min(var(--ui-sidebar-width), 100%);
     flex-direction: column;
     gap: var(--ui-sidebar-gap);
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm);

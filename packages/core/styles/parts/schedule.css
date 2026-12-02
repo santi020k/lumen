@@ -2,7 +2,8 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-schedule {
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -106,7 +107,8 @@
 
 @layer lumen.components {
   .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
-    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-start: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
   }
 }
 
@@ -196,7 +198,8 @@
     min-width: 42rem;
     grid-template-columns: repeat(var(--ui-schedule-columns, 7), minmax(7rem, 1fr));
     gap: 0;
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
   }
 }
 
@@ -233,7 +236,8 @@
   @container ui-schedule (max-width: 40rem) {
     .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
       border-inline-start: 0;
-      border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+      border-block-start: var(--ui-border-width, 1px) solid
+        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
     }
   }
 }

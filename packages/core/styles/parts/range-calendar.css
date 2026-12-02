@@ -23,7 +23,8 @@
     flex-direction: column;
     gap: 0.25rem;
     padding-inline-end: 1rem;
-    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-end: var(--ui-border-width, 1px) solid
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
   }
 }
 
@@ -101,7 +102,8 @@
       overscroll-behavior-x: contain;
       scrollbar-width: thin;
       border-inline-end: 0;
-      border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+      border-bottom: var(--ui-border-width, 1px) solid
+        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
       padding: 0 0 0.75rem;
     }
   }
