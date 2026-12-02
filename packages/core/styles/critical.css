@@ -5218,7 +5218,13 @@
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
       ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
-    :is(.ui-select.ui-select__trigger, .ui-input.ui-date-picker__trigger):not(
+    .ui-select__trigger[aria-haspopup]:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      )[aria-expanded="true"],
+    .ui-date-picker__trigger[aria-haspopup]:not(
         :disabled,
         [aria-disabled="true"],
         [aria-invalid="true"],
