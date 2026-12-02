@@ -4742,7 +4742,18 @@ const apiReferenceByComponent = {
   ],
   Tree: [
     apiRow('role', 'ARIA role', '"tree"', 'Generated tree role for the root element.'),
-    apiRow('aria-expanded, aria-level', 'ARIA attributes', '-', 'Use on child items to indicate nested tree structure.')
+    apiRow(
+      'aria-expanded, aria-level',
+      'ARIA attributes',
+      '-',
+      'Use on child items to indicate nested tree structure.'
+    ),
+    apiRow(
+      'role="group"',
+      'ARIA role',
+      '-',
+      'Wraps the children of a branch, placed right after its treeitem or inside it. The group stays hidden while the branch has aria-expanded="false", including in server-rendered markup; the Astro runtime toggles aria-expanded from the keyboard and skips hidden items.'
+    )
   ],
   TreeGrid: [
     apiRow('role', 'ARIA role', '"treegrid"', 'Generated treegrid role for the root element.'),

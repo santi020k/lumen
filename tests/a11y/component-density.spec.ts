@@ -103,7 +103,7 @@ for (const context of ['narrow', 'touch'] as const) {
 }
 
 for (const context of ['narrow', 'touch'] as const) {
-  test(`default buttons and fields grow together to 44px on ${context} screens`, async ({ browser }) => {
+  test(`default buttons and fields grow to 44px with 16px field text on ${context} screens`, async ({ browser }) => {
     const browserContext = await browser.newContext({
       hasTouch: context === 'touch',
       viewport: { height: 900, width: context === 'narrow' ? 390 : 1280 }
@@ -112,6 +112,8 @@ for (const context of ['narrow', 'touch'] as const) {
     try {
       await mount(page, '<input class="ui-input" aria-label="Name"><button class="ui-button">Save</button>')
       await expect(page.getByRole('textbox', { name: 'Name' })).toHaveCSS('height', '44px')
+      // 16px text keeps iOS from zooming the page when the field takes focus.
+      await expect(page.getByRole('textbox', { name: 'Name' })).toHaveCSS('font-size', '16px')
       await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('min-height', '44px')
     } finally {
       await browserContext.close()
