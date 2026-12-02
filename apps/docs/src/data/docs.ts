@@ -2759,7 +2759,12 @@ const apiReferenceByComponent = {
     )
   ],
   Icon: [
-    apiRow('name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Renders any Lucide icon by its canonical kebab-case name. Lumen 6 removed the old Lucide alias names.'
+    ),
     apiRow('label', 'string', '-', 'Adds an accessible name and exposes the icon as an image.'),
     apiRow('decorative', 'boolean', 'true when unlabelled', 'Keeps decorative icons hidden from assistive technology.'),
     apiRow('size', '"default" | "sm" | "lg" | "xl"', '"default"', 'Controls the icon box size.')

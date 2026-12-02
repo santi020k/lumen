@@ -87,9 +87,10 @@ Treat Astro as the reference surface, while following the user's existing stack.
   parallel tab controller.
 - Use accessible names, native semantics, visible focus, keyboard paths, and meaningful empty,
   loading, error, success, disabled, and destructive states.
-- Use Lucide names through web Lumen `Icon`; React Native accepts application-provided native icon
-  components, SwiftUI uses SF Symbols, and Compose accepts `ImageVector`. Do not substitute emoji
-  for interface icons.
+- Use canonical Lucide names: web `Icon name="search"`, Dioxus `icons::lucide::SEARCH`, and the
+  native `LumenIcon` name catalogs (`LumenIconName` in SwiftUI and Compose). Native adapters also
+  accept app-provided graphics, SF Symbols, or `ImageVector`. Do not substitute emoji for interface
+  icons.
 - Use only the public semantic color vocabulary. Do not hardcode a second palette into component
   markup.
 - Keep glass surfaces selective and legible. Decorative styling must not obscure behavior.

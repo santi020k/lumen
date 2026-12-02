@@ -632,7 +632,8 @@ The shared catalog includes:
   `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
   changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
-  names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
+  names work; Lumen 6 removed the old Lucide alias names, so look names up with
+  `lumen_search_icons` or the icon catalog. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
   `@santi020k/lumen-icons-brand` for supported brand marks; native adapters include those names.
   Then use `brand:github` or the adapter's generated equivalent. Render project-specific or
