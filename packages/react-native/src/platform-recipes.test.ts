@@ -21,16 +21,34 @@ describe('React Native platform recipes', () => {
     expect(resolveLumenRefreshColors(lumenDarkTheme.colors, 'neutral').indicator).toBe(lumenDarkTheme.colors.inkSoft)
   })
 
-  it('resolves selected and disabled destination states', () => {
+  it('puts the selected destination on a brand-soft pill with a brand icon and an ink label', () => {
     expect(resolveLumenNavigationItemState(lumenLightTheme.colors, 'home', 'home', false, false)).toEqual({
-      color: lumenLightTheme.colors.brand,
+      iconColor: lumenLightTheme.colors.brand,
+      indicatorColor: lumenLightTheme.colors.brandSoft,
+      labelColor: lumenLightTheme.colors.ink,
       opacity: 1,
       selected: true
     })
+    expect(resolveLumenNavigationItemState(lumenDarkTheme.colors, 'home', 'home', false, true)).toMatchObject({
+      iconColor: lumenDarkTheme.colors.brand,
+      indicatorColor: lumenDarkTheme.colors.brandSoft,
+      labelColor: lumenDarkTheme.colors.ink,
+      opacity: 0.72
+    })
+  })
+
+  it('keeps other destinations muted without a pill and fades disabled ones', () => {
     expect(resolveLumenNavigationItemState(lumenDarkTheme.colors, 'search', 'home', true, true)).toEqual({
-      color: lumenDarkTheme.colors.inkMuted,
+      iconColor: lumenDarkTheme.colors.inkMuted,
+      indicatorColor: 'transparent',
+      labelColor: lumenDarkTheme.colors.inkMuted,
       opacity: 0.52,
       selected: false
+    })
+    expect(resolveLumenNavigationItemState(lumenLightTheme.colors, 'search', 'home', false, false)).toMatchObject({
+      indicatorColor: 'transparent',
+      labelColor: lumenLightTheme.colors.inkMuted,
+      opacity: 1
     })
   })
 

@@ -26,12 +26,26 @@ import {
   type ViewStyle
 } from 'react-native'
 
-import { type LumenMenuPosition, resolveLumenMenuPosition } from './overlay-recipes.js'
+import {
+  type LumenMenuPosition,
+  type LumenOverlayDividers,
+  type LumenOverlayScrollMetrics,
+  lumenMenuMetrics,
+  lumenOverlayHeadingMetrics,
+  resolveLumenMenuItemAppearance,
+  resolveLumenMenuPosition,
+  resolveLumenOverlayDividers,
+  resolveLumenScrimColor
+} from './overlay-recipes.js'
 import { LumenButton } from './primitives.js'
-import { resolveLumenFontFamilyStyle, resolveLumenOverlayShadowStyle } from './recipes.js'
-import { resolveStatusText } from './theme.js'
+import {
+  resolveLumenBorderWidth,
+  resolveLumenCardBorderColor,
+  resolveLumenFontFamilyStyle,
+  resolveLumenOverlayShadowStyle
+} from './recipes.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
-import { lumenControlMetrics } from './tokens.generated.js'
 
 export interface LumenSafeAreaInsets {
   bottom?: number
@@ -78,6 +92,21 @@ const useOverlayReducedMotion = (visible: boolean): boolean => {
   return reduced
 }
 
+const overlayTitleStyle = (theme: LumenTheme): TextStyle => ({
+  color: theme.colors.ink,
+  fontSize: theme.fontSizes.lg,
+  fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+  lineHeight: lumenOverlayHeadingMetrics.titleLineHeight,
+  ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+})
+
+const overlayDescriptionStyle = (theme: LumenTheme): TextStyle => ({
+  color: theme.colors.inkSoft,
+  fontSize: theme.fontSizes.sm,
+  lineHeight: lumenOverlayHeadingMetrics.descriptionLineHeight,
+  ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+})
+
 export interface LumenAlertDialogProps {
   cancelLabel?: string
   confirmDisabled?: boolean
@@ -109,7 +138,6 @@ export const LumenAlertDialog = ({
 }: LumenAlertDialogProps): ReactElement => {
   const theme = useLumenTheme()
   const reducedMotion = useOverlayReducedMotion(visible)
-  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <Modal animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onDismiss} transparent visible={visible}>
@@ -117,7 +145,7 @@ export const LumenAlertDialog = ({
         accessibilityViewIsModal
         style={{
           alignItems: 'center',
-          backgroundColor: '#00000080',
+          backgroundColor: resolveLumenScrimColor(theme.scheme),
           flex: 1,
           justifyContent: 'center',
           paddingBottom: theme.spacing.xl + safeInset(safeAreaInsets.bottom),
@@ -130,40 +158,28 @@ export const LumenAlertDialog = ({
         <View
           style={{
             backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.line,
+            borderColor: resolveLumenCardBorderColor(theme),
             borderRadius: theme.radii.lg,
-            borderWidth: 1,
+            borderWidth: resolveLumenBorderWidth(theme),
             maxHeight: '100%',
             maxWidth: 440,
             width: '100%',
             ...resolveLumenOverlayShadowStyle(theme)
           }}
         >
+          {/* Web dialogs keep their actions 24pt below the copy they confirm. */}
           <ScrollView
             accessibilityRole="alert"
             contentContainerStyle={{
-              gap: theme.spacing.lg,
+              gap: theme.spacing.xl,
               padding: theme.spacing.xl
             }}
             keyboardShouldPersistTaps="handled"
             style={{ borderRadius: theme.radii.lg, maxHeight: '100%' }}
           >
-            <View style={{ gap: theme.spacing.sm }}>
-              <Text
-                style={{
-                  color: theme.colors.ink,
-                  fontSize: theme.fontSizes.lg,
-                  fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-                  ...fontFamily
-                }}
-              >
-                {title}
-              </Text>
-              {description ? (
-                <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.sm, ...fontFamily }}>
-                  {description}
-                </Text>
-              ) : null}
+            <View style={{ gap: lumenOverlayHeadingMetrics.gap }}>
+              <Text style={overlayTitleStyle(theme)}>{title}</Text>
+              {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
             </View>
             <View
               style={{
@@ -242,44 +258,83 @@ interface SheetHeadingProps extends Pick<LumenSheetProps, 'title' | 'description
 
 const SheetHeading = ({ title, description, titleRef }: SheetHeadingProps) => {
   const theme = useLumenTheme()
-  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   if (!title && !description) return null
 
   return (
-    <View style={{ gap: theme.spacing.sm, flexShrink: 0 }}>
+    <View style={{ gap: lumenOverlayHeadingMetrics.gap, flexShrink: 0 }}>
       {title ? (
-        <Text
-          ref={titleRef}
-          accessibilityRole="header"
-          accessible
-          style={{
-            color: theme.colors.ink,
-            fontSize: theme.fontSizes.lg,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-            ...fontFamily
-          }}
-        >
+        <Text ref={titleRef} accessibilityRole="header" accessible style={overlayTitleStyle(theme)}>
           {title}
         </Text>
       ) : null}
-      {description ? <Text style={{ color: theme.colors.inkSoft, ...fontFamily }}>{description}</Text> : null}
+      {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
     </View>
   )
 }
 
-const SheetBody = ({ children, scrollable }: Pick<LumenSheetProps, 'children' | 'scrollable'>) =>
-  scrollable ? (
+interface SheetBodyProps extends Pick<LumenSheetProps, 'children' | 'scrollable'> {
+  /** The edges that border a heading or actions, where a divider can appear while the body scrolls. */
+  edges: LumenOverlayDividers
+}
+
+const hiddenDividers: LumenOverlayDividers = Object.freeze({ bottom: false, top: false })
+
+/**
+ * The scrolling body bleeds to the panel edges so its dividers span the sheet, and draws each
+ * divider only while content scrolls beneath it. The borders stay in place, transparent at rest, so
+ * the layout never shifts.
+ */
+const SheetBody = ({ children, edges, scrollable }: SheetBodyProps) => {
+  const theme = useLumenTheme()
+  const metrics = useRef<LumenOverlayScrollMetrics>({ contentHeight: 0, offset: 0, viewportHeight: 0 })
+  const [dividers, setDividers] = useState<LumenOverlayDividers>(hiddenDividers)
+
+  if (!scrollable) return children
+
+  const measure = (next: Partial<LumenOverlayScrollMetrics>): void => {
+    metrics.current = { ...metrics.current, ...next }
+
+    const resolved = resolveLumenOverlayDividers(metrics.current)
+
+    setDividers(current => (current.bottom === resolved.bottom && current.top === resolved.top ? current : resolved))
+  }
+
+  const inset = theme.spacing.xl
+  const bleed = theme.spacing.sm
+  const borderWidth = resolveLumenBorderWidth(theme)
+  const lineColor = resolveLumenCardBorderColor(theme)
+
+  return (
     <ScrollView
+      contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: bleed }}
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       keyboardShouldPersistTaps="handled"
-      style={{ flexShrink: 1, minHeight: 0 }}
+      onContentSizeChange={(_width, contentHeight) => {
+        measure({ contentHeight })
+      }}
+      onLayout={event => {
+        measure({ viewportHeight: event.nativeEvent.layout.height })
+      }}
+      onScroll={event => {
+        measure({ offset: event.nativeEvent.contentOffset.y })
+      }}
+      scrollEventThrottle={16}
+      style={{
+        borderBottomColor: edges.bottom && dividers.bottom ? lineColor : 'transparent',
+        borderBottomWidth: edges.bottom ? borderWidth : 0,
+        borderTopColor: edges.top && dividers.top ? lineColor : 'transparent',
+        borderTopWidth: edges.top ? borderWidth : 0,
+        flexShrink: 1,
+        marginHorizontal: -inset,
+        marginVertical: -bleed,
+        minHeight: 0
+      }}
     >
       {children}
     </ScrollView>
-  ) : (
-    children
   )
+}
 
 const SheetPanel = ({
   actions,
@@ -292,15 +347,21 @@ const SheetPanel = ({
   SheetHeadingProps & { centered: boolean; safeAreaInsets: LumenSheetProps['safeAreaInsets']; scrollAll: boolean }) => {
   const theme = useLumenTheme()
   const bottomRadius = centered ? theme.radii.lg : 0
+  const borderWidth = resolveLumenBorderWidth(theme)
+  // A docked sheet draws only its top edge, like the web bottom drawer; a centered dialog keeps its frame.
+  const sideBorderWidth = centered ? borderWidth : 0
 
   const panelStyle: ViewStyle = {
     backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.line,
+    borderColor: resolveLumenCardBorderColor(theme),
     borderTopLeftRadius: theme.radii.lg,
     borderTopRightRadius: theme.radii.lg,
     borderBottomLeftRadius: bottomRadius,
     borderBottomRightRadius: bottomRadius,
-    borderWidth: 1,
+    borderBottomWidth: sideBorderWidth,
+    borderLeftWidth: sideBorderWidth,
+    borderRightWidth: sideBorderWidth,
+    borderTopWidth: borderWidth,
     maxHeight: '90%',
     maxWidth: centered ? 560 : undefined,
     minHeight: 0,
@@ -318,7 +379,12 @@ const SheetPanel = ({
     <>
       <SheetHeading {...heading} />
       {children}
-      {actions ? <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>{actions}</View> : null}
+      {/* Web dialog footers sit 24pt below the content they confirm. */}
+      {actions ? (
+        <View style={{ alignItems: 'flex-end', flexShrink: 0, marginTop: theme.spacing.xl - theme.spacing.lg }}>
+          {actions}
+        </View>
+      ) : null}
     </>
   )
 
@@ -440,7 +506,7 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
           disabled={!dismissible}
           importantForAccessibility="no-hide-descendants"
           onPress={dismiss}
-          style={{ backgroundColor: '#00000066', position: 'absolute', inset: 0 }}
+          style={{ backgroundColor: resolveLumenScrimColor(theme.scheme), position: 'absolute', inset: 0 }}
         />
         <SheetPanel
           {...heading}
@@ -449,7 +515,12 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
           safeAreaInsets={safeAreaInsets}
           scrollAll={scrollAll}
         >
-          <SheetBody scrollable={scrollable && !scrollAll}>{children}</SheetBody>
+          <SheetBody
+            edges={{ bottom: Boolean(actions), top: Boolean(heading.title) || Boolean(heading.description) }}
+            scrollable={scrollable && !scrollAll}
+          >
+            {children}
+          </SheetBody>
         </SheetPanel>
       </KeyboardAvoidingView>
     </Modal>
@@ -585,6 +656,12 @@ export interface LumenMenuProps {
 
 const menuWidth = 240
 
+const menuItemState = (item: LumenMenuItem, pressed: boolean) => ({
+  destructive: item.destructive === true,
+  disabled: item.disabled === true,
+  pressed
+})
+
 /** An anchored action menu with native modal focus containment and labeled item states. */
 export const LumenMenu = ({
   accessibilityLabel,
@@ -659,11 +736,11 @@ export const LumenMenu = ({
             accessibilityRole="menu"
             style={{
               backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.line,
+              borderColor: resolveLumenCardBorderColor(theme),
               borderRadius: theme.radii.md,
-              borderWidth: 1,
+              borderWidth: resolveLumenBorderWidth(theme),
               left: position.left,
-              padding: theme.spacing.sm,
+              padding: lumenMenuMetrics.padding,
               position: 'absolute',
               top: position.top,
               width: menuWidth,
@@ -681,19 +758,25 @@ export const LumenMenu = ({
 
                   item.onPress()
                 }}
-                style={({ pressed }): ViewStyle => ({
-                  backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent',
-                  borderRadius: theme.radii.sm,
-                  minHeight: 44,
-                  opacity: item.disabled ? lumenControlMetrics.disabledOpacity : 1,
-                  paddingHorizontal: theme.spacing.md,
-                  paddingVertical: theme.spacing.md
-                })}
+                style={({ pressed }): ViewStyle => {
+                  const appearance = resolveLumenMenuItemAppearance(theme, menuItemState(item, pressed))
+
+                  return {
+                    backgroundColor: appearance.backgroundColor,
+                    borderRadius: theme.radii.sm,
+                    justifyContent: 'center',
+                    minHeight: lumenMenuMetrics.itemMinHeight,
+                    opacity: appearance.opacity,
+                    paddingHorizontal: lumenMenuMetrics.itemPaddingHorizontal,
+                    paddingVertical: lumenMenuMetrics.itemPaddingVertical
+                  }
+                }}
               >
                 <Text
                   style={{
-                    color: item.destructive ? resolveStatusText(theme, 'danger') : theme.colors.ink,
+                    color: resolveLumenMenuItemAppearance(theme, menuItemState(item, false)).color,
                     fontSize: theme.fontSizes.sm,
+                    lineHeight: lumenMenuMetrics.itemLineHeight,
                     ...resolveLumenFontFamilyStyle(theme, Platform.OS)
                   }}
                 >

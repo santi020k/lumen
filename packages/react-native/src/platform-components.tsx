@@ -2,6 +2,7 @@ import { type ComponentRef, type ReactElement, type ReactNode, type Ref, useEffe
 import {
   Animated,
   Easing,
+  Platform,
   Pressable,
   RefreshControl,
   type RefreshControlProps,
@@ -19,12 +20,15 @@ import {
   type LumenNavigationBadge,
   type LumenRefreshIndicatorTone,
   type LumenResolvedNavigationBadge,
+  lumenNavigationMetrics,
   resolveLumenNavigationAction,
   resolveLumenNavigationBadge,
   resolveLumenNavigationItemState,
   resolveLumenRefreshColors
 } from './platform-recipes.js'
 import { LumenIcon, type LumenIconGraphic } from './primitives.js'
+import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenNavigationItem {
@@ -106,6 +110,23 @@ interface LumenNavigationDestinationProps {
   value: string
 }
 
+const navigationIndicatorStyle = (theme: LumenTheme, color: string, paddingHorizontal: number): ViewStyle => ({
+  alignItems: 'center',
+  backgroundColor: color,
+  borderRadius: theme.radii.full,
+  justifyContent: 'center',
+  maxWidth: '100%',
+  minHeight: lumenNavigationMetrics.indicatorHeight,
+  paddingHorizontal
+})
+
+// The bar's top hairline uses the surface line, like the web chrome dividers.
+const navigationEdgeStyle = (theme: LumenTheme): ViewStyle => ({
+  backgroundColor: theme.colors.surface,
+  borderColor: resolveLumenCardBorderColor(theme),
+  borderTopWidth: resolveLumenBorderWidth(theme)
+})
+
 const LumenNavigationDestination = ({
   item,
   onReselect,
@@ -120,6 +141,25 @@ const LumenNavigationDestination = ({
   const selected = itemState.selected
   const badge = resolveLumenNavigationBadge(item.badge)
   const graphic = selected && item.selectedIcon ? item.selectedIcon : item.icon
+  const hasIcon = Boolean(graphic) || Boolean(badge)
+
+  const label = (
+    <Text
+      numberOfLines={fontScale >= 2 ? undefined : 1}
+      style={{
+        color: itemState.labelColor,
+        flexShrink: 1,
+        maxWidth: '100%',
+        textAlign: 'center',
+        fontSize: theme.fontSizes.xs,
+        fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'],
+        lineHeight: lumenNavigationMetrics.labelLineHeight,
+        ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+      }}
+    >
+      {item.label}
+    </Text>
+  )
 
   return (
     <Pressable
@@ -144,25 +184,33 @@ const LumenNavigationDestination = ({
         opacity: resolveLumenNavigationItemState(theme.colors, item.value, value, Boolean(item.disabled), pressed)
           .opacity,
         paddingHorizontal: theme.spacing.xs,
-        paddingVertical: theme.spacing.sm
+        paddingVertical: 6
       })}
     >
-      <LumenNavigationItemIcon badge={badge} color={itemState.color} graphic={graphic} />
-      <Text
-        numberOfLines={fontScale >= 2 ? undefined : 1}
-        style={{
-          color: itemState.color,
-          flexShrink: 1,
-          maxWidth: '100%',
-          textAlign: 'center',
-          fontSize: theme.fontSizes.xs,
-          fontWeight: String(
-            selected ? theme.fontWeights.semibold : theme.fontWeights.medium
-          ) as TextStyle['fontWeight']
-        }}
-      >
-        {item.label}
-      </Text>
+      {hasIcon ? (
+        <View
+          style={navigationIndicatorStyle(
+            theme,
+            itemState.indicatorColor,
+            lumenNavigationMetrics.indicatorPaddingHorizontal
+          )}
+        >
+          <LumenNavigationItemIcon badge={badge} color={itemState.iconColor} graphic={graphic} />
+        </View>
+      ) : null}
+      {hasIcon ? (
+        label
+      ) : (
+        <View
+          style={navigationIndicatorStyle(
+            theme,
+            itemState.indicatorColor,
+            lumenNavigationMetrics.labelIndicatorPaddingHorizontal
+          )}
+        >
+          {label}
+        </View>
+      )}
     </Pressable>
   )
 }
@@ -191,9 +239,7 @@ export const LumenNavigationBar = ({
       accessibilityRole="tablist"
       style={[
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.line,
-          borderTopWidth: 1,
+          ...navigationEdgeStyle(theme),
           flexDirection: 'row',
           minHeight: 64,
           paddingHorizontal: theme.spacing.sm
@@ -231,10 +277,8 @@ export const LumenNavigationAccessory = ({
       {...props}
       style={[
         {
+          ...navigationEdgeStyle(theme),
           alignItems: 'center',
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.line,
-          borderTopWidth: 1,
           flexDirection: 'row',
           height: 48,
           paddingHorizontal: theme.spacing.lg,

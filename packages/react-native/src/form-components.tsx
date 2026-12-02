@@ -114,6 +114,11 @@ export interface LumenSettingsRowProps extends ViewProps {
   title: string
 }
 
+// Web `.ui-settings-row`: a 15pt semibold label at 1.4 over a 13pt muted description at 1.45, in a
+// row at least 56pt tall with 12pt vertical padding.
+const settingsLabelSize = 15
+const settingsDescriptionSize = 13
+
 export const LumenSettingsRow = ({
   control,
   description,
@@ -136,7 +141,7 @@ export const LumenSettingsRow = ({
           flexDirection: 'row',
           gap: theme.spacing.lg,
           minHeight: 56,
-          paddingVertical: theme.spacing.sm
+          paddingVertical: theme.spacing.md
         },
         style
       ]}
@@ -146,15 +151,23 @@ export const LumenSettingsRow = ({
         <Text
           style={{
             color: theme.colors.ink,
-            fontSize: theme.fontSizes.sm,
+            fontSize: settingsLabelSize,
             fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            lineHeight: Math.round(settingsLabelSize * 1.4),
             ...fontFamily
           }}
         >
           {title}
         </Text>
         {description ? (
-          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}>
+          <Text
+            style={{
+              color: theme.colors.inkMuted,
+              fontSize: settingsDescriptionSize,
+              lineHeight: Math.round(settingsDescriptionSize * 1.45),
+              ...fontFamily
+            }}
+          >
             {description}
           </Text>
         ) : null}

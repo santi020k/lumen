@@ -3,6 +3,8 @@ import { act, createElement, type ReactElement } from 'react'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { resolveLumenShadowStyle } from './recipes.js'
+import { createLumenTheme } from './theme.js'
 import { LumenTooltip, type LumenTooltipProps } from './tooltip-components.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -21,13 +23,12 @@ vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({
-    spacing: { xs: 4, sm: 8 },
-    radii: { sm: 4 },
-    colors: { ink: '#111111', canvas: '#ffffff' }
-  })
-}))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme } = await import('./theme.js')
+  const theme = createLumenTheme('light')
+
+  return { useLumenTheme: () => theme }
+})
 const roots: Root[] = []
 
 afterEach(() => {
@@ -99,6 +100,32 @@ test('visible contextual text retains focus and all dismissal paths propose clos
     root.unmount()
   })
   expect(back.remove).toHaveBeenCalledOnce()
+})
+
+test('visible help is a compact inverted bubble on the medium token shadow', () => {
+  const theme = createLumenTheme('light')
+  const { root } = render({ visible: true })
+  const text = root.container.queryAll(instance => instance.type === 'Text')[0]
+  const bubble = root.container.queryAll(
+    instance => instance.type === 'View' && read(instance, 'pointerEvents') === 'none'
+  )[0]
+
+  if (!text || !bubble) throw new Error('Missing visible help')
+  expect(read(bubble, 'style')).toEqual({
+    alignSelf: 'flex-start',
+    backgroundColor: theme.colors.ink,
+    borderRadius: theme.radii.sm,
+    maxWidth: 256,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    ...resolveLumenShadowStyle(theme, 'md')
+  })
+  expect(read(text, 'style')).toEqual({
+    color: theme.colors.canvas,
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16
+  })
 })
 
 test('disabled or missing help hides stale content and blocks every trigger', () => {

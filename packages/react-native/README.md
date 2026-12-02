@@ -226,6 +226,32 @@ const { colors } = lumenLightTheme
 const dangerFill = mixLumenColors(colors.danger, colors.surface, lumenColorMix.toneSurface.danger)
 ```
 
+## Overlays, navigation and scheduling surfaces
+
+Alert dialogs, sheets, adaptive modals and the tour share one scrim: an ink wash at 48% in light
+schemes and black at 60% in dark ones. Dialogs and sheets sit on the surface with the surface line
+and layered shadow, title in 18pt semibold over a 14pt ink-soft description, and keep their
+actions 24pt below the content. A docked sheet draws only its top edge. When a sheet body scrolls,
+a hairline appears under the heading once content runs beneath it and above the actions while more
+content remains; a body that fits draws neither.
+
+`LumenMenu` is a surface panel with a 4pt inset and quiet 44pt rows that fill with the muted
+surface while pressed; destructive items mix danger into ink and disabled items mute. Tooltips are
+compact and inverted: 12pt medium canvas copy on ink, at most 256pt wide.
+
+The selected `LumenNavigationBar` destination sits on a brand-soft pill with a brand icon and an
+ink label; other destinations stay muted, and the bar draws a surface-line hairline along its top.
+`LumenSectionHeader` titles sections in 18pt bold with a muted count pill, `LumenSettingsRow` uses a
+15pt semibold label over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface
+fill between full and 55% opacity, holding still when reduce motion is on.
+
+`LumenAgenda` and `LumenSchedule` render in one framed surface panel with ghost chevron navigation.
+Agenda rows lead with the event title, end with a muted tabular time and divide with hairlines.
+Schedule columns divide with surface-line rules, hour labels sit in a narrow time column, and
+events are brand-soft blocks with a 3pt brand bar on the leading edge. Kanban columns are muted
+panels with a count pill, and each card carries quiet icon controls for dragging and every move,
+named by the existing localized labels.
+
 ## Divider orientation
 
 `LumenDivider` is horizontal by default. Use `orientation="vertical"` inside a row to

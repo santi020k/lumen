@@ -24,6 +24,7 @@ import {
 } from 'react-native'
 
 import { LumenStaticIconButton } from './icon-primitives.js'
+import { resolveLumenScrimColor } from './overlay-recipes.js'
 import { LumenButton, LumenText } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenOverlayShadowStyle } from './recipes.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
@@ -280,8 +281,8 @@ const TourScrim = ({ viewport, target, close }: TourScrimProps): ReactElement =>
             top: rect.y,
             width: rect.width,
             height: rect.height,
-            backgroundColor: theme.colors.ink,
-            opacity: 0.45
+            // The tour shares the modal scrim, like web `.ui-tour__backdrop`.
+            backgroundColor: resolveLumenScrimColor(theme.scheme)
           }}
         />
       ))}

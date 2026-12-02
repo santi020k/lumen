@@ -7,14 +7,26 @@ import { LumenAgenda, type LumenAgendaProps } from './agenda-components.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => ({
+  I18nManager: { isRTL: false },
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props),
   Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props)
 }))
+vi.mock('react-native-svg', () => {
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+  return Object.fromEntries(['Svg', 'Path', 'Circle', 'Line', 'Polyline', 'Rect'].map(name => [name, host(name)]))
+})
 vi.mock('./primitives.js', () => ({
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { line: '#eee' }, spacing: { sm: 12 } }) }))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme } = await import('./theme.js')
+  const theme = createLumenTheme('light')
+  return { useLumenTheme: () => theme }
+})
 const roots: Root[] = []
 afterEach(() => {
   act(() => {

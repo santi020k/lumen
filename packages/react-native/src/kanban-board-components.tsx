@@ -1,9 +1,23 @@
 import { type ComponentRef, type ReactElement, type ReactNode, useRef, useState } from 'react'
-import { PanResponder, ScrollView, View, type ViewProps } from 'react-native'
+import { I18nManager, PanResponder, ScrollView, type TextStyle, View, type ViewProps } from 'react-native'
 
-import { type LumenKanbanCard, type LumenKanbanColumnData, LumenKanbanModel } from './kanban-recipes.js'
-import { LumenButton, LumenText } from './primitives.js'
+import { LumenCountPill } from './count-pill.js'
+import { LumenGhostIconButton } from './ghost-icon-button.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
+import {
+  type LumenKanbanCard,
+  type LumenKanbanColumnData,
+  LumenKanbanModel,
+  resolveLumenKanbanCardChrome,
+  resolveLumenKanbanColumnChrome
+} from './kanban-recipes.js'
+import { LumenText } from './primitives.js'
 import { LumenCard } from './shared-components.js'
+import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
+import { LumenArrowLeftIconGraphic } from './static-icons/arrow-left.generated.js'
+import { LumenArrowRightIconGraphic } from './static-icons/arrow-right.generated.js'
+import { LumenArrowUpIconGraphic } from './static-icons/arrow-up.generated.js'
+import { LumenGripVerticalIconGraphic } from './static-icons/grip-vertical.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenKanbanBoardProps extends Pick<ViewProps, 'style' | 'testID' | 'nativeID' | 'accessibilityHint'> {
@@ -83,6 +97,34 @@ const statusLabel = (props: LumenKanbanBoardProps, valid: boolean): string | nul
   return null
 }
 
+// Web `.ui-kanban` spaces columns 14pt apart.
+const boardColumnGap = 14
+
+interface MoveDirection {
+  columns: readonly LumenKanbanColumnData[]
+  fromColumn: string
+  fromIndex: number
+  position: number
+  toColumn: string
+}
+
+/**
+ * Reorders within a column point up or down; moves to another column point toward it, mirrored in
+ * right-to-left layouts.
+ */
+const moveIcon = ({ columns, fromColumn, fromIndex, position, toColumn }: MoveDirection): LumenIconGraphic => {
+  if (toColumn === fromColumn) return position < fromIndex ? LumenArrowUpIconGraphic : LumenArrowDownIconGraphic
+
+  const forward =
+    columns.findIndex(candidate => candidate.id === toColumn) >
+    columns.findIndex(candidate => candidate.id === fromColumn)
+
+  // react-native-web leaves `isRTL` undefined, so branch on its truthiness instead of comparing.
+  const pointsRight = I18nManager.isRTL ? !forward : forward
+
+  return pointsRight ? LumenArrowRightIconGraphic : LumenArrowLeftIconGraphic
+}
+
 const BoardCard = ({
   card,
   column,
@@ -101,6 +143,7 @@ const BoardCard = ({
   blocked: boolean
 }): ReactElement => {
   const theme = useLumenTheme()
+  const chrome = resolveLumenKanbanCardChrome(theme)
   const ref = useRef<ComponentRef<typeof View>>(null)
   const [dragActive, setDragActive] = useState(false)
   const movable = !blocked && !card.disabled && !column.disabled
@@ -153,44 +196,49 @@ const BoardCard = ({
       onLayout={() => {
         register(ref.current, layout, 'cards', card.id)
       }}
-      style={{ gap: theme.spacing.xs, opacity: dragActive ? 0.65 : 1 }}
+      style={{ opacity: dragActive ? 0.65 : 1 }}
       {...responder.panHandlers}
     >
-      <LumenCard>{props.renderCard ? props.renderCard(card) : <LumenText>{card.label}</LumenText>}</LumenCard>
-      <LumenButton
-        accessibilityRole="button"
-        accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
-        accessibilityState={{ disabled: !movable }}
-        disabled={!movable}
-        intent="secondary"
-        onLongPress={() => {
-          refresh(layout)
+      <LumenCard padding="none" style={chrome.card}>
+        {props.renderCard ? props.renderCard(card) : <LumenText style={chrome.title}>{card.label}</LumenText>}
+        <View style={chrome.controls}>
+          <LumenGhostIconButton
+            accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
+            disabled={!movable}
+            icon={LumenGripVerticalIconGraphic}
+            onLongPress={() => {
+              refresh(layout)
 
-          setDragActive(true)
-        }}
-        onPressOut={() => {
-          setDragActive(false)
-        }}
-      >
-        <LumenText>{(props.formatDrag ?? defaultDrag)(card.label)}</LumenText>
-      </LumenButton>
-      {actions.map(({ target, position }) => {
-        const next = model.moving(card.id, target.id, position)
-        const actionLabel = formatMove(card.label, target.label, position + 1)
-
-        return (
-          <LumenButton
-            key={`${target.id}:${position}`}
-            accessibilityLabel={actionLabel}
-            disabled={blocked || next === null}
-            onPress={() => {
-              if (!blocked && next !== null) props.onColumnsChange(next)
+              setDragActive(true)
             }}
-          >
-            {actionLabel}
-          </LumenButton>
-        )
-      })}
+            onPressOut={() => {
+              setDragActive(false)
+            }}
+          />
+          {actions.map(({ target, position }) => {
+            const next = model.moving(card.id, target.id, position)
+            const actionLabel = formatMove(card.label, target.label, position + 1)
+
+            return (
+              <LumenGhostIconButton
+                key={`${target.id}:${position}`}
+                accessibilityLabel={actionLabel}
+                disabled={blocked || next === null}
+                icon={moveIcon({
+                  columns: props.columns,
+                  fromColumn: column.id,
+                  fromIndex: index,
+                  position,
+                  toColumn: target.id
+                })}
+                onPress={() => {
+                  if (!blocked && next !== null) props.onColumnsChange(next)
+                }}
+              />
+            )
+          })}
+        </View>
+      </LumenCard>
     </View>
   )
 }
@@ -209,6 +257,7 @@ const BoardColumn = ({
   blocked: boolean
 }): ReactElement => {
   const theme = useLumenTheme()
+  const chrome = resolveLumenKanbanColumnChrome(theme)
   const ref = useRef<ComponentRef<typeof View>>(null)
 
   return (
@@ -217,10 +266,24 @@ const BoardColumn = ({
       onLayout={() => {
         register(ref.current, layout, 'columns', column.id)
       }}
-      style={{ width: 272, minHeight: 88, padding: theme.spacing.md, gap: theme.spacing.md }}
+      style={[chrome.column, { minHeight: 88, width: 272 }]}
     >
-      <LumenText accessibilityRole="header">{column.label}</LumenText>
-      {column.cards.length === 0 ? <LumenText>{props.emptyLabel ?? 'No cards'}</LumenText> : null}
+      <View
+        style={{
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          marginBottom: theme.spacing.xs,
+          paddingHorizontal: theme.spacing.xs
+        }}
+      >
+        <LumenText accessibilityRole="header" style={chrome.heading}>
+          {column.label}
+        </LumenText>
+        {/* The count repeats the cards that follow, so it stays out of the accessibility tree. */}
+        <LumenCountPill decorative>{String(column.cards.length)}</LumenCountPill>
+      </View>
+      {column.cards.length === 0 ? <LumenText style={chrome.empty}>{props.emptyLabel ?? 'No cards'}</LumenText> : null}
       {column.cards.map((card, index) => (
         <BoardCard
           key={card.id}
@@ -253,11 +316,17 @@ export const LumenKanbanBoard = (props: LumenKanbanBoardProps): ReactElement => 
       accessibilityHint={props.accessibilityHint}
       style={[{ gap: theme.spacing.md }, props.style]}
     >
-      <LumenText accessibilityRole="header">{props.label}</LumenText>
+      <LumenText
+        accessibilityRole="header"
+        style={{ fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'] }}
+      >
+        {props.label}
+      </LumenText>
       {status === null ? (
         <ScrollView
           horizontal
           accessibilityLabel={props.label}
+          contentContainerStyle={{ gap: boardColumnGap }}
           onScroll={() => {
             refresh(layout)
           }}

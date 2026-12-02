@@ -1,10 +1,26 @@
 import { type ReactElement, useState } from 'react'
-import { Pressable, ScrollView, View, type ViewProps } from 'react-native'
+import { I18nManager, Pressable, ScrollView, View, type ViewProps } from 'react-native'
 
-import { formatLumenAgendaMinute, type LumenAgendaEvent, type LumenAgendaSegment } from './agenda-recipes.js'
+import {
+  formatLumenAgendaMinute,
+  type LumenAgendaEvent,
+  type LumenAgendaSegment,
+  resolveLumenAgendaHeadingStyle,
+  resolveLumenAgendaPanelStyle
+} from './agenda-recipes.js'
 import { addLumenCalendarDays, type LumenCalendarDay, lumenCalendarDayKey } from './calendar-recipes.js'
+import { LumenGhostIconButton } from './ghost-icon-button.js'
 import { LumenText } from './primitives.js'
-import { type LumenScheduleDay, lumenScheduleLayout } from './schedule-recipes.js'
+import {
+  type LumenScheduleDay,
+  lumenScheduleLayout,
+  resolveLumenScheduleEventChrome,
+  resolveLumenScheduleGridStyle
+} from './schedule-recipes.js'
+import { LumenArrowLeftIconGraphic } from './static-icons/arrow-left.generated.js'
+import { LumenArrowRightIconGraphic } from './static-icons/arrow-right.generated.js'
+import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenScheduleProps extends Pick<ViewProps, 'style' | 'testID'> {
@@ -47,12 +63,14 @@ interface EventButtonProps {
   segment: LumenAgendaSegment
   day: LumenCalendarDay
   name: string
+  time: string
   disabled: boolean
   onPress: (event: LumenAgendaEvent, day: LumenCalendarDay) => void
 }
 
-const ScheduleEvent = ({ segment, day, name, disabled, onPress }: EventButtonProps): ReactElement => {
+const ScheduleEvent = ({ segment, day, name, time, disabled, onPress }: EventButtonProps): ReactElement => {
   const theme = useLumenTheme()
+  const chrome = resolveLumenScheduleEventChrome(theme)
 
   return (
     <Pressable
@@ -63,19 +81,20 @@ const ScheduleEvent = ({ segment, day, name, disabled, onPress }: EventButtonPro
       onPress={() => {
         if (!disabled) onPress(segment.event, day)
       }}
-      style={{
-        minWidth: 44,
-        minHeight: 44,
-        flex: 1,
-        padding: theme.spacing.xs,
-        backgroundColor: theme.colors.brandSoft,
-        overflow: 'hidden'
-      }}
+      style={{ ...chrome.container, flex: 1, minHeight: 44, minWidth: 44, overflow: 'hidden' }}
     >
-      <LumenText numberOfLines={2}>{segment.event.event.label}</LumenText>
+      <LumenText numberOfLines={2} style={chrome.title}>
+        {segment.event.event.label}
+      </LumenText>
+      <LumenText numberOfLines={1} style={chrome.time}>
+        {time}
+      </LumenText>
     </Pressable>
   )
 }
+
+// A narrow leading time column, like the web schedule's hour gutter.
+const timeColumnWidth = 56
 
 const columnWidth = (day: LumenScheduleDay): number => {
   const widths = day.placements.map(item => item.laneCount * 100)
@@ -142,17 +161,19 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
     props.onEventPress?.(event, day)
   }
 
-  const name = (segment: LumenAgendaSegment, day: LumenCalendarDay): string => {
-    let time = props.allDayLabel
+  const time = (segment: LumenAgendaSegment): string =>
+    segment.startMinute === null
+      ? props.allDayLabel
+      : `${props.formatTime(segment.startMinute)} – ${props.formatTime(segment.endMinute ?? 1440)}`
 
-    if (segment.startMinute !== null) {
-      time = `${props.formatTime(segment.startMinute)} – ${props.formatTime(segment.endMinute ?? 1440)}`
-    }
-
-    return [props.formatDay(day), time, segment.event.event.label, segment.event.event.detail]
+  const name = (segment: LumenAgendaSegment, day: LumenCalendarDay): string =>
+    [props.formatDay(day), time(segment), segment.event.event.label, segment.event.event.detail]
       .filter(Boolean)
       .join(', ')
-  }
+
+  const grid = resolveLumenScheduleGridStyle(theme)
+  // react-native-web leaves `isRTL` undefined, so branch on its truthiness instead of comparing.
+  const rtl = I18nManager.isRTL
 
   const allDayHeight = days.reduce((count, day) => Math.max(count, day.allDay.length), 1) * 48
 
@@ -164,54 +185,69 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
   const navigation = [
     {
       id: 'previous',
+      icon: rtl ? LumenChevronRightIconGraphic : LumenChevronLeftIconGraphic,
       label: props.previousLabel,
       day: rangeDestination(props.selectedDay, -props.dayCount, props.dayCount)
     },
-    { id: 'next', label: props.nextLabel, day: rangeDestination(props.selectedDay, props.dayCount, props.dayCount) }
+    {
+      id: 'next',
+      icon: rtl ? LumenChevronLeftIconGraphic : LumenChevronRightIconGraphic,
+      label: props.nextLabel,
+      day: rangeDestination(props.selectedDay, props.dayCount, props.dayCount)
+    }
   ]
 
+  const timedHeight = (props.endHour - props.startHour) * 60
+
   return (
-    <View style={props.style} testID={props.testID} accessibilityLabel={props.label}>
-      <LumenText accessibilityRole="header">{props.label}</LumenText>
-      {status === null ? (
-        <>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {navigation.map(action => (
-              <Pressable
+    <View
+      style={[resolveLumenAgendaPanelStyle(theme), props.style]}
+      testID={props.testID}
+      accessibilityLabel={props.label}
+    >
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.md }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <LumenText accessibilityRole="header" style={resolveLumenAgendaHeadingStyle(theme)}>
+            {props.label}
+          </LumenText>
+        </View>
+        {status === null
+          ? navigation.map(action => (
+              <LumenGhostIconButton
                 key={action.id}
-                accessibilityRole="button"
                 accessibilityLabel={action.label}
                 disabled={locked || !action.day}
-                accessibilityState={{ disabled: locked || !action.day }}
-                style={{ minWidth: 44, minHeight: 44, flexShrink: 1, justifyContent: 'center' }}
+                icon={action.icon}
                 onPress={() => {
                   if (!locked && action.day) props.onSelectedDayChange(action.day)
                 }}
-              >
-                <LumenText>{action.label}</LumenText>
-              </Pressable>
-            ))}
-          </View>
+              />
+            ))
+          : null}
+      </View>
+      {status === null ? (
+        <>
           {days.every(day => day.placements.length === 0 && day.allDay.length === 0) && (
-            <LumenText>{props.emptyLabel}</LumenText>
+            <LumenText style={grid.hourLabel}>{props.emptyLabel}</LumenText>
           )}
           <ScrollView horizontal>
             <ScrollView style={{ maxHeight: 480 }} nestedScrollEnabled>
-              <View style={{ flexDirection: 'row' }}>
-                <View style={{ width: 64 }}>
-                  <View style={{ height: 44 + allDayHeight }}>
-                    <LumenText>{props.allDayLabel}</LumenText>
+              <View style={[{ flexDirection: 'row' }, grid.hourRule]}>
+                <View style={{ width: timeColumnWidth }}>
+                  {/* The label lines up with the first all-day event, below the 44pt day headings. */}
+                  <View style={{ height: 44 + allDayHeight, paddingTop: 44 + 6 }}>
+                    <LumenText style={grid.hourLabel}>{props.allDayLabel}</LumenText>
                   </View>
-                  <View style={{ height: (props.endHour - props.startHour) * 60 }}>
+                  <View style={{ height: timedHeight }}>
                     {hours.map(hour => (
                       <View
                         key={hour}
                         style={{
                           position: 'absolute',
-                          top: Math.min((hour - props.startHour) * 60, (props.endHour - props.startHour) * 60 - 20)
+                          top: Math.min((hour - props.startHour) * 60, timedHeight - 20)
                         }}
                       >
-                        <LumenText>{props.formatTime(hour * 60)}</LumenText>
+                        <LumenText style={grid.hourLabel}>{props.formatTime(hour * 60)}</LumenText>
                       </View>
                     ))}
                   </View>
@@ -220,38 +256,34 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
                   const width = columnWidth(day)
 
                   return (
-                    <View
-                      key={lumenCalendarDayKey(day.day)}
-                      style={{ width, borderLeftWidth: 1, borderColor: theme.colors.line }}
-                    >
-                      <View style={{ height: 44, justifyContent: 'center', padding: theme.spacing.xs }}>
-                        <LumenText accessibilityRole="header">{props.formatDay(day.day)}</LumenText>
+                    <View key={lumenCalendarDayKey(day.day)} style={[{ width }, grid.column]}>
+                      <View style={{ height: 44, justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}>
+                        <LumenText accessibilityRole="header" style={grid.dayHeading}>
+                          {props.formatDay(day.day)}
+                        </LumenText>
                       </View>
                       <View style={{ height: allDayHeight }}>
                         {day.allDay.map(segment => (
-                          <View key={segment.event.event.id} style={{ height: 48 }}>
+                          <View key={segment.event.event.id} style={{ height: 48, padding: 2 }}>
                             <ScheduleEvent
                               segment={segment}
                               day={day.day}
                               name={name(segment, day.day)}
+                              time={time(segment)}
                               disabled={locked || segment.event.event.disabled === true || noActions}
                               onPress={focus}
                             />
                           </View>
                         ))}
                       </View>
-                      <View style={{ height: (props.endHour - props.startHour) * 60 }}>
+                      <View style={{ height: timedHeight }}>
                         {hours.slice(0, -1).map(hour => (
                           <View
                             key={hour}
-                            style={{
-                              position: 'absolute',
-                              top: (hour - props.startHour) * 60,
-                              left: 0,
-                              right: 0,
-                              borderTopWidth: 1,
-                              borderColor: theme.colors.line
-                            }}
+                            style={[
+                              { position: 'absolute', top: (hour - props.startHour) * 60, left: 0, right: 0 },
+                              grid.hourRule
+                            ]}
                           />
                         ))}
                         {day.placements.map(item => (
@@ -263,13 +295,14 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
                               height: item.height,
                               left: (item.lane * width) / item.laneCount,
                               width: width / item.laneCount,
-                              paddingHorizontal: 2
+                              padding: 2
                             }}
                           >
                             <ScheduleEvent
                               segment={item.segment}
                               day={day.day}
                               name={name(item.segment, day.day)}
+                              time={time(item.segment)}
                               disabled={locked || item.segment.event.event.disabled === true || noActions}
                               onPress={focus}
                             />
@@ -283,33 +316,34 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
             </ScrollView>
           </ScrollView>
           {move && active && focused && (
-            <View>
-              <LumenText>{active.event.label}</LumenText>
+            <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <LumenText style={resolveLumenScheduleEventChrome(theme).title}>{active.event.label}</LumenText>
+              </View>
               {[-1, 1].map(direction => {
                 const target = addLumenCalendarDays(focused.day, direction)
                 const unavailable = locked || active.event.disabled === true || !target
+                const pointsLeft = rtl ? direction > 0 : direction < 0
 
                 return (
-                  <Pressable
+                  <LumenGhostIconButton
                     key={direction}
-                    accessibilityRole="button"
                     accessibilityLabel={direction < 0 ? props.previousDayLabel : props.nextDayLabel}
                     disabled={unavailable}
-                    accessibilityState={{ disabled: unavailable }}
-                    style={{ minHeight: 44, minWidth: 44 }}
+                    icon={pointsLeft ? LumenArrowLeftIconGraphic : LumenArrowRightIconGraphic}
                     onPress={() => {
                       if (!unavailable) move(active, target)
                     }}
-                  >
-                    <LumenText>{direction < 0 ? props.previousDayLabel : props.nextDayLabel}</LumenText>
-                  </Pressable>
+                  />
                 )
               })}
             </View>
           )}
         </>
       ) : (
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+        <LumenText accessibilityLiveRegion="polite" style={grid.hourLabel}>
+          {status}
+        </LumenText>
       )}
     </View>
   )

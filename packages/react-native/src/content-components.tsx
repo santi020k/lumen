@@ -1,5 +1,15 @@
-import type { ReactElement, ReactNode } from 'react'
-import { type DimensionValue, Platform, Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
+import {
+  Animated,
+  type DimensionValue,
+  Easing,
+  Platform,
+  Pressable,
+  Text,
+  type TextStyle,
+  View,
+  type ViewProps
+} from 'react-native'
 import { Circle, Line, Polygon, Polyline, Rect, Svg } from 'react-native-svg'
 
 import {
@@ -7,17 +17,20 @@ import {
   type LumenGraphicSize,
   type LumenIllustrationSize,
   lumenDisclosureMetrics,
+  lumenSkeletonPulse,
   resolveLumenBackdropOpacity,
   resolveLumenDisclosureIndicatorRotation,
   resolveLumenDisclosureState,
   resolveLumenGraphicSize,
   resolveLumenIllustrationSize,
-  resolveLumenSkeletonHeight
+  resolveLumenSkeletonHeight,
+  resolveLumenSkeletonMotion
 } from './content-recipes.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { type LumenIllustrationElement, lumenIllustrations } from './illustrations.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import { LumenRotatingGlyph } from './rotating-glyph.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
@@ -43,16 +56,46 @@ export const LumenSkeleton = ({
   ...props
 }: LumenSkeletonProps): ReactElement => {
   const theme = useLumenTheme()
+  const reducedMotion = useLumenReducedMotion()
+  const [opacity] = useState(() => new Animated.Value(lumenSkeletonPulse.restOpacity))
   const safeHeight = resolveLumenSkeletonHeight(height)
   const resolvedWidth = width ?? (shape === 'circle' ? safeHeight : '100%')
-  let borderRadius: number = theme.radii.md
+  // Web placeholders share the small radius; circles round fully.
+  const borderRadius = shape === 'circle' ? safeHeight / 2 : theme.radii.sm
 
-  if (shape === 'circle') borderRadius = safeHeight / 2
+  useEffect(() => {
+    const motion = resolveLumenSkeletonMotion(reducedMotion)
 
-  if (shape === 'text') borderRadius = theme.radii.sm
+    if (!motion.animated) {
+      opacity.setValue(lumenSkeletonPulse.restOpacity)
+
+      return
+    }
+
+    const easing = Easing.bezier(...lumenSkeletonPulse.easing)
+
+    const legs = motion.opacities.slice(1).map(toValue =>
+      Animated.timing(opacity, {
+        duration: motion.legDuration,
+        easing,
+        toValue,
+        useNativeDriver: Platform.OS !== 'web'
+      })
+    )
+
+    const animation = Animated.loop(Animated.sequence(legs))
+
+    animation.start()
+
+    return () => {
+      animation.stop()
+
+      opacity.setValue(lumenSkeletonPulse.restOpacity)
+    }
+  }, [opacity, reducedMotion])
 
   return (
-    <View
+    <Animated.View
       ref={ref}
       {...props}
       accessibilityElementsHidden={!label}
@@ -65,7 +108,7 @@ export const LumenSkeleton = ({
           backgroundColor: theme.colors.surfaceStrong,
           borderRadius,
           height: safeHeight,
-          opacity: 0.72,
+          opacity,
           width: resolvedWidth
         },
         style

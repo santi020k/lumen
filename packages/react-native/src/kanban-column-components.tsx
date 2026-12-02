@@ -1,9 +1,20 @@
 import { type ComponentRef, type ReactElement, type ReactNode, useRef, useState } from 'react'
 import { PanResponder, View, type ViewProps } from 'react-native'
 
-import { type LumenKanbanCard, type LumenKanbanColumnData, LumenKanbanModel } from './kanban-recipes.js'
+import { LumenCountPill } from './count-pill.js'
+import { LumenGhostIconButton } from './ghost-icon-button.js'
+import {
+  type LumenKanbanCard,
+  type LumenKanbanColumnData,
+  LumenKanbanModel,
+  resolveLumenKanbanCardChrome,
+  resolveLumenKanbanColumnChrome
+} from './kanban-recipes.js'
 import { LumenButton, LumenText } from './primitives.js'
 import { LumenCard } from './shared-components.js'
+import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
+import { LumenArrowUpIconGraphic } from './static-icons/arrow-up.generated.js'
+import { LumenGripVerticalIconGraphic } from './static-icons/grip-vertical.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenKanbanColumnProps extends Pick<ViewProps, 'style' | 'testID' | 'nativeID' | 'accessibilityHint'> {
@@ -109,9 +120,11 @@ const ColumnCard = ({
   layout: ColumnLayout
 }): ReactElement => {
   const theme = useLumenTheme()
+  const chrome = resolveLumenKanbanCardChrome(theme)
   const ref = useRef<ComponentRef<typeof View>>(null)
   const [dragActive, setDragActive] = useState(false)
   const disabled = blockedColumn(props) || card.disabled === true
+  const openDisabled = Boolean(props.disabled) || props.column.disabled === true || card.disabled === true
   const model = new LumenKanbanModel([props.column])
 
   const responder = PanResponder.create({
@@ -134,48 +147,54 @@ const ColumnCard = ({
       onLayout={() => {
         register(ref.current, layout, `card:${card.id}`)
       }}
-      style={{ gap: theme.spacing.xs, opacity: dragActive ? 0.65 : 1 }}
+      style={{ opacity: dragActive ? 0.65 : 1 }}
       {...responder.panHandlers}
     >
-      <LumenCard>{props.renderCard ? props.renderCard(card) : <LumenText>{card.label}</LumenText>}</LumenCard>
-      {props.onCardPress ? (
-        <LumenButton
-          intent="secondary"
-          disabled={Boolean(props.disabled) || props.column.disabled === true || card.disabled === true}
-          onPress={() => {
-            if (!props.disabled && !props.column.disabled && !card.disabled) props.onCardPress?.(card.id)
-          }}
-        >
-          {(props.formatOpen ?? defaultOpen)(card.label)}
-        </LumenButton>
-      ) : null}
-      <LumenButton
-        intent="secondary"
-        disabled={disabled}
-        onLongPress={() => {
-          for (const update of layout.measure.values()) update()
+      <LumenCard padding="none" style={chrome.card}>
+        {props.renderCard ? props.renderCard(card) : <LumenText style={chrome.title}>{card.label}</LumenText>}
+        <View style={chrome.controls}>
+          <LumenGhostIconButton
+            accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
+            disabled={disabled}
+            icon={LumenGripVerticalIconGraphic}
+            onLongPress={() => {
+              for (const update of layout.measure.values()) update()
 
-          setDragActive(true)
-        }}
-        onPressOut={() => {
-          setDragActive(false)
-        }}
-      >
-        {(props.formatDrag ?? defaultDrag)(card.label)}
-      </LumenButton>
-      {[index - 1, index + 1]
-        .filter(position => position >= 0 && position < props.column.cards.length)
-        .map(position => (
-          <LumenButton
-            key={position}
-            disabled={disabled || model.moving(card.id, props.column.id, position) === null}
-            onPress={() => {
-              if (!disabled) updateColumn(props, card.id, position)
+              setDragActive(true)
             }}
-          >
-            {(props.formatMove ?? defaultMove)(card.label, position + 1)}
-          </LumenButton>
-        ))}
+            onPressOut={() => {
+              setDragActive(false)
+            }}
+          />
+          {[index - 1, index + 1]
+            .filter(position => position >= 0 && position < props.column.cards.length)
+            .map(position => (
+              <LumenGhostIconButton
+                key={position}
+                accessibilityLabel={(props.formatMove ?? defaultMove)(card.label, position + 1)}
+                disabled={disabled || model.moving(card.id, props.column.id, position) === null}
+                icon={position < index ? LumenArrowUpIconGraphic : LumenArrowDownIconGraphic}
+                onPress={() => {
+                  if (!disabled) updateColumn(props, card.id, position)
+                }}
+              />
+            ))}
+          {props.onCardPress ? (
+            <View style={{ marginStart: 'auto' }}>
+              <LumenButton
+                intent="quiet"
+                size="sm"
+                disabled={openDisabled}
+                onPress={() => {
+                  if (!props.disabled && !props.column.disabled && !card.disabled) props.onCardPress?.(card.id)
+                }}
+              >
+                {(props.formatOpen ?? defaultOpen)(card.label)}
+              </LumenButton>
+            </View>
+          ) : null}
+        </View>
+      </LumenCard>
     </View>
   )
 }
@@ -195,6 +214,7 @@ const columnFull = (column: LumenKanbanColumnData): boolean =>
 
 export const LumenKanbanColumn = (props: LumenKanbanColumnProps): ReactElement => {
   const theme = useLumenTheme()
+  const chrome = resolveLumenKanbanColumnChrome(theme)
   const ref = useRef<ComponentRef<typeof View>>(null)
   const [layout] = useState<ColumnLayout>(() => ({ bounds: new Map(), measure: new Map() }))
   const model = new LumenKanbanModel([props.column])
@@ -218,18 +238,33 @@ export const LumenKanbanColumn = (props: LumenKanbanColumnProps): ReactElement =
       nativeID={props.nativeID}
       accessibilityLabel={props.column.label}
       accessibilityHint={props.accessibilityHint}
-      style={[{ gap: theme.spacing.md, minHeight: 88 }, props.style]}
+      style={[chrome.column, { minHeight: 88 }, props.style]}
     >
-      <LumenText accessibilityRole="header">{props.column.label}</LumenText>
+      <View
+        style={{
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: theme.spacing.sm,
+          marginBottom: theme.spacing.xs,
+          paddingHorizontal: theme.spacing.xs
+        }}
+      >
+        <LumenText accessibilityRole="header" style={chrome.heading}>
+          {props.column.label}
+        </LumenText>
+        {status === null ? <LumenCountPill>{countLabel}</LumenCountPill> : null}
+      </View>
       {status === null ? (
         <>
-          <LumenText>{countLabel}</LumenText>
-          {props.column.cards.length === 0 ? <LumenText>{props.emptyLabel ?? 'No cards'}</LumenText> : null}
+          {props.column.cards.length === 0 ? (
+            <LumenText style={chrome.empty}>{props.emptyLabel ?? 'No cards'}</LumenText>
+          ) : null}
           {props.column.cards.map((card, index) => (
             <ColumnCard key={card.id} props={props} card={card} index={index} layout={layout} />
           ))}
           {props.onAdd ? (
             <LumenButton
+              intent="quiet"
               disabled={addDisabled}
               onPress={() => {
                 if (!addDisabled) props.onAdd?.()
@@ -240,7 +275,9 @@ export const LumenKanbanColumn = (props: LumenKanbanColumnProps): ReactElement =
           ) : null}
         </>
       ) : (
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+        <LumenText accessibilityLiveRegion="polite" style={chrome.empty}>
+          {status}
+        </LumenText>
       )}
     </View>
   )

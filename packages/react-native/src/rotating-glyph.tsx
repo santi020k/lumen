@@ -1,44 +1,11 @@
 import { type ReactElement, useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Easing, Platform } from 'react-native'
+import { Animated, Easing, Platform } from 'react-native'
 
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenEasings } from './tokens.generated.js'
-
-/** Tracks the platform reduce-motion preference, defaulting to no animation until it is known. */
-const useLumenReducedMotion = (): boolean => {
-  const [reduced, setReduced] = useState(true)
-
-  useEffect(() => {
-    let active = true
-    let changed = false
-
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => {
-      changed = true
-
-      setReduced(value)
-    })
-
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(value => {
-        if (active && !changed) setReduced(value)
-
-        return value
-      })
-      .catch(() => {
-        /* Keep the conservative no-animation fallback. */
-      })
-
-    return () => {
-      active = false
-
-      subscription.remove()
-    }
-  }, [])
-
-  return reduced
-}
 
 export interface LumenRotatingGlyphProps {
   color: string

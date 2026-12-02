@@ -29,6 +29,35 @@ export const resolveLumenDisclosureIndicatorRotation = (expanded: boolean): numb
 export const resolveLumenSkeletonHeight = (height: number): number =>
   Number.isFinite(height) && height > 0 ? height : 16
 
+/**
+ * Web `.ui-skeleton--pulse`: the strong surface fades from full opacity to 55% and back over 1.6s with
+ * CSS `ease-in-out`. Reduced motion holds it at full opacity.
+ */
+export const lumenSkeletonPulse = {
+  dimOpacity: 0.55,
+  duration: 1600,
+  easing: [0.42, 0, 0.58, 1],
+  restOpacity: 1
+} as const
+
+export interface LumenSkeletonMotion {
+  /** False when the placeholder holds still at its resting opacity. */
+  animated: boolean
+  /** Each leg of the pulse, in milliseconds: down to the dim opacity, then back to rest. */
+  legDuration: number
+  /** The opacities the pulse visits, in order, starting from rest. */
+  opacities: readonly number[]
+}
+
+export const resolveLumenSkeletonMotion = (reducedMotion: boolean): LumenSkeletonMotion =>
+  reducedMotion
+    ? { animated: false, legDuration: 0, opacities: [lumenSkeletonPulse.restOpacity] }
+    : {
+        animated: true,
+        legDuration: lumenSkeletonPulse.duration / 2,
+        opacities: [lumenSkeletonPulse.restOpacity, lumenSkeletonPulse.dimOpacity, lumenSkeletonPulse.restOpacity]
+      }
+
 export type LumenGraphicSize = 'lg' | 'md' | 'sm'
 
 export const resolveLumenGraphicSize = (size: LumenGraphicSize): number =>

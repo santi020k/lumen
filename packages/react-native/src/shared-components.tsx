@@ -292,7 +292,7 @@ export const LumenAvatar = ({
           backgroundColor: theme.colors.surfaceMuted,
           borderColor: theme.colors.line,
           borderRadius: theme.radii.full,
-          borderWidth: 1,
+          borderWidth: resolveLumenBorderWidth(theme),
           height: dimension,
           justifyContent: 'center',
           overflow: 'hidden',

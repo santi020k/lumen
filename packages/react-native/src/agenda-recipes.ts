@@ -1,3 +1,5 @@
+import type { TextStyle, ViewStyle } from 'react-native'
+
 import {
   addLumenCalendarDays,
   isLumenCalendarDay,
@@ -5,6 +7,8 @@ import {
   type LumenCalendarEvent,
   lumenCalendarOrdinal
 } from './calendar-recipes.js'
+import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenShadowStyle } from './recipes.js'
+import type { LumenTheme } from './theme.js'
 
 export interface LumenAgendaEvent {
   event: LumenCalendarEvent
@@ -155,3 +159,80 @@ export const lumenAgendaGroups = (
 }
 export const formatLumenAgendaMinute = (minute: number): string =>
   `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
+
+const fontWeight = (weight: number): TextStyle['fontWeight'] => String(weight) as TextStyle['fontWeight']
+
+/**
+ * Web `.ui-agenda` and `.ui-schedule` share one framed panel: the surface with the card border, the
+ * large radius and the small token shadow, 16pt padding and 8pt between regions.
+ */
+export const resolveLumenAgendaPanelStyle = (theme: LumenTheme): ViewStyle => ({
+  backgroundColor: theme.colors.surface,
+  borderColor: resolveLumenCardBorderColor(theme),
+  borderRadius: theme.radii.lg,
+  borderWidth: resolveLumenBorderWidth(theme),
+  gap: theme.spacing.sm,
+  padding: theme.spacing.lg,
+  ...resolveLumenShadowStyle(theme, 'sm')
+})
+
+/** Web agenda and schedule headings: 15pt semibold ink at 1.4 with -0.005em tracking. */
+export const resolveLumenAgendaHeadingStyle = (theme: LumenTheme): TextStyle => ({
+  color: theme.colors.ink,
+  flexShrink: 1,
+  fontSize: 15,
+  fontWeight: fontWeight(theme.fontWeights.semibold),
+  letterSpacing: -0.075,
+  lineHeight: 21
+})
+
+export interface LumenAgendaRowStyle {
+  /** The hairline between neighboring rows. */
+  divider: ViewStyle
+  heading: TextStyle
+  muted: TextStyle
+  row: ViewStyle
+  time: TextStyle
+  title: TextStyle
+}
+
+/**
+ * Web `.ui-agenda` rows: a 14pt medium ink title leading a 13pt muted tabular time, 10pt vertical
+ * padding, and a surface-line hairline between rows; day headings are 13pt semibold and muted. A
+ * pressed row fills with the muted surface, bleeding 8pt past the text so the fill never hugs it.
+ */
+export const resolveLumenAgendaRowStyle = (theme: LumenTheme, pressed: boolean): LumenAgendaRowStyle => ({
+  divider: { backgroundColor: resolveLumenCardBorderColor(theme), height: resolveLumenBorderWidth(theme) },
+  heading: {
+    color: theme.colors.inkMuted,
+    fontSize: 13,
+    fontWeight: fontWeight(theme.fontWeights.semibold),
+    lineHeight: 18
+  },
+  muted: { color: theme.colors.inkMuted, fontSize: 13, lineHeight: 18 },
+  row: {
+    alignItems: 'baseline',
+    backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent',
+    borderRadius: theme.radii.sm,
+    flexDirection: 'row',
+    gap: theme.spacing.lg,
+    justifyContent: 'space-between',
+    marginHorizontal: -theme.spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 10
+  },
+  time: {
+    color: theme.colors.inkMuted,
+    flexShrink: 0,
+    fontSize: 13,
+    fontVariant: ['tabular-nums'],
+    lineHeight: 20
+  },
+  title: {
+    color: theme.colors.ink,
+    fontSize: theme.fontSizes.sm,
+    fontWeight: fontWeight(theme.fontWeights.medium),
+    lineHeight: 20
+  }
+})

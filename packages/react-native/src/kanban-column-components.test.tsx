@@ -4,12 +4,23 @@ import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenKanbanColumn, type LumenKanbanColumnProps } from './kanban-column-components.js'
+import { resolveLumenKanbanColumnChrome } from './kanban-recipes.js'
+import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => ({
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
+  Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props),
   PanResponder: { create: () => ({ panHandlers: {} }) }
 }))
+vi.mock('react-native-svg', () => {
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+
+  return Object.fromEntries(['Svg', 'Path', 'Circle', 'Line', 'Polyline', 'Rect'].map(name => [name, host(name)]))
+})
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
@@ -17,7 +28,12 @@ vi.mock('./primitives.js', () => ({
 vi.mock('./shared-components.js', () => ({
   LumenCard: (props: Record<string, unknown>): ReactElement => createElement('Card', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { md: 16, xs: 4 } }) }))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme } = await import('./theme.js')
+  const theme = createLumenTheme('light')
+
+  return { useLumenTheme: () => theme }
+})
 const roots: Root[] = []
 
 afterEach(() => {
@@ -63,10 +79,12 @@ const render = (
   return { root, change, add, open }
 }
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
+// Text actions render as Lumen buttons; reorder and drag controls are ghost icon buttons named by their label.
+const isControl = (instance: TestInstance): boolean => instance.type === 'Button' || instance.type === 'Pressable'
+const controlLabel = (instance: TestInstance): unknown =>
+  instance.type === 'Button' ? read(instance, 'children') : read(instance, 'accessibilityLabel')
 const button = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(
-    instance => instance.type === 'Button' && read(instance, 'children') === label
-  )[0]
+  const match = root.container.queryAll(instance => isControl(instance) && controlLabel(instance) === label)[0]
 
   if (!match) throw new Error(`Missing button: ${label}`)
 
@@ -153,7 +171,7 @@ test('status states hide stale controls, empty columns retain host add', () => {
   for (const props of [{ loading: true }, { error: 'Unavailable' }, { column: { id: '', label: '', cards: [] } }]) {
     const { root } = render(props)
 
-    expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
+    expect(root.container.queryAll(isControl)).toHaveLength(0)
   }
   const { root, add } = render({ column: { id: 'empty', label: 'Empty', cards: [] }, emptyLabel: 'Nothing here' })
 
@@ -180,11 +198,11 @@ test('reorder alternatives expose only reachable neighboring positions, includin
     root.container
       .queryAll(
         instance =>
-          instance.type === 'Button' &&
-          typeof read(instance, 'children') === 'string' &&
-          String(read(instance, 'children')).startsWith('Move ')
+          isControl(instance) &&
+          typeof controlLabel(instance) === 'string' &&
+          String(controlLabel(instance)).startsWith('Move ')
       )
-      .map(instance => read(instance, 'children'))
+      .map(controlLabel)
 
   expect(moves()).toEqual([
     'Move A to position 2',
@@ -232,4 +250,30 @@ test('renders invalid status for decoded columns before reading their fields', (
       )
     ).toHaveLength(1)
   }
+})
+
+test('the column is a muted panel headed by a count pill, with quiet reorder controls inside each card', () => {
+  const theme = createLumenTheme('light')
+  const { root } = render({ formatCount: (count, capacity) => `${count}:${capacity ?? 0}` })
+  const column = root.container.queryAll(
+    instance => instance.type === 'View' && read(instance, 'accessibilityLabel') === 'Todo'
+  )[0]
+
+  if (!column) throw new Error('Missing column')
+  expect(read(column, 'style')).toEqual(expect.arrayContaining([resolveLumenKanbanColumnChrome(theme).column]))
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === '2:3')
+  ).toHaveLength(1)
+
+  const cards = root.container.queryAll(instance => instance.type === 'Card')
+
+  expect(cards).toHaveLength(2)
+  for (const card of cards) {
+    expect(card.queryAll(instance => instance.type === 'Pressable').length).toBeGreaterThan(0)
+    expect(card.queryAll(instance => instance.type === 'Button' && read(instance, 'intent') === 'quiet')).toHaveLength(
+      1
+    )
+  }
+  expect(read(button(root, 'Hold to drag A'), 'accessibilityRole')).toBe('button')
+  expect(read(button(root, 'Add card'), 'intent')).toBe('quiet')
 })

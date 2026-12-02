@@ -4,10 +4,11 @@ import { Platform, Text, type TextStyle, View, type ViewProps } from 'react-nati
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
 import { LumenIllustration } from './content-components.js'
 import { LumenControlContentContext } from './control-content-context.js'
+import { LumenCountPill } from './count-pill.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { LumenBadge, LumenIcon } from './primitives.js'
+import { LumenIcon } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import {
@@ -487,6 +488,10 @@ export const LumenStat = ({
   )
 }
 
+// Web `.ui-section-header__title`: an 18pt bold title at 1.25 with -0.01em tracking unless the theme sets its own.
+const sectionTitleSize = 18
+const defaultSectionTitleTracking = -0.01
+
 export interface LumenSectionHeaderProps extends ViewProps {
   actions?: ReactNode
   count?: string
@@ -515,7 +520,7 @@ export const LumenSectionHeader = ({
         {
           alignItems: 'flex-start',
           flexDirection: 'row',
-          gap: theme.spacing.md
+          gap: theme.spacing.lg
         },
         style
       ]}
@@ -533,20 +538,23 @@ export const LumenSectionHeader = ({
             style={{
               color: theme.colors.ink,
               flexShrink: 1,
-              fontSize: theme.fontSizes.md,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+              fontSize: sectionTitleSize,
+              fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight'],
+              letterSpacing: (theme.appearance?.headingTracking ?? defaultSectionTitleTracking) * sectionTitleSize,
+              lineHeight: sectionTitleSize * 1.25,
               ...fontFamily
             }}
           >
             {title}
           </Text>
-          {count ? <LumenBadge>{count}</LumenBadge> : null}
+          {count ? <LumenCountPill>{count}</LumenCountPill> : null}
         </View>
         {subtitle ? (
           <Text
             style={{
               color: theme.colors.inkMuted,
-              fontSize: theme.fontSizes.xs,
+              fontSize: theme.fontSizes.sm,
+              lineHeight: theme.fontSizes.sm * 1.5,
               ...fontFamily
             }}
           >

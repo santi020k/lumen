@@ -1,3 +1,7 @@
+import type { TextStyle, ViewStyle } from 'react-native'
+
+import type { LumenTheme } from './theme.js'
+
 export interface LumenKanbanCard {
   id: string
   label: string
@@ -134,3 +138,56 @@ export class LumenKanbanModel {
     })
   }
 }
+
+const fontWeight = (weight: number): TextStyle['fontWeight'] => String(weight) as TextStyle['fontWeight']
+
+export interface LumenKanbanColumnChrome {
+  column: ViewStyle
+  empty: TextStyle
+  heading: TextStyle
+}
+
+/**
+ * Web `.ui-kanban__column`: a muted-surface column without a frame with the large radius, 12pt padding and
+ * 8pt between cards, headed by a 13pt semibold ink title; empty columns read in 13pt muted copy.
+ */
+export const resolveLumenKanbanColumnChrome = (theme: LumenTheme): LumenKanbanColumnChrome => ({
+  column: {
+    backgroundColor: theme.colors.surfaceMuted,
+    borderRadius: theme.radii.lg,
+    gap: theme.spacing.sm,
+    padding: theme.spacing.md
+  },
+  empty: { color: theme.colors.inkMuted, fontSize: 13, lineHeight: 18, paddingHorizontal: theme.spacing.xs },
+  heading: {
+    color: theme.colors.ink,
+    flexShrink: 1,
+    fontSize: 13,
+    fontWeight: fontWeight(theme.fontWeights.semibold),
+    lineHeight: 20
+  }
+})
+
+export interface LumenKanbanCardChrome {
+  /** Spacing inside the Lumen card that frames each item. */
+  card: ViewStyle
+  /** The row of quiet move and drag controls under the card content. */
+  controls: ViewStyle
+  title: TextStyle
+}
+
+/**
+ * Web `.ui-kanban__column > .ui-card`: the default card (surface, card border, large radius and the
+ * small token shadow) with 12×14 padding and 8pt gaps, and a 14pt medium ink title on a 20pt line.
+ */
+export const resolveLumenKanbanCardChrome = (theme: LumenTheme): LumenKanbanCardChrome => ({
+  card: { gap: theme.spacing.sm, paddingHorizontal: 14, paddingVertical: theme.spacing.md },
+  // 44pt ghost controls center an 18pt icon, so a 13pt bleed lines the first icon up with the title.
+  controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -13 },
+  title: {
+    color: theme.colors.ink,
+    fontSize: theme.fontSizes.sm,
+    fontWeight: fontWeight(theme.fontWeights.medium),
+    lineHeight: 20
+  }
+})
