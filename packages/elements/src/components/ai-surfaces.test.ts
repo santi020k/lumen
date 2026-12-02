@@ -508,7 +508,8 @@ test('disabled message actions turn off retry and rating but keep copy available
 
   for (const control of controls) {
     expect(control.disabled).toBe(true)
-    expect(control.classList.contains('ui-button--disabled')).toBe(true)
+    // Native `:disabled` carries the disabled look, so no class can outlive the attribute.
+    expect(control.classList.contains('ui-button--disabled')).toBe(false)
 
     control.click()
   }
@@ -708,7 +709,7 @@ test('disabled or disconnected prompt suggestions ignore choices', async () => {
 
   expect(suggestions.dataset.disabled).toBe('true')
   expect(button.disabled).toBe(true)
-  expect(button.classList.contains('ui-button--disabled')).toBe(true)
+  expect(button.classList.contains('ui-button--disabled')).toBe(false)
 
   button.click()
 

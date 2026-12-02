@@ -490,8 +490,8 @@ Calendar form resets restore the latest configured `value` attribute; interactiv
 do not replace that reset baseline. Form error summaries can focus associated native controls
 outside the form subtree when their `form` attribute names that form.
 FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader,
-TreeSelect, Drawer, Sheet, SpeedDial, and Toggle also run directly through their registered custom
-elements; no Astro runtime or host controller is required.
+TreeSelect, Drawer, Sheet, SpeedDial, Toggle, and ToggleGroup also run directly through their
+registered custom elements; no Astro runtime or host controller is required.
 
 `lumen-speed-dial` manages `data-state="open" | "closed"` and `aria-expanded` on its owned
 `[data-ui-speed-dial-trigger]` and `[data-ui-speed-dial-actions]` controls. Arrow keys on the
@@ -508,6 +508,14 @@ Setting `controlled` or `data-ui-controlled`, or calling `preventDefault()` on t
 synchronizes with `aria-pressed`, and `disabled` reflects `aria-disabled="true"` while preserving
 explicit author `aria-disabled` values; either `disabled` or `aria-disabled="true"` suppresses
 activation and sets `tabindex="-1"` until re-enabled while preserving authored `tabindex` values.
+
+`<lumen-toggle-group>` manages roving `tabindex` and keyboard focus (`ArrowLeft`, `ArrowRight`,
+`ArrowUp`, `ArrowDown`, `Home`, and `End`, with RTL horizontal reversal) across its owned toggles,
+buttons, links, and menu items without mutating pressed state or emitting activation events.
+Navigation skips disabled, hidden, and inert items while keeping `aria-disabled="true"` items in
+roving focus order, isolates nested roving groups and `[data-ui-owner]` subtrees, and preserves
+individual `<lumen-toggle>` activation and controlled state.
+
 Rich text controls may provide `data-ui-editor-value` for commands such as `formatBlock` and
 `createLink`; editable surfaces emit `ui:editor-change` with both HTML and plain text, support common
 formatting shortcuts, and keep toggle controls synchronized through `aria-pressed`.

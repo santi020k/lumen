@@ -8,8 +8,8 @@
     max-width: 100%;
     align-items: center;
     border: 1px solid transparent;
-    border-radius: var(--ui-radius-sm);
-    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 650;
     line-height: 1;

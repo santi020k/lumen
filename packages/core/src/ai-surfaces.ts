@@ -102,15 +102,10 @@ export const createLumenPromptComposerController = (root: HTMLElement): LumenPro
 
     submit.disabled = disabled || pending || !canSubmitLumenPrompt(input.value, limit)
 
-    // Server markup can carry the Button disabled class, which also blocks pointer input.
-    submit.classList.toggle('ui-button--disabled', submit.disabled)
-
     if (stop) {
       stop.hidden = !pending
 
       stop.disabled = disabled
-
-      stop.classList.toggle('ui-button--disabled', stop.disabled)
     }
 
     form.setAttribute('aria-busy', String(pending))
@@ -406,8 +401,6 @@ export const bindLumenMessageActions = (root: HTMLElement): (() => void) => {
 
       button.disabled = disabled
 
-      button.classList.toggle('ui-button--disabled', disabled)
-
       if (action === 'positive' || action === 'negative')
         button.setAttribute('aria-pressed', String(feedback === action))
     }
@@ -572,8 +565,6 @@ export const bindLumenPromptSuggestions = (root: HTMLElement): (() => void) => {
       if (button.closest('[data-ui-prompt-suggestions]') !== root) continue
 
       button.disabled = disabled
-
-      button.classList.toggle('ui-button--disabled', disabled)
     }
   }
 

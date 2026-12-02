@@ -687,6 +687,17 @@ test('inline toned alerts rely on their tint and chart data draws no inner frame
   assert.doesNotMatch(css.slice(data, css.indexOf('\n  }', data)), /border:/u)
 })
 
+test('read-only badges stay pills while interactive tags share the control radius', async () => {
+  const badge = await read('packages/core/styles/parts/badge.css')
+  const tags = await read('packages/core/styles/parts/tag-group.css')
+
+  assert.match(badge, /\.ui-badge \{[^}]*border-radius: 999px;/u)
+  assert.match(
+    tags,
+    /\.ui-tag-group :where\(\[role="listitem"\], \[data-ui-tag\]\) \{[^}]*border-radius: var\(--ui-radius-sm\);/u
+  )
+})
+
 test('open pickers keep the field focus ring', async () => {
   const css = await read('packages/lumen/styles.css')
 

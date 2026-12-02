@@ -86,8 +86,6 @@ export const bindOnboardingBlock = (root: HTMLElement): (() => void) => {
     const disabled = !input.value.trim()
 
     next?.toggleAttribute('disabled', disabled)
-
-    next?.classList.toggle('ui-button--disabled', disabled)
   }
 
   input.addEventListener('input', updateValidity)

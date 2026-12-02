@@ -616,7 +616,7 @@ pub fn ContextMenuTrigger(props: ContextMenuTriggerProps) -> Element {
     let id = menu.id();
     let disabled = props.disabled;
     let mut trigger = menu.trigger;
-    let class = button_class(props.variant, props.size, disabled, props.class.as_deref());
+    let class = button_class(props.variant, props.size, props.class.as_deref());
 
     rsx! {
         button {

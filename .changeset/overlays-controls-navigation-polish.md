@@ -29,7 +29,7 @@ Polish overlays, dated controls, and navigation weight.
   - InstallCommand fades long commands at the clipped edge.
 - **MediaViewport**
   - Controls become a floating icon toolbar over the stage, with a zoom readout pill.
-  - Enabled buttons stay clickable after hydration; the runtime now keeps `ui-button--disabled` in sync.
+  - Enabled buttons stay clickable after hydration.
 - **PromptComposer**
   - Sends from an icon button inside the composer frame.
 - **AppHeader and Kbd**

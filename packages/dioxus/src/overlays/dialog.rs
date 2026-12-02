@@ -98,12 +98,7 @@ pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
     let dialog = props.dialog;
     let onclick = props.onclick;
     let mut trigger = dialog.trigger;
-    let class = button_class(
-        props.variant,
-        props.size,
-        props.disabled,
-        props.class.as_deref(),
-    );
+    let class = button_class(props.variant, props.size, props.class.as_deref());
 
     rsx! {
         button {
@@ -584,7 +579,7 @@ pub fn DialogClose(props: DialogCloseProps) -> Element {
     let handle = try_use_context::<DialogHandle>();
     let onclick = props.onclick;
     let extra = compose([Some("ui-dialog-close"), props.class.as_deref()]);
-    let class = button_class(props.variant, props.size, props.disabled, Some(&extra));
+    let class = button_class(props.variant, props.size, Some(&extra));
 
     rsx! {
         button {

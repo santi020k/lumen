@@ -383,7 +383,6 @@ pub fn RichTextEditorCommand(props: RichTextEditorCommandProps) -> Element {
     let plain = *context.plain.read();
     let class = compose([
         Some("ui-button ui-button--ghost ui-button--icon"),
-        plain.then_some("ui-button--disabled"),
         props.class.as_deref(),
     ]);
     let command = props.command.clone();

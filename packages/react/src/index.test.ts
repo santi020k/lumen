@@ -525,7 +525,10 @@ describe('@santi020k/lumen-react', () => {
 
     expect(watermarkImage).toContain('Draft &amp; review')
     expect(watermarkImage).toContain('rotate(-30 72 72)')
-    expect(watermarkImage).toContain('font-family="Montserrat, Avenir Next, Segoe UI, sans-serif"')
+    expect(watermarkImage).toContain(
+      'font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif"'
+    )
+    expect(watermarkImage).not.toContain('Montserrat')
   })
 
   it('defaults inputs to text fields', () => {

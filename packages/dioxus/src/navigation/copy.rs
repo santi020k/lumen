@@ -117,7 +117,6 @@ pub fn CopyButton(props: CopyButtonProps) -> Element {
         Some("ui-button"),
         Some(variant.as_str()),
         Some(button_size_class(props.size)),
-        props.disabled.then_some("ui-button--disabled"),
         Some("ui-copy-button"),
         props.class.as_deref(),
     ]);
