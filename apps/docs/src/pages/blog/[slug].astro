@@ -181,7 +181,15 @@ const initials = post.author
               <h2 id="blog-share-title">Share this post</h2>
               <p>Know someone who builds product interfaces? Send it their way.</p>
             </div>
-            <ShareLinks nativeShare targets={['linkedin', 'x', 'bluesky', 'email']} title={post.title} url={canonicalUrl} />
+            <!-- Short labels fit the narrow two-column layout; the list's name gives them their context. -->
+            <ShareLinks
+              label="Share this post"
+              labels={{ bluesky: 'Bluesky', email: 'Email', linkedin: 'LinkedIn', x: 'X' }}
+              nativeShare
+              targets={['linkedin', 'x', 'bluesky', 'email']}
+              title={post.title}
+              url={canonicalUrl}
+            />
           </Card>
 
           <PageNav

@@ -27,8 +27,9 @@ const { class: classProp = '', className = '', href, variant = 'default', ...res
 </ButtonLink>
 
 <style>
+  /* Follow the Lumen Button height (taller on touch and narrow screens) instead of ButtonLink's fixed 44px. */
   :global(.docs-action-link.ui-button-link) {
-    min-height: 2.5rem;
+    min-height: max(var(--ui-button-min-height, 2.5rem), var(--ui-density-target-min, 0rem));
     border-radius: var(--ui-radius-sm);
     padding: 0.5rem 1rem;
   }
