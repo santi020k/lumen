@@ -651,12 +651,16 @@ describe('@santi020k/lumen-react components', () => {
   })
 
   it('reflects toggle pressed state', () => {
-    expect(propsOf(Toggle({}) as ReactElement)['aria-pressed']).toBe(false)
-    expect(propsOf(Toggle({}) as ReactElement).className).toBe('ui-toggle')
-    expect(propsOf(Toggle({}) as ReactElement).type).toBe('button')
-    expect(propsOf(Toggle({ pressed: true }) as ReactElement)['aria-pressed']).toBe(true)
-    expect(propsOf(Toggle({ pressed: true }) as ReactElement).className).toBe('ui-toggle')
-    expect(propsOf(Toggle({ controlled: true }) as ReactElement)['data-ui-controlled']).toBe(true)
+    const defaultToggle = renderToStaticMarkup(createElement(Toggle))
+    const pressedToggle = renderToStaticMarkup(createElement(Toggle, { pressed: true }))
+    const controlledToggle = renderToStaticMarkup(createElement(Toggle, { controlled: true }))
+
+    expect(defaultToggle).toContain('aria-pressed="false"')
+    expect(defaultToggle).toContain('class="ui-toggle"')
+    expect(defaultToggle).toContain('type="button"')
+    expect(pressedToggle).toContain('aria-pressed="true"')
+    expect(pressedToggle).toContain('class="ui-toggle"')
+    expect(controlledToggle).toContain('data-ui-controlled="true"')
     expect(propsOf(ToggleGroup({}) as ReactElement)['data-ui-toggle-group']).toBe(true)
   })
 

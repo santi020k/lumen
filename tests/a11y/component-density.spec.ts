@@ -21,7 +21,9 @@ const controls = (id: string, density?: string) => `
     <ul class="ui-menu"><li><button type="button">Rename</button></li></ul>
   </section>`
 
-test('density coordinates controls, fields, cards, tables and menus without changing the default', async ({ page }) => {
+test('density coordinates controls, fields, cards, tables and menus; fields match buttons by default', async ({
+  page
+}) => {
   await page.setViewportSize({ height: 1000, width: 1280 })
   await mount(
     page,
@@ -31,7 +33,7 @@ test('density coordinates controls, fields, cards, tables and menus without chan
       controls('spacious', 'spacious')
   )
 
-  await expect(page.locator('#default .ui-input')).toHaveCSS('height', '44px')
+  await expect(page.locator('#default .ui-input')).toHaveCSS('height', '40px')
   await expect(page.locator('#default .ui-button')).toHaveCSS('min-height', '40px')
 
   for (const [density, height, padding, cellPadding, menuPadding] of [
@@ -100,6 +102,25 @@ for (const context of ['narrow', 'touch'] as const) {
   })
 }
 
+for (const context of ['narrow', 'touch'] as const) {
+  test(`default buttons and fields grow to 44px with 16px field text on ${context} screens`, async ({ browser }) => {
+    const browserContext = await browser.newContext({
+      hasTouch: context === 'touch',
+      viewport: { height: 900, width: context === 'narrow' ? 390 : 1280 }
+    })
+    const page = await browserContext.newPage()
+    try {
+      await mount(page, '<input class="ui-input" aria-label="Name"><button class="ui-button">Save</button>')
+      await expect(page.getByRole('textbox', { name: 'Name' })).toHaveCSS('height', '44px')
+      // 16px text keeps iOS from zooming the page when the field takes focus.
+      await expect(page.getByRole('textbox', { name: 'Name' })).toHaveCSS('font-size', '16px')
+      await expect(page.getByRole('button', { name: 'Save' })).toHaveCSS('min-height', '44px')
+    } finally {
+      await browserContext.close()
+    }
+  })
+}
+
 for (const theme of ['light', 'dark']) {
   test(`readonly, invalid and keyboard focus stay distinct in ${theme}`, async ({ page }) => {
     await mount(
@@ -114,10 +135,13 @@ for (const theme of ['light', 'dark']) {
     </section>`
     )
     const readonly = page.getByRole('textbox', { name: 'Readonly', exact: true })
-    await expect(readonly).toHaveCSS('border-top-style', 'dashed')
+    await expect(readonly).toHaveCSS('border-top-style', 'solid')
+    await expect(readonly).toHaveCSS('box-shadow', 'none')
     await readonly.focus()
     await expect(readonly).toBeFocused()
-    await expect(readonly).toHaveCSS('outline-style', 'solid')
+    // The focus ring is attached to the field: a brand edge plus a halo, not an offset outline.
+    await expect(readonly).toHaveCSS('outline-offset', '0px')
+    await expect(readonly).not.toHaveCSS('box-shadow', 'none')
     await expect(readonly).toHaveValue('Copy this reference')
 
     const disabled = page.getByRole('textbox', { name: 'Disabled', exact: true })
@@ -130,9 +154,11 @@ for (const theme of ['light', 'dark']) {
     await invalid.hover()
     await expect(invalid).toHaveCSS('border-color', invalidBorder)
     await invalid.focus()
-    await expect(page.locator('.ui-input-group')).toHaveCSS('outline-style', 'solid')
-    const invalidOutline = await invalid.evaluate(element => getComputedStyle(element).outlineColor)
-    await expect(page.locator('.ui-input-group')).toHaveCSS('outline-color', invalidOutline)
+    await expect(invalid).toHaveCSS('outline-style', 'none')
+    const danger = await invalid.evaluate(element => getComputedStyle(element).borderTopColor)
+    const group = page.locator('.ui-input-group')
+    await expect(group).toHaveCSS('border-top-color', danger)
+    expect(await group.evaluate(element => getComputedStyle(element).boxShadow)).toContain(danger)
 
     await page.getByRole('button', { name: 'Rename' }).focus()
     await expect(page.getByRole('button', { name: 'Rename' })).toHaveCSS('outline-width', '2px')

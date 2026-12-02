@@ -355,6 +355,28 @@ test('prose table cells keep whole words when columns size themselves', async ()
   }
 })
 
+test('collapsed tree branches hide the group they own in every web stylesheet', async () => {
+  const collapse = css => css.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
+
+  const hidden =
+    '.ui-tree :where([role="treeitem"][aria-expanded="false"] + [role="group"], [role="treeitem"][aria-expanded="false"] > [role="group"]) { display: none; }'
+
+  for (const path of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/parts/tree.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    const css = collapse(await read(path))
+    const shown = css.indexOf('.ui-tree :where([role="group"]) { position: relative; display: grid;')
+
+    assert.ok(shown >= 0, `${path} lays out tree groups`)
+
+    // Both rules have the same specificity, so the collapsed rule must come later to win.
+    assert.ok(css.indexOf(hidden) > shown, `${path} hides collapsed tree groups`)
+  }
+})
+
 test('error summary titles keep their weight under CSS resets', async () => {
   // The v6 form refresh gives the title the same semibold weight as the alert and empty state
   // titles. It must stay explicit, because resets such as Tailwind preflight make headings inherit 400.
@@ -507,4 +529,118 @@ test('scaled chart plots size labels from their viewBox width instead of the plo
       /\.ui-heatmap \.ui-chart__plot > svg\[style\*="--ui-chart-viewbox-width"\] \{\s*--_ui-chart-label-max: 19px;/u
     )
   }
+})
+
+test('buttons and fields share one default height outside density scopes', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/foundation.css']) {
+    const css = await read(path)
+
+    assert.match(css, /:root \{\s*--_ui-control-height: 2\.5rem;\s*\}/u)
+
+    // Touch screens and narrow viewports keep 44px targets.
+    assert.match(
+      css,
+      /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;/u
+    )
+  }
+
+  const css = await read('packages/lumen/styles.css')
+
+  // iOS zooms the page when a field under 16px takes focus, so phones get 1rem field text even
+  // outside a density scope.
+  assert.match(
+    css,
+    /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;\s*--_ui-input-font-size: 1rem;/u
+  )
+
+  assert.doesNotMatch(css, /var\(--ui-density-input-font-size, 0\.8?\d*rem\)/u)
+
+  assert.match(
+    css,
+    /\.ui-command > :is\(input, \.ui-input\):first-child \{[^}]*font-size: var\(--ui-density-input-font-size, var\(--_ui-input-font-size, 0\.875rem\)\);/u
+  )
+
+  // Fields used to fall back to 2.75rem while buttons fell back to 2.5rem, so a row misaligned.
+  assert.doesNotMatch(css, /var\(--ui-density-control-height, 2\.75rem\)/u)
+
+  assert.match(
+    css,
+    /--ui-button-min-height: var\(--ui-density-control-height, var\(--_ui-control-height, 2\.5rem\)\);/u
+  )
+})
+
+test('cards use a softened, overridable border and the theme small shadow', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/card.css']) {
+    const css = await read(path)
+
+    assert.match(
+      css,
+      /var\(--ui-card-border-color, color-mix\(in srgb, hsl\(var\(--line\)\) 55%, hsl\(var\(--surface\)\)\)\)/u
+    )
+
+    assert.match(css, /box-shadow: var\(--ui-card-shadow, var\(--ui-shadow-sm\)\);/u)
+
+    // High-contrast mode restores the full line color.
+    assert.match(
+      css,
+      /@media \(prefers-contrast: more\) \{[^}]*\.ui-card \{\s*border-color: var\(--ui-card-border-color, hsl\(var\(--line\)\)\);/u
+    )
+  }
+
+  const themes = {
+    classic: /\.ui-card \{\s*--ui-card-border-color: hsl\(var\(--line\)\);\s*--ui-card-shadow: none;/u,
+    signal: /\.ui-card \{\s*--ui-card-border-color: hsl\(var\(--line\)\);/u,
+    voltage: /\.ui-card \{\s*--ui-card-shadow: none;/u
+  }
+
+  for (const [theme, pattern] of Object.entries(themes)) {
+    assert.match(await read(`packages/lumen/styles/themes/${theme}.css`), pattern, theme)
+  }
+})
+
+test('fields draw an attached focus ring and keep hover neutral', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/input.css']) {
+    const css = await read(path)
+    const focus = css.indexOf(
+      ':is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible {'
+    )
+    const readonly = css.indexOf('.ui-input[readonly]')
+
+    assert.ok(focus > 0, path)
+
+    // The ring must come after the read-only rule, which clears the resting shadow.
+    assert.ok(readonly > 0 && focus > readonly, path)
+
+    assert.match(
+      css.slice(focus, focus + 400),
+      /--_ui-field-ring: var\(--brand\);[^}]*outline: 2px solid transparent;\s*outline-offset: 0;[^}]*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
+    )
+
+    assert.match(
+      css,
+      /:is\(\[aria-invalid="true"\], :user-invalid\):focus-visible \{\s*--_ui-field-ring: var\(--danger\);/u
+    )
+
+    // The old inset well and the violet hover are gone; hover yields to focus.
+    assert.doesNotMatch(css, /inset 0 1px 2px hsl\(222 47% 11% \/ 0\.04\)/u)
+
+    assert.doesNotMatch(css, /border-color: hsl\(var\(--brand\) \/ 0\.42\);/u)
+
+    assert.match(css, /:user-invalid, :focus-visible\):hover/u)
+
+    // The default appearance used to replace the ring with an offset outline.
+    assert.doesNotMatch(
+      css,
+      /:focus-visible \{\s*border-color: hsl\(var\(--brand\)\);\s*outline: 2px solid hsl\(var\(--brand\)\);/u
+    )
+  }
+
+  const groups = await read('packages/core/styles/parts/input-group.css')
+
+  assert.match(groups, /\.ui-input-group > :is\(\.ui-input, \.ui-select\):focus-visible \{\s*outline: none;/u)
+
+  assert.match(
+    await read('packages/core/styles/effects/glass.css'),
+    /0 0 0 1px hsl\(var\(--_ui-field-ring, var\(--brand\)\)\)/u
+  )
 })
