@@ -84,7 +84,7 @@
   .ui-prose :where(hr) {
     margin-block: 1.5rem;
     border: 0;
-    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 
@@ -118,7 +118,7 @@
     max-width: 100%;
     overflow-x: auto;
     padding: 1rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface-muted));
   }
@@ -143,7 +143,7 @@
 @layer lumen.components {
   .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) {
     padding: 0.625rem 0.75rem;
-    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     text-align: start;
   }
 }
@@ -269,7 +269,7 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     margin: 2rem 0;
-    border: 1px solid hsl(var(--line));
+    border: 1px solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     overflow: hidden;
@@ -348,7 +348,7 @@
     )
     > figcaption {
     margin: 0;
-    border-block-start: 1px solid hsl(var(--line));
+    border-block-start: 1px solid var(--_ui-surface-line);
     padding: 0.875rem 1.25rem;
     color: hsl(var(--ink-soft));
     font-size: 0.875rem;

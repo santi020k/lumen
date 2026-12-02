@@ -108,7 +108,7 @@
     display: grid;
     gap: var(--ui-space-sm);
     margin-block-start: var(--ui-space-sm);
-    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     padding-inline-start: var(--ui-space-md);
     overflow-wrap: anywhere;
   }

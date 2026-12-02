@@ -217,6 +217,22 @@
 }
 
 @layer lumen.base {
+  /* Surfaces, overlays and the dividers inside them use a line a step lighter than controls: the
+     theme line mixed toward the surface. It is computed on every element so a nested theme mixes its
+     own line; set --ui-surface-border-color to override it. High contrast restores the full line. */
+  :where(*, ::before, ::after) {
+    --_ui-surface-line: var(
+      --ui-surface-border-color,
+      color-mix(in srgb, hsl(var(--line)) var(--_ui-surface-border-mix, 55%), hsl(var(--surface)))
+    );
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --_ui-surface-border-mix: 100%;
+    }
+  }
+
   /* Preserve native hiding even when a primitive establishes its own display mode. */
   [hidden]:not([hidden="until-found"]) {
     /* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must beat every primitive's display rule */
@@ -479,7 +495,7 @@
 @layer lumen.components {
   .panel-surface {
     background: hsl(var(--surface) / 0.96);
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     box-shadow: var(--ui-shadow-md);
   }
 }
@@ -487,20 +503,11 @@
 @layer lumen.components {
   .panel-card {
     position: relative;
-    border: var(--ui-border-width, 1px) solid
-      var(--ui-card-border-color, color-mix(in srgb, hsl(var(--line)) 55%, hsl(var(--surface))));
+    border: var(--ui-border-width, 1px) solid var(--ui-card-border-color, var(--_ui-surface-line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));
     color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-contrast: more) {
-    .panel-card {
-      border-color: var(--ui-card-border-color, hsl(var(--line)));
-    }
   }
 }
 
@@ -579,7 +586,7 @@
   @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
     @keyframes ui-dialog-edge-start {
       to {
-        border-block-end-color: hsl(var(--line));
+        border-block-end-color: var(--_ui-surface-line);
       }
     }
   }
@@ -589,7 +596,7 @@
   @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
     @keyframes ui-dialog-edge-end {
       from {
-        border-block-start-color: hsl(var(--line));
+        border-block-start-color: var(--_ui-surface-line);
       }
     }
   }
@@ -638,7 +645,7 @@
 @layer lumen.components {
   @keyframes ui-table-pinned-edge {
     to {
-      box-shadow: inset var(--ui-table-pinned-edge) 0 0 hsl(var(--line));
+      box-shadow: inset var(--ui-table-pinned-edge) 0 0 var(--_ui-surface-line);
     }
   }
 }

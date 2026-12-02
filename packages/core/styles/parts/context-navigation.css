@@ -11,7 +11,7 @@
     min-height: var(--ui-context-navigation-min-height);
     align-items: center;
     gap: var(--ui-context-navigation-gap);
-    border-block: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     background: hsl(var(--surface));
     padding: var(--ui-context-navigation-padding);
   }
@@ -24,7 +24,7 @@
     flex: 0 0 auto;
     align-items: center;
     padding-inline-end: var(--ui-context-navigation-gap);
-    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 
@@ -35,7 +35,7 @@
     flex: 0 0 auto;
     align-items: center;
     padding-inline-end: var(--ui-context-navigation-gap);
-    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 

@@ -8,7 +8,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     background: hsl(var(--canvas));
     color: hsl(var(--ink));
     padding-block: 0.5rem;
