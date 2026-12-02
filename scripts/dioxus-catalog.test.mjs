@@ -234,7 +234,6 @@ test('scans adversarially long input in linear time', () => {
   const inputs = [
     '|'.repeat(200_000),
     `| ${'\\|'.repeat(100_000)}`,
-    '`'.repeat(200_000),
     '## '.repeat(50_000),
     '<!--\n'.repeat(50_000),
     `## Button\n\n${'- item\n'.repeat(50_000)}`,
@@ -249,6 +248,9 @@ test('scans adversarially long input in linear time', () => {
 
     for (const section of parsed.sections) describeSection(section)
   }
+
+  // A long backtick run opens a fence that never closes, so it is rejected, still in linear time.
+  assert.throws(() => parseReference('`'.repeat(200_000)), /Unterminated code fence/u)
 
   splitTableRow('|'.repeat(200_000))
 
