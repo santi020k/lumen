@@ -8,6 +8,8 @@ import {
   type LumenNativeImplementationSnapshot,
   type LumenNativePlatform,
   type LumenRecipeSnapshot,
+  type LumenThemeNativeSnapshot,
+  type LumenThemeSnapshot,
   loadLumenData,
   lumenNativePlatforms
 } from './data.js'
@@ -1325,6 +1327,45 @@ export const diagnose = (
   }
 }
 
+const themeNativeLabels: Record<LumenThemeNativeSnapshot['platform'], string> = {
+  compose: 'Compose',
+  dioxus: 'Dioxus',
+  'react-native': 'React Native',
+  swiftui: 'SwiftUI'
+}
+
+const themeApplication = (theme: LumenThemeSnapshot): string => {
+  const stylesheet = theme.stylesheet
+    ? `import ${theme.stylesheet} from ${theme.imports.map(entry => entry.packageName).join(', ')}`
+    : 'included in the foundation'
+
+  const attributes = [
+    ...(theme.presetAttribute ? [`data-lumen-preset="${theme.presetAttribute}"`] : []),
+    ...(theme.themeAttribute
+      ? [`data-theme="${theme.themeAttribute.light}" or "${theme.themeAttribute.dark}" on the root`]
+      : [])
+  ]
+
+  return `${stylesheet}; ${attributes.join('; ')}`
+}
+
+const formatThemeLines = (themes: LumenThemeSnapshot[]): string[] =>
+  themes.flatMap(theme => {
+    const fonts = theme.fonts.selfHosted ? `self-hosted ${theme.fonts.family ?? ''}` : 'system or app-provided'
+    const native = theme.native.map(entry => `${themeNativeLabels[entry.platform]} ${entry.api}`).join('; ')
+    const colors = (['light', 'dark'] as const).map(
+      scheme =>
+        `${scheme} brand ${theme.colors[scheme].brand}, canvas ${theme.colors[scheme].canvas}, ink ${theme.colors[scheme].ink}`
+    )
+
+    return [
+      `- ${theme.id}: ${theme.label} (${theme.kind === 'core-preset' ? 'core preset' : 'optional stylesheet theme'}). ${theme.description}`,
+      `  Web: ${themeApplication(theme)}. Fonts: ${fonts}.`,
+      `  Native: ${native || 'web only'}.`,
+      `  Colors: ${colors.join('; ')}.`
+    ]
+  })
+
 export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ tokens: LumenData['tokens'] }> => {
   const { tokens } = data
 
@@ -1362,7 +1403,11 @@ export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ 
     chartLines.join('\n'),
     '',
     '## Glass surface tokens',
-    glassLines.join('\n')
+    glassLines.join('\n'),
+    '',
+    `## Themes (${tokens.themes.length})`,
+    'Each theme lists its web stylesheet and attribute and the native APIs that exist for it. Pass an id to lumen_get_setup for target-specific steps.',
+    ...formatThemeLines(tokens.themes)
   ].join('\n')
 
   return { data: { tokens }, text }

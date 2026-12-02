@@ -91,6 +91,7 @@ describe('Lumen MCP protocol server', () => {
         'lumen_list_native_components',
         'lumen_get_native_component',
         'lumen_get_recipe',
+        'lumen_get_setup',
         'lumen_search',
         'lumen_check_compatibility',
         'lumen_get_migration',

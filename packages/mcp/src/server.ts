@@ -8,9 +8,22 @@ import {
   nativeComponentOutputSchema,
   recipeOutputSchema
 } from './contracts.js'
-import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
+import {
+  type LumenNativePlatform,
+  loadLumenData,
+  lumenNativePlatforms,
+  lumenSetupTargets,
+  lumenThemeNativePlatforms
+} from './data.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
+import {
+  getSetup,
+  lumenPackageManagers,
+  lumenSetupOutputSchema,
+  maxSetupComponents,
+  maxSetupNameLength
+} from './setup.js'
 import {
   diagnose,
   diffCatalog,
@@ -87,6 +100,39 @@ const searchOutputSchema = z.strictObject({
   total: z.int().min(0)
 })
 
+// Lumen 6 core presets and optional stylesheet themes, returned in tokens.themes.
+const themeColorsSchema = z.strictObject({
+  brand: z.string().trim(),
+  canvas: z.string().trim(),
+  ink: z.string().trim()
+})
+
+const themeSchema = z.strictObject({
+  colors: z.strictObject({ dark: themeColorsSchema, light: themeColorsSchema }),
+  description: z.string().trim(),
+  fonts: z.strictObject({
+    family: z.string().trim().nullable(),
+    selfHosted: z.boolean(),
+    stack: z.string().trim().nullable()
+  }),
+  id: z.string().trim(),
+  imports: z.array(z.strictObject({ packageName: z.string().trim(), statement: z.string().trim() })),
+  kind: z.enum(['core-preset', 'stylesheet-theme']),
+  label: z.string().trim(),
+  native: z.array(
+    z.strictObject({
+      api: z.string().trim(),
+      importStatement: z.string().trim(),
+      notes: z.array(z.string().trim()),
+      platform: z.enum(lumenThemeNativePlatforms),
+      usage: z.string().trim()
+    })
+  ),
+  presetAttribute: z.string().trim().nullable(),
+  stylesheet: z.string().trim().nullable(),
+  themeAttribute: z.strictObject({ dark: z.string().trim(), light: z.string().trim() }).nullable()
+})
+
 const tokensOutputSchema = z.strictObject({
   tokens: z.strictObject({
     presets: z.strictObject({
@@ -116,7 +162,8 @@ const tokensOutputSchema = z.strictObject({
       z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
       z.string().trim()
     ),
-    themeAttribute: z.string().trim()
+    themeAttribute: z.string().trim(),
+    themes: z.array(themeSchema)
   })
 })
 
@@ -427,6 +474,49 @@ export const createLumenServer = (): McpServer => {
       outputSchema: recipeOutputSchema
     },
     args => toMcpResult(getRecipe(args))
+  )
+
+  server.registerTool(
+    'lumen_get_setup',
+    {
+      annotations: { ...readOnlyAnnotations, title: 'Get Lumen setup steps' },
+      description:
+        'Get install commands with exact package versions, optional lumen CLI commands, global style imports, ' +
+        'the one-time runtime setup, theme application and a verification checklist for one web, Rust or native target. ' +
+        'Optionally resolves components to their imports and CSS, a recipe to its lumen add command, and a theme id.',
+      inputSchema: z.strictObject({
+        components: z
+          .array(z.string().trim().min(1).max(maxSetupNameLength))
+          .max(maxSetupComponents)
+          .optional()
+          .meta({
+            description: `Up to ${maxSetupComponents} catalog component names, matched case-insensitively, for per-component imports, CSS and setup.`
+          }),
+        packageManager: z.enum(lumenPackageManagers).default('pnpm').meta({
+          description:
+            'npm client for install and CLI commands. Swift Package Manager, Gradle and Cargo targets ignore it.'
+        }),
+        recipe: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxSetupNameLength)
+          .optional()
+          .meta({ description: 'Recipe name for its lumen add command; web targets only.' }),
+        target: z.enum(lumenSetupTargets).meta({ description: 'Framework or platform to set up.' }),
+        theme: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxSetupNameLength)
+          .optional()
+          .meta({
+            description: `Theme id from lumen_get_tokens: ${data.tokens.themes.map(theme => theme.id).join(', ')}.`
+          })
+      }),
+      outputSchema: lumenSetupOutputSchema
+    },
+    args => toMcpResult(getSetup(args))
   )
 
   server.registerTool(

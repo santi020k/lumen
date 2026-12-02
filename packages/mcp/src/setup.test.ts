@@ -1,0 +1,390 @@
+// Misspelled names exercise the suggestion paths.
+// cspell:ignore Buton Dialg jarr papr schedulr zzzzqqq
+// cspell:words bunx
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
+import { describe, expect, test as it } from 'vitest'
+
+import { type LumenData, type LumenSetupTarget, loadLumenData, lumenSetupTargets } from './data.js'
+import { createLumenServer } from './server.js'
+import {
+  getSetup,
+  type LumenSetupArgs,
+  type LumenSetupDetails,
+  lumenPackageManagers,
+  lumenSetupOutputSchema,
+  maxSetupNameLength,
+  suggestNames
+} from './setup.js'
+
+const setupFor = (args: LumenSetupArgs, data?: LumenData): LumenSetupDetails => {
+  const result = getSetup(args, data)
+
+  if (!result.data.found) throw new Error(`Expected a setup for ${args.target}: ${result.data.message}`)
+
+  expect(result.isError).toBeUndefined()
+
+  return result.data.setup
+}
+
+const failureFor = (args: LumenSetupArgs) => {
+  const result = getSetup(args)
+
+  if (result.data.found) throw new Error(`Expected ${JSON.stringify(args)} to fail`)
+
+  expect(result.isError).toBe(true)
+
+  return { ...result.data, text: result.text }
+}
+
+const adapterVersion = (setup: LumenSetupDetails, name: string): string | undefined =>
+  setup.packages.find(entry => entry.role === 'adapter' && entry.name === name)?.version
+
+describe('lumen_get_setup targets', () => {
+  const data = loadLumenData()
+
+  it.each(lumenSetupTargets)('returns complete, schema-valid setup for %s', target => {
+    const result = getSetup({ target })
+
+    expect(lumenSetupOutputSchema.safeParse(result.data).success).toBe(true)
+
+    const setup = setupFor({ target })
+    const snapshot = data.setup.targets[target]
+
+    expect(setup.target).toBe(target)
+    expect(setup.label).toBe(snapshot.label)
+    expect(setup.docs).toMatch(/^https:\/\/lumen\.santi020k\.com\/docs\//)
+    expect(setup.runtime.steps.length).toBeGreaterThan(0)
+    expect(setup.verification.length).toBeGreaterThan(1)
+    expect(setup.theme).toBeNull()
+    expect(setup.availableThemes).toContain('default')
+    expect(result.text).toContain(`# Lumen setup: ${snapshot.label}`)
+    expect(result.text).toContain('## Verify')
+
+    for (const entry of snapshot.packages) expect(adapterVersion(setup, entry.name)).toBe(entry.version)
+
+    for (const entry of snapshot.packages.filter(candidate => Object.hasOwn(data.meta.packageVersions, candidate.name)))
+      expect(entry.version).toBe(data.meta.packageVersions[entry.name])
+  })
+
+  it('installs web adapters at their exact snapshot versions with mounted runtimes', () => {
+    const astro = setupFor({ target: 'astro' })
+    const react = setupFor({ target: 'react' })
+    const elements = setupFor({ target: 'elements' })
+
+    expect(astro.install.commands).toEqual([
+      `pnpm add @santi020k/lumen-astro@${data.meta.packageVersions['@santi020k/lumen-astro']}`
+    ])
+    expect(astro.styles.imports).toEqual([])
+    expect(astro.runtime.code?.code).toContain("import UIPrimitives from '@santi020k/lumen-astro/runtime'")
+    expect(astro.runtime.code?.code).toContain('<UIPrimitives />')
+    expect(astro.requirements).toContain('astro >=5 (peer, provided by the app)')
+
+    expect(react.styles.imports).toEqual(["import '@santi020k/lumen-react/styles/foundation.css'"])
+    expect(react.styles.notes.join(' ')).toContain('@santi020k/lumen-react/styles/components/<component>.css')
+    expect(react.runtime.steps.join(' ')).toContain('Do not mount Astro UIPrimitives')
+    expect(react.runtime.code).toBeNull()
+
+    expect(elements.runtime.code?.code).toBe(
+      "import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\ndefineLumenElements()"
+    )
+  })
+
+  it('returns Dioxus, React Native, SwiftUI and Compose install facts from their packages', () => {
+    const dioxus = setupFor({ target: 'dioxus' })
+    const reactNative = setupFor({ target: 'react-native' })
+    const swift = setupFor({ target: 'swiftui' })
+    const compose = setupFor({ target: 'compose' })
+
+    expect(dioxus.install.commands).toEqual(['cargo add lumen-dioxus'])
+    expect(dioxus.install.snippets[0]?.code).toContain('lumen-dioxus = "1.')
+    expect(dioxus.runtime.code?.code).toContain('use lumen_dioxus::prelude::*;')
+    expect(dioxus.runtime.code?.code).toContain('LumenStyles {}')
+    expect(dioxus.cli).toBeNull()
+    expect(dioxus.verification.join(' ')).toContain('lock file resolves lumen-dioxus')
+
+    expect(reactNative.install.commands[0]).toContain('@santi020k/lumen-react-native@')
+    expect(reactNative.install.commands[0]).toContain('"react-native-svg@>=12 <16"')
+    expect(reactNative.runtime.code?.code).toContain('<LumenProvider')
+    expect(reactNative.styles).toEqual({ imports: [], notes: ['No stylesheet import is needed.'] })
+
+    expect(swift.install.commands).toEqual([])
+    expect(swift.install.snippets[0]?.language).toBe('swift')
+    expect(swift.install.snippets[0]?.code).toContain(`"${data.meta.packageVersions.LumenUI}"`)
+    expect(swift.runtime.code?.code).toContain('import LumenUI')
+
+    expect(compose.install.snippets[0]?.code).toContain(
+      `com.santi020k:lumen-compose:${data.meta.packageVersions['com.santi020k:lumen-compose']}`
+    )
+    expect(compose.requirements.join(' ')).toMatch(/minSdk \d+/)
+    expect(compose.runtime.code?.code).toContain('LumenTheme {')
+  })
+
+  it('omits the CLI commands the lumen CLI does not support', () => {
+    const native = setupFor({ target: 'swiftui' })
+    const web = setupFor({ target: 'astro' })
+
+    expect(native.cli?.commands.map(entry => entry.command)).toEqual([
+      'pnpm exec lumen create --framework swiftui --cwd ./my-app --dry-run'
+    ])
+    expect(web.cli?.commands.map(entry => entry.command)).toEqual([
+      'pnpm exec lumen init --framework astro',
+      'pnpm exec lumen create --framework astro --cwd ./my-app --dry-run'
+    ])
+    expect(web.packages.find(entry => entry.role === 'cli')).toMatchObject({
+      name: '@santi020k/lumen',
+      optional: true,
+      version: data.setup.cli.version
+    })
+  })
+})
+
+describe('lumen_get_setup package managers', () => {
+  const versions = loadLumenData().meta.packageVersions
+  const react = `@santi020k/lumen-react@${versions['@santi020k/lumen-react']}`
+  const cli = `@santi020k/lumen@${loadLumenData().setup.cli.version}`
+
+  it.each([
+    ['pnpm', `pnpm add ${react}`, `pnpm add -D ${cli}`, 'pnpm exec lumen'],
+    ['npm', `npm install ${react}`, `npm install -D ${cli}`, 'npx lumen'],
+    ['yarn', `yarn add ${react}`, `yarn add -D ${cli}`, 'yarn lumen'],
+    ['bun', `bun add ${react}`, `bun add --dev ${cli}`, 'bunx lumen']
+  ] as const)('builds %s install and CLI commands', (packageManager, install, cliInstall, exec) => {
+    const setup = setupFor({ packageManager, recipe: 'scheduler', target: 'react' })
+
+    expect(setup.packageManager).toBe(packageManager)
+    expect(setup.install.commands).toEqual([install])
+    expect(setup.cli?.install).toBe(cliInstall)
+    expect(setup.cli?.commands.every(entry => entry.command.startsWith(`${exec} `))).toBe(true)
+    expect(setup.recipe?.command).toBe(`${exec} lumen add scheduler --target react`)
+  })
+
+  it('defaults to pnpm and ignores the package manager for Swift, Gradle and Cargo installs', () => {
+    expect(setupFor({ target: 'elements' }).packageManager).toBe('pnpm')
+
+    for (const target of ['swiftui', 'compose', 'dioxus'] satisfies LumenSetupTarget[]) {
+      const installs = lumenPackageManagers.map(packageManager => setupFor({ packageManager, target }).install)
+
+      expect(new Set(installs.map(install => JSON.stringify(install))).size).toBe(1)
+    }
+  })
+})
+
+describe('lumen_get_setup themes', () => {
+  it('imports a stylesheet theme from the selected web adapter and sets its preset', () => {
+    const react = setupFor({ target: 'react', theme: 'paper' })
+    const astro = setupFor({ target: 'astro', theme: 'Lumen Classic' })
+
+    expect(react.theme).toMatchObject({ id: 'paper', kind: 'stylesheet-theme' })
+    expect(react.theme?.code?.code).toContain("import '@santi020k/lumen-react/styles/themes/paper.css'")
+    expect(react.theme?.steps.join(' ')).toContain('data-lumen-preset="paper"')
+    expect(react.cli?.commands.some(entry => entry.command.includes('--theme paper'))).toBe(true)
+
+    expect(astro.theme?.id).toBe('classic')
+    expect(astro.theme?.code?.code).toBe(
+      '---\nimport \'@santi020k/lumen-astro/styles/themes/classic.css\'\n---\n\n<html lang="en" data-lumen-preset="classic">'
+    )
+    expect(astro.theme?.steps.join(' ')).toContain('self-hosts Montserrat')
+    expect(astro.cli?.notes.join(' ')).toContain('lumen create accepts --theme')
+  })
+
+  it('applies data-theme themes, core presets and the foundation default', () => {
+    const santi = setupFor({ target: 'elements', theme: 'santi020k' })
+    const glass = setupFor({ target: 'react', theme: 'GLASS' })
+    const fallback = setupFor({ target: 'astro', theme: 'default' })
+
+    expect(santi.theme?.steps.join(' ')).toContain('data-theme="santi020k-light" or "santi020k-dark"')
+    expect(santi.theme?.code?.code).toContain("import '@santi020k/lumen-elements/styles/themes/santi020k.css'")
+    expect(glass.theme).toMatchObject({ id: 'glass', kind: 'core-preset' })
+    expect(glass.theme?.code?.code).toContain("import '@santi020k/lumen-react/styles/effects/glass.css'")
+    expect(fallback.theme?.code).toBeNull()
+    expect(fallback.theme?.steps.join(' ')).toContain('no extra stylesheet')
+  })
+
+  it('uses each native theme API', () => {
+    expect(setupFor({ target: 'react-native', theme: 'luminous' }).theme?.code?.code).toBe(
+      'import { luminousTheme } from \'@santi020k/lumen-react-native/themes/luminous\'\n\n<LumenProvider scheme="system" definition={luminousTheme}>'
+    )
+    expect(setupFor({ target: 'react-native', theme: 'luminous' }).theme?.steps.join(' ')).toContain(
+      'lumenThemeFontSources(luminousTheme)'
+    )
+    expect(setupFor({ target: 'react-native', theme: 'studio' }).theme?.code?.code).toContain(
+      '<LumenProvider preset="studio" scheme="system">'
+    )
+    expect(setupFor({ target: 'swiftui', theme: 'kinjar' }).theme?.code?.code).toContain('.lumenThemeScope(.kinjar)')
+    expect(setupFor({ target: 'swiftui', theme: 'studio' }).theme?.code?.code).toContain(
+      '.lumenTheme(LumenTheme(preset: .studio, scheme: .light))'
+    )
+    expect(setupFor({ target: 'compose', theme: 'santi020k' }).theme?.code?.code).toContain(
+      'LumenThemeScope(LumenNamedThemes.Santi020k)'
+    )
+    expect(setupFor({ target: 'compose', theme: 'glass' }).theme?.code?.code).toContain(
+      'LumenTheme(preset = LumenThemePreset.Glass)'
+    )
+    expect(setupFor({ target: 'dioxus', theme: 'kinjar' }).theme?.code?.code).toContain(
+      'LumenTheme { preset: LumenPreset::KinJar'
+    )
+  })
+
+  it('rejects unknown themes with suggestions and themes a target lacks', () => {
+    const unknown = failureFor({ target: 'react', theme: 'kin-jarr' })
+    const unavailable = failureFor({ target: 'dioxus', theme: 'glass' })
+    const webOnly = failureFor({ target: 'swiftui', theme: 'santi020k-mono' })
+
+    expect(unknown.found).toBe(false)
+    expect(unknown.message).toContain('Unknown theme "kin-jarr"')
+    expect(unknown.suggestions).toEqual(['kinjar'])
+    expect(unknown.text).toContain('Suggestions: kinjar.')
+    expect(unavailable.message).toContain('not available for Dioxus')
+    expect(unavailable.suggestions).not.toContain('glass')
+    expect(webOnly.suggestions).toContain('santi020k')
+  })
+})
+
+describe('lumen_get_setup components and recipes', () => {
+  it('resolves component names case-insensitively to imports and selective CSS', () => {
+    const setup = setupFor({ components: ['BUTTON', 'data table', 'DATATABLE', 'dialog'], target: 'react' })
+
+    expect(setup.components.map(component => component.name)).toEqual(['Button', 'DataTable', 'Dialog'])
+    expect(setup.styles.imports).toEqual([
+      "import '@santi020k/lumen-react/styles/foundation.css'",
+      "import '@santi020k/lumen-react/styles/components/button.css'",
+      "import '@santi020k/lumen-react/styles/components/data-table.css'",
+      "import '@santi020k/lumen-react/styles/components/dialog.css'"
+    ])
+    expect(setup.components.find(component => component.name === 'Dialog')?.imports).toContain(
+      "import { useDialog } from '@santi020k/lumen-react'"
+    )
+    expect(setup.runtime.steps.join(' ')).toContain('useDialog (Dialog)')
+  })
+
+  it('keeps Astro CSS automatic and reports which components need the runtime', () => {
+    const interactive = setupFor({ components: ['Dialog', 'Button'], target: 'astro' })
+    const staticOnly = setupFor({ components: ['Button'], target: 'astro' })
+
+    expect(interactive.styles.imports).toEqual([])
+    expect(interactive.components.every(component => component.styleImports.length === 0)).toBe(true)
+    expect(interactive.runtime.steps).toContain('Needed by Dialog.')
+    expect(staticOnly.runtime.code).toBeNull()
+    expect(staticOnly.runtime.steps.join(' ')).toContain('need no runtime')
+  })
+
+  it('scopes Elements registration and maps native components to their packages', () => {
+    const elements = setupFor({ components: ['card', 'Input'], target: 'elements' })
+    const wear = setupFor({ components: ['Wearable action'], target: 'compose' })
+    const swift = setupFor({ components: ['button'], target: 'swiftui' })
+
+    expect(elements.runtime.code?.code).toContain("defineLumenElements(['Card', 'Input'])")
+    expect(elements.styles.imports).toContain("import '@santi020k/lumen-elements/styles/components/input.css'")
+    expect(swift.components[0]?.imports).toEqual(['import LumenUI'])
+    expect(wear.components[0]?.packageName).toBe('com.santi020k:lumen-compose-wear')
+    expect(wear.components[0]?.setup[0]).toMatch(/^Install com\.santi020k:lumen-compose-wear: /)
+    expect(wear.packages.some(entry => entry.name === 'com.santi020k:lumen-compose-wear')).toBe(true)
+  })
+
+  it('returns suggestions for unknown components and rejects unavailable ones', () => {
+    const unknown = failureFor({ components: ['Buton', 'Dialg', 'zzzzqqq'], target: 'react' })
+    const native = failureFor({ components: ['Screen'], target: 'swiftui' })
+    const data = loadLumenData()
+    const withoutReactButton = {
+      ...data,
+      components: data.components.map(component =>
+        component.name === 'Button'
+          ? { ...component, frameworks: { ...component.frameworks, react: false } }
+          : component
+      )
+    }
+    const unavailable = getSetup({ components: ['Button'], target: 'react' }, withoutReactButton)
+
+    expect(unknown.suggestions).toEqual(['Button', 'Dialog'])
+    expect(unknown.message).toContain('"zzzzqqq" (no close match)')
+    expect(unknown.message).toContain('lumen_list_components')
+    expect(native.message).toContain('Screen is not available for SwiftUI')
+    expect(unavailable.isError).toBe(true)
+    expect(unavailable.text).toContain('Button is not available for React')
+  })
+
+  it('installs recipes only where the CLI supports them', () => {
+    const recipe = setupFor({ recipe: 'Article Reading', target: 'react' })
+
+    expect(recipe.recipe?.command).toBe('pnpm exec lumen add article-reading --target react')
+    expect(recipe.recipe?.instructions.length).toBeGreaterThan(0)
+    expect(failureFor({ recipe: 'schedulr', target: 'react' }).suggestions).toEqual(['scheduler'])
+    expect(failureFor({ recipe: 'editorial', target: 'react' }).message).toContain('supports astro')
+    expect(failureFor({ recipe: 'scheduler', target: 'dioxus' }).message).toContain('web starters')
+  })
+
+  it('bounds suggestion work for adversarial input lengths', () => {
+    const names = loadLumenData().components.map(component => component.name)
+    const started = performance.now()
+
+    expect(suggestNames('b'.repeat(100_000), names)).toEqual([])
+    expect(suggestNames('x'.repeat(maxSetupNameLength), names)).toEqual([])
+    expect(suggestNames('', names)).toEqual([])
+    expect(suggestNames('Buton', names)).toContain('Button')
+    expect(performance.now() - started).toBeLessThan(1000)
+  })
+})
+
+describe('lumen_get_setup over MCP', () => {
+  const withClient = async (callback: (client: Client) => Promise<void>) => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+    const client = new Client({ name: 'lumen-mcp-setup-tests', version: '1.0.0' })
+    const server = createLumenServer()
+
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
+
+    try {
+      await callback(client)
+    } finally {
+      await client.close()
+
+      if (server.isConnected()) await server.close()
+    }
+  }
+
+  it('registers a read-only tool after lumen_get_recipe with a strict input schema', async () => {
+    await withClient(async client => {
+      const { tools } = await client.listTools()
+      const names = tools.map(tool => tool.name)
+      const tool = tools.find(entry => entry.name === 'lumen_get_setup')
+
+      expect(names.indexOf('lumen_get_setup')).toBe(names.indexOf('lumen_get_recipe') + 1)
+      expect(tool?.annotations).toMatchObject({ readOnlyHint: true, title: 'Get Lumen setup steps' })
+      expect(tool?.inputSchema).toMatchObject({ additionalProperties: false, required: ['target'] })
+      expect(tool?.outputSchema).toBeDefined()
+
+      const extra = await client.callTool({ arguments: { target: 'react', unexpected: true }, name: 'lumen_get_setup' })
+      const tooMany = await client.callTool({
+        arguments: { components: Array.from({ length: 21 }, () => 'Button'), target: 'react' },
+        name: 'lumen_get_setup'
+      })
+
+      expect(extra.isError).toBe(true)
+      expect(tooMany.isError).toBe(true)
+    })
+  })
+
+  it('returns schema-valid structured content for every target', async () => {
+    await withClient(async client => {
+      for (const target of lumenSetupTargets) {
+        const result = await client.callTool({
+          arguments: { components: target === 'dioxus' ? ['Button'] : ['button'], target, theme: 'default' },
+          name: 'lumen_get_setup'
+        })
+
+        expect(result.isError).toBe(false)
+        expect(lumenSetupOutputSchema.safeParse(result.structuredContent).success).toBe(true)
+        expect(result.structuredContent).toMatchObject({ found: true, setup: { target, theme: { id: 'default' } } })
+      }
+    })
+  })
+
+  it('preserves domain errors with suggestions', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({ arguments: { target: 'react', theme: 'papr' }, name: 'lumen_get_setup' })
+
+      expect(result.isError).toBe(true)
+      expect(result.structuredContent).toMatchObject({ found: false, suggestions: ['paper'] })
+    })
+  })
+})

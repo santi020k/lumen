@@ -14,6 +14,7 @@ import ts from 'typescript'
 import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
+import { buildSetup, buildThemes } from './themes-setup-data.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 
@@ -1600,6 +1601,13 @@ const main = async () => {
   const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
+  // Lumen 6 core presets and optional stylesheet themes for lumen_get_tokens (themes-setup-data.mjs).
+  const themes = await buildThemes({
+    fontCatalog: JSON.parse(await readFile(p('fonts/lumen.fonts.json'), 'utf8')),
+    repoRoot,
+    tokenDocument: JSON.parse(platformTokensSource)
+  })
+
   const tokens = {
     presets: {
       attribute: 'data-lumen-preset',
@@ -1613,7 +1621,8 @@ const main = async () => {
     semantic: semanticTokens,
     spacing,
     spacingRoles,
-    themeAttribute: 'data-theme'
+    themeAttribute: 'data-theme',
+    themes
   }
 
   const packagePaths = {
@@ -1640,6 +1649,9 @@ const main = async () => {
 
   packageVersions['com.santi020k:lumen-compose-wear'] = releaseManifest.release.compose.version
 
+  // Install and setup facts for lumen_get_setup (themes-setup-data.mjs).
+  const setup = await buildSetup({ components, nativeComponents, packageVersions, releaseManifest, repoRoot })
+
   const catalogHash = createCatalogHash({
     components,
     docs,
@@ -1650,6 +1662,7 @@ const main = async () => {
     recipes,
     releaseManifest,
     rules,
+    setup,
     tokens
   })
 
@@ -1715,6 +1728,7 @@ const main = async () => {
     recipes,
     releaseManifest,
     rules,
+    setup,
     tokens
   }
 

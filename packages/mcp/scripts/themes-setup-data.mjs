@@ -1,0 +1,1123 @@
+// Theme and setup facts for `lumen_get_tokens` themes and `lumen_get_setup`.
+//
+// Every value is read from a canonical repository source at generation time: the token document,
+// the font catalog, core theme stylesheets, adapter package exports, native theme sources, the CLI
+// sources and package READMEs. A missing or renamed source fails generation instead of shipping a
+// stale guess. Inputs are trusted repository files; parsing still uses linear scans.
+import { access, readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+import ts from 'typescript'
+
+const fail = message => {
+  throw new Error(`lumen-mcp themes/setup: ${message}`)
+}
+
+const exists = async path => {
+  try {
+    await access(path)
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+// --- Markdown helpers -----------------------------------------------------------------------
+
+const headingLevel = line => {
+  let level = 0
+
+  while (line[level] === '#') level += 1
+
+  return level > 0 && line[level] === ' ' ? level : 0
+}
+
+// Lines below an exact heading, up to the next heading of the same or a higher level. Fenced code
+// is skipped while looking for headings, so shell comments inside a block never end a section.
+const markdownSection = (markdown, heading) => {
+  const level = headingLevel(heading)
+  const section = []
+  let fenced = false
+  let inside = false
+
+  for (const line of markdown.split('\n')) {
+    const fence = line.startsWith('```')
+
+    if (!inside) {
+      if (fence) fenced = !fenced
+      else if (!fenced && line.trimEnd() === heading) inside = true
+
+      continue
+    }
+
+    if (fence) fenced = !fenced
+    else if (!fenced) {
+      const lineLevel = headingLevel(line)
+
+      if (lineLevel > 0 && lineLevel <= level) break
+    }
+
+    section.push(line)
+  }
+
+  return section.join('\n')
+}
+
+const fencedBlocks = markdown => {
+  const blocks = []
+  let current
+
+  for (const line of markdown.split('\n')) {
+    if (line.startsWith('```')) {
+      if (current) {
+        blocks.push({ code: current.lines.join('\n').trimEnd(), language: current.language })
+
+        current = undefined
+      } else {
+        current = { language: line.slice(3).trim(), lines: [] }
+      }
+
+      continue
+    }
+
+    current?.lines.push(line)
+  }
+
+  return blocks
+}
+
+const requireBlock = (markdown, heading, predicate, label) => {
+  const block = fencedBlocks(markdownSection(markdown, heading)).find(predicate)
+
+  if (!block) fail(`missing ${label} under "${heading}"`)
+
+  return block
+}
+
+// Paragraphs outside fenced code, joined into single lines.
+const paragraphs = markdown => {
+  const result = []
+  let current = []
+  let fenced = false
+
+  const flush = () => {
+    if (current.length > 0) result.push(current.join(' '))
+
+    current = []
+  }
+
+  for (const line of markdown.split('\n')) {
+    if (line.startsWith('```')) {
+      flush()
+
+      fenced = !fenced
+
+      continue
+    }
+
+    if (fenced) continue
+
+    if (line.trim() === '') flush()
+    else current.push(line.trim())
+  }
+
+  flush()
+
+  return result
+}
+
+const requireParagraph = (markdown, heading, prefix, label) => {
+  const paragraph = paragraphs(markdownSection(markdown, heading)).find(text => text.startsWith(prefix))
+
+  if (!paragraph) fail(`missing ${label} under "${heading}"`)
+
+  return paragraph
+}
+
+const firstSentence = text => {
+  const end = text.indexOf('. ')
+
+  return end === -1 ? text : text.slice(0, end + 1)
+}
+
+const docsUrlPrefix = 'https://lumen.santi020k.com/docs/'
+
+// The first Lumen documentation link in a README, read up to the first character outside a URL path.
+const firstDocsUrl = (markdown, label) => {
+  const start = markdown.indexOf(docsUrlPrefix)
+
+  if (start === -1) fail(`${label} has no ${docsUrlPrefix} link`)
+
+  let end = start + docsUrlPrefix.length
+
+  while (end < markdown.length && /[a-z0-9/-]/.test(markdown[end])) end += 1
+
+  return markdown.slice(start, end).replace(/\/$/, '')
+}
+
+const requireText = (source, text, label) => {
+  if (!source.includes(text)) fail(`${label} no longer contains ${JSON.stringify(text)}`)
+}
+
+// --- CSS helpers ----------------------------------------------------------------------------
+
+// Values of `[attribute="value"]` selectors. Suffix selectors such as `[data-theme$="-dark"]` are ignored.
+const attributeValues = (css, attribute) => {
+  const values = new Set()
+  const marker = `[${attribute}="`
+  let index = css.indexOf(marker)
+
+  while (index !== -1) {
+    const start = index + marker.length
+    const end = css.indexOf('"', start)
+
+    if (end === -1) break
+
+    values.add(css.slice(start, end))
+
+    index = css.indexOf(marker, end)
+  }
+
+  return values
+}
+
+// Custom properties of the first rule whose complete selector is `selector`.
+const ruleDeclarations = (css, selector) => {
+  const start = css.indexOf(`${selector} {`)
+
+  if (start === -1) return {}
+
+  const bodyStart = css.indexOf('{', start) + 1
+  const bodyEnd = css.indexOf('}', bodyStart)
+  const declarations = {}
+
+  for (const line of css.slice(bodyStart, bodyEnd).split('\n')) {
+    const declaration = line.trim()
+
+    if (!declaration.startsWith('--') || !declaration.endsWith(';')) continue
+
+    const separator = declaration.indexOf(':')
+
+    if (separator === -1) continue
+
+    declarations[declaration.slice(2, separator)] = declaration.slice(separator + 1, -1).trim()
+  }
+
+  return declarations
+}
+
+const firstDeclaration = (css, property) => {
+  const marker = `${property}:`
+  const start = css.indexOf(marker)
+
+  if (start === -1) return null
+
+  const end = css.indexOf(';', start)
+
+  return end === -1 ? null : css.slice(start + marker.length, end).trim()
+}
+
+// Font files that `@font-face` rules load from the package's fonts/ directory.
+const selfHostedFontFiles = css => {
+  const files = new Set()
+  const marker = 'src: url("'
+  let index = css.indexOf(marker)
+
+  while (index !== -1) {
+    const start = index + marker.length
+    const end = css.indexOf('"', start)
+
+    if (end === -1) break
+
+    const url = css.slice(start, end)
+
+    if (url.includes('/fonts/')) files.add(url.slice(url.lastIndexOf('/') + 1))
+
+    index = css.indexOf(marker, end)
+  }
+
+  return files
+}
+
+const stemOf = path => path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.'))
+
+// --- Theme sources --------------------------------------------------------------------------
+
+const themeAdapterPackages = [
+  ['@santi020k/lumen-astro', 'packages/astro'],
+  ['@santi020k/lumen-react', 'packages/react'],
+  ['@santi020k/lumen-elements', 'packages/elements'],
+  ['@santi020k/lumen', 'packages/lumen']
+]
+
+const docsFamilyAliases = { lumen: 'default' }
+
+const unwrapExpression = expression => {
+  let current = expression
+
+  while (ts.isAsExpression(current) || ts.isParenthesizedExpression(current) || ts.isSatisfiesExpression(current)) {
+    current = current.expression
+  }
+
+  return current
+}
+
+// Labels and one-line descriptions come from the docs theme picker, the product's own theme copy.
+const parseSiteThemeFamilies = source => {
+  const file = ts.createSourceFile('site-themes.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  let elements
+
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== 'siteThemeFamilies') continue
+
+      const initializer = declaration.initializer && unwrapExpression(declaration.initializer)
+
+      if (initializer && ts.isArrayLiteralExpression(initializer)) elements = initializer.elements
+    }
+  }
+
+  if (!elements) fail('siteThemeFamilies was not found in apps/docs/src/data/site-themes.ts')
+
+  return elements.map(element => {
+    if (!ts.isObjectLiteralExpression(element)) fail('siteThemeFamilies entries must be object literals')
+
+    const read = name => {
+      const property = element.properties.find(
+        entry => ts.isPropertyAssignment(entry) && entry.name.getText(file) === name
+      )
+
+      if (!property || !ts.isPropertyAssignment(property)) return
+
+      if (ts.isStringLiteral(property.initializer)) return property.initializer.text
+
+      return property.initializer.kind === ts.SyntaxKind.NullKeyword ? null : undefined
+    }
+
+    const family = {
+      description: read('description'),
+      label: read('label'),
+      preset: read('preset'),
+      value: read('value')
+    }
+
+    if (!family.value || !family.label || !family.description || family.preset === undefined) {
+      fail(`siteThemeFamilies entry ${family.value ?? '(unknown)'} needs label, value, preset and description`)
+    }
+
+    return family
+  })
+}
+
+const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
+
+const loadThemeAdapters = async p =>
+  Promise.all(
+    themeAdapterPackages.map(async ([packageName, directory]) => ({
+      directory,
+      manifest: await readJson(p(directory, 'package.json')),
+      packageName
+    }))
+  )
+
+// The adapters that export a stylesheet, each verified against the file the export points to.
+const stylesheetImports = async (p, adapters, stylesheet) => {
+  const imports = []
+
+  for (const adapter of adapters) {
+    const target = adapter.manifest.exports?.[`./${stylesheet}`]
+
+    if (typeof target !== 'string') continue
+
+    if (!(await exists(p(adapter.directory, target))))
+      fail(`${adapter.packageName} exports ./${stylesheet} but ${target} is missing`)
+
+    imports.push({ packageName: adapter.packageName, statement: `import '${adapter.packageName}/${stylesheet}'` })
+  }
+
+  return imports
+}
+
+const linesOf = source => source.split('\n').map(line => line.trim())
+
+const parseReactNativeThemes = async p => {
+  const manifest = await readJson(p('packages/react-native/package.json'))
+  const presetSource = await readFile(p('packages/react-native/src/theme-presets.generated.ts'), 'utf8')
+  const provider = await readFile(p('packages/react-native/src/provider.tsx'), 'utf8')
+  const fonts = await readFile(p('packages/react-native/src/fonts.ts'), 'utf8')
+  const readme = await readFile(p('packages/react-native/README.md'), 'utf8')
+
+  requireText(provider, 'definition?: LumenThemeDefinition', 'React Native LumenProvider')
+  requireText(provider, 'preset?: LumenThemePreset', 'React Native LumenProvider')
+  requireText(fonts, 'lumenThemeFontSources', 'React Native fonts entry')
+  requireText(readme, 'lumenThemeFontSources(', 'React Native README')
+  requireText(readme, 'lumenThemeFonts.inter.source', 'React Native README')
+
+  if (!manifest.exports?.['./fonts']) fail('@santi020k/lumen-react-native no longer exports ./fonts')
+
+  // Top-level keys of lumenThemePresetDefinitions, written as `  "studio": {`.
+  const presets = presetSource
+    .split('\n')
+    .filter(line => line.startsWith('  "') && line.endsWith('": {'))
+    .map(line => line.slice(3, -4))
+
+  const named = new Map()
+
+  for (const key of Object.keys(manifest.exports ?? {})) {
+    if (!key.startsWith('./themes/')) continue
+
+    const id = key.slice('./themes/'.length)
+    const source = await readFile(p('packages/react-native/src/themes', `${id}.ts`), 'utf8')
+    const exportLine = linesOf(source).find(line => line.startsWith('export { ') && line.includes(' } from '))
+    const exportName = exportLine?.slice('export { '.length, exportLine.indexOf(' } from '))
+
+    if (!exportName || !/^\w+$/.test(exportName)) fail(`React Native theme ${id} has no single named export`)
+
+    named.set(id, exportName)
+  }
+
+  return { named, presets }
+}
+
+const parseSwiftThemes = async p => {
+  const presetSource = await readFile(p('packages/swift/Sources/LumenUI/ThemePresets.generated.swift'), 'utf8')
+  const namedSource = await readFile(p('packages/swift/Sources/LumenUI/NamedThemes.generated.swift'), 'utf8')
+  const theme = await readFile(p('packages/swift/Sources/LumenUI/LumenTheme.swift'), 'utf8')
+
+  requireText(theme, 'func lumenThemeScope(_ definition: LumenNamedTheme', 'SwiftUI LumenTheme.swift')
+  requireText(theme, 'preset: LumenThemePreset, scheme: LumenColorScheme', 'SwiftUI LumenTheme.swift')
+  requireText(theme, 'func lumenTheme(', 'SwiftUI LumenTheme.swift')
+
+  const enumStart = presetSource.indexOf('enum LumenThemePreset')
+
+  if (enumStart === -1) fail('SwiftUI LumenThemePreset enum is missing')
+
+  // The enum's cases come first, one per line, before its members.
+  const presets = []
+
+  for (const line of linesOf(presetSource.slice(presetSource.indexOf('{', enumStart) + 1))) {
+    if (line === '' && presets.length === 0) continue
+
+    if (!line.startsWith('case ')) break
+
+    presets.push(line.slice('case '.length).replaceAll('`', ''))
+  }
+
+  if (presets.length === 0) fail('SwiftUI LumenThemePreset has no cases')
+
+  const named = linesOf(namedSource)
+    .filter(line => line.startsWith('static let ') && line.endsWith(' = LumenNamedTheme('))
+    .map(line => line.slice('static let '.length, -' = LumenNamedTheme('.length))
+
+  return { named, presets }
+}
+
+const parseComposeThemes = async p => {
+  const directory = 'packages/compose/src/main/kotlin/com/santi020k/lumen'
+  const presetSource = await readFile(p(directory, 'ThemePresets.generated.kt'), 'utf8')
+  const namedSource = await readFile(p(directory, 'NamedThemes.generated.kt'), 'utf8')
+  const theme = await readFile(p(directory, 'LumenTheme.kt'), 'utf8')
+
+  requireText(theme, 'fun LumenThemeScope(', 'Compose LumenTheme.kt')
+  requireText(theme, 'preset: LumenThemePreset = LumenThemePreset.Default', 'Compose LumenTheme.kt')
+
+  const enumStart = presetSource.indexOf('enum class LumenThemePreset {')
+
+  if (enumStart === -1) fail('Compose LumenThemePreset enum is missing')
+
+  const entriesStart = enumStart + 'enum class LumenThemePreset {'.length
+  const presets = presetSource
+    .slice(entriesStart, presetSource.indexOf(';', entriesStart))
+    .split(',')
+    .map(entry => entry.trim())
+    .filter(Boolean)
+
+  const named = linesOf(namedSource)
+    .filter(line => line.startsWith('val ') && line.endsWith(' = LumenNamedTheme('))
+    .map(line => line.slice('val '.length, -' = LumenNamedTheme('.length))
+
+  return { named, presets }
+}
+
+const parseDioxusPresets = async p => {
+  const source = await readFile(p('packages/dioxus/src/theme.rs'), 'utf8')
+  const css = await readFile(p('packages/dioxus/assets/lumen.css'), 'utf8')
+  const implStart = source.indexOf('impl LumenPreset {')
+
+  if (implStart === -1) fail('Dioxus LumenPreset impl is missing')
+
+  const presets = new Map()
+
+  // Match arms written as `Self::KinJar => "kinjar",`.
+  for (const line of linesOf(source.slice(implStart, source.indexOf('\n}\n', implStart)))) {
+    if (!line.startsWith('Self::') || !line.endsWith('",')) continue
+
+    const arrow = line.indexOf(' => "')
+
+    if (arrow === -1) continue
+
+    presets.set(line.slice(arrow + ' => "'.length, -2), line.slice('Self::'.length, arrow))
+  }
+
+  for (const id of presets.keys()) {
+    if (!attributeValues(css, 'data-lumen-preset').has(id)) fail(`Dioxus LUMEN_CSS lacks the ${id} preset`)
+  }
+
+  return presets
+}
+
+const lowerSymbol = symbol => symbol.toLowerCase()
+
+const nativeThemeEntries = ({ compose, dioxus, id, isPreset, reactNative, selfHostedFont, swift }) => {
+  const entries = []
+  const rnExport = reactNative.named.get(id)
+
+  if (rnExport) {
+    entries.push({
+      api: rnExport,
+      importStatement: `import { ${rnExport} } from '@santi020k/lumen-react-native/themes/${id}'`,
+      notes: selfHostedFont
+        ? [
+            `Register its bundled font before rendering themed text: pass lumenThemeFontSources(${rnExport}) from @santi020k/lumen-react-native/fonts to your font loader, such as expo-font useFonts, or set typography: null to keep system fonts.`
+          ]
+        : [],
+      platform: 'react-native',
+      usage: `<LumenProvider scheme="system" definition={${rnExport}}>`
+    })
+  } else if (isPreset && reactNative.presets.includes(id)) {
+    entries.push({
+      api: `preset="${id}"`,
+      importStatement: "import { LumenProvider } from '@santi020k/lumen-react-native'",
+      // The default preset renders Inter on iOS once the app registers the bundled file.
+      notes: selfHostedFont
+        ? [
+            'On iOS, register lumenThemeFonts.inter.source from @santi020k/lumen-react-native/fonts under the family Inter before rendering; Android keeps the system font unless the app registers static weights.'
+          ]
+        : [],
+      platform: 'react-native',
+      usage: `<LumenProvider preset="${id}" scheme="system">`
+    })
+  }
+
+  const swiftNamed = swift.named.find(symbol => lowerSymbol(symbol) === id)
+  const swiftPreset = isPreset ? swift.presets.find(symbol => lowerSymbol(symbol) === id) : undefined
+
+  if (swiftNamed) {
+    entries.push({
+      api: `LumenNamedTheme.${swiftNamed}`,
+      importStatement: 'import LumenUI',
+      notes: [],
+      platform: 'swiftui',
+      usage: `.lumenThemeScope(.${swiftNamed})`
+    })
+  } else if (swiftPreset) {
+    entries.push({
+      api: `LumenThemePreset.${swiftPreset}`,
+      importStatement: 'import LumenUI',
+      notes: [],
+      platform: 'swiftui',
+      usage: `.lumenTheme(LumenTheme(preset: .${swiftPreset}, scheme: .light))`
+    })
+  }
+
+  const composeNamed = compose.named.find(symbol => lowerSymbol(symbol) === id)
+  const composePreset = isPreset ? compose.presets.find(symbol => lowerSymbol(symbol) === id) : undefined
+
+  if (composeNamed) {
+    entries.push({
+      api: `LumenNamedThemes.${composeNamed}`,
+      importStatement: 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenThemeScope',
+      notes: [],
+      platform: 'compose',
+      usage: `LumenThemeScope(LumenNamedThemes.${composeNamed}) { AppContent() }`
+    })
+  } else if (composePreset) {
+    entries.push({
+      api: `LumenThemePreset.${composePreset}`,
+      importStatement: 'import com.santi020k.lumen.LumenTheme\nimport com.santi020k.lumen.LumenThemePreset',
+      notes: [],
+      platform: 'compose',
+      usage: `LumenTheme(preset = LumenThemePreset.${composePreset}) { AppContent() }`
+    })
+  }
+
+  const dioxusVariant = dioxus.get(id)
+
+  if (dioxusVariant) {
+    entries.push({
+      api: `LumenPreset::${dioxusVariant}`,
+      importStatement: 'use lumen_dioxus::prelude::*;',
+      notes: [],
+      platform: 'dioxus',
+      usage: `LumenTheme { preset: LumenPreset::${dioxusVariant}, /* app content */ }`
+    })
+  }
+
+  return entries
+}
+
+const colorRoles = ['brand', 'canvas', 'ink']
+const schemes = ['light', 'dark']
+
+const tokenColor = (tokenDocument, scheme, role) => {
+  const token = tokenDocument.color?.[scheme]?.[role]
+  const value = token?.$extensions?.['com.santi020k.lumen']?.cssValue ?? token?.$value
+
+  if (typeof value !== 'string') fail(`token document lacks color.${scheme}.${role}`)
+
+  return value
+}
+
+const themeColors = ({ css, family, id, presets, readings, tokenDocument }) =>
+  Object.fromEntries(
+    schemes.map(scheme => {
+      const reading = readings[id]?.[scheme]
+      const preset = presets[id]?.colors?.[scheme]
+      const rule =
+        family.preset === null && id !== 'default'
+          ? ruleDeclarations(css, `:root[data-theme="${family.value}-${scheme}"]`)
+          : null
+
+      const pick = role => {
+        if (reading) return role === 'brand' ? (reading.brand ?? reading['brand-solid']) : reading[role]
+
+        if (rule) return rule[role]
+
+        return preset?.[role]?.css ?? tokenColor(tokenDocument, scheme, role)
+      }
+
+      const colors = Object.fromEntries(colorRoles.map(role => [role, pick(role)]))
+
+      for (const role of colorRoles) {
+        if (typeof colors[role] !== 'string') fail(`theme ${id} lacks a ${scheme} ${role} color`)
+      }
+
+      return [scheme, colors]
+    })
+  )
+
+const themeFonts = (css, fontCatalog) => {
+  const families = [...selfHostedFontFiles(css)].map(file => {
+    const entry = Object.values(fontCatalog.fonts).find(font => Object.values(font.web ?? {}).includes(file))
+
+    if (!entry) fail(`self-hosted font file ${file} is not in fonts/lumen.fonts.json`)
+
+    return entry.family
+  })
+
+  const unique = [...new Set(families)]
+
+  return {
+    family: unique.length > 0 ? unique.join(', ') : null,
+    selfHosted: unique.length > 0,
+    stack: firstDeclaration(css, '--ui-font')
+  }
+}
+
+export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
+  const p = (...parts) => join(repoRoot, ...parts)
+  const extension = tokenDocument.$extensions?.['com.santi020k.lumen']
+  const presets = extension?.themePresets
+  const readings = extension?.readingThemes
+
+  if (!presets || !readings) fail('token document lacks themePresets or readingThemes')
+
+  const families = parseSiteThemeFamilies(await readFile(p('apps/docs/src/data/site-themes.ts'), 'utf8'))
+  const foundationCss = await readFile(p('packages/core/styles/foundation.css'), 'utf8')
+  const stylesheets = new Map()
+
+  for (const directory of ['styles/themes', 'styles/effects']) {
+    for (const file of (await readdir(p('packages/core', directory))).filter(name => name.endsWith('.css')).sort()) {
+      stylesheets.set(`${directory}/${file}`, await readFile(p('packages/core', directory, file), 'utf8'))
+    }
+  }
+
+  const adapters = await loadThemeAdapters(p)
+  const reactNative = await parseReactNativeThemes(p)
+  const swift = await parseSwiftThemes(p)
+  const compose = await parseComposeThemes(p)
+  const dioxus = await parseDioxusPresets(p)
+  const themes = []
+
+  for (const family of families) {
+    const id = family.preset ?? docsFamilyAliases[family.value] ?? family.value
+    const isPreset = Object.hasOwn(presets, id)
+
+    // A preset or named theme ships a stylesheet whose file name matches the id; a data-theme
+    // family such as santi020k-mono lives in the stylesheet that declares its root selectors.
+    const stylesheet =
+      id === 'default'
+        ? null
+        : ([...stylesheets.keys()].find(
+            path => stemOf(path) === id && attributeValues(stylesheets.get(path), 'data-lumen-preset').has(id)
+          ) ??
+          [...stylesheets.keys()].find(path => {
+            const values = attributeValues(stylesheets.get(path), 'data-theme')
+
+            return family.preset === null && values.has(`${family.value}-light`) && values.has(`${family.value}-dark`)
+          }) ??
+          null)
+
+    // Docs-only examples, such as the Harbor community theme, ship no Lumen stylesheet.
+    if (!isPreset && !stylesheet) continue
+
+    const css = stylesheet ? stylesheets.get(stylesheet) : foundationCss
+    const presetAttribute = attributeValues(css, 'data-lumen-preset').has(id) ? id : null
+
+    const themeAttribute =
+      family.preset === null && id !== 'default'
+        ? { dark: `${family.value}-dark`, light: `${family.value}-light` }
+        : null
+
+    if (!presetAttribute && !themeAttribute) fail(`theme ${id} declares neither data-lumen-preset nor data-theme`)
+
+    const imports = stylesheet ? await stylesheetImports(p, adapters, stylesheet) : []
+
+    if (stylesheet && imports.length === 0) fail(`no web adapter exports ${stylesheet}`)
+
+    const fonts = themeFonts(css, fontCatalog)
+
+    themes.push({
+      colors: themeColors({ css, family, id, presets, readings, tokenDocument }),
+      description: family.description,
+      fonts,
+      id,
+      imports,
+      kind: isPreset ? 'core-preset' : 'stylesheet-theme',
+      label: family.label,
+      native: nativeThemeEntries({
+        compose,
+        dioxus,
+        id,
+        isPreset,
+        reactNative,
+        selfHostedFont: fonts.selfHosted,
+        swift
+      }),
+      presetAttribute,
+      stylesheet,
+      themeAttribute
+    })
+  }
+
+  // Every core preset, named stylesheet and native theme must be described by a docs family.
+  const ids = new Set(themes.map(theme => theme.id))
+  const expected = [
+    ...Object.keys(presets),
+    ...[...stylesheets.keys()].filter(path => path.startsWith('styles/themes/')).map(stemOf),
+    ...reactNative.named.keys(),
+    ...swift.named.map(lowerSymbol),
+    ...compose.named.map(lowerSymbol),
+    ...dioxus.keys()
+  ]
+
+  for (const id of expected) {
+    if (!ids.has(id)) fail(`theme ${id} has no entry in apps/docs/src/data/site-themes.ts`)
+  }
+
+  const order = theme => (theme.kind === 'core-preset' ? 0 : 1)
+
+  return themes.toSorted((left, right) => order(left) - order(right))
+}
+
+// --- Setup sources --------------------------------------------------------------------------
+
+const readmeInstallPackages = (readme, label) => {
+  const isAdd = line => line.startsWith('pnpm add ') && !line.startsWith('pnpm add -')
+
+  const block = requireBlock(
+    readme,
+    '## Install',
+    candidate => ['bash', 'sh'].includes(candidate.language) && candidate.code.split('\n').some(isAdd),
+    `${label} pnpm add command`
+  )
+
+  return block.code.split('\n').find(isAdd).slice('pnpm add '.length).split(' ').filter(Boolean)
+}
+
+const npmPeers = (manifest, installed) =>
+  Object.entries(manifest.peerDependencies ?? {}).map(([name, range]) => ({
+    install: installed.includes(name),
+    name,
+    optional: Boolean(manifest.peerDependenciesMeta?.[name]?.optional),
+    range
+  }))
+
+const requireExport = (manifest, key) => {
+  if (!manifest.exports?.[key]) fail(`${manifest.name} no longer exports ${key}`)
+}
+
+const mostCommon = values => {
+  const counts = new Map()
+
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+
+  const [winner] = [...counts.entries()].toSorted((left, right) => right[1] - left[1])
+
+  if (!winner) fail('no values to choose from')
+
+  return winner[0]
+}
+
+const parseQuotedArray = (source, identifier) => {
+  const start = source.indexOf(`${identifier} = [`)
+
+  if (start === -1) fail(`${identifier} was not found`)
+
+  const end = source.indexOf(']', start)
+
+  return source
+    .slice(source.indexOf('[', start) + 1, end)
+    .split(',')
+    .map(value => value.trim().replaceAll("'", ''))
+    .filter(Boolean)
+}
+
+const buildCli = async p => {
+  const manifest = await readJson(p('packages/lumen/package.json'))
+  const create = await readFile(p('packages/lumen/src/create.ts'), 'utf8')
+  const cli = await readFile(p('packages/lumen/src/cli.ts'), 'utf8')
+  const diagnostics = await readFile(p('packages/lumen/src/integration-diagnostics.ts'), 'utf8')
+
+  if (manifest.bin?.lumen === undefined) fail('@santi020k/lumen no longer provides the lumen bin')
+
+  for (const text of ["case 'init':", "case 'create':", "case 'add':", '--dry-run', '--cwd <path>', '--theme <name>'])
+    requireText(cli, text, 'packages/lumen/src/cli.ts')
+
+  const signature = 'createLumenSetup = (framework: '
+  const signatureStart = diagnostics.indexOf(signature)
+
+  if (signatureStart === -1) fail('createLumenSetup signature was not found')
+
+  const initFrameworks = diagnostics
+    .slice(signatureStart + signature.length, diagnostics.indexOf(',', signatureStart))
+    .split('|')
+    .map(value => value.trim().replaceAll("'", ''))
+
+  return {
+    createFrameworks: parseQuotedArray(create, 'lumenCreateFrameworks'),
+    createThemes: parseQuotedArray(create, 'lumenCreateThemes'),
+    initFrameworks,
+    packageName: manifest.name,
+    version: manifest.version
+  }
+}
+
+const buildComponentStylesheets = async (p, componentNames) => {
+  const manifest = await readJson(p('packages/core/styles/manifest.json'))
+  const stylesheets = {}
+
+  for (const name of componentNames) {
+    const stylesheet = manifest[name]?.stylesheet
+
+    if (typeof stylesheet !== 'string') fail(`packages/core/styles/manifest.json lacks a stylesheet for ${name}`)
+
+    for (const adapter of ['packages/react', 'packages/elements']) {
+      if (!(await exists(p(adapter, stylesheet)))) fail(`${adapter}/${stylesheet} is missing`)
+    }
+
+    stylesheets[name] = stylesheet
+  }
+
+  return stylesheets
+}
+
+const webStyles = (manifest, mode, notes) => {
+  for (const key of ['./styles.css', './styles/foundation.css', './styles/components/*.css'])
+    requireExport(manifest, key)
+
+  return {
+    componentPrefix: `${manifest.name}/styles/components/`,
+    foundation: `${manifest.name}/styles/foundation.css`,
+    full: `${manifest.name}/styles.css`,
+    mode,
+    notes
+  }
+}
+
+const noStyles = (mode, notes) => ({ componentPrefix: null, foundation: null, full: null, mode, notes })
+
+const nativeSetup = (nativeComponents, platform, packageName) =>
+  mostCommon(
+    nativeComponents.flatMap(component => {
+      const implementation = component.implementations[platform]
+
+      return implementation && implementation.packageName === packageName ? [implementation.setup] : []
+    })
+  )
+
+const buildWebTargets = async (p, { components, packageVersions }) => {
+  const targets = {}
+  const labels = { astro: 'Astro', elements: 'Web Components', react: 'React' }
+
+  for (const target of ['astro', 'react', 'elements']) {
+    const directory = `packages/${target}`
+    const manifest = await readJson(p(directory, 'package.json'))
+    const readme = await readFile(p(directory, 'README.md'), 'utf8')
+    const installed = readmeInstallPackages(readme, manifest.name)
+
+    if (!installed.includes(manifest.name)) fail(`${directory}/README.md does not install ${manifest.name}`)
+
+    const version = packageVersions[manifest.name]
+
+    if (!version) fail(`meta.packageVersions lacks ${manifest.name}`)
+
+    const details = components.map(component => component.frameworkDetails[target])
+
+    let runtime
+
+    if (target === 'astro') {
+      requireExport(manifest, './runtime')
+
+      const block = requireBlock(
+        readme,
+        '## Install',
+        candidate => candidate.language === 'astro' && candidate.code.includes("from '@santi020k/lumen-astro/runtime'"),
+        'Astro UIPrimitives example'
+      )
+
+      runtime = {
+        code: { code: block.code, language: 'astro' },
+        summary: mostCommon(
+          details.flatMap(detail => (detail.behavior && !detail.behavior.runtimeBypass ? [detail.behavior.setup] : []))
+        )
+      }
+    } else if (target === 'react') {
+      requireExport(manifest, './hooks')
+
+      runtime = {
+        code: null,
+        summary:
+          'React has no global runtime: interactive components implement their behavior or pair with a hook from @santi020k/lumen-react (also exported from @santi020k/lumen-react/hooks). Do not mount Astro UIPrimitives.'
+      }
+    } else {
+      requireExport(manifest, './define')
+      requireText(readme, 'defineLumenElements([', `${directory}/README.md`)
+
+      const importStatement = mostCommon(details.map(detail => detail.importStatement))
+      const registration = mostCommon(details.flatMap(detail => (detail.registration ? [detail.registration] : [])))
+
+      runtime = {
+        code: { code: `${importStatement}\n\n${registration}`, language: 'ts' },
+        summary: mostCommon(details.flatMap(detail => (detail.behavior ? [detail.behavior.setup] : [])))
+      }
+    }
+
+    const styleNote =
+      target === 'astro'
+        ? firstSentence(
+            requireParagraph(readme, '## Install', 'Astro components import their own styles', 'automatic style note')
+          )
+        : requireParagraph(readme, '## Install', 'Import the shared foundation once', 'selective style note')
+
+    targets[target] = {
+      docs: manifest.homepage,
+      ecosystem: 'npm',
+      installCommands: [],
+      installNotes: [],
+      installSnippets: [],
+      label: labels[target],
+      packages: [{ name: manifest.name, version }],
+      peers: npmPeers(manifest, installed),
+      requirements: [],
+      runtime,
+      styles: webStyles(manifest, target === 'astro' ? 'automatic' : 'selective', [styleNote])
+    }
+  }
+
+  return targets
+}
+
+const buildDioxusTarget = async (p, releaseManifest) => {
+  const readme = await readFile(p('packages/dioxus/README.md'), 'utf8')
+  const cargo = await readFile(p('packages/dioxus/Cargo.toml'), 'utf8')
+  const cargoLines = linesOf(cargo.slice(0, cargo.indexOf('\n[', cargo.indexOf('[package]') + 1)))
+
+  const field = name => {
+    const line = cargoLines.find(candidate => candidate.startsWith(`${name} = "`))
+
+    if (!line) fail(`packages/dioxus/Cargo.toml lacks ${name}`)
+
+    return line.slice(`${name} = "`.length, -1)
+  }
+
+  const name = field('name')
+  const version = field('version')
+  const dioxusLine = linesOf(cargo).find(line => line.startsWith('dioxus = { version = "'))
+
+  if (!dioxusLine) fail('packages/dioxus/Cargo.toml lacks the dioxus dependency')
+
+  const dioxusVersion = dioxusLine
+    .slice('dioxus = { version = "'.length, dioxusLine.indexOf('"', 'dioxus = { version = "'.length))
+    .split('.')
+    .slice(0, 2)
+    .join('.')
+
+  if (releaseManifest.release?.dioxus?.version && releaseManifest.release.dioxus.version !== version)
+    fail('registry/release-manifest.json and packages/dioxus/Cargo.toml disagree on the Dioxus version')
+
+  const command = requireBlock(readme, '## Install', block => block.code.startsWith(`cargo add ${name}`), 'cargo add')
+  const toml = requireBlock(readme, '## Install', block => block.language === 'toml', 'Cargo.toml snippet')
+
+  requireText(toml.code, `${name} = "${version.split('.')[0]}.`, 'packages/dioxus/README.md Cargo.toml snippet')
+
+  const quickStart = requireBlock(readme, '## Quick start', block => block.language === 'rust', 'quick start')
+
+  for (const text of ['use lumen_dioxus::prelude::*;', 'LumenStyles {}', 'LumenTheme {'])
+    requireText(quickStart.code, text, 'packages/dioxus/README.md quick start')
+
+  const summary = requireParagraph(readme, '## Quick start', 'Render `LumenStyles` once', 'quick start summary')
+  const renderers = firstSentence(requireParagraph(readme, '## Install', 'Pick the renderer', 'renderer guidance'))
+  const embedded = requireParagraph(readme, '## Quick start', '`LumenStyles` embeds', 'stylesheet note')
+
+  return {
+    docs: field('homepage'),
+    ecosystem: 'cargo',
+    installCommands: [command.code.split('\n')[0]],
+    installNotes: [renderers],
+    installSnippets: [{ code: toml.code, language: 'toml' }],
+    label: 'Dioxus',
+    packages: [{ name, version }],
+    peers: [],
+    requirements: [
+      `Rust ${field('rust-version')} or later`,
+      `Dioxus ${dioxusVersion} in the app's own dioxus dependency`
+    ],
+    runtime: { code: { code: quickStart.code, language: 'rust' }, summary: summary.replace(/:$/, '.') },
+    styles: noStyles('embedded', [embedded])
+  }
+}
+
+const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
+  const rnManifest = await readJson(p('packages/react-native/package.json'))
+  const rnReadme = await readFile(p('packages/react-native/README.md'), 'utf8')
+  const rnInstalled = readmeInstallPackages(rnReadme, rnManifest.name)
+  const rnUsage = requireBlock(rnReadme, '## Usage', block => block.language === 'tsx', 'React Native usage')
+
+  requireText(rnUsage.code, '<LumenProvider', 'packages/react-native/README.md usage')
+
+  const swiftReadme = await readFile(p('packages/swift/README.md'), 'utf8')
+  const swiftPackage = await readFile(p('Package.swift'), 'utf8')
+  const swiftVersion = packageVersions.LumenUI
+  const swiftInstall = requireBlock(
+    swiftReadme,
+    '## Install',
+    block => block.language === 'swift',
+    'Package.swift snippet'
+  )
+  const swiftUsage = requireBlock(swiftReadme, '## Usage', block => block.language === 'swift', 'SwiftUI usage')
+
+  requireText(swiftInstall.code, `"${swiftVersion}"`, 'packages/swift/README.md install snippet')
+  requireText(swiftInstall.code, '.product(name: "LumenUI"', 'packages/swift/README.md install snippet')
+  requireText(swiftPackage, '.library(name: "LumenUI"', 'Package.swift')
+
+  const swiftToolsLine = swiftPackage.split('\n')[0] ?? ''
+  const swiftPlatforms = linesOf(swiftPackage)
+    .filter(line => line.startsWith('.') && line.includes('(.v'))
+    .map(line => `${line.slice(1, line.indexOf('('))} ${line.slice(line.indexOf('(.v') + 3, line.indexOf(')'))}`)
+
+  const composeReadme = await readFile(p('packages/compose/README.md'), 'utf8')
+  const composeBuild = await readFile(p('packages/compose/build.gradle.kts'), 'utf8')
+  const composeVersion = packageVersions['com.santi020k:lumen-compose']
+  const composeInstall = requireBlock(
+    composeReadme,
+    '## Install',
+    block => block.language === 'kotlin',
+    'Gradle snippet'
+  )
+  const composeUsage = requireBlock(composeReadme, '## Usage', block => block.language === 'kotlin', 'Compose usage')
+  const minSdkLine = linesOf(composeBuild).find(line => line.startsWith('minSdk = '))
+
+  requireText(composeInstall.code, `com.santi020k:lumen-compose:${composeVersion}`, 'packages/compose/README.md')
+
+  if (!minSdkLine) fail('packages/compose/build.gradle.kts lacks minSdk')
+
+  if (!swiftToolsLine.startsWith('// swift-tools-version: ')) fail('Package.swift lacks swift-tools-version')
+
+  return {
+    compose: {
+      docs: firstDocsUrl(composeReadme, 'packages/compose/README.md'),
+      ecosystem: 'gradle',
+      installCommands: [],
+      installNotes: [
+        requireParagraph(composeReadme, '## Install', 'Add Maven Central', 'Gradle guidance').replace(/:$/, '.')
+      ],
+      installSnippets: [{ code: composeInstall.code, language: 'kotlin' }],
+      label: 'Jetpack Compose',
+      packages: [{ name: 'com.santi020k:lumen-compose', version: composeVersion }],
+      peers: [],
+      requirements: [`Android minSdk ${minSdkLine.slice('minSdk = '.length)}`],
+      runtime: {
+        code: { code: composeUsage.code, language: 'kotlin' },
+        summary: nativeSetup(nativeComponents, 'compose', 'com.santi020k:lumen-compose')
+      },
+      styles: noStyles('none', [])
+    },
+    'react-native': {
+      docs: rnManifest.homepage,
+      ecosystem: 'npm',
+      installCommands: [],
+      installNotes: [],
+      installSnippets: [],
+      label: 'React Native',
+      packages: [{ name: rnManifest.name, version: packageVersions[rnManifest.name] }],
+      peers: npmPeers(rnManifest, rnInstalled),
+      requirements: [],
+      runtime: {
+        code: { code: rnUsage.code, language: 'tsx' },
+        summary: nativeSetup(nativeComponents, 'react-native', rnManifest.name)
+      },
+      styles: noStyles('none', [])
+    },
+    swiftui: {
+      docs: firstDocsUrl(swiftReadme, 'packages/swift/README.md'),
+      ecosystem: 'swiftpm',
+      installCommands: [],
+      installNotes: [requireParagraph(swiftReadme, '## Install', 'In Xcode', 'Xcode guidance')],
+      installSnippets: [{ code: swiftInstall.code, language: 'swift' }],
+      label: 'SwiftUI',
+      packages: [{ name: 'LumenUI', version: swiftVersion }],
+      peers: [],
+      requirements: [
+        `Swift tools ${swiftToolsLine.slice('// swift-tools-version: '.length).trim()}`,
+        swiftPlatforms.join(', ')
+      ],
+      runtime: {
+        code: { code: swiftUsage.code, language: 'swift' },
+        summary: nativeSetup(nativeComponents, 'swiftui', 'LumenUI')
+      },
+      styles: noStyles('none', [])
+    }
+  }
+}
+
+export const buildSetup = async ({ components, nativeComponents, packageVersions, releaseManifest, repoRoot }) => {
+  const p = (...parts) => join(repoRoot, ...parts)
+
+  for (const name of ['@santi020k/lumen-react-native', 'LumenUI', 'com.santi020k:lumen-compose']) {
+    if (!packageVersions[name]) fail(`meta.packageVersions lacks ${name}`)
+  }
+
+  const web = await buildWebTargets(p, { components, packageVersions })
+  const native = await buildNativeTargets(p, { nativeComponents, packageVersions })
+
+  return {
+    cli: await buildCli(p),
+    componentStylesheets: await buildComponentStylesheets(
+      p,
+      components.map(component => component.name)
+    ),
+    targets: {
+      astro: web.astro,
+      react: web.react,
+      elements: web.elements,
+      dioxus: await buildDioxusTarget(p, releaseManifest),
+      'react-native': native['react-native'],
+      swiftui: native.swiftui,
+      compose: native.compose
+    }
+  }
+}
