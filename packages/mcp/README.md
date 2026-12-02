@@ -35,6 +35,7 @@
 
 - [Install and connect](#install-and-connect)
 - [Tools](#tools)
+- [Prompts](#prompts)
 - [Resources](#resources)
 - [AI plugin package](#ai-plugin-package)
 - [Recommended agent workflow](#recommended-agent-workflow)
@@ -202,6 +203,20 @@ catalog does not require user authentication.
 Every tool returns both readable text and validated `structuredContent`.
 Record keys must match the canonical catalog or package names without surrounding whitespace.
 Malformed keys are rejected instead of trimmed, so distinct entries cannot silently collide.
+
+## Prompts
+
+Clients that support MCP prompts list these as commands. Each mirrors one of the Lumen agent skills,
+so clients without Agent Skills still follow the same workflows.
+
+| Prompt          | Arguments                                                  | Workflow                                                                                          |
+| --------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `lumen-build`   | `request` (required), `target`                             | Check versions, set up, search, read usage contracts, apply tokens and icons, then validate.      |
+| `lumen-review`  | `scope` (required), `target`                               | Check versions, validate web files, then review setup, contracts, accessibility, and v6 removals. |
+| `lumen-migrate` | `targetVersion` (`6.0.0` by default, or `5.0.0`), `target` | Read the migration contract, run the doctor or codemod preview, upgrade, then verify.             |
+
+`target` accepts `astro`, `react`, `elements`, `dioxus`, `react-native`, `swiftui`, or `compose` and
+completes from those values. Free-text arguments are limited to 4,000 characters.
 
 ## Resources
 
