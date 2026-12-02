@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/button-link.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { normalizeLumenButtonLinkVariant, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 import Icon from './Icon.astro'
 
@@ -27,9 +27,12 @@ const {
   newTab = false,
   shape = 'default',
   showArrow = false,
-  variant = 'primary',
+  variant: variantProp = 'primary',
   ...rest
 } = Astro.props
+
+// Untyped markup can pass a Button-only variant such as `outline`; render the default style instead.
+const variant = normalizeLumenButtonLinkVariant(variantProp)
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,

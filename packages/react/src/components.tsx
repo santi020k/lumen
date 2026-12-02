@@ -77,6 +77,7 @@ import {
   lumenCodeTokenClassNames,
   lumenIllustrations,
   normalizeLumenAnimatedNumberVariant,
+  normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels,
@@ -7503,9 +7504,11 @@ export const ButtonLink = ({
   className,
   ref,
   shape = 'default',
-  variant = 'primary',
+  variant: variantProp = 'primary',
   ...props
 }: ButtonLinkProps) => {
+  // Untyped callers can pass a Button-only variant such as `outline`; render the default style instead.
+  const variant = normalizeLumenButtonLinkVariant(variantProp)
   const variantClass = getButtonLinkVariantClass(variant)
 
   const shapeClass = shape === 'icon' && variant !== 'inline' ? 'ui-button-link--icon' : undefined

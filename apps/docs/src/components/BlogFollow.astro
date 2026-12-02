@@ -2,6 +2,7 @@
 import { Badge, ButtonLink, CopyButton, Icon, ScrollReveal } from '@santi020k/lumen-astro'
 
 import { blogFeedHref } from '../data/blog'
+import DocsActionLink from './DocsActionLink.astro'
 
 interface Props {
   /** Offer a button that copies the absolute feed URL for feed readers that ask for one. */
@@ -21,10 +22,10 @@ const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com
     <p>Design, accessibility, and component notes from the work on Lumen. Subscribe in any feed reader.</p>
   </div>
   <div class="blog-follow__actions">
-    <ButtonLink href={blogFeedHref}>
+    <DocsActionLink href={blogFeedHref}>
       <Icon decorative name="rss" size="sm" />
       Subscribe via RSS
-    </ButtonLink>
+    </DocsActionLink>
     {copyFeed && (
       <CopyButton copiedLabel="Feed URL copied" label="Copy feed URL" value={feedUrl} variant="outline">
         Copy feed URL
