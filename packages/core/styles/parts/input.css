@@ -141,7 +141,8 @@
     [readonly],
     [aria-invalid="true"],
     :user-invalid,
-    :focus-visible
+    :focus-visible,
+    [aria-expanded="true"]
   ):hover {
     border-color: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%);
   }
@@ -161,7 +162,14 @@
 }
 
 @layer lumen.components {
-  .ui-select:not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, :focus-visible):hover {
+  .ui-select:not(
+    :disabled,
+    [aria-disabled="true"],
+    [aria-invalid="true"],
+    :user-invalid,
+    :focus-visible,
+    [aria-expanded="true"]
+  ):hover {
     border-color: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%);
   }
 }
@@ -318,10 +326,11 @@
 
 @layer lumen.components {
   .ui-select__trigger[aria-expanded="true"] {
-    border-color: hsl(var(--brand));
+    --_ui-field-ring: var(--brand);
+    border-color: hsl(var(--_ui-field-ring));
     box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+      0 0 0 1px hsl(var(--_ui-field-ring)),
+      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
   }
 }
 
@@ -733,6 +742,13 @@
 }
 
 @layer lumen.components {
+  .ui-select__trigger[aria-expanded="true"]:is([aria-invalid="true"], :user-invalid) {
+    --_ui-field-ring: var(--danger);
+    border-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
   .ui-input--sm {
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     height: max(2.25rem, var(--ui-density-target-min, 0rem));
@@ -880,7 +896,7 @@
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid) {
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
   }
@@ -902,7 +918,15 @@
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [readonly], [aria-invalid="true"], :user-invalid, :focus-visible):hover {
+      ):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
   }

@@ -169,7 +169,7 @@
 
     /* Expressive containment is intentional; tonal groups still stay flat. */
     .ui-card:not(.ui-card--muted, .ui-card--unstyled, .ui-card--glass) {
-      box-shadow: var(--ui-shadow-sm);
+      box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));
     }
 
     /* Graphic outlines: actions and badges carry the same ink border as surfaces. */

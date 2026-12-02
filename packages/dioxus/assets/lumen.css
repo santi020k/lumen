@@ -846,7 +846,7 @@
   @scope ([data-lumen-preset="voltage"]) to ([data-lumen-preset]) {
     /* The small shadow is a 1px ring here; on a bordered card it would double the edge. */
     .ui-card {
-      --ui-card-shadow: none;
+      --_ui-card-shadow: none;
     }
 
     /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
@@ -1069,7 +1069,7 @@
 
     /* Expressive containment is intentional; tonal groups still stay flat. */
     .ui-card:not(.ui-card--muted, .ui-card--unstyled, .ui-card--glass) {
-      box-shadow: var(--ui-shadow-sm);
+      box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));
     }
 
     /* Graphic outlines: actions and badges carry the same ink border as surfaces. */
@@ -1471,7 +1471,7 @@
     }
 
     .ui-card {
-      --ui-card-shadow: none;
+      --_ui-card-shadow: none;
     }
   }
 
@@ -1903,9 +1903,10 @@
     );
   }
 
+  /* Set the line itself, not the mix, so a preset that resets the mix can't soften it again. */
   @media (prefers-contrast: more) {
-    :root {
-      --_ui-surface-border-mix: 100%;
+    :where(*, ::before, ::after) {
+      --_ui-surface-line: var(--ui-surface-border-color, hsl(var(--line)));
     }
   }
 
@@ -2468,7 +2469,7 @@
     border: var(--ui-border-width, 1px) solid var(--ui-card-border-color, var(--_ui-surface-line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
-    box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));
+    box-shadow: var(--ui-card-shadow, var(--_ui-card-shadow, var(--ui-shadow-sm)));
     color: hsl(var(--ink));
   }
 
@@ -5709,7 +5710,8 @@
     [readonly],
     [aria-invalid="true"],
     :user-invalid,
-    :focus-visible
+    :focus-visible,
+    [aria-expanded="true"]
   ):hover,
   .ui-textarea:not(
     :disabled,
@@ -5719,7 +5721,14 @@
     :user-invalid,
     :focus-visible
   ):hover,
-  .ui-select:not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, :focus-visible):hover,
+  .ui-select:not(
+    :disabled,
+    [aria-disabled="true"],
+    [aria-invalid="true"],
+    :user-invalid,
+    :focus-visible,
+    [aria-expanded="true"]
+  ):hover,
   .ui-input-otp:not(
     :disabled,
     [aria-disabled="true"],
@@ -5883,10 +5892,11 @@ lumen-date-picker.ui-date-picker-field {
 
 .ui-select__trigger[aria-expanded="true"],
   .ui-date-picker__trigger[aria-expanded="true"] {
-    border-color: hsl(var(--brand));
+    --_ui-field-ring: var(--brand);
+    border-color: hsl(var(--_ui-field-ring));
     box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+      0 0 0 1px hsl(var(--_ui-field-ring)),
+      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
   }
 
 .ui-select-field,
@@ -6140,7 +6150,11 @@ lumen-date-picker.ui-date-picker-field {
   }
 
 .ui-phone-input {
-    --ui-phone-height: 2.75rem;
+    /* Match the other fields, including the taller phone and touch height and density scopes. */
+    --ui-phone-height: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
     --ui-phone-padding: 0.75rem;
     --ui-phone-country-gap: 0.5rem;
     width: 100%;
@@ -7449,7 +7463,7 @@ lumen-dialog-close {
     margin-block: 0.25rem;
     margin-inline: -0.25rem;
     border: 0;
-    background: hsl(var(--line));
+    background: var(--_ui-surface-line);
   }
 
 .ui-context-navigation {
@@ -12093,8 +12107,7 @@ lumen-dialog-close {
       > svg[style*="--ui-chart-viewbox-width"]
       :is(.ui-chart__grid, .ui-chart__axis-labels, .ui-chart__annotation)
       text {
-      font-size: clamp(
-        6px,
+      font-size: min(
         calc(var(--_ui-chart-label-size) * var(--ui-chart-viewbox-width) / tan(atan2(100cqi, 1px))),
         var(--_ui-chart-label-max)
       );
@@ -13870,7 +13883,8 @@ lumen-dialog-close {
     transition: background-color 120ms ease;
   }
 
-.ui-tree-grid :where([role="row"]:last-child) {
+.ui-tree-grid :where([role="row"]:last-child),
+  .ui-tree-grid :where([role="row"]:not(:has(~ [role="row"]:not([hidden])))) {
     border-block-end-color: transparent;
   }
 
@@ -14327,7 +14341,7 @@ lumen-dialog-close {
   }
 
   /* Glass fields keep the shared focus ring, in danger when the field is invalid. */
-  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):focus-visible,
+  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible,
   .ui-date-picker-field--glass :where(.ui-date-picker):focus-visible,
   .ui-select-field--glass :where(.ui-select):focus-visible {
     border-color: hsl(var(--_ui-field-ring, var(--brand)));
@@ -14756,7 +14770,9 @@ lumen-dialog-close {
 .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-textarea:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-select:is([aria-invalid="true"], :user-invalid):focus-visible,
-  .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible {
+  .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-select__trigger[aria-expanded="true"]:is([aria-invalid="true"], :user-invalid),
+  .ui-date-picker__trigger[aria-expanded="true"]:is([aria-invalid="true"], :user-invalid) {
     --_ui-field-ring: var(--danger);
     border-color: hsl(var(--danger));
   }
@@ -16578,7 +16594,8 @@ a.ui-pill:focus-visible {
   border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   border-radius: 0.5rem;
   overflow: hidden;
-  background: hsl(var(--line));
+  /* The 1px gaps draw the dividers, in the same softened line as the frame. */
+  background: var(--_ui-surface-line);
 }
 
 .ui-descriptions__item {
@@ -21757,7 +21774,7 @@ lumen-media-thumbnail > .ui-media-thumbnail {
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid) {
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
 
@@ -21766,7 +21783,15 @@ lumen-media-thumbnail > .ui-media-thumbnail {
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [readonly], [aria-invalid="true"], :user-invalid, :focus-visible):hover {
+      ):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
 
