@@ -37,14 +37,39 @@ export const resolveLumenTextColor = (
   return colors.ink
 }
 
+const genericFontFamilies = new Set([
+  'cursive',
+  'fantasy',
+  'monospace',
+  'sans-serif',
+  'serif',
+  'system-ui',
+  'ui-sans-serif'
+])
+
+const cssFontFamily = (family: string): string =>
+  genericFontFamilies.has(family) ? family : `"${family.replaceAll('\\', '').replaceAll('"', '')}"`
+
+/**
+ * A CSS font stack for react-native-web. A browser renders its default serif for a family that is
+ * neither registered nor installed, so the theme family falls back to the token sans stack.
+ */
+const resolveLumenWebFontStack = (family: string, fallbacks: readonly string[]): string =>
+  [...new Set([family, ...fallbacks])].map(cssFontFamily).join(', ')
+
 /**
  * The theme font family, or no family so the platform system font renders. Android uses only
  * `androidFontFamily`: its asset font lookup cannot select weights from one variable font file.
+ * The web renderer appends the token sans stack, so an unregistered family still renders sans.
  */
 export const resolveLumenFontFamilyStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle => {
   const fontFamily = platform === 'android' ? theme.appearance?.androidFontFamily : theme.appearance?.fontFamily
 
-  return fontFamily ? { fontFamily } : {}
+  if (!fontFamily) return {}
+
+  if (platform !== 'web') return { fontFamily }
+
+  return { fontFamily: resolveLumenWebFontStack(fontFamily, theme.fontFamilies.sans) }
 }
 
 /** Heading weight and tracking; tracking is in em, so it scales with the heading size. */

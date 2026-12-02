@@ -5,12 +5,13 @@ import {
   resolveLumenButtonOpacity,
   resolveLumenButtonSize,
   resolveLumenControlMinHeight,
+  resolveLumenFontFamilyStyle,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
   resolveLumenSurfaceColor,
   resolveLumenTextColor
 } from './recipes.js'
-import { lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
 
 describe('Lumen React Native primitive recipes', () => {
   it('maps shared button intents to semantic theme roles', () => {
@@ -87,5 +88,19 @@ describe('Lumen React Native primitive recipes', () => {
   it('maps content and surfaces without platform-specific color literals', () => {
     expect(resolveLumenTextColor(lumenDarkTheme.colors, 'muted')).toBe(lumenDarkTheme.colors.inkMuted)
     expect(resolveLumenSurfaceColor(lumenDarkTheme, 'strong')).toBe(lumenDarkTheme.colors.surfaceStrong)
+  })
+
+  it('falls back to the token sans stack only on the web renderer', () => {
+    const theme = createLumenTheme('light', { appearance: { androidFontFamily: 'Inter-Android', fontFamily: 'Inter' } })
+
+    expect(resolveLumenFontFamilyStyle(theme, 'ios')).toEqual({ fontFamily: 'Inter' })
+    expect(resolveLumenFontFamilyStyle(theme, 'android')).toEqual({ fontFamily: 'Inter-Android' })
+    expect(resolveLumenFontFamilyStyle(theme, 'web')).toEqual({
+      fontFamily: '"Inter", "Lumen Inter", ui-sans-serif, system-ui, sans-serif'
+    })
+  })
+
+  it('keeps the system font when a theme declares no family', () => {
+    expect(resolveLumenFontFamilyStyle({ ...lumenLightTheme, appearance: undefined }, 'web')).toEqual({})
   })
 })
