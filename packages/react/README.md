@@ -1739,3 +1739,11 @@ boolean state without self-mutating `aria-pressed`. Setting `controlled` or a di
 `onPressedChange`, and pressed state updates) is blocked. Otherwise `Toggle` dispatches a bubbling,
 cancelable `ui:toggle-intent` event with `{ pressed }` in its detail, and calling
 `event.preventDefault()` on that intent cancels `onPressedChange` and state updates.
+
+`ToggleGroup` manages roving keyboard focus across its owned toggles, buttons, links, and
+`[role="button"]` / `[role="menuitem"]` controls with Arrow, `Home`, and `End` keys (including RTL
+direction reversal), skipping native disabled, hidden, and inert controls while keeping
+`aria-disabled="true"` controls focusable. Arrow navigation moves focus only without altering
+`aria-pressed` or emitting toggle activation events; individual `Toggle` controls retain independent
+click, keyboard activation, cancellation, and controlled state. Nested roving groups and foreign
+`[data-ui-owner]` subtrees remain isolated, and `ToggleGroup` forwards React 19 `ref` handles.
