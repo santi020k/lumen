@@ -792,7 +792,10 @@ The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Im
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 
 `LumenCascader` browses validated tree branches and emits controlled leaf paths,
-with localized navigation and safe loading/error states. See the
+with localized navigation and safe loading/error states. It starts closed: a field-style
+trigger shows the selected path and opens an inline panel, and choosing a leaf closes it.
+Read-only cascaders open to browse but cannot select; disabled ones cannot open. Supply
+`expandedLabel` and `collapsedLabel` to localize the trigger's announced state. See the
 [Cascader contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/cascader.md).
 
 ### Calendar, Agenda and Kanban

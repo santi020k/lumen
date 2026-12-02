@@ -1,4 +1,4 @@
-// cspell:words subheadline
+// cspell:words subheadline abierto cerrado
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 import Testing
@@ -165,7 +165,8 @@ private func calendarDay(_ theme: LumenTheme = .light, selected: Bool = false, t
     let nodes = [LumenTreeNode(id: "root", label: "Root"), LumenTreeNode(id: "leaf", label: "Leaf", parentId: "root")]
     _ = LumenTree("Files", nodes: nodes, expandedIds: .constant(["root"]), selectedIds: .constant(["leaf"]))
     _ = LumenTreeSelect("Team", nodes: nodes, value: .constant("leaf"))
-    _ = LumenCascader("Region", nodes: nodes, selectedPath: .constant(["root", "leaf"]))
+    _ = LumenCascader("Region", nodes: nodes, selectedPath: .constant(["root", "leaf"]), readOnly: true,
+                      expandedLabel: "Abierto", collapsedLabel: "Cerrado")
     _ = LumenCommand("Commands", groups: [LumenCommandGroup(id: "g", label: "General", items: [.init(id: "open", label: "Open")])],
                      open: .constant(true), query: .constant(""), activeId: .constant("open"), onSelect: { _ in })
     _ = LumenDataTable("Totals", columns: [.init(key: "amount", label: "Amount", sortable: true, align: .end)],

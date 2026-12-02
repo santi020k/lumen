@@ -10931,13 +10931,13 @@
           "precise": "s:7LumenUI0A8CascaderV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
           "kind": "swift.init",
           "path": [
             "LumenCascader",
-            "init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:formatDisclosure:)"
+            "init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:expandedLabel:collapsedLabel:formatDisclosure:)"
           ],
-          "precise": "s:7LumenUI0A8CascaderV_5nodes12selectedPath8readOnly7loading5error0I5Label05emptyK007invalidK0016unknownSelectionK011placeholder04backK016formatDisclosureACSS_SayAA0A8TreeNodeVG05SwiftB07BindingVySaySSGGS2bSSSgS8Sctcfc"
+          "precise": "s:7LumenUI0A8CascaderV_5nodes12selectedPath8readOnly7loading5error0I5Label05emptyK007invalidK0016unknownSelectionK011placeholder04backK008expandedK009collapsedK016formatDisclosureACSS_SayAA0A8TreeNodeVG05SwiftB07BindingVySaySSGGS2bSSSgS10Sctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -48271,13 +48271,13 @@
           "precise": "s:7LumenUI0A8CascaderV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
           "kind": "swift.init",
           "path": [
             "LumenCascader",
-            "init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:formatDisclosure:)"
+            "init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:expandedLabel:collapsedLabel:formatDisclosure:)"
           ],
-          "precise": "s:7LumenUI0A8CascaderV_5nodes12selectedPath8readOnly7loading5error0I5Label05emptyK007invalidK0016unknownSelectionK011placeholder04backK016formatDisclosureACSS_SayAA0A8TreeNodeVG05SwiftB07BindingVySaySSGGS2bSSSgS8Sctcfc"
+          "precise": "s:7LumenUI0A8CascaderV_5nodes12selectedPath8readOnly7loading5error0I5Label05emptyK007invalidK0016unknownSelectionK011placeholder04backK008expandedK009collapsedK016formatDisclosureACSS_SayAA0A8TreeNodeVG05SwiftB07BindingVySaySSGGS2bSSSgS10Sctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -119329,13 +119329,13 @@
           "precise": "s:7LumenUI0A8CascaderV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
           "kind": "swift.init",
           "path": [
             "LumenCascader",
-            "init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:formatDisclosure:)"
+            "init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:expandedLabel:collapsedLabel:formatDisclosure:)"
           ],
-          "precise": "s:7LumenUI0A8CascaderV_5nodes12selectedPath8readOnly7loading5error0I5Label05emptyK007invalidK0016unknownSelectionK011placeholder04backK016formatDisclosureACSS_SayAA0A8TreeNodeVG05SwiftB07BindingVySaySSGGS2bSSSgS8Sctcfc"
+          "precise": "s:7LumenUI0A8CascaderV_5nodes12selectedPath8readOnly7loading5error0I5Label05emptyK007invalidK0016unknownSelectionK011placeholder04backK008expandedK009collapsedK016formatDisclosureACSS_SayAA0A8TreeNodeVG05SwiftB07BindingVySaySSGGS2bSSSgS10Sctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
