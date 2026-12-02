@@ -6,7 +6,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "a7a620a129a9f950c9bd0f10f23fc9203292c9331916df1a4bbf7cd2e40ca588",
+      "sha256": "c6bbe77c0b81118005d690dce8c0bc8c106cfd7149bc928964951c5b75c23557",
       "slug": "adaptive-list-detail-scaffold",
       "src": "/native-components/android/adaptive-list-detail-scaffold.webp",
       "width": 900
@@ -16,7 +16,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "834034e078e1d97d35e07b901733c3cbf1a390efece71bd73e6ce573e12c963b",
+      "sha256": "1e8c99f89be1012fdf1d4788a4503a8ade7317c3a45c2f3e23868c3a579f73dd",
       "slug": "adaptive-navigation-scaffold",
       "src": "/native-components/android/adaptive-navigation-scaffold.webp",
       "width": 900
@@ -26,7 +26,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "affaf8a660eb6de0d75006032217af2d08b566e36b490abbbdb7ef54673a35e9",
+      "sha256": "50953ce8ffa3bc2b912da09617465d90ab94698f6a2c40e23ced1561fa98cf30",
       "slug": "agenda",
       "src": "/native-components/android/agenda.webp",
       "width": 900
@@ -36,7 +36,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "a4cd7b0eb19bd2df9ad202fd871d96893b62c0f3aec540f56f4bb5d27978a8ee",
+      "sha256": "c77e29ecfec530dbc47f27c543aae1ded733b1bda75068d01efe0191263df71c",
       "slug": "alert",
       "src": "/native-components/android/alert.webp",
       "width": 900
@@ -46,7 +46,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "dcd2c57fe3b50e8dd0dc712316b8b6c12bb4788b153952e90a9903a93f08f85d",
+      "sha256": "281c55059b32743b0a1eb027f8d9fa8b392cb90a767523be11d23c2c73693dc5",
       "slug": "alert-dialog",
       "src": "/native-components/android/alert-dialog.webp",
       "width": 900
@@ -56,7 +56,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "8fd7a9a82c8159cb54f8f24db10966c60c4526685207f934cfdfbc83f35413eb",
+      "sha256": "863f97417cb9dd14c7606918c7b4986f3b32e66d487e66753f17f828d26fddd9",
       "slug": "autocomplete",
       "src": "/native-components/android/autocomplete.webp",
       "width": 900
@@ -66,7 +66,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "5260c53176d9fbfe734bf815e80c4e698ad82ab0b901c8404d853c59f4cf8874",
+      "sha256": "c04e2345617a27ef8ed36fdd1e123b294ebfa4c389effacaa7009eefa5131f9a",
       "slug": "avatar",
       "src": "/native-components/android/avatar.webp",
       "width": 900
@@ -76,7 +76,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "98d7d490b82237faf2cb5fdc28685ae97c0e5bb3dc16b1328a6158386ff8fb9c",
+      "sha256": "d4d446bff755d0d287fa0719802bdb0a7d16bce349d0b23069a5b06947a7b8e2",
       "slug": "backdrop",
       "src": "/native-components/android/backdrop.webp",
       "width": 900
@@ -86,7 +86,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "dd28cbaf58e8453dbceb1524393bc9f6a850edebbdc40a8c35d7c01212378319",
+      "sha256": "db590c1259a7a2f1f84ee011165b20639b064377ad2066ebd8cd9ec8368f40a2",
       "slug": "badge",
       "src": "/native-components/android/badge.webp",
       "width": 900
@@ -96,7 +96,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "4c58d3bdb0255c8663293de7b7b7cbd318d278e97addd7aee02aa3fd6d8c1ec9",
+      "sha256": "19354817b75a1e6e66e599aae55ee334b91f15b5fa94559013beb83ea2fa6192",
       "slug": "banner",
       "src": "/native-components/android/banner.webp",
       "width": 900
@@ -116,7 +116,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "295bdfa63fa5929f57b233bbf8b0b839b22486bc9f2e8e0d3de552c17cfc4f7a",
+      "sha256": "bfb3372480569cf300408b6e8746e7c3794ce01324512bec4f3e5bd94817c5f0",
       "slug": "box-plot",
       "src": "/native-components/android/box-plot.webp",
       "width": 900
@@ -126,7 +126,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "51e74156f78fcd53bbc1f4baa04b38690f9587a2522c7db30ce9a1dd88f1c8bb",
+      "sha256": "a483d3214fc1f59f4e4c6e7de25f12696eeae47d3d98c5db625714e9913b21a0",
       "slug": "breadcrumb",
       "src": "/native-components/android/breadcrumb.webp",
       "width": 900
@@ -136,7 +136,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "e9549243773781d818d5b2d51f1014d8f7b67b78b723a0825dd09439a6ad044f",
+      "sha256": "77c9457650982b0fe4ef408fcf76c00db5fec7c0b5972cd7c7232ee1238efeed",
       "slug": "bullet-chart",
       "src": "/native-components/android/bullet-chart.webp",
       "width": 900
@@ -146,7 +146,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "c36fefb46162e3fafa09bf091c95981f6819a05c8ad3c7c61dc57c02b6e3d9b1",
+      "sha256": "64d3a1e29738d2953c4010d63fa2a895c9e63db2628117fa79c203d23893ce8b",
       "slug": "button",
       "src": "/native-components/android/button.webp",
       "width": 900
@@ -156,7 +156,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "36749de6388c7b304804a03ef2a31bae70f7b62e07e74d4e172729e33443191a",
+      "sha256": "ec29f2b68d17e5768f405311fd2ef04f343f32830f2372a49feec74adc72f5c3",
       "slug": "button-group",
       "src": "/native-components/android/button-group.webp",
       "width": 900
@@ -166,7 +166,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "dfd84c2fe53ea16270a7b9116b35aad8a1c48a42fa5b0f2d25f6b70f2be6a288",
+      "sha256": "f96eda65d2ca5abcf4bb4ea9bbc3d074810980d32a5b01d987db6446fd7640e4",
       "slug": "calendar",
       "src": "/native-components/android/calendar.webp",
       "width": 900
@@ -176,7 +176,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "8251d4b588cafd76e232e2397d24faf861016831804f807848821172a3d76d7f",
+      "sha256": "7427a01d65845d8905a0340676102b7eac04fc723bac3667ef96808469d2136a",
       "slug": "calendar-heatmap",
       "src": "/native-components/android/calendar-heatmap.webp",
       "width": 900
@@ -186,7 +186,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "5cbdcf31c0f3ee40d17d2b4480258856ab352ab39a733e6e3f2d14d5937b1e38",
+      "sha256": "700596648176f7db4d67105e2a1c46000de1705b53856d2dae5bb05d51d3eb35",
       "slug": "card",
       "src": "/native-components/android/card.webp",
       "width": 900
@@ -196,7 +196,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "9d08eed624845dea57991132688e1058dcefc4050a26ee1ebf91e689e52d6f98",
+      "sha256": "a114909e817de39d38b2ceab8abae5a5843f66c5baf1ec87504df1480fe4a877",
       "slug": "carousel",
       "src": "/native-components/android/carousel.webp",
       "width": 900
@@ -206,7 +206,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "d4459b8a7fdf3f6afa9a179a71367a30f768196f6a1afa9aa3920a869f05727a",
+      "sha256": "2cfe6394fb386b129a643fbaa06d44b95b1423c20a67d605a657b29f80fc2bca",
       "slug": "cascader",
       "src": "/native-components/android/cascader.webp",
       "width": 900
@@ -216,7 +216,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "28387029eb626c0f43d7e3ce18cf32b7b2faf67d0b1458bbc1796d9c34ae0164",
+      "sha256": "f2f2adc83af72631b0ae388917c625de6cadd35072883ce5f630d4c37ecc6220",
       "slug": "checkbox",
       "src": "/native-components/android/checkbox.webp",
       "width": 900
@@ -226,7 +226,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "19b47133596555273d98ba8e1bfa88cb1e4160ebad8698d93d77a1b928b74229",
+      "sha256": "b4fa0b3da125743a8842a658edab2d2069704fd92e67e7ea4e4de65e9c659a24",
       "slug": "chip",
       "src": "/native-components/android/chip.webp",
       "width": 900
@@ -236,7 +236,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "8a8c3b76608d54c4f804d18cd69202dc16001c1d103508235227b11f9fd2e3bd",
+      "sha256": "7836b0f3f89f57cf71fe628fcc9602ad9dc7b73ac0d9933dab3ec73e82f70146",
       "slug": "color-picker",
       "src": "/native-components/android/color-picker.webp",
       "width": 900
@@ -256,7 +256,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "caf437155ce926a173944f553381239faa06c1812942ec9c9327df9f676d123e",
+      "sha256": "cafb2f9055478cd1509f6f8fab6c7f2a51997b1be0521c5cdfbfd9c52e5ec8e1",
       "slug": "command",
       "src": "/native-components/android/command.webp",
       "width": 900
@@ -266,7 +266,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "dcb2ea5e422bbb3f26efcf009cab306b07d46a3d0d86f735abbfe486474c6088",
+      "sha256": "393d894755cb30d0801f2ed13f2941c47da097cff35e0a80877c45c5e5f6a34a",
       "slug": "data-table",
       "src": "/native-components/android/data-table.webp",
       "width": 900
@@ -276,7 +276,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "bcb52516db18962f3a66f52eea6df2d6ed19592f2b47d57e47d06fceba1275a8",
+      "sha256": "20a7318540b52ebe706f1c004dfe55d09a8925b4699515976ea9b01d4639e17e",
       "slug": "date-field",
       "src": "/native-components/android/date-field.webp",
       "width": 900
@@ -286,7 +286,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "b21fe2f00d5f6f06fd506d7200a8666c25d1f596a1de3e60b3d0f23cb09b9be6",
+      "sha256": "e128d8a652b624b1df37f50fdf92a8377ae99a0e4497faf700acbaef1e7d162d",
       "slug": "date-range-field",
       "src": "/native-components/android/date-range-field.webp",
       "width": 900
@@ -296,7 +296,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "216ed430509bac6bb1609c73fdc6fdb42cc2ac2bda997c4c88dcd0cf9cd2f351",
+      "sha256": "355b37c809ef089d4e0629a1d5b723535773d5280a841b599f38c5fb4d977a7f",
       "slug": "disclosure",
       "src": "/native-components/android/disclosure.webp",
       "width": 900
@@ -306,7 +306,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "6c0188afcdd16e50825f1cf5cf8d43eed311319ab3b1a5958f234a971578033f",
+      "sha256": "a37a6b955aafb6a929ac5bd9aa7861b0ad413c3d4e5c81b4bf05b7076ec68e0f",
       "slug": "divider",
       "src": "/native-components/android/divider.webp",
       "width": 900
@@ -316,7 +316,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "3f8d053e7eff7429e15c3e981280af6e6103ade858dfc5ab65adad115b5865a1",
+      "sha256": "9cadc877e7735a05de8a463c23d1677b12817ebdcaeddf26798b47b8819399e2",
       "slug": "dumbbell-chart",
       "src": "/native-components/android/dumbbell-chart.webp",
       "width": 900
@@ -326,7 +326,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "582f36c9ede5ef211b3c56613db7fafc8c6fc0e394065f4b223de30e037ba9f6",
+      "sha256": "79eb2c9527075892e0366d497c18c5bfd77dcb41f6a5143f3269bce61a733bf7",
       "slug": "empty-state",
       "src": "/native-components/android/empty-state.webp",
       "width": 900
@@ -336,7 +336,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "1d7ee186210cd2575f22a3992fbe0d07f8251c006596b3af8a695ee18dbbb995",
+      "sha256": "336c716b7e33e651210b8ee860277026a1d81fef6000d2c6829fe0d28bd98681",
       "slug": "error-state",
       "src": "/native-components/android/error-state.webp",
       "width": 900
@@ -346,7 +346,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "3fc1027080dcd73bf01b1865cf54ede97b75e1cde805d4d74ea81bb5d4c436b8",
+      "sha256": "f63605dedc603ed2c48b6ca1c113d553023bceb2cc1590136c2cd57eed9aabe5",
       "slug": "field-group",
       "src": "/native-components/android/field-group.webp",
       "width": 900
@@ -356,7 +356,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "66a5c6c9b27106fc3a6e7b4a1956b53ce3f24d01f7f8514db90a9e1d7f87ae8c",
+      "sha256": "39f85e3c96cb8cb98ffdd805233f00154db884ae881eaffba690b7815f9e17c7",
       "slug": "floating-action-button",
       "src": "/native-components/android/floating-action-button.webp",
       "width": 900
@@ -366,7 +366,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "b2a7cd5df53cb4253725e0e93a20eb8c8ee2b0928ba9b9c1d6432bd441deea08",
+      "sha256": "547f7e92e850241756c8e2e94ab07fe4046b8abdea9940d60efd152779cdce74",
       "slug": "funnel-chart",
       "src": "/native-components/android/funnel-chart.webp",
       "width": 900
@@ -376,7 +376,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "ba87fa1c377fc001d0a3acd3d2cc21baef2b84786684fba96b13874b6da6c824",
+      "sha256": "842f762a22891f81ee01f068541c068e9c824437c08fdc938608999169d474bf",
       "slug": "gauge",
       "src": "/native-components/android/gauge.webp",
       "width": 900
@@ -386,7 +386,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "2c02569bf6937cb2104da41b810d54f9290a3c353d4da66ff22c2e27d8b59ee6",
+      "sha256": "09b7c0b3086c9e5d52bdd91112547c099e52843a67047b853360b47035bf1aa1",
       "slug": "graphic",
       "src": "/native-components/android/graphic.webp",
       "width": 900
@@ -416,7 +416,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "12add9fc7b4f58690f9eb81864b0475f9be2c42bc88b75f32c948abb87c94809",
+      "sha256": "b1679ce18385644b17bf5419efc7480d912eb432ea7fecaeba086a49ca84bd0f",
       "slug": "icon",
       "src": "/native-components/android/icon.webp",
       "width": 900
@@ -426,7 +426,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "6a49485cd2aedab6a69ae8046815eca83b2d501e9cdbf5a77ea97e7d75db9c97",
+      "sha256": "00e205502b0deab284d9c1fe0e321567b1cb05826490d11e40bbe8596d4c36e3",
       "slug": "icon-button",
       "src": "/native-components/android/icon-button.webp",
       "width": 900
@@ -436,7 +436,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "cd063d7bdd0c909eefd199203a4384a177d1ed5e7f9857c7f5076cd83a202019",
+      "sha256": "7299160a05b7f4fc4fd43e51beaf609f6e5e42ae7220aa2d510802beee169c5e",
       "slug": "illustration",
       "src": "/native-components/android/illustration.webp",
       "width": 900
@@ -446,7 +446,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "cd063d7bdd0c909eefd199203a4384a177d1ed5e7f9857c7f5076cd83a202019",
+      "sha256": "7299160a05b7f4fc4fd43e51beaf609f6e5e42ae7220aa2d510802beee169c5e",
       "slug": "image",
       "src": "/native-components/android/image.webp",
       "width": 900
@@ -456,7 +456,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "e86a1735fe2afe5b7b81afede29aa0723f069767c88fdd0c6545f75bb460b5cf",
+      "sha256": "bcc2ea0f2c4df19377eb40eb2309f435a29e17554c8ca8e44f8e0de02a2aec59",
       "slug": "image-comparison",
       "src": "/native-components/android/image-comparison.webp",
       "width": 900
@@ -466,7 +466,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "25f695e28b1ab0945dea1080f0bb22b60272d763b1f5d00e162aea9caa856f10",
+      "sha256": "df01972880000e4a7d5cc81a73115c4eb2e5ed51a3176254fe8115c6b8e9d60b",
       "slug": "input-otp",
       "src": "/native-components/android/input-otp.webp",
       "width": 900
@@ -476,7 +476,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "cf91cc190b639f9c7f6f38d35e13893a759ab953dbb4c45c7297a3fb1ce6f13f",
+      "sha256": "157502169182c5a80c9d1bc08655b0f6515cda5b5d214999b0174d9454dd2836",
       "slug": "kanban-board",
       "src": "/native-components/android/kanban-board.webp",
       "width": 900
@@ -486,7 +486,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "000812cb1b862c30f211ff1b763be5abd2f12342a386b40c43e200afcbd2dbfb",
+      "sha256": "b6ad3a4b1ee88c255cbf6b9a8a97339f89828dc090f46038792f9b19da3a3b40",
       "slug": "kanban-column",
       "src": "/native-components/android/kanban-column.webp",
       "width": 900
@@ -506,7 +506,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "694e51728726b9186f37393292b0fbebdc14f32dbda8baf8670de0f28ba5e323",
+      "sha256": "0cbc9b863a072200078efa8777778e4d0390cd1d6b4b86862902bb1c3d2c81f8",
       "slug": "list-row",
       "src": "/native-components/android/list-row.webp",
       "width": 900
@@ -516,7 +516,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "5bc9c00439cd48edeae3476ee3c46167cdf5c1b93dabec4e7c1cc71abc800846",
+      "sha256": "16a488ce0b2709d8ff596ce59b0f970060ef11b8ee087f1750383cb7ecbc7649",
       "slug": "lollipop-chart",
       "src": "/native-components/android/lollipop-chart.webp",
       "width": 900
@@ -526,7 +526,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "acda78c8009186597fe8393df7adcdc055ca6ab5baed302b480af5cbb52f1e21",
+      "sha256": "5feacbf854959f97f7c7d1c57d384e0d5df8dc92c0985aa8029ec75cc0fdca95",
       "slug": "media-filmstrip",
       "src": "/native-components/android/media-filmstrip.webp",
       "width": 900
@@ -536,7 +536,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "f5ce55faff9dd3a9b0aca6e5a6eb692b10483279064e5f8912a588e396225028",
+      "sha256": "79c1ce45daa4769f057c68e094537ec5c20521cf35a126354bcb31979b5cdd6f",
       "slug": "media-thumbnail",
       "src": "/native-components/android/media-thumbnail.webp",
       "width": 900
@@ -546,7 +546,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "1a3589a59ccedf76a453368657f0a428ef4a189203974a16516dce234b974652",
+      "sha256": "b9b7ff580bb438a387f8fcd8652a2a6aa4dbb1ca50d227f15027d0205aeee03c",
       "slug": "media-viewport",
       "src": "/native-components/android/media-viewport.webp",
       "width": 900
@@ -556,7 +556,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "1a5d9488e760e1b796d4bf060f75214636fe084aed33ac9c406e4607f1025933",
+      "sha256": "5c72daf1a5ec26ee5741222d3c59792453ecfa7d5417e0a781fe830664d5e265",
       "slug": "mentions",
       "src": "/native-components/android/mentions.webp",
       "width": 900
@@ -566,7 +566,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "c1caa3698b591167061a0e9081fab688bda123cab0f583c8d7f1da3f2cc7017b",
+      "sha256": "90cb7e9f443db91db0a891aaeeaccdb2a38932dfd5fa053eecce2a33801d6aac",
       "slug": "menu",
       "src": "/native-components/android/menu.webp",
       "width": 900
@@ -576,7 +576,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "a6d1cf82dc22fbf688f410e33f410ce55b81e206d60625169ab06f55b78fb554",
+      "sha256": "9fd4c7c54b6db395710781b715896e9b00b067551e80203d4290afb3b3bf15bd",
       "slug": "multi-select",
       "src": "/native-components/android/multi-select.webp",
       "width": 900
@@ -586,7 +586,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "98f31ee88d3afb28ce7c762aea866fd392155e69000e814574340c3159ad87f5",
+      "sha256": "fd8a2b4c7f01e3dffee16cfd01f4f39cdab8ebb75a83b95d7fcc787a936cb837",
       "slug": "navigation-bar",
       "src": "/native-components/android/navigation-bar.webp",
       "width": 900
@@ -596,7 +596,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "3e9151eb49c096093eed3f2a69666f849ded05fd909930e2d7993d925139d912",
+      "sha256": "903838ca007c9b420f3fee53f68db338f934c58486493228719b41e10cf6abb4",
       "slug": "navigation-bar-accessory",
       "src": "/native-components/android/navigation-bar-accessory.webp",
       "width": 900
@@ -606,7 +606,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "99644f5cad62eda1eb0c8cd7dfef02cba8245ee26919f85b2842efcfda2cc6fe",
+      "sha256": "57f5594a7ded97ee68b70c78f58c95eee2de50a92280c0e85d9f0baf320988d5",
       "slug": "navigation-bar-scroll-behavior",
       "src": "/native-components/android/navigation-bar-scroll-behavior.webp",
       "width": 900
@@ -616,7 +616,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "c8f68559d8527a0d2f3590f876ef8b8cf557688b63b412aafd16380dd3e506ae",
+      "sha256": "51ea0d0babd113ee38512a2f3d77f7b4aee9de620319b5c149123a6af8e42be3",
       "slug": "number-field",
       "src": "/native-components/android/number-field.webp",
       "width": 900
@@ -626,7 +626,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "ac8cc148d8ae83f027f859022886779b3b8cc2ba7a18316b7d7c32ef1dcbf0ff",
+      "sha256": "50c7c477d6bf337bc46c00b4ad1d7ba4ae8772dfbc4ba662043443f131245819",
       "slug": "password-field",
       "src": "/native-components/android/password-field.webp",
       "width": 900
@@ -636,7 +636,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "c7bf5c7a18fc30b58d062ff314ccaf2641dbad787c258c1137761fcfe2fb44a7",
+      "sha256": "13ca007cbcdf3da8a81b1dc831510aee1cd4de7e1ec55fcaa05a788ac1e742f3",
       "slug": "phone-input",
       "src": "/native-components/android/phone-input.webp",
       "width": 900
@@ -646,7 +646,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "45a85c532608280d3db729f8f9c5d4e6960bac5ee3bf0da11ba7d55e79dc7974",
+      "sha256": "c060ebc5e94edccc05e9ef242d72bbe1e387aeab77811626e700a697cba4fcfc",
       "slug": "picker",
       "src": "/native-components/android/picker.webp",
       "width": 900
@@ -666,7 +666,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "1cf88b6e36fac5851a906f0d3cd4e5a9ebf082af78f5b18a2a5efaf030b6ddbf",
+      "sha256": "2bbc00b03f53bef8eb28ea0e9bb851fc7ff31076ecdfef2fac57fb3add47eecd",
       "slug": "progress",
       "src": "/native-components/android/progress.webp",
       "width": 900
@@ -676,7 +676,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "6654771ac2c5635cf14fdc9efd25ebf2a9540bd080b3c767db55ddec94f2f620",
+      "sha256": "442b7da1389a17737e323e8b584cd9ac3d5a8edd25d9b70172f03ffc4f37743f",
       "slug": "pull-to-refresh",
       "src": "/native-components/android/pull-to-refresh.webp",
       "width": 900
@@ -686,7 +686,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "e8f4cb19d1c76ee7d231c662562d3dadec85ba3c962d76e5acf72a5fbae6149d",
+      "sha256": "48be1ab472be51a0fdde3085f31900ae1fb1a8710b2f560361db7111077b2d9d",
       "slug": "qr-code",
       "src": "/native-components/android/qr-code.webp",
       "width": 900
@@ -696,7 +696,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "79474f44a44c7a3314bbda1c3049761ab115eab357f5bf80e4f4c523d6f27071",
+      "sha256": "93bb0aca30e27b6607d64009671693a7f1f364d115b2c371eb8101e4fc8f2c69",
       "slug": "radio-group",
       "src": "/native-components/android/radio-group.webp",
       "width": 900
@@ -716,7 +716,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "1710ff1353b3b0dae68788ddc04dfe8f69b74539853009340b629f5de44ae864",
+      "sha256": "aa63f9d29603e22a6f90e92e0dbd9f854da8d52f81c420d5bf16d95e38f1c21d",
       "slug": "range-slider",
       "src": "/native-components/android/range-slider.webp",
       "width": 900
@@ -726,7 +726,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "80aae4863c9433a5f983c9b4e04afbbd9237631c369953a81dc5462296b7a304",
+      "sha256": "b33c79cdf3648e9976792d485bd4a3317ff2d15b6fe0336da678a0706fe8c50a",
       "slug": "rating",
       "src": "/native-components/android/rating.webp",
       "width": 900
@@ -746,7 +746,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "4c1f566500edf9e6cf5480bfa1e9c157deccf3b92f4d36fae276c9fc76f11ee1",
+      "sha256": "f3daac70ae5d8bf216d2a1183dc848f40237db97c270bbdfa6604743f74c97b7",
       "slug": "schedule",
       "src": "/native-components/android/schedule.webp",
       "width": 900
@@ -756,7 +756,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "203f0a74437a6c3d649ac527054732a8d7f401c38f495da25f20fc4a76d1de26",
+      "sha256": "afe31222bdd62c18342d74560f1370711ea97d0b0173e42a332c6db5bf82cddb",
       "slug": "search-field",
       "src": "/native-components/android/search-field.webp",
       "width": 900
@@ -766,7 +766,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "23f954b083806c31f684e18532bf3d501623790114dfb298b9a2088cd997773a",
+      "sha256": "0d11505d73e649bf2a35e9bb08e6a938f2b2b23bcd5102b3a1591ad5b86cd767",
       "slug": "section-header",
       "src": "/native-components/android/section-header.webp",
       "width": 900
@@ -776,7 +776,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "1ace9a46186f223aaf18435e88d0b4f5e0d25fb28d4aea4222e83953e30e1b2b",
+      "sha256": "26d68e21d0e41340568247eef1cd97d56db4bc408cb8a16878b3d1d5bca22428",
       "slug": "segmented-control",
       "src": "/native-components/android/segmented-control.webp",
       "width": 900
@@ -786,7 +786,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "4fb8642012d65c17f751fc0562896d3c11af4e8a8a52bcc4979e547c04e0aef3",
+      "sha256": "f7f169eefaf22780b22c89512d6ab3a429b3836f635e67142e648fecdb032b91",
       "slug": "settings-row",
       "src": "/native-components/android/settings-row.webp",
       "width": 900
@@ -796,7 +796,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "487834acf49f51c7321e00b532dcf892c465e02bd0b318a4a80192845abb7cb8",
+      "sha256": "690590e02bb79e94622e8a03a8f57f5d61ee119c60a86a0ea8fa258e29b7b100",
       "slug": "share-button",
       "src": "/native-components/android/share-button.webp",
       "width": 900
@@ -806,7 +806,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "e5f13266b7bc82a062409afb0b623f0aeaa5752aa1e6f37c05b72fccfc266a62",
+      "sha256": "5f0293b1725d1c3cee94c342e2388158e934df907adf073279aa772e2f14190e",
       "slug": "sheet",
       "src": "/native-components/android/sheet.webp",
       "width": 900
@@ -816,7 +816,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "5cf1c9d1f190b38edec83a48e5434fa6e33b1a7fc161f637fe52e828a31dac48",
+      "sha256": "bc46b7651dd1da905d11453f446a0fb0ff60f6758c9dbc43d0cdc199f1477f53",
       "slug": "skeleton",
       "src": "/native-components/android/skeleton.webp",
       "width": 900
@@ -826,7 +826,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "9dfe731a4f7994ae4bc6403c6f6d479eee6b3f20ac0c794d30448f2adadffb6e",
+      "sha256": "783ea176b1ff678e574d4a85c105077b070b158299d0365e415e54a1556f10a9",
       "slug": "slider",
       "src": "/native-components/android/slider.webp",
       "width": 900
@@ -846,7 +846,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "20e9879cdfe2a25b373c46016fc7a98e9de6131707c96754e5d7064c8c2123f7",
+      "sha256": "268ae33ef70ae677944ed93c4cbd6daa9fbf68d467f98e0d9a7425599c2ca5f1",
       "slug": "spinner",
       "src": "/native-components/android/spinner.webp",
       "width": 900
@@ -856,7 +856,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "fbb65db024ebcf3c4f16c1b1717a0e10df97eb0276fec1c4becfc410197cb971",
+      "sha256": "ff9126be637928d04e3423e3b48ed55378f460e1c67bab5228ad13051368dc30",
       "slug": "stat",
       "src": "/native-components/android/stat.webp",
       "width": 900
@@ -866,7 +866,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "9a1202beb8b1b6935b1ffe5d0ef5fb23dce58528f966d0c4819cbccf0659643f",
+      "sha256": "f42bcc79da0c763e1fe3a91c82462ecc6b4dd20badd73181c835798c6dae1d54",
       "slug": "status-bar",
       "src": "/native-components/android/status-bar.webp",
       "width": 900
@@ -876,7 +876,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "a27488b67d15ff8b8f69e3727d27b92f43bf61d403a33299ef90d787ebc566de",
+      "sha256": "c1f68db2e614a85af47f99360e460624087464caec3caabe38feddc7172e9469",
       "slug": "stepper",
       "src": "/native-components/android/stepper.webp",
       "width": 900
@@ -886,7 +886,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "31359c0f88c962ae4caea91c7a30a333b019947d1fa0467fd91976c0c24c2e40",
+      "sha256": "a07505a8e9987f2ab94d90f51474f0fd0c7ea1122fd08b6b0c28e3358d253b45",
       "slug": "surface",
       "src": "/native-components/android/surface.webp",
       "width": 900
@@ -896,7 +896,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "aac8bca522db21f912cff2d81cc650acaf9ce2f0bd4aab23a4ae2d8f25af627b",
+      "sha256": "dc619e245391f1c162e254b186210503f811c06710d14bbafb50406a3bebf39e",
       "slug": "swipe-actions",
       "src": "/native-components/android/swipe-actions.webp",
       "width": 900
@@ -906,7 +906,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "e1c5fdd2c20c511ea085f5407d7e49a6c5f7ecaa861b2ec1ca49beb70e4baf59",
+      "sha256": "101c2ce5d6d64cc4b503da8654e003bd798fd70e4049c63712c41b45f52cd8ba",
       "slug": "table",
       "src": "/native-components/android/table.webp",
       "width": 900
@@ -916,7 +916,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "6b00c04059f0b32ff8a56a2a71196b1fc88430c9e0fcc31ac5f7c964b37cbd67",
+      "sha256": "65430db059c5292abf19dc959a25f053fc8361756af9ac243581cf46ab98b01b",
       "slug": "tabs",
       "src": "/native-components/android/tabs.webp",
       "width": 900
@@ -926,7 +926,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "957b471afdfbd540c73f06c07cc679fcaa4768935a948c66217fb750d6b9f532",
+      "sha256": "7377561fe66f82ed85f3da2d0f1794c396a613f448501b3ba0c1924efa2de0d4",
       "slug": "text",
       "src": "/native-components/android/text.webp",
       "width": 900
@@ -936,7 +936,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "7a6faf53d80bf9514953e8263de7d2483a99383ccb21fe64b2423389007dad25",
+      "sha256": "3a033d9c8e5ea0759c8a0f133c2a45c64c0337c426e11a53503d31f64ccfdf8e",
       "slug": "text-field",
       "src": "/native-components/android/text-field.webp",
       "width": 900
@@ -946,7 +946,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "70372b32608af5492db49f878c0052cba392bffdd376669d8eace84b85be6580",
+      "sha256": "ff96bfbc71a073e4728daff91db9aae45d9337763e11966fd3e319a261da544c",
       "slug": "textarea",
       "src": "/native-components/android/textarea.webp",
       "width": 900
@@ -956,7 +956,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "0bd205d93f6dcf1215b30ae454095438c1aad7d5c955b6847963b4ae4fcb42f4",
+      "sha256": "0ce051661d0fd48fcb1cd1475555043ecf5b884851120491b55324c7530ca938",
       "slug": "theme",
       "src": "/native-components/android/theme.webp",
       "width": 900
@@ -966,7 +966,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "ec2f9a2961465ae5e38f5ed40dbde745a818242bcdea328c882f5b2a909c1add",
+      "sha256": "c908a689eebd6a975b514ac19290ba9c52d0e4393512db3d95bababc58a2f0bd",
       "slug": "time-field",
       "src": "/native-components/android/time-field.webp",
       "width": 900
@@ -976,7 +976,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "723a551bc24e4cca384488d47ba8a2a2f4a91db3068c171f28655003abab8453",
+      "sha256": "b17286f575e3b1a5bb6d94626929b2933967047bdf5029fdb4c5e870c46f2ec1",
       "slug": "timeline",
       "src": "/native-components/android/timeline.webp",
       "width": 900
@@ -986,7 +986,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "63c072179e1927119d8467b4a854cbe17bed9ad914adcf1f6b4dbdd21a98dec5",
+      "sha256": "fd2498e5e4e5cf87792076e0319f219da8e751f969c3c5f6006bed7245c9e22d",
       "slug": "toast",
       "src": "/native-components/android/toast.webp",
       "width": 900
@@ -996,7 +996,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "ce79f5c46df5f91dfceec8f0b24fe985697b58cf5f0bb37abb22f48e99cf0109",
+      "sha256": "6d4a5d032306c69baafd3fcf5a3d675abb3c5403a1e06c14a06072f2a5dafe1d",
       "slug": "toggle",
       "src": "/native-components/android/toggle.webp",
       "width": 900
@@ -1006,7 +1006,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "4a9875bc1e6db43ed81e81db085b4664c5339763c1c68a5a3e4c2ef838a031aa",
+      "sha256": "3d2b4ed1c4e21748c3bc5766420ebe278e6411ad41a376c6f4790174545b1977",
       "slug": "tooltip",
       "src": "/native-components/android/tooltip.webp",
       "width": 900
@@ -1016,7 +1016,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "94a81aebf2226421054cb4c6f7a36ad085953010bfab9fe6ff642da18dd1dbb1",
+      "sha256": "b2ce62edf8a7350fc5a8ced9f6895f5ca4b18606067c389aacb40385f06cea07",
       "slug": "top-app-bar",
       "src": "/native-components/android/top-app-bar.webp",
       "width": 900
@@ -1026,7 +1026,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "2a959ec4bdb237ff4f9ff86fbf6000a3b609354c34bd65ba9655bdf895eae380",
+      "sha256": "536b5d5cd1ca89443337ce653055a98091a2c335c8cb62393f535b352d4584d5",
       "slug": "tour",
       "src": "/native-components/android/tour.webp",
       "width": 900
@@ -1036,7 +1036,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "548e4b9603cab046869aab8b25523a26e548539cf250d2f3789b3568e9fdf1d3",
+      "sha256": "8113da9bef947ad9b52febc6ff0d36244be8062cf4f77394c1a0e10b7425707e",
       "slug": "transfer",
       "src": "/native-components/android/transfer.webp",
       "width": 900
@@ -1046,7 +1046,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "9274e396c39f1301c47550a76aa331ab72fc697c9f81fbca5048c91f3a52567c",
+      "sha256": "8795f63c9a0b82779659c39226d58c33ff9d67cc8658c960d2e2b7bc8bd3f2fe",
       "slug": "tree",
       "src": "/native-components/android/tree.webp",
       "width": 900
@@ -1056,7 +1056,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "53c09b79082fb19d3573fe0fcfa0139b410876327151d30588b88559660c5901",
+      "sha256": "40a61c943e8ec8deaa47616f7b0707001fb436ccf9531ef10eeb50e23638563b",
       "slug": "tree-grid",
       "src": "/native-components/android/tree-grid.webp",
       "width": 900
@@ -1066,7 +1066,7 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "b0104860b60b986ddd966d551a30e3abda0ba69f51f1b106cb916835017cb7b6",
+      "sha256": "1c4bc74a292a42b77412845a699ff543fa73f398ac6b63fdc1a6a2d6403ce8b3",
       "slug": "tree-select",
       "src": "/native-components/android/tree-select.webp",
       "width": 900
@@ -1136,7 +1136,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "0e1812b27808cbe0816a588e2af4d27f1985c6367ae977e8c6fd04fcc371131f",
+      "sha256": "7cb47424b168c570779da93f260518d7131a6629f4b2cc96436913e895237ec9",
       "slug": "agenda",
       "src": "/native-components/apple/agenda.webp",
       "width": 900
@@ -1146,7 +1146,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "671d29105e3e802f1b7890fae52aee643b16f087c882758eee1b8bc9ac7b9391",
+      "sha256": "56182bcab4fccb36827f3905e9ab9fc4c051722a2b1817378df3f7941dbbcfd8",
       "slug": "alert",
       "src": "/native-components/apple/alert.webp",
       "width": 900
@@ -1156,7 +1156,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "abb58877d2d94f3b82a3ecfa1a4b046283c1cf9b4ec3641d9b42641ae191a60b",
+      "sha256": "d0bf0cb582e94e8dede820eb48cc4423a870ea57e98accc05c96d717a24dfdb7",
       "slug": "alert-dialog",
       "src": "/native-components/apple/alert-dialog.webp",
       "width": 900
@@ -1166,7 +1166,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "b69a7aaa14171c31aa2be5eac9bce536ecdd83daf01ece11624afa23ad140b7d",
+      "sha256": "f5e0b2ca10a6defc7c15660d499c0358c5dfc0af839da3796203ca09fa8cd46d",
       "slug": "autocomplete",
       "src": "/native-components/apple/autocomplete.webp",
       "width": 900
@@ -1176,7 +1176,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "c1482e44833adab01a062dfbdc919af67471b7d85c633c3107e053dea735bacc",
+      "sha256": "237d83707c1b5207e0deff9654fe21d17c128e6de69a827fe86f6b95409d1485",
       "slug": "avatar",
       "src": "/native-components/apple/avatar.webp",
       "width": 900
@@ -1186,7 +1186,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "40e50bf340ef288f9b2dfef1f9df395e5308f0c7f686c7074e139c7770351c63",
+      "sha256": "e968e0230fd88026bd9fe515217550bbd45376e5c8e37ab22cc93169ec383d12",
       "slug": "backdrop",
       "src": "/native-components/apple/backdrop.webp",
       "width": 900
@@ -1196,7 +1196,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "5fba1566f3c31762ea37811af1f2be7e3ee6ca55ffc2876f6381fd3ba462d4a7",
+      "sha256": "7ab81b759601805fe61b1593d178f3f373796f70732350145478d2ba1e59f600",
       "slug": "badge",
       "src": "/native-components/apple/badge.webp",
       "width": 900
@@ -1206,7 +1206,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "4bb499f54da92dd5a0773d2abdb4d39c27d1810d6451489a1a3b298ab1ff32a4",
+      "sha256": "b254c50a01e5f1d3aa0f791c02afee14bfd92f38709b726a6036d3c5a6584d1a",
       "slug": "banner",
       "src": "/native-components/apple/banner.webp",
       "width": 900
@@ -1226,7 +1226,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "2c1f8eb6915e0cff7813a9624e4b668a0f3b615c6db7b16e3260f48d06e8514a",
+      "sha256": "6c7c12ff6d16ba43c7481de454c79c1e26068f51203e677acd0f2c05d55b757a",
       "slug": "box-plot",
       "src": "/native-components/apple/box-plot.webp",
       "width": 900
@@ -1236,7 +1236,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "179f344143e33f5fcf911a9acf307355df45eb9dbb333cafaba431d4dd863032",
+      "sha256": "ae9ef9cb4b4ecbe50a90a63729a3b0bfc331da6e90f2ac5062cee364f73c1669",
       "slug": "breadcrumb",
       "src": "/native-components/apple/breadcrumb.webp",
       "width": 900
@@ -1246,7 +1246,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "35f99730e17af6418944717c4eb554701fcb9656e8dc09ceb4d59522b2d57ff3",
+      "sha256": "d5365c37d9635085dd270422c3f52ce443900081e2530f4084580edf3c850b52",
       "slug": "bullet-chart",
       "src": "/native-components/apple/bullet-chart.webp",
       "width": 900
@@ -1256,7 +1256,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "7916e894ab43ba19143cadd326890aaadd31f52c6a1c8f6d0f070a389b7dd942",
+      "sha256": "8d8e6c344e4a52b324654e77af57c3a60242cb0610912945a4253743984000f1",
       "slug": "button",
       "src": "/native-components/apple/button.webp",
       "width": 900
@@ -1266,7 +1266,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "33790a39813673c141d6bd69cb181e206876f575cc09a172b9cb0dde1d79c4c2",
+      "sha256": "1fdae100f1f04d1d3e7a61b70f602a642921ad2554765c8b62f80ef9af639268",
       "slug": "button-group",
       "src": "/native-components/apple/button-group.webp",
       "width": 900
@@ -1276,7 +1276,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "f95b6b7257164715c9ce1ae6e010da3f258a358d908f74e2b25f910c814b323b",
+      "sha256": "9d3bdd442845a4cc9b48af70e30bb2fc3f3469481f238ed4370dc4f8fd96b37d",
       "slug": "calendar",
       "src": "/native-components/apple/calendar.webp",
       "width": 900
@@ -1286,7 +1286,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "451ea9c2c1ed18c9591d9924e5b1158c9efadd86e4ea7b3764a846be4e835e3d",
+      "sha256": "36907ce28f339edf0ee13f677a68102454e4f3de32bf604e3cc4b728847b9c63",
       "slug": "calendar-heatmap",
       "src": "/native-components/apple/calendar-heatmap.webp",
       "width": 900
@@ -1296,7 +1296,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d9b53e1a5a208b401cdba8bdad6486157ca69b16078fc6de28671ae2b9d67e07",
+      "sha256": "88fa0bae6c6de423755986b48f3a0e9d3323abd01d5886d333a95fe12ce1080e",
       "slug": "card",
       "src": "/native-components/apple/card.webp",
       "width": 900
@@ -1306,7 +1306,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "01583e054528f377fb095e0e38854cc76d9f6488e7aa8d6336854a8a54f41d7b",
+      "sha256": "90d648ff9f8c739239733987fe6ab850da7e5e548c40a67fa84bf2b0a7433dc0",
       "slug": "carousel",
       "src": "/native-components/apple/carousel.webp",
       "width": 900
@@ -1316,7 +1316,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "a01ebf684a111cae0544541988c9281ea43edd8ea99fd85b62605912470be23b",
+      "sha256": "5a041f84c33bed4f6288d0da766f52651680e4c169837d518047f547f1111b2d",
       "slug": "cascader",
       "src": "/native-components/apple/cascader.webp",
       "width": 900
@@ -1326,7 +1326,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "258d3e52d12f89c434743004e30e5b081912d42521ddd2fbcd594c2ddc4348b0",
+      "sha256": "fb33083400ef9754d24ce6368b7634c6879b1f90bf2ec4474a1359ac0598fbdd",
       "slug": "checkbox",
       "src": "/native-components/apple/checkbox.webp",
       "width": 900
@@ -1336,7 +1336,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "3f142869bda1f81554203d81cf7fb9332e414738d6a981807546a9bd9e2e046a",
+      "sha256": "06304fafb3dde6d2a8c0a4dcc74bb2840c6f78f24fa178b4173df9918d792835",
       "slug": "chip",
       "src": "/native-components/apple/chip.webp",
       "width": 900
@@ -1346,7 +1346,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "1f9b9d48a411b9b6f553d62126a1bcf7cc50d81ebfbecef6cd38e50ceb1be118",
+      "sha256": "adcc7ff8e2778edbb9839b7d34e2c72b257d01471e9383fe951bc184a3edc67d",
       "slug": "color-picker",
       "src": "/native-components/apple/color-picker.webp",
       "width": 900
@@ -1366,7 +1366,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "fee6e7ba7b2ab3d71d8a0405eb29de196b5d11e63ce36fde4232b17e1d4cb497",
+      "sha256": "21ad244781c29c3a7a1ad81db9b5ea911c52d712ef94fc67e8b4049341af7dfb",
       "slug": "command",
       "src": "/native-components/apple/command.webp",
       "width": 900
@@ -1376,7 +1376,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "ad7eba1fd539ddffa22a84a252615be5d7c5f12e84977b1b6ba27748d23356e8",
+      "sha256": "427bd605cd344da31d05abdd17f7f7a6dc6446debda708aea2100457011312f8",
       "slug": "data-table",
       "src": "/native-components/apple/data-table.webp",
       "width": 900
@@ -1386,7 +1386,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "0c27bd55b86ab27df3473401585cdeccafa528a28bfa2f9868da578a485b32ba",
+      "sha256": "e6536cc3f74c2a24dc682c39944184dd3631dd218d816ba26990afe2d4772942",
       "slug": "date-field",
       "src": "/native-components/apple/date-field.webp",
       "width": 900
@@ -1396,7 +1396,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "130df68697020877d6fe9c6901ca4af965897ab26b60752eeb0bafe20006949d",
+      "sha256": "b6e97b53b6c0d469b7a9ccf1a0748adfa8a8ca5ecfc4e4e8d9daabe1f9fea1b0",
       "slug": "date-range-field",
       "src": "/native-components/apple/date-range-field.webp",
       "width": 900
@@ -1406,7 +1406,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d8e083c56c4a9bb7b47d587f0be86e334cedc32b6113bdd39676419bfed3ca3b",
+      "sha256": "92811de03b4fa9ebe82fdcc6eea193143a3bddf6d66c7ff3fa785a1ece8a2c1c",
       "slug": "disclosure",
       "src": "/native-components/apple/disclosure.webp",
       "width": 900
@@ -1416,7 +1416,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "5748058f664c47aeac184cb5cfe9db6f7321aab28ac775c22cc354b4986fac2d",
+      "sha256": "96eb9fbc03fac29a972cd4e59273e5ac3c052aa8a9c65d9650129ab62e52b1ce",
       "slug": "divider",
       "src": "/native-components/apple/divider.webp",
       "width": 900
@@ -1426,7 +1426,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "1558e44d6a660e9ded0e787692a68aa805c8aa2fd62923f3feeae989c6623b9f",
+      "sha256": "5c508101e7e4bf6dbae74577b11b7d90145c7ea5a7942b2b2f176fb7d6c49849",
       "slug": "dumbbell-chart",
       "src": "/native-components/apple/dumbbell-chart.webp",
       "width": 900
@@ -1436,7 +1436,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "caae061714b657a0247f5f90a01d6c1e6d08111dc6df9c82d5a9d75f1140fc0b",
+      "sha256": "dbdacdbc2daa5fbf6cbf80dd68f03ba3dab26ebf76d2602ee9ab90e19d4725a8",
       "slug": "empty-state",
       "src": "/native-components/apple/empty-state.webp",
       "width": 900
@@ -1446,7 +1446,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d0bfd9effd629288b44cf86e7df03ea3674e601e20280842f470cc3bf6d153ec",
+      "sha256": "9aa83e631f2aa0824399c9283b1e2be1b496f3d7e5de2311b1b383a856648cc6",
       "slug": "error-state",
       "src": "/native-components/apple/error-state.webp",
       "width": 900
@@ -1456,7 +1456,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "81275b152dbe4b5dc10d0dc7c0d60909639605c179e50081bd94b9dfdfc9b0be",
+      "sha256": "3efbd2ae4eef6498427490309828cd0105ee3bc477d61978cf3c688559eea0da",
       "slug": "field-group",
       "src": "/native-components/apple/field-group.webp",
       "width": 900
@@ -1466,7 +1466,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "b61dd7fec7e532303668784725003d90aa981360048e67f5706064fe7a258d78",
+      "sha256": "44d97119aef36cf4a18ec433261c0d442d07926c976327b6ab0f17905140cfd6",
       "slug": "funnel-chart",
       "src": "/native-components/apple/funnel-chart.webp",
       "width": 900
@@ -1476,7 +1476,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "4de5958ea57216afddb49cafbf3b5da352cfd5137fb6fa2a318928d5216b1c8a",
+      "sha256": "976a50880343a04ecc289c2b86c5d9d3fa3bc0414d55ebccf198f046a3d0556b",
       "slug": "gauge",
       "src": "/native-components/apple/gauge.webp",
       "width": 900
@@ -1486,7 +1486,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "7330d2f8c60005471130a9cc088a40d6f5535d18e6760f4cb8ab719d9c66c694",
+      "sha256": "7f29305959d1c692587adc557a7b324db2e2a31e44d8bf05c764c04b1a2d8698",
       "slug": "graphic",
       "src": "/native-components/apple/graphic.webp",
       "width": 900
@@ -1516,7 +1516,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "b74a62c4bfcedd3054b81b728089cb20759f8894771cb0293d1621dfeaf7e1f7",
+      "sha256": "e44ac43836e5b3f2e0d794e4039e52f7893627b5ca09a7879fa75db3ad1eb398",
       "slug": "icon",
       "src": "/native-components/apple/icon.webp",
       "width": 900
@@ -1526,7 +1526,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "32c4dfc6830ca80aa0981f8e66877cb97c7ea82ed13ace82d2a98342f279a98d",
+      "sha256": "069018dd18b7c7886ea5151311e1aee4e2ffeb232c5ddd558949da0b643205e2",
       "slug": "icon-button",
       "src": "/native-components/apple/icon-button.webp",
       "width": 900
@@ -1536,7 +1536,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "91e1b6de0e4b83f07670bae2a5dc05a9ebc9aa06332932290b0a6cd5f0730d88",
+      "sha256": "cbb4b85b9d2a36c5b42af2f0d96872efb7b062101771e2c290510b1bc3182c7c",
       "slug": "illustration",
       "src": "/native-components/apple/illustration.webp",
       "width": 900
@@ -1546,7 +1546,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "f3a620e8875ac8228bbd2fa7f03bf7cc3089c00eeaf6d59572524e247e87067b",
+      "sha256": "2d1fcb6910ca0e165d47415db92c2049b36b0dc738c6d3d58f954c145fcef18b",
       "slug": "image",
       "src": "/native-components/apple/image.webp",
       "width": 900
@@ -1556,7 +1556,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "05e947982b11ba6333a9ebabe45d6c62380598a65de096b9089ad34bd65c16b7",
+      "sha256": "bdd98461992f342383a3c6456bfbb884ee5a27044e9bd3030db89749fe087e80",
       "slug": "image-comparison",
       "src": "/native-components/apple/image-comparison.webp",
       "width": 900
@@ -1566,7 +1566,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "6eca56014c5c29ec619b82df7fe9e43d2c396a6d00fdf867f09f40f4c632fcc7",
+      "sha256": "2f5e60e4b09bc7e642754865f1b37a8503ac8e2dc5cfe6979a0262ace1c6f6f7",
       "slug": "input-otp",
       "src": "/native-components/apple/input-otp.webp",
       "width": 900
@@ -1576,7 +1576,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "719b3293471b8145eb46b1ecbe2ba3de5cca20a9f4bf914f692eed4681aeff0f",
+      "sha256": "537a72cfd49c1407986f88b0dca33cfbf2e69fbf87af1ab02e800bcbb577ec8c",
       "slug": "kanban-board",
       "src": "/native-components/apple/kanban-board.webp",
       "width": 900
@@ -1586,7 +1586,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "94892ff1ff02ac5c06b6c17506d544c2aa7b35c7cdcd8392aec28faf178efdb6",
+      "sha256": "0e7945bd5c76b063d084de39a875bfb5400e8a01149d6f1ea0f098c19b4d56a2",
       "slug": "kanban-column",
       "src": "/native-components/apple/kanban-column.webp",
       "width": 900
@@ -1606,7 +1606,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "30069de4afafe2005eb2217e06320af3f5591bd6a456e86158cf66327d818d6a",
+      "sha256": "d2e716295775093098478d212a750397dc8be130e9dfb0525f11b10c71b98971",
       "slug": "link",
       "src": "/native-components/apple/link.webp",
       "width": 900
@@ -1616,7 +1616,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "eae4083bf6a568107b6d8fd85709259bf24a3c11addeb874c910d72db5fb234c",
+      "sha256": "3048b32a8c7cfe3d5ce06f9efce0a86ab9c4ffb27b8a6de7513b0107cf6d8614",
       "slug": "list-row",
       "src": "/native-components/apple/list-row.webp",
       "width": 900
@@ -1626,7 +1626,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "8c3b6e00c3934f5b563634803c5135bd861a73c54ce41712e5353045ec42cb9b",
+      "sha256": "153ba1e041b7bbc9eba04d882e35b41950173cb0adf23b88937f0daf92d13565",
       "slug": "lollipop-chart",
       "src": "/native-components/apple/lollipop-chart.webp",
       "width": 900
@@ -1636,7 +1636,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d66c9cba8bfbb2918c8d8167860f3934ce1c96dd5bf267e874e52d0b79f6b6f2",
+      "sha256": "e215702b843ba31a537a9349cd69d4589cafef0cf65850eb9343a32acb4e21ad",
       "slug": "media-filmstrip",
       "src": "/native-components/apple/media-filmstrip.webp",
       "width": 900
@@ -1646,7 +1646,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "eebe163641bb1349a42010fa83c442c59686805bbb2b5a69fa9a7e9113ca4c1b",
+      "sha256": "57ffa9621207259cb88ce38f9a97b8ddeec796a8304a98656f3ad621e1fd92a6",
       "slug": "media-thumbnail",
       "src": "/native-components/apple/media-thumbnail.webp",
       "width": 900
@@ -1656,7 +1656,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d4fc0375e49e80eef3353c2e88ba2ca4dc167c171aa71f1651aff03a94c76d0a",
+      "sha256": "ccca498e9cea7c759e23bd5814844c4c082b117995f0fb8b87a6a11f53f84c9e",
       "slug": "media-viewport",
       "src": "/native-components/apple/media-viewport.webp",
       "width": 900
@@ -1666,7 +1666,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d9c3a7c201047721a6d53baae38548f1ddabbcc7009c6c085d1fcd74e3035b4b",
+      "sha256": "dea8cd9a7cdbe70f6ba885b6bb273da84c865c76ed12bfe9c60ac24f2e581231",
       "slug": "mentions",
       "src": "/native-components/apple/mentions.webp",
       "width": 900
@@ -1676,7 +1676,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "de40be75e31251a039bce397916472ac4450c823349766089b3b4966e1a2357b",
+      "sha256": "e6ae61649716c6491dd7229631a566a78b68adb219761237508d994d114fb626",
       "slug": "menu",
       "src": "/native-components/apple/menu.webp",
       "width": 900
@@ -1686,7 +1686,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "4da3b1f152fc805aa539f0c83bfe4a77da4ca3aa5fb7bfc0f7caac7b4322cefd",
+      "sha256": "41ea60f9d992235a1d7ca4bf327e7f10f8f47ce8222bee9a13d2d15fde35e7a1",
       "slug": "multi-select",
       "src": "/native-components/apple/multi-select.webp",
       "width": 900
@@ -1696,7 +1696,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "7794679cc7266dae40b0152b25636e0a7422e76163d77de543731818b2c00491",
+      "sha256": "235b1b5bc560312ee228a66acb64448b8d708690deef4020d559f62628181494",
       "slug": "navigation-bar",
       "src": "/native-components/apple/navigation-bar.webp",
       "width": 900
@@ -1706,7 +1706,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "bbab55a9d4a0501b0ddcd32ab5ce1eed4ea8ceccc63e39483e5a1b07dffe13c6",
+      "sha256": "44df30ad91e4a234ccc5ca47eaa4d8fdb819e9dc5553ce27ebc45eb16e9836ef",
       "slug": "number-field",
       "src": "/native-components/apple/number-field.webp",
       "width": 900
@@ -1716,7 +1716,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "8c23a627b804ed2f778d11cc3f140fc8e7a84208e5bc789b0cab35d3d978ca52",
+      "sha256": "fd85f1293a310f9bf7ba489fa95085e42199f8ea46ca17ca45a214bfeb87ebf6",
       "slug": "password-field",
       "src": "/native-components/apple/password-field.webp",
       "width": 900
@@ -1726,7 +1726,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "3057d492bd25881d73839a7e62dfe86b354e7620d6c51c302d31320a9ecee3ac",
+      "sha256": "fd3fad6ccbbf9f566529a6fe1c8bee6df9e6594bcfdab719db7596758185ee32",
       "slug": "phone-input",
       "src": "/native-components/apple/phone-input.webp",
       "width": 900
@@ -1736,7 +1736,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "e17625618a5177843e9eccc9fa273e1824bc006e46ab82ffab2088e184e339e2",
+      "sha256": "7a2925fd78eb3953caef8063442b050af039439a6f1131850f3265fa83c57d49",
       "slug": "picker",
       "src": "/native-components/apple/picker.webp",
       "width": 900
@@ -1756,7 +1756,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "6cf98aff6cdbc3f21ca9dd7f1388c4d96428c176747d09da600e9357730836d4",
+      "sha256": "c3233d27c5089f9a3a2eae376933ff448606350f58f3d77dbbe8a24ce4556f64",
       "slug": "progress",
       "src": "/native-components/apple/progress.webp",
       "width": 900
@@ -1766,7 +1766,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "dc7f241eac3cdf77e277753af2f12252e21083872dd16d6faac1fc23ed02c399",
+      "sha256": "7aba44a8727c425ce466bcc2d2f175e800e8465b909d6a488547d3536005e64c",
       "slug": "qr-code",
       "src": "/native-components/apple/qr-code.webp",
       "width": 900
@@ -1776,7 +1776,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "e511f4a0d618b8145b59c16c431387567dd309f63c707f84fe05eb69701c9e5d",
+      "sha256": "21d9725816f9645d3fc074b882312624d44eb68b267340bfe3e52c6d6cba4fc3",
       "slug": "radio-group",
       "src": "/native-components/apple/radio-group.webp",
       "width": 900
@@ -1796,7 +1796,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "b87189ef4319620a08059e530ad5d59ea3d96495227530b0ba82b693291d5fce",
+      "sha256": "ec94b0ebfa18f9afe5cafd9cdfec9a5811b6deab2963786eb805bd1d0f5dcce4",
       "slug": "range-slider",
       "src": "/native-components/apple/range-slider.webp",
       "width": 900
@@ -1806,7 +1806,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "40d4b050dd6cfa10ac995c930a5c9a6f00969a7ca016428164c5e18d241e1cf5",
+      "sha256": "0a24cb1a2ddc1e63cb04f84ec7af4f55345b0bc93c0304ca6660fe1f323cec3a",
       "slug": "rating",
       "src": "/native-components/apple/rating.webp",
       "width": 900
@@ -1826,7 +1826,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "6809371f141f06e3f6c77a00bc9137a46f7b40a5250a50371cea67c9a57180fc",
+      "sha256": "0d2d12560a5626117fb8f559a847592f484a3518685896cb7c175224f274a14e",
       "slug": "schedule",
       "src": "/native-components/apple/schedule.webp",
       "width": 900
@@ -1836,7 +1836,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "453470ad8abacbaab6e9f9735fb591a4acb210823a018dd98bf790b3036a7af8",
+      "sha256": "7ac24039221dd924c67cb96aba96a436e38b20ac95433d458ad0a4e418b2f8a0",
       "slug": "search-field",
       "src": "/native-components/apple/search-field.webp",
       "width": 900
@@ -1846,7 +1846,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "ba17ee7c3e0bd1f650070aed65c955630e1359ad855ce8bc7e1376d6954b70eb",
+      "sha256": "8649d167337feabcffebd11b0d2c321a4fe48490a070b01899e90c8af3412cba",
       "slug": "section-header",
       "src": "/native-components/apple/section-header.webp",
       "width": 900
@@ -1856,7 +1856,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d524b673a3b7fe75cf3dac7a1e6ba908959c1107699eef6fcdcb0ed0de1e75dd",
+      "sha256": "32928754e82c2169297830219ddbefc200df9ec119d2d616ae190a33eb711675",
       "slug": "segmented-control",
       "src": "/native-components/apple/segmented-control.webp",
       "width": 900
@@ -1866,7 +1866,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "42c583dcf763ae28983067cbd9e27421fcaab0660f3e7f7e2bc0f6abc78f244f",
+      "sha256": "42177fed04978ce70a291feebe146e29f355c308520e298aac0d6824952735bd",
       "slug": "settings-row",
       "src": "/native-components/apple/settings-row.webp",
       "width": 900
@@ -1876,7 +1876,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "16d42e47b5a9e302d32c2f89907128f660d4d1872ef981dcc8e1d0ea5d00dc93",
+      "sha256": "88b8c8e6bd816cd9204db9f34ade5c7af9e2f260d87e47daad7f36f0116b0220",
       "slug": "share-button",
       "src": "/native-components/apple/share-button.webp",
       "width": 900
@@ -1886,7 +1886,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "1ae32c03ef9eac99fc4aee7d898b88033bb8c36e97d45a4934f1e4d2dca5117c",
+      "sha256": "40ce108238981a44cb5c6cc8691b9b5d99fd06e6adb9545ddb7900f4976a9d20",
       "slug": "sheet",
       "src": "/native-components/apple/sheet.webp",
       "width": 900
@@ -1906,7 +1906,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "2c47ff8eb5d7bf86dc5c928587ae98b757936a058e1b37a5c8165d8657dcc7de",
+      "sha256": "3708eed0cacc14045814ba7566d9532d7220fa0956ebae43422cbcd2dbe2ec88",
       "slug": "skeleton",
       "src": "/native-components/apple/skeleton.webp",
       "width": 900
@@ -1916,7 +1916,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "ddc4409e0ffadc29e437c218df4bc21594ce6ee0783af42127cb1264f75fc88b",
+      "sha256": "ec632f7743e5531d78c27ebfd36e6f8b81acb5bcabd29419f67dbe866e368e8a",
       "slug": "slider",
       "src": "/native-components/apple/slider.webp",
       "width": 900
@@ -1936,7 +1936,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "35e65a191ed0928fe041bda05769576c3eb24b84529b70bbf96c9f8f1b63e3d2",
+      "sha256": "ea1eae95287a6c147eb5ec6c577c73e74b8ac72e76e3788405ab7d8d2dc07c74",
       "slug": "spinner",
       "src": "/native-components/apple/spinner.webp",
       "width": 900
@@ -1946,7 +1946,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "9660f1c9ce3f99c303cc7a1582fbecd8432dc7d4055ae739b3a33fb49c3f6bea",
+      "sha256": "7dcc8f940a4d7e319cf3543ba2a3956158a0e1ef5c49506cfdeedccade0c746f",
       "slug": "stat",
       "src": "/native-components/apple/stat.webp",
       "width": 900
@@ -1956,7 +1956,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "26165703256218d4a93dd59821994b43aeaab51bbe7f8c8b958350f61c532146",
+      "sha256": "0ded0caf38c6b2a361981cd0c3a80fa4b56bfa731ff22605d01348fd7551c3ba",
       "slug": "status-bar",
       "src": "/native-components/apple/status-bar.webp",
       "width": 900
@@ -1966,7 +1966,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "e2941a9f07db1ba7672b5d85dd30d45e7522456763080a4b969b4791fd2be4cd",
+      "sha256": "c867cf67149d2cf8b0b2ef53f0717761c65237c285dc16605e67b2c2335c78a2",
       "slug": "stepper",
       "src": "/native-components/apple/stepper.webp",
       "width": 900
@@ -1976,7 +1976,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "4e1f6b357fe2ed3d7d4f4b5e7a6a2933cb8a16f0820404276f46be7e2106a178",
+      "sha256": "e7d42f915030c47205c74a9a8c597a5803dcbb4e245443295faf303c22b4675e",
       "slug": "surface",
       "src": "/native-components/apple/surface.webp",
       "width": 900
@@ -1996,7 +1996,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "2e70324cbe43fe135a2babb905b61f2dbcdb2c56f05e064adf47835930c2b97d",
+      "sha256": "8ad642b4ec08e984d0b19c02ea355489324c0aa5248cda8ca42f554729d5afa1",
       "slug": "tab-accessory",
       "src": "/native-components/apple/tab-accessory.webp",
       "width": 900
@@ -2006,7 +2006,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "9eaf9cd67db243703f9eac3d5956ab92ce3af1faf659e80228bd144b2f2b432c",
+      "sha256": "b8c2d16c1fb1a353d6eea27f6482a1d56728a1a1c25d12cd675691b1533ed8d7",
       "slug": "tab-bar-minimization",
       "src": "/native-components/apple/tab-bar-minimization.webp",
       "width": 900
@@ -2016,7 +2016,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "7cd21639670096f4594210b2124c8fcb669204b2474aa8cf3949bc6f949f18d2",
+      "sha256": "e7be8d10cbb9d1398aea799942531dfe078f0f39059440ac2aa8f4f93aa23531",
       "slug": "table",
       "src": "/native-components/apple/table.webp",
       "width": 900
@@ -2026,7 +2026,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "743895beef0ed9ad0ac76613702eb3fbd4d9ebf93fd43cf4f11b92af1f523e71",
+      "sha256": "f75d5849669958f336cd6fa6c647c2b10a0fb65034531061d7ab32cf5d75b767",
       "slug": "tabs",
       "src": "/native-components/apple/tabs.webp",
       "width": 900
@@ -2036,7 +2036,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d1526e022f12795f1b8856b50ff4d8354d45d7d2bf52f5c2ae945c028d75a2d3",
+      "sha256": "be2ea66489a3565783e3d16fbdc83ac525bf9e3fd9124ba15bc169382b10d8ac",
       "slug": "text",
       "src": "/native-components/apple/text.webp",
       "width": 900
@@ -2046,7 +2046,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "e35a1aff2ac8cd955af442b1a859e466f1a9ea3ce03020970cca71faaf19e37b",
+      "sha256": "e0ce87c99bfd644dfe1bd7edf17b3af749a310a500a8aa6df36aa8b7000a25bd",
       "slug": "text-field",
       "src": "/native-components/apple/text-field.webp",
       "width": 900
@@ -2056,7 +2056,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "275ec29b78aff729ea467617423e2c2b7b4af84fea4c83c23c2c918a7ee7a993",
+      "sha256": "9209e7867714d18bf947e31830b15f27f0ec9c7ca86d081d2694070b121855d8",
       "slug": "textarea",
       "src": "/native-components/apple/textarea.webp",
       "width": 900
@@ -2066,7 +2066,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "3a7e2d93d3b6709bc11583a06e72ffdb239e04ebda445dee3c6d1e27e9ff08e1",
+      "sha256": "519df03b272fbba1eeef2f6fea9262f83791e3643daa2251242b04373e56353d",
       "slug": "theme",
       "src": "/native-components/apple/theme.webp",
       "width": 900
@@ -2076,7 +2076,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "521446b2ac473042427d37e45a6a2daa43223e7b1979eea5ebc06ee50738b62c",
+      "sha256": "f0da4638be232f38a483a9aca62fd17683e830b9a0b599eaba3cd1245899ca79",
       "slug": "time-field",
       "src": "/native-components/apple/time-field.webp",
       "width": 900
@@ -2086,7 +2086,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "0b092be374d95bdb4d2cf18fda6a309f2949ac16480dcbe4f058304e2bca351f",
+      "sha256": "3e2a6a27275d56173c372bc1fb4962cc489b752b2991862d55eba885dbb21147",
       "slug": "timeline",
       "src": "/native-components/apple/timeline.webp",
       "width": 900
@@ -2096,7 +2096,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "72abf1f1715fe1f25d0f86ca5e9be26cf726d695a4834d04b3e5858cbb30fcb5",
+      "sha256": "9c9ecd9c30c61f289b88933ec6cb23f1a145188edddb235e86a7ac3ee546d6b6",
       "slug": "toast",
       "src": "/native-components/apple/toast.webp",
       "width": 900
@@ -2106,7 +2106,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "253799944702fcb86e1891519cacca7ac3500fe13db16a8212f4923bd010bcff",
+      "sha256": "2cddd92bb99d72ef395efaba4b3a97ac6932c4d3d2d98a1c605d75324a7041f8",
       "slug": "toggle",
       "src": "/native-components/apple/toggle.webp",
       "width": 900
@@ -2116,7 +2116,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "11cad16c422200aaee54e596be45e29e60da8fdae033152adfe8910f343647a0",
+      "sha256": "3069eb8c19c28dff8e3bfcd7747e2f0242c7f48ac5747bacf722b47afc335312",
       "slug": "tooltip",
       "src": "/native-components/apple/tooltip.webp",
       "width": 900
@@ -2126,7 +2126,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "fc93000fc0ca18866425b452bec725752f98c1a55667c61e158588821eb690e4",
+      "sha256": "42e53009b91e3011e133e6a6a1b433a72b42c970dc503972d512a3bf781f9dc9",
       "slug": "tour",
       "src": "/native-components/apple/tour.webp",
       "width": 900
@@ -2136,7 +2136,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "0471acb0dd54a237badaa4b15a07c1fd3175e05e563313f9d628183d765e75a8",
+      "sha256": "216dfe6153f568ab82cfdf58d1da382e66cb955293490cf3507294e99fb7295e",
       "slug": "transfer",
       "src": "/native-components/apple/transfer.webp",
       "width": 900
@@ -2146,7 +2146,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d073d27ddb3f4957a6e8a509ef0f6fd0af467964724e8d7a1e5303d05002213d",
+      "sha256": "5acd0f309488405630a6178e07d1c3724d759a14ea3628027c1c8c69f36bdc2c",
       "slug": "tree",
       "src": "/native-components/apple/tree.webp",
       "width": 900
@@ -2156,7 +2156,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "8c0b01b186360df6db248fbdd8b7546d6b99acfc35493c302289be8811102cdf",
+      "sha256": "05ed374bec84b834b75bdba023e4996d4cc30669d1b8494593c84454cd3fa73b",
       "slug": "tree-grid",
       "src": "/native-components/apple/tree-grid.webp",
       "width": 900
@@ -2166,7 +2166,7 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "c8361aa7b8b43632bade1ca94d2a6fe887bda4021bcab27f2601c180c5bc15b4",
+      "sha256": "900fba8c04ca8effca1d6f098b28fdd67a149537beb84db1260fb787d62f8834",
       "slug": "tree-select",
       "src": "/native-components/apple/tree-select.webp",
       "width": 900
@@ -2276,7 +2276,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "db57846566bf0984c693b461de17984bc2ba4d6536ba5cec9cdc4720e757a70c",
+      "sha256": "7f3df62469c8bb7709daff69373bb55be36be32f14b74a9214e2f5e82f98ccb5",
       "slug": "adaptive-modal",
       "src": "/native-components/react-native/adaptive-modal.webp",
       "width": 900
@@ -2284,9 +2284,9 @@
     {
       "alt": "Agenda rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 847,
+      "height": 677,
       "platform": "react-native",
-      "sha256": "b48d1ccc8ab8c396aa7f6657975fc67fe3fc00d74475a1350c8303ff84120f4d",
+      "sha256": "a3ae481f52e52606c2512fb7a1b1113ca46de95aad0d4159f7b4e2718fdac10f",
       "slug": "agenda",
       "src": "/native-components/react-native/agenda.webp",
       "width": 358
@@ -2296,7 +2296,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "380a1a0bcbc992ea040ca10fe40ebe9787fd1022dedbd898fc8324f22f847a46",
+      "sha256": "a185da3a2f71a5e16033954c8dd523d9c92308a378de22c3cb06e20af90e5864",
       "slug": "alert",
       "src": "/native-components/react-native/alert.webp",
       "width": 900
@@ -2306,7 +2306,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "b325c95d2492e2a07e44b9250490d146ffa18387996691d7fed73e242dd80c9e",
+      "sha256": "2a64c78fbf2c282d73efa6def4da5f9b7daf64961571533b905a58cd7ee33861",
       "slug": "alert-dialog",
       "src": "/native-components/react-native/alert-dialog.webp",
       "width": 900
@@ -2316,7 +2316,7 @@
       "device": "Expo web renderer",
       "height": 69,
       "platform": "react-native",
-      "sha256": "5048f99746d0d6ee421e32f342ec9f3939fb807f5d0612f4ed2a57184bb91d19",
+      "sha256": "15d7cabf998c5a16668b220ae884b2ae07b3708f6f5cead9290263a8c4eb6cff",
       "slug": "autocomplete",
       "src": "/native-components/react-native/autocomplete.webp",
       "width": 678
@@ -2326,7 +2326,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "ea9eb0755ebfdf84d5d6fb7e60bd3af4574d67e26bd4bd1f44ab54f33a1cef39",
+      "sha256": "1d1143f0d126bb9d1684f4581590ab7612624e5cdbbb40a9d2ad4165062d5a29",
       "slug": "avatar",
       "src": "/native-components/react-native/avatar.webp",
       "width": 900
@@ -2336,7 +2336,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "3e8af525aaead1f68a213ee1273711b197cdcdf3b87615e5a5739de65a446bde",
+      "sha256": "9484a65558fe65a5f0a0587f676216230d1b061201e47983b6566646a0a338ac",
       "slug": "backdrop",
       "src": "/native-components/react-native/backdrop.webp",
       "width": 900
@@ -2346,7 +2346,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "228a6d45a24e3e56cbeb6ef68e382323cdf07439df0cf41fb5574ede3bcafa25",
+      "sha256": "a30ade60cdc66b481cfa61926fa47ee6c44a5db4d7d96656d8014a9493b76f88",
       "slug": "badge",
       "src": "/native-components/react-native/badge.webp",
       "width": 900
@@ -2356,7 +2356,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "380a1a0bcbc992ea040ca10fe40ebe9787fd1022dedbd898fc8324f22f847a46",
+      "sha256": "a185da3a2f71a5e16033954c8dd523d9c92308a378de22c3cb06e20af90e5864",
       "slug": "banner",
       "src": "/native-components/react-native/banner.webp",
       "width": 900
@@ -2376,7 +2376,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "fc9756662d926982108024cfc13c28c3814be7e5ab2bb82adac93c6fda6c4aed",
+      "sha256": "48294493207d887e0bcc557c21897ba95e32baab2cda9833414c6e1f61860475",
       "slug": "box-plot",
       "src": "/native-components/react-native/box-plot.webp",
       "width": 900
@@ -2396,7 +2396,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "f1b9433778c65aa8676693498c8eefc20e2b368b2e0e2b2813fb96bf44e25b58",
+      "sha256": "6b47d749cabffb0f9f8250916ff4b87f7dedd49410abcc4ec793e9d29019ba5b",
       "slug": "bullet-chart",
       "src": "/native-components/react-native/bullet-chart.webp",
       "width": 900
@@ -2406,7 +2406,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "8626fed7e4c318c5d9a51e3995ff4e71c62111d577273b0588b4ba709662f3b7",
+      "sha256": "06a77c20482fb2e5f02ba99340c5795a81d5322d3bea518afde0f714e86b27b2",
       "slug": "button",
       "src": "/native-components/react-native/button.webp",
       "width": 900
@@ -2416,7 +2416,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "8626fed7e4c318c5d9a51e3995ff4e71c62111d577273b0588b4ba709662f3b7",
+      "sha256": "c3a288ab3b177cc516f88cf3e4a28e125172219a19c69acb6fba6f35004ef3a2",
       "slug": "button-group",
       "src": "/native-components/react-native/button-group.webp",
       "width": 900
@@ -2426,7 +2426,7 @@
       "device": "Expo web renderer",
       "height": 562,
       "platform": "react-native",
-      "sha256": "f623700a61a3c50caba2a0c831cbc32538ac06890915dae499e3cf9db34ce890",
+      "sha256": "7f8c6bdeeee3195b86f3f0a1d83393ceb4ca4126e6990b7b031bac6312867ab2",
       "slug": "calendar",
       "src": "/native-components/react-native/calendar.webp",
       "width": 358
@@ -2436,7 +2436,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "85b104d6d7e322a14a15990ceaf8a4d5981c04c8dd7a7523c67822dd44cd63b9",
+      "sha256": "2955531084d177cd1094b860f5401629358791ea21dbe5d980b6a8ca65ece379",
       "slug": "calendar-heatmap",
       "src": "/native-components/react-native/calendar-heatmap.webp",
       "width": 900
@@ -2446,7 +2446,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "332a583e671ad49e7d40eba5ffd248ee9f8ad12ae650e6b9e889a19afdeb589c",
+      "sha256": "e7738dbdccca8b01b7f74febd13f02baf05db749e41c9b7af88789e5cec1494d",
       "slug": "card",
       "src": "/native-components/react-native/card.webp",
       "width": 900
@@ -2456,7 +2456,7 @@
       "device": "Expo web renderer",
       "height": 768,
       "platform": "react-native",
-      "sha256": "50f007e1cfdda12235ebe041da3e14632e55fafcb1d2360216f2804fee6ea4c2",
+      "sha256": "7bb9d83c0b9d4bcc57b466688081b4520c6b921f8a3fee865f85cdd52f2e8e17",
       "slug": "carousel",
       "src": "/native-components/react-native/carousel.webp",
       "width": 358
@@ -2466,7 +2466,7 @@
       "device": "Expo web renderer",
       "height": 276,
       "platform": "react-native",
-      "sha256": "61d8f4a79c564c3d098065cdf31cdbba71412f9282bd05809045691a8d66d7e4",
+      "sha256": "f86171dd844b18500488541c8e4e8fd8e63f4caf31ae60c06c51342493626b4d",
       "slug": "cascader",
       "src": "/native-components/react-native/cascader.webp",
       "width": 358
@@ -2476,7 +2476,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "checkbox",
       "src": "/native-components/react-native/checkbox.webp",
       "width": 900
@@ -2486,7 +2486,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "3f5ce0efc8f7a8064be5bedf0fe42c346dad32a703177c33a57485c61da0c212",
+      "sha256": "ec903c18e15d2b2419f4088f873cef6805d208b765c0c7bd6f9d33b63846ed09",
       "slug": "chip",
       "src": "/native-components/react-native/chip.webp",
       "width": 900
@@ -2496,7 +2496,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "68466867c4d77794849f24ad9ab44edcbf0344d6b9d041ba0e61f57800c864c4",
+      "sha256": "9003df458c3bcc197a283b0be02d6bd952bfc6a2d5a59d7d5eed25729b55092b",
       "slug": "collapsible-navigation-bar",
       "src": "/native-components/react-native/collapsible-navigation-bar.webp",
       "width": 900
@@ -2506,7 +2506,7 @@
       "device": "Expo web renderer",
       "height": 860,
       "platform": "react-native",
-      "sha256": "20923245be7a0a5bfac4c4f93455e2b8137dd2a32ca8bc40c06e4fcb41fbfc57",
+      "sha256": "f4d5dfed4df3fc550cf9051918db85288de12e475e4e700ee4cb44ead92af6fa",
       "slug": "color-picker",
       "src": "/native-components/react-native/color-picker.webp",
       "width": 358
@@ -2526,7 +2526,7 @@
       "device": "Expo web renderer",
       "height": 268,
       "platform": "react-native",
-      "sha256": "05699482a77a1017bc6bd3827b0ae83cc194e7628f641559266070d7c6d1fb8b",
+      "sha256": "9d4b973d9844c2f714fc63644ef5bd723c73d209dc4bf0d59e80dd2415a24a7b",
       "slug": "command",
       "src": "/native-components/react-native/command.webp",
       "width": 358
@@ -2536,7 +2536,7 @@
       "device": "Expo web renderer",
       "height": 1405,
       "platform": "react-native",
-      "sha256": "2c052eeb7157e4e4021e5ae38522ded2543eb3698d1457b8a92cc275a871343b",
+      "sha256": "89ce7aa8adb36fca09b958db593af22198764cfc32f0ffe7cec76aaff68b6b6d",
       "slug": "data-table",
       "src": "/native-components/react-native/data-table.webp",
       "width": 358
@@ -2546,7 +2546,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "date-field",
       "src": "/native-components/react-native/date-field.webp",
       "width": 900
@@ -2556,7 +2556,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "date-range-field",
       "src": "/native-components/react-native/date-range-field.webp",
       "width": 900
@@ -2566,7 +2566,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "d0aae4a8c42362d69a1be75a864dcc1b0532426224c9ab14e729e68677798527",
+      "sha256": "ef08a5c9d42619d36b7631c3598744ebf0f12392b1686061abebe8e96ce28008",
       "slug": "disclosure",
       "src": "/native-components/react-native/disclosure.webp",
       "width": 900
@@ -2576,7 +2576,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "228a6d45a24e3e56cbeb6ef68e382323cdf07439df0cf41fb5574ede3bcafa25",
+      "sha256": "a30ade60cdc66b481cfa61926fa47ee6c44a5db4d7d96656d8014a9493b76f88",
       "slug": "divider",
       "src": "/native-components/react-native/divider.webp",
       "width": 900
@@ -2586,7 +2586,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "c95de36e33f15dd60e8cfea6103eecf56dbc4f6da1111a400caf1e5e6eab7515",
+      "sha256": "8c3428fe41518ac2c77d536bf6185d8f60470ab0caf1fcf626e0150e9762cf1b",
       "slug": "dumbbell-chart",
       "src": "/native-components/react-native/dumbbell-chart.webp",
       "width": 900
@@ -2596,7 +2596,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "24c09851f1b7bd9e0be78466c8275a6092297f43de50eb81f3f9610e40d230c1",
+      "sha256": "9e4e3ca17d1595d2e98a73eb1791d2377934d721da5e60698e1b4cfe5b39269a",
       "slug": "empty-state",
       "src": "/native-components/react-native/empty-state.webp",
       "width": 900
@@ -2606,7 +2606,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "423edcad40231fd94ac983c41eea6cda59f2c8a1d964a8bd36410b89f5f1975a",
+      "sha256": "7cc26ed8718c7b86d75d28886af78dfa0d453401563ec26e244f95c6e22198f4",
       "slug": "entrance",
       "src": "/native-components/react-native/entrance.webp",
       "width": 900
@@ -2616,7 +2616,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "4ff1c535b79fe68df289f062d2f71529de357768c47bd58fc203ce20dc09e542",
+      "sha256": "e78d397fe2097b074a4acf2ab6fc0c74e01072163df9b249420c5be4b51e915c",
       "slug": "error-state",
       "src": "/native-components/react-native/error-state.webp",
       "width": 900
@@ -2626,7 +2626,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "field-group",
       "src": "/native-components/react-native/field-group.webp",
       "width": 900
@@ -2636,7 +2636,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "a149acee8bf061fb8f79355a93646850bd7f1c224d870e9a29bbdd9a9286162e",
+      "sha256": "62a1f7da4abb2c092f77dbd46944d7279976a1a52511991822e17d90f48d31ec",
       "slug": "funnel-chart",
       "src": "/native-components/react-native/funnel-chart.webp",
       "width": 900
@@ -2646,7 +2646,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "ea9eb0755ebfdf84d5d6fb7e60bd3af4574d67e26bd4bd1f44ab54f33a1cef39",
+      "sha256": "1d1143f0d126bb9d1684f4581590ab7612624e5cdbbb40a9d2ad4165062d5a29",
       "slug": "gauge",
       "src": "/native-components/react-native/gauge.webp",
       "width": 900
@@ -2656,7 +2656,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "3e8af525aaead1f68a213ee1273711b197cdcdf3b87615e5a5739de65a446bde",
+      "sha256": "9484a65558fe65a5f0a0587f676216230d1b061201e47983b6566646a0a338ac",
       "slug": "graphic",
       "src": "/native-components/react-native/graphic.webp",
       "width": 900
@@ -2686,7 +2686,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "a2ac0547ebe8913d01176b3dafbb7c4e12e0002ae9e3e4698d7410cafc5d6efe",
+      "sha256": "3d8138d776f867a62691f41294ec04e79170dd32466998af383998800f79f911",
       "slug": "icon",
       "src": "/native-components/react-native/icon.webp",
       "width": 900
@@ -2696,7 +2696,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "a2ac0547ebe8913d01176b3dafbb7c4e12e0002ae9e3e4698d7410cafc5d6efe",
+      "sha256": "3d8138d776f867a62691f41294ec04e79170dd32466998af383998800f79f911",
       "slug": "icon-button",
       "src": "/native-components/react-native/icon-button.webp",
       "width": 900
@@ -2706,7 +2706,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "3e8af525aaead1f68a213ee1273711b197cdcdf3b87615e5a5739de65a446bde",
+      "sha256": "9484a65558fe65a5f0a0587f676216230d1b061201e47983b6566646a0a338ac",
       "slug": "illustration",
       "src": "/native-components/react-native/illustration.webp",
       "width": 900
@@ -2716,7 +2716,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "3e8af525aaead1f68a213ee1273711b197cdcdf3b87615e5a5739de65a446bde",
+      "sha256": "9484a65558fe65a5f0a0587f676216230d1b061201e47983b6566646a0a338ac",
       "slug": "image",
       "src": "/native-components/react-native/image.webp",
       "width": 900
@@ -2726,7 +2726,7 @@
       "device": "Expo web renderer",
       "height": 491,
       "platform": "react-native",
-      "sha256": "32a292e52be9bfc7f82664ea147e76ae2f08f4f886ee604f7a7cc91e5972b5f4",
+      "sha256": "370c106f76ebe7c288f47186eec0ce8a9e74172a5da63fa82d1fb254ed6c9c0f",
       "slug": "image-comparison",
       "src": "/native-components/react-native/image-comparison.webp",
       "width": 678
@@ -2736,7 +2736,7 @@
       "device": "Expo web renderer",
       "height": 69,
       "platform": "react-native",
-      "sha256": "0ff1ce96954898f01730d7d43143cc6e8596fd9fbb7891726f6395b95608b5e2",
+      "sha256": "8f836c42a5eee6ce27f310e2d08238a012ae2a56088744948ea484493fea8c44",
       "slug": "input-otp",
       "src": "/native-components/react-native/input-otp.webp",
       "width": 678
@@ -2744,9 +2744,9 @@
     {
       "alt": "Kanban board rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 776,
+      "height": 518,
       "platform": "react-native",
-      "sha256": "552991eed9e1cb63a0a625f5c64b1686e5b78b68b428a2693dcde8895912e298",
+      "sha256": "6bbc5caac27908eeeb6463e99e8b0139e0b1c501b5036a9df1ff0da054f26e96",
       "slug": "kanban-board",
       "src": "/native-components/react-native/kanban-board.webp",
       "width": 358
@@ -2754,9 +2754,9 @@
     {
       "alt": "Kanban column rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 824,
+      "height": 570,
       "platform": "react-native",
-      "sha256": "1cd4abf62e75ac410ff4503642a2878745ac4763e9bc8d64dadd874964d7d3e3",
+      "sha256": "5738f73bce564b6ee281210b37f1bef0cc9ab934f4e4d82c3b705758ecf0f451",
       "slug": "kanban-column",
       "src": "/native-components/react-native/kanban-column.webp",
       "width": 358
@@ -2776,7 +2776,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "ea9eb0755ebfdf84d5d6fb7e60bd3af4574d67e26bd4bd1f44ab54f33a1cef39",
+      "sha256": "1d1143f0d126bb9d1684f4581590ab7612624e5cdbbb40a9d2ad4165062d5a29",
       "slug": "list-row",
       "src": "/native-components/react-native/list-row.webp",
       "width": 900
@@ -2786,7 +2786,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "f7787e79a1461536548b5d031b7c10d28f9ff21b2b134c4ffbe3a98b6dc2a973",
+      "sha256": "219a16c821c5bf09a35ea677b27f4c5ad631ca9f35bae68a096e6f079cc1d667",
       "slug": "lollipop-chart",
       "src": "/native-components/react-native/lollipop-chart.webp",
       "width": 900
@@ -2796,7 +2796,7 @@
       "device": "Expo web renderer",
       "height": 348,
       "platform": "react-native",
-      "sha256": "ccc54c39a37299bae70479d3b0154289a1f20f1ed5c763cfa24055706361aef6",
+      "sha256": "016cb09b81349784e971d4cecac9bbc4e437a806dfdcdc8cd19fb500d6e3992c",
       "slug": "media-filmstrip",
       "src": "/native-components/react-native/media-filmstrip.webp",
       "width": 678
@@ -2806,7 +2806,7 @@
       "device": "Expo web renderer",
       "height": 163,
       "platform": "react-native",
-      "sha256": "2e5c3fa8aed7de1ffabc5b9354afeb2bccc1716db3126608a3ed1d32e7fe20c5",
+      "sha256": "36f7044c3f706642600e63f60a313fc40083200be7b48cf6b834d13c076dd948",
       "slug": "media-thumbnail",
       "src": "/native-components/react-native/media-thumbnail.webp",
       "width": 160
@@ -2816,7 +2816,7 @@
       "device": "Expo web renderer",
       "height": 550,
       "platform": "react-native",
-      "sha256": "93df7f624b2a85a62e457f74894fdf1b45e7b3c336bc169cdb79146af5b2cb59",
+      "sha256": "b84760e2bf368b47d85d3c3f86ba95a5d28c7f1694b89040e66ccae26d6ab6e9",
       "slug": "media-viewport",
       "src": "/native-components/react-native/media-viewport.webp",
       "width": 678
@@ -2826,7 +2826,7 @@
       "device": "Expo web renderer",
       "height": 636,
       "platform": "react-native",
-      "sha256": "1daf0427fedfb44700587dbc4054e267320693a4b1eb79a893e85d78d0bf9715",
+      "sha256": "cf672ac41a1759216b9156247abd3f82e20b6d2ea620674e3bd46ab00c761a7f",
       "slug": "mentions",
       "src": "/native-components/react-native/mentions.webp",
       "width": 358
@@ -2836,7 +2836,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "dd19a031e30e3340efc035dfaedca322c40e469a7b93fe902163725ee459958b",
+      "sha256": "3137719abc9cbaae13f7b124fc6e6f89fa80b314dfb2b792930a3e0c6f43aae9",
       "slug": "menu",
       "src": "/native-components/react-native/menu.webp",
       "width": 900
@@ -2846,7 +2846,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "4089a31007deb6c5062e016cea9ec01d11a1a4b13ad694843860289311fdca95",
+      "sha256": "9f300039d614591611b53720bbad5b61e55ca32b167d22b09230316054b8aeeb",
       "slug": "multi-select",
       "src": "/native-components/react-native/multi-select.webp",
       "width": 900
@@ -2856,7 +2856,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "68466867c4d77794849f24ad9ab44edcbf0344d6b9d041ba0e61f57800c864c4",
+      "sha256": "9003df458c3bcc197a283b0be02d6bd952bfc6a2d5a59d7d5eed25729b55092b",
       "slug": "navigation-accessory",
       "src": "/native-components/react-native/navigation-accessory.webp",
       "width": 900
@@ -2866,7 +2866,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "68466867c4d77794849f24ad9ab44edcbf0344d6b9d041ba0e61f57800c864c4",
+      "sha256": "9003df458c3bcc197a283b0be02d6bd952bfc6a2d5a59d7d5eed25729b55092b",
       "slug": "navigation-bar",
       "src": "/native-components/react-native/navigation-bar.webp",
       "width": 900
@@ -2876,7 +2876,7 @@
       "device": "Expo web renderer",
       "height": 121,
       "platform": "react-native",
-      "sha256": "8cb4f21de52b2e414311fa0e812a1d74abb9bb604dfe746b58c8de19737b97d9",
+      "sha256": "584647c108ab968a5f45f1827f9f160945abd52eabb803f7519f7e3f10f6592f",
       "slug": "number-field",
       "src": "/native-components/react-native/number-field.webp",
       "width": 678
@@ -2886,7 +2886,7 @@
       "device": "Expo web renderer",
       "height": 69,
       "platform": "react-native",
-      "sha256": "9e2f7c6872368a3032176fe13ffba0421162718d180802fba89388be7153ca96",
+      "sha256": "c3d4d65b95864be83e0c1b47ac8a5ef1ca69c04e8680d77bd8f0c5b9b3d40af6",
       "slug": "password-field",
       "src": "/native-components/react-native/password-field.webp",
       "width": 678
@@ -2896,7 +2896,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "phone-input",
       "src": "/native-components/react-native/phone-input.webp",
       "width": 900
@@ -2906,7 +2906,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "38a12eb1afae09886ec036bac5a54d472814fc3cf60889fbd7954395f3690be2",
+      "sha256": "5dbf31c663fbdb65ac895b24ec15d885b061b7729cb1f51b19099b3c35770c42",
       "slug": "picker",
       "src": "/native-components/react-native/picker.webp",
       "width": 900
@@ -2926,7 +2926,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "88e6ac58f71322b16db714f8e75b7f3c7baa2f203b1abfd2bb6cb74a2590eb22",
+      "sha256": "15b91e55e44ae4878b68dc40daa5f2d79a6764c8b1232036d9c3ade570f11e45",
       "slug": "progress",
       "src": "/native-components/react-native/progress.webp",
       "width": 900
@@ -2936,7 +2936,7 @@
       "device": "Expo web renderer",
       "height": 468,
       "platform": "react-native",
-      "sha256": "a705d506d98d8af533fdb1287a65bba11bf7ac755b299b5960a17a0179b03bae",
+      "sha256": "7cdbc601860146e8740469d3da0bfd4c384315936b1f064bc2cd177889a5a66c",
       "slug": "qr-code",
       "src": "/native-components/react-native/qr-code.webp",
       "width": 358
@@ -2946,7 +2946,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "radio-group",
       "src": "/native-components/react-native/radio-group.webp",
       "width": 900
@@ -2976,7 +2976,7 @@
       "device": "Expo web renderer",
       "height": 440,
       "platform": "react-native",
-      "sha256": "00584242fdb391b757391d6b99bc2ea719fa6362bb95278cacddc1a183a4eaa6",
+      "sha256": "2608657cc0aa8412dce182f7b4f05bceab1febfc28bed31605956ba71d74c8f4",
       "slug": "rating",
       "src": "/native-components/react-native/rating.webp",
       "width": 358
@@ -3004,9 +3004,9 @@
     {
       "alt": "Schedule rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 792,
+      "height": 810,
       "platform": "react-native",
-      "sha256": "90a103baf3520546297428486c41b879c230461eecc28bb29cd2326cdb8bef6a",
+      "sha256": "e7518267ac45e72993a67dc6c14b49751cf6a6161097aacbd38e06374e0a2a8d",
       "slug": "schedule",
       "src": "/native-components/react-native/schedule.webp",
       "width": 358
@@ -3016,7 +3016,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "df264f4b4854bc7c1c6379346afd017ab5e652600752064efa97ea3c99ce3179",
+      "sha256": "dab04e7f9de640578a8c8de110f76f3f03a2891ecf18a342dc1f05d40d22fde4",
       "slug": "screen",
       "src": "/native-components/react-native/screen.webp",
       "width": 900
@@ -3026,7 +3026,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "search-field",
       "src": "/native-components/react-native/search-field.webp",
       "width": 900
@@ -3036,7 +3036,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "ea9eb0755ebfdf84d5d6fb7e60bd3af4574d67e26bd4bd1f44ab54f33a1cef39",
+      "sha256": "1d1143f0d126bb9d1684f4581590ab7612624e5cdbbb40a9d2ad4165062d5a29",
       "slug": "section-header",
       "src": "/native-components/react-native/section-header.webp",
       "width": 900
@@ -3046,7 +3046,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "segmented-control",
       "src": "/native-components/react-native/segmented-control.webp",
       "width": 900
@@ -3056,7 +3056,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "settings-row",
       "src": "/native-components/react-native/settings-row.webp",
       "width": 900
@@ -3066,7 +3066,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "71b19bd2493c8ef22034737aae090d921c56b609b48e3dc6f3397f6c2de7afa7",
+      "sha256": "f48b3a534d0ef56aca06e84e4203136703f4896ade6cbb2126a738d5eb2b57d4",
       "slug": "share-button",
       "src": "/native-components/react-native/share-button.webp",
       "width": 900
@@ -3076,7 +3076,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "888d9612b0a91832f284ccea70d7e9a0063f6febb796196cc1ab8b0f9af79adc",
+      "sha256": "d4411f276ec2b2dfaddd3af8627e05874236afbd1080b39dc9ed82973ec9f5db",
       "slug": "sheet",
       "src": "/native-components/react-native/sheet.webp",
       "width": 900
@@ -3086,7 +3086,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "d0aae4a8c42362d69a1be75a864dcc1b0532426224c9ab14e729e68677798527",
+      "sha256": "843b91adac1cfc90ec818dedc99dfabed12d67da0c40e0d9fdc7f2a99623d193",
       "slug": "skeleton",
       "src": "/native-components/react-native/skeleton.webp",
       "width": 900
@@ -3096,7 +3096,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "35a3006a23ab98ae9df199dd6174ed5efc4344988dbc43edad3f18f2ed89edd7",
+      "sha256": "9ddf4f788505ed2e7185a00ba7b675579f8dfd61917a0e3bf6e729c8fbbe7de5",
       "slug": "slider",
       "src": "/native-components/react-native/slider.webp",
       "width": 900
@@ -3116,7 +3116,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "228a6d45a24e3e56cbeb6ef68e382323cdf07439df0cf41fb5574ede3bcafa25",
+      "sha256": "a30ade60cdc66b481cfa61926fa47ee6c44a5db4d7d96656d8014a9493b76f88",
       "slug": "spinner",
       "src": "/native-components/react-native/spinner.webp",
       "width": 900
@@ -3126,7 +3126,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "ea9eb0755ebfdf84d5d6fb7e60bd3af4574d67e26bd4bd1f44ab54f33a1cef39",
+      "sha256": "1d1143f0d126bb9d1684f4581590ab7612624e5cdbbb40a9d2ad4165062d5a29",
       "slug": "stat",
       "src": "/native-components/react-native/stat.webp",
       "width": 900
@@ -3146,7 +3146,7 @@
       "device": "Expo web renderer",
       "height": 580,
       "platform": "react-native",
-      "sha256": "8be8b247bc0ff16ab055e36ae903dfb6b791afa1c5cfe7bbed9950002ac8e676",
+      "sha256": "768966d8d27afe5e7c5436269e029b3d3dcc7592fb4ab31638e69a803f23bbf9",
       "slug": "stepper",
       "src": "/native-components/react-native/stepper.webp",
       "width": 358
@@ -3156,7 +3156,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "23aaa666f5df9fd720ddadccdd1d8330903788e01c4ec5ecf3cf4e158b2a0b5b",
+      "sha256": "13ad54b1a97dd27cc4da763259da0232547e579bd10ed04d6a6dc0832ca7a9a5",
       "slug": "surface",
       "src": "/native-components/react-native/surface.webp",
       "width": 900
@@ -3166,7 +3166,7 @@
       "device": "Expo web renderer",
       "height": 689,
       "platform": "react-native",
-      "sha256": "d9db1aba548879a580668ecc54a756e247a74edc6d7ae39bf130bbb5d4501a96",
+      "sha256": "5817cad0ecedebcb97ade36ce2b0088c458a6ae4f7b31fc360bee950bb438722",
       "slug": "table",
       "src": "/native-components/react-native/table.webp",
       "width": 358
@@ -3176,7 +3176,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "tabs",
       "src": "/native-components/react-native/tabs.webp",
       "width": 900
@@ -3186,7 +3186,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "23aaa666f5df9fd720ddadccdd1d8330903788e01c4ec5ecf3cf4e158b2a0b5b",
+      "sha256": "13ad54b1a97dd27cc4da763259da0232547e579bd10ed04d6a6dc0832ca7a9a5",
       "slug": "text",
       "src": "/native-components/react-native/text.webp",
       "width": 900
@@ -3196,7 +3196,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "text-field",
       "src": "/native-components/react-native/text-field.webp",
       "width": 900
@@ -3206,7 +3206,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "textarea",
       "src": "/native-components/react-native/textarea.webp",
       "width": 900
@@ -3216,7 +3216,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "23aaa666f5df9fd720ddadccdd1d8330903788e01c4ec5ecf3cf4e158b2a0b5b",
+      "sha256": "13ad54b1a97dd27cc4da763259da0232547e579bd10ed04d6a6dc0832ca7a9a5",
       "slug": "theme",
       "src": "/native-components/react-native/theme.webp",
       "width": 900
@@ -3226,7 +3226,7 @@
       "device": "Expo web renderer",
       "height": 69,
       "platform": "react-native",
-      "sha256": "6c0fcfb01057e2d775d5926473f11e9119d2589d33269f610b9c6f8d2826c1c6",
+      "sha256": "c70a2450db795f205cd586d22a2f374b8fa7e252c8694554457992d10f6962db",
       "slug": "time-field",
       "src": "/native-components/react-native/time-field.webp",
       "width": 678
@@ -3236,7 +3236,7 @@
       "device": "Expo web renderer",
       "height": 808,
       "platform": "react-native",
-      "sha256": "1ae8139eac4094a643ecffb8f239683dc61b41d9420f843a551ddf96f24b6610",
+      "sha256": "6892a023c36bbce8ddc76e973809726bcabffa023f250c0827f43c0e866c6b2d",
       "slug": "timeline",
       "src": "/native-components/react-native/timeline.webp",
       "width": 358
@@ -3246,7 +3246,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "380a1a0bcbc992ea040ca10fe40ebe9787fd1022dedbd898fc8324f22f847a46",
+      "sha256": "a185da3a2f71a5e16033954c8dd523d9c92308a378de22c3cb06e20af90e5864",
       "slug": "toast",
       "src": "/native-components/react-native/toast.webp",
       "width": 900
@@ -3256,7 +3256,7 @@
       "device": "Expo web renderer",
       "height": 633,
       "platform": "react-native",
-      "sha256": "94c7131763a83880186fb8c1c8ae88954f01a8ee84daf22cefe6addbbff0521e",
+      "sha256": "4a25fa54a568fa05890ae20b872443626b22b77e4d7cd689a40b404f557aba48",
       "slug": "toggle",
       "src": "/native-components/react-native/toggle.webp",
       "width": 900
@@ -3264,9 +3264,9 @@
     {
       "alt": "Tooltip rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 268,
+      "height": 248,
       "platform": "react-native",
-      "sha256": "55e71e07ac73df70b3cd1427dd5244c8450b2c4e9cd4842e640c244822d57f2e",
+      "sha256": "815ede413ed85cf24f674b80e13a44359be54579332733691d326e1f975afd44",
       "slug": "tooltip",
       "src": "/native-components/react-native/tooltip.webp",
       "width": 358
@@ -3276,7 +3276,7 @@
       "device": "Expo web renderer",
       "height": 900,
       "platform": "react-native",
-      "sha256": "eed85e6bf7592ad8e12c420ce4f4cb157808459b0e13bd4a80446f65e90fb9ae",
+      "sha256": "a4f8305a0685ea5431612e881d50ea5fe7a9e3e5569af3ae0a9a65a73ac2062c",
       "slug": "tour",
       "src": "/native-components/react-native/tour.webp",
       "width": 390
@@ -3286,7 +3286,7 @@
       "device": "Expo web renderer",
       "height": 568,
       "platform": "react-native",
-      "sha256": "4c64fbfc9aafa7ded84791c53d440db854499144c227aa7373a668f7dde674df",
+      "sha256": "57eece4923c25b7ea4f5ad3a737db71b344ca387d48407e94ecfaeefb63cd922",
       "slug": "transfer",
       "src": "/native-components/react-native/transfer.webp",
       "width": 358
@@ -3306,7 +3306,7 @@
       "device": "Expo web renderer",
       "height": 572,
       "platform": "react-native",
-      "sha256": "00c8bcf85bd9b3391d1b8eb9c53cb5bab61d4e0115a104d0e9221f5cf5faa552",
+      "sha256": "050b64f5e585add52803d249b4479626b13fb260ed24b49ff0b70eb435d523dd",
       "slug": "tree-grid",
       "src": "/native-components/react-native/tree-grid.webp",
       "width": 358
@@ -3316,7 +3316,7 @@
       "device": "Expo web renderer",
       "height": 408,
       "platform": "react-native",
-      "sha256": "c0bc031ed19b1b1aabdd9bfda52d53086159dcec95c543561b6179fddaf24e2a",
+      "sha256": "729fea07bbc4c3e56a1f9998551ce7ce26b74d1afbb801bdf2fa00fc58c461d8",
       "slug": "tree-select",
       "src": "/native-components/react-native/tree-select.webp",
       "width": 358
