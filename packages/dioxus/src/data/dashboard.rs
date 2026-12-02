@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::use_controllable;
+use crate::icons::{Icon, lucide};
 use crate::{Button, ButtonSize, ButtonVariant};
 
 /// One compared field of a [`ChangeSummary`].
@@ -229,7 +230,8 @@ pub fn FilterBar(props: FilterBarProps) -> Element {
                                 let id = filter.id.clone();
                                 move |_| remove.call(id.clone())
                             },
-                            "{filter.label}: {filter.value} ×"
+                            "{filter.label}: {filter.value}"
+                            Icon { icon: &lucide::X }
                         }
                     } else {
                         span { key: "{filter.id}", "{filter.label}: {filter.value}" }

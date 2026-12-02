@@ -8,9 +8,9 @@ use super::frame::{
     ChartFrame, ChartPresentation, activate_on_click, datum_actions, render_frame, serialized,
     table_value,
 };
-use super::geometry::{RangeChartDatum, range_geometry};
+use super::geometry::{COMPACT_AXIS_LABEL_SIZE, Margin, RangeChartDatum, range_geometry};
 use super::model::{ChartLabels, ChartTone, format_with};
-use super::scale::{CategoryTickOptions, category_ticks, chart_ticks, scale_value};
+use super::scale::{CategoryTick, CategoryTickOptions, category_ticks, format_ticks, scale_value};
 use crate::class::{Glass, compose};
 
 /// Props for [`RangeChart`].
@@ -22,7 +22,9 @@ pub struct RangeChartProps {
     /// The band color.
     #[props(default)]
     pub tone: ChartTone,
-    /// Formats values on the axis, in tooltips, and in the table. Defaults to `String(value)`.
+    /// Formats values on the axis, in tooltips, and in the table. Without it, tooltips and the table
+    /// use `String(value)` and axis ticks use grouped `en-US` numbers (`1,000`), switching the whole
+    /// axis to compact notation (`15K`) when a label would exceed five characters.
     pub format_value: Option<Callback<f64, String>>,
     /// Localized chart text.
     pub labels: Option<ChartLabels>,
@@ -77,8 +79,17 @@ struct IntervalView {
 pub fn RangeChart(props: RangeChartProps) -> Element {
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
-    let (width, height, padding) = (640.0, 320.0, 44.0);
-    let geometry = range_geometry(&props.data);
+    let width = 640.0;
+    let geometry = range_geometry(
+        &props.data,
+        Margin {
+            bottom: 44.0,
+            left: 44.0,
+            right: 24.0,
+            top: 16.0,
+        },
+    );
+    let plot = geometry.plot;
     let on_activate = props.on_datum_activate;
     let tick_labels: Vec<String> = geometry
         .points
@@ -94,30 +105,30 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
     let tick_positions: Vec<f64> = geometry.points.iter().map(|point| point.x).collect();
     let category_ticks: Vec<(String, &'static str, String, String)> = category_ticks(
         &tick_labels,
-        CategoryTickOptions::new(padding, width - padding).positions(&tick_positions),
+        CategoryTickOptions::new(plot.left, plot.right)
+            .bounds(0.0, width)
+            .maximum_font_size(COMPACT_AXIS_LABEL_SIZE)
+            .positions(&tick_positions),
     )
     .into_iter()
     .map(|tick| {
         (
             tick.index.to_string(),
-            tick.anchor.as_str(),
+            CategoryTick::ANCHOR,
             js_number(tick.position),
             tick.label,
         )
     })
     .collect();
-    let grid: Vec<(String, String, String)> = chart_ticks(geometry.domain)
-        .into_iter()
-        .map(|tick| {
+    let grid: Vec<(String, String, String)> = geometry
+        .ticks
+        .iter()
+        .zip(format_ticks(&geometry.ticks, format_value))
+        .map(|(tick, label)| {
             (
-                js_number(tick),
-                js_number(scale_value(
-                    tick,
-                    geometry.domain,
-                    height - padding,
-                    padding,
-                )),
-                format_with(format_value, tick),
+                js_number(*tick),
+                js_number(scale_value(*tick, geometry.domain, plot.bottom, plot.top)),
+                label,
             )
         })
         .collect();
@@ -200,9 +211,9 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
         attributes: props.attributes.clone(),
         on_mounted: None,
     };
-    let left = js_number(padding);
-    let right = js_number(width - padding);
-    let label_x = js_number(padding - 8.0);
+    let left = js_number(plot.left);
+    let right = js_number(plot.right);
+    let label_x = js_number(plot.left - 8.0);
     let body = rsx! {
         if empty {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }

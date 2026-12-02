@@ -42,6 +42,11 @@ The first stable release, part of Lumen 6.
   directions, and carousel arrow keys pressed inside a slide are left to the slide.
 - The crate license is `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0`, covering the embedded fonts and the
   bundled icon artwork.
+- Charts follow the Lumen 6 axes: value domains round to nice ticks, category labels are centred,
+  and the plot leaves room for edge labels and point markers. Automatic tick and histogram boundary
+  labels use en-US grouping (`1,000`) and switch the whole axis to compact notation (`15K`) when
+  labels get long; pass `format_value` or `format_boundary` for another locale or style.
+- `FilterBar` removable chips show an `x` icon instead of a `×` character.
 
 ## 0.1.0
 

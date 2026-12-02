@@ -24,7 +24,7 @@ use super::interaction::{
 use super::model::{
     ChartBounds, ChartLabels, ChartSeries, ChartTone, ChartX, format_with, summarize,
 };
-use super::scale::has_chart_data;
+use super::scale::{CategoryTick, has_chart_data};
 use crate::class::{Glass, compose};
 use crate::overlay::focus_element;
 use crate::{Button, ButtonSize, ButtonVariant};
@@ -77,7 +77,8 @@ pub struct LineChartProps {
     /// How x values are placed: evenly spaced categories (default), numbers, or dates.
     #[props(default)]
     pub x_scale: LineChartScale,
-    /// Requested y bounds; a missing bound is calculated.
+    /// Requested y bounds. Finite bounds are kept exactly; a missing bound is calculated and
+    /// rounded outward to the next tick.
     pub domain: Option<ChartBounds>,
     /// Requested x bounds for linear and time scales.
     pub x_domain: Option<ChartBounds>,
@@ -100,7 +101,9 @@ pub struct LineChartProps {
     pub cursor: Option<LineChartCursor>,
     /// Called with the new x identity whenever inspection moves (or clears).
     pub on_cursor_change: Option<EventHandler<Option<ChartX>>>,
-    /// Formats values on the axis, in tooltips, and in the table.
+    /// Formats values on the axis, in tooltips, and in the table. Without it, tooltips and the table
+    /// use `String(value)` and axis ticks use grouped `en-US` numbers (`1,000`), switching the whole
+    /// axis to compact notation (`15K`) when a label would exceed five characters.
     pub format_value: Option<Callback<f64, String>>,
     /// Formats categories in tooltips and the table.
     pub format_category: Option<Callback<ChartX, String>>,
@@ -235,8 +238,15 @@ pub fn LineChart(props: LineChartProps) -> Element {
     let has_data = has_chart_data(&model.series);
     let show_legend = props.show_legend.unwrap_or(props.series.len() > 1);
     let marker_step = props.markers.step(model.categories.len());
-    let (width, height, padding, padding_left) =
-        (model.width, model.height, model.padding, model.padding_left);
+    let (width, height, padding_left, padding_top) = (
+        model.width,
+        model.height,
+        model.padding_left,
+        model.padding_top,
+    );
+    let plot_right = width - model.padding_right;
+    let plot_bottom = height - model.padding_bottom;
+    let clip = model.clip;
     let on_activate = props.on_datum_activate;
     let instance = use_chart_instance();
     let mut state = use_signal(Inspection::default);
@@ -262,8 +272,8 @@ pub fn LineChart(props: LineChartProps) -> Element {
         }
     }));
 
-    // Inspection points: categories with an axis value inside the visible plot.
-    let viewport = (padding_left, width - padding);
+    // Inspection points: categories with an axis value inside the clipping viewport.
+    let viewport = (clip.x, clip.x + clip.width);
     let points: Vec<(ChartX, f64)> = model
         .categories
         .iter()
@@ -272,7 +282,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
             x.is_axis_value()
                 && position.is_finite()
                 && **position >= viewport.0
-                && **position <= viewport.0 + (viewport.1 - viewport.0)
+                && **position <= viewport.1
         })
         .map(|(x, position)| (x.clone(), *position))
         .collect();
@@ -568,14 +578,11 @@ pub fn LineChart(props: LineChartProps) -> Element {
     let grid: Vec<(String, String, String)> = model
         .ticks
         .iter()
-        .map(|tick| {
-            let y = super::scale::scale_value(*tick, model.domain, height - padding, padding);
+        .zip(&model.tick_labels)
+        .map(|(tick, label)| {
+            let y = super::scale::scale_value(*tick, model.domain, plot_bottom, padding_top);
 
-            (
-                js_number(*tick),
-                js_number(y),
-                format_with(format_value, *tick),
-            )
+            (js_number(*tick), js_number(y), label.clone())
         })
         .collect();
     let axis_y = js_number(height - 14.0);
@@ -585,7 +592,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
         .map(|tick| {
             (
                 tick.index.to_string(),
-                tick.anchor.as_str(),
+                CategoryTick::ANCHOR,
                 js_number(tick.position),
                 tick.label.clone(),
             )
@@ -595,8 +602,8 @@ pub fn LineChart(props: LineChartProps) -> Element {
         js_number(super::scale::scale_value(
             value,
             model.domain,
-            height - padding,
-            padding,
+            plot_bottom,
+            padding_top,
         ))
     });
     let annotations: Vec<AnnotationText> = model
@@ -686,18 +693,18 @@ pub fn LineChart(props: LineChartProps) -> Element {
     };
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
     let inner = (
-        js_number(padding_left),
-        js_number(padding),
-        js_number(width - padding - padding_left),
-        js_number(height - 2.0 * padding),
+        js_number(clip.x),
+        js_number(clip.y),
+        js_number(clip.width),
+        js_number(clip.height),
     );
     let inner_view_box = format!("{} {} {} {}", inner.0, inner.1, inner.2, inner.3);
     let left = js_number(padding_left);
-    let right = js_number(width - padding);
-    let top = js_number(padding);
-    let bottom = js_number(height - padding);
+    let right = js_number(plot_right);
+    let top = js_number(padding_top);
+    let bottom = js_number(plot_bottom);
     let label_x = js_number(padding_left - 8.0);
-    let annotation_top = js_number(padding - 8.0);
+    let annotation_top = js_number(padding_top - 8.0);
     let is_enhanced = *enhanced.read();
     let point_xs_for_keys = point_xs.clone();
     let mut emit_key = emit.clone();

@@ -9,8 +9,9 @@ use dioxus::prelude::*;
 use super::format::{js_equals, js_number, js_to_fixed};
 use super::model::{ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartTone, ChartX};
 use super::scale::{
-    CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_padding, category_label,
-    category_ticks, chart_categories, chart_domain, chart_ticks, fitted_label, resolve_domain,
+    CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_domain, axis_padding,
+    category_label, category_ticks, chart_categories, chart_domain, chart_ticks,
+    estimate_chart_label_width, fitted_label, format_ticks, nice_domain, resolve_domain,
     scale_value, value_ratio,
 };
 
@@ -217,6 +218,9 @@ pub(crate) struct LineGeometryOptions {
     pub(crate) domain: Option<ChartBounds>,
     pub(crate) height: f64,
     pub(crate) include_zero: bool,
+    /// Horizontal space between the plot edges and the first and last x positions, so end markers
+    /// and their centred labels are not clipped. Capped at a quarter of the plot width.
+    pub(crate) inset: Option<f64>,
     pub(crate) padding_bottom: f64,
     pub(crate) padding_left: f64,
     pub(crate) padding_right: f64,
@@ -233,6 +237,7 @@ impl LineGeometryOptions {
             domain: None,
             height,
             include_zero: false,
+            inset: None,
             padding_bottom: padding,
             padding_left: padding,
             padding_right: padding,
@@ -278,8 +283,25 @@ fn area_path(points: &[GeometryPoint], baseline: f64) -> String {
     .join(" ")
 }
 
+/// `resolveLumenChartInset`: non-negative, and never more than a quarter of the plot width.
+fn resolve_inset(inset: Option<f64>, plot_width: f64) -> f64 {
+    match inset {
+        Some(inset) if inset.is_finite() && inset > 0.0 => inset.min(plot_width.max(0.0) / 4.0),
+        _ => 0.0,
+    }
+}
+
 /// `createLumenLineGeometry`: one path per run of available points; missing values break lines.
 pub(crate) fn line_geometry(data: &[ChartDatum], options: LineGeometryOptions) -> LineGeometry {
+    let inset = resolve_inset(
+        options.inset,
+        options.width - options.padding_left - options.padding_right,
+    );
+    let options = LineGeometryOptions {
+        padding_left: options.padding_left + inset,
+        padding_right: options.padding_right + inset,
+        ..options
+    };
     let scale = options.x_scale;
     let domain_values: Vec<Option<f64>> = data
         .iter()
@@ -432,6 +454,10 @@ pub(crate) struct BarGeometry {
     pub(crate) height: f64,
     pub(crate) marks: Vec<BarMark>,
     pub(crate) margin: Margin,
+    /// Value-axis labels for `ticks`, formatted with [`TickFormatter`].
+    pub(crate) tick_labels: Vec<String>,
+    /// Value-axis ticks; the automatic domain starts and ends on one of them.
+    pub(crate) ticks: Vec<f64>,
     pub(crate) width: f64,
 }
 
@@ -439,7 +465,8 @@ pub(crate) struct BarGeometry {
 #[derive(Clone)]
 pub(crate) struct BarGeometryOptions<'a> {
     pub(crate) category_width: Option<f64>,
-    pub(crate) domain: Option<ChartDomain>,
+    /// Finite bounds are kept exactly; omitted bounds round outward to the next tick.
+    pub(crate) domain: Option<ChartBounds>,
     pub(crate) format_category: Option<&'a Callback<ChartX, String>>,
     pub(crate) format_value: Option<&'a Callback<f64, String>>,
     pub(crate) height: f64,
@@ -494,7 +521,8 @@ fn indexed_values(series: &ChartSeries) -> Vec<Option<f64>> {
         .collect()
 }
 
-fn stacked_domain(series: &[ChartSeries], categories: &[ChartX]) -> ChartDomain {
+/// `getStackedTotals`: the negative and positive stack totals of every category.
+fn stacked_totals(series: &[ChartSeries], categories: &[ChartX]) -> Vec<Option<f64>> {
     let indexed: Vec<HashMap<String, &ChartDatum>> = series.iter().map(index_series).collect();
     let mut totals = Vec::new();
 
@@ -520,7 +548,7 @@ fn stacked_domain(series: &[ChartSeries], categories: &[ChartX]) -> ChartDomain 
         totals.push(Some(positive));
     }
 
-    chart_domain(totals, true)
+    totals
 }
 
 /// `createLumenBarGeometry`.
@@ -535,12 +563,14 @@ pub(crate) fn bar_geometry(
     let stacked = options.layout == BarChartLayout::Stacked;
     let categories = chart_categories(series);
     let indexed: Vec<HashMap<String, &ChartDatum>> = series.iter().map(index_series).collect();
-    let calculated = if stacked {
-        stacked_domain(series, &categories)
+    let values: Vec<Option<f64>> = if stacked {
+        stacked_totals(series, &categories)
     } else {
-        chart_domain(series.iter().flat_map(indexed_values), true)
+        series.iter().flat_map(indexed_values).collect()
     };
-    let domain = options.domain.unwrap_or(calculated);
+    let domain = axis_domain(&values, options.domain, true);
+    let ticks = chart_ticks(domain);
+    let tick_labels = format_ticks(&ticks, options.format_value);
     let margin = if horizontal {
         let labels: Vec<String> = categories
             .iter()
@@ -565,14 +595,9 @@ pub(crate) fn bar_geometry(
             top: 16.0,
         }
     } else {
-        let labels: Vec<String> = chart_ticks(domain)
-            .into_iter()
-            .map(|tick| super::model::format_with(options.format_value, tick))
-            .collect();
-
         Margin {
             bottom: 52.0,
-            left: axis_padding(&labels, 52.0),
+            left: axis_padding(&tick_labels, 52.0),
             right: 16.0,
             top: 16.0,
         }
@@ -698,6 +723,8 @@ pub(crate) fn bar_geometry(
         height,
         marks,
         margin,
+        tick_labels,
+        ticks,
         width,
     }
 }
@@ -927,11 +954,39 @@ pub(crate) struct ScatterPoint {
     pub(crate) y: f64,
 }
 
+/// `LumenChartPlotFrame`: the edges of a chart's plotting area in SVG coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PlotFrame {
+    pub(crate) bottom: f64,
+    pub(crate) left: f64,
+    pub(crate) right: f64,
+    pub(crate) top: f64,
+}
+
+impl PlotFrame {
+    /// The plot of a `width` × `height` chart with per-side `padding`.
+    pub(crate) fn new(width: f64, height: f64, padding: Margin) -> Self {
+        Self {
+            bottom: height - padding.bottom,
+            left: padding.left,
+            right: width - padding.right,
+            top: padding.top,
+        }
+    }
+
+    /// Whether a point lies inside the plot, edges included.
+    pub(crate) fn contains(&self, x: f64, y: f64) -> bool {
+        x >= self.left && x <= self.right && y >= self.top && y <= self.bottom
+    }
+}
+
 /// `LumenScatterGeometry`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ScatterGeometry {
     pub(crate) domain: ChartDomain,
     pub(crate) height: f64,
+    /// Edges of the plotting area that gridlines, clipping, and references share.
+    pub(crate) plot: PlotFrame,
     pub(crate) points: Vec<ScatterPoint>,
     pub(crate) width: f64,
     pub(crate) x_domain: ChartDomain,
@@ -1024,15 +1079,46 @@ fn pad_scatter_domain(
     )
 }
 
-/// `createLumenScatterGeometry` with the default 640 × 320 frame. Returns `None` where lumen-core
-/// throws a `RangeError` (an empty, reversed, or non-positive log domain).
+/// `niceLumenScatterDomain`: linear extents end on nice ticks, except at requested bounds; log
+/// and time axes keep their padded data extents.
+fn nice_scatter_domain(
+    domain: ChartDomain,
+    requested: Option<ChartBounds>,
+    scale: ScatterChartScale,
+) -> ChartDomain {
+    if scale != ScatterChartScale::Linear {
+        return domain;
+    }
+
+    let nice = nice_domain(domain);
+    let requested = requested.unwrap_or_default();
+    let finite = |value: Option<f64>| value.is_some_and(f64::is_finite);
+
+    ChartDomain::new(
+        if finite(requested.min) {
+            domain.min
+        } else {
+            nice.min
+        },
+        if finite(requested.max) {
+            domain.max
+        } else {
+            nice.max
+        },
+    )
+}
+
+/// `createLumenScatterGeometry` with the default 640 × 320 frame and per-side `padding`. Returns
+/// `None` where lumen-core throws a `RangeError` (an empty, reversed, or non-positive log domain).
 pub(crate) fn scatter_geometry(
     series: &[ChartSeries],
     scale: ScatterChartScale,
     x_bounds: Option<ChartBounds>,
     y_bounds: Option<ChartBounds>,
+    padding: Margin,
 ) -> Option<ScatterGeometry> {
-    let (width, height, padding) = (640.0, 320.0, 44.0);
+    let (width, height) = (640.0, 320.0);
+    let plot = PlotFrame::new(width, height, padding);
     let (minimum_radius, maximum_radius): (f64, f64) = (4.0, 18.0);
     let projected: Vec<&ChartDatum> = series
         .iter()
@@ -1073,20 +1159,28 @@ pub(crate) fn scatter_geometry(
     let minimum_radius = minimum_radius.max(1.0);
     let maximum_radius = maximum_radius.max(minimum_radius);
     let y_values: Vec<f64> = projected.iter().filter_map(|datum| datum.y).collect();
-    let domain = pad_scatter_domain(
-        calculated,
-        &y_values,
+    let domain = nice_scatter_domain(
+        pad_scatter_domain(
+            calculated,
+            &y_values,
+            y_bounds,
+            plot.bottom - plot.top,
+            maximum_radius,
+            ScatterChartScale::Linear,
+        ),
         y_bounds,
-        height - padding * 2.0,
-        maximum_radius,
         ScatterChartScale::Linear,
     );
-    let x_domain = pad_scatter_domain(
-        calculated_x,
-        &x_values,
+    let x_domain = nice_scatter_domain(
+        pad_scatter_domain(
+            calculated_x,
+            &x_values,
+            x_bounds,
+            plot.right - plot.left,
+            maximum_radius,
+            scale,
+        ),
         x_bounds,
-        width - padding * 2.0,
-        maximum_radius,
         scale,
     );
     let mut points = Vec::new();
@@ -1110,8 +1204,8 @@ pub(crate) fn scatter_geometry(
                 series_id: item.id.clone(),
                 series_label: item.label.clone(),
                 tone: ChartTone::resolve(datum.tone.or(item.tone), series_index),
-                x: scale_scatter_x(numeric, x_domain, padding, width - padding, scale),
-                y: scale_value(value, domain, height - padding, padding),
+                x: scale_scatter_x(numeric, x_domain, plot.left, plot.right, scale),
+                y: scale_value(value, domain, plot.bottom, plot.top),
             });
         }
     }
@@ -1119,6 +1213,7 @@ pub(crate) fn scatter_geometry(
     Some(ScatterGeometry {
         domain,
         height,
+        plot,
         points,
         width,
         x_domain,
@@ -1137,23 +1232,16 @@ pub(crate) struct ScatterReferenceGeometry {
     pub(crate) y2: f64,
 }
 
-/// `createLumenScatterReferences`: skips references with non-finite coordinates.
+/// `createLumenScatterReferences`: projects references with the geometry's own plot frame and
+/// skips references with non-finite coordinates.
 pub(crate) fn scatter_references(
     references: &[ScatterChartReference],
     geometry: &ScatterGeometry,
     scale: ScatterChartScale,
 ) -> Vec<ScatterReferenceGeometry> {
-    let padding = 44.0;
-    let x = |value: f64| {
-        scale_scatter_x(
-            value,
-            geometry.x_domain,
-            padding,
-            geometry.width - padding,
-            scale,
-        )
-    };
-    let y = |value: f64| scale_value(value, geometry.domain, geometry.height - padding, padding);
+    let frame = geometry.plot;
+    let x = |value: f64| scale_scatter_x(value, geometry.x_domain, frame.left, frame.right, scale);
+    let y = |value: f64| scale_value(value, geometry.domain, frame.bottom, frame.top);
     let finite = |value: Option<f64>| value.is_none_or(f64::is_finite);
 
     references
@@ -1165,11 +1253,11 @@ pub(crate) fn scatter_references(
                 && finite(reference.y_end)
         })
         .filter_map(|reference| {
-            let x1 = reference.x.map_or(padding, x);
-            let y1 = reference.y.map_or(padding, y);
+            let x1 = reference.x.map_or(frame.left, x);
+            let y1 = reference.y.map_or(frame.top, y);
             let x2 = reference.x_end.map_or(
                 if reference.x.is_none() {
-                    geometry.width - padding
+                    frame.right
                 } else {
                     x1
                 },
@@ -1177,7 +1265,7 @@ pub(crate) fn scatter_references(
             );
             let y2 = reference.y_end.map_or(
                 if reference.y.is_none() {
-                    geometry.height - padding
+                    frame.bottom
                 } else {
                     y1
                 },
@@ -1432,7 +1520,9 @@ pub(crate) fn heatmap_model(
     let column_labels: Vec<String> = x_categories.iter().map(label_for_x).collect();
     let x_ticks = category_ticks(
         &column_labels,
-        CategoryTickOptions::new(120.0, 616.0).positions(&column_positions),
+        CategoryTickOptions::new(120.0, 616.0)
+            .bounds(0.0, 640.0)
+            .positions(&column_positions),
     );
     #[allow(clippy::cast_precision_loss)]
     let y_ticks = y_categories
@@ -1590,16 +1680,28 @@ pub(crate) struct RangePoint {
     pub(crate) x: f64,
 }
 
-/// `createLumenRangeGeometry` with a 640 × 320 frame and 44 padding.
+/// `LumenRangeGeometry`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct RangeGeometry {
     pub(crate) area_path: String,
     pub(crate) domain: ChartDomain,
+    /// The frame gridlines span; points sit [`RANGE_INSET`] inside its left and right edges.
+    pub(crate) plot: PlotFrame,
     pub(crate) points: Vec<RangePoint>,
+    /// Value-axis ticks; the automatic domain starts and ends on one of them.
+    pub(crate) ticks: Vec<f64>,
 }
 
-pub(crate) fn range_geometry(data: &[RangeChartDatum]) -> RangeGeometry {
-    let (width, height, padding) = (640.0, 320.0, 44.0);
+/// `defaultLumenRangeInset`: keeps the first and last intervals and their labels centred.
+const RANGE_INSET: f64 = 8.0;
+
+/// `createLumenRangeGeometry` on a 640 × 320 frame with per-side `padding`: automatic value
+/// bounds round outward to nice ticks.
+pub(crate) fn range_geometry(data: &[RangeChartDatum], padding: Margin) -> RangeGeometry {
+    let (width, height) = (640.0, 320.0);
+    let plot = PlotFrame::new(width, height, padding);
+    let inset = resolve_inset(Some(RANGE_INSET), plot.right - plot.left);
+    let (point_left, point_right) = (plot.left + inset, plot.right - inset);
     let finite = |datum: &RangeChartDatum| match (
         datum.low.filter(|v| v.is_finite()),
         datum.high.filter(|v| v.is_finite()),
@@ -1607,12 +1709,12 @@ pub(crate) fn range_geometry(data: &[RangeChartDatum]) -> RangeGeometry {
         (Some(low), Some(high)) => Some((low, high)),
         _ => None,
     };
-    let domain = chart_domain(
-        data.iter()
-            .filter_map(finite)
-            .flat_map(|(low, high)| [Some(low), Some(high)]),
-        false,
-    );
+    let values: Vec<Option<f64>> = data
+        .iter()
+        .filter_map(finite)
+        .flat_map(|(low, high)| [Some(low), Some(high)])
+        .collect();
+    let domain = axis_domain(&values, None, false);
     let mut segments: Vec<Vec<RangePoint>> = Vec::new();
     let mut current: Vec<RangePoint> = Vec::new();
 
@@ -1633,9 +1735,9 @@ pub(crate) fn range_geometry(data: &[RangeChartDatum]) -> RangeGeometry {
 
         current.push(RangePoint {
             datum: datum.clone(),
-            high: scale_value(high, domain, height - padding, padding),
-            low: scale_value(low, domain, height - padding, padding),
-            x: padding + ratio * (width - padding * 2.0),
+            high: scale_value(high, domain, plot.bottom, plot.top),
+            low: scale_value(low, domain, plot.bottom, plot.top),
+            x: point_left + ratio * (point_right - point_left),
         });
     }
 
@@ -1674,7 +1776,9 @@ pub(crate) fn range_geometry(data: &[RangeChartDatum]) -> RangeGeometry {
     RangeGeometry {
         area_path,
         domain,
+        plot,
         points: segments.into_iter().flatten().collect(),
+        ticks: chart_ticks(domain),
     }
 }
 
@@ -1741,22 +1845,53 @@ pub(crate) struct AnnotationMark {
     pub(crate) coordinate: f64,
 }
 
+/// `LumenChartRect`: a rectangle in SVG user units.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ChartRect {
+    pub(crate) height: f64,
+    pub(crate) width: f64,
+    pub(crate) x: f64,
+    pub(crate) y: f64,
+}
+
 /// `createLumenLineChartModel`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct LineChartModel {
     pub(crate) annotation_marks: Vec<AnnotationMark>,
     pub(crate) categories: Vec<ChartX>,
     pub(crate) category_ticks: Vec<CategoryTick>,
+    /// The plot extended vertically by a marker's reach, for the clipping viewport.
+    pub(crate) clip: ChartRect,
     pub(crate) domain: ChartDomain,
     pub(crate) geometries: Vec<LineGeometry>,
     pub(crate) height: f64,
-    pub(crate) padding: f64,
+    /// Space between the plot edges and the first and last points.
+    pub(crate) inset: f64,
+    pub(crate) padding_bottom: f64,
     pub(crate) padding_left: f64,
+    pub(crate) padding_right: f64,
+    pub(crate) padding_top: f64,
     pub(crate) positions: Vec<f64>,
     pub(crate) series: Vec<ChartSeries>,
+    pub(crate) tick_labels: Vec<String>,
     pub(crate) ticks: Vec<f64>,
     pub(crate) width: f64,
 }
+
+/// Room above the top gridline for its centred tick label.
+const LINE_PADDING_TOP: f64 = 16.0;
+/// Extra room above the plot for x-axis annotation labels.
+const LINE_ANNOTATION_LABEL_SPACE: f64 = 16.0;
+/// Room right of the plot for the final category label, centred on its inset point.
+const LINE_PADDING_RIGHT: f64 = 24.0;
+/// Room below the plot for category labels, including the larger compact-width label size.
+const LINE_PADDING_BOTTOM: f64 = 44.0;
+/// Keeps the first and last points (and their centred labels) clear of the plot edges.
+const LINE_PLOT_INSET: f64 = 8.0;
+/// Lets markers and strokes on the top and bottom gridlines draw outside the plot clip.
+const LINE_MARKER_ALLOWANCE: f64 = 6.0;
+/// Web line, range, and interval charts draw axis text at 1.375rem in compact containers.
+pub(crate) const COMPACT_AXIS_LABEL_SIZE: f64 = 22.0;
 
 /// `LumenLineChartOptions`.
 #[derive(Clone, Default)]
@@ -1798,7 +1933,6 @@ pub(crate) fn line_chart_model(
     let scale = options.x_scale;
     let width = chart_size(options.width, 640.0);
     let height = chart_size(options.height, 240.0);
-    let padding = 44.0;
     let mut categories: Vec<ChartX> = chart_categories(input)
         .into_iter()
         .filter(|value| scale == LineChartScale::Categorical || numeric_x(value, scale).is_some())
@@ -1818,20 +1952,61 @@ pub(crate) fn line_chart_model(
         .iter()
         .map(|item| align_series(item, &categories))
         .collect();
-    let automatic = chart_domain(
-        series
-            .iter()
-            .flat_map(|item| item.data.iter().map(|datum| datum.y))
-            .chain(std::iter::once(options.reference_value)),
-        false,
-    );
-    let domain = resolve_ordered_domain(automatic, options.domain);
-    let ticks = chart_ticks(domain);
-    let tick_labels: Vec<String> = ticks
+    let mut annotation_ids = HashSet::new();
+    let annotations: Vec<&LineChartAnnotation> = options
+        .annotations
         .iter()
-        .map(|tick| super::model::format_with(options.format_value, *tick))
+        .filter(|annotation| annotation.value.is_axis_value())
+        .filter(|annotation| annotation_ids.insert(annotation.id.clone()))
         .collect();
-    let padding_left = (width - padding - 40.0).min(axis_padding(&tick_labels, 44.0) * 2.0);
+    let values: Vec<Option<f64>> = series
+        .iter()
+        .flat_map(|item| item.data.iter().map(|datum| datum.y))
+        .chain(std::iter::once(options.reference_value))
+        .collect();
+    // Finite requested bounds are kept exactly; the automatic sides end on nice ticks.
+    let domain = resolve_ordered_domain(
+        axis_domain(&values, None, false),
+        Some(axis_domain(&values, options.domain, false).into()),
+    );
+    let ticks = chart_ticks(domain);
+    let tick_labels = format_ticks(&ticks, options.format_value);
+    let has_x_annotation = annotations
+        .iter()
+        .any(|annotation| annotation.axis == LineChartAnnotationAxis::X);
+    let padding_top = LINE_PADDING_TOP
+        + if has_x_annotation {
+            LINE_ANNOTATION_LABEL_SPACE
+        } else {
+            0.0
+        };
+    let category_labels: Vec<String> = categories
+        .iter()
+        .map(|value| category_label(&series, value, options.format_category, LabelContext::Axis))
+        .collect();
+    // Edge category labels stay centred on their points even at the compact label size, so the
+    // outer padding grows (within a fifth of the chart) instead of the labels shifting inward.
+    let edge_label_reach = |label: Option<&String>| {
+        (width / 5.0).min(
+            estimate_chart_label_width(label.map_or("", String::as_str), COMPACT_AXIS_LABEL_SIZE)
+                / 2.0
+                - LINE_PLOT_INSET,
+        )
+    };
+    let padding_right = LINE_PADDING_RIGHT.max(edge_label_reach(category_labels.last()));
+    let padding_bottom = LINE_PADDING_BOTTOM;
+    // Compact containers draw tick labels at twice the regular size, so reserve that width plus
+    // the 8-unit label offset instead of doubling a fixed minimum gutter.
+    let padding_left = (width - padding_right - 40.0).min(
+        40f64
+            .max(axis_padding(&tick_labels, 0.0) * 2.0 - 16.0)
+            .max(edge_label_reach(category_labels.first())),
+    );
+    let plot_right = width - padding_right;
+    let plot_bottom = height - padding_bottom;
+    let inset = LINE_PLOT_INSET.min((plot_right - padding_left).max(0.0) / 4.0);
+    let point_start = padding_left + inset;
+    let point_end = plot_right - inset;
     let numeric: Vec<Option<f64>> = categories
         .iter()
         .filter_map(|value| {
@@ -1846,7 +2021,7 @@ pub(crate) fn line_chart_model(
     let position_for = |value: &ChartX| -> Option<f64> {
         if scale != LineChartScale::Categorical {
             return numeric_x(value, scale)
-                .map(|number| scale_value(number, x_domain, padding_left, width - padding));
+                .map(|number| scale_value(number, x_domain, point_start, point_end));
         }
 
         let index = categories
@@ -1856,59 +2031,80 @@ pub(crate) fn line_chart_model(
         let ratio = if category_count == 1 {
             0.5
         } else {
-            index as f64 / category_count.max(2).saturating_sub(1) as f64
+            index as f64 / category_count.saturating_sub(1).max(1) as f64
         };
 
-        Some(padding_left + ratio * (width - padding - padding_left))
+        Some(point_start + ratio * (point_end - point_start))
     };
     let positions: Vec<f64> = categories
         .iter()
-        .map(|value| position_for(value).unwrap_or(padding_left))
+        .map(|value| position_for(value).unwrap_or(point_start))
         .collect();
     let geometries = series
         .iter()
         .map(|item| {
-            let mut geometry_options = LineGeometryOptions::new(width, height, padding);
-            geometry_options.domain = Some(domain.into());
-            geometry_options.padding_left = padding_left;
-            geometry_options.x_domain = Some(x_domain.into());
-            geometry_options.x_scale = scale;
+            let geometry_options = LineGeometryOptions {
+                domain: Some(domain.into()),
+                height,
+                include_zero: false,
+                inset: Some(inset),
+                padding_bottom,
+                padding_left,
+                padding_right,
+                padding_top,
+                width,
+                x_domain: Some(x_domain.into()),
+                x_scale: scale,
+            };
+
             line_geometry(&item.data, geometry_options)
         })
         .collect();
-    let category_labels: Vec<String> = categories
+    // Categories outside an explicit x viewport keep their data but get no axis label.
+    let visible: Vec<(usize, f64)> = positions
         .iter()
-        .map(|value| category_label(&series, value, options.format_category, LabelContext::Axis))
+        .enumerate()
+        .filter(|(_, position)| **position >= padding_left && **position <= plot_right)
+        .map(|(index, position)| (index, *position))
         .collect();
+    let visible_labels: Vec<&str> = visible
+        .iter()
+        .map(|(index, _)| category_labels[*index].as_str())
+        .collect();
+    let visible_positions: Vec<f64> = visible.iter().map(|(_, position)| *position).collect();
     let category_ticks = category_ticks(
-        &category_labels,
-        CategoryTickOptions::new(padding_left, width - padding).positions(&positions),
+        &visible_labels,
+        CategoryTickOptions::new(padding_left, plot_right)
+            .bounds(0.0, width)
+            .maximum_font_size(COMPACT_AXIS_LABEL_SIZE)
+            .positions(&visible_positions),
     )
     .into_iter()
-    .filter(|tick| tick.position >= padding_left && tick.position <= width - padding)
+    .map(|tick| CategoryTick {
+        index: visible
+            .get(tick.index)
+            .map_or(tick.index, |(index, _)| *index),
+        ..tick
+    })
     .collect();
-    let mut annotation_ids = HashSet::new();
-    let annotation_marks = options
-        .annotations
-        .iter()
-        .filter(|annotation| annotation.value.is_axis_value())
-        .filter(|annotation| annotation_ids.insert(annotation.id.clone()))
+    let annotation_marks = annotations
+        .into_iter()
         .filter_map(|annotation| {
             let coordinate = match annotation.axis {
                 LineChartAnnotationAxis::X => position_for(&annotation.value)?,
                 LineChartAnnotationAxis::Y => match annotation.value {
                     ChartX::Number(value) if value.is_finite() => {
-                        scale_value(value, domain, height - padding, padding)
+                        scale_value(value, domain, plot_bottom, padding_top)
                     }
                     _ => return None,
                 },
             };
             let in_bounds = match annotation.axis {
                 LineChartAnnotationAxis::X => {
-                    coordinate >= padding_left && coordinate <= width - padding
+                    coordinate >= padding_left && coordinate <= plot_right
                 }
                 LineChartAnnotationAxis::Y => {
-                    coordinate >= padding && coordinate <= height - padding
+                    coordinate >= padding_top && coordinate <= plot_bottom
                 }
             };
 
@@ -1918,18 +2114,30 @@ pub(crate) fn line_chart_model(
             })
         })
         .collect();
+    let marker_allowance = LINE_MARKER_ALLOWANCE.min(padding_top);
+    let clip = ChartRect {
+        height: (plot_bottom - padding_top).max(0.0) + marker_allowance * 2.0,
+        width: (plot_right - padding_left).max(0.0),
+        x: padding_left,
+        y: padding_top - marker_allowance,
+    };
 
     LineChartModel {
         annotation_marks,
         categories,
         category_ticks,
+        clip,
         domain,
         geometries,
         height,
-        padding,
+        inset,
+        padding_bottom,
         padding_left,
+        padding_right,
+        padding_top,
         positions,
         series,
+        tick_labels,
         ticks,
         width,
     }
@@ -1938,12 +2146,31 @@ pub(crate) fn line_chart_model(
 #[cfg(test)]
 mod tests {
     use super::{
-        BarChartLayout, BarChartOrientation, BarGeometryOptions, HeatmapColorScale, HeatmapDatum,
-        LineChartScale, LineGeometryOptions, PieChartVariant, RangeChartDatum, ScatterChartScale,
-        bar_geometry, heatmap_color, heatmap_model, line_geometry, numeric_x, parse_iso_timestamp,
-        pie_geometry, range_geometry, scatter_geometry,
+        BarChartLayout, BarChartOrientation, BarGeometryOptions, ChartRect, HeatmapColorScale,
+        HeatmapDatum, LineChartAnnotation, LineChartModelOptions, LineChartScale,
+        LineGeometryOptions, Margin, PieChartVariant, PlotFrame, RangeChartDatum,
+        ScatterChartReference, ScatterChartScale, bar_geometry, heatmap_color, heatmap_model,
+        line_chart_model, line_geometry, numeric_x, parse_iso_timestamp, pie_geometry,
+        range_geometry, scatter_geometry, scatter_references,
     };
     use crate::charts::model::{ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartX};
+
+    fn uniform(padding: f64) -> Margin {
+        Margin {
+            bottom: padding,
+            left: padding,
+            right: padding,
+            top: padding,
+        }
+    }
+
+    fn react_frame() -> Margin {
+        Margin {
+            top: 16.0,
+            right: 24.0,
+            ..uniform(44.0)
+        }
+    }
 
     fn sparkline(values: &[f64]) -> super::LineGeometry {
         let data: Vec<ChartDatum> = values
@@ -2007,6 +2234,8 @@ mod tests {
         let grouped = bar_geometry(&series, &BarGeometryOptions::default());
         assert_eq!(grouped.marks.len(), 3);
         assert_eq!(grouped.domain, ChartDomain::new(-2.0, 6.0));
+        assert_eq!(grouped.ticks, vec![-2.0, 0.0, 2.0, 4.0, 6.0]);
+        assert_eq!(grouped.tick_labels, ["-2", "0", "2", "4", "6"]);
         let stacked = bar_geometry(
             &series,
             &BarGeometryOptions {
@@ -2014,7 +2243,9 @@ mod tests {
                 ..BarGeometryOptions::default()
             },
         );
-        assert_eq!(stacked.domain, ChartDomain::new(-2.0, 10.0));
+        // The stack totals of -2 and 10 round out to the nearest ticks.
+        assert_eq!(stacked.domain, ChartDomain::new(-5.0, 10.0));
+        assert_eq!(stacked.ticks, vec![-5.0, 0.0, 5.0, 10.0]);
         let horizontal = bar_geometry(
             &series,
             &BarGeometryOptions {
@@ -2024,6 +2255,36 @@ mod tests {
         );
         assert!((horizontal.margin.left - 112.0).abs() < 1e-9);
         assert_eq!(bar_geometry(&[], &BarGeometryOptions::default()).marks, []);
+    }
+
+    #[test]
+    fn bars_round_automatic_domains_and_keep_requested_ones() {
+        let series = vec![ChartSeries::new(
+            "downloads",
+            "Downloads",
+            [ChartDatum::new("Lumen", 18_420.0)],
+        )];
+        let bars = bar_geometry(
+            &series,
+            &BarGeometryOptions {
+                orientation: BarChartOrientation::Horizontal,
+                ..BarGeometryOptions::default()
+            },
+        );
+
+        assert_eq!(bars.domain, ChartDomain::new(0.0, 20_000.0));
+        assert_eq!(bars.ticks, vec![0.0, 5_000.0, 10_000.0, 15_000.0, 20_000.0]);
+        assert_eq!(bars.tick_labels, ["0", "5K", "10K", "15K", "20K"]);
+
+        let exact = bar_geometry(
+            &series,
+            &BarGeometryOptions {
+                domain: Some(ChartBounds::new(0.0, 18_420.0)),
+                ..BarGeometryOptions::default()
+            },
+        );
+
+        assert_eq!(exact.domain, ChartDomain::new(0.0, 18_420.0));
     }
 
     #[test]
@@ -2057,14 +2318,23 @@ mod tests {
             "A",
             [ChartDatum::new(1, 2.0), ChartDatum::new(10, 4.0)],
         )];
-        assert!(scatter_geometry(&series, ScatterChartScale::Linear, None, None).is_some());
-        assert!(scatter_geometry(&series, ScatterChartScale::Log, None, None).is_some());
+        let padding = uniform(44.0);
+        assert!(
+            scatter_geometry(&series, ScatterChartScale::Linear, None, None, padding).is_some()
+        );
+        let log = scatter_geometry(&series, ScatterChartScale::Log, None, None, padding);
+        // Log axes keep their padded extent; the linear y axis still rounds to nice ticks.
+        assert!(
+            log.is_some_and(|geometry| geometry.domain == ChartDomain::new(1.0, 5.0)
+                && (geometry.x_domain.min - 0.913_981_699_465_490_5).abs() < 1e-12)
+        );
         assert!(
             scatter_geometry(
                 &series,
                 ScatterChartScale::Linear,
                 None,
-                Some(ChartBounds::new(5.0, 1.0))
+                Some(ChartBounds::new(5.0, 1.0)),
+                padding,
             )
             .is_none()
         );
@@ -2073,12 +2343,87 @@ mod tests {
                 &series,
                 ScatterChartScale::Log,
                 Some(ChartBounds::new(-1.0, 10.0)),
-                None
+                None,
+                padding,
             )
             .is_none()
         );
-        let empty = scatter_geometry(&[], ScatterChartScale::Linear, None, None);
+        let empty = scatter_geometry(&[], ScatterChartScale::Linear, None, None, padding);
         assert!(empty.is_some_and(|geometry| geometry.points.is_empty()));
+    }
+
+    #[test]
+    fn scatter_domains_end_on_ticks_and_share_the_plot_with_references() {
+        let cohorts = vec![ChartSeries::new(
+            "cohorts",
+            "Cohorts",
+            [
+                ChartDatum::new(18, 12.0).with_size(44.0),
+                ChartDatum::new(91, 84.0).with_size(30.0),
+            ],
+        )];
+        let nice = scatter_geometry(
+            &cohorts,
+            ScatterChartScale::Linear,
+            None,
+            None,
+            uniform(44.0),
+        );
+
+        assert!(
+            nice.is_some_and(|geometry| geometry.domain == ChartDomain::new(0.0, 100.0)
+                && geometry.x_domain == ChartDomain::new(0.0, 100.0))
+        );
+
+        let series = vec![ChartSeries::new(
+            "a",
+            "A",
+            [ChartDatum::new(0, 0.0), ChartDatum::new(100, 100.0)],
+        )];
+        let Some(geometry) = scatter_geometry(
+            &series,
+            ScatterChartScale::Linear,
+            Some(ChartBounds::new(0.0, 100.0)),
+            Some(ChartBounds::new(0.0, 100.0)),
+            Margin {
+                top: 16.0,
+                ..uniform(44.0)
+            },
+        ) else {
+            panic!("valid scatter domains");
+        };
+        let goal = ScatterChartReference {
+            id: "goal".into(),
+            label: "Goal".into(),
+            y: Some(100.0),
+            ..ScatterChartReference::default()
+        };
+        let references = scatter_references(&[goal], &geometry, ScatterChartScale::Linear);
+
+        assert_eq!(
+            geometry.plot,
+            PlotFrame {
+                bottom: 276.0,
+                left: 44.0,
+                right: 596.0,
+                top: 16.0,
+            }
+        );
+        assert_eq!(
+            geometry
+                .points
+                .iter()
+                .map(|point| (point.x, point.y))
+                .collect::<Vec<_>>(),
+            [(44.0, 276.0), (596.0, 16.0)]
+        );
+        assert_eq!(
+            references
+                .iter()
+                .map(|reference| (reference.x1, reference.x2, reference.y1, reference.y2))
+                .collect::<Vec<_>>(),
+            [(44.0, 596.0, 16.0, 16.0)]
+        );
     }
 
     #[test]
@@ -2128,10 +2473,197 @@ mod tests {
             RangeChartDatum::new("b", None, 3.0),
             RangeChartDatum::new("c", 2.0, 5.0),
         ];
-        let geometry = range_geometry(&data);
+        let geometry = range_geometry(&data, uniform(44.0));
         assert_eq!(geometry.points.len(), 2);
         assert_eq!(geometry.area_path.matches('Z').count(), 2);
-        assert_eq!(range_geometry(&[]).area_path, "");
+        assert_eq!(geometry.domain, ChartDomain::new(1.0, 5.0));
+        assert_eq!(geometry.ticks, vec![1.0, 2.0, 3.0, 4.0, 5.0]);
+        assert_eq!(range_geometry(&[], uniform(44.0)).area_path, "");
+    }
+
+    #[test]
+    fn ranges_inset_intervals_and_report_their_plot_frame() {
+        let week = [
+            RangeChartDatum::new("Mon", 14.0, 24.0),
+            RangeChartDatum::new("Wed", 19.0, 31.0),
+            RangeChartDatum::new("Sun", 12.0, 24.0),
+        ];
+        let geometry = range_geometry(&week, uniform(44.0));
+
+        assert_eq!(geometry.domain, ChartDomain::new(10.0, 35.0));
+        assert_eq!(geometry.ticks, vec![10.0, 15.0, 20.0, 25.0, 30.0, 35.0]);
+
+        let pair = [
+            RangeChartDatum::new("Mon", 14.0, 24.0),
+            RangeChartDatum::new("Sun", 13.0, 24.0),
+        ];
+        let geometry = range_geometry(
+            &pair,
+            Margin {
+                top: 16.0,
+                ..uniform(44.0)
+            },
+        );
+
+        assert_eq!(
+            geometry.plot,
+            PlotFrame {
+                bottom: 276.0,
+                left: 44.0,
+                right: 596.0,
+                top: 16.0,
+            }
+        );
+        assert_eq!(
+            geometry
+                .points
+                .iter()
+                .map(|point| point.x)
+                .collect::<Vec<_>>(),
+            [52.0, 588.0]
+        );
+        assert!(geometry.points[0].high >= 16.0);
+        assert_eq!(
+            range_geometry(&pair, react_frame()).plot,
+            PlotFrame {
+                bottom: 276.0,
+                left: 44.0,
+                right: 616.0,
+                top: 16.0,
+            }
+        );
+    }
+
+    #[test]
+    fn line_insets_are_capped_to_keep_usable_width() {
+        let data = [ChartDatum::new("A", 1.0), ChartDatum::new("B", 2.0)];
+        let x = |inset: Option<f64>| {
+            let options = LineGeometryOptions {
+                inset,
+                ..LineGeometryOptions::new(40.0, 100.0, 0.0)
+            };
+
+            line_geometry(&data, options)
+                .points
+                .iter()
+                .map(|point| point.x)
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(x(Some(1_000.0)), [10.0, 30.0]);
+        assert_eq!(x(Some(f64::NAN)), [0.0, 40.0]);
+        assert_eq!(x(None), [0.0, 40.0]);
+    }
+
+    #[test]
+    fn line_models_reserve_room_for_centred_edge_labels_and_markers() {
+        let series = vec![ChartSeries::new(
+            "a",
+            "A",
+            [
+                ChartDatum::new("Mon", 18_420.0),
+                ChartDatum::new("Tue", 9_870.0),
+                ChartDatum::new("September 30", 6_320.0),
+            ],
+        )];
+        let annotations = [
+            LineChartAnnotation::x("n", "Launch", "Tue"),
+            LineChartAnnotation::x("n", "Duplicate", "Mon"),
+            LineChartAnnotation::y("g", "Goal", 15_000.0),
+        ];
+        let model = line_chart_model(
+            &series,
+            &LineChartModelOptions {
+                annotations: &annotations,
+                ..LineChartModelOptions::default()
+            },
+        );
+
+        // The last label reaches min(640 / 5, 168 / 2 - 8) = 76 units past its point.
+        assert!((model.padding_right - 76.0).abs() < 1e-12);
+        assert!((model.padding_left - 58.0).abs() < 1e-12);
+        // An x annotation adds room for its label above the plot.
+        assert!((model.padding_top - 32.0).abs() < 1e-12);
+        assert!((model.padding_bottom - 44.0).abs() < 1e-12);
+        assert!((model.inset - 8.0).abs() < 1e-12);
+        assert_eq!(
+            model.clip,
+            ChartRect {
+                height: 176.0,
+                width: 506.0,
+                x: 58.0,
+                y: 26.0,
+            }
+        );
+        assert_eq!(model.positions, [66.0, 311.0, 556.0]);
+        assert_eq!(model.domain, ChartDomain::new(5_000.0, 20_000.0));
+        assert_eq!(model.tick_labels, ["5K", "10K", "15K", "20K"]);
+        assert_eq!(
+            model
+                .category_ticks
+                .iter()
+                .map(|tick| (tick.index, tick.position))
+                .collect::<Vec<_>>(),
+            [(0, 66.0), (1, 311.0), (2, 556.0)]
+        );
+        assert_eq!(
+            model
+                .annotation_marks
+                .iter()
+                .map(|mark| mark.annotation.id.as_str())
+                .collect::<Vec<_>>(),
+            ["n", "g"]
+        );
+        assert!((model.annotation_marks[1].coordinate - 86.666_666_666_666_67).abs() < 1e-9);
+        assert!((model.geometries[0].points[0].y - 49.274_666_666_666_66).abs() < 1e-9);
+
+        let empty = line_chart_model(&[], &LineChartModelOptions::default());
+
+        assert!((empty.padding_right - 24.0).abs() < 1e-12);
+        assert!((empty.padding_top - 16.0).abs() < 1e-12);
+        assert_eq!(empty.tick_labels, ["0", "0.2", "0.4", "0.6", "0.8", "1"]);
+        assert_eq!(
+            empty.clip,
+            ChartRect {
+                height: 192.0,
+                width: 558.0,
+                x: 58.0,
+                y: 10.0,
+            }
+        );
+    }
+
+    #[test]
+    fn line_models_label_only_categories_inside_an_explicit_viewport() {
+        let series = vec![ChartSeries::new(
+            "a",
+            "A",
+            [
+                ChartDatum::new(1, 2.0),
+                ChartDatum::new(5, 3.0),
+                ChartDatum::new(9, 4.0),
+            ],
+        )];
+        let model = line_chart_model(
+            &series,
+            &LineChartModelOptions {
+                domain: Some(ChartBounds::min(0.0)),
+                x_domain: Some(ChartBounds::new(4.0, 10.0)),
+                x_scale: LineChartScale::Linear,
+                ..LineChartModelOptions::default()
+            },
+        );
+
+        assert_eq!(model.domain, ChartDomain::new(0.0, 4.0));
+        assert!((model.positions[0] + 232.0).abs() < 1e-9);
+        assert_eq!(
+            model
+                .category_ticks
+                .iter()
+                .map(|tick| (tick.index, tick.label.as_str()))
+                .collect::<Vec<_>>(),
+            [(1, "5"), (2, "9")]
+        );
     }
 
     #[test]

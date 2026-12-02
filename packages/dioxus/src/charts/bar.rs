@@ -11,8 +11,8 @@ use super::frame::{
 use super::geometry::{BarChartLayout, BarChartOrientation, BarGeometryOptions, bar_geometry};
 use super::model::{ChartDatum, ChartLabels, ChartSeries, ChartX, format_with, summarize};
 use super::scale::{
-    CategoryTickOptions, align_series, category_ticks, chart_categories, chart_ticks, fitted_label,
-    has_chart_data, scale_value,
+    CategoryTick, CategoryTickOptions, align_series, category_ticks, chart_categories,
+    fitted_label, has_chart_data, scale_value,
 };
 use crate::class::{Glass, compose};
 
@@ -30,7 +30,9 @@ pub struct BarChartProps {
     pub orientation: BarChartOrientation,
     /// The category label column width of horizontal bars, from 64 to 240 (default 160).
     pub category_width: Option<f64>,
-    /// Formats values on the axis, in tooltips, and in the table. Defaults to `String(value)`.
+    /// Formats values on the axis, in tooltips, and in the table. Without it, tooltips and the table
+    /// use `String(value)` and axis ticks use grouped `en-US` numbers (`1,000`), switching the whole
+    /// axis to compact notation (`15K`) when a label would exceed five characters.
     pub format_value: Option<Callback<f64, String>>,
     /// Formats categories in tooltips and the table (axis labels prefer `x_label`).
     pub format_category: Option<Callback<ChartX, String>>,
@@ -126,7 +128,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
     );
     let has_data = has_chart_data(&aligned);
     let show_legend = props.show_legend.unwrap_or(props.series.len() > 1);
-    let ticks = chart_ticks(geometry.domain);
+    let ticks = &geometry.ticks;
     let margin = geometry.margin;
     let plot_end = geometry.width - margin.right;
     let category_labels: Vec<String> = geometry
@@ -140,8 +142,9 @@ pub fn BarChart(props: BarChartProps) -> Element {
         .map(|category| category.x)
         .collect();
     let tick_texts = |font_size: Option<f64>| -> Vec<TickText> {
-        let mut options =
-            CategoryTickOptions::new(margin.left, plot_end).positions(&category_positions);
+        let mut options = CategoryTickOptions::new(margin.left, plot_end)
+            .bounds(0.0, geometry.width)
+            .positions(&category_positions);
 
         if let Some(size) = font_size {
             options = options.font_size(size);
@@ -151,7 +154,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
             .into_iter()
             .map(|tick| TickText {
                 key: tick.index.to_string(),
-                anchor: tick.anchor.as_str(),
+                anchor: CategoryTick::ANCHOR,
                 x: js_number(tick.position),
                 label: tick.label,
             })
@@ -163,27 +166,26 @@ pub fn BarChart(props: BarChartProps) -> Element {
         .iter()
         .map(|tick| scale_value(*tick, geometry.domain, margin.left, plot_end))
         .collect();
-    let value_labels: Vec<String> = ticks
-        .iter()
-        .map(|tick| format_with(format_value, *tick))
-        .collect();
+    // Value labels are culled at the larger compact label size so no width needs a second pass.
     let value_ticks: Vec<TickText> = category_ticks(
-        &value_labels,
+        &geometry.tick_labels,
         CategoryTickOptions::new(margin.left, plot_end)
-            .minimum_gap(48.0)
+            .bounds(0.0, geometry.width)
+            .font_size(18.0)
             .positions(&value_positions),
     )
     .into_iter()
     .map(|tick| TickText {
         key: tick.index.to_string(),
-        anchor: tick.anchor.as_str(),
+        anchor: CategoryTick::ANCHOR,
         x: js_number(tick.position),
         label: tick.label,
     })
     .collect();
     let grid: Vec<(String, String, String)> = ticks
         .iter()
-        .map(|tick| {
+        .zip(&geometry.tick_labels)
+        .map(|(tick, label)| {
             let coordinate = if horizontal {
                 scale_value(*tick, geometry.domain, margin.left, plot_end)
             } else {
@@ -195,11 +197,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
                 )
             };
 
-            (
-                js_number(*tick),
-                js_number(coordinate),
-                format_with(format_value, *tick),
-            )
+            (js_number(*tick), js_number(coordinate), label.clone())
         })
         .collect();
     let category_rows: Vec<(String, String, String, String)> = geometry

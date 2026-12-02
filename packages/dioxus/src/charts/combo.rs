@@ -11,14 +11,15 @@ use super::frame::{
     datum_actions, render_frame, serialized,
 };
 use super::geometry::{
-    BarGeometryOptions, LineChartScale, LineGeometryOptions, bar_geometry, line_geometry,
+    BarGeometryOptions, COMPACT_AXIS_LABEL_SIZE, LineChartScale, LineGeometryOptions, bar_geometry,
+    line_geometry,
 };
 use super::model::{
     ChartBounds, ChartDatum, ChartLabels, ChartSeries, ChartTone, ChartX, format_with, summarize,
 };
 use super::scale::{
-    CategoryTickOptions, LabelContext, align_series, category_label, category_ticks,
-    chart_categories, chart_domain, chart_ticks, has_chart_data, scale_value,
+    CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_domain, category_label,
+    category_ticks, chart_categories, chart_ticks, format_ticks, has_chart_data, scale_value,
 };
 use crate::class::{Glass, compose};
 
@@ -72,7 +73,9 @@ pub struct ComboChartProps {
     /// The series and their marks. Every series shares one value scale that includes zero.
     #[props(default)]
     pub series: Vec<ComboChartSeries>,
-    /// Formats values on the axis, in tooltips, and in the table. Defaults to `String(value)`.
+    /// Formats values on the axis, in tooltips, and in the table. Without it, tooltips and the table
+    /// use `String(value)` and axis ticks use grouped `en-US` numbers (`1,000`), switching the whole
+    /// axis to compact notation (`15K`) when a label would exceed five characters.
     pub format_value: Option<Callback<f64, String>>,
     /// Localized chart text.
     pub labels: Option<ChartLabels>,
@@ -160,12 +163,11 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
         .iter()
         .map(|item| (item.mark, align_series(&item.series, &categories)))
         .collect();
-    let domain = chart_domain(
-        aligned
-            .iter()
-            .flat_map(|(_, series)| series.data.iter().map(|datum| datum.y)),
-        true,
-    );
+    let values: Vec<Option<f64>> = aligned
+        .iter()
+        .flat_map(|(_, series)| series.data.iter().map(|datum| datum.y))
+        .collect();
+    let domain = axis_domain(&values, None, true);
     let bar_series: Vec<ChartSeries> = aligned
         .iter()
         .filter(|(mark, _)| *mark == ComboChartMark::Bar)
@@ -179,7 +181,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
     let bars = bar_geometry(
         &bar_series,
         &BarGeometryOptions {
-            domain: Some(domain),
+            domain: Some(domain.into()),
             height,
             width,
             ..BarGeometryOptions::default()
@@ -352,13 +354,15 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
     } else {
         (padding, height - padding, padding, width - padding)
     };
-    let grid: Vec<(String, String, String)> = chart_ticks(domain)
-        .into_iter()
-        .map(|tick| {
+    let ticks = chart_ticks(domain);
+    let grid: Vec<(String, String, String)> = ticks
+        .iter()
+        .zip(format_ticks(&ticks, format_value))
+        .map(|(tick, label)| {
             (
-                js_number(tick),
-                js_number(scale_value(tick, domain, plot_bottom, plot_top)),
-                format_with(format_value, tick),
+                js_number(*tick),
+                js_number(scale_value(*tick, domain, plot_bottom, plot_top)),
+                label,
             )
         })
         .collect();
@@ -367,7 +371,9 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
         .map(|category| category_label(&plain, category, None, LabelContext::Axis))
         .collect();
     let bar_positions: Vec<f64> = bars.categories.iter().map(|category| category.x).collect();
-    let mut tick_options = CategoryTickOptions::new(plot_left, plot_right);
+    let mut tick_options = CategoryTickOptions::new(plot_left, plot_right)
+        .bounds(0.0, width)
+        .maximum_font_size(COMPACT_AXIS_LABEL_SIZE);
 
     if has_bars {
         tick_options = tick_options.positions(&bar_positions);
@@ -379,7 +385,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
             .map(|tick| {
                 (
                     tick.index.to_string(),
-                    tick.anchor.as_str(),
+                    CategoryTick::ANCHOR,
                     js_number(tick.position),
                     tick.label,
                 )

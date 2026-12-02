@@ -10,8 +10,8 @@ use super::super::model::{
     ChartDatum, ChartDomain, ChartLabels, ChartSeries, ChartTone, format_with, summarize,
 };
 use super::super::scale::{
-    CategoryTick, CategoryTickOptions, axis_padding, category_ticks, chart_domain, chart_ticks,
-    scale_value,
+    CategoryTick, CategoryTickOptions, TickFormatter, axis_domain, axis_padding, category_ticks,
+    chart_ticks, estimate_chart_label_width, format_ticks, scale_value,
 };
 use super::empty_status;
 use crate::class::{Glass, compose};
@@ -124,7 +124,8 @@ pub struct WaterfallChartProps {
     /// The value axis title. Defaults to the `value` label.
     #[props(into)]
     pub value_label: Option<String>,
-    /// Formats values. Defaults to JavaScript's `String(value)`.
+    /// Formats values. Without it, tooltips and the table use JavaScript's `String(value)` and
+    /// axis ticks use grouped `en-US` numbers, or compact notation past five characters.
     pub format_value: Option<Callback<f64, String>>,
     /// Visible and assistive text.
     pub labels: Option<ChartLabels>,
@@ -176,9 +177,11 @@ pub struct HistogramProps {
     /// The value axis title. Defaults to the `count` or `density` label.
     #[props(into)]
     pub value_label: Option<String>,
-    /// Formats bin boundaries. Defaults to JavaScript's `String(value)`.
+    /// Formats bin boundaries. Defaults to grouped `en-US` numbers, switching every boundary to
+    /// compact notation (`15K`) when a grouped label would exceed five characters.
     pub format_boundary: Option<Callback<f64, String>>,
-    /// Formats values. Defaults to JavaScript's `String(value)`.
+    /// Formats values. Without it, tooltips and the table use JavaScript's `String(value)` and
+    /// axis ticks use grouped `en-US` numbers, or compact notation past five characters.
     pub format_value: Option<Callback<f64, String>>,
     /// Visible and assistive text.
     pub labels: Option<ChartLabels>,
@@ -214,13 +217,19 @@ pub struct HistogramProps {
     pub attributes: Vec<Attribute>,
 }
 
+/// Room above the top gridline for its centred tick label at the larger compact label size.
+const INTERVAL_PADDING_TOP: f64 = 16.0;
+
 /// `intervalFrame`: the plot box and value scale shared by both charts.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct IntervalFrame {
     pub(crate) width: f64,
     pub(crate) height: f64,
+    /// Axis text size in geometry coordinates.
+    pub(crate) axis_font_size: f64,
     pub(crate) domain: ChartDomain,
     pub(crate) ticks: Vec<f64>,
+    pub(crate) tick_labels: Vec<String>,
     pub(crate) left: f64,
     pub(crate) top: f64,
     pub(crate) right: f64,
@@ -228,25 +237,33 @@ pub(crate) struct IntervalFrame {
 }
 
 impl IntervalFrame {
-    fn new(values: &[f64], format_value: Option<&Callback<f64, String>>) -> Self {
+    /// `trailing_label` is an axis label centred on the plot's right edge; the right padding
+    /// widens (within a fifth of the chart) so it stays centred at the axis font size.
+    fn new(
+        values: &[f64],
+        format_value: Option<&Callback<f64, String>>,
+        trailing_label: &str,
+    ) -> Self {
         // lumen-react uses the default 640 × 320 frame and a 24-unit axis font.
         let (width, height, font_size) = (640.0_f64, 320.0_f64, 24.0_f64);
-        let domain = chart_domain(values.iter().copied().map(Some), true);
+        let values: Vec<Option<f64>> = values.iter().copied().map(Some).collect();
+        let domain = axis_domain(&values, None, true);
         let ticks = chart_ticks(domain);
-        let tick_labels: Vec<String> = ticks
-            .iter()
-            .map(|tick| format_with(format_value, *tick))
-            .collect();
+        let tick_labels = format_ticks(&ticks, format_value);
         let left = (width - 64.0).min(axis_padding(&tick_labels, 44.0) * font_size / 12.0);
+        let trailing_reach =
+            (width / 5.0).min(estimate_chart_label_width(trailing_label, font_size) / 2.0 + 2.0);
 
         Self {
             width,
             height,
+            axis_font_size: font_size,
             domain,
             ticks,
+            tick_labels,
             left,
-            top: 32.0,
-            right: width - 24.0,
+            top: INTERVAL_PADDING_TOP,
+            right: width - 24f64.max(trailing_reach),
             bottom: height - 48.0,
         }
     }
@@ -289,6 +306,8 @@ pub(crate) struct IntervalModel {
     pub(crate) connectors: Vec<WaterfallConnector>,
     /// Bin counts for the density column, when bars show densities.
     pub(crate) density_counts: Option<Vec<f64>>,
+    /// The histogram's boundary formatter; waterfalls format boundaries as values.
+    pub(crate) format_boundary: Option<TickFormatter>,
 }
 
 fn waterfall_tone(step: &WaterfallChartDatum) -> ChartTone {
@@ -329,7 +348,7 @@ pub(crate) fn waterfall_geometry(
     } else {
         Vec::new()
     };
-    let frame = IntervalFrame::new(&values, format_value);
+    let frame = IntervalFrame::new(&values, format_value, "");
     #[allow(clippy::cast_precision_loss)]
     let band = (frame.right - frame.left) / steps.len().max(1) as f64;
     let marks: Vec<IntervalMark> = if valid {
@@ -361,7 +380,10 @@ pub(crate) fn waterfall_geometry(
     let positions: Vec<f64> = marks.iter().map(|mark| mark.x + mark.width / 2.0).collect();
     let ticks = category_ticks(
         &labels,
-        CategoryTickOptions::new(frame.left, frame.right).positions(&positions),
+        CategoryTickOptions::new(frame.left, frame.right)
+            .bounds(0.0, frame.width)
+            .maximum_font_size(frame.axis_font_size)
+            .positions(&positions),
     );
     let connectors = marks
         .windows(2)
@@ -379,6 +401,7 @@ pub(crate) fn waterfall_geometry(
         category_ticks: ticks,
         connectors,
         density_counts: None,
+        format_boundary: None,
     }
 }
 
@@ -436,37 +459,6 @@ pub(crate) fn histogram_geometry(
     } else {
         Vec::new()
     };
-    let frame = IntervalFrame::new(&values, format_value);
-    let x_domain = ChartDomain::new(
-        bins.first().map_or(0.0, |bin| bin.start),
-        bins.last().map_or(1.0, |bin| bin.end),
-    );
-    let x = |value: f64| scale_value(value, x_domain, frame.left, frame.right);
-    let boundary = |value: f64| format_with(format_boundary, value);
-    let marks: Vec<IntervalMark> = if finite {
-        bins.iter()
-            .map(|bin| {
-                let value = value_for(bin);
-
-                IntervalMark {
-                    end: bin.end,
-                    height: frame.y(0.0) - frame.y(value),
-                    key: format!("number:{}", js_number(bin.start)),
-                    label: bin.label.clone().unwrap_or_else(|| {
-                        format!("{}–{}", boundary(bin.start), boundary(bin.end))
-                    }),
-                    start: bin.start,
-                    tone,
-                    value,
-                    width: (x(bin.end) - x(bin.start) - 1.0).max(0.0),
-                    x: x(bin.start),
-                    y: frame.y(value),
-                }
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
     let mut boundaries: Vec<f64> = Vec::new();
 
     if finite {
@@ -484,11 +476,55 @@ pub(crate) fn histogram_geometry(
         boundaries.sort_by(f64::total_cmp);
     }
 
-    let labels: Vec<String> = boundaries.iter().map(|value| boundary(*value)).collect();
+    let boundary = TickFormatter::new(&boundaries, format_boundary);
+    let trailing_label = boundaries
+        .last()
+        .map_or_else(String::new, |value| boundary.format(*value));
+    let frame = IntervalFrame::new(&values, format_value, &trailing_label);
+    let x_domain = ChartDomain::new(
+        bins.first().map_or(0.0, |bin| bin.start),
+        bins.last().map_or(1.0, |bin| bin.end),
+    );
+    let x = |value: f64| scale_value(value, x_domain, frame.left, frame.right);
+    let marks: Vec<IntervalMark> = if finite {
+        bins.iter()
+            .map(|bin| {
+                let value = value_for(bin);
+
+                IntervalMark {
+                    end: bin.end,
+                    height: frame.y(0.0) - frame.y(value),
+                    key: format!("number:{}", js_number(bin.start)),
+                    label: bin.label.clone().unwrap_or_else(|| {
+                        format!(
+                            "{}–{}",
+                            boundary.format(bin.start),
+                            boundary.format(bin.end)
+                        )
+                    }),
+                    start: bin.start,
+                    tone,
+                    value,
+                    width: (x(bin.end) - x(bin.start) - 1.0).max(0.0),
+                    x: x(bin.start),
+                    y: frame.y(value),
+                }
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let labels: Vec<String> = boundaries
+        .iter()
+        .map(|value| boundary.format(*value))
+        .collect();
     let positions: Vec<f64> = boundaries.iter().map(|value| x(*value)).collect();
     let ticks = category_ticks(
         &labels,
-        CategoryTickOptions::new(frame.left, frame.right).positions(&positions),
+        CategoryTickOptions::new(frame.left, frame.right)
+            .bounds(0.0, frame.width)
+            .maximum_font_size(frame.axis_font_size)
+            .positions(&positions),
     );
 
     IntervalModel {
@@ -504,6 +540,7 @@ pub(crate) fn histogram_geometry(
         marks,
         category_ticks: ticks,
         connectors: Vec::new(),
+        format_boundary: Some(boundary),
     }
 }
 
@@ -513,7 +550,6 @@ struct IntervalOptions<'a> {
     value_label: String,
     labels: ChartLabels,
     format_value: Option<Callback<f64, String>>,
-    format_boundary: Option<Callback<f64, String>>,
     show_table: bool,
     summary: Option<String>,
     heading: Option<&'a String>,
@@ -544,14 +580,18 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
         value_label,
         labels,
         format_value,
-        format_boundary,
         show_table,
         summary,
         heading,
         attributes,
     } = options;
     let format = |value: f64| format_with(format_value.as_ref(), value);
-    let boundary = |value: f64| format_with(format_boundary.as_ref(), value);
+    // Histograms format boundaries with their axis rule; waterfalls format them as values.
+    let boundary = |value: f64| {
+        model
+            .format_boundary
+            .map_or_else(|| format(value), |formatter| formatter.format(value))
+    };
     let series = [ChartSeries::new(
         "values",
         value_label.clone(),
@@ -603,7 +643,7 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
         })
         .collect();
     let plot = plot_label(attributes, heading, &labels.chart_data);
-    let svg = interval_svg(&model, format_value.as_ref(), &marks);
+    let svg = interval_svg(&model, &marks);
     let table = show_table.then(|| interval_table(&labels, &value_label, counts.is_some(), &marks));
     let body = rsx! {
         p { class: "ui-chart__axis-title", "{value_label}" }
@@ -617,11 +657,7 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
 }
 
 /// The interval plot's SVG: value grid, category labels, waterfall connectors, and bars.
-fn interval_svg(
-    model: &IntervalModel,
-    format_value: Option<&Callback<f64, String>>,
-    marks: &[MarkView],
-) -> Element {
+fn interval_svg(model: &IntervalModel, marks: &[MarkView]) -> Element {
     let frame = &model.frame;
     let view_box = format!("0 0 {} {}", js_number(frame.width), js_number(frame.height));
     let left = js_number(frame.left);
@@ -630,13 +666,8 @@ fn interval_svg(
     let grid: Vec<(String, String, String)> = frame
         .ticks
         .iter()
-        .map(|tick| {
-            (
-                js_number(*tick),
-                js_number(frame.y(*tick)),
-                format_with(format_value, *tick),
-            )
-        })
+        .zip(&frame.tick_labels)
+        .map(|(tick, label)| (js_number(*tick), js_number(frame.y(*tick)), label.clone()))
         .collect();
     let axis_y = js_number(frame.height - 16.0);
     let axis: Vec<(usize, &'static str, String, String)> = model
@@ -645,7 +676,7 @@ fn interval_svg(
         .map(|tick| {
             (
                 tick.index,
-                tick.anchor.as_str(),
+                CategoryTick::ANCHOR,
                 js_number(tick.position),
                 tick.label.clone(),
             )
@@ -758,7 +789,6 @@ pub fn WaterfallChart(props: WaterfallChartProps) -> Element {
             .clone()
             .unwrap_or_else(|| labels.value.clone()),
         format_value: props.format_value,
-        format_boundary: props.format_value,
         show_table: props.show_table,
         summary: props.summary.clone(),
         heading: props.heading.as_ref(),
@@ -793,7 +823,6 @@ pub fn Histogram(props: HistogramProps) -> Element {
         model,
         value_label: props.value_label.clone().unwrap_or(default_label),
         format_value: props.format_value,
-        format_boundary: props.format_boundary,
         show_table: props.show_table,
         summary: props.summary.clone(),
         heading: props.heading.as_ref(),
@@ -849,8 +878,22 @@ mod tests {
             ]
         );
         assert_eq!(model.connectors.len(), 3);
-        assert_eq!(model.frame.domain, ChartDomain::new(0.0, 165.0));
+        // The running peak of 165 rounds out to the next tick.
+        assert_eq!(model.frame.domain, ChartDomain::new(0.0, 200.0));
+        assert_eq!(model.frame.ticks, vec![0.0, 50.0, 100.0, 150.0, 200.0]);
+        assert_eq!(model.frame.tick_labels, ["0", "50", "100", "150", "200"]);
         assert!((model.frame.left - 88.0).abs() < f64::EPSILON);
+        assert!((model.frame.top - 16.0).abs() < f64::EPSILON);
+        assert!((model.frame.right - 616.0).abs() < f64::EPSILON);
+        assert_eq!(
+            model
+                .category_ticks
+                .iter()
+                .map(|tick| tick.position)
+                .collect::<Vec<_>>(),
+            [154.0, 286.0, 418.0, 550.0]
+        );
+        assert!(model.format_boundary.is_none());
     }
 
     #[test]
@@ -858,6 +901,7 @@ mod tests {
         let model = waterfall_geometry(&[WaterfallChartDatum::delta("a", "Loss", -30.0)], None);
         assert!(model.valid);
         assert_eq!(model.frame.domain, ChartDomain::new(-30.0, 0.0));
+        assert_eq!(model.frame.ticks, vec![-30.0, -20.0, -10.0, 0.0]);
     }
 
     #[test]
@@ -895,6 +939,40 @@ mod tests {
         assert_eq!(model.marks[0].label, "0–10");
         assert_eq!(model.category_ticks.len(), 3);
         assert!(model.density_counts.is_none());
+    }
+
+    #[test]
+    fn histogram_boundaries_share_the_value_tick_format() {
+        let bins = [
+            HistogramBin::new(0.0, 5_000.0, 3.0),
+            HistogramBin::new(5_000.0, 10_000.0, 7.0),
+            HistogramBin::new(10_000.0, 15_000.0, 2.0),
+        ];
+        let model = histogram_geometry(
+            &bins,
+            HistogramFrequency::Count,
+            ChartTone::Series1,
+            None,
+            None,
+        );
+        let labels: Vec<&str> = model.marks.iter().map(|mark| mark.label.as_str()).collect();
+        let ticks: Vec<(&str, f64)> = model
+            .category_ticks
+            .iter()
+            .map(|tick| (tick.label.as_str(), tick.position))
+            .collect();
+
+        assert_eq!(labels, ["0–5K", "5K–10K", "10K–15K"]);
+        // The plot's right edge moves in so the centred final boundary label stays inside.
+        assert!((model.frame.right - 615.090_909_090_909_1).abs() < 1e-9);
+        assert_eq!(ticks.len(), 4);
+        assert!((ticks[1].1 - 263.696_969_696_969_7).abs() < 1e-9);
+        assert_eq!(ticks[3].0, "15K");
+        assert_eq!(model.frame.domain, ChartDomain::new(0.0, 8.0));
+        assert_eq!(
+            model.format_boundary.map(|format| format.format(2_500.0)),
+            Some("2.5K".to_string())
+        );
     }
 
     #[test]

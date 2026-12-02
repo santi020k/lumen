@@ -122,30 +122,43 @@ pub(crate) fn js_to_fixed(value: f64, digits: usize) -> String {
     format!("{sign}{magnitude:.digits$}")
 }
 
-/// `Number(value.toPrecision(precision))` in JavaScript: rounds to `precision` significant digits
-/// with ties away from zero.
-pub(crate) fn js_round_to_precision(value: f64, precision: usize) -> f64 {
-    if !value.is_finite() || value == 0.0 || precision == 0 {
+/// `Math.round(value)` in JavaScript: halves round toward positive infinity, and values in
+/// `-0.5..0` round to `-0`.
+pub(crate) fn js_math_round(value: f64) -> f64 {
+    if !value.is_finite() {
         return value;
     }
 
+    let floor = value.floor();
+    // `value - floor` is exact below 2^52, and zero above it, where every value is an integer.
+    let rounded = if value - floor >= 0.5 {
+        floor + 1.0
+    } else {
+        floor
+    };
+
+    if rounded == 0.0 && value.is_sign_negative() {
+        -0.0
+    } else {
+        rounded
+    }
+}
+
+/// The `precision` significant ASCII digits of `|value|` (`value.toPrecision(precision)` in
+/// JavaScript: the exact binary value rounded with ties away from zero) and the decimal exponent
+/// of the first digit. `value` must be finite and non-zero, and `precision` positive.
+fn precision_digits(value: f64, precision: usize) -> (Vec<u8>, i32) {
     // Exact decimal expansion: an f64 never needs more than 767 significant digits.
     let exact = format!("{:.800e}", value.abs());
     let (mantissa, exponent) = exact.split_once('e').unwrap_or((exact.as_str(), "0"));
     let digits: Vec<u8> = mantissa.bytes().filter(u8::is_ascii_digit).collect();
-    let exponent = exponent.parse::<i32>().unwrap_or(0);
+    let mut exponent = exponent.parse::<i32>().unwrap_or(0);
+    let mut kept: Vec<u8> = digits.iter().copied().take(precision).collect();
 
-    if digits.len() <= precision {
-        return value;
-    }
+    kept.resize(precision, b'0');
 
-    let mut kept: Vec<u8> = digits[..precision].to_vec();
-    let rest = &digits[precision..];
     // Ties pick the larger magnitude, so any rest starting at 5 rounds up.
-    let round_up = rest[0] >= b'5';
-    let mut exponent = exponent;
-
-    if round_up {
+    if digits.get(precision).is_some_and(|digit| *digit >= b'5') {
         let mut index = kept.len();
         let mut carry = true;
 
@@ -167,6 +180,17 @@ pub(crate) fn js_round_to_precision(value: f64, precision: usize) -> f64 {
         }
     }
 
+    (kept, exponent)
+}
+
+/// `Number(value.toPrecision(precision))` in JavaScript: rounds to `precision` significant digits
+/// with ties away from zero.
+pub(crate) fn js_round_to_precision(value: f64, precision: usize) -> f64 {
+    if !value.is_finite() || value == 0.0 || precision == 0 {
+        return value;
+    }
+
+    let (kept, exponent) = precision_digits(value, precision);
     let text = format!(
         "{}{}.{}e{exponent}",
         if value < 0.0 { "-" } else { "" },
@@ -175,6 +199,222 @@ pub(crate) fn js_round_to_precision(value: f64, precision: usize) -> f64 {
     );
 
     text.parse::<f64>().unwrap_or(value)
+}
+
+/// `chartTickMantissa` in lumen-core: the whole and fraction digits of
+/// `Math.abs(value).toPrecision(15)`, with trailing fraction zeros removed, and its exponent
+/// (zero unless JavaScript switches to exponential notation).
+fn tick_mantissa(value: f64) -> (String, String, i32) {
+    const PRECISION: usize = 15;
+    let (digits, exponent) = precision_digits(value, PRECISION);
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
+    let (whole, fraction, shown_exponent) =
+        if exponent < -6 || exponent >= i32::try_from(PRECISION).unwrap_or(i32::MAX) {
+            (text(&digits[..1]), text(&digits[1..]), exponent)
+        } else if exponent >= 0 {
+            let split = usize::try_from(exponent + 1).unwrap_or(1);
+
+            (text(&digits[..split]), text(&digits[split..]), 0)
+        } else {
+            let zeros = usize::try_from(-(exponent + 1)).unwrap_or(0);
+            let mut fraction = "0".repeat(zeros);
+            fraction.push_str(&text(&digits));
+
+            ("0".to_string(), fraction, 0)
+        };
+
+    (
+        whole,
+        fraction.trim_end_matches('0').to_string(),
+        shown_exponent,
+    )
+}
+
+/// `chartTickDecimals` in lumen-core: the fraction digits a tick needs, from 0 to 20.
+pub(crate) fn tick_decimals(value: f64) -> usize {
+    if !value.is_finite() || value == 0.0 {
+        return 0;
+    }
+
+    let (_, fraction, exponent) = tick_mantissa(value);
+    let length = i64::try_from(fraction.len()).unwrap_or(i64::MAX);
+
+    usize::try_from((length - i64::from(exponent)).clamp(0, 20)).unwrap_or(0)
+}
+
+/// `chartTickSignificantDigits` in lumen-core: the significant digits a tick needs, from 1 to 21.
+pub(crate) fn tick_significant_digits(value: f64) -> usize {
+    if !value.is_finite() || value == 0.0 {
+        return 1;
+    }
+
+    let (whole, fraction, _) = tick_mantissa(value);
+    let digits = format!("{whole}{fraction}");
+
+    digits
+        .trim_start_matches('0')
+        .trim_end_matches('0')
+        .len()
+        .clamp(1, 21)
+}
+
+/// Rounds the decimal `0.d₁d₂… × 10^point` half away from zero (ICU's `halfExpand`), keeping
+/// `keep` digits after the decimal point; a negative `keep` rounds to tens, hundreds, and so on.
+/// Returns the kept digits without trailing zeros (empty for zero) and the new `point`.
+fn round_decimal(digits: &[u8], point: i32, keep: i32) -> (Vec<u8>, i32) {
+    let Ok(length) = usize::try_from(point.saturating_add(keep)) else {
+        return (Vec::new(), point);
+    };
+
+    if length >= digits.len() {
+        let mut kept = digits.to_vec();
+
+        while kept.last() == Some(&b'0') {
+            kept.pop();
+        }
+
+        return (kept, point);
+    }
+
+    let mut kept = digits[..length].to_vec();
+    let mut point = point;
+
+    if digits[length] >= b'5' {
+        let mut index = kept.len();
+        let mut carry = true;
+
+        while carry && index > 0 {
+            index -= 1;
+
+            if kept[index] == b'9' {
+                kept[index] = b'0';
+            } else {
+                kept[index] += 1;
+                carry = false;
+            }
+        }
+
+        if carry {
+            kept.insert(0, b'1');
+            point += 1;
+        }
+    }
+
+    while kept.last() == Some(&b'0') {
+        kept.pop();
+    }
+
+    (kept, point)
+}
+
+/// The integer and fraction digits of `0.digits × 10^point`, without padding.
+fn fixed_parts(digits: &[u8], point: i32) -> (String, String) {
+    if digits.is_empty() {
+        return ("0".to_string(), String::new());
+    }
+
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
+
+    match usize::try_from(point) {
+        Ok(0) | Err(_) => {
+            let zeros = usize::try_from(-point).unwrap_or(0);
+            let mut fraction = "0".repeat(zeros);
+            fraction.push_str(&text(digits));
+
+            ("0".to_string(), fraction)
+        }
+        Ok(split) if split >= digits.len() => {
+            let mut integer = text(digits);
+            integer.push_str(&"0".repeat(split - digits.len()));
+
+            (integer, String::new())
+        }
+        Ok(split) => (text(&digits[..split]), text(&digits[split..])),
+    }
+}
+
+/// Groups an integer's digits by thousands with `,` once it has at least `minimum` digits.
+fn group_digits(integer: &str, minimum: usize) -> String {
+    if integer.len() < minimum {
+        return integer.to_string();
+    }
+
+    let mut grouped = String::with_capacity(integer.len() + integer.len() / 3);
+
+    for (position, character) in integer.chars().enumerate() {
+        if position > 0 && (integer.len() - position).is_multiple_of(3) {
+            grouped.push(',');
+        }
+
+        grouped.push(character);
+    }
+
+    grouped
+}
+
+/// `Intl` text for values without digits, or `None` for a finite value. `-0` keeps its sign.
+fn intl_special(value: f64) -> Option<String> {
+    if value.is_nan() {
+        return Some("NaN".to_string());
+    }
+
+    if value.is_infinite() {
+        return Some(if value > 0.0 { "∞" } else { "-∞" }.to_string());
+    }
+
+    (value == 0.0).then(|| if value.is_sign_negative() { "-0" } else { "0" }.to_string())
+}
+
+/// `new Intl.NumberFormat('en-US', { maximumFractionDigits }).format(value)`: grouped standard
+/// notation, rounding the shortest decimal representation half away from zero, as ICU does.
+pub(crate) fn format_grouped_number(value: f64, maximum_fraction_digits: usize) -> String {
+    if let Some(text) = intl_special(value) {
+        return text;
+    }
+
+    let sign = if value.is_sign_negative() { "-" } else { "" };
+    let (digits, point) = shortest_digits(value.abs());
+    let keep = i32::try_from(maximum_fraction_digits).unwrap_or(i32::MAX);
+    let (rounded, point) = round_decimal(digits.as_bytes(), point, keep);
+    let (integer, fraction) = fixed_parts(&rounded, point);
+    let integer = group_digits(&integer, 4);
+
+    if fraction.is_empty() {
+        format!("{sign}{integer}")
+    } else {
+        format!("{sign}{integer}.{fraction}")
+    }
+}
+
+/// `new Intl.NumberFormat('en-US', { maximumSignificantDigits, notation: 'compact' })
+/// .format(value)`: the value rounded to significant digits, then shown in thousands (`K`),
+/// millions (`M`), billions (`B`), or trillions (`T`), with grouping from five integer digits.
+pub(crate) fn format_compact_number(value: f64, maximum_significant_digits: usize) -> String {
+    if let Some(text) = intl_special(value) {
+        return text;
+    }
+
+    let sign = if value.is_sign_negative() { "-" } else { "" };
+    let (digits, point) = shortest_digits(value.abs());
+    let significant = i32::try_from(maximum_significant_digits.max(1)).unwrap_or(i32::MAX);
+    let (rounded, point) =
+        round_decimal(digits.as_bytes(), point, significant.saturating_sub(point));
+    // The magnitude comes from the rounded value, so 999,950 at three digits becomes `1M`.
+    let (power, suffix) = match point - 1 {
+        ..3 => (0, ""),
+        3..6 => (3, "K"),
+        6..9 => (6, "M"),
+        9..12 => (9, "B"),
+        _ => (12, "T"),
+    };
+    let (integer, fraction) = fixed_parts(&rounded, point - power);
+    let integer = group_digits(&integer, 5);
+
+    if fraction.is_empty() {
+        format!("{sign}{integer}{suffix}")
+    } else {
+        format!("{sign}{integer}.{fraction}{suffix}")
+    }
 }
 
 /// `JSON.stringify(text)` in JavaScript.
@@ -316,8 +556,9 @@ pub(crate) fn css_percent(ratio: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        css_percent, format_chart_percentage, js_number, js_round_to_precision, js_to_fixed,
-        json_number, json_string,
+        css_percent, format_chart_percentage, format_compact_number, format_grouped_number,
+        js_math_round, js_number, js_round_to_precision, js_to_fixed, json_number, json_string,
+        tick_decimals, tick_significant_digits,
     };
 
     #[test]
@@ -365,6 +606,75 @@ mod tests {
         assert!((js_round_to_precision(1_234_567_890_123.5, 13) - 1_234_567_890_124.0).abs() < 0.5);
         assert!(js_round_to_precision(f64::NAN, 12).is_nan());
         assert!((js_round_to_precision(-0.1, 12) + 0.1).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn math_round_rounds_halves_up_and_keeps_negative_zero() {
+        assert!((js_math_round(2.5) - 3.0).abs() < f64::EPSILON);
+        assert!((js_math_round(-2.5) + 2.0).abs() < f64::EPSILON);
+        assert!(js_math_round(0.499_999_999_999_999_94).abs() < f64::EPSILON);
+        assert!(js_math_round(-0.3).is_sign_negative() && js_math_round(-0.3) == 0.0);
+        assert!(js_math_round(-0.5).is_sign_negative() && js_math_round(-0.5) == 0.0);
+        assert!((js_math_round(4_503_599_627_370_495.5) - 4_503_599_627_370_496.0).abs() < 1.0);
+        assert!(js_math_round(f64::NAN).is_nan());
+    }
+
+    #[test]
+    fn tick_digits_follow_to_precision() {
+        assert_eq!(tick_decimals(0.25), 2);
+        assert_eq!(tick_decimals(1_500.0), 0);
+        assert_eq!(tick_decimals(1e-7), 7);
+        assert_eq!(tick_decimals(1.5e-7), 8);
+        assert_eq!(tick_decimals(0.1 + 0.2), 1);
+        assert_eq!(tick_decimals(-12_500.5), 1);
+        assert_eq!(tick_decimals(1e20), 0);
+        assert_eq!(tick_decimals(f64::NAN), 0);
+        assert_eq!(tick_significant_digits(1_500.0), 2);
+        assert_eq!(tick_significant_digits(0.25), 2);
+        assert_eq!(tick_significant_digits(0.05), 1);
+        assert_eq!(tick_significant_digits(1_250_000.0), 3);
+        assert_eq!(tick_significant_digits(1e20), 1);
+        assert_eq!(tick_significant_digits(123_456_789_012_345_680.0), 15);
+        assert_eq!(tick_significant_digits(0.0), 1);
+    }
+
+    #[test]
+    fn grouped_numbers_follow_intl_en_us() {
+        assert_eq!(format_grouped_number(1.005, 2), "1.01");
+        assert_eq!(format_grouped_number(2.5, 0), "3");
+        assert_eq!(format_grouped_number(-2.5, 0), "-3");
+        assert_eq!(format_grouped_number(-0.4, 0), "-0");
+        assert_eq!(format_grouped_number(-0.0, 0), "-0");
+        assert_eq!(format_grouped_number(1_234_567.891, 2), "1,234,567.89");
+        assert_eq!(format_grouped_number(0.0006, 2), "0");
+        assert_eq!(format_grouped_number(0.006, 2), "0.01");
+        assert_eq!(format_grouped_number(999.995, 2), "1,000");
+        assert_eq!(format_grouped_number(12_500.5, 1), "12,500.5");
+        assert_eq!(
+            format_grouped_number(1e21, 0),
+            "1,000,000,000,000,000,000,000"
+        );
+        assert_eq!(format_grouped_number(f64::NAN, 0), "NaN");
+        assert_eq!(format_grouped_number(f64::NEG_INFINITY, 0), "-∞");
+    }
+
+    #[test]
+    fn compact_numbers_follow_intl_en_us() {
+        assert_eq!(format_compact_number(1_500.0, 2), "1.5K");
+        assert_eq!(format_compact_number(1_050.0, 2), "1.1K");
+        assert_eq!(format_compact_number(-1_500.0, 2), "-1.5K");
+        assert_eq!(format_compact_number(999.5, 3), "1K");
+        assert_eq!(format_compact_number(0.25, 2), "0.25");
+        assert_eq!(format_compact_number(1e15, 1), "1000T");
+        assert_eq!(format_compact_number(1e21, 1), "1,000,000,000T");
+        assert_eq!(format_compact_number(12_345_678.0, 8), "12.345678M");
+        assert_eq!(format_compact_number(99_999.0, 1), "100K");
+        assert_eq!(format_compact_number(950.0, 1), "1K");
+        assert_eq!(format_compact_number(2.5e9, 2), "2.5B");
+        assert_eq!(format_compact_number(7.5e12, 2), "7.5T");
+        assert_eq!(format_compact_number(123.0, 3), "123");
+        assert_eq!(format_compact_number(0.0, 1), "0");
+        assert_eq!(format_compact_number(f64::INFINITY, 1), "∞");
     }
 
     #[test]

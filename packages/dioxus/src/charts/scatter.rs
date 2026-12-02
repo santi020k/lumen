@@ -9,7 +9,7 @@ use super::frame::{
     serialized, table_value,
 };
 use super::geometry::{
-    ScatterChartReference, ScatterChartScale, scatter_geometry, scatter_references,
+    Margin, ScatterChartReference, ScatterChartScale, scatter_geometry, scatter_references,
 };
 use super::model::{ChartBounds, ChartLabels, ChartSeries, ChartX, format_with, summarize};
 use crate::class::{Glass, compose};
@@ -24,9 +24,11 @@ pub struct ScatterChartProps {
     /// The x scale: linear (default), logarithmic, or time.
     #[props(default)]
     pub x_scale: ScatterChartScale,
-    /// Requested x bounds; automatic bounds leave room for the largest bubble.
+    /// Requested x bounds, kept exactly. Automatic bounds leave room for the largest bubble and, on
+    /// a linear scale, round outward to the next tick.
     pub x_domain: Option<ChartBounds>,
-    /// Requested y bounds.
+    /// Requested y bounds, kept exactly. Automatic bounds leave room for the largest bubble and
+    /// round outward to the next tick.
     pub domain: Option<ChartBounds>,
     /// Reference lines and regions behind the points.
     #[props(default)]
@@ -108,7 +110,18 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
     let format_x = props.format_x.as_ref();
     let clip_id = use_unique_id();
     let on_activate = props.on_datum_activate;
-    let geometry = scatter_geometry(&props.series, props.x_scale, props.x_domain, props.domain);
+    let geometry = scatter_geometry(
+        &props.series,
+        props.x_scale,
+        props.x_domain,
+        props.domain,
+        Margin {
+            bottom: 44.0,
+            left: 44.0,
+            right: 24.0,
+            top: 16.0,
+        },
+    );
     let frame = ChartFrame {
         chart_class: Some(compose([Some("ui-scatter-chart"), props.class.as_deref()])),
         heading: props.heading.clone(),
@@ -178,7 +191,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
         .collect();
     let has_data = !geometry.points.is_empty();
     let show_legend = props.show_legend.unwrap_or(props.series.len() > 1);
-    let (width, height) = (geometry.width, geometry.height);
+    let (width, height, plot) = (geometry.width, geometry.height, geometry.plot);
     let points: Vec<PointView> = geometry
         .points
         .iter()
@@ -217,10 +230,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
                 cy: js_number(point.y),
                 r: js_number(point.radius),
                 hit_r: js_number(point.radius.max(10.0)),
-                visible: point.x >= 44.0
-                    && point.x <= width - 44.0
-                    && point.y >= 44.0
-                    && point.y <= height - 44.0,
+                visible: plot.contains(point.x, point.y),
                 x_text,
                 series_label: point.series_label.clone(),
                 y_text,
@@ -237,8 +247,12 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
         .or_else(|| Some(labels.summary(summarize(&rendered, format_y))));
     let frame = ChartFrame { summary, ..frame };
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
-    let clip_width = js_number(width - 88.0);
-    let clip_height = js_number(height - 88.0);
+    let clip_rect = [
+        js_number(plot.left),
+        js_number(plot.top),
+        js_number(plot.right - plot.left),
+        js_number(plot.bottom - plot.top),
+    ];
     let clip_url = format!("url(#{clip_id})");
     let body = rsx! {
         if show_legend && has_data {
@@ -256,7 +270,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             svg { "aria-hidden": "true", "viewBox": "{view_box}",
                 defs {
                     clipPath { id: "{clip_id}",
-                        rect { x: "44", y: "44", width: "{clip_width}", height: "{clip_height}" }
+                        rect { x: "{clip_rect[0]}", y: "{clip_rect[1]}", width: "{clip_rect[2]}", height: "{clip_rect[3]}" }
                     }
                 }
                 g { "clip-path": "{clip_url}",

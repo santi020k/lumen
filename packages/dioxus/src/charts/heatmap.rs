@@ -10,6 +10,7 @@ use super::frame::{
 };
 use super::geometry::{HeatmapColorScale, HeatmapDatum, heatmap_color, heatmap_model};
 use super::model::{ChartBounds, ChartLabels, format_with};
+use super::scale::CategoryTick;
 use crate::class::{Glass, compose};
 
 /// Props for [`Heatmap`].
@@ -173,7 +174,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
         .map(|tick| {
             (
                 tick.index.to_string(),
-                tick.anchor.as_str(),
+                CategoryTick::ANCHOR,
                 js_number(tick.position),
                 tick.label.clone(),
             )
