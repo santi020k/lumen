@@ -165,10 +165,15 @@ A nested density resets all density dimensions. Explicit component sizes, such a
 `visualSize` and Card's `density`, keep priority. On coarse-pointer devices or viewports up to
 40rem, density scopes preserve at least 2.75rem targets for buttons, inputs, selects, and menu
 options; input text uses 1rem to remain readable. Link-style buttons retain their inline layout.
-Mobile record tables keep their existing layout. Components outside a density scope retain
-their existing dimensions, and application CSS can still override the public tokens.
+Mobile record tables keep their existing layout. Outside a density scope, buttons and fields share
+a 2.5rem height, which becomes 2.75rem on coarse-pointer devices and viewports up to 40rem.
+Application CSS can still override the public tokens.
 
-Readonly inputs remain focusable and selectable, with a muted surface and dashed border.
+Cards use a border a step lighter than fields and the theme's small shadow. Override them with
+`--ui-card-border-color` and `--ui-card-shadow`; high-contrast mode restores the full line color.
+Focused fields draw a 2px brand edge with a soft halo attached to the field.
+
+Readonly inputs remain focusable and selectable, with a muted surface.
 Disabled inputs keep their native behavior and do not gain hover emphasis. Invalid controls
 retain error borders during hover and show an error-colored focus ring; native validation
 uses `:user-invalid` so untouched required fields do not show errors immediately. Always pair

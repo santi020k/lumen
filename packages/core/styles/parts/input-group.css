@@ -3,7 +3,10 @@
 @layer lumen.components {
   .ui-input-group {
     display: flex;
-    min-height: max(var(--ui-density-control-height, 2.75rem), var(--ui-density-target-min, 0rem));
+    min-height: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
@@ -11,7 +14,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    box-shadow: inset 0 1px 2px hsl(222 47% 11% / 0.04);
+    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font-size: 0.875rem;
   }
 }
@@ -19,7 +22,9 @@
 @layer lumen.components {
   .ui-input-group:focus-within {
     border-color: hsl(var(--brand));
-    box-shadow: 0 0 0 3px hsl(var(--brand) / 0.18);
+    box-shadow:
+      0 0 0 1px hsl(var(--brand)),
+      0 0 0 4px hsl(var(--brand) / 0.18);
   }
 }
 
@@ -63,13 +68,22 @@
 
 @layer lumen.components {
   .ui-input-group:has(> :focus-visible) {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
+    outline: 2px solid transparent;
+    outline-offset: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-input-group > :is(.ui-input, .ui-select):focus-visible {
+    outline: none;
   }
 }
 
 @layer lumen.components {
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)):focus-within {
-    outline-color: hsl(var(--danger));
+    border-color: hsl(var(--danger));
+    box-shadow:
+      0 0 0 1px hsl(var(--danger)),
+      0 0 0 4px hsl(var(--danger) / 0.18);
   }
 }
