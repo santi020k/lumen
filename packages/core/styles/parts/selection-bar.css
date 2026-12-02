@@ -44,7 +44,7 @@
     gap: 0.5rem 0.75rem;
     margin-inline: auto;
     padding: 0.375rem 0.375rem 0.375rem 1rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-lg);

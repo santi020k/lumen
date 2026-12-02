@@ -916,13 +916,13 @@
         },
         "series-3": {
           "$description": "Third categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "278 45% 48%" } },
-          "$value": "#8943B1"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "44 80% 38%" } },
+          "$value": "#AE8513"
         },
         "series-4": {
           "$description": "Fourth categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "24 78% 46%" } },
-          "$value": "#D1631A"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "196 62% 38%" } },
+          "$value": "#257D9D"
         },
         "series-5": {
           "$description": "Fifth categorical data series.",
@@ -931,13 +931,13 @@
         },
         "series-6": {
           "$description": "Sixth categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "196 62% 38%" } },
-          "$value": "#257D9D"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "278 45% 48%" } },
+          "$value": "#8943B1"
         },
         "series-7": {
           "$description": "Seventh categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "44 80% 38%" } },
-          "$value": "#AE8513"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "24 78% 46%" } },
+          "$value": "#D1631A"
         },
         "series-8": {
           "$description": "Eighth categorical data series.",
@@ -1019,13 +1019,13 @@
         },
         "series-3": {
           "$description": "Third categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "280 60% 74%" } },
-          "$value": "#CA95E4"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "48 80% 62%" } },
+          "$value": "#ECCD51"
         },
         "series-4": {
           "$description": "Fourth categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "28 85% 64%" } },
-          "$value": "#F19E55"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "190 65% 58%" } },
+          "$value": "#4EC2DA"
         },
         "series-5": {
           "$description": "Fifth categorical data series.",
@@ -1034,13 +1034,13 @@
         },
         "series-6": {
           "$description": "Sixth categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "190 65% 58%" } },
-          "$value": "#4EC2DA"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "280 60% 74%" } },
+          "$value": "#CA95E4"
         },
         "series-7": {
           "$description": "Seventh categorical data series.",
-          "$extensions": { "com.santi020k.lumen": { "cssValue": "48 80% 62%" } },
-          "$value": "#ECCD51"
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "28 85% 64%" } },
+          "$value": "#F19E55"
         },
         "series-8": {
           "$description": "Eighth categorical data series.",

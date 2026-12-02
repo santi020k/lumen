@@ -180,11 +180,19 @@
 }
 
 @layer lumen.components {
-  /* Classic keeps the Lumen 5 card: a full-strength border and no shadow. */
+  /* Classic keeps the Lumen 5 surfaces: full-strength borders and flat cards. */
   @scope ([data-lumen-preset="classic"]) to ([data-lumen-preset]) {
+    :scope {
+      --_ui-surface-border-mix: 100%;
+    }
+
     .ui-card {
-      --ui-card-border-color: hsl(var(--line));
       --ui-card-shadow: none;
     }
+  }
+
+  /* The surface mix inherits, so a different preset nested inside Classic starts from the default. */
+  :where([data-lumen-preset="classic"] [data-lumen-preset]:not([data-lumen-preset="classic"])) {
+    --_ui-surface-border-mix: initial;
   }
 }

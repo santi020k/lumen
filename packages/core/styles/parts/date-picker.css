@@ -80,8 +80,10 @@
 
 @layer lumen.components {
   .ui-date-picker__trigger[aria-expanded="true"] {
-    border-color: hsl(var(--brand) / 0.65);
-    box-shadow: 0 0 0 3px hsl(var(--brand) / 0.12);
+    border-color: hsl(var(--brand));
+    box-shadow:
+      0 0 0 1px hsl(var(--brand)),
+      0 0 0 4px hsl(var(--brand) / 0.18);
   }
 }
 
@@ -95,7 +97,7 @@
     width: 100%;
     max-height: min(16rem, 50vh);
     overflow-y: auto;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-md);
@@ -154,5 +156,33 @@
   .ui-date-range-picker .ui-date-picker__trigger {
     min-width: 0;
     background: hsl(var(--surface));
+  }
+}
+
+@layer lumen.components {
+  @scope (
+    :where(
+      :root:not([data-theme]),
+      [data-theme="light"],
+      [data-theme="dark"],
+      [data-theme="lumen-light"],
+      [data-theme="lumen-dark"],
+      [data-lumen-preset="default"]
+    ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
+  ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+    .ui-date-picker__trigger[aria-haspopup]:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      )[aria-expanded="true"] {
+      --_ui-field-ring: var(--brand);
+      border-color: hsl(var(--_ui-field-ring));
+      outline: 2px solid transparent;
+      outline-offset: 0;
+      box-shadow:
+        0 0 0 1px hsl(var(--_ui-field-ring)),
+        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+    }
   }
 }
