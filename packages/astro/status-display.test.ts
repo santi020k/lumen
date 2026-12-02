@@ -59,7 +59,10 @@ describe('status display components', () => {
       'grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-stat-group-min-width)), 1fr));'
     )
     expect(css).toMatch(/\.ui-stat-group\.ui-stat-group--dividers > \*\s*\{[^}]*box-shadow/su)
-    expect(css).toContain('\n  mask-size: calc(100% / var(--ui-meter-segments, 1)) 100%;')
+    // The unprefixed declaration, not only -webkit-mask-size, at any nesting depth inside the rule.
+    expect(css).toMatch(
+      /\.ui-meter--segmented\s*\{[^}]*\n\s*mask-size: calc\(100% \/ var\(--ui-meter-segments, 1\)\) 100%;/su
+    )
     expect(css).toMatch(/\.ui-meter--segmented\s*\{[^}]*mask-repeat: repeat-x/su)
     expect(css).toMatch(/\.ui-formatted-number\s*\{[^}]*tabular-nums/su)
   })
