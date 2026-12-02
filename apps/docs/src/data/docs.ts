@@ -1615,7 +1615,12 @@ const apiReferenceByComponent = {
     apiRow('--ui-animated-logo-delay', 'CSS time', '"0ms"', 'Delays the reveal for coordinated compositions.')
   ],
   AnimatedPortrait: [
-    apiRow('src', 'ImageMetadata | string', 'required', 'Sets the portrait image source.'),
+    apiRow(
+      'src',
+      'ImageMetadata | string',
+      'required',
+      'Sets the portrait image source. A URL string that Astro cannot transform, such as a public/ file, is served unchanged as a plain img.'
+    ),
     apiRow('alt', 'string', 'required', 'Provides the portrait image accessible text.'),
     apiRow(
       'showFloatingBadges',
@@ -2139,7 +2144,18 @@ const apiReferenceByComponent = {
     )
   ],
   CoverImage: [
-    apiRow('image', 'ImageMetadata', 'required', 'Sets the source image processed by astro:assets.'),
+    apiRow(
+      'image',
+      'ImageMetadata | string',
+      'required',
+      'Sets the source image. Imported images are processed by astro:assets. A URL string is optimized when Astro can transform it and is otherwise served unchanged as a plain img.'
+    ),
+    apiRow(
+      'imageWidth / imageHeight',
+      'number',
+      'required with a string image',
+      'Gives the intrinsic size of a URL string image so the frame keeps its aspect ratio and orientation.'
+    ),
     apiRow('alt', 'string', 'required', 'Sets the alt text, or pass ariaHidden for decorative covers.'),
     apiRow('mode', '"card" | "detail"', '"card"', 'Switches between the card crop and the contained detail frame.'),
     apiRow('hover', 'boolean', 'false', 'Lifts the cover on hover (respects reduced motion).'),
@@ -2870,6 +2886,12 @@ const apiReferenceByComponent = {
       '"ready" | "loading" | "error" / string / boolean',
       '"ready" / English fallback / false',
       'Loading and failed media retain framing and disable selection. Localize stateLabel for non-ready items.'
+    ),
+    apiRow(
+      'CSS variable',
+      '--ui-media-thumbnail-size',
+      '9rem',
+      'Sets the thumbnail width, standalone or as a MediaFilmstrip item, so it never grows to the intrinsic width of its image.'
     )
   ],
   MediaFilmstrip: [
@@ -3366,6 +3388,7 @@ const apiReferenceByComponent = {
       'Inclusive Gregorian range, at most 3660 days. Duplicate or out-of-range observations are invalid.'
     ),
     apiRow('weekStartsOn', '0 | 1', '0', 'Sunday or Monday. weekdayLabels always uses Sunday-first indexing.'),
+    apiRow('lang', 'string', 'English', 'Localizes the short month names on the axis, such as es for ene and feb.'),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Finite increasing domain enclosing every supplied observation.'),
     apiRow(
       'formatDate, formatValue, weekdayLabels, labels',
@@ -4725,7 +4748,18 @@ const apiReferenceByComponent = {
   ],
   Tree: [
     apiRow('role', 'ARIA role', '"tree"', 'Generated tree role for the root element.'),
-    apiRow('aria-expanded, aria-level', 'ARIA attributes', '-', 'Use on child items to indicate nested tree structure.')
+    apiRow(
+      'aria-expanded, aria-level',
+      'ARIA attributes',
+      '-',
+      'Use on child items to indicate nested tree structure.'
+    ),
+    apiRow(
+      'role="group"',
+      'ARIA role',
+      '-',
+      'Wraps the children of a branch, placed right after its treeitem or inside it. The group stays hidden while the branch has aria-expanded="false", including in server-rendered markup; the Astro runtime toggles aria-expanded from the keyboard and skips hidden items.'
+    )
   ],
   TreeGrid: [
     apiRow('role', 'ARIA role', '"treegrid"', 'Generated treegrid role for the root element.'),
@@ -5284,7 +5318,18 @@ const apiReferenceByComponent = {
   ],
   Transfer: [
     apiRow('items, targetItems', 'TransferItem[]', '[]', 'Defines the available and initially chosen collections.'),
-    apiRow('sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'),
+    apiRow(
+      'sourceTitle, targetTitle',
+      'string',
+      '"Available", "Selected"',
+      'Labels the two collections and names each list for assistive technology.'
+    ),
+    apiRow(
+      'emptyLabel',
+      'string (Astro) | ReactNode (React)',
+      '"No items"',
+      'Text shown in a list with no items. Pass a translated label for other locales.'
+    ),
     apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
     apiRow(
       'value, defaultValue, onValueChange',

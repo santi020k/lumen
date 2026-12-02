@@ -298,6 +298,9 @@ fn cases() -> Vec<Case> {
         ("transfer-empty", || {
             rsx! { Transfer { source_title: "People", target_title: "Team" } }
         }),
+        ("transfer-empty-label", || {
+            rsx! { Transfer { empty_label: "Nothing to show" } }
+        }),
         ("tree-select-default", || {
             rsx! { TreeSelect { aria_label: "Team", name: "team", tree_data: tree_data() } }
         }),

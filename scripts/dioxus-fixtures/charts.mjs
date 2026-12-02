@@ -215,6 +215,13 @@ export default ({ h, L }) => ({
     endDate: '2024-03-05',
     startDate: '2024-03-01'
   }),
+  // lumen-react names months in the chart's lang; lumen-dioxus takes the names as month_labels.
+  'calendar-heatmap-localized': h(L.CalendarHeatmap, {
+    data: calendarData,
+    endDate: '2024-03-05',
+    lang: 'es',
+    startDate: '2024-01-29'
+  }),
   'calendar-heatmap-monday': h(L.CalendarHeatmap, {
     data: calendarData,
     domain: { max: 10, min: 0 },

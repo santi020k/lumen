@@ -35,6 +35,32 @@ describe('expanded React charts', () => {
     expect(host.querySelectorAll('tbody tr')[1]?.textContent).toContain('Not available')
     expect(host.querySelector('rect')?.getAttribute('y')).toBe('112')
   })
+  it('calendar names each month once at its first column, localized by lang, beside an ordered legend', () => {
+    const calendar = (lang?: string) =>
+      render(
+        renderToStaticMarkup(
+          createElement(CalendarHeatmap, {
+            startDate: '2024-01-29',
+            endDate: '2024-03-05',
+            data: [{ date: '2024-02-26', value: 2 }],
+            ...(lang === undefined ? {} : { lang })
+          })
+        )
+      )
+    const host = calendar()
+    const months = [...host.querySelectorAll('.ui-calendar-heatmap__month')]
+    expect(months.map(month => [month.textContent, month.getAttribute('x')])).toEqual([
+      ['Feb', '36'],
+      ['Mar', '108']
+    ])
+    expect(host.querySelectorAll('svg > text.ui-calendar-heatmap__weekday')).toHaveLength(7)
+    expect(
+      [...host.querySelectorAll('.ui-calendar-heatmap__legend > span')].map(span => span.className || span.textContent)
+    ).toEqual(['Low: 1', 'ui-calendar-heatmap__scale', 'High: 3', '× Not available'])
+    expect([...calendar('es').querySelectorAll('.ui-calendar-heatmap__month')].map(month => month.textContent)).toEqual(
+      ['feb', 'mar']
+    )
+  })
   it('calendar retains exact dates for assistive technology when its table is hidden', () => {
     const host = render(
       renderToStaticMarkup(

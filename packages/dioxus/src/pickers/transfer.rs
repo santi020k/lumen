@@ -103,6 +103,9 @@ pub struct TransferProps {
     /// Target list heading.
     #[props(default = "Selected".to_string(), into)]
     pub target_title: String,
+    /// Message shown in a list with no items.
+    #[props(default = "No items".to_string(), into)]
+    pub empty_label: String,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -260,6 +263,7 @@ pub fn Transfer(props: TransferProps) -> Element {
     let move_to_target = format!("Move to {}", props.target_title);
     let move_to_source = format!("Move to {}", props.source_title);
     let hidden_inputs = props.name.clone().map(|name| (name, target_keys.clone()));
+    let empty_label = props.empty_label.clone();
 
     let render_list = move |side: TransferSide,
                             items: Vec<TransferItem>,
@@ -270,6 +274,7 @@ pub fn Transfer(props: TransferProps) -> Element {
             TransferSide::Target => "target",
         };
         let checked_now = checked_keys.clone();
+        let has_items = !items.is_empty();
 
         rsx! {
             div { class: "ui-transfer__panel",
@@ -315,6 +320,12 @@ pub fn Transfer(props: TransferProps) -> Element {
                             }
                         }
                     }
+                }
+                p {
+                    class: "ui-transfer__empty",
+                    "data-ui-transfer-empty": side_name,
+                    hidden: has_items,
+                    "{empty_label}"
                 }
             }
         }
