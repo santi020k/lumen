@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -25,12 +26,14 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 
@@ -242,21 +245,108 @@ internal const val LumenRingOpacity = 0.08f
 internal const val LumenSoftShadowOpacity = 0.2f
 internal val LumenOffsetShadowDistance = 2.dp
 
-/** Draws a named theme's card elevation behind [shape]; existing themes are unchanged. */
-internal fun Modifier.lumenThemeElevation(
+/** A step of the canonical shadow scale. */
+internal enum class LumenShadowLevel { Sm, Md, Lg }
+
+internal fun lumenShadowScale(isDark: Boolean): LumenShadowScale =
+    if (isDark) LumenShadows.Dark else LumenShadows.Light
+
+internal fun LumenShadowScale.at(level: LumenShadowLevel): LumenShadowToken = when (level) {
+    LumenShadowLevel.Sm -> sm
+    LumenShadowLevel.Md -> md
+    LumenShadowLevel.Lg -> lg
+}
+
+/** Scales the shadow geometry; the opacity stays the token's. */
+internal fun LumenShadowToken.scaled(scale: Float): LumenShadowToken = if (scale == 1f) this else copy(
+    offsetX = offsetX * scale,
+    offsetY = offsetY * scale,
+    blur = blur * scale,
+    spread = spread * scale
+)
+
+/** How a surface separates from what lies beneath it. */
+internal sealed interface LumenDepth {
+    /** Flat: no shadow or outline. */
+    data object None : LumenDepth
+
+    /** One CSS box-shadow layer from the canonical scale. */
+    data class Token(val shadow: LumenShadowToken) : LumenDepth
+
+    /** A Material shadow tinted with [color]. */
+    data class Soft(val color: Color, val elevation: Dp) : LumenDepth
+
+    /** A one-pixel outline drawn outside the shape. */
+    data class Ring(val color: Color) : LumenDepth
+
+    /** A solid copy of the shape offset toward the bottom end. */
+    data class Offset(val color: Color, val distance: Dp) : LumenDepth
+}
+
+/**
+ * Resolves the depth of a surface at [level]. The default treatment draws the scheme's token shadow;
+ * named themes keep their soft, ring, or offset treatment. A dark soft shadow uses the dark token,
+ * because the dark solid brand is near white and would glow. An elevation scale of zero is flat.
+ */
+internal fun lumenDepth(
     elevation: LumenThemeElevation?,
-    shape: Shape,
-    colors: LumenColorPalette
-): Modifier = when (elevation) {
-    null -> this
-    LumenThemeElevation.Soft -> this.shadow(
-        elevation = LumenElevation.Raised,
+    level: LumenShadowLevel,
+    colors: LumenColorPalette,
+    isDark: Boolean,
+    elevationScale: Float = 1f
+): LumenDepth {
+    if (elevationScale <= 0f) return LumenDepth.None
+
+    return when (elevation) {
+        null -> LumenDepth.Token(lumenShadowScale(isDark).at(level).scaled(elevationScale))
+        LumenThemeElevation.Soft -> if (isDark) {
+            LumenDepth.Token(LumenShadows.Dark.at(level).scaled(elevationScale))
+        } else {
+            LumenDepth.Soft(
+                color = colors.brandSolid.copy(alpha = LumenSoftShadowOpacity),
+                elevation = (if (level == LumenShadowLevel.Lg) LumenElevation.Overlay else LumenElevation.Raised) *
+                    elevationScale
+            )
+        }
+        LumenThemeElevation.Ring -> LumenDepth.Ring(colors.ink.copy(alpha = LumenRingOpacity))
+        LumenThemeElevation.Offset -> LumenDepth.Offset(colors.line, LumenOffsetShadowDistance)
+    }
+}
+
+/** The depth at [level] for the enclosing theme scope. */
+@Composable
+internal fun lumenScopedDepth(level: LumenShadowLevel): LumenDepth {
+    val theme = LocalLumenTheme.current
+    return lumenDepth(
+        elevation = LocalLumenNamedTheme.current?.elevation,
+        level = level,
+        colors = theme.colors,
+        isDark = theme.isDark,
+        elevationScale = theme.appearance.elevationScale
+    )
+}
+
+/** Converts a token to a Compose drop shadow; blur, spread, and offsets keep CSS box-shadow meaning. */
+internal fun LumenShadowToken.toShadow(): Shadow = Shadow(
+    radius = blur,
+    color = color,
+    spread = spread,
+    offset = DpOffset(offsetX, offsetY),
+    alpha = opacity
+)
+
+/** Draws [depth] behind [shape]. Place it before any clip so the shadow stays outside the shape. */
+internal fun Modifier.lumenDepth(depth: LumenDepth, shape: Shape): Modifier = when (depth) {
+    LumenDepth.None -> this
+    is LumenDepth.Token -> this.dropShadow(shape, depth.shadow.toShadow())
+    is LumenDepth.Soft -> this.shadow(
+        elevation = depth.elevation,
         shape = shape,
         clip = false,
-        ambientColor = colors.brandSolid.copy(alpha = LumenSoftShadowOpacity),
-        spotColor = colors.brandSolid.copy(alpha = LumenSoftShadowOpacity)
+        ambientColor = depth.color,
+        spotColor = depth.color
     )
-    LumenThemeElevation.Ring -> this.drawBehind {
+    is LumenDepth.Ring -> this.drawBehind {
         val ring = 1.dp.toPx()
         translate(-ring, -ring) {
             drawOutline(
@@ -265,18 +355,44 @@ internal fun Modifier.lumenThemeElevation(
                     layoutDirection,
                     this
                 ),
-                color = colors.ink.copy(alpha = LumenRingOpacity),
+                color = depth.color,
                 style = Stroke(width = ring)
             )
         }
     }
-    LumenThemeElevation.Offset -> this.drawBehind {
-        val offset = LumenOffsetShadowDistance.toPx()
+    is LumenDepth.Offset -> this.drawBehind {
+        val offset = depth.distance.toPx()
         translate(offset, offset) {
-            drawOutline(outline = shape.createOutline(size, layoutDirection, this), color = colors.line)
+            drawOutline(outline = shape.createOutline(size, layoutDirection, this), color = depth.color)
         }
     }
 }
+
+/**
+ * Material shape roles from Lumen radii, so Material dialogs, sheets, and menus match the web:
+ * fields and menus use the small radius, cards the medium and large ones, and dialogs and sheets
+ * the large radius instead of Material's 28 dp.
+ */
+internal fun lumenMaterialShapes(radii: LumenThemeRadii?, scale: Float): Shapes {
+    val sm = RoundedCornerShape(LumenSurfaceRadius.Sm.inTheme(radii, scale))
+    val lg = RoundedCornerShape(LumenSurfaceRadius.Lg.inTheme(radii, scale))
+    return Shapes(
+        extraSmall = sm,
+        small = sm,
+        medium = RoundedCornerShape(LumenSurfaceRadius.Md.inTheme(radii, scale)),
+        large = lg,
+        extraLarge = lg
+    )
+}
+
+private val MaterialDefaultShapes = Shapes()
+
+/** Shapes a scope resolved from Lumen radii; a nested scope that inherits them resolves its own. */
+private val LocalLumenScopedShapes = staticCompositionLocalOf<Shapes?> { null }
+
+/** True when [shapes] are Material's defaults or the Lumen shapes of the enclosing scope. */
+internal fun lumenInheritsShapes(shapes: Shapes, scoped: Shapes?): Boolean =
+    shapes == MaterialDefaultShapes || (scoped != null && shapes === scoped)
 
 /** The typography of the enclosing scope without a named theme font, and the themed value it provided. */
 private class LumenScopedTypography(val base: Typography, val resolved: Typography)
@@ -438,17 +554,25 @@ fun LumenThemeScope(
     val scopedTypography = remember(baseTypography, resolvedTypography) {
         LumenScopedTypography(baseTypography, resolvedTypography)
     }
+    // Material's default shapes, or the Lumen shapes of a parent scope, follow this scope's radii.
+    // Shapes a consumer supplies are kept as they are.
+    val inheritsShapes = lumenInheritsShapes(shapes, LocalLumenScopedShapes.current)
+    val radiusScale = resolvedValues.appearance.radiusScale
+    val resolvedShapes = remember(shapes, inheritsShapes, theme?.radii, radiusScale) {
+        if (inheritsShapes) lumenMaterialShapes(theme?.radii, radiusScale) else shapes
+    }
 
     CompositionLocalProvider(
         LocalLumenTheme provides resolvedValues,
         LocalLumenParentScheme provides resolvedValues.isDark,
         LocalLumenNamedTheme provides theme,
-        LocalLumenScopedTypography provides scopedTypography
+        LocalLumenScopedTypography provides scopedTypography,
+        LocalLumenScopedShapes provides (if (inheritsShapes) resolvedShapes else null)
     ) {
         MaterialTheme(
             colorScheme = resolvedColorScheme,
             typography = resolvedTypography,
-            shapes = shapes,
+            shapes = resolvedShapes,
             content = content
         )
     }
