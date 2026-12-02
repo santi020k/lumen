@@ -284,6 +284,15 @@ describe('product theme appearance', () => {
     expect(Object.keys(sources).sort()).toEqual(['Bricolage Grotesque', 'Manrope'])
     expect(sources.Manrope).toBe(lumenThemeFonts.manrope.source)
   })
+
+  it('accepts named themes that keep the system font', () => {
+    const systemThemes = [clayTheme, fieldTheme, paperTheme, santi020kTheme] as const
+
+    expect(lumenThemeFontSources(...systemThemes)).toEqual({})
+    expect(lumenThemeFontSources(...systemThemes, luminousTheme)).toEqual({
+      Manrope: lumenThemeFonts.manrope.source
+    })
+  })
 })
 
 describe('Lumen Classic', () => {

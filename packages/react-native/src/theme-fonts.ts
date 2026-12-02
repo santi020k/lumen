@@ -41,11 +41,12 @@ const isLumenThemeFontId = (font: string | undefined): font is LumenThemeFontId 
 
 /**
  * Font sources keyed by the `fontFamily` each definition renders, ready for
- * `useFonts(...)` or `Font.loadAsync(...)` from `expo-font`. Definitions without bundled
- * typography contribute nothing, so the result can be empty.
+ * `useFonts(...)` or `Font.loadAsync(...)` from `expo-font`. Pass whole definitions or only their
+ * `typography`. Definitions without bundled typography, such as named themes that keep the system
+ * font, contribute nothing, so the result can be empty.
  */
 export const lumenThemeFontSources = (
-  ...definitions: readonly Pick<LumenThemeDefinition, 'typography'>[]
+  ...definitions: readonly Partial<LumenThemeDefinition>[]
 ): Record<string, LumenFontAsset> => {
   const sources: Record<string, LumenFontAsset> = {}
 
