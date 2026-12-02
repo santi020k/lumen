@@ -8,7 +8,10 @@ export {
   lumenChartCssColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
+  lumenColorMix,
   lumenColorTokens,
+  lumenControlHeights,
+  lumenControlMetrics,
   lumenCssColorTokens,
   lumenDurations,
   lumenEasings,
@@ -21,6 +24,7 @@ export {
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
   lumenRadii,
+  lumenShadows,
   lumenSpacing
 } from './foundations.generated.js'
 

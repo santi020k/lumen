@@ -33,7 +33,7 @@ interface ImportBinding {
 }
 
 /** One named import specifier and the offset of its imported name. */
-export interface ImportSpecifier {
+interface ImportSpecifier {
   imported: string
   source: string
   start: number

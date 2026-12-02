@@ -1,4 +1,4 @@
-export interface BlogSection {
+interface BlogSection {
   /** Rendered HTML between this heading and the next one. */
   bodyHtml: string
   /** Inner HTML of the heading, which may hold inline code or emphasis. */

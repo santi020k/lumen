@@ -38,9 +38,9 @@ const parityAdapterIds: readonly ParityAdapterId[] = [...webAndRustAdapterIds, .
 type NativeMaturity = NonNullable<NativeComponentDoc['implementations'][NativeCatalogPlatformId]>['maturity']
 
 /** A cell's state. Pilot and experimental implementations exist but carry a maturity label. */
-export type ParityStatus = 'available' | 'experimental' | 'pilot' | 'unavailable'
+type ParityStatus = 'available' | 'experimental' | 'pilot' | 'unavailable'
 
-export interface ParityAdapter {
+interface ParityAdapter {
   family: 'native' | 'rust' | 'web'
   /** The adapter's component guide. Omitted when the docs site has no route for the adapter. */
   guideHref?: string
@@ -60,13 +60,13 @@ export interface ParityCell {
   symbol?: string
 }
 
-export interface ParityWebMatch {
+interface ParityWebMatch {
   href?: string
   matchedBy: 'alias' | 'name'
   name: string
 }
 
-export interface ParityContractRow {
+interface ParityContractRow {
   accessibility: string
   category: NativeComponentCategory
   /** One cell per adapter, in `ParityMatrix.adapters` order. */
@@ -79,19 +79,19 @@ export interface ParityContractRow {
   web?: ParityWebMatch
 }
 
-export interface ParityContractGroup {
+interface ParityContractGroup {
   category: NativeComponentCategory
   /** A stable fragment identifier for the category. */
   id: string
   rows: readonly ParityContractRow[]
 }
 
-export interface ParityPlatformSymbol {
+interface ParityPlatformSymbol {
   adapterId: NativeAdapterId
   symbol: string
 }
 
-export interface ParityWebOnlyRow {
+interface ParityWebOnlyRow {
   category: string
   /** One cell per web and Rust adapter, in `ParityMatrix.adapters` order. */
   cells: readonly ParityCell[]
@@ -103,7 +103,7 @@ export interface ParityWebOnlyRow {
   sameNameContract?: { id: string; name: string; webName: string }
 }
 
-export interface ParityPlatformExtraRow {
+interface ParityPlatformExtraRow {
   adapterId: NativeAdapterId
   category: NativeComponentCategory
   contract: string
@@ -117,7 +117,7 @@ export interface ParityPlatformExtraRow {
   webName?: string
 }
 
-export interface ParityAdapterCoverage {
+interface ParityAdapterCoverage {
   adapterId: ParityAdapterId
   /** Shared native contracts this adapter implements, including pilot and experimental cells. */
   contracts: number
@@ -125,7 +125,7 @@ export interface ParityAdapterCoverage {
   components: number
 }
 
-export interface ParitySummary {
+interface ParitySummary {
   contractCount: number
   /** Contracts every non-pilot adapter implements with a supported component. */
   contractsOnEveryStableAdapter: number
