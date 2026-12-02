@@ -166,9 +166,18 @@ export interface LumenNativeComponentSnapshot {
   tier: string
 }
 
+/** A named native usage example; the first one is also the implementation's `example`. */
+export interface LumenNativeExampleSnapshot {
+  code: string
+  description?: string
+  id: string
+  label: string
+}
+
 export interface LumenNativeImplementationSnapshot {
   api: LumenNativeApiRow[]
   example: string
+  examples: LumenNativeExampleSnapshot[]
   exportName: string
   importStatement: string
   install: string

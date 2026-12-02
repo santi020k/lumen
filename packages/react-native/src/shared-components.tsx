@@ -3,6 +3,7 @@ import {
   type ColorValue,
   Image,
   type ImageSourcePropType,
+  Platform,
   Pressable,
   type PressableProps,
   Text,
@@ -17,6 +18,7 @@ import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
 import {
   resolveLumenBorderWidth,
   resolveLumenButtonOpacity,
+  resolveLumenFontFamilyStyle,
   resolveLumenPressableStyle,
   resolveLumenShadowStyle,
   resolveLumenStackGap
@@ -59,7 +61,7 @@ export const LumenCard = ({
   const theme = useLumenTheme()
   const isDisabled = disabled
   const interactive = Boolean(onPress ?? onLongPress)
-  const colors = resolveLumenCardColors(theme.colors, variant)
+  const colors = resolveLumenCardColors(theme, variant)
 
   const cardStyle = {
     backgroundColor: colors.backgroundColor,
@@ -68,7 +70,8 @@ export const LumenCard = ({
     borderWidth: resolveLumenBorderWidth(theme),
     gap: resolveLumenStackGap(theme),
     padding: resolveLumenSurfacePadding(theme, padding),
-    ...resolveLumenShadowStyle(theme, 'sm')
+    // Muted cards group content tonally and carry no floating edge or depth.
+    ...(variant === 'muted' ? {} : resolveLumenShadowStyle(theme, 'sm'))
   }
 
   if (!interactive) {
@@ -126,7 +129,7 @@ const LumenAlertColorContext = createContext<LumenAlertContentColors | null>(nul
 
 export const LumenAlert = ({ children, ref, style, variant = 'default', ...props }: LumenAlertProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenAlertColors(theme.colors, variant, theme.appearance?.statusText)
+  const colors = resolveLumenAlertColors(theme.colors, variant)
 
   return (
     <View
@@ -142,15 +145,12 @@ export const LumenAlert = ({ children, ref, style, variant = 'default', ...props
           paddingHorizontal: theme.spacing.lg,
           paddingVertical: theme.spacing.md
         },
+        // Tone alerts sit flat in the page; the neutral alert keeps the small resting shadow, like web.
+        variant === 'default' && resolveLumenShadowStyle(theme, 'sm'),
         style
       ]}
     >
-      <LumenAlertColorContext
-        value={{
-          description: variant === 'default' ? theme.colors.inkSoft : colors.color,
-          foreground: colors.color
-        }}
-      >
+      <LumenAlertColorContext value={{ description: theme.colors.inkSoft, foreground: colors.color }}>
         {children}
       </LumenAlertColorContext>
     </View>
@@ -175,6 +175,7 @@ export const LumenAlertTitle = ({ ref, style, ...props }: LumenAlertTitleProps):
           fontSize: theme.fontSizes.sm,
           fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
         },
+        resolveLumenFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
@@ -199,6 +200,7 @@ export const LumenAlertDescription = ({ ref, style, ...props }: LumenAlertDescri
           fontSize: theme.fontSizes.sm,
           lineHeight: 20
         },
+        resolveLumenFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
@@ -314,7 +316,8 @@ export const LumenAvatar = ({
           style={{
             color: theme.colors.ink,
             fontSize,
-            fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight'],
+            ...resolveLumenFontFamilyStyle(theme, Platform.OS)
           }}
         >
           {fallback}

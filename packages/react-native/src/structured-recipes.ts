@@ -1,4 +1,5 @@
 import type { LumenIconName } from './icons.generated.js'
+import { type LumenToneMixTone, type LumenToneSurfaceColors, resolveLumenToneSurface } from './recipes.js'
 import type { LumenTheme } from './theme.js'
 
 export type LumenBannerVariant = 'accent' | 'default' | 'destructive' | 'success' | 'warning'
@@ -39,7 +40,7 @@ export const resolveLumenStatusBarIconName = (tone: LumenMetricTone): LumenIconN
   return 'circle'
 }
 
-const resolveLumenBannerTone = (variant: LumenBannerVariant): LumenMetricTone => {
+export const resolveLumenBannerTone = (variant: LumenBannerVariant): LumenMetricTone => {
   if (variant === 'default') return 'brand'
 
   if (variant === 'destructive') return 'danger'
@@ -47,13 +48,27 @@ const resolveLumenBannerTone = (variant: LumenBannerVariant): LumenMetricTone =>
   return variant
 }
 
-export const resolveLumenBannerColors = (colors: LumenTheme['colors'], variant: LumenBannerVariant) => {
+const metricMixTone = (tone: LumenMetricTone): LumenToneMixTone =>
+  tone === 'danger' || tone === 'warning' ? tone : 'success'
+
+/** An opaque tone surface for metric containers, mixed like alerts instead of an alpha wash. */
+export const resolveLumenMetricSurface = (
+  colors: LumenTheme['colors'],
+  tone: LumenMetricTone
+): LumenToneSurfaceColors => resolveLumenToneSurface(colors, resolveLumenMetricColor(colors, tone), metricMixTone(tone))
+
+export interface LumenBannerColors extends LumenToneSurfaceColors {
+  accentColor: string
+}
+
+export const resolveLumenBannerColors = (
+  colors: LumenTheme['colors'],
+  variant: LumenBannerVariant
+): LumenBannerColors => {
   const tone = resolveLumenBannerTone(variant)
   const accentColor = resolveLumenMetricColor(colors, tone)
 
-  return {
-    accentColor,
-    backgroundColor: variant === 'default' ? colors.surface : `${accentColor}14`,
-    borderColor: variant === 'default' ? colors.line : `${accentColor}52`
-  }
+  if (variant === 'default') return { accentColor, backgroundColor: colors.surface, borderColor: colors.line }
+
+  return { accentColor, ...resolveLumenMetricSurface(colors, tone) }
 }

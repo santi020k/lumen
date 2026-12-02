@@ -299,6 +299,7 @@ public struct LumenSearchField: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @FocusState private var focused: Bool
 
     private let prompt: String
     private let clearLabel: String
@@ -314,12 +315,17 @@ public struct LumenSearchField: View {
     }
 
     public var body: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: false,
+                                              readOnly: false, disabled: !isEnabled)
+
         HStack(spacing: LumenSpacing.sm) {
             LumenIcon(systemName: "magnifyingglass", size: .sm, color: theme.colors.inkMuted)
 
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
-                .foregroundStyle(theme.colors.ink)
+                .font(theme.font(.callout, weight: .regular))
+                .foregroundStyle(chrome.foreground)
+                .focused($focused)
 
             if !text.isEmpty {
                 LumenIconButton(
@@ -333,13 +339,7 @@ public struct LumenSearchField: View {
         }
         .frame(minHeight: LumenButtonMetrics.resolve(.md, density: density).minHeight)
         .padding(.horizontal, LumenSpacing.md)
-        .background(theme.colors.surface)
-        .overlay {
-            RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                .stroke(theme.colors.line, lineWidth: 1)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-        .opacity(isEnabled ? 1 : 0.52)
+        .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
     }
 }
 #endif

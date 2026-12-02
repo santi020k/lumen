@@ -19,14 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -114,29 +111,39 @@ internal fun lumenStatusBarIconName(tone: LumenMetricTone): LumenIconName = when
     LumenMetricTone.Warning -> LumenIconName.TriangleExclamationPoint
 }
 
-@Composable
-internal fun LumenBannerVariant.textColor(accent: Color): Color = when (this) {
-    LumenBannerVariant.Destructive, LumenBannerVariant.Success, LumenBannerVariant.Warning -> lumenStatusTextColor(accent)
-    else -> accent
+internal fun LumenBannerVariant.metricTone(): LumenMetricTone = when (this) {
+    LumenBannerVariant.Accent -> LumenMetricTone.Accent
+    LumenBannerVariant.Default -> LumenMetricTone.Brand
+    LumenBannerVariant.Destructive -> LumenMetricTone.Danger
+    LumenBannerVariant.Success -> LumenMetricTone.Success
+    LumenBannerVariant.Warning -> LumenMetricTone.Warning
 }
 
+/**
+ * The banner and toast palette. [LumenBannerPalette.accent] colors the leading icon; tones mix into
+ * the surface and line colors so the fill stays opaque over page content.
+ */
 fun lumenBannerPalette(
     colors: LumenColorPalette,
     variant: LumenBannerVariant
 ): LumenBannerPalette {
-    val tone = when (variant) {
-        LumenBannerVariant.Accent -> LumenMetricTone.Accent
-        LumenBannerVariant.Default -> LumenMetricTone.Brand
-        LumenBannerVariant.Destructive -> LumenMetricTone.Danger
-        LumenBannerVariant.Success -> LumenMetricTone.Success
-        LumenBannerVariant.Warning -> LumenMetricTone.Warning
-    }
+    val tone = variant.metricTone()
     val accent = lumenMetricColor(colors, tone)
+    if (variant == LumenBannerVariant.Default) return LumenBannerPalette(accent, colors.surface, colors.line)
+    val surface = lumenToneSurface(colors, tone)
 
-    return LumenBannerPalette(
-        accent = accent,
-        background = if (variant == LumenBannerVariant.Default) colors.surface else accent.copy(alpha = 0.08f),
-        border = if (variant == LumenBannerVariant.Default) colors.line else accent.copy(alpha = 0.32f)
+    return LumenBannerPalette(accent = accent, background = surface.background, border = surface.border)
+}
+
+/** A compact x control that dismisses a banner or toast; [label] is its accessible name. */
+@Composable
+internal fun LumenDismissButton(label: String, onDismiss: () -> Unit) {
+    LumenIconButton(
+        name = LumenIconName.X,
+        contentDescription = label,
+        onClick = onDismiss,
+        intent = LumenButtonIntent.Quiet,
+        size = LumenControlSize.Sm
     )
 }
 
@@ -317,31 +324,34 @@ fun LumenBanner(
     graphic: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
     val palette = lumenBannerPalette(colors, variant)
-    val shape = RoundedCornerShape(LumenRadius.Md)
+    val shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped(theme.appearance.radiusScale))
+    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, theme.appearance.borderWidth.dp)
+    // An even hairline edge and a leading tone icon replace the former accent bar.
+    val toneIcon: @Composable () -> Unit = {
+        LumenIcon(
+            name = lumenStatusBarIconName(variant.metricTone()),
+            tint = palette.accent,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
+    val leading: @Composable () -> Unit = graphic ?: toneIcon
 
     Surface(
         modifier = modifier,
         color = palette.background,
         contentColor = colors.ink,
         shape = shape,
-        border = BorderStroke(1.dp, palette.border)
+        border = BorderStroke(borderWidth, palette.border)
     ) {
-        Box(
-            modifier = Modifier.drawBehind {
-                drawRect(
-                    color = palette.accent,
-                    size = Size(width = 3.dp.toPx(), height = size.height)
-                )
-            }
+        BoxWithConstraints(
+            modifier = Modifier
+                .padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md)
         ) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md)
-            ) {
-                val message: @Composable () -> Unit = {
-                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+            val message: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                     Text(
                         text = title,
                         color = colors.ink,
@@ -356,31 +366,26 @@ fun LumenBanner(
                         )
                     }
                 }
-                }
+            }
 
-                if (maxWidth < 520.dp) {
-                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                            graphic?.invoke()
-                            Box(modifier = Modifier.weight(1f)) { message() }
-                        }
-                        actions?.invoke()
-                        if (onDismiss != null) {
-                            TextButton(onClick = onDismiss) { Text(dismissLabel, color = variant.textColor(palette.accent)) }
-                        }
-                    }
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        graphic?.invoke()
+            if (maxWidth < 520.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                        leading()
                         Box(modifier = Modifier.weight(1f)) { message() }
-                        actions?.invoke()
-                        if (onDismiss != null) {
-                            TextButton(onClick = onDismiss) { Text(dismissLabel, color = variant.textColor(palette.accent)) }
-                        }
+                        if (onDismiss != null) LumenDismissButton(dismissLabel, onDismiss)
                     }
+                    actions?.invoke()
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    leading()
+                    Box(modifier = Modifier.weight(1f)) { message() }
+                    actions?.invoke()
+                    if (onDismiss != null) LumenDismissButton(dismissLabel, onDismiss)
                 }
             }
         }
@@ -397,15 +402,18 @@ fun LumenStat(
     tone: LumenMetricTone = LumenMetricTone.Brand,
     graphic: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
-    val accent = lumenMetricColor(colors, tone)
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val surface = lumenToneSurface(colors, tone)
+    val shape = RoundedCornerShape(LumenSurfaceRadius.Lg.scoped(theme.appearance.radiusScale))
+    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, theme.appearance.borderWidth.dp)
     val accessibleText = listOfNotNull(label, value, detail).joinToString(", ")
 
     Column(
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = accessibleText }
-            .background(accent.copy(alpha = 0.06f), RoundedCornerShape(LumenRadius.Md))
-            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(LumenRadius.Md))
+            .background(surface.background, shape)
+            .border(borderWidth, surface.border, shape)
             .padding(if (density == LumenStatDensity.Compact) LumenSpacing.Md else LumenSpacing.Lg),
         verticalArrangement = Arrangement.spacedBy(
             if (density == LumenStatDensity.Compact) LumenSpacing.Xs else LumenSpacing.Sm

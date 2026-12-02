@@ -3,6 +3,7 @@ package com.santi020k.lumen
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -209,6 +210,60 @@ object LumenElevation {
     val Resting = 1f.dp
     val Raised = 3f.dp
     val Overlay = 6f.dp
+}
+
+/** One shadow layer: draw [color] at [opacity]; [blur] and [spread] follow CSS box-shadow. */
+@Immutable
+data class LumenShadowToken(
+    val color: Color,
+    val opacity: Float,
+    val offsetX: Dp,
+    val offsetY: Dp,
+    val blur: Dp,
+    val spread: Dp
+)
+
+@Immutable
+data class LumenShadowScale(
+    val sm: LumenShadowToken,
+    val md: LumenShadowToken,
+    val lg: LumenShadowToken
+)
+
+object LumenShadows {
+    val Light = LumenShadowScale(
+        sm = LumenShadowToken(Color(0xFF1A1A23), 0.05f, 0f.dp, 1f.dp, 2f.dp, 0f.dp),
+        md = LumenShadowToken(Color(0xFF1A1A23), 0.14f, 0f.dp, 4f.dp, 12f.dp, -3f.dp),
+        lg = LumenShadowToken(Color(0xFF1A1A23), 0.2f, 0f.dp, 16f.dp, 40f.dp, -10f.dp)
+    )
+
+    val Dark = LumenShadowScale(
+        sm = LumenShadowToken(Color(0xFF000000), 0.24f, 0f.dp, 1f.dp, 2f.dp, 0f.dp),
+        md = LumenShadowToken(Color(0xFF000000), 0.36f, 0f.dp, 4f.dp, 14f.dp, -3f.dp),
+        lg = LumenShadowToken(Color(0xFF000000), 0.48f, 0f.dp, 18f.dp, 44f.dp, -10f.dp)
+    )
+}
+
+object LumenControlMetrics {
+    val SmHeight = 36f.dp
+    val MdHeight = 44f.dp
+    val LgHeight = 48f.dp
+    val FocusRingWidth = 2f.dp
+    val FocusHaloWidth = 3f.dp
+    const val FocusHaloOpacity = 0.18f
+    const val DisabledOpacity = 0.55f
+}
+
+/** sRGB color-mix weights: the share of the first color in each derived surface. */
+object LumenColorMix {
+    const val CardBorder = 0.55f
+    const val InvalidBorder = 0.7f
+    const val DangerToneSurface = 0.06f
+    const val SuccessToneSurface = 0.06f
+    const val WarningToneSurface = 0.08f
+    const val DangerToneBorder = 0.24f
+    const val SuccessToneBorder = 0.24f
+    const val WarningToneBorder = 0.3f
 }
 
 object LumenGraphics {

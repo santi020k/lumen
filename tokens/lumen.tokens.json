@@ -1168,5 +1168,106 @@
     "resting": { "$value": 1 },
     "raised": { "$value": 3 },
     "overlay": { "$value": 6 }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Default surface depth for each color scheme, matching --ui-shadow-sm, -md and -lg. Cards, alerts and toasts rest on sm; menus, dialogs and sheets add lg. Named themes may replace it with their own elevation treatment.",
+    "light": {
+      "sm": {
+        "$value": {
+          "color": "#1A1A230D",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 1 },
+          "blur": { "unit": "px", "value": 2 },
+          "spread": { "unit": "px", "value": 0 }
+        }
+      },
+      "md": {
+        "$value": {
+          "color": "#1A1A2324",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 4 },
+          "blur": { "unit": "px", "value": 12 },
+          "spread": { "unit": "px", "value": -3 }
+        }
+      },
+      "lg": {
+        "$value": {
+          "color": "#1A1A2333",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 16 },
+          "blur": { "unit": "px", "value": 40 },
+          "spread": { "unit": "px", "value": -10 }
+        }
+      }
+    },
+    "dark": {
+      "sm": {
+        "$value": {
+          "color": "#0000003D",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 1 },
+          "blur": { "unit": "px", "value": 2 },
+          "spread": { "unit": "px", "value": 0 }
+        }
+      },
+      "md": {
+        "$value": {
+          "color": "#0000005C",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 4 },
+          "blur": { "unit": "px", "value": 14 },
+          "spread": { "unit": "px", "value": -3 }
+        }
+      },
+      "lg": {
+        "$value": {
+          "color": "#0000007A",
+          "offsetX": { "unit": "px", "value": 0 },
+          "offsetY": { "unit": "px", "value": 18 },
+          "blur": { "unit": "px", "value": 44 },
+          "spread": { "unit": "px", "value": -10 }
+        }
+      }
+    }
+  },
+  "control": {
+    "$description": "Interactive control metrics shared by every adapter.",
+    "height": {
+      "$type": "dimension",
+      "$description": "Minimum control heights on touch platforms. The web uses 40px for md on fine pointers and these values on touch.",
+      "sm": { "$value": { "unit": "px", "value": 36 } },
+      "md": { "$value": { "unit": "px", "value": 44 } },
+      "lg": { "$value": { "unit": "px", "value": 48 } }
+    },
+    "focus": {
+      "$description": "Focused fields draw a brand edge of ring-width plus a halo of halo-width at halo-opacity, attached to the control.",
+      "ring-width": { "$type": "dimension", "$value": { "unit": "px", "value": 2 } },
+      "halo-width": { "$type": "dimension", "$value": { "unit": "px", "value": 3 } },
+      "halo-opacity": { "$type": "number", "$value": 0.18 }
+    },
+    "disabled-opacity": {
+      "$type": "number",
+      "$description": "Opacity for disabled selection controls. Disabled buttons and fields switch to a neutral surface instead.",
+      "$value": 0.55
+    }
+  },
+  "mix": {
+    "$type": "number",
+    "$description": "sRGB color-mix weights that derive v6 surfaces from theme colors at runtime, so custom themes stay consistent. Each weight is the share of the first color named in the description.",
+    "card-border": { "$description": "line mixed toward surface for resting card borders.", "$value": 0.55 },
+    "invalid-border": { "$description": "danger mixed into line for invalid fields at rest.", "$value": 0.7 },
+    "tone-surface": {
+      "$description": "A status tone mixed into surface for opaque alert, toast and banner fills.",
+      "danger": { "$value": 0.06 },
+      "success": { "$value": 0.06 },
+      "warning": { "$value": 0.08 }
+    },
+    "tone-border": {
+      "$description": "A status tone mixed into line for alert, toast, banner and badge borders.",
+      "danger": { "$value": 0.24 },
+      "success": { "$value": 0.24 },
+      "warning": { "$value": 0.3 }
+    }
   }
 }

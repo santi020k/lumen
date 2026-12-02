@@ -1,6 +1,7 @@
 ---
-import { Badge, Breadcrumb, Card, CodeTabs, Icon, Link, Pagination } from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Card, CodeTabs, Descriptions, Icon, Link, Pagination } from '@santi020k/lumen-astro'
 
+import { componentDocs } from '../data/docs'
 import { getNativeComponentCapture } from '../data/native-component-captures'
 import {
   getNativeComponentsForPlatform,
@@ -9,6 +10,7 @@ import {
 } from '../data/native-components'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { toSlug } from '../lib/routes'
 
 import CommunityFeedback from './CommunityFeedback.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
@@ -44,6 +46,25 @@ const platformLabels: Record<NativePlatformId, string> = {
   apple: 'Apple / SwiftUI',
   'react-native': 'React Native'
 }
+
+// Web component pages are generated from componentDocs with the same slug helper.
+const hasWebComponentPage = componentDocs.some(doc => toSlug(doc.name) === component.slug)
+const hasSingleExample = implementation.examples.length === 1
+const exampleTabsLabel = `${component.name} ${guide.shortLabel} ${hasSingleExample ? 'example' : 'examples'}`
+
+// A lone example keeps the platform name as its tab label; several examples use their own names.
+const exampleLabel = (label: string) => (hasSingleExample ? guide.shortLabel : label)
+
+const exampleTabs = implementation.examples.map(example => ({
+  code: example.code,
+  label: exampleLabel(example.label),
+  language: implementation.language,
+  value: `${guide.id}-${example.id}`
+}))
+
+const exampleDescriptions = implementation.examples.flatMap(example =>
+  example.description ? [{ label: exampleLabel(example.label), value: example.description }] : []
+)
 
 const isIconComponent = component.slug === 'icon' || component.slug === 'icon-button'
 
@@ -190,16 +211,19 @@ const appleAvailability = implementation.appleAvailability
           </figcaption>
         </figure>
       )}
-      <CodeTabs
-        recoveryLabel="Select and copy the complete example"
-        ariaLabel={`${component.name} ${guide.shortLabel} example`}
-        items={[{
-          code: implementation.example,
-          label: guide.shortLabel,
-          language: implementation.language,
-          value: guide.id
-        }]}
-      />
+      <div class="native-detail-code">
+        <CodeTabs
+          recoveryLabel="Select and copy the complete example"
+          ariaLabel={exampleTabsLabel}
+          items={exampleTabs}
+        />
+        {exampleDescriptions.length > 0 && (
+          <Descriptions
+            aria-label={`${component.name} ${guide.shortLabel} example notes`}
+            items={exampleDescriptions}
+          />
+        )}
+      </div>
     </div>
   </section>
 
@@ -272,7 +296,7 @@ const appleAvailability = implementation.appleAvailability
     </div>
   </section>
 
-  {otherPlatforms.length > 0 && (
+  {(otherPlatforms.length > 0 || hasWebComponentPage) && (
     <Card as="section" class="native-detail-availability" variant="muted" aria-labelledby="availability-title">
       <div>
         <p>Shared component</p>
@@ -284,6 +308,11 @@ const appleAvailability = implementation.appleAvailability
             {platformLabels[platform]} <Icon decorative name="arrow-right" size="sm" />
           </Link>
         ))}
+        {hasWebComponentPage && (
+          <Link href={`/docs/components/${component.slug}`}>
+            Web <Icon decorative name="arrow-right" size="sm" />
+          </Link>
+        )}
       </div>
     </Card>
   )}
@@ -467,8 +496,14 @@ const appleAvailability = implementation.appleAvailability
     background: hsl(var(--surface));
   }
 
-  .native-detail-live-preview {
+  .native-detail-live-preview,
+  .native-detail-code {
     min-width: 0;
+  }
+
+  .native-detail-code {
+    display: grid;
+    gap: 1rem;
   }
 
   .native-detail-capture-evidence {

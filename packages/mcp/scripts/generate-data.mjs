@@ -1314,6 +1314,12 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
   return {
     api: implementation.api,
     example: implementation.example,
+    examples: implementation.examples.map(({ code, description, id, label }) => ({
+      code,
+      ...(description ? { description } : {}),
+      id,
+      label
+    })),
     exportName: implementation.exportName,
     importStatement: implementationOverride?.importStatement ?? config.importStatement(symbol),
     install: implementationOverride?.install ?? config.install,

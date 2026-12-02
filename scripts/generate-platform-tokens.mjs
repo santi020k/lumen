@@ -126,6 +126,88 @@ const nestedDimensionEntries = (source, parent, group) =>
     }
   })
 
+const pxValue = (value, path) => {
+  const dimension = requiredRecord(value, path)
+
+  if (dimension.unit !== 'px') throw new TypeError(`Only px dimensions are supported at ${path}.`)
+
+  return requiredNumber(dimension.value, `${path}.value`)
+}
+
+const shadowEntries = (source, scheme) => {
+  const path = `shadow.${scheme}`
+
+  return tokenEntries(requiredRecord(requiredRecord(source.shadow, 'shadow')[scheme], path), path).map(
+    ([name, token]) => {
+      const tokenPath = `${path}.${name}`
+      const value = requiredRecord(tokenValue(token, tokenPath), `${tokenPath}.$value`)
+      const color = requiredString(value.color, `${tokenPath}.$value.color`)
+
+      if (!/^#[\da-f]{8}$/iu.test(color)) {
+        throw new TypeError(`Expected an eight-digit hex shadow color at ${tokenPath}.$value.color.`)
+      }
+
+      return {
+        blur: pxValue(value.blur, `${tokenPath}.$value.blur`),
+        hex: color.slice(0, 7).toUpperCase(),
+        name,
+        offsetX: pxValue(value.offsetX, `${tokenPath}.$value.offsetX`),
+        offsetY: pxValue(value.offsetY, `${tokenPath}.$value.offsetY`),
+        // Two decimals recover the authored opacity from its eight-bit alpha channel.
+        opacity: Math.round((Number.parseInt(color.slice(7), 16) / 255) * 100) / 100,
+        spread: pxValue(value.spread, `${tokenPath}.$value.spread`)
+      }
+    }
+  )
+}
+
+const numberToken = (token, path) => requiredNumber(tokenValue(requiredRecord(token, path), path), `${path}.$value`)
+
+const readControl = source => {
+  const control = requiredRecord(source.control, 'control')
+  const focus = requiredRecord(control.focus, 'control.focus')
+
+  return {
+    disabledOpacity: numberToken(control['disabled-opacity'], 'control.disabled-opacity'),
+    focusHaloOpacity: numberToken(focus['halo-opacity'], 'control.focus.halo-opacity'),
+    focusHaloWidth: pxValue(
+      tokenValue(requiredRecord(focus['halo-width'], 'control.focus.halo-width'), 'control.focus.halo-width'),
+      'control.focus.halo-width.$value'
+    ),
+    focusRingWidth: pxValue(
+      tokenValue(requiredRecord(focus['ring-width'], 'control.focus.ring-width'), 'control.focus.ring-width'),
+      'control.focus.ring-width.$value'
+    ),
+    heights: nestedDimensionEntries(source, 'control', 'height')
+  }
+}
+
+const statusTones = ['danger', 'success', 'warning']
+
+const readMix = source => {
+  const mix = requiredRecord(source.mix, 'mix')
+
+  const toneWeights = group => {
+    const entries = nestedEntries(source, 'mix', group).map(([name, token]) => ({
+      name,
+      value: numberToken(token, `mix.${group}.${name}`)
+    }))
+
+    if (entries.map(entry => entry.name).join() !== statusTones.join()) {
+      throw new Error(`mix.${group} must list ${statusTones.join(', ')} in that order.`)
+    }
+
+    return entries
+  }
+
+  return {
+    cardBorder: numberToken(mix['card-border'], 'mix.card-border'),
+    invalidBorder: numberToken(mix['invalid-border'], 'mix.invalid-border'),
+    toneBorder: toneWeights('tone-border'),
+    toneSurface: toneWeights('tone-surface')
+  }
+}
+
 const readSource = async () => {
   const source = JSON.parse(await readFile(sourcePath, 'utf8'))
   const light = colorEntries(source, 'light')
@@ -212,9 +294,19 @@ const readSource = async () => {
       value: requiredNumber(tokenValue(token, `graphics.opacity.${name}`), `graphics.opacity.${name}.$value`)
     })),
     graphicStrokeWidths: nestedDimensionEntries(source, 'graphics', 'stroke-width'),
+    control: readControl(source),
     light,
+    mix: readMix(source),
     radii: dimensionEntries(source, 'radius'),
+    shadowDark: shadowEntries(source, 'dark'),
+    shadowLight: shadowEntries(source, 'light'),
     spacing: dimensionEntries(source, 'space')
+  }
+}
+
+const assertShadowNames = tokens => {
+  if (tokens.shadowLight.map(token => token.name).join() !== tokens.shadowDark.map(token => token.name).join()) {
+    throw new Error('Light and dark shadow token names must match and retain the same order.')
   }
 }
 
@@ -315,6 +407,40 @@ ${tsObject(tokens.graphicStrokeWidths, token => String(token.value))}
 
 export const lumenGraphicOpacities = {
 ${tsObject(tokens.graphicOpacities, token => String(token.value))}
+} as const
+
+/** Default surface depth per scheme; draw one layer at \`opacity\` over \`color\`. */
+export const lumenShadows = {
+  light: {
+${tsObject(tokens.shadowLight, token => `{ color: ${JSON.stringify(token.hex)}, opacity: ${token.opacity}, offsetX: ${token.offsetX}, offsetY: ${token.offsetY}, blur: ${token.blur}, spread: ${token.spread} }`, '    ')}
+  },
+  dark: {
+${tsObject(tokens.shadowDark, token => `{ color: ${JSON.stringify(token.hex)}, opacity: ${token.opacity}, offsetX: ${token.offsetX}, offsetY: ${token.offsetY}, blur: ${token.blur}, spread: ${token.spread} }`, '    ')}
+  }
+} as const
+
+/** Minimum control heights on touch platforms. */
+export const lumenControlHeights = {
+${tsObject(tokens.control.heights, token => String(token.value))}
+} as const
+
+export const lumenControlMetrics = {
+  disabledOpacity: ${tokens.control.disabledOpacity},
+  focusHaloOpacity: ${tokens.control.focusHaloOpacity},
+  focusHaloWidth: ${tokens.control.focusHaloWidth},
+  focusRingWidth: ${tokens.control.focusRingWidth}
+} as const
+
+/** sRGB color-mix weights: the share of the first color in each derived surface. */
+export const lumenColorMix = {
+  cardBorder: ${tokens.mix.cardBorder},
+  invalidBorder: ${tokens.mix.invalidBorder},
+  toneBorder: {
+${tsObject(tokens.mix.toneBorder, token => String(token.value), '    ')}
+  },
+  toneSurface: {
+${tsObject(tokens.mix.toneSurface, token => String(token.value), '    ')}
+  }
 } as const
 
 export type LumenColorScheme = keyof typeof lumenColorTokens
@@ -435,6 +561,76 @@ public enum LumenElevation {
 ${tokens.elevation.map(token => `    public static let ${toCamelCase(token.name)}: CGFloat = ${token.value}`).join('\n')}
 }
 
+/// One shadow layer. SwiftUI draws a radius of half the CSS blur and has no spread.
+public struct LumenShadowToken: Equatable, Sendable {
+    public let color: Color
+    public let opacity: Double
+    public let x: CGFloat
+    public let y: CGFloat
+    public let blur: CGFloat
+    public let spread: CGFloat
+
+    public init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat) {
+        self.color = color
+        self.opacity = opacity
+        self.x = x
+        self.y = y
+        self.blur = blur
+        self.spread = spread
+    }
+}
+
+public struct LumenShadowScale: Equatable, Sendable {
+${tokens.shadowLight.map(token => `    public let ${toCamelCase(token.name)}: LumenShadowToken`).join('\n')}
+
+    public init(
+${tokens.shadowLight
+  .map(token => `        ${toCamelCase(token.name)}: LumenShadowToken,`)
+  .join('\n')
+  .replace(/,$/, '')}
+    ) {
+${tokens.shadowLight.map(token => `        self.${toCamelCase(token.name)} = ${toCamelCase(token.name)}`).join('\n')}
+    }
+}
+
+public enum LumenShadows {
+    public static let light = LumenShadowScale(
+${tokens.shadowLight
+  .map(
+    token =>
+      `        ${toCamelCase(token.name)}: LumenShadowToken(color: Color(${swiftColorArguments(token.hex)}), opacity: ${token.opacity}, x: ${token.offsetX}, y: ${token.offsetY}, blur: ${token.blur}, spread: ${token.spread}),`
+  )
+  .join('\n')
+  .replace(/,$/, '')}
+    )
+
+    public static let dark = LumenShadowScale(
+${tokens.shadowDark
+  .map(
+    token =>
+      `        ${toCamelCase(token.name)}: LumenShadowToken(color: Color(${swiftColorArguments(token.hex)}), opacity: ${token.opacity}, x: ${token.offsetX}, y: ${token.offsetY}, blur: ${token.blur}, spread: ${token.spread}),`
+  )
+  .join('\n')
+  .replace(/,$/, '')}
+    )
+}
+
+public enum LumenControlMetrics {
+${tokens.control.heights.map(token => `    public static let ${toNativeCamelCase(token.name)}Height: CGFloat = ${token.value}`).join('\n')}
+    public static let focusRingWidth: CGFloat = ${tokens.control.focusRingWidth}
+    public static let focusHaloWidth: CGFloat = ${tokens.control.focusHaloWidth}
+    public static let focusHaloOpacity: Double = ${tokens.control.focusHaloOpacity}
+    public static let disabledOpacity: Double = ${tokens.control.disabledOpacity}
+}
+
+/// sRGB color-mix weights: the share of the first color in each derived surface.
+public enum LumenColorMix {
+    public static let cardBorder: Double = ${tokens.mix.cardBorder}
+    public static let invalidBorder: Double = ${tokens.mix.invalidBorder}
+${tokens.mix.toneSurface.map(token => `    public static let ${toCamelCase(token.name)}ToneSurface: Double = ${token.value}`).join('\n')}
+${tokens.mix.toneBorder.map(token => `    public static let ${toCamelCase(token.name)}ToneBorder: Double = ${token.value}`).join('\n')}
+}
+
 public enum LumenGraphics {
 ${tokens.graphicFrameSizes.map(token => `    public static let ${toCamelCase(token.name)}FrameSize: CGFloat = ${token.value}`).join('\n')}
 ${tokens.graphicIllustrationSizes.map(token => `    public static let ${toCamelCase(token.name)}IllustrationSize: CGFloat = ${token.value}`).join('\n')}
@@ -492,6 +688,7 @@ package com.santi020k.lumen
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -578,6 +775,63 @@ object LumenElevation {
 ${tokens.elevation.map(token => `    val ${toPascalCase(token.name)} = ${kotlinFloat(token.value)}.dp`).join('\n')}
 }
 
+/** One shadow layer: draw [color] at [opacity]; [blur] and [spread] follow CSS box-shadow. */
+@Immutable
+data class LumenShadowToken(
+    val color: Color,
+    val opacity: Float,
+    val offsetX: Dp,
+    val offsetY: Dp,
+    val blur: Dp,
+    val spread: Dp
+)
+
+@Immutable
+data class LumenShadowScale(
+${tokens.shadowLight
+  .map(token => `    val ${toCamelCase(token.name)}: LumenShadowToken,`)
+  .join('\n')
+  .replace(/,$/, '')}
+)
+
+object LumenShadows {
+    val Light = LumenShadowScale(
+${tokens.shadowLight
+  .map(
+    token =>
+      `        ${toCamelCase(token.name)} = LumenShadowToken(${kotlinColor(token.hex)}, ${kotlinFloat(token.opacity)}, ${kotlinFloat(token.offsetX)}.dp, ${kotlinFloat(token.offsetY)}.dp, ${kotlinFloat(token.blur)}.dp, ${kotlinFloat(token.spread)}.dp),`
+  )
+  .join('\n')
+  .replace(/,$/, '')}
+    )
+
+    val Dark = LumenShadowScale(
+${tokens.shadowDark
+  .map(
+    token =>
+      `        ${toCamelCase(token.name)} = LumenShadowToken(${kotlinColor(token.hex)}, ${kotlinFloat(token.opacity)}, ${kotlinFloat(token.offsetX)}.dp, ${kotlinFloat(token.offsetY)}.dp, ${kotlinFloat(token.blur)}.dp, ${kotlinFloat(token.spread)}.dp),`
+  )
+  .join('\n')
+  .replace(/,$/, '')}
+    )
+}
+
+object LumenControlMetrics {
+${tokens.control.heights.map(token => `    val ${toNativePascalCase(token.name)}Height = ${kotlinFloat(token.value)}.dp`).join('\n')}
+    val FocusRingWidth = ${kotlinFloat(tokens.control.focusRingWidth)}.dp
+    val FocusHaloWidth = ${kotlinFloat(tokens.control.focusHaloWidth)}.dp
+    const val FocusHaloOpacity = ${kotlinFloat(tokens.control.focusHaloOpacity)}
+    const val DisabledOpacity = ${kotlinFloat(tokens.control.disabledOpacity)}
+}
+
+/** sRGB color-mix weights: the share of the first color in each derived surface. */
+object LumenColorMix {
+    const val CardBorder = ${kotlinFloat(tokens.mix.cardBorder)}
+    const val InvalidBorder = ${kotlinFloat(tokens.mix.invalidBorder)}
+${tokens.mix.toneSurface.map(token => `    const val ${toPascalCase(token.name)}ToneSurface = ${kotlinFloat(token.value)}`).join('\n')}
+${tokens.mix.toneBorder.map(token => `    const val ${toPascalCase(token.name)}ToneBorder = ${kotlinFloat(token.value)}`).join('\n')}
+}
+
 object LumenGraphics {
 ${tokens.graphicFrameSizes.map(token => `    val ${toPascalCase(token.name)}FrameSize = ${kotlinFloat(token.value)}.dp`).join('\n')}
 ${tokens.graphicIllustrationSizes.map(token => `    val ${toPascalCase(token.name)}IllustrationSize = ${kotlinFloat(token.value)}.dp`).join('\n')}
@@ -607,6 +861,8 @@ ${arkTsObject(entries, property, value)}
 
 const arkTsColorName = token => toCamelCase(token.name)
 const arkTsColorValue = token => JSON.stringify(token.hex)
+const arkTsShadow = token =>
+  `{ color: ${JSON.stringify(token.hex)}, opacity: ${token.opacity}, offsetX: ${token.offsetX}, offsetY: ${token.offsetY}, blur: ${token.blur}, spread: ${token.spread} }`
 const arkTsBezier = values => `{ x1: ${values[0]}, y1: ${values[1]}, x2: ${values[2]}, y2: ${values[3]} }`
 
 // ArkTS forbids indexed property access and untyped object literals, so every group is an
@@ -630,6 +886,21 @@ const generateArkTs = tokens => {
     })),
     ...tokens.graphicStrokeWidths.map(token => ({ name: `${toCamelCase(token.name)}StrokeWidth`, value: token.value })),
     ...tokens.graphicOpacities.map(token => ({ name: `${toCamelCase(token.name)}Opacity`, value: token.value }))
+  ]
+
+  const controlMetrics = [
+    ...tokens.control.heights.map(token => ({ name: `${toNativeCamelCase(token.name)}Height`, value: token.value })),
+    { name: 'focusRingWidth', value: tokens.control.focusRingWidth },
+    { name: 'focusHaloWidth', value: tokens.control.focusHaloWidth },
+    { name: 'focusHaloOpacity', value: tokens.control.focusHaloOpacity },
+    { name: 'disabledOpacity', value: tokens.control.disabledOpacity }
+  ]
+
+  const colorMix = [
+    { name: 'cardBorder', value: tokens.mix.cardBorder },
+    { name: 'invalidBorder', value: tokens.mix.invalidBorder },
+    ...tokens.mix.toneSurface.map(token => ({ name: `${toCamelCase(token.name)}ToneSurface`, value: token.value })),
+    ...tokens.mix.toneBorder.map(token => ({ name: `${toCamelCase(token.name)}ToneBorder`, value: token.value }))
   ]
 
   const named = entry => entry.name
@@ -699,6 +970,35 @@ ${[
 
 ${arkTsGroup('LumenElevation', tokens.elevation, arkTsColorName, numeric)}
 
+export interface LumenShadowToken {
+  readonly color: string
+  readonly opacity: number
+  readonly offsetX: number
+  readonly offsetY: number
+  readonly blur: number
+  readonly spread: number
+}
+
+${arkTsInterface('LumenShadowScale', tokens.shadowLight, arkTsColorName, 'LumenShadowToken')}
+
+export interface LumenShadowSchemes {
+  readonly light: LumenShadowScale
+  readonly dark: LumenShadowScale
+}
+
+export const LumenShadows: LumenShadowSchemes = {
+  light: {
+${arkTsObject(tokens.shadowLight, arkTsColorName, arkTsShadow, '    ')}
+  },
+  dark: {
+${arkTsObject(tokens.shadowDark, arkTsColorName, arkTsShadow, '    ')}
+  }
+}
+
+${arkTsGroup('LumenControlMetrics', controlMetrics, named, numeric)}
+
+${arkTsGroup('LumenColorMix', colorMix, named, numeric)}
+
 ${arkTsGroup('LumenGraphics', graphics, named, numeric)}
 `
 }
@@ -764,6 +1064,8 @@ const writeGeneratedFile = async (path, content) => {
 
 const main = async () => {
   const tokens = await readSource()
+
+  assertShadowNames(tokens)
   const canonicalSource = await readFile(sourcePath, 'utf8')
   const presetSource = JSON.parse(canonicalSource)
   const presets = readThemePresets(presetSource)

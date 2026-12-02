@@ -320,6 +320,7 @@ export {
 } from './qrcode-recipes.js'
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
 export { resolveLumenRating } from './rating-recipes.js'
+export { mixLumenColors } from './recipes.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, type LumenSchedulePlacement, lumenScheduleLayout } from './schedule-recipes.js'
 export { LumenScreen, type LumenScreenProps } from './screen-components.js'
@@ -437,7 +438,10 @@ export {
   lumenChartCssColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
+  lumenColorMix,
   lumenColorTokens,
+  lumenControlHeights,
+  lumenControlMetrics,
   lumenDurations,
   lumenEasings,
   lumenElevation,
@@ -449,6 +453,7 @@ export {
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
   lumenRadii,
+  lumenShadows,
   lumenSpacing
 } from './tokens.generated.js'
 export { LumenTooltip, type LumenTooltipProps } from './tooltip-components.js'

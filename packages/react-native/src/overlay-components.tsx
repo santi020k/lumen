@@ -28,8 +28,10 @@ import {
 
 import { type LumenMenuPosition, resolveLumenMenuPosition } from './overlay-recipes.js'
 import { LumenButton } from './primitives.js'
+import { resolveLumenFontFamilyStyle, resolveLumenOverlayShadowStyle } from './recipes.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 export interface LumenSafeAreaInsets {
   bottom?: number
@@ -107,6 +109,7 @@ export const LumenAlertDialog = ({
 }: LumenAlertDialogProps): ReactElement => {
   const theme = useLumenTheme()
   const reducedMotion = useOverlayReducedMotion(visible)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <Modal animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onDismiss} transparent visible={visible}>
@@ -123,13 +126,8 @@ export const LumenAlertDialog = ({
           paddingTop: theme.spacing.xl + safeInset(safeAreaInsets.top)
         }}
       >
-        <ScrollView
-          accessibilityRole="alert"
-          contentContainerStyle={{
-            gap: theme.spacing.lg,
-            padding: theme.spacing.xl
-          }}
-          keyboardShouldPersistTaps="handled"
+        {/* Scroll views clip their own bounds, so the dialog frame carries the overlay shadow. */}
+        <View
           style={{
             backgroundColor: theme.colors.surface,
             borderColor: theme.colors.line,
@@ -137,44 +135,58 @@ export const LumenAlertDialog = ({
             borderWidth: 1,
             maxHeight: '100%',
             maxWidth: 440,
-            width: '100%'
+            width: '100%',
+            ...resolveLumenOverlayShadowStyle(theme)
           }}
         >
-          <View style={{ gap: theme.spacing.sm }}>
-            <Text
+          <ScrollView
+            accessibilityRole="alert"
+            contentContainerStyle={{
+              gap: theme.spacing.lg,
+              padding: theme.spacing.xl
+            }}
+            keyboardShouldPersistTaps="handled"
+            style={{ borderRadius: theme.radii.lg, maxHeight: '100%' }}
+          >
+            <View style={{ gap: theme.spacing.sm }}>
+              <Text
+                style={{
+                  color: theme.colors.ink,
+                  fontSize: theme.fontSizes.lg,
+                  fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+                  ...fontFamily
+                }}
+              >
+                {title}
+              </Text>
+              {description ? (
+                <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.sm, ...fontFamily }}>
+                  {description}
+                </Text>
+              ) : null}
+            </View>
+            <View
               style={{
-                color: theme.colors.ink,
-                fontSize: theme.fontSizes.lg,
-                fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: theme.spacing.sm,
+                justifyContent: 'flex-end'
               }}
             >
-              {title}
-            </Text>
-            {description ? (
-              <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.sm }}>{description}</Text>
-            ) : null}
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-              justifyContent: 'flex-end'
-            }}
-          >
-            <LumenButton intent="quiet" onPress={onDismiss}>
-              {cancelLabel}
-            </LumenButton>
-            <LumenButton
-              disabled={confirmDisabled}
-              intent={destructive ? 'danger' : 'primary'}
-              loading={confirmLoading}
-              onPress={onConfirm}
-            >
-              {confirmLabel}
-            </LumenButton>
-          </View>
-        </ScrollView>
+              <LumenButton intent="quiet" onPress={onDismiss}>
+                {cancelLabel}
+              </LumenButton>
+              <LumenButton
+                disabled={confirmDisabled}
+                intent={destructive ? 'danger' : 'primary'}
+                loading={confirmLoading}
+                onPress={onConfirm}
+              >
+                {confirmLabel}
+              </LumenButton>
+            </View>
+          </ScrollView>
+        </View>
       </View>
     </Modal>
   )
@@ -230,6 +242,7 @@ interface SheetHeadingProps extends Pick<LumenSheetProps, 'title' | 'description
 
 const SheetHeading = ({ title, description, titleRef }: SheetHeadingProps) => {
   const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   if (!title && !description) return null
 
@@ -243,13 +256,14 @@ const SheetHeading = ({ title, description, titleRef }: SheetHeadingProps) => {
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.lg,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...fontFamily
           }}
         >
           {title}
         </Text>
       ) : null}
-      {description ? <Text style={{ color: theme.colors.inkSoft }}>{description}</Text> : null}
+      {description ? <Text style={{ color: theme.colors.inkSoft, ...fontFamily }}>{description}</Text> : null}
     </View>
   )
 }
@@ -290,7 +304,8 @@ const SheetPanel = ({
     maxHeight: '90%',
     maxWidth: centered ? 560 : undefined,
     minHeight: 0,
-    width: '100%'
+    width: '100%',
+    ...resolveLumenOverlayShadowStyle(theme)
   }
 
   const contentStyle: ViewStyle = {
@@ -308,15 +323,18 @@ const SheetPanel = ({
   )
 
   if (scrollAll) {
+    // Scroll views clip their own bounds, so the panel frame carries the overlay shadow.
     return (
-      <ScrollView
-        contentContainerStyle={contentStyle}
-        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-        keyboardShouldPersistTaps="handled"
-        style={panelStyle}
-      >
-        {content}
-      </ScrollView>
+      <View style={panelStyle}>
+        <ScrollView
+          contentContainerStyle={contentStyle}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          keyboardShouldPersistTaps="handled"
+          style={{ minHeight: 0 }}
+        >
+          {content}
+        </ScrollView>
+      </View>
     )
   }
 
@@ -648,7 +666,8 @@ export const LumenMenu = ({
               padding: theme.spacing.sm,
               position: 'absolute',
               top: position.top,
-              width: menuWidth
+              width: menuWidth,
+              ...resolveLumenOverlayShadowStyle(theme)
             }}
           >
             {items.map(item => (
@@ -666,7 +685,7 @@ export const LumenMenu = ({
                   backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent',
                   borderRadius: theme.radii.sm,
                   minHeight: 44,
-                  opacity: item.disabled ? 0.52 : 1,
+                  opacity: item.disabled ? lumenControlMetrics.disabledOpacity : 1,
                   paddingHorizontal: theme.spacing.md,
                   paddingVertical: theme.spacing.md
                 })}
@@ -674,7 +693,8 @@ export const LumenMenu = ({
                 <Text
                   style={{
                     color: item.destructive ? resolveStatusText(theme, 'danger') : theme.colors.ink,
-                    fontSize: theme.fontSizes.sm
+                    fontSize: theme.fontSizes.sm,
+                    ...resolveLumenFontFamilyStyle(theme, Platform.OS)
                   }}
                 >
                   {item.label}

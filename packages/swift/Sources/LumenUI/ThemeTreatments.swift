@@ -178,24 +178,117 @@ extension LumenTheme {
     static let pillRadius: CGFloat = 999
 }
 
-/// Applies a named theme's elevation around a clipped card surface.
+/// A step of the shared depth scale (`--ui-shadow-sm`, `-md`, `-lg`).
+enum LumenDepthLevel: Sendable {
+    case sm
+    case md
+    case lg
+}
+
+extension LumenShadowScale {
+    subscript(level: LumenDepthLevel) -> LumenShadowToken {
+        switch level {
+        case .sm: sm
+        case .md: md
+        case .lg: lg
+        }
+    }
+}
+
+/// A SwiftUI shadow resolved from a token. SwiftUI draws a radius of half the CSS blur and has no spread.
+struct LumenResolvedShadow: Equatable, Sendable {
+    let color: Color
+    let opacity: Double
+    let radius: CGFloat
+    let x: CGFloat
+    let y: CGFloat
+
+    init(color: Color, opacity: Double, radius: CGFloat, x: CGFloat, y: CGFloat) {
+        self.color = color
+        self.opacity = opacity
+        self.radius = radius
+        self.x = x
+        self.y = y
+    }
+
+    init(_ token: LumenShadowToken, opacityScale: Double = 1) {
+        self.init(color: token.color, opacity: min(token.opacity * opacityScale, 1),
+                  radius: token.blur / 2, x: token.x, y: token.y)
+    }
+}
+
+extension LumenTheme {
+    /// The shared depth token for the active scheme, faded by the appearance's elevation scale.
+    /// Flat appearances, such as the studio preset, return nil.
+    func tokenShadow(_ level: LumenDepthLevel) -> LumenResolvedShadow? {
+        let scale = Double(appearance.elevationScale)
+        guard scale > 0 else { return nil }
+        let tokens = scheme == .dark ? LumenShadows.dark : LumenShadows.light
+        return LumenResolvedShadow(tokens[level], opacityScale: scale)
+    }
+
+    /// Blurred depth for controls, alerts and floating surfaces. Ring and offset themes keep their
+    /// outline treatments instead, so they draw no blur here.
+    func depthShadow(_ level: LumenDepthLevel) -> LumenResolvedShadow? {
+        switch elevation {
+        case nil, .soft: tokenShadow(level)
+        case .ring, .offset: nil
+        }
+    }
+
+    /// Card depth. Soft themes tint light cards with the solid brand; a dark solid brand is near-white
+    /// and would glow, so dark soft cards use the shared dark token.
+    func cardShadow(_ level: LumenDepthLevel) -> LumenResolvedShadow? {
+        guard elevation == .soft, scheme == .light else { return depthShadow(level) }
+        return LumenResolvedShadow(color: colors.brandSolid, opacity: 0.18, radius: 12, x: 0, y: 4)
+    }
+
+    /// Cards sit a step lighter than controls: the line mixed toward the surface. Themes with their
+    /// own elevation, and increased contrast, keep the full line.
+    func cardBorder(increasedContrast: Bool) -> Color {
+        guard elevation == nil, !increasedContrast else { return colors.line }
+        return lumenColorMix(colors.line, LumenColorMix.cardBorder, colors.surface)
+    }
+}
+
+extension View {
+    /// Draws a resolved shadow, or a transparent one so the view keeps its identity when depth changes.
+    func lumenShadow(_ shadow: LumenResolvedShadow?) -> some View {
+        self.shadow(color: shadow.map { $0.color.opacity($0.opacity) } ?? .clear,
+                    radius: shadow?.radius ?? 0, x: shadow?.x ?? 0, y: shadow?.y ?? 0)
+    }
+}
+
+/// Applies a theme's card elevation around a clipped card surface.
+///
+/// Blurred and offset depth is cast by an opaque copy of the card shape behind the content, so text
+/// inside the card never picks up a shadow. A nil `shadowFill` keeps the surface flat; glass cards
+/// use it because a material carries its own depth.
 struct LumenElevationEffect: ViewModifier {
     @Environment(\.lumenTheme) private var theme
     let cornerRadius: CGFloat
+    var level: LumenDepthLevel = .sm
+    let shadowFill: Color?
 
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         switch theme.elevation {
-        case .soft:
-            content.shadow(color: theme.colors.brandSolid.opacity(0.18), radius: 12, x: 0, y: 4)
         case .ring:
             content.overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(theme.colors.ink.opacity(0.08), lineWidth: 1)
+                shape.strokeBorder(theme.colors.ink.opacity(0.08), lineWidth: 1)
             }
         case .offset:
-            content.shadow(color: theme.colors.line, radius: 0, x: 2, y: 2)
-        case nil:
-            content
+            content.background {
+                if shadowFill != nil {
+                    shape.fill(theme.colors.line).offset(x: 2, y: 2)
+                }
+            }
+        case nil, .soft:
+            content.background {
+                if let shadowFill, let shadow = theme.cardShadow(level) {
+                    shape.fill(shadowFill).lumenShadow(shadow)
+                }
+            }
         }
     }
 }

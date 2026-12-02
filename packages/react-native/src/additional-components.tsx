@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useId } from 'react'
 import {
+  Platform,
   Pressable,
   type PressableProps,
   Text,
@@ -12,20 +13,36 @@ import {
 } from 'react-native'
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
-import { LumenFieldContext, type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import {
+  LumenFieldContext,
+  type LumenFieldContextValue,
+  useLumenFieldContext,
+  useLumenFieldFocus
+} from './field-context.js'
+import { LumenStaticIcon, LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
-import { resolveLumenAriaInvalid, resolveLumenButtonOpacity, resolveLumenValidationHint } from './recipes.js'
+import {
+  resolveLumenAriaInvalid,
+  resolveLumenButtonOpacity,
+  resolveLumenControlBorderWidth,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle,
+  resolveLumenShadowStyle,
+  resolveLumenValidationHint
+} from './recipes.js'
 import { type LumenAlertVariant, resolveLumenAlertColors } from './shared-recipes.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 const resolveOptional = <Value,>(value: Value | undefined, fallback: Value): Value => value ?? fallback
 
-const resolveTextareaBorderColor = (
-  invalid: boolean | string | undefined,
+const resolveTextareaSupportingColor = (
+  errorMessage: string | undefined,
   dangerColor: string,
-  lineColor: string
-): string => (invalid ? dangerColor : lineColor)
+  mutedColor: string
+): string => (errorMessage ? dangerColor : mutedColor)
 
 const resolveTextareaDescribedBy = (
   ariaDescribedBy: string | undefined,
@@ -50,8 +67,6 @@ const resolveTextareaValidation = (
   }
 }
 
-const resolveTextareaOpacity = (editable: boolean): number => (editable ? 1 : 0.52)
-
 const LumenTextareaMessage = ({
   color,
   fontSize,
@@ -60,7 +75,13 @@ const LumenTextareaMessage = ({
   color: string
   fontSize: number
   message: string | undefined
-}): ReactElement | null => (message ? <Text style={{ color, fontSize }}>{message}</Text> : null)
+}): ReactElement | null => {
+  const theme = useLumenTheme()
+
+  return message ? (
+    <Text style={[{ color, fontSize }, resolveLumenFontFamilyStyle(theme, Platform.OS)]}>{message}</Text>
+  ) : null
+}
 
 export interface LumenToastProps extends ViewProps {
   action?: ReactNode
@@ -84,7 +105,8 @@ export const LumenToast = ({
   ...props
 }: LumenToastProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenAlertColors(theme.colors, variant, theme.appearance?.statusText)
+  const colors = resolveLumenAlertColors(theme.colors, variant)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   useLumenAccessibilityAnnouncement([title, description].filter(Boolean).join('. '), 'polite')
 
@@ -106,6 +128,8 @@ export const LumenToast = ({
           paddingHorizontal: theme.spacing.lg,
           paddingVertical: theme.spacing.md
         },
+        // Toasts float above content on the large resting shadow in every tone.
+        resolveLumenShadowStyle(theme, 'lg'),
         style
       ]}
     >
@@ -114,32 +138,21 @@ export const LumenToast = ({
           style={{
             color: colors.color,
             fontSize: theme.fontSizes.sm,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...fontFamily
           }}
         >
           {title}
         </Text>
         {description ? (
-          <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs }}>{description}</Text>
+          <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs, ...fontFamily }}>
+            {description}
+          </Text>
         ) : null}
       </View>
       {action}
       {onDismiss ? (
-        <Pressable
-          accessibilityLabel={dismissLabel}
-          accessibilityRole="button"
-          onPress={onDismiss}
-          style={({ pressed }) => ({
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: 44,
-            minWidth: 44,
-            opacity: resolveLumenButtonOpacity(false, pressed),
-            padding: theme.spacing.sm
-          })}
-        >
-          <Text style={{ color: colors.color, fontSize: theme.fontSizes.xs }}>×</Text>
-        </Pressable>
+        <LumenStaticIconButton icon={LumenXIconGraphic} label={dismissLabel} onPress={onDismiss} size="sm" />
       ) : null}
     </View>
   )
@@ -167,9 +180,12 @@ export const LumenTextarea = ({
   errorMessage,
   label,
   numberOfLines = 4,
+  onBlur,
   onChangeText,
+  onFocus,
   placeholder,
   placeholderTextColor,
+  readOnly = false,
   ref,
   style,
   value,
@@ -177,10 +193,19 @@ export const LumenTextarea = ({
 }: LumenTextareaProps): ReactElement => {
   const theme = useLumenTheme()
   const field = useLumenFieldContext()
+  const focus = useLumenFieldFocus(onFocus, onBlur)
   const validation = resolveTextareaValidation(field, errorMessage, description, accessibilityHint)
   const describedBy = resolveTextareaDescribedBy(ariaDescribedBy, field)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
-  const supportingColor = resolveTextareaBorderColor(
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: !editable,
+    focused: focus.focused,
+    invalid: validation.invalid,
+    readOnly
+  })
+
+  const supportingColor = resolveTextareaSupportingColor(
     errorMessage,
     resolveStatusText(theme, 'danger'),
     theme.colors.inkMuted
@@ -194,7 +219,8 @@ export const LumenTextarea = ({
         style={{
           color: theme.colors.ink,
           fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          ...fontFamily
         }}
       >
         {label}
@@ -211,22 +237,27 @@ export const LumenTextarea = ({
         editable={editable}
         multiline
         numberOfLines={numberOfLines}
+        onBlur={focus.onBlur}
         onChangeText={onChangeText}
+        onFocus={focus.onFocus}
         placeholder={placeholder}
         placeholderTextColor={resolveOptional(placeholderTextColor, theme.colors.inkMuted)}
+        // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
+        readOnly={readOnly || undefined}
         style={[
           {
-            backgroundColor: theme.colors.surface,
-            borderColor: resolveTextareaBorderColor(validation.invalid, theme.colors.danger, theme.colors.line),
+            backgroundColor: chrome.backgroundColor,
+            borderColor: chrome.borderColor,
             borderRadius: theme.radii.sm,
-            borderWidth: 1,
-            color: theme.colors.ink,
-            fontSize: theme.fontSizes.sm,
+            borderWidth: resolveLumenControlBorderWidth(theme),
+            boxShadow: chrome.boxShadow,
+            color: chrome.color,
+            fontSize: theme.fontSizes.md,
             minHeight: 112,
-            opacity: resolveTextareaOpacity(editable),
             padding: theme.spacing.md,
             textAlignVertical: 'top'
           },
+          fontFamily,
           style
         ]}
         value={value}
@@ -264,7 +295,8 @@ export const LumenChip = ({
         style={{
           color: selected ? theme.colors.brand : theme.colors.inkSoft,
           fontSize: theme.fontSizes.xs,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          ...resolveLumenFontFamilyStyle(theme, Platform.OS)
         }}
       >
         {label}
@@ -288,7 +320,7 @@ export const LumenChip = ({
             minWidth: 24
           }}
         >
-          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>×</Text>
+          <LumenStaticIcon color={theme.colors.inkMuted} decorative icon={LumenXIconGraphic} size="sm" />
         </Pressable>
       ) : null}
     </>
@@ -304,7 +336,7 @@ export const LumenChip = ({
     flexDirection: 'row' as const,
     gap: theme.spacing.xs,
     minHeight: 32,
-    opacity: isDisabled ? 0.52 : 1,
+    opacity: isDisabled ? lumenControlMetrics.disabledOpacity : 1,
     paddingHorizontal: theme.spacing.md
   }
 
@@ -388,6 +420,7 @@ export const LumenFieldGroup = ({
   const labelId = `${fieldId}-label`
   const descriptionId = description ? `${fieldId}-description` : undefined
   const errorId = errorMessage ? `${fieldId}-error` : undefined
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <LumenFieldContext value={createLumenFieldContextValue({ description, errorMessage, fieldId, label, required })}>
@@ -398,14 +431,18 @@ export const LumenFieldGroup = ({
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.sm,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...fontFamily
           }}
         >
           {label}
           {required ? ' *' : ''}
         </Text>
         {description ? (
-          <Text nativeID={descriptionId} style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
+          <Text
+            nativeID={descriptionId}
+            style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}
+          >
             {description}
           </Text>
         ) : null}
@@ -415,7 +452,7 @@ export const LumenFieldGroup = ({
             accessibilityLiveRegion="polite"
             accessibilityRole="alert"
             nativeID={errorId}
-            style={{ color: resolveStatusText(theme, 'danger'), fontSize: theme.fontSizes.xs }}
+            style={{ color: resolveStatusText(theme, 'danger'), fontSize: theme.fontSizes.xs, ...fontFamily }}
           >
             {errorMessage}
           </Text>

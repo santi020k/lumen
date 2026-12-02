@@ -1,4 +1,5 @@
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from '@santi020k/lumen-react-native'
+import { type LumenFontAsset, lumenThemeFontSources, lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
 import { fieldTheme } from '@santi020k/lumen-react-native/themes/field'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
@@ -18,6 +19,12 @@ export const isThemePreset = (value: string | undefined): value is ThemePreset =
   themePresetOptions.some(option => option.value === value)
 
 const namedThemes = { field: fieldTheme, paper: paperTheme, santi020k: santi020kTheme }
+
+/** Inter renders the default theme; named themes add their bundled families. */
+export const playgroundFontSources: Record<string, LumenFontAsset> = {
+  [lumenThemeFonts.inter.family]: lumenThemeFonts.inter.source,
+  ...lumenThemeFontSources(...Object.values(namedThemes))
+}
 
 export const createPlaygroundTheme = (preset: ThemePreset, scheme: 'dark' | 'light'): LumenTheme => {
   if (preset === 'lumen') return createLumenTheme(scheme)

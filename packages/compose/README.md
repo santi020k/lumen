@@ -71,9 +71,9 @@ fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
 
 `LumenButton` and both `LumenIconButton` overloads accept optional `tone` independently of `intent`.
 Use `Primary`, `Secondary`, or `Quiet` intent for prominence and `LumenButtonTone.Danger` or
-`LumenButtonTone.Success` for meaning. Quiet semantic actions remain transparent, including when
-disabled; secondary actions retain a muted surface with semantic border and label. Named theme
-status-text and on-success overrides remain active.
+`LumenButtonTone.Success` for meaning. Quiet semantic actions remain transparent; secondary
+semantic actions use the tone mixed 8% into the surface with no border, and their labels mix the
+tone with ink, as on the web. Named theme status-text and on-success overrides remain active.
 
 ```kotlin
 // Present confirmation before performing the destructive operation.
@@ -85,8 +85,9 @@ LumenButton(onClick = ::connect, tone = LumenButtonTone.Success) { LumenText("Co
 ```
 
 Omitting tone preserves existing hierarchy. An explicit tone overrides the color of legacy
-`Danger`/`Success` intents, which retain primary prominence. Button semantics, labels, loading,
-and disabled handling are unchanged. Tone is visual and does not implement confirmation behavior.
+`Danger`/`Success` intents, which retain primary prominence. Disabled buttons switch to a neutral
+muted surface, line border, and muted label at full opacity instead of fading their fill; semantics
+and loading are unchanged. Tone is visual and does not implement confirmation behavior.
 
 The released 4.x function signatures remain as forwarding overloads, preserving binary and source
 compatibility, including positional content lambdas. The new overloads require an explicit `tone`
@@ -343,8 +344,14 @@ releases keep the inherited font family. The fonts are redistributed under the S
 License 1.1; see `FONT_NOTICES.md`.
 The santi020k theme uses ink for a Lumen primary button, violet for emphasis, and its own
 chart accents. Material controls receive the named theme's solid action and paired foreground.
-A supplied Material color scheme has precedence for Material controls. Scoped typography
-and shapes default to their enclosing Material values. Android surfaces use opaque fills.
+A supplied Material color scheme has precedence for Material controls. Scoped typography keeps
+its enclosing Material values; Material shapes default to Lumen radii unless the app passes its
+own. Android surfaces use opaque fills.
+
+The default theme draws the shared v6 depth: cards, neutral alerts, and primary buttons rest on
+the small token shadow and toasts on the large one, in the active scheme. Card borders mix the line
+color 55% toward the surface, and alert, toast, banner, and badge tones use opaque fills mixed from
+the tone, surface, and line colors. Named themes with their own elevation keep their treatment.
 
 To share a custom palette between screens, publish or pass a typed value owned by the app.
 This Harbor theme customizes the accent in both schemes.

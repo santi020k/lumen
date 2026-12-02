@@ -2,7 +2,7 @@ import { describe, expect, test as it } from 'vitest'
 
 import registry from '../../../../registry/native-components.json'
 
-import { getNativeComponentsForPlatform } from './native-components'
+import { getNativeComponentsForPlatform, type NativePlatformId } from './native-components'
 
 const documentedAdapters = [
   ['react-native', 'reactNative'],
@@ -14,6 +14,31 @@ const documentedAdapters = [
 const adapters = [...documentedAdapters, ['harmonyos', 'arkUI']] as const
 
 const advancedSlugs = ['time-field', 'autocomplete', 'number-field', 'password-field', 'input-otp', 'image-comparison']
+
+// Core components whose documented platforms carry several named, self-contained examples.
+const namedExampleSlugs = [
+  'button',
+  'text-field',
+  'picker',
+  'checkbox',
+  'toggle',
+  'radio-group',
+  'textarea',
+  'search-field',
+  'segmented-control',
+  'card',
+  'alert',
+  'toast',
+  'banner',
+  'alert-dialog',
+  'sheet',
+  'menu',
+  'tabs',
+  'list-row',
+  'empty-state',
+  'tooltip',
+  'table'
+]
 
 describe('native component documentation coverage', () => {
   it('documents every shared and platform-specific registry contract on its actual adapter', () => {
@@ -71,12 +96,101 @@ describe('native component documentation coverage', () => {
     }
   })
 
-  it('keeps the documented platforms on supported or experimental maturity', () => {
-    for (const [platform] of documentedAdapters) {
+  it('gives every platform named, non-empty examples whose first snippet is the primary example', () => {
+    const problems: string[] = []
+
+    for (const [platform] of adapters) {
       for (const component of getNativeComponentsForPlatform(platform)) {
-        expect(component.implementations[platform]?.maturity, `${platform}/${component.slug}`).not.toBe('Pilot')
+        const implementation = component.implementations[platform]
+        const context = `${platform}/${component.slug}`
+
+        if (!implementation) throw new Error(`Missing ${context} implementation`)
+
+        const { examples } = implementation
+
+        if (examples.length === 0) problems.push(`${context}: no examples`)
+
+        if (implementation.example !== examples[0]?.code) problems.push(`${context}: example is not the first`)
+
+        if (new Set(examples.map(example => example.id)).size !== examples.length) {
+          problems.push(`${context}: duplicate example ids`)
+        }
+
+        for (const example of examples) {
+          const fields = {
+            code: example.code,
+            description: example.description ?? 'set',
+            id: example.id,
+            label: example.label
+          }
+
+          for (const [field, value] of Object.entries(fields)) {
+            if (value.trim().length === 0) problems.push(`${context}/${example.id}: empty ${field}`)
+          }
+        }
       }
     }
+
+    expect(problems).toEqual([])
+  })
+
+  it('keeps the named examples of core components self-contained', () => {
+    // Each state setter, binding, or assignment an example uses must be declared in the same example.
+    const undeclaredState: Record<NativePlatformId, (code: string) => string[]> = {
+      android: code =>
+        [...code.matchAll(/\{\s*([a-z]\w*) = /g)]
+          .map(match => match[1] ?? '')
+          .filter(name => !new RegExp(`\\bvar ${name} by remember\\b`).test(code)),
+      apple: code =>
+        [...code.matchAll(/\$([a-z]\w*)/g)]
+          .map(match => match[1] ?? '')
+          .filter(name => !new RegExp(`@State (?:private )?var ${name}\\b`).test(code)),
+      'react-native': code =>
+        [...code.matchAll(/\b(set[A-Z]\w*)\b/g)]
+          .map(match => match[1] ?? '')
+          .filter(name => !new RegExp(`\\[\\s*\\w+,\\s*${name}\\s*\\]\\s*=\\s*useState\\b`).test(code))
+    }
+
+    const problems: string[] = []
+
+    for (const [platform] of documentedAdapters) {
+      const docs = getNativeComponentsForPlatform(platform)
+
+      for (const slug of namedExampleSlugs) {
+        const implementation = docs.find(component => component.slug === slug)?.implementations[platform]
+        const context = `${platform}/${slug}`
+
+        if (!implementation) throw new Error(`Missing ${context} implementation`)
+
+        const count = implementation.examples.length
+
+        if (count < 2 || count > 3) problems.push(`${context}: ${count} examples`)
+
+        for (const example of implementation.examples) {
+          const exampleContext = `${context}/${example.id}`
+
+          if (!example.code.includes(implementation.exportName)) problems.push(`${exampleContext}: missing export`)
+
+          if (example.code.split('\n').length > 25) problems.push(`${exampleContext}: longer than 25 lines`)
+
+          for (const name of undeclaredState[platform](example.code)) {
+            problems.push(`${exampleContext}: undeclared ${name}`)
+          }
+        }
+      }
+    }
+
+    expect(problems).toEqual([])
+  })
+
+  it('keeps the documented platforms on supported or experimental maturity', () => {
+    const pilots = documentedAdapters.flatMap(([platform]) =>
+      getNativeComponentsForPlatform(platform)
+        .filter(component => component.implementations[platform]?.maturity === 'Pilot')
+        .map(component => `${platform}/${component.slug}`)
+    )
+
+    expect(pilots).toEqual([])
   })
 
   it('gives advanced controls platform-specific usage and API types', () => {
@@ -85,7 +199,7 @@ describe('native component documentation coverage', () => {
       for (const slug of advancedSlugs) {
         const component = docs.find(candidate => candidate.slug === slug)
         const implementation = component?.implementations[platform]
-        expect(implementation, `${platform}/${slug}`).toBeDefined()
+        expect(implementation).toBeDefined()
         expect(implementation?.example).toContain(implementation?.exportName)
       }
     }
