@@ -1,0 +1,33 @@
+---
+import { Code } from '@santi020k/lumen-astro'
+
+import type { BlogBlock } from '../lib/blog-content'
+
+interface Props {
+  blocks: readonly BlogBlock[]
+}
+
+const { blocks } = Astro.props
+---
+
+<!-- Prose stays as rendered; each highlighted block gets a Lumen Code frame with its language and a copy action. -->
+{blocks.map(block =>
+  block.kind === 'code' ? (
+    <Code
+      appearance="editorial"
+      class="blog-code"
+      code={block.code}
+      codeLabel={`${block.label} example`}
+      copy
+      copyLabel={`Copy ${block.label} code`}
+      highlighted
+      language={block.label}
+      scrollCue
+      variant="block"
+    >
+      <Fragment set:html={block.html} />
+    </Code>
+  ) : (
+    <Fragment set:html={block.html} />
+  )
+)}
