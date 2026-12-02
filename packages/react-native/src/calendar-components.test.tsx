@@ -170,6 +170,27 @@ const styleOf = (instance: TestInstance): Record<string, unknown> => {
   return mergeStyle(typeof style === 'function' ? Reflect.apply(style, undefined, [{ pressed: false }]) : style)
 }
 
+test('points the month chevrons outward when the renderer leaves isRTL undefined', () => {
+  const pathOf = (root: Root, label: string): string =>
+    find(root, label)
+      .queryAll(instance => instance.type === 'Path')
+      .map(path => String(read(path, 'd')))
+      .join('|')
+  const ltrNext = pathOf(render(props()), 'Next month')
+
+  // react-native-web implements only I18nManager.getConstants(), so isRTL is undefined there.
+  Reflect.deleteProperty(direction, 'isRTL')
+
+  try {
+    const web = render(props())
+
+    expect(pathOf(web, 'Next month')).toBe(ltrNext)
+    expect(pathOf(web, 'Previous month')).not.toBe(ltrNext)
+  } finally {
+    direction.isRTL = false
+  }
+})
+
 test('the frame, header and day states follow the web calendar', () => {
   const { colors } = createLumenTheme('light')
   const root = render({ ...props(), today: { year: 2026, month: 3, day: 8 } })

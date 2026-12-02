@@ -142,7 +142,8 @@ interface CalendarNavProps {
 /** A 36pt ghost icon button; the slop keeps the 44pt touch target. Chevrons mirror in right-to-left layouts. */
 const CalendarNav = ({ direction, disabled, label, onPress, theme }: CalendarNavProps): ReactElement => {
   const previous = direction < 0
-  const pointsLeft = previous !== I18nManager.isRTL
+  // react-native-web leaves `isRTL` undefined, so branch on its truthiness instead of comparing.
+  const pointsLeft = I18nManager.isRTL ? !previous : previous
 
   return (
     <Pressable
