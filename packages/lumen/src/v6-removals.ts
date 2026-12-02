@@ -20,7 +20,7 @@ import { lumen6RemovedIconNames } from './v6-removed-icon-names.js'
  * Lucide static web icon exports renamed in Lumen 6. Keep in sync with the "Icon renames" table in
  * docs/releases/v6.0.0.md.
  */
-export const lumen6RenamedIconExports = {
+const lumen6RenamedIconExports = {
   Album: 'SquareBookmark',
   ArchiveRestore: 'ArchiveArrowUp',
   BadgeAlert: 'BadgeExclamationPoint',
@@ -71,9 +71,9 @@ export const lumen6RenamedIconExports = {
   UnfoldVertical: 'ArrowsFromAxisDashedHorizontal'
 } as const satisfies Readonly<Record<string, string>>
 
-export type Lumen6RenamedIconExport = keyof typeof lumen6RenamedIconExports
+type Lumen6RenamedIconExport = keyof typeof lumen6RenamedIconExports
 
-export const lumen6IconModules: ReadonlySet<string> = new Set([
+const lumen6IconModules: ReadonlySet<string> = new Set([
   '@santi020k/lumen-core/icon-data',
   '@santi020k/lumen-react/icons'
 ])
@@ -95,7 +95,7 @@ interface Lumen6CoreReplacement {
 }
 
 /** Deprecated core aliases removed in Lumen 6 and their replacements. */
-export const lumen6RemovedCoreExports = {
+const lumen6RemovedCoreExports = {
   exportThemeFigmaVariables: {
     importName: 'exportLumenThemePackFigma',
     modules: ['@santi020k/lumen-core'],
@@ -136,10 +136,10 @@ export const lumen6RemovedCoreExports = {
   }
 } as const satisfies Readonly<Record<string, Lumen6CoreReplacement>>
 
-export type Lumen6RemovedCoreExport = keyof typeof lumen6RemovedCoreExports
+type Lumen6RemovedCoreExport = keyof typeof lumen6RemovedCoreExports
 
 /** Public modules that exposed the removed core aliases. Lumen core has no dates subpath export. */
-export const lumen6CoreModules: ReadonlySet<string> = new Set([
+const lumen6CoreModules: ReadonlySet<string> = new Set([
   '@santi020k/lumen',
   '@santi020k/lumen-core',
   '@santi020k/lumen-core/figma',
