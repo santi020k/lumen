@@ -32,7 +32,10 @@ mode:
   captured in Chrome through Playwright at device scale 1 with reduced motion.
 - SwiftUI: `pnpm playground:apple:capture-store` with `LUMEN_IPHONE_STORE_UDID` and
   `LUMEN_IPAD_STORE_UDID` set to the iPhone 18 Pro Max and iPad Pro 13-inch (M5) simulators on
-  iOS 27.0, built with Xcode 27.2 on macOS 27.2.1.
+  iOS 27.0, built with Xcode 27.2 on macOS 27.2.1. Without those variables the script picks the
+  same simulators on the newest installed iOS runtime and logs the name, runtime, and UDID it used.
+  It waits for a stable frame and rejects blank launch frames (under 100 KB after the alpha strip)
+  and frames taken after the app stopped.
 - Compose: `LUMEN_ANDROID_STORE_SCALE=1 pnpm playground:android:capture-store` with a local Debug
   APK on the `LumenReleaseAssets` emulator (Android 17, API 37, Google Play arm64 system image),
   overridden to 1080 × 1920 at density 420. The script waits for a stable frame, rejects frames
