@@ -4,7 +4,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +43,8 @@ fun LumenPasswordField(
     var revealed by remember { mutableStateOf(false) }
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) revealed = false }
-    val colors = LocalLumenTheme.current.colors
+    val ink = LocalLumenTheme.current.colors.ink
+    val field = lumenFieldStyle(readOnly = readOnly, errorLabelColor = ink, errorSupportingTextColor = ink)
     OutlinedTextField(
         value = value,
         onValueChange = { if (editable) onValueChange(it) },
@@ -71,14 +71,9 @@ fun LumenPasswordField(
                 onClick = { if (editable) revealed = !revealed }
             )
         },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface, unfocusedContainerColor = colors.surface,
-            focusedTextColor = colors.ink, unfocusedTextColor = colors.ink,
-            focusedBorderColor = colors.brand, unfocusedBorderColor = colors.line,
-            cursorColor = colors.brand, errorContainerColor = colors.surface,
-            errorTextColor = colors.ink, errorLabelColor = colors.ink,
-            errorSupportingTextColor = colors.ink, errorBorderColor = colors.danger
-        )
+        interactionSource = field.interactionSource,
+        shape = field.shape,
+        colors = field.colors
     )
 }
 
@@ -116,7 +111,8 @@ fun LumenInputOTP(
     require(length in 1..12) { "OTP length must be between 1 and 12." }
     require(value.length <= length && value.all { it in '0'..'9' }) { "OTP value must contain at most length ASCII digits." }
     val editable = enabled && !readOnly
-    val colors = LocalLumenTheme.current.colors
+    val ink = LocalLumenTheme.current.colors.ink
+    val field = lumenFieldStyle(readOnly = readOnly, errorLabelColor = ink, errorSupportingTextColor = ink)
     OutlinedTextField(
         value = value,
         onValueChange = { proposal ->
@@ -139,13 +135,8 @@ fun LumenInputOTP(
         textStyle = MaterialTheme.typography.bodyLarge.copy(letterSpacing = 4.sp),
         visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface, unfocusedContainerColor = colors.surface,
-            focusedTextColor = colors.ink, unfocusedTextColor = colors.ink,
-            focusedBorderColor = colors.brand, unfocusedBorderColor = colors.line,
-            cursorColor = colors.brand, errorContainerColor = colors.surface,
-            errorTextColor = colors.ink, errorLabelColor = colors.ink,
-            errorSupportingTextColor = colors.ink, errorBorderColor = colors.danger
-        )
+        interactionSource = field.interactionSource,
+        shape = field.shape,
+        colors = field.colors
     )
 }

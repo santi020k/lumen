@@ -1127,6 +1127,44 @@ append later content to `.ui-device-frame__screen`.
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 
+## Reasoning, message actions, and prompt suggestions
+
+`lumen-reasoning`, `lumen-message-actions`, and `lumen-prompt-suggestions` render the Astro and
+React markup and run the shared Core bindings. Register them with
+`defineLumenElements(['Reasoning', 'MessageActions', 'PromptSuggestions'])`; MessageActions also
+registers the `lumen-copy-button` it composes. Localize every label in the application.
+
+- `lumen-reasoning` renders a native `<details class="ui-reasoning">` from `label`, `status`
+  (default `complete`), `collapse-on-complete`, and `open`. It opens while `status="streaming"` and
+  closes once when streaming ends, unless `collapse-on-complete="false"`; a person's own toggle
+  always wins, and the host `open` attribute follows the disclosure. Children become the content,
+  which is `aria-live="off"` and `aria-busy` while streaming.
+- `lumen-message-actions` needs `message-id`. `copy-value` adds the copy action (`copy-label`,
+  `copied-label`, `copy-error-label`), `retry` adds retry (`retry-label`), and
+  `show-feedback="false"` removes the rating pair (`positive-label`, `negative-label`). `disabled`
+  turns off retry and rating but keeps copy. Retry dispatches `ui:message-retry` with
+  `{ messageId }`. A rating dispatches the cancelable `ui:message-feedback` with
+  `{ messageId, value }`, and pressing the current rating sends `value: null`. Uncanceled, the
+  element records the rating; to own it, cancel the event and set the `feedback` attribute or
+  property. Children follow the built-in actions.
+- `lumen-prompt-suggestions` takes `suggestions` as a JSON array of `{ label, value? }` objects or
+  through the `suggestions` property, and drops entries without a label. Choosing one dispatches
+  the cancelable `ui:prompt-suggestion` with `{ value }`. Unless it is canceled, a `target` holding
+  the id of a `lumen-prompt-composer`, its form, or its textarea is filled, and `submit-on-select`
+  sends it. The group is hidden while it has no suggestions and no children.
+
+```html
+<lumen-reasoning label="Thought for 12 seconds">
+  <p>The order shipped on Monday, so the refund window is still open.</p>
+</lumen-reasoning>
+<lumen-message-actions message-id="m1" copy-value="Your refund is on its way." retry>
+</lumen-message-actions>
+<lumen-prompt-composer id="composer"></lumen-prompt-composer>
+<lumen-prompt-suggestions target="composer"
+  suggestions='[{"label":"Summarize","value":"Summarize this thread"},{"label":"Draft a reply"}]'>
+</lumen-prompt-suggestions>
+```
+
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,

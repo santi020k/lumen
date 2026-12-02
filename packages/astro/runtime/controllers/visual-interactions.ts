@@ -1,7 +1,10 @@
 import {
   bindLumenApprovalCard,
   bindLumenChartMotion,
+  bindLumenMessageActions,
   bindLumenMotionGroup,
+  bindLumenPromptSuggestions,
+  bindLumenReasoning,
   bindLumenTabIndicator,
   createLumenPromptComposerController,
   createLumenSpotlightController,
@@ -75,6 +78,12 @@ const bind = (root: HTMLElement): (() => void) => {
 
   if (root.hasAttribute('data-ui-approval-card')) return bindLumenApprovalCard(root)
 
+  if (root.hasAttribute('data-ui-reasoning')) return bindLumenReasoning(root)
+
+  if (root.hasAttribute('data-ui-message-actions')) return bindLumenMessageActions(root)
+
+  if (root.hasAttribute('data-ui-prompt-suggestions')) return bindLumenPromptSuggestions(root)
+
   return createLumenSpotlightController(root)
 }
 
@@ -83,7 +92,7 @@ export const initVisualInteractionControllers = (scope: ParentNode): void => {
 
   for (const root of queryScope(
     scope,
-    '[data-ui-tab-indicator], [data-ui-chart-motion], [data-ui-motion-group], [data-ui-visual-effect="spotlight"], [data-ui-prompt-composer], [data-ui-approval-card]'
+    '[data-ui-tab-indicator], [data-ui-chart-motion], [data-ui-motion-group], [data-ui-visual-effect="spotlight"], [data-ui-prompt-composer], [data-ui-approval-card], [data-ui-reasoning], [data-ui-message-actions], [data-ui-prompt-suggestions]'
   )) {
     if (bindings.has(root)) continue
 

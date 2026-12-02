@@ -1,5 +1,4 @@
 ---
-
 name: lumen-review
 description: Review an existing Lumen interface or proposed UI change for component contracts, setup, semantic tokens, accessibility, and responsive behavior. Use for requested Lumen UI audits and reviews.
 ---
@@ -16,10 +15,11 @@ when versions differ; a healthy server is not proof that its catalog matches the
 Without MCP, use installed types, package READMEs, and `lumen show <component>`.
 
 Inspect public component imports and props, theme/style ownership, and the framework's setup:
-Astro runtime once, React hooks/controllers, Elements registration, or native providers/themes.
+Astro runtime once, React hooks/controllers, Elements registration, Dioxus `LumenStyles` and
+`LumenTheme` once, or native providers/themes.
 Read only the matching setup reference from
 [framework contracts](../lumen-ui/references/frameworks.md) when checking adapter-specific details.
-For v5, check component CSS coverage, await Astro enhancement, and account for lazy first
+From v5, check component CSS coverage, await Astro enhancement, and account for lazy first
 interactions and navigation cleanup. Full stylesheet usage is supported, not automatically a defect.
 Keep source-only setup findings separate from measured route requests.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,

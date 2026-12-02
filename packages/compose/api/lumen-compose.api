@@ -941,6 +941,19 @@ public final class com/santi020k/lumen/LumenChartX$Time : com/santi020k/lumen/Lu
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenColorMix {
+	public static final field $stable I
+	public static final field CardBorder F
+	public static final field DangerToneBorder F
+	public static final field DangerToneSurface F
+	public static final field INSTANCE Lcom/santi020k/lumen/LumenColorMix;
+	public static final field InvalidBorder F
+	public static final field SuccessToneBorder F
+	public static final field SuccessToneSurface F
+	public static final field WarningToneBorder F
+	public static final field WarningToneSurface F
+}
+
 public final class com/santi020k/lumen/LumenColorPalette {
 	public static final field $stable I
 	public synthetic fun <init> (JJJJJJJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -1114,6 +1127,18 @@ public final class com/santi020k/lumen/LumenComparisonDatum {
 	public final fun getValue ()Ljava/lang/Double;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenControlMetrics {
+	public static final field $stable I
+	public static final field DisabledOpacity F
+	public static final field FocusHaloOpacity F
+	public static final field INSTANCE Lcom/santi020k/lumen/LumenControlMetrics;
+	public final fun getFocusHaloWidth-D9Ej5fM ()F
+	public final fun getFocusRingWidth-D9Ej5fM ()F
+	public final fun getLgHeight-D9Ej5fM ()F
+	public final fun getMdHeight-D9Ej5fM ()F
+	public final fun getSmHeight-D9Ej5fM ()F
 }
 
 public final class com/santi020k/lumen/LumenControlShape : java/lang/Enum {
@@ -4926,6 +4951,51 @@ public final class com/santi020k/lumen/LumenSelectionOption {
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenShadowScale {
+	public static final field $stable I
+	public fun <init> (Lcom/santi020k/lumen/LumenShadowToken;Lcom/santi020k/lumen/LumenShadowToken;Lcom/santi020k/lumen/LumenShadowToken;)V
+	public final fun component1 ()Lcom/santi020k/lumen/LumenShadowToken;
+	public final fun component2 ()Lcom/santi020k/lumen/LumenShadowToken;
+	public final fun component3 ()Lcom/santi020k/lumen/LumenShadowToken;
+	public final fun copy (Lcom/santi020k/lumen/LumenShadowToken;Lcom/santi020k/lumen/LumenShadowToken;Lcom/santi020k/lumen/LumenShadowToken;)Lcom/santi020k/lumen/LumenShadowScale;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenShadowScale;Lcom/santi020k/lumen/LumenShadowToken;Lcom/santi020k/lumen/LumenShadowToken;Lcom/santi020k/lumen/LumenShadowToken;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenShadowScale;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLg ()Lcom/santi020k/lumen/LumenShadowToken;
+	public final fun getMd ()Lcom/santi020k/lumen/LumenShadowToken;
+	public final fun getSm ()Lcom/santi020k/lumen/LumenShadowToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenShadowToken {
+	public static final field $stable I
+	public synthetic fun <init> (JFFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2 ()F
+	public final fun component3-D9Ej5fM ()F
+	public final fun component4-D9Ej5fM ()F
+	public final fun component5-D9Ej5fM ()F
+	public final fun component6-D9Ej5fM ()F
+	public final fun copy-UG9Etr4 (JFFFFF)Lcom/santi020k/lumen/LumenShadowToken;
+	public static synthetic fun copy-UG9Etr4$default (Lcom/santi020k/lumen/LumenShadowToken;JFFFFFILjava/lang/Object;)Lcom/santi020k/lumen/LumenShadowToken;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlur-D9Ej5fM ()F
+	public final fun getColor-0d7_KjU ()J
+	public final fun getOffsetX-D9Ej5fM ()F
+	public final fun getOffsetY-D9Ej5fM ()F
+	public final fun getOpacity ()F
+	public final fun getSpread-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenShadows {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/santi020k/lumen/LumenShadows;
+	public final fun getDark ()Lcom/santi020k/lumen/LumenShadowScale;
+	public final fun getLight ()Lcom/santi020k/lumen/LumenShadowScale;
 }
 
 public final class com/santi020k/lumen/LumenSharePayload {

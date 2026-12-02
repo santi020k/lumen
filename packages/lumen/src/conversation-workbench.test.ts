@@ -52,8 +52,11 @@ afterEach(async () => {
 
 test('normalizes untrusted stream events and completes plain text, sources and tool updates', async () => {
   expect(() => parseConversationEvent({ type: 'delta', text: {} })).toThrow('Invalid')
+  expect(() => parseConversationEvent({ type: 'reasoning', text: 12 })).toThrow('Invalid')
   await render(async function* () {
     await Promise.resolve()
+    yield { type: 'reasoning', text: 'Check the ' }
+    yield { type: 'reasoning', text: '<b>catalog</b>' }
     yield { type: 'delta', text: '<script>plain text</script>' }
     yield { type: 'source', source: { id: 'one', label: 'Before', href: 'https://example.com' } }
     yield { type: 'source', source: { id: 'one', label: 'After', href: 'https://example.com' } }
@@ -66,6 +69,7 @@ test('normalizes untrusted stream events and completes plain text, sources and t
   const assistant = get().messages[1]
   expect(assistant?.phase).toBe('complete')
   expect(assistant?.content).toBe('<script>plain text</script>')
+  expect(assistant?.reasoning).toBe('Check the <b>catalog</b>')
   expect(assistant?.sources.map(source => source.label)).toEqual(['After'])
 })
 

@@ -102,14 +102,26 @@ export function ProgressChart() {
     label: 'AI interfaces',
     title: 'Make every AI state understandable.',
     description:
-      'Compose prompts, response status, citations, tool activity, and decisions. Try the complete local simulation.',
-    components: ['PromptComposer', 'StreamMessage', 'SourceCitation', 'ToolActivity', 'ApprovalCard'],
+      'Compose prompts, suggestions, reasoning, response status, message actions, citations, tool activity, and decisions. Try the complete local simulation.',
+    components: [
+      'PromptSuggestions',
+      'PromptComposer',
+      'Reasoning',
+      'StreamMessage',
+      'MessageActions',
+      'SourceCitation',
+      'ToolActivity',
+      'ApprovalCard'
+    ],
     useCase:
       'Use these primitives to present an application-owned AI workflow with clear send, stop, retry, and decision states.',
     notes: [
       'Lumen never contacts a model. Your application owns requests, streaming, cancellation, persistence, and server authorization.',
       'PromptComposer validates input and exposes onPromptSubmit({ text }) and onStop in React. Astro and Elements emit ui:prompt-submit and ui:prompt-stop.',
-      'Keep streamed tokens outside live regions. Supply a concise statusLabel to StreamMessage and compose retry controls when needed.',
+      'PromptSuggestions fills the composer named by target, so people can edit a starter prompt before sending it.',
+      'Keep streamed tokens outside live regions. Supply a concise statusLabel to StreamMessage and compose MessageActions for copy, retry, and rating.',
+      'Reasoning opens while streaming and closes once when the answer is ready, unless the person chose. Localize its label, such as "Thought for 12 seconds".',
+      'MessageActions only reports retry and rating. Your application regenerates the response, stores the rating, and asks any follow-up question.',
       'ApprovalCard reports a decision; it does not execute a change or grant permission. Validate every operation on the server.',
       'Treat response Markdown as untrusted input. Use safe rendering and meaningful source labels.'
     ],

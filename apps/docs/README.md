@@ -90,7 +90,8 @@ without narrowing technical examples or media. Code and chart figures retain the
 
 Each post has metadata in `src/data/blog.ts` and a Markdown body at `src/blog/<slug>.md`. The body
 starts with an introduction, has no front matter or H1, and uses `##` headings for the contents
-rail. Its covers live at `src/assets/blog/<slug>.png` and `<slug>-dark.png`. They are designed with
+rail. The post page renders each `##` section through `HeadingAnchor` and each fenced block through
+`Code`, which copies the fence's original source, so name every fence's language. Its covers live at `src/assets/blog/<slug>.png` and `<slug>-dark.png`. They are designed with
 Lumen color variables in the "Lumen blog covers" Figma file, where each dark frame is a copy of the
 light one with the Lumen collection set to Dark, and exported at 1600×900. The page shows the cover
 that matches the docs theme, and the light cover feeds the generated social card.

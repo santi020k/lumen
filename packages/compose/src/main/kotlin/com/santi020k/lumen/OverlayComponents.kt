@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -78,7 +79,9 @@ fun LumenAlertDialog(
             LumenButton(onClick = onDismiss, intent = LumenButtonIntent.Quiet) {
                 Text(cancelLabel)
             }
-        }
+        },
+        // Material's dialog container is surfaceContainerHigh, which maps to surfaceStrong.
+        containerColor = LocalLumenTheme.current.colors.surface
     )
 }
 
@@ -180,7 +183,9 @@ fun LumenMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier
+        modifier = modifier,
+        // The web menu uses the medium radius; Material's menu default is the extra-small role.
+        shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped())
     ) {
         items.forEachIndexed { index, item ->
             DropdownMenuItem(

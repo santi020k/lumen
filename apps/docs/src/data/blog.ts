@@ -147,13 +147,42 @@ const blogDateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZo
 
 export const formatBlogDate = (date: string): string => blogDateFormat.format(new Date(`${date}T00:00:00Z`))
 
-/** Topics across the given posts, most frequent first, ties in first-seen order. */
-export const getBlogTopics = (posts: readonly BlogPostMetadata[]): string[] => {
+export interface BlogTopicCount {
+  count: number
+  topic: string
+}
+
+/** Topics across the given posts with how many posts use each, most frequent first, ties in first-seen order. */
+export const getBlogTopicCounts = (posts: readonly BlogPostMetadata[]): BlogTopicCount[] => {
   const counts = new Map<string, number>()
 
   for (const post of posts) for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1)
 
-  return [...counts.entries()].sort((first, second) => second[1] - first[1]).map(([tag]) => tag)
+  return [...counts.entries()]
+    .map(([topic, count]) => ({ count, topic }))
+    .sort((first, second) => second.count - first.count)
+}
+
+/**
+ * Other posts that share the most topics with this one, newest first among equals. Posts with no
+ * shared topic fill any remaining places so the list is never empty while other posts exist.
+ */
+export const getRelatedBlogPosts = (
+  post: BlogPostMetadata,
+  posts: readonly BlogPostMetadata[],
+  limit = 3
+): BlogPostMetadata[] => {
+  const topics = new Set(post.tags)
+
+  return posts
+    .filter(candidate => candidate.slug !== post.slug)
+    .map(candidate => ({ candidate, shared: candidate.tags.filter(tag => topics.has(tag)).length }))
+    .sort(
+      (first, second) =>
+        second.shared - first.shared || second.candidate.publishedAt.localeCompare(first.candidate.publishedAt)
+    )
+    .slice(0, Math.max(0, limit))
+    .map(({ candidate }) => candidate)
 }
 
 /** The neighboring posts in reading order, so a reader can continue from the end of an article. */

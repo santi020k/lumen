@@ -11,6 +11,10 @@ The first stable release, part of Lumen 6.
 
 - Every component in the Lumen web catalog, rendering the same markup as `@santi020k/lumen-react`,
   with interactions implemented in Rust for web, desktop, mobile, and Dioxus Native.
+- The AI surfaces `Reasoning`, `MessageActions`, and `PromptSuggestions`, with
+  `resolve_reasoning_open`, `next_message_feedback`, and `normalize_prompt_suggestions` exposing
+  the rules they share with Lumen core. `PromptSuggestions` fills its `target` composer on web and
+  desktop; on Dioxus Native, set the composer value from `on_suggestion_select`.
 - `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
   renderer.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with

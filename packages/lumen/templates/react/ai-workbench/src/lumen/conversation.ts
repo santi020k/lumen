@@ -31,6 +31,8 @@ export interface ConversationMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
+  /** Plain-text model reasoning, streamed before the answer. Empty when the provider sends none. */
+  reasoning: string
   phase: ConversationPhase
   sources: ConversationSource[]
   tools: ConversationTool[]
@@ -48,6 +50,7 @@ interface ConversationRequest {
 export type ConversationTransport = (request: ConversationRequest) => AsyncIterable<unknown>
 export type ConversationEvent =
   | { type: 'delta'; text: string }
+  | { type: 'reasoning'; text: string }
   | { type: 'source'; source: ConversationSource }
   | { type: 'tool'; tool: ConversationTool }
   | { type: 'approval'; approval: Pick<ConversationApproval, 'id' | 'label' | 'detail'> }
@@ -103,6 +106,11 @@ export const parseConversationEvent = (value: unknown): ConversationEvent => {
 
       break
 
+    case 'reasoning':
+      event = text(value.text) ? { type: 'reasoning', text: value.text } : undefined
+
+      break
+
     case 'source':
       event = sourceEvent(value.source)
 
@@ -154,6 +162,8 @@ const applyEvent = (
 ): ConversationMessage => {
   if (event.type === 'delta') return { ...message, content: message.content + event.text }
 
+  if (event.type === 'reasoning') return { ...message, reasoning: message.reasoning + event.text }
+
   if (event.type === 'source') return { ...message, sources: replace(message.sources, event.source) }
 
   if (event.type === 'tool') return { ...message, tools: replace(message.tools, event.tool) }
@@ -174,6 +184,7 @@ const empty = (
   id,
   role,
   content,
+  reasoning: '',
   phase: role === 'user' ? 'complete' : 'streaming',
   sources: [],
   tools: [],

@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/prompt-suggestions.css'
+
+import {
+  type LumenPromptSuggestion,
+  normalizeLumenPromptSuggestions,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+import Button from './Button.astro'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'role'> {
+  class?: string | null
+  className?: string
+  disabled?: boolean
+  /** Accessible name of the suggestion group. */
+  label?: string
+  /** Submits the target composer after filling it. */
+  submitOnSelect?: boolean
+  suggestions: LumenPromptSuggestion[]
+  /** The id of a PromptComposer textarea or form. Choosing a suggestion fills it. */
+  target?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  disabled = false,
+  label = 'Suggested prompts',
+  submitOnSelect = false,
+  suggestions,
+  target,
+  ...rest
+} = Astro.props
+const items = normalizeLumenPromptSuggestions(suggestions)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-prompt-suggestions'], classProp, className)
+---
+
+{
+  (items.length > 0 || Astro.slots.has('default')) && (
+    <div
+      aria-label={label}
+      class:list={classList}
+      data-disabled={String(disabled)}
+      data-submit-on-select={String(submitOnSelect)}
+      data-target={target}
+      data-ui-prompt-suggestions
+      role="group"
+      {...passthrough}
+    >
+      {items.map(item => (
+        <Button data-ui-prompt-suggestion data-value={item.value} disabled={disabled} size="sm" type="button" variant="outline">
+          {item.label}
+        </Button>
+      ))}
+      <slot />
+    </div>
+  )
+}

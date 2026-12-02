@@ -5,13 +5,14 @@ Read only the setup reference for the application target:
 - [Astro](astro.md)
 - [React](react.md)
 - [Web Components](elements.md)
+- [Dioxus](dioxus.md)
 - [React Native and Expo](react-native.md)
 - [SwiftUI](swiftui.md)
 - [Jetpack Compose](compose.md)
 
 ## Shared Rules
 
-- Inspect the installed major first. V5 supports component CSS and selected public JavaScript
+- Inspect the installed major first. V5 and later support component CSS and selected public JavaScript
   entries; v4 consumers retain their existing stylesheet and runtime contract.
 - Use verified public granular exports where available; root imports remain supported. Never invent
   a component subpath. The CLI marks catalog fallbacks when no granular export exists.

@@ -57,6 +57,7 @@ import {
 import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
+import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
 import { LumenCheckbox, LumenRadioGroup, LumenSegmentedControl, LumenTabs } from './selection-components.js'
 import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
@@ -72,6 +73,7 @@ import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
 import { LumenTimeField, type LumenTimeFieldProps } from './time-components.js'
 import { LumenTimeline, LumenTimelineItem } from './timeline-components.js'
+import { lumenColorMix } from './tokens.generated.js'
 import { LumenPicker, LumenRangeSlider, LumenSlider } from './value-components.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -1750,6 +1752,9 @@ describe('Lumen React Native component behavior', () => {
     const style = readProp(dismissButton, 'style')
 
     expect(readProp(alert, 'accessibilityLiveRegion')).toBe('polite')
+    expect(readProp(alert, 'style')).toEqual(
+      expect.arrayContaining([resolveLumenShadowStyle(createLumenTheme('light'), 'lg')])
+    )
     expect(readProp(dismissButton, 'accessibilityRole')).toBe('button')
     expect(style).toBeTypeOf('function')
 
@@ -1757,12 +1762,14 @@ describe('Lumen React Native component behavior', () => {
 
     const restingStyle: unknown = Reflect.apply(style, undefined, [{ pressed: false }])
 
-    expect(restingStyle).toMatchObject({
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 44,
-      minWidth: 44
-    })
+    expect(restingStyle).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center', height: 44, justifyContent: 'center', width: 44 })
+      ])
+    )
+    // The dismiss control is an x icon, not a text glyph.
+    expect(dismissButton.queryAll(instance => instance.type === 'Path')).toHaveLength(2)
+    expect(dismissButton.queryAll(instance => readProp(instance, 'children') === '×')).toHaveLength(0)
 
     await act(async () => {
       callAction(readProp(dismissButton, 'onPress'), 'Toast dismissal is missing its press action.')
@@ -1877,12 +1884,30 @@ describe('Lumen React Native component behavior', () => {
 
     const restingStyle: unknown = Reflect.apply(style, undefined, [{ pressed: false }])
 
-    expect(restingStyle).toMatchObject({
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 44,
-      minWidth: 44
-    })
+    expect(restingStyle).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center', height: 44, justifyContent: 'center', width: 44 })
+      ])
+    )
+    expect(
+      root.container.queryAll(instance => instance.type === 'Text' && readProp(instance, 'children') === 'Close notice')
+    ).toHaveLength(0)
+  })
+
+  it('banners draw an even hairline edge with a leading tone icon', async () => {
+    const root = await renderNative(<LumenBanner testID="banner" title="Maintenance soon" variant="warning" />)
+    const banner = root.container.queryAll(
+      instance => instance.type === 'View' && readProp(instance, 'testID') === 'banner'
+    )[0]
+
+    if (!banner) throw new Error('Expected the banner surface.')
+
+    const style = readProp(banner, 'style')
+    const surface: unknown = Array.isArray(style) ? style[0] : style
+
+    expect(surface).toMatchObject({ borderWidth: 1 })
+    expect(surface).not.toHaveProperty('borderLeftWidth')
+    expect(banner.queryAll(instance => instance.type === 'Svg')).toHaveLength(1)
   })
 
   it('status bars allow long messages to wrap without shrinking trailing content', async () => {
@@ -2635,6 +2660,7 @@ describe('advanced native inputs', () => {
       callAction(readProp(findByAccessibilityLabel(root, 'Show password'), 'onPress'), 'Missing reveal')
     })
     expect(readProp(findByAccessibilityLabel(root, 'Password'), 'secureTextEntry')).toBe(false)
+    expect(readProp(findByAccessibilityLabel(root, 'Hide password'), 'accessibilityRole')).toBe('button')
     await runNativeAction(() => {
       callAction(readProp(findByAccessibilityLabel(root, 'Password'), 'onBlur'), 'Missing blur')
     })
@@ -3843,7 +3869,7 @@ test('icon buttons expose loading busy state, hide icons while loading, and matc
 
   expect(readStyle(named, false)).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ borderColor: signalTheme.light.line, height: 52, width: 52 }),
+      expect.objectContaining({ borderColor: signalTheme.light.line, height: 48, width: 48 }),
       expect.objectContaining({ boxShadow: [{ blurRadius: 0, color: signalTheme.light.line, offsetX: 2, offsetY: 2 }] })
     ])
   )
@@ -3951,7 +3977,12 @@ test('grouped textareas inherit field validation and description without duplica
   expect(readProp(input, 'aria-required')).toBe(true)
   expect(readProp(input, 'accessibilityHint')).toBe('Release notes are required')
   expect(typeof readProp(input, 'aria-describedby')).toBe('string')
+  const { colors } = createLumenTheme('light')
+
+  // Invalid fields mix danger into the line at rest; the full danger edge is reserved for focus.
   expect(readProp(input, 'style')).toEqual(
-    expect.arrayContaining([expect.objectContaining({ borderColor: createLumenTheme('light').colors.danger })])
+    expect.arrayContaining([
+      expect.objectContaining({ borderColor: mixLumenColors(colors.danger, colors.line, lumenColorMix.invalidBorder) })
+    ])
   )
 })

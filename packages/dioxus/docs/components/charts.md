@@ -573,7 +573,7 @@ rsx! {
 }
 ```
 
-Renderer notes: default tones are series-1 for totals, series-2 for increases, and series-3 for
+Renderer notes: default tones are series-1 for totals, series-2 for increases, and series-5 for
 decreases. A duplicate id, a non-finite value, or an overflowing balance marks the chart invalid,
 because dropping one step would misstate every later balance. Dioxus Native (Blitz) draws inline SVG as an image built from the element's own markup, so
 Lumen's stylesheet does not reach the SVG marks there; the legend, summary, and table still carry

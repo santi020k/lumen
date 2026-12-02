@@ -1,31 +1,42 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
-private struct LumenAdvancedInputStyle: ViewModifier {
+/// The editor's text treatment: the theme's callout type, the state foreground and the accessible name.
+private struct LumenAdvancedInputText: ViewModifier {
     @Environment(\.lumenTheme) private var theme
     let label: String
     let error: String?
+    let foreground: Color
 
     func body(content: Content) -> some View {
         content
             .textFieldStyle(.plain)
-            .font(.body)
-            .foregroundStyle(theme.colors.ink)
-            .padding(.horizontal, LumenSpacing.md)
-            .padding(.vertical, LumenSpacing.sm)
-            .frame(minHeight: 44)
-            .background(theme.colors.surface)
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius))
-            .overlay(RoundedRectangle(cornerRadius: theme.controlRadius).stroke(error == nil ? theme.colors.line : theme.colors.danger))
+            .font(theme.font(.callout, weight: .regular))
+            .foregroundStyle(foreground)
             .accessibilityLabel(Text(verbatim: label))
             .lumenAccessibilityHint(error.map(LumenTextContent.verbatim))
     }
 }
 
-private struct LumenOptionalInputFocus: ViewModifier {
-    let focused: FocusState<Bool>.Binding?
+/// Shared chrome for advanced fields. Read-only editors are also disabled, so the field passes
+/// `readOnly` explicitly; this modifier reads the enabled state from outside that editor.
+private struct LumenAdvancedInputStyle: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    let label: String
+    let error: String?
+    var focused = false
+    var readOnly = false
+
     func body(content: Content) -> some View {
-        if let focused { content.focused(focused) } else { content }
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: error != nil,
+                                              readOnly: readOnly, disabled: !isEnabled)
+        content
+            .modifier(LumenAdvancedInputText(label: label, error: error, foreground: chrome.foreground))
+            .padding(.horizontal, LumenSpacing.md)
+            .padding(.vertical, LumenSpacing.sm)
+            .frame(minHeight: 44)
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
     }
 }
 
@@ -44,6 +55,7 @@ private struct LumenPasswordContentType: ViewModifier {
 public struct LumenPasswordField: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
     @State private var revealed = false
     private let label: String
@@ -73,23 +85,40 @@ public struct LumenPasswordField: View {
     }
 
     public var body: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: errorMessage != nil,
+                                              readOnly: readOnly, disabled: !isEnabled)
+        let shown = revealed && editable
+
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: errorMessage.map(LumenTextContent.verbatim)) {
-            Group {
-                if revealed && editable {
-                    TextField(text: secureBinding) { Text(verbatim: label) }
-                } else {
-                    SecureField(text: secureBinding) { Text(verbatim: label) }
+            // The visibility toggle sits inside the field, after the editor, as a labelled icon button.
+            HStack(spacing: 0) {
+                Group {
+                    if shown {
+                        TextField(text: secureBinding) { Text(verbatim: label) }
+                    } else {
+                        SecureField(text: secureBinding) { Text(verbatim: label) }
+                    }
                 }
+                .modifier(LumenPasswordContentType(newPassword: newPassword))
+                .autocorrectionDisabled()
+                .focused($focused)
+                .disabled(!editable)
+                .modifier(LumenAdvancedInputText(label: label, error: errorMessage, foreground: chrome.foreground))
+                .padding(.leading, LumenSpacing.md)
+                .padding(.vertical, LumenSpacing.sm)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+
+                Button {
+                    revealed.toggle()
+                    focused = true
+                } label: {
+                    LumenIcon(systemName: shown ? "eye.slash" : "eye", size: .sm)
+                }
+                .buttonStyle(LumenIconButtonStyle(intent: .quiet, size: .sm))
+                .disabled(!editable)
+                .accessibilityLabel(Text(verbatim: shown ? hideLabel : showLabel))
             }
-            .modifier(LumenPasswordContentType(newPassword: newPassword))
-            .autocorrectionDisabled()
-            .focused($focused)
-            .disabled(!editable)
-            .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage))
-            LumenButton(.verbatim(revealed && editable ? hideLabel : showLabel), intent: .quiet, disabled: !editable) {
-                revealed.toggle()
-                focused = true
-            }
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
         }
         .task(id: editable) { if !editable { revealed = false } }
         .task(id: focused) { if !focused { revealed = false } }
@@ -100,6 +129,7 @@ public struct LumenPasswordField: View {
 public struct LumenInputOTP: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
+    @FocusState private var focused: Bool
     private let label: String
     private let description: String?
     private let errorMessage: String?
@@ -142,8 +172,9 @@ public struct LumenInputOTP: View {
             .textContentType(.oneTimeCode)
             #endif
             .autocorrectionDisabled()
+            .focused($focused)
             .disabled(!isEnabled || readOnly)
-            .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage))
+            .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage, focused: focused, readOnly: readOnly))
         }
     }
 }
@@ -164,6 +195,7 @@ public struct LumenNumberField: View {
     private let showStepper: Bool
     private let readOnly: Bool
     private let focused: FocusState<Bool>.Binding?
+    @FocusState private var ownFocus: Bool
 
     public init(_ label: String, text: Binding<String>, min: String? = nil, max: String? = nil, step: String = "1",
                 description: String? = nil, errorMessage: String? = nil, invalidNumberLabel: String = "Enter a valid number",
@@ -206,9 +238,10 @@ public struct LumenNumberField: View {
                 #if os(iOS) || os(visionOS)
                 .keyboardType(.decimalPad)
                 #endif
+                .focused(focused ?? $ownFocus)
                 .disabled(!isEnabled || readOnly)
-                .modifier(LumenAdvancedInputStyle(label: label, error: message))
-                .modifier(LumenOptionalInputFocus(focused: focused))
+                .modifier(LumenAdvancedInputStyle(label: label, error: message,
+                                                  focused: focused?.wrappedValue ?? ownFocus, readOnly: readOnly))
             if showStepper {
                 LumenButtonGroup {
                     LumenButton(.verbatim(decrementLabel), intent: .quiet, disabled: !canStep(-1)) {
@@ -286,7 +319,7 @@ public struct LumenAutocomplete<Value: Hashable>: View {
             TextField(text: queryBinding) { Text(verbatim: label) }
                 .focused($focused)
                 .disabled(!editable)
-                .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage))
+                .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage, focused: focused, readOnly: readOnly))
                 .onTapGesture { if editable { expanded = true } }
             if expanded && editable { results }
         }

@@ -1,8 +1,29 @@
 ---
-import { Alert, Avatar, Badge, ButtonLink, Card, Icon, Link, Prose } from '@santi020k/lumen-astro'
+import {
+  Alert,
+  Avatar,
+  Breadcrumb,
+  ButtonLink,
+  Card,
+  CopyButton,
+  Eyebrow,
+  FormattedDate,
+  HeadingAnchor,
+  Icon,
+  Link,
+  Parallax,
+  Pill,
+  Prose,
+  RevealGroup,
+  ScrollReveal,
+  SectionHeader,
+  ShareLinks,
+  TagGroup
+} from '@santi020k/lumen-astro'
 import type { MarkdownInstance } from 'astro'
 
 import ArticleReading from '../../../../../packages/lumen/templates/astro/article-reading/src/lumen/article-reading.astro'
+import BlogBlocks from '../../components/BlogBlocks.astro'
 import BlogCover from '../../components/BlogCover.astro'
 import {
   type BlogPostMetadata,
@@ -11,9 +32,11 @@ import {
   formatBlogDate,
   getAdjacentBlogPosts,
   getBlogPostHref,
+  getRelatedBlogPosts,
   getVisibleBlogPosts
 } from '../../data/blog'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { countBlogWords, extractCodeFences, splitBlogBlocks, splitBlogSections } from '../../lib/blog-content'
 
 interface Props {
   post: BlogPostMetadata
@@ -32,18 +55,32 @@ const body = bodies[`../../blog/${post.slug}.md`]
 
 if (!body) throw new Error(`Missing Markdown body for blog post: ${post.slug}`)
 
-const { Content } = body
+// Each second-level section renders through HeadingAnchor, so readers can link to and copy any part,
+// and each code block through Code, paired in order with its fence for a faithful copy.
+const fences = extractCodeFences(body.rawContent())
+const fenceCursor = { next: 0 }
+const { intro, sections } = splitBlogSections(await body.compiledContent())
+const introBlocks = splitBlogBlocks(intro, fences, fenceCursor)
+const sectionBlocks = sections.map(section => ({
+  ...section,
+  blocks: splitBlogBlocks(section.bodyHtml, fences, fenceCursor)
+}))
 const chapters = body
   .getHeadings()
   .filter(heading => heading.depth === 2)
   .map(heading => ({ id: heading.slug, label: heading.text }))
+const words = countBlogWords(body.rawContent())
 const href = getBlogPostHref(post)
-const { newer, older } = getAdjacentBlogPosts(post.slug, getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV }))
+const canonicalUrl = new URL(href, Astro.site ?? 'https://lumen.santi020k.com').href
+const visiblePosts = getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV })
+const { newer, older } = getAdjacentBlogPosts(post.slug, visiblePosts)
+const related = getRelatedBlogPosts(post, visiblePosts, 2)
 const initials = post.author
   .split(/\s+/u)
   .map(part => part.charAt(0))
   .join('')
   .slice(0, 2)
+const wordCount = new Intl.NumberFormat('en').format(words)
 ---
 
 <BaseLayout
@@ -61,181 +98,396 @@ const initials = post.author
   noindex={post.draft ?? false}
   title={`${post.title} — Lumen UI`}
 >
-  <main class="blog-post">
-    <header class="blog-post__header">
-      <Link class="blog-post__back" href={blogIndexHref}>
-        <Icon decorative name="arrow-left" size="sm" />
-        All posts
-      </Link>
-      {post.draft && (
-        <Alert variant="warning">
-          Draft planned for {formatBlogDate(post.publishedAt)}. Drafts render only on the development
-          server; remove <code>draft</code> in <code>src/data/blog.ts</code> to publish it.
-        </Alert>
-      )}
-      <span class="blog-post__topic">{post.tags[0]}</span>
-      <h1>{post.title}</h1>
-      <p class="blog-post__lede">{post.description}</p>
-      <div class="blog-post__byline">
-        <Avatar aria-hidden="true" fallback={initials} />
-        <div>
-          <Link class="blog-post__author" href="https://santi020k.com">{post.author}</Link>
-          <p>
-            <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
-            <span aria-hidden="true"> · </span>
-            {post.readingTime}
-          </p>
-        </div>
+  <main class="blog-article">
+    <header class="blog-stage">
+      <div class="blog-stage__inner">
+        <Breadcrumb
+          class="blog-stage__crumbs"
+          items={[
+            { href: blogIndexHref, label: 'Blog' },
+            { label: 'Article' }
+          ]}
+        />
+        {post.draft && (
+          <Alert class="blog-stage__draft" variant="warning">
+            Draft planned for {formatBlogDate(post.publishedAt)}. Drafts render only on the development
+            server; remove <code>draft</code> in <code>src/data/blog.ts</code> to publish it.
+          </Alert>
+        )}
+        <Eyebrow class="blog-stage__eyebrow">Article · {post.tags[0]}</Eyebrow>
+        <h1>{post.title}</h1>
+        <p class="blog-stage__lede">{post.description}</p>
+        <p class="blog-stage__byline">
+          <Avatar aria-hidden="true" fallback={initials} />
+          <span>Written by <Link href="https://santi020k.com">{post.author}</Link></span>
+        </p>
+        <dl class="blog-stage__facts">
+          <div>
+            <dt>Published</dt>
+            <dd><FormattedDate datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</FormattedDate></dd>
+          </div>
+          <div>
+            <dt>Reading</dt>
+            <dd>{post.readingTime} · {wordCount} words</dd>
+          </div>
+        </dl>
+        <TagGroup aria-label="Topics" class="blog-stage__topics">
+          {post.tags.map(tag => <Pill variant="outline">{tag}</Pill>)}
+        </TagGroup>
       </div>
-      <BlogCover
-        alt={post.coverAlt}
-        class="blog-post__cover"
-        loading="eager"
-        sizes="(min-width: 80rem) 74rem, 100vw"
-        slug={post.slug}
-        widths={[640, 1024, 1600]}
-      />
     </header>
 
-    <ArticleReading articleId="blog-article" chapters={chapters}>
-      <Prose appearance="editorial">
-        <Content />
-      </Prose>
-      <footer class="blog-post__footer">
-        <div class="blog-post__topics">
-          <span class="blog-post__label">Topics</span>
-          <ul aria-label="Topics">
-            {post.tags.map(tag => (
-              <li><Badge variant="outline">{tag}</Badge></li>
-            ))}
-          </ul>
-        </div>
+    <figure class="blog-cover-frame">
+      <Parallax class="blog-cover-frame__media" clip from={-2} to={2} zoom={1.05}>
+        <BlogCover
+          alt={post.coverAlt}
+          class="blog-cover-frame__image"
+          loading="eager"
+          sizes="(min-width: 80rem) 76rem, 100vw"
+          slug={post.slug}
+          widths={[640, 1024, 1600]}
+        />
+      </Parallax>
+    </figure>
 
-        {(newer || older) && (
-          <nav aria-label="More posts" class="blog-post__more">
-            {older && (
-              <Card class="blog-post__neighbor" variant="interactive">
-                <span class="blog-post__label">
-                  <Icon decorative name="arrow-left" size="sm" />
-                  Previous post
-                </span>
-                <Link class="blog-post__neighbor-link" href={getBlogPostHref(older)}>{older.title}</Link>
-              </Card>
-            )}
-            {newer && (
-              <Card class="blog-post__neighbor blog-post__neighbor--next" variant="interactive">
-                <span class="blog-post__label">
-                  Next post
+    <div class="blog-sheet">
+      <ArticleReading articleId="blog-article" chapters={chapters}>
+        <Prose appearance="editorial" class="blog-prose">
+          <BlogBlocks blocks={introBlocks} />
+          {sectionBlocks.map(section => (
+            <section class="blog-prose__section">
+              <HeadingAnchor id={section.id} level={2}><Fragment set:html={section.headingHtml} /></HeadingAnchor>
+              <BlogBlocks blocks={section.blocks} />
+            </section>
+          ))}
+        </Prose>
+
+        <RevealGroup animation="slide-up" as="div" class="blog-closing" stagger={80}>
+          <section aria-labelledby="blog-share-title" class="blog-closing__row">
+            <Eyebrow>Share</Eyebrow>
+            <div class="blog-closing__body">
+              <div class="blog-closing__heading">
+                <h2 id="blog-share-title">Pass it on.</h2>
+                <CopyButton copiedLabel="Link copied" label="Copy link" value={canonicalUrl} variant="outline">
+                  Copy link
+                </CopyButton>
+              </div>
+              <ShareLinks copy={false} targets={['linkedin', 'x', 'bluesky', 'email']} title={post.title} url={canonicalUrl} />
+            </div>
+          </section>
+
+          <section aria-labelledby="blog-topics-title" class="blog-closing__row">
+            <Eyebrow>Topics</Eyebrow>
+            <div class="blog-closing__body">
+              <h2 class="blog-closing__quiet" id="blog-topics-title">Filed under</h2>
+              <TagGroup aria-label="Topics">
+                {post.tags.map(tag => <Pill variant="outline">{tag}</Pill>)}
+              </TagGroup>
+            </div>
+          </section>
+
+          {(newer || older) && (
+            <nav aria-label="More posts" class="blog-closing__row">
+              <Eyebrow>Continue</Eyebrow>
+              <div class="blog-neighbors">
+                {older && (
+                  <Card class="blog-neighbor" variant="interactive">
+                    <span class="blog-neighbor__label">
+                      <Icon decorative name="arrow-left" size="sm" />
+                      Previous post
+                    </span>
+                    <Link class="blog-neighbor__link" href={getBlogPostHref(older)}>{older.title}</Link>
+                  </Card>
+                )}
+                {newer && (
+                  <Card class="blog-neighbor blog-neighbor--next" variant="interactive">
+                    <span class="blog-neighbor__label">
+                      Next post
+                      <Icon decorative name="arrow-right" size="sm" />
+                    </span>
+                    <Link class="blog-neighbor__link" href={getBlogPostHref(newer)}>{newer.title}</Link>
+                  </Card>
+                )}
+              </div>
+            </nav>
+          )}
+        </RevealGroup>
+      </ArticleReading>
+    </div>
+
+    {related.length > 0 && (
+      <section aria-labelledby="blog-related-title" class="blog-related">
+        <SectionHeader count={related.length} description="Keep reading in the same thread." eyebrow="Keep reading">
+          <span id="blog-related-title" slot="title">Related writing</span>
+          <ButtonLink href={blogIndexHref} showArrow slot="actions" variant="inline">All posts</ButtonLink>
+        </SectionHeader>
+        <RevealGroup animation="slide-up" as="div" class="blog-related__list" stagger={100}>
+          {related.map(entry => (
+            <Card as="article" class="blog-related__card" variant="muted">
+              <BlogCover
+                alt={entry.coverAlt}
+                class="blog-related__cover"
+                sizes="(min-width: 64rem) 40rem, 100vw"
+                slug={entry.slug}
+                widths={[480, 800, 1200]}
+              />
+              <div class="blog-related__copy">
+                <p class="blog-related__meta">
+                  <FormattedDate datetime={entry.publishedAt}>{formatBlogDate(entry.publishedAt)}</FormattedDate>
+                  <span aria-hidden="true">·</span>
+                  <span>{entry.readingTime}</span>
+                </p>
+                <h3>
+                  <Link class="blog-related__link" href={getBlogPostHref(entry)}>{entry.title}</Link>
+                </h3>
+                <p>{entry.description}</p>
+                <span aria-hidden="true" class="blog-related__cta">
+                  Read article
                   <Icon decorative name="arrow-right" size="sm" />
                 </span>
-                <Link class="blog-post__neighbor-link" href={getBlogPostHref(newer)}>{newer.title}</Link>
-              </Card>
-            )}
-          </nav>
-        )}
+              </div>
+            </Card>
+          ))}
+        </RevealGroup>
+      </section>
+    )}
 
-        <section aria-labelledby="blog-post-follow-title" class="blog-post__follow">
-          <div>
-            <h2 id="blog-post-follow-title">Get the next post</h2>
-            <p>One new post a month on design, accessibility, and components.</p>
-          </div>
-          <div class="blog-post__follow-actions">
-            <ButtonLink href={blogFeedHref} variant="secondary">
-              <Icon decorative name="rss" size="sm" />
-              Subscribe via RSS
-            </ButtonLink>
-            <ButtonLink href={blogIndexHref} showArrow variant="inline">All posts</ButtonLink>
-          </div>
-        </section>
-      </footer>
-    </ArticleReading>
-
+    <ScrollReveal animation="slide-up" aria-labelledby="blog-follow-title" as="section" class="blog-follow">
+      <div>
+        <Eyebrow>Follow along</Eyebrow>
+        <h2 id="blog-follow-title">Keep up with new writing<span aria-hidden="true" class="blog-dot">.</span></h2>
+        <p class="blog-follow__text">One new post a month on design, accessibility, and components.</p>
+      </div>
+      <div class="blog-follow__actions">
+        <ButtonLink href={blogFeedHref}>
+          <Icon decorative name="rss" size="sm" />
+          Subscribe via RSS
+        </ButtonLink>
+        <ButtonLink href={blogIndexHref} showArrow variant="inline">Back to the blog</ButtonLink>
+      </div>
+    </ScrollReveal>
   </main>
 </BaseLayout>
 
 <style>
-  .blog-post {
-    max-inline-size: 80rem;
-    margin-inline: auto;
-    padding: clamp(1rem, 4vw, 3rem);
-    overflow-wrap: anywhere;
+  .blog-article {
+    overflow-x: clip;
   }
 
-  .blog-post__header {
+  /* Stage: a tinted, centered header that curves into the cover. */
+  .blog-stage {
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(9rem, 20vw, 16rem);
+    border-end-start-radius: 50% clamp(2rem, 5vw, 4.5rem);
+    border-end-end-radius: 50% clamp(2rem, 5vw, 4.5rem);
+    background: hsl(var(--brand-soft) / 0.55);
+  }
+
+  .blog-stage__inner {
     display: grid;
-    gap: 1rem;
-    justify-items: start;
-    margin-block-end: clamp(2.5rem, 6vw, 4rem);
+    width: min(100% - 2.5rem, 80rem);
+    justify-items: center;
+    margin-inline: auto;
+    text-align: center;
   }
 
-  .blog-post__header :global(.blog-post__back) {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    font-size: 0.9rem;
-    font-weight: 650;
+  .blog-stage__inner :global(.blog-stage__crumbs) {
+    justify-self: start;
   }
 
-  .blog-post__topic {
-    margin-block-start: 1rem;
-    color: hsl(var(--brand));
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .blog-stage__inner :global(.blog-stage__draft) {
+    max-width: 40rem;
+    margin-top: 1.5rem;
+    text-align: start;
   }
 
-  .blog-post__header h1 {
-    max-inline-size: 20ch;
+  .blog-stage__inner :global(.blog-stage__eyebrow) {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .blog-stage h1 {
+    max-width: 18ch;
+    margin-top: 1.5rem;
     color: hsl(var(--ink));
-    font-size: clamp(2.25rem, 5.5vw, 4rem);
-    font-weight: 900;
-    letter-spacing: -0.045em;
-    line-height: 1.02;
+    font-size: clamp(2.5rem, 6.4vw, 5.5rem);
+    font-weight: 850;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
     text-wrap: balance;
   }
 
-  .blog-post__lede {
-    max-inline-size: 44rem;
+  .blog-stage__lede {
+    max-width: 38rem;
+    margin-top: 1.75rem;
     color: hsl(var(--ink-soft));
-    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
-    line-height: 1.65;
+    font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.55;
+    text-wrap: pretty;
   }
 
-  .blog-post__byline {
-    display: flex;
-    gap: 0.85rem;
+  .blog-stage__byline {
+    display: inline-flex;
+    gap: 0.65rem;
     align-items: center;
-    margin-block: 0.5rem 1rem;
+    margin-top: 2rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.95rem;
   }
 
-  .blog-post__byline p {
-    margin-block-start: 0.1rem;
-    color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-  }
-
-  .blog-post__byline :global(.blog-post__author) {
+  .blog-stage__byline :global(a) {
     color: hsl(var(--ink));
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .blog-stage__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    justify-content: center;
+    margin-top: 1.25rem;
+    color: hsl(var(--ink));
+    font-size: 0.9rem;
+  }
+
+  .blog-stage__facts div {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .blog-stage__facts dt {
+    color: hsl(var(--brand));
     font-weight: 700;
   }
 
-  .blog-post__header :global(.blog-post__cover) {
-    inline-size: 100%;
-    border-radius: 1.5rem;
+  .blog-stage__facts dd {
+    margin: 0;
   }
 
-  /* The footer sits inside the article, so it lines up with the text column and its contents rail. */
-  .blog-post__footer {
+  .blog-stage__inner :global(.blog-stage__topics) {
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  /* Cover: rises into the stage's curve, with a slow drift while it scrolls past. */
+  .blog-cover-frame {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 2.5rem, 76rem);
+    margin: calc(-1 * clamp(7rem, 17vw, 13.5rem)) auto 0;
+  }
+
+  .blog-cover-frame :global(.blog-cover-frame__media) {
+    overflow: hidden;
+    border-radius: clamp(1rem, 2.5vw, 2rem);
+    box-shadow: 0 2rem 4rem -2.5rem hsl(var(--ink) / 0.45);
+  }
+
+  .blog-cover-frame :global(.blog-cover-frame__image) {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .blog-sheet {
+    width: min(100% - 2.5rem, 80rem);
+    margin: clamp(3rem, 7vw, 5rem) auto 0;
+  }
+
+  :global(.blog-sheet .article-reading) {
+    --article-reading-sticky-offset: 7rem;
+  }
+
+  /* The opening paragraph reads as a lede, like the editorial guides. */
+  .blog-sheet :global(.blog-prose > p:first-child) {
+    max-inline-size: 40rem;
+    color: hsl(var(--ink));
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.5;
+  }
+
+  .blog-sheet :global(.blog-prose__section) {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .blog-sheet :global(.blog-prose__section .ui-heading-anchor) {
+    margin-bottom: 1rem;
+    scroll-margin-top: 8rem;
+  }
+
+  .blog-sheet :global(.blog-prose .blog-code) {
+    margin-block: 1.5rem;
+  }
+
+  .blog-sheet :global(.blog-prose__section .ui-heading-anchor__heading) {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  /* Closing rows: a label column and a content column, like the article's own measure. */
+  .blog-sheet :global(.blog-closing) {
     display: grid;
-    gap: 2rem;
-    max-inline-size: 52rem;
-    margin-block-start: clamp(3rem, 6vw, 4.5rem);
-    padding-block-start: 2.5rem;
-    border-block-start: 1px solid hsl(var(--line));
+    max-width: 52rem;
+    margin-top: clamp(3.5rem, 7vw, 5rem);
+    border-top: 1px solid hsl(var(--line));
   }
 
-  .blog-post__label {
+  .blog-closing__row {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid hsl(var(--line));
+  }
+
+  .blog-closing__body {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .blog-closing__heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .blog-closing__row h2 {
+    color: hsl(var(--ink));
+    font-size: 1.6rem;
+    font-weight: 850;
+    letter-spacing: -0.035em;
+  }
+
+  .blog-closing__row h2.blog-closing__quiet {
+    font-size: 1.15rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .blog-neighbors {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .blog-sheet :global(.blog-neighbor.ui-card) {
+    position: relative;
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+    padding: 1.15rem 1.35rem;
+  }
+
+  .blog-sheet :global(.blog-neighbor--next.ui-card) {
+    justify-items: end;
+    text-align: end;
+  }
+
+  .blog-neighbor__label {
     display: inline-flex;
     gap: 0.35rem;
     align-items: center;
@@ -246,125 +498,175 @@ const initials = post.author
     text-transform: uppercase;
   }
 
-  .blog-post__topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    align-items: center;
-  }
-
-  .blog-post__topics ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .blog-post__more {
-    display: grid;
-    gap: 1rem;
-  }
-
-  :global(.blog-post__neighbor.ui-card) {
-    position: relative;
-    display: grid;
-    gap: 0.6rem;
-    align-content: start;
-    padding: 1.25rem 1.5rem;
-  }
-
-  :global(.blog-post__neighbor--next.ui-card) {
-    justify-items: end;
-    text-align: end;
-  }
-
-  .blog-post__more :global(.blog-post__neighbor-link) {
+  .blog-sheet :global(.blog-neighbor__link),
+  .blog-article :global(.blog-related__link) {
     color: hsl(var(--ink));
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    line-height: 1.35;
     text-decoration: none;
   }
 
-  /* One link per card, stretched over it, keeps a single target and accessible name. */
-  .blog-post__more :global(.blog-post__neighbor-link)::after {
+  .blog-sheet :global(.blog-neighbor__link) {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  /* One link per card, stretched over it: one target, one accessible name. */
+  .blog-article :global(:is(.blog-neighbor__link, .blog-related__link))::after {
     position: absolute;
     inset: 0;
     border-radius: inherit;
     content: "";
   }
 
-  .blog-post__more :global(.blog-post__neighbor-link:focus-visible) {
+  .blog-article :global(:is(.blog-neighbor__link, .blog-related__link):focus-visible) {
     outline: none;
   }
 
-  .blog-post__more :global(.blog-post__neighbor.ui-card:has(.blog-post__neighbor-link:focus-visible)) {
+  .blog-article :global(:is(.blog-neighbor, .blog-related__card).ui-card:has(:focus-visible)) {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 3px;
   }
 
-  .blog-post__more :global(.blog-post__neighbor.ui-card:hover .blog-post__neighbor-link) {
+  .blog-article :global(:is(.blog-neighbor, .blog-related__card).ui-card:hover :is(.blog-neighbor__link, h3)) {
     text-decoration: underline;
     text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.16em;
   }
 
-  .blog-post__follow {
+  .blog-related {
+    width: min(100% - 2.5rem, 80rem);
+    margin: clamp(5rem, 10vw, 8rem) auto 0;
+  }
+
+  .blog-related :global(.ui-section-header__title) {
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    font-weight: 850;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+  }
+
+  .blog-article :global(.blog-related__list) {
     display: grid;
     gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .blog-article :global(.blog-related__card.ui-card) {
+    position: relative;
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
     align-items: center;
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border: 1px solid hsl(var(--line));
-    border-radius: 1.25rem;
+    padding: clamp(0.75rem, 1.5vw, 1rem);
+    border-radius: 1.75rem;
+  }
+
+  .blog-related__copy {
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+    padding: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  .blog-related__meta {
+    display: flex;
+    gap: 0.45rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.875rem;
+  }
+
+  .blog-related__copy h3 {
+    color: hsl(var(--ink));
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 850;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .blog-related__copy p {
+    max-width: 32rem;
+    color: hsl(var(--ink-soft));
+    line-height: 1.6;
+  }
+
+  .blog-related__cta {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 999px;
+    background: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .blog-dot {
+    color: hsl(var(--brand));
+  }
+
+  .blog-article :global(.blog-follow) {
+    display: grid;
+    width: min(100% - 2.5rem, 80rem);
+    gap: 1.5rem;
+    align-items: end;
+    margin: clamp(4rem, 9vw, 7rem) auto 0;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    border-radius: 2rem;
     background: hsl(var(--surface-muted));
   }
 
-  .blog-post__follow h2 {
+  .blog-article :global(.blog-follow) h2 {
+    margin-top: 0.75rem;
     color: hsl(var(--ink));
-    font-size: 1.35rem;
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
     font-weight: 850;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.05em;
+    line-height: 1;
   }
 
-  .blog-post__follow p {
-    margin-block-start: 0.35rem;
+  .blog-follow__text {
+    margin-top: 0.85rem;
     color: hsl(var(--ink-soft));
   }
 
-  .blog-post__follow-actions {
+  .blog-follow__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 1.25rem;
     align-items: center;
   }
 
-  :global(.blog-post .article-reading) {
-    --article-reading-sticky-offset: 7rem;
-  }
-
-  :global(.blog-post .article-text :is(h2, h3)) {
-    scroll-margin-block-start: 8rem;
-  }
-
   @media (min-width: 48rem) {
-    .blog-post__more {
+    .blog-closing__row {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+
+    .blog-neighbors {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    :global(.blog-post__neighbor--next.ui-card:only-child) {
+    .blog-sheet :global(.blog-neighbor--next.ui-card:only-child) {
       grid-column: 2;
     }
 
-    .blog-post__follow {
-      grid-template-columns: minmax(0, 1fr) auto;
+    .blog-article :global(.blog-follow) {
+      grid-template-columns: minmax(0, 1.2fr) auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .blog-article :global(.blog-related__card.ui-card) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     }
   }
 
   @media print {
-    .blog-post__more,
-    .blog-post__follow {
+    .blog-sheet :global(.blog-closing),
+    .blog-related,
+    .blog-article :global(.blog-follow) {
       display: none;
     }
   }

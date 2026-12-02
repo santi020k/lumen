@@ -75,7 +75,7 @@ public struct LumenFieldGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             HStack(spacing: LumenSpacing.xs) {
                 title.text
-                    .font(.callout.weight(.semibold))
+                    .font(theme.font(.callout, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
                 if required {
                     Text("*").foregroundStyle(theme.statusText(theme.colors.danger)).accessibilityLabel("Required")
@@ -83,13 +83,13 @@ public struct LumenFieldGroup<Content: View>: View {
             }
             if let description {
                 description.text
-                    .font(.caption)
+                    .font(theme.font(.caption, weight: .regular))
                     .foregroundStyle(theme.colors.inkMuted)
             }
             content
             if let errorMessage {
                 errorMessage.text
-                    .font(.caption)
+                    .font(theme.font(.caption, weight: .regular))
                     .foregroundStyle(theme.statusText(theme.colors.danger))
                     .accessibilityAddTraits(.updatesFrequently)
             }
@@ -103,6 +103,7 @@ public struct LumenTextarea: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
+    @FocusState private var focused: Bool
 
     private let description: LumenTextContent?
     private let errorMessage: LumenTextContent?
@@ -181,12 +182,15 @@ public struct LumenTextarea: View {
     }
 
     public var body: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: errorMessage != nil,
+                                              readOnly: false, disabled: !isEnabled)
+
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             title.text
-                .font(.callout.weight(.semibold))
+                .font(theme.font(.callout, weight: .semibold))
                 .foregroundStyle(theme.colors.ink)
             HStack(alignment: .bottom, spacing: LumenSpacing.sm) {
-                editor
+                editor(foreground: chrome.foreground)
 
                 if let trailingAccessory {
                     trailingAccessory
@@ -194,27 +198,24 @@ public struct LumenTextarea: View {
                 }
             }
                 .padding(LumenSpacing.sm)
-                .background(theme.colors.surface)
-                .overlay {
-                    RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                        .stroke(errorMessage == nil ? theme.colors.line : theme.colors.danger, lineWidth: 1)
-                }
                 .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-                .opacity(isEnabled ? 1 : 0.52)
+                .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
             if let errorMessage {
-                errorMessage.text.font(.caption).foregroundStyle(theme.statusText(theme.colors.danger))
+                errorMessage.text.font(theme.font(.caption, weight: .regular))
+                    .foregroundStyle(theme.statusText(theme.colors.danger))
             } else if let description {
-                description.text.font(.caption).foregroundStyle(theme.colors.inkMuted)
+                description.text.font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkMuted)
             }
         }
     }
 
     @ViewBuilder
-    private var editor: some View {
+    private func editor(foreground: Color) -> some View {
         let editor = TextEditor(text: $text)
             .scrollContentBackground(.hidden)
-            .font(.callout)
-            .foregroundStyle(theme.colors.ink)
+            .font(theme.font(.callout, weight: .regular))
+            .foregroundStyle(foreground)
+            .focused($focused)
             .frame(minHeight: minHeight)
             .lumenAccessibilityHint(errorMessage ?? description)
             .accessibilityLabel(title.text)
@@ -307,11 +308,15 @@ public struct LumenToast<Actions: View>: View {
     }
 
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+        // A toast floats over content, so every tone keeps the large shadow on an opaque surface.
+        let surface = LumenStatusSurface.resolve(theme: theme, role: variant.toneRole, depth: .lg, tonedDepth: true)
+
         HStack(spacing: LumenSpacing.md) {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                Text(title).font(.callout.weight(.semibold)).foregroundStyle(titleColor)
+                Text(title).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
                 if let description {
-                    Text(description).font(.caption).foregroundStyle(theme.colors.inkSoft)
+                    Text(description).font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -328,39 +333,23 @@ public struct LumenToast<Actions: View>: View {
         }
         .padding(.horizontal, LumenSpacing.lg)
         .padding(.vertical, LumenSpacing.md)
-        .background(backgroundColor)
-        .overlay {
-            RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-                .stroke(borderColor, lineWidth: 1)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
+        .background { shape.fill(surface.fill).lumenShadow(surface.shadow) }
+        .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.updatesFrequently)
     }
+}
 
-    private var titleColor: Color {
-        switch variant {
-        case .destructive, .success, .warning: theme.statusText(accentColor)
-        case .default, .accent: accentColor
+extension LumenBannerVariant {
+    /// The tone tinting an alert-like surface; the default variant stays neutral.
+    var toneRole: LumenToneRole? {
+        switch self {
+        case .accent: .accent
+        case .default: nil
+        case .destructive: .danger
+        case .success: .success
+        case .warning: .warning
         }
-    }
-
-    private var accentColor: Color {
-        switch variant {
-        case .accent: theme.colors.accent
-        case .default: theme.colors.brand
-        case .destructive: theme.colors.danger
-        case .success: theme.colors.success
-        case .warning: theme.colors.warning
-        }
-    }
-
-    private var backgroundColor: Color {
-        variant == .default ? theme.colors.surface : accentColor.opacity(0.08)
-    }
-
-    private var borderColor: Color {
-        variant == .default ? theme.colors.line : accentColor.opacity(0.32)
     }
 }
 

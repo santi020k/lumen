@@ -17,5 +17,5 @@ LumenTheme {
 }
 ```
 
-Preserve Compose state, navigation, focus, Material 3 conventions, TalkBack semantics, and native
-`ImageVector` icons. Do not translate web markup or CSS APIs into Compose.
+Preserve Compose state, navigation, focus, Material 3 conventions, and TalkBack semantics. Use
+`LumenIconName` values for catalog icons, or app-provided `ImageVector` icons. Do not translate web markup or CSS APIs into Compose.

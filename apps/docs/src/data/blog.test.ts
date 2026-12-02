@@ -9,7 +9,8 @@ import {
   getAdjacentBlogPosts,
   getBlogPost,
   getBlogPostHref,
-  getBlogTopics,
+  getBlogTopicCounts,
+  getRelatedBlogPosts,
   getVisibleBlogPosts,
   publishedBlogPosts
 } from './blog'
@@ -63,16 +64,40 @@ describe('blog publishing metadata', () => {
     for (const file of expectedCovers) expect(existsSync(new URL(file, coverDirectory))).toBe(true)
   })
 
-  it('lists topics by how often posts use them', () => {
+  it('counts topics by how often posts use them', () => {
     const base = getBlogPost('what-makes-a-ui-primitive')
     const posts: BlogPostMetadata[] = [
       { ...base, tags: ['motion', 'ux'] },
       { ...base, tags: ['ux', 'forms'] }
     ]
-    const topics = getBlogTopics(posts)
 
-    expect(topics).toEqual(['ux', 'motion', 'forms'])
-    expect(getBlogTopics([])).toEqual([])
+    expect(getBlogTopicCounts(posts)).toEqual([
+      { count: 2, topic: 'ux' },
+      { count: 1, topic: 'motion' },
+      { count: 1, topic: 'forms' }
+    ])
+    expect(getBlogTopicCounts([])).toEqual([])
+  })
+
+  it('relates posts by shared topics, then recency, and never includes the post itself', () => {
+    const base = getBlogPost('what-makes-a-ui-primitive')
+    const current: BlogPostMetadata = { ...base, slug: 'current', tags: ['motion', 'ux'] }
+    const posts: BlogPostMetadata[] = [
+      current,
+      { ...base, publishedAt: '2026-01-01', slug: 'two-shared', tags: ['motion', 'ux'] },
+      { ...base, publishedAt: '2026-03-01', slug: 'one-shared-new', tags: ['ux'] },
+      { ...base, publishedAt: '2026-02-01', slug: 'one-shared-old', tags: ['motion'] },
+      { ...base, publishedAt: '2026-04-01', slug: 'unrelated', tags: ['forms'] }
+    ]
+
+    expect(getRelatedBlogPosts(current, posts).map(post => post.slug)).toEqual([
+      'two-shared',
+      'one-shared-new',
+      'one-shared-old'
+    ])
+    expect(getRelatedBlogPosts(current, posts, 5).at(-1)?.slug).toBe('unrelated')
+    expect(getRelatedBlogPosts(current, [current])).toEqual([])
+    expect(getRelatedBlogPosts(current, posts, 0)).toEqual([])
   })
 
   it('gives each body a table of contents and leaves the page title to the layout', () => {

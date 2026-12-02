@@ -292,6 +292,77 @@ public enum LumenElevation {
     public static let overlay: CGFloat = 6
 }
 
+/// One shadow layer. SwiftUI draws a radius of half the CSS blur and has no spread.
+public struct LumenShadowToken: Equatable, Sendable {
+    public let color: Color
+    public let opacity: Double
+    public let x: CGFloat
+    public let y: CGFloat
+    public let blur: CGFloat
+    public let spread: CGFloat
+
+    public init(color: Color, opacity: Double, x: CGFloat, y: CGFloat, blur: CGFloat, spread: CGFloat) {
+        self.color = color
+        self.opacity = opacity
+        self.x = x
+        self.y = y
+        self.blur = blur
+        self.spread = spread
+    }
+}
+
+public struct LumenShadowScale: Equatable, Sendable {
+    public let sm: LumenShadowToken
+    public let md: LumenShadowToken
+    public let lg: LumenShadowToken
+
+    public init(
+        sm: LumenShadowToken,
+        md: LumenShadowToken,
+        lg: LumenShadowToken
+    ) {
+        self.sm = sm
+        self.md = md
+        self.lg = lg
+    }
+}
+
+public enum LumenShadows {
+    public static let light = LumenShadowScale(
+        sm: LumenShadowToken(color: Color(red: 0.101961, green: 0.101961, blue: 0.137255), opacity: 0.05, x: 0, y: 1, blur: 2, spread: 0),
+        md: LumenShadowToken(color: Color(red: 0.101961, green: 0.101961, blue: 0.137255), opacity: 0.14, x: 0, y: 4, blur: 12, spread: -3),
+        lg: LumenShadowToken(color: Color(red: 0.101961, green: 0.101961, blue: 0.137255), opacity: 0.2, x: 0, y: 16, blur: 40, spread: -10)
+    )
+
+    public static let dark = LumenShadowScale(
+        sm: LumenShadowToken(color: Color(red: 0.000000, green: 0.000000, blue: 0.000000), opacity: 0.24, x: 0, y: 1, blur: 2, spread: 0),
+        md: LumenShadowToken(color: Color(red: 0.000000, green: 0.000000, blue: 0.000000), opacity: 0.36, x: 0, y: 4, blur: 14, spread: -3),
+        lg: LumenShadowToken(color: Color(red: 0.000000, green: 0.000000, blue: 0.000000), opacity: 0.48, x: 0, y: 18, blur: 44, spread: -10)
+    )
+}
+
+public enum LumenControlMetrics {
+    public static let smHeight: CGFloat = 36
+    public static let mdHeight: CGFloat = 44
+    public static let lgHeight: CGFloat = 48
+    public static let focusRingWidth: CGFloat = 2
+    public static let focusHaloWidth: CGFloat = 3
+    public static let focusHaloOpacity: Double = 0.18
+    public static let disabledOpacity: Double = 0.55
+}
+
+/// sRGB color-mix weights: the share of the first color in each derived surface.
+public enum LumenColorMix {
+    public static let cardBorder: Double = 0.55
+    public static let invalidBorder: Double = 0.7
+    public static let dangerToneSurface: Double = 0.06
+    public static let successToneSurface: Double = 0.06
+    public static let warningToneSurface: Double = 0.08
+    public static let dangerToneBorder: Double = 0.24
+    public static let successToneBorder: Double = 0.24
+    public static let warningToneBorder: Double = 0.3
+}
+
 public enum LumenGraphics {
     public static let smFrameSize: CGFloat = 160
     public static let mdFrameSize: CGFloat = 240

@@ -19,7 +19,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -125,7 +123,7 @@ fun LumenTextarea(
     enabled: Boolean = true,
     minLines: Int = 4
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val field = lumenFieldStyle()
 
     OutlinedTextField(
         value = value,
@@ -143,20 +141,9 @@ fun LumenTextarea(
             val message = errorMessage ?: description
             if (message != null) Text(message)
         },
-        shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped()),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            disabledContainerColor = colors.surface,
-            focusedTextColor = colors.ink,
-            unfocusedTextColor = colors.ink,
-            focusedBorderColor = colors.brand,
-            unfocusedBorderColor = colors.line,
-            errorLabelColor = lumenStatusTextColor(Color.Unspecified),
-            errorSupportingTextColor = lumenStatusTextColor(Color.Unspecified),
-            errorBorderColor = colors.danger,
-            cursorColor = colors.brand
-        )
+        interactionSource = field.interactionSource,
+        shape = field.shape,
+        colors = field.colors
     )
 }
 
@@ -213,15 +200,20 @@ fun LumenToast(
     onDismiss: (() -> Unit)? = null,
     action: (@Composable RowScope.() -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
     val palette = lumenBannerPalette(colors, variant)
+    val shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped(theme.appearance.radiusScale))
+    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, theme.appearance.borderWidth.dp)
 
     Surface(
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier
+            .lumenDepth(lumenScopedDepth(LumenToastShadowLevel), shape)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         color = palette.background,
         contentColor = colors.ink,
-        shape = RoundedCornerShape(LumenSurfaceRadius.Md.scoped()),
-        border = BorderStroke(1.dp, palette.border)
+        shape = shape,
+        border = BorderStroke(borderWidth, palette.border)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md),
@@ -234,7 +226,7 @@ fun LumenToast(
             ) {
                 Text(
                     title,
-                    color = variant.textColor(palette.accent),
+                    color = colors.ink,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                 )
                 if (description != null) {
@@ -242,12 +234,13 @@ fun LumenToast(
                 }
             }
             action?.invoke(this)
-            if (onDismiss != null) {
-                TextButton(onClick = onDismiss) { Text(dismissLabel, color = variant.textColor(palette.accent)) }
-            }
+            if (onDismiss != null) LumenDismissButton(dismissLabel, onDismiss)
         }
     }
 }
+
+/** Toasts float over page content, so they take the large depth in every tone. */
+internal val LumenToastShadowLevel = LumenShadowLevel.Lg
 
 data class LumenPickerOption<T>(
     val value: T,

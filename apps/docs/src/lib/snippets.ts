@@ -802,6 +802,55 @@ export const Example = () => (
   </Stack>
 )
 `,
+  MessageActions: `'use client'
+
+import { useState } from 'react'
+import { MessageActions, Stack, StreamMessage } from '@santi020k/lumen-react'
+
+const answer = 'Your release preview includes the updated documentation and focused regression checks.'
+const draft = 'Checking the migration guide for renamed tokens'
+
+export function Example() {
+  const [feedback, setFeedback] = useState<'positive' | 'negative' | null>('positive')
+  const [statusLabel, setStatusLabel] = useState('Response complete')
+
+  return (
+    <Stack gap="group">
+      <StreamMessage
+        actions={
+          <MessageActions
+            copyValue={answer}
+            feedback={feedback}
+            messageId="release-preview"
+            onFeedback={({ value }) => {
+              // Store the rating in your application, then show it.
+              setFeedback(value)
+            }}
+            onRetry={() => {
+              // Ask your application to regenerate the response.
+              setStatusLabel('Retry requested')
+            }}
+            retry
+          />
+        }
+        label="Assistant response"
+        status="complete"
+        statusLabel={statusLabel}
+      >
+        <p>{answer}</p>
+      </StreamMessage>
+      <StreamMessage
+        actions={<MessageActions copyValue={draft} disabled messageId="migration-check" retry />}
+        label="Assistant response"
+        status="streaming"
+        statusLabel="Writing a response"
+      >
+        <p>{draft}</p>
+      </StreamMessage>
+    </Stack>
+  )
+}
+`,
   WorldMapRegions: `import type { CSSProperties } from 'react'
 import { WorldMap } from '@santi020k/lumen-react'
 import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
@@ -1226,6 +1275,16 @@ const elementsOverrides: Record<string, string> = {
     }))
   })
 </script>`,
+  PromptSuggestions: `${elementsHeader}
+
+<lumen-stack gap="related">
+  <lumen-prompt-suggestions
+    suggestions='[{"label":"Summarize the release","value":"Summarize the changes in this release."},{"label":"Find breaking changes","value":"List the breaking changes and how to migrate each one."},{"label":"Draft release notes"}]'
+    target="suggestion-prompt"
+  ></lumen-prompt-suggestions>
+  <lumen-prompt-composer id="suggestion-prompt" label="Ask about your project"></lumen-prompt-composer>
+</lumen-stack>
+`,
   RadioCard: `${elementsHeader}
 <fieldset>
   <legend>Workspace preferences</legend>
