@@ -53,9 +53,15 @@ public struct LumenCarousel<Content: View>: View {
             if let announcement { Text(announcement).accessibilityLabel(Text(announcement)) }
             else {
                 viewport.frame(height: height).clipped()
-                LumenButtonGroup {
-                    LumenButton(.verbatim(labels.previous)) { navigate(index - 1) }.disabled(disabled || index == 0)
-                    LumenButton(.verbatim(labels.next)) { navigate(index + 1) }.disabled(disabled || index == slides.count - 1)
+                HStack(spacing: LumenSpacing.xs) {
+                    LumenGhostIconButton(icon: .chevronLeft, label: labels.previous, mirrorsInRightToLeft: true) {
+                        navigate(index - 1)
+                    }
+                    .disabled(disabled || index == 0)
+                    LumenGhostIconButton(icon: .chevronRight, label: labels.next, mirrorsInRightToLeft: true) {
+                        navigate(index + 1)
+                    }
+                    .disabled(disabled || index == slides.count - 1)
                 }
                 ScrollView(.horizontal) {
                     HStack(spacing: LumenSpacing.xs) {

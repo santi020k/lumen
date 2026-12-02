@@ -43,11 +43,14 @@ public struct LumenTransfer: View {
             if let status { LumenText(.verbatim(status)) }
             else if let lists = lumenTransferLists(items: items, value: value) {
                 panel(sourceTitle, items: lists.source)
-                panel(targetTitle, items: lists.target)
-                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                    moveButton(.target, label: moveToTargetLabel)
-                    moveButton(.source, label: moveToSourceLabel)
+                // The panels stack vertically, so the move controls point down to the target list
+                // and up to the source list.
+                HStack(spacing: LumenSpacing.xs) {
+                    moveButton(.target, icon: .chevronDown, label: moveToTargetLabel)
+                    moveButton(.source, icon: .chevronUp, label: moveToSourceLabel)
                 }
+                .frame(maxWidth: .infinity)
+                panel(targetTitle, items: lists.target)
             }
         }.accessibilityElement(children: .contain).accessibilityLabel(label)
     }
@@ -76,10 +79,11 @@ public struct LumenTransfer: View {
             .overlay { RoundedRectangle(cornerRadius: LumenRadius.sm).stroke(theme.colors.line) }
             .accessibilityElement(children: .contain).accessibilityLabel(title)
     }
-    private func moveButton(_ side: LumenTransferSide, label: String) -> some View {
-        LumenButton(intent: .secondary, disabled: locked || moveLumenTransferItems(items: items, value: value, to: side) == nil, action: {
+    private func moveButton(_ side: LumenTransferSide, icon: LumenIconName, label: String) -> some View {
+        LumenGhostIconButton(icon: icon, label: label) {
             if !locked, let next = moveLumenTransferItems(items: items, value: value, to: side) { value = next }
-        }) { LumenText(.verbatim(label)) }.frame(minWidth: 44, minHeight: 44)
+        }
+        .disabled(locked || moveLumenTransferItems(items: items, value: value, to: side) == nil)
     }
 }
 #endif

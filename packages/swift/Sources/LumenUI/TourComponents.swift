@@ -76,7 +76,7 @@ public struct LumenTour<Content: View>: View {
                         } else { theme.colors.ink.opacity(0.45).allowsHitTesting(false).accessibilityHidden(true) }
                         panel(unavailable: layout?.highlight == nil)
                             .frame(width: CGFloat(layout?.panel.width ?? viewport.width), height: CGFloat(layout?.panel.height ?? viewport.height))
-                            .background(theme.colors.surface).clipShape(RoundedRectangle(cornerRadius: LumenRadius.md))
+                            .modifier(LumenPanelChrome(radius: .md, depth: .lg))
                             .offset(x: CGFloat(layout?.panel.x ?? 0), y: CGFloat(layout?.panel.y ?? 0))
                     }.environment(\.isEnabled, true)
                 }.accessibilityElement(children: .contain).accessibilityLabel(label).accessibilityAddTraits(.isModal)
@@ -86,17 +86,30 @@ public struct LumenTour<Content: View>: View {
     private func panel(unavailable: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                LumenText(.verbatim(status ?? step?.title ?? label)).accessibilityAddTraits(.isHeader).accessibilityFocused($focused)
+                HStack(alignment: .top, spacing: LumenSpacing.xs) {
+                    LumenText(.verbatim(status ?? step?.title ?? label)).accessibilityAddTraits(.isHeader).accessibilityFocused($focused)
+                        .frame(maxWidth: .infinity, minHeight: LumenQuietControlMetrics.hitTarget, alignment: .leading)
+                    LumenGhostIconButton(icon: .x, label: closeLabel, action: close).keyboardShortcut(.escape, modifiers: [])
+                }
                 if status == nil, let step {
                     LumenText(.verbatim(formatProgress(index, steps.count)))
                     LumenText(.verbatim(step.content))
                     if unavailable { LumenText(.verbatim(unavailableLabel)) }
-                    HStack {
-                        LumenButton(disabled: locked || moveLumenTourStep(steps, index: index, direction: .previous) == nil, action: { navigate(moveLumenTourStep(steps, index: index, direction: .previous)) }) { LumenText(.verbatim(previousLabel)) }.frame(minHeight: 44)
-                        LumenButton(disabled: locked, action: advance) { LumenText(.verbatim(moveLumenTourStep(steps, index: index, direction: .next) == nil ? finishLabel : nextLabel)) }.frame(minHeight: 44)
+                    HStack(spacing: LumenSpacing.xs) {
+                        LumenGhostIconButton(icon: .chevronLeft, label: previousLabel, mirrorsInRightToLeft: true) {
+                            navigate(moveLumenTourStep(steps, index: index, direction: .previous))
+                        }
+                        .disabled(locked || moveLumenTourStep(steps, index: index, direction: .previous) == nil)
+                        Spacer(minLength: LumenSpacing.sm)
+                        // Next is navigation; finishing the tour stays the one filled action.
+                        if moveLumenTourStep(steps, index: index, direction: .next) == nil {
+                            LumenButton(disabled: locked, action: advance) { LumenText(.verbatim(finishLabel)) }.frame(minHeight: 44)
+                        } else {
+                            LumenGhostIconButton(icon: .chevronRight, label: nextLabel, mirrorsInRightToLeft: true, action: advance)
+                                .disabled(locked)
+                        }
                     }
                 }
-                LumenButton(intent: .quiet, action: close) { LumenText(.verbatim(closeLabel)) }.frame(minHeight: 44).keyboardShortcut(.escape, modifiers: [])
             }.padding(LumenSpacing.sm)
         }.task(id: status ?? step?.id ?? label) { focused = true }
     }

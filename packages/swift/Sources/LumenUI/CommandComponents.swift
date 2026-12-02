@@ -54,44 +54,148 @@ public struct LumenCommand: View {
         if open {
             VStack(alignment: .leading, spacing: LumenSpacing.sm) {
                 LumenText(.verbatim(label)).accessibilityAddTraits(.isHeader)
-                LumenButton(intent: .quiet, action: { open = false }) { LumenText(.verbatim(closeLabel)) }.keyboardShortcut(.escape, modifiers: []).frame(minHeight: 44)
-                if let status { LumenText(.verbatim(status)) }
-                else if let filtered = lumenCommandGroups(groups, query: query) {
-                    let active = resolveLumenCommandActive(groups, query: query, activeId: activeId)
-                    LumenTextField(searchLabel, text: Binding(get: { query }, set: { if !locked { query = $0 } }))
-                        .disabled(locked).focused($searchFocused).onSubmit { select(activeId) }
-                        .task { if autoFocus && !locked { searchFocused = true } }
-                    LumenText(.verbatim(formatCount(filtered.reduce(0) { $0 + $1.items.count })))
-                    HStack {
-                        LumenButton(intent: .secondary, disabled: locked || moveLumenCommandActive(groups, query: query, activeId: activeId, direction: .previous) == nil, action: { navigate(.previous) }) { LumenText(.verbatim(previousLabel)) }.keyboardShortcut(.upArrow, modifiers: [])
-                        LumenButton(intent: .secondary, disabled: locked || moveLumenCommandActive(groups, query: query, activeId: activeId, direction: .next) == nil, action: { navigate(.next) }) { LumenText(.verbatim(nextLabel)) }.keyboardShortcut(.downArrow, modifiers: [])
+                // One framed palette: the search row is its header, separated by a hairline.
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    LumenHairline(color: theme.colors.line)
+                    if let status {
+                        LumenText(.verbatim(status))
+                            .padding(.horizontal, LumenCommandMetrics.headerLeading)
+                            .padding(.vertical, LumenSpacing.md)
+                    } else if let filtered = lumenCommandGroups(groups, query: query) {
+                        let active = resolveLumenCommandActive(groups, query: query, activeId: activeId)
+                        results(filtered, active: active)
+                        LumenHairline(color: theme.colors.line)
+                        footer(active: active)
                     }
-                    LumenText(.verbatim(active.map(formatActive) ?? noActiveLabel))
-                    if filtered.isEmpty { LumenText(.verbatim(emptyLabel)) }
-                    ScrollViewReader { proxy in
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                                ForEach(filtered) { group in
-                                    LumenText(.verbatim(group.label.isEmpty ? group.id : group.label)).accessibilityAddTraits(.isHeader)
-                                    ForEach(group.items) { item in
-                                        LumenButton(intent: .quiet, disabled: locked || item.disabled, action: { select(item.id) }) {
-                                            VStack(alignment: .leading) {
-                                                LumenText(.verbatim(item.label.isEmpty ? item.id : item.label))
-                                                if let detail = item.detail { LumenText(.verbatim(detail)) }
-                                                if let shortcut = item.shortcut { LumenText(.verbatim(shortcut)) }
-                                            }.frame(maxWidth: .infinity, alignment: .leading)
-                                        }.frame(minHeight: 44).background(item.id == active?.id ? theme.colors.brandSoft : theme.colors.surface)
-                                            .accessibilityLabel([item.label.isEmpty ? item.id : item.label, item.detail ?? "", item.shortcut ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                                            .accessibilityAddTraits(item.id == active?.id ? .isSelected : []).id(item.id)
-                                    }
-                                }
-                            }
-                        }.frame(maxHeight: 240).task(id: activeId) { if let active { proxy.scrollTo(active.id, anchor: .center) } }
-                    }
-                    LumenButton(disabled: locked || active == nil, action: { select(activeId) }) { LumenText(.verbatim(selectLabel)) }.frame(minHeight: 44)
                 }
+                .modifier(LumenPanelChrome(radius: .lg, depth: .md))
             }.accessibilityElement(children: .contain).accessibilityLabel(label)
         }
     }
+
+    private var header: some View {
+        HStack(spacing: LumenSpacing.sm) {
+            if status == nil {
+                LumenGlyph(.search, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
+                           color: theme.colors.inkMuted)
+                TextField(text: Binding(get: { query }, set: { if !locked { query = $0 } })) {
+                    Text(verbatim: searchLabel)
+                }
+                .textFieldStyle(.plain)
+                .font(theme.font(.callout, weight: .regular))
+                .foregroundStyle(theme.colors.ink)
+                .disabled(locked).focused($searchFocused).onSubmit { select(activeId) }
+                .task { if autoFocus && !locked { searchFocused = true } }
+                .accessibilityValue(Text(verbatim: query))
+            } else {
+                Spacer(minLength: 0)
+            }
+            LumenGhostIconButton(icon: .x, label: closeLabel) { open = false }
+                .keyboardShortcut(.escape, modifiers: [])
+        }
+        .padding(.leading, LumenCommandMetrics.headerLeading)
+        .padding(.trailing, LumenSpacing.xs)
+        .frame(minHeight: LumenQuietControlMetrics.hitTarget)
+        .overlay(alignment: .bottom) {
+            // A focused search row draws a brand underline instead of a field ring.
+            Rectangle()
+                .fill(searchFocused && status == nil ? theme.colors.brand : .clear)
+                .frame(height: LumenControlMetrics.focusRingWidth)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func results(_ filtered: [LumenCommandGroup], active: LumenCommandItem?) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if filtered.isEmpty {
+                        LumenText(.verbatim(emptyLabel))
+                            .padding(.horizontal, LumenRowMetrics.command.horizontalPadding)
+                            .padding(.vertical, LumenSpacing.sm)
+                    }
+                    ForEach(filtered) { group in
+                        Text(group.label.isEmpty ? group.id : group.label)
+                            .font(theme.font(.caption, weight: .medium))
+                            .foregroundStyle(theme.colors.inkMuted)
+                            .padding(.horizontal, LumenRowMetrics.command.horizontalPadding)
+                            .padding(.top, LumenSpacing.sm)
+                            .padding(.bottom, 2)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(group.items) { item in row(item, active: item.id == active?.id) }
+                    }
+                }
+                .padding(LumenCommandMetrics.listInset)
+            }
+            .frame(maxHeight: 240)
+            .task(id: activeId) { if let active { proxy.scrollTo(active.id, anchor: .center) } }
+            // The result count is announced with the list rather than printed above it.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(verbatim: formatCount(filtered.reduce(0) { $0 + $1.items.count })))
+        }
+    }
+
+    private func row(_ item: LumenCommandItem, active: Bool) -> some View {
+        let title = item.label.isEmpty ? item.id : item.label
+        return Button { select(item.id) } label: {
+            HStack(spacing: LumenCommandMetrics.rowGap) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title)
+                        .font(theme.font(.callout, weight: .regular))
+                        .foregroundStyle(item.disabled ? theme.colors.inkMuted : theme.colors.ink)
+                    if let detail = item.detail {
+                        Text(verbatim: detail)
+                            .font(theme.font(.caption, weight: .regular))
+                            .foregroundStyle(theme.colors.inkMuted)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let shortcut = item.shortcut {
+                    Text(verbatim: shortcut)
+                        .font(theme.font(.caption, weight: .medium))
+                        .foregroundStyle(theme.colors.inkMuted)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(theme.colors.surfaceMuted, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                }
+            }
+        }
+        .buttonStyle(LumenRowButtonStyle(highlighted: active, metrics: .command))
+        .disabled(locked || item.disabled)
+        .accessibilityLabel([title, item.detail ?? "", item.shortcut ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .id(item.id)
+    }
+
+    /// Navigation and run controls stay available as quiet controls; the highlighted command is
+    /// their accessibility value instead of a printed line.
+    private func footer(active: LumenCommandItem?) -> some View {
+        let activeText = active.map(formatActive) ?? noActiveLabel
+        return HStack(spacing: 0) {
+            LumenGhostIconButton(icon: .chevronUp, label: previousLabel) { navigate(.previous) }
+                .disabled(locked || moveLumenCommandActive(groups, query: query, activeId: activeId, direction: .previous) == nil)
+                .keyboardShortcut(.upArrow, modifiers: [])
+                .accessibilityValue(Text(verbatim: activeText))
+            LumenGhostIconButton(icon: .chevronDown, label: nextLabel) { navigate(.next) }
+                .disabled(locked || moveLumenCommandActive(groups, query: query, activeId: activeId, direction: .next) == nil)
+                .keyboardShortcut(.downArrow, modifiers: [])
+                .accessibilityValue(Text(verbatim: activeText))
+            Spacer(minLength: LumenSpacing.sm)
+            LumenButton(intent: .quiet, size: .sm, disabled: locked || active == nil, action: { select(activeId) }) {
+                LumenText(.verbatim(selectLabel))
+            }
+            .frame(minHeight: LumenQuietControlMetrics.hitTarget)
+            .accessibilityValue(Text(verbatim: activeText))
+        }
+        .padding(.horizontal, LumenSpacing.xs)
+    }
+}
+
+/// Command palette geometry from `.ui-command`, in points.
+enum LumenCommandMetrics {
+    static let headerLeading: CGFloat = 14
+    static let listInset: CGFloat = 6
+    static let rowGap: CGFloat = 10
 }
 #endif

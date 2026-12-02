@@ -79,3 +79,24 @@ public struct LumenTreeModel: Sendable {
         if next.contains(id) { next.remove(id) } else { next.insert(id) }; return next
     }
 }
+
+/// Tree indentation from `.ui-tree`: each level indents one 20-point disclosure slot, and a
+/// one-point guide runs under each ancestor's chevron. Indentation stops growing after eight
+/// levels to keep phone rows usable; the announced level still reports the actual depth.
+enum LumenTreeIndentation {
+    static let step: CGFloat = 20
+    static let maxLevels = 8
+    /// The guide's distance into its level: the row's 0.5rem inset plus half the 0.875rem chevron.
+    static let guideInset: CGFloat = 15
+
+    /// The drawn indentation levels for a zero-based depth.
+    static func levels(depth: Int) -> Int { min(max(depth, 0), maxLevels) }
+
+    /// The leading offset of a row at a zero-based depth.
+    static func offset(depth: Int) -> CGFloat { CGFloat(levels(depth: depth)) * step }
+
+    /// The leading position of each ancestor guide, outermost first.
+    static func guideOffsets(depth: Int) -> [CGFloat] {
+        (0..<levels(depth: depth)).map { CGFloat($0) * step + guideInset }
+    }
+}

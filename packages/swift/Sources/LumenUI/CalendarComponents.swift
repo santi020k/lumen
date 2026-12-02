@@ -6,6 +6,7 @@ public struct LumenCalendar: View {
     @Binding private var selectedDay: LumenCalendarDay?
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .callout) private var cellSize: CGFloat = LumenCalendarMetrics.cellSize
     private let label: String
     private let events: [LumenCalendarEvent]
     private let min: LumenCalendarDay?
@@ -59,41 +60,160 @@ public struct LumenCalendar: View {
             LumenText(.verbatim(label))
             if let status { LumenText(.verbatim(status)) }
             else {
-                HStack {
-                    Button { if enabled && !readOnly, let next = destination(-1) { visibleMonth = next } } label: { Text("‹").frame(minWidth: 44, minHeight: 44) }
-                        .accessibilityLabel(previousMonthLabel).disabled(readOnly || destination(-1) == nil)
-                    Spacer()
-                    Text(formatMonth(visibleMonth)).multilineTextAlignment(.center)
-                    Spacer()
-                    Button { if enabled && !readOnly, let next = destination(1) { visibleMonth = next } } label: { Text("›").frame(minWidth: 44, minHeight: 44) }
-                        .accessibilityLabel(nextMonthLabel).disabled(readOnly || destination(1) == nil)
+                VStack(spacing: LumenSpacing.sm) {
+                    header
+                    ScrollView(.horizontal) { grid }
                 }
-                ScrollView(.horizontal) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: 7), spacing: 0) {
-                    ForEach(0..<7, id: \.self) { index in Text(weekdayLabels[(firstWeekday + index) % 7]).font(.caption).frame(maxWidth: .infinity) }
-                    ForEach(Array(visibleMonth.grid(firstWeekday: firstWeekday).enumerated()), id: \.offset) { _, day in
-                        if let day {
-                            let selected = day == selectedDay
-                            let indicators = events.filter { $0.contains(day) }
-                            Button { if enabled && !readOnly && day.isSelectable(min: min, max: max) { selectedDay = day } } label: {
-                                VStack(spacing: 0) {
-                                    Text(String(day.day))
-                                    if !indicators.isEmpty { Text("•").accessibilityHidden(true) }
-                                }.frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(selected ? theme.colors.brandSoft : .clear)
-                                    .contentShape(Rectangle())
-                            }.buttonStyle(.plain)
-                                .disabled(readOnly || !day.isSelectable(min: min, max: max))
-                                .foregroundStyle(theme.colors.ink)
-                                .opacity(day.month == visibleMonth.month ? 1 : 0.52)
-                                .accessibilityLabel(([formatDay(day)] + (day == today ? [todayLabel] : []) + indicators.map(\.label)).joined(separator: ", "))
-                                .accessibilityAddTraits(selected ? .isSelected : [])
-                        } else { Color.clear.frame(minHeight: 44).accessibilityHidden(true) }
-                    }
-                }.frame(minWidth: 308)
-                }
+                .padding(LumenSpacing.lg)
+                .modifier(LumenPanelChrome(radius: .lg, depth: .sm))
             }
         }.accessibilityElement(children: .contain).accessibilityLabel(label)
+    }
+
+    private var header: some View {
+        HStack(spacing: LumenSpacing.sm) {
+            LumenGhostIconButton(icon: .chevronLeft, label: previousMonthLabel, mirrorsInRightToLeft: true) {
+                if enabled && !readOnly, let next = destination(-1) { visibleMonth = next }
+            }
+            .disabled(readOnly || destination(-1) == nil)
+            Text(formatMonth(visibleMonth))
+                .font(theme.font(.callout, weight: .semibold))
+                .foregroundStyle(theme.colors.ink)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+            LumenGhostIconButton(icon: .chevronRight, label: nextMonthLabel, mirrorsInRightToLeft: true) {
+                if enabled && !readOnly, let next = destination(1) { visibleMonth = next }
+            }
+            .disabled(readOnly || destination(1) == nil)
+        }
+    }
+
+    private var grid: some View {
+        let hitSize = Swift.max(LumenQuietControlMetrics.hitTarget, cellSize)
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: 7), spacing: 0) {
+            ForEach(0..<7, id: \.self) { index in
+                Text(weekdayLabels[(firstWeekday + index) % 7])
+                    .font(theme.font(.caption, weight: .medium))
+                    .foregroundStyle(theme.colors.inkMuted)
+                    .frame(maxWidth: .infinity, minHeight: LumenCalendarMetrics.weekdayHeight)
+            }
+            ForEach(Array(visibleMonth.grid(firstWeekday: firstWeekday).enumerated()), id: \.offset) { _, day in
+                if let day {
+                    let selected = day == selectedDay
+                    let selectable = day.isSelectable(min: min, max: max)
+                    let indicators = events.filter { $0.contains(day) }
+                    Button { if enabled && !readOnly && selectable { selectedDay = day } } label: {
+                        Text(String(day.day))
+                    }
+                    .buttonStyle(LumenCalendarDayButtonStyle(
+                        selected: selected, today: day == today, outside: day.month != visibleMonth.month,
+                        selectable: selectable, hasEvents: !indicators.isEmpty, cellSize: cellSize, hitSize: hitSize))
+                    .disabled(readOnly || !selectable)
+                    .accessibilityLabel(([formatDay(day)] + (day == today ? [todayLabel] : []) + indicators.map(\.label)).joined(separator: ", "))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                } else { Color.clear.frame(minHeight: hitSize).accessibilityHidden(true) }
+            }
+        }
+        .frame(minWidth: hitSize * 7)
+    }
+}
+
+/// Calendar geometry from `.ui-calendar`, in points.
+enum LumenCalendarMetrics {
+    static let cellSize: CGFloat = 36
+    static let weekdayHeight: CGFloat = 32
+    static let markerSize: CGFloat = 4
+    static let markerBottom: CGFloat = 3
+    static let markerSpacing: CGFloat = 2
+    static let disabledOpacity = 0.42
+}
+
+/// The look of one day cell, from `.ui-calendar td` states.
+struct LumenCalendarDayStyle: Equatable {
+    let fill: Color
+    let foreground: Color
+    let weight: Font.Weight
+    /// The brand dot under today's numeral, on-brand when today is selected.
+    let todayMarker: Color?
+    /// The dot for days with events, beside today's dot when both apply.
+    let eventMarker: Color?
+    let opacity: Double
+
+    static func resolve(theme: LumenTheme, selected: Bool, today: Bool, outside: Bool, selectable: Bool,
+                        hasEvents: Bool, highlighted: Bool) -> Self {
+        let colors = theme.colors
+        let foreground: Color = if selected {
+            colors.onBrand
+        } else {
+            outside && !today ? colors.inkMuted : colors.ink
+        }
+        let fill: Color = if selected {
+            colors.brandSolid
+        } else {
+            highlighted && selectable ? colors.surfaceMuted : .clear
+        }
+        return Self(fill: fill, foreground: foreground, weight: selected || today ? .semibold : .regular,
+                    todayMarker: today ? (selected ? colors.onBrand : colors.brand) : nil,
+                    eventMarker: hasEvents ? (selected ? colors.onBrand : colors.inkMuted) : nil,
+                    opacity: selectable ? 1 : LumenCalendarMetrics.disabledOpacity)
+    }
+}
+
+private struct LumenCalendarDayButtonStyle: ButtonStyle {
+    let selected: Bool
+    let today: Bool
+    let outside: Bool
+    let selectable: Bool
+    let hasEvents: Bool
+    let cellSize: CGFloat
+    let hitSize: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        LumenCalendarDayBody(configuration: configuration, selected: selected, today: today, outside: outside,
+                             selectable: selectable, hasEvents: hasEvents, cellSize: cellSize, hitSize: hitSize)
+    }
+}
+
+private struct LumenCalendarDayBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let selected: Bool
+    let today: Bool
+    let outside: Bool
+    let selectable: Bool
+    let hasEvents: Bool
+    let cellSize: CGFloat
+    let hitSize: CGFloat
+
+    var body: some View {
+        let style = LumenCalendarDayStyle.resolve(
+            theme: theme, selected: selected, today: today, outside: outside, selectable: selectable,
+            hasEvents: hasEvents, highlighted: isEnabled && (configuration.isPressed || hovering))
+        configuration.label
+            .font(theme.font(.callout, weight: style.weight).monospacedDigit())
+            .foregroundStyle(style.foreground)
+            .frame(width: cellSize, height: cellSize)
+            .background {
+                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous).fill(style.fill)
+            }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: LumenCalendarMetrics.markerSpacing) {
+                    if let marker = style.todayMarker { dot(marker) }
+                    if let marker = style.eventMarker { dot(marker) }
+                }
+                .padding(.bottom, LumenCalendarMetrics.markerBottom)
+                .accessibilityHidden(true)
+            }
+            .opacity(style.opacity)
+            .frame(maxWidth: .infinity, minHeight: hitSize)
+            .contentShape(Rectangle())
+            .lumenHover($hovering)
+    }
+
+    private func dot(_ color: Color) -> some View {
+        Circle().fill(color).frame(width: LumenCalendarMetrics.markerSize, height: LumenCalendarMetrics.markerSize)
     }
 }
 #endif

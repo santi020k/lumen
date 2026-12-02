@@ -93,6 +93,53 @@ public struct LumenDataTable: View {
     }
 }
 
+/// How a column alignment lays out: leading or trailing in the reading direction, with
+/// monospaced digits for end-aligned (numeric) columns.
+struct LumenTableAlignmentLayout: Equatable {
+    let frame: Alignment
+    let text: TextAlignment
+    let monospacedDigits: Bool
+
+    static func resolve(_ align: LumenTableColumnAlignment) -> Self {
+        switch align {
+        case .start: Self(frame: .leading, text: .leading, monospacedDigits: false)
+        case .end: Self(frame: .trailing, text: .trailing, monospacedDigits: true)
+        }
+    }
+}
+
+/// A sortable header's icon and text colors: an up-down chevron at rest, and a brand chevron for
+/// the sorted direction with the header text in ink.
+struct LumenTableSortIndicator: Equatable {
+    let icon: LumenIconName
+    let iconColor: Color
+    let textColor: Color
+
+    static func resolve(_ sort: LumenTableSort?, key: String, theme: LumenTheme) -> Self {
+        guard let sort, sort.key == key else {
+            return Self(icon: .chevronsUpDown, iconColor: theme.colors.inkMuted, textColor: theme.colors.inkMuted)
+        }
+        return Self(icon: sort.direction == .ascending ? .chevronUp : .chevronDown,
+                    iconColor: theme.colors.brandSolid, textColor: theme.colors.ink)
+    }
+}
+
+/// Table geometry from `.ui-table`: one framed container with 0.625rem × 1rem cells.
+enum LumenTableMetrics {
+    static let cellVerticalPadding: CGFloat = 10
+    static let cellHorizontalPadding: CGFloat = 16
+    static let rowMinHeight: CGFloat = 40
+    static let columnWidth: CGFloat = 180
+    static let sortGlyphSize: CGFloat = 14
+    static let selectionInset: CGFloat = 4
+    /// Share of the line in the hairline between body rows, mixed toward the surface.
+    static let rowDividerWeight = 0.72
+
+    static func rowDivider(theme: LumenTheme) -> Color {
+        lumenColorMix(theme.colors.line, rowDividerWeight, theme.colors.surface)
+    }
+}
+
 private struct LumenNativeTableContent: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
@@ -106,66 +153,180 @@ private struct LumenNativeTableContent: View {
     var formatSort: (LumenTableSort?) -> String = { $0?.direction.rawValue ?? "" }
 
     var body: some View {
-        if layout == .scroll { ScrollView(.horizontal) { content } }
-        else { content }
+        Group {
+            if layout == .scroll { ScrollView(.horizontal) { grid } }
+            else { records }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(LumenPanelChrome(radius: .lg))
     }
-    private var content: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            if layout == .scroll {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(columns) { column in header(column).frame(width: 180, alignment: .leading) }
-                }.padding(LumenSpacing.sm)
-            } else if sort != nil {
-                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                    ForEach(columns.filter(\.sortable)) { column in header(column) }
+
+    /// Body rows reach 44 points when they carry a selection control.
+    private var rowMinHeight: CGFloat {
+        selection == nil ? LumenTableMetrics.rowMinHeight : LumenQuietControlMetrics.hitTarget
+    }
+
+    private var selectionColumnWidth: CGFloat { LumenQuietControlMetrics.hitTarget + LumenTableMetrics.selectionInset }
+
+    private var grid: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                if selection != nil { Color.clear.frame(width: selectionColumnWidth, height: 1) }
+                ForEach(columns) { column in
+                    header(column).frame(width: LumenTableMetrics.columnWidth)
                 }
             }
-            ForEach(rows) { row in
-                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                    if let selection {
-                        LumenCheckbox(row.label, isChecked: Binding(
-                            get: { selection.wrappedValue.contains(row.id) },
-                            set: { checked in
-                                if isEnabled && !readOnly && !row.isDisabled && checked != selection.wrappedValue.contains(row.id) {
-                                    selection.wrappedValue = LumenTableModel.toggling(row, selection: selection.wrappedValue)
-                                }
-                            }))
-                            .disabled(readOnly || row.isDisabled)
-                    }
-                    if layout == .scroll {
-                        HStack(alignment: .top, spacing: 0) {
-                            ForEach(columns) { column in cell(row, column).frame(width: 180, alignment: .leading) }
-                        }
-                    } else {
-                        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                            ForEach(columns) { column in cell(row, column) }
-                        }
+            .overlay(alignment: .bottom) { LumenHairline(color: theme.colors.line) }
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                HStack(spacing: 0) {
+                    if selection != nil { selectionToggle(row) }
+                    ForEach(Array(columns.enumerated()), id: \.element.id) { offset, column in
+                        cell(row, column, leading: offset == 0).frame(width: LumenTableMetrics.columnWidth)
                     }
                 }
-                .padding(LumenSpacing.sm)
-                .overlay(RoundedRectangle(cornerRadius: LumenRadius.md).stroke(theme.colors.line, lineWidth: 1))
+                .frame(minHeight: rowMinHeight)
+                .modifier(LumenTableRowChrome(selected: isSelected(row), divided: index < rows.count - 1))
                 .accessibilityElement(children: .contain).accessibilityLabel(Text(row.label))
             }
         }
     }
-    @ViewBuilder private func header(_ column: LumenTableColumn) -> some View {
-        if column.sortable, let sort {
-            LumenButton(intent: .secondary, disabled: readOnly, action: {
-                if isEnabled && !readOnly { sort.wrappedValue = LumenTableSort.next(sort.wrappedValue, key: column.key) }
-            }) {
-                Text(column.label + (sort.wrappedValue?.key == column.key ? ", " + formatSort(sort.wrappedValue) : ""))
+
+    private var records: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if sort != nil, columns.contains(where: \.sortable) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(columns.filter(\.sortable)) { column in header(column).fixedSize() }
+                    }
+                }
+                .overlay(alignment: .bottom) { LumenHairline(color: theme.colors.line) }
             }
-        } else { Text(column.label).font(.callout.weight(.semibold)) }
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                HStack(alignment: .top, spacing: 0) {
+                    if selection != nil { selectionToggle(row) }
+                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                        ForEach(Array(columns.enumerated()), id: \.element.id) { offset, column in
+                            recordCell(row, column, leading: offset == 0)
+                        }
+                    }
+                    .padding(.horizontal, LumenTableMetrics.cellHorizontalPadding)
+                    .padding(.vertical, LumenTableMetrics.cellVerticalPadding)
+                    .frame(maxWidth: .infinity, minHeight: rowMinHeight, alignment: .leading)
+                }
+                .modifier(LumenTableRowChrome(selected: isSelected(row), divided: index < rows.count - 1))
+                .accessibilityElement(children: .contain).accessibilityLabel(Text(row.label))
+            }
+        }
     }
-    private func cell(_ row: LumenTableRow, _ column: LumenTableColumn) -> some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            if layout == .records { Text(column.label).font(.caption).foregroundStyle(theme.colors.inkMuted) }
-            Text(row.cells[column.key]?.text ?? missingLabel).foregroundStyle(theme.colors.ink)
+
+    private func isSelected(_ row: LumenTableRow) -> Bool {
+        selection?.wrappedValue.contains(row.id) ?? false
+    }
+
+    @ViewBuilder private func header(_ column: LumenTableColumn) -> some View {
+        let alignment = LumenTableAlignmentLayout.resolve(column.align)
+        if column.sortable, let sort {
+            let indicator = LumenTableSortIndicator.resolve(sort.wrappedValue, key: column.key, theme: theme)
+            let sorted = sort.wrappedValue?.key == column.key
+            // An inline header button: the chevron shows the direction; the label announces it.
+            Button {
+                if isEnabled && !readOnly { sort.wrappedValue = LumenTableSort.next(sort.wrappedValue, key: column.key) }
+            } label: {
+                HStack(spacing: LumenSpacing.xs) {
+                    Text(column.label)
+                        .font(theme.font(.footnote, weight: .medium))
+                        .foregroundStyle(indicator.textColor)
+                    LumenGlyph(indicator.icon, size: LumenTableMetrics.sortGlyphSize, relativeTo: .footnote,
+                               color: indicator.iconColor)
+                }
+                .padding(.horizontal, LumenTableMetrics.cellHorizontalPadding)
+                .padding(.vertical, LumenTableMetrics.cellVerticalPadding)
+                .frame(maxWidth: .infinity, minHeight: LumenQuietControlMetrics.hitTarget, alignment: alignment.frame)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(readOnly)
+            .accessibilityLabel(Text(column.label))
+            .accessibilityValue(Text(sorted ? formatSort(sort.wrappedValue) : ""))
+        } else {
+            Text(column.label)
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(theme.colors.inkMuted)
+                .multilineTextAlignment(alignment.text)
+                .padding(.horizontal, LumenTableMetrics.cellHorizontalPadding)
+                .padding(.vertical, LumenTableMetrics.cellVerticalPadding)
+                .frame(maxWidth: .infinity, alignment: alignment.frame)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// The first column reads in ink as the row's name; other values read in soft ink.
+    private func valueText(_ row: LumenTableRow, _ column: LumenTableColumn, leading: Bool) -> some View {
+        let font = theme.font(.callout, weight: .regular)
+        return Text(row.cells[column.key]?.text ?? missingLabel)
+            .font(LumenTableAlignmentLayout.resolve(column.align).monospacedDigits ? font.monospacedDigit() : font)
+            .foregroundStyle(leading ? theme.colors.ink : theme.colors.inkSoft)
+    }
+
+    private func cell(_ row: LumenTableRow, _ column: LumenTableColumn, leading: Bool) -> some View {
+        let alignment = LumenTableAlignmentLayout.resolve(column.align)
+        return valueText(row, column, leading: leading)
+            .multilineTextAlignment(alignment.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, LumenTableMetrics.cellHorizontalPadding)
+            .padding(.vertical, LumenTableMetrics.cellVerticalPadding)
+            .frame(maxWidth: .infinity, alignment: alignment.frame)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(column.label + ", " + (row.cells[column.key]?.text ?? missingLabel)))
+    }
+
+    /// Narrow records stack each label over its value; end-aligned values keep tabular digits.
+    private func recordCell(_ row: LumenTableRow, _ column: LumenTableColumn, leading: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(column.label)
+                .font(theme.font(.caption, weight: .medium))
+                .foregroundStyle(theme.colors.inkMuted)
+            valueText(row, column, leading: leading)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(LumenSpacing.sm)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(column.label + ", " + (row.cells[column.key]?.text ?? missingLabel)))
+    }
+
+    private func selectionToggle(_ row: LumenTableRow) -> some View {
+        let checked = isSelected(row)
+        let blocked = readOnly || row.isDisabled
+        return Button {
+            if isEnabled && !blocked, let selection {
+                selection.wrappedValue = LumenTableModel.toggling(row, selection: selection.wrappedValue)
+            }
+        } label: {
+            LumenCheckIndicator(checked: checked)
+                .frame(width: LumenQuietControlMetrics.hitTarget, height: LumenQuietControlMetrics.hitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(blocked)
+        .opacity(blocked || !isEnabled ? LumenQuietControlMetrics.disabledOpacity : 1)
+        .padding(.leading, LumenTableMetrics.selectionInset)
+        .accessibilityLabel(Text(row.label))
+        .accessibilityValue(Text(checked ? "Checked" : "Not checked"))
+        .accessibilityAddTraits(checked ? .isSelected : [])
+    }
+}
+
+/// A body row's selected fill and the soft hairline under every row but the last.
+private struct LumenTableRowChrome: ViewModifier {
+    @Environment(\.lumenTheme) private var theme
+    let selected: Bool
+    let divided: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .background(selected ? theme.colors.brandSoft : .clear)
+            .overlay(alignment: .bottom) {
+                if divided { LumenHairline(color: LumenTableMetrics.rowDivider(theme: theme)) }
+            }
     }
 }
 #endif

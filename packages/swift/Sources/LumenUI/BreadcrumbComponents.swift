@@ -20,6 +20,16 @@ func lumenBreadcrumbHasValidIDs(_ items: [LumenBreadcrumbItem]) -> Bool {
     }
 }
 
+/// Breadcrumb geometry from `.ui-breadcrumb`: a small chevron separator with 0.7rem and 0.75rem
+/// margins. Links pad their hit area into those margins instead of widening the visible gap.
+enum LumenBreadcrumbMetrics {
+    static let separatorSize: CGFloat = 10
+    static let separatorOpacity = 0.7
+    static let separatorLeading: CGFloat = 11
+    static let separatorTrailing: CGFloat = 12
+    static let linkHitPadding: CGFloat = 8
+}
+
 public struct LumenBreadcrumb: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
@@ -37,29 +47,51 @@ public struct LumenBreadcrumb: View {
     }
 
     public var body: some View {
+        let visible = lumenBreadcrumbHasValidIDs(items) ? items : []
         ScrollView(.horizontal) {
-            HStack(spacing: LumenSpacing.xs) {
-                ForEach(Array((lumenBreadcrumbHasValidIDs(items) ? items : []).enumerated()), id: \.element.id) { index, item in
-                    if index > 0 { Text("/").foregroundStyle(theme.colors.inkMuted).accessibilityHidden(true) }
-                    if index == items.count - 1 {
-                        Text(item.label).foregroundStyle(theme.colors.ink)
+            HStack(spacing: 0) {
+                ForEach(Array(visible.enumerated()), id: \.element.id) { index, item in
+                    let isCurrent = index == visible.count - 1
+                    if index > 0 { separator(nextIsLink: !isCurrent) }
+                    if isCurrent {
+                        Text(item.label)
+                            .font(theme.font(.callout, weight: .semibold))
+                            .foregroundStyle(theme.colors.ink)
+                            .frame(minHeight: LumenQuietControlMetrics.hitTarget)
                             .accessibilityValue(Text(currentLabel)).accessibilityAddTraits(.isSelected)
                     } else {
-                        Button {
-                            if isEnabled && !item.isDisabled { onNavigate(item.id) }
-                        } label: {
-                            Text(item.label).foregroundStyle(theme.linkForeground)
-                                .frame(minWidth: 44, minHeight: 44)
-                                .padding(.horizontal, LumenSpacing.sm)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain).disabled(item.isDisabled)
+                        link(item)
                     }
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(label))
+    }
+
+    private func separator(nextIsLink: Bool) -> some View {
+        let hit = LumenBreadcrumbMetrics.linkHitPadding
+        // Every separator follows a link, whose hit padding already covers part of the margin.
+        return LumenGlyph(.chevronRight, size: LumenBreadcrumbMetrics.separatorSize, relativeTo: .callout,
+                          color: theme.colors.inkMuted, mirrorsInRightToLeft: true)
+            .opacity(LumenBreadcrumbMetrics.separatorOpacity)
+            .padding(.leading, LumenBreadcrumbMetrics.separatorLeading - hit)
+            .padding(.trailing, LumenBreadcrumbMetrics.separatorTrailing - (nextIsLink ? hit : 0))
+    }
+
+    private func link(_ item: LumenBreadcrumbItem) -> some View {
+        let blocked = !isEnabled || item.isDisabled
+        return Button {
+            if isEnabled && !item.isDisabled { onNavigate(item.id) }
+        } label: {
+            Text(item.label)
+                .font(theme.font(.callout, weight: .medium))
+                .foregroundStyle(blocked ? theme.colors.inkMuted : theme.colors.inkSoft)
+                .padding(.horizontal, LumenBreadcrumbMetrics.linkHitPadding)
+                .frame(minWidth: LumenQuietControlMetrics.hitTarget, minHeight: LumenQuietControlMetrics.hitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).disabled(item.isDisabled)
     }
 }
 #endif

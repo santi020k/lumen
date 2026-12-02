@@ -3111,13 +3111,13 @@
           "precise": "s:7LumenUI0A11TableColumnV2idSSvp"
         },
         {
-          "declaration": "init(key: String, label: String, sortable: Bool = false)",
+          "declaration": "init(key: String, label: String, sortable: Bool = false, align: LumenTableColumnAlignment = .start)",
           "kind": "swift.init",
           "path": [
             "LumenTableColumn",
-            "init(key:label:sortable:)"
+            "init(key:label:sortable:align:)"
           ],
-          "precise": "s:7LumenUI0A11TableColumnV3key5label8sortableACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A11TableColumnV3key5label8sortable5alignACSS_SSSbAA0acD9AlignmentOtcfc"
         },
         {
           "declaration": "let key: String",
@@ -3127,6 +3127,15 @@
             "key"
           ],
           "precise": "s:7LumenUI0A11TableColumnV3keySSvp"
+        },
+        {
+          "declaration": "let align: LumenTableColumnAlignment",
+          "kind": "swift.property",
+          "path": [
+            "LumenTableColumn",
+            "align"
+          ],
+          "precise": "s:7LumenUI0A11TableColumnV5alignAA0acD9AlignmentOvp"
         },
         {
           "declaration": "let label: String",
@@ -8931,6 +8940,41 @@
             "value"
           ],
           "precise": "s:7LumenUI0A20CalendarHeatmapDatumV5valueSdSgvp"
+        },
+        {
+          "declaration": "enum LumenTableColumnAlignment",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTableColumnAlignment"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO"
+        },
+        {
+          "declaration": "case end",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTableColumnAlignment",
+            "end"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO3endyA2CmF"
+        },
+        {
+          "declaration": "case start",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTableColumnAlignment",
+            "start"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO5startyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTableColumnAlignment",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenButtonGroupOrientation",
@@ -40415,13 +40459,13 @@
           "precise": "s:7LumenUI0A11TableColumnV2idSSvp"
         },
         {
-          "declaration": "init(key: String, label: String, sortable: Bool = false)",
+          "declaration": "init(key: String, label: String, sortable: Bool = false, align: LumenTableColumnAlignment = .start)",
           "kind": "swift.init",
           "path": [
             "LumenTableColumn",
-            "init(key:label:sortable:)"
+            "init(key:label:sortable:align:)"
           ],
-          "precise": "s:7LumenUI0A11TableColumnV3key5label8sortableACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A11TableColumnV3key5label8sortable5alignACSS_SSSbAA0acD9AlignmentOtcfc"
         },
         {
           "declaration": "let key: String",
@@ -40431,6 +40475,15 @@
             "key"
           ],
           "precise": "s:7LumenUI0A11TableColumnV3keySSvp"
+        },
+        {
+          "declaration": "let align: LumenTableColumnAlignment",
+          "kind": "swift.property",
+          "path": [
+            "LumenTableColumn",
+            "align"
+          ],
+          "precise": "s:7LumenUI0A11TableColumnV5alignAA0acD9AlignmentOvp"
         },
         {
           "declaration": "let label: String",
@@ -46227,6 +46280,41 @@
             "value"
           ],
           "precise": "s:7LumenUI0A20CalendarHeatmapDatumV5valueSdSgvp"
+        },
+        {
+          "declaration": "enum LumenTableColumnAlignment",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTableColumnAlignment"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO"
+        },
+        {
+          "declaration": "case end",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTableColumnAlignment",
+            "end"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO3endyA2CmF"
+        },
+        {
+          "declaration": "case start",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTableColumnAlignment",
+            "start"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO5startyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTableColumnAlignment",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenButtonGroupOrientation",
@@ -111429,13 +111517,13 @@
           "precise": "s:7LumenUI0A11TableColumnV2idSSvp"
         },
         {
-          "declaration": "init(key: String, label: String, sortable: Bool = false)",
+          "declaration": "init(key: String, label: String, sortable: Bool = false, align: LumenTableColumnAlignment = .start)",
           "kind": "swift.init",
           "path": [
             "LumenTableColumn",
-            "init(key:label:sortable:)"
+            "init(key:label:sortable:align:)"
           ],
-          "precise": "s:7LumenUI0A11TableColumnV3key5label8sortableACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A11TableColumnV3key5label8sortable5alignACSS_SSSbAA0acD9AlignmentOtcfc"
         },
         {
           "declaration": "let key: String",
@@ -111445,6 +111533,15 @@
             "key"
           ],
           "precise": "s:7LumenUI0A11TableColumnV3keySSvp"
+        },
+        {
+          "declaration": "let align: LumenTableColumnAlignment",
+          "kind": "swift.property",
+          "path": [
+            "LumenTableColumn",
+            "align"
+          ],
+          "precise": "s:7LumenUI0A11TableColumnV5alignAA0acD9AlignmentOvp"
         },
         {
           "declaration": "let label: String",
@@ -117241,6 +117338,41 @@
             "value"
           ],
           "precise": "s:7LumenUI0A20CalendarHeatmapDatumV5valueSdSgvp"
+        },
+        {
+          "declaration": "enum LumenTableColumnAlignment",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTableColumnAlignment"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO"
+        },
+        {
+          "declaration": "case end",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTableColumnAlignment",
+            "end"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO3endyA2CmF"
+        },
+        {
+          "declaration": "case start",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTableColumnAlignment",
+            "start"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO5startyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTableColumnAlignment",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20TableColumnAlignmentO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenButtonGroupOrientation",

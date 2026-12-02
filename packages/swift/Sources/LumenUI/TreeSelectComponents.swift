@@ -4,7 +4,10 @@ import SwiftUI
 public struct LumenTreeSelect: View {
     @Binding private var value: String?
     @State private var open = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.lumenTheme) private var theme
     private let label: String
     private let model: LumenTreeSelectModel
     private let readOnly: Bool
@@ -40,30 +43,90 @@ public struct LumenTreeSelect: View {
             else if let error { LumenText(.verbatim(error)) }
             else if !model.valid { LumenText(.verbatim(invalidLabel)) }
             else {
-                LumenButton(action: { if enabled { open.toggle() } }) { Text(selection) }
-                    .accessibilityLabel(Text("\(label): \(selection)"))
-                    .accessibilityValue(Text(open ? expandedLabel : collapsedLabel))
+                trigger
                 if open {
                     ScrollView {
-                        LazyVStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                        LazyVStack(alignment: .leading, spacing: 0) {
                             if model.rows.isEmpty { LumenText(.verbatim(emptyLabel)) }
-                            ForEach(model.rows) { row in
-                                let blocked = readOnly || !model.canSelect(row.id)
-                                LumenButton(disabled: blocked, action: {
-                                    guard enabled && !blocked else { return }
-                                    let next = model.selecting(row.id, current: value)
-                                    if next != value { value = next }
-                                    open = false
-                                }) { Text(row.node.label) }
-                                .accessibilityLabel(Text(formatOption(row.node.label, model.tree.path(row.id).map(\.label), row.depth + 1)))
-                                .accessibilityAddTraits(value == row.id ? .isSelected : [])
-                                .padding(.leading, CGFloat(min(row.depth, 8)) * LumenSpacing.sm)
-                            }
+                            ForEach(model.rows) { row in option(row) }
                         }
-                    }.frame(maxHeight: 320)
+                        .padding(LumenSpacing.sm)
+                    }
+                    .frame(maxHeight: 320)
+                    .modifier(LumenPanelChrome(radius: .md, depth: .lg))
                 }
             }
         }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
+    }
+
+    /// A field-styled trigger with a chevron that turns over while the panel is open.
+    private var trigger: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: false, invalid: false,
+                                              readOnly: readOnly, disabled: !enabled)
+        return Button { if enabled { open.toggle() } } label: {
+            HStack(spacing: LumenSpacing.sm) {
+                Text(selection)
+                    .font(theme.font(.callout, weight: .regular))
+                    .foregroundStyle(value == nil ? theme.colors.inkMuted : chrome.foreground)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                LumenGlyph(.chevronDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
+                           color: theme.colors.inkMuted, rotation: .degrees(open ? 180 : 0))
+                    .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: open)
+            }
+            .padding(.horizontal, LumenSpacing.md)
+            .frame(minHeight: LumenFieldMetrics.minHeight(.md, density: density))
+            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("\(label): \(selection)"))
+        .accessibilityValue(Text(open ? expandedLabel : collapsedLabel))
+    }
+
+    /// Every branch is open in the panel, so parent chevrons point down.
+    private func option(_ row: LumenTreeRow) -> some View {
+        let blocked = readOnly || !model.canSelect(row.id)
+        let selected = value == row.id
+        let emphasized = row.hasChildren || selected
+        let textColor: Color = if row.disabled {
+            theme.colors.inkMuted
+        } else {
+            emphasized ? theme.colors.ink : theme.colors.inkSoft
+        }
+        return Button {
+            guard enabled && !blocked else { return }
+            let next = model.selecting(row.id, current: value)
+            if next != value { value = next }
+            open = false
+        } label: {
+            HStack(spacing: LumenTreeRowMetrics.gap) {
+                if row.hasChildren {
+                    LumenGlyph(.chevronRight, size: LumenTreeRowMetrics.chevronSize, relativeTo: .callout,
+                               color: selected ? theme.colors.brand : theme.colors.inkMuted,
+                               rotation: .degrees(90), mirrorsInRightToLeft: true)
+                } else {
+                    Color.clear.frame(width: LumenTreeRowMetrics.chevronSize, height: 1)
+                }
+                Text(row.node.label)
+                    .font(theme.font(.callout, weight: emphasized ? .medium : .regular))
+                    .foregroundStyle(textColor)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(LumenRowButtonStyle(selected: selected, metrics: .option))
+        .disabled(blocked)
+        .padding(.leading, LumenTreeIndentation.offset(depth: row.depth))
+        .background(alignment: .leading) {
+            ZStack(alignment: .leading) {
+                ForEach(LumenTreeIndentation.guideOffsets(depth: row.depth), id: \.self) { offset in
+                    Rectangle().fill(theme.colors.line).frame(width: 1).padding(.leading, offset - 0.5)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .accessibilityLabel(Text(formatOption(row.node.label, model.tree.path(row.id).map(\.label), row.depth + 1)))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 #endif

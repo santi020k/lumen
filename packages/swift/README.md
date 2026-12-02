@@ -755,7 +755,8 @@ The host owns persistence and may reset the controlled value to zero.
 ## Progress, history and location
 
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
-descriptions and localized state labels. Vertical is the native default; horizontal
+descriptions and localized state labels, which are announced rather than printed beside
+each step. Vertical is the native default; horizontal
 layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and
 actions with optional decorative markers. `LumenBreadcrumb` reports ancestor IDs
 through `onNavigate`; current and disabled locations cannot navigate. The host
@@ -766,7 +767,10 @@ owns routing, event ordering and workflow updates. See the
 
 `LumenTable` renders stable, labelled records using host-formatted cells, with a
 horizontal table layout available. `LumenDataTable` adds controlled sorting and
-row selection. Manual sorting preserves server order by default; explicit client
+row selection. Both draw one framed table. Pass `align: .end` to a `LumenTableColumn` for
+numeric values: they use monospaced digits and, in the `.scroll` layout, align to the trailing
+edge. Columns default to `.start`.
+Manual sorting preserves server order by default; explicit client
 sorting is stable and keeps missing values last. Selections retain filtered IDs;
 visible bulk actions skip disabled rows. Loading/error states hide stale controls.
 Supply localized labels and `formatSort`; the host owns requests and persistence.

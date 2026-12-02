@@ -125,8 +125,30 @@ public struct LumenRadioGroup<Value: Hashable>: View {
     }
 }
 
+/// Segmented control geometry from `.ui-segmented`: a 3-point track inset and gap around options
+/// with 0.375rem × 0.875rem padding. Options keep a 44-point hit target by extending two points
+/// past the visible track.
+enum LumenSegmentedMetrics {
+    static let trackRadius: CGFloat = 8
+    static let optionRadius: CGFloat = 6
+    static let trackPadding: CGFloat = 3
+    static let gap: CGFloat = 3
+    static let optionVerticalPadding: CGFloat = 6
+    static let optionHorizontalPadding: CGFloat = 14
+    static let optionMinHeight: CGFloat = 32
+    static let hitOutset: CGFloat = 2
+
+    /// The selected option's lift: `0 1px 2px` ink at 12%, absent in flat and outline themes.
+    static func selectedShadow(theme: LumenTheme) -> LumenResolvedShadow? {
+        guard theme.depthShadow(.sm) != nil else { return nil }
+        return LumenResolvedShadow(color: theme.colors.ink, opacity: 0.12, radius: 1, x: 0, y: 1)
+    }
+}
+
 public struct LumenSegmentedControl<Value: Hashable>: View {
     @Binding private var selection: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
     private let label: String
@@ -146,47 +168,77 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
     }
 
     public var body: some View {
+        let border = theme.controlBorderWidth
+        let inset = LumenSegmentedMetrics.trackPadding + border
+        let outset = LumenSegmentedMetrics.hitOutset
+        let trackShape = RoundedRectangle(cornerRadius: LumenSegmentedMetrics.trackRadius, style: .continuous)
+
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             if showsLabel {
                 Text(label).font(.callout.weight(.semibold)).foregroundStyle(theme.colors.ink)
             }
-            HStack(spacing: 2) {
+            HStack(spacing: LumenSegmentedMetrics.gap) {
                 ForEach(options) { option in
-                    let isSelected = selection == option.id
-
-                    Button { selection = option.id } label: {
-                        Text(option.title)
-                            .font(.caption.weight(isSelected ? .bold : .semibold))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, minHeight: 36)
-                            .padding(.horizontal, LumenSpacing.sm)
-                            .foregroundStyle(isSelected ? theme.colors.brand : theme.colors.inkSoft)
-                            .background(isSelected ? theme.colors.surface : .clear)
-                            .clipShape(RoundedRectangle(cornerRadius: LumenRadius.sm, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(option.isDisabled)
-                    .opacity(option.isDisabled ? 0.52 : 1)
-                    .accessibilityLabel(Text(option.title))
-                    .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    segment(option, inset: inset, outset: outset)
                 }
             }
-            .padding(2)
-            .background(theme.colors.surfaceMuted)
-            .overlay {
-                RoundedRectangle(cornerRadius: LumenRadius.sm, style: .continuous)
-                    .stroke(theme.colors.line, lineWidth: 1)
+            .padding(.horizontal, inset)
+            .background {
+                trackShape.fill(theme.colors.surfaceStrong)
+                    .overlay { trackShape.strokeBorder(theme.colors.line, lineWidth: border) }
+                    .padding(.vertical, outset)
             }
-            .clipShape(RoundedRectangle(cornerRadius: LumenRadius.sm, style: .continuous))
+            .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.fastDuration), value: selection)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(label))
         }
     }
+
+    private func segment(_ option: LumenSelectionOption<Value>, inset: CGFloat, outset: CGFloat) -> some View {
+        let isSelected = selection == option.id
+        let shape = RoundedRectangle(cornerRadius: LumenSegmentedMetrics.optionRadius, style: .continuous)
+
+        return Button { selection = option.id } label: {
+            Text(option.title)
+                .font(theme.font(.callout, weight: .medium))
+                .lineLimit(1)
+                .foregroundStyle(isSelected ? theme.colors.ink : theme.colors.inkSoft)
+                .padding(.vertical, LumenSegmentedMetrics.optionVerticalPadding)
+                .padding(.horizontal, LumenSegmentedMetrics.optionHorizontalPadding)
+                .frame(maxWidth: .infinity, minHeight: LumenSegmentedMetrics.optionMinHeight)
+                .background {
+                    shape.fill(isSelected ? theme.colors.surface : .clear)
+                        .lumenShadow(isSelected ? LumenSegmentedMetrics.selectedShadow(theme: theme) : nil)
+                }
+                // The track inset doubles as hit area, so the option reaches 44 points.
+                .padding(.vertical, inset + outset)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(option.isDisabled)
+        .opacity(option.isDisabled || !isEnabled ? LumenQuietControlMetrics.disabledOpacity : 1)
+        .accessibilityLabel(Text(option.title))
+        .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Tab list geometry from `.ui-tabs`: a muted track with a 4-point inset and gap, and tabs that
+/// are 36 points tall with 0.45rem × 0.75rem padding. The track inset is also the hit padding,
+/// so each tab keeps a 44-point target.
+enum LumenTabsMetrics {
+    static let trackInset: CGFloat = 4
+    static let gap: CGFloat = 4
+    static let tabMinHeight: CGFloat = 36
+    static let tabVerticalPadding: CGFloat = 7
+    static let tabHorizontalPadding: CGFloat = 12
+    static let panelSpacing: CGFloat = LumenSpacing.lg
 }
 
 public struct LumenTabs<Value: Hashable, Content: View>: View {
     @Binding private var selection: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
     private let content: (Value) -> Content
@@ -206,54 +258,26 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: LumenSpacing.xs) {
-                        ForEach(options) { option in
-                            let isSelected = selection == option.id
-
-                            Button { selection = option.id } label: {
-                                Text(option.title)
-                                    .font(.callout.weight(isSelected ? .bold : .semibold))
-                                    .fixedSize(horizontal: true, vertical: false)
-                                    .foregroundStyle(isSelected ? theme.colors.brand : theme.colors.inkSoft)
-                                    .frame(minHeight: 44)
-                                    .padding(.horizontal, LumenSpacing.md)
-                                    .overlay(alignment: .bottom) {
-                                        Rectangle()
-                                            .fill(isSelected ? theme.colors.brandSolid : .clear)
-                                            .frame(height: 2)
-                                    }
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(option.isDisabled)
-                            .opacity(option.isDisabled ? 0.52 : 1)
-                            .id(option.id)
-                            .accessibilityLabel(Text(option.title))
-                            .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
-                            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        VStack(alignment: .leading, spacing: LumenTabsMetrics.panelSpacing) {
+            // The track hugs its tabs and scrolls only when they overflow the available width.
+            ViewThatFits(in: .horizontal) {
+                tabList
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) { tabList }
+                    #if os(visionOS)
+                    .onChange(of: selection) { _, selected in
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                            proxy.scrollTo(selected, anchor: .center)
                         }
                     }
-                    .overlay(alignment: .bottom) {
-                        Rectangle().fill(theme.colors.line).frame(height: 1)
+                    #else
+                    .onChange(of: selection) { selected in
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                            proxy.scrollTo(selected, anchor: .center)
+                        }
                     }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(Text(label))
+                    #endif
                 }
-                #if os(visionOS)
-                .onChange(of: selection) { _, selected in
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        proxy.scrollTo(selected, anchor: .center)
-                    }
-                }
-                #else
-                .onChange(of: selection) { selected in
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        proxy.scrollTo(selected, anchor: .center)
-                    }
-                }
-                #endif
             }
 
             content(selection)
@@ -261,6 +285,58 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text("\(selectedTitle) tab panel"))
         }
+    }
+
+    private var tabList: some View {
+        let track = RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+
+        return HStack(spacing: LumenTabsMetrics.gap) {
+            ForEach(options) { option in
+                tab(option)
+            }
+        }
+        .padding(.horizontal, LumenTabsMetrics.trackInset)
+        .background {
+            track.fill(theme.colors.surfaceMuted)
+                // The web track keeps a transparent edge; increased contrast makes it visible.
+                .overlay {
+                    track.strokeBorder(contrast == .increased ? theme.colors.line : .clear,
+                                       lineWidth: theme.appearance.borderWidth)
+                }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.fastDuration), value: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(label))
+    }
+
+    private func tab(_ option: LumenSelectionOption<Value>) -> some View {
+        let isSelected = selection == option.id
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
+
+        return Button { selection = option.id } label: {
+            // Selection changes the fill, not the weight, so labels never shift.
+            Text(option.title)
+                .font(theme.font(.callout, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .foregroundStyle(isSelected ? theme.colors.ink : theme.colors.inkSoft)
+                .padding(.vertical, LumenTabsMetrics.tabVerticalPadding)
+                .padding(.horizontal, LumenTabsMetrics.tabHorizontalPadding)
+                .frame(minHeight: LumenTabsMetrics.tabMinHeight)
+                .background {
+                    shape.fill(isSelected ? theme.colors.surface : .clear)
+                        .lumenShadow(isSelected ? theme.depthShadow(.sm) : nil)
+                }
+                .padding(.vertical, LumenTabsMetrics.trackInset)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(option.isDisabled)
+        .opacity(option.isDisabled ? 0.52 : 1)
+        .id(option.id)
+        .accessibilityLabel(Text(option.title))
+        .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var selectedTitle: String {

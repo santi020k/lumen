@@ -1,3 +1,4 @@
+// cspell:words subheadline
 import CoreText
 import Foundation
 import os
@@ -110,8 +111,13 @@ func lumenBasePointSize(_ style: Font.TextStyle) -> CGFloat {
     #if canImport(UIKit)
     let platformStyle: UIFont.TextStyle = switch style {
     case .title2: .title2
+    case .title3: .title3
+    case .headline: .headline
     case .callout: .callout
+    case .subheadline: .subheadline
+    case .footnote: .footnote
     case .caption: .caption1
+    case .caption2: .caption2
     default: .body
     }
     #if os(watchOS)
@@ -123,8 +129,13 @@ func lumenBasePointSize(_ style: Font.TextStyle) -> CGFloat {
     #elseif canImport(AppKit)
     let platformStyle: NSFont.TextStyle = switch style {
     case .title2: .title2
+    case .title3: .title3
+    case .headline: .headline
     case .callout: .callout
+    case .subheadline: .subheadline
+    case .footnote: .footnote
     case .caption: .caption1
+    case .caption2: .caption2
     default: .body
     }
     return NSFont.preferredFont(forTextStyle: platformStyle).pointSize

@@ -12,15 +12,22 @@ public struct LumenTableCell: Equatable, Sendable {
         self.sortValue = sortValue
     }
 }
+/// The inline alignment of a table column. End-aligned columns also use monospaced digits, so
+/// numbers line up by place value.
+public enum LumenTableColumnAlignment: String, Equatable, Sendable {
+    case start, end
+}
 public struct LumenTableColumn: Identifiable, Equatable, Sendable {
     public var id: String { key }
     public let key: String
     public let label: String
     public let sortable: Bool
-    public init(key: String, label: String, sortable: Bool = false) {
+    public let align: LumenTableColumnAlignment
+    public init(key: String, label: String, sortable: Bool = false, align: LumenTableColumnAlignment = .start) {
         self.key = key
         self.label = label
         self.sortable = sortable
+        self.align = align
     }
 }
 public struct LumenTableRow: Identifiable, Equatable, Sendable {
