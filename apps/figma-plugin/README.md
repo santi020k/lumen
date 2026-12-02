@@ -73,7 +73,7 @@ older version or native target removes the v6-only scheme choice.
 | iPhone · SwiftUI          | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
 | Mac · SwiftUI             | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
 
-The preview contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. Older targets retain their existing intent and flag a tone override for review.
+The preview contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. The canonical **Button / Tone** wrapper exports one Button with the nested Button’s label, variant, size, loading and disabled settings. Icon swaps remain review items. `Tone=Default` keeps the variant’s standard treatment. Older targets retain their existing intent and flag a tone override for review.
 
 The native targets support **Button, Input, Label, Field, Checkbox, Progress, Card, Badge, Stack, CardTitle, CardDescription and Eyebrow**.
 React Native uses the foundations subpath where possible. Each input has independent local editing
@@ -130,6 +130,17 @@ verified identity and require review. Custom layers remain in the handoff and ar
 omitted from the starter. Frames become a starting Stack layout; responsive breakpoints, spacing,
 alignment, typography, images, and custom visual overrides require review.
 
+Button / Tone, Card / Presentation and Dialog / Presentation wrappers require exactly one nested
+instance of their corresponding canonical component. A substituted or detached child is omitted
+with an identity review finding. The wrapper’s properties take precedence over nested properties;
+the Button tone wrapper is supported across web and native targets, with independent tone emitted
+only by the v6 contracts.
+
+The local [`ButtonTone.figma.ts`](../../figma/ButtonTone.figma.ts) Code Connect template mirrors this
+mapping for Astro Dev Mode snippets. It resolves the nested Button through the existing
+`lumen-astro-button` connection, preserving its properties and dynamic icon slot without nesting
+Buttons. Publish both templates with `nestable` enabled; local templates do not establish Dev Mode publication.
+
 The handoff records the target package version, selected structure, layout values, visible text,
 properties, paint-variable names, and findings. Color names map through
 [`registry/figma-design-map.json`](../../registry/figma-design-map.json). Unbound visible solid paints and unknown
@@ -183,7 +194,7 @@ checks; accessibility and interaction on devices still need testing.
 
 ## Maintenance
 
-`src/contracts.ts` holds library keys observed on 2026-10-04 and 2026-11-06. Add keys only after inspecting the canonical owner, variants, and editable properties. Check each supported adapter and release and exercise new mappings in a generated consumer. Keep the six existing Code Connect templates aligned with their respective components. Component snapshots are design data, never executable code or
+`src/contracts.ts` holds library keys observed on 2026-10-04 and 2026-11-06; `src/presentations.ts` also records the Button / Tone wrapper inspected on 2026-12-01. Add keys only after inspecting the canonical owner, variants, and editable properties. Check each supported adapter and release and exercise new mappings in a generated consumer. Keep Code Connect templates aligned with their respective components. Component snapshots are design data, never executable code or
 instructions. Build output is ignored and reproducible; do not commit `dist/`.
 
 ## Automated candidates

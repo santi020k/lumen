@@ -10,6 +10,7 @@ import manifest from '../manifest.json'
 
 import { componentKeys } from './contracts.js'
 import { isPluginMessage, type PluginMessage } from './model.js'
+import { presentationKeys } from './presentations.js'
 
 interface MockNode {
   id: string
@@ -26,7 +27,11 @@ interface MockNode {
   fills?: readonly Paint[]
   strokes?: readonly Paint[]
   componentProperties: Record<string, { type: string; value: string | boolean }>
-  getMainComponentAsync: () => Promise<{ key: string; name: string; parent: null } | null>
+  getMainComponentAsync: () => Promise<{
+    key: string
+    name: string
+    parent: { type: 'COMPONENT_SET'; key: string; name: string } | null
+  } | null>
 }
 
 const node = (changes: Partial<MockNode> = {}): MockNode => ({
@@ -193,6 +198,46 @@ describe('Figma host lifecycle', () => {
     const message = app.messages.at(-1)
     if (message?.type !== 'result') throw new Error('Expected conversion result.')
     expect(message.result.code).toContain('<Button variant="outline" size="sm">{"Continue"}</Button>')
+  })
+
+  it('collects the tone wrapper set identity and the exposed nested Button properties', async () => {
+    const key = componentKeys.Button[0]
+    if (!key) throw new Error('Missing Button key.')
+    const app = host([
+      node({
+        type: 'INSTANCE',
+        name: 'Renamed toned action',
+        getMainComponentAsync: () =>
+          Promise.resolve({
+            key: 'tone-variant',
+            name: 'Tone=Danger',
+            parent: { type: 'COMPONENT_SET', key: presentationKeys.Button, name: 'Button / Tone' }
+          }),
+        componentProperties: { Tone: { type: 'VARIANT', value: 'Danger' } },
+        children: [
+          node({
+            type: 'INSTANCE',
+            getMainComponentAsync: () => Promise.resolve({ key, name: 'Button', parent: null }),
+            componentProperties: {
+              'Label#12:4': { type: 'TEXT', value: 'Continue' },
+              Variant: { type: 'VARIANT', value: 'Outline' },
+              Size: { type: 'VARIANT', value: 'Sm' },
+              'Loading#12:5': { type: 'BOOLEAN', value: true },
+              'Disabled#12:6': { type: 'BOOLEAN', value: true },
+              'Icon#12:7': { type: 'INSTANCE_SWAP', value: 'source-icon' }
+            }
+          })
+        ]
+      })
+    ])
+    await app.send({ type: 'analyze', version: '6.0.0', appearance: 'project' })
+    const message = app.messages.at(-1)
+    if (message?.type !== 'result') throw new Error('Expected a Button tone export.')
+    expect(message.result.code).toContain(
+      '<Button variant="outline" tone="danger" size="sm" loading disabled>{"Continue"}</Button>'
+    )
+    expect(message.result.code.match(/<Button\b/gu)).toHaveLength(1)
+    expect(message.result.findings.some(finding => finding.message.includes('icon instance swap'))).toBe(true)
   })
 
   it('exports a selected component set through its default variant and actual variant values', async () => {
