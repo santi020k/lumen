@@ -73,8 +73,7 @@
 @layer lumen.components {
   .ui-feature-grid--card > .ui-feature-grid__item {
     padding: 1.25rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm);
@@ -85,8 +84,7 @@
 @layer lumen.components {
   .ui-feature-grid--card > [data-slot="feature-grid-item"] {
     padding: 1.25rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm);

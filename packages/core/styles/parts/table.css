@@ -175,8 +175,7 @@
 @layer lumen.components {
   @media (max-width: 48rem) {
     .ui-table-wrap--records tbody tr + tr {
-      border-top: var(--ui-border-width, 1px) solid
-        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+      border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
     }
   }
 }

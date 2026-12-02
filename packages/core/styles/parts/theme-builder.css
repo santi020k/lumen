@@ -2,8 +2,7 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-theme-builder {
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -44,8 +43,7 @@
   .ui-theme-builder [data-ui-theme-output] {
     width: 100%;
     min-height: 8rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--canvas));
     color: hsl(var(--ink));

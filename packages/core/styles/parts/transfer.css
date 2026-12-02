@@ -65,8 +65,7 @@
   grid-row: 2;
   min-height: 10rem;
   margin: 0;
-  border-block-start: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   padding: 0.375rem;
   list-style: none;
   overflow-y: auto;

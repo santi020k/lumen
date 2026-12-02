@@ -153,14 +153,6 @@
   }
 }
 
-@media (prefers-contrast: more) {
-  @layer lumen.tokens.foundation {
-    :root {
-      --_ui-line-mix: 100%;
-    }
-  }
-}
-
 @layer lumen.tokens.foundation {
   :root {
     --_ui-control-height: 2.5rem;
@@ -487,8 +479,7 @@
 @layer lumen.components {
   .panel-surface {
     background: hsl(var(--surface) / 0.96);
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     box-shadow: var(--ui-shadow-md);
   }
 }
@@ -497,7 +488,7 @@
   .panel-card {
     position: relative;
     border: var(--ui-border-width, 1px) solid
-      var(--ui-card-border-color, color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface))));
+      var(--ui-card-border-color, color-mix(in srgb, hsl(var(--line)) 55%, hsl(var(--surface))));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));

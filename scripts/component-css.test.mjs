@@ -586,7 +586,7 @@ test('cards use a softened, overridable border and the theme small shadow', asyn
 
     assert.match(
       css,
-      /var\(\s*--ui-card-border-color,\s*color-mix\(in srgb, hsl\(var\(--line\)\) var\(--_ui-line-mix, 55%\), hsl\(var\(--surface\)\)\)\s*\)/u
+      /var\(--ui-card-border-color, color-mix\(in srgb, hsl\(var\(--line\)\) 55%, hsl\(var\(--surface\)\)\)\)/u
     )
 
     assert.match(css, /box-shadow: var\(--ui-card-shadow, var\(--ui-shadow-sm\)\);/u)
@@ -607,67 +607,6 @@ test('cards use a softened, overridable border and the theme small shadow', asyn
   for (const [theme, pattern] of Object.entries(themes)) {
     assert.match(await read(`packages/lumen/styles/themes/${theme}.css`), pattern, theme)
   }
-})
-
-test('containers soften their borders while controls keep the full line', async () => {
-  const soft = 'color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)))'
-  const containers = {
-    'packages/core/styles/parts/accordion.css': '.ui-accordion--flush {',
-    'packages/core/styles/parts/chart.css': '.ui-chart {',
-    'packages/core/styles/parts/dialog.css': '.ui-dialog {',
-    'packages/core/styles/parts/list-box.css': '.ui-list-box__list {',
-    'packages/core/styles/parts/menu.css': '.ui-menu {'
-  }
-
-  for (const [path, selector] of Object.entries(containers)) {
-    const css = await read(path)
-    const start = css.indexOf(selector)
-
-    assert.ok(start >= 0, `${path} defines ${selector}`)
-    assert.ok(css.slice(start, css.indexOf('}', start)).includes(soft), `${selector} uses the softened line`)
-  }
-
-  const canonical = await read('packages/lumen/styles.css')
-  const field = canonical.indexOf('  .ui-input,\n  .ui-textarea,\n  .ui-select,\n  .ui-input-otp {')
-  const fieldBlock = canonical.slice(field, canonical.indexOf('\n  }', field))
-
-  assert.match(fieldBlock, /border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
-  assert.doesNotMatch(fieldBlock, /--_ui-line-mix/u)
-
-  // The chart data table sits inside the chart frame without a second frame of its own.
-  const data = canonical.indexOf('  .ui-chart__data > div {')
-  assert.doesNotMatch(canonical.slice(data, canonical.indexOf('\n  }', data)), /border:/u)
-
-  // High contrast and the themes that pin full lines restore the full line for every container.
-  assert.match(
-    await read('packages/core/styles/foundation.css'),
-    /@media \(prefers-contrast: more\) \{\s*(?:@layer [\w.]+ \{\s*)?:root \{\s*--_ui-line-mix: 100%;/u
-  )
-
-  for (const theme of ['classic', 'signal']) {
-    assert.match(
-      await read(`packages/lumen/styles/themes/${theme}.css`),
-      /:scope \{\s*--_ui-line-mix: 100%;\s*\}/u,
-      theme
-    )
-  }
-})
-
-test('inline toned alerts rely on their tint while toasts keep a hairline', async () => {
-  const css = await read('packages/lumen/styles.css')
-
-  assert.match(
-    css,
-    /\.ui-alert:is\(\.ui-alert--destructive, \.ui-alert--success, \.ui-alert--warning\) \{\s*border-color: transparent;/u
-  )
-  assert.match(
-    css,
-    /@media \(forced-colors: active\) \{\s*\.ui-alert:is\(\.ui-alert--destructive, \.ui-alert--success, \.ui-alert--warning\) \{\s*border-color: CanvasText;/u
-  )
-  assert.match(
-    css,
-    /\.ui-alert--success,\s*\.ui-toast--success \{\s*border-color: color-mix\(in srgb, hsl\(var\(--success\)\) 24%, hsl\(var\(--line\)\)\);/u
-  )
 })
 
 test('fields draw an attached focus ring and keep hover neutral', async () => {

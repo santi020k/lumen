@@ -132,11 +132,7 @@
 
 @layer lumen.components {
   @scope ([data-lumen-preset="signal"]) to ([data-lumen-preset]) {
-    /* Graphic surfaces keep the full ink line instead of the softened container and card borders. */
-    :scope {
-      --_ui-line-mix: 100%;
-    }
-
+    /* Graphic surfaces keep the full ink line instead of the softened card border. */
     .ui-card {
       --ui-card-border-color: hsl(var(--line));
     }

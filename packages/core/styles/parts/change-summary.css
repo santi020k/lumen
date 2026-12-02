@@ -45,8 +45,7 @@
 @layer lumen.components {
   .ui-change-summary__list {
     margin: 0;
-    border: var(--ui-border-width) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     overflow: hidden;
@@ -68,8 +67,7 @@
 
 @layer lumen.components {
   .ui-change-summary__item + .ui-change-summary__item {
-    border-top: var(--ui-border-width) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width) solid hsl(var(--line));
   }
 }
 

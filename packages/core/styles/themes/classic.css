@@ -182,10 +182,6 @@
 @layer lumen.components {
   /* Classic keeps the Lumen 5 card: a full-strength border and no shadow. */
   @scope ([data-lumen-preset="classic"]) to ([data-lumen-preset]) {
-    :scope {
-      --_ui-line-mix: 100%;
-    }
-
     .ui-card {
       --ui-card-border-color: hsl(var(--line));
       --ui-card-shadow: none;

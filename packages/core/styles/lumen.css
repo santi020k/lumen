@@ -267,13 +267,6 @@
     --glass-shadow: 0 1px 2px hsl(0 0% 0% / 0.32), 0 16px 40px hsl(0 0% 0% / 0.36), 0 40px 96px hsl(0 0% 0% / 0.4);
   }
 
-  /* Container borders mix the line toward the surface (see .ui-card); high contrast restores it. */
-  @media (prefers-contrast: more) {
-    :root {
-      --_ui-line-mix: 100%;
-    }
-  }
-
   @media (prefers-contrast: more) {
     :root[data-theme="santi020k-light"],
     :root[data-theme="santi020k-dark"] {
@@ -982,21 +975,17 @@
 
   .panel-surface {
     background: hsl(var(--surface) / 0.96);
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     box-shadow: var(--ui-shadow-md);
   }
 
-  /* Containers sit a step lighter than controls: their borders mix the theme line toward the
-     surface by --_ui-line-mix (55%), while inputs, checkboxes, switches and outline buttons keep the
-     full line their boundaries need. High contrast mode (in the foundation tokens) and themes that
-     pin full lines set the mix to 100%. Cards add the theme's small shadow; --ui-card-border-color and --ui-card-shadow
-     override both. */
+  /* Cards sit a step lighter than controls: a border mixed from the theme line toward the surface
+     and the theme's small shadow. --ui-card-border-color and --ui-card-shadow override both. */
   .panel-card,
   .ui-card {
     position: relative;
     border: var(--ui-border-width, 1px) solid
-      var(--ui-card-border-color, color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface))));
+      var(--ui-card-border-color, color-mix(in srgb, hsl(var(--line)) 55%, hsl(var(--surface))));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));
@@ -1830,8 +1819,7 @@
   }
 
   .ui-settings-row + .ui-settings-row {
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-settings-row__leading,
@@ -2197,8 +2185,7 @@
   .ui-feature-grid--card > .ui-feature-grid__item,
   .ui-feature-grid--card > [data-slot="feature-grid-item"] {
     padding: 1.25rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm);
@@ -2507,8 +2494,7 @@
   .ui-prose :where(hr) {
     margin-block: 1.5rem;
     border: 0;
-    border-top: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
   :where(.ui-prose) :where(img, video) {
     max-width: 100%;
@@ -2531,8 +2517,7 @@
     max-width: 100%;
     overflow-x: auto;
     padding: 1rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface-muted));
   }
@@ -2549,8 +2534,7 @@
   }
   .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) {
     padding: 0.625rem 0.75rem;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     text-align: start;
   }
   /* Prose wraps long tokens anywhere, but in auto-sized table columns that also shrinks the minimum
@@ -2578,7 +2562,7 @@
   .ui-prose.ui-prose--editorial > :where(h2),
   .ui-prose.ui-prose--editorial > :where(section) > :where(h2) {
     margin-block: 2.5rem 1rem;
-    border-block-end: 1px solid color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-end: 1px solid hsl(var(--line));
     padding-block-end: 0.75rem;
     font-size: clamp(1.375rem, 3cqi, 1.875rem);
     font-weight: 600;
@@ -2702,7 +2686,7 @@
     )
     > figcaption {
     margin: 0;
-    border-block-start: 1px solid color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: 1px solid hsl(var(--line));
     padding: 0.875rem 1.25rem;
     color: hsl(var(--ink-soft));
     font-size: 0.875rem;
@@ -2763,8 +2747,7 @@
     aspect-ratio: var(--ui-image-comparison-ratio, 1.77778);
     overflow: hidden;
     isolation: isolate;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface-muted));
   }
@@ -3662,8 +3645,7 @@
 
   .ui-alert,
   .ui-toast {
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
@@ -3851,29 +3833,8 @@
     color: hsl(var(--ink));
   }
 
-  /* Inline toned alerts drop the border: the tint alone marks the block, one step stronger than a
-   floating toast's. Toasts keep their hairline because they sit over arbitrary content. */
   .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
-    border-color: transparent;
     box-shadow: none;
-  }
-
-  .ui-alert.ui-alert--destructive {
-    background: color-mix(in srgb, hsl(var(--danger)) 9%, hsl(var(--surface)));
-  }
-
-  .ui-alert.ui-alert--success {
-    background: color-mix(in srgb, hsl(var(--success)) 9%, hsl(var(--surface)));
-  }
-
-  .ui-alert.ui-alert--warning {
-    background: color-mix(in srgb, hsl(var(--warning)) 12%, hsl(var(--surface)));
-  }
-
-  @media (forced-colors: active) {
-    .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
-      border-color: CanvasText;
-    }
   }
 
   .ui-alert > :is(strong, b, h2, h3, h4, h5, h6, .ui-alert__title) {
@@ -4069,8 +4030,7 @@
   .ui-swipe-card__card {
     position: relative;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg, 1rem);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -4482,8 +4442,7 @@
     width: 100%;
     max-height: min(16rem, 50vh);
     overflow-y: auto;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-md);
@@ -5195,8 +5154,7 @@
     min-width: 0;
     overflow: clip;
     padding-inline: var(--ui-disclosure-inset);
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
@@ -5205,23 +5163,21 @@
 
   .ui-accordion--flush {
     gap: 0;
-    border-top: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-accordion--flush details {
     --ui-disclosure-inset: var(--ui-space-xs);
     overflow: visible;
     border: 0;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: transparent;
     box-shadow: none;
   }
 
   .ui-accordion--flush details[open] {
-    border-color: color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-color: hsl(var(--line));
     background: transparent;
     box-shadow: none;
   }
@@ -5475,15 +5431,14 @@
     overflow: visible;
     padding-inline: 0;
     border: 0;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: transparent;
     box-shadow: none;
   }
 
   .ui-accordion--hairline details[open] {
-    border-color: color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-color: hsl(var(--line));
     background: transparent;
     box-shadow: none;
   }
@@ -5563,8 +5518,7 @@
   .ui-sheet {
     width: min(100% - 2rem, 34rem);
     max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -5770,8 +5724,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     padding-block-start: 0.75rem;
   }
 
@@ -5884,8 +5837,7 @@
     top: calc(100% + 0.5rem);
     inset-inline-start: 0;
     min-width: min(18rem, calc(100vw - 2rem));
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
@@ -5960,8 +5912,7 @@
     min-width: 10rem;
     margin: 0;
     list-style: none;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
@@ -6079,8 +6030,7 @@
     min-height: var(--ui-context-navigation-min-height);
     align-items: center;
     gap: var(--ui-context-navigation-gap);
-    border-block: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block: var(--ui-border-width, 1px) solid hsl(var(--line));
     background: hsl(var(--surface));
     padding: var(--ui-context-navigation-padding);
   }
@@ -6092,8 +6042,7 @@
     flex: 0 0 auto;
     align-items: center;
     padding-inline-end: var(--ui-context-navigation-gap);
-    border-inline-end: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-context-navigation > :where(.ui-navigation-menu, lumen-navigation-menu) {
@@ -6122,8 +6071,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     padding: 0.25rem;
@@ -6822,8 +6770,7 @@
 
     display: block;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface-muted));
   }
@@ -6833,8 +6780,7 @@
     width: auto;
     gap: 0.25rem;
     border: 0;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: hsl(var(--surface));
     padding: var(--ui-code-tabs-list-padding);
@@ -7057,8 +7003,7 @@
     }
 
     .ui-table-wrap--records tbody tr + tr {
-      border-top: var(--ui-border-width, 1px) solid
-        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+      border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
     }
 
     .ui-table-wrap--records tbody td {
@@ -7453,8 +7398,7 @@
   .ui-scroll-area {
     max-height: min(18rem, 60vh);
     overflow: auto;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
@@ -7466,8 +7410,7 @@
     min-height: 12rem;
     min-width: 14rem;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
@@ -7579,8 +7522,7 @@
     width: min(var(--ui-sidebar-width), 100%);
     flex-direction: column;
     gap: var(--ui-sidebar-gap);
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm);
@@ -7745,7 +7687,7 @@
   }
 
   .ui-site-header[data-scrolled] {
-    border-block-end-color: color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-end-color: hsl(var(--line));
     box-shadow: var(--ui-shadow-sm);
   }
 
@@ -7918,8 +7860,7 @@
       flex-direction: column;
       align-items: stretch;
       overflow-y: auto;
-      border-block-start: var(--ui-border-width, 1px) solid
-        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+      border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
       padding-block: 0.5rem;
     }
 
@@ -7986,8 +7927,7 @@
 
     container: ui-site-footer / inline-size;
     display: block;
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
     font-size: 0.9375rem;
@@ -8086,8 +8026,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     color: hsl(var(--ink-muted));
     font-size: 0.8125rem;
     padding-block-start: 1.5rem;
@@ -8110,8 +8049,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    border-block-end: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
     background: hsl(var(--canvas));
     color: hsl(var(--ink));
     padding-block: 0.5rem;
@@ -8439,8 +8377,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.375rem 0.5rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -8625,8 +8562,7 @@
     gap: 0.5rem 0.75rem;
     margin-inline: auto;
     padding: 0.375rem 0.375rem 0.375rem 1rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-lg);
@@ -8711,8 +8647,7 @@
     align-content: center;
     gap: 0.25rem;
     padding: 0.875rem 1rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -9838,8 +9773,7 @@
   }
 
   .ui-attachment-list > li + li {
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-attachment-list .ui-attachment {
@@ -10251,8 +10185,7 @@
     min-block-size: 2.75rem;
     margin: -0.375rem -0.375rem 0.25rem;
     border: 0;
-    border-block-end: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -10661,8 +10594,7 @@
     flex-direction: column;
     gap: 1.25rem;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -10947,8 +10879,7 @@
     min-width: 0;
     align-self: stretch;
     margin-block-start: auto;
-    border-top: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
     color: hsl(var(--ink-soft));
     font-size: 0.8125rem;
     padding-block-start: 0.5rem;
@@ -11015,6 +10946,8 @@
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     margin-block-start: 0.5rem;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: var(--ui-radius-sm);
   }
 
   .ui-chart__data table {
@@ -11030,8 +10963,7 @@
   }
 
   .ui-chart__data :where(th, td) {
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     padding: 0.75rem;
     text-align: end;
     white-space: nowrap;
@@ -11397,7 +11329,7 @@
     inset: var(--ui-chart-inspection-y, 7rem) auto auto var(--ui-chart-inspection-x, 1.5rem);
     max-width: calc(100% - 3rem);
     min-width: min(12rem, 70%);
-    border: 1px solid color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: 1px solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: 0 8px 24px hsl(var(--ink) / 0.12);
@@ -11824,8 +11756,7 @@
   .ui-tree-grid,
   .ui-virtual-list,
   .ui-date-range-picker {
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -12165,8 +12096,7 @@
   }
 
   .ui-agenda :where(li, [data-ui-agenda-item]) + :where(li, [data-ui-agenda-item]) {
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-agenda :where(li:last-child, [data-ui-agenda-item]:last-child) {
@@ -12199,8 +12129,7 @@
   }
 
   .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
-    border-inline-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-schedule
@@ -12270,8 +12199,7 @@
     min-width: 42rem;
     grid-template-columns: repeat(var(--ui-schedule-columns, 7), minmax(7rem, 1fr));
     gap: 0;
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-schedule :where([data-ui-schedule-grid]) > :where([data-ui-schedule-event]) {
@@ -12569,8 +12497,7 @@
   .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(hr) {
     margin-block: 1.25em;
     border: 0;
-    border-block-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
   .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) > :where(:first-child) {
@@ -12608,8 +12535,7 @@
   .ui-theme-builder [data-ui-theme-output] {
     width: 100%;
     min-height: 8rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--canvas));
     color: hsl(var(--ink));
@@ -13685,8 +13611,7 @@
 
     .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
       border-inline-start: 0;
-      border-block-start: var(--ui-border-width, 1px) solid
-        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+      border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     }
   }
 
@@ -14922,8 +14847,7 @@ a.ui-pill:focus-visible {
   padding: 1rem;
   border-radius: var(--ui-radius);
   background: hsl(var(--surface));
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
   color: hsl(var(--ink));
   font-size: 0.875rem;
@@ -15475,8 +15399,7 @@ a.ui-pill:focus-visible {
   grid-row: 2;
   min-height: 10rem;
   margin: 0;
-  border-block-start: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   padding: 0.375rem;
   list-style: none;
   overflow-y: auto;
@@ -15577,8 +15500,7 @@ a.ui-pill:focus-visible {
   padding: 0.5rem;
   border-radius: 0.5rem;
   background: hsl(var(--surface));
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   box-shadow: 0 10px 28px color-mix(in srgb, hsl(var(--ink)) 18%, transparent);
 }
 .ui-cascader__panel[hidden],
@@ -15637,8 +15559,7 @@ a.ui-pill:focus-visible {
   list-style: none;
   border-radius: 0.5rem;
   background: hsl(var(--surface));
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   box-shadow: 0 10px 28px color-mix(in srgb, hsl(var(--ink)) 18%, transparent);
 }
 .ui-mentions__list[hidden] {
@@ -15675,8 +15596,7 @@ a.ui-pill:focus-visible {
   height: var(--ui-qr-code-size, 160px);
   box-sizing: content-box;
   border-radius: 0.5rem;
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   background: #fff;
 }
 .ui-qr-code__image {
@@ -16321,8 +16241,7 @@ a.ui-pill:focus-visible {
     max-height: 18rem;
     overflow: auto;
     padding: 0.25rem;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     box-shadow: var(--ui-shadow-sm);
@@ -16591,8 +16510,7 @@ a.ui-pill:focus-visible {
     flex-direction: column;
     gap: 0.25rem;
     padding-inline-end: 1rem;
-    border-inline-end: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
   .ui-range-calendar__presets .ui-button {
     justify-content: start;
@@ -16711,8 +16629,7 @@ a.ui-pill:focus-visible {
       overscroll-behavior-x: contain;
       scrollbar-width: thin;
       border-inline-end: 0;
-      border-bottom: var(--ui-border-width, 1px) solid
-        color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+      border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
       padding: 0 0 0.75rem;
     }
     .ui-range-calendar__presets .ui-button {
@@ -16780,8 +16697,7 @@ a.ui-pill:focus-visible {
     overflow: hidden;
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0.75rem;
     box-shadow: 0 12px 32px hsl(var(--ink) / 0.14);
   }
@@ -16808,8 +16724,7 @@ a.ui-pill:focus-visible {
     margin: 0;
     padding: 0.75rem 1rem;
     background: hsl(var(--surface));
-    border-top: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
   .ui-range-input__panel .ui-range-input__actions .ui-button {
     min-height: 44px;
@@ -16899,8 +16814,7 @@ a.ui-pill:focus-visible {
   }
   .ui-change-summary__list {
     margin: 0;
-    border: var(--ui-border-width) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     overflow: hidden;
@@ -16916,8 +16830,7 @@ a.ui-pill:focus-visible {
     line-height: 1.25rem;
   }
   .ui-change-summary__item + .ui-change-summary__item {
-    border-top: var(--ui-border-width) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width) solid hsl(var(--line));
   }
   .ui-change-summary__item dt {
     display: flex;
@@ -18468,8 +18381,7 @@ a.ui-pill:focus-visible {
     display: grid;
     gap: var(--ui-space-sm);
     margin-block-start: var(--ui-space-sm);
-    border-inline-start: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     padding-inline-start: var(--ui-space-md);
     overflow-wrap: anywhere;
   }
@@ -18894,8 +18806,7 @@ a.ui-pill:focus-visible {
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius);
   background: hsl(var(--surface-muted));
 }
@@ -18944,8 +18855,7 @@ a.ui-pill:focus-visible {
   align-self: start;
   justify-self: end;
   margin: 0.5rem;
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: 999px;
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-sm);
@@ -18973,8 +18883,7 @@ a.ui-pill:focus-visible {
   justify-content: center;
   gap: 0.125rem;
   margin-block-end: 0.5rem;
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: calc(var(--ui-radius-sm) + 0.25rem + var(--ui-border-width, 1px));
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-md);

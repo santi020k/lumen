@@ -18,8 +18,7 @@
   list-style: none;
   border-radius: 0.5rem;
   background: hsl(var(--surface));
-  border: var(--ui-border-width, 1px) solid
-    color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   box-shadow: 0 10px 28px color-mix(in srgb, hsl(var(--ink)) 18%, transparent);
 }
 

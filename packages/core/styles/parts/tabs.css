@@ -98,8 +98,7 @@
 
     display: block;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface-muted));
   }
@@ -111,8 +110,7 @@
     width: auto;
     gap: 0.25rem;
     border: 0;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: hsl(var(--surface));
     padding: var(--ui-code-tabs-list-padding);

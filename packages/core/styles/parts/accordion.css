@@ -14,8 +14,7 @@
     min-width: 0;
     overflow: clip;
     padding-inline: var(--ui-disclosure-inset);
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
@@ -26,8 +25,7 @@
 @layer lumen.components {
   .ui-accordion--flush {
     gap: 0;
-    border-top: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 }
 
@@ -36,8 +34,7 @@
     --ui-disclosure-inset: var(--ui-space-xs);
     overflow: visible;
     border: 0;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -46,7 +43,7 @@
 
 @layer lumen.components {
   .ui-accordion--flush details[open] {
-    border-color: color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-color: hsl(var(--line));
     background: transparent;
     box-shadow: none;
   }
@@ -297,8 +294,7 @@
     overflow: visible;
     padding-inline: 0;
     border: 0;
-    border-bottom: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -307,7 +303,7 @@
 
 @layer lumen.components {
   .ui-accordion--hairline details[open] {
-    border-color: color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border-color: hsl(var(--line));
     background: transparent;
     box-shadow: none;
   }

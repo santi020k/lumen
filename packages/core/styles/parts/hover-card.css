@@ -16,8 +16,7 @@
     top: calc(100% + 0.5rem);
     inset-inline-start: 0;
     min-width: min(18rem, calc(100vw - 2rem));
-    border: var(--ui-border-width, 1px) solid
-      color-mix(in srgb, hsl(var(--line)) var(--_ui-line-mix, 55%), hsl(var(--surface)));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
