@@ -1,4 +1,6 @@
-//! Gallery section: motion, brand, and decoration: Particles, RevealGroup, ScrollReveal, VisualEffect, Marquee, Parallax, ViewProgress, MotionGroup, TextRoll, SplitText, AnimatedNumber, Backdrop, Graphic, AnimatedLogo, AnimatedPortrait, and Illustration.
+//! Gallery section: motion, brand, and decoration: `Particles`, `RevealGroup`, `ScrollReveal`,
+//! `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`,
+//! `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, and `Illustration`.
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;

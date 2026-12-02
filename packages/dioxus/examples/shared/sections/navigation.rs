@@ -1,4 +1,8 @@
-//! Gallery section: navigation and actions: AppHeader, BackToTop, Breadcrumb, Command, ContextNavigation, HeadingAnchor, Link, LoadMore, Menubar, NavigationMenu, PageNav, Pagination, Sidebar, SidebarItem, SiteFooter, SiteHeader, SkipLink, ButtonLink, Stepper, Anchor, SpeedDial, ShareLinks, ButtonGroup, CopyButton, SelectionBar, SwipeCard, ThemeToggle, Toggle, ToggleGroup, and LanguageToggle.
+//! Gallery section: navigation and actions: `AppHeader`, `BackToTop`, `Breadcrumb`, `Command`,
+//! `ContextNavigation`, `HeadingAnchor`, `Link`, `LoadMore`, `Menubar`, `NavigationMenu`,
+//! `PageNav`, `Pagination`, `Sidebar`, `SidebarItem`, `SiteFooter`, `SiteHeader`, `SkipLink`,
+//! `ButtonLink`, `Stepper`, `Anchor`, `SpeedDial`, `ShareLinks`, `ButtonGroup`, `CopyButton`,
+//! `SelectionBar`, `SwipeCard`, `ThemeToggle`, `Toggle`, `ToggleGroup`, and `LanguageToggle`.
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -21,7 +25,7 @@ pub fn NavigationSection() -> Element {
     }
 }
 
-/// SiteHeader, AppHeader, Sidebar, ContextNavigation, SkipLink, and SiteFooter.
+/// `SiteHeader`, `AppHeader`, `Sidebar`, `ContextNavigation`, `SkipLink`, and `SiteFooter`.
 #[component]
 fn SiteChrome() -> Element {
     let mut theme = use_signal(|| "light".to_string());
@@ -93,7 +97,7 @@ fn SiteChrome() -> Element {
     }
 }
 
-/// Breadcrumb, Pagination, PageNav, Stepper, Anchor, HeadingAnchor, and BackToTop.
+/// `Breadcrumb`, `Pagination`, `PageNav`, `Stepper`, `Anchor`, `HeadingAnchor`, and `BackToTop`.
 #[component]
 fn PageLocation() -> Element {
     let mut page = use_signal(|| 5_u64);
@@ -151,7 +155,7 @@ fn PageLocation() -> Element {
     }
 }
 
-/// Menubar, Command, Toggle, ToggleGroup, and SpeedDial.
+/// `Menubar`, `Command`, `Toggle`, `ToggleGroup`, and `SpeedDial`.
 #[component]
 fn Menus() -> Element {
     let mut last = use_signal(|| "Nothing yet".to_string());
@@ -195,7 +199,7 @@ fn Menus() -> Element {
     }
 }
 
-/// Link, ButtonLink, CopyButton, and ShareLinks.
+/// `Link`, `ButtonLink`, `CopyButton`, and `ShareLinks`.
 #[component]
 fn Actions() -> Element {
     rsx! {
@@ -209,7 +213,7 @@ fn Actions() -> Element {
     }
 }
 
-/// SelectionBar, LoadMore, and SwipeCard.
+/// `SelectionBar`, `LoadMore`, and `SwipeCard`.
 #[component]
 fn Feeds() -> Element {
     let mut selected = use_signal(|| 2_u64);
