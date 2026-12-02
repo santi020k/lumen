@@ -6,14 +6,31 @@
 // runtime. This keeps @santi020k/lumen-mcp installable without the whole repo.
 import { createHash, randomUUID } from 'node:crypto'
 import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import ts from 'typescript'
 
+import {
+  describeSection as describeDioxusSection,
+  componentNames as dioxusComponentNames,
+  dioxusReferenceLink,
+  dioxusReferenceUrl,
+  dioxusRepositoryUrl,
+  findReferenceTable,
+  blockText as markdownBlockText,
+  parseReference as parseDioxusReference,
+  presentableExample as presentableDioxusExample,
+  readReferenceTitle as readDioxusReferenceTitle,
+  rustFiles,
+  unwrapCodeSpan
+} from '../../../scripts/lib/dioxus-catalog.mjs'
 import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
+import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
+import { buildSetup, buildThemes } from './themes-setup-data.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 
@@ -1297,6 +1314,12 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
   return {
     api: implementation.api,
     example: implementation.example,
+    examples: implementation.examples.map(({ code, description, id, label }) => ({
+      code,
+      ...(description ? { description } : {}),
+      id,
+      label
+    })),
     exportName: implementation.exportName,
     importStatement: implementationOverride?.importStatement ?? config.importStatement(symbol),
     install: implementationOverride?.install ?? config.install,
@@ -1408,6 +1431,393 @@ const getDocDefaults = (name, ctx, registryComponent) =>
     name,
     summary: registryComponent.description ?? `${name} component.`
   }
+
+// Dioxus contracts. packages/dioxus/docs/components/*.md documents every registry component in a
+// `## Name` section; scripts/lib/dioxus-catalog.mjs is the parser the crate's own generators use.
+// LumenTheme, the crate's setup wrapper, is the only section without a registry component; the
+// shared setup text below covers it.
+const dioxusCrateName = 'lumen-dioxus'
+const dioxusImportStatement = 'use lumen_dioxus::prelude::*;'
+const dioxusInstall = `cargo add ${dioxusCrateName}`
+// The quick start of packages/dioxus/README.md.
+const dioxusSetup =
+  'Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from the prelude.'
+
+const loadDioxusSourceFiles = async (repoRoot, p) => {
+  const sources = new Map()
+
+  for (const file of (await rustFiles(p('packages/dioxus/src'))).sort()) {
+    for (const name of dioxusComponentNames(await readFile(file, 'utf8'))) {
+      if (sources.has(name)) {
+        throw new Error(`lumen-dioxus declares ${name} in ${sources.get(name)} and ${relative(repoRoot, file)}.`)
+      }
+
+      sources.set(name, relative(repoRoot, file).split('\\').join('/'))
+    }
+  }
+
+  return sources
+}
+
+const dioxusContract = ({ file, group, section, sourceFile }) => {
+  const described = describeDioxusSection(section)
+
+  return {
+    available: true,
+    crate: dioxusCrateName,
+    description: described.description,
+    docsUrl: dioxusReferenceLink(file, section.name),
+    example: presentableDioxusExample(section.example),
+    group: group.name,
+    importStatement: dioxusImportStatement,
+    install: dioxusInstall,
+    language: 'rust',
+    notes: described.notes,
+    props: described.props,
+    rendererNotes: described.rendererNotes,
+    setup: dioxusSetup,
+    ...(sourceFile ? { sourceFile, sourceUrl: `${dioxusRepositoryUrl}/${sourceFile}` } : {})
+  }
+}
+
+const loadDioxusFeatures = readme => {
+  const table = findReferenceTable(parseDioxusReference(readme), 'Feature')
+
+  if (!table) throw new Error('packages/dioxus/README.md must document its features in a "| Feature |" table.')
+
+  return table.rows.map(([name = '', isDefault = '', description = '']) => ({
+    default: isDefault.toLowerCase() === 'yes',
+    description,
+    name: unwrapCodeSpan(name)
+  }))
+}
+
+/** Reads the crate facts and every documented component's contract; sections without a Rust example are skipped. */
+const loadDioxusContracts = async (repoRoot, p) => {
+  const docsDirectory = p('packages/dioxus/docs/components')
+  const sources = await loadDioxusSourceFiles(repoRoot, p)
+  const contracts = new Map()
+  const groups = []
+
+  for (const file of (await readdir(docsDirectory)).filter(name => name.endsWith('.md')).sort()) {
+    const source = await readFile(join(docsDirectory, file), 'utf8')
+    const reference = parseDioxusReference(source)
+
+    const group = {
+      docsUrl: `${dioxusReferenceUrl}/${file}`,
+      name: file.slice(0, -'.md'.length),
+      notes: reference.preamble.map(markdownBlockText),
+      title: readDioxusReferenceTitle(source, file)
+    }
+
+    groups.push(group)
+
+    for (const section of reference.sections) {
+      if (section.example === undefined) continue
+
+      if (contracts.has(section.name)) throw new Error(`${file}: ${section.name} is documented twice.`)
+
+      contracts.set(section.name, dioxusContract({ file, group, section, sourceFile: sources.get(section.name) }))
+    }
+  }
+
+  const readme = await readFile(p('packages/dioxus/README.md'), 'utf8')
+
+  // dioxusSetup restates the README quick start for every component contract; fail when they drift.
+  if (!readme.replaceAll(/\s+/gu, ' ').includes(dioxusSetup.slice(0, -1))) {
+    throw new Error(
+      'packages/dioxus/README.md no longer contains the quick start that dioxusSetup restates. Update dioxusSetup.'
+    )
+  }
+
+  const crate = {
+    crate: dioxusCrateName,
+    docsUrl: `${dioxusRepositoryUrl}/packages/dioxus/README.md`,
+    features: loadDioxusFeatures(readme),
+    groups,
+    version: readCrateVersion(await readFile(p('packages/dioxus/Cargo.toml'), 'utf8'))
+  }
+
+  return { contracts, crate }
+}
+
+// --- Icon catalog and Lumen 6 removal tables ------------------------------------------------------
+// lumen_search_icons and lumen_validate read canonical icon names from the installed packs that
+// icons/lumen.icons.json names, and the removal tables `lumen doctor` uses. The tables are parsed
+// from packages/lumen/src, so nothing here is copied by hand.
+
+const readPackageVersion = async (entryPath, packageName) => {
+  let dir = dirname(entryPath)
+
+  for (let depth = 0; depth < 8; depth += 1) {
+    const manifestPath = join(dir, 'package.json')
+
+    if (await exists(manifestPath)) {
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+      if (manifest.name === packageName) return manifest.version
+    }
+
+    const parent = dirname(dir)
+
+    if (parent === dir) break
+
+    dir = parent
+  }
+
+  throw new Error(`Could not read the installed ${packageName} version.`)
+}
+
+const importInstalledPackage = async (repoRoot, workspacePackage, packageName) => {
+  const entryPath = createRequire(join(repoRoot, workspacePackage, 'package.json')).resolve(packageName)
+
+  return {
+    module: await import(pathToFileURL(entryPath).href),
+    version: await readPackageVersion(entryPath, packageName)
+  }
+}
+
+const readIconCatalogPacks = async repoRoot => {
+  const catalog = JSON.parse(await readFile(join(repoRoot, 'icons/lumen.icons.json'), 'utf8'))
+  const packs = Array.isArray(catalog.packs) ? catalog.packs : []
+  const lucide = packs.find(pack => pack.source === 'lucide')
+  const brand = packs.find(pack => pack.source === 'font-awesome-free-brands')
+
+  if (catalog.schemaVersion !== 2 || lucide?.selection !== 'all' || brand?.selection !== 'all' || !brand.prefix) {
+    throw new Error('icons/lumen.icons.json must contain the complete Lucide and brand packs.')
+  }
+
+  return { brand, lucide }
+}
+
+// Code-unit order, so the snapshot does not depend on the ICU data a Node build ships.
+const compareText = (left, right) => {
+  if (left === right) return 0
+
+  return left < right ? -1 : 1
+}
+
+const sortedRecord = record =>
+  Object.fromEntries(Object.entries(record).sort(([left], [right]) => compareText(left, right)))
+
+const buildIconCatalog = async repoRoot => {
+  const catalog = await readIconCatalogPacks(repoRoot)
+  const lucidePackage = await importInstalledPackage(repoRoot, 'packages/core', '@lucide/icons')
+
+  const brandPackage = await importInstalledPackage(
+    repoRoot,
+    'packages/icons-brand',
+    '@fortawesome/free-brands-svg-icons'
+  )
+
+  const lucideEntries = Object.entries(lucidePackage.module.icons)
+  const lucideNames = [...new Set(lucideEntries.map(([, icon]) => icon.name))].sort(compareText)
+  const lucideNameSet = new Set(lucideNames)
+  const brandNames = [...new Set(Object.values(brandPackage.module.fab).map(icon => icon.iconName))].sort(compareText)
+  const webAliases = {}
+
+  // lumen-core also resolves each kebab-case export name, such as arrow-down01 for arrow-down-0-1.
+  for (const [exportName, icon] of lucideEntries) {
+    const key = toKebab(exportName)
+
+    if (!lucideNameSet.has(key) && !Object.hasOwn(webAliases, key)) webAliases[key] = icon.name
+  }
+
+  return {
+    brandNames,
+    lucideNames,
+    packs: [
+      { count: lucideNames.length, id: 'lucide', source: catalog.lucide.source, version: lucidePackage.version },
+      {
+        count: brandNames.length,
+        id: 'brand',
+        prefix: catalog.brand.prefix,
+        source: catalog.brand.source,
+        version: brandPackage.version
+      }
+    ],
+    webAliases: sortedRecord(webAliases)
+  }
+}
+
+const readTopLevelConstants = (source, fileName) => {
+  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const constants = new Map()
+
+  for (const statement of sourceFile.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+
+    for (const declaration of statement.declarationList.declarations) {
+      if (ts.isIdentifier(declaration.name) && declaration.initializer) {
+        constants.set(declaration.name.text, declaration.initializer)
+      }
+    }
+  }
+
+  return constants
+}
+
+const isTableWrapper = expression => {
+  if (expression.arguments?.length !== 1) return false
+
+  if (ts.isNewExpression(expression))
+    return ts.isIdentifier(expression.expression) && expression.expression.text === 'Set'
+
+  return (
+    ts.isCallExpression(expression) &&
+    ts.isPropertyAccessExpression(expression.expression) &&
+    ts.isIdentifier(expression.expression.expression) &&
+    expression.expression.expression.text === 'Object' &&
+    expression.expression.name.text === 'freeze'
+  )
+}
+
+const tablePropertyName = (property, fileName) => {
+  if (
+    ts.isPropertyAssignment(property) &&
+    (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) || ts.isNumericLiteral(property.name))
+  ) {
+    return property.name.text
+  }
+
+  throw new Error(`${fileName}: unsupported table property ${ts.SyntaxKind[property.kind]}.`)
+}
+
+// Evaluates the literal subset the removal tables use: strings, booleans, arrays, objects, `new Set`
+// and `Object.freeze` wrappers, and references to other top-level constants. Anything else fails.
+const evaluateTableLiteral = (node, constants, fileName) => {
+  const expression = unwrapExpression(node)
+  const evaluate = child => evaluateTableLiteral(child, constants, fileName)
+
+  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return expression.text
+
+  if (expression.kind === ts.SyntaxKind.TrueKeyword) return true
+
+  if (expression.kind === ts.SyntaxKind.FalseKeyword) return false
+
+  if (ts.isArrayLiteralExpression(expression)) return expression.elements.map(evaluate)
+
+  if (ts.isIdentifier(expression) && constants.has(expression.text)) return evaluate(constants.get(expression.text))
+
+  if ((ts.isNewExpression(expression) || ts.isCallExpression(expression)) && isTableWrapper(expression)) {
+    return evaluate(expression.arguments[0])
+  }
+
+  if (ts.isObjectLiteralExpression(expression)) {
+    return Object.fromEntries(
+      expression.properties.map(property => [tablePropertyName(property, fileName), evaluate(property.initializer)])
+    )
+  }
+
+  throw new Error(`${fileName}: unsupported table syntax ${ts.SyntaxKind[expression.kind]}.`)
+}
+
+const readRemovalTables = async repoRoot => {
+  const tableReader = async file => {
+    const fileName = `packages/lumen/src/${file}`
+    const constants = readTopLevelConstants(await readFile(join(repoRoot, fileName), 'utf8'), fileName)
+
+    return name => {
+      if (!constants.has(name)) throw new Error(`${fileName} no longer declares ${name}.`)
+
+      return evaluateTableLiteral(constants.get(name), constants, fileName)
+    }
+  }
+
+  const removals = await tableReader('v6-removals.ts')
+  const iconNames = await tableReader('v6-removed-icon-names.ts')
+
+  return {
+    coreExports: removals('lumen6RemovedCoreExports'),
+    coreModules: removals('lumen6CoreModules'),
+    iconExportModules: removals('lumen6IconModules'),
+    iconExportRenames: removals('lumen6RenamedIconExports'),
+    removedNativeNames: iconNames('lumen6RemovedNativeIconNames'),
+    removedWebNames: iconNames('lumen6RemovedIconNames')
+  }
+}
+
+// Mirrors the invariants in packages/lumen/src/v6-removed-icon-names.test.ts against this catalog.
+const assertIconReplacements = (table, label, resolves) => {
+  for (const [removed, replacement] of Object.entries(table)) {
+    if (resolves(removed)) throw new Error(`Removed ${label} icon name ${removed} still resolves.`)
+
+    if (!resolves(replacement)) {
+      throw new Error(`Removed ${label} icon name ${removed} points to ${replacement}, which does not resolve.`)
+    }
+  }
+}
+
+const buildIconSnapshot = (catalog, tables) => {
+  const lucide = new Set(catalog.lucideNames)
+  const brand = new Set(catalog.brandNames)
+  const brandPrefix = `${catalog.packs[1].prefix}:`
+
+  assertIconReplacements(
+    tables.removedWebNames,
+    'web',
+    name => lucide.has(name) || Object.hasOwn(catalog.webAliases, name)
+  )
+
+  assertIconReplacements(tables.removedNativeNames, 'native', name =>
+    name.startsWith(brandPrefix) ? brand.has(name.slice(brandPrefix.length)) : lucide.has(name)
+  )
+
+  return {
+    names: { brand: catalog.brandNames, lucide: catalog.lucideNames },
+    packs: catalog.packs,
+    removedAliases: { native: tables.removedNativeNames, web: tables.removedWebNames },
+    webAliases: catalog.webAliases
+  }
+}
+
+/** True when contract prose names the export directly or through a `prefix*` wildcard. */
+const mentionsExport = (text, name) =>
+  text
+    .split(/[^\w$*]+/u)
+    .some(token => token === name || (token.length > 1 && token.endsWith('*') && name.startsWith(token.slice(0, -1))))
+
+const removedExportEntry = (entry, tables, migrationV6) => {
+  const separator = entry.indexOf('#')
+
+  if (separator <= 0 || separator === entry.length - 1) {
+    throw new Error(`registry/lumen-6-contract.json removedExports entry "${entry}" must be "module#name".`)
+  }
+  const source = entry.slice(0, separator)
+  const name = entry.slice(separator + 1)
+  const change = migrationV6.changes.find(candidate => mentionsExport(candidate.currentContract ?? '', name))
+
+  const replacement =
+    tables.coreModules.includes(source) && Object.hasOwn(tables.coreExports, name) ? tables.coreExports[name] : null
+
+  // A drop-in replacement from v6-removals.ts wins; otherwise point to the contract's migration text.
+  const direct = replacement
+    ? {
+        importName: replacement.importName,
+        ...(replacement.note ? { note: replacement.note } : {}),
+        replacement: replacement.replacement,
+        replacementModule: replacement.modules.includes(source) ? source : '@santi020k/lumen-core',
+        ...(replacement.typeOnly ? { typeOnly: true } : {})
+      }
+    : null
+
+  // An export with neither a replacement nor a contract change, such as formatLumenV2Migration, keeps
+  // the validator's generic suggestion to read lumen_get_migration.
+  const guidance = direct ?? (change ? { guidance: change.migration } : {})
+
+  return { ...(change ? { change: change.id } : {}), ...guidance, module: source, name }
+}
+
+const buildRemovalsV6 = (tables, migrationV6) => {
+  if (!Array.isArray(migrationV6.removedExports)) {
+    throw new Error('registry/lumen-6-contract.json must list removedExports.')
+  }
+
+  return {
+    exports: migrationV6.removedExports.map(entry => removedExportEntry(entry, tables, migrationV6)),
+    iconExports: { modules: tables.iconExportModules, renames: tables.iconExportRenames }
+  }
+}
 
 const main = async () => {
   const repoRoot = await findRepoRoot(scriptDir)
@@ -1544,6 +1954,25 @@ const main = async () => {
     components.push(await buildComponentData(name, ctx))
   }
 
+  // Dioxus contracts join each component last, so they enter its manifest fingerprint. Notes shared by
+  // a whole reference file stay in the crate facts, which enter the catalog hash.
+  const dioxus = await loadDioxusContracts(repoRoot, p)
+
+  const undocumented = []
+
+  for (const component of components) {
+    const contract = dioxus.contracts.get(component.name)
+
+    if (contract) component.dioxus = contract
+    else undocumented.push(component.name)
+  }
+
+  if (undocumented.length > 0) {
+    throw new Error(
+      `packages/dioxus/docs/components has no example section for ${undocumented.join(', ')}. Document each registry component so lumen_get_component can serve its Dioxus contract.`
+    )
+  }
+
   const componentMap = new Map(components.map(component => [component.name, component]))
 
   const recipes = await Promise.all(
@@ -1600,6 +2029,18 @@ const main = async () => {
   const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
+  // Icon catalog and Lumen 6 removal tables for lumen_search_icons and lumen_validate.
+  const removalTables = await readRemovalTables(repoRoot)
+  const icons = buildIconSnapshot(await buildIconCatalog(repoRoot), removalTables)
+  const removalsV6 = buildRemovalsV6(removalTables, migrationV6)
+
+  // Lumen 6 core presets and optional stylesheet themes for lumen_get_tokens (themes-setup-data.mjs).
+  const themes = await buildThemes({
+    fontCatalog: JSON.parse(await readFile(p('fonts/lumen.fonts.json'), 'utf8')),
+    repoRoot,
+    tokenDocument: JSON.parse(platformTokensSource)
+  })
+
   const tokens = {
     presets: {
       attribute: 'data-lumen-preset',
@@ -1613,7 +2054,8 @@ const main = async () => {
     semantic: semanticTokens,
     spacing,
     spacingRoles,
-    themeAttribute: 'data-theme'
+    themeAttribute: 'data-theme',
+    themes
   }
 
   const packagePaths = {
@@ -1640,16 +2082,25 @@ const main = async () => {
 
   packageVersions['com.santi020k:lumen-compose-wear'] = releaseManifest.release.compose.version
 
+  packageVersions[dioxus.crate.crate] = dioxus.crate.version
+
+  // Install and setup facts for lumen_get_setup (themes-setup-data.mjs).
+  const setup = await buildSetup({ components, nativeComponents, packageVersions, releaseManifest, repoRoot })
+
   const catalogHash = createCatalogHash({
     components,
+    dioxus: dioxus.crate,
     docs,
+    icons,
     migrationV5,
     migrationV6,
     nativeComponents,
     nativeSources,
     recipes,
     releaseManifest,
+    removalsV6,
     rules,
+    setup,
     tokens
   })
 
@@ -1686,7 +2137,9 @@ const main = async () => {
   const payload = {
     catalogManifest,
     components,
+    dioxus: dioxus.crate,
     docs,
+    icons,
     meta: {
       catalogHash,
       componentCount: components.length,
@@ -1699,13 +2152,14 @@ const main = async () => {
             '@santi020k/lumen-elements',
             '@santi020k/lumen-core'
           ]),
-          ...Object.values(nativeRegistry.adapters).map(adapter => adapter.package)
+          ...Object.values(nativeRegistry.adapters).map(adapter => adapter.package),
+          dioxus.crate.crate
         ])
       ],
       packageVersions,
       registryName: registry.name ?? 'lumen',
       registryVersion: registry.version ?? 1,
-      schemaVersion: 8,
+      schemaVersion: 9,
       serverVersion: packageJson.version
     },
     migrationV5,
@@ -1714,7 +2168,9 @@ const main = async () => {
     nativeSources,
     recipes,
     releaseManifest,
+    removalsV6,
     rules,
+    setup,
     tokens
   }
 

@@ -1,3 +1,4 @@
+// cspell:words vararg
 /** Native platforms that have their own documentation section and component routes. */
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
@@ -35,10 +36,23 @@ interface NativeApiRow {
 
 type NativeComponentMaturity = 'Experimental' | 'Pilot' | 'Supported'
 
+/** One named, self-contained usage example for a native platform. */
+export interface NativeExample {
+  code: string
+  description?: string
+  id: string
+  label: string
+}
+
+/** A single example string, or several named examples, for one platform. */
+type NativeExampleSource = string | readonly NativeExample[]
+
 interface NativeComponentImplementation {
   api: NativeApiRow[]
   appleAvailability?: AppleEcosystemTarget[]
+  /** The first example's code, kept for consumers that read a single snippet. */
   example: string
+  examples: readonly NativeExample[]
   exportName: string
   language: 'arkts' | 'kotlin' | 'swift' | 'tsx'
   maturity: NativeComponentMaturity
@@ -68,7 +82,7 @@ interface ComponentProperty {
 interface ComponentDefinition {
   accessibility: string
   category: NativeComponentCategory
-  examples: Partial<Record<NativeCatalogPlatformId, string>>
+  examples: Partial<Record<NativeCatalogPlatformId, NativeExampleSource>>
   exports: Partial<Record<NativeCatalogPlatformId, string>>
   guidance: string
   maturity?: Partial<Record<NativeCatalogPlatformId, NativeComponentMaturity>>
@@ -232,14 +246,23 @@ const property = (
   description: string
 ): ComponentProperty => ({ defaultValue, description, name, values })
 
+const normalizeExamples = (source: NativeExampleSource | undefined): readonly NativeExample[] => {
+  if (source === undefined) return []
+
+  if (typeof source === 'string') return source.trim() ? [{ code: source, id: 'basic', label: 'Basic' }] : []
+
+  return source
+}
+
 const createComponent = (definition: ComponentDefinition): NativeComponentDoc => {
   const implementations: NativeComponentDoc['implementations'] = {}
 
   for (const platform of ['react-native', 'apple', 'android', 'harmonyos'] as const) {
-    const example = definition.examples[platform]
+    const examples = normalizeExamples(definition.examples[platform])
+    const [primaryExample] = examples
     const exportName = definition.exports[platform]
 
-    if (!example || !exportName) continue
+    if (!primaryExample || !exportName) continue
 
     let appleFields:
       | Required<Pick<NativeComponentImplementation, 'appleAvailability' | 'packageName'>>
@@ -262,7 +285,8 @@ const createComponent = (definition: ComponentDefinition): NativeComponentDoc =>
         values: platformValue(item.values, platform)
       })),
       ...appleFields,
-      example,
+      example: primaryExample.code,
+      examples,
       exportName,
       language: platformLanguages[platform],
       maturity: definition.maturity?.[platform] ?? platformDefaultMaturity[platform],
@@ -1075,17 +1099,130 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'Disabled and loading buttons expose native state and cannot trigger their action. The visible label supplies the accessible name.',
     category: 'Actions',
     examples: {
-      android: `LumenButton(
-    onClick = ::continueFlow,
-    intent = LumenButtonIntent.Primary
-) {
-    Text("Continue")
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun CheckoutStepsExample() {
+    var step by remember { mutableStateOf(1) }
+
+    Column {
+        LumenText("Step $step of 3")
+        LumenButton(onClick = { step = 1 }, intent = LumenButtonIntent.Secondary) {
+            LumenText("Start over")
+        }
+        LumenButton(onClick = { step = minOf(step + 1, 3) }) { LumenText("Continue") }
+    }
 }`,
-      apple: `LumenButton(
-    "Continue",
-    intent: .primary,
-    action: continueFlow
-)`,
+          description: 'Pair one primary action with a secondary alternative.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SaveActionsExample() {
+    var saving by remember { mutableStateOf(false) }
+
+    Column {
+        LumenButton(onClick = { saving = true }, loading = saving, loadingLabel = "Saving changes") {
+            LumenText("Save changes")
+        }
+        LumenButton(onClick = { saving = false }, intent = LumenButtonIntent.Secondary, enabled = saving) {
+            LumenText("Cancel")
+        }
+    }
+}`,
+          description: 'loading shows progress and blocks clicks; enabled keeps Cancel inactive until a save starts.',
+          id: 'loading-disabled',
+          label: 'Loading and disabled'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun NewProjectButtonExample() {
+    var projects by remember { mutableStateOf(0) }
+
+    LumenButton(onClick = { projects += 1 }, intent = LumenButtonIntent.Secondary) {
+        LumenIcon(LumenIconName.Plus, contentDescription = null, size = LumenIconSize.Sm)
+        LumenText("New project")
+    }
+}`,
+          description:
+            'The content lambda is a row, so an icon and text sit side by side. A null description keeps the icon decorative.',
+          id: 'with-icon',
+          label: 'With icon'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct CheckoutStepsExample: View {
+    @State private var step = 1
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            LumenText("Step \\(step) of 3")
+            HStack {
+                LumenButton("Start over", intent: .secondary) { step = 1 }
+                LumenButton("Continue") { step = min(step + 1, 3) }
+            }
+        }
+    }
+}`,
+          description: 'Pair one primary action with a secondary alternative.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SaveActionsExample: View {
+    @State private var isSaving = false
+
+    var body: some View {
+        HStack {
+            LumenButton("Save changes", loading: isSaving) { isSaving = true }
+            LumenButton("Cancel", intent: .secondary, disabled: !isSaving) { isSaving = false }
+        }
+    }
+}`,
+          description: 'loading shows progress and blocks taps; disabled keeps Cancel inactive until a save starts.',
+          id: 'loading-disabled',
+          label: 'Loading and disabled'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct NewProjectButtonExample: View {
+    @State private var projects = 0
+
+    var body: some View {
+        LumenButton(intent: .secondary, action: { projects += 1 }) {
+            HStack(spacing: 6) {
+                LumenIcon(name: .plus, size: .sm)
+                Text("New project")
+            }
+        }
+    }
+}`,
+          description: 'Use the label builder to place a Lumen icon before the text.',
+          id: 'with-icon',
+          label: 'With icon'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenButton({
     label: 'Save changes',
@@ -1098,12 +1235,74 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     }
   })
 }`,
-      'react-native': `<LumenButton
-  intent="primary"
-  onPress={continueFlow}
->
-  Continue
-</LumenButton>`
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenButtonGroup, LumenText } from '@santi020k/lumen-react-native'
+
+export function CheckoutSteps() {
+  const [step, setStep] = useState(1)
+
+  return (
+    <>
+      <LumenText>Step {step} of 3</LumenText>
+      <LumenButtonGroup>
+        <LumenButton intent="secondary" onPress={() => setStep(1)}>
+          Start over
+        </LumenButton>
+        <LumenButton onPress={() => setStep(current => Math.min(current + 1, 3))}>Continue</LumenButton>
+      </LumenButtonGroup>
+    </>
+  )
+}`,
+          description: 'Pair one primary action with a secondary alternative.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenButtonGroup } from '@santi020k/lumen-react-native'
+
+export function SaveActions() {
+  const [saving, setSaving] = useState(false)
+
+  return (
+    <LumenButtonGroup>
+      <LumenButton loading={saving} onPress={() => setSaving(true)}>
+        Save changes
+      </LumenButton>
+      <LumenButton disabled={!saving} intent="secondary" onPress={() => setSaving(false)}>
+        Cancel
+      </LumenButton>
+    </LumenButtonGroup>
+  )
+}`,
+          description: 'loading shows progress and blocks presses; disabled keeps Cancel inactive until a save starts.',
+          id: 'loading-disabled',
+          label: 'Loading and disabled'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenIcon, LumenText } from '@santi020k/lumen-react-native'
+
+export function NewProjectButton() {
+  const [projects, setProjects] = useState(0)
+
+  return (
+    <>
+      <LumenButton intent="secondary" onPress={() => setProjects(count => count + 1)}>
+        <LumenIcon decorative name="plus" size="sm" /> New project
+      </LumenButton>
+      <LumenText tone="muted">{projects} projects created</LumenText>
+    </>
+  )
+}`,
+          description:
+            'Icons in the label inherit the button color. Keep them decorative so the text stays the accessible name.',
+          id: 'with-icon',
+          label: 'With icon'
+        }
+      ]
     },
     exports: {
       android: 'LumenButton',
@@ -1174,15 +1373,126 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'The field remains a native input with platform focus, keyboard, autofill, and screen-reader behavior. Errors use native invalid-state semantics where available.',
     category: 'Forms',
     examples: {
-      android: `LumenTextField(
-    value = email,
-    onValueChange = { email = it },
-    label = "Email address"
-)`,
-      apple: `LumenTextField(
-    "Email address",
-    text: $email
-)`,
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun EmailFieldExample() {
+    var email by remember { mutableStateOf("") }
+
+    LumenTextField(
+        value = email,
+        onValueChange = { email = it },
+        label = "Email address"
+    )
+}`,
+          description: 'The label stays visible above the value.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun EmailFieldWithErrorExample() {
+    var email by remember { mutableStateOf("ana.example.com") }
+    val errorMessage = if ("@" in email) null else "Enter an address that includes @, such as ana@example.com."
+
+    LumenTextField(
+        value = email,
+        onValueChange = { email = it },
+        label = "Email address",
+        errorMessage = errorMessage
+    )
+}`,
+          description: 'errorMessage marks the field invalid and shows the explanation as supporting text.',
+          id: 'validation-error',
+          label: 'Validation error'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WorkspaceIdFieldExample() {
+    var workspaceId by remember { mutableStateOf("ws_4821") }
+
+    LumenTextField(
+        value = workspaceId,
+        onValueChange = { workspaceId = it },
+        label = "Workspace ID",
+        enabled = false
+    )
+}`,
+          description:
+            'The Compose field has no read-only mode. enabled = false blocks editing and keeps the value visible.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct EmailFieldExample: View {
+    @State private var email = ""
+
+    var body: some View {
+        LumenTextField("Email address", text: $email)
+            .autocorrectionDisabled()
+    }
+}`,
+          description: 'The title names the field and appears as its prompt.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct EmailFieldWithErrorExample: View {
+    @State private var email = "ana.example.com"
+
+    private var errorMessage: String? {
+        email.contains("@") ? nil : "Enter an address that includes @, such as ana@example.com."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            LumenTextField("Email address", text: $email, errorMessage: errorMessage)
+            if let errorMessage {
+                LumenText(.verbatim(errorMessage), variant: .caption, tone: .danger)
+            }
+        }
+    }
+}`,
+          description:
+            'errorMessage marks the field invalid and becomes its accessibility hint. Show the same text visibly below it.',
+          id: 'validation-error',
+          label: 'Validation error'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct WorkspaceIdFieldExample: View {
+    @State private var workspaceId = "ws_4821"
+
+    var body: some View {
+        LumenTextField("Workspace ID", text: $workspaceId)
+            .disabled(true)
+    }
+}`,
+          description:
+            'SwiftUI has no read-only mode for this field. Disable editing through the environment to keep the value visible.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenTextField({
     value: this.email,
@@ -1194,11 +1504,70 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     }
   })
 }`,
-      'react-native': `<LumenTextField
-  accessibilityLabel="Email address"
-  onChangeText={setEmail}
-  value={email}
-/>`
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenFieldGroup, LumenTextField } from '@santi020k/lumen-react-native'
+
+export function EmailField() {
+  const [email, setEmail] = useState('')
+
+  return (
+    <LumenFieldGroup description="We send release notes to this address." label="Email address">
+      <LumenTextField
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        onChangeText={setEmail}
+        placeholder="ana@example.com"
+        value={email}
+      />
+    </LumenFieldGroup>
+  )
+}`,
+          description: 'The field group supplies a visible label and description to the input it wraps.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenFieldGroup, LumenTextField } from '@santi020k/lumen-react-native'
+
+export function EmailFieldWithError() {
+  const [email, setEmail] = useState('ana.example.com')
+  const invalid = !email.includes('@')
+
+  return (
+    <LumenFieldGroup
+      errorMessage={invalid ? 'Enter an address that includes @, such as ana@example.com.' : undefined}
+      label="Email address"
+      required
+    >
+      <LumenTextField autoCapitalize="none" keyboardType="email-address" onChangeText={setEmail} value={email} />
+    </LumenFieldGroup>
+  )
+}`,
+          description: 'errorMessage shows the explanation and applies the invalid treatment to the wrapped input.',
+          id: 'validation-error',
+          label: 'Validation error'
+        },
+        {
+          code: `import { LumenFieldGroup, LumenTextField } from '@santi020k/lumen-react-native'
+
+export function WorkspaceIdField() {
+  const workspaceId = 'ws_4821'
+
+  return (
+    <LumenFieldGroup description="Only an owner can change the workspace ID." label="Workspace ID">
+      <LumenTextField editable={false} value={workspaceId} />
+    </LumenFieldGroup>
+  )
+}`,
+          description: 'editable={false} keeps the value visible and announced while blocking edits.',
+          id: 'read-only',
+          label: 'Read-only'
+        }
+      ]
     },
     exports: {
       android: 'LumenTextField',
@@ -1434,20 +1803,174 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'Supplying an action gives the card native button semantics. Avoid nesting an interactive card inside another control.',
     category: 'Layout',
     examples: {
-      android: `LumenCard(variant = LumenCardVariant.Muted) {
-    LumenText("Team workspace")
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WorkspaceCardExample() {
+    LumenCard {
+        Column {
+            LumenText("Team workspace", variant = LumenTextVariant.Title)
+            LumenText("12 members · 4 active projects", tone = LumenTextTone.Soft)
+        }
+    }
 }`,
-      apple: `LumenCard(variant: .muted) {
-    LumenText("Team workspace")
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun OpenWorkspaceCardExample() {
+    var opens by remember { mutableStateOf(0) }
+
+    LumenCard(variant = LumenCardVariant.Muted, onClick = { opens += 1 }) {
+        Column {
+            LumenText("Team workspace", variant = LumenTextVariant.Title)
+            LumenText("Opened $opens times", tone = LumenTextTone.Soft)
+        }
+    }
 }`,
+          description: 'onClick turns the whole card into one button. Do not nest other controls inside it.',
+          id: 'clickable',
+          label: 'Clickable'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun StorageWarningCardExample() {
+    LumenCard(variant = LumenCardVariant.Warning, padding = LumenSurfacePadding.Lg) {
+        Column {
+            LumenText("Storage almost full", variant = LumenTextVariant.Label)
+            LumenText("You have used 90% of your plan.", tone = LumenTextTone.Soft)
+        }
+    }
+}`,
+          description: 'Use semantic variants only when the surface reports a real state.',
+          id: 'semantic',
+          label: 'Semantic variant'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct WorkspaceCardExample: View {
+    var body: some View {
+        LumenCard {
+            VStack(alignment: .leading, spacing: 4) {
+                LumenText("Team workspace", variant: .title)
+                LumenText("12 members · 4 active projects", tone: .soft)
+            }
+        }
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct OpenWorkspaceCardExample: View {
+    @State private var opens = 0
+
+    var body: some View {
+        LumenCard(variant: .muted, action: { opens += 1 }) {
+            VStack(alignment: .leading, spacing: 4) {
+                LumenText("Team workspace", variant: .title)
+                LumenText("Opened \\(opens) times", tone: .soft)
+            }
+        }
+    }
+}`,
+          description: 'action turns the whole card into one button. Do not nest other controls inside it.',
+          id: 'action',
+          label: 'Action'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct StorageWarningCardExample: View {
+    var body: some View {
+        LumenCard(variant: .warning, padding: .lg, radius: .xl) {
+            VStack(alignment: .leading, spacing: 4) {
+                LumenText("Storage almost full", variant: .label)
+                LumenText("You have used 90% of your plan.", tone: .soft)
+            }
+        }
+    }
+}`,
+          description: 'Use semantic variants only when the surface reports a real state.',
+          id: 'semantic',
+          label: 'Semantic variant'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenCard({ variant: LumenCardVariant.Muted }) {
     LumenText({ text: 'Team workspace' })
   }
 }`,
-      'react-native': `<LumenCard variant="muted">
-  <LumenText>Team workspace</LumenText>
-</LumenCard>`
+      'react-native': [
+        {
+          code: `import { LumenCard, LumenText } from '@santi020k/lumen-react-native'
+
+export function WorkspaceCard() {
+  return (
+    <LumenCard>
+      <LumenText variant="title">Team workspace</LumenText>
+      <LumenText tone="soft">12 members · 4 active projects</LumenText>
+    </LumenCard>
+  )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenCard, LumenText } from '@santi020k/lumen-react-native'
+
+export function OpenWorkspaceCard() {
+  const [opens, setOpens] = useState(0)
+
+  return (
+    <LumenCard accessibilityHint="Opens the workspace" onPress={() => setOpens(count => count + 1)} variant="muted">
+      <LumenText variant="title">Team workspace</LumenText>
+      <LumenText tone="soft">Opened {opens} times</LumenText>
+    </LumenCard>
+  )
+}`,
+          description: 'onPress turns the whole card into one button. Do not nest other controls inside it.',
+          id: 'pressable',
+          label: 'Pressable'
+        },
+        {
+          code: `import { LumenCard, LumenText } from '@santi020k/lumen-react-native'
+
+export function StorageWarningCard() {
+  return (
+    <LumenCard padding="lg" radius="xl" variant="warning">
+      <LumenText variant="label">Storage almost full</LumenText>
+      <LumenText tone="soft">You have used 90% of your plan.</LumenText>
+    </LumenCard>
+  )
+}`,
+          description: 'Use semantic variants only when the surface reports a real state.',
+          id: 'semantic',
+          label: 'Semantic variant'
+        }
+      ]
     },
     exports: {
       android: 'LumenCard',
@@ -1531,12 +2054,118 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'An alert is a styled container, not an automatic live announcement. Applications decide when asynchronous content needs a platform announcement.',
     category: 'Feedback',
     examples: {
-      android: `LumenAlert(variant = LumenAlertVariant.Success) {
-    Text("Profile synced")
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SyncedAlertExample() {
+    LumenAlert(variant = LumenAlertVariant.Success) {
+        Column {
+            LumenText("Profile synced", variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
+            LumenText("Your changes are available offline.", tone = LumenTextTone.Soft)
+        }
+    }
 }`,
-      apple: `LumenAlert(variant: .success) {
-    Text("Profile synced")
+          description: 'Confirms that an operation finished.',
+          id: 'success',
+          label: 'Success'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun StorageAlertExample() {
+    LumenAlert(variant = LumenAlertVariant.Warning) {
+        Column {
+            LumenText("Storage almost full", variant = LumenTextVariant.Label, tone = LumenTextTone.Warning)
+            LumenText("You have used 90% of your plan.", tone = LumenTextTone.Soft)
+        }
+    }
 }`,
+          description: 'Flags a risk the reader can still act on.',
+          id: 'warning',
+          label: 'Warning'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun PaymentAlertExample() {
+    LumenAlert(variant = LumenAlertVariant.Destructive) {
+        Column {
+            LumenText("Payment failed", variant = LumenTextVariant.Label, tone = LumenTextTone.Danger)
+            LumenText("Update your card to keep the workspace active.", tone = LumenTextTone.Soft)
+        }
+    }
+}`,
+          description: 'Reports a failure that needs attention.',
+          id: 'destructive',
+          label: 'Destructive'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SyncedAlertExample: View {
+    var body: some View {
+        LumenAlert(variant: .success) {
+            VStack(alignment: .leading, spacing: 6) {
+                LumenText("Profile synced", variant: .label, tone: .success)
+                LumenText("Your changes are available offline.", tone: .soft)
+            }
+        }
+    }
+}`,
+          description: 'Confirms that an operation finished.',
+          id: 'success',
+          label: 'Success'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct StorageAlertExample: View {
+    var body: some View {
+        LumenAlert(variant: .warning) {
+            VStack(alignment: .leading, spacing: 6) {
+                LumenText("Storage almost full", variant: .label, tone: .warning)
+                LumenText("You have used 90% of your plan.", tone: .soft)
+            }
+        }
+    }
+}`,
+          description: 'Flags a risk the reader can still act on.',
+          id: 'warning',
+          label: 'Warning'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct PaymentAlertExample: View {
+    var body: some View {
+        LumenAlert(variant: .destructive) {
+            VStack(alignment: .leading, spacing: 6) {
+                LumenText("Payment failed", variant: .label, tone: .danger)
+                LumenText("Update your card to keep the workspace active.", tone: .soft)
+            }
+        }
+    }
+}`,
+          description: 'Reports a failure that needs attention.',
+          id: 'destructive',
+          label: 'Destructive'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenAlert({
     variant: LumenAlertVariant.Success,
@@ -1544,10 +2173,53 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     description: 'Available offline.'
   })
 }`,
-      'react-native': `<LumenAlert variant="success">
-  <LumenAlertTitle>Profile synced</LumenAlertTitle>
-  <LumenAlertDescription>Available offline.</LumenAlertDescription>
-</LumenAlert>`
+      'react-native': [
+        {
+          code: `import { LumenAlert, LumenAlertDescription, LumenAlertTitle } from '@santi020k/lumen-react-native'
+
+export function SyncedAlert() {
+  return (
+    <LumenAlert variant="success">
+      <LumenAlertTitle>Profile synced</LumenAlertTitle>
+      <LumenAlertDescription>Your changes are available offline.</LumenAlertDescription>
+    </LumenAlert>
+  )
+}`,
+          description: 'Confirms that an operation finished.',
+          id: 'success',
+          label: 'Success'
+        },
+        {
+          code: `import { LumenAlert, LumenAlertDescription, LumenAlertTitle } from '@santi020k/lumen-react-native'
+
+export function StorageAlert() {
+  return (
+    <LumenAlert variant="warning">
+      <LumenAlertTitle>Storage almost full</LumenAlertTitle>
+      <LumenAlertDescription>You have used 90% of your plan.</LumenAlertDescription>
+    </LumenAlert>
+  )
+}`,
+          description: 'Flags a risk the reader can still act on.',
+          id: 'warning',
+          label: 'Warning'
+        },
+        {
+          code: `import { LumenAlert, LumenAlertDescription, LumenAlertTitle } from '@santi020k/lumen-react-native'
+
+export function PaymentAlert() {
+  return (
+    <LumenAlert variant="destructive">
+      <LumenAlertTitle>Payment failed</LumenAlertTitle>
+      <LumenAlertDescription>Update your card to keep the workspace active.</LumenAlertDescription>
+    </LumenAlert>
+  )
+}`,
+          description: 'Reports a failure that needs attention.',
+          id: 'destructive',
+          label: 'Destructive'
+        }
+      ]
     },
     exports: {
       android: 'LumenAlert',
@@ -1877,17 +2549,116 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'The native multiline editor keeps platform text-entry behavior, exposes its visible label, and presents supporting or error context without replacing the current value.',
     category: 'Forms',
     examples: {
-      android: `LumenTextarea(
-    value = notes,
-    onValueChange = ::setNotes,
-    label = "Release notes",
-    description = "Summarize the visible changes."
-)`,
-      apple: `LumenTextarea(
-    "Release notes",
-    text: $notes,
-    description: "Summarize the visible changes."
-)`,
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ReleaseNotesExample() {
+    var notes by remember { mutableStateOf("") }
+
+    LumenTextarea(
+        value = notes,
+        onValueChange = { notes = it },
+        label = "Release notes",
+        description = "Summarize what changed for your team."
+    )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ShortBioExample() {
+    var bio by remember { mutableStateOf("") }
+
+    LumenTextarea(
+        value = bio,
+        onValueChange = { bio = it },
+        label = "Short bio",
+        description = "\${bio.length} of 140 characters",
+        errorMessage = if (bio.length > 140) "Shorten your bio to 140 characters or fewer." else null
+    )
+}`,
+          description: 'errorMessage replaces the description and marks the field invalid until the text fits.',
+          id: 'validation-error',
+          label: 'Validation error'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ApprovalNoteExample() {
+    var note by remember { mutableStateOf("Approved by the release council after the accessibility review.") }
+
+    LumenTextarea(
+        value = note,
+        onValueChange = { note = it },
+        label = "Approval note",
+        enabled = false
+    )
+}`,
+          description:
+            'The Compose field has no read-only mode. enabled = false blocks editing and keeps the text visible.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ReleaseNotesExample: View {
+    @State private var notes = ""
+
+    var body: some View {
+        LumenTextarea("Release notes", text: $notes, description: "Summarize what changed for your team.")
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ShortBioExample: View {
+    @State private var bio = ""
+
+    private var bioError: LocalizedStringKey? {
+        bio.count > 140 ? "Shorten your bio to 140 characters or fewer." : nil
+    }
+
+    var body: some View {
+        LumenTextarea("Short bio", text: $bio, description: "Up to 140 characters.", errorMessage: bioError)
+    }
+}`,
+          description: 'errorMessage replaces the description and marks the field invalid until the text fits.',
+          id: 'validation-error',
+          label: 'Validation error'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct MeetingNotesExample: View {
+    @State private var notes = ""
+
+    var body: some View {
+        LumenTextarea("Meeting notes", text: $notes, lineLimit: 3...8)
+    }
+}`,
+          description: 'lineLimit grows the editor with its content inside a range of lines.',
+          id: 'line-limit',
+          label: 'Line limit'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenTextarea({
     value: this.notes,
@@ -1898,12 +2669,64 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     }
   })
 }`,
-      'react-native': `<LumenTextarea
-  label="Release notes"
-  value={notes}
-  onChangeText={setNotes}
-  description="Summarize the visible changes."
-/>`
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenTextarea } from '@santi020k/lumen-react-native'
+
+export function ReleaseNotes() {
+  const [notes, setNotes] = useState('')
+
+  return (
+    <LumenTextarea
+      description="Summarize what changed for your team."
+      label="Release notes"
+      onChangeText={setNotes}
+      value={notes}
+    />
+  )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenTextarea } from '@santi020k/lumen-react-native'
+
+const limit = 140
+
+export function ShortBio() {
+  const [bio, setBio] = useState('')
+  const tooLong = bio.length > limit
+
+  return (
+    <LumenTextarea
+      description={\`\${bio.length} of \${limit} characters\`}
+      errorMessage={tooLong ? \`Shorten your bio to \${limit} characters or fewer.\` : undefined}
+      label="Short bio"
+      onChangeText={setBio}
+      value={bio}
+    />
+  )
+}`,
+          description: 'errorMessage replaces the description and marks the field invalid until the text fits.',
+          id: 'validation-error',
+          label: 'Validation error'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenTextarea } from '@santi020k/lumen-react-native'
+
+export function ApprovalNote() {
+  const [note, setNote] = useState('Approved by the release council after the accessibility review.')
+
+  return <LumenTextarea editable={false} label="Approval note" onChangeText={setNote} value={note} />
+}`,
+          description: 'editable={false} keeps long text readable while blocking edits.',
+          id: 'read-only',
+          label: 'Read-only'
+        }
+      ]
     },
     exports: {
       android: 'LumenTextarea',
@@ -2105,24 +2928,182 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'The toast announces concise feedback while optional action and dismissal controls keep independent native labels.',
     category: 'Feedback',
     examples: {
-      android: `LumenToast(
-    title = "Changes saved",
-    description = "The workspace is up to date.",
-    variant = LumenBannerVariant.Success,
-    onDismiss = ::dismissToast
-)`,
-      apple: `LumenToast(
-    "Changes saved",
-    description: "The workspace is up to date.",
-    variant: .success,
-    onDismiss: dismissToast
-)`,
-      'react-native': `<LumenToast
-  title="Changes saved"
-  description="The workspace is up to date."
-  variant="success"
-  onDismiss={dismissToast}
-/>`
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SaveToastExample() {
+    var showToast by remember { mutableStateOf(false) }
+
+    Column {
+        LumenButton(onClick = { showToast = true }) { LumenText("Save") }
+        if (showToast) {
+            LumenToast(
+                title = "Changes saved",
+                description = "All changes are stored on this device.",
+                variant = LumenBannerVariant.Success,
+                onDismiss = { showToast = false }
+            )
+        }
+    }
+}`,
+          description: 'The host decides when the toast appears. onDismiss adds the close button.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ArchivedToastExample() {
+    var archived by remember { mutableStateOf(true) }
+    var showToast by remember { mutableStateOf(true) }
+
+    Column {
+        LumenText(if (archived) "Atlas is archived" else "Atlas is active")
+        if (showToast) {
+            LumenToast(title = "Project archived", onDismiss = { showToast = false }) {
+                LumenButton(
+                    onClick = { archived = false },
+                    intent = LumenButtonIntent.Quiet,
+                    size = LumenControlSize.Sm
+                ) { LumenText("Undo") }
+            }
+        }
+    }
+}`,
+          description: 'Offer one short action such as Undo, and keep it available elsewhere too.',
+          id: 'with-action',
+          label: 'With action'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SaveToastExample: View {
+    @State private var showsToast = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            LumenButton("Save") { showsToast = true }
+            if showsToast {
+                LumenToast(
+                    "Changes saved",
+                    description: "All changes are stored on this device.",
+                    variant: .success,
+                    onDismiss: { showsToast = false }
+                )
+            }
+        }
+    }
+}`,
+          description: 'The host decides when the toast appears. onDismiss adds the close button.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ArchivedToastExample: View {
+    @State private var isArchived = true
+    @State private var showsToast = true
+
+    var body: some View {
+        VStack(spacing: 12) {
+            LumenText(isArchived ? "Atlas is archived" : "Atlas is active")
+            if showsToast {
+                LumenToast("Project archived", onDismiss: { showsToast = false }) {
+                    LumenButton("Undo", intent: .quiet, size: .sm) { isArchived = false }
+                }
+            }
+        }
+    }
+}`,
+          description: 'Offer one short action such as Undo, and keep it available elsewhere too.',
+          id: 'with-action',
+          label: 'With action'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenToast } from '@santi020k/lumen-react-native'
+
+export function SaveToast() {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <>
+      <LumenButton onPress={() => setVisible(true)}>Save</LumenButton>
+      {visible ? (
+        <LumenToast
+          description="All changes are stored on this device."
+          onDismiss={() => setVisible(false)}
+          title="Changes saved"
+          variant="success"
+        />
+      ) : null}
+    </>
+  )
+}`,
+          description: 'The host decides when the toast renders. onDismiss adds the close button.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { LumenButton, LumenToast, useToast } from '@santi020k/lumen-react-native'
+
+export function ExportToasts() {
+  const { create, getToastProps, toasts } = useToast({ defaultDuration: 4000, maxCount: 3 })
+  const startExport = () => create({ description: 'We will notify you when it finishes.', title: 'Export started' })
+
+  return (
+    <>
+      <LumenButton onPress={startExport}>Export</LumenButton>
+      {toasts.map(toast => (
+        <LumenToast key={toast.id} {...getToastProps(toast)} />
+      ))}
+    </>
+  )
+}`,
+          description: 'useToast owns the queue, timers, and dismissal; LumenToast only renders each record.',
+          id: 'queue',
+          label: 'Queue with useToast'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenText, LumenToast } from '@santi020k/lumen-react-native'
+
+export function ArchivedToast() {
+  const [archived, setArchived] = useState(true)
+  const [visible, setVisible] = useState(true)
+
+  return (
+    <>
+      <LumenText>{archived ? 'Atlas is archived' : 'Atlas is active'}</LumenText>
+      {visible ? (
+        <LumenToast
+          action={<LumenButton intent="quiet" onPress={() => setArchived(false)} size="sm">Undo</LumenButton>}
+          onDismiss={() => setVisible(false)}
+          title="Project archived"
+        />
+      ) : null}
+    </>
+  )
+}`,
+          description: 'Offer one short action such as Undo, and keep it available elsewhere too.',
+          id: 'with-action',
+          label: 'With action'
+        }
+      ]
     },
     exports: {
       android: 'LumenToast',
@@ -2149,12 +3130,115 @@ const additionalDefinitions: ComponentDefinition[] = [
     accessibility: 'The visible label and native switch expose standard platform state and activation behavior.',
     category: 'Forms',
     examples: {
-      android: `LumenToggle(
-    label = "Automatic updates",
-    checked = automaticUpdates,
-    onCheckedChange = ::setAutomaticUpdates
-)`,
-      apple: 'LumenToggle("Automatic updates", isOn: $automaticUpdates)',
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun NotificationsToggleExample() {
+    var enabled by remember { mutableStateOf(true) }
+
+    LumenToggle(
+        label = "Push notifications",
+        checked = enabled,
+        onCheckedChange = { enabled = it }
+    )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun AutoUpdateToggleExample() {
+    var autoUpdate by remember { mutableStateOf(false) }
+
+    LumenToggle(
+        label = "Automatic updates",
+        checked = autoUpdate,
+        onCheckedChange = { autoUpdate = it },
+        description = "Installs patches overnight while the device charges."
+    )
+}`,
+          description: 'Describe the effect of the setting, not the switch itself.',
+          id: 'with-description',
+          label: 'With description'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ManagedToggleExample() {
+    var backups by remember { mutableStateOf(true) }
+
+    LumenToggle(
+        label = "Cloud backups",
+        checked = backups,
+        onCheckedChange = { backups = it },
+        description = "Managed by your organization.",
+        enabled = false
+    )
+}`,
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct NotificationsToggleExample: View {
+    @State private var isEnabled = true
+
+    var body: some View {
+        LumenToggle("Push notifications", isOn: $isEnabled)
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct AutoUpdateToggleExample: View {
+    @State private var autoUpdate = false
+
+    var body: some View {
+        LumenToggle(isOn: $autoUpdate) {
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText("Automatic updates")
+                LumenText("Installs patches overnight.", variant: .caption, tone: .muted)
+            }
+        }
+    }
+}`,
+          description: 'The label builder can add supporting text under the title.',
+          id: 'custom-label',
+          label: 'Custom label'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ManagedToggleExample: View {
+    @State private var backups = true
+
+    var body: some View {
+        LumenToggle("Cloud backups", isOn: $backups)
+            .disabled(true)
+    }
+}`,
+          description: 'Disable the toggle through the SwiftUI environment.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenToggle({
     label: 'Automatic updates',
@@ -2164,11 +3248,60 @@ const additionalDefinitions: ComponentDefinition[] = [
     }
   })
 }`,
-      'react-native': `<LumenToggle
-  label="Automatic updates"
-  value={automaticUpdates}
-  onValueChange={setAutomaticUpdates}
-/>`
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenToggle } from '@santi020k/lumen-react-native'
+
+export function NotificationsToggle() {
+  const [enabled, setEnabled] = useState(true)
+
+  return <LumenToggle label="Push notifications" onValueChange={setEnabled} value={enabled} />
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenToggle } from '@santi020k/lumen-react-native'
+
+export function AutoUpdateToggle() {
+  const [autoUpdate, setAutoUpdate] = useState(false)
+
+  return (
+    <LumenToggle
+      description="Installs patches overnight while the device charges."
+      label="Automatic updates"
+      onValueChange={setAutoUpdate}
+      value={autoUpdate}
+    />
+  )
+}`,
+          description: 'Describe the effect of the setting, not the switch itself.',
+          id: 'with-description',
+          label: 'With description'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenToggle } from '@santi020k/lumen-react-native'
+
+export function ManagedToggle() {
+  const [backups, setBackups] = useState(true)
+
+  return (
+    <LumenToggle
+      description="Managed by your organization."
+      disabled
+      label="Cloud backups"
+      onValueChange={setBackups}
+      value={backups}
+    />
+  )
+}`,
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ]
     },
     exports: {
       android: 'LumenToggle',
@@ -2340,22 +3473,194 @@ const additionalDefinitions: ComponentDefinition[] = [
       'The picker retains native selection semantics, keyboard behavior, and assistive-technology announcements for its selected value.',
     category: 'Forms',
     examples: {
-      android: `LumenPicker(
-    label = "Profile",
-    value = profile,
-    options = profileOptions,
-    onValueChange = ::setProfile
-)`,
-      apple: `LumenPicker("Profile", selection: $profile, style: .segmented) {
-    Text("Quiet").tag(Profile.quiet)
-    Text("Balanced").tag(Profile.balanced)
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun RegionPickerExample() {
+    var region by remember { mutableStateOf("eu") }
+
+    LumenPicker(
+        label = "Data region",
+        value = region,
+        options = listOf(
+            LumenPickerOption("us", "United States"),
+            LumenPickerOption("eu", "European Union"),
+            LumenPickerOption("apac", "Asia Pacific")
+        ),
+        onValueChange = { region = it }
+    )
 }`,
-      'react-native': `<LumenPicker
-  label="Profile"
-  value={profile}
-  options={profileOptions}
-  onValueChange={setProfile}
-/>`
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun PlanPickerExample() {
+    var plan by remember { mutableStateOf("team") }
+
+    LumenPicker(
+        label = "Plan",
+        value = plan,
+        options = listOf(
+            LumenPickerOption("starter", "Starter"),
+            LumenPickerOption("team", "Team"),
+            LumenPickerOption("enterprise", "Enterprise (contact sales)", enabled = false)
+        ),
+        onValueChange = { plan = it }
+    )
+}`,
+          description: 'A disabled option stays listed but cannot be chosen.',
+          id: 'unavailable-option',
+          label: 'Unavailable option'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun LockedRegionPickerExample() {
+    var region by remember { mutableStateOf("eu") }
+
+    LumenPicker(
+        label = "Data region",
+        value = region,
+        options = listOf(LumenPickerOption("eu", "European Union"), LumenPickerOption("us", "United States")),
+        onValueChange = { region = it },
+        enabled = false
+    )
+}`,
+          description: 'enabled = false keeps the current choice visible while preventing changes.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct RegionPickerExample: View {
+    @State private var region = "eu"
+
+    var body: some View {
+        LumenPicker("Data region", selection: $region) {
+            Text("United States").tag("us")
+            Text("European Union").tag("eu")
+            Text("Asia Pacific").tag("apac")
+        }
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SortPickerExample: View {
+    @State private var sort = "recent"
+
+    var body: some View {
+        LumenPicker("Sort by", selection: $sort, style: .menu) {
+            Text("Most recent").tag("recent")
+            Text("Name").tag("name")
+            Text("Size").tag("size")
+        }
+    }
+}`,
+          description: 'The menu style keeps long option lists compact.',
+          id: 'menu',
+          label: 'Menu style'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProfilePickerExample: View {
+    @State private var profile = "balanced"
+
+    var body: some View {
+        LumenPicker("Performance profile", selection: $profile, style: .segmented) {
+            Text("Quiet").tag("quiet")
+            Text("Balanced").tag("balanced")
+            Text("Fast").tag("fast")
+        }
+    }
+}`,
+          description: 'Use the segmented style for two to four short, mutually exclusive options.',
+          id: 'segmented',
+          label: 'Segmented style'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenPicker } from '@santi020k/lumen-react-native'
+
+const regions = [
+  { label: 'United States', value: 'us' },
+  { label: 'European Union', value: 'eu' },
+  { label: 'Asia Pacific', value: 'apac' }
+]
+
+export function RegionPicker() {
+  const [region, setRegion] = useState('eu')
+
+  return <LumenPicker label="Data region" onValueChange={setRegion} options={regions} value={region} />
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenPicker } from '@santi020k/lumen-react-native'
+
+const plans = [
+  { label: 'Starter', value: 'starter' },
+  { label: 'Team', value: 'team' },
+  { disabled: true, label: 'Enterprise (contact sales)', value: 'enterprise' }
+]
+
+export function PlanPicker() {
+  const [plan, setPlan] = useState('team')
+
+  return <LumenPicker label="Plan" onValueChange={setPlan} options={plans} value={plan} />
+}`,
+          description: 'A disabled option stays listed but cannot be chosen.',
+          id: 'unavailable-option',
+          label: 'Unavailable option'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenPicker } from '@santi020k/lumen-react-native'
+
+export function LockedRegionPicker() {
+  const [region, setRegion] = useState('eu')
+
+  return (
+    <LumenPicker
+      enabled={false}
+      label="Data region"
+      onValueChange={setRegion}
+      options={[
+        { label: 'European Union', value: 'eu' },
+        { label: 'United States', value: 'us' }
+      ]}
+      value={region}
+    />
+  )
+}`,
+          description: 'enabled={false} keeps the current choice visible while preventing changes.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ]
     },
     exports: {
       android: 'LumenPicker',
@@ -2485,17 +3790,136 @@ const additionalDefinitions: ComponentDefinition[] = [
     accessibility: 'The field uses native text input and provides a labeled clear button whenever text is present.',
     category: 'Forms',
     examples: {
-      android: `LumenSearchField(
-    value = query,
-    onValueChange = ::setQuery,
-    prompt = "Search workspaces"
-)`,
-      apple: 'LumenSearchField("Search workspaces", text: $query)',
-      'react-native': `<LumenSearchField
-  value={query}
-  onChangeText={setQuery}
-  prompt="Search workspaces"
-/>`
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectSearchExample() {
+    var query by remember { mutableStateOf("") }
+    val projects = listOf("Atlas", "Beacon", "Comet", "Drift")
+    val matches = projects.filter { it.contains(query.trim(), ignoreCase = true) }
+
+    Column {
+        LumenSearchField(value = query, onValueChange = { query = it }, prompt = "Search projects")
+        matches.forEach { LumenText(it) }
+    }
+}`,
+          description: 'The prompt names the field and appears as its placeholder.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun CatalogSearchExample() {
+    var query by remember { mutableStateOf("") }
+
+    LumenSearchField(
+        value = query,
+        onValueChange = { query = it },
+        prompt = "Search components",
+        clearLabel = "Clear component search"
+    ) {
+        LumenIcon(LumenIconName.Search, contentDescription = null)
+    }
+}`,
+          description: 'Add a decorative graphic and a specific label for the clear button.',
+          id: 'with-icon',
+          label: 'With icon'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProjectSearchExample: View {
+    @State private var query = ""
+    private let projects = ["Atlas", "Beacon", "Comet", "Drift"]
+
+    private var matches: [String] {
+        query.isEmpty ? projects : projects.filter { $0.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LumenSearchField("Search projects", text: $query)
+            ForEach(matches, id: \\.self) { LumenText(.verbatim($0)) }
+        }
+    }
+}`,
+          description: 'The prompt names the field and appears as its placeholder.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct CatalogSearchExample: View {
+    @State private var query = ""
+
+    var body: some View {
+        LumenSearchField("Search components", text: $query, clearLabel: "Clear component search")
+    }
+}`,
+          description: 'Give the clear button a specific accessible name.',
+          id: 'clear-label',
+          label: 'Clear label'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenSearchField, LumenText } from '@santi020k/lumen-react-native'
+
+const projects = ['Atlas', 'Beacon', 'Comet', 'Drift']
+
+export function ProjectSearch() {
+  const [query, setQuery] = useState('')
+  const matches = projects.filter(name => name.toLowerCase().includes(query.trim().toLowerCase()))
+
+  return (
+    <>
+      <LumenSearchField onChangeText={setQuery} prompt="Search projects" value={query} />
+      {matches.map(name => (
+        <LumenText key={name}>{name}</LumenText>
+      ))}
+    </>
+  )
+}`,
+          description: 'The prompt names the field and appears as its placeholder.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenIcon, LumenSearchField } from '@santi020k/lumen-react-native'
+
+export function CatalogSearch() {
+  const [query, setQuery] = useState('')
+
+  return (
+    <LumenSearchField
+      clearLabel="Clear component search"
+      graphic={<LumenIcon decorative name="search" size="sm" />}
+      onChangeText={setQuery}
+      prompt="Search components"
+      returnKeyType="search"
+      value={query}
+    />
+  )
+}`,
+          description: 'Add a decorative graphic and a specific label for the clear button.',
+          id: 'with-icon',
+          label: 'With icon'
+        }
+      ]
     },
     exports: {
       android: 'LumenSearchField',
@@ -2644,15 +4068,119 @@ const [phone, setPhone] = useState(() =>
       'The native checkbox exposes its label, checked state, and disabled state. ArkUI reserves a minimum 44 vp control target next to the label.',
     category: 'Forms',
     examples: {
-      android: `LumenCheckbox(
-    label = "Share analytics",
-    checked = sharesAnalytics,
-    onCheckedChange = ::setSharesAnalytics
-)`,
-      apple: `LumenCheckbox(
-    "Share analytics",
-    isChecked: $sharesAnalytics
-)`,
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun TermsCheckboxExample() {
+    var accepted by remember { mutableStateOf(false) }
+
+    LumenCheckbox(
+        label = "I accept the terms of service",
+        checked = accepted,
+        onCheckedChange = { accepted = it }
+    )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DigestCheckboxExample() {
+    var subscribed by remember { mutableStateOf(true) }
+
+    LumenCheckbox(
+        label = "Email me the weekly digest",
+        checked = subscribed,
+        onCheckedChange = { subscribed = it },
+        description = "A weekly summary of releases and incidents."
+    )
+}`,
+          description: 'The description is read after the label.',
+          id: 'with-description',
+          label: 'With description'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ReviewCheckboxExample() {
+    var reviewed by remember { mutableStateOf(true) }
+
+    LumenCheckbox(
+        label = "Accessibility review",
+        checked = reviewed,
+        onCheckedChange = { reviewed = it },
+        description = "Your organization requires this review for every release.",
+        enabled = false
+    )
+}`,
+          description: 'Explain why a disabled choice cannot change.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct TermsCheckboxExample: View {
+    @State private var isAccepted = false
+
+    var body: some View {
+        LumenCheckbox("I accept the terms of service", isChecked: $isAccepted)
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DigestCheckboxExample: View {
+    @State private var isSubscribed = true
+
+    var body: some View {
+        LumenCheckbox(
+            "Email me the weekly digest",
+            isChecked: $isSubscribed,
+            description: "A weekly summary of releases and incidents."
+        )
+    }
+}`,
+          description: 'The description is read after the label.',
+          id: 'with-description',
+          label: 'With description'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ReviewCheckboxExample: View {
+    @State private var isReviewed = true
+
+    var body: some View {
+        LumenCheckbox(
+            "Accessibility review",
+            isChecked: $isReviewed,
+            description: "Your organization requires this review for every release."
+        )
+        .disabled(true)
+    }
+}`,
+          description: 'Disable the checkbox through the SwiftUI environment and explain why it cannot change.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenCheckbox({
     label: 'Share analytics',
@@ -2662,11 +4190,61 @@ const [phone, setPhone] = useState(() =>
     }
   })
 }`,
-      'react-native': `<LumenCheckbox
-  label="Share analytics"
-  checked={sharesAnalytics}
-  onCheckedChange={setSharesAnalytics}
-/>`
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenCheckbox } from '@santi020k/lumen-react-native'
+
+export function TermsCheckbox() {
+  const [accepted, setAccepted] = useState(false)
+
+  return <LumenCheckbox checked={accepted} label="I accept the terms of service" onCheckedChange={setAccepted} />
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenCheckbox } from '@santi020k/lumen-react-native'
+
+export function DigestCheckbox() {
+  const [subscribed, setSubscribed] = useState(true)
+
+  return (
+    <LumenCheckbox
+      checked={subscribed}
+      description="A weekly summary of releases and incidents."
+      label="Email me the weekly digest"
+      onCheckedChange={setSubscribed}
+    />
+  )
+}`,
+          description: 'The description is read after the label.',
+          id: 'with-description',
+          label: 'With description'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenCheckbox } from '@santi020k/lumen-react-native'
+
+export function ReviewCheckbox() {
+  const [reviewed, setReviewed] = useState(true)
+
+  return (
+    <LumenCheckbox
+      checked={reviewed}
+      description="Your organization requires this review for every release."
+      disabled
+      label="Accessibility review"
+      onCheckedChange={setReviewed}
+    />
+  )
+}`,
+          description: 'Explain why a disabled choice cannot change.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ]
     },
     exports: {
       android: 'LumenCheckbox',
@@ -2738,17 +4316,129 @@ const [phone, setPhone] = useState(() =>
       'Options expose native radio semantics inside a named single-selection group, including selected and disabled states.',
     category: 'Forms',
     examples: {
-      android: `LumenRadioGroup(
-    label = "Density",
-    options = densityOptions,
-    value = density,
-    onValueChange = ::setDensity
-)`,
-      apple: `LumenRadioGroup(
-    "Density",
-    selection: $density,
-    options: densityOptions
-)`,
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun BillingCycleExample() {
+    var cycle by remember { mutableStateOf("monthly") }
+
+    LumenRadioGroup(
+        label = "Billing cycle",
+        options = listOf(LumenSelectionOption("monthly", "Monthly"), LumenSelectionOption("yearly", "Yearly")),
+        value = cycle,
+        onValueChange = { cycle = it }
+    )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProfileChoiceExample() {
+    var profile by remember { mutableStateOf("balanced") }
+
+    LumenRadioGroup(
+        label = "Performance profile",
+        options = listOf(
+            LumenSelectionOption("quiet", "Quiet", "Reduce background activity."),
+            LumenSelectionOption("balanced", "Balanced", "Recommended for most projects."),
+            LumenSelectionOption("fast", "Fast", "Prioritize speed over battery.")
+        ),
+        value = profile,
+        onValueChange = { profile = it }
+    )
+}`,
+          description: 'Option descriptions explain the trade-off of each choice.',
+          id: 'with-descriptions',
+          label: 'With descriptions'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ShippingMethodExample() {
+    var method by remember { mutableStateOf("standard") }
+
+    LumenRadioGroup(
+        label = "Shipping method",
+        options = listOf(
+            LumenSelectionOption("standard", "Standard shipping"),
+            LumenSelectionOption("express", "Express shipping"),
+            LumenSelectionOption("same-day", "Same day", "Not available for this address.", enabled = false)
+        ),
+        value = method,
+        onValueChange = { method = it }
+    )
+}`,
+          description: 'Disable individual options; the group itself stays usable.',
+          id: 'disabled-option',
+          label: 'Disabled option'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct BillingCycleExample: View {
+    @State private var cycle = "monthly"
+
+    var body: some View {
+        LumenRadioGroup("Billing cycle", selection: $cycle, options: [
+            LumenSelectionOption("Monthly", value: "monthly"),
+            LumenSelectionOption("Yearly", value: "yearly")
+        ])
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProfileChoiceExample: View {
+    @State private var profile = "balanced"
+
+    var body: some View {
+        LumenRadioGroup("Performance profile", selection: $profile, options: [
+            LumenSelectionOption("Quiet", value: "quiet", description: "Reduce background activity."),
+            LumenSelectionOption("Balanced", value: "balanced", description: "Recommended for most projects."),
+            LumenSelectionOption("Fast", value: "fast", description: "Prioritize speed over battery.")
+        ])
+    }
+}`,
+          description: 'Option descriptions explain the trade-off of each choice.',
+          id: 'with-descriptions',
+          label: 'With descriptions'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ShippingMethodExample: View {
+    @State private var method = "standard"
+
+    var body: some View {
+        LumenRadioGroup("Shipping method", selection: $method, options: [
+            LumenSelectionOption("Standard shipping", value: "standard"),
+            LumenSelectionOption("Express shipping", value: "express"),
+            LumenSelectionOption("Same day", value: "same-day", description: "Not available here.", isDisabled: true)
+        ])
+    }
+}`,
+          description: 'Disable individual options; the group itself stays usable.',
+          id: 'disabled-option',
+          label: 'Disabled option'
+        }
+      ],
       harmonyos: `LumenTheme() {
   LumenRadioGroup({
     label: 'Density',
@@ -2762,12 +4452,63 @@ const [phone, setPhone] = useState(() =>
     }
   })
 }`,
-      'react-native': `<LumenRadioGroup
-  label="Density"
-  options={densityOptions}
-  value={density}
-  onValueChange={setDensity}
-/>`
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenRadioGroup } from '@santi020k/lumen-react-native'
+
+const cycles = [
+  { label: 'Monthly', value: 'monthly' },
+  { label: 'Yearly', value: 'yearly' }
+]
+
+export function BillingCycle() {
+  const [cycle, setCycle] = useState('monthly')
+
+  return <LumenRadioGroup label="Billing cycle" onValueChange={setCycle} options={cycles} value={cycle} />
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenRadioGroup } from '@santi020k/lumen-react-native'
+
+const profiles = [
+  { description: 'Reduce background activity.', label: 'Quiet', value: 'quiet' },
+  { description: 'Recommended for most projects.', label: 'Balanced', value: 'balanced' },
+  { description: 'Prioritize speed over battery.', label: 'Fast', value: 'fast' }
+]
+
+export function ProfileChoice() {
+  const [profile, setProfile] = useState('balanced')
+
+  return <LumenRadioGroup label="Performance profile" onValueChange={setProfile} options={profiles} value={profile} />
+}`,
+          description: 'Option descriptions explain the trade-off of each choice.',
+          id: 'with-descriptions',
+          label: 'With descriptions'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenRadioGroup } from '@santi020k/lumen-react-native'
+
+const methods = [
+  { label: 'Standard shipping', value: 'standard' },
+  { label: 'Express shipping', value: 'express' },
+  { description: 'Not available for this address.', disabled: true, label: 'Same day', value: 'same-day' }
+]
+
+export function ShippingMethod() {
+  const [method, setMethod] = useState('standard')
+
+  return <LumenRadioGroup label="Shipping method" onValueChange={setMethod} options={methods} value={method} />
+}`,
+          description: 'Disable individual options; the group itself stays usable.',
+          id: 'disabled-option',
+          label: 'Disabled option'
+        }
+      ]
     },
     exports: {
       android: 'LumenRadioGroup',
@@ -2845,23 +4586,195 @@ const [phone, setPhone] = useState(() =>
       'Segments expose radio-style single-selection semantics inside a named group while retaining selected and disabled state.',
     category: 'Forms',
     examples: {
-      android: `LumenSegmentedControl(
-    label = "View",
-    options = viewOptions,
-    value = view,
-    onValueChange = ::setView
-)`,
-      apple: `LumenSegmentedControl(
-    "View",
-    selection: $view,
-    options: viewOptions
-)`,
-      'react-native': `<LumenSegmentedControl
-  label="View"
-  options={viewOptions}
-  value={view}
-  onValueChange={setView}
-/>`
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ChartRangeExample() {
+    var range by remember { mutableStateOf("week") }
+
+    LumenSegmentedControl(
+        label = "Chart range",
+        options = listOf(
+            LumenSelectionOption("day", "Day"),
+            LumenSelectionOption("week", "Week"),
+            LumenSelectionOption("month", "Month")
+        ),
+        value = range,
+        onValueChange = { range = it }
+    )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun LayoutSwitcherExample() {
+    var layout by remember { mutableStateOf("grid") }
+
+    LumenSegmentedControl(
+        label = "Layout",
+        options = listOf(LumenSelectionOption("grid", "Grid"), LumenSelectionOption("list", "List")),
+        value = layout,
+        onValueChange = { layout = it },
+        showLabel = false
+    )
+}`,
+          description:
+            'Hide the visible label when a nearby heading names the control. The label remains its accessible name.',
+          id: 'hidden-label',
+          label: 'Hidden label'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DensityControlExample() {
+    var density by remember { mutableStateOf("compact") }
+
+    LumenSegmentedControl(
+        label = "Density",
+        options = listOf(
+            LumenSelectionOption("compact", "Compact"),
+            LumenSelectionOption("comfortable", "Comfortable"),
+            LumenSelectionOption("spacious", "Spacious", enabled = false)
+        ),
+        value = density,
+        onValueChange = { density = it }
+    )
+}`,
+          id: 'disabled-option',
+          label: 'Disabled option'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ChartRangeExample: View {
+    @State private var range = "week"
+
+    var body: some View {
+        LumenSegmentedControl("Chart range", selection: $range, options: [
+            LumenSelectionOption("Day", value: "day"),
+            LumenSelectionOption("Week", value: "week"),
+            LumenSelectionOption("Month", value: "month")
+        ])
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct LayoutSwitcherExample: View {
+    @State private var layout = "grid"
+
+    var body: some View {
+        LumenSegmentedControl(
+            "Layout",
+            selection: $layout,
+            options: [LumenSelectionOption("Grid", value: "grid"), LumenSelectionOption("List", value: "list")],
+            showsLabel: false
+        )
+    }
+}`,
+          description:
+            'Hide the visible label when a nearby heading names the control. The label remains its accessible name.',
+          id: 'hidden-label',
+          label: 'Hidden label'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DensityControlExample: View {
+    @State private var density = "compact"
+
+    var body: some View {
+        LumenSegmentedControl("Density", selection: $density, options: [
+            LumenSelectionOption("Compact", value: "compact"),
+            LumenSelectionOption("Comfortable", value: "comfortable"),
+            LumenSelectionOption("Spacious", value: "spacious", isDisabled: true)
+        ])
+    }
+}`,
+          id: 'disabled-option',
+          label: 'Disabled option'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenSegmentedControl } from '@santi020k/lumen-react-native'
+
+const ranges = [
+  { label: 'Day', value: 'day' },
+  { label: 'Week', value: 'week' },
+  { label: 'Month', value: 'month' }
+]
+
+export function ChartRange() {
+  const [range, setRange] = useState('week')
+
+  return <LumenSegmentedControl label="Chart range" onValueChange={setRange} options={ranges} value={range} />
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenSegmentedControl } from '@santi020k/lumen-react-native'
+
+export function LayoutSwitcher() {
+  const [layout, setLayout] = useState('grid')
+
+  return (
+    <LumenSegmentedControl
+      label="Layout"
+      onValueChange={setLayout}
+      options={[
+        { label: 'Grid', value: 'grid' },
+        { label: 'List', value: 'list' }
+      ]}
+      showLabel={false}
+      value={layout}
+    />
+  )
+}`,
+          description:
+            'Hide the visible label when a nearby heading names the control. The label remains its accessible name.',
+          id: 'hidden-label',
+          label: 'Hidden label'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenSegmentedControl } from '@santi020k/lumen-react-native'
+
+const densities = [
+  { label: 'Compact', value: 'compact' },
+  { label: 'Comfortable', value: 'comfortable' },
+  { disabled: true, label: 'Spacious', value: 'spacious' }
+]
+
+export function DensityControl() {
+  const [density, setDensity] = useState('compact')
+
+  return <LumenSegmentedControl label="Density" onValueChange={setDensity} options={densities} value={density} />
+}`,
+          id: 'disabled-option',
+          label: 'Disabled option'
+        }
+      ]
     },
     exports: {
       android: 'LumenSegmentedControl',
@@ -2922,29 +4835,158 @@ const [phone, setPhone] = useState(() =>
       'Every tab exposes selected and disabled state, the tab list has a readable name, and the active panel is announced when selection changes.',
     category: 'Navigation',
     examples: {
-      android: `LumenTabs(
-    label = "Workspace views",
-    options = workspaceTabs,
-    value = activeTab,
-    onValueChange = ::setActiveTab
-) { selected ->
-    WorkspaceTabPanel(selected)
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WorkspaceTabsExample() {
+    var view by remember { mutableStateOf("overview") }
+
+    LumenTabs(
+        label = "Workspace views",
+        options = listOf(LumenSelectionOption("overview", "Overview"), LumenSelectionOption("activity", "Activity")),
+        value = view,
+        onValueChange = { view = it }
+    ) { selected ->
+        LumenText(if (selected == "overview") "4 active projects and 12 members." else "Atlas 2.4 shipped this week.")
+    }
 }`,
-      apple: `LumenTabs(
-    "Workspace views",
-    selection: $activeTab,
-    options: workspaceTabs
-) { selected in
-    WorkspaceTabPanel(selected)
+          description: 'The content lambda receives the selected value and builds its panel.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectTabsExample() {
+    var view by remember { mutableStateOf("files") }
+
+    LumenTabs(
+        label = "Project sections",
+        options = listOf(
+            LumenSelectionOption("files", "Files"),
+            LumenSelectionOption("members", "Members"),
+            LumenSelectionOption("billing", "Billing", enabled = false)
+        ),
+        value = view,
+        onValueChange = { view = it },
+        panelAccessibilityLabel = "Project section content"
+    ) { selected ->
+        LumenText(if (selected == "files") "128 files" else "12 members")
+    }
 }`,
-      'react-native': `<LumenTabs
-  label="Workspace views"
-  options={workspaceTabs}
-  value={activeTab}
-  onValueChange={setActiveTab}
->
-  <WorkspaceTabPanel value={activeTab} />
-</LumenTabs>`
+          description: 'Disable a tab the person cannot open yet instead of hiding it.',
+          id: 'disabled-tab',
+          label: 'Disabled tab'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct WorkspaceTabsExample: View {
+    @State private var view = "overview"
+
+    var body: some View {
+        LumenTabs("Workspace views", selection: $view, options: [
+            LumenSelectionOption("Overview", value: "overview"),
+            LumenSelectionOption("Activity", value: "activity")
+        ]) { selected in
+            if selected == "overview" {
+                LumenText("4 active projects and 12 members.")
+            } else {
+                LumenText("Atlas 2.4 shipped this week.")
+            }
+        }
+    }
+}`,
+          description: 'The content closure receives the selected value and builds its panel.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProjectTabsExample: View {
+    @State private var view = "files"
+
+    var body: some View {
+        LumenTabs("Project sections", selection: $view, options: [
+            LumenSelectionOption("Files", value: "files"),
+            LumenSelectionOption("Members", value: "members"),
+            LumenSelectionOption("Billing", value: "billing", isDisabled: true)
+        ]) { selected in
+            LumenText(selected == "files" ? "128 files" : "12 members")
+        }
+    }
+}`,
+          description: 'Disable a tab the person cannot open yet instead of hiding it.',
+          id: 'disabled-tab',
+          label: 'Disabled tab'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenTabs, LumenText } from '@santi020k/lumen-react-native'
+
+const views = [
+  { label: 'Overview', value: 'overview' },
+  { label: 'Activity', value: 'activity' }
+]
+
+const panels: Record<string, string> = {
+  activity: 'Atlas 2.4 shipped this week.',
+  overview: '4 active projects and 12 members.'
+}
+
+export function WorkspaceTabs() {
+  const [view, setView] = useState('overview')
+
+  return (
+    <LumenTabs label="Workspace views" onValueChange={setView} options={views} value={view}>
+      <LumenText>{panels[view]}</LumenText>
+    </LumenTabs>
+  )
+}`,
+          description: 'Children render the panel for the selected value only.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenTabs, LumenText } from '@santi020k/lumen-react-native'
+
+export function ProjectTabs() {
+  const [view, setView] = useState('files')
+
+  return (
+    <LumenTabs
+      label="Project sections"
+      onValueChange={setView}
+      options={[
+        { label: 'Files', value: 'files' },
+        { label: 'Members', value: 'members' },
+        { disabled: true, label: 'Billing', value: 'billing' }
+      ]}
+      panelAccessibilityLabel="Project section content"
+      value={view}
+    >
+      <LumenText>{view === 'files' ? '128 files' : '12 members'}</LumenText>
+    </LumenTabs>
+  )
+}`,
+          description: 'Disable a tab the person cannot open yet instead of hiding it.',
+          id: 'disabled-tab',
+          label: 'Disabled tab'
+        }
+      ]
     },
     exports: {
       android: 'LumenTabs',
@@ -3092,23 +5134,159 @@ const [phone, setPhone] = useState(() =>
     accessibility: 'The title, description, optional graphic, and recovery actions remain in a readable native order.',
     category: 'Feedback',
     examples: {
-      android: `LumenEmptyState(
-    title = "No saved workspaces",
-    description = "Create a workspace to get started.",
-    actions = { LumenButton(onClick = ::createWorkspace) { Text("Create") } }
-)`,
-      apple: `LumenEmptyState(
-    "No saved workspaces",
-    systemName: "rectangle.stack",
-    description: "Create a workspace to get started."
-) {
-    LumenButton("Create Workspace", action: createWorkspace)
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun NoProjectsExample() {
+    LumenEmptyState(
+        title = "No projects yet",
+        description = "Projects you create or join appear here.",
+        graphic = { LumenIcon(LumenIconName.Folder, contentDescription = null, size = LumenIconSize.Lg) }
+    )
 }`,
-      'react-native': `<LumenEmptyState
-  title="No saved workspaces"
-  description="Create a workspace to get started."
-  actions={<LumenButton onPress={createWorkspace}>Create</LumenButton>}
-/>`
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun EmptyDraftsExample() {
+    var drafts by remember { mutableStateOf(0) }
+
+    if (drafts > 0) {
+        LumenText("$drafts draft created")
+    } else {
+        LumenEmptyState(
+            title = "No drafts",
+            description = "Drafts you start on any device sync here.",
+            graphic = { LumenIcon(LumenIconName.Inbox, contentDescription = null, size = LumenIconSize.Lg) },
+            actions = { LumenButton(onClick = { drafts += 1 }) { LumenText("Create a draft") } }
+        )
+    }
+}`,
+          description: 'Offer the one action that fills the empty space.',
+          id: 'with-action',
+          label: 'With action'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun NoResultsExample() {
+    LumenEmptyState(
+        title = "No matching files",
+        description = "Try a shorter search.",
+        layout = LumenEmptyStateLayout.Compact,
+        graphic = { LumenIcon(LumenIconName.Search, contentDescription = null) }
+    )
+}`,
+          description: 'The compact layout fits inside lists, panels, and search results.',
+          id: 'compact',
+          label: 'Compact layout'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct NoProjectsExample: View {
+    var body: some View {
+        LumenEmptyState(
+            "No projects yet",
+            systemName: "folder",
+            description: "Projects you create or join appear here."
+        )
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct EmptyDraftsExample: View {
+    @State private var drafts = 0
+
+    var body: some View {
+        if drafts == 0 {
+            LumenEmptyState("No drafts", systemName: "tray", description: "Drafts you start on any device sync here.") {
+                LumenButton("Create a draft") { drafts += 1 }
+            }
+        } else {
+            LumenText("\\(drafts) draft created")
+        }
+    }
+}`,
+          description: 'Offer the one action that fills the empty space.',
+          id: 'with-action',
+          label: 'With action'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct NoResultsExample: View {
+    var body: some View {
+        LumenEmptyState(
+            "No matching files",
+            systemName: "magnifyingglass",
+            description: "Try a shorter search.",
+            layout: .compact
+        )
+    }
+}`,
+          description: 'The compact layout fits inside lists, panels, and search results.',
+          id: 'compact',
+          label: 'Compact layout'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenEmptyState, LumenIcon } from '@santi020k/lumen-react-native'
+
+export function NoProjects() {
+  return (
+    <LumenEmptyState
+      description="Projects you create or join appear here."
+      graphic={<LumenIcon decorative name="folder" size="lg" />}
+      title="No projects yet"
+    />
+  )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenEmptyState, LumenIcon, LumenText } from '@santi020k/lumen-react-native'
+
+export function EmptyDrafts() {
+  const [drafts, setDrafts] = useState(0)
+
+  if (drafts > 0) return <LumenText>{drafts} draft created</LumenText>
+
+  return (
+    <LumenEmptyState
+      actions={<LumenButton onPress={() => setDrafts(1)}>Create a draft</LumenButton>}
+      description="Drafts you start on any device sync here."
+      graphic={<LumenIcon decorative name="inbox" size="lg" />}
+      title="No drafts"
+    />
+  )
+}`,
+          description: 'Offer the one action that fills the empty space.',
+          id: 'with-action',
+          label: 'With action'
+        }
+      ]
     },
     exports: {
       android: 'LumenEmptyState',
@@ -3259,25 +5437,140 @@ const [phone, setPhone] = useState(() =>
       'Leading identity, main content, and trailing actions remain contained while interactive descendants keep their own semantics.',
     category: 'Layout',
     examples: {
-      android: `LumenListRow(
-    leading = { LumenAvatar(fallback = "SM") },
-    trailing = { LumenBadge("Admin") }
-) {
-    LumenText("Santiago", variant = LumenTextVariant.Label)
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun FolderRowExample() {
+    LumenListRow(leading = { LumenIcon(LumenIconName.Folder, contentDescription = null) }) {
+        Column {
+            LumenText("Design assets", variant = LumenTextVariant.Label)
+            LumenText("128 files · updated today", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
+    }
 }`,
-      apple: `LumenListRow {
-    LumenAvatar(fallback: "SM")
-} content: {
-    LumenText("Santiago", variant: .label)
-} trailing: {
-    LumenBadge("Admin")
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun MemberRowExample() {
+    var invited by remember { mutableStateOf(false) }
+
+    LumenListRow(
+        leading = { LumenIcon(LumenIconName.User, contentDescription = null) },
+        trailing = {
+            LumenButton(onClick = { invited = true }, intent = LumenButtonIntent.Secondary, enabled = !invited) {
+                LumenText(if (invited) "Invited" else "Invite")
+            }
+        }
+    ) {
+        Column {
+            LumenText("Ana Torres", variant = LumenTextVariant.Label)
+            LumenText("ana@example.com", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
+    }
 }`,
-      'react-native': `<LumenListRow
-  leading={<LumenAvatar fallback="SM" />}
-  trailing={<LumenBadge>Admin</LumenBadge>}
->
-  <LumenText variant="label">Santiago</LumenText>
-</LumenListRow>`
+          description: 'Keep one clear trailing action per row.',
+          id: 'trailing-action',
+          label: 'Trailing action'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct FolderRowExample: View {
+    var body: some View {
+        LumenListRow {
+            LumenIcon(name: .folder)
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText("Design assets", variant: .label)
+                LumenText("128 files · updated today", variant: .caption, tone: .muted)
+            }
+        }
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct MemberRowExample: View {
+    @State private var isInvited = false
+
+    var body: some View {
+        LumenListRow {
+            LumenIcon(name: .user)
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText("Ana Torres", variant: .label)
+                LumenText("ana@example.com", variant: .caption, tone: .muted)
+            }
+        } trailing: {
+            LumenButton("Invite", intent: .secondary, size: .sm, disabled: isInvited) { isInvited = true }
+        }
+    }
+}`,
+          description: 'Keep one clear trailing action per row.',
+          id: 'trailing-action',
+          label: 'Trailing action'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenIcon, LumenListRow, LumenText } from '@santi020k/lumen-react-native'
+
+export function FolderRow() {
+  return (
+    <LumenListRow leading={<LumenIcon decorative name="folder" />}>
+      <LumenText variant="label">Design assets</LumenText>
+      <LumenText tone="muted" variant="caption">
+        128 files · updated today
+      </LumenText>
+    </LumenListRow>
+  )
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenIcon, LumenListRow, LumenText } from '@santi020k/lumen-react-native'
+
+export function MemberRow() {
+  const [invited, setInvited] = useState(false)
+
+  return (
+    <LumenListRow
+      leading={<LumenIcon decorative name="user" />}
+      trailing={
+        <LumenButton disabled={invited} intent="secondary" onPress={() => setInvited(true)} size="sm">
+          {invited ? 'Invited' : 'Invite'}
+        </LumenButton>
+      }
+    >
+      <LumenText variant="label">Ana Torres</LumenText>
+      <LumenText tone="muted" variant="caption">ana@example.com</LumenText>
+    </LumenListRow>
+  )
+}`,
+          description: 'Keep one clear trailing action per row.',
+          id: 'trailing-action',
+          label: 'Trailing action'
+        }
+      ]
     },
     exports: {
       android: 'LumenListRow',
@@ -3327,26 +5620,146 @@ const [phone, setPhone] = useState(() =>
       'A banner is inline content, not a live announcement. The application decides whether newly inserted content needs a platform announcement.',
     category: 'Feedback',
     examples: {
-      android: `LumenBanner(
-    title = "Workspace assigned automatically",
-    description = "Moved the app to Documentation.",
-    variant = LumenBannerVariant.Accent,
-    onDismiss = ::dismissAssignment
-)`,
-      apple: `LumenBanner(
-    "Workspace assigned automatically",
-    description: "Moved Safari to Documentation.",
-    variant: .accent,
-    onDismiss: dismissAssignment
-) {
-    LumenButton("Undo", intent: .quiet, size: .sm, action: undo)
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun MaintenanceBannerExample() {
+    var visible by remember { mutableStateOf(true) }
+
+    if (visible) {
+        LumenBanner(
+            title = "Scheduled maintenance",
+            description = "Sync pauses on Sunday from 02:00 to 03:00 UTC.",
+            variant = LumenBannerVariant.Accent,
+            dismissLabel = "Dismiss maintenance notice",
+            onDismiss = { visible = false }
+        )
+    }
 }`,
-      'react-native': `<LumenBanner
-  title="Workspace assigned automatically"
-  description="Moved the app to Documentation."
-  variant="accent"
-  onDismiss={dismissAssignment}
-/>`
+          description: 'onDismiss adds a close button; the host removes the banner.',
+          id: 'dismissible',
+          label: 'Dismissible'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun TrialBannerExample() {
+    var requested by remember { mutableStateOf(false) }
+
+    LumenBanner(
+        title = "Keep your projects running",
+        description = "Your trial ends in 3 days.",
+        variant = LumenBannerVariant.Warning,
+        graphic = { LumenIcon(LumenIconName.Sparkles, contentDescription = null) },
+        actions = {
+            LumenButton(onClick = { requested = true }, size = LumenControlSize.Sm, enabled = !requested) {
+                LumenText(if (requested) "Upgrade requested" else "Upgrade")
+            }
+        }
+    )
+}`,
+          description: 'Actions sit below the message; the graphic is decorative.',
+          id: 'with-actions',
+          label: 'With actions'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct MaintenanceBannerExample: View {
+    @State private var isVisible = true
+
+    var body: some View {
+        if isVisible {
+            LumenBanner(
+                "Scheduled maintenance",
+                description: "Sync pauses on Sunday from 02:00 to 03:00 UTC.",
+                systemName: "wrench.and.screwdriver",
+                variant: .accent,
+                onDismiss: { isVisible = false }
+            )
+        }
+    }
+}`,
+          description: 'onDismiss adds a close button; the host removes the banner.',
+          id: 'dismissible',
+          label: 'Dismissible'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct TrialBannerExample: View {
+    @State private var isRequested = false
+
+    var body: some View {
+        LumenBanner("Keep your projects running", description: "Your trial ends in 3 days.", variant: .warning) {
+            LumenButton("Upgrade", size: .sm, disabled: isRequested) { isRequested = true }
+        }
+    }
+}`,
+          description: 'Actions sit below the message.',
+          id: 'with-actions',
+          label: 'With actions'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenBanner } from '@santi020k/lumen-react-native'
+
+export function MaintenanceBanner() {
+  const [visible, setVisible] = useState(true)
+
+  if (!visible) return null
+
+  return (
+    <LumenBanner
+      description="Sync pauses on Sunday from 02:00 to 03:00 UTC."
+      dismissLabel="Dismiss maintenance notice"
+      onDismiss={() => setVisible(false)}
+      title="Scheduled maintenance"
+      variant="accent"
+    />
+  )
+}`,
+          description: 'onDismiss adds a close button; the host removes the banner.',
+          id: 'dismissible',
+          label: 'Dismissible'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenBanner, LumenButton, LumenIcon } from '@santi020k/lumen-react-native'
+
+export function TrialBanner() {
+  const [requested, setRequested] = useState(false)
+
+  return (
+    <LumenBanner
+      actions={
+        <LumenButton disabled={requested} onPress={() => setRequested(true)} size="sm">
+          {requested ? 'Upgrade requested' : 'Upgrade'}
+        </LumenButton>
+      }
+      description="Your trial ends in 3 days."
+      graphic={<LumenIcon decorative name="sparkles" />}
+      title="Keep your projects running"
+      variant="warning"
+    />
+  )
+}`,
+          description: 'Actions sit below the message; the graphic is decorative.',
+          id: 'with-actions',
+          label: 'With actions'
+        }
+      ]
     },
     exports: {
       android: 'LumenBanner',
@@ -4628,29 +7041,172 @@ Scaffold(
       'Native modal focus stays inside the confirmation surface and cancel and confirm remain independently named actions.',
     category: 'Feedback',
     examples: {
-      android: `LumenAlertDialog(
-    visible = showConfirmation,
-    title = "Delete report?",
-    confirmLabel = "Delete",
-    destructive = true,
-    onConfirm = ::deleteReport,
-    onDismiss = { showConfirmation = false }
-)`,
-      apple: `content.lumenAlertDialog(
-    isPresented: $showConfirmation,
-    title: "Delete report?",
-    confirmLabel: "Delete",
-    confirmRole: .destructive,
-    onConfirm: deleteReport
-)`,
-      'react-native': `<LumenAlertDialog
-  visible={showConfirmation}
-  title="Delete report?"
-  confirmLabel="Delete"
-  destructive
-  onConfirm={deleteReport}
-  onDismiss={() => setShowConfirmation(false)}
-/>`
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun PublishDialogExample() {
+    var visible by remember { mutableStateOf(false) }
+    var published by remember { mutableStateOf(false) }
+
+    LumenButton(onClick = { visible = true }, enabled = !published) { LumenText("Publish") }
+    LumenAlertDialog(
+        visible = visible,
+        title = "Publish release?",
+        description = "Everyone in the workspace will see this release.",
+        confirmLabel = "Publish",
+        onConfirm = {
+            published = true
+            visible = false
+        },
+        onDismiss = { visible = false }
+    )
+}`,
+          description: 'The host owns visibility: close the dialog in both onConfirm and onDismiss.',
+          id: 'confirm',
+          label: 'Confirm'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DeleteProjectDialogExample() {
+    var visible by remember { mutableStateOf(false) }
+    var deleted by remember { mutableStateOf(false) }
+
+    LumenButton(onClick = { visible = true }, intent = LumenButtonIntent.Danger, enabled = !deleted) {
+        LumenText("Delete project")
+    }
+    LumenAlertDialog(
+        visible = visible && !deleted,
+        title = "Delete Atlas?",
+        description = "This permanently removes Atlas and its history.",
+        confirmLabel = "Delete",
+        cancelLabel = "Keep project",
+        destructive = true,
+        onConfirm = { deleted = true },
+        onDismiss = { visible = false }
+    )
+}`,
+          description: 'destructive gives the confirm action danger emphasis. Name the outcome in both labels.',
+          id: 'destructive',
+          label: 'Destructive'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct PublishDialogExample: View {
+    @State private var isPresented = false
+    @State private var isPublished = false
+
+    var body: some View {
+        LumenButton("Publish", disabled: isPublished) { isPresented = true }
+            .lumenAlertDialog(
+                isPresented: $isPresented,
+                title: "Publish release?",
+                description: "Everyone in the workspace will see this release.",
+                confirmLabel: "Publish"
+            ) {
+                isPublished = true
+            }
+    }
+}`,
+          description: 'Attach the dialog to the view that presents it and bind its presentation state.',
+          id: 'confirm',
+          label: 'Confirm'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DeleteProjectDialogExample: View {
+    @State private var isPresented = false
+    @State private var isDeleted = false
+
+    var body: some View {
+        LumenButton("Delete project", intent: .danger, disabled: isDeleted) { isPresented = true }
+            .lumenAlertDialog(
+                isPresented: $isPresented,
+                title: "Delete Atlas?",
+                description: "This permanently removes Atlas and its history.",
+                confirmLabel: "Delete",
+                cancelLabel: "Keep project",
+                confirmRole: .destructive
+            ) {
+                isDeleted = true
+            }
+    }
+}`,
+          description: 'confirmRole: .destructive gives the confirm action the system destructive treatment.',
+          id: 'destructive',
+          label: 'Destructive'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenAlertDialog, LumenButton } from '@santi020k/lumen-react-native'
+
+export function PublishDialog() {
+  const [visible, setVisible] = useState(false)
+  const [status, setStatus] = useState('Draft')
+
+  return (
+    <>
+      <LumenButton onPress={() => setVisible(true)}>Publish ({status})</LumenButton>
+      <LumenAlertDialog
+        confirmLabel="Publish"
+        description="Everyone in the workspace will see this release."
+        onConfirm={() => {
+          setStatus('Published')
+          setVisible(false)
+        }}
+        onDismiss={() => setVisible(false)}
+        title="Publish release?"
+        visible={visible}
+      />
+    </>
+  )
+}`,
+          description: 'The host owns visibility: close the dialog in both onConfirm and onDismiss.',
+          id: 'confirm',
+          label: 'Confirm'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenAlertDialog, LumenButton } from '@santi020k/lumen-react-native'
+
+export function DeleteProjectDialog() {
+  const [visible, setVisible] = useState(false)
+  const [deleted, setDeleted] = useState(false)
+
+  return (
+    <>
+      <LumenButton disabled={deleted} intent="danger" onPress={() => setVisible(true)}>Delete project</LumenButton>
+      <LumenAlertDialog
+        cancelLabel="Keep project"
+        confirmLabel="Delete"
+        description="This permanently removes Atlas and its history."
+        destructive
+        onConfirm={() => setDeleted(true)}
+        onDismiss={() => setVisible(false)}
+        title="Delete Atlas?"
+        visible={visible && !deleted}
+      />
+    </>
+  )
+}`,
+          description: 'destructive gives the confirm action danger emphasis. Name the outcome in both labels.',
+          id: 'destructive',
+          label: 'Destructive'
+        }
+      ]
     },
     exports: {
       android: 'LumenAlertDialog',
@@ -4708,26 +7264,159 @@ Scaffold(
       'The native modal presentation contains focus while preserving the semantics and reading order of application-owned content.',
     category: 'Layout',
     examples: {
-      android: `LumenSheet(
-    visible = showEditor,
-    onDismiss = { showEditor = false },
-    title = "Edit report"
-) {
-    ReportEditor()
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ReleaseDetailsSheetExample() {
+    var visible by remember { mutableStateOf(false) }
+
+    LumenButton(onClick = { visible = true }) { LumenText("View details") }
+    LumenSheet(
+        visible = visible,
+        onDismiss = { visible = false },
+        title = "Release details",
+        description = "Atlas 2.4 · shipped this week"
+    ) {
+        LumenText("Faster sync and a redesigned activity feed.")
+    }
 }`,
-      apple: `content.lumenSheet(
-    isPresented: $showEditor,
-    title: "Edit report"
-) {
-    ReportEditor()
+          description: 'The sheet closes through onDismiss; the host updates visible.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun RenameSheetExample() {
+    var visible by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("Atlas") }
+
+    LumenButton(onClick = { visible = true }, intent = LumenButtonIntent.Secondary) { LumenText("Rename") }
+    LumenSheet(
+        visible = visible,
+        onDismiss = { visible = false },
+        title = "Rename project",
+        actions = {
+            LumenButton(onClick = { visible = false }) { LumenText("Save name") }
+        }
+    ) {
+        LumenTextField(value = name, onValueChange = { name = it }, label = "Project name")
+    }
 }`,
-      'react-native': `<LumenSheet
-  visible={showEditor}
-  title="Edit report"
-  onDismiss={() => setShowEditor(false)}
->
-  <ReportEditor />
-</LumenSheet>`
+          description: 'actions stay outside the scrolling content.',
+          id: 'with-actions',
+          label: 'Form with actions'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ReleaseDetailsSheetExample: View {
+    @State private var isPresented = false
+
+    var body: some View {
+        LumenButton("View details") { isPresented = true }
+            .lumenSheet(
+                isPresented: $isPresented,
+                title: "Release details",
+                description: "Atlas 2.4 · shipped this week"
+            ) {
+                LumenText("Faster sync and a redesigned activity feed.")
+            }
+    }
+}`,
+          description: 'Attach the sheet to the view that presents it and bind its presentation state.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct RenameSheetExample: View {
+    @State private var isPresented = false
+    @State private var name = "Atlas"
+
+    var body: some View {
+        LumenButton("Rename", intent: .secondary) { isPresented = true }
+            .lumenSheet(
+                isPresented: $isPresented,
+                title: "Rename project",
+                actions: { LumenButton("Save name") { isPresented = false } }
+            ) {
+                LumenTextField("Project name", text: $name)
+            }
+    }
+}`,
+          description: 'actions stay pinned outside the scrolling content.',
+          id: 'with-actions',
+          label: 'Form with actions'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenSheet, LumenText } from '@santi020k/lumen-react-native'
+
+export function ReleaseDetailsSheet() {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <>
+      <LumenButton onPress={() => setVisible(true)}>View details</LumenButton>
+      <LumenSheet
+        description="Atlas 2.4 · shipped this week"
+        onDismiss={() => setVisible(false)}
+        title="Release details"
+        visible={visible}
+      >
+        <LumenText>Faster sync and a redesigned activity feed.</LumenText>
+      </LumenSheet>
+    </>
+  )
+}`,
+          description: 'The sheet closes through onDismiss; the host updates visible.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenButton, LumenFieldGroup, LumenSheet, LumenTextField } from '@santi020k/lumen-react-native'
+
+export function RenameSheet() {
+  const [visible, setVisible] = useState(false)
+  const [name, setName] = useState('Atlas')
+
+  return (
+    <>
+      <LumenButton intent="secondary" onPress={() => setVisible(true)}>Rename {name}</LumenButton>
+      <LumenSheet
+        actions={<LumenButton onPress={() => setVisible(false)}>Save name</LumenButton>}
+        avoidKeyboard
+        onDismiss={() => setVisible(false)}
+        title="Rename project"
+        visible={visible}
+      >
+        <LumenFieldGroup label="Project name">
+          <LumenTextField onChangeText={setName} value={name} />
+        </LumenFieldGroup>
+      </LumenSheet>
+    </>
+  )
+}`,
+          description:
+            'actions stay outside the scrolling body, and avoidKeyboard keeps the field visible while typing.',
+          id: 'with-actions',
+          label: 'Form with actions'
+        }
+      ]
     },
     exports: {
       android: 'LumenSheet',
@@ -4783,19 +7472,154 @@ Scaffold(
       'The trigger exposes expanded state and each native menu action reports its label, disabled state, and destructive role.',
     category: 'Actions',
     examples: {
-      android: `LumenMenu(
-    expanded = showMenu,
-    onDismissRequest = { showMenu = false },
-    items = actions
-)`,
-      apple: `LumenMenu(items: actions) {
-    Label("More", systemImage: "ellipsis")
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectMenuExample() {
+    var expanded by remember { mutableStateOf(false) }
+    var lastAction by remember { mutableStateOf("None") }
+
+    Box {
+        LumenIconButton(LumenIconName.EllipsisVertical, "Project actions", onClick = { expanded = true })
+        LumenMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            items = listOf(
+                LumenMenuItem("Rename") { lastAction = "Rename"; expanded = false },
+                LumenMenuItem("Duplicate") { lastAction = "Duplicate"; expanded = false }
+            )
+        )
+    }
+    LumenText("Last action: $lastAction")
 }`,
-      'react-native': `<LumenMenu
-  accessibilityLabel="More actions"
-  trigger={<MoreIcon />}
-  items={actions}
-/>`
+          description: 'Wrap the anchor and menu in a Box so the menu opens next to its trigger.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun FileMenuExample() {
+    var expanded by remember { mutableStateOf(false) }
+    var deleted by remember { mutableStateOf(false) }
+
+    Box {
+        LumenIconButton(LumenIconName.EllipsisVertical, "File actions", onClick = { expanded = true })
+        LumenMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            items = listOf(
+                LumenMenuItem("Move to shared drive", enabled = false) {},
+                LumenMenuItem("Delete file", destructive = true) { deleted = true; expanded = false }
+            )
+        )
+    }
+}`,
+          description: 'Keep destructive items last and disable items the person cannot use yet.',
+          id: 'destructive-disabled',
+          label: 'Destructive and disabled items'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProjectMenuExample: View {
+    @State private var lastAction = "None"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LumenMenu(items: [
+                LumenMenuItem("Rename", systemName: "pencil") { lastAction = "Rename" },
+                LumenMenuItem("Duplicate", systemName: "plus.square.on.square") { lastAction = "Duplicate" }
+            ]) {
+                Label("Project actions", systemImage: "ellipsis.circle")
+            }
+            LumenText("Last action: \\(lastAction)", tone: .muted)
+        }
+    }
+}`,
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct FileMenuExample: View {
+    @State private var isDeleted = false
+
+    var body: some View {
+        LumenMenu(items: [
+            LumenMenuItem("Move to shared drive", disabled: true) {},
+            LumenMenuItem("Delete file", systemName: "trash", role: .destructive) { isDeleted = true }
+        ]) {
+            Label(isDeleted ? "File deleted" : "More", systemImage: "ellipsis.circle")
+        }
+    }
+}`,
+          description: 'role: .destructive applies the system destructive treatment. Keep it last.',
+          id: 'destructive-disabled',
+          label: 'Destructive and disabled items'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenIcon, LumenMenu, LumenText } from '@santi020k/lumen-react-native'
+
+export function ProjectMenu() {
+  const [lastAction, setLastAction] = useState('None')
+
+  return (
+    <>
+      <LumenMenu
+        accessibilityLabel="Project actions"
+        items={[
+          { label: 'Rename', onPress: () => setLastAction('Rename') },
+          { label: 'Duplicate', onPress: () => setLastAction('Duplicate') }
+        ]}
+        trigger={<LumenIcon decorative name="ellipsis-vertical" />}
+      />
+      <LumenText tone="muted">Last action: {lastAction}</LumenText>
+    </>
+  )
+}`,
+          description: 'accessibilityLabel names the trigger, so a decorative icon is enough inside it.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenMenu, LumenText } from '@santi020k/lumen-react-native'
+
+export function FileMenu() {
+  const [deleted, setDeleted] = useState(false)
+
+  return (
+    <LumenMenu
+      accessibilityLabel="File actions"
+      items={[
+        { disabled: true, label: 'Move to shared drive', onPress: () => setDeleted(false) },
+        { destructive: true, label: 'Delete file', onPress: () => setDeleted(true) }
+      ]}
+      trigger={<LumenText>{deleted ? 'File deleted' : 'More'}</LumenText>}
+    />
+  )
+}`,
+          description: 'Keep destructive items last and disable items the person cannot use yet.',
+          id: 'destructive-disabled',
+          label: 'Destructive and disabled items'
+        }
+      ]
     },
     exports: {
       android: 'LumenMenu',
@@ -5814,12 +8638,160 @@ struct VerificationCode: View {
       'Keeps the anchor independently named and delegates long-press, pointer, and popup dismissal to Material.',
     category: 'Actions',
     examples: {
-      apple: 'LumenTooltip("Project help", text: "Save this project", isPresented: $visible)',
-      'react-native':
-        '<LumenTooltip label="Project help" text="Save this project" visible={visible} onVisibleChange={setVisible} />',
-      android: `LumenTooltip("Save this project") {
-    LumenIconButton(LumenIconName.Bookmark, "Save", onClick = ::saveProject, size = LumenControlSize.Lg)
-}`
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SaveHelpExample() {
+    var saved by remember { mutableStateOf(false) }
+
+    LumenTooltip("Save this project to your bookmarks") {
+        LumenIconButton(LumenIconName.Bookmark, if (saved) "Saved" else "Save project", onClick = { saved = !saved })
+    }
+}`,
+          description: 'Long-press or hover shows the help. The anchor keeps its own accessible name.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+import kotlinx.coroutines.launch
+
+@Composable
+fun PrivacyHelpExample() {
+    val state = rememberLumenTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+
+    LumenTooltip("Only members of this workspace can open the project.", state = state) {
+        LumenButton(onClick = { scope.launch { state.show() } }, intent = LumenButtonIntent.Secondary) {
+            LumenText("Project privacy help")
+        }
+    }
+}`,
+          description: 'A persistent LumenTooltipState lets a tap show the help until it is dismissed.',
+          id: 'explicit',
+          label: 'Explicit show'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct PrivacyHelpExample: View {
+    @State private var isPresented = false
+
+    var body: some View {
+        LumenTooltip(
+            "Project privacy help",
+            text: "Only members of this workspace can open the project.",
+            isPresented: $isPresented
+        )
+    }
+}`,
+          description: 'The tooltip renders its own button anchor, named by the first argument.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct OptionalHelpExample: View {
+    @State private var isPresented = false
+    @State private var isHelpEnabled = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            LumenToggle("Show inline help", isOn: $isHelpEnabled)
+            LumenTooltip(
+                "Sharing help",
+                text: "Links expire after seven days.",
+                isPresented: $isPresented,
+                disabled: !isHelpEnabled,
+                dismissLabel: "Close sharing help"
+            )
+        }
+    }
+}`,
+          description: 'disabled dismisses the help without removing the anchor.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenTooltip } from '@santi020k/lumen-react-native'
+
+export function PrivacyHelp() {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <LumenTooltip
+      label="Project privacy help"
+      onVisibleChange={setVisible}
+      text="Only members of this workspace can open the project."
+      visible={visible}
+    />
+  )
+}`,
+          description: 'The tooltip renders its own button anchor, named by label.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenIcon, LumenTooltip } from '@santi020k/lumen-react-native'
+
+export function StorageHelp() {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <LumenTooltip
+      dismissLabel="Close storage help"
+      label="Storage help"
+      onVisibleChange={setVisible}
+      text="Files in the trash still count toward your storage."
+      visible={visible}
+    >
+      <LumenIcon decorative name="info" size="sm" />
+    </LumenTooltip>
+  )
+}`,
+          description: 'Children replace the visible anchor content; label still names the anchor.',
+          id: 'custom-anchor',
+          label: 'Custom anchor'
+        },
+        {
+          code: `import { useState } from 'react'
+import { LumenCheckbox, LumenTooltip } from '@santi020k/lumen-react-native'
+
+export function OptionalHelp() {
+  const [visible, setVisible] = useState(false)
+  const [helpEnabled, setHelpEnabled] = useState(true)
+
+  return (
+    <>
+      <LumenCheckbox checked={helpEnabled} label="Show inline help" onCheckedChange={setHelpEnabled} />
+      <LumenTooltip
+        disabled={!helpEnabled}
+        label="Sharing help"
+        onVisibleChange={setVisible}
+        text="Links expire after seven days."
+        visible={visible}
+      />
+    </>
+  )
+}`,
+          description: 'disabled dismisses the help without removing the anchor.',
+          id: 'disabled',
+          label: 'Disabled'
+        }
+      ]
     },
     exports: { android: 'LumenTooltip', apple: 'LumenTooltip', 'react-native': 'LumenTooltip' },
     guidance:
@@ -6369,9 +9341,190 @@ const catalogParityDefinitions: ComponentDefinition[] = [
     accessibility: 'Host-formatted stable records in phone-friendly labeled cells.',
     category: 'Data display',
     examples: {
-      apple: 'LumenTable("Packages", columns: columns, rows: rows)',
-      android: 'LumenTable("Packages", columns, rows)',
-      'react-native': '<LumenTable label="Packages" columns={columns} rows={rows} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+private val projectColumns = listOf(LumenTableColumn("owner", "Owner"), LumenTableColumn("status", "Status"))
+private val projectRows = listOf(
+    LumenTableRow("atlas", "Atlas", mapOf("owner" to LumenTableCell("Ana"), "status" to LumenTableCell("In review"))),
+    LumenTableRow("beacon", "Beacon", mapOf("owner" to LumenTableCell("Ben"), "status" to LumenTableCell("Shipped")))
+)
+
+@Composable
+fun ProjectTableExample() {
+    LumenTable(label = "Projects", columns = projectColumns, rows = projectRows)
+}`,
+          description: 'The records layout stacks labeled cells for each row on narrow screens.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+private fun cells(vararg values: Pair<String, String>) = values.associate { (key, text) -> key to LumenTableCell(text) }
+
+private val regionColumns = listOf("City", "Latency", "Uptime").map { LumenTableColumn(it.lowercase(), it) }
+private val regionRows = listOf(
+    LumenTableRow("eu", "Europe", cells("city" to "Frankfurt", "latency" to "42 ms", "uptime" to "99.98%")),
+    LumenTableRow("us", "United States", cells("city" to "Virginia", "latency" to "38 ms", "uptime" to "99.95%"))
+)
+
+@Composable
+fun RegionTableExample() {
+    LumenTable(label = "Regions", columns = regionColumns, rows = regionRows, layout = LumenTableLayout.Scroll)
+}`,
+          description: 'The scroll layout keeps a grid that scrolls sideways when columns do not fit.',
+          id: 'scroll',
+          label: 'Scroll layout'
+        },
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun FilteredProjectTableExample() {
+    LumenTable(
+        label = "Projects",
+        columns = listOf(LumenTableColumn("owner", "Owner")),
+        rows = emptyList(),
+        emptyLabel = "No projects match these filters."
+    )
+}`,
+          description: 'emptyLabel explains why there are no rows.',
+          id: 'empty',
+          label: 'Empty'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProjectTableExample: View {
+    private let columns = [
+        LumenTableColumn(key: "owner", label: "Owner"),
+        LumenTableColumn(key: "status", label: "Status")
+    ]
+    private let rows = [
+        LumenTableRow(id: "atlas", label: "Atlas", cells: ["owner": .init("Ana"), "status": .init("In review")]),
+        LumenTableRow(id: "beacon", label: "Beacon", cells: ["owner": .init("Ben"), "status": .init("Shipped")])
+    ]
+
+    var body: some View {
+        LumenTable("Projects", columns: columns, rows: rows)
+    }
+}`,
+          description: 'The records layout stacks labeled cells for each row on narrow screens.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct RegionTableExample: View {
+    private let columns = ["City", "Latency", "Uptime"].map { LumenTableColumn(key: $0.lowercased(), label: $0) }
+    private let rows = [
+        LumenTableRow(id: "eu", label: "Europe", cells: [
+            "city": .init("Frankfurt"), "latency": .init("42 ms"), "uptime": .init("99.98%")
+        ]),
+        LumenTableRow(id: "us", label: "United States", cells: [
+            "city": .init("Virginia"), "latency": .init("38 ms"), "uptime": .init("99.95%")
+        ])
+    ]
+
+    var body: some View {
+        LumenTable("Regions", columns: columns, rows: rows, layout: .scroll)
+    }
+}`,
+          description: 'The scroll layout keeps a grid that scrolls sideways when columns do not fit.',
+          id: 'scroll',
+          label: 'Scroll layout'
+        },
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct FilteredProjectTableExample: View {
+    var body: some View {
+        LumenTable(
+            "Projects",
+            columns: [LumenTableColumn(key: "owner", label: "Owner")],
+            rows: [],
+            emptyLabel: "No projects match these filters."
+        )
+    }
+}`,
+          description: 'emptyLabel explains why there are no rows.',
+          id: 'empty',
+          label: 'Empty'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
+
+const columns: LumenTableColumn[] = [
+  { key: 'owner', label: 'Owner' },
+  { key: 'status', label: 'Status' }
+]
+
+const rows: LumenTableRow[] = [
+  { cells: { owner: { text: 'Ana' }, status: { text: 'In review' } }, id: 'atlas', label: 'Atlas' },
+  { cells: { owner: { text: 'Ben' }, status: { text: 'Shipped' } }, id: 'beacon', label: 'Beacon' }
+]
+
+export function ProjectTable() {
+  return <LumenTable columns={columns} label="Projects" rows={rows} />
+}`,
+          description: 'The records layout stacks labeled cells for each row on narrow screens.',
+          id: 'basic',
+          label: 'Basic'
+        },
+        {
+          code: `import { LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
+
+const columns: LumenTableColumn[] = [
+  { key: 'city', label: 'City' },
+  { key: 'latency', label: 'Latency' },
+  { key: 'uptime', label: 'Uptime' }
+]
+
+const cells = (city: string, latency: string, uptime: string) => ({
+  city: { text: city },
+  latency: { text: latency },
+  uptime: { text: uptime }
+})
+
+const rows: LumenTableRow[] = [
+  { cells: cells('Frankfurt', '42 ms', '99.98%'), id: 'eu', label: 'Europe' },
+  { cells: cells('Virginia', '38 ms', '99.95%'), id: 'us', label: 'United States' }
+]
+
+export function RegionTable() {
+  return <LumenTable columns={columns} label="Regions" layout="scroll" rows={rows} />
+}`,
+          description: 'The scroll layout keeps a grid that scrolls sideways when columns do not fit.',
+          id: 'scroll',
+          label: 'Scroll layout'
+        },
+        {
+          code: `import { LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
+
+const columns: LumenTableColumn[] = [{ key: 'owner', label: 'Owner' }]
+const rows: LumenTableRow[] = []
+
+export function FilteredProjectTable() {
+  return <LumenTable columns={columns} emptyLabel="No projects match these filters." label="Projects" rows={rows} />
+}`,
+          description: 'emptyLabel explains why there are no rows.',
+          id: 'empty',
+          label: 'Empty'
+        }
+      ]
     },
     exports: { apple: 'LumenTable', android: 'LumenTable', 'react-native': 'LumenTable' },
     guidance:

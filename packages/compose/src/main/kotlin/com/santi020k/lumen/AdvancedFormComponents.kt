@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -167,7 +166,8 @@ fun LumenTimeField(
             confirmButton = {
                 LumenButton(onClick = { onValueChange(draft); visible = false }, enabled = valid) { Text(confirmLabel) }
             },
-            dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } }
+            dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } },
+            containerColor = LocalLumenTheme.current.colors.surface
         )
     }
 }
@@ -204,6 +204,7 @@ fun <T : Any> LumenAutocomplete(
 ) {
     require(options.map { it.value }.toSet().size == options.size) { "Autocomplete option values must be unique." }
     val colors = LocalLumenTheme.current.colors
+    val field = lumenFieldStyle(readOnly = readOnly, errorLabelColor = colors.ink, errorSupportingTextColor = colors.ink)
     var expanded by remember { mutableStateOf(false) }
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) expanded = false }
@@ -225,22 +226,9 @@ fun <T : Any> LumenAutocomplete(
             enabled = enabled,
             readOnly = readOnly,
             isError = errorMessage != null,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(LumenRadius.Sm),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = colors.surface,
-                unfocusedContainerColor = colors.surface,
-                disabledContainerColor = colors.surface,
-                focusedBorderColor = colors.brand,
-                unfocusedBorderColor = colors.line,
-                focusedTextColor = colors.ink,
-                unfocusedTextColor = colors.ink,
-                cursorColor = colors.brand,
-                errorContainerColor = colors.surface,
-                errorTextColor = colors.ink,
-                errorLabelColor = colors.ink,
-                errorSupportingTextColor = colors.ink,
-                errorBorderColor = colors.danger
-            )
+            interactionSource = field.interactionSource,
+            shape = field.shape,
+            colors = field.colors
         )
         ExposedDropdownMenu(expanded = expanded && editable, onDismissRequest = { expanded = false }) {
             when {
@@ -377,6 +365,7 @@ fun LumenNumberField(
     }
     val editable = enabled && !readOnly
     val colors = LocalLumenTheme.current.colors
+    val field = lumenFieldStyle(readOnly = readOnly, errorLabelColor = colors.ink, errorSupportingTextColor = colors.ink)
     val message = errorMessage ?: validationError
     val decrease = stepLumenNumber(draft, -1, min, max, step)
     val increase = stepLumenNumber(draft, 1, min, max, step)
@@ -393,22 +382,9 @@ fun LumenNumberField(
             singleLine = true,
             isError = message != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(LumenRadius.Sm),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = colors.surface,
-                unfocusedContainerColor = colors.surface,
-                disabledContainerColor = colors.surface,
-                focusedBorderColor = colors.brand,
-                unfocusedBorderColor = colors.line,
-                focusedTextColor = colors.ink,
-                unfocusedTextColor = colors.ink,
-                cursorColor = colors.brand,
-                errorContainerColor = colors.surface,
-                errorTextColor = colors.ink,
-                errorLabelColor = colors.ink,
-                errorSupportingTextColor = colors.ink,
-                errorBorderColor = colors.danger
-            )
+            interactionSource = field.interactionSource,
+            shape = field.shape,
+            colors = field.colors
         )
         if (showStepper) Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
             LumenIconButton(

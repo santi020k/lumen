@@ -77,8 +77,17 @@ fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
 
 `LumenButton`, `LumenIconButton`, and their public styles accept optional `tone: .danger` or
 `.success`. Keep `intent` as `.primary`, `.secondary`, or `.quiet` to choose prominence. Quiet
-semantic actions remain transparent; secondary actions use a muted surface with a semantic border
-and label. Named theme status-text and on-success overrides remain active.
+semantic actions remain transparent; secondary semantic actions use the tone mixed 8% into the
+surface with no border, and their labels mix the tone with ink, as on the web. Disabled buttons use
+a neutral muted surface, line border, and muted label at full opacity. Named theme status-text and
+on-success overrides remain active.
+
+The default theme draws the shared v6 depth from `LumenShadows`: cards, neutral alerts, primary
+buttons, and fields rest on the small shadow and toasts on the large one, in the active color
+scheme. Card borders mix the line color 55% toward the surface; alert, toast, banner, and badge
+tones use opaque fills mixed from the tone, surface, and line colors. Focused fields draw a 2 pt
+brand edge with a soft halo, and invalid fields a danger-mixed border at rest. Named themes with
+their own elevation keep their treatment.
 
 ```swift
 // Present confirmation before performing the destructive operation.

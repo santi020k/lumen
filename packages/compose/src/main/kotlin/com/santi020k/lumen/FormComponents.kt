@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -155,13 +154,18 @@ fun LumenSearchField(
     enabled: Boolean = true,
     graphic: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalLumenTheme.current.colors
     val searchState = LumenSearchFieldState.resolve(value, enabled)
+    val field = lumenFieldStyle()
+    // A compact x icon clears the query; clearLabel stays its accessible name.
     val trailingIcon: (@Composable () -> Unit)? = if (searchState.showClearAction) {
         {
-            TextButton(onClick = { onValueChange("") }) {
-                Text(clearLabel, color = colors.inkSoft, style = MaterialTheme.typography.labelSmall)
-            }
+            LumenIconButton(
+                name = LumenIconName.X,
+                contentDescription = clearLabel,
+                onClick = { onValueChange("") },
+                intent = LumenButtonIntent.Quiet,
+                size = LumenControlSize.Sm
+            )
         }
     } else {
         null
@@ -178,17 +182,9 @@ fun LumenSearchField(
         label = { Text(prompt) },
         leadingIcon = graphic,
         trailingIcon = trailingIcon,
-        shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped()),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            disabledContainerColor = colors.surface,
-            focusedTextColor = colors.ink,
-            unfocusedTextColor = colors.ink,
-            focusedBorderColor = colors.brand,
-            unfocusedBorderColor = colors.line,
-            cursorColor = colors.brand
-        )
+        interactionSource = field.interactionSource,
+        shape = field.shape,
+        colors = field.colors
     )
 }
 

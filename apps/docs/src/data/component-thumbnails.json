@@ -229,5 +229,8 @@
   "stream-message",
   "tool-activity",
   "world-map",
-  "secret-value"
+  "secret-value",
+  "reasoning",
+  "message-actions",
+  "prompt-suggestions"
 ]

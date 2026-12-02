@@ -78,6 +78,7 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { LumenDateField, LumenDateRangeField, type LumenDateRangeValue } from '@santi020k/lumen-react-native/datetime'
+import { useFonts } from 'expo-font'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
 import {
@@ -113,7 +114,13 @@ import {
   normalizeComponentQuery,
   playgroundLumenVersion
 } from './playground-model'
-import { createPlaygroundTheme, isThemePreset, type ThemePreset, themePresetOptions } from './playground-theme'
+import {
+  createPlaygroundTheme,
+  isThemePreset,
+  playgroundFontSources,
+  type ThemePreset,
+  themePresetOptions
+} from './playground-theme'
 import { ThemeScopePreview } from './ThemeScopePreview'
 import { WorkspaceExample } from './WorkspaceExample'
 
@@ -1648,8 +1655,6 @@ const Playground = ({ onSchemeChange }: { onSchemeChange: (scheme: ColorScheme) 
           />
         </Visibility>
 
-        <CatalogParityExamples isVisible={isVisible} />
-
         <Visibility visible={isAnyVisible('Theme', 'Text', 'Surface')}>
           <ComponentSection
             description="Semantic roles adapt to the selected color scheme."
@@ -2357,6 +2362,8 @@ const Playground = ({ onSchemeChange }: { onSchemeChange: (scheme: ColorScheme) 
           </ComponentSection>
         </Visibility>
 
+        <CatalogParityExamples isVisible={isVisible} />
+
         <Visibility visible={!embedded}>
           <LumenStatusBar
             message={`Built with @santi020k/lumen-react-native · ${theme.scheme} theme`}
@@ -2485,6 +2492,10 @@ const App = (): ReactElement => {
   const resolvedScheme = resolvePlaygroundScheme(scheme, systemScheme)
 
   const theme = useMemo(() => createPlaygroundTheme(themePreset, resolvedScheme), [resolvedScheme, themePreset])
+  const [fontsLoaded, fontError] = useFonts(playgroundFontSources)
+
+  // A failed font load keeps the system font (or the web fallback stack) instead of a blank app.
+  if (!fontsLoaded && !fontError) return <View style={styles.app} />
 
   return (
     <SafeAreaProvider>

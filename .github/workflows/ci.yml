@@ -514,14 +514,16 @@ jobs:
 
       - name: Validate portable AI plugin and migration artifacts
         run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v5-migration
+      # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
+      # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
+      # in memory and compares, in a few seconds, so it runs on every pull request.
       - name: Assert the generated MCP snapshot is committed
         if: >-
           ${{
             needs.classify.outputs.release-pr != 'true' &&
-            needs.classify.outputs.mcp == 'true' &&
             matrix.node-version == '22.x'
           }}
-        run: git diff --exit-code -- packages/mcp/data/lumen-data.json
+        run: pnpm run check:mcp-snapshot
 
       - name: Run MCP quality evaluations
         if: >-

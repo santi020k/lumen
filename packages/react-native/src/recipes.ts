@@ -9,6 +9,7 @@ import type {
 } from 'react-native'
 
 import type {
+  LumenBadgeProps,
   LumenButtonIntent,
   LumenButtonTone,
   LumenControlSize,
@@ -18,6 +19,13 @@ import type {
   LumenTextVariant
 } from './primitives.js'
 import type { LumenTheme } from './theme.js'
+import {
+  type LumenColorScheme,
+  lumenColorMix,
+  lumenControlHeights,
+  lumenControlMetrics,
+  lumenShadows
+} from './tokens.generated.js'
 
 export const resolveLumenTextColor = (
   colors: LumenTheme['colors'],
@@ -37,14 +45,39 @@ export const resolveLumenTextColor = (
   return colors.ink
 }
 
+const genericFontFamilies = new Set([
+  'cursive',
+  'fantasy',
+  'monospace',
+  'sans-serif',
+  'serif',
+  'system-ui',
+  'ui-sans-serif'
+])
+
+const cssFontFamily = (family: string): string =>
+  genericFontFamilies.has(family) ? family : `"${family.replaceAll('\\', '').replaceAll('"', '')}"`
+
+/**
+ * A CSS font stack for react-native-web. A browser renders its default serif for a family that is
+ * neither registered nor installed, so the theme family falls back to the token sans stack.
+ */
+const resolveLumenWebFontStack = (family: string, fallbacks: readonly string[]): string =>
+  [...new Set([family, ...fallbacks])].map(cssFontFamily).join(', ')
+
 /**
  * The theme font family, or no family so the platform system font renders. Android uses only
  * `androidFontFamily`: its asset font lookup cannot select weights from one variable font file.
+ * The web renderer appends the token sans stack, so an unregistered family still renders sans.
  */
 export const resolveLumenFontFamilyStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle => {
   const fontFamily = platform === 'android' ? theme.appearance?.androidFontFamily : theme.appearance?.fontFamily
 
-  return fontFamily ? { fontFamily } : {}
+  if (!fontFamily) return {}
+
+  if (platform !== 'web') return { fontFamily }
+
+  return { fontFamily: resolveLumenWebFontStack(fontFamily, theme.fontFamilies.sans) }
 }
 
 /** Heading weight and tracking; tracking is in em, so it scales with the heading size. */
@@ -119,13 +152,130 @@ export const resolveLumenBadgeOutline = (
 
 export type LumenShadowLevel = 'lg' | 'md' | 'sm'
 
+const hexColorPattern = /^#[\da-f]{6}$/iu
+
+const isHexColor = (color: string): boolean => hexColorPattern.test(color)
+
 const hexChannel = (color: string, start: number): number => Number.parseInt(color.slice(start, start + 2), 16)
+
+const channelOffsets = [1, 3, 5] as const
 
 // Only six-digit hex tokens carry channels; other color strings fall back to a neutral black tint.
 const withAlpha = (color: string, alpha: number): string =>
-  /^#[\da-f]{6}$/iu.test(color)
+  isHexColor(color)
     ? `rgba(${hexChannel(color, 1)}, ${hexChannel(color, 3)}, ${hexChannel(color, 5)}, ${alpha})`
     : `rgba(0, 0, 0, ${alpha})`
+
+/**
+ * Mixes two opaque `#RRGGBB` colors like CSS `color-mix(in srgb, first weight, second)`: each
+ * gamma-encoded channel becomes `round(first * weight + second * (1 - weight))`, and the result is an
+ * opaque uppercase `#RRGGBB`. The weight is clamped to 0–1. Any other color string, or a non-finite
+ * weight, returns `first` unchanged.
+ */
+export const mixLumenColors = (first: string, second: string, weight: number): string => {
+  if (!isHexColor(first) || !isHexColor(second) || !Number.isFinite(weight)) return first
+
+  const share = Math.min(1, Math.max(0, weight))
+
+  const channels = channelOffsets.map(offset =>
+    Math.round(hexChannel(first, offset) * share + hexChannel(second, offset) * (1 - share))
+      .toString(16)
+      .padStart(2, '0')
+  )
+
+  return `#${channels.join('')}`.toUpperCase()
+}
+
+/** Tints `base` with `tint`, keeping `base` when either color is not a six-digit hex token. */
+const tintLumenColor = (base: string, tint: string, weight: number): string =>
+  isHexColor(base) && isHexColor(tint) ? mixLumenColors(tint, base, weight) : base
+
+/** Status tones with dedicated mix weights; other tones, such as accent, use the danger and success weights. */
+export type LumenToneMixTone = keyof typeof lumenColorMix.toneSurface
+
+export interface LumenToneSurfaceColors {
+  backgroundColor: string
+  borderColor: string
+}
+
+/**
+ * An opaque tone surface: the tone mixed into the surface for the fill and into the line for a
+ * hairline border, so floating tone surfaces stay opaque over content, like web tone alerts.
+ */
+export const resolveLumenToneSurface = (
+  colors: LumenTheme['colors'],
+  toneColor: string,
+  tone: LumenToneMixTone = 'success'
+): LumenToneSurfaceColors => ({
+  backgroundColor: tintLumenColor(colors.surface, toneColor, lumenColorMix.toneSurface[tone]),
+  borderColor: tintLumenColor(colors.line, toneColor, lumenColorMix.toneBorder[tone])
+})
+
+export type LumenBadgeTone = NonNullable<LumenBadgeProps['tone']>
+
+export interface LumenBadgeColors extends LumenToneSurfaceColors {
+  color: string
+}
+
+// Web success badges mix 65% of the tone into ink for a legible label (styles.css `.ui-badge--success`).
+const successBadgeLabelWeight = 0.65
+
+const badgeLabelColor = (theme: LumenTheme, tone: Exclude<LumenBadgeTone, 'neutral'>): string => {
+  const { colors } = theme
+  const statusText = theme.appearance?.statusText
+
+  if (tone === 'accent') return colors.accent
+
+  if (tone === 'danger') return statusText ?? colors.danger
+
+  if (tone === 'success') return statusText ?? mixLumenColors(colors.success, colors.ink, successBadgeLabelWeight)
+
+  return statusText ?? colors.ink
+}
+
+/** Neutral badges sit on the muted surface with a line edge; tone badges use opaque tone surfaces. */
+export const resolveLumenBadgeColors = (theme: LumenTheme, tone: LumenBadgeTone): LumenBadgeColors => {
+  const { colors } = theme
+
+  if (tone === 'neutral') {
+    return { backgroundColor: colors.surfaceMuted, borderColor: colors.line, color: colors.inkSoft }
+  }
+
+  const surface = resolveLumenToneSurface(colors, colors[tone], tone === 'accent' ? 'success' : tone)
+
+  return { ...surface, color: badgeLabelColor(theme, tone) }
+}
+
+/** Card edges sit a step lighter than controls; named depth treatments keep the full-strength line. */
+export const resolveLumenCardBorderColor = (theme: LumenTheme): string =>
+  theme.appearance?.elevation
+    ? theme.colors.line
+    : mixLumenColors(theme.colors.line, theme.colors.surface, lumenColorMix.cardBorder)
+
+const shadowElevation: Record<LumenShadowLevel, keyof LumenTheme['elevation']> = {
+  sm: 'resting',
+  md: 'raised',
+  lg: 'overlay'
+}
+
+const tokenShadow = (scheme: LumenColorScheme, level: LumenShadowLevel): BoxShadowValue => {
+  const token = lumenShadows[scheme][level]
+
+  return {
+    offsetX: token.offsetX,
+    offsetY: token.offsetY,
+    blurRadius: token.blur,
+    spreadDistance: token.spread,
+    color: withAlpha(token.color, token.opacity)
+  }
+}
+
+// A preset or application that zeroes an elevation step, such as Studio, keeps that step flat.
+const isFlatShadowLevel = (theme: LumenTheme, level: LumenShadowLevel): boolean =>
+  theme.elevation[shadowElevation[level]] <= 0
+
+const defaultShadows = (theme: LumenTheme, level: LumenShadowLevel): BoxShadowValue[] =>
+  isFlatShadowLevel(theme, level) ? [] : [tokenShadow(theme.scheme, level)]
 
 const softShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
   const { brandSolid, ink } = theme.colors
@@ -164,24 +314,105 @@ const ringShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue
 
 const offsetDistances: Record<LumenShadowLevel, number> = { sm: 2, md: 4, lg: 6 }
 
-/**
- * Theme depth as React Native `boxShadow`, which renders on iOS and Android with the New Architecture.
- * Returns no style when the theme declares no elevation, so default appearances stay flat.
- */
-export const resolveLumenShadowStyle = (theme: LumenTheme, level: LumenShadowLevel): ViewStyle => {
+/** Theme depth layers for one level; an empty list keeps that level flat. */
+export const resolveLumenShadowLayers = (theme: LumenTheme, level: LumenShadowLevel): BoxShadowValue[] => {
   const elevation = theme.appearance?.elevation
 
-  if (elevation === 'soft') return { boxShadow: softShadows(theme)[level] }
+  // Dark brand fills are near white, so a brand-tinted soft shadow would glow; dark soft themes use the token scale.
+  if (elevation === 'soft') return theme.scheme === 'dark' ? [tokenShadow('dark', level)] : softShadows(theme)[level]
 
-  if (elevation === 'ring') return { boxShadow: ringShadows(theme)[level] }
+  if (elevation === 'ring') return ringShadows(theme)[level]
 
   if (elevation === 'offset') {
     const distance = offsetDistances[level]
 
-    return { boxShadow: [{ offsetX: distance, offsetY: distance, blurRadius: 0, color: theme.colors.line }] }
+    return [{ offsetX: distance, offsetY: distance, blurRadius: 0, color: theme.colors.line }]
   }
 
-  return {}
+  return defaultShadows(theme, level)
+}
+
+/**
+ * Theme depth as React Native `boxShadow`, which renders on iOS and Android with the New Architecture.
+ * Themes without a named treatment use the token shadow scale for their scheme.
+ */
+export const resolveLumenShadowStyle = (theme: LumenTheme, level: LumenShadowLevel): ViewStyle => {
+  const layers = resolveLumenShadowLayers(theme, level)
+
+  return layers.length > 0 ? { boxShadow: layers } : {}
+}
+
+/**
+ * Floating overlays (menus, dialogs and sheets) layer the small and large depth. Ring and offset
+ * treatments draw their edge at every level, so overlays use only their large level.
+ */
+export const resolveLumenOverlayShadowStyle = (theme: LumenTheme): ViewStyle => {
+  const elevation = theme.appearance?.elevation
+
+  const layers =
+    elevation === 'ring' || elevation === 'offset'
+      ? resolveLumenShadowLayers(theme, 'lg')
+      : [...resolveLumenShadowLayers(theme, 'sm'), ...resolveLumenShadowLayers(theme, 'lg')]
+
+  return layers.length > 0 ? { boxShadow: layers } : {}
+}
+
+export interface LumenFieldState {
+  disabled: boolean
+  focused: boolean
+  invalid: boolean
+  readOnly: boolean
+}
+
+export interface LumenFieldChrome {
+  backgroundColor: string
+  borderColor: string
+  boxShadow: BoxShadowValue[]
+  color: string
+}
+
+// Web focus is `0 0 0 1px ring, 0 0 0 4px ring / 0.18`: a 2pt edge (border plus ring) and a 3pt halo.
+const fieldRingSpread = lumenControlMetrics.focusRingWidth - 1
+const fieldHaloSpread = fieldRingSpread + lumenControlMetrics.focusHaloWidth
+
+const fieldFocusRing = (color: string): BoxShadowValue[] => [
+  { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: fieldRingSpread, color },
+  {
+    offsetX: 0,
+    offsetY: 0,
+    blurRadius: 0,
+    spreadDistance: fieldHaloSpread,
+    color: withAlpha(color, lumenControlMetrics.focusHaloOpacity)
+  }
+]
+
+/**
+ * Text field colors and depth for each interaction state. Fields rest on the small token shadow, as
+ * web fields keep a fixed `0 1px 2px` shadow under every theme. Focus draws a brand edge and halo;
+ * invalid fields mix danger into the line at rest and focus in danger. Read-only and disabled fields
+ * fill with the muted surface at full opacity; disabled text is muted.
+ */
+export const resolveLumenFieldChrome = (theme: LumenTheme, state: LumenFieldState): LumenFieldChrome => {
+  const { colors } = theme
+
+  if (state.disabled) {
+    return { backgroundColor: colors.surfaceMuted, borderColor: colors.line, boxShadow: [], color: colors.inkMuted }
+  }
+
+  const backgroundColor = state.readOnly ? colors.surfaceMuted : colors.surface
+
+  if (state.focused) {
+    const ring = state.invalid ? colors.danger : colors.brand
+
+    return { backgroundColor, borderColor: ring, boxShadow: fieldFocusRing(ring), color: colors.ink }
+  }
+
+  return {
+    backgroundColor,
+    borderColor: state.invalid ? mixLumenColors(colors.danger, colors.line, lumenColorMix.invalidBorder) : colors.line,
+    boxShadow: state.readOnly || isFlatShadowLevel(theme, 'sm') ? [] : [tokenShadow(theme.scheme, 'sm')],
+    color: colors.ink
+  }
 }
 
 export const resolveLumenSurfaceColor = (theme: LumenTheme, tone: LumenSurfaceTone): string => {
@@ -195,7 +426,7 @@ export const resolveLumenSurfaceColor = (theme: LumenTheme, tone: LumenSurfaceTo
 // Native theme colors are opaque hex tokens. Preserve a supplied readable foreground;
 // otherwise choose the higher-contrast black/white ink for a solid semantic fill.
 const readableButtonForeground = (background: string, preferred: string): string => {
-  if (!/^#[\da-f]{6}$/iu.test(background)) return preferred
+  if (!isHexColor(background)) return preferred
 
   const luminance = (color: string): number =>
     [1, 3, 5].reduce((sum, offset, index) => {
@@ -207,7 +438,7 @@ const readableButtonForeground = (background: string, preferred: string): string
 
   const fill = luminance(background)
 
-  if (/^#[\da-f]{6}$/iu.test(preferred)) {
+  if (isHexColor(preferred)) {
     const ink = luminance(preferred)
 
     if ((Math.max(fill, ink) + 0.05) / (Math.min(fill, ink) + 0.05) >= 4.5) return preferred
@@ -216,18 +447,35 @@ const readableButtonForeground = (background: string, preferred: string): string
   return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? '#000000' : '#FFFFFF'
 }
 
+export interface LumenButtonColors {
+  backgroundColor: string
+  borderColor: string
+  color: string
+}
+
+// Web tonal secondary and quiet actions: the label mixes 55% of the tone into ink and the secondary
+// fill mixes 8% of the tone into the surface, with no border (styles.css `.ui-button--tone-*`).
+const toneLabelWeight = 0.55
+const toneFillWeight = 0.08
+
 const resolveLumenButtonToneColors = (
   colors: LumenTheme['colors'],
   intent: LumenButtonIntent,
   tone: LumenButtonTone,
   appearance?: LumenTheme['appearance']
-) => {
+): LumenButtonColors => {
   const accent = colors[tone]
-  const foreground = appearance?.statusText ?? accent
+  const foreground = appearance?.statusText ?? mixLumenColors(accent, colors.ink, toneLabelWeight)
 
   if (intent === 'quiet') return { backgroundColor: 'transparent', borderColor: 'transparent', color: foreground }
 
-  if (intent === 'secondary') return { backgroundColor: colors.surfaceMuted, borderColor: accent, color: foreground }
+  if (intent === 'secondary') {
+    return {
+      backgroundColor: tintLumenColor(colors.surface, accent, toneFillWeight),
+      borderColor: 'transparent',
+      color: foreground
+    }
+  }
 
   return {
     backgroundColor: accent,
@@ -244,7 +492,7 @@ export const resolveLumenButtonColors = (
   intent: LumenButtonIntent,
   appearance?: LumenTheme['appearance'],
   tone?: LumenButtonTone
-) => {
+): LumenButtonColors => {
   if (tone) return resolveLumenButtonToneColors(colors, intent, tone, appearance)
 
   if (intent === 'danger') {
@@ -255,8 +503,9 @@ export const resolveLumenButtonColors = (
     return { backgroundColor: 'transparent', borderColor: 'transparent', color: colors.inkSoft }
   }
 
+  // The tinted muted fill carries the secondary action; its edge stays transparent, like web.
   if (intent === 'secondary') {
-    return { backgroundColor: colors.surfaceMuted, borderColor: colors.line, color: colors.ink }
+    return { backgroundColor: colors.surfaceMuted, borderColor: 'transparent', color: colors.ink }
   }
 
   if (intent === 'success') {
@@ -272,26 +521,35 @@ export const resolveLumenButtonColors = (
   return { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, color: colors.onBrand }
 }
 
+/** Disabled actions use flat neutral colors instead of a faded fill; quiet actions only mute their label. */
+export const resolveLumenDisabledButtonColors = (
+  colors: LumenTheme['colors'],
+  intent: LumenButtonIntent
+): LumenButtonColors =>
+  intent === 'quiet'
+    ? { backgroundColor: 'transparent', borderColor: 'transparent', color: colors.inkMuted }
+    : { backgroundColor: colors.surfaceMuted, borderColor: colors.line, color: colors.inkMuted }
+
 export const resolveLumenButtonSize = (
   theme: LumenTheme,
   size: LumenControlSize
 ): { container: ViewStyle; label: TextStyle } => {
   if (size === 'sm') {
     return {
-      container: { minHeight: 36, paddingHorizontal: theme.spacing.md },
+      container: { minHeight: lumenControlHeights.sm, paddingHorizontal: theme.spacing.md },
       label: { fontSize: theme.fontSizes.sm }
     }
   }
 
   if (size === 'lg') {
     return {
-      container: { minHeight: 52, paddingHorizontal: theme.spacing.xl },
+      container: { minHeight: lumenControlHeights.lg, paddingHorizontal: theme.spacing.xl },
       label: { fontSize: theme.fontSizes.md }
     }
   }
 
   return {
-    container: { minHeight: 44, paddingHorizontal: theme.spacing.lg },
+    container: { minHeight: lumenControlHeights.md, paddingHorizontal: theme.spacing.lg },
     label: { fontSize: theme.fontSizes.sm }
   }
 }
@@ -301,12 +559,54 @@ export const resolveLumenPressableStyle = (
   state: PressableStateCallbackType
 ): StyleProp<ViewStyle> => (typeof style === 'function' ? style(state) : style)
 
-export const resolveLumenButtonOpacity = (disabled: boolean, pressed: boolean): number => {
-  if (disabled) return 0.52
+const pressedOpacity = 0.84
 
-  if (pressed) return 0.84
+// Web keeps a busy action's palette and dims it (`.ui-button[aria-busy="true"] { opacity: 0.8 }`).
+const loadingActionOpacity = 0.8
+
+/** Press feedback and the token disabled fade for controls without a neutral disabled palette. */
+export const resolveLumenButtonOpacity = (disabled: boolean, pressed: boolean): number => {
+  if (disabled) return lumenControlMetrics.disabledOpacity
+
+  if (pressed) return pressedOpacity
 
   return 1
+}
+
+export interface LumenActionState {
+  disabled: boolean
+  intent: LumenButtonIntent
+  loading: boolean
+  pressed: boolean
+  tone?: LumenButtonTone | undefined
+}
+
+export interface LumenActionAppearance extends LumenButtonColors {
+  opacity: number
+  shadow: ViewStyle
+}
+
+/**
+ * Button and icon button colors, opacity and depth. Disabled actions switch to the neutral palette at
+ * full opacity; loading actions keep their palette and dim. Primary actions rest on the small shadow,
+ * and offset themes outline every visible action with a hard shadow that settles on press.
+ */
+export const resolveLumenActionAppearance = (theme: LumenTheme, state: LumenActionState): LumenActionAppearance => {
+  const neutral = state.disabled && !state.loading
+
+  const colors = neutral
+    ? resolveLumenDisabledButtonColors(theme.colors, state.intent)
+    : resolveLumenButtonColors(theme.colors, state.intent, theme.appearance, state.tone)
+
+  const outlined = theme.appearance?.elevation === 'offset' && state.intent !== 'quiet'
+  const raised = !neutral && (outlined ? !state.pressed : state.intent === 'primary')
+
+  return {
+    ...colors,
+    borderColor: outlined ? theme.colors.line : colors.borderColor,
+    opacity: state.loading ? loadingActionOpacity : resolveLumenButtonOpacity(false, state.pressed),
+    shadow: raised ? resolveLumenShadowStyle(theme, 'sm') : {}
+  }
 }
 
 export const resolveLumenAriaInvalid = (error: boolean | string | undefined): true | undefined =>
@@ -318,13 +618,7 @@ export const resolveLumenValidationHint = (
   consumerHint?: string
 ): string | undefined => errorMessage ?? consumerHint ?? description
 
-export const resolveLumenControlMinHeight = (size: LumenControlSize): number => {
-  if (size === 'sm') return 36
-
-  if (size === 'lg') return 52
-
-  return 44
-}
+export const resolveLumenControlMinHeight = (size: LumenControlSize): number => lumenControlHeights[size]
 
 export const resolveLumenIconSize = (size: LumenIconSize): number => {
   if (size === 'sm') return 16
@@ -337,9 +631,10 @@ export const resolveLumenIconSize = (size: LumenIconSize): number => {
 export const resolveLumenIconButtonSize = (
   size: LumenControlSize
 ): { iconSize: LumenIconSize; touchTarget: number } => {
-  if (size === 'sm') return { iconSize: 'sm', touchTarget: 44 }
+  // Small icon actions keep the 44pt touch target; web large icon buttons match the 48pt control height.
+  if (size === 'sm') return { iconSize: 'sm', touchTarget: lumenControlHeights.md }
 
-  if (size === 'lg') return { iconSize: 'lg', touchTarget: 52 }
+  if (size === 'lg') return { iconSize: 'lg', touchTarget: lumenControlHeights.lg }
 
-  return { iconSize: 'md', touchTarget: 44 }
+  return { iconSize: 'md', touchTarget: lumenControlHeights.md }
 }

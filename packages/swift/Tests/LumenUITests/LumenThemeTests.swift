@@ -255,7 +255,7 @@ import Testing
     #expect(LumenButtonMetrics.resolve(.lg, density: .compact).minHeight == 40)
     #expect(LumenButtonMetrics.resolve(.sm, density: .regular).minHeight == 36)
     #expect(LumenButtonMetrics.resolve(.md, density: .regular).minHeight == 44)
-    #expect(LumenButtonMetrics.resolve(.lg, density: .regular).minHeight == 52)
+    #expect(LumenButtonMetrics.resolve(.lg, density: .regular).minHeight == 48)
 }
 
 @MainActor

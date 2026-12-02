@@ -1277,7 +1277,8 @@ values and expose exact data. See the [shared visualization contract](https://gi
 CalendarHeatmap takes date-only UTC `startDate`/`endDate`, nullable `{ date, value }` data and optional
 `weekStartsOn` (0 for Sunday or 1 for Monday). It fills omitted dates as missing, keeps zero distinct,
 and limits the inclusive range to 3,660 days. `weekdayLabels` always indexes Sunday through Saturday;
-`formatDate` customizes readable dates without changing their identity.
+`formatDate` customizes readable dates without changing their identity. The axis names each month
+once in the chart's `lang` (English by default), for example `lang="es"` for `ene`, `feb`.
 
 FunnelChart takes ordered `{ id, label, value, tone? }` stages with nonnegative nullable values.
 Stages retain the supplied order, including increasing values; the chart derives no conversion rates.
@@ -1398,6 +1399,26 @@ This component uses a client effect to maintain the scaled iframe viewport.
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
+
+`Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
+same markup as their Astro counterparts. `Reasoning` opens while `status="streaming"` and closes once
+when streaming ends, unless the person opened or closed it; `defaultOpen` sets the initial state and
+`collapseOnComplete={false}` keeps it open. `MessageActions` reports `onRetry({ messageId })` and
+`onFeedback({ messageId, value })`, where `value` is `null` when the person clears their rating. Pass
+`feedback` (`'positive'`, `'negative'`, or `null`) to control the rating, or `defaultFeedback` to let
+the component keep it. `copyValue` adds a copy action, and `disabled` turns off retry and rating while
+copy stays available. `PromptSuggestions` calls `onSuggestionSelect({ value })`; with `target` set to a
+`PromptComposer` `id`, it also fills that composer, and `submitOnSelect` sends it. The application
+owns regeneration, rating storage, and sending.
+
+```tsx
+<Reasoning label={thinking ? 'Thinking…' : 'Thought for 12 seconds'} status={thinking ? 'streaming' : 'complete'}>
+  {reasoning}
+</Reasoning>
+<MessageActions copyValue={answer} messageId={message.id} onFeedback={saveRating} onRetry={regenerate} retry />
+<PromptSuggestions suggestions={[{ label: 'Summarize', value: 'Summarize this thread' }]} target="composer" />
+<PromptComposer id="composer" onPromptSubmit={send} />
+```
 
 ## Editorial and sharing
 

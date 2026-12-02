@@ -58,8 +58,8 @@ do not contribute to rendered pin offsets. The host decides whether preferences 
 ## AI conversation workbench
 
 `AIWorkbench` accepts a provider-neutral `transport(request)` returning an async sequence of events.
-The host converts provider output into `delta`, `source`, `tool`, and `approval` events; the recipe
-validates these before rendering. Content and tool details are plain text. `SourceCitation` rejects
+The host converts provider output into `reasoning`, `delta`, `source`, `tool`, and `approval` events;
+the recipe validates these before rendering. Reasoning, content, and tool details are plain text. `SourceCitation` rejects
 unsafe link schemes. Do not render arbitrary provider HTML.
 
 The request contains the prompt, confirmed conversation history, attachment references and an
@@ -69,6 +69,22 @@ new version with only its preceding history; the previous transcript remains ava
 version swaps the current and saved transcript. Threads retain separate histories while mounted.
 The existing `MessageScroller` follows streaming content only when the reader is near the end and
 uses stable message IDs to retain reading anchors.
+
+When the provider sends `reasoning` text, the response shows it in a `Reasoning` disclosure above the
+answer. It opens while reasoning arrives and closes once when the first answer text appears, unless
+the reader opened or closed it. The label reads "Thinking…" and then "Thought for N seconds", timed in
+the view. A restored response uses the `thought` label instead. Reasoning is never sent back in the
+conversation history. Tool steps stay in `ToolActivity` below the answer.
+
+`MessageActions` under the answer offers Copy, a good or bad rating for a complete response, and
+Retry on a failed or stopped last response. It is disabled while a response streams or a decision is
+submitting; Copy stays available. Ratings stay in memory. Pass `onFeedback(messageId, value)` to
+store them; `null` clears a rating. The host asks any follow-up question and decides what a rating
+changes.
+
+Pass `suggestions` (`{ label, value? }[]`) to show `PromptSuggestions` above the composer while a
+thread is empty. Choosing one fills the composer and moves focus there; nothing is sent until the
+person sends it. Localize every new label through `labels`, including `thoughtFor(seconds)`.
 
 Generation transports must be read-only. Side effects use the explicit `onApproval(requestId,
 decision)` callback, after the displayed proposal is approved or rejected. A request cannot be

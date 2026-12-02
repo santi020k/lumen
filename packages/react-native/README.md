@@ -66,8 +66,9 @@ fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
 
 `LumenButton` and `LumenIconButton` accept optional `tone="danger" | "success"` independently
 of `intent`. Choose `primary`, `secondary`, or `quiet` for prominence; tone supplies meaning.
-A quiet action keeps its transparent container, while a secondary action keeps its muted surface
-and gains a semantic border and label. Named theme status-text and on-success overrides still apply.
+A quiet action keeps its transparent container, while a secondary action fills with an opaque
+tone-tinted surface without a border. Both mix the tone into ink for their label, as on the web.
+Named theme status-text and on-success overrides still apply.
 
 ```tsx
 // Show confirmation before invoking the page-level delete.
@@ -78,8 +79,13 @@ and gains a semantic border and label. Named theme status-text and on-success ov
 
 Migration is opt-in: omitted tone preserves existing hierarchy, including filled `danger`
 and `success` intents. Explicit tone wins if paired with either legacy semantic intent; those
-intents retain primary prominence. Accessible labels, button roles, disabled/loading behavior,
-and touch targets are unchanged. Color does not replace an action label or confirmation flow.
+intents retain primary prominence. Accessible labels, button roles and touch targets are
+unchanged. Color does not replace an action label or confirmation flow.
+
+Primary actions rest on the small shadow. Secondary actions keep the muted fill with no line
+border. Disabled buttons and icon buttons switch to a flat neutral palette (muted surface, line
+border, muted label) at full opacity instead of fading their fill; loading actions keep their
+colors and dim. Large buttons and icon buttons are 48pt tall, matching the web control height.
 
 ## Install
 
@@ -165,6 +171,37 @@ const productTheme: LumenTheme = {
 }
 
 <LumenProvider theme={productTheme}>{children}</LumenProvider>
+```
+
+## Depth, fields and tone surfaces
+
+Surfaces follow the v6 web defaults. Themes without a named depth treatment use the token shadow
+scale for their scheme, exported as `lumenShadows`: cards, neutral alerts, primary buttons and
+resting fields use the small level, toasts the large level, and menus, alert dialogs and sheets
+layer the small and large levels. Muted cards and tone alerts stay flat. A preset whose elevation
+is zero, such as Studio, stays flat. Default cards draw a border mixed from the line toward the
+surface; named themes with their own depth keep the full line.
+
+Tone alerts, toasts, banners, badges and stats mix the tone into the surface and line instead of
+using translucent washes, so they stay opaque over content and their copy stays in ink. Banners
+draw an even hairline edge with a leading tone icon, and toast and banner dismissal is an `x`
+icon button with a 44pt target.
+
+Text fields render 16pt text, show a brand edge and halo while focused, mix danger into the edge
+when invalid and focus in danger, and fill read-only and disabled fields with the muted surface
+at full opacity. `LumenTextField` treats `readOnly` as read-only, not disabled. The password field
+toggles visibility with an eye icon button inside the field.
+
+`mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
+`color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.
+`lumenColorMix`, `lumenControlHeights` and `lumenControlMetrics` expose the weights, control heights
+and focus and disabled metrics behind them.
+
+```tsx
+import { lumenColorMix, lumenLightTheme, mixLumenColors } from '@santi020k/lumen-react-native'
+
+const { colors } = lumenLightTheme
+const dangerFill = mixLumenColors(colors.danger, colors.surface, lumenColorMix.toneSurface.danger)
 ```
 
 ## Divider orientation
@@ -505,7 +542,7 @@ precedence over its other settings.
 
 Import `classicTheme` from `/themes/classic` to keep the Lumen 5 default look: warm paper neutrals,
 a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic keeps the default
-rounded controls, flat surfaces and comfortable density. Register its bundled Montserrat font as
+rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below, or set `typography: null` to keep system fonts.
 
 ### Luminous, Voltage, Signal and KinJar
@@ -523,7 +560,8 @@ density:
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
-React Native `boxShadow` style. Compact density only reduces vertical padding. Controls keep their
+React Native `boxShadow` style. In the dark scheme, soft themes use the dark token shadows instead of
+a brand-tinted glow. Compact density only reduces vertical padding. Controls keep their
 44pt minimum height. A theme's `borderWidth` applies to controls and cards. A plain
 `appearance.borderWidth` override still applies only to cards. Use `appearance.controlBorderWidth`
 for controls.
@@ -779,7 +817,7 @@ cannot update a reopened field.
 Number values remain raw localized strings, including unfinished drafts. Bounds and steps use
 complete ASCII decimal strings and exact arithmetic, with a 128-character limit. Units, currencies,
 required validation, persistence and submission parsing remain application-owned. Password visibility
-is transient and resets on blur or disabled/read-only state. OTP uses one editor with native code
+toggles with an eye icon button inside the field, is transient and resets on blur or disabled/read-only state. OTP uses one editor with native code
 hints, normalizes pasted decimal digits and emits `onComplete` only for a changed full code; it never
 verifies or submits the value. Autofill hints require provider testing in the consuming app.
 

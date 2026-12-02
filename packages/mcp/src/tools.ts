@@ -1,13 +1,19 @@
 import {
   type LumenCatalogManifest,
+  type LumenComponentFramework,
   type LumenComponentSnapshot,
   type LumenData,
+  type LumenDioxusGroup,
+  type LumenDioxusProp,
+  type LumenDioxusSnapshot,
   type LumenFramework,
   type LumenFrameworkSnapshot,
   type LumenNativeComponentSnapshot,
   type LumenNativeImplementationSnapshot,
   type LumenNativePlatform,
   type LumenRecipeSnapshot,
+  type LumenThemeNativeSnapshot,
+  type LumenThemeSnapshot,
   loadLumenData,
   lumenNativePlatforms
 } from './data.js'
@@ -25,13 +31,15 @@ export interface ComponentSummary {
   category: string
   collections: string[]
   description: string
-  frameworks: LumenFramework[]
+  frameworks: LumenComponentFramework[]
   kebab: string
   name: string
   recipes: string[]
 }
 
 export type FrameworkFilter = LumenFramework
+/** Web frameworks plus `dioxus`, for discovery and component contracts. */
+export type ComponentFrameworkFilter = LumenComponentFramework
 export type NativePlatformFilter = LumenNativePlatform
 
 export interface NativeComponentSummary {
@@ -53,7 +61,7 @@ export interface LumenToolResult<Data = unknown> {
 export interface SearchResult {
   category?: string
   description: string
-  frameworks?: LumenFramework[]
+  frameworks?: LumenComponentFramework[]
   kind: 'component' | 'native-component' | 'recipe' | 'rule' | 'token'
   matchedTerms: string[]
   name: string
@@ -141,11 +149,18 @@ const availableFrameworks = (component: LumenComponentSnapshot): LumenFramework[
     .filter(([, available]) => available)
     .map(([framework]) => framework)
 
+// Dioxus availability comes from the separate lumen-dioxus contract, after the web frameworks.
+const availableComponentFrameworks = (component: LumenComponentSnapshot): LumenComponentFramework[] =>
+  component.dioxus?.available ? [...availableFrameworks(component), 'dioxus'] : availableFrameworks(component)
+
+const hasComponentFramework = (component: LumenComponentSnapshot, framework: LumenComponentFramework): boolean =>
+  framework === 'dioxus' ? component.dioxus?.available === true : component.frameworks[framework]
+
 const componentSummary = (component: LumenComponentSnapshot): ComponentSummary => ({
   category: component.category,
   collections: component.collections,
   description: component.description,
-  frameworks: availableFrameworks(component),
+  frameworks: availableComponentFrameworks(component),
   kebab: component.kebab,
   name: component.name,
   recipes: component.recipes.map(recipe => recipe.name)
@@ -250,6 +265,25 @@ const componentSearchText = (component: LumenComponentSnapshot, framework?: Lume
       .join(' '),
     frameworkSearchText(component, framework)
   ].join(' ')
+
+// Dioxus discovery reads the shared catalog fields and the lumen-dioxus contract, not web contracts.
+const dioxusComponentSearchText = (component: LumenComponentSnapshot) =>
+  [
+    component.name,
+    component.kebab,
+    component.description,
+    component.category,
+    component.collections.join(' '),
+    component.keywords.join(' '),
+    component.guidance?.when ?? '',
+    component.guidance?.distinction ?? '',
+    component.dioxus?.description ?? '',
+    component.dioxus?.props.map(prop => `${prop.name} ${prop.type} ${prop.description}`).join(' ') ?? '',
+    component.dioxus?.notes.join(' ') ?? ''
+  ].join(' ')
+
+const componentTargetSearchText = (component: LumenComponentSnapshot, framework?: LumenComponentFramework) =>
+  framework === 'dioxus' ? dioxusComponentSearchText(component) : componentSearchText(component, framework)
 
 const nativeImplementationSearchText = (implementation: LumenNativeImplementationSnapshot) =>
   [
@@ -371,7 +405,7 @@ const appendNativeComponentSearchResults = (
 const collectComponentSearchResults = (
   terms: string[],
   data: LumenData,
-  framework?: LumenFramework,
+  framework?: LumenComponentFramework,
   platform?: LumenNativePlatform,
   kind?: SearchResult['kind']
 ): SearchResult[] => {
@@ -380,19 +414,19 @@ const collectComponentSearchResults = (
 
   if (includeWebComponents) {
     for (const component of data.components) {
-      if (framework && !Reflect.get(component.frameworks, framework)) continue
+      if (framework && !hasComponentFramework(component, framework)) continue
 
       appendSearchResult(
         results,
         {
           category: component.category,
           description: component.description,
-          frameworks: availableFrameworks(component),
+          frameworks: availableComponentFrameworks(component),
           kind: 'component',
           name: component.name
         },
         terms,
-        componentSearchText(component, framework)
+        componentTargetSearchText(component, framework)
       )
     }
   }
@@ -472,7 +506,7 @@ const collectReferenceSearchResults = (terms: string[], data: LumenData): Search
 const collectSearchResults = (
   terms: string[],
   data: LumenData,
-  framework?: LumenFramework,
+  framework?: LumenComponentFramework,
   platform?: LumenNativePlatform,
   kind?: SearchResult['kind']
 ): SearchResult[] => [
@@ -482,7 +516,7 @@ const collectSearchResults = (
 
 export const listComponents = (
   args: {
-    framework?: FrameworkFilter | undefined
+    framework?: ComponentFrameworkFilter | undefined
     query?: string | undefined
     recipe?: string | undefined
   } = {},
@@ -495,12 +529,15 @@ export const listComponents = (
   const recipeName = recipe?.name ?? (args.recipe ? normalize(args.recipe) : undefined)
 
   const matches = data.components.filter(component => {
-    if (args.framework && !component.frameworks[args.framework]) return false
+    if (args.framework && !hasComponentFramework(component, args.framework)) return false
 
     if (recipeName && !component.recipes.some(componentRecipe => normalize(componentRecipe.name) === recipeName))
       return false
 
-    if (query && scoreCandidate(queryTerms, componentSearchText(component, args.framework), component.name).score === 0)
+    if (
+      query &&
+      scoreCandidate(queryTerms, componentTargetSearchText(component, args.framework), component.name).score === 0
+    )
       return false
 
     return true
@@ -707,16 +744,189 @@ const formatComponentUsage = (
   return sections.join('\n')
 }
 
+// Dioxus component contracts (lumen-dioxus). Notes shared by a reference file are stored once per
+// group in `data.dioxus` and joined here.
+const dioxusGroup = (data: LumenData, name: string): LumenDioxusGroup | undefined =>
+  data.dioxus?.groups.find(group => group.name === name)
+
+const dioxusFrameworkUsage = (contract: LumenDioxusSnapshot, data: LumenData) => {
+  const { group: groupName, sourceFile: _sourceFile, sourceUrl: _sourceUrl, ...usage } = contract
+  const group = dioxusGroup(data, groupName)
+
+  return group ? { ...usage, group } : usage
+}
+
+const dioxusComponentDetail = (
+  component: LumenComponentSnapshot,
+  contract: LumenDioxusSnapshot,
+  detail: ComponentDetailLevel,
+  data: LumenData
+) => {
+  const summary = componentSummary(component)
+
+  if (detail === 'summary') {
+    return {
+      ...summary,
+      framework: { available: contract.available, crate: contract.crate, docsUrl: contract.docsUrl },
+      guidance: component.guidance
+    }
+  }
+
+  const usage = {
+    ...summary,
+    framework: dioxusFrameworkUsage(contract, data),
+    guidance: component.guidance,
+    keyboardInteractions: component.keyboardInteractions
+  }
+
+  if (detail !== 'source') return usage
+
+  return {
+    ...usage,
+    framework: {
+      ...usage.framework,
+      ...(contract.sourceFile === undefined ? {} : { sourceFile: contract.sourceFile }),
+      ...(contract.sourceUrl === undefined ? {} : { sourceUrl: contract.sourceUrl })
+    }
+  }
+}
+
+const codeSpan = (value: string): string => (value.includes('`') ? value : `\`${value}\``)
+
+const formatDioxusProp = (prop: LumenDioxusProp): string =>
+  [
+    `- ${codeSpan(prop.name)}`,
+    prop.type ? `: ${codeSpan(prop.type)}` : '',
+    prop.default ? ` (default: ${prop.default})` : '',
+    prop.description ? ` — ${prop.description}` : ''
+  ].join('')
+
+// Notes are Markdown blocks: one-line notes become bullets; tables and code keep their own lines.
+const formatDioxusNotes = (notes: readonly string[]): string[] =>
+  notes.flatMap(note => (note.includes('\n') ? ['', note, ''] : [`- ${note}`]))
+
+const dioxusHeaderSections = (
+  component: LumenComponentSnapshot,
+  contract: LumenDioxusSnapshot,
+  data: LumenData
+): string[] => {
+  const version = data.dioxus?.version ?? data.meta.packageVersions[contract.crate]
+  const features = data.dioxus?.features ?? []
+
+  return [
+    `# ${component.name}`,
+    component.description,
+    `Category: ${component.category}`,
+    'Framework: dioxus',
+    `Crate: ${contract.crate}${version ? ` ${version}` : ''}`,
+    `Install: ${contract.install}`,
+    features.length > 0
+      ? `Crate features: ${features.map(feature => `${feature.name}${feature.default ? ' (default)' : ''}`).join(', ')}`
+      : '',
+    `Import: ${contract.importStatement}`,
+    `Setup: ${contract.setup}`,
+    `Reference: ${contract.docsUrl}`
+  ].filter(Boolean)
+}
+
+const appendDioxusGuidanceSections = (sections: string[], component: LumenComponentSnapshot) => {
+  if (component.guidance) {
+    sections.push('', '## Guidance', component.guidance.when)
+
+    if (component.guidance.distinction) sections.push(component.guidance.distinction)
+  }
+
+  if (component.keyboardInteractions.length > 0) {
+    sections.push(
+      '',
+      '## Keyboard interactions',
+      ...component.keyboardInteractions.map(interaction => `- ${interaction.key}: ${interaction.action}`)
+    )
+  }
+}
+
+const formatDioxusComponent = (
+  component: LumenComponentSnapshot,
+  contract: LumenDioxusSnapshot,
+  detail: ComponentDetailLevel,
+  data: LumenData
+): string => {
+  const sections = dioxusHeaderSections(component, contract, data)
+
+  if (detail === 'summary') return sections.join('\n')
+
+  sections.push(
+    '',
+    contract.description,
+    '',
+    contract.props.length > 0
+      ? ['Props:', ...contract.props.map(formatDioxusProp)].join('\n')
+      : 'Props: none listed in the reference section.',
+    '',
+    '## Example',
+    '```rust',
+    contract.example,
+    '```'
+  )
+
+  if (contract.notes.length > 0) sections.push('', '## Notes', ...formatDioxusNotes(contract.notes))
+
+  if (contract.rendererNotes.length > 0) {
+    sections.push('', '## Renderer notes', ...formatDioxusNotes(contract.rendererNotes))
+  }
+
+  const group = dioxusGroup(data, contract.group)
+
+  if (group && group.notes.length > 0) {
+    sections.push(
+      '',
+      `## Shared notes (${group.title})`,
+      ...formatDioxusNotes(group.notes),
+      '',
+      `Group reference: ${group.docsUrl}`
+    )
+  }
+
+  appendDioxusGuidanceSections(sections, component)
+
+  if (detail === 'source') {
+    sections.push(
+      '',
+      '## Rust source',
+      contract.sourceFile
+        ? `\`${contract.sourceFile}\`${contract.sourceUrl ? ` (${contract.sourceUrl})` : ''}`
+        : 'The declaring file was not found in the crate sources; see the reference.'
+    )
+  }
+
+  return sections.join('\n')
+}
+
+const getDioxusComponent = (component: LumenComponentSnapshot, detail: ComponentDetailLevel, data: LumenData) => {
+  const contract = component.dioxus
+
+  if (!contract?.available) {
+    const message = `${component.name} is not available for dioxus.`
+
+    return { data: { found: false, message }, isError: true, text: message }
+  }
+
+  return {
+    data: { component: dioxusComponentDetail(component, contract, detail, data), found: true },
+    text: formatDioxusComponent(component, contract, detail, data)
+  }
+}
+
 export const getComponent = (
   args: {
     detail?: ComponentDetailLevel | undefined
-    framework?: FrameworkFilter | undefined
+    framework?: ComponentFrameworkFilter | undefined
     includeSource?: boolean | undefined
     name: string
   },
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
-  component?: ReturnType<typeof componentDetail>
+  component?: ReturnType<typeof componentDetail> | ReturnType<typeof dioxusComponentDetail>
   found: boolean
   message?: string
 }> => {
@@ -734,6 +944,8 @@ export const getComponent = (
 
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? (args.includeSource ? 'source' : 'usage')
+
+  if (framework === 'dioxus') return getDioxusComponent(component, detail, data)
 
   const selectedFramework = getFrameworkDetail(component.frameworkDetails, framework)
 
@@ -871,7 +1083,19 @@ const formatNativeComponent = (
     )
   }
 
-  sections.push('', '## Example', `\`\`\`${implementation.language}`, implementation.example, '```')
+  if (implementation.examples.length > 1) {
+    sections.push('', '## Examples')
+
+    for (const example of implementation.examples) {
+      sections.push('', `### ${example.label}`)
+
+      if (example.description) sections.push(example.description)
+
+      sections.push(`\`\`\`${implementation.language}`, example.code, '```')
+    }
+  } else {
+    sections.push('', '## Example', `\`\`\`${implementation.language}`, implementation.example, '```')
+  }
 
   if (detail === 'source') {
     sections.push(
@@ -957,7 +1181,7 @@ const recipeSetupLines = (recipe: LumenRecipeSnapshot, framework: LumenFramework
 }
 
 export const getRecipe = (
-  args: { framework?: FrameworkFilter | undefined; name: string },
+  args: { framework?: ComponentFrameworkFilter | undefined; name: string },
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
   found: boolean
@@ -978,8 +1202,9 @@ export const getRecipe = (
 
   const framework = args.framework ?? 'astro'
 
-  if (recipe.frameworks && !recipe.frameworks.includes(framework)) {
-    const message = `Recipe "${recipe.name}" supports ${recipe.frameworks.join(', ')}; ${framework} starter files are not available.`
+  // Recipes install web starter files; lumen-dioxus has none.
+  if (framework === 'dioxus' || (recipe.frameworks && !recipe.frameworks.includes(framework))) {
+    const message = `Recipe "${recipe.name}" supports ${(recipe.frameworks ?? Object.keys(recipe.install)).join(', ')}; ${framework} starter files are not available.`
 
     return { data: { found: false, message }, isError: true, text: message }
   }
@@ -1009,7 +1234,7 @@ export const getRecipe = (
 
 export const search = (
   args: {
-    framework?: FrameworkFilter | undefined
+    framework?: ComponentFrameworkFilter | undefined
     kind?: SearchResult['kind'] | undefined
     limit?: number | undefined
     platform?: NativePlatformFilter | undefined
@@ -1043,6 +1268,8 @@ export const search = (
     if (args.kind && result.kind !== args.kind) return false
 
     if (result.kind !== 'recipe' || !args.framework) return true
+
+    if (args.framework === 'dioxus') return false
 
     const recipe = resolveRecipe(result.name, data)
 
@@ -1285,18 +1512,48 @@ const nativeDiagnosticChecks = (data: LumenData): DiagnosticCheck[] => {
   ]
 }
 
+const dioxusDiagnosticChecks = (data: LumenData): DiagnosticCheck[] => {
+  const contracts = data.components.flatMap(component => (component.dioxus ? [component.dioxus] : []))
+  const groups = new Set(data.dioxus?.groups.map(group => group.name))
+
+  return [
+    {
+      message: 'Every Dioxus contract has an example, import statement, reference link, and documented group.',
+      name: 'dioxus-contracts',
+      status: contracts.every(
+        contract =>
+          Boolean(contract.example.trim()) &&
+          Boolean(contract.importStatement.trim()) &&
+          Boolean(contract.docsUrl.trim()) &&
+          groups.has(contract.group)
+      )
+        ? 'pass'
+        : 'fail'
+    },
+    {
+      message: 'The lumen-dioxus crate version matches the package metadata.',
+      name: 'dioxus-crate-version',
+      status:
+        data.dioxus === undefined || data.meta.packageVersions[data.dioxus.crate] === data.dioxus.version
+          ? 'pass'
+          : 'fail'
+    }
+  ]
+}
+
 export const diagnose = (
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
   checks: DiagnosticCheck[]
-  frameworkCoverage: Record<LumenFramework, number>
+  frameworkCoverage: Record<LumenComponentFramework, number>
   nativeCoverage: Record<LumenNativePlatform, number>
   status: 'healthy' | 'issues'
 }> => {
   const frameworkCoverage = {
     astro: data.components.filter(component => component.frameworks.astro).length,
     elements: data.components.filter(component => component.frameworks.elements).length,
-    react: data.components.filter(component => component.frameworks.react).length
+    react: data.components.filter(component => component.frameworks.react).length,
+    dioxus: data.components.filter(component => component.dioxus?.available).length
   }
 
   const nativeCoverage = {
@@ -1306,7 +1563,7 @@ export const diagnose = (
     swiftui: data.nativeComponents.filter(component => component.implementations.swiftui).length
   }
 
-  const checks = [...webDiagnosticChecks(data), ...nativeDiagnosticChecks(data)]
+  const checks = [...webDiagnosticChecks(data), ...nativeDiagnosticChecks(data), ...dioxusDiagnosticChecks(data)]
 
   const status = checks.every(check => check.status === 'pass') ? 'healthy' : 'issues'
 
@@ -1317,13 +1574,53 @@ export const diagnose = (
       `# Lumen MCP diagnostics: ${status}`,
       `Catalog hash: ${data.meta.catalogHash}`,
       `Framework coverage — Astro: ${frameworkCoverage.astro}, ` +
-        `React: ${frameworkCoverage.react}, Elements: ${frameworkCoverage.elements}`,
+        `React: ${frameworkCoverage.react}, Elements: ${frameworkCoverage.elements}, ` +
+        `Dioxus: ${frameworkCoverage.dioxus}`,
       `Native coverage — ${lumenNativePlatforms.map(platform => `${nativePlatformLabels[platform]}: ${nativeCoverage[platform]}`).join(', ')}`,
       '',
       ...checks.map(check => `- ${check.status.toUpperCase()} ${check.name}: ${check.message}`)
     ].join('\n')
   }
 }
+
+const themeNativeLabels: Record<LumenThemeNativeSnapshot['platform'], string> = {
+  compose: 'Compose',
+  dioxus: 'Dioxus',
+  'react-native': 'React Native',
+  swiftui: 'SwiftUI'
+}
+
+const themeApplication = (theme: LumenThemeSnapshot): string => {
+  const stylesheet = theme.stylesheet
+    ? `import ${theme.stylesheet} from ${theme.imports.map(entry => entry.packageName).join(', ')}`
+    : 'included in the foundation'
+
+  const attributes = [
+    ...(theme.presetAttribute ? [`data-lumen-preset="${theme.presetAttribute}"`] : []),
+    ...(theme.themeAttribute
+      ? [`data-theme="${theme.themeAttribute.light}" or "${theme.themeAttribute.dark}" on the root`]
+      : [])
+  ]
+
+  return `${stylesheet}; ${attributes.join('; ')}`
+}
+
+const formatThemeLines = (themes: LumenThemeSnapshot[]): string[] =>
+  themes.flatMap(theme => {
+    const fonts = theme.fonts.selfHosted ? `self-hosted ${theme.fonts.family ?? ''}` : 'system or app-provided'
+    const native = theme.native.map(entry => `${themeNativeLabels[entry.platform]} ${entry.api}`).join('; ')
+    const colors = (['light', 'dark'] as const).map(
+      scheme =>
+        `${scheme} brand ${theme.colors[scheme].brand}, canvas ${theme.colors[scheme].canvas}, ink ${theme.colors[scheme].ink}`
+    )
+
+    return [
+      `- ${theme.id}: ${theme.label} (${theme.kind === 'core-preset' ? 'core preset' : 'optional stylesheet theme'}). ${theme.description}`,
+      `  Web: ${themeApplication(theme)}. Fonts: ${fonts}.`,
+      `  Native: ${native || 'web only'}.`,
+      `  Colors: ${colors.join('; ')}.`
+    ]
+  })
 
 export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ tokens: LumenData['tokens'] }> => {
   const { tokens } = data
@@ -1362,7 +1659,11 @@ export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ 
     chartLines.join('\n'),
     '',
     '## Glass surface tokens',
-    glassLines.join('\n')
+    glassLines.join('\n'),
+    '',
+    `## Themes (${tokens.themes.length})`,
+    'Each theme lists its web stylesheet and attribute and the native APIs that exist for it. Pass an id to lumen_get_setup for target-specific steps.',
+    ...formatThemeLines(tokens.themes)
   ].join('\n')
 
   return { data: { tokens }, text }

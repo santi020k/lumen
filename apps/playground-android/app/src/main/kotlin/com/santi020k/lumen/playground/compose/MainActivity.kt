@@ -1159,7 +1159,7 @@ private fun FeedbackExample(
         }
         LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Success) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LumenText("Playground is ready", variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
+                LumenText("Playground is ready", variant = LumenTextVariant.Label)
                 LumenText("This screen uses the real lumen-compose module.", tone = LumenTextTone.Soft)
             }
         }

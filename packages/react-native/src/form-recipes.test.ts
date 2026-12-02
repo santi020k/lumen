@@ -14,15 +14,9 @@ import {
 
 describe('Lumen React Native form component recipes', () => {
   it('shows the clear action only for editable non-empty queries', () => {
-    expect(resolveLumenSearchFieldState('lumen', true)).toEqual({
-      opacity: 1,
-      showClearAction: true
-    })
+    expect(resolveLumenSearchFieldState('lumen', true)).toEqual({ showClearAction: true })
     expect(resolveLumenSearchFieldState('', true).showClearAction).toBe(false)
-    expect(resolveLumenSearchFieldState('lumen', false)).toEqual({
-      opacity: 0.52,
-      showClearAction: false
-    })
+    expect(resolveLumenSearchFieldState('lumen', false)).toEqual({ showClearAction: false })
   })
 
   it('normalizes and clamps picker dates to inclusive bounds', () => {

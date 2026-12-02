@@ -320,23 +320,18 @@ public struct LumenBanner<Actions: View>: View {
     }
 
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+        // An even hairline on an opaque surface; the leading tone icon carries the status.
+        let surface = LumenStatusSurface.resolve(theme: theme, role: variant.toneRole, depth: nil)
+
         ViewThatFits(in: .horizontal) {
             horizontalContent
             verticalContent
         }
         .padding(.horizontal, LumenSpacing.lg)
         .padding(.vertical, LumenSpacing.md)
-        .background(backgroundColor)
-        .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(accentColor)
-                .frame(width: 3)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-                .stroke(borderColor, lineWidth: 1)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
+        .background { shape.fill(surface.fill) }
+        .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
         .accessibilityElement(children: .contain)
     }
 
@@ -350,12 +345,12 @@ public struct LumenBanner<Actions: View>: View {
 
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(title)
-                    .font(.callout.weight(.semibold))
+                    .font(theme.font(.callout, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
 
                 if let description {
                     Text(description)
-                        .font(.caption)
+                        .font(theme.font(.caption, weight: .regular))
                         .foregroundStyle(theme.colors.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -404,14 +399,6 @@ public struct LumenBanner<Actions: View>: View {
         case .success: theme.colors.success
         case .warning: theme.colors.warning
         }
-    }
-
-    private var backgroundColor: Color {
-        variant == .default ? theme.colors.surface : accentColor.opacity(0.08)
-    }
-
-    private var borderColor: Color {
-        variant == .default ? theme.colors.line : accentColor.opacity(0.32)
     }
 
     private var defaultSystemName: String {
@@ -509,33 +496,51 @@ public struct LumenStat: View {
             }
 
             Text(value)
-                .font(density == .compact ? .headline.weight(.bold) : .title2.weight(.bold))
+                .font(theme.font(density == .compact ? .headline : .title2, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(theme.colors.ink)
 
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(theme.font(.caption, weight: .semibold))
                 .foregroundStyle(theme.colors.inkSoft)
 
             if let detail {
                 Text(detail)
-                    .font(.caption)
+                    .font(theme.font(.caption, weight: .regular))
                     .foregroundStyle(theme.colors.inkMuted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(density == .compact ? LumenSpacing.md : LumenSpacing.lg)
-        .background(accentColor.opacity(0.06))
-        .overlay {
-            RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
-                .stroke(accentColor.opacity(0.18), lineWidth: 1)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
+        .background { shape.fill(surface.fill) }
+        .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
         .accessibilityElement(children: .combine)
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+    }
+
+    /// An opaque tinted surface, so a stat over imagery or a gradient keeps its contrast.
+    private var surface: LumenToneSurface {
+        theme.toneSurface(tone.toneRole)
     }
 
     private var accentColor: Color {
         metricColor(tone, theme: theme)
+    }
+}
+
+extension LumenMetricTone {
+    var toneRole: LumenToneRole {
+        switch self {
+        case .accent: .accent
+        case .brand: .brand
+        case .danger: .danger
+        case .neutral: .neutral
+        case .success: .success
+        case .warning: .warning
+        }
     }
 }
 

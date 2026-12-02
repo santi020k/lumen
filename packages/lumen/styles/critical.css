@@ -4840,7 +4840,8 @@
     min-width: 240px;
   }
 
-  .ui-calendar-heatmap__weekday {
+  .ui-calendar-heatmap__weekday,
+  .ui-calendar-heatmap__month {
     fill: hsl(var(--chart-axis));
     font-size: 11px;
   }
@@ -4908,13 +4909,32 @@
     }
 
     .ui-calendar-heatmap__missing,
-    .ui-calendar-heatmap__weekday {
+    .ui-calendar-heatmap__weekday,
+    .ui-calendar-heatmap__month {
       fill: CanvasText;
     }
   }
 }
 
 @layer lumen.components {
+  .ui-message-actions > [data-ui-message-action]:is(:disabled, .ui-button--disabled) {
+    opacity: 0.45;
+  }
+
+  .ui-message-actions
+    > :is([data-ui-message-action], .ui-copy-button)
+    > :is(.ui-button__content, [data-slot^="copy-"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * > .ui-button {
     --ui-button-min-height: var(--_ui-prompt-composer-control);
   }

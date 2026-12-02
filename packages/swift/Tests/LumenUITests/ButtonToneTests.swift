@@ -3,18 +3,22 @@ import Testing
 @testable import LumenUI
 
 @Test func buttonTonePreservesHierarchyAndThemeStatusOverrides() {
-    for definition in [LumenNamedTheme.paper, .luminous, .voltage, .signal] {
+    for definition in [LumenNamedTheme.paper, .luminous, .voltage, .signal, .santi020k] {
         for scheme in [LumenColorScheme.light, .dark] {
             let theme = LumenTheme(definition, scheme: scheme)
             for tone in [LumenButtonTone.danger, .success] {
                 let accent = tone == .danger ? theme.colors.danger : theme.colors.success
+                // Tone text mixes 55% of the hue into ink unless the theme overrides status text.
+                let toneText = theme.toneText(accent, weight: LumenButtonPalette.toneText)
                 let quiet = LumenButtonPalette.resolve(theme: theme, intent: .quiet, tone: tone)
                 #expect(quiet.background == Color.clear)
                 #expect(quiet.border == Color.clear)
-                #expect(quiet.foreground == theme.statusText(accent))
+                #expect(quiet.foreground == toneText)
                 let secondary = LumenButtonPalette.resolve(theme: theme, intent: .secondary, tone: tone)
-                #expect(secondary.background == theme.colors.surfaceMuted)
-                #expect(secondary.border == accent)
+                #expect(secondary.background == lumenColorMix(accent, LumenButtonPalette.toneSecondarySurface,
+                                                              theme.colors.surface))
+                #expect(secondary.border == Color.clear)
+                #expect(secondary.foreground == toneText)
                 let primary = LumenButtonPalette.resolve(theme: theme, intent: .primary, tone: tone)
                 #expect(primary.background == accent)
                 #expect(primary.foreground == (tone == .danger ? theme.colors.onDanger : theme.successForeground))
@@ -23,6 +27,9 @@ import Testing
             #expect(LumenButtonPalette.resolve(theme: theme, intent: .danger, tone: nil).foreground == theme.colors.onDanger)
         }
     }
+    let site = LumenTheme(.santi020k, scheme: .light)
+    #expect(LumenButtonPalette.resolve(theme: site, intent: .quiet, tone: .danger).foreground
+        == site.statusText(site.colors.danger))
 }
 
 @MainActor @Test func buttonToneComposesWithRolesLoadingAndSystemStyles() {

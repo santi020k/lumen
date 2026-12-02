@@ -107,7 +107,7 @@ class AccessibilityTest {
 
         composeRule.onNodeWithText("Native structured feedback").assertExists()
         composeRule.onNodeWithText("Dismiss this notice to exercise local state.").assertExists()
-        composeRule.onNodeWithText("Dismiss").assertHasClickAction()
+        composeRule.onNodeWithContentDescription("Dismiss").assertHasClickAction()
     }
 
     @Test

@@ -43,7 +43,7 @@ export const tools = [
   ],
   [
     'lumen_get_component',
-    'Return framework-specific imports, styles, props or attributes, examples, accessibility behavior, events, and optional source.',
+    'Return Astro, React, Elements, or Dioxus imports, styles, props or attributes, examples, accessibility behavior, events, and optional source.',
     'component'
   ],
   [
@@ -55,6 +55,11 @@ export const tools = [
     'lumen_get_native_component',
     'Return native install and setup steps, imports, API rows, examples, accessibility guidance, and optional adapter source.',
     'component'
+  ],
+  [
+    'lumen_get_setup',
+    'Return the install command, style imports, runtime setup, and theme steps for a web framework, Dioxus, or native platform.',
+    'package-plus'
   ],
   [
     'lumen_get_recipe',
@@ -88,12 +93,17 @@ export const tools = [
   ],
   [
     'lumen_get_tokens',
-    'Return semantic token names, base color values, glass tokens, and the theme attribute for generated code.',
+    'Return semantic token names, base color values, glass tokens, and the core presets and optional Lumen 6 themes.',
     'swatch-book'
   ],
   [
+    'lumen_search_icons',
+    'Find canonical Lucide and brand icon names, with usage per target and the replacement for names Lumen 6 removed.',
+    'shapes'
+  ],
+  [
     'lumen_validate',
-    'Check generated Astro, React, or Elements code against component contracts, tokens, and accessibility rules.',
+    'Check generated Astro, React, or Elements code against component contracts, tokens, accessibility rules, icon names, and Lumen 6 removals.',
     'shield-check'
   ],
   ['lumen_get_rules', 'Return the Lumen agent rules (llms.txt) to read before producing Lumen code.', 'scroll-text']
@@ -126,6 +136,18 @@ export const workflow = [
     'Track changes',
     'Retain lumen://catalog-manifest and compare it after upgrades to refresh only contracts that changed.'
   ]
+] as const
+
+export const prompts = [
+  [
+    'lumen-build',
+    'Build or restyle an interface from Lumen contracts, with setup, search, tokens, icons, and validation steps.'
+  ],
+  [
+    'lumen-review',
+    'Review a Lumen interface for contracts, setup, tokens, accessibility, and Lumen 6 removals without editing files.'
+  ],
+  ['lumen-migrate', 'Plan and verify an explicitly requested upgrade with the Lumen 5 or Lumen 6 migration contract.']
 ] as const
 
 export const resources = [
