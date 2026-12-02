@@ -1400,6 +1400,26 @@ an optional moving selection underline. See [visual interactions](https://github
 Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
+`Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
+same markup as their Astro counterparts. `Reasoning` opens while `status="streaming"` and closes once
+when streaming ends, unless the person opened or closed it; `defaultOpen` sets the initial state and
+`collapseOnComplete={false}` keeps it open. `MessageActions` reports `onRetry({ messageId })` and
+`onFeedback({ messageId, value })`, where `value` is `null` when the person clears their rating. Pass
+`feedback` (`'positive'`, `'negative'`, or `null`) to control the rating, or `defaultFeedback` to let
+the component keep it. `copyValue` adds a copy action, and `disabled` turns off retry and rating while
+copy stays available. `PromptSuggestions` calls `onSuggestionSelect({ value })`; with `target` set to a
+`PromptComposer` `id`, it also fills that composer, and `submitOnSelect` sends it. The application
+owns regeneration, rating storage, and sending.
+
+```tsx
+<Reasoning label={thinking ? 'Thinking…' : 'Thought for 12 seconds'} status={thinking ? 'streaming' : 'complete'}>
+  {reasoning}
+</Reasoning>
+<MessageActions copyValue={answer} messageId={message.id} onFeedback={saveRating} onRetry={regenerate} retry />
+<PromptSuggestions suggestions={[{ label: 'Summarize', value: 'Summarize this thread' }]} target="composer" />
+<PromptComposer id="composer" onPromptSubmit={send} />
+```
+
 ## Editorial and sharing
 
 `Marquee`, `TextRoll`, `Testimonial`, `TestimonialGroup`, and `ShareLinks` are exported by the main

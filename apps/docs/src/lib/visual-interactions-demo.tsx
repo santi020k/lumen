@@ -1,5 +1,6 @@
 import {
   type LumenApprovalStatus,
+  type LumenMessageFeedback,
   type LumenStreamStatus,
   type LumenVisualEffectVariant,
   lumenVisualEffectVariants,
@@ -17,9 +18,12 @@ import {
   Field,
   Label,
   LineChart,
+  MessageActions,
   MotionGroup,
   NumberField,
   PromptComposer,
+  PromptSuggestions,
+  Reasoning,
   Select,
   SourceCitation,
   Stack,
@@ -32,7 +36,7 @@ import {
   Typography,
   VisualEffect
 } from '@santi020k/lumen-react'
-import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { type CSSProperties, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
 import { CommandCenterRecipe } from '../../../../packages/lumen/templates/react/command-center/src/lumen/command-center'
@@ -46,6 +50,11 @@ import { VisualProductRecipesDemo } from './visual-product-recipes-demo'
 const initialItems = ['Research', 'Prototype', 'Review']
 const reply =
   'This is a local demonstration. Your application controls the model, requests, streaming, and authorization.'
+const reasoning = 'The fictional workspace has three tasks and one pending proposal. No files are read.'
+const starterPrompts = [
+  { label: 'Explain the update', value: 'Explain the proposed workspace update' },
+  { label: 'Summarize the tasks', value: 'Summarize the three fictional tasks' }
+]
 
 type TimingStyle = CSSProperties & { '--ui-duration': string }
 
@@ -621,10 +630,22 @@ const ChartWorkbench = () => {
   )
 }
 
+const reasoningLabel = (status: LumenStreamStatus, seconds: number): string => {
+  if (status === 'streaming') return 'Thinking…'
+
+  if (status === 'canceled') return 'Thinking stopped'
+
+  return `Thought for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
+}
+
 const AiWorkbench = () => {
   const [status, setStatus] = useState<LumenStreamStatus>('idle')
   const [text, setText] = useState('')
   const [decision, setDecision] = useState<LumenApprovalStatus>('pending')
+  const [feedback, setFeedback] = useState<LumenMessageFeedback | null>(null)
+  const [seconds, setSeconds] = useState(0)
+  const startedAt = useRef(0)
+  const composerId = useId()
 
   useEffect(() => {
     if (status !== 'streaming') return
@@ -636,7 +657,11 @@ const AiWorkbench = () => {
 
       setText(reply.slice(0, count))
 
-      if (count === reply.length) setStatus('complete')
+      if (count === reply.length) {
+        setSeconds(Math.max(1, Math.round((performance.now() - startedAt.current) / 1000)))
+
+        setStatus('complete')
+      }
     }, 80)
 
     return () => {
@@ -645,7 +670,11 @@ const AiWorkbench = () => {
   }, [status])
 
   const start = () => {
+    startedAt.current = performance.now()
+
     setText('')
+
+    setFeedback(null)
 
     setStatus('streaming')
   }
@@ -655,7 +684,9 @@ const AiWorkbench = () => {
       <Typography>
         <p>Local simulation. Nothing is sent to an AI service.</p>
       </Typography>
+      {status === 'idle' && <PromptSuggestions suggestions={starterPrompts} target={composerId} />}
       <PromptComposer
+        id={composerId}
         pending={status === 'streaming'}
         onPromptSubmit={start}
         onStop={() => {
@@ -666,10 +697,30 @@ const AiWorkbench = () => {
       <StreamMessage
         status={status}
         statusLabel={status === 'streaming' ? 'Writing the demonstration response' : `Response ${status}`}
-        actions={status === 'canceled' ? <Button onClick={start}>Retry</Button> : undefined}
+        actions={
+          status === 'idle' ? undefined : (
+            <MessageActions
+              {...(text ? { copyValue: text } : {})}
+              disabled={status === 'streaming'}
+              feedback={feedback}
+              messageId="demo-response"
+              onFeedback={({ value }) => {
+                setFeedback(value)
+              }}
+              onRetry={start}
+              retry
+              showFeedback={status === 'complete'}
+            />
+          )
+        }
         sources={<SourceCitation href="/docs/web" label="Lumen web guide" />}
       >
-        {text || 'Send a prompt to preview a response.'}
+        {status !== 'idle' && (
+          <Reasoning label={reasoningLabel(status, seconds)} status={status}>
+            <p>{reasoning}</p>
+          </Reasoning>
+        )}
+        <p>{text || 'Send a prompt to preview a response.'}</p>
       </StreamMessage>
       <ToolActivity
         label="Inspect project structure"
@@ -751,7 +802,10 @@ export const VisualInteractionsDemo = ({ section }: { section?: VisualGuideId })
           <Badge variant="outline">04 · AI</Badge>
           <Typography>
             <h2 id="ai-workbench">AI surfaces</h2>
-            <p>Try a prompt, streaming response, and approval flow. This simulation stays in your browser.</p>
+            <p>
+              Try a starter prompt, a streamed answer with reasoning, ratings, and an approval flow. This simulation
+              stays in your browser.
+            </p>
           </Typography>
         </header>
         <AiWorkbench />

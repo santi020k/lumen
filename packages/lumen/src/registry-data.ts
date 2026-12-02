@@ -702,7 +702,10 @@ export const lumenRegistry = {
         'MessageScroller',
         'ToolActivity',
         'ApprovalCard',
-        'SourceCitation'
+        'SourceCitation',
+        'Reasoning',
+        'MessageActions',
+        'PromptSuggestions'
       ],
       files: ['docs/workbench-recipes.md'],
       dependencies: ['@santi020k/lumen-react'],
@@ -3507,6 +3510,49 @@ export const lumenRegistry = {
         'packages/astro/runtime/UIPrimitives.astro'
       ],
       dependencies: ['Button', 'CopyButton', 'Spinner', 'styles', 'runtime']
+    },
+    {
+      name: 'Reasoning',
+      type: 'component',
+      category: 'AI',
+      description: 'Discloses model reasoning that opens while streaming and closes once when the answer arrives.',
+      files: [
+        'packages/astro/components/Reasoning.astro',
+        'packages/react/src/ai-surfaces.tsx',
+        'packages/elements/src/components/ai-surfaces.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'MessageActions',
+      type: 'component',
+      category: 'AI',
+      description:
+        'Groups copy, retry, and a good or bad rating under a message, with application-owned regeneration and feedback.',
+      files: [
+        'packages/astro/components/MessageActions.astro',
+        'packages/react/src/ai-surfaces.tsx',
+        'packages/elements/src/components/ai-surfaces.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['Button', 'CopyButton', 'styles', 'runtime']
+    },
+    {
+      name: 'PromptSuggestions',
+      type: 'component',
+      category: 'AI',
+      description: 'Offers starter prompts that fill or submit a PromptComposer.',
+      files: [
+        'packages/astro/components/PromptSuggestions.astro',
+        'packages/react/src/ai-surfaces.tsx',
+        'packages/elements/src/components/ai-surfaces.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['Button', 'styles', 'runtime']
     }
   ]
 } as const satisfies LumenRegistry

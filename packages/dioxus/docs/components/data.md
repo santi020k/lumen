@@ -738,3 +738,104 @@ rsx! {
 
 Renderer notes: the summary toggles the disclosure in Rust, because Blitz does not toggle
 `details` itself.
+
+## Reasoning
+
+A collapsible view of a model's reasoning. It opens while streaming and closes once when streaming
+ends; once the person opens or closes it, their choice wins. The content is not a live region, so
+streamed tokens are not announced one by one.
+
+| Prop                   | Type                  | Default    | Description                                     |
+| ---------------------- | --------------------- | ---------- | ----------------------------------------------- |
+| `label`                | `String`              | required   | Summary text, such as `Thinking…`               |
+| `status`               | `StreamMessageStatus` | `Complete` | Opens while `Streaming`                         |
+| `collapse_on_complete` | `bool`                | `true`     | Closes once when streaming ends                 |
+| `default_open`         | `Option<bool>`        | `None`     | Initial state; unset opens only while streaming |
+
+```rust
+let mut streaming = use_signal(|| true);
+
+rsx! {
+    Reasoning {
+        label: if streaming() { "Thinking…" } else { "Thought for 12 seconds" },
+        status: if streaming() { StreamMessageStatus::Streaming } else { StreamMessageStatus::Complete },
+        p { "Comparing the two plans before answering." }
+    }
+    Button { onclick: move |_| streaming.set(false), "Finish" }
+}
+```
+
+Renderer notes: the summary toggles the disclosure in Rust, because Blitz does not toggle
+`details` itself. `resolve_reasoning_open` exposes the open-state rule shared with Lumen core.
+
+## MessageActions
+
+Copy, retry, and rating actions under an assistant message. Retry only requests a new response and
+rating only records a choice; the application owns regeneration and storage. Pressing the current
+rating clears it. Lumen's stylesheet hides the button text and draws icons; the text stays as each
+button's accessible name.
+
+| Prop                            | Type                                  | Default  | Description                                  |
+| ------------------------------- | ------------------------------------- | -------- | -------------------------------------------- |
+| `message_id`                    | `String`                              | required | Message id; empty disables retry and rating  |
+| `copy_value`                    | `Option<String>`                      | `None`   | Shows a copy button for this text            |
+| `retry`                         | `bool`                                | `false`  | Shows a retry button                         |
+| `show_feedback`                 | `bool`                                | `true`   | Shows the good and bad response pair         |
+| `feedback` / `default_feedback` | `Option<MessageFeedback>`             | `None`   | Rating; `feedback: Some(rating)` controls it |
+| `disabled`                      | `bool`                                | `false`  | Turns off retry and rating; copy stays       |
+| `on_retry`                      | `EventHandler<MessageRetryDetail>`    |          | Retry request                                |
+| `on_feedback`                   | `EventHandler<MessageFeedbackDetail>` |          | New rating; `value` is `None` when cleared   |
+| `on_copy`                       | `Callback<String, bool>`              |          | App clipboard, needed on Dioxus Native       |
+
+```rust
+let mut rating = use_signal(|| None::<MessageFeedback>);
+
+rsx! {
+    MessageActions {
+        copy_value: "The quarterly total is 4,200.",
+        feedback: Some(rating()),
+        message_id: "m1",
+        on_feedback: move |detail: MessageFeedbackDetail| rating.set(detail.value),
+        on_retry: move |_: MessageRetryDetail| {},
+        retry: true,
+    }
+}
+```
+
+Renderer notes: copy uses the browser clipboard on the web and desktop; Dioxus Native has no
+clipboard API, so pass `on_copy` there, as with `CopyButton`. Retry and rating are identical on
+every renderer.
+
+## PromptSuggestions
+
+Starter prompts that fill a `PromptComposer`. Choosing one calls `on_suggestion_select` with the
+prompt. It renders nothing when there are no suggestions and no children.
+
+| Prop                   | Type                                   | Default  | Description                                    |
+| ---------------------- | -------------------------------------- | -------- | ---------------------------------------------- |
+| `suggestions`          | `Vec<PromptSuggestion>`                | required | Starter prompts; blank labels are skipped      |
+| `target`               | `Option<String>`                       | `None`   | Id of a composer form or textarea to fill      |
+| `submit_on_select`     | `bool`                                 | `false`  | Submits the target composer after filling it   |
+| `disabled`             | `bool`                                 | `false`  | Disables every suggestion                      |
+| `on_suggestion_select` | `EventHandler<PromptSuggestionDetail>` |          | The chosen prompt, before the target is filled |
+
+```rust
+let mut draft = use_signal(String::new);
+
+rsx! {
+    PromptSuggestions {
+        on_suggestion_select: move |detail: PromptSuggestionDetail| draft.set(detail.value),
+        suggestions: vec![
+            PromptSuggestion::new("Summarize").with_value("Summarize this thread"),
+            PromptSuggestion::new("Draft a reply"),
+        ],
+    }
+    PromptComposer { value: draft(), on_value_change: move |text: String| draft.set(text) }
+}
+```
+
+Renderer notes: on the web and desktop, `target` fills the composer through `document::eval` (the
+textarea value and an `input` event, as in lumen-react), and `submit_on_select` then sends it once
+the composer enables its send button. Dioxus Native has no JavaScript, so `target` does nothing
+there; set a controlled composer's value from `on_suggestion_select`, as above, which works on
+every renderer.

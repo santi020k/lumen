@@ -8,9 +8,26 @@ import {
   nativeComponentOutputSchema,
   recipeOutputSchema
 } from './contracts.js'
-import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
+import {
+  type LumenNativePlatform,
+  loadLumenData,
+  lumenComponentFrameworks,
+  lumenIconPacks,
+  lumenNativePlatforms,
+  lumenSetupTargets,
+  lumenThemeNativePlatforms
+} from './data.js'
+import { iconSearchOutputSchema, maxIconQueryLength, searchIcons } from './icons.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
+import { registerLumenPrompts } from './prompts.js'
+import {
+  getSetup,
+  lumenPackageManagers,
+  lumenSetupOutputSchema,
+  maxSetupComponents,
+  maxSetupNameLength
+} from './setup.js'
 import {
   diagnose,
   diffCatalog,
@@ -27,7 +44,7 @@ import {
   resolveNativeComponent,
   search
 } from './tools.js'
-import { maxValidationCodeLength, validateCode } from './validate.js'
+import { maxValidationCodeLength, validateCode, validationRuleIds } from './validate.js'
 
 const readOnlyAnnotations = {
   destructiveHint: false,
@@ -42,7 +59,7 @@ const componentSummarySchema = z.strictObject({
   category: z.string().trim(),
   collections: z.array(z.string().trim()),
   description: z.string().trim(),
-  frameworks: z.array(z.enum(['astro', 'elements', 'react'])),
+  frameworks: z.array(z.enum(lumenComponentFrameworks)),
   kebab: z.string().trim(),
   name: z.string().trim(),
   recipes: z.array(z.string().trim())
@@ -73,7 +90,7 @@ const listNativeComponentsOutputSchema = z.strictObject({
 const searchResultSchema = z.strictObject({
   category: z.string().trim().optional(),
   description: z.string().trim(),
-  frameworks: z.array(z.enum(['astro', 'elements', 'react'])).optional(),
+  frameworks: z.array(z.enum(lumenComponentFrameworks)).optional(),
   kind: z.enum(['component', 'native-component', 'recipe', 'rule', 'token']),
   matchedTerms: z.array(z.string().trim()),
   name: z.string().trim(),
@@ -85,6 +102,39 @@ const searchOutputSchema = z.strictObject({
   query: z.string().trim(),
   results: z.array(searchResultSchema),
   total: z.int().min(0)
+})
+
+// Lumen 6 core presets and optional stylesheet themes, returned in tokens.themes.
+const themeColorsSchema = z.strictObject({
+  brand: z.string().trim(),
+  canvas: z.string().trim(),
+  ink: z.string().trim()
+})
+
+const themeSchema = z.strictObject({
+  colors: z.strictObject({ dark: themeColorsSchema, light: themeColorsSchema }),
+  description: z.string().trim(),
+  fonts: z.strictObject({
+    family: z.string().trim().nullable(),
+    selfHosted: z.boolean(),
+    stack: z.string().trim().nullable()
+  }),
+  id: z.string().trim(),
+  imports: z.array(z.strictObject({ packageName: z.string().trim(), statement: z.string().trim() })),
+  kind: z.enum(['core-preset', 'stylesheet-theme']),
+  label: z.string().trim(),
+  native: z.array(
+    z.strictObject({
+      api: z.string().trim(),
+      importStatement: z.string().trim(),
+      notes: z.array(z.string().trim()),
+      platform: z.enum(lumenThemeNativePlatforms),
+      usage: z.string().trim()
+    })
+  ),
+  presetAttribute: z.string().trim().nullable(),
+  stylesheet: z.string().trim().nullable(),
+  themeAttribute: z.strictObject({ dark: z.string().trim(), light: z.string().trim() }).nullable()
 })
 
 const tokensOutputSchema = z.strictObject({
@@ -116,7 +166,8 @@ const tokensOutputSchema = z.strictObject({
       z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
       z.string().trim()
     ),
-    themeAttribute: z.string().trim()
+    themeAttribute: z.string().trim(),
+    themes: z.array(themeSchema)
   })
 })
 
@@ -208,7 +259,8 @@ const diagnosticsOutputSchema = z.strictObject({
   frameworkCoverage: z.strictObject({
     astro: z.int().min(0),
     elements: z.int().min(0),
-    react: z.int().min(0)
+    react: z.int().min(0),
+    dioxus: z.int().min(0)
   }),
   nativeCoverage: z.strictObject({
     compose: z.int().min(0),
@@ -229,7 +281,7 @@ const validationOutputSchema = z.strictObject({
       component: z.string().trim().optional(),
       line: z.int().min(1),
       message: z.string().trim(),
-      ruleId: z.string().trim(),
+      ruleId: z.enum(validationRuleIds),
       severity: z.enum(['error', 'info', 'warning']),
       suggestion: z.string().trim()
     })
@@ -310,23 +362,25 @@ export const createLumenServer = (): McpServer => {
     {
       instructions:
         'Compare resolved installed versions with lumen_check_compatibility. On mismatch use installed public types or a matching catalog. Read lumen://meta, lumen://diagnostics, and lumen://rules before generating Lumen code. Search or list the catalog, ' +
-        'then inspect the selected web or native component for the target framework or platform at usage detail before requesting source. ' +
-        'Check generated web code with lumen_validate and fix reported errors.'
+        'then inspect the selected web, Dioxus, or native component for the target framework or platform at usage detail before requesting source. ' +
+        'Use lumen_get_setup for install and setup steps, lumen_get_tokens for themes, and lumen_search_icons for icon names. ' +
+        'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.'
     }
   )
 
   server.registerTool(
     'lumen_list_components',
     {
-      annotations: { ...readOnlyAnnotations, title: 'List Lumen web components' },
+      annotations: { ...readOnlyAnnotations, title: 'List Lumen web and Dioxus components' },
       description:
         'List Lumen components with descriptions, categories, framework availability, collections, ' +
-        'and recipes. Filter by framework, recipe, or a natural-language query.',
+        'and recipes. Filter by framework, recipe, or a natural-language query. ' +
+        'framework dioxus lists components of the lumen-dioxus Rust crate.',
       inputSchema: z.strictObject({
         framework: z
-          .enum(['astro', 'react', 'elements'])
+          .enum(lumenComponentFrameworks)
           .optional()
-          .meta({ description: 'Only list components available for this framework.' }),
+          .meta({ description: 'Only list components available for this framework or the dioxus crate.' }),
         query: z
           .string()
           .trim()
@@ -348,18 +402,20 @@ export const createLumenServer = (): McpServer => {
   server.registerTool(
     'lumen_get_component',
     {
-      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web component' },
+      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web or Dioxus component' },
       description:
         'Get framework-specific Lumen component usage: description, imports, styles, typed props or ' +
-        'attributes, examples, guidance, accessibility, events, and optional reference source.',
+        'attributes, examples, guidance, accessibility, events, and optional reference source. ' +
+        'framework dioxus returns the lumen-dioxus Rust contract: crate setup, props, a Rust example, ' +
+        'renderer notes, and, at source detail, the declaring crate file.',
       inputSchema: z.strictObject({
         detail: z.enum(['summary', 'usage', 'source']).default('usage').meta({
           description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
         }),
         framework: z
-          .enum(['astro', 'react', 'elements'])
+          .enum(lumenComponentFrameworks)
           .default('astro')
-          .meta({ description: 'Framework contract to return.' }),
+          .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
         name: z.string().trim().min(1).meta({ description: 'Component name, for example "Button" or "data-table".' })
       }),
       outputSchema: componentOutputSchema
@@ -414,10 +470,9 @@ export const createLumenServer = (): McpServer => {
         'Get a Lumen recipe or component set with its purpose, categories, components, files, and ' +
         'framework-specific install command.',
       inputSchema: z.strictObject({
-        framework: z
-          .enum(['astro', 'react', 'elements'])
-          .default('astro')
-          .meta({ description: 'Framework used for the install command.' }),
+        framework: z.enum(lumenComponentFrameworks).default('astro').meta({
+          description: 'Framework used for the install command. Recipes are web-only; dioxus returns an error.'
+        }),
         name: z
           .string()
           .trim()
@@ -430,6 +485,49 @@ export const createLumenServer = (): McpServer => {
   )
 
   server.registerTool(
+    'lumen_get_setup',
+    {
+      annotations: { ...readOnlyAnnotations, title: 'Get Lumen setup steps' },
+      description:
+        'Get install commands with exact package versions, optional lumen CLI commands, global style imports, ' +
+        'the one-time runtime setup, theme application and a verification checklist for one web, Rust or native target. ' +
+        'Optionally resolves components to their imports and CSS, a recipe to its lumen add command, and a theme id.',
+      inputSchema: z.strictObject({
+        components: z
+          .array(z.string().trim().min(1).max(maxSetupNameLength))
+          .max(maxSetupComponents)
+          .optional()
+          .meta({
+            description: `Up to ${maxSetupComponents} catalog component names, matched case-insensitively, for per-component imports, CSS and setup.`
+          }),
+        packageManager: z.enum(lumenPackageManagers).default('pnpm').meta({
+          description:
+            'npm client for install and CLI commands. Swift Package Manager, Gradle and Cargo targets ignore it.'
+        }),
+        recipe: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxSetupNameLength)
+          .optional()
+          .meta({ description: 'Recipe name for its lumen add command; web targets only.' }),
+        target: z.enum(lumenSetupTargets).meta({ description: 'Framework or platform to set up.' }),
+        theme: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxSetupNameLength)
+          .optional()
+          .meta({
+            description: `Theme id from lumen_get_tokens: ${data.tokens.themes.map(theme => theme.id).join(', ')}.`
+          })
+      }),
+      outputSchema: lumenSetupOutputSchema
+    },
+    args => toMcpResult(getSetup(args))
+  )
+
+  server.registerTool(
     'lumen_search',
     {
       annotations: { ...readOnlyAnnotations, title: 'Search the Lumen catalog' },
@@ -437,10 +535,10 @@ export const createLumenServer = (): McpServer => {
         'Rank natural-language matches across descriptions, categories, curated collections, ' +
         'framework contracts, props, attributes, recipes, tokens, and agent rules.',
       inputSchema: z.strictObject({
-        framework: z
-          .enum(['astro', 'react', 'elements'])
-          .optional()
-          .meta({ description: 'Only search framework-specific component contracts for this target.' }),
+        framework: z.enum(lumenComponentFrameworks).optional().meta({
+          description:
+            'Only search framework-specific component contracts for this target; dioxus searches lumen-dioxus contracts and skips recipes.'
+        }),
         kind: z
           .enum(['component', 'native-component', 'recipe', 'rule', 'token'])
           .optional()
@@ -570,7 +668,7 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'Check Lumen catalog integrity' },
       description:
-        'Run deterministic snapshot integrity checks and report web framework and native platform coverage. Useful when testing a new MCP connection.',
+        'Run deterministic snapshot integrity checks and report web framework, Dioxus, and native platform coverage. Useful when testing a new MCP connection.',
       inputSchema: z.strictObject({}),
       outputSchema: diagnosticsOutputSchema
     },
@@ -590,13 +688,44 @@ export const createLumenServer = (): McpServer => {
   )
 
   server.registerTool(
+    'lumen_search_icons',
+    {
+      annotations: { ...readOnlyAnnotations, title: 'Search Lumen icons' },
+      description:
+        'Find canonical Lumen icon names in the Lucide and brand packs by exact name or keyword, with web, Web Components, ' +
+        'Dioxus, React Native, SwiftUI and Compose usage. Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
+      inputSchema: z.strictObject({
+        limit: z
+          .int()
+          .min(1)
+          .max(100)
+          .optional()
+          .meta({ description: 'Maximum matches to return (1-100, default 20).' }),
+        pack: z
+          .enum(lumenIconPacks)
+          .optional()
+          .meta({ description: 'Only search Lucide interface icons or Font Awesome Free brand icons.' }),
+        query: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxIconQueryLength)
+          .meta({ description: 'Icon name, former name, or keyword, for example "trash", "trash-2" or "arrow left".' })
+      }),
+      outputSchema: iconSearchOutputSchema
+    },
+    args => toMcpResult(searchIcons(args))
+  )
+
+  server.registerTool(
     'lumen_validate',
     {
       annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
       description:
         'Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts: ' +
         'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
-        'raw colors, wrong-framework imports and missing runtime setup. Run it on generated code before handing it off. ' +
+        'raw colors, wrong-framework imports, missing runtime setup, Lumen 6 removed APIs and unknown icon names. ' +
+        'Run it on generated code before handing it off. ' +
         'Does not read files, render markup, or prove installed-version compatibility.',
       inputSchema: z.strictObject({
         code: z
@@ -801,6 +930,8 @@ export const createLumenServer = (): McpServer => {
       return jsonResource(uri, result.data)
     }
   )
+
+  registerLumenPrompts(server)
 
   return server
 }

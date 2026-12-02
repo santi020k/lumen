@@ -45,3 +45,33 @@ test('detached Astro roots are cleaned before new controllers bind', () => {
   form.dispatchEvent(submit)
   expect(submit.defaultPrevented).toBe(false)
 })
+
+test('Astro binds Reasoning, MessageActions, and PromptSuggestions once and releases them on swap', async () => {
+  document.body.innerHTML = `
+    <details data-ui-reasoning data-status="idle"><summary>Thinking</summary><div data-ui-reasoning-content>Steps</div></details>
+    <div data-ui-message-actions data-message-id="m1"><button data-ui-message-action="positive" type="button">Good</button></div>
+    <textarea id="prompt" data-ui-prompt-input></textarea>
+    <div data-ui-prompt-suggestions data-target="prompt"><button data-ui-prompt-suggestion data-value="Plan a trip" type="button">Plan</button></div>`
+  const reasoning = document.querySelector('details')
+  const actions = document.querySelector<HTMLElement>('[data-ui-message-actions]')
+  const rating = actions?.querySelector('button')
+  const suggestion = document.querySelector<HTMLButtonElement>('[data-ui-prompt-suggestion]')
+  const input = document.querySelector('textarea')
+  if (!reasoning || !actions || !rating || !suggestion || !input) throw new Error('Expected AI fixtures')
+  let ratings = 0
+  actions.addEventListener('ui:message-feedback', () => {
+    ratings++
+  })
+  initVisualInteractionControllers(document)
+  initVisualInteractionControllers(document)
+  reasoning.dataset.status = 'streaming'
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(reasoning.open).toBe(true)
+  rating.click()
+  expect(ratings).toBe(1)
+  suggestion.click()
+  expect(input.value).toBe('Plan a trip')
+  document.dispatchEvent(new Event('astro:before-swap'))
+  rating.click()
+  expect(ratings).toBe(1)
+})

@@ -129,12 +129,18 @@ import {
 import { comparisonChartHtml, parseComparisonData } from './comparison-chart-html.js'
 import {
   LumenApprovalCardElement as GranularLumenApprovalCardElement,
+  LumenMessageActionsElement as GranularLumenMessageActionsElement,
   LumenPromptComposerElement as GranularLumenPromptComposerElement,
+  LumenPromptSuggestionsElement as GranularLumenPromptSuggestionsElement,
+  LumenReasoningElement as GranularLumenReasoningElement,
   LumenSourceCitationElement as GranularLumenSourceCitationElement,
   LumenStreamMessageElement as GranularLumenStreamMessageElement,
   LumenToolActivityElement as GranularLumenToolActivityElement,
   lumenApprovalCardElementConfig,
+  lumenMessageActionsElementConfig,
   lumenPromptComposerElementConfig,
+  lumenPromptSuggestionsElementConfig,
+  lumenReasoningElementConfig,
   lumenSourceCitationElementConfig,
   lumenStreamMessageElementConfig,
   lumenToolActivityElementConfig
@@ -520,7 +526,10 @@ const glassAttributeClasses = (className: string) => ({
 const elementConfigs = {
   ApprovalCard: lumenApprovalCardElementConfig,
   AppHeader: lumenAppHeaderElementConfig,
+  MessageActions: lumenMessageActionsElementConfig,
   PromptComposer: lumenPromptComposerElementConfig,
+  PromptSuggestions: lumenPromptSuggestionsElementConfig,
+  Reasoning: lumenReasoningElementConfig,
   SourceCitation: lumenSourceCitationElementConfig,
   StreamMessage: lumenStreamMessageElementConfig,
   ToolActivity: lumenToolActivityElementConfig,
@@ -13559,7 +13568,10 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   AppHeader: GranularLumenAppHeaderElement,
   SiteFooter: GranularLumenSiteFooterElement,
   SiteHeader: GranularLumenSiteHeaderElement,
+  MessageActions: GranularLumenMessageActionsElement,
   PromptComposer: GranularLumenPromptComposerElement,
+  PromptSuggestions: GranularLumenPromptSuggestionsElement,
+  Reasoning: GranularLumenReasoningElement,
   SourceCitation: GranularLumenSourceCitationElement,
   StreamMessage: GranularLumenStreamMessageElement,
   ToolActivity: GranularLumenToolActivityElement
@@ -13618,6 +13630,7 @@ export const enhanceLumenElements = (scope: ParentNode = document): void => {
 const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComponentName[]>> = {
   HeadingAnchor: ['CopyButton'],
   InstallCommand: ['CopyButton'],
+  MessageActions: ['CopyButton'],
   ShareLinks: ['CopyButton'],
   Terminal: ['CopyButton'],
   TestimonialGroup: ['Testimonial']
@@ -13928,7 +13941,10 @@ export const LumenViewProgressElement = GranularLumenViewProgressElement
 export const LumenMotionGroupElement = GranularLumenMotionGroupElement
 export const LumenVisualEffectElement = GranularLumenVisualEffectElement
 export const LumenApprovalCardElement = GranularLumenApprovalCardElement
+export const LumenMessageActionsElement = GranularLumenMessageActionsElement
 export const LumenPromptComposerElement = GranularLumenPromptComposerElement
+export const LumenPromptSuggestionsElement = GranularLumenPromptSuggestionsElement
+export const LumenReasoningElement = GranularLumenReasoningElement
 export const LumenSourceCitationElement = GranularLumenSourceCitationElement
 export const LumenStreamMessageElement = GranularLumenStreamMessageElement
 export const LumenToolActivityElement = GranularLumenToolActivityElement

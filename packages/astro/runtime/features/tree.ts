@@ -21,6 +21,66 @@ const isInCollapsedBranch = (item: HTMLElement, root: HTMLElement): boolean => {
   return false
 }
 
+// Tree grid rows are flat siblings, so CSS can't tell which rows a collapsed row owns: a row belongs
+// to the nearest earlier row with a lower aria-level. Rows hidden here carry this marker so a
+// consumer's own hidden rows stay hidden; server-rendered rows under a collapsed row can carry it
+// with `hidden` to start closed without a flash.
+const collapsedRowAttribute = 'data-ui-tree-grid-collapsed'
+
+const rowLevel = (row: HTMLElement): number | null => {
+  const level = Number(row.getAttribute('aria-level'))
+
+  return Number.isSafeInteger(level) && level > 0 ? level : null
+}
+
+/** Hides the rows under each collapsed row and returns every hidden row with its visible owner. */
+const syncTreeGridRows = (rows: readonly HTMLElement[]): Map<HTMLElement, HTMLElement> => {
+  const owners = new Map<HTMLElement, HTMLElement>()
+  let collapsed: { level: number; row: HTMLElement } | null = null
+
+  for (const row of rows) {
+    const level = rowLevel(row)
+
+    if (level === null) continue
+
+    if (collapsed && level > collapsed.level) {
+      owners.set(row, collapsed.row)
+
+      if (!row.hidden) {
+        row.hidden = true
+        row.setAttribute(collapsedRowAttribute, '')
+      }
+
+      continue
+    }
+
+    collapsed = null
+
+    if (row.hasAttribute(collapsedRowAttribute)) {
+      row.hidden = false
+      row.removeAttribute(collapsedRowAttribute)
+    }
+
+    if (row.getAttribute('aria-expanded') === 'false') collapsed = { level, row }
+  }
+
+  return owners
+}
+
+/** Moves the tab stop, and focus, from rows that were just hidden to the row that collapsed them. */
+const settleHiddenRows = (owners: ReadonlyMap<HTMLElement, HTMLElement>): void => {
+  for (const [row, owner] of owners) {
+    if (row.tabIndex === 0) {
+      row.tabIndex = -1
+      owner.tabIndex = 0
+    }
+
+    const active = row.ownerDocument.activeElement
+
+    if (active && row.contains(active)) owner.focus()
+  }
+}
+
 const handleTreeBranchKey = (item: HTMLElement, event: KeyboardEvent): boolean => {
   const opensBranch = ['ArrowRight', 'Enter', ' '].includes(event.key)
 
@@ -59,6 +119,14 @@ const bindTreeCollections = (root: HTMLElement): void => {
 
   root.dataset.uiBound = 'true'
 
+  const rows = root.matches('[role="treegrid"]') ? items.filter(item => item.matches('[role="row"]')) : []
+
+  const syncRows = (): void => {
+    if (rows.length) settleHiddenRows(syncTreeGridRows(rows))
+  }
+
+  syncRows()
+
   const initialItem = navigableItems()[0]
 
   for (const item of items) {
@@ -76,6 +144,8 @@ const bindTreeCollections = (root: HTMLElement): void => {
         for (const other of items) {
           other.tabIndex = other === item ? 0 : -1
         }
+
+        syncRows()
 
         return
       }
@@ -96,6 +166,15 @@ const bindTreeCollections = (root: HTMLElement): void => {
 
         nextItem.focus()
       }
+    })
+  }
+
+  // Application code can also expand or collapse rows; keep their descendants in step.
+  if (rows.length) {
+    new MutationObserver(syncRows).observe(root, {
+      attributeFilter: ['aria-expanded', 'aria-level'],
+      attributes: true,
+      subtree: true
     })
   }
 }

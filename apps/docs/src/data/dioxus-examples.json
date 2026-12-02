@@ -319,6 +319,18 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ToolActivity { label: \"Search the web\", status: ToolActivityStatus::Running, status_label: \"Searching\",\n            p { \"3 sources found\" }\n        }\n    }\n}",
     "group": "data"
   },
+  "Reasoning": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut streaming = use_signal(|| true);\n\n    rsx! {\n        Reasoning {\n            label: if streaming() { \"Thinking…\" } else { \"Thought for 12 seconds\" },\n            status: if streaming() { StreamMessageStatus::Streaming } else { StreamMessageStatus::Complete },\n            p { \"Comparing the two plans before answering.\" }\n        }\n        Button { onclick: move |_| streaming.set(false), \"Finish\" }\n    }\n}",
+    "group": "data"
+  },
+  "MessageActions": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut rating = use_signal(|| None::<MessageFeedback>);\n\n    rsx! {\n        MessageActions {\n            copy_value: \"The quarterly total is 4,200.\",\n            feedback: Some(rating()),\n            message_id: \"m1\",\n            on_feedback: move |detail: MessageFeedbackDetail| rating.set(detail.value),\n            on_retry: move |_: MessageRetryDetail| {},\n            retry: true,\n        }\n    }\n}",
+    "group": "data"
+  },
+  "PromptSuggestions": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut draft = use_signal(String::new);\n\n    rsx! {\n        PromptSuggestions {\n            on_suggestion_select: move |detail: PromptSuggestionDetail| draft.set(detail.value),\n            suggestions: vec![\n                PromptSuggestion::new(\"Summarize\").with_value(\"Summarize this thread\"),\n                PromptSuggestion::new(\"Draft a reply\"),\n            ],\n        }\n        PromptComposer { value: draft(), on_value_change: move |text: String| draft.set(text) }\n    }\n}",
+    "group": "data"
+  },
   "Button": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut saved = use_signal(|| false);\n\n    rsx! {\n        Button { onclick: move |_| saved.set(true), if saved() { \"Saved\" } else { \"Save\" } }\n        Button { variant: ButtonVariant::Ghost, tone: ButtonTone::Danger, \"Delete\" }\n    }\n}",
     "group": "foundation"

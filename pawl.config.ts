@@ -46,6 +46,10 @@ export default definePolicy({
     'registry/swift-api-baseline.json',
     // The MCP catalog snapshot is generated (pnpm --filter @santi020k/lumen-mcp run generate) and several megabytes.
     'packages/mcp/data/lumen-data.json',
+    // Agent Skills and Claude Code agents carry YAML front matter that Biome's Markdown formatter flattens,
+    // like the .changeset files Pawl already skips. pnpm run check:plugin-package validates the front matter.
+    '**/SKILL.md',
+    'plugins/*/agents/**',
     // The Dioxus bundle is a generated subset of the linted packages/lumen/styles.css and is over Biome's size limit;
     // scripts/generate-dioxus-css.mjs formats it.
     'packages/dioxus/assets/lumen.css',

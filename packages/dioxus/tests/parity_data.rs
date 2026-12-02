@@ -20,6 +20,7 @@ fn cases() -> Vec<(&'static str, Element)> {
     cases.extend(structure_cases());
     cases.extend(dashboard_cases());
     cases.extend(ai_cases());
+    cases.extend(ai_action_cases());
     cases.extend(data_table_cases());
     cases.extend(map_cases());
     cases
@@ -344,6 +345,105 @@ fn ai_cases() -> Vec<(&'static str, Element)> {
         (
             "tool-activity-default",
             rsx! { ToolActivity { default_open: true, label: "Read file", status_label: "Queued" } },
+        ),
+        (
+            "reasoning-complete",
+            rsx! { Reasoning { class: "extra", label: "Thought for 12 seconds", "Checked the totals" } },
+        ),
+        (
+            "reasoning-default-open",
+            rsx! {
+                Reasoning {
+                    collapse_on_complete: false,
+                    default_open: true,
+                    label: "Thought for 3 seconds",
+                    status: StreamMessageStatus::Complete,
+                    p { "Compared both plans" }
+                }
+            },
+        ),
+        (
+            "reasoning-streaming",
+            rsx! {
+                Reasoning { label: "Thinking…", status: StreamMessageStatus::Streaming,
+                    p { "Comparing the two plans" }
+                }
+            },
+        ),
+    ]
+}
+
+fn ai_action_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "message-actions-disabled",
+            rsx! {
+                MessageActions {
+                    copy_value: "Draft answer",
+                    disabled: true,
+                    feedback: Some(Some(MessageFeedback::Negative)),
+                    message_id: "m3",
+                    retry: true,
+                }
+            },
+        ),
+        (
+            "message-actions-rated",
+            rsx! {
+                MessageActions {
+                    copy_value: "The quarterly total is 4,200.",
+                    default_feedback: MessageFeedback::Positive,
+                    message_id: "m1",
+                    retry: true,
+                }
+            },
+        ),
+        (
+            "message-actions-unrated",
+            rsx! {
+                MessageActions {
+                    class: "extra",
+                    label: "Reply actions",
+                    message_id: "m2",
+                    negative_label: "Not helpful",
+                    positive_label: "Helpful",
+                    span { "Shared" }
+                }
+            },
+        ),
+        (
+            "message-actions-without-id",
+            rsx! { MessageActions { message_id: "", retry: true, show_feedback: false } },
+        ),
+        (
+            "prompt-suggestions-disabled",
+            rsx! {
+                PromptSuggestions {
+                    disabled: true,
+                    label: "Try asking",
+                    suggestions: vec![PromptSuggestion::new("Plan a trip")],
+                    span { "More ideas" }
+                }
+            },
+        ),
+        (
+            "prompt-suggestions-empty",
+            rsx! { PromptSuggestions { suggestions: vec![PromptSuggestion::new("   ")] } },
+        ),
+        (
+            "prompt-suggestions-target",
+            rsx! {
+                PromptSuggestions {
+                    submit_on_select: true,
+                    suggestions: vec![
+                        PromptSuggestion::new("Summarize").with_value("Summarize this thread"),
+                        PromptSuggestion::new(" Draft a reply ").with_value("  "),
+                        PromptSuggestion::new(""),
+                        PromptSuggestion::new("Summarize").with_value("Summarize this thread"),
+                    ],
+                    target: "composer",
+                }
+            },
         ),
     ]
 }

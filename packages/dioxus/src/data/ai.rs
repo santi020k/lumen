@@ -1,16 +1,18 @@
-//! AI surfaces: `PromptComposer`, `StreamMessage`, `SourceCitation`, `ToolActivity`, and
-//! `ApprovalCard`.
+//! AI surfaces: `PromptComposer`, `StreamMessage`, `SourceCitation`, `ToolActivity`,
+//! `ApprovalCard`, `Reasoning`, `MessageActions`, and `PromptSuggestions`.
 //!
 //! They show application-owned state; none of them calls a model or performs the requested
 //! operation. Each emits a typed request that the application must still authorize.
 
-// cspell:words hexdigit onreset
+// cspell:words feff hexdigit onreset
+
+use std::collections::HashMap;
 
 use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
-use crate::{Button, ButtonVariant, Label};
+use crate::{Button, ButtonSize, ButtonVariant, CopyButton, Label};
 
 const VERTICAL_STACK_GROUP: &str = "ui-stack ui-stack--vertical ui-stack--gap-group ui-stack--align-stretch ui-stack--justify-start";
 const VERTICAL_STACK_RELATED: &str = "ui-stack ui-stack--vertical ui-stack--gap-related ui-stack--align-stretch ui-stack--justify-start";
@@ -215,7 +217,7 @@ pub fn PromptComposer(props: PromptComposerProps) -> Element {
     }
 }
 
-/// Lifecycle of a [`StreamMessage`].
+/// Lifecycle of a [`StreamMessage`] or a [`Reasoning`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum StreamMessageStatus {
@@ -809,10 +811,616 @@ pub fn ApprovalCard(props: ApprovalCardProps) -> Element {
     }
 }
 
+/// The inputs of [`resolve_reasoning_open`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ReasoningOpenOptions {
+    /// The status before the change.
+    pub previous: StreamMessageStatus,
+    /// The new status.
+    pub next: StreamMessageStatus,
+    /// Whether the disclosure is open now.
+    pub open: bool,
+    /// The person opened or closed the disclosure themselves; their choice always wins.
+    pub user_toggled: bool,
+    /// Close once when streaming ends.
+    pub collapse_on_complete: bool,
+}
+
+/// Whether a [`Reasoning`] disclosure is open after its status changes, like
+/// `resolveLumenReasoningOpen` in `@santi020k/lumen-core`.
+///
+/// It opens when streaming starts and closes once when streaming ends (unless
+/// `collapse_on_complete` is off). Once the person has opened or closed it, their choice wins.
+pub fn resolve_reasoning_open(options: ReasoningOpenOptions) -> bool {
+    let ReasoningOpenOptions {
+        previous,
+        next,
+        open,
+        user_toggled,
+        collapse_on_complete,
+    } = options;
+
+    if user_toggled || previous == next {
+        return open;
+    }
+
+    if next == StreamMessageStatus::Streaming {
+        return true;
+    }
+
+    if previous == StreamMessageStatus::Streaming && collapse_on_complete {
+        return false;
+    }
+
+    open
+}
+
+/// Disclosure state of a [`Reasoning`]: whether it is open, the status it last followed, and
+/// whether the person toggled it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct ReasoningState {
+    open: bool,
+    status: StreamMessageStatus,
+    user_toggled: bool,
+}
+
+/// Props for [`Reasoning`].
+#[derive(Props, Clone, PartialEq)]
+pub struct ReasoningProps {
+    /// Summary text, such as `Thinking…` or `Thought for 12 seconds`. Localize it in the app.
+    #[props(into)]
+    pub label: String,
+    /// Lifecycle of the reasoning. Defaults to `Complete`; it opens while `Streaming`.
+    #[props(default = StreamMessageStatus::Complete)]
+    pub status: StreamMessageStatus,
+    /// Closes once when streaming ends, unless the person already opened or closed it. Defaults
+    /// to `true`.
+    #[props(default = true)]
+    pub collapse_on_complete: bool,
+    /// Initial disclosure state. Leave it unset to start open only while streaming.
+    pub default_open: Option<bool>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<details>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = details)]
+    pub attributes: Vec<Attribute>,
+    /// The reasoning. It is not a live region, so streamed tokens are not announced one by one.
+    pub children: Element,
+}
+
+/// A collapsible view of a model's reasoning.
+///
+/// It opens while `status` is `Streaming` and closes once when streaming ends; once the person
+/// opens or closes it, their choice wins. The summary toggles the disclosure in Rust on every
+/// renderer instead of relying on the browser's native `<details>` behavior.
+#[component]
+pub fn Reasoning(props: ReasoningProps) -> Element {
+    let status = props.status;
+    let mut state = use_signal(|| ReasoningState {
+        open: props
+            .default_open
+            .unwrap_or(status == StreamMessageStatus::Streaming),
+        status,
+        user_toggled: false,
+    });
+    let current = *state.peek();
+
+    // A status change opens or closes the disclosure once, during render like lumen-react.
+    if current.status != status {
+        state.set(ReasoningState {
+            open: resolve_reasoning_open(ReasoningOpenOptions {
+                previous: current.status,
+                next: status,
+                open: current.open,
+                user_toggled: current.user_toggled,
+                collapse_on_complete: props.collapse_on_complete,
+            }),
+            status,
+            user_toggled: current.user_toggled,
+        });
+    }
+
+    let open = state.read().open;
+    let class = compose([Some("ui-reasoning"), props.class.as_deref()]);
+    let streaming = status == StreamMessageStatus::Streaming;
+
+    rsx! {
+        details {
+            class,
+            "data-collapse-on-complete": "{props.collapse_on_complete}",
+            "data-status": status.as_str(),
+            "data-ui-reasoning": "true",
+            open,
+            ..props.attributes,
+            summary {
+                onclick: move |event| {
+                    event.prevent_default();
+                    let current = *state.peek();
+                    state.set(ReasoningState {
+                        open: !current.open,
+                        user_toggled: true,
+                        ..current
+                    });
+                },
+                span { class: "ui-reasoning__label", "{props.label}" }
+            }
+            div {
+                aria_busy: if streaming { "true" } else { "false" },
+                aria_live: "off",
+                class: "ui-reasoning__content",
+                "data-ui-reasoning-content": "true",
+                {props.children}
+            }
+        }
+    }
+}
+
+/// A rating recorded by [`MessageActions`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MessageFeedback {
+    /// A good response.
+    Positive,
+    /// A bad response.
+    Negative,
+}
+
+impl MessageFeedback {
+    /// The `data-feedback` and `data-ui-message-action` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Positive => "positive",
+            Self::Negative => "negative",
+        }
+    }
+}
+
+/// The rating after the person presses `pressed`, like `nextLumenMessageFeedback` in
+/// `@santi020k/lumen-core`: pressing the current rating clears it, and pressing the other one
+/// replaces it.
+pub fn next_message_feedback(
+    current: Option<MessageFeedback>,
+    pressed: MessageFeedback,
+) -> Option<MessageFeedback> {
+    if current == Some(pressed) {
+        None
+    } else {
+        Some(pressed)
+    }
+}
+
+/// The request a [`MessageActions`] emits when the person rates a message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MessageFeedbackDetail {
+    /// The rated message.
+    pub message_id: String,
+    /// The new rating; `None` when the person cleared their earlier choice.
+    pub value: Option<MessageFeedback>,
+}
+
+/// The request a [`MessageActions`] emits when the person asks for a new response. The
+/// application owns regeneration.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MessageRetryDetail {
+    /// The message to regenerate.
+    pub message_id: String,
+}
+
+/// Props for [`MessageActions`].
+#[derive(Props, Clone, PartialEq)]
+pub struct MessageActionsProps {
+    /// Identifies the message in retry and feedback requests. Retry and rating stay disabled
+    /// while it is empty.
+    #[props(into)]
+    pub message_id: String,
+    /// Accessible name of the group. Defaults to `Message actions`.
+    #[props(default = "Message actions".to_string(), into)]
+    pub label: String,
+    /// Text the copy button writes to the clipboard. Omit it to leave copy out.
+    #[props(into)]
+    pub copy_value: Option<String>,
+    /// Copies through the app instead of the browser clipboard (see `CopyButton::on_copy`). Use it
+    /// on Dioxus Native, which has no clipboard API.
+    pub on_copy: Option<Callback<String, bool>>,
+    /// Accessible name of the copy button. Defaults to `Copy`.
+    #[props(default = "Copy".to_string(), into)]
+    pub copy_label: String,
+    /// Accessible name of the copy button after a copy. Defaults to `Copied`.
+    #[props(default = "Copied".to_string(), into)]
+    pub copied_label: String,
+    /// Accessible name of the copy button after a failure. Defaults to `Could not copy`.
+    #[props(default = "Could not copy".to_string(), into)]
+    pub copy_error_label: String,
+    /// Shows a retry button that requests a new response.
+    #[props(default)]
+    pub retry: bool,
+    /// Accessible name of the retry button. Defaults to `Retry`.
+    #[props(default = "Retry".to_string(), into)]
+    pub retry_label: String,
+    /// Shows the good and bad response pair. Defaults to `true`.
+    #[props(default = true)]
+    pub show_feedback: bool,
+    /// Controlled rating: `Some(rating)`, where `rating` is `None` when unrated. Omit it to let
+    /// the component keep the rating, starting from `default_feedback`.
+    pub feedback: Option<Option<MessageFeedback>>,
+    /// Initial rating when `feedback` is not controlled.
+    pub default_feedback: Option<MessageFeedback>,
+    /// Accessible name of the good response button. Defaults to `Good response`.
+    #[props(default = "Good response".to_string(), into)]
+    pub positive_label: String,
+    /// Accessible name of the bad response button. Defaults to `Bad response`.
+    #[props(default = "Bad response".to_string(), into)]
+    pub negative_label: String,
+    /// Turns off retry and rating, for example while the answer streams. Copy stays available.
+    #[props(default)]
+    pub disabled: bool,
+    /// Called when the person asks for a new response.
+    pub on_retry: Option<EventHandler<MessageRetryDetail>>,
+    /// Called with the new rating; its `value` is `None` when the person cleared their choice.
+    pub on_feedback: Option<EventHandler<MessageFeedbackDetail>>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+    /// Extra actions after the built-in buttons.
+    pub children: Element,
+}
+
+/// Copy, retry, and rating actions under an assistant message.
+///
+/// Retry only requests a new response and rating only records a choice; the application owns
+/// regeneration, storage, and any follow-up question. Pressing the current rating clears it.
+/// Lumen's stylesheet hides the button text and draws icons; the text stays as each button's
+/// accessible name.
+#[component]
+pub fn MessageActions(props: MessageActionsProps) -> Element {
+    let rating = use_controllable(props.feedback, || props.default_feedback, None);
+    let current = rating.get();
+    let inactive = props.disabled || props.message_id.is_empty();
+    let class = compose([Some("ui-message-actions"), props.class.as_deref()]);
+    let pressed_state = |feedback: MessageFeedback| {
+        if current == Some(feedback) {
+            "true"
+        } else {
+            "false"
+        }
+    };
+    let request_retry = {
+        let message_id = props.message_id.clone();
+        let on_retry = props.on_retry;
+
+        move |_: MouseEvent| {
+            if !inactive && let Some(handler) = on_retry {
+                handler.call(MessageRetryDetail {
+                    message_id: message_id.clone(),
+                });
+            }
+        }
+    };
+    let rate = {
+        let message_id = props.message_id.clone();
+        let on_feedback = props.on_feedback;
+
+        move |pressed: MessageFeedback| {
+            if inactive {
+                return;
+            }
+
+            let value = next_message_feedback(rating.peek(), pressed);
+            rating.set(value);
+
+            if let Some(handler) = on_feedback {
+                handler.call(MessageFeedbackDetail {
+                    message_id: message_id.clone(),
+                    value,
+                });
+            }
+        }
+    };
+    let rate_positive = rate.clone();
+
+    rsx! {
+        div {
+            aria_label: "{props.label}",
+            class,
+            "data-disabled": "{props.disabled}",
+            "data-feedback": current.map_or("", MessageFeedback::as_str),
+            "data-message-id": "{props.message_id}",
+            "data-ui-message-actions": "true",
+            role: "group",
+            ..props.attributes,
+            if let Some(value) = props.copy_value {
+                CopyButton {
+                    copied_label: props.copied_label,
+                    error_label: props.copy_error_label,
+                    label: props.copy_label.clone(),
+                    on_copy: props.on_copy,
+                    size: ButtonSize::Icon,
+                    value,
+                    variant: ButtonVariant::Ghost,
+                    "{props.copy_label}"
+                }
+            }
+            if props.retry {
+                Button {
+                    "data-ui-message-action": "retry",
+                    disabled: inactive,
+                    size: ButtonSize::Icon,
+                    variant: ButtonVariant::Ghost,
+                    onclick: request_retry,
+                    "{props.retry_label}"
+                }
+            }
+            if props.show_feedback {
+                Button {
+                    aria_pressed: pressed_state(MessageFeedback::Positive),
+                    "data-ui-message-action": MessageFeedback::Positive.as_str(),
+                    disabled: inactive,
+                    size: ButtonSize::Icon,
+                    variant: ButtonVariant::Ghost,
+                    onclick: move |_| rate_positive(MessageFeedback::Positive),
+                    "{props.positive_label}"
+                }
+                Button {
+                    aria_pressed: pressed_state(MessageFeedback::Negative),
+                    "data-ui-message-action": MessageFeedback::Negative.as_str(),
+                    disabled: inactive,
+                    size: ButtonSize::Icon,
+                    variant: ButtonVariant::Ghost,
+                    onclick: move |_| rate(MessageFeedback::Negative),
+                    "{props.negative_label}"
+                }
+            }
+            {props.children}
+        }
+    }
+}
+
+/// A starter prompt offered by [`PromptSuggestions`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PromptSuggestion {
+    /// Visible button text.
+    pub label: String,
+    /// The prompt it sends. Defaults to the label when unset or blank.
+    pub value: Option<String>,
+}
+
+impl PromptSuggestion {
+    /// A suggestion whose prompt is its label.
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            value: None,
+        }
+    }
+
+    /// Sets the prompt when it differs from the label.
+    #[must_use]
+    pub fn with_value(mut self, value: impl Into<String>) -> Self {
+        self.value = Some(value.into());
+        self
+    }
+}
+
+/// A suggestion ready to render: a visible label and the prompt it sends.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResolvedPromptSuggestion {
+    /// Visible button text, trimmed.
+    pub label: String,
+    /// The prompt, trimmed; the label when the suggestion has no prompt of its own.
+    pub value: String,
+}
+
+/// The request a [`PromptSuggestions`] emits when the person chooses a suggestion.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PromptSuggestionDetail {
+    /// The chosen prompt.
+    pub value: String,
+}
+
+/// JavaScript white space and line terminators: the characters `String.prototype.trim` removes.
+fn is_js_whitespace(character: char) -> bool {
+    const SPACES: [char; 14] = [
+        '\t', '\n', '\u{b}', '\u{c}', '\r', ' ', '\u{a0}', '\u{1680}', '\u{2028}', '\u{2029}',
+        '\u{202f}', '\u{205f}', '\u{3000}', '\u{feff}',
+    ];
+
+    SPACES.contains(&character) || ('\u{2000}'..='\u{200a}').contains(&character)
+}
+
+/// Keeps suggestions with a visible label, trims both fields, and falls back to the label as the
+/// prompt, like `normalizeLumenPromptSuggestions` in `@santi020k/lumen-core`.
+pub fn normalize_prompt_suggestions(
+    suggestions: &[PromptSuggestion],
+) -> Vec<ResolvedPromptSuggestion> {
+    suggestions
+        .iter()
+        .filter_map(|suggestion| {
+            let label = suggestion.label.trim_matches(is_js_whitespace);
+
+            if label.is_empty() {
+                return None;
+            }
+
+            let value = suggestion
+                .value
+                .as_deref()
+                .map(|value| value.trim_matches(is_js_whitespace))
+                .filter(|value| !value.is_empty())
+                .unwrap_or(label);
+
+            Some(ResolvedPromptSuggestion {
+                label: label.to_string(),
+                value: value.to_string(),
+            })
+        })
+        .collect()
+}
+
+/// Distinct, order-stable keys for repeated suggestions that do not rely on the list index.
+fn prompt_suggestion_keys(items: &[ResolvedPromptSuggestion]) -> Vec<String> {
+    let mut seen: HashMap<(&str, &str), usize> = HashMap::new();
+
+    items
+        .iter()
+        .map(|item| {
+            let count = seen
+                .entry((item.label.as_str(), item.value.as_str()))
+                .or_insert(0);
+            let key = format!("{:?}:{:?}#{count}", item.label, item.value);
+            *count += 1;
+            key
+        })
+        .collect()
+}
+
+/// Fills a prompt composer in the browser, like `fillLumenPromptComposer` in
+/// `@santi020k/lumen-core`: the textarea gets the value through the native setter and an `input`
+/// event, so a `PromptComposer` (Dioxus or any framework) sees the change. With `submit`, the
+/// form is submitted once its send button is enabled, waiting up to a second for the composer to
+/// render the new text. Values travel through the eval channel, never through the script text.
+const FILL_PROMPT_COMPOSER: &str = r"const [id, value, submit] = await dioxus.recv();
+const target = document.getElementById(id);
+if (!target) return false;
+const input = target instanceof HTMLTextAreaElement
+  ? target
+  : target.querySelector('textarea[data-ui-prompt-input]') ?? target.querySelector('textarea');
+if (!(input instanceof HTMLTextAreaElement) || input.disabled || input.readOnly) return false;
+const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+if (setValue) setValue.call(input, value); else input.value = value;
+input.dispatchEvent(new Event('input', { bubbles: true }));
+input.focus();
+input.setSelectionRange(value.length, value.length);
+const form = input.form;
+const send = form?.querySelector('button[data-ui-prompt-send]');
+if (!submit || !form || !(send instanceof HTMLButtonElement)) return true;
+const request = () => {
+  if (send.isConnected && !send.disabled) form.requestSubmit(send);
+};
+if (!send.disabled) {
+  request();
+  return true;
+}
+const observer = new MutationObserver(() => {
+  if (send.disabled) return;
+  observer.disconnect();
+  clearTimeout(timer);
+  request();
+});
+const timer = setTimeout(() => observer.disconnect(), 1000);
+observer.observe(send, { attributeFilter: ['disabled'], attributes: true });
+return true;";
+
+/// Fills the composer with id `target` on web and desktop. Dioxus Native has no JavaScript, so
+/// the request fails quietly there and the app sets the composer value from
+/// `on_suggestion_select` instead.
+fn fill_prompt_composer(target: String, value: String, submit: bool) {
+    let eval = document::eval(FILL_PROMPT_COMPOSER);
+    let _ = eval.send((target, value, submit));
+}
+
+/// Props for [`PromptSuggestions`].
+#[derive(Props, Clone, PartialEq)]
+pub struct PromptSuggestionsProps {
+    /// The starter prompts. Suggestions with a blank label are skipped.
+    pub suggestions: Vec<PromptSuggestion>,
+    /// Accessible name of the group. Defaults to `Suggested prompts`.
+    #[props(default = "Suggested prompts".to_string(), into)]
+    pub label: String,
+    /// The id of a [`PromptComposer`] form or textarea. On web and desktop, choosing a suggestion
+    /// fills it.
+    #[props(into)]
+    pub target: Option<String>,
+    /// Submits the target composer after filling it.
+    #[props(default)]
+    pub submit_on_select: bool,
+    /// Disables every suggestion.
+    #[props(default)]
+    pub disabled: bool,
+    /// Called with the chosen prompt before the target composer is filled. On Dioxus Native, set
+    /// a controlled composer's value here.
+    pub on_suggestion_select: Option<EventHandler<PromptSuggestionDetail>>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+    /// Extra content after the suggestions.
+    pub children: Element,
+}
+
+/// Starter prompts that fill a [`PromptComposer`].
+///
+/// Choosing a suggestion calls `on_suggestion_select`, then, on web and desktop, fills the
+/// composer named by `target` and optionally submits it. It renders nothing when there are no
+/// suggestions and no children.
+#[component]
+pub fn PromptSuggestions(props: PromptSuggestionsProps) -> Element {
+    let items = normalize_prompt_suggestions(&props.suggestions);
+
+    if items.is_empty() && !super::has_content(&props.children) {
+        return rsx! {};
+    }
+
+    let keys = prompt_suggestion_keys(&items);
+    let class = compose([Some("ui-prompt-suggestions"), props.class.as_deref()]);
+    let (disabled, submit) = (props.disabled, props.submit_on_select);
+    let on_select = props.on_suggestion_select;
+    let target = props.target.clone().filter(|target| !target.is_empty());
+
+    rsx! {
+        div {
+            aria_label: "{props.label}",
+            class,
+            "data-disabled": "{disabled}",
+            "data-submit-on-select": "{submit}",
+            "data-target": props.target,
+            "data-ui-prompt-suggestions": "true",
+            role: "group",
+            ..props.attributes,
+            for (item, key) in items.into_iter().zip(keys) {
+                Button {
+                    key: "{key}",
+                    "data-ui-prompt-suggestion": "true",
+                    "data-value": item.value.clone(),
+                    disabled,
+                    size: ButtonSize::Sm,
+                    variant: ButtonVariant::Outline,
+                    onclick: {
+                        let (value, target) = (item.value.clone(), target.clone());
+
+                        move |_| {
+                            if disabled {
+                                return;
+                            }
+
+                            if let Some(handler) = on_select {
+                                handler.call(PromptSuggestionDetail { value: value.clone() });
+                            }
+
+                            if let Some(target) = target.clone() {
+                                fill_prompt_composer(target, value.clone(), submit);
+                            }
+                        }
+                    },
+                    "{item.label}"
+                }
+            }
+            {props.children}
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
-        can_submit_prompt_composer, normalize_prompt_composer_limit, resolve_source_citation_href,
+        MessageFeedback, PromptSuggestion, ReasoningOpenOptions, ResolvedPromptSuggestion,
+        StreamMessageStatus, can_submit_prompt_composer, next_message_feedback,
+        normalize_prompt_composer_limit, normalize_prompt_suggestions, prompt_suggestion_keys,
+        resolve_reasoning_open, resolve_source_citation_href,
     };
 
     #[test]
@@ -881,5 +1489,109 @@ mod tests {
         let long = format!("https://example.com/{}", "a/".repeat(100_000));
         assert!(resolve_source_citation_href(&long).is_some());
         assert!(resolve_source_citation_href(&"/".repeat(200_000)).is_none());
+    }
+
+    #[test]
+    fn reasoning_open_state_follows_lumen_core() {
+        use StreamMessageStatus::{Complete, Error, Idle, Streaming};
+
+        // (previous, next, open, user toggled, collapse on complete) => open
+        let cases = [
+            ((Idle, Streaming, false, false, true), true),
+            ((Streaming, Complete, true, false, true), false),
+            ((Streaming, Error, true, false, true), false),
+            ((Streaming, Complete, true, false, false), true),
+            ((Streaming, Complete, true, true, true), true),
+            ((Idle, Streaming, false, true, true), false),
+            ((Complete, Complete, true, false, true), true),
+            ((Idle, Complete, false, false, true), false),
+        ];
+
+        for ((previous, next, open, user_toggled, collapse_on_complete), expected) in cases {
+            let options = ReasoningOpenOptions {
+                previous,
+                next,
+                open,
+                user_toggled,
+                collapse_on_complete,
+            };
+
+            assert_eq!(resolve_reasoning_open(options), expected, "{options:?}");
+        }
+    }
+
+    #[test]
+    fn message_feedback_toggles_and_clears() {
+        use MessageFeedback::{Negative, Positive};
+
+        assert_eq!(next_message_feedback(None, Positive), Some(Positive));
+        assert_eq!(next_message_feedback(Some(Positive), Positive), None);
+        assert_eq!(
+            next_message_feedback(Some(Positive), Negative),
+            Some(Negative)
+        );
+        assert_eq!(next_message_feedback(Some(Negative), Negative), None);
+        assert_eq!(Positive.as_str(), "positive");
+        assert_eq!(Negative.as_str(), "negative");
+    }
+
+    fn resolved(label: &str, value: &str) -> ResolvedPromptSuggestion {
+        ResolvedPromptSuggestion {
+            label: label.to_string(),
+            value: value.to_string(),
+        }
+    }
+
+    #[test]
+    fn prompt_suggestions_keep_labeled_items_and_fall_back_to_the_label() {
+        let suggestions = [
+            PromptSuggestion::new(" Summarize ").with_value(" Summarize this thread "),
+            PromptSuggestion::new("Plan a trip"),
+            PromptSuggestion::new("Blank value").with_value("  "),
+            PromptSuggestion::new("   "),
+            PromptSuggestion::new("").with_value("No label"),
+            // JavaScript's trim removes U+FEFF; Rust's does not.
+            PromptSuggestion::new("\u{feff}Draft\u{3000}"),
+        ];
+
+        assert_eq!(
+            normalize_prompt_suggestions(&suggestions),
+            vec![
+                resolved("Summarize", "Summarize this thread"),
+                resolved("Plan a trip", "Plan a trip"),
+                resolved("Blank value", "Blank value"),
+                resolved("Draft", "Draft"),
+            ]
+        );
+        assert!(normalize_prompt_suggestions(&[]).is_empty());
+    }
+
+    #[test]
+    fn prompt_suggestion_normalization_is_linear_for_long_input() {
+        let long = "x".repeat(100_000);
+        let padded = format!(" {long} ");
+
+        assert_eq!(
+            normalize_prompt_suggestions(&[PromptSuggestion::new(padded)]),
+            vec![resolved(&long, &long)]
+        );
+        assert!(
+            normalize_prompt_suggestions(&[PromptSuggestion::new(" ".repeat(200_000))]).is_empty()
+        );
+    }
+
+    #[test]
+    fn repeated_prompt_suggestions_get_distinct_keys() {
+        let items = [
+            resolved("Summarize", "Summarize this thread"),
+            resolved("Plan", "Plan"),
+            resolved("Summarize", "Summarize this thread"),
+        ];
+        let keys = prompt_suggestion_keys(&items);
+
+        assert_eq!(keys.len(), 3);
+        assert_ne!(keys[0], keys[2]);
+        assert_ne!(keys[0], keys[1]);
+        assert_eq!(keys, prompt_suggestion_keys(&items));
     }
 }

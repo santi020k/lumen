@@ -43,7 +43,7 @@ const migrationSource = (targetVersion: LumenMigrationTarget, data: LumenData): 
     contract: data.migrationV6,
     contractSource: 'registry/lumen-6-contract.json',
     guidance:
-      'Upgrade from Lumen 5 first, then run lumen doctor in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 run npx @santi020k/lumen@5 migrate before upgrading. Review application-specific behavior and dependency versions before applying changes.'
+      'Upgrade from Lumen 5 first, then run lumen doctor in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 first run the Lumen 5 CLI migrations from their version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Review application-specific behavior and dependency versions before applying changes.'
   }
 }
 
