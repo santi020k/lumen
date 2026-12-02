@@ -2,8 +2,8 @@
 //! `charts.ts` in lumen-core with the same defaults and clamping rules.
 
 use super::format::{
-    format_compact_number, format_grouped_number, js_equals, js_math_round, js_round_to_precision,
-    tick_decimals, tick_significant_digits,
+    TickDigits, format_compact_number, format_grouped_number, js_equals, js_math_round,
+    js_round_to_precision, tick_digits,
 };
 use super::model::{ChartBounds, ChartDomain, ChartSeries, ChartX};
 use dioxus::prelude::*;
@@ -89,7 +89,7 @@ pub(crate) fn value_ratio(value: f64, domain: ChartDomain) -> f64 {
 }
 
 const DEFAULT_TICK_COUNT: usize = 5;
-const MAXIMUM_TICK_COUNT: usize = 4_096;
+const MAXIMUM_TICK_COUNT: u32 = 4_096;
 
 /// Tick steps are 1, 2, 2.5 or 5 × 10ⁿ. A 2.5 step below 10 adds a decimal place that the
 /// neighboring 2 and 5 steps avoid, so it ranks behind them when both fit the requested density.
@@ -114,8 +114,10 @@ struct TickCandidate {
 }
 
 /// `resolveChartTickCount`.
-fn resolve_tick_count(count: usize) -> usize {
-    count.clamp(2, MAXIMUM_TICK_COUNT)
+fn resolve_tick_count(count: usize) -> u32 {
+    u32::try_from(count).map_or(MAXIMUM_TICK_COUNT, |count| {
+        count.clamp(2, MAXIMUM_TICK_COUNT)
+    })
 }
 
 /// `chartTickStep`: divides by a positive power of ten for negative exponents, like lumen-core.
@@ -289,13 +291,14 @@ fn is_usable_domain(domain: ChartDomain) -> bool {
 /// `chartTickPrecision`: significant digits that keep every tick of the sequence distinct.
 fn tick_precision(first: f64, last: f64, step: f64) -> usize {
     let max_abs = first.abs().max(last.abs()).max(step);
+    // A whole number (or NaN, which JavaScript would reject), so thresholds replace a cast.
     let estimate = (max_abs / step).log10().ceil() + 2.0;
 
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    if estimate.is_nan() {
-        12
-    } else {
-        estimate.clamp(12.0, 15.0) as usize
+    match estimate {
+        estimate if estimate >= 15.0 => 15,
+        estimate if estimate >= 14.0 => 14,
+        estimate if estimate >= 13.0 => 13,
+        _ => 12,
     }
 }
 
@@ -322,8 +325,7 @@ pub(crate) fn nice_domain_with_count(domain: ChartDomain, count: usize) -> Chart
         return domain;
     }
 
-    #[allow(clippy::cast_precision_loss)]
-    let target = (resolve_tick_count(count) - 1) as f64;
+    let target = f64::from(resolve_tick_count(count) - 1);
     let Some(best) = select_tick_candidate(domain.min, domain.max, target, TickMode::Outer) else {
         return domain;
     };
@@ -393,39 +395,36 @@ pub(crate) fn chart_ticks_with_count(domain: ChartDomain, count: usize) -> Vec<f
         return bounds;
     }
 
-    #[allow(clippy::cast_precision_loss)]
-    let target = (safe_count - 1) as f64;
+    let target = f64::from(safe_count - 1);
     let Some(best) = select_tick_candidate(domain.min, domain.max, target, TickMode::Inner) else {
         return bounds;
     };
     let first = best.first_index * best.step;
     let last = best.last_index * best.step;
-
-    #[allow(clippy::cast_precision_loss)]
     let valid = first.is_finite()
         && last.is_finite()
         && best.intervals.is_finite()
         && best.intervals >= 1.0
-        && best.intervals <= safe_count as f64 * 4.0;
+        && best.intervals <= f64::from(safe_count) * 4.0;
 
     if !valid {
         return bounds;
     }
 
     let precision = tick_precision(first, last, best.step);
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let step_count = best.intervals as u64;
     let mut ticks: Vec<f64> = Vec::new();
+    // `intervals` is a whole number of at most 16,384 here, so a float index stays exact.
+    let mut index = 0.0;
 
-    for index in 0..=step_count {
-        #[allow(clippy::cast_precision_loss)]
-        let tick = tick_value(first + index as f64 * best.step, best.step, precision);
+    while index <= best.intervals {
+        let tick = tick_value(first + index * best.step, best.step, precision);
 
         if !tick.is_finite() || ticks.last().is_some_and(|previous| tick <= *previous) {
             return bounds;
         }
 
         ticks.push(tick);
+        index += 1.0;
     }
 
     if ticks.len() >= 2 { ticks } else { bounds }
@@ -487,9 +486,11 @@ impl TickFormatter {
             .copied()
             .filter(|value| value.is_finite())
             .collect();
-        let decimals = values
+        // One `toPrecision(15)` expansion per tick serves both digit counts.
+        let digits: Vec<TickDigits> = values.iter().map(|value| tick_digits(*value)).collect();
+        let decimals = digits
             .iter()
-            .map(|value| tick_decimals(*value))
+            .map(|digits| digits.decimals)
             .max()
             .unwrap_or(0);
         let standard = Self::Standard(decimals);
@@ -501,13 +502,13 @@ impl TickFormatter {
             return standard;
         }
 
-        let digits = values
+        let significant = digits
             .iter()
-            .map(|value| tick_significant_digits(*value))
+            .map(|digits| digits.significant)
             .max()
             .unwrap_or(1)
             .max(1);
-        let compact = Self::Compact(digits);
+        let compact = Self::Compact(significant);
         let compact_labels: Vec<String> =
             values.iter().map(|value| compact.format(*value)).collect();
 
@@ -1255,12 +1256,12 @@ mod tests {
     #[test]
     fn generated_domains_and_ticks_stay_consistent_for_random_extents() {
         // The lumen-core property test: a Park–Miller generator with the same seed.
-        let mut seed = 7_i64;
+        let mut seed = 7_u64;
         let mut random = || {
             seed = (seed * 16_807) % 2_147_483_647;
-            #[allow(clippy::cast_precision_loss)]
-            let value = seed as f64 / 2_147_483_647.0;
-            value
+
+            f64::from(u32::try_from(seed).expect("Park–Miller seeds stay below 2^31"))
+                / 2_147_483_647.0
         };
 
         for _ in 0..2_000 {
@@ -1328,9 +1329,10 @@ mod tests {
             "Closing",
         ];
         let band = 528.0 / 7.0;
-        #[allow(clippy::cast_precision_loss)]
-        let positions: Vec<f64> = (0..labels.len())
-            .map(|index| 88.0 + band * (index as f64 + 0.5))
+        let positions: Vec<f64> = labels
+            .iter()
+            .zip(0_u32..)
+            .map(|(_, index)| 88.0 + band * (f64::from(index) + 0.5))
             .collect();
         let ticks = category_ticks(
             &labels,
