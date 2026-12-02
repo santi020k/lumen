@@ -1,23 +1,26 @@
 ---
-import { Button, Card, Empty, KanbanBoard, KanbanColumn } from '@santi020k/lumen-astro'
+import { Badge, Button, Card, Empty, Icon, KanbanBoard, KanbanColumn, Stack } from '@santi020k/lumen-astro'
 ---
 
 <KanbanBoard aria-label="Content workflow" style="--ui-kanban-column-min-height: 12rem">
   <KanbanColumn value="review">
-    <h3>Review</h3>
+    <h3>Review <Badge variant="secondary">1</Badge></h3>
     <Card data-ui-kanban-item="accessibility-audit">
-      <Button
-        aria-label="Move Accessibility audit"
-        data-ui-kanban-handle
-        draggable="true"
-        size="sm"
-        variant="ghost"
-      >Move</Button>
-      <strong>Accessibility audit</strong>
+      <Stack align="center" direction="horizontal" gap="sm" justify="between">
+        <strong>Accessibility audit</strong>
+        <Button
+          aria-label="Move Accessibility audit"
+          data-ui-kanban-handle
+          draggable="true"
+          size="icon"
+          variant="ghost"
+        ><Icon name="grip-vertical" decorative /></Button>
+      </Stack>
+      <Badge variant="secondary">Docs</Badge>
     </Card>
   </KanbanColumn>
   <KanbanColumn value="done">
-    <h3>Done</h3>
+    <h3>Done <Badge variant="secondary">0</Badge></h3>
     <Empty variant="compact"><p>No completed work.</p></Empty>
   </KanbanColumn>
 </KanbanBoard>

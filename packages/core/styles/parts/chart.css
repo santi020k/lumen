@@ -221,6 +221,66 @@
 }
 
 @layer lumen.components {
+  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
+    .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+      --_ui-chart-label-size: 0.6875rem;
+      --_ui-chart-label-max: 22px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
+    @container (width < 480px) {
+      .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+        --_ui-chart-label-size: 0.75rem;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
+    .ui-bar-chart .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+      --_ui-chart-label-max: 18px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
+    .ui-heatmap .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
+      --_ui-chart-label-max: 19px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
+    :is(
+        .ui-line-chart,
+        .ui-bar-chart,
+        .ui-waterfall-chart,
+        .ui-histogram,
+        .ui-heatmap,
+        .ui-scatter-chart,
+        .ui-combo-chart,
+        .ui-range-chart
+      )
+      .ui-chart__plot
+      > svg[style*="--ui-chart-viewbox-width"]
+      :is(.ui-chart__grid, .ui-chart__axis-labels, .ui-chart__annotation)
+      text {
+      font-size: clamp(
+        6px,
+        calc(var(--_ui-chart-label-size) * var(--ui-chart-viewbox-width) / tan(atan2(100cqi, 1px))),
+        var(--_ui-chart-label-max)
+      );
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-chart__annotation text {
     paint-order: stroke;
     stroke: hsl(var(--surface));

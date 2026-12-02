@@ -474,8 +474,11 @@ describe('@santi020k/lumen-react components', () => {
   })
 
   it('resolves surface data attributes on glass-aware surfaces', () => {
-    expect(propsOf(HoverCard({}) as ReactElement)['data-surface']).toBe('default')
-    expect(propsOf(HoverCard({ glass: true }) as ReactElement)['data-surface']).toBe('glass')
+    // HoverCard owns popover state through hooks, so it has to render inside React.
+    expect(renderToStaticMarkup(createElement(HoverCard))).toMatch(/^<aside [^>]*data-surface="default"/u)
+    expect(renderToStaticMarkup(createElement(HoverCard, { glass: true }))).toMatch(
+      /^<aside [^>]*data-surface="glass"/u
+    )
     expect(propsOf(NavigationMenu({ glass: true }) as ReactElement)['data-surface']).toBe('glass')
     expect(propsOf(NavigationMenu({ glass: true }) as ReactElement).className).toBe(
       'ui-navigation-menu ui-navigation-menu--glass'

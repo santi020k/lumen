@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -76,7 +78,12 @@ test('a zero max delay lets every entering item rise together', async () => {
 })
 
 test('the component renders max delay only when it is set', async () => {
-  const component = await readFile(new URL('./components/MotionGroup.astro', import.meta.url), 'utf8')
+  // A literal new URL('./…', import.meta.url) is rewritten by Vite into a location-relative asset URL
+  // under jsdom, so resolve the component path through the file system instead.
+  const component = await readFile(
+    join(dirname(fileURLToPath(import.meta.url)), 'components', 'MotionGroup.astro'),
+    'utf8'
+  )
 
   expect(component).toContain('data-ui-motion-max-delay={maxDelay === undefined ? undefined : timing.maxDelay}')
 })

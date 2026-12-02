@@ -76,6 +76,12 @@ const renderComponent = (component: unknown, props: Record<string, unknown> = {}
     ...(ref ? { ref } : {})
   })
 
+// Props a catalog component documents as required. Every other component renders without props.
+const requiredCatalogProps: Partial<Record<(typeof lumenComponentNames)[number], Record<string, unknown>>> = {
+  // Popconfirm requires one trigger element or text child.
+  Popconfirm: { children: 'Delete' }
+}
+
 const requiredElement = <Value>(value: Value | undefined): Value => {
   if (value === undefined) throw new Error('Expected a rendered DataTable element.')
 
@@ -203,8 +209,14 @@ describe('@santi020k/lumen-react', () => {
       // biome-ignore lint/performance/noDynamicNamespaceImportAccess: the test checks every catalog export by name; tree shaking does not apply to tests.
       const component = LumenReact[componentName] as unknown
 
-      expect(() => withHookDispatcher(() => renderComponent(component))).not.toThrow()
+      expect(() =>
+        withHookDispatcher(() => renderComponent(component, requiredCatalogProps[componentName]))
+      ).not.toThrow()
     }
+
+    expect(() => withHookDispatcher(() => renderComponent(LumenReact.Popconfirm))).toThrow(
+      'Popconfirm requires one trigger element or text child.'
+    )
   })
 
   it('exports shared metadata', () => {
@@ -1314,7 +1326,9 @@ describe('@santi020k/lumen-react', () => {
 
     expect(theme.preset).toBe('studio')
     expect(theme.tokens.canvas).toBe('0 0% 7%')
-    expect(theme.tokens['ui-radius']).toBe('0.75rem')
+    // v6 corners are 8/12/16px, so the studio radius (0.6 × 12px) doubles to 0.9rem, as in core.
+    expect(theme.tokens['ui-radius']).toMatch(/^\d+(?:\.\d+)?rem$/u)
+    expect(Number.parseFloat(theme.tokens['ui-radius'] ?? '')).toBeCloseTo(0.9)
     expect(theme.getPresetProps('studio')['aria-pressed']).toBe(true)
     expect(theme.getPresetProps('default')['aria-pressed']).toBe(false)
     expect(theme.outputProps.value).toContain('--ui-shadow-sm: none;')

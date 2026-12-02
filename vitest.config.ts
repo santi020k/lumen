@@ -127,7 +127,9 @@ export default defineConfig({
       project('arkui', 'packages/arkui', { include: ['tests/**/*.test.ts'] }),
       project('next-smoke', 'apps/next-smoke', { passWithNoTests: true }),
       project('template-showcase', 'apps/templates', { passWithNoTests: true }),
-      project('docs', 'apps/docs', { passWithNoTests: true }),
+      // Vitest stubs every CSS import to an empty string unless it is processed. The docs read
+      // the Harbor example palette through a ?raw import, which must return the file as Vite does.
+      project('docs', 'apps/docs', { css: { include: [/\.css\?raw$/u] }, passWithNoTests: true }),
       project('figma-plugin', 'apps/figma-plugin')
     ],
     restoreMocks: true

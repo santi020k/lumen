@@ -149,7 +149,7 @@ const stdioServer = { command: 'npx', args: ['-y', packageName] }
 const json = (value: unknown) => JSON.stringify(value, null, 2)
 const withServer = <Server>(server: Server) => ({ [serverName]: server })
 
-export type McpClientLanguage = 'json' | 'toml' | 'yaml'
+type McpClientLanguage = 'json' | 'toml' | 'yaml'
 
 export interface McpClientSetup {
   /** Stable tab value. */
@@ -292,18 +292,6 @@ export const cursorInstallLinks = {
   local: createCursorInstallLink(stdioServer),
   hosted: createCursorInstallLink({ url: hostedEndpoint })
 } as const
-
-const localConfig = (id: string) => {
-  const client = mcpClients.find(candidate => candidate.id === id)
-
-  if (client === undefined) throw new Error(`Unknown MCP client: ${id}`)
-
-  return client.local
-}
-
-export const claudeConfig = localConfig('claude')
-export const cursorConfig = localConfig('cursor')
-export const codexConfig = localConfig('codex')
 
 export const genericConfig = json({ name: serverName, transport: 'stdio', ...stdioServer })
 

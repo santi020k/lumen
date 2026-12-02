@@ -100,7 +100,8 @@ test('adoption is target-specific and never inferred from domain component names
 
     expect(old.contract).toBeUndefined()
     expect(old.findings.every(finding => finding.classification !== 'adoption-opportunity')).toBe(true)
-    expect(old.findings[0]?.remediation).toContain('package-manager upgrade')
+    // Lumen 6 retired lumen migrate v4, so a v4 target points at the Lumen 5 CLI that still ships it.
+    expect(old.findings[0]?.remediation).toContain('npx @santi020k/lumen@5 migrate v4 --dependencies')
   } finally {
     await rm(root, { force: true, recursive: true })
   }

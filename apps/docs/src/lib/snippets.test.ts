@@ -278,6 +278,25 @@ test('uses an uncontrolled value for React textarea content', () => {
   expect(code).toContain('<Textarea readOnly defaultValue={"Published summary."} />')
 })
 
+test("keeps Rating's own readonly prop while native fields take React's readOnly", () => {
+  const code = buildSnippets('Rating', '<Rating value={4} readonly />\n<p>A readonly note</p>\n<input readonly />')[1]
+    ?.code
+
+  expect(code).toContain('<Rating value={4} readonly />')
+  expect(code).toContain('<p>A readonly note</p>')
+  expect(code).toContain('<input readOnly />')
+})
+
+test('maps the CopyButton copied and error slots to React content props', () => {
+  const source = readFileSync(new URL('../examples/CopyButton.astro', import.meta.url), 'utf8')
+  const code = buildSnippets('CopyButton', source)[1]?.code
+
+  expect(code).toContain('copiedContent={<><Icon name="check" decorative /> Link copied</>}')
+  expect(code).toContain('errorContent="Copy failed"')
+  expect(code).not.toContain('slot=')
+  expect(code).not.toContain('Fragment')
+})
+
 test('preserves read-only phone models beside uncontrolled phone inputs', () => {
   const code = buildSnippets(
     'PhoneInput',

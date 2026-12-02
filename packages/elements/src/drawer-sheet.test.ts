@@ -305,7 +305,12 @@ test.each(['drawer', 'sheet'] as const)('%s preserves the original opener and mo
   closeButton.click()
   expect(document.activeElement).toBe(trigger)
 
+  // `vi.spyOn` returns the prototype mock installed in `beforeEach`, so it already holds
+  // the first open. The second trigger must not have reopened the dialog.
   const showModal = vi.spyOn(dialog, 'showModal')
+
+  expect(showModal).toHaveBeenCalledTimes(1)
+  showModal.mockClear()
 
   dialog.open = true
   trigger.click()

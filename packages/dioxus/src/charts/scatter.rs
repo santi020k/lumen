@@ -247,6 +247,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
         .or_else(|| Some(labels.summary(summarize(&rendered, format_y))));
     let frame = ChartFrame { summary, ..frame };
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
+    let viewbox_width = js_number(width);
     let clip_rect = [
         js_number(plot.left),
         js_number(plot.top),
@@ -267,7 +268,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: !has_data,
-            svg { "aria-hidden": "true", "viewBox": "{view_box}",
+            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
                 defs {
                     clipPath { id: "{clip_id}",
                         rect { x: "{clip_rect[0]}", y: "{clip_rect[1]}", width: "{clip_rect[2]}", height: "{clip_rect[3]}" }

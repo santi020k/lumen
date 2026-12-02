@@ -17,7 +17,7 @@ export interface ScannedTag {
   start: number
 }
 
-export interface StyleBlock {
+interface StyleBlock {
   start: number
   text: string
 }
@@ -27,7 +27,7 @@ export interface MarkupScan {
   tags: ScannedTag[]
 }
 
-export interface ImportBinding {
+interface ImportBinding {
   imported: string
   source: string
 }
@@ -60,7 +60,7 @@ export const isLetter = (char: string | undefined): boolean => letterPattern.tes
 
 export const isWhitespace = (char: string | undefined): boolean => whitespacePattern.test(char ?? '')
 
-export const isQuote = (char: string | undefined): boolean => char === '"' || char === "'" || char === '`'
+const isQuote = (char: string | undefined): boolean => char === '"' || char === "'" || char === '`'
 
 const skipWhitespace = (code: string, start: number): number => {
   let index = start
@@ -71,7 +71,7 @@ const skipWhitespace = (code: string, start: number): number => {
 }
 
 /** Index just past the string that opens at `start`, or the input length when it never closes. */
-export const skipString = (code: string, start: number): number => {
+const skipString = (code: string, start: number): number => {
   const quote = code[start]
   let index = start + 1
 
@@ -87,7 +87,7 @@ export const skipString = (code: string, start: number): number => {
 }
 
 /** Index just past the balanced `{...}` expression that opens at `start`. */
-export const skipExpression = (code: string, start: number): number => {
+const skipExpression = (code: string, start: number): number => {
   let depth = 0
   let index = start
 

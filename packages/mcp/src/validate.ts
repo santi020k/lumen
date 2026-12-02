@@ -13,7 +13,7 @@ import {
 } from './validation-scan.js'
 import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
 
-export type ValidationSeverity = 'error' | 'info' | 'warning'
+type ValidationSeverity = 'error' | 'info' | 'warning'
 
 export type ValidationRuleId =
   | 'astro-runtime'
@@ -30,7 +30,7 @@ export type ValidationRuleId =
   | 'removed-api'
   | 'unknown-component'
 
-export interface ValidationIssue {
+interface ValidationIssue {
   column: number
   component?: string
   line: number

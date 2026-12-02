@@ -118,7 +118,7 @@ describe('SiteHeader', () => {
 
     const collapsedPanel = new RegExp(
       [
-        String.raw`@container ui-site-header \(width < 48rem\)\s*\{\s*`,
+        String.raw`@container ui-site-header \(width < 40rem\)\s*\{\s*`,
         String.raw`\.ui-site-header\[data-collapsible\]:not\(\[data-state="open"\]\) \.ui-site-header__panel`,
         String.raw`\s*\{\s*display: none;`
       ].join(''),
