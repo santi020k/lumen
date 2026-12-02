@@ -6389,19 +6389,111 @@ export const Toast = ({
 
 export interface ToggleProps extends ComponentPropsWithoutRef<'button'> {
   controlled?: boolean
+  defaultPressed?: boolean
+  onPressedChange?: (pressed: boolean) => void
   pressed?: boolean
 }
 
-export const Toggle = ({ className, controlled = false, pressed = false, type = 'button', ...props }: ToggleProps) => (
-  <button
-    aria-pressed={pressed}
-    className={composeClassName('ui-toggle', className)}
-    data-ui-controlled={controlled || undefined}
-    data-ui-toggle
-    type={type}
-    {...props}
-  />
-)
+interface TogglePressedState {
+  currentPressed: boolean
+  isExternallyControlled: boolean
+  renderedPressed: ToggleProps['aria-pressed']
+}
+
+const resolveTogglePressed = (
+  pressed: boolean | undefined,
+  ariaPressed: ToggleProps['aria-pressed'],
+  uncontrolledPressed: boolean
+): TogglePressedState => {
+  if (pressed !== undefined) {
+    return {
+      currentPressed: pressed,
+      isExternallyControlled: true,
+      renderedPressed: pressed
+    }
+  }
+
+  if (ariaPressed !== undefined) {
+    return {
+      currentPressed: ariaPressed === true || ariaPressed === 'true',
+      isExternallyControlled: true,
+      renderedPressed: ariaPressed
+    }
+  }
+
+  return {
+    currentPressed: uncontrolledPressed,
+    isExternallyControlled: false,
+    renderedPressed: uncontrolledPressed
+  }
+}
+
+const isToggleDisabled = (
+  button: HTMLButtonElement,
+  disabled: boolean | undefined,
+  ariaDisabled: ToggleProps['aria-disabled']
+): boolean =>
+  disabled === true ||
+  ariaDisabled === true ||
+  ariaDisabled === 'true' ||
+  button.matches(':disabled, [aria-disabled="true"]')
+
+const isToggleControlled = (button: HTMLButtonElement, controlled: boolean, isExternallyControlled: boolean): boolean =>
+  isExternallyControlled || controlled || button.hasAttribute('data-ui-controlled')
+
+export const Toggle = ({
+  'aria-pressed': ariaPressed,
+  className,
+  controlled = false,
+  defaultPressed = false,
+  onClick,
+  onPressedChange,
+  pressed,
+  type = 'button',
+  ...props
+}: ToggleProps) => {
+  const [uncontrolledPressed, setUncontrolledPressed] = useState(defaultPressed)
+  const { currentPressed, isExternallyControlled, renderedPressed } = resolveTogglePressed(
+    pressed,
+    ariaPressed,
+    uncontrolledPressed
+  )
+
+  const handleClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget
+
+    onClick?.(event)
+
+    if (event.defaultPrevented || isToggleDisabled(button, props.disabled, props['aria-disabled'])) return
+
+    const nextPressed = !currentPressed
+    const intent = new CustomEvent<{ pressed: boolean }>('ui:toggle-intent', {
+      bubbles: true,
+      cancelable: true,
+      detail: { pressed: nextPressed }
+    })
+
+    button.dispatchEvent(intent)
+
+    if (intent.defaultPrevented) return
+
+    onPressedChange?.(nextPressed)
+
+    if (!isToggleControlled(button, controlled, isExternallyControlled)) setUncontrolledPressed(nextPressed)
+  }
+
+  return (
+    <button
+      aria-pressed={renderedPressed}
+      className={composeClassName('ui-toggle', className)}
+      data-ui-controlled={controlled || undefined}
+      data-ui-toggle
+      onClick={handleClick}
+      type={type}
+      {...props}
+    />
+  )
+}
 
 export type ToggleGroupProps = ComponentPropsWithoutRef<'div'>
 export const ToggleGroup = ({ className, ...props }: ToggleGroupProps) => (
