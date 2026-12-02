@@ -15,8 +15,11 @@ interface Props {
 const { alt, class: className = '', loading = 'lazy', sizes, slug, widths } = Astro.props
 ---
 
-<!-- Both covers share one frame; the docs theme decides which one is shown. -->
-<span class:list={['blog-cover', className]}>
+<!--
+  Both covers share one frame; the docs theme decides which one is shown. `data-blog-cover` lets
+  the blog's route script morph a card's cover into the article cover during a view transition.
+-->
+<span class:list={['blog-cover', className]} data-blog-cover={slug}>
   <Image
     alt={alt}
     class="blog-cover__image blog-cover__image--light"
