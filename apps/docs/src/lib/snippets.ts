@@ -434,8 +434,20 @@ const normalizeReactTextarea = (source: string): string =>
     }
   })
 
+// Native fields take React's readOnly. Rating keeps the lowercase readonly prop it has in every adapter.
+const lowercaseReadonlyComponents = new Set(['Rating'])
+
+const renameReactReadOnly = (source: string): string =>
+  transformMarkup(source, (tag, start) => {
+    const text = source.slice(start, tag.end)
+
+    if (tag.closing || lowercaseReadonlyComponents.has(tag.name)) return { end: tag.end, text }
+
+    return { end: tag.end, text: text.replaceAll(/(?<=\s)readonly(?=[\s/>])/gu, 'readOnly') }
+  })
+
 const toReactBody = (body: string, styles: string[]) =>
-  expandAstroShorthand(normalizeReactTextarea(body))
+  renameReactReadOnly(expandAstroShorthand(normalizeReactTextarea(body)))
     .replaceAll(valueDefaultPattern, '<$1$2 defaultValue="')
     .replaceAll(/(?<=\s)style="([^"]*)"/g, (_match, css: string) => {
       const value = toReactStyleObject(css)
@@ -461,7 +473,6 @@ const toReactBody = (body: string, styles: string[]) =>
     .replaceAll(/(?<=\s)spellcheck=/g, 'spellCheck=')
     .replaceAll(/(?<=\s)autocomplete=/g, 'autoComplete=')
     .replaceAll(/(?<=\s)datetime=/g, 'dateTime=')
-    .replaceAll(/(?<=\s)readonly(?=[\s/>])/g, 'readOnly')
     .replaceAll(/(?<=\s)(tabIndex|aria-level)="(-?\d+)"/g, '$1={$2}')
     .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
 
@@ -820,6 +831,34 @@ const Example = () => (
 
 <AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo"
   caption="Example attachment" actions={<Button type="button">Replace</Button>} />`,
+  // React takes the Astro copied and error slots as copiedContent and errorContent props.
+  CopyButton: `import { CopyButton, Icon, Stack, Typography } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Stack align="start" gap="related">
+    <Typography><p id="share-message">Join the Lumen workspace at https://lumen.santi020k.com</p></Typography>
+    <Stack align="center" direction="horizontal" gap="sm">
+      <CopyButton
+        copiedContent={<><Icon name="check" decorative /> Copied</>}
+        recoveryLabel="Select and copy the complete message"
+        target="#share-message"
+      >
+        <Icon name="copy" decorative /> Copy message
+      </CopyButton>
+      <CopyButton
+        copiedContent={<><Icon name="check" decorative /> Link copied</>}
+        errorContent="Copy failed"
+        recoveryLabel="Select and copy the link"
+        toast
+        value="https://lumen.santi020k.com"
+        variant="default"
+      >
+        <Icon name="link" decorative /> Copy link
+      </CopyButton>
+    </Stack>
+  </Stack>
+)
+`,
   DialogHeader: compoundDialogReactExample,
   DialogTitle: compoundDialogReactExample,
   DialogBody: compoundDialogReactExample,
