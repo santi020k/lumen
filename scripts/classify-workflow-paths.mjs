@@ -153,11 +153,15 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
     /^registry\/lumen-[56]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
-    // The MCP snapshot bundles lumen-dioxus contracts from the crate reference, README, and manifest.
-    /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md)$/u,
+    // The MCP snapshot bundles native adapter sources, brand icons, and lumen-dioxus contracts from the
+    // crate reference, README, manifest, sources, and stylesheet.
+    /^packages\/(?:arkui|compose|icons-brand|react-native|swift)\//u,
+    /^Package\.swift$/u,
+    /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md|src\/|assets\/)/u,
     /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs)$/u,
-    /^tokens\//u,
-    /^registry\/lumen\.registry\.json$/u,
+    /^(?:fonts|icons|tokens)\//u,
+    /^registry\/(?:lumen\.registry|native-components|release-manifest)\.json$/u,
+    /^apps\/docs\/src\/data\/site-themes\.ts$/u,
     /^llms\.txt$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,

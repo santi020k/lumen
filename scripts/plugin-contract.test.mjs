@@ -96,3 +96,32 @@ test('skill validation rejects front matter a Markdown formatter flattened', () 
 
   assert.throws(() => validateSkill('# Demo\n', 'demo'), /front matter/u)
 })
+
+test('skill and reviewer validation rejects hidden characters and unquoted YAML structure', async () => {
+  const valid = '---\nname: demo\nmetadata:\n  guidance-version: "6.0.0"\ndescription: Build demos.\n---\n\n# Demo\n'
+  const reviewer = await readFile(new URL('../plugins/lumen-ui/agents/lumen-reviewer.md', import.meta.url), 'utf8')
+
+  for (const hidden of ['\u200b', '\u202e', '\u{e0041}', '\ufeff']) {
+    assert.throws(() => validateSkill(valid.replace('# Demo', `# Demo${hidden}`), 'demo'), /hidden character/u)
+    assert.throws(
+      () => validateSkill(valid.replace('Build demos.', `Build${hidden} demos.`), 'demo'),
+      /hidden character/u
+    )
+    assert.throws(
+      () => validateReviewer(reviewer.replace('Use the preloaded', `Use${hidden} the preloaded`)),
+      /hidden/u
+    )
+  }
+
+  assert.throws(
+    () => validateSkill(valid.replace('Build demos.', 'Use when: building demos.'), 'demo'),
+    /quote a value/u
+  )
+  assert.throws(() => validateSkill(valid.replace('Build demos.', 'Build demos #today'), 'demo'), /quote a value/u)
+  assert.throws(() => validateSkill(valid.replace('Build demos.', '[Build] demos.'), 'demo'), /quote a value/u)
+  assert.throws(() => validateSkill(valid.replace('"6.0.0"', 'version: 6'), 'demo'), /quote a value/u)
+
+  validateSkill(valid.replace('Build demos.', '"Use when: building demos."'), 'demo')
+  validateSkill(valid.replace('Build demos.', "'Build demos #today'"), 'demo')
+  validateSkill(valid.replace('# Demo', '# Demo — café, naïve, 日本語'), 'demo')
+})

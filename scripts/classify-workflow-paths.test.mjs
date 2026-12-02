@@ -585,7 +585,16 @@ test('lumen-dioxus reference sources select the MCP snapshot checks', () => {
     'packages/dioxus/README.md',
     'packages/dioxus/Cargo.toml',
     'scripts/lib/dioxus-catalog.mjs',
-    'scripts/sync-dioxus-version.mjs'
+    'scripts/sync-dioxus-version.mjs',
+    'packages/dioxus/src/theme.rs',
+    'packages/dioxus/assets/lumen.css',
+    'icons/lumen.icons.json',
+    'fonts/lumen.fonts.json',
+    'packages/icons-brand/package.json',
+    'packages/react-native/src/primitives.tsx',
+    'registry/native-components.json',
+    'registry/release-manifest.json',
+    'apps/docs/src/data/site-themes.ts'
   ]) {
     assert.equal(classifyCiPaths([path]).mcp, true, path)
   }

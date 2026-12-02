@@ -1515,10 +1515,19 @@ const loadDioxusContracts = async (repoRoot, p) => {
     }
   }
 
+  const readme = await readFile(p('packages/dioxus/README.md'), 'utf8')
+
+  // dioxusSetup restates the README quick start for every component contract; fail when they drift.
+  if (!readme.replaceAll(/\s+/gu, ' ').includes(dioxusSetup.slice(0, -1))) {
+    throw new Error(
+      'packages/dioxus/README.md no longer contains the quick start that dioxusSetup restates. Update dioxusSetup.'
+    )
+  }
+
   const crate = {
     crate: dioxusCrateName,
     docsUrl: `${dioxusRepositoryUrl}/packages/dioxus/README.md`,
-    features: loadDioxusFeatures(await readFile(p('packages/dioxus/README.md'), 'utf8')),
+    features: loadDioxusFeatures(readme),
     groups,
     version: readCrateVersion(await readFile(p('packages/dioxus/Cargo.toml'), 'utf8'))
   }
@@ -1575,7 +1584,12 @@ const readIconCatalogPacks = async repoRoot => {
   return { brand, lucide }
 }
 
-const compareText = (left, right) => left.localeCompare(right, 'en')
+// Code-unit order, so the snapshot does not depend on the ICU data a Node build ships.
+const compareText = (left, right) => {
+  if (left === right) return 0
+
+  return left < right ? -1 : 1
+}
 
 const sortedRecord = record =>
   Object.fromEntries(Object.entries(record).sort(([left], [right]) => compareText(left, right)))
@@ -1759,6 +1773,10 @@ const mentionsExport = (text, name) =>
 
 const removedExportEntry = (entry, tables, migrationV6) => {
   const separator = entry.indexOf('#')
+
+  if (separator <= 0 || separator === entry.length - 1) {
+    throw new Error(`registry/lumen-6-contract.json removedExports entry "${entry}" must be "module#name".`)
+  }
   const source = entry.slice(0, separator)
   const name = entry.slice(separator + 1)
   const change = migrationV6.changes.find(candidate => mentionsExport(candidate.currentContract ?? '', name))
@@ -1777,6 +1795,8 @@ const removedExportEntry = (entry, tables, migrationV6) => {
       }
     : null
 
+  // An export with neither a replacement nor a contract change, such as formatLumenV2Migration, keeps
+  // the validator's generic suggestion to read lumen_get_migration.
   const guidance = direct ?? (change ? { guidance: change.migration } : {})
 
   return { ...(change ? { change: change.id } : {}), ...guidance, module: source, name }
@@ -1932,10 +1952,19 @@ const main = async () => {
   // a whole reference file stay in the crate facts, which enter the catalog hash.
   const dioxus = await loadDioxusContracts(repoRoot, p)
 
+  const undocumented = []
+
   for (const component of components) {
     const contract = dioxus.contracts.get(component.name)
 
     if (contract) component.dioxus = contract
+    else undocumented.push(component.name)
+  }
+
+  if (undocumented.length > 0) {
+    throw new Error(
+      `packages/dioxus/docs/components has no example section for ${undocumented.join(', ')}. Document each registry component so lumen_get_component can serve its Dioxus contract.`
+    )
   }
 
   const componentMap = new Map(components.map(component => [component.name, component]))
