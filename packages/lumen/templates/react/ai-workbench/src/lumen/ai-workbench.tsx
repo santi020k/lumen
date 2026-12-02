@@ -6,14 +6,17 @@ import {
   Card,
   Empty,
   Message,
+  MessageActions,
   MessageScroller,
   PromptComposer,
+  PromptSuggestions,
+  Reasoning,
   SourceCitation,
   Stack,
   StreamMessage,
   ToolActivity
 } from '@santi020k/lumen-react'
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 import {
   type ConversationApprovalResult,
@@ -31,6 +34,16 @@ const english = {
   send: 'Send',
   stop: 'Stop',
   retry: 'Retry response',
+  messageActions: 'Message actions',
+  copy: 'Copy response',
+  copied: 'Copied',
+  copyError: 'Could not copy',
+  positive: 'Good response',
+  negative: 'Bad response',
+  suggestions: 'Suggested prompts',
+  thinking: 'Thinking…',
+  thought: 'Reasoning',
+  thoughtFor: (seconds: number) => `Thought for ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`,
   user: 'You',
   assistant: 'Assistant',
   streaming: 'Receiving response',
@@ -58,75 +71,166 @@ const english = {
   remove: 'Remove attachment'
 }
 
+type MessageRating = 'positive' | 'negative'
+
+interface PromptSuggestion {
+  label: string
+  /** The prompt text; defaults to the label. */
+  value?: string
+}
+
 export interface AIWorkbenchProps {
   transport: ConversationTransport
   onApproval?: (id: string, decision: 'approve' | 'reject') => Promise<ConversationApprovalResult>
+  /** Receives each rating change; null clears it. Store it and ask any follow-up question in the host. */
+  onFeedback?: (messageId: string, value: MessageRating | null) => void
   labels?: Partial<typeof english>
+  /** Starter prompts shown above the composer while a thread is empty. Choosing one fills the composer. */
+  suggestions?: PromptSuggestion[]
   uploads?: ConversationUploadOptions
+}
+
+type ConversationPhase = ConversationMessage['phase']
+
+/** Counts whole seconds while a response streams in this view; a restored response has no count. */
+const useStreamSeconds = (phase: ConversationPhase): number | undefined => {
+  const [seconds, setSeconds] = useState<number | undefined>(undefined)
+
+  useEffect(() => {
+    if (phase !== 'streaming') return
+
+    const startedAt = Date.now()
+
+    const timer = window.setInterval(() => {
+      setSeconds(Math.max(1, Math.ceil((Date.now() - startedAt) / 1000)))
+    }, 250)
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [phase])
+
+  return seconds
+}
+
+/** Reasoning streams until the first answer text arrives; after that it is complete. */
+const reasoningPhase = (message: ConversationMessage): ConversationPhase =>
+  message.phase === 'streaming' && message.content.length > 0 ? 'complete' : message.phase
+
+const reasoningLabel = (labels: typeof english, phase: ConversationPhase, seconds?: number): string => {
+  if (phase === 'streaming') return labels.thinking
+
+  return seconds === undefined ? labels.thought : labels.thoughtFor(seconds)
 }
 
 const AssistantMessage = ({
   message,
   labels,
   pending,
+  locked,
   respond,
-  canApprove
+  canApprove,
+  canRetry,
+  feedback,
+  onFeedback,
+  onRetry
 }: {
   message: ConversationMessage
   labels: typeof english
   pending: boolean
+  locked: boolean
   canApprove: boolean
+  canRetry: boolean
+  feedback: MessageRating | null
+  onFeedback: (value: MessageRating | null) => void
+  onRetry: () => void
   respond: (messageId: string, id: string, decision: 'approve' | 'reject') => Promise<void>
-}) => (
-  <StreamMessage
-    data-ui-message-item={message.id}
-    label={labels.assistant}
-    status={message.phase}
-    statusLabel={labels[message.phase]}
-    sources={
-      message.sources.length ? (
-        <Stack aria-label={labels.sources} direction="horizontal" gap="related" wrap>
-          {message.sources.map(source => (
-            <SourceCitation key={source.id} href={source.href} label={source.label} />
-          ))}
-        </Stack>
-      ) : undefined
-    }
-  >
-    <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.content}</p>
-    {message.tools.map(tool => (
-      <ToolActivity
-        key={tool.id}
-        label={tool.label}
-        status={tool.status}
-        statusLabel={tool.status === 'error' ? labels.toolError : labels[tool.status]}
-      >
-        <p>{tool.detail}</p>
-      </ToolActivity>
-    ))}
-    {message.approvals.map(approval => (
-      <ApprovalCard
-        key={approval.id}
-        requestId={approval.id}
-        label={approval.label}
-        status={approval.status === 'approved' || approval.status === 'rejected' ? approval.status : 'pending'}
-        statusLabel={approval.message || labels[approval.status]}
-        disabled={!canApprove || pending || message.phase !== 'complete' || approval.status !== 'pending'}
-        approveLabel={labels.approve}
-        rejectLabel={labels.reject}
-        onResponse={response => {
-          respond(message.id, response.requestId, response.response).catch(reportError)
-        }}
-      >
-        <p>{approval.detail}</p>
-      </ApprovalCard>
-    ))}
-  </StreamMessage>
-)
+}) => {
+  const thinking = reasoningPhase(message)
+  const seconds = useStreamSeconds(thinking)
+  const canRate = message.phase === 'complete'
+  const hasActions = message.content.length > 0 || canRetry || canRate
+
+  return (
+    <StreamMessage
+      data-ui-message-item={message.id}
+      label={labels.assistant}
+      status={message.phase}
+      statusLabel={labels[message.phase]}
+      actions={
+        hasActions ? (
+          <MessageActions
+            label={labels.messageActions}
+            messageId={message.id}
+            {...(message.content ? { copyValue: message.content } : {})}
+            copyLabel={labels.copy}
+            copiedLabel={labels.copied}
+            copyErrorLabel={labels.copyError}
+            retry={canRetry}
+            retryLabel={labels.retry}
+            onRetry={onRetry}
+            showFeedback={canRate}
+            feedback={feedback}
+            onFeedback={({ value }) => {
+              onFeedback(value)
+            }}
+            positiveLabel={labels.positive}
+            negativeLabel={labels.negative}
+            disabled={locked}
+          />
+        ) : undefined
+      }
+      sources={
+        message.sources.length ? (
+          <Stack aria-label={labels.sources} direction="horizontal" gap="related" wrap>
+            {message.sources.map(source => (
+              <SourceCitation key={source.id} href={source.href} label={source.label} />
+            ))}
+          </Stack>
+        ) : undefined
+      }
+    >
+      {message.reasoning && (
+        <Reasoning label={reasoningLabel(labels, thinking, seconds)} status={thinking}>
+          <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.reasoning}</p>
+        </Reasoning>
+      )}
+      <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.content}</p>
+      {message.tools.map(tool => (
+        <ToolActivity
+          key={tool.id}
+          label={tool.label}
+          status={tool.status}
+          statusLabel={tool.status === 'error' ? labels.toolError : labels[tool.status]}
+        >
+          <p>{tool.detail}</p>
+        </ToolActivity>
+      ))}
+      {message.approvals.map(approval => (
+        <ApprovalCard
+          key={approval.id}
+          requestId={approval.id}
+          label={approval.label}
+          status={approval.status === 'approved' || approval.status === 'rejected' ? approval.status : 'pending'}
+          statusLabel={approval.message || labels[approval.status]}
+          disabled={!canApprove || pending || message.phase !== 'complete' || approval.status !== 'pending'}
+          approveLabel={labels.approve}
+          rejectLabel={labels.reject}
+          onResponse={response => {
+            respond(message.id, response.requestId, response.response).catch(reportError)
+          }}
+        >
+          <p>{approval.detail}</p>
+        </ApprovalCard>
+      ))}
+    </StreamMessage>
+  )
+}
 
 /** Editable provider-neutral UI. Transport and approved side effects remain explicit host callbacks. */
-const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbenchProps) => {
+const ConversationThread = ({ transport, onApproval, onFeedback, labels, suggestions, uploads }: AIWorkbenchProps) => {
   const text = { ...english, ...labels }
+  const composerId = useId()
 
   const conversation = useConversation({
     transport,
@@ -141,7 +245,23 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
   const [previousAttachments, setPreviousAttachments] = useState<ConversationAttachment[]>([])
   const [uploadPending, setUploadPending] = useState(false)
   const [uploadRevision, setUploadRevision] = useState(0)
+  // Ratings live in memory; the host stores them through onFeedback.
+  const [ratings, setRatings] = useState<ReadonlyMap<string, MessageRating>>(() => new Map())
   const locked = conversation.pending || conversation.approvalPending
+  const lastMessageId = conversation.messages[conversation.messages.length - 1]?.id
+
+  const rate = (messageId: string, value: MessageRating | null) => {
+    setRatings(current => {
+      const next = new Map(current)
+
+      if (value) next.set(messageId, value)
+      else next.delete(messageId)
+
+      return next
+    })
+
+    onFeedback?.(messageId, value)
+  }
 
   const clearDraft = () => {
     setDraft('')
@@ -208,8 +328,17 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
                   message={message}
                   labels={text}
                   pending={conversation.pending}
+                  locked={locked}
                   respond={conversation.respond}
                   canApprove={onApproval !== undefined}
+                  canRetry={conversation.canRetry && message.id === lastMessageId}
+                  feedback={ratings.get(message.id) ?? null}
+                  onFeedback={value => {
+                    rate(message.id, value)
+                  }}
+                  onRetry={() => {
+                    conversation.retry().catch(reportError)
+                  }}
                 />
               )
             )}
@@ -219,18 +348,6 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
           <Alert role="alert" variant="warning">
             {conversation.failure}
           </Alert>
-        )}
-        {conversation.canRetry && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={locked}
-            onClick={() => {
-              conversation.retry().catch(reportError)
-            }}
-          >
-            {text.retry}
-          </Button>
         )}
         {editing && (
           <Button type="button" variant="outline" disabled={locked} onClick={clearDraft}>
@@ -265,7 +382,16 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
             }}
           />
         )}
+        {conversation.messages.length === 0 && suggestions && (
+          <PromptSuggestions
+            label={text.suggestions}
+            suggestions={suggestions}
+            target={composerId}
+            disabled={locked || uploadPending}
+          />
+        )}
         <PromptComposer
+          id={composerId}
           label={text.prompt}
           sendLabel={text.send}
           stopLabel={text.stop}
@@ -338,6 +464,22 @@ export const AIWorkbench = (props: AIWorkbenchProps) => {
 const aborted = (signal: AbortSignal) => signal.aborted
 
 const demoConversationTransport: ConversationTransport = async function* ({ prompt, signal }) {
+  for (const thought of [
+    'The request asks for a form. ',
+    'Check the catalog for form and review examples, ',
+    'then keep feedback visible next to each field.'
+  ]) {
+    if (aborted(signal)) return
+
+    await new Promise<void>(resolve => {
+      setTimeout(resolve, 150)
+    })
+
+    if (aborted(signal)) return
+
+    yield { type: 'reasoning', text: thought }
+  }
+
   yield {
     type: 'tool',
     tool: {
@@ -394,6 +536,10 @@ export const AIWorkbenchDemo = () => (
     <p>Conversations and attachments stay in memory in this local demonstration.</p>
     <AIWorkbench
       transport={demoConversationTransport}
+      suggestions={[
+        { label: 'Plan a signup form', value: 'Plan an accessible signup form with a review step.' },
+        { label: 'Review a checkout flow', value: 'Review a checkout flow for keyboard and error states.' }
+      ]}
       uploads={{ upload: file => Promise.resolve({ id: crypto.randomUUID(), name: file.name }) }}
       onApproval={(_id, decision) =>
         Promise.resolve({
