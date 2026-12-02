@@ -13,11 +13,12 @@ const measurements = [
     packageName: '@santi020k/lumen-core',
     raw: 225_000
   },
+  // tsc keeps source line breaks here; 7ac2ff6f7 formatting alone moved it from 13,981 to 14,369 raw bytes.
   {
     file: 'packages/elements/dist/components/world-map.js',
     gzip: 3_500,
     packageName: '@santi020k/lumen-elements',
-    raw: 14_000
+    raw: 15_100
   },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/lumen/styles/motion.css', gzip: 1_000, packageName: '@santi020k/lumen', raw: 3_800 },
@@ -99,17 +100,19 @@ const measurements = [
     packageName: '@santi020k/lumen-astro',
     raw: 5_000
   },
+  // 7ac2ff6f7 formatting alone moved this source from 2,963 to 3,053 raw bytes.
   {
     file: 'packages/astro/runtime/controllers/file-upload.ts',
     gzip: 1_100,
     packageName: '@santi020k/lumen-astro',
-    raw: 3_000
+    raw: 3_300
   },
+  // 7ac2ff6f7 split the inline imports into lint-clean helpers (979 to 1,356 raw bytes) with no behavior change.
   {
     file: 'packages/astro/runtime/controllers/optional-media.ts',
     gzip: 500,
     packageName: '@santi020k/lumen-astro',
-    raw: 1_000
+    raw: 1_500
   },
   {
     file: 'packages/astro/runtime/controllers/comparison-reset.ts',
