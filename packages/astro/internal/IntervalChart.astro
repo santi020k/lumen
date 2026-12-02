@@ -39,7 +39,7 @@ const hasData = model.marks.length > 0
 <>
     <p class="ui-chart__axis-title">{valueLabel}</p>
     <div class="ui-chart__plot" role="region" tabindex="0" aria-label={rest['aria-label'] ?? rest.heading ?? text.chartData}>
-      <svg aria-hidden="true" viewBox={`0 0 ${model.width} ${model.height}`}>
+      <svg aria-hidden="true" style={`--ui-chart-viewbox-width: ${model.width}`} viewBox={`0 0 ${model.width} ${model.height}`}>
         <g class="ui-chart__grid">{model.ticks.map((tick, index) => <><line x1={model.left} x2={model.right} y1={model.y(tick)} y2={model.y(tick)} /><text x={model.left - 8} y={model.y(tick)}>{model.tickLabels[index]}</text></>)}</g>
         <g class="ui-chart__axis-labels">{model.categoryTicks.map(tick => <text text-anchor={tick.textAnchor} x={tick.position} y={model.height - 16}>{tick.label}</text>)}</g>
         {'connectors' in model && model.connectors.map(connector => (
