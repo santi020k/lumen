@@ -1083,9 +1083,9 @@
   },
   "radius": {
     "$type": "dimension",
-    "sm": { "$value": { "unit": "px", "value": 8 } },
-    "md": { "$value": { "unit": "px", "value": 12 } },
-    "lg": { "$value": { "unit": "px", "value": 16 } },
+    "sm": { "$value": { "unit": "px", "value": 6 } },
+    "md": { "$value": { "unit": "px", "value": 10 } },
+    "lg": { "$value": { "unit": "px", "value": 12 } },
     "xl": { "$value": { "unit": "px", "value": 16 } },
     "2xl": { "$value": { "unit": "px", "value": 20 } },
     "3xl": { "$value": { "unit": "px", "value": 24 } },

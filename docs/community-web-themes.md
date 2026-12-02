@@ -13,7 +13,7 @@ Harbor is clearly identified as an example theme rather than a built-in package 
 ### The Lumen 6 default
 
 The default theme now uses cool neutral surfaces, graphite primary actions, violet focus and
-selection, bundled Inter, and 8px, 12px and 16px corners. Applications using default tokens adopt
+selection, bundled Inter, and 6px, 10px and 12px corners. Applications using default tokens adopt
 this appearance on upgrade without a new preset or import. Existing custom overrides still apply.
 Luminous remains an optional named theme with its own cyan-teal palette.
 

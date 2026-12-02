@@ -788,7 +788,7 @@ LumenTheme(darkTheme = useDarkTheme) {
       },
       {
         description:
-          'The v6 default combines cool neutrals, graphite primary actions, violet emphasis, Inter and 8/12/16px corners. Classic keeps the previous warm palette and Montserrat as an explicit named theme.',
+          'The v6 default combines cool neutrals, graphite primary actions, violet emphasis, Inter and 6/10/12px corners. Classic keeps the previous warm palette and Montserrat as an explicit named theme.',
         title: 'A new default, with Classic available'
       },
       {

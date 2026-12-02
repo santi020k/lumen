@@ -19,7 +19,7 @@ source preparation; confirm the versions you need are available before running t
 
 | Area               | What changes                                                                                         | Action                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 8/12/16px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 6/10/12px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
 | Card               | `variant="glass"` alias removed                                                                      | Use `glass`, `glass="subtle"` or `glass="strong"`                                               |
 | PhoneInput         | `countries` removed                                                                                  | Pass `countryOptions`                                                                           |
 | React Select       | An unselected control no longer submits the first option and fails `required` validation             | Set an explicit initial selection when needed; see [React Select](#react-select)                |
@@ -350,7 +350,9 @@ import is needed. The default foundation now uses:
 - cool near-white surfaces in light mode and graphite surfaces in dark mode;
 - flat ink fills for primary actions, with violet for links, focus, selection and chart emphasis;
 - Inter, self-hosted from the shared font catalog on the web and bundled for native adapters;
-- 8px, 12px and 16px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
+- 6px, 10px and 12px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
+- Badges and TagGroup tags use 6px rounded rectangles instead of pills; named themes retain their
+  own radius scales. Review custom corner overrides and layouts that matched the earlier shapes.
 
 Token names do not change, and custom theme overrides remain authoritative. Named themes such as
 Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Studio and santi020k keep their own palettes.

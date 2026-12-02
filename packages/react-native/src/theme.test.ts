@@ -35,7 +35,7 @@ describe('native appearance presets', () => {
 
     expect(theme.colors.danger).toBe(lumenColorTokens[scheme].danger)
     expect(theme.colors.brandSolid).toBe(theme.colors.ink)
-    expect(theme.radii.md).toBeCloseTo(7.2)
+    expect(theme.radii.md).toBeCloseTo(6)
     expect(theme.elevation.raised).toBe(0)
   })
 
