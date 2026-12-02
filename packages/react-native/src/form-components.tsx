@@ -12,10 +12,17 @@ import {
   type ViewProps
 } from 'react-native'
 
+import { useLumenFieldFocus } from './field-context.js'
 import { resolveLumenSearchFieldState } from './form-recipes.js'
 import type { LumenSwitchRef, LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
-import { resolveLumenButtonOpacity } from './recipes.js'
+import {
+  resolveLumenButtonOpacity,
+  resolveLumenControlBorderWidth,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle
+} from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 const resolveSearchValue = <Value,>(value: Value | undefined, fallback: Value): Value => value ?? fallback
 
@@ -41,6 +48,7 @@ export const LumenToggle = ({
   ...props
 }: LumenToggleProps): ReactElement => {
   const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <Pressable
@@ -66,13 +74,16 @@ export const LumenToggle = ({
             style={{
               color: theme.colors.ink,
               fontSize: theme.fontSizes.sm,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+              ...fontFamily
             }}
           >
             {label}
           </Text>
           {description ? (
-            <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs }}>{description}</Text>
+            <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs, ...fontFamily }}>
+              {description}
+            </Text>
           ) : null}
         </View>
       ) : null}
@@ -85,7 +96,7 @@ export const LumenToggle = ({
         importantForAccessibility="no-hide-descendants"
         ios_backgroundColor={theme.colors.surfaceStrong}
         pointerEvents="none"
-        style={[{ opacity: disabled ? 0.52 : 1 }, style]}
+        style={[{ opacity: disabled ? lumenControlMetrics.disabledOpacity : 1 }, style]}
         thumbColor={value ? theme.colors.onBrand : theme.colors.surface}
         trackColor={{ false: theme.colors.surfaceStrong, true: theme.colors.brandSolid }}
         value={value}
@@ -112,6 +123,7 @@ export const LumenSettingsRow = ({
   ...props
 }: LumenSettingsRowProps): ReactElement => {
   const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <View
@@ -134,13 +146,16 @@ export const LumenSettingsRow = ({
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.sm,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...fontFamily
           }}
         >
           {title}
         </Text>
         {description ? (
-          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text>
+          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}>
+            {description}
+          </Text>
         ) : null}
       </View>
       <View>{control}</View>
@@ -162,10 +177,13 @@ export const LumenSearchField = ({
   clearLabel = 'Clear search',
   editable = true,
   graphic,
+  onBlur,
   onChangeText,
+  onFocus,
   placeholder,
   placeholderTextColor,
   prompt = 'Search',
+  readOnly = false,
   ref,
   returnKeyType = 'search',
   style,
@@ -173,20 +191,27 @@ export const LumenSearchField = ({
   ...props
 }: LumenSearchFieldProps): ReactElement => {
   const theme = useLumenTheme()
-  const searchState = resolveLumenSearchFieldState(value, editable)
+  const focus = useLumenFieldFocus(onFocus, onBlur)
+  const searchState = resolveLumenSearchFieldState(value, editable && !readOnly)
+  const chrome = resolveLumenFieldChrome(theme, {
+    disabled: !editable,
+    focused: focus.focused,
+    invalid: false,
+    readOnly
+  })
 
   return (
     <View
       style={{
         alignItems: 'center',
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.line,
+        backgroundColor: chrome.backgroundColor,
+        borderColor: chrome.borderColor,
         borderRadius: theme.radii.sm,
-        borderWidth: 1,
+        borderWidth: resolveLumenControlBorderWidth(theme),
+        boxShadow: chrome.boxShadow,
         flexDirection: 'row',
         gap: theme.spacing.sm,
         minHeight: 44,
-        opacity: searchState.opacity,
         paddingLeft: theme.spacing.md,
         paddingRight: theme.spacing.xs
       }}
@@ -198,18 +223,23 @@ export const LumenSearchField = ({
         accessibilityLabel={resolveSearchValue(props.accessibilityLabel, prompt)}
         accessibilityState={{ ...accessibilityState, disabled: !editable }}
         editable={editable}
+        onBlur={focus.onBlur}
         onChangeText={onChangeText}
+        onFocus={focus.onFocus}
         placeholder={resolveSearchValue(placeholder, prompt)}
         placeholderTextColor={resolveSearchValue(placeholderTextColor, theme.colors.inkMuted)}
+        // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
+        readOnly={readOnly || undefined}
         returnKeyType={returnKeyType}
         style={[
           {
-            color: theme.colors.ink,
+            color: chrome.color,
             flex: 1,
-            fontSize: theme.fontSizes.sm,
+            fontSize: theme.fontSizes.md,
             minHeight: 42,
             paddingVertical: theme.spacing.sm
           },
+          resolveLumenFontFamilyStyle(theme, Platform.OS),
           style
         ]}
         value={value}
@@ -235,7 +265,8 @@ export const LumenSearchField = ({
             style={{
               color: theme.colors.inkSoft,
               fontSize: theme.fontSizes.xs,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+              ...resolveLumenFontFamilyStyle(theme, Platform.OS)
             }}
           >
             {clearLabel}

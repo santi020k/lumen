@@ -151,7 +151,9 @@ describe('themed primitives', () => {
       </>
     )
     const byTestId = (testID: string): TestInstance => {
-      const match = root.container.queryAll(candidate => (candidate.props as Record<string, unknown>).testID === testID)[0]
+      const match = root.container.queryAll(
+        candidate => candidate.type === 'View' && (candidate.props as Record<string, unknown>).testID === testID
+      )[0]
 
       if (!match) throw new Error(`Expected ${testID}`)
 

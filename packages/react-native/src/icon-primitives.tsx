@@ -11,14 +11,12 @@ import {
 } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
-  resolveLumenButtonColors,
-  resolveLumenButtonOpacity,
+  resolveLumenActionAppearance,
   resolveLumenControlBorderWidth,
   resolveLumenControlRadius,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
-  resolveLumenPressableStyle,
-  resolveLumenShadowStyle
+  resolveLumenPressableStyle
 } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -123,9 +121,9 @@ export const LumenStaticIconButton = ({
 }: LumenStaticIconButtonProps): ReactElement => {
   const theme = useLumenTheme()
   const isDisabled = disabled || loading
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance, tone)
+  const action = { disabled, intent, loading, tone }
+  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: false })
   const metrics = resolveLumenIconButtonSize(size)
-  const outlined = theme.appearance?.elevation === 'offset' && intent !== 'quiet'
 
   return (
     <Pressable
@@ -135,21 +133,25 @@ export const LumenStaticIconButton = ({
       accessibilityLabel={label}
       accessibilityRole="button"
       disabled={isDisabled}
-      style={state => [
-        {
-          alignItems: 'center',
-          backgroundColor: colors.backgroundColor,
-          borderColor: outlined ? theme.colors.line : colors.borderColor,
-          borderRadius: resolveLumenControlRadius(theme),
-          borderWidth: resolveLumenControlBorderWidth(theme),
-          height: metrics.touchTarget,
-          justifyContent: 'center',
-          opacity: resolveLumenButtonOpacity(isDisabled, state.pressed),
-          width: metrics.touchTarget
-        },
-        outlined && !state.pressed && resolveLumenShadowStyle(theme, 'sm'),
-        resolveLumenPressableStyle(style, state)
-      ]}
+      style={state => {
+        const appearance = resolveLumenActionAppearance(theme, { ...action, pressed: state.pressed })
+
+        return [
+          {
+            alignItems: 'center',
+            backgroundColor: appearance.backgroundColor,
+            borderColor: appearance.borderColor,
+            borderRadius: resolveLumenControlRadius(theme),
+            borderWidth: resolveLumenControlBorderWidth(theme),
+            height: metrics.touchTarget,
+            justifyContent: 'center',
+            opacity: appearance.opacity,
+            width: metrics.touchTarget
+          },
+          appearance.shadow,
+          resolveLumenPressableStyle(style, state)
+        ]
+      }}
     >
       {loading ? (
         <LumenSpinner color={colors.color} decorative size="small" />

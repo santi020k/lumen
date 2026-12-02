@@ -1,11 +1,14 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
+import { Platform, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
 import { LumenIllustration } from './content-components.js'
+import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenBadge, LumenIcon } from './primitives.js'
+import { resolveLumenFontFamilyStyle } from './recipes.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import {
   type LumenBannerVariant,
   type LumenErrorStateAnnouncement,
@@ -13,8 +16,10 @@ import {
   type LumenErrorStateLayout,
   type LumenMetricTone,
   resolveLumenBannerColors,
+  resolveLumenBannerTone,
   resolveLumenErrorStateLiveRegion,
   resolveLumenMetricColor,
+  resolveLumenMetricSurface,
   resolveLumenStatusBarIconName
 } from './structured-recipes.js'
 import { useLumenTheme } from './theme-context.js'
@@ -39,6 +44,7 @@ export const LumenEmptyState = ({
   ...props
 }: LumenEmptyStateProps): ReactElement => {
   const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <View
@@ -77,7 +83,8 @@ export const LumenEmptyState = ({
             color: theme.colors.ink,
             fontSize: theme.fontSizes.lg,
             fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-            textAlign: 'center'
+            textAlign: 'center',
+            ...fontFamily
           }}
         >
           {title}
@@ -88,7 +95,8 @@ export const LumenEmptyState = ({
               color: theme.colors.inkMuted,
               fontSize: theme.fontSizes.sm,
               lineHeight: 20,
-              textAlign: 'center'
+              textAlign: 'center',
+              ...fontFamily
             }}
           >
             {description}
@@ -140,6 +148,7 @@ const LumenErrorStateCopy = ({
   title: string
 }): ReactElement => {
   const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <View style={{ alignItems: 'center', gap: theme.spacing.sm }}>
@@ -149,7 +158,8 @@ const LumenErrorStateCopy = ({
           color: theme.colors.ink,
           fontSize: theme.fontSizes.lg,
           fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-          textAlign: 'center'
+          textAlign: 'center',
+          ...fontFamily
         }}
       >
         {title}
@@ -160,7 +170,8 @@ const LumenErrorStateCopy = ({
             color: theme.colors.inkMuted,
             fontSize: theme.fontSizes.sm,
             lineHeight: 20,
-            textAlign: 'center'
+            textAlign: 'center',
+            ...fontFamily
           }}
         >
           {description}
@@ -298,8 +309,10 @@ export const LumenBanner = ({
 }: LumenBannerProps): ReactElement => {
   const theme = useLumenTheme()
   const colors = resolveLumenBannerColors(theme.colors, variant)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
-  const dismissColor =
+  // Status tones honor a theme's legible status text; brand and accent keep their own color.
+  const iconColor =
     variant === 'default' || variant === 'accent'
       ? colors.accentColor
       : (theme.appearance?.statusText ?? colors.accentColor)
@@ -313,8 +326,6 @@ export const LumenBanner = ({
           alignItems: 'center',
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
-          borderLeftColor: colors.accentColor,
-          borderLeftWidth: 3,
           borderRadius: theme.radii.md,
           borderWidth: 1,
           flexDirection: 'row',
@@ -325,13 +336,23 @@ export const LumenBanner = ({
         style
       ]}
     >
-      {graphic ? <View>{graphic}</View> : null}
+      <View>
+        {graphic ?? (
+          <LumenIcon
+            color={iconColor}
+            decorative
+            name={resolveLumenStatusBarIconName(resolveLumenBannerTone(variant))}
+            size="md"
+          />
+        )}
+      </View>
       <View style={{ flex: 1, gap: theme.spacing.xs, minWidth: 0 }}>
         <Text
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.sm,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...fontFamily
           }}
         >
           {title}
@@ -340,7 +361,8 @@ export const LumenBanner = ({
           <Text
             style={{
               color: theme.colors.inkSoft,
-              fontSize: theme.fontSizes.xs
+              fontSize: theme.fontSizes.xs,
+              ...fontFamily
             }}
           >
             {description}
@@ -349,30 +371,7 @@ export const LumenBanner = ({
       </View>
       {actions}
       {onDismiss ? (
-        <Pressable
-          accessibilityLabel={dismissLabel}
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={onDismiss}
-          style={({ pressed }) => ({
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: 44,
-            minWidth: 44,
-            opacity: pressed ? 0.7 : 1,
-            padding: theme.spacing.sm
-          })}
-        >
-          <Text
-            style={{
-              color: dismissColor,
-              fontSize: theme.fontSizes.xs,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-            }}
-          >
-            {dismissLabel}
-          </Text>
-        </Pressable>
+        <LumenStaticIconButton icon={LumenXIconGraphic} label={dismissLabel} onPress={onDismiss} size="sm" />
       ) : null}
     </View>
   )
@@ -398,7 +397,8 @@ export const LumenStat = ({
   ...props
 }: LumenStatProps): ReactElement => {
   const theme = useLumenTheme()
-  const accentColor = resolveLumenMetricColor(theme.colors, tone)
+  const surface = resolveLumenMetricSurface(theme.colors, tone)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
   const accessibilityLabel = [label, value, detail].filter(Boolean).join(', ')
 
   return (
@@ -409,8 +409,8 @@ export const LumenStat = ({
       accessibilityLabel={accessibilityLabel}
       style={[
         {
-          backgroundColor: `${accentColor}0F`,
-          borderColor: `${accentColor}2E`,
+          backgroundColor: surface.backgroundColor,
+          borderColor: surface.borderColor,
           borderRadius: theme.radii.md,
           borderWidth: 1,
           gap: theme.spacing.sm,
@@ -425,7 +425,8 @@ export const LumenStat = ({
           color: theme.colors.ink,
           fontSize: theme.fontSizes['2xl'],
           fontVariant: ['tabular-nums'],
-          fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight'],
+          ...fontFamily
         }}
       >
         {value}
@@ -434,12 +435,15 @@ export const LumenStat = ({
         style={{
           color: theme.colors.inkSoft,
           fontSize: theme.fontSizes.xs,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          ...fontFamily
         }}
       >
         {label}
       </Text>
-      {detail ? <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{detail}</Text> : null}
+      {detail ? (
+        <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}>{detail}</Text>
+      ) : null}
     </View>
   )
 }
@@ -462,6 +466,7 @@ export const LumenSectionHeader = ({
   ...props
 }: LumenSectionHeaderProps): ReactElement => {
   const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <View
@@ -490,7 +495,8 @@ export const LumenSectionHeader = ({
               color: theme.colors.ink,
               flexShrink: 1,
               fontSize: theme.fontSizes.md,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+              ...fontFamily
             }}
           >
             {title}
@@ -501,7 +507,8 @@ export const LumenSectionHeader = ({
           <Text
             style={{
               color: theme.colors.inkMuted,
-              fontSize: theme.fontSizes.xs
+              fontSize: theme.fontSizes.xs,
+              ...fontFamily
             }}
           >
             {subtitle}
@@ -559,7 +566,8 @@ export const LumenStatusBar = ({
           color: theme.colors.inkSoft,
           flex: 1,
           flexShrink: 1,
-          fontSize: theme.fontSizes.xs
+          fontSize: theme.fontSizes.xs,
+          ...resolveLumenFontFamilyStyle(theme, Platform.OS)
         }}
       >
         {message}
