@@ -38,6 +38,8 @@ interface Props {
   article?: {
     author: string
     publishedAt: string
+    /** Schema.org type for the page's structured data; guides are tutorials, blog posts are essays. */
+    type?: 'BlogPosting' | 'TechArticle'
     updatedAt?: string
   }
   breadcrumbs?: {
@@ -144,7 +146,7 @@ const pageStructuredData = article
         isPartOf: defineSchema({ '@id': websiteId.href, '@type': 'WebSite' }),
         name: title,
         publisher: defineSchema({ '@id': organizationId.href, '@type': 'Organization' }),
-        type: 'TechArticle',
+        type: article.type ?? 'TechArticle',
         url: canonicalUrl
       },
       { mainEntityOfPage: canonicalUrl.href }
@@ -200,6 +202,12 @@ const structuredData = composeJsonLd(
       type="application/rss+xml"
       title="Lumen UI Guides"
       href={new URL('/guides/rss.xml', Astro.site)}
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Lumen UI Blog"
+      href={new URL('/blog/rss.xml', Astro.site)}
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />

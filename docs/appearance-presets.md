@@ -166,8 +166,9 @@ A nested density resets all density dimensions. Explicit component sizes, such a
 40rem, density scopes preserve at least 2.75rem targets for buttons, inputs, selects, and menu
 options; input text uses 1rem to remain readable. Link-style buttons retain their inline layout.
 Mobile record tables keep their existing layout. Outside a density scope, buttons and fields share
-a 2.5rem height, which becomes 2.75rem on coarse-pointer devices and viewports up to 40rem.
-Application CSS can still override the public tokens.
+a 2.5rem height, which becomes 2.75rem on coarse-pointer devices and viewports up to 40rem, where
+field text also grows to 1rem so iOS does not zoom the page on focus. Application CSS can still
+override the public tokens.
 
 Cards use a border a step lighter than fields and the theme's small shadow. Override them with
 `--ui-card-border-color` and `--ui-card-shadow`; high-contrast mode restores the full line color.

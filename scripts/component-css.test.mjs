@@ -546,6 +546,20 @@ test('buttons and fields share one default height outside density scopes', async
 
   const css = await read('packages/lumen/styles.css')
 
+  // iOS zooms the page when a field under 16px takes focus, so phones get 1rem field text even
+  // outside a density scope.
+  assert.match(
+    css,
+    /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;\s*--_ui-input-font-size: 1rem;/u
+  )
+
+  assert.doesNotMatch(css, /var\(--ui-density-input-font-size, 0\.8?\d*rem\)/u)
+
+  assert.match(
+    css,
+    /\.ui-command > :is\(input, \.ui-input\):first-child \{[^}]*font-size: var\(--ui-density-input-font-size, var\(--_ui-input-font-size, 0\.875rem\)\);/u
+  )
+
   // Fields used to fall back to 2.75rem while buttons fell back to 2.5rem, so a row misaligned.
   assert.doesNotMatch(css, /var\(--ui-density-control-height, 2\.75rem\)/u)
 
