@@ -654,6 +654,7 @@ describe('@santi020k/lumen-react components', () => {
     const defaultToggle = renderToStaticMarkup(createElement(Toggle))
     const pressedToggle = renderToStaticMarkup(createElement(Toggle, { pressed: true }))
     const controlledToggle = renderToStaticMarkup(createElement(Toggle, { controlled: true }))
+    const toggleGroup = renderToStaticMarkup(createElement(ToggleGroup))
 
     expect(defaultToggle).toContain('aria-pressed="false"')
     expect(defaultToggle).toContain('class="ui-toggle"')
@@ -661,7 +662,8 @@ describe('@santi020k/lumen-react components', () => {
     expect(pressedToggle).toContain('aria-pressed="true"')
     expect(pressedToggle).toContain('class="ui-toggle"')
     expect(controlledToggle).toContain('data-ui-controlled="true"')
-    expect(propsOf(ToggleGroup({}) as ReactElement)['data-ui-toggle-group']).toBe(true)
+    expect(toggleGroup).toContain('class="ui-toggle-group"')
+    expect(toggleGroup).toContain('data-ui-toggle-group="true"')
   })
 
   it('supports migration-friendly links, pills, and navigation surfaces', () => {
