@@ -172,25 +172,6 @@ const appleAvailability = implementation.appleAvailability
         <div class="native-detail-live-preview">
           <NativeLivePreview component={component} guide={guide} />
           <Link href={`/docs/react-native/demos/${component.slug}`}>Open the {component.name} demo</Link>
-          <details class="native-detail-capture-evidence">
-              <summary>View captured {guide.shortLabel} example</summary>
-              <figure class={captureClass}>
-                <div class="native-detail-capture__viewport">
-                  <img
-                    alt={capture.alt}
-                    decoding="async"
-                    height={capture.height}
-                    loading="lazy"
-                    src={capture.src}
-                    width={capture.width}
-                  />
-                </div>
-                <figcaption>
-                  <span><Icon decorative name="monitor" size="sm" /> Captured example</span>
-                  <small>{capture.device}</small>
-                </figcaption>
-              </figure>
-            </details>
         </div>
       )}
       {!hasLivePreview && (
@@ -506,24 +487,13 @@ const appleAvailability = implementation.appleAvailability
     gap: 1rem;
   }
 
-  .native-detail-capture-evidence {
-    margin-top: 0.75rem;
+  .native-detail-live-preview {
+    display: grid;
+    gap: 0.75rem;
   }
 
-  .native-detail-capture-evidence > summary {
-    width: fit-content;
-    color: hsl(var(--ink-soft));
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  .native-detail-capture-evidence > summary:hover {
-    color: hsl(var(--brand));
-  }
-
-  .native-detail-capture-evidence .native-detail-capture {
-    margin-top: 0.75rem;
+  .native-detail-live-preview > :global(a) {
+    justify-self: start;
   }
 
   .native-detail-capture__viewport {
