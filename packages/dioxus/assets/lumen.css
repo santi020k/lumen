@@ -2290,7 +2290,6 @@
   }
 
 .ui-animated-portrait__badge--location {
-    border-left: 4px solid hsl(var(--brand) / 0.55);
     bottom: 2rem;
     left: -1rem;
     min-width: 10rem;
@@ -2298,7 +2297,6 @@
 
 .ui-animated-portrait__badge--experience {
     animation-delay: -3s;
-    border-right: 4px solid hsl(var(--accent) / 0.55);
     min-width: 8rem;
     right: -1rem;
     top: 2rem;
@@ -2306,9 +2304,9 @@
 
 .ui-animated-portrait__label {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     line-height: 1rem;
     margin: 0;
     text-transform: uppercase;
@@ -2344,7 +2342,8 @@
 .ui-animated-portrait__experience {
     color: hsl(var(--ink));
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 2rem;
   }
 
@@ -2993,11 +2992,11 @@
     cursor: pointer;
     font: inherit;
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 500;
     transition:
+      background-color 160ms ease,
       border-color 160ms ease,
-      color 160ms ease,
-      transform 160ms ease;
+      color 160ms ease;
   }
 
 .ui-back-to-top {
@@ -3007,14 +3006,35 @@
 
 .ui-language-toggle {
     min-width: 2.5rem;
-    padding: 0.5rem;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+.ui-language-toggle:has(> span[lang]:only-child)::before {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background-color: hsl(var(--ink-soft));
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
 .ui-back-to-top:hover,
   .ui-language-toggle:hover {
-    border-color: hsl(var(--brand) / 0.52);
-    color: hsl(var(--brand));
-    transform: translateY(-1px);
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+@media (forced-colors: active) {
+    .ui-language-toggle:has(> span[lang]:only-child)::before {
+      background-color: ButtonText;
+      forced-color-adjust: none;
+    }
   }
 
 .ui-callout {
@@ -4225,20 +4245,42 @@
   }
 
 .ui-image-comparison__divider::after {
-    content: "↔";
+    content: "";
     position: absolute;
     top: 50%;
     left: 50%;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.25rem;
+    height: 2.25rem;
     transform: translate(-50%, -50%);
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 50%;
     background: hsl(var(--surface));
-    color: hsl(var(--ink));
-    box-shadow: 0 2px 8px hsl(var(--ink) / 0.15);
+    box-shadow: 0 2px 10px hsl(var(--ink) / 0.18);
+  }
+
+.ui-image-comparison__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 1rem;
+    height: 1rem;
+    transform: translate(-50%, -50%);
+    background-color: hsl(var(--ink));
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5'/%3E%3Cpath d='m15 7 5 5-5 5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5'/%3E%3Cpath d='m15 7 5 5-5 5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+@media (forced-colors: active) {
+    .ui-image-comparison__divider::before {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
   }
 
 .ui-image-comparison__labels {
