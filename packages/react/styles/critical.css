@@ -2,6 +2,11 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 
 @layer lumen.tokens {
+  /* Code typography inherits across nested appearance presets. */
+  :root {
+    --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
   :root,
   [data-theme="light"],
   [data-lumen-preset="default"][data-lumen-scheme="light"],
@@ -3260,7 +3265,7 @@
 
   .ui-input-otp {
     max-width: 16rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     text-align: center;
   }
 
