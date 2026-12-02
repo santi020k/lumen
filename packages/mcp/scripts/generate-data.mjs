@@ -30,6 +30,7 @@ import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
 import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
+import { buildSetup, buildThemes } from './themes-setup-data.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 
@@ -1998,6 +1999,13 @@ const main = async () => {
   const icons = buildIconSnapshot(await buildIconCatalog(repoRoot), removalTables)
   const removalsV6 = buildRemovalsV6(removalTables, migrationV6)
 
+  // Lumen 6 core presets and optional stylesheet themes for lumen_get_tokens (themes-setup-data.mjs).
+  const themes = await buildThemes({
+    fontCatalog: JSON.parse(await readFile(p('fonts/lumen.fonts.json'), 'utf8')),
+    repoRoot,
+    tokenDocument: JSON.parse(platformTokensSource)
+  })
+
   const tokens = {
     presets: {
       attribute: 'data-lumen-preset',
@@ -2011,7 +2019,8 @@ const main = async () => {
     semantic: semanticTokens,
     spacing,
     spacingRoles,
-    themeAttribute: 'data-theme'
+    themeAttribute: 'data-theme',
+    themes
   }
 
   const packagePaths = {
@@ -2040,6 +2049,9 @@ const main = async () => {
 
   packageVersions[dioxus.crate.crate] = dioxus.crate.version
 
+  // Install and setup facts for lumen_get_setup (themes-setup-data.mjs).
+  const setup = await buildSetup({ components, nativeComponents, packageVersions, releaseManifest, repoRoot })
+
   const catalogHash = createCatalogHash({
     components,
     dioxus: dioxus.crate,
@@ -2053,6 +2065,7 @@ const main = async () => {
     releaseManifest,
     removalsV6,
     rules,
+    setup,
     tokens
   })
 
@@ -2122,6 +2135,7 @@ const main = async () => {
     releaseManifest,
     removalsV6,
     rules,
+    setup,
     tokens
   }
 

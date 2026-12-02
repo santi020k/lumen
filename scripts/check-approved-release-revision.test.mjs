@@ -670,6 +670,7 @@ test('real generated MCP catalog hash ignores only approval metadata', async () 
     releaseManifest: reviewed.releaseManifest,
     removalsV6: reviewed.removalsV6,
     rules: reviewed.rules,
+    setup: reviewed.setup,
     tokens: reviewed.tokens
   }
 

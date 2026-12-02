@@ -13,6 +13,14 @@ export type { LumenData } from './data.js'
 export { loadLumenData } from './data.js'
 export { getMigration } from './migration.js'
 export { createLumenServer } from './server.js'
+export {
+  getSetup,
+  type LumenPackageManager,
+  type LumenSetupArgs,
+  type LumenSetupDetails,
+  type LumenSetupResult,
+  lumenPackageManagers
+} from './setup.js'
 export * from './tools.js'
 
 /** Start the Lumen MCP server over stdio. Called by the `lumen-mcp` bin. */
