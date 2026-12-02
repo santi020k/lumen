@@ -159,6 +159,21 @@ describe('Figma host lifecycle', () => {
     expect(message.result.layout).toContain('styles.css')
   })
 
+  it('validates the v6 starting mode before inspecting and preserves it in the export', async () => {
+    const app = host([node()])
+    for (const scheme of ['system', '__proto__', null]) {
+      await app.send({ type: 'analyze', platform: 'astro', version: '6.0.0', appearance: 'signal', scheme })
+      expect(app.messages.at(-1)?.type).toBe('error')
+    }
+    await app.send({ type: 'analyze', platform: 'astro', version: '5.0.0', appearance: 'paper', scheme: 'dark' })
+    expect(app.messages.at(-1)?.type).toBe('error')
+    await app.send({ type: 'analyze', platform: 'astro', version: '6.0.0', appearance: 'signal', scheme: 'dark' })
+    const message = app.messages.at(-1)
+    if (message?.type !== 'result') throw new Error('Expected a v6 dark Signal export.')
+    expect(message.result.layout).toContain('data-lumen-preset="signal" data-theme="dark"')
+    expect(message.result.handoff).toContain('"scheme": "dark"')
+  })
+
   it('normalizes property suffixes and recognizes canonical instances', async () => {
     const key = componentKeys.Button[0]
     if (!key) throw new Error('Missing Button key.')

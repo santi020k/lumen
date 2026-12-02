@@ -3,6 +3,7 @@ export type LumenVersion = (typeof versions)[number]
 
 const appearanceOptions = {
   project: 'Use project appearance',
+  lumen: 'Lumen',
   paper: 'Paper',
   field: 'Field',
   classic: 'Lumen Classic',
@@ -18,6 +19,8 @@ const appearanceOptions = {
 type BrandMode = 'santi020k-light' | 'santi020k-dark'
 
 export type Appearance = keyof typeof appearanceOptions | BrandMode
+export type ColorScheme = 'light' | 'dark'
+export const isColorScheme = (value: unknown): value is ColorScheme => value === 'light' || value === 'dark'
 
 export const isBrandMode = (value: unknown): value is BrandMode =>
   value === 'santi020k-light' || value === 'santi020k-dark'
@@ -32,6 +35,7 @@ export interface WebTarget {
   platform?: WebPlatform
   version: LumenVersion
   appearance: Appearance
+  scheme?: ColorScheme
 }
 
 export const defaultTarget: WebTarget = { platform: 'astro', version: versions[0], appearance: 'project' }
@@ -123,23 +127,30 @@ export const supportsAppearance = (version: LumenVersion, value: unknown): value
 
   if (version === '6.0.0') return true
 
-  if (['classic', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'].includes(value)) return false
+  if (['lumen', 'classic', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'].includes(value)) return false
 
   return version === '5.0.0' || (value !== 'paper' && value !== 'field')
 }
 
-export const readTarget = (platform: unknown, version: unknown, appearance: unknown): ExportTarget | null => {
+export const readTarget = (
+  platform: unknown,
+  version: unknown,
+  appearance: unknown,
+  scheme?: unknown
+): ExportTarget | null => {
   const web = platform === undefined ? 'astro' : platform
 
   if (isWebPlatform(web)) {
     if (!isVersion(version) || !supportsAppearance(version, appearance)) return null
 
-    return { platform: web, version, appearance }
+    if (scheme !== undefined && (version !== '6.0.0' || isBrandMode(appearance) || !isColorScheme(scheme))) return null
+
+    return { platform: web, version, appearance, ...(isColorScheme(scheme) ? { scheme } : {}) }
   }
 
   if (!isPlatform(platform)) return null
 
-  if (appearance !== 'project') return null
+  if (appearance !== 'project' || scheme !== undefined) return null
 
   if (platform === 'react-native' && (version === '4.3.0' || version === '4.1.0'))
     return { platform, version, appearance }
@@ -162,25 +173,42 @@ export const appearancesFor = (version: LumenVersion) => [
 export const needsGlassEffect = (target: WebTarget, used: boolean) =>
   used && target.version !== '4.4.0' && target.appearance !== 'glass'
 
-export const appearanceStylesheet = (appearance: Appearance) =>
-  appearance === 'glass' ? 'effects/glass' : `themes/${appearance.startsWith('santi020k-') ? 'santi020k' : appearance}`
+export const appearanceStylesheet = (appearance: Appearance) => {
+  if (appearance === 'project' || appearance === 'lumen') return null
+
+  return appearance === 'glass' ? 'effects/glass' : `themes/${isBrandMode(appearance) ? 'santi020k' : appearance}`
+}
+
+export const startingModeFor = (target: WebTarget): ColorScheme | 'project' => {
+  if (isBrandMode(target.appearance)) return target.appearance === 'santi020k-dark' ? 'dark' : 'light'
+
+  return target.scheme ?? 'project'
+}
+
+export const rootThemeAttributes = ({ appearance, scheme }: WebTarget): [string, string][] => {
+  if (isBrandMode(appearance)) return [['data-theme', appearance]]
+
+  const attributes: [string, string][] = []
+
+  if (appearance !== 'project') attributes.push(['data-lumen-preset', appearance === 'lumen' ? 'default' : appearance])
+  if (scheme) attributes.push(['data-theme', scheme])
+
+  return attributes
+}
 
 export const layoutFor = (target: WebTarget, usesGlass = false, runtime = true) => {
   const { appearance, version } = target
   const imports = runtime ? ["import UIPrimitives from '@santi020k/lumen-astro/runtime'"] : []
-  const branded = appearance.startsWith('santi020k-')
-  let attribute = ''
-
-  if (appearance !== 'project') {
-    attribute = branded ? ` data-theme="${appearance}"` : ` data-lumen-preset="${appearance}"`
-  }
+  const attribute = rootThemeAttributes(target)
+    .map(([name, value]) => ` ${name}="${value}"`)
+    .join('')
 
   if (version === '4.4.0') {
     imports.push("import '@santi020k/lumen-astro/styles.css'")
-  } else if (appearance !== 'project') {
+  } else {
     const stylesheet = appearanceStylesheet(appearance)
 
-    imports.push(`import '@santi020k/lumen-astro/styles/${stylesheet}.css'`)
+    if (stylesheet) imports.push(`import '@santi020k/lumen-astro/styles/${stylesheet}.css'`)
   }
 
   if (needsGlassEffect(target, usesGlass)) imports.push("import '@santi020k/lumen-astro/styles/effects/glass.css'")

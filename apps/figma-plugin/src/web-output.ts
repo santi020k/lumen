@@ -5,19 +5,21 @@ import {
   appearanceStylesheet,
   layoutFor,
   needsGlassEffect,
+  rootThemeAttributes,
   type WebPlatform,
   type WebTarget
 } from './targets.js'
 import { kebab } from './web-markup.js'
 
 const setupImports = (target: WebTarget, pkg: string, names: string[]) => {
+  const appearance = appearanceStylesheet(target.appearance)
   const css =
     target.version === '4.4.0'
       ? ['styles.css']
       : [
           'styles/foundation.css',
           ...names.map(name => `styles/components/${kebab(name)}.css`),
-          ...(target.appearance === 'project' ? [] : [`styles/${appearanceStylesheet(target.appearance)}.css`])
+          ...(appearance ? [`styles/${appearance}.css`] : [])
         ]
 
   return css.map(path => `import '${pkg}/${path}'`)
@@ -175,13 +177,11 @@ export const webOutput = (source: WebSource) => {
 
   if (platform === 'elements') setup.push(...elementRegistrations(names, target, pkg))
 
-  if (target.appearance !== 'project') {
-    const attribute = target.appearance.startsWith('santi020k-') ? 'data-theme' : 'data-lumen-preset'
-
+  for (const [attribute, value] of rootThemeAttributes(target)) {
     setup.push(
       '',
-      `// For server rendering, set ${attribute}="${target.appearance}" on <html> before first paint.`,
-      `if (typeof document !== 'undefined' && !document.documentElement.hasAttribute('${attribute}')) {\n  document.documentElement.setAttribute('${attribute}', '${target.appearance}')\n}`
+      `// For server rendering, set ${attribute}="${value}" on <html> before first paint.`,
+      `if (typeof document !== 'undefined' && !document.documentElement.hasAttribute('${attribute}')) {\n  document.documentElement.setAttribute('${attribute}', '${value}')\n}`
     )
   }
 

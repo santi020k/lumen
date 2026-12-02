@@ -1,3 +1,5 @@
+import { Script } from 'node:vm'
+
 import { transform } from '@astrojs/compiler'
 import { describe, expect, test as it, test } from 'vitest'
 import { type ComponentName, componentKeys } from './contracts.js'
@@ -256,6 +258,85 @@ describe('versioned Astro exports', () => {
       }
     }
     expect(layoutFor({ version: '6.0.0', appearance: 'project' }, true)).toContain('/styles/effects/glass.css')
+  })
+
+  it.each(['astro', 'react', 'elements'] as const)('exports v6 starting modes and explicit Lumen in %s', platform => {
+    const selection = componentNode('Card')
+    for (const appearance of [
+      'project',
+      'lumen',
+      'paper',
+      'field',
+      'classic',
+      'clay',
+      'luminous',
+      'voltage',
+      'signal',
+      'kinjar',
+      'studio',
+      'glass'
+    ] as const) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const result = analyzeSelection(selection, { platform, version: '6.0.0', appearance, scheme })
+        const rootAttribute =
+          appearance === 'project'
+            ? `data-theme="${scheme}"`
+            : `data-lumen-preset="${appearance === 'lumen' ? 'default' : appearance}"`
+        expect(result.layout).toContain(`data-theme="${scheme}"`)
+        expect(result.handoff).toContain(`"scheme": "${scheme}"`)
+        expect(result.layout).toContain(rootAttribute)
+        expect(result.layout.includes('data-lumen-preset')).toBe(appearance !== 'project')
+        expect(result.layout).not.toContain('themes/lumen.css')
+      }
+    }
+    const inherited = analyzeSelection(selection, { platform, version: '6.0.0', appearance: 'project' })
+    expect(inherited.layout).not.toContain('data-theme')
+    expect(inherited.layout).not.toContain('data-lumen-preset')
+    expect(inherited.handoff).toContain('"scheme": "project"')
+    for (const appearance of ['santi020k-light', 'santi020k-dark'] as const) {
+      const branded = analyzeSelection(selection, { platform, version: '6.0.0', appearance })
+      expect(branded.layout).toContain(`data-theme="${appearance}"`)
+      expect(branded.layout).not.toContain('data-lumen-preset')
+      expect(branded.handoff).toContain(`"scheme": "${appearance === 'santi020k-dark' ? 'dark' : 'light'}"`)
+    }
+  })
+
+  it.each(['react', 'elements'] as const)('initializes %s themes and preserves existing root attributes', platform => {
+    const result = analyzeSelection(componentNode('Card'), {
+      platform,
+      version: '6.0.0',
+      appearance: 'signal',
+      scheme: 'dark'
+    })
+    const setup = new Script(
+      result.layout
+        .split('\n')
+        .filter(line => !line.startsWith('import '))
+        .join('\n')
+    )
+    for (const existing of [false, true]) {
+      const attributes = new Map<string, string>(
+        existing
+          ? [
+              ['data-theme', 'santi020k-light'],
+              ['data-lumen-preset', 'field']
+            ]
+          : []
+      )
+      setup.runInNewContext({
+        customElements: { get: () => true },
+        document: {
+          documentElement: {
+            hasAttribute: (name: string) => attributes.has(name),
+            setAttribute: (name: string, value: string) => attributes.set(name, value)
+          }
+        }
+      })
+      expect(attributes.get('data-theme')).toBe(existing ? 'santi020k-light' : 'dark')
+      expect(attributes.get('data-lumen-preset')).toBe(existing ? 'field' : 'signal')
+    }
+    const serverResult: unknown = setup.runInNewContext({ customElements: { get: () => true } })
+    expect(serverResult).toBeUndefined()
   })
 
   it.each(versions)('maps the editorial library using public %s components', async version => {

@@ -490,6 +490,10 @@ h2:focus-visible {
   .starting-mode {
     gap: var(--ui-space-md);
   }
+  .starting-mode legend {
+    float: none;
+    margin-block-end: var(--ui-space-xs);
+  }
   .conversion-code [role="tabpanel"] {
     max-height: clamp(7rem, calc(100vh - 39rem), 16rem);
   }

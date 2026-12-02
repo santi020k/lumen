@@ -31,7 +31,8 @@ The viewport was 480 × 800 CSS pixels at 2× pixel density, producing 960 × 16
 Reduced motion was enabled and the page's fonts finished loading before capture. The review
 state settled for 300 ms after inspection; screenshot animations were disabled for that capture.
 
-The light capture shows Setup. The dark capture shows Design review after **Inspect selection**.
+The light capture shows Setup with the v6 Project/Light/Dark starting-mode selector.
+The dark capture shows Design review after **Inspect selection**.
 Both use the unmodified `settingsFixture` in `apps/figma-plugin/src/fixtures.ts`, named
 “Workspace settings” by the preview. The visible preview footer identifies this illustrative data.
 No Figma file is connected, no private design data is shown, and these captures do not establish

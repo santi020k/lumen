@@ -19,11 +19,11 @@
 
 Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on the **Lumen 6.0.0 preview contract**. Adapter versions follow their own release schedules. Preview labels describe the bundled release contract; verify package availability before installing, or use the matching release workspace.
 
-| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                      |
-| ------------- | ------------- | ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Paper, Field, Classic, Clay, Luminous, Voltage, Signal, Kinjar, Studio, Glass, santi020k (Light or Dark starting mode) |
-| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                                                   |
-| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                                                 |
+| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                               |
+| ------------- | ------------- | ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Field, Classic, Clay, Luminous, Voltage, Signal, Kinjar, Studio, Glass, santi020k |
+| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                            |
+| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                          |
 
 Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 and 6 use the React server entry for supported static primitives and add a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 and 6 load the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
 
@@ -45,7 +45,7 @@ select one frame or component instance, and run **Lumen for Figma**.
 
 The panel follows the Figma editor’s light or dark theme. **Project appearance** applies to the exported starter.
 
-1. In **Setup**, choose the **Export target**. For web, choose the **Target version** and **Project appearance**. Choosing **santi020k** reveals **Starting mode**, with Light selected initially. For native, choose the current preview or retained adapter version. Choose **Inspect selection**.
+1. In **Setup**, choose the **Export target**. For web, choose the **Target version** and **Project appearance**. Lumen 6 also offers **Starting mode**: Project preserves the document's scheme, while Light or Dark sets an explicit starting scheme. **Lumen** selects the default foundation; **Use project appearance** preserves the existing palette. Choosing **santi020k** uses its Light/Dark theme pair and preserves an already selected mode, defaulting to Light otherwise. Previous web releases retain their existing appearance options and branded mode selector. For native, choose the current preview or retained adapter version. Choose **Inspect selection**.
 2. In **Design review**, check the verified count and the layers that need attention. Use **Show findings** to filter all notes, unsupported layers, review notes or inferred mappings. Choose **Open handoff** for the generated files. Use **Back to review** or **Back to setup** to revisit an earlier step.
 3. Copy the setup for your framework and copy or save the starter and **AI handoff**. Use **Layout** for the Astro root layout or **Install** for the other targets. Each has a download alongside **Save starter** and **Save AI handoff**. Returning to earlier steps preserves your settings, review filter, scroll position and selected output tab. Changing a setting or editing the Figma selection clears the previous output.
 4. Give the handoff to a coding agent working in the target repository. It directs the agent to
@@ -54,6 +54,13 @@ The panel follows the Figma editor’s light or dark theme. **Project appearance
 
 The plugin does not modify the selected design. Builds with a Figma-assigned ID also add a document-level
 relaunch shortcut. Use the Development menu to reopen a local build. Selection or page edits invalidate the displayed output; inspect again to refresh.
+
+Starting mode configures the exported project, not the plugin panel. Named appearances export
+`data-lumen-preset`; explicit Light/Dark exports `data-theme`. Lumen uses the canonical `default`
+preset without an extra theme stylesheet, while santi020k uses `data-theme="santi020k-light"` or
+`data-theme="santi020k-dark"`. React and Web Components setup preserves attributes already set by
+the application; apply the supplied server-rendering attributes before first paint. Switching to an
+older version or native target removes the v6-only scheme choice.
 
 ## Supported conversion
 

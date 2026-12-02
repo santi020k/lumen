@@ -32,19 +32,27 @@ The app starts on port **4322**. Open `/templates` for the gallery or `/template
 `/templates/editorial`, `/templates/analytics-dashboard`, or `/templates/auth-onboarding`.
 Use the port printed by Astro if the preferred port is occupied.
 
+The preview toolbar selects Lumen, Classic, Studio, Paper, Field, Clay, Luminous, Voltage, Signal,
+KinJar, Glass, Santi020k or Santi020k Mono. Each family supports light and dark modes through the
+canonical Lumen styles; the showcase adds no palette overrides. The selected family and mode
+persist across template pages, and the mode buttons inside the product examples control that same
+appearance. Older light/dark preferences remain valid. If storage is unavailable, the selection
+still works for the current page.
+
 ## Source and ownership
 
-| Source                                                       | What to change                                    |
-| ------------------------------------------------------------ | ------------------------------------------------- |
-| `src/pages/index.astro`                                      | Gallery route                                     |
-| `src/pages/[slug].astro`                                     | Generated template detail routes                  |
-| `src/layouts/ShowcaseLayout.astro`                           | Shared styles, theme, and one Astro runtime mount |
-| [`packages/templates`](../../packages/templates/README.md)   | Catalog, gallery, and preview renderer            |
-| [`packages/lumen/templates`](../../packages/lumen/templates) | Installable consumer recipes                      |
+| Source                                                       | What to change                                           |
+| ------------------------------------------------------------ | -------------------------------------------------------- |
+| `src/pages/index.astro`                                      | Gallery route                                            |
+| `src/pages/[slug].astro`                                     | Generated template detail routes                         |
+| `src/layouts/ShowcaseLayout.astro`                           | Shared styles, theme, and one Astro runtime mount        |
+| `src/lib/themes.ts`                                          | Supported theme choices and stored-preference resolution |
+| [`packages/templates`](../../packages/templates/README.md)   | Catalog, gallery, and preview renderer                   |
+| [`packages/lumen/templates`](../../packages/lumen/templates) | Installable consumer recipes                             |
 
 Keep shared template changes in the package rather than duplicating them in this app. Update
-previews and CLI recipes together. The auth preview keeps controls disabled until a consumer
-connects a real authentication service; it never creates a session.
+previews and CLI recipes together. The login examples keep authentication actions disabled until a
+consumer connects a real service; the showcase never creates a session.
 
 ## Validate
 
@@ -55,7 +63,9 @@ pnpm run lint:affected
 pnpm exec turbo run build --filter=@santi020k/lumen-template-showcase
 ```
 
-Inspect changed families at phone and desktop widths in both themes. Build output lives in
+Follow the repository's deferred-validation policy: run these checks at the push boundary.
+Inspect changed families at phone and desktop widths in light and dark modes, including named
+themes and keyboard operation of the appearance controls. Build output lives in
 `apps/templates/dist` and is not committed.
 
 ## Use a template in your app
