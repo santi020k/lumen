@@ -20,7 +20,7 @@ type BrandMode = 'santi020k-light' | 'santi020k-dark'
 
 export type Appearance = keyof typeof appearanceOptions | BrandMode
 export type ColorScheme = 'light' | 'dark'
-export const isColorScheme = (value: unknown): value is ColorScheme => value === 'light' || value === 'dark'
+const isColorScheme = (value: unknown): value is ColorScheme => value === 'light' || value === 'dark'
 
 export const isBrandMode = (value: unknown): value is BrandMode =>
   value === 'santi020k-light' || value === 'santi020k-dark'
