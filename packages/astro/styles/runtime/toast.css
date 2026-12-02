@@ -373,6 +373,12 @@
 }
 
 @layer lumen.components {
+  .ui-button-group > .ui-button {
+    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
+  }
+}
+
+@layer lumen.components {
   .ui-app-header__leading > .ui-button--icon {
     --ui-button-min-height: 2rem;
   }
