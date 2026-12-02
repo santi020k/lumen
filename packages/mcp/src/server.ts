@@ -362,8 +362,9 @@ export const createLumenServer = (): McpServer => {
     {
       instructions:
         'Compare resolved installed versions with lumen_check_compatibility. On mismatch use installed public types or a matching catalog. Read lumen://meta, lumen://diagnostics, and lumen://rules before generating Lumen code. Search or list the catalog, ' +
-        'then inspect the selected web or native component for the target framework or platform at usage detail before requesting source. ' +
-        'Check generated web code with lumen_validate and fix reported errors.'
+        'then inspect the selected web, Dioxus, or native component for the target framework or platform at usage detail before requesting source. ' +
+        'Use lumen_get_setup for install and setup steps, lumen_get_tokens for themes, and lumen_search_icons for icon names. ' +
+        'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.'
     }
   )
 

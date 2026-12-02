@@ -2124,7 +2124,7 @@ const main = async () => {
       packageVersions,
       registryName: registry.name ?? 'lumen',
       registryVersion: registry.version ?? 1,
-      schemaVersion: 8,
+      schemaVersion: 9,
       serverVersion: packageJson.version
     },
     migrationV5,
