@@ -1323,6 +1323,143 @@ behaviorTest(
   }
 )
 
+behaviorTest(
+  ['Reasoning'],
+  'Reasoning opens while streaming, closes once, and keeps a choice the reader made',
+  async ({ page }) => {
+    await openPreview(page, 'reasoning')
+
+    const preview = page.locator('.component-doc-preview')
+    const streaming = preview.locator('[data-ui-reasoning]').first()
+    const finished = preview.locator('[data-ui-reasoning]').nth(1)
+    const finishedContent = finished.locator('[data-ui-reasoning-content]')
+
+    await expect(streaming).toHaveJSProperty('open', true)
+    await expect(streaming.locator('[data-ui-reasoning-content]')).toHaveAttribute('aria-busy', 'true')
+    await expect(streaming.locator('[data-ui-reasoning-content]')).toHaveAttribute('aria-live', 'off')
+    await expect(finished).toHaveJSProperty('open', false)
+
+    await streaming.evaluate(element => {
+      element.setAttribute('data-status', 'complete')
+    })
+    await expect(streaming).toHaveJSProperty('open', false)
+    await expect(streaming.locator('[data-ui-reasoning-content]')).toHaveAttribute('aria-busy', 'false')
+
+    // Opening it by keyboard is the reader's choice, so a later status change leaves it open.
+    await finished.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    await expect(finished).toHaveJSProperty('open', true)
+
+    await finished.evaluate(element => {
+      element.setAttribute('data-status', 'streaming')
+    })
+    await expect(finishedContent).toHaveAttribute('aria-busy', 'true')
+    await finished.evaluate(element => {
+      element.setAttribute('data-status', 'complete')
+    })
+    await expect(finishedContent).toHaveAttribute('aria-busy', 'false')
+    await expect(finished).toHaveJSProperty('open', true)
+  }
+)
+
+behaviorTest(
+  ['MessageActions'],
+  'MessageActions toggles one rating, requests a retry, and stays inert while streaming',
+  async ({ page }) => {
+    await openPreview(page, 'message-actions')
+
+    const preview = page.locator('.component-doc-preview')
+    const actions = preview.locator('[data-ui-message-actions]').first()
+    const good = actions.getByRole('button', { name: 'Good response', exact: true })
+    const bad = actions.getByRole('button', { name: 'Bad response', exact: true })
+
+    await expect(actions).toHaveAttribute('role', 'group')
+    await expect(actions).toHaveAttribute('data-feedback', 'positive')
+    await expect(good).toHaveAttribute('aria-pressed', 'true')
+    await expect(bad).toHaveAttribute('aria-pressed', 'false')
+
+    // Record each event on the root so the assertions can wait for it.
+    await actions.evaluate(element => {
+      const record = (event: Event): void => {
+        if (event instanceof CustomEvent) element.dataset.lastEvent = `${event.type} ${JSON.stringify(event.detail)}`
+      }
+
+      element.addEventListener('ui:message-feedback', record)
+      element.addEventListener('ui:message-retry', record)
+    })
+
+    await bad.click()
+    await expect(actions).toHaveAttribute(
+      'data-last-event',
+      'ui:message-feedback {"messageId":"release-preview","value":"negative"}'
+    )
+    await expect(actions).toHaveAttribute('data-feedback', 'negative')
+    await expect(bad).toHaveAttribute('aria-pressed', 'true')
+    await expect(good).toHaveAttribute('aria-pressed', 'false')
+
+    // Pressing the selected rating again clears it.
+    await bad.press('Enter')
+    await expect(actions).toHaveAttribute(
+      'data-last-event',
+      'ui:message-feedback {"messageId":"release-preview","value":null}'
+    )
+    await expect(actions).toHaveAttribute('data-feedback', '')
+    await expect(bad).toHaveAttribute('aria-pressed', 'false')
+
+    await actions.getByRole('button', { name: 'Retry', exact: true }).click()
+    await expect(actions).toHaveAttribute('data-last-event', 'ui:message-retry {"messageId":"release-preview"}')
+
+    const streaming = preview.locator('[data-ui-message-actions]').nth(1)
+
+    await expect(streaming.getByRole('button', { name: 'Retry', exact: true })).toBeDisabled()
+    await expect(streaming.getByRole('button', { name: 'Good response', exact: true })).toBeDisabled()
+    await expect(streaming.getByRole('button', { name: 'Bad response', exact: true })).toBeDisabled()
+    await expect(streaming.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled()
+  }
+)
+
+behaviorTest(
+  ['PromptSuggestions'],
+  'PromptSuggestions fills the target composer and leaves a canceled choice to the application',
+  async ({ page }) => {
+    await openPreview(page, 'prompt-suggestions')
+
+    const preview = page.locator('.component-doc-preview')
+    const suggestions = preview.getByRole('group', { name: 'Suggested prompts', exact: true })
+    const prompt = preview.getByRole('textbox', { name: 'Ask about your project', exact: true })
+    const send = preview.getByRole('button', { name: 'Send', exact: true })
+
+    await expect(prompt).toHaveValue('')
+    await expect(send).toBeDisabled()
+
+    await suggestions.getByRole('button', { name: 'Find breaking changes', exact: true }).click()
+    await expect(prompt).toHaveValue('List the breaking changes and how to migrate each one.')
+    await expect(prompt).toBeFocused()
+    await expect(send).toBeEnabled()
+
+    await suggestions.evaluate(element => {
+      element.addEventListener(
+        'ui:prompt-suggestion',
+        event => {
+          event.preventDefault()
+        },
+        { once: true }
+      )
+    })
+
+    const summarize = suggestions.getByRole('button', { name: 'Summarize the release', exact: true })
+
+    await summarize.focus()
+    await page.keyboard.press('Enter')
+    await expect(prompt).toHaveValue('List the breaking changes and how to migrate each one.')
+    await expect(summarize).toBeFocused()
+
+    await page.keyboard.press('Space')
+    await expect(prompt).toHaveValue('Summarize the changes in this release.')
+    await expect(prompt).toBeFocused()
+  }
+)
+
 behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first invalid control', async ({ page }) => {
   await openPreview(page, 'form')
 
