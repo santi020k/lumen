@@ -35,6 +35,11 @@ export {
 } from './breadcrumb.js'
 export { createLumenBulletGeometry, type LumenBulletOptions, type LumenBulletRange } from './bullet-chart.js'
 export {
+  type LumenButtonLinkVariant,
+  lumenButtonLinkVariants,
+  normalizeLumenButtonLinkVariant
+} from './button-link.js'
+export {
   bindLumenCalendarPointerFocus,
   handleLumenCalendarPointerFocus,
   hasLumenCalendarLostFocus

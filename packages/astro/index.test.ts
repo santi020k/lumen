@@ -393,6 +393,13 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(buttonLink).not.toContain('<script>')
   })
 
+  it('normalizes the ButtonLink variant so an unknown value keeps the default button styling', async () => {
+    const buttonLink = await readFile(new URL('./components/ButtonLink.astro', packageRoot), 'utf8')
+
+    expect(buttonLink).toContain("variant: variantProp = 'primary'")
+    expect(buttonLink).toContain('const variant = normalizeLumenButtonLinkVariant(variantProp)')
+  })
+
   it('ships glass styles for overlay and structural surfaces', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
