@@ -74,7 +74,7 @@ pub fn DataSection() -> Element {
     let mut pending = use_signal(|| false);
     let mut last_prompt = use_signal(String::new);
     let mut draft = use_signal(String::new);
-    let mut rating = use_signal(|| None::<MessageFeedback>);
+    let mut feedback = use_signal(|| None::<MessageFeedback>);
     let mut country = use_signal(|| "CO".to_string());
     let log_lines: Vec<String> = (1..=200).map(|line| format!("Log line {line}")).collect();
     let columns = vec![
@@ -339,9 +339,9 @@ pub fn DataSection() -> Element {
                     MessageActions {
                         copy_value: "You asked: {last_prompt}",
                         disabled: pending(),
-                        feedback: Some(rating()),
+                        feedback: Some(feedback()),
                         message_id: "reply-1",
-                        on_feedback: move |detail: MessageFeedbackDetail| rating.set(detail.value),
+                        on_feedback: move |detail: MessageFeedbackDetail| feedback.set(detail.value),
                         on_retry: move |_: MessageRetryDetail| pending.set(true),
                         retry: true,
                     }

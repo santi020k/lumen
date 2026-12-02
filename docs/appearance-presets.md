@@ -170,9 +170,12 @@ a 2.5rem height, which becomes 2.75rem on coarse-pointer devices and viewports u
 field text also grows to 1rem so iOS does not zoom the page on focus. Application CSS can still
 override the public tokens.
 
-Cards use a border a step lighter than fields and the theme's small shadow. Override them with
-`--ui-card-border-color` and `--ui-card-shadow`; high-contrast mode restores the full line color.
-Focused fields draw a 2px brand edge with a soft halo attached to the field.
+Surfaces, overlays and the dividers inside them, such as cards, tables, dialogs, menus, accordions
+and code blocks, use a line a step lighter than controls: the theme line mixed toward the surface.
+Fields, checkboxes, switches, buttons and chips keep the full line. Override the surface line with
+`--ui-surface-border-color`, or a card's with `--ui-card-border-color` and `--ui-card-shadow`.
+High-contrast mode restores the full line, and Classic and Signal keep it everywhere. Focused fields
+and open pickers draw a 2px brand edge with a soft halo attached to the field.
 
 Readonly inputs remain focusable and selectable, with a muted surface.
 Disabled inputs keep their native behavior and do not gain hover emphasis. Invalid controls

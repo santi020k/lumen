@@ -58,7 +58,7 @@
     align-self: center;
     block-size: 1.25rem;
     margin-inline: 0.25rem;
-    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 

@@ -38,7 +38,7 @@ pub struct WaterfallChartDatum {
     pub value: f64,
     /// Whether the step is a change or a total.
     pub kind: WaterfallChartKind,
-    /// The bar color; defaults to series-1 for totals, series-2 for increases, and series-3 for
+    /// The bar color; defaults to series-1 for totals, series-2 for increases, and series-5 for
     /// decreases.
     pub tone: Option<ChartTone>,
 }
@@ -314,7 +314,7 @@ fn waterfall_tone(step: &WaterfallChartDatum) -> ChartTone {
     match (step.tone, step.kind) {
         (Some(tone), _) => tone,
         (None, WaterfallChartKind::Total) => ChartTone::Series1,
-        (None, WaterfallChartKind::Delta) if step.value < 0.0 => ChartTone::Series3,
+        (None, WaterfallChartKind::Delta) if step.value < 0.0 => ChartTone::Series5,
         (None, WaterfallChartKind::Delta) => ChartTone::Series2,
     }
 }
@@ -871,7 +871,7 @@ mod tests {
             vec![
                 ChartTone::Series1,
                 ChartTone::Series2,
-                ChartTone::Series3,
+                ChartTone::Series5,
                 ChartTone::Series1
             ]
         );

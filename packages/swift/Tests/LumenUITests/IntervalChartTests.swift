@@ -11,7 +11,7 @@ import Testing
     #expect(model.valid)
     #expect(model.marks.map(\.start) == [0, 100, 140, 0])
     #expect(model.marks.map(\.end) == [100, 140, -40, -40])
-    #expect(model.marks.map(\.tone) == [.series1, .series2, .series3, .series1])
+    #expect(model.marks.map(\.tone) == [.series1, .series2, .series5, .series1])
 }
 
 @Test func waterfallRejectsInvalidStepsWithoutPartialBalances() {

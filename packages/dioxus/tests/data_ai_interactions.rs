@@ -367,18 +367,19 @@ fn uncontrolled_message_actions_toggle_the_rating_and_request_retries() {
         [None, Some("true".to_string()), Some("false".to_string())]
     );
 
-    // Retry, good response, and bad response are the click listeners in order.
-    app.click(1);
+    // Dioxus mounts a template's dynamic children last to first, so the feedback buttons register
+    // their click listeners before retry: good response, bad response, then retry.
+    app.click(0);
     assert_eq!(app.attributes("div", "data-feedback"), some(&[""]));
 
-    app.click(2);
+    app.click(1);
     assert_eq!(app.attributes("div", "data-feedback"), some(&["negative"]));
     assert_eq!(
         app.attributes("button", "aria-pressed"),
         [None, Some("false".to_string()), Some("true".to_string())]
     );
 
-    app.click(0);
+    app.click(2);
 
     assert_eq!(
         FEEDBACK.with(|log| log.borrow().clone()),

@@ -13,7 +13,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     padding-block-end: 0.75rem;
   }
 }
