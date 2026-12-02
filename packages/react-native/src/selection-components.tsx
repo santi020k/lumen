@@ -241,11 +241,14 @@ export const LumenRadioGroup = ({
       style={[{ gap: theme.spacing.sm }, style]}
     >
       <Text
-        style={{
-          color: theme.colors.ink,
-          fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-        }}
+        style={[
+          {
+            color: theme.colors.ink,
+            fontSize: theme.fontSizes.sm,
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          },
+          resolveLumenFontFamilyStyle(theme, Platform.OS)
+        ]}
       >
         {label}
       </Text>
@@ -303,9 +306,22 @@ export const LumenRadioGroup = ({
               ) : null}
             </View>
             <View style={{ flex: 1, gap: theme.spacing.xs }}>
-              <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{option.label}</Text>
+              <Text
+                style={[
+                  { color: theme.colors.ink, fontSize: theme.fontSizes.sm },
+                  resolveLumenFontFamilyStyle(theme, Platform.OS)
+                ]}
+              >
+                {option.label}
+              </Text>
               {option.description ? (
-                <Text nativeID={descriptionId} style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
+                <Text
+                  nativeID={descriptionId}
+                  style={[
+                    { color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs },
+                    resolveLumenFontFamilyStyle(theme, Platform.OS)
+                  ]}
+                >
                   {option.description}
                 </Text>
               ) : null}
@@ -343,11 +359,14 @@ export const LumenSegmentedControl = ({
     <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, style]}>
       {showLabel ? (
         <Text
-          style={{
-            color: theme.colors.ink,
-            fontSize: theme.fontSizes.sm,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-          }}
+          style={[
+            {
+              color: theme.colors.ink,
+              fontSize: theme.fontSizes.sm,
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            },
+            resolveLumenFontFamilyStyle(theme, Platform.OS)
+          ]}
         >
           {label}
         </Text>
