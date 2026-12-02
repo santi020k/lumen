@@ -2058,6 +2058,12 @@ const apiReferenceByComponent = {
       'boolean',
       'false',
       'Wraps long block-code lines instead of requiring horizontal scrolling; code blocks also stay within their flex or grid container.'
+    ),
+    apiRow(
+      'CSS variables',
+      '--ui-code-dots-display',
+      'none',
+      'Set to flex to show window dots in the block header; the default header shows only the filename, language, and copy button.'
     )
   ],
   CodeTabs: [

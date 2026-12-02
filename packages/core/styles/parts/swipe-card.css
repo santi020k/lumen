@@ -169,7 +169,39 @@
   .ui-swipe-card__action {
     flex: 1 1 8rem;
     min-height: max(2.75rem, var(--ui-density-target-min, 0rem));
-    border-color: var(--ui-swipe-card-tone);
+  }
+}
+
+@layer lumen.components {
+  .ui-swipe-card__action:not([data-tone="neutral"]) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ui-swipe-card-tone) 10%, hsl(var(--surface)));
+    color: color-mix(in srgb, var(--ui-swipe-card-tone) 80%, hsl(var(--ink)));
+  }
+}
+
+@layer lumen.components {
+  .ui-swipe-card__action:not([data-tone="neutral"]):hover {
+    background: color-mix(in srgb, var(--ui-swipe-card-tone) 16%, hsl(var(--surface)));
+  }
+}
+
+@layer lumen.components {
+  .ui-swipe-card__content > :where(h2, h3, h4) {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+@layer lumen.components {
+  .ui-swipe-card__content > :where(p) {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.55;
   }
 }
 
