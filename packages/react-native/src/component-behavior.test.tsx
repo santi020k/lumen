@@ -140,6 +140,23 @@ vi.mock('react-native', async () => {
     return createElement('Pressable', props)
   }
 
+  // Disclosure indicators turn with Animated; these settle immediately so rendered state stays observable.
+  class AnimatedValue {
+    value: number
+
+    constructor(initial: number) {
+      this.value = initial
+    }
+
+    setValue(next: number): void {
+      this.value = next
+    }
+
+    interpolate(config: { outputRange: readonly string[] }): { outputRange: readonly string[] } {
+      return { outputRange: config.outputRange }
+    }
+  }
+
   return {
     AccessibilityInfo: {
       addEventListener: () => ({ remove: vi.fn() }),
@@ -149,6 +166,17 @@ vi.mock('react-native', async () => {
       sendAccessibilityEvent: accessibilityFocus
     },
     ActivityIndicator: hostComponent('ActivityIndicator'),
+    Animated: {
+      timing: (value: AnimatedValue, config: { toValue: number }) => ({
+        start: () => {
+          value.setValue(config.toValue)
+        },
+        stop: vi.fn()
+      }),
+      Value: AnimatedValue,
+      View: hostComponent('AnimatedView')
+    },
+    Easing: { bezier: () => (progress: number) => progress },
     FlatList: (props: Record<string, unknown>): ReactElement => {
       const renderItem = props.renderItem
       const data: readonly unknown[] = Array.isArray(props.data) ? props.data : []
@@ -1960,12 +1988,13 @@ describe('Lumen React Native component behavior', () => {
 
     const restingStyle: unknown = Reflect.apply(style, undefined, [{ pressed: false }])
 
-    expect(restingStyle).toMatchObject({
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 44,
-      minWidth: 44
-    })
+    // The clear action is a quiet `x` icon button with the full 44pt target.
+    expect(restingStyle).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center', height: 44, justifyContent: 'center', width: 44 })
+      ])
+    )
+    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Clear query')).toHaveLength(0)
 
     await act(async () => {
       callAction(readProp(clearButton, 'onPress'), 'Clear action is missing its native press action.')
@@ -3154,6 +3183,9 @@ describe('native chart data inspection', () => {
   })
 })
 
+// Selected values are chips whose remove action stops the press from reaching the chip.
+const chipPressEvent = { stopPropagation: () => undefined }
+
 describe('controlled multiple selection', () => {
   it('removal retains unavailable values and never mutates the controlled set', async () => {
     const values = new Set(['one', 'missing'])
@@ -3175,7 +3207,7 @@ describe('controlled multiple selection', () => {
     const handler = readProp(remove, 'onPress')
     if (typeof handler !== 'function') throw new Error('Missing removal handler')
     await act(async () => {
-      Reflect.apply(handler, undefined, [])
+      Reflect.apply(handler, undefined, [chipPressEvent])
       await Promise.resolve()
     })
     expect(onValuesChange).toHaveBeenLastCalledWith(new Set(['missing']))
@@ -3205,7 +3237,7 @@ describe('controlled multiple selection', () => {
     const handler = readProp(remove, 'onPress')
     if (typeof handler !== 'function') throw new Error('Missing removal handler')
     await act(async () => {
-      Reflect.apply(handler, undefined, [])
+      Reflect.apply(handler, undefined, [chipPressEvent])
       await Promise.resolve()
     })
     expect(onValuesChange).not.toHaveBeenCalled()

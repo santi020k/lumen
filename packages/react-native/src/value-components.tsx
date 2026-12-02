@@ -1,12 +1,10 @@
 import { type ReactElement, type ReactNode, useState } from 'react'
 import {
   type AccessibilityActionEvent,
-  type ColorValue,
   I18nManager,
   type LayoutChangeEvent,
   type NativeSyntheticEvent,
   type NativeTouchEvent,
-  Pressable,
   Text,
   type TextStyle,
   View,
@@ -15,12 +13,16 @@ import {
 import { Circle, Svg } from 'react-native-svg'
 
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import { LumenListBoxOption, LumenListBoxPanel } from './list-box.js'
+import { lumenListBoxMetrics } from './list-box-recipes.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { LumenIcon } from './primitives.js'
 import { resolveLumenAriaInvalid, resolveLumenValidationHint } from './recipes.js'
 import { resolveLumenProgressValue } from './shared-recipes.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { type LumenMetricTone, resolveLumenMetricColor } from './structured-recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
+import { LumenTreeFieldTrigger } from './tree-select-components.js'
 import {
   resolveLumenRangeValue,
   resolveLumenSliderPosition,
@@ -43,28 +45,12 @@ export interface LumenPickerProps<Value extends number | string> extends Omit<Vi
   value: Value
 }
 
-const resolveControlOpacity = (enabled: boolean, pressed: boolean): number => {
-  if (!enabled) return 0.5
-
-  return pressed ? 0.82 : 1
-}
-
 const resolvePickerFieldValidation = (
   field: LumenFieldContextValue | null
 ): { hint: string | undefined; invalid: true | undefined } => ({
   hint: resolveLumenValidationHint(field?.errorMessage, field?.description),
   invalid: resolveLumenAriaInvalid(field?.errorMessage)
 })
-
-const resolvePickerBorderColor = (
-  open: boolean,
-  invalid: boolean,
-  colors: { brand: ColorValue; danger: ColorValue; line: ColorValue }
-): ColorValue => {
-  if (open) return colors.brand
-
-  return invalid ? colors.danger : colors.line
-}
 
 const LumenPickerControl = <Value extends number | string>({
   enabled = true,
@@ -96,81 +82,49 @@ const LumenPickerControl = <Value extends number | string>({
       >
         {label}
       </Text>
-      <Pressable
-        accessibilityHint={validation.hint}
-        accessibilityLabel={label}
-        accessibilityRole="combobox"
-        accessibilityState={{ disabled: !controlEnabled, expanded: menuVisible }}
-        accessibilityValue={{ text: selectedLabel }}
-        aria-invalid={validation.invalid}
-        disabled={!controlEnabled}
-        onPress={() => {
-          setExpanded(current => !current)
-        }}
-        style={({ pressed }) => ({
-          alignItems: 'center',
-          backgroundColor: theme.colors.surface,
-          borderColor: resolvePickerBorderColor(menuVisible, validation.invalid === true, theme.colors),
-          borderRadius: theme.radii.md,
-          borderWidth: 1,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          minHeight: 44,
-          opacity: resolveControlOpacity(controlEnabled, pressed),
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm
-        })}
-      >
-        <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{selectedLabel}</Text>
-        <LumenIcon
-          color={theme.colors.inkMuted}
-          decorative
-          name={menuVisible ? 'chevron-up' : 'chevron-down'}
-          size="sm"
-        />
-      </Pressable>
-      {menuVisible ? (
-        <View
-          accessibilityLabel={`${label} options`}
-          accessibilityRole="menu"
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.line,
-            borderRadius: theme.radii.md,
-            borderWidth: 1,
-            overflow: 'hidden'
+      <View style={{ gap: lumenListBoxMetrics.offset }}>
+        <LumenTreeFieldTrigger
+          accessibilityHint={validation.hint}
+          accessibilityLabel={label}
+          accessibilityRole="combobox"
+          accessibilityValue={{ text: selectedLabel }}
+          disabled={!controlEnabled}
+          expanded={menuVisible}
+          icon={LumenChevronDownIconGraphic}
+          iconRotation={menuVisible ? 180 : 0}
+          invalid={validation.invalid === true}
+          onPress={() => {
+            setExpanded(current => !current)
           }}
-        >
-          {options.map(option => {
-            const optionDisabled = option.disabled ?? false
-            const optionSelected = option.value === value
+          placeholder={false}
+          readOnly={false}
+          text={selectedLabel}
+        />
+        {menuVisible ? (
+          <LumenListBoxPanel accessibilityLabel={`${label} options`} accessibilityRole="menu">
+            {options.map(option => {
+              const optionDisabled = option.disabled ?? false
+              const optionSelected = option.value === value
 
-            return (
-              <Pressable
-                accessibilityRole="menuitem"
-                accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
-                disabled={optionDisabled}
-                key={`${typeof option.value}:${String(option.value)}`}
-                onPress={() => {
-                  onValueChange(option.value)
+              return (
+                <LumenListBoxOption
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
+                  disabled={optionDisabled}
+                  key={`${typeof option.value}:${String(option.value)}`}
+                  label={option.label}
+                  onPress={() => {
+                    onValueChange(option.value)
 
-                  setExpanded(false)
-                }}
-                style={({ pressed }) => ({
-                  backgroundColor: optionSelected ? theme.colors.brandSoft : theme.colors.surface,
-                  justifyContent: 'center',
-                  minHeight: 44,
-                  opacity: resolveControlOpacity(!optionDisabled, pressed),
-                  paddingHorizontal: theme.spacing.md,
-                  paddingVertical: theme.spacing.sm
-                })}
-              >
-                <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{option.label}</Text>
-              </Pressable>
-            )
-          })}
-        </View>
-      ) : null}
+                    setExpanded(false)
+                  }}
+                  selected={optionSelected}
+                />
+              )
+            })}
+          </LumenListBoxPanel>
+        ) : null}
+      </View>
     </View>
   )
 }
@@ -271,7 +225,7 @@ export const LumenSlider = ({
         style={{
           height: 44,
           justifyContent: 'center',
-          opacity: enabled ? 1 : 0.5
+          opacity: enabled ? 1 : lumenControlMetrics.disabledOpacity
         }}
       >
         <View

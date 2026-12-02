@@ -2,9 +2,10 @@ import type { ReactElement } from 'react'
 import { Pressable, View, type ViewProps } from 'react-native'
 import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
-import { resolveLumenRating } from './rating-recipes.js'
-import { LumenStarIconGraphic } from './static-icons/star.generated.js'
+import { lumenRatingStarSize, resolveLumenRating, resolveLumenRatingStarColor } from './rating-recipes.js'
+import { LumenSolidStarGraphic } from './rating-star.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 export interface LumenRatingProps extends Omit<ViewProps, 'children'> {
   label: string
@@ -45,7 +46,8 @@ export const LumenRating = ({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
-        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}
+        // Each 44pt target touches the next, so no gap separates the stars, as on the web.
+        style={{ flexDirection: 'row', flexWrap: 'wrap' }}
       >
         {Array.from({ length: rating.max }, (_, index) => index + 1).map(option => (
           <Pressable
@@ -74,11 +76,14 @@ export const LumenRating = ({
               justifyContent: 'center',
               minHeight: 44,
               minWidth: 44,
-              opacity: disabled ? 0.52 : 1
+              opacity: disabled ? lumenControlMetrics.disabledOpacity : 1
             }}
           >
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <LumenStarIconGraphic color={option <= rating.value ? theme.colors.brandSolid : theme.colors.inkMuted} />
+              <LumenSolidStarGraphic
+                color={resolveLumenRatingStarColor(theme.colors, option <= rating.value)}
+                size={lumenRatingStarSize}
+              />
             </View>
           </Pressable>
         ))}

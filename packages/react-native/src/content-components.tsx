@@ -1,20 +1,25 @@
 import type { ReactElement, ReactNode } from 'react'
-import { type DimensionValue, Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
+import { type DimensionValue, Platform, Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
 import { Circle, Line, Polygon, Polyline, Rect, Svg } from 'react-native-svg'
 
 import {
   type LumenBackdropIntensity,
   type LumenGraphicSize,
   type LumenIllustrationSize,
+  lumenDisclosureMetrics,
   resolveLumenBackdropOpacity,
+  resolveLumenDisclosureIndicatorRotation,
   resolveLumenDisclosureState,
   resolveLumenGraphicSize,
   resolveLumenIllustrationSize,
   resolveLumenSkeletonHeight
 } from './content-recipes.js'
+import { LumenControlContentContext } from './control-content-context.js'
 import { type LumenIllustrationElement, lumenIllustrations } from './illustrations.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { resolveLumenButtonOpacity } from './recipes.js'
+import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import { LumenRotatingGlyph } from './rotating-glyph.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenGraphicOpacities, lumenGraphicStrokeWidths } from './tokens.generated.js'
 
@@ -454,6 +459,33 @@ export interface LumenDisclosureProps extends Omit<ViewProps, 'children'> {
   title: string
 }
 
+const LumenDisclosureIndicator = ({ expanded }: { expanded: boolean }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceMuted,
+        borderRadius: theme.radii.full,
+        height: lumenDisclosureMetrics.indicatorSize,
+        justifyContent: 'center',
+        width: lumenDisclosureMetrics.indicatorSize
+      }}
+    >
+      <LumenRotatingGlyph
+        color={theme.colors.inkSoft}
+        degrees={resolveLumenDisclosureIndicatorRotation(expanded)}
+        icon={LumenChevronDownIconGraphic}
+        size={lumenDisclosureMetrics.indicatorIconSize}
+      />
+    </View>
+  )
+}
+
 export const LumenDisclosure = ({
   children,
   description,
@@ -468,6 +500,7 @@ export const LumenDisclosure = ({
 }: LumenDisclosureProps): ReactElement => {
   const theme = useLumenTheme()
   const state = resolveLumenDisclosureState(expanded, disabled)
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
     <View
@@ -476,9 +509,9 @@ export const LumenDisclosure = ({
       style={[
         {
           backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.line,
-          borderRadius: theme.radii.md,
-          borderWidth: 1,
+          borderColor: resolveLumenCardBorderColor(theme),
+          borderRadius: theme.radii.lg,
+          borderWidth: resolveLumenBorderWidth(theme),
           overflow: 'hidden'
         },
         style
@@ -495,46 +528,45 @@ export const LumenDisclosure = ({
         }}
         style={({ pressed }) => ({
           alignItems: 'center',
+          backgroundColor: pressed && !disabled ? theme.colors.surfaceMuted : 'transparent',
           flexDirection: 'row',
           gap: theme.spacing.md,
-          minHeight: 48,
-          opacity: state.opacity * resolveLumenButtonOpacity(disabled, pressed),
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md
+          minHeight: lumenDisclosureMetrics.headerMinHeight,
+          opacity: state.opacity,
+          padding: lumenDisclosureMetrics.inset
         })}
       >
         {graphic ? <View>{graphic}</View> : null}
         <View style={{ flex: 1, gap: theme.spacing.xs }}>
           <Text
-            style={{
-              color: theme.colors.ink,
-              fontSize: theme.fontSizes.sm,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-            }}
+            style={[
+              {
+                color: theme.colors.ink,
+                fontSize: theme.fontSizes.md,
+                fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+                lineHeight: theme.fontSizes.md * 1.5
+              },
+              fontFamily
+            ]}
           >
             {title}
           </Text>
           {description ? (
-            <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text>
+            <Text style={[{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }, fontFamily]}>
+              {description}
+            </Text>
           ) : null}
         </View>
-        <Text
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.lg }}
-        >
-          {expanded ? '−' : '+'}
-        </Text>
+        <LumenDisclosureIndicator expanded={expanded} />
       </Pressable>
       {state.contentVisible ? (
         <View
           style={{
-            borderTopColor: theme.colors.line,
-            borderTopWidth: 1,
-            padding: theme.spacing.lg
+            paddingBottom: lumenDisclosureMetrics.inset,
+            paddingHorizontal: lumenDisclosureMetrics.inset
           }}
         >
-          {children}
+          <LumenControlContentContext value={theme.colors.inkSoft}>{children}</LumenControlContentContext>
         </View>
       ) : null}
     </View>

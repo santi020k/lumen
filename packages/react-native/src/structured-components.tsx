@@ -3,11 +3,12 @@ import { Platform, Text, type TextStyle, View, type ViewProps } from 'react-nati
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
 import { LumenIllustration } from './content-components.js'
+import { LumenControlContentContext } from './control-content-context.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenBadge, LumenIcon } from './primitives.js'
-import { resolveLumenFontFamilyStyle } from './recipes.js'
+import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import {
   type LumenBannerVariant,
@@ -17,9 +18,12 @@ import {
   type LumenMetricTone,
   resolveLumenBannerColors,
   resolveLumenBannerTone,
+  resolveLumenEmptyStatePanel,
   resolveLumenErrorStateLiveRegion,
+  resolveLumenErrorStatePanel,
+  resolveLumenErrorStateToneColor,
   resolveLumenMetricColor,
-  resolveLumenMetricSurface,
+  resolveLumenStatColors,
   resolveLumenStatusBarIconName
 } from './structured-recipes.js'
 import { useLumenTheme } from './theme-context.js'
@@ -32,6 +36,11 @@ export interface LumenEmptyStateProps extends ViewProps {
   ref?: LumenViewRef
   title: string
 }
+
+// Web `.ui-empty` sets a 15px title at 1.4 and pulls the 14px hint 6px closer, within about 40ch.
+const emptyTitleSize = 15
+const emptyCopyGap = 6
+const emptyDescriptionMaxWidth = 320
 
 export const LumenEmptyState = ({
   actions,
@@ -52,37 +61,23 @@ export const LumenEmptyState = ({
       {...props}
       accessibilityRole="summary"
       style={[
-        {
-          alignItems: 'flex-start',
-          gap: theme.spacing.lg,
-          justifyContent: 'center',
-          maxWidth: 440,
-          padding: theme.spacing.xl,
-          width: '100%'
-        },
+        resolveLumenEmptyStatePanel(theme),
+        { alignItems: 'center', justifyContent: 'center', width: '100%' },
         style
       ]}
     >
       {graphic ? (
-        <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: theme.colors.surfaceMuted,
-            borderRadius: theme.radii.full,
-            height: 56,
-            justifyContent: 'center',
-            width: 56
-          }}
-        >
-          {graphic}
+        <View style={{ alignItems: 'center' }}>
+          <LumenControlContentContext value={theme.colors.inkMuted}>{graphic}</LumenControlContentContext>
         </View>
       ) : null}
-      <View style={{ alignItems: 'center', gap: theme.spacing.sm }}>
+      <View style={{ alignItems: 'center', gap: emptyCopyGap }}>
         <Text
           style={{
             color: theme.colors.ink,
-            fontSize: theme.fontSizes.lg,
+            fontSize: emptyTitleSize,
             fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            lineHeight: emptyTitleSize * 1.4,
             textAlign: 'center',
             ...fontFamily
           }}
@@ -94,7 +89,8 @@ export const LumenEmptyState = ({
             style={{
               color: theme.colors.inkMuted,
               fontSize: theme.fontSizes.sm,
-              lineHeight: 20,
+              lineHeight: theme.fontSizes.sm * 1.5,
+              maxWidth: emptyDescriptionMaxWidth,
               textAlign: 'center',
               ...fontFamily
             }}
@@ -102,8 +98,8 @@ export const LumenEmptyState = ({
             {description}
           </Text>
         ) : null}
-        {children}
       </View>
+      {children}
       {actions ? <View style={{ alignItems: 'center' }}>{actions}</View> : null}
     </View>
   )
@@ -131,10 +127,20 @@ const LumenErrorStateGraphic = ({
   graphic: ReactNode | undefined
   kind: LumenErrorStateKind
 }): ReactNode => {
-  if (graphic !== undefined) return graphic
+  const theme = useLumenTheme()
 
-  return <LumenIllustration size={compact ? 'sm' : 'md'} variant={kind} />
+  if (graphic === undefined) return <LumenIllustration size={compact ? 'sm' : 'md'} variant={kind} />
+
+  // Icons in a supplied graphic take the state's tone, as the web tints `.ui-error-state__graphic`.
+  return (
+    <LumenControlContentContext value={resolveLumenErrorStateToneColor(theme.colors, kind)}>
+      {graphic}
+    </LumenControlContentContext>
+  )
 }
+
+// Web error titles track in by 0.01em.
+const errorTitleTracking = -0.01
 
 const LumenErrorStateCopy = ({
   description,
@@ -156,8 +162,10 @@ const LumenErrorStateCopy = ({
         accessibilityRole="header"
         style={{
           color: theme.colors.ink,
-          fontSize: theme.fontSizes.lg,
+          fontSize: theme.fontSizes.md,
           fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          letterSpacing: errorTitleTracking * theme.fontSizes.md,
+          lineHeight: theme.fontSizes.md * 1.25,
           textAlign: 'center',
           ...fontFamily
         }}
@@ -167,9 +175,9 @@ const LumenErrorStateCopy = ({
       {description ? (
         <Text
           style={{
-            color: theme.colors.inkMuted,
+            color: theme.colors.inkSoft,
             fontSize: theme.fontSizes.sm,
-            lineHeight: 20,
+            lineHeight: theme.fontSizes.sm * 1.5,
             textAlign: 'center',
             ...fontFamily
           }}
@@ -220,15 +228,8 @@ export const LumenErrorState = ({
       accessibilityLiveRegion={resolveLumenErrorStateLiveRegion(announcement)}
       accessibilityRole="summary"
       style={[
-        {
-          alignItems: 'center',
-          flexGrow: layout === 'page' ? 1 : 0,
-          gap: compact ? theme.spacing.md : theme.spacing.lg,
-          justifyContent: 'center',
-          maxWidth: 520,
-          padding: compact ? theme.spacing.lg : theme.spacing.xl,
-          width: '100%'
-        },
+        resolveLumenErrorStatePanel(theme, layout),
+        { alignItems: 'center', flexGrow: layout === 'page' ? 1 : 0, justifyContent: 'center', width: '100%' },
         style
       ]}
     >
@@ -379,12 +380,28 @@ export const LumenBanner = ({
 
 export interface LumenStatProps extends ViewProps {
   detail?: string
+  /** An icon drawn in a tile at the end of the label row; Lumen icons inside take the tone color. */
   graphic?: ReactNode
   label: string
   ref?: LumenViewRef
+  /** Colors the value and icon tile. The default, `neutral`, draws an ink value and a brand icon. */
   tone?: LumenMetricTone
   value: string
 }
+
+// Web `.ui-stat`: 13px medium labels and descriptions on a 20px line, a 28px value at 1.2 with a
+// little extra air below it, and a 32px icon tile with the small radius.
+const statMetrics = {
+  captionLineHeight: 20,
+  captionSize: 13,
+  gap: 4,
+  iconTileSize: 32,
+  padding: 20,
+  valueSize: 28,
+  valueSpacing: 4
+} as const
+
+const defaultStatValueTracking = -0.02
 
 export const LumenStat = ({
   detail,
@@ -392,14 +409,19 @@ export const LumenStat = ({
   label,
   ref,
   style,
-  tone = 'brand',
+  tone = 'neutral',
   value,
   ...props
 }: LumenStatProps): ReactElement => {
   const theme = useLumenTheme()
-  const surface = resolveLumenMetricSurface(theme.colors, tone)
+  const colors = resolveLumenStatColors(theme, tone)
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
   const accessibilityLabel = [label, value, detail].filter(Boolean).join(', ')
+  const caption = {
+    color: theme.colors.inkMuted,
+    fontSize: statMetrics.captionSize,
+    lineHeight: statMetrics.captionLineHeight
+  } satisfies TextStyle
 
   return (
     <View
@@ -409,41 +431,58 @@ export const LumenStat = ({
       accessibilityLabel={accessibilityLabel}
       style={[
         {
-          backgroundColor: surface.backgroundColor,
-          borderColor: surface.borderColor,
-          borderRadius: theme.radii.md,
-          borderWidth: 1,
-          gap: theme.spacing.sm,
-          padding: theme.spacing.lg
+          backgroundColor: theme.colors.surface,
+          borderColor: resolveLumenCardBorderColor(theme),
+          borderRadius: theme.radii.lg,
+          borderWidth: resolveLumenBorderWidth(theme),
+          gap: statMetrics.gap,
+          padding: statMetrics.padding
         },
         style
       ]}
     >
-      {graphic}
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm }}>
+        <Text
+          style={[
+            caption,
+            { flex: 1, fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'] },
+            fontFamily
+          ]}
+        >
+          {label}
+        </Text>
+        {graphic ? (
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: colors.tileColor,
+              borderRadius: theme.radii.sm,
+              height: statMetrics.iconTileSize,
+              justifyContent: 'center',
+              // The tile closes the label row without heightening it.
+              marginVertical: -statMetrics.gap,
+              width: statMetrics.iconTileSize
+            }}
+          >
+            <LumenControlContentContext value={colors.iconColor}>{graphic}</LumenControlContentContext>
+          </View>
+        ) : null}
+      </View>
       <Text
         style={{
-          color: theme.colors.ink,
-          fontSize: theme.fontSizes['2xl'],
+          color: colors.valueColor,
+          fontSize: statMetrics.valueSize,
           fontVariant: ['tabular-nums'],
-          fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight'],
+          fontWeight: String(theme.appearance?.headingWeight ?? theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          letterSpacing: (theme.appearance?.headingTracking ?? defaultStatValueTracking) * statMetrics.valueSize,
+          lineHeight: statMetrics.valueSize * 1.2,
+          marginBottom: detail ? statMetrics.valueSpacing : 0,
           ...fontFamily
         }}
       >
         {value}
       </Text>
-      <Text
-        style={{
-          color: theme.colors.inkSoft,
-          fontSize: theme.fontSizes.xs,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-          ...fontFamily
-        }}
-      >
-        {label}
-      </Text>
-      {detail ? (
-        <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}>{detail}</Text>
-      ) : null}
+      {detail ? <Text style={[caption, fontFamily]}>{detail}</Text> : null}
     </View>
   )
 }

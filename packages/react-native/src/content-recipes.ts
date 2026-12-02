@@ -1,4 +1,4 @@
-import { lumenGraphicFrameSizes, lumenIllustrationSizes } from './tokens.generated.js'
+import { lumenControlMetrics, lumenGraphicFrameSizes, lumenIllustrationSizes } from './tokens.generated.js'
 
 export interface LumenDisclosureState {
   contentVisible: boolean
@@ -9,8 +9,22 @@ export interface LumenDisclosureState {
 export const resolveLumenDisclosureState = (expanded: boolean, disabled: boolean): LumenDisclosureState => ({
   contentVisible: expanded,
   disabled,
-  opacity: disabled ? 0.52 : 1
+  opacity: disabled ? lumenControlMetrics.disabledOpacity : 1
 })
+
+/**
+ * Disclosure geometry from web `.ui-accordion` and `.ui-collapsible`: a 56pt header with a 16pt
+ * inset and a 32pt neutral indicator circle around a 16pt chevron.
+ */
+export const lumenDisclosureMetrics = {
+  headerMinHeight: 56,
+  indicatorIconSize: 16,
+  indicatorSize: 32,
+  inset: 16
+} as const
+
+/** Degrees the indicator's chevron-down turns: it flips to point up while the disclosure is open. */
+export const resolveLumenDisclosureIndicatorRotation = (expanded: boolean): number => (expanded ? 180 : 0)
 
 export const resolveLumenSkeletonHeight = (height: number): number =>
   Number.isFinite(height) && height > 0 ? height : 16

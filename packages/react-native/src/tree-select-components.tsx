@@ -3,6 +3,7 @@ import { FlatList, Platform, Pressable, Text, View, type ViewProps } from 'react
 
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
+import type { LumenViewRef } from './native-ref-types.js'
 import { LumenText } from './primitives.js'
 import {
   resolveLumenBorderWidth,
@@ -50,33 +51,41 @@ const triggerIconSize = 16
 const optionHitSlop = { bottom: lumenTreeRowMetrics.hitSlop, top: lumenTreeRowMetrics.hitSlop }
 
 export interface LumenTreeFieldTriggerProps {
+  accessibilityHint?: string | undefined
   accessibilityLabel: string
+  /** Picker triggers announce as a combobox; panel disclosures default to a button. */
+  accessibilityRole?: 'button' | 'combobox' | undefined
   accessibilityValue?: { text: string } | undefined
   disabled: boolean
   expanded: boolean
   icon: LumenIconGraphic
   /** Degrees the trailing icon turns; TreeSelect flips its chevron while open. */
   iconRotation?: number | undefined
+  /** Draws the invalid field edge and exposes `aria-invalid`. */
+  invalid?: boolean | undefined
   /** Makes the selection text a polite live region, so Android announces selection changes. */
   liveRegion?: boolean | undefined
   onPress: () => void
   /** Draws the text in muted ink, as an empty field draws its placeholder. */
   placeholder: boolean
   readOnly: boolean
+  ref?: LumenViewRef | undefined
   text: string
 }
 
 /**
- * A field-styled disclosure for picker panels, shared by TreeSelect and Cascader. It uses the text
- * field chrome, drawing the focus edge while its panel is open. Internal to the package.
+ * A field-styled disclosure for picker panels, shared by TreeSelect, Cascader, Picker and
+ * MultiSelect. It uses the text field chrome, drawing the focus edge while its panel is open.
+ * Internal to the package.
  */
-export const LumenTreeFieldTrigger = (props: LumenTreeFieldTriggerProps): ReactElement => {
+export const LumenTreeFieldTrigger = ({ ref, ...props }: LumenTreeFieldTriggerProps): ReactElement => {
   const theme = useLumenTheme()
+  const invalid = props.invalid ?? false
 
   const chrome = resolveLumenFieldChrome(theme, {
     disabled: props.disabled,
     focused: props.expanded,
-    invalid: false,
+    invalid,
     readOnly: props.readOnly
   })
 
@@ -84,10 +93,13 @@ export const LumenTreeFieldTrigger = (props: LumenTreeFieldTriggerProps): ReactE
 
   return (
     <Pressable
-      accessibilityRole="button"
+      ref={ref}
+      accessibilityHint={props.accessibilityHint}
+      accessibilityRole={props.accessibilityRole ?? 'button'}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityState={{ disabled: props.disabled, expanded: props.expanded }}
       accessibilityValue={props.accessibilityValue}
+      aria-invalid={invalid || undefined}
       disabled={props.disabled}
       onPress={() => {
         if (!props.disabled) props.onPress()

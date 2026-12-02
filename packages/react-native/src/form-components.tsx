@@ -14,17 +14,18 @@ import {
 
 import { useLumenFieldFocus } from './field-context.js'
 import { resolveLumenSearchFieldState } from './form-recipes.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
+import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenSwitchRef, LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
-import {
-  resolveLumenButtonOpacity,
-  resolveLumenControlBorderWidth,
-  resolveLumenFieldChrome,
-  resolveLumenFontFamilyStyle
-} from './recipes.js'
+import { resolveLumenControlBorderWidth, resolveLumenFieldChrome, resolveLumenFontFamilyStyle } from './recipes.js'
+import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
 
 const resolveSearchValue = <Value,>(value: Value | undefined, fallback: Value): Value => value ?? fallback
+
+const searchIconSize = 16
 
 export interface LumenToggleProps extends Omit<SwitchProps, 'onValueChange' | 'value'> {
   description?: string
@@ -212,11 +213,15 @@ export const LumenSearchField = ({
         flexDirection: 'row',
         gap: theme.spacing.sm,
         minHeight: 44,
-        paddingLeft: theme.spacing.md,
-        paddingRight: theme.spacing.xs
+        paddingEnd: theme.spacing.xs,
+        paddingStart: theme.spacing.md
       }}
     >
-      {graphic}
+      {graphic === undefined ? (
+        <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenSearchIconGraphic} size={searchIconSize} />
+      ) : (
+        graphic
+      )}
       <TextInput
         ref={ref}
         {...props}
@@ -245,33 +250,14 @@ export const LumenSearchField = ({
         value={value}
       />
       {searchState.showClearAction ? (
-        <Pressable
-          accessibilityLabel={clearLabel}
-          accessibilityRole="button"
-          hitSlop={4}
+        <LumenStaticIconButton
+          icon={LumenXIconGraphic}
+          label={clearLabel}
           onPress={() => {
             onChangeText('')
           }}
-          style={({ pressed }) => ({
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: 44,
-            minWidth: 44,
-            opacity: resolveLumenButtonOpacity(false, pressed),
-            paddingHorizontal: theme.spacing.sm
-          })}
-        >
-          <Text
-            style={{
-              color: theme.colors.inkSoft,
-              fontSize: theme.fontSizes.xs,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-              ...resolveLumenFontFamilyStyle(theme, Platform.OS)
-            }}
-          >
-            {clearLabel}
-          </Text>
-        </Pressable>
+          size="sm"
+        />
       ) : null}
     </View>
   )

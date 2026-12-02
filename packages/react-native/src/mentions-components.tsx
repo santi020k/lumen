@@ -2,7 +2,6 @@ import { type ComponentRef, type ReactElement, type RefObject, useEffect, useRef
 import {
   type BlurEvent,
   Platform,
-  Pressable,
   type TextInput,
   type TextInputEndEditingEvent,
   type TextInputKeyPressEvent,
@@ -11,6 +10,7 @@ import {
   type ViewProps
 } from 'react-native'
 
+import { LumenListBoxOption, LumenListBoxPanel } from './list-box.js'
 import {
   filterLumenMentionOptions,
   insertLumenMention,
@@ -274,38 +274,30 @@ const selectionProps = (value: LumenMentionsValue, composing: boolean, waiting: 
   valid && isLumenMentionsSelectionValid(value) && !composing && !waiting ? { selection: value.selection } : {}
 
 const MentionsSuggestions = ({ state, label }: { state: MentionsState; label: string }): ReactElement | null => {
-  const theme = useLumenTheme()
-
   if (!state.matches.length) return null
 
   return (
-    <View accessibilityRole="menu" accessibilityLabel={label}>
+    <LumenListBoxPanel accessibilityRole="menu" accessibilityLabel={label}>
       {state.matches.map(option => (
-        <Pressable
+        <LumenListBoxOption
           key={option.id}
           accessibilityRole="menuitem"
           accessibilityLabel={option.label}
           accessibilityState={{ disabled: Boolean(option.disabled), selected: state.active?.id === option.id }}
+          active={state.active?.id === option.id}
           aria-disabled={Boolean(option.disabled)}
-          disabled={option.disabled}
+          disabled={Boolean(option.disabled)}
+          label={option.label}
           onPointerDown={event => {
             if (Platform.OS === 'web') event.preventDefault()
           }}
           onPress={() => {
             state.begin(option.id)
           }}
-          style={{
-            minHeight: 44,
-            justifyContent: 'center',
-            paddingHorizontal: theme.spacing.md,
-            backgroundColor: state.active?.id === option.id ? theme.colors.brandSoft : theme.colors.surface,
-            opacity: option.disabled ? 0.5 : 1
-          }}
-        >
-          <LumenText>{option.label}</LumenText>
-        </Pressable>
+          selected={false}
+        />
       ))}
-    </View>
+    </LumenListBoxPanel>
   )
 }
 

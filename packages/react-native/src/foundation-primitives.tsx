@@ -268,6 +268,8 @@ const resolveLumenTextFieldAccessibility = (
 }
 
 interface LumenTextFieldControlProps extends LumenTextFieldProps {
+  /** Decoration drawn inside the field frame before the text, such as a search icon. */
+  leading?: ReactNode
   /** A control drawn inside the field frame after the text, such as a visibility toggle. */
   trailing?: ReactNode
 }
@@ -278,6 +280,7 @@ const LumenTextFieldControl = ({
   accessibilityState,
   editable = true,
   error = false,
+  leading,
   onBlur,
   onFocus,
   placeholderTextColor,
@@ -321,6 +324,19 @@ const LumenTextFieldControl = ({
     paddingVertical: resolveLumenControlPaddingVertical(theme)
   } satisfies TextStyle
 
+  const hasAccessory = leading !== undefined || trailing !== undefined
+
+  // Inside an accessory frame the text keeps the field inset only on sides without an accessory.
+  const accessoryText = {
+    color: chrome.color,
+    flex: 1,
+    fontSize: theme.fontSizes.md,
+    minHeight: minHeight - borderWidth * 2,
+    paddingEnd: trailing === undefined ? theme.spacing.md : 0,
+    paddingStart: leading === undefined ? theme.spacing.md : theme.spacing.sm,
+    paddingVertical: resolveLumenControlPaddingVertical(theme)
+  } satisfies TextStyle
+
   const input = (
     <TextInput
       ref={ref}
@@ -341,22 +357,21 @@ const LumenTextFieldControl = ({
       // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
       readOnly={readOnly || undefined}
       style={[
-        trailing === undefined
-          ? { ...frame, ...text }
-          : { ...text, flex: 1, minHeight: minHeight - borderWidth * 2, paddingRight: 0 },
+        hasAccessory ? accessoryText : { ...frame, ...text },
         resolveLumenFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
   )
 
-  if (trailing === undefined) return input
+  if (!hasAccessory) return input
 
   return (
     <View style={{ ...frame, alignItems: 'center', flexDirection: 'row' }}>
+      {leading === undefined ? null : <View style={{ marginStart: theme.spacing.md }}>{leading}</View>}
       {input}
       {/* The accessory keeps its full touch target by overlapping the frame's own border. */}
-      <View style={{ marginVertical: -borderWidth }}>{trailing}</View>
+      {trailing === undefined ? null : <View style={{ marginVertical: -borderWidth }}>{trailing}</View>}
     </View>
   )
 }
@@ -364,12 +379,13 @@ const LumenTextFieldControl = ({
 export const LumenTextField = (props: LumenTextFieldProps): ReactElement => <LumenTextFieldControl {...props} />
 
 /**
- * A text field with a trailing accessory inside its frame. Internal to the package: the password
- * field uses it for its visibility toggle; it is not re-exported from the public entry points.
+ * A text field with accessories inside its frame. Internal to the package: the password field uses
+ * it for its visibility toggle and Autocomplete for its search icon; it is not re-exported from the
+ * public entry points.
  */
-export const LumenAccessoryTextField = (props: LumenTextFieldProps & { trailing: ReactNode }): ReactElement => (
-  <LumenTextFieldControl {...props} />
-)
+export const LumenAccessoryTextField = (
+  props: LumenTextFieldProps & { leading?: ReactNode; trailing?: ReactNode }
+): ReactElement => <LumenTextFieldControl {...props} />
 
 export interface LumenBadgeProps extends ViewProps {
   children: ReactNode

@@ -24,11 +24,11 @@ vi.mock('react-native', () => ({
 vi.mock('./primitives.js', () => ({
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./static-icons/star.generated.js', () => ({
-  LumenStarIconGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props)
+vi.mock('./rating-star.js', () => ({
+  LumenSolidStarGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props)
 }))
 vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({ colors: { brandSolid: '#08f', inkMuted: '#888' }, spacing: { xs: 4 } })
+  useLumenTheme: () => ({ colors: { line: '#ddd', warning: '#f90' } })
 }))
 const roots: Root[] = []
 afterEach(() => {
@@ -88,7 +88,7 @@ test('localized choices retain 44-unit targets and disabled/readOnly direct acti
   const third = choices(root)[2]
   if (!third) throw new Error('Missing third rating')
   expect(read(third, 'accessibilityLabel')).toBe('Calificar 3 de 5')
-  expect(read(third, 'style')).toMatchObject({ minWidth: 44, minHeight: 44 })
+  expect(read(third, 'style')).toMatchObject({ minWidth: 44, minHeight: 44, opacity: 1 })
   for (const locked of [{ readOnly: true }, { disabled: true }]) {
     act(() => {
       root.render(<LumenRating {...input} {...locked} />)
@@ -99,6 +99,21 @@ test('localized choices retain 44-unit targets and disabled/readOnly direct acti
     })
   }
   expect(onValueChange).not.toHaveBeenCalled()
+})
+test('stars up to the score are solid warning stars and the rest use the line color', () => {
+  const root = render({ label: 'Score', value: 2, onValueChange: vi.fn() })
+  const stars = root.container.queryAll(instance => instance.type === 'Star')
+
+  expect(stars.map(star => read(star, 'color'))).toEqual(['#f90', '#f90', '#ddd', '#ddd', '#ddd'])
+  expect(stars.every(star => read(star, 'size') === 24)).toBe(true)
+  const group = root.container.queryAll(instance => read(instance, 'accessibilityRole') === 'radiogroup')[0]
+  if (!group) throw new Error('Missing rating group')
+  // The 44pt targets touch, so no gap separates the stars.
+  expect(read(group, 'style')).toEqual({ flexDirection: 'row', flexWrap: 'wrap' })
+  act(() => {
+    root.render(<LumenRating label="Score" value={2} onValueChange={vi.fn()} disabled />)
+  })
+  for (const choice of choices(root)) expect(read(choice, 'style')).toMatchObject({ opacity: 0.55 })
 })
 test('invalid inputs and extreme maxima bound choices and preserve zero selection', () => {
   const input = { label: 'Score', onValueChange: vi.fn(), value: Number.NaN, max: 0 }

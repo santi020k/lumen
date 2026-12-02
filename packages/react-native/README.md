@@ -182,7 +182,7 @@ layer the small and large levels. Muted cards and tone alerts stay flat. A prese
 is zero, such as Studio, stays flat. Default cards draw a border mixed from the line toward the
 surface; named themes with their own depth keep the full line.
 
-Tone alerts, toasts, banners, badges and stats mix the tone into the surface and line instead of
+Tone alerts, toasts, banners and badges mix the tone into the surface and line instead of
 using translucent washes, so they stay opaque over content and their copy stays in ink. Banners
 draw an even hairline edge with a leading tone icon, and toast and banner dismissal is an `x`
 icon button with a 44pt target.
@@ -191,6 +191,28 @@ Text fields render 16pt text, show a brand edge and halo while focused, mix dang
 when invalid and focus in danger, and fill read-only and disabled fields with the muted surface
 at full opacity. `LumenTextField` treats `readOnly` as read-only, not disabled. The password field
 toggles visibility with an eye icon button inside the field.
+
+## Option lists, codes and display states
+
+Picker, Autocomplete results and Mentions suggestions open an option list on the surface with the
+card edge, the medium radius and shadow. Options are quiet 44pt rows; the selected option takes the
+brand-soft fill, a brand label and a trailing check, and disabled options fade. `LumenPicker` and
+`LumenMultiSelect` open from a field-styled trigger with a chevron; MultiSelect shows its selection
+count, lists selected values as removable chips and marks every selected option with a check.
+Autocomplete and `LumenSearchField` lead with a search icon, and SearchField clears with an `x` icon
+button; pass `graphic={null}` to drop the icon.
+
+`LumenInputOTP` keeps one native code field for typing, paste and autofill and draws a cell per
+digit over it; six- and eight-digit codes split into two groups with a dash. The focused field
+outlines its next cell in brand. The field announces its label and value, and `lengthLabel`
+localizes the spoken code length (the default is `6-digit code`). `LumenRating` draws solid 24pt
+stars in the warning tone, with the rest of the scale in the line color.
+
+`LumenStat` reads label, value and description on a neutral card with an optional icon tile. Its
+`tone` colors the value and tile; the default, `neutral`, keeps the value in ink. `LumenEmptyState`
+is a centered dashed panel, `LumenErrorState` a neutral framed panel whose graphic carries the tone,
+and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle, respecting reduced
+motion.
 
 `mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
 `color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.
@@ -343,7 +365,7 @@ the application supplies the active panel, so routing and data ownership stay ou
 ```
 
 `LumenPicker` inside a `LumenFieldGroup` inherits its validation hint and invalid state. The trigger
-announces the error before the description and uses the danger border while invalid; standalone
+announces the error before the description and mixes danger into its edge while invalid; standalone
 pickers keep their existing behavior.
 
 Picker, Slider, and Gauge complete the shared phone control contract without adding another native
@@ -874,8 +896,8 @@ adapter's binding and step conventions.
 work without casts and the input set remains untouched. Pass `safeAreaInsets` from the application
 safe-area provider to keep modal actions clear of system indicators.
 The application supplies filtered options and owns query, requests, cancellation and persistence.
-Selection is immediate; closing does not revert it. Missing selected options retain their raw value
-and can be removed. Disabled options cannot be changed while present. Loading or search failure
+Selection is immediate; closing does not revert it. Selected values appear as chips with an `x`
+remove action. Missing selected options retain their raw value and can be removed. Disabled options cannot be changed while present. Loading or search failure
 hides stale results; validation uses `errorMessage`, search failure uses `resultsErrorMessage` and
 `onRetry`. Read-only and disabled states close the sheet. Localize all action and result labels,
 `selectionLabel(count)` and `removeLabel(label)`.

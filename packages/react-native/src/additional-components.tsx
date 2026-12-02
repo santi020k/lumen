@@ -307,7 +307,8 @@ export const LumenChip = ({
           accessibilityRole="button"
           accessibilityState={{ disabled: isDisabled }}
           disabled={isDisabled}
-          hitSlop={6}
+          // The 24pt control reaches the 44pt touch target through its slop.
+          hitSlop={10}
           onPress={event => {
             event.stopPropagation()
 

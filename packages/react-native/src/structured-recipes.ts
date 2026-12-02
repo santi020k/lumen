@@ -1,5 +1,12 @@
 import type { LumenIconName } from './icons.generated.js'
-import { type LumenToneMixTone, type LumenToneSurfaceColors, resolveLumenToneSurface } from './recipes.js'
+import {
+  type LumenToneMixTone,
+  type LumenToneSurfaceColors,
+  mixLumenColors,
+  resolveLumenBorderWidth,
+  resolveLumenCardBorderColor,
+  resolveLumenToneSurface
+} from './recipes.js'
 import type { LumenTheme } from './theme.js'
 
 export type LumenBannerVariant = 'accent' | 'default' | 'destructive' | 'success' | 'warning'
@@ -72,3 +79,92 @@ export const resolveLumenBannerColors = (
 
   return { accentColor, ...resolveLumenMetricSurface(colors, tone) }
 }
+
+export interface LumenStatColors {
+  /** The icon tile's glyph color. */
+  iconColor: string
+  /** The icon tile's fill. */
+  tileColor: string
+  valueColor: string
+}
+
+// Web `.ui-stat--tone-*`: status values mix 55% of the tone into ink, and status icon tiles lay the
+// tone at 12% over the surface.
+const statToneValueWeight = 0.55
+const statToneTileWeight = 0.12
+
+/**
+ * Stat value and icon colors (styles.css `.ui-stat`). Neutral stats read in ink with a brand icon on
+ * the brand-soft tile; brand and accent use their own color; success, warning and danger mix the tone
+ * into ink, or use a theme's legible status text, with a 12% tone tile.
+ */
+export const resolveLumenStatColors = (theme: LumenTheme, tone: LumenMetricTone): LumenStatColors => {
+  const { colors } = theme
+
+  if (tone === 'neutral') return { iconColor: colors.brand, tileColor: colors.brandSoft, valueColor: colors.ink }
+
+  if (tone === 'brand') return { iconColor: colors.brand, tileColor: colors.brandSoft, valueColor: colors.brand }
+
+  const toneColor = colors[tone]
+  // Mixing the surface toward the tone keeps the surface when either color is not a hex token.
+  const tileColor = mixLumenColors(colors.surface, toneColor, 1 - statToneTileWeight)
+
+  if (tone === 'accent') return { iconColor: toneColor, tileColor, valueColor: toneColor }
+
+  const valueColor = theme.appearance?.statusText ?? mixLumenColors(toneColor, colors.ink, statToneValueWeight)
+
+  return { iconColor: valueColor, tileColor, valueColor }
+}
+
+export interface LumenStatePanelStyle {
+  backgroundColor: string
+  borderColor: string
+  borderRadius: number
+  borderStyle: 'dashed' | 'solid'
+  borderWidth: number
+  gap: number
+  padding: number
+}
+
+// Web `.ui-empty`: a dashed edge mixing 35% muted ink into the line over the muted surface at 55%.
+const emptyBorderWeight = 0.35
+const emptyFillWeight = 0.55
+
+/** The empty-state panel: a centered, dashed, softly filled panel with a 32pt inset and 12pt gap. */
+export const resolveLumenEmptyStatePanel = (theme: LumenTheme): LumenStatePanelStyle => ({
+  backgroundColor: mixLumenColors(theme.colors.surfaceMuted, theme.colors.surface, emptyFillWeight),
+  borderColor: mixLumenColors(theme.colors.inkMuted, theme.colors.line, emptyBorderWeight),
+  borderRadius: theme.radii.lg,
+  borderStyle: 'dashed',
+  borderWidth: 1,
+  gap: theme.spacing.md,
+  padding: theme.spacing['2xl']
+})
+
+// Web `.ui-error-state` separates its parts by 1.25rem, and compact panels inset 1.25rem.
+const errorStateGap = 20
+const compactErrorStatePadding = 20
+
+/**
+ * The error-state panel (styles.css `.ui-error-state`): a neutral surface with the card edge, so the
+ * tone lives on the graphic. Compact panels tighten to a 20pt inset, a 12pt gap and the medium radius;
+ * page layouts drop the frame.
+ */
+export const resolveLumenErrorStatePanel = (theme: LumenTheme, layout: LumenErrorStateLayout): LumenStatePanelStyle => {
+  const framed = layout !== 'page'
+  const compact = layout === 'compact'
+
+  return {
+    backgroundColor: framed ? theme.colors.surface : 'transparent',
+    borderColor: framed ? resolveLumenCardBorderColor(theme) : 'transparent',
+    borderRadius: compact ? theme.radii.md : theme.radii.lg,
+    borderStyle: 'solid',
+    borderWidth: resolveLumenBorderWidth(theme),
+    gap: compact ? theme.spacing.md : errorStateGap,
+    padding: compact ? compactErrorStatePadding : theme.spacing['2xl']
+  }
+}
+
+/** Error states tint their graphic with danger; offline states stay neutral. */
+export const resolveLumenErrorStateToneColor = (colors: LumenTheme['colors'], kind: LumenErrorStateKind): string =>
+  kind === 'offline' ? colors.inkMuted : colors.danger

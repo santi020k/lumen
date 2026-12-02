@@ -2,6 +2,7 @@ import { describe, expect, test as it } from 'vitest'
 
 import {
   resolveLumenBackdropOpacity,
+  resolveLumenDisclosureIndicatorRotation,
   resolveLumenDisclosureState,
   resolveLumenGraphicSize,
   resolveLumenIllustrationSize,
@@ -18,8 +19,13 @@ describe('content state recipes', () => {
     expect(resolveLumenDisclosureState(false, true)).toEqual({
       contentVisible: false,
       disabled: true,
-      opacity: 0.52
+      opacity: 0.55
     })
+  })
+
+  it('flips the disclosure chevron while open', () => {
+    expect(resolveLumenDisclosureIndicatorRotation(false)).toBe(0)
+    expect(resolveLumenDisclosureIndicatorRotation(true)).toBe(180)
   })
 
   it('normalizes invalid skeleton heights', () => {
