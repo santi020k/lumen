@@ -1018,11 +1018,8 @@ public struct LumenBadge: View {
             .foregroundStyle(palette.foreground)
             .padding(.horizontal, LumenSpacing.sm)
             .padding(.vertical, LumenSpacing.xs)
-            .background(RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous).fill(palette.fill))
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
-                    .strokeBorder(palette.border, lineWidth: 1)
-            )
+            .background(Capsule().fill(palette.fill))
+            .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
     }
 }
 

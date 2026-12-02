@@ -198,6 +198,7 @@ describe('lumen_get_setup themes', () => {
     expect(santi.theme?.code?.code).toContain("import '@santi020k/lumen-elements/styles/themes/santi020k.css'")
     expect(glass.theme).toMatchObject({ id: 'glass', kind: 'core-preset' })
     expect(glass.theme?.code?.code).toContain("import '@santi020k/lumen-react/styles/effects/glass.css'")
+    expect(glass.theme?.steps.join(' ')).toContain('self-hosts Inter')
     expect(fallback.theme?.code).toBeNull()
     expect(fallback.theme?.steps.join(' ')).toContain('no extra stylesheet')
   })
@@ -211,6 +212,13 @@ describe('lumen_get_setup themes', () => {
     )
     expect(setupFor({ target: 'react-native', theme: 'studio' }).theme?.code?.code).toContain(
       '<LumenProvider preset="studio" scheme="system">'
+    )
+    expect(setupFor({ target: 'react-native', theme: 'default' }).theme?.steps.join(' ')).toContain(
+      'lumenThemeFonts.inter.source'
+    )
+    // The React Native glass preset keeps the system font, unlike the web glass preset.
+    expect(setupFor({ target: 'react-native', theme: 'glass' }).theme?.steps.join(' ')).not.toContain(
+      'lumenThemeFonts.inter'
     )
     expect(setupFor({ target: 'swiftui', theme: 'kinjar' }).theme?.code?.code).toContain('.lumenThemeScope(.kinjar)')
     expect(setupFor({ target: 'swiftui', theme: 'studio' }).theme?.code?.code).toContain(

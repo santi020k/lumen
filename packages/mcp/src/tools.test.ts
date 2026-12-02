@@ -340,6 +340,16 @@ describe('native component tools', () => {
     expect(compose.text).toContain('import com.santi020k.lumen.LumenSettingsRow')
   })
 
+  it('installs Compose components from Maven Central at the catalog version', () => {
+    const version = loadLumenData().meta.packageVersions['com.santi020k:lumen-compose']
+    const install = resolveNativeComponent('Settings row')?.implementations.compose?.install
+
+    expect(version).toMatch(/^\d+\.\d+\.\d+/)
+    expect(install).toContain('mavenCentral()')
+    expect(install).toContain(`implementation("com.santi020k:lumen-compose:${version}")`)
+    expect(install).not.toMatch(/checkout|project\(/i)
+  })
+
   it('lists every named native example and keeps a single example compact', () => {
     const button = getNativeComponent({ name: 'Button', platform: 'react-native' })
     const settingsRow = getNativeComponent({ name: 'Settings row', platform: 'compose' })
@@ -361,7 +371,9 @@ describe('native component tools', () => {
       packageName: 'com.santi020k:lumen-compose-wear',
       sourceFile: 'packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear/WearComponents.kt'
     })
-    expect(wearable?.implementations.compose?.install).toContain('project(":wear")')
+    expect(wearable?.implementations.compose?.install).toContain(
+      `implementation("com.santi020k:lumen-compose-wear:${loadLumenData().meta.packageVersions['com.santi020k:lumen-compose-wear']}")`
+    )
   })
 
   it('resolves native source declarations instead of same-name icon references', () => {

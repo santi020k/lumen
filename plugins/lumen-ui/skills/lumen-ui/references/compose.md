@@ -1,8 +1,9 @@
 # Jetpack Compose Setup
 
-Until a remote Maven release is available, include `packages/compose` from a Lumen checkout or Git
-submodule and add `implementation(project(":lumen-compose"))` to the app module. Wrap content in
-the native theme:
+Lumen Compose is published to Maven Central. Add `mavenCentral()` to the application repositories
+and `implementation("com.santi020k:lumen-compose:<version>")` to the app module, keeping an existing
+version pin for ordinary UI work. Wear OS apps add `com.santi020k:lumen-compose-wear` at the same
+version. Wrap content in the native theme:
 
 ```kotlin
 import com.santi020k.lumen.LumenTheme
