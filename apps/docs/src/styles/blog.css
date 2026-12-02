@@ -1,0 +1,47 @@
+/*
+ * Shared blog page styling. The pages compose public Lumen components; these rules only set the
+ * blog's display scale on their documented parts.
+ */
+
+/* Large section titles with the count as a brand superscript, matching the index hero. */
+.blog-page .blog-display .ui-section-header__title {
+  color: hsl(var(--ink));
+  font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+.blog-page .blog-display .ui-section-header__count {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  margin-inline-start: 0.12em;
+  background: none;
+  color: hsl(var(--brand));
+  font-size: 0.26em;
+  font-weight: 600;
+  vertical-align: super;
+}
+
+/* The count already carries screen-reader parentheses; these are visual only. */
+.blog-page .blog-display .ui-section-header__count::before {
+  content: "(" / "";
+}
+
+.blog-page .blog-display .ui-section-header__count::after {
+  content: ")" / "";
+}
+
+.blog-page .blog-display .ui-section-header__actions {
+  max-width: 22rem;
+  color: hsl(var(--ink-soft));
+  line-height: 1.6;
+}
+
+@media (min-width: 48rem) {
+  .blog-page .blog-display {
+    align-items: end;
+    justify-content: space-between;
+  }
+}

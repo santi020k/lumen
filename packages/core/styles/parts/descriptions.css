@@ -5,7 +5,7 @@
   grid-template-columns: repeat(var(--ui-descriptions-columns, 1), minmax(0, 1fr));
   gap: 1px;
   margin: 0;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   border-radius: 0.5rem;
   overflow: hidden;
   background: hsl(var(--line));

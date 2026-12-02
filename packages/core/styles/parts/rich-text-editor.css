@@ -2,11 +2,17 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-rich-text-editor {
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
     box-shadow: var(--ui-shadow-sm);
+  }
+}
+
+@layer lumen.components {
+  .ui-rich-text-editor {
+    border-color: hsl(var(--line));
   }
 }
 
@@ -62,7 +68,7 @@
     gap: 0.25rem 0.125rem;
     min-width: 0;
     border: 0;
-    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -72,7 +78,7 @@
 
 @layer lumen.components {
   .ui-rich-text-editor :is([role="toolbar"], [data-ui-editor-toolbar]):not(:first-child):last-child {
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-block-end: 0;
   }
 }
@@ -175,7 +181,7 @@
   .ui-rich-text-editor
     :where([contenteditable="true"], textarea, [data-ui-editor-content])
     + :is([contenteditable="true"], textarea, [data-ui-editor-content]) {
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-start-start-radius: 0;
     border-start-end-radius: 0;
   }
@@ -292,7 +298,7 @@
   .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(hr) {
     margin-block: 1.25em;
     border: 0;
-    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 
@@ -359,7 +365,7 @@
     align-self: center;
     block-size: 1.25rem;
     margin-inline: 0.25rem;
-    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 

@@ -23,7 +23,7 @@
     flex-direction: column;
     gap: 0.25rem;
     padding-inline-end: 1rem;
-    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 }
 
@@ -56,7 +56,7 @@
     padding: 0 0 0.625rem;
     margin-bottom: 0.75rem;
     border: 0;
-    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-block-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: 0;
     background: transparent;
   }
@@ -101,7 +101,7 @@
       overscroll-behavior-x: contain;
       scrollbar-width: thin;
       border-inline-end: 0;
-      border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+      border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
       padding: 0 0 0.75rem;
     }
   }
