@@ -189,6 +189,16 @@
     box-shadow: inset 0 1px 2px hsl(var(--glass-shade));
   }
 
+  /* Glass fields keep the shared focus ring, in danger when the field is invalid. */
+  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):focus-visible,
+  .ui-date-picker-field--glass :where(.ui-date-picker):focus-visible,
+  .ui-select-field--glass :where(.ui-select):focus-visible {
+    border-color: hsl(var(--_ui-field-ring, var(--brand)));
+    box-shadow:
+      0 0 0 1px hsl(var(--_ui-field-ring, var(--brand))),
+      0 0 0 4px hsl(var(--_ui-field-ring, var(--brand)) / 0.18);
+  }
+
   .ui-date-picker-field--glass .ui-date-picker__popover > .ui-calendar {
     background: transparent;
   }

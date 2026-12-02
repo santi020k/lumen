@@ -482,8 +482,8 @@ Calendar form resets restore the latest configured `value` attribute; interactiv
 do not replace that reset baseline. Form error summaries can focus associated native controls
 outside the form subtree when their `form` attribute names that form.
 FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader,
-TreeSelect, Drawer, Sheet, and SpeedDial also run directly through their registered custom elements;
-no Astro runtime or host controller is required.
+TreeSelect, Drawer, Sheet, SpeedDial, and Toggle also run directly through their registered custom
+elements; no Astro runtime or host controller is required.
 
 `lumen-speed-dial` manages `data-state="open" | "closed"` and `aria-expanded` on its owned
 `[data-ui-speed-dial-trigger]` and `[data-ui-speed-dial-actions]` controls. Arrow keys on the
@@ -491,6 +491,15 @@ trigger open the menu and focus the first or last available action, while Arrow 
 `End` inside the action list loop across enabled items (retaining `aria-disabled="true"` items in
 focus order while suppressing activation). Clicking an enabled action, pressing `Escape`, or
 pressing outside closes the menu and restores trigger focus where appropriate.
+
+`<lumen-toggle>` manages standalone pressed state across pointer clicks and `Enter`/`Space`
+keyboard activation, dispatching the bubbling, cancelable `ui:toggle-intent` event with
+`{ pressed }`. Clicks originating from nested interactive descendants do not toggle the host.
+Setting `controlled` or `data-ui-controlled`, or calling `preventDefault()` on the click or
+`ui:toggle-intent` event, keeps `aria-pressed` under application control. The `pressed` attribute
+synchronizes with `aria-pressed`, and `disabled` reflects `aria-disabled="true"` while preserving
+explicit author `aria-disabled` values; either `disabled` or `aria-disabled="true"` suppresses
+activation and sets `tabindex="-1"` until re-enabled while preserving authored `tabindex` values.
 Rich text controls may provide `data-ui-editor-value` for commands such as `formatBlock` and
 `createLink`; editable surfaces emit `ui:editor-change` with both HTML and plain text, support common
 formatting shortcuts, and keep toggle controls synchronized through `aria-pressed`.

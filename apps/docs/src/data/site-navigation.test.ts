@@ -16,6 +16,8 @@ describe('site navigation', () => {
     ['/guides', 'Guides'],
     ['/guides/ship-a-settings-screen', 'Guides'],
     ['/templates/analytics-dashboard', 'Templates'],
+    ['/blog', 'Blog'],
+    ['/blog/what-makes-a-ui-primitive', 'Blog'],
     ['/community', 'Community'],
     ['/teams', 'Community']
   ])('maps %s to %s', (pathname, label) => {
@@ -25,5 +27,6 @@ describe('site navigation', () => {
   it('does not claim an unrelated route', () => {
     expect(getActiveSiteNavigationIndex('/')).toBe(-1)
     expect(getActiveSiteNavigationIndex('/documentation')).toBe(-1)
+    expect(getActiveSiteNavigationIndex('/blogs')).toBe(-1)
   })
 })

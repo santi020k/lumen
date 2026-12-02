@@ -130,9 +130,10 @@ Set `data-ui-density="compact"`, `"comfortable"`, or `"spacious"` on a container
 web control heights, form gaps, card padding, menus, and table cells. Density can be nested
 independently of the palette and is included in both full and selective styles. Explicit
 component size props keep priority; narrow and coarse-pointer layouts preserve control targets
-and readable input text. Without the attribute, existing dimensions are unchanged.
+and readable input text. Without the attribute, buttons and fields share a 2.5rem height
+(2.75rem with 1rem field text on touch screens and narrow viewports).
 
-Readonly controls use a muted surface and dashed border while remaining focusable and
+Readonly controls use a muted surface while remaining focusable and
 selectable. Invalid and disabled controls retain distinct hover/focus treatment, and keyboard
 focus in menus remains visible independently of selection. See the
 [density and state guidance](../../docs/appearance-presets.md#coordinated-web-density) for examples.

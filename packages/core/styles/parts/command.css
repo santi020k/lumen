@@ -24,7 +24,7 @@
     background: transparent;
     box-shadow: none;
     padding-inline: 0.875rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
   }
 }
 

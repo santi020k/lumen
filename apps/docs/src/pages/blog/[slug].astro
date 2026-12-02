@@ -1,0 +1,222 @@
+---
+import { Alert, Badge, ButtonLink, Image, Link, Prose } from '@santi020k/lumen-astro'
+import type { MarkdownInstance } from 'astro'
+
+import ArticleReading from '../../../../../packages/lumen/templates/astro/article-reading/src/lumen/article-reading.astro'
+import {
+  type BlogPostMetadata,
+  blogFeedHref,
+  blogIndexHref,
+  formatBlogDate,
+  getAdjacentBlogPosts,
+  getBlogPostHref,
+  getVisibleBlogPosts
+} from '../../data/blog'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getBlogCover } from '../../lib/blog-covers'
+
+interface Props {
+  post: BlogPostMetadata
+}
+
+export const getStaticPaths = () =>
+  getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV }).map(post => ({
+    params: { slug: post.slug },
+    props: { post }
+  }))
+
+const bodies = import.meta.glob<MarkdownInstance<Record<string, never>>>('../../blog/*.md', { eager: true })
+
+const { post } = Astro.props
+const body = bodies[`../../blog/${post.slug}.md`]
+
+if (!body) throw new Error(`Missing Markdown body for blog post: ${post.slug}`)
+
+const { Content } = body
+const chapters = body
+  .getHeadings()
+  .filter(heading => heading.depth === 2)
+  .map(heading => ({ id: heading.slug, label: heading.text }))
+const href = getBlogPostHref(post)
+const { newer, older } = getAdjacentBlogPosts(post.slug, getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV }))
+---
+
+<BaseLayout
+  article={{
+    author: post.author,
+    publishedAt: post.publishedAt,
+    type: 'BlogPosting',
+    ...(post.updatedAt ? { updatedAt: post.updatedAt } : {})
+  }}
+  breadcrumbs={[
+    { href: blogIndexHref, label: 'Blog' },
+    { href, label: post.title }
+  ]}
+  description={post.description}
+  noindex={post.draft ?? false}
+  title={`${post.title} — Lumen UI`}
+>
+  <main class="blog-post">
+    <header class="blog-post__header">
+      <Link href={blogIndexHref}>All posts</Link>
+      {post.draft && (
+        <Alert variant="warning">
+          Draft planned for {formatBlogDate(post.publishedAt)}. Drafts render only on the development
+          server; remove <code>draft</code> in <code>src/data/blog.ts</code> to publish it.
+        </Alert>
+      )}
+      <p class="blog-post__meta">
+        <span>
+          <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
+          <span aria-hidden="true"> · </span>
+          {post.readingTime}
+        </span>
+        <span>By <Link href="https://santi020k.com">{post.author}</Link></span>
+      </p>
+      <h1>{post.title}</h1>
+      <p class="blog-post__lede">{post.description}</p>
+      <Image
+        alt={post.coverAlt}
+        class="blog-post__cover"
+        loading="eager"
+        radius="lg"
+        sizes="(min-width: 80rem) 76rem, 100vw"
+        src={getBlogCover(post.slug)}
+        widths={[640, 1024, 1600]}
+      />
+    </header>
+
+    <ArticleReading articleId="blog-article" chapters={chapters}>
+      <Prose appearance="editorial">
+        <Content />
+      </Prose>
+    </ArticleReading>
+
+    <footer class="blog-post__footer">
+      <ul aria-label="Topics" class="blog-post__tags">
+        {post.tags.map(tag => (
+          <li><Badge variant="outline">{tag}</Badge></li>
+        ))}
+      </ul>
+      {(newer || older) && (
+        <nav aria-label="More posts" class="blog-post__more">
+          {older && (
+            <ButtonLink href={getBlogPostHref(older)} variant="outline">
+              Previous: {older.title}
+            </ButtonLink>
+          )}
+          {newer && (
+            <ButtonLink href={getBlogPostHref(newer)} showArrow variant="outline">
+              Next: {newer.title}
+            </ButtonLink>
+          )}
+        </nav>
+      )}
+      <p class="blog-post__follow">
+        <Link href={blogFeedHref}>Follow the blog via RSS</Link>
+        <span aria-hidden="true">·</span>
+        <Link href={blogIndexHref}>Read more posts</Link>
+      </p>
+    </footer>
+  </main>
+</BaseLayout>
+
+<style>
+  .blog-post {
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+
+  .blog-post__header {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    margin-block-end: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .blog-post__header h1 {
+    max-inline-size: 22ch;
+    color: hsl(var(--ink));
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    font-weight: 850;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .blog-post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.9rem;
+  }
+
+  .blog-post__follow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    color: hsl(var(--ink-muted));
+    font-size: 0.9rem;
+  }
+
+  .blog-post__lede {
+    max-inline-size: 46rem;
+    color: hsl(var(--ink-soft));
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  :global(.blog-post__cover) {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    margin-block-start: 0.5rem;
+  }
+
+  .blog-post__footer {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 52rem;
+    margin-block-start: clamp(3rem, 6vw, 4.5rem);
+    padding-block-start: 2rem;
+    border-block-start: 1px solid hsl(var(--line));
+  }
+
+  .blog-post__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-post__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .blog-post__more :global(a) {
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+
+  :global(.blog-post .article-reading) {
+    --article-reading-sticky-offset: 7rem;
+  }
+
+  :global(.blog-post .article-text :is(h2, h3)) {
+    scroll-margin-block-start: 8rem;
+  }
+
+  @media print {
+    .blog-post__more,
+    .blog-post__follow {
+      display: none;
+    }
+  }
+</style>
