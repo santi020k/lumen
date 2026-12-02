@@ -1,6 +1,5 @@
 ---
 "@santi020k/lumen": patch
-"@santi020k/lumen-templates": patch
 ---
 
 Refine editorial mobile spacing and add reusable illustrated project content, optional card media,
