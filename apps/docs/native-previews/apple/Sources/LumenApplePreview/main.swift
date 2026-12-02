@@ -90,7 +90,7 @@ private struct AppleCatalogPreview: View {
                     LumenBadge("Admin")
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         .lumenControlDensity(.regular)
         .lumenTheme(.light)
