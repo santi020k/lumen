@@ -1,0 +1,626 @@
+---
+import {
+  Badge,
+  Collapsible,
+  Empty,
+  Field,
+  Icon,
+  Input,
+  Label,
+  Link,
+  Stat,
+  StatDescription,
+  StatGroup,
+  StatLabel,
+  StatValue,
+  Table,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+
+import DocsGuideContent from '../../components/DocsGuideContent.astro'
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import { type ParityAdapterId, parityContractAliases, parityMatrix } from '../../data/parity-matrix'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+const { adapters, contractGroups, platformExtras, summary, webOnly } = parityMatrix
+const adapterLabels = new Map(adapters.map(adapter => [adapter.id, adapter.label]))
+const coverageByAdapter = new Map(summary.coverage.map(entry => [entry.adapterId, entry]))
+const webAndRustAdapters = adapters.filter(adapter => adapter.family !== 'native')
+const supportedAdapters = adapters.filter(adapter => !adapter.pilot)
+const pilotAdapters = adapters.filter(adapter => adapter.pilot)
+const listFormat = new Intl.ListFormat('en', { type: 'conjunction' })
+
+const labelFor = (id: ParityAdapterId): string => adapterLabels.get(id) ?? id
+
+const searchText = (values: readonly (string | undefined)[]): string =>
+  values
+    .filter(value => value !== undefined)
+    .join(' ')
+    .toLowerCase()
+
+const pilotSummary = listFormat.format(
+  pilotAdapters.map(adapter => `${adapter.label} (${coverageByAdapter.get(adapter.id)?.contracts ?? 0} contracts)`)
+)
+
+const pageNavigation = [
+  { id: 'parity-summary', label: 'Summary' },
+  { id: 'parity-matrix', label: 'Contract matrix' },
+  { id: 'parity-web-only', label: 'Web components without a native contract' },
+  { id: 'parity-platform-extras', label: 'Platform-specific components' },
+  { id: 'parity-method', label: 'How this page is generated' }
+]
+---
+
+<DocsLayout
+  title="Cross-platform parity — Lumen UI"
+  description="See which Lumen adapters implement each component contract on the web, in Rust, and on iOS, Android, and HarmonyOS, generated from the repository registries."
+  pageNavigation={pageNavigation}
+>
+  <DocsGuideContent>
+    <DocsPageHero
+      compact
+      eyebrow="Platform coverage"
+      title="Cross-platform parity"
+      description="Each native component is defined once as a contract and then implemented per platform. This page is generated from the repository registries when the site builds, so a cell names a component only when that adapter exports it."
+    />
+
+    <section aria-labelledby="parity-summary">
+      <h2 id="parity-summary">Summary</h2>
+      <StatGroup aria-label="Parity totals" dividers>
+        <Stat>
+          <StatLabel>Shared native contracts</StatLabel>
+          <StatValue>{summary.contractCount}</StatValue>
+          <StatDescription>
+            {summary.universalContractCount} universal and {summary.contractCount - summary.universalContractCount} shared
+          </StatDescription>
+        </Stat>
+        <Stat>
+          <StatLabel>On every supported adapter</StatLabel>
+          <StatValue>{summary.contractsOnEveryStableAdapter}</StatValue>
+          <StatDescription>All {supportedAdapters.length} non-pilot adapters</StatDescription>
+        </Stat>
+        <Stat>
+          <StatLabel>Web components</StatLabel>
+          <StatValue>{summary.webComponentCount}</StatValue>
+          <StatDescription>{summary.webOnlyComponentCount} without a shared native contract</StatDescription>
+        </Stat>
+        <Stat>
+          <StatLabel>Native-only contracts</StatLabel>
+          <StatValue>{summary.nativeOnlyContractCount}</StatValue>
+          <StatDescription>No verified web counterpart</StatDescription>
+        </Stat>
+      </StatGroup>
+
+      <h3 class="parity-subheading" id="parity-coverage">Coverage by adapter</h3>
+      <Table aria-labelledby="parity-coverage" scrollCue stickyFirstColumn>
+        <table class="parity-grid parity-grid--compact">
+          <caption>
+            Contracts counts the {summary.contractCount} shared native contracts. Components counts registered
+            components: web registry components for the web and Rust adapters, and shared contracts plus
+            platform-specific components for native adapters.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Adapter</th>
+              <th scope="col">Runs on</th>
+              <th scope="col">Contracts</th>
+              <th scope="col">Components</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {adapters.map(adapter => (
+              <tr>
+                <th scope="row">
+                  {adapter.guideHref ? <Link href={adapter.guideHref}>{adapter.label}</Link> : adapter.label}
+                </th>
+                <td>{adapter.runsOn}</td>
+                <td>{coverageByAdapter.get(adapter.id)?.contracts} of {summary.contractCount}</td>
+                <td>{coverageByAdapter.get(adapter.id)?.components}</td>
+                <td>
+                  {adapter.pilot ?
+                    <Badge variant="outline">Pilot</Badge> :
+                    <Badge variant="secondary">Supported</Badge>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </section>
+
+    <section aria-labelledby="parity-matrix">
+      <h2 id="parity-matrix">Contract matrix</h2>
+      <p>
+        Each row is a contract from <code>registry/native-components.json</code>. The web and Rust columns show the
+        web component that implements it, matched by name or through a <Link href="#parity-aliases">reviewed alias</Link>.
+        A dash means no component implements that contract on that adapter. A similar component may still exist
+        under another contract, so check the <Link href="#parity-web-only">web-only list</Link> too.
+      </p>
+
+      <ul class="parity-legend" aria-label="How to read the cells">
+        <li>
+          <span class="parity-cell"><Icon decorative name="check" size="sm" /><code>LumenCheckbox</code></span>
+          <span>The adapter exports this symbol for the contract.</span>
+        </li>
+        <li>
+          <span class="parity-cell">
+            <Icon decorative name="flask-conical" size="sm" /><code>LumenText</code><Badge variant="outline">Pilot</Badge>
+          </span>
+          <span>An unpublished pilot adapter exports it.</span>
+        </li>
+        <li>
+          <span class="parity-cell parity-cell--none" aria-hidden="true">—</span>
+          <span>No component implements the contract on this adapter.</span>
+        </li>
+      </ul>
+
+      <div class="parity-filter" data-parity-filter hidden>
+        <Field>
+          <Label for="parity-filter-input">Filter contracts</Label>
+          <Input
+            aria-describedby="parity-filter-status"
+            autocomplete="off"
+            data-parity-filter-input
+            id="parity-filter-input"
+            placeholder="A name or symbol, such as Toggle or LumenToggle"
+            type="search"
+          />
+        </Field>
+        <p aria-live="polite" data-parity-filter-status id="parity-filter-status">
+          Showing all {summary.contractCount} contracts
+        </p>
+      </div>
+
+      <nav aria-label="Contract categories" class="parity-categories">
+        <ul>
+          {contractGroups.map(group => (
+            <li><Link href={`#${group.id}`}>{group.category} ({group.rows.length})</Link></li>
+          ))}
+        </ul>
+      </nav>
+
+      {contractGroups.map(group => (
+        <div class="parity-group" data-parity-group>
+          <h3 class="parity-subheading" id={group.id}>{group.category}</h3>
+          <Table aria-labelledby={group.id} scrollCue stickyFirstColumn>
+            <table class="parity-grid">
+              <caption>
+                <VisuallyHidden>{group.category} contracts and the symbol each adapter exports for them</VisuallyHidden>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Contract</th>
+                  {adapters.map(adapter => (
+                    <th scope="col">
+                      <span class="parity-head">
+                        <span>{adapter.label}</span>
+                        <span class="parity-head__meta">{adapter.runsOn}</span>
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {group.rows.map(row => (
+                  <tr
+                    data-parity-row
+                    data-parity-search={searchText([row.name, row.id, row.web?.name, ...row.cells.map(cell => cell.symbol)])}
+                  >
+                    <th scope="row">
+                      <span class="parity-row__name">
+                        {row.name}
+                        {row.formFactor === 'wearable' && <Badge variant="outline">Wearable</Badge>}
+                      </span>
+                      <span class="parity-row__detail parity-row__contract">{row.contract}</span>
+                      {row.web?.matchedBy === 'alias' && (
+                        <span class="parity-row__detail">Web match by reviewed alias</span>
+                      )}
+                    </th>
+                    {row.cells.map(cell => (
+                      <td>
+                        {cell.status === 'unavailable' ?
+                          (
+                            <span class="parity-cell parity-cell--none">
+                              <span aria-hidden="true">—</span>
+                              <VisuallyHidden>Not available</VisuallyHidden>
+                            </span>
+                          ) :
+                          (
+                            <span class="parity-cell">
+                              <Icon decorative name={cell.status === 'available' ? 'check' : 'flask-conical'} size="sm" />
+                              {cell.href ? <Link href={cell.href}><code>{cell.symbol}</code></Link> : <code>{cell.symbol}</code>}
+                              {cell.status === 'pilot' && <Badge variant="outline">Pilot</Badge>}
+                              {cell.status === 'experimental' && <Badge variant="outline">Experimental</Badge>}
+                            </span>
+                          )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Table>
+        </div>
+      ))}
+
+      <Empty data-parity-empty hidden variant="compact">
+        <h3>No contracts match this filter</h3>
+        <p>Search by component name, such as Checkbox, or by platform symbol, such as LumenCheckbox.</p>
+      </Empty>
+    </section>
+
+    <section aria-labelledby="parity-web-only">
+      <h2 id="parity-web-only">Web components without a native contract</h2>
+      <p>
+        {summary.webOnlyComponentCount} of the {summary.webComponentCount} web registry components don't match a
+        shared native contract. Each row shows its web and Rust exports, and any single-platform native component
+        registered under the same name.
+      </p>
+      <Collapsible>
+        <summary>Show {summary.webOnlyComponentCount} web components</summary>
+        <Table aria-labelledby="parity-web-only" scrollCue stickyFirstColumn>
+          <table class="parity-grid parity-grid--web">
+            <caption>
+              <VisuallyHidden>Web components without a shared native contract, with their exports</VisuallyHidden>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Component</th>
+                <th scope="col">Category</th>
+                {webAndRustAdapters.map(adapter => <th scope="col">{adapter.label}</th>)}
+                <th scope="col">Same-name native component</th>
+              </tr>
+            </thead>
+            <tbody>
+              {webOnly.map(row => (
+                <tr>
+                  <th scope="row">{row.href ? <Link href={row.href}>{row.name}</Link> : row.name}</th>
+                  <td>{row.category}</td>
+                  {row.cells.map(cell => (
+                    <td>
+                      {cell.status === 'unavailable' ?
+                        (
+                          <span class="parity-cell parity-cell--none">
+                            <span aria-hidden="true">—</span>
+                            <VisuallyHidden>Not available</VisuallyHidden>
+                          </span>
+                        ) :
+                        (
+                          <span class="parity-cell">
+                            <Icon decorative name={cell.status === 'available' ? 'check' : 'flask-conical'} size="sm" />
+                            <code>{cell.symbol}</code>
+                            {cell.status === 'experimental' && <Badge variant="outline">Experimental</Badge>}
+                          </span>
+                        )}
+                    </td>
+                  ))}
+                  <td>
+                    {row.platformSymbols.length === 0 && row.sameNameContract === undefined && (
+                      <span class="parity-cell parity-cell--none">
+                        <span aria-hidden="true">—</span>
+                        <VisuallyHidden>None</VisuallyHidden>
+                      </span>
+                    )}
+                    {row.sameNameContract && (
+                      <span class="parity-row__detail parity-row__detail--cell">
+                        The <code>{row.sameNameContract.id}</code> contract maps to <code>{row.sameNameContract.webName}</code>
+                      </span>
+                    )}
+                    {row.platformSymbols.map(entry => (
+                      <span class="parity-cell"><code>{entry.symbol}</code> {labelFor(entry.adapterId)} only</span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Table>
+      </Collapsible>
+    </section>
+
+    <section aria-labelledby="parity-platform-extras">
+      <h2 id="parity-platform-extras">Platform-specific components</h2>
+      <p>
+        The native registry lists {summary.platformExtraCount} components for a single adapter. They aren't shared
+        contracts, so they sit outside the matrix.
+      </p>
+      <Table aria-labelledby="parity-platform-extras" scrollCue stickyFirstColumn>
+        <table class="parity-grid parity-grid--compact">
+          <caption>
+            <VisuallyHidden>Native components registered for one adapter</VisuallyHidden>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col">Adapter</th>
+              <th scope="col">Runs on</th>
+              <th scope="col">Symbol</th>
+            </tr>
+          </thead>
+          <tbody>
+            {platformExtras.map(row => (
+              <tr>
+                <th scope="row">
+                  <span class="parity-row__name">{row.href ? <Link href={row.href}>{row.name}</Link> : row.name}</span>
+                  <span class="parity-row__detail parity-row__contract">{row.contract}</span>
+                  {row.webName && <span class="parity-row__detail">Same name on the web: <code>{row.webName}</code></span>}
+                </th>
+                <td>{labelFor(row.adapterId)}</td>
+                <td>{listFormat.format(row.platforms)}</td>
+                <td>
+                  <span class="parity-cell">
+                    <code>{row.symbol}</code>
+                    {row.status === 'pilot' && <Badge variant="outline">Pilot</Badge>}
+                    {row.status === 'experimental' && <Badge variant="outline">Experimental</Badge>}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </section>
+
+    <section aria-labelledby="parity-method">
+      <h2 id="parity-method">How this page is generated</h2>
+      <p>The matrix is computed from checked-in registries when the docs site builds. No cell is written by hand.</p>
+      <ul class="parity-sources">
+        <li>
+          <strong>Native adapters.</strong> Contracts and symbols come from <code>registry/native-components.json</code>,
+          and <code>pnpm run check:native-contracts</code> fails when a declared symbol isn't public in the adapter
+          source.
+        </li>
+        <li>
+          <strong>Astro, React, and Web Components.</strong> A component counts when the adapter's public entrypoint
+          exports it, as recorded in <code>registry/web-api-baseline.json</code>: the registry name for Astro and React,
+          and <code>{'Lumen<Name>Element'}</code> for Web Components, which the matrix shows as its <code>{'lumen-<name>'}</code> tag.
+          <code>pnpm run check:web-api-baseline</code> fails
+          when the exports drift from that record.
+        </li>
+        <li>
+          <strong>Dioxus.</strong> <code>pnpm run check:dioxus-coverage</code> requires a <code>#[component]</code> in
+          the <code>lumen-dioxus</code> crate for every web registry name, so each web component is also a Rust
+          component with the same name.
+        </li>
+        {pilotAdapters.length > 0 && (
+          <li>
+            <strong>Pilot adapters.</strong> {pilotSummary} {pilotAdapters.length === 1 ? 'is an' : 'are'} unpublished
+            pilot{pilotAdapters.length === 1 ? '. Its cells carry' : 's. Their cells carry'} a Pilot label.
+          </li>
+        )}
+      </ul>
+
+      <h3 class="parity-subheading" id="parity-aliases">Matching contracts to web components</h3>
+      <p>
+        A contract matches the web component whose kebab-case name equals its id.
+        For example, <code>radio-group</code> matches <code>RadioGroup</code>. The pairs below use different names
+        and were reviewed against both contracts. A contract without a verified web counterpart stays native-only.
+      </p>
+      <Table aria-labelledby="parity-aliases" scrollCue stickyFirstColumn>
+        <table class="parity-grid parity-grid--compact">
+          <caption>
+            <VisuallyHidden>Native contracts matched to a web component with a different name</VisuallyHidden>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Native contract</th>
+              <th scope="col">Web component</th>
+              <th scope="col">Why they match</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parityContractAliases.map(alias => (
+              <tr>
+                <th scope="row"><code>{alias.nativeId}</code></th>
+                <td><code>{alias.webName}</code></td>
+                <td>{alias.reason}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </section>
+  </DocsGuideContent>
+</DocsLayout>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('[data-parity-filter]')
+  const input = document.querySelector<HTMLInputElement>('[data-parity-filter-input]')
+  const status = document.querySelector<HTMLElement>('[data-parity-filter-status]')
+  const empty = document.querySelector<HTMLElement>('[data-parity-empty]')
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-parity-group]')]
+  const total = document.querySelectorAll('[data-parity-row]').length
+
+  const filterGroup = (group: HTMLElement, query: string): number => {
+    let visible = 0
+
+    for (const row of group.querySelectorAll<HTMLElement>('[data-parity-row]')) {
+      const matches = query === '' || (row.dataset.paritySearch ?? '').includes(query)
+
+      row.hidden = !matches
+
+      if (matches) visible += 1
+    }
+
+    group.hidden = visible === 0
+
+    return visible
+  }
+
+  const applyFilter = () => {
+    if (!input || !status || !empty) return
+
+    const query = input.value.trim().toLowerCase()
+    const visible = groups.reduce((count, group) => count + filterGroup(group, query), 0)
+
+    empty.hidden = visible > 0
+    status.textContent = query === '' ? `Showing all ${total} contracts` : `${visible} of ${total} contracts match`
+  }
+
+  // The filter needs JavaScript, so it stays hidden until this script runs; the full matrix works without it.
+  if (filter && input) {
+    filter.hidden = false
+    input.addEventListener('input', applyFilter)
+  }
+</script>
+
+<style>
+  .parity-subheading {
+    color: hsl(var(--ink));
+    font-size: 1.15rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .parity-legend,
+  .parity-categories ul,
+  .parity-sources {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .parity-legend {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .parity-legend li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .parity-sources {
+    display: grid;
+    gap: 0.75rem;
+    color: hsl(var(--ink-soft));
+    line-height: 1.65;
+  }
+
+  .parity-categories ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .parity-filter {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 36rem;
+  }
+
+  .parity-filter p {
+    color: hsl(var(--ink-muted));
+    font-size: 0.85rem;
+  }
+
+  .parity-group {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .parity-group[hidden],
+  [data-parity-row][hidden] {
+    display: none;
+  }
+
+  .parity-grid {
+    min-width: 70rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    text-align: start;
+  }
+
+  .parity-grid--web {
+    min-width: 54rem;
+  }
+
+  .parity-grid--compact {
+    min-width: 36rem;
+  }
+
+  .parity-grid th,
+  .parity-grid td {
+    vertical-align: top;
+    text-align: start;
+  }
+
+  .parity-grid thead th {
+    vertical-align: bottom;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-soft));
+    font-size: 0.75rem;
+    font-weight: 750;
+  }
+
+  .parity-grid tbody th {
+    min-width: clamp(9rem, 28vw, 15rem);
+    color: hsl(var(--ink));
+    font-weight: 650;
+  }
+
+  .parity-head {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .parity-head__meta {
+    color: hsl(var(--ink-muted));
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  .parity-row__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .parity-row__detail {
+    display: block;
+    margin-top: 0.25rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .parity-row__detail--cell {
+    margin-top: 0;
+  }
+
+  /* On phones the sticky first column is narrow; the contract text stays on each component's page. */
+  @media (max-width: 40rem) {
+    .parity-row__contract {
+      display: none;
+    }
+  }
+
+  .parity-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem 0.4rem;
+    color: hsl(var(--ink-soft));
+    white-space: nowrap;
+  }
+
+  .parity-cell code {
+    font-size: 0.8rem;
+  }
+
+  .parity-cell :global(.ui-icon) {
+    flex: none;
+    color: hsl(var(--ink-muted));
+  }
+
+  .parity-cell--none {
+    color: hsl(var(--ink-muted));
+  }
+</style>
