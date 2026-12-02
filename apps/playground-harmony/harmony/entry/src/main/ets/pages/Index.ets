@@ -23,7 +23,9 @@ struct Index {
           rnInstanceConfig: {
             name: "LumenPlayground",
             createRNPackages: getRNOHPackages,
-            fontResourceByFontFamily: {},
+            fontResourceByFontFamily: {
+              Inter: $rawfile('fonts/Inter.ttf'),
+            },
             enableDebugger: this.rnohCoreContext?.isDebugModeEnabled,
           },
           appKey: "LumenPlayground",

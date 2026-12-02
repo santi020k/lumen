@@ -126,6 +126,9 @@ export default defineConfig({
       // The HAR compiles everything under src/main, so the ArkUI suite lives outside it.
       project('arkui', 'packages/arkui', { include: ['tests/**/*.test.ts'] }),
       project('next-smoke', 'apps/next-smoke', { passWithNoTests: true }),
+      project('playground-harmony', 'apps/playground-harmony', {
+        include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs']
+      }),
       project('template-showcase', 'apps/templates', { passWithNoTests: true }),
       // Vitest stubs every CSS import to an empty string unless it is processed. The docs read
       // the Harbor example palette through a ?raw import, which must return the file as Vite does.
