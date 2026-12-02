@@ -77,8 +77,9 @@ and `web`, so HarmonyOS takes the shared path:
 ## Run the playground
 
 `apps/playground-harmony` hosts the React Native playground on HarmonyOS. It reuses
-`apps/playground-react-native/src` and replaces the playground's only Expo module, `expo-status-bar`,
-with React Native's status bar. See its [README](../apps/playground-harmony/README.md) for setup.
+`apps/playground-react-native/src`, replaces `expo-status-bar` with React Native's status bar, and
+adapts `expo-font` to Inter registered by the native host. Unsupported font requests use the shared
+playground's system-font fallback. See its [README](../apps/playground-harmony/README.md) for setup.
 
 ```bash
 pnpm run check:harmony-bundle       # JavaScript bundle check, no HarmonyOS tooling required

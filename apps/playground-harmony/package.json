@@ -6,8 +6,9 @@
   "main": "index.ts",
   "scripts": {
     "bundle": "node scripts/bundle-harmony.mjs",
-    "bundle:check": "react-native bundle-harmony --dev false --entry-file index.ts --bundle-output .harmony-check/bundle.harmony.js --assets-dest .harmony-check/assets",
-    "start": "react-native start",
+    "bundle:check": "node scripts/prepare-fonts.mjs && react-native bundle-harmony --dev false --entry-file index.ts --bundle-output .harmony-check/bundle.harmony.js --assets-dest .harmony-check/assets",
+    "start": "node scripts/prepare-fonts.mjs && react-native start",
+    "test": "vitest run --config ../../vitest.config.ts --project playground-harmony",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@react-native/babel-preset": "catalog:harmony",
     "@react-native/metro-config": "catalog:harmony",
     "@types/react": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
