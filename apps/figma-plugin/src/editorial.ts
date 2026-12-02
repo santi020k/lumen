@@ -38,7 +38,7 @@ const codePresentation = (node: DesignNode, context: RenderContext, wrap: boolea
 
   const selected = node.properties.Appearance
   const editorial = selected === undefined ? ['paper', 'field'].includes(target.appearance) : selected === 'Editorial'
-  const appearance = target.version === '5.0.0' && editorial ? ' appearance="editorial"' : ''
+  const appearance = target.version !== '4.4.0' && editorial ? ' appearance="editorial"' : ''
   const language = optional('Language', markup.elements ? 'label' : 'language')
   const copy = node.properties['Show copy'] === true
   const labels = copy

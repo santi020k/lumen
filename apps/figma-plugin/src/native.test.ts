@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import v5Contract from '../../../registry/lumen-5-contract.json'
+import releaseManifest from '../../../registry/release-manifest.json'
 
 import { analyzeSelection } from './convert.js'
 import { componentNode, designNode, nativeFixture } from './fixtures.js'
@@ -10,21 +10,38 @@ import { defaultFor, readTarget } from './targets.js'
 
 const targets = ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const
 
-test('uses supported native export contracts instead of rolling release versions', () => {
-  expect(defaultFor('react-native').version).toBe(v5Contract.npmPublicationVersions['@santi020k/lumen-react-native'])
-  expect(defaultFor('compose').version).toBe('4.1.0')
+test('uses the independent native versions in the Lumen 6 release contract', () => {
+  expect(defaultFor('react-native').version).toBe(
+    releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version
+  )
+  expect(defaultFor('compose').version).toBe(releaseManifest.release.compose.version)
   for (const apple of ['swiftui-ios', 'swiftui-macos'] as const) {
-    expect(defaultFor(apple).version).toBe(v5Contract.targetVersion)
+    expect(`v${defaultFor(apple).version}`).toBe(releaseManifest.release.swift.tag)
   }
   for (const [platform, version, appearance] of [
     ['react-native', '4.1.1', 'project'],
     ['compose', '4.1.1', 'project'],
-    ['compose', '5.0.0', 'project'],
+    ['compose', '6.0.0', 'project'],
     ['swiftui-macos', '4.1.0', 'project'],
     ['swiftui-ios', '5.0.0', 'glass'],
     ['watchos', '5.0.0', 'project']
   ]) {
     expect(readTarget(platform, version, appearance)).toBeNull()
+  }
+})
+
+test('retains prior native contracts without emitting new tone props', () => {
+  const selection = componentNode('Button', { Label: 'Delete', Variant: 'Ghost', Size: 'Default', Tone: 'Danger' })
+  for (const platform of targets) {
+    const version = platform === 'react-native' || platform === 'compose' ? '4.1.0' : '5.0.0'
+    const target = readTarget(platform, version, 'project')
+    if (!target) throw new Error('Missing retained native target.')
+    const result = analyzeSelection(selection, target)
+    expect(result.code).not.toMatch(/tone[=:]/u)
+    expect(result.code).toMatch(/quiet|Quiet/u)
+    expect(result.layout).toContain(version)
+    expect(result.layout).not.toContain('release candidate')
+    expect(result.findings.some(f => f.message.includes('Independent Button tone requires'))).toBe(true)
   }
 })
 
@@ -36,6 +53,31 @@ test('exports long Kotlin text without exceeding the JVM string constant limit',
 
 describe.each(targets)('%s native export', platform => {
   const target = defaultFor(platform)
+
+  test('preserves semantic tone independently of native prominence in candidate exports', () => {
+    const result = analyzeSelection(
+      componentNode('Button', { Label: 'Delete', Variant: 'Ghost', Size: 'Default', Tone: 'Danger' }),
+      target
+    )
+    expect(result.code).toMatch(/intent(?:=|: | = )[^\n]*quiet/iu)
+    expect(result.code).toMatch(/tone(?:=|: | = )[^\n]*danger/iu)
+    expect(result.layout).toContain('release candidate')
+    expect(result.handoff).toContain('does not establish package publication')
+  })
+
+  test('preserves success tone and rejects unknown tone values without emitting design text as code', () => {
+    const button = componentNode('Button', { Label: 'Confirm', Variant: 'Secondary', Size: 'Sm', Tone: 'Success' })
+    const success = analyzeSelection(button, target)
+    expect(success.code).toMatch(/tone(?:=|: | = )[^\n]*success/iu)
+    expect(success.code).toMatch(/intent(?:=|: | = )[^\n]*secondary/iu)
+    const invalid = analyzeSelection(
+      { ...button, properties: { ...button.properties, Tone: 'danger); injected()' } },
+      target
+    )
+    expect(invalid.code).not.toContain('injected')
+    expect(invalid.code).not.toMatch(/tone\s*[=:]/u)
+    expect(invalid.findings.some(finding => finding.message.includes('Unsupported Button tone'))).toBe(true)
+  })
 
   test('keeps the selected target, independent editable controls, literal text, and only supported native components', () => {
     const result = analyzeSelection(nativeFixture, target)

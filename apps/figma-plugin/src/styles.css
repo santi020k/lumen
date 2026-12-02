@@ -24,11 +24,11 @@ h2:focus-visible {
 .plugin-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-md);
+  gap: var(--ui-space-lg);
   max-width: 36rem;
   min-height: 100vh;
   margin: auto;
-  padding: var(--ui-space-md) var(--ui-space-lg);
+  padding: var(--ui-space-lg) var(--ui-space-xl);
 }
 
 .plugin-header,
@@ -41,17 +41,19 @@ h2:focus-visible {
 }
 
 .plugin-header {
-  padding: var(--ui-space-xs) 0 var(--ui-space-sm);
+  justify-content: space-between;
+  padding-bottom: var(--ui-space-xs);
 }
-.plugin-header img {
-  width: 2.25rem;
-  height: 2.25rem;
+.plugin-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  min-width: 0;
 }
-.plugin-header h1 {
-  font:
-    500 1.8rem / 1.1 Georgia,
-    serif;
-  letter-spacing: -0.05em;
+.plugin-brand img {
+  display: block;
+  width: 9rem;
+  height: auto;
 }
 .finding-title span {
   color: hsl(var(--ink-muted));
@@ -60,8 +62,8 @@ h2:focus-visible {
     monospace;
   text-transform: capitalize;
 }
-.plugin-header h1 span {
-  font: 500 0.85rem / 1.3 var(--ui-font);
+.plugin-brand > span {
+  font: 500 0.75rem / 1.3 var(--ui-font);
   color: hsl(var(--ink-soft));
   letter-spacing: 0;
 }
@@ -72,7 +74,7 @@ h2:focus-visible {
   gap: 0.4rem;
   margin-inline-start: auto;
   color: hsl(var(--ink-soft));
-  font-size: 0.73rem;
+  font-size: 0.7rem;
   font-weight: 600;
 }
 .offline-label::before {
@@ -80,21 +82,20 @@ h2:focus-visible {
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 50%;
-  background: hsl(var(--accent));
+  background: hsl(var(--success));
 }
 
 .selection-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(4rem, 16vw, 5rem);
+  grid-template-columns: minmax(0, 1fr) clamp(4rem, 16vw, 5.25rem);
   align-items: center;
   gap: var(--ui-space-sm);
-  min-height: 6.25rem;
+  min-height: 6.75rem;
   overflow: hidden;
-  padding: var(--ui-space-md) var(--ui-space-lg);
-  border-color: hsl(var(--brand) / 0.32);
-  background:
-    radial-gradient(ellipse at 100% 100%, hsl(var(--accent) / 0.14), transparent 60%),
-    linear-gradient(106deg, hsl(var(--surface)), hsl(var(--brand-soft)));
+  padding: var(--ui-space-lg);
+  border: 0;
+  background: hsl(var(--surface-muted));
+  box-shadow: none;
 }
 .selection-copy {
   position: relative;
@@ -105,17 +106,15 @@ h2:focus-visible {
   align-items: center;
   gap: var(--ui-space-sm);
   color: hsl(var(--brand));
-  font:
-    600 0.65rem / 1.5 ui-monospace,
-    monospace;
-  letter-spacing: 0.12em;
+  font: 600 0.64rem / 1.5 var(--ui-font);
+  letter-spacing: 0.09em;
 }
 .selection-copy h2 {
   margin: var(--ui-space-xs) 0;
-  font-size: clamp(1.15rem, 4.5vw, 1.4rem);
+  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
   font-weight: 650;
-  line-height: 1.13;
-  letter-spacing: -0.045em;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 .selection-copy > p:last-child {
@@ -125,40 +124,43 @@ h2:focus-visible {
 }
 
 .selection-art {
-  --plate-fill: color-mix(in srgb, hsl(var(--brand)) 22%, hsl(var(--brand-soft)));
+  --plate-fill: hsl(var(--surface));
   display: block;
   width: 100%;
   color: hsl(var(--brand));
-  background-image: radial-gradient(circle, hsl(var(--brand) / 0.23) 0.7px, transparent 1px);
-  background-size: 9px 9px;
+  opacity: 0.85;
 }
 .selection-handles {
-  fill: hsl(var(--warning));
+  fill: hsl(var(--brand));
   stroke: hsl(var(--surface));
 }
 
 .settings-card,
 .result-card {
+  display: flex;
+  flex-direction: column;
   gap: var(--ui-space-md);
-  padding: var(--ui-space-lg);
+  padding: var(--ui-space-sm) 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .settings-card h2,
 .result-card h2 {
   display: flex;
   align-items: center;
   gap: var(--ui-space-sm);
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.35;
   letter-spacing: -0.03em;
 }
 .settings-card h2 {
-  padding-bottom: var(--ui-space-md);
-  border-bottom: 1px solid hsl(var(--line) / 0.65);
+  padding-bottom: var(--ui-space-xs);
 }
 .settings-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ui-space-md);
+  gap: var(--ui-space-lg);
 }
 .settings-fields .ui-field {
   min-width: 0;
@@ -176,18 +178,41 @@ h2:focus-visible {
 }
 .settings-fields .ui-label {
   font-size: 0.78rem;
+  color: hsl(var(--ink-soft));
 }
 .settings-fields .ui-select {
   font-size: 0.82rem;
 }
 .native-version {
-  display: grid;
-  gap: var(--ui-space-xs);
-  border-inline-start: 2px solid hsl(var(--brand));
-  padding-inline-start: var(--ui-space-md);
   color: hsl(var(--ink-soft));
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   line-height: 1.5;
+}
+
+.release-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--ui-space-sm) var(--ui-space-md);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--ink-soft));
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+.release-note .ui-note__label {
+  margin-bottom: 0;
+  color: hsl(var(--brand));
+  font-size: inherit;
+  font-weight: 600;
+}
+.release-note .ui-note__content {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.inspect-action {
+  width: 100%;
 }
 
 .status {
@@ -213,9 +238,9 @@ h2:focus-visible {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--ui-space-sm);
-  padding: var(--ui-space-sm) var(--ui-space-md);
-  border-inline-start: 2px solid hsl(var(--brand));
-  background: hsl(var(--surface));
+  padding: var(--ui-space-lg);
+  border-radius: var(--ui-radius);
+  background: hsl(var(--surface-muted));
   font-size: 0.84rem;
   overflow-wrap: anywhere;
 }
@@ -225,7 +250,7 @@ h2:focus-visible {
 }
 .settings-card h2 .ui-icon,
 .result-card h2 .ui-icon {
-  color: hsl(var(--brand));
+  color: hsl(var(--ink-muted));
 }
 .status[data-error="true"] .ui-icon {
   color: color-mix(in srgb, hsl(var(--danger)) 62%, hsl(var(--ink)));
@@ -271,12 +296,12 @@ h2:focus-visible {
   list-style: none;
 }
 .findings-scroll {
-  max-height: clamp(7rem, calc(100vh - 34rem), 14rem);
+  max-height: clamp(7rem, calc(100vh - 35.5rem), 14rem);
   overflow-y: auto;
-  padding: 0 var(--ui-space-sm);
-  border: 1px solid hsl(var(--line));
+  padding: 0 var(--ui-space-md);
+  border: 0;
   border-radius: var(--ui-radius-sm);
-  background: hsl(var(--canvas));
+  background: hsl(var(--surface-muted));
 }
 .findings-scroll:focus-visible,
 .conversion-code [role="tabpanel"]:focus-visible {
@@ -324,7 +349,7 @@ h2:focus-visible {
 }
 .plugin-footer {
   margin-top: auto;
-  border-top: 1px solid hsl(var(--line));
+  border-top: 1px solid hsl(var(--line) / 0.65);
   padding-block: var(--ui-space-md) var(--ui-space-xs);
   font-size: 0.72rem;
   line-height: 1.5;
@@ -338,6 +363,10 @@ h2:focus-visible {
   align-items: center;
   min-height: 24px;
   gap: 0.15rem;
+}
+.plugin-footer .ui-link {
+  color: hsl(var(--ink-soft));
+  text-decoration-color: hsl(var(--line));
 }
 
 /* Keep the progress indicator compact at the editor's narrow panel width. */
@@ -403,12 +432,12 @@ h2:focus-visible {
 
 @media (min-width: 440px) {
   .findings-scroll {
-    max-height: clamp(7rem, calc(100vh - 31rem), 14rem);
+    max-height: clamp(7rem, calc(100vh - 32.5rem), 14rem);
   }
   .conversion-code [role="tabpanel"] {
-    max-height: clamp(7rem, calc(100vh - 33rem), 19rem);
+    max-height: clamp(7rem, calc(100vh - 36rem), 19rem);
   }
-  .settings-fields[data-platform="astro"] {
+  .settings-fields:is([data-platform="astro"], [data-platform="react"], [data-platform="elements"]) {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 }
@@ -417,9 +446,7 @@ h2:focus-visible {
   .plugin-panel {
     padding: var(--ui-space-lg);
   }
-  .selection-card,
-  .settings-card,
-  .result-card {
+  .selection-card {
     padding: var(--ui-space-lg);
   }
 }
@@ -429,22 +456,36 @@ h2:focus-visible {
     gap: var(--ui-space-sm);
     padding: var(--ui-space-md);
   }
-  .selection-card,
-  .settings-card,
-  .result-card {
-    padding: var(--ui-space-md);
-  }
   .selection-card {
-    min-height: 5.5rem;
+    padding: var(--ui-space-md);
+    min-height: 4.5rem;
+  }
+  .selection-copy > p:last-child {
+    display: none;
+  }
+  .selection-art {
+    max-height: 3rem;
+  }
+  .plugin-brand {
+    gap: var(--ui-space-xs);
+  }
+  .plugin-brand img {
+    width: 7.75rem;
+  }
+  .plugin-brand > span {
+    font-size: 0.68rem;
   }
   .settings-card {
     gap: var(--ui-space-sm);
   }
   .settings-card h2 {
-    padding-bottom: var(--ui-space-sm);
+    padding-bottom: 0;
   }
   .settings-fields {
     gap: var(--ui-space-sm);
+  }
+  .release-note {
+    padding-block: var(--ui-space-xs);
   }
   .starting-mode {
     gap: var(--ui-space-md);

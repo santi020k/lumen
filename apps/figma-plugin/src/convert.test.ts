@@ -7,6 +7,7 @@ import { isPluginMessage, resultMessage } from './model.js'
 import {
   appearancesFor,
   defaultFor,
+  defaultTarget,
   isPlatform,
   layoutFor,
   platforms,
@@ -210,6 +211,53 @@ test('audits nested token overrides once below recognized and unsupported instan
 })
 
 describe('versioned Astro exports', () => {
+  it('defaults to the v6 candidate without claiming package publication', () => {
+    const result = analyzeSelection(componentNode('Button', { Label: 'Continue', Variant: 'Default', Size: 'Default' }))
+    expect(defaultTarget.version).toBe('6.0.0')
+    expect(result.lumenVersion).toBe('6.0.0')
+    expect(result.handoff).toContain('Lumen 6 release candidate')
+    expect(result.handoff).toContain('does not establish package publication')
+    expect(result.handoff).toContain('Each Astro component loads its CSS')
+    expect(result.handoff).not.toContain('Import the full adapter stylesheet')
+    expect(isPluginMessage(resultMessage(result))).toBe(true)
+  })
+
+  it.each(['astro', 'react', 'elements'] as const)('exports independent v6 Button tone for %s only', platform => {
+    const button = componentNode('Button', { Label: 'Remove', Variant: 'Ghost', Tone: 'Danger', Size: 'Sm' })
+    const current = analyzeSelection(button, { platform, version: '6.0.0', appearance: 'project' })
+    expect(current.code).toContain('variant="ghost" tone="danger" size="sm"')
+    for (const version of ['5.0.0', '4.4.0'] as const) {
+      const older = analyzeSelection(button, { platform, version, appearance: 'project' })
+      expect(older.code).toContain('variant="ghost" size="sm"')
+      expect(older.code).not.toContain('tone=')
+      expect(older.findings.some(finding => finding.message.includes('Independent Button tone requires'))).toBe(true)
+    }
+    const invalid = analyzeSelection(
+      { ...button, properties: { ...button.properties, Tone: '" onload="evil()' } },
+      {
+        platform,
+        version: '6.0.0',
+        appearance: 'project'
+      }
+    )
+    expect(invalid.code).not.toContain('onload')
+    expect(invalid.findings.some(finding => finding.message.includes('Unsupported Button tone'))).toBe(true)
+  })
+
+  it('exports v6 theme imports and excludes those themes from older contracts', () => {
+    for (const appearance of ['classic', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'] as const) {
+      expect(supportsAppearance('6.0.0', appearance)).toBe(true)
+      expect(supportsAppearance('5.0.0', appearance)).toBe(false)
+      expect(supportsAppearance('4.4.0', appearance)).toBe(false)
+      for (const platform of ['astro', 'react', 'elements'] as const) {
+        const result = analyzeSelection(componentNode('Card'), { platform, version: '6.0.0', appearance })
+        expect(result.layout).toContain(`@santi020k/lumen-${platform}/styles/themes/${appearance}.css`)
+        expect(result.layout).toContain(platform === 'astro' ? `data-lumen-preset="${appearance}"` : `"${appearance}"`)
+      }
+    }
+    expect(layoutFor({ version: '6.0.0', appearance: 'project' }, true)).toContain('/styles/effects/glass.css')
+  })
+
   it.each(versions)('maps the editorial library using public %s components', async version => {
     const result = analyzeSelection(editorialFixture, { version, appearance: 'studio' })
     expect(result.findings.filter(finding => finding.status === 'verified')).toHaveLength(15)

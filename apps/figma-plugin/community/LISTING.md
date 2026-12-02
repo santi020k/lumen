@@ -1,6 +1,6 @@
 # Lumen for Figma listing materials
 
-These are prepared listing materials, not a published Community listing. Use the [reviewer walkthrough](#reviewer-walkthrough) on the approved candidate.
+These are prepared **Lumen 6 preview** listing materials, not a published Community listing. Use the [reviewer walkthrough](#reviewer-walkthrough) on the approved candidate.
 Publish only after the target packages and documentation are live and verified, following the [publication workflow](../README.md#figma-community-publication).
 
 ## Listing fields
@@ -8,7 +8,7 @@ Publish only after the target packages and documentation are live and verified, 
 | Field         | Prepared value                                                                |
 | ------------- | ----------------------------------------------------------------------------- |
 | Name          | Lumen for Figma                                                               |
-| Tagline       | Export Lumen designs to web and native code.                                  |
+| Tagline       | Your Lumen design. A clearer development handoff.                             |
 | Category      | Software development                                                          |
 | Support       | <https://lumen.santi020k.com/support>                                         |
 | Documentation | <https://lumen.santi020k.com/docs/figma>                                      |
@@ -20,9 +20,11 @@ Publish only after the target packages and documentation are live and verified, 
 
 Select a frame in a design that uses the [Lumen UI library](https://www.figma.com/community/file/1662337342676541513). Lumen for Figma identifies linked components, shows which layers need work, and exports a starter you can edit.
 
-**For the web:** Export Astro, React TSX, or HTML with Lumen Web Components. Choose Lumen 5.0.0 or 4.4.0 and the appearance used by your project. The plugin recognizes 21 components. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
+**For the web:** Export Astro, React TSX, or HTML with Lumen Web Components. Preview the Lumen 6.0.0 contract, or choose the supported Lumen 5.0.0 and 4.4.0 targets. Match your project's appearance, including Classic, Clay, Luminous, Voltage, Signal and Kinjar themes on v6. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
 
-**For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. React Native and Compose target adapter 4.1.0; SwiftUI targets v5.0.0.
+**For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. The v6 preview targets React Native 4.3.0, Compose 5.0.0 and SwiftUI v6.0.0, reflecting each adapter's release schedule.
+
+**Preview availability:** The bundled v6 contract is a release candidate. Confirm that the matching packages are published before installing them, or work from the matching release checkout. A generated starter does not establish publication or compatibility with a different installed version.
 
 Choose your target, click **Inspect selection**, review the findings, then choose **Open handoff** to copy or save the starter and setup instructions where offered. The optional AI handoff includes visible design text, component properties, and items to review. You connect actions, implement unsupported layers, and check accessibility in your app.
 
@@ -34,19 +36,24 @@ The plugin runs offline. It does not call an AI model or send your design to Lum
 
 1. Open [Lumen Templates on Community](https://www.figma.com/community/file/1700607667944072280) and choose **Open in Figma** to get an editable copy. On **Auth & Onboarding**, expand **Desktop / 1440 px** and select the **Onboarding form** inside **Onboarding card**. The [original frame](https://www.figma.com/design/DX5clPFAvKTjrSe4wyfMe3/Lumen-Templates?node-id=5-834) shows the selection.
 2. Choose **React**, **Lumen 4.4.0**, and **Inspect selection**. Expect a TSX starter with the two linked Inputs, **Back** and **Continue** Buttons, and setup for the React 4.3.0 adapter.
-3. Switch to **Web Components** and **Lumen 5.0.0**, then inspect again. Expect an HTML starter and an app setup module. Select **iPhone · SwiftUI** and inspect again to see a SwiftUI view for the same onboarding form.
-4. Deselect the frame. The panel should clear the previous result and ask you to select one frame or component. No sign-in to Lumen, network permission, or AI service is required.
+3. Switch to **Web Components** and **Lumen 6.0.0**, then inspect again. Expect an HTML starter, app setup, and a release-preview notice. Choose **Lumen Classic** to include its optional theme stylesheet. Select **iPhone · SwiftUI** and inspect again to see a SwiftUI view for the same onboarding form.
+4. Open the handoff, review the starter and setup, and return to setup. Repeat in light and dark appearance using keyboard navigation. Confirm that focus remains visible and the current selection and target are clear.
+5. Deselect the frame. The panel should clear the previous result and ask you to select one frame or component. No sign-in to Lumen, network permission, or AI service is required.
 
 ## Images
 
-| Asset                         | Dimensions      | Suggested alt text                                                                         |
-| ----------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
-| [Icon](assets/icon.png)       | 128 × 128 PNG   | Lumen UI monogram with a warm point of light.                                              |
-| [Cover](assets/thumbnail.png) | 1920 × 1080 PNG | Lumen for Figma: inspect canonical components and export web or native code or AI handoff. |
+| Asset                           | Dimensions      | Suggested alt text                                                                                    |
+| ------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
+| [Icon](assets/icon.png)         | 128 × 128 PNG   | Lumen UI monogram with a warm point of light.                                                         |
+| [Cover](assets/thumbnail.png)   | 1920 × 1080 PNG | Lumen for Figma v6 preview: your design, a clearer handoff, with tactile foundation artwork.          |
+| [Themes](assets/themes.png)     | 1920 × 1080 PNG | Six selected Lumen theme palettes, from precise Lumen to warm Classic and expressive Signal.          |
+| [Workflow](assets/workflow.png) | 1920 × 1080 PNG | The Lumen plugin's local browser preview in light and dark appearance, with illustrative design data. |
 
-The cover is a feature illustration, not a screenshot or evidence of Figma host verification. Both
-images reuse the canonical Lumen logo paths. Add a real Figma screenshot
-only after the development plugin has been registered and tested with a representative design.
+The cover pairs generated decorative artwork with the canonical logo and deterministic typography.
+The theme sheet draws its palettes from committed Lumen token sources. The workflow image uses
+real local browser captures of the plugin interface with illustrative design data; it is not a
+Figma host capture. These assets do not establish Figma host verification, plugin approval or package
+publication. See [source provenance](assets/source/README.md).
 
 Regenerate the tracked publishing assets from the repository root using the existing
 `@santi020k/og` renderer and bundled fonts:
@@ -55,7 +62,8 @@ Regenerate the tracked publishing assets from the repository root using the exis
 pnpm --filter @santi020k/lumen-docs exec santi-og generate --config scripts/generate-figma-plugin-listing.mjs
 ```
 
-The source artwork and font license live in `apps/docs/public/`; the composition lives in
+The canonical logos live in `apps/docs/public/`. Source artwork, capture provenance and licensed
+static Inter subsets live in `apps/figma-plugin/community/assets/source/`; the composition lives in
 `apps/docs/scripts/generate-figma-plugin-listing.mjs`. Do not edit the generated PNGs by hand.
 
 ## Data practices for submission

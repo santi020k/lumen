@@ -93,7 +93,7 @@ const astroOutput = ({ names, target, markup, usesGlass }: WebSource) => {
 const reactSource = ({ names, target, markup, usesId, hasThemeToggle }: WebSource) => {
   const dialog = names.includes('Dialog')
   const hooks = [...(usesId ? ['useId'] : []), ...(dialog ? ['useState'] : [])]
-  const imports = reactImports(names, target.version === '5.0.0')
+  const imports = reactImports(names, target.version !== '4.4.0')
 
   if (hooks.length) imports.unshift(`import { ${hooks.join(', ')} } from 'react'`)
 

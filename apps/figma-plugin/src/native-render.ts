@@ -179,7 +179,7 @@ const reactNative = (root: NativeNode, state: NativeState, flow: OnboardingFlow 
       case 'button':
         foundation.add('LumenButton')
 
-        return `<LumenButton intent="${node.intent}" size="${node.size}" loading={${node.loading}} disabled={${buttonDisabled(node)}} onPress={() => { ${buttonAction(node, 'tsx')} }}>${expr(node.label)}</LumenButton>`
+        return `<LumenButton intent="${node.intent}"${node.tone ? ` tone="${node.tone}"` : ''} size="${node.size}" loading={${node.loading}} disabled={${buttonDisabled(node)}} onPress={() => { ${buttonAction(node, 'tsx')} }}>${expr(node.label)}</LumenButton>`
 
       case 'badge':
         foundation.add('LumenBadge')
@@ -303,7 +303,7 @@ const swift = (root: NativeNode, { fields, checks, choices }: NativeState, flow:
         return `LumenText(${q(node.content)}, variant: .${node.variant}, tone: .${node.tone})`
 
       case 'button':
-        return `LumenButton(${q(node.label)}, intent: .${node.intent}, size: .${node.size}, loading: ${node.loading}, disabled: ${buttonDisabled(node)}) { ${buttonAction(node, 'native')} }`
+        return `LumenButton(${q(node.label)}, intent: .${node.intent}${node.tone ? `, tone: .${node.tone}` : ''}, size: .${node.size}, loading: ${node.loading}, disabled: ${buttonDisabled(node)}) { ${buttonAction(node, 'native')} }`
 
       case 'badge':
         return `LumenBadge(${q(node.label)}, tone: .${node.tone})`
@@ -447,7 +447,7 @@ const compose = (root: NativeNode, form: NativeState, flow: OnboardingFlow | nul
       case 'button':
         imports.add('androidx.compose.material3.Text')
 
-        return `LumenButton(onClick = { ${buttonAction(node, 'native')} }, intent = LumenButtonIntent.${upper(node.intent)}, size = LumenControlSize.${upper(node.size)}, loading = ${node.loading}, enabled = ${buttonEnabled(node)}) { Text(${q(node.label)}) }`
+        return `LumenButton(onClick = { ${buttonAction(node, 'native')} }, intent = LumenButtonIntent.${upper(node.intent)}${node.tone ? `, tone = LumenButtonTone.${upper(node.tone)}` : ''}, size = LumenControlSize.${upper(node.size)}, loading = ${node.loading}, enabled = ${buttonEnabled(node)}) { Text(${q(node.label)}) }`
 
       case 'badge':
         return `LumenBadge(${q(node.label)}, tone = LumenBadgeTone.${upper(node.tone)})`
