@@ -38,6 +38,11 @@
 }
 
 @layer lumen.tokens {
+  /* Code typography inherits across nested appearance presets. */
+  :root {
+    --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
   :root,
   [data-theme="light"],
   [data-lumen-preset="default"][data-lumen-scheme="light"],
@@ -2517,7 +2522,7 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
     padding: 0.125em 0.3em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
@@ -6405,7 +6410,7 @@
     box-shadow: var(--ui-shadow-sm);
     color: var(--ui-terminal-fg);
     color-scheme: dark;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
   .ui-terminal__chrome {
@@ -6591,7 +6596,7 @@
     padding-block: 0.25rem;
     padding-inline: 0.875rem 0.25rem;
     color: hsl(var(--ink));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
   /* A clipped command fades at the cut edge instead of slicing through a glyph. The end padding keeps a
@@ -6825,7 +6830,7 @@
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--ink-soft));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.8125rem;
     font-weight: 500;
     padding: var(--ui-code-tabs-tab-padding);
@@ -8280,7 +8285,7 @@
   .ui-error-state [data-slot="error-state-reference"] code {
     color: hsl(var(--ink-soft));
     font: inherit;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
   .ui-error-state__actions,
@@ -9097,7 +9102,7 @@
     --ui-code-token-string: hsl(var(--ink-soft));
     --ui-code-token-symbol: hsl(var(--ink-soft));
     --ui-code-token-type: hsl(var(--brand));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
   :root[data-theme="santi020k-light"] .ui-code[data-code-theme="auto"],
@@ -9320,7 +9325,7 @@
   .ui-copy-button__recovery > textarea {
     width: 100%;
     min-inline-size: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
   .ui-code__header > .ui-code__recovery {
     flex: 1 0 100%;
@@ -10472,7 +10477,7 @@
 
   .ui-input-otp {
     max-width: 16rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     text-align: center;
   }
 
@@ -12528,7 +12533,7 @@
     border-radius: 0.25rem;
     background: hsl(var(--surface-muted));
     padding: 0.125em 0.3em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.875em;
   }
 
@@ -12558,7 +12563,7 @@
 
   .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) pre {
     overflow-x: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
   .ui-theme-builder :where([data-ui-swatch]) {
@@ -16129,7 +16134,7 @@ a.ui-pill:focus-visible {
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--ink));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     font-variant-numeric: tabular-nums slashed-zero;
     line-height: 1.4;
@@ -18898,7 +18903,7 @@ a.ui-pill:focus-visible {
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-sm);
   color: hsl(var(--ink-soft));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: var(--ui-font-mono);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;

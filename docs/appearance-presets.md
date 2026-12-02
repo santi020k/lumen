@@ -61,8 +61,8 @@ on the preset itself. The same markup works for a form. Paper, Field and Clay us
 and solid surfaces. The Core preset builder accepts `default`, `studio` and `glass`. Mobile adapters also expose Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Classic and santi020k as named themes.
 
 To choose a product theme, start from the interface rather than the brand color. Clay suits warm,
-calm product screens. Luminous is a bright, friendly general-purpose look; it is planned to become
-the default appearance in Lumen v6. Voltage suits data-heavy tools, tables and dashboards where
+calm product screens. Luminous is a bright, friendly general-purpose option; Lumen v6 defaults to
+Inter, neutral surfaces and violet accents. Voltage suits data-heavy tools, tables and dashboards where
 density and aligned numbers matter. Signal suits marketing pages, launches and other expressive
 surfaces. KinJar is a warm, trustworthy theme for family and education products, such as
 household records and money lessons. Classic keeps the Lumen 5 default look for apps that want
@@ -79,6 +79,12 @@ of `@santi020k/lumen-core` and `@santi020k/lumen`, where the stylesheets referen
 licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes all five
 themes. A preset nested inside one of
 these themes starts again from the foundation font, borders, shadows and density.
+
+Use `--ui-font` for interface text and `--ui-font-mono` for code and terminal output.
+The monospace token defaults to the system stack and inherits across nested presets,
+so a product can choose one code face without overriding each component. See the
+[fonts and typography guide](https://lumen.santi020k.com/docs/fonts) for font-only imports,
+preloading and custom typefaces.
 
 The same attributes work on a React container and around registered Web Components. `glass`,
 `glass="subtle"` and `glass="strong"` retain their existing component contracts. Dense content and
@@ -123,6 +129,9 @@ values fall back to the preset's unscaled dimensions. Scales that overflow any d
 also fall back as a group, preserving finite CSS values. The existing CSS and JSON exports include
 appearance tokens; Figma export continues to export colors. The live
 [theme playground](https://lumen.santi020k.com/docs/theme-playground) shows these controls.
+Its Typography control starts at **Theme default**, preserving the preset's font. Choose
+System sans, Editorial serif or Monospace only when you want to override that choice; switching
+back to Theme default restores it in both the preview and exported CSS.
 
 React's `useThemeBuilder` accepts controlled `preset`, `radiusScale`, `spacingScale` and
 `borderWidth` options. `defaultPreset`, `onPresetChange`, `setPreset` and `getPresetProps` support

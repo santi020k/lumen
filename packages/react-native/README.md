@@ -538,6 +538,23 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+### Default typography
+
+The default theme uses bundled Inter on iOS. Register it before rendering, using the optional font
+entrypoint with your existing font loader. For Expo, pass this map to `useFonts` and handle both
+its loaded and error states as shown in the named-theme example below:
+
+```tsx
+import { lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
+
+const fonts = { [lumenThemeFonts.inter.family]: lumenThemeFonts.inter.source }
+```
+
+Android keeps the system font unless the app registers static Inter weights and sets
+`appearance.androidFontFamily` to that registered family. The variable-font limitations below
+also apply to Inter. Explicit appearance overrides remain available. See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for the shared family catalog and web setup.
+
 ### Classic
 
 Import `classicTheme` from `/themes/classic` to keep the Lumen 5 default look: warm paper neutrals,
@@ -602,9 +619,10 @@ import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 const fonts = lumenThemeFontSources(luminousTheme)
 
 export function App() {
-  const [loaded] = useFonts(fonts)
+  const [loaded, error] = useFonts(fonts)
 
-  if (!loaded) return null
+  // A failed registration falls back to system text instead of keeping the app blank.
+  if (!loaded && !error) return null
 
   return (
     <LumenProvider definition={luminousTheme}>
@@ -1031,15 +1049,6 @@ After publication, repeat the native proof against the exact npm artifact with
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
-
-### Default v6 typography
-
-The default theme uses Inter on iOS. Register `lumenThemeFonts.inter.source` from
-`@santi020k/lumen-react-native/fonts` under the family `Inter` before rendering, for example
-with Expo Font. The optional font entrypoint keeps registration under app control.
-Android retains the system-font fallback unless the app registers static Inter weights and
-sets `appearance.androidFontFamily` to that registered family; the variable font limitations
-above still apply. Named theme typography and explicit appearance overrides remain unchanged.
 
 ## Lumen Classic
 

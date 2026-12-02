@@ -89,9 +89,19 @@ for tokens, icons, integrations, and focused native packages.
 | Try components, states, and themes   | [Web playground](https://lumen.santi020k.com/docs/web/playground)                                                                 |
 | Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates)                                                              |
 | Customize colors and appearance      | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |
+| Choose fonts and customize type      | [Fonts and typography](https://lumen.santi020k.com/docs/fonts)                                                                    |
 | Use Tailwind alongside Lumen         | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind)                                                             |
 | Build a real screen step by step     | [Practical guides](https://lumen.santi020k.com/guides)                                                                            |
 | Understand the shared foundations    | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations)                                                     |
+
+## Typography included
+
+Lumen's web foundation self-hosts variable Inter, so the default needs no font service or extra
+setup. Theme fonts include Manrope, Bricolage Grotesque, and Montserrat; each ships with its open
+license and loads when used. Choose a family independently with a `fonts/<family>.css` import from
+`@santi020k/lumen` or `@santi020k/lumen-core`, then set `--ui-font` in your application CSS.
+
+[Compare live specimens and follow web or native setup](https://lumen.santi020k.com/docs/fonts).
 
 ## Try it on native
 
@@ -156,5 +166,7 @@ Lumen's original code and artwork are available under the [MIT License](./LICENS
 interface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font
 Awesome Free's CC BY 4.0 terms. The native packages include the required attribution and license
 notices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).
+Bundled fonts retain the SIL Open Font License 1.1; see
+[`FONT_NOTICES.md`](./packages/lumen/FONT_NOTICES.md).
 
 Created and maintained by [Santiago Molina](https://santi020k.com).

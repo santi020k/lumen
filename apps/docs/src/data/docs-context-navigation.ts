@@ -9,6 +9,7 @@ export interface DocsContextLink {
 export const sharedDocumentationLinks = [
   { href: '/docs', label: 'Project overview' },
   { href: '/docs/foundations', label: 'Shared foundations' },
+  { href: '/docs/fonts', label: 'Fonts and typography' },
   { href: '/docs/classic', label: 'Lumen Classic' },
   { href: '/docs/packages', label: 'Packages' },
   { href: '/docs/figma', label: 'Figma' },
@@ -38,6 +39,7 @@ const contextLinks: Record<DocsPlatformId | 'all', DocsContextLink[]> = {
   all: [
     { href: '/docs', label: 'Project overview', match: 'exact' },
     { href: '/docs/foundations', label: 'Foundations', match: 'prefix' },
+    { href: '/docs/fonts', label: 'Fonts and typography', match: 'prefix' },
     { href: '/docs/classic', label: 'Lumen Classic', match: 'prefix' },
     { href: '/docs/packages', label: 'Packages', match: 'prefix' },
     { href: '/docs/figma', label: 'Figma', match: 'prefix' },
@@ -51,6 +53,7 @@ const contextLinks: Record<DocsPlatformId | 'all', DocsContextLink[]> = {
   apple: sharedNativeLinks('apple'),
   foundations: [
     { href: '/docs/foundations', label: 'Overview', match: 'exact' },
+    { href: '/docs/fonts', label: 'Fonts and typography', match: 'prefix' },
     { href: '/docs/foundations#tokens-in-use', label: 'Color roles' },
     { href: '/docs/foundations#composition-in-use', label: 'Composition' },
     { href: '/docs/foundations#foundation-scales', label: 'Space and surfaces' },

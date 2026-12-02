@@ -124,7 +124,7 @@
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--ink-soft));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.8125rem;
     font-weight: 500;
     padding: var(--ui-code-tabs-tab-padding);

@@ -828,6 +828,8 @@
           "import": "./dist/figma.js",
           "types": "./dist/figma.d.ts"
         },
+        "./fonts/*.css": "./fonts/*.css",
+        "./fonts/*.woff2": "./fonts/*.woff2",
         "./icon-data": {
           "import": "./dist/icon-data.generated.js",
           "types": "./dist/icon-data.generated.d.ts"
@@ -3526,6 +3528,8 @@
           "import": "./dist/create.js",
           "types": "./dist/create.d.ts"
         },
+        "./fonts/*.css": "./fonts/*.css",
+        "./fonts/*.woff2": "./fonts/*.woff2",
         "./layers.css": "./layers.css",
         "./lu": {
           "import": "./dist/lu.js",

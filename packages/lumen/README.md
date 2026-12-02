@@ -114,15 +114,46 @@ React, accessibility, and asset integration.
 
 ## Typography
 
-Lumen defaults `--ui-font` to the canonical Santi020k Montserrat family stack:
+Lumen's foundation self-hosts variable Inter with `font-display: swap`; importing the normal
+stylesheet is enough. There is no font-service request or separate font installation. Browsers fetch
+only the faces and Latin or Latin Extended subsets used by the page.
+
+| Appearance       | Bundled family      |
+| ---------------- | ------------------- |
+| Default, Voltage | Inter               |
+| Luminous, KinJar | Manrope             |
+| Signal           | Bricolage Grotesque |
+| Classic          | Montserrat          |
+
+The named-theme stylesheets register their own fonts. To use one of these families without adopting
+its palette, import its face stylesheet and set the existing font token:
 
 ```css
---ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+@import "@santi020k/lumen/fonts/manrope.css";
+
+:root {
+  --ui-font: "Lumen Manrope", "Manrope", system-ui, sans-serif;
+}
 ```
 
-The package declares the family but does not bundle or load font files. Applications should load
-Montserrat once through their preferred delivery path, or override `--ui-font` when using another
-typeface.
+The family IDs are `inter`, `manrope`, `bricolage-grotesque`, and `montserrat`. Face stylesheets only
+register fonts; they do not change a theme or select a family. Lumen's private family names avoid
+replacing an application's own font registration. To use a custom font, load it through your app's
+existing font pipeline and override `--ui-font` at the intended theme boundary.
+
+For an optional preload in Vite or Astro, import the exported subset URL:
+
+```ts
+import interLatinUrl from '@santi020k/lumen/fonts/inter-latin.woff2?url'
+```
+
+Use it in `<link rel="preload" as="font" type="font/woff2" crossorigin href={interLatinUrl} />`.
+Preload only the font used above the fold; other bundlers can resolve the exported asset through
+their own asset pipeline. Adapter foundation styles resolve assets from `@santi020k/lumen-core/fonts/`;
+use that package's URL when preloading an adapter foundation font. Code text defaults to system
+monospace; override `--ui-font-mono` to use a code font you have loaded. See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for selection, overrides, and native setup.
+Bundled fonts use the SIL Open Font License 1.1; see [FONT_NOTICES.md](FONT_NOTICES.md).
 
 ## Web density and control states
 

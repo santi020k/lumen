@@ -45,7 +45,7 @@
   .ui-copy-button__recovery > textarea {
     width: 100%;
     min-inline-size: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 }
 

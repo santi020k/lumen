@@ -102,6 +102,30 @@ also exports the native surface foundations `lumenShadows`, `lumenControlHeights
 `lumenControlMetrics`, and `lumenColorMix`.
 `lumenCssColorTokens.light` and `lumenCssColorTokens.dark` carry CSS-ready HSL values.
 
+### Bundled fonts
+
+The web foundation includes variable Inter. Named-theme stylesheets select their matching bundled
+font automatically. Core also exposes the same font assets independently of component styles:
+
+```css
+@import "@santi020k/lumen-core/fonts/manrope.css";
+
+:root {
+  --ui-font: "Lumen Manrope", "Manrope", system-ui, sans-serif;
+}
+```
+
+Use `inter`, `manrope`, `bricolage-grotesque`, or `montserrat` for the face stylesheet. Each registers
+normal-style variable faces with `font-display: swap` and Latin/Latin Extended subsets; it does not
+select a family or change the palette. The browser fetches a face when text uses it. Importing the
+JavaScript root or `/tokens` does not load fonts or CSS.
+
+For an optional Vite/Astro preload, import a public asset such as
+`@santi020k/lumen-core/fonts/inter-latin.woff2?url`, then use the URL in a font preload with
+`crossorigin`. Preload only the subset needed above the fold. Other bundlers should use their asset
+pipeline. See the [font guide](https://lumen.santi020k.com/docs/fonts) and
+[FONT_NOTICES.md](FONT_NOTICES.md).
+
 ## Install
 
 Install core directly when building framework-neutral tooling or a custom adapter:

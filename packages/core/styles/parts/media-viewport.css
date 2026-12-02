@@ -71,7 +71,7 @@
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-sm);
   color: hsl(var(--ink-soft));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: var(--ui-font-mono);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
