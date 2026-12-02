@@ -716,7 +716,7 @@ struct ComponentsCatalogView: View {
                     if matches("Alert") {
                         LumenAlert(variant: .success) {
                             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                                LumenText("Playground is ready", variant: .label, tone: .success)
+                                LumenText("Playground is ready", variant: .label)
                                 LumenText("This screen uses the real LumenUI package.", tone: .soft)
                             }
                         }
