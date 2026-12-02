@@ -10,6 +10,7 @@
     "prebuild": "pnpm run prepare:native-live-previews",
     "build": "astro build && pnpm run generate:og",
     "postbuild": "santi-og audit && node scripts/prepare-cloudflare-pages.mjs",
+    "capture:template-previews": "node --experimental-strip-types scripts/capture-template-previews.mjs",
     "check": "astro check",
     "check:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs --check",
     "check:og": "santi-og check --config scripts/generate-og-images.mjs",

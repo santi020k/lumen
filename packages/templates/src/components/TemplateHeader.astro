@@ -1,5 +1,5 @@
 ---
-import { Button, ButtonLink, Icon } from '@santi020k/lumen-astro'
+import { Button, ButtonLink, Icon, PageHeader } from '@santi020k/lumen-astro'
 
 interface Props {
   actionIcon?: string
@@ -13,23 +13,18 @@ interface Props {
 const { actionIcon = 'plus', actionHref, actionLabel, description, eyebrow, title } = Astro.props
 ---
 
-<header class="template-header">
-  <div>
-    <p class="template-header__eyebrow">{eyebrow}</p>
-    <h1>{title}</h1>
-    <p>{description}</p>
-  </div>
+<PageHeader class="template-header" {description} {eyebrow} {title}>
   {actionHref ?
 (
-    <ButtonLink href={actionHref}>
+    <ButtonLink href={actionHref} slot="actions">
       {actionLabel}
       <Icon name={actionIcon} size="sm" />
     </ButtonLink>
   ) :
 (
-    <Button>
+    <Button slot="actions">
       <Icon name={actionIcon} size="sm" />
       {actionLabel}
     </Button>
   )}
-</header>
+</PageHeader>

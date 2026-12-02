@@ -10,7 +10,8 @@ interface Props {
 const { blocks } = Astro.props
 ---
 
-<!-- Prose stays as rendered; each highlighted block gets a Lumen Code frame with its language and a copy action. -->
+<!-- Prose stays as rendered. Each fenced block renders through Lumen Code from its original source,
+     so it follows the theme in light and dark mode and copies exactly what the author wrote. -->
 {blocks.map(block =>
   block.kind === 'code' ? (
     <Code
@@ -20,13 +21,10 @@ const { blocks } = Astro.props
       codeLabel={`${block.label} example`}
       copy
       copyLabel={`Copy ${block.label} code`}
-      highlighted
-      language={block.label}
+      language={block.language}
       scrollCue
       variant="block"
-    >
-      <Fragment set:html={block.html} />
-    </Code>
+    />
   ) : (
     <Fragment set:html={block.html} />
   )
