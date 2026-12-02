@@ -814,7 +814,7 @@
   }
 
   .ui-selection-card > label > input {
-    accent-color: hsl(var(--brand-solid));
+    accent-color: hsl(var(--brand));
     block-size: 1.125rem;
     flex: 0 0 auto;
     inline-size: 1.125rem;
@@ -874,6 +874,7 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+    opacity: 0.6;
   }
 
   @media (hover: hover) {
@@ -1577,6 +1578,30 @@
     background-repeat: no-repeat;
   }
 
+  .ui-combobox > .ui-input[role="combobox"] {
+    padding-inline-end: 2.4rem;
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-size:
+      0.3rem 0.3rem,
+      0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+
   [dir="rtl"] {
     --_ui-select-chevron: 0.75rem 50%, 1.05rem 50%;
   }
@@ -1839,6 +1864,11 @@
     border-bottom: 2px solid hsl(var(--on-brand));
     content: "";
     transform: translateY(-0.05rem) rotate(-45deg);
+  }
+
+  .ui-selection-card > label > input[type="radio"]:checked {
+    border-color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
   .ui-progress {

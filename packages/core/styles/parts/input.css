@@ -194,6 +194,32 @@
 }
 
 @layer lumen.components {
+  .ui-combobox > .ui-input[role="combobox"] {
+    padding-inline-end: 2.4rem;
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-size:
+      0.3rem 0.3rem,
+      0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+}
+
+@layer lumen.components {
   .ui-select-field {
     display: grid;
     gap: var(--ui-density-field-gap, var(--ui-space-related));

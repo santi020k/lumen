@@ -1,8 +1,11 @@
 ---
-import { Autocomplete } from '@santi020k/lumen-astro'
+import { Autocomplete, Field, Label } from '@santi020k/lumen-astro'
 ---
 
-<Autocomplete list="frameworks" placeholder="Search frameworks" />
+<Field>
+  <Label for="autocomplete-framework">Framework</Label>
+  <Autocomplete id="autocomplete-framework" list="frameworks" placeholder="Search frameworks" />
+</Field>
 <datalist id="frameworks">
   <option value="Astro" />
   <option value="React" />
