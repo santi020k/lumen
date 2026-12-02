@@ -1,6 +1,6 @@
 # Homepage platform previews
 
-<!-- cspell:words prebuild -->
+<!-- cspell:words prebuild screencapture -->
 
 [Documentation app](../../../README.md) · [Web preview](../../../../../README.md#one-system-your-framework) · [Native previews](../../../../../README.md#try-it-on-native)
 
@@ -52,11 +52,17 @@ The same pass refreshed both store sets and the native documentation previews in
   emulator, showing the Components destination that the docs live preview opens. Android draws the
   system font because the bundled Inter is a variable font without registered static weights.
 
-The Mac store set in
-`apps/playground-apple/Store/macOS/Screenshots` was not recaptured and still predates Lumen 6.
-Its procedure needs macOS Screen Recording permission for the capturing process. The checksums and
-capture records in the [v5 asset kit](../../../../../docs/assets/releases/v5.0.0/README.md) describe the
-earlier images and no longer match these files.
+The Mac store set in `apps/playground-apple/Store/macOS/Screenshots` was recaptured the same day
+from `e6fb8e657`, with the `pnpm playground:mac:app` Debug build on macOS 27.2.1 and Xcode 27.2. Each
+scene launched the app with `-ApplePersistenceIgnoreState YES` and its `--destination` (plus `--dark`),
+in a 1240 × 818 point window on the built-in 2× display, activated it, moved the pointer over the title
+bar, and captured the window with `screencapture -o -l` once two frames matched.
+`apps/docs/scripts/prepare-mac-release-screenshots.mjs` then cropped and exported the 1280 × 800 PNGs.
+The capturing shell needs macOS Screen Recording permission, and nothing else may click on screen
+during the run. The checksums and capture records in the
+[v5 asset kit](../../../../../docs/assets/releases/v5.0.0/README.md) describe the earlier images and no
+longer match these files; that export script also rewrites the kit's `native-captures.json`, so restore
+it afterwards.
 Native images reuse current simulator/emulator store captures; they do not establish device qualification.
 All images use WebP quality 88, generated with the docs app's existing Sharp dependency. Refresh
 them from these sources when the showcased compositions change. Do not recreate native controls
