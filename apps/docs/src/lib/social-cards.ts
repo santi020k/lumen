@@ -1,6 +1,7 @@
 import type { AuditedPage } from '@santi020k/og/audit'
 
 const sections = [
+  { prefix: '/blog', badge: 'Blog' },
   { prefix: '/guides', badge: 'Product guides' },
   { prefix: '/templates', badge: 'Templates' },
   { prefix: '/docs/apple', badge: 'SwiftUI' },

@@ -1,0 +1,213 @@
+---
+import { Badge, ButtonLink, Card, Icon, Image } from '@santi020k/lumen-astro'
+
+import { blogFeedHref, formatBlogDate, getBlogPostHref, getVisibleBlogPosts } from '../../data/blog'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getBlogCover } from '../../lib/blog-covers'
+
+const posts = getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV })
+const [latest, ...earlier] = posts
+---
+
+<BaseLayout
+  description="Notes on UI design, accessibility, design tokens, and building components for web and native apps, from the team behind Lumen UI."
+  title="Blog: UI design, components & accessibility — Lumen UI"
+>
+  <main class="blog-index">
+    <header class="blog-index__hero">
+      <Badge variant="outline">Lumen blog</Badge>
+      <h1>Notes on designing interfaces that hold up.</h1>
+      <p>
+        Design decisions, accessibility contracts, and component architecture behind Lumen, written
+        for designers and engineers who build product UI on the web and on native platforms.
+      </p>
+      <ButtonLink href={blogFeedHref} variant="inline">
+        <Icon decorative name="rss" size="sm" />
+        Follow the blog via RSS
+      </ButtonLink>
+    </header>
+
+    {latest && (
+      <section aria-label="Latest post" class="blog-index__latest">
+        <Card as="article" class="blog-feature" variant="interactive">
+          <Image
+            alt={latest.coverAlt}
+            class="blog-feature__cover"
+            loading="eager"
+            radius="md"
+            sizes="(min-width: 64rem) 36rem, 100vw"
+            src={getBlogCover(latest.slug)}
+            widths={[480, 800, 1200]}
+          />
+          <div class="blog-feature__body">
+            <p class="blog-meta">
+              {latest.draft && <Badge variant="secondary">Draft</Badge>}
+              <time datetime={latest.publishedAt}>{formatBlogDate(latest.publishedAt)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{latest.readingTime}</span>
+            </p>
+            <h3>{latest.title}</h3>
+            <p>{latest.description}</p>
+            <ButtonLink href={getBlogPostHref(latest)} showArrow variant="inline">
+              Read the post
+            </ButtonLink>
+          </div>
+        </Card>
+      </section>
+    )}
+
+    {earlier.length > 0 && (
+      <section aria-labelledby="blog-archive-title" class="blog-index__archive">
+        <h2 id="blog-archive-title">Earlier posts</h2>
+        <div class="blog-grid">
+          {earlier.map(post => (
+            <Card as="article" class="blog-card" variant="interactive">
+              <Image
+                alt={post.coverAlt}
+                class="blog-card__cover"
+                radius="md"
+                sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw"
+                src={getBlogCover(post.slug)}
+                widths={[400, 720]}
+              />
+              <p class="blog-meta">
+                {post.draft && <Badge variant="secondary">Draft</Badge>}
+                <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{post.readingTime}</span>
+              </p>
+              <h3>{post.title}</h3>
+              <p>{post.description}</p>
+              <ButtonLink href={getBlogPostHref(post)} showArrow variant="inline">
+                Read the post
+              </ButtonLink>
+            </Card>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  .blog-index {
+    width: min(100% - 2.5rem, 76rem);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+
+  .blog-index__hero {
+    max-width: 48rem;
+  }
+
+  .blog-index__hero h1 {
+    margin-block: 1rem;
+    color: hsl(var(--ink));
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .blog-index__hero p,
+  .blog-feature p,
+  .blog-card p {
+    color: hsl(var(--ink-soft));
+    line-height: 1.7;
+  }
+
+  .blog-index__hero > p {
+    margin-block: 1.25rem;
+    font-size: 1.05rem;
+  }
+
+  .blog-index__latest {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  :global(.blog-feature.ui-card) {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: center;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  :global(.blog-feature__cover),
+  :global(.blog-card__cover) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .blog-feature__body {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .blog-feature h3 {
+    color: hsl(var(--ink));
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    color: hsl(var(--ink-muted));
+    font-size: 0.875rem;
+  }
+
+  .blog-index__archive {
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+
+  .blog-index__archive > h2 {
+    color: hsl(var(--ink));
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .blog-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  :global(.blog-card.ui-card) {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    justify-items: start;
+    padding: 1rem;
+  }
+
+  .blog-card h3 {
+    color: hsl(var(--ink));
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 40rem) {
+    .blog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    :global(.blog-feature.ui-card) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+
+    .blog-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
