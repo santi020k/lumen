@@ -10,7 +10,8 @@ import {
   type LumenReviewResult,
   Stack,
   useLumenFormWorkflow,
-  useLumenReviewWorkflow
+  useLumenReviewWorkflow,
+  VisuallyHidden
 } from '@santi020k/lumen-react'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
@@ -196,7 +197,9 @@ export const ReviewWorkflowRecipe = <T,>({
     >
       <ErrorSummary heading={labels.errors} errors={{ fields: [...form.errors], form: [] }} />
       <fieldset disabled={pending} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-        <legend className="sr-only">{label}</legend>
+        <legend>
+          <VisuallyHidden>{label}</VisuallyHidden>
+        </legend>
         {children({ pending, errors: form.errors })}
       </fieldset>
       {review && workflow.status !== 'success' && (

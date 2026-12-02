@@ -5295,7 +5295,26 @@
   }
 
 .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+    border-color: transparent;
     box-shadow: none;
+  }
+
+.ui-alert.ui-alert--destructive {
+    background: color-mix(in srgb, hsl(var(--danger)) 9%, hsl(var(--surface)));
+  }
+
+.ui-alert.ui-alert--success {
+    background: color-mix(in srgb, hsl(var(--success)) 9%, hsl(var(--surface)));
+  }
+
+.ui-alert.ui-alert--warning {
+    background: color-mix(in srgb, hsl(var(--warning)) 12%, hsl(var(--surface)));
+  }
+
+@media (forced-colors: active) {
+    .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+      border-color: CanvasText;
+    }
   }
 
 .ui-alert > :is(strong, b, h2, h3, h4, h5, h6, .ui-alert__title) {
@@ -11872,6 +11891,8 @@ lumen-dialog-close {
     container-type: inline-size;
     position: relative;
     display: flex;
+    /* Charts render as <figure>; drop the user-agent inline margin for consumers without a CSS reset. */
+    margin: 0;
     flex-direction: column;
     gap: 1.25rem;
     overflow: hidden;
@@ -12200,8 +12221,6 @@ lumen-dialog-close {
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     margin-block-start: 0.5rem;
-    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius-sm);
   }
 
 .ui-chart__data table {
