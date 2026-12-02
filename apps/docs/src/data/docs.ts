@@ -544,7 +544,18 @@ export const componentCollections: ComponentCollection[] = [
   {
     title: 'Text entry',
     description: 'Start with Input, then choose a purpose-built field only when the data needs it.',
-    names: ['Input', 'Textarea', 'SearchField', 'NumberField', 'AmountField', 'PhoneInput', 'InputOTP', 'Mentions']
+    names: [
+      'Input',
+      'Textarea',
+      'SearchField',
+      'NumberField',
+      'AmountField',
+      'PhoneInput',
+      'InputOTP',
+      'Mentions',
+      'CharacterCount',
+      'SecretValue'
+    ]
   },
   {
     title: 'Selection controls',
@@ -564,8 +575,8 @@ export const componentCollections: ComponentCollection[] = [
   },
   {
     title: 'Dates and time',
-    description: 'Pick a calendar surface or a focused single-value, range, or time input.',
-    names: ['Calendar', 'DatePicker', 'DateRangePicker', 'TimeField']
+    description: 'Pick dates and times, display a fixed instant, or follow a live countdown.',
+    names: ['Calendar', 'DatePicker', 'DateRangePicker', 'TimeField', 'FormattedDate', 'Timer']
   },
   {
     title: 'Dialogs and contextual layers',
@@ -595,7 +606,7 @@ export const componentCollections: ComponentCollection[] = [
   {
     title: 'Status and messaging',
     description: 'Separate persistent guidance, inline status, empty states, and transient notifications.',
-    names: ['Alert', 'Callout', 'Note', 'Empty', 'Message', 'ScrollProgress', 'Toast']
+    names: ['Alert', 'Callout', 'Note', 'Empty', 'Message', 'StatusDot', 'ScrollProgress', 'Toast']
   },
   {
     title: 'Structured data',
@@ -643,7 +654,76 @@ export const componentCollections: ComponentCollection[] = [
   {
     title: 'Disclosure and navigation',
     description: 'Organize related content with progressive disclosure or local navigation.',
-    names: ['Accordion', 'Collapsible', 'Tabs', 'Breadcrumb', 'Pagination', 'Stepper', 'Anchor']
+    names: [
+      'Accordion',
+      'Collapsible',
+      'Tabs',
+      'Breadcrumb',
+      'Pagination',
+      'Stepper',
+      'Anchor',
+      'PageNav',
+      'HeadingAnchor',
+      'RouteProgress',
+      'LoadMore'
+    ]
+  },
+  {
+    title: 'Page structure and settings',
+    description: 'Build website chrome, application navigation, page introductions, and preference rows.',
+    names: [
+      'SiteHeader',
+      'SiteFooter',
+      'AppHeader',
+      'Sidebar',
+      'SidebarItem',
+      'PageHeader',
+      'SectionHeader',
+      'Hero',
+      'SettingsRow'
+    ]
+  },
+  {
+    title: 'Lists and bulk actions',
+    description: 'Choose explicit selection, accessible reordering, or two-action card triage.',
+    names: ['ReorderableList', 'SelectionBar', 'SwipeCard', 'DataTable', 'Transfer']
+  },
+  {
+    title: 'Developer documentation',
+    description: 'Compose quick starts, copyable commands, shell output, and feature explanations.',
+    names: ['Steps', 'FeatureGrid', 'InstallCommand', 'Terminal', 'Code', 'CodeTabs', 'CopyButton']
+  },
+  {
+    title: 'Editorial content and motion',
+    description:
+      'Add testimonials, sharing, entrances, rolling text, and scroll-linked presentation with reduced-motion fallbacks.',
+    names: [
+      'Testimonial',
+      'TestimonialGroup',
+      'ShareLinks',
+      'Marquee',
+      'SplitText',
+      'TextRoll',
+      'AnimatedNumber',
+      'ScrollReveal',
+      'RevealGroup',
+      'Parallax',
+      'ViewProgress'
+    ]
+  },
+  {
+    title: 'Assistant conversations',
+    description: 'Compose prompts, streaming answers, reasoning summaries, tools, approvals, and response actions.',
+    names: [
+      'PromptComposer',
+      'PromptSuggestions',
+      'StreamMessage',
+      'Reasoning',
+      'ToolActivity',
+      'SourceCitation',
+      'ApprovalCard',
+      'MessageActions'
+    ]
   }
 ]
 
@@ -978,12 +1058,16 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Home, End', 'Activate and focus the first or last code example.']
   ),
   Combobox: keyboardRows(
-    ['Escape in input or option', 'Close the listbox. Escape on an option also returns focus to the input.'],
-    ['ArrowDown, ArrowUp in input', 'Open the listbox and move focus to the first or last visible option.'],
-    ['Enter in input', 'Select the first visible option.'],
-    ['Enter, Space on an option', 'Select the focused option.'],
-    ['ArrowDown, ArrowUp on an option', 'Move focus through visible options, wrapping at the ends.'],
-    ['Home, End on an option', 'Move focus to the first or last visible option.']
+    ['Escape in input', 'Close the listbox and clear the active option while keeping focus in the input.'],
+    [
+      'ArrowDown, ArrowUp in input',
+      'Open the listbox and move the active option through enabled visible choices, wrapping at the ends. Focus stays in the input through aria-activedescendant.'
+    ],
+    [
+      'Enter in input',
+      'Select the active option and close the listbox. With no active option, leave native input behavior unchanged.'
+    ],
+    ['Type characters', 'Filter the options while retaining native text editing in the input.']
   ),
   ContextMenu: keyboardRows(
     [
@@ -3860,15 +3944,16 @@ const apiReferenceByComponent = {
       'countryOptions',
       'LumenPhoneCountry[]',
       'Generated metadata',
-      'Restricts or reorders the picker to these localized countries while retaining formatting and E.164 behavior.'
+      'Restricts or reorders the picker to these localized countries while retaining formatting and E.164 behavior. Replaces the removed countries prop in v6; build entries with getLumenPhoneCountry.',
+      ['astro', 'react']
     ),
     apiRow('countryName', 'string', '"country"', 'Sets the name of the country dial-code select.'),
     apiRow('countryLabel', 'string', '"Country code"', 'Sets the accessible label for the dial-code select.'),
     apiRow(
-      'countryValue',
+      'countryValue / defaultCountryValue / country',
       'ISO region or calling code',
       '"US"',
-      'Selects the initial country by region or calling code.'
+      'Selects the initial country by region or calling code: countryValue in Astro, defaultCountryValue in React, and country in Elements.'
     ),
     apiRow('locale', 'string | string[]', 'Runtime locale', 'Localizes generated country names.'),
     apiRow('name', 'string', '"phone"', 'Sets the name of the telephone number input.'),
@@ -3886,7 +3971,12 @@ const apiReferenceByComponent = {
       'Receives formatting, validity, and E.164 changes in React.',
       ['react']
     ),
-    apiRow('size', '"default" | "sm" | "lg"', '"default"', 'Controls the height and font size of both controls.')
+    apiRow(
+      'visualSize / visual-size',
+      '"default" | "sm" | "lg"',
+      '"default"',
+      'Controls the height and font size of both controls. Elements uses visual-size; size is not a visual-size alias.'
+    )
   ],
   PieChart: [
     ...chartDatumApiRows,
@@ -4249,10 +4339,16 @@ const apiReferenceByComponent = {
       ['react']
     ),
     apiRow(
-      'size',
-      '"default" | "sm" | "md" | "lg"',
+      'visualSize / visual-size',
+      '"default" | "sm" | "lg"',
       '"default"',
-      'Controls select height and font size. The md value maps to the default size.'
+      'Controls select height and font size. Elements uses visual-size; omit it for the default size.'
+    ),
+    apiRow(
+      'size',
+      'number',
+      'browser default',
+      'Preserves the native select row count; it does not control visual density.'
     ),
     apiRow('disabled', 'boolean', 'false', 'Disables the native select and enhanced trigger.'),
     apiRow('required', 'boolean', 'false', 'Forwards required validation to the native select.'),
@@ -4768,9 +4864,28 @@ const apiReferenceByComponent = {
       'controlled',
       'boolean',
       'false',
-      'Disables automatic Astro state changes while retaining the cancelable ui:toggle-intent event.'
+      'Disables automatic state changes while retaining the cancelable ui:toggle-intent event. React still calls onPressedChange when an uncanceled request is made.'
     ),
-    apiRow('pressed', 'boolean', 'false', 'Sets the initial pressed state.'),
+    apiRow(
+      'pressed',
+      'boolean',
+      'false',
+      'Sets the initial pressed state in Astro and Elements. In React this is controlled state: pair it with onPressedChange to accept updates.'
+    ),
+    apiRow(
+      'defaultPressed',
+      'boolean',
+      'false',
+      'Initial uncontrolled React state; pointer, Enter, and Space activation update it automatically.',
+      ['react']
+    ),
+    apiRow(
+      'onPressedChange',
+      '(pressed: boolean) => void',
+      '-',
+      'Receives the requested state after ui:toggle-intent unless the click or intent was canceled.',
+      ['react']
+    ),
     apiRow('type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.')
   ],
   ToggleGroup: [
@@ -5307,7 +5422,12 @@ const apiReferenceByComponent = {
     ),
     apiRow('value, defaultValue', 'string', '-', 'Controls or initializes the selected value.'),
     apiRow('name', 'string', '-', 'Sets the submitted form field name.'),
-    apiRow('size', '"default" | "sm" | "lg"', '"default"', 'Controls the segment height and spacing.')
+    apiRow(
+      'visualSize / visual-size',
+      '"default" | "sm" | "lg"',
+      '"default"',
+      'Controls segment height and spacing. Elements uses visual-size.'
+    )
   ],
   Toolbar: [
     apiRow(
@@ -6354,7 +6474,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   Card: {
     when: 'Use for a distinct content surface. Card owns its inset and the gap between its visible parts; choose compact, comfortable or spacious density.',
     distinction:
-      'Use Stack for unframed content groups. Use CardHeader, CardContent and CardFooter without extra external margins; nest Stack inside the body and let footer actions wrap. Card permits interactive overflow; use AspectRatio for media clipping.'
+      'Use Stack for unframed content groups. Use CardHeader, CardContent and CardFooter without extra external margins; nest Stack inside the body and let footer actions wrap. Card permits interactive overflow; use AspectRatio for media clipping. In v6, use glass, glass="subtle" or glass="strong" instead of the removed variant="glass".'
   },
   Stack: {
     when: 'Use for a sequence of related content or controls. The parent owns sibling spacing; choose related, group or section gaps by content relationship.',
@@ -6396,6 +6516,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use for the visible text container of one chat message or short comment.',
     distinction: 'Use Message to compose the full row, including avatar, author, timestamp, and a Bubble.'
   },
+  Button: {
+    when: 'Use for an action that changes application state or submits a form. Choose variant for prominence, then add tone="danger" or tone="success" when the action has semantic meaning.',
+    distinction:
+      'Use ButtonLink for navigation. In v6, tone works independently of variant: variant="ghost" tone="danger" gives a quiet destructive action. The destructive variant remains supported; styling does not add confirmation or authorization.'
+  },
   ButtonLink: {
     when: 'Use for navigation that needs button-level visual emphasis while preserving link behavior.',
     distinction: 'Use Button for an action that changes state and Link for ordinary inline navigation.'
@@ -6422,7 +6547,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Table for static semantic rows and columns, and TreeGrid for expandable hierarchical rows.'
   },
   Dialog: {
-    when: 'Use for a focused task or decision that temporarily interrupts the page.',
+    when: 'Use for a focused task or decision that temporarily interrupts the page. The default stays centered. In v6, opt into layout="responsive" for a centered desktop panel that becomes a bottom drawer at 40rem and below, or layout="fullscreen" for a viewport-filling task.',
     distinction:
       'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content.'
   },
@@ -6858,6 +6983,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Use defaultCountryValue and defaultValue for initial values. Controlled value and onValueChange use the structured LumenPhoneNumber contract.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set country for the initial country and input-id for the labeled number input. The element builds its country list from generated metadata; the Astro/React countryOptions prop is not an Elements attribute.'
     }
   ],
   RevealGroup: [
@@ -6914,6 +7043,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Connect the button to useThemeToggle. The Astro controlled prop does not supply React behavior.'
+    }
+  ],
+  Toggle: [
+    {
+      framework: 'React',
+      text: 'Standalone Toggle handles pointer and keyboard activation. Use defaultPressed for an initial uncontrolled value, or pressed with onPressedChange for controlled state; no Astro runtime is needed.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Register lumen-toggle for pointer, Enter, and Space activation. Listen for cancelable ui:toggle-intent to intercept the next pressed state; controlled keeps the current state until application code updates it.'
     }
   ],
   Toast: [

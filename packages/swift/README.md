@@ -535,6 +535,9 @@ and a 10 pt base radius with the default control shape and flat surfaces. LumenU
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
+The default preset uses bundled Inter through the same automatic registration. No app font-loader
+step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
+and platform setup differences.
 
 Each named theme uses solid surfaces by default. Pick the existing Studio or Glass preset through
 `LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected

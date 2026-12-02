@@ -24,12 +24,12 @@ const upgradeSteps = [
     title: 'Update packages together'
   },
   {
-    detail:
-      'It names every removed icon import or name, core alias, Card glass variant, and PhoneInput countries prop.',
+    detail: 'It flags recognized removed icon and core imports, Card glass variants, and PhoneInput countries props.',
     title: 'Run lumen doctor'
   },
   {
-    detail: 'Each removal has a direct replacement. Component APIs and application data stay the same.',
+    detail:
+      'Replace removed APIs and review React Select, DataTable and Popconfirm behavior. Application data stays the same.',
     title: 'Replace removed surfaces'
   },
   {
@@ -80,13 +80,14 @@ const previousGuides = [
     <section class="docs-upgrade-feature" aria-labelledby="upgrade-v6-title">
       <div class="docs-upgrade-feature__copy">
         <div class="docs-upgrade-feature__badges">
-          <Badge variant="secondary">Latest</Badge>
+          <Badge variant="secondary">Release candidate</Badge>
           <Marker variant="success">Lumen 6</Marker>
         </div>
         <h2 id="upgrade-v6-title">Lumen 5 → Lumen 6</h2>
         <p>
           A new default design, quieter surfaces, and semantic button tone, with the compatibility
-          aliases from earlier majors removed. Keep the Lumen 5 look any time with Lumen Classic.
+          aliases from earlier majors removed. Review form submission, table selection and chart tones,
+          and keep the Lumen 5 look if needed with Lumen Classic.
         </p>
         <div class="docs-upgrade-feature__actions">
           <ButtonLink href="/docs/migrations/v5-to-v6" showArrow>Read the v5 → v6 guide</ButtonLink>

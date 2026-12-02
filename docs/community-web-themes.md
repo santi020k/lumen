@@ -10,6 +10,18 @@ and a selected indicator. Search by name or description; changing families keeps
 The choice persists across reloads and docs navigation when browser storage is available.
 Harbor is clearly identified as an example theme rather than a built-in package preset.
 
+### The Lumen 6 default
+
+The default theme now uses cool neutral surfaces, graphite primary actions, violet focus and
+selection, bundled Inter, and 6px, 10px and 12px corners. Applications using default tokens adopt
+this appearance on upgrade without a new preset or import. Existing custom overrides still apply.
+Luminous remains an optional named theme with its own cyan-teal palette.
+
+Cards use softer borders and small shadows, while muted cards provide opaque grouping. Default
+buttons and fields are 40px tall on desktop and 44px on touch screens or narrow viewports; phone
+field text is 16px. Use the documented [density and surface tokens](appearance-presets.md#coordinated-web-density)
+for product-specific adjustments, and review light/dark states after upgrading.
+
 ### Keep the previous Lumen appearance
 
 Select **Lumen Classic** for the warm paper surfaces, teal actions, Montserrat typography,

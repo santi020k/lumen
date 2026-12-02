@@ -453,9 +453,17 @@ const recipeItems: DocsSearchItem[] = [
       'Update packages, run lumen doctor, replace removed surfaces, and adopt the new default design or keep Lumen Classic.',
     href: '/docs/migrations/v5-to-v6',
     keywords: normalizeKeywords(
-      'migration upgrade v5 v6 version 5 version 6 lumen 6 doctor removed card glass phone countries icons classic default design rollback'
+      'migration upgrade v5 v6 version 5 version 6 lumen 6 doctor removed aliases card glass phone countries icons popconfirm select data table selection classic default design rollback'
     ),
     title: 'Migrating from Lumen 5 to Lumen 6',
+    type: 'Recipe'
+  },
+  {
+    category: 'Foundations',
+    description: 'Use bundled fonts, customize interface and code typography, and register native font families.',
+    href: '/docs/fonts',
+    keywords: normalizeKeywords('fonts typography inter manrope montserrat bricolage grotesque woff2 mono font family'),
+    title: 'Fonts and typography',
     type: 'Recipe'
   },
   {
@@ -480,14 +488,13 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
-    category: 'Migrations',
-    description:
-      'Replace removed v6 compatibility aliases, renamed icons, and legacy migration commands found by lumen doctor.',
-    href: '/docs/migrations/v5-to-v6',
+    category: 'Releases',
+    description: 'Discover new v6 components, design changes, product workflows, Dioxus, and native improvements.',
+    href: '/docs/whats-new',
     keywords: normalizeKeywords(
-      'migration upgrade v5 v6 version 5 version 6 removed aliases icons doctor popconfirm phone card glass rollback'
+      'whats new lumen v6 version 6 components highlights release default classic themes create workbenches dioxus native'
     ),
-    title: 'Migrating from Lumen 5 to Lumen 6',
+    title: "What's new in Lumen 6",
     type: 'Recipe'
   },
   {

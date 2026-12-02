@@ -38,7 +38,7 @@ Paper and Field arrived in Lumen 5. Clay, Luminous, Voltage and Signal are new i
 
 **Field** uses sage surfaces and pine actions with soft corners of roughly 10, 14 and 17px. Like Paper, it keeps the system font.
 
-**Clay** is a warm, calm product palette: a cream canvas, white surfaces, terracotta actions and an amber accent. Its 8/12/16px corners match the Lumen 6 default, so it changes temperature without changing shape.
+**Clay** is a warm, calm product palette: a cream canvas, white surfaces, terracotta actions and an amber accent. Its 8/12/16px corners retain a softer shape than the Lumen 6 default's 6/10/12px scale.
 
 **Luminous** pairs cool neutrals with a cyan-teal action and a violet accent. Headings use Manrope at weight 700, buttons become pills, corners grow to 10/14/20px, and shadows carry a faint tint of the brand color.
 

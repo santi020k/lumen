@@ -123,16 +123,18 @@ The December 1–2, 2026 source update refreshed foundation values and local int
 v6 while preserving existing component and variable IDs. The original 203 public assets were
 retained. Adding 38 registry families and `Button / Tone` brings the working catalog to 242 public
 assets: 234 registry families, seven presentation sets and the preserved legacy Sonner asset.
-The source contains 303 top-level assets, including 61 private dependencies, and 893 variables
-after 35 surface-line and Toast role additions. The earlier property audit covered 294 assets
-without unused properties or missing descriptions; rerun it for the final catalog before recording
-a new property count. Catalog coverage does not establish complete runtime behavior parity.
+The final source inventory confirms 303 top-level assets, including 61 private dependencies, and
+893 variables. Its 816 component nodes include variants within 142 component sets; do not count
+those variants as additional public assets. The earlier property audit covered 294 assets without
+unused properties or missing descriptions; it remains historical evidence. Rerun that audit before
+recording a new property count. Catalog coverage does not establish complete runtime behavior parity.
 
-The v6 team library is published, including the final 67-change chart-palette, surface-line and
-Alert/Toast refinement. Templates accepted all updates on all pages and reports no pending updates.
-Playgrounds consumer sync remains blocked by the pending user acceptance of the SF Pro font
-agreement. Community publication has not been performed for this update. Keep the published v5
-Community evidence above separate from team-library and working-file state.
+The v6 team library is published, including chart palettes and axis gutters, surface-line and
+Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and
+Playgrounds accepted all-page updates and show no pending library updates. All three covers and
+twelve gallery images were exported on December 2, 2026. Community publication has not been
+performed for this update. Keep the published v5 Community evidence above separate from
+team-library and working-file state.
 
 The Themes page (`600:2`) retains its specimen frame (`600:3`) with twelve paired Light/Dark rows
 and 48 linked Button/Card instances. Use the collection selectors described below. Main-theme
@@ -144,8 +146,7 @@ typography and the shared decorative artwork. Their navigation remains editable.
 covers now bind to published Color roles; the hidden `Lumen 6 cover preview` collection is unused
 historical staging and does not need removal. Templates and Playgrounds retain their published
 component references. All six template families have refreshed editable desktop and mobile
-compositions; Playgrounds
-consumer synchronization remains separate from these completed source edits.
+compositions. Both companions have accepted the current published library update.
 
 Web references expose twelve appearances. Native Playgrounds menus match their app sources with
 six presets: Normal, Studio, Glass, santi020k, Paper and Field. This is a playground-control contract,
@@ -156,13 +157,21 @@ Native Home and Settings, plus all six Examples and Components (Catalog) screens
 Native, SwiftUI and Compose, are rebuilt editable source previews, not runtime captures. Catalog
 previews include discovery controls and initial source sections; remaining component demonstrations
 stay in the apps. Preview modes do not execute system appearance, platform actions, screen-reader
-behavior or Dynamic Type. Paper's native system-serif heading uses Tinos in the design; Swift and
-Compose icon substitutes are documented preview differences.
+behavior or Dynamic Type. The iOS Figma body and heading roles use Inter instead of SF Pro, with
+Paper's Tinos heading preserved. No Apple font spans remain: unused SF Symbols text placeholders
+were removed while their visible editable Lumen vector substitutes stayed intact. Android keeps its
+source font roles, and Compose uses documented Lumen icon substitutes. These design-preview choices
+do not change the native runtime's platform fonts or icons. The Figma audit passed 42 native radius
+and font checks and found no Apple or missing fonts across 728 text spans.
+
+The four-option native State selectors and the Harbor segmented control use 8px horizontal padding
+in Figma to show complete labels; the runtime source retains its 14px padding. This is a preview
+adaptation.
 
 The native string-variable audit resolved alternate preset/scheme text correctly in the API and SVG
 export, while MCP raster screenshots retained the initial glyphs. Keep the variable/property bindings;
-do not detach or hardcode alternate-mode text to compensate for this renderer limitation. Export
-selling previews from the matching Normal/Light default state.
+do not detach or hardcode alternate-mode text to compensate for this renderer limitation. The native
+selling previews were exported from the matching Normal/Light default state.
 
 The new `Reasoning`, `MessageActions` and `PromptSuggestions` sets reuse public Button/Icon
 instances and inherited theme roles. Keep their source states and editable content; do not claim

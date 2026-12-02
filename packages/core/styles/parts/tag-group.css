@@ -23,10 +23,10 @@
     align-items: center;
     gap: 0.35rem;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: 999px;
+    border-radius: var(--ui-radius-sm);
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
-    padding: 0.25rem 0.65rem;
+    padding: 0.25rem 0.55rem;
     font-size: 0.8125rem;
     font-weight: 600;
   }

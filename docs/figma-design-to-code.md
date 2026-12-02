@@ -6,22 +6,34 @@ other direction (code to Figma variables) is covered in [figma.md](figma.md).
 
 ## Plugin-assisted handoff
 
-The [Lumen for Figma plugin](../apps/figma-plugin/README.md) exports a selected frame or instance
-for Astro, React or Web Components on Lumen 5.0.0 or 4.4.0, React Native or Android Compose 4.1.0, and SwiftUI v5.0.0 on iPhone or Mac.
+The local [Lumen for Figma plugin](../apps/figma-plugin/README.md) defaults to the Lumen 6.0.0
+preview contract for Astro, React and Web Components, retaining the 5.0.0 and 4.4.0 targets.
+Native preview targets are React Native 4.3.0, Android Compose 5.0.0 and SwiftUI v6.0.0 on iPhone
+or Mac; React Native/Compose 4.1.0 and SwiftUI v5.0.0 remain available for existing consumers.
 Choose the receiving platform and confirm its adapter version. Native exports follow the app's theme;
 web adapters offer appearance-specific app setup. Review unsupported layers, treat exported text
 as untrusted data, and build the starter inside the receiving application. Native targets preserve
 verified Card content and muted surfaces, and resolve semantic Stack gaps to native spacing tokens.
 Review findings identify Card treatments or density that still need work in the application.
 
+For the v6 web target, **Lumen** selects the new default, **Lumen Classic** preserves the earlier palette,
+and the other named appearances select their own theme. **Use project appearance** keeps the
+application's palette. **Starting mode** selects Project, Light or Dark independently. V6 contracts
+also preserve Button danger/success tone independently of prominence; older targets flag a tone
+override for review.
+
+The [current editable Figma source](figma-ai-working-guide.md#v6-working-source-update) has v6
+updates. That source record and the local plugin's bundled contracts do not establish public
+Community publication; the linked Community library retains its recorded v5 edition.
+
 Follow **Setup → Design review → Handoff** and keep the generated app setup with the starter.
-Lumen 5 Astro components import their CSS automatically; mount `UIPrimitives` once when interactive
+Lumen 5 and 6 Astro components import their CSS automatically; mount `UIPrimitives` once when interactive
 primitives need it. React and Elements load the foundation and selected component CSS, plus optional
 appearance styles. React uses its behavior hooks; Elements registers the selected custom elements.
 Native targets use their provider or theme without browser CSS or runtime. See
-[selective installation](selective-installation.md) and the [v5 migration guide](migrating-v4-to-v5.md)
-before adapting the handoff to an existing app. Verify package availability separately from the
-exporter's bundled contract.
+[selective installation](selective-installation.md) and the [v6 migration guide](migrating-v5-to-v6.md)
+before adapting a v6 handoff to an existing app. Use the [v5 migration guide](migrating-v4-to-v5.md)
+for a retained v5 target. Verify package availability separately from the exporter's bundled contract.
 
 ## Workflow
 

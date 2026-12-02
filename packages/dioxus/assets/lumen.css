@@ -1502,6 +1502,11 @@
 }
 
 @layer lumen.tokens {
+  /* Code typography inherits across nested appearance presets. */
+  :root {
+    --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
   :root,
   [data-theme="light"],
   [data-lumen-preset="default"][data-lumen-scheme="light"],
@@ -1561,9 +1566,9 @@
     /* END:generated-spacing */
     --ui-container-gutter: clamp(var(--ui-space-group), 4vw, var(--ui-space-section));
     --ui-border-width: 1px;
-    --ui-radius: 0.75rem;
-    --ui-radius-sm: 0.5rem;
-    --ui-radius-lg: 1rem;
+    --ui-radius: 0.625rem;
+    --ui-radius-sm: 0.375rem;
+    --ui-radius-lg: 0.75rem;
     --ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
     --ui-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
     --ui-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
@@ -3987,7 +3992,7 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
     padding: 0.125em 0.3em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
@@ -5363,8 +5368,8 @@
     max-width: 100%;
     align-items: center;
     border: 1px solid transparent;
-    border-radius: 999px;
-    padding: 0.2rem 0.6rem;
+    border-radius: var(--ui-radius-sm);
+    padding: 0.2rem 0.5rem;
     font-size: 0.75rem;
     font-weight: 650;
     line-height: 1;
@@ -7793,7 +7798,7 @@ lumen-dialog-close {
     box-shadow: var(--ui-shadow-sm);
     color: var(--ui-terminal-fg);
     color-scheme: dark;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
 .ui-terminal__chrome {
@@ -7976,7 +7981,7 @@ lumen-dialog-close {
     padding-block: 0.25rem;
     padding-inline: 0.875rem 0.25rem;
     color: hsl(var(--ink));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
 .ui-install-command__scroll {
@@ -8204,7 +8209,7 @@ lumen-dialog-close {
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--ink-soft));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.8125rem;
     font-weight: 500;
     padding: var(--ui-code-tabs-tab-padding);
@@ -9617,7 +9622,7 @@ lumen-dialog-close {
   .ui-error-state [data-slot="error-state-reference"] code {
     color: hsl(var(--ink-soft));
     font: inherit;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
 .ui-error-state__actions,
@@ -10432,7 +10437,7 @@ lumen-dialog-close {
     --ui-code-token-string: hsl(var(--ink-soft));
     --ui-code-token-symbol: hsl(var(--ink-soft));
     --ui-code-token-type: hsl(var(--brand));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
 :root[data-theme="santi020k-light"] .ui-code[data-code-theme="auto"],
@@ -10643,7 +10648,7 @@ lumen-dialog-close {
   .ui-copy-button__recovery > textarea {
     width: 100%;
     min-inline-size: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
 .ui-code__header > .ui-code__recovery {
@@ -11746,7 +11751,7 @@ lumen-dialog-close {
 
 .ui-input-otp {
     max-width: 16rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     text-align: center;
   }
 
@@ -13624,10 +13629,10 @@ lumen-dialog-close {
     align-items: center;
     gap: 0.35rem;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: 999px;
+    border-radius: var(--ui-radius-sm);
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
-    padding: 0.25rem 0.65rem;
+    padding: 0.25rem 0.55rem;
     font-size: 0.8125rem;
     font-weight: 600;
   }
@@ -13771,7 +13776,7 @@ lumen-dialog-close {
     border-radius: 0.25rem;
     background: hsl(var(--surface-muted));
     padding: 0.125em 0.3em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.875em;
   }
 
@@ -13801,7 +13806,7 @@ lumen-dialog-close {
 
 .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) pre {
     overflow-x: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 
 .ui-theme-builder :where([data-ui-swatch]) {
@@ -17438,7 +17443,7 @@ a.ui-pill:focus-visible {
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--ink));
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     font-variant-numeric: tabular-nums slashed-zero;
     line-height: 1.4;
@@ -18451,9 +18456,9 @@ a.ui-pill:focus-visible {
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
-    --ui-radius-sm: 0.5rem;
-    --ui-radius: 0.75rem;
-    --ui-radius-lg: 1rem;
+    --ui-radius-sm: 0.375rem;
+    --ui-radius: 0.625rem;
+    --ui-radius-lg: 0.75rem;
     --ui-border-width: 1px;
     --ui-font: "Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif;
     --ui-shadow-sm: var(--_ld-ui-shadow-sm);
@@ -18573,9 +18578,9 @@ a.ui-pill:focus-visible {
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
-    --ui-radius-sm: 0.3rem;
-    --ui-radius: 0.44999999999999996rem;
-    --ui-radius-lg: 0.6rem;
+    --ui-radius-sm: 0.22499999999999998rem;
+    --ui-radius: 0.375rem;
+    --ui-radius-lg: 0.44999999999999996rem;
     --ui-border-width: 1px;
     --ui-font: system-ui, "-apple-system", "BlinkMacSystemFont", "Segoe UI", sans-serif;
     --ui-shadow-sm: var(--_ls-ui-shadow-sm);
@@ -18695,9 +18700,9 @@ a.ui-pill:focus-visible {
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
-    --ui-radius-sm: 0.7rem;
-    --ui-radius: 1.0499999999999998rem;
-    --ui-radius-lg: 1.4rem;
+    --ui-radius-sm: 0.5249999999999999rem;
+    --ui-radius: 0.875rem;
+    --ui-radius-lg: 1.0499999999999998rem;
     --ui-border-width: 1px;
     --ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
     --ui-shadow-sm: var(--_lg-ui-shadow-sm);
@@ -20279,7 +20284,7 @@ a.ui-pill:focus-visible {
   background: hsl(var(--surface) / 0.88);
   box-shadow: var(--ui-shadow-sm);
   color: hsl(var(--ink-soft));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: var(--ui-font-mono);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;

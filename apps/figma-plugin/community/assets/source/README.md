@@ -25,18 +25,19 @@ Generation prompt:
 
 ## Plugin captures
 
-`plugin-inspector-light.png` and `plugin-inspector-dark.png` were captured on December 1, 2026
-from the plugin's local Vite preview at `http://127.0.0.1:4349/`, using Chrome through Playwright.
-The viewport was 480 × 800 CSS pixels at 2× pixel density, producing 960 × 1600 PNGs.
-Reduced motion was enabled and the page's fonts finished loading before capture. The review
-state settled for 300 ms after inspection; screenshot animations were disabled for that capture.
+`plugin-inspector-light.png` and `plugin-inspector-dark.png` were captured on December 2, 2026
+from the plugin's local Vite preview at `http://127.0.0.1:4349/`, using Chrome computer use.
+The viewport and screenshot output were 480 × 800 pixels. The captured JPEGs were converted
+to PNG without resizing. Reduced motion was enabled. The preview used the current release
+workspace, with 6/10/12px foundation radii and the rounded 6px Badge; both states were checked
+for horizontal overflow.
 
 The light capture shows Setup with the v6 Project/Light/Dark starting-mode selector.
 The dark capture shows Design review after **Inspect selection**.
 Both use the unmodified `settingsFixture` in `apps/figma-plugin/src/fixtures.ts`, named
 “Workspace settings” by the preview. The visible preview footer identifies this illustrative data.
 No Figma file is connected, no private design data is shown, and these captures do not establish
-Figma host verification. The source captures are unchanged; the listing generator scales and frames
+Figma host verification. The source captures retain their captured pixels; the listing generator scales and frames
 them in `workflow.png` alongside explanatory copy.
 
 Refresh both captures after changing the plugin interface, then rerun the listing generator in

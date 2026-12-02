@@ -113,9 +113,9 @@ public enum LumenWidgetSpacing {
 }
 
 public enum LumenWidgetRadius {
-    public static let sm: CGFloat = 8
-    public static let md: CGFloat = 12
-    public static let lg: CGFloat = 16
+    public static let sm: CGFloat = 6
+    public static let md: CGFloat = 10
+    public static let lg: CGFloat = 12
     public static let xl: CGFloat = 16
     public static let size2xl: CGFloat = 20
     public static let size3xl: CGFloat = 24

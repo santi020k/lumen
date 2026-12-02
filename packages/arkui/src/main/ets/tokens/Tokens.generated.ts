@@ -194,9 +194,9 @@ export interface LumenRadiusTokens {
 }
 
 export const LumenRadius: LumenRadiusTokens = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 6,
+  md: 10,
+  lg: 12,
   xl: 16,
   size2xl: 20,
   size3xl: 24,

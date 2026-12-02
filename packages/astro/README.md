@@ -139,9 +139,17 @@ can instead load `@santi020k/lumen-astro/styles/critical.css`. The generated ent
 switch to `styles.css` when using components outside that set. Measure the built route rather than
 assuming source stylesheet size equals transferred bytes.
 
-The stylesheet defaults `--ui-font` to `"Montserrat", "Avenir Next", "Segoe UI", sans-serif`.
-It declares the family stack but does not bundle or load font files. Load Montserrat once through
-your preferred delivery path, or override `--ui-font` in application CSS.
+The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
+loads its font declarations automatically. Luminous and KinJar use bundled Manrope, Voltage uses
+Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
+required for these appearances.
+
+To choose a family independently of its theme, use the public face stylesheets from
+`@santi020k/lumen` or `@santi020k/lumen-core`, then override `--ui-font`. Those packages also export
+WOFF2 URLs for optional preloads. For a custom font, keep your application's font loader and set
+`--ui-font` at the desired theme boundary. See the
+[font guide](https://lumen.santi020k.com/docs/fonts) for complete examples and font licenses.
 
 With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The optional
 `tailwind.css` bridge (Lumen 4.3+) maps semantic colors to utilities such as `bg-surface` and
