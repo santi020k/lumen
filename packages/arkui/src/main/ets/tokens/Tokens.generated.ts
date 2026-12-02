@@ -110,11 +110,11 @@ export const LumenChartColors: LumenChartColorSchemes = {
     divergingPositive: "#4A2CDD",
     series1: "#4A2CDD",
     series2: "#22624D",
-    series3: "#8943B1",
-    series4: "#D1631A",
+    series3: "#AE8513",
+    series4: "#257D9D",
     series5: "#B93163",
-    series6: "#257D9D",
-    series7: "#AE8513",
+    series6: "#8943B1",
+    series7: "#D1631A",
     series8: "#657386"
   },
   dark: {
@@ -132,11 +132,11 @@ export const LumenChartColors: LumenChartColorSchemes = {
     divergingPositive: "#AA99FF",
     series1: "#AA99FF",
     series2: "#89D1B1",
-    series3: "#CA95E4",
-    series4: "#F19E55",
+    series3: "#ECCD51",
+    series4: "#4EC2DA",
     series5: "#EA86A7",
-    series6: "#4EC2DA",
-    series7: "#ECCD51",
+    series6: "#CA95E4",
+    series7: "#F19E55",
     series8: "#A0ABBA"
   }
 }

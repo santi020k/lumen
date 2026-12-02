@@ -98,11 +98,11 @@ export const lumenChartColorTokens = {
     divergingPositive: "#4A2CDD",
     series1: "#4A2CDD",
     series2: "#22624D",
-    series3: "#8943B1",
-    series4: "#D1631A",
+    series3: "#AE8513",
+    series4: "#257D9D",
     series5: "#B93163",
-    series6: "#257D9D",
-    series7: "#AE8513",
+    series6: "#8943B1",
+    series7: "#D1631A",
     series8: "#657386"
   },
   dark: {
@@ -120,11 +120,11 @@ export const lumenChartColorTokens = {
     divergingPositive: "#AA99FF",
     series1: "#AA99FF",
     series2: "#89D1B1",
-    series3: "#CA95E4",
-    series4: "#F19E55",
+    series3: "#ECCD51",
+    series4: "#4EC2DA",
     series5: "#EA86A7",
-    series6: "#4EC2DA",
-    series7: "#ECCD51",
+    series6: "#CA95E4",
+    series7: "#F19E55",
     series8: "#A0ABBA"
   }
 } as const
@@ -145,11 +145,11 @@ export const lumenChartCssColorTokens = {
     divergingPositive: "250 72% 52%",
     series1: "250 72% 52%",
     series2: "160 48% 26%",
-    series3: "278 45% 48%",
-    series4: "24 78% 46%",
+    series3: "44 80% 38%",
+    series4: "196 62% 38%",
     series5: "338 58% 46%",
-    series6: "196 62% 38%",
-    series7: "44 80% 38%",
+    series6: "278 45% 48%",
+    series7: "24 78% 46%",
     series8: "215 14% 46%"
   },
   dark: {
@@ -167,11 +167,11 @@ export const lumenChartCssColorTokens = {
     divergingPositive: "250 100% 80%",
     series1: "250 100% 80%",
     series2: "153 44% 68%",
-    series3: "280 60% 74%",
-    series4: "28 85% 64%",
+    series3: "48 80% 62%",
+    series4: "190 65% 58%",
     series5: "340 70% 72%",
-    series6: "190 65% 58%",
-    series7: "48 80% 62%",
+    series6: "280 60% 74%",
+    series7: "28 85% 64%",
     series8: "215 16% 68%"
   }
 } as const

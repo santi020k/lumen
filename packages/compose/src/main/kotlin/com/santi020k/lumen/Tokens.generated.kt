@@ -109,11 +109,11 @@ object LumenChartColors {
         divergingPositive = Color(0xFF4A2CDD),
         series1 = Color(0xFF4A2CDD),
         series2 = Color(0xFF22624D),
-        series3 = Color(0xFF8943B1),
-        series4 = Color(0xFFD1631A),
+        series3 = Color(0xFFAE8513),
+        series4 = Color(0xFF257D9D),
         series5 = Color(0xFFB93163),
-        series6 = Color(0xFF257D9D),
-        series7 = Color(0xFFAE8513),
+        series6 = Color(0xFF8943B1),
+        series7 = Color(0xFFD1631A),
         series8 = Color(0xFF657386)
     )
 
@@ -132,11 +132,11 @@ object LumenChartColors {
         divergingPositive = Color(0xFFAA99FF),
         series1 = Color(0xFFAA99FF),
         series2 = Color(0xFF89D1B1),
-        series3 = Color(0xFFCA95E4),
-        series4 = Color(0xFFF19E55),
+        series3 = Color(0xFFECCD51),
+        series4 = Color(0xFF4EC2DA),
         series5 = Color(0xFFEA86A7),
-        series6 = Color(0xFF4EC2DA),
-        series7 = Color(0xFFECCD51),
+        series6 = Color(0xFFCA95E4),
+        series7 = Color(0xFFF19E55),
         series8 = Color(0xFFA0ABBA)
     )
 }

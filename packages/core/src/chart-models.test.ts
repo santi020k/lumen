@@ -259,6 +259,17 @@ describe('waterfall geometry', () => {
     )
   })
 
+  it('colors totals, increases, and decreases with distinct default tones', () => {
+    const model = createLumenWaterfallGeometry([
+      { id: 'start', label: 'Start', value: 100, kind: 'total' },
+      { id: 'gain', label: 'Gain', value: 30 },
+      { id: 'loss', label: 'Loss', value: -12 },
+      { id: 'pinned', label: 'Pinned', value: -5, tone: 'accent' }
+    ])
+
+    expect(model.marks.map(mark => mark.tone)).toEqual(['series-1', 'series-2', 'series-5', 'accent'])
+  })
+
   it('uses signed changes and explicit totals without mutating input', () => {
     const data = [
       { id: 'opening', label: 'Opening', kind: 'total' as const, value: 100 },
