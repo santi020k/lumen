@@ -5,7 +5,7 @@ components. Presets change presentation; they preserve component behavior and ap
 
 | Preset    | Appearance                                                                                                              | Recommended surface material          |
 | --------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `default` | Cool near-white or graphite surfaces, graphite primary actions, violet focus and selection, Inter and 8/12/16px corners | Solid                                 |
+| `default` | Cool near-white or graphite surfaces, graphite primary actions, violet focus and selection, Inter and 6/10/12px corners | Solid                                 |
 | `studio`  | PostLens-inspired neutral surfaces, monochrome actions, smaller radii and restrained elevation                          | Solid                                 |
 | `glass`   | Default semantic colors with more generous radii and glass effect tokens                                                | Glass on selected supporting surfaces |
 

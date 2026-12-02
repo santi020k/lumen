@@ -58,7 +58,7 @@ describe('Lumen React Native foundations', () => {
 
     expect(theme.scheme).toBe('dark')
     expect(theme.spacing.lg).toBe(16)
-    expect(theme.radii.md).toBe(12)
+    expect(theme.radii.md).toBe(10)
     expect(theme.durations.standard).toBe(160)
   })
 

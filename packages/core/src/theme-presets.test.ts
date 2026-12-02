@@ -11,7 +11,7 @@ describe('appearance presets', () => {
 
     expect(tokens.brand).toBe(lumenCssColorTokens[scheme].brand)
     expect(tokens.canvas).toBe(lumenCssColorTokens[scheme].canvas)
-    expect(tokens['ui-radius']).toBe('0.75rem')
+    expect(tokens['ui-radius']).toBe('0.625rem')
   })
 
   it.each(['light', 'dark'] as const)('keeps studio text and action foregrounds readable in %s', scheme => {

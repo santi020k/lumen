@@ -391,7 +391,7 @@ export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }:
           alignSelf: 'flex-start',
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
-          borderRadius: theme.radii.full,
+          borderRadius: theme.radii.sm,
           borderWidth: 1,
           paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs

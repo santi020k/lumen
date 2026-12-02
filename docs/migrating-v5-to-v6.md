@@ -14,7 +14,7 @@ change is either a direct replacement that `lumen doctor` reports or an appearan
 
 | Area               | What changes                                                                                         | Action                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 8/12/16px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 6/10/12px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
 | Card               | `variant="glass"` alias removed                                                                      | Use `glass`, `glass="subtle"` or `glass="strong"`                                               |
 | PhoneInput         | `countries` removed                                                                                  | Pass `countryOptions`                                                                           |
 | React Popconfirm   | Interactive, with a stricter single-trigger contract                                                 | Review [React Popconfirm](#react-popconfirm)                                                    |

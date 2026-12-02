@@ -624,9 +624,9 @@
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
-    --ui-radius-sm: 0.7rem;
-    --ui-radius: 1.0499999999999998rem;
-    --ui-radius-lg: 1.4rem;
+    --ui-radius-sm: 0.5249999999999999rem;
+    --ui-radius: 0.875rem;
+    --ui-radius-lg: 1.0499999999999998rem;
     --ui-border-width: 1px;
     --ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
     --ui-shadow-sm: var(--_lg-ui-shadow-sm);
