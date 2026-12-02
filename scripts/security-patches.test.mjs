@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, readdir, readFile, readlink, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 
@@ -44,28 +44,133 @@ const harmonyCliRequire = () =>
     '@react-native-oh/react-native-harmony-cli'
   )
 
-test('Harmony archive extraction preserves its CommonJS consumer contract', async context => {
-  const directory = await mkdtemp(resolve(tmpdir(), 'lumen-harmony-archive-'))
+const harmonyArchiveFixture = async (context, prefix) => {
+  const directory = await mkdtemp(resolve(tmpdir(), prefix))
 
   context.after(() => rm(directory, { recursive: true, force: true }))
 
   const require = harmonyCliRequire()
-  const tar = consumerDependencyRequire(require, 'tar')('.')
   const { unpackTarGz } = require('./dist/io/TarGz.js')
   const { AbsolutePath } = require('./dist/core/AbsolutePath.js')
+
+  return {
+    directory,
+    tar: consumerDependencyRequire(require, 'tar')('.'),
+    unpack: (archive, output) => unpackTarGz(new AbsolutePath(archive), new AbsolutePath(output))
+  }
+}
+
+const entryKind = entry => {
+  if (entry.isSymbolicLink()) return 'link'
+
+  return entry.isDirectory() ? 'dir' : 'file'
+}
+
+const listTree = async directory =>
+  (await readdir(directory, { recursive: true, withFileTypes: true }))
+    .map(entry => {
+      const path = resolve(entry.parentPath, entry.name).slice(directory.length + 1)
+
+      return `${entryKind(entry)} ${path.replaceAll('\\', '/')}`
+    })
+    .sort()
+
+test('Harmony archive extraction preserves its CommonJS consumer contract', async context => {
+  const { directory, tar, unpack } = await harmonyArchiveFixture(context, 'lumen-harmony-archive-')
   const source = resolve(directory, 'source')
-  const output = resolve(directory, 'output')
-  const archive = resolve(directory, 'fixture.tar.gz')
+  // The CLI creates a missing output directory, including its parents.
+  const output = resolve(directory, 'output/nested')
+  const archive = resolve(directory, 'fixture.har')
+  const binary = Uint8Array.from({ length: 256 }, (_, index) => index)
+
+  const files = {
+    'package/oh-package.json5': '{ name: "fixture", version: "1.0.0" }',
+    'package/src/main/module.json5': '{ module: { name: "fixture" } }',
+    'package/src/main/resources/base/element/string.json': '{"string":[]}'
+  }
+
+  for (const [path, contents] of Object.entries(files)) {
+    await mkdir(dirname(resolve(source, path)), { recursive: true })
+
+    await writeFile(resolve(source, path), contents)
+  }
+
+  await mkdir(resolve(source, 'package/libs/arm64'), { recursive: true })
+
+  await writeFile(resolve(source, 'package/libs/arm64/fixture.so'), binary)
+
+  await mkdir(resolve(source, 'package/empty'))
+
+  await symlink('../oh-package.json5', resolve(source, 'package/src/manifest'))
+
+  await tar.create({ cwd: source, file: archive, gzip: true }, ['package'])
+
+  assert.equal(await unpack(archive, output), undefined)
+
+  assert.deepEqual(await listTree(output), [
+    'dir package',
+    'dir package/empty',
+    'dir package/libs',
+    'dir package/libs/arm64',
+    'dir package/src',
+    'dir package/src/main',
+    'dir package/src/main/resources',
+    'dir package/src/main/resources/base',
+    'dir package/src/main/resources/base/element',
+    'file package/libs/arm64/fixture.so',
+    'file package/oh-package.json5',
+    'file package/src/main/module.json5',
+    'file package/src/main/resources/base/element/string.json',
+    'link package/src/manifest'
+  ])
+
+  for (const [path, contents] of Object.entries(files)) {
+    assert.equal(await readFile(resolve(output, path), 'utf8'), contents)
+  }
+
+  assert.deepEqual(new Uint8Array(await readFile(resolve(output, 'package/libs/arm64/fixture.so'))), binary)
+
+  assert.equal(await readlink(resolve(output, 'package/src/manifest')), '../oh-package.json5')
+})
+
+test('Harmony archive extraction rejects unreadable archives and links that leave the output', async context => {
+  const { directory, tar, unpack } = await harmonyArchiveFixture(context, 'lumen-harmony-archive-errors-')
+  const source = resolve(directory, 'source')
+  const valid = resolve(directory, 'valid.har')
+  const corrupt = resolve(directory, 'corrupt.har')
+  const truncated = resolve(directory, 'truncated.har')
 
   await mkdir(source)
 
-  await writeFile(resolve(source, 'module.json'), '{"name":"fixture"}')
+  await writeFile(resolve(source, 'payload.txt'), 'x'.repeat(100_000))
 
-  await tar.create({ cwd: source, file: archive, gzip: true }, ['module.json'])
+  await tar.create({ cwd: source, file: valid, gzip: true }, ['payload.txt'])
 
-  await unpackTarGz(new AbsolutePath(archive), new AbsolutePath(output))
+  const bytes = await readFile(valid)
 
-  assert.equal(await readFile(resolve(output, 'module.json'), 'utf8'), '{"name":"fixture"}')
+  await writeFile(truncated, bytes.subarray(0, Math.floor(bytes.length / 2)))
+
+  await writeFile(corrupt, 'not an archive')
+
+  await assert.rejects(unpack(corrupt, resolve(directory, 'corrupt')), { code: 'TAR_BAD_ARCHIVE' })
+
+  await assert.rejects(unpack(truncated, resolve(directory, 'truncated')), { code: 'Z_BUF_ERROR' })
+
+  await assert.rejects(unpack(resolve(directory, 'missing.har'), resolve(directory, 'missing')), { code: 'ENOENT' })
+
+  const escaping = resolve(directory, 'escaping')
+  const escapingArchive = resolve(directory, 'escaping.har')
+  const output = resolve(directory, 'escaping-output')
+
+  await mkdir(escaping)
+
+  await symlink('../outside', resolve(escaping, 'escape'))
+
+  await tar.create({ cwd: escaping, file: escapingArchive, gzip: true }, ['escape'])
+
+  await unpack(escapingArchive, output)
+
+  await assert.rejects(lstat(resolve(output, 'escape')), { code: 'ENOENT' })
 })
 
 test('Harmony codemod ignore patterns retain glob and dotfile behavior', () => {
@@ -358,7 +463,7 @@ test('published Zod preserves bounded collection validation', async () => {
 })
 
 test('published Forge preserves signature verification and rejects malformed signatures', async () => {
-  const forge = { name: 'node-forge', version: '1.4.3' }
+  const forge = { name: 'node-forge', version: '1.4.4' }
   const inventory = spawnSync('pnpm', ['list', '--recursive', forge.name, '--depth', 'Infinity', '--json'], {
     cwd: root,
     encoding: 'utf8'

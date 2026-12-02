@@ -388,7 +388,8 @@ popup yet.
 ## Tree
 
 Hierarchical items such as files or navigation. Pass `nodes` for rendering and the WAI-ARIA
-tree keyboard, or write `treeitem` and `group` markup as children.
+tree keyboard, or write `treeitem` and `group` markup as children. In written markup, the stylesheet
+hides a `group` placed right after or inside a `treeitem` whose `aria_expanded` is `"false"`.
 
 | Prop                               | Type             | Default | Description                     |
 | ---------------------------------- | ---------------- | ------- | ------------------------------- |

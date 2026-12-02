@@ -304,7 +304,9 @@ moves focus a moved checkbox unless application code has moved focus elsewhere.
 `name` submits one hidden form field per target key. A disabled transfer submits no fields.
 Form reset restores uncontrolled initial membership and clears checks, respecting a canceled
 reset; controlled membership stays application-owned. Supply translated `sourceTitle` and
-`targetTitle` labels; move buttons use the same `Move to …` naming convention as Astro.
+`targetTitle` labels, which also name each list, and a translated `emptyLabel` for the message an
+empty list shows (`No items` by default); move buttons use the same `Move to …` naming convention
+as Astro.
 
 ## Tree selection
 
@@ -1714,3 +1716,17 @@ render a Back control on steps after the first. When `id` is provided, matching
 `[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
 mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When
 the tour closes, focus returns to the element that had focus before opening if it is still connected.
+
+## Interactive toggles
+
+`Toggle` activates on click in React without requiring the Astro runtime. Pressed state follows
+`pressed` over inherited `aria-pressed` over uncontrolled `defaultPressed`; passing `pressed` or
+`aria-pressed` keeps pressed state externally owned and calls `onPressedChange` with the requested
+boolean state without self-mutating `aria-pressed`. Setting `controlled` or a direct
+`data-ui-controlled` attribute also prevents internal state mutation while still emitting
+`ui:toggle-intent` and invoking `onPressedChange`. On click, consumer `onClick` runs first; if
+`event.defaultPrevented` is set, or the button is disabled (`disabled`, an enclosing
+`<fieldset disabled>`, or `aria-disabled="true"`), toggle activation (`ui:toggle-intent`,
+`onPressedChange`, and pressed state updates) is blocked. Otherwise `Toggle` dispatches a bubbling,
+cancelable `ui:toggle-intent` event with `{ pressed }` in its detail, and calling
+`event.preventDefault()` on that intent cancels `onPressedChange` and state updates.

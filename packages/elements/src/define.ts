@@ -10084,6 +10084,17 @@ class LumenTransferBehaviorElement extends LumenElement {
       if (list.dataset.side) lists.set(list.dataset.side, list)
     }
 
+    // Each empty message names its list's side and shows only while that list has no items.
+    const syncEmptyMessages = (): void => {
+      for (const message of this.querySelectorAll<HTMLElement>('[data-ui-transfer-empty]')) {
+        const list = lists.get(message.dataset.uiTransferEmpty ?? '')
+
+        if (list) message.hidden = list.querySelector('.ui-transfer__item') !== null
+      }
+    }
+
+    syncEmptyMessages()
+
     const move = (fromSide: string, toSide: string): void => {
       const from = lists.get(fromSide)
       const to = lists.get(toSide)
@@ -10107,6 +10118,8 @@ class LumenTransferBehaviorElement extends LumenElement {
       }
 
       if (moved.length) {
+        syncEmptyMessages()
+
         this.dispatchEvent(
           new CustomEvent('ui:transfer-change', {
             bubbles: true,
@@ -13018,6 +13031,355 @@ class LumenSpeedDialBehaviorElement extends LumenElement {
   }
 }
 
+const toggleObservedAttributes = [
+  'aria-disabled',
+  'controlled',
+  'data-ui-controlled',
+  'disabled',
+  'pressed',
+  'tabindex'
+] as const
+
+const toggleObservedAttributeNames: string[] = [...new Set([...observedAttributeNames, ...toggleObservedAttributes])]
+
+const toggleNestedInteractiveSelector = [
+  'a[href]',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'summary',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[data-ui-toggle]',
+  '[role="button"]',
+  '[role="checkbox"]',
+  '[role="link"]',
+  '[role="menuitem"]',
+  '[role="option"]',
+  '[role="radio"]',
+  '[role="switch"]',
+  '[role="tab"]',
+  'lumen-toggle'
+].join(', ')
+
+const hasEnabledToggleAttribute = (element: Element, name: string): boolean =>
+  element.hasAttribute(name) && element.getAttribute(name) !== 'false'
+
+const isTogglePressedValue = (value: string | null | undefined): boolean =>
+  value !== null && value !== undefined && value !== 'false'
+
+const isToggleForeignOwned = (element: Element): boolean =>
+  isOwnedByAnotherAdapter(element) || element.closest('[data-ui-owner]') !== null
+
+const isToggleDisabled = (element: Element): boolean =>
+  element.matches(':disabled') ||
+  hasEnabledToggleAttribute(element, 'disabled') ||
+  element.getAttribute('aria-disabled') === 'true'
+
+const isToggleDisabledAttribute = (name?: string): boolean => name === 'disabled' || name === 'aria-disabled'
+
+const isToggleControlled = (element: Element): boolean =>
+  element.hasAttribute('data-ui-controlled') || hasEnabledToggleAttribute(element, 'controlled')
+
+const isToggleInteractive = (element: Element): boolean => !isToggleForeignOwned(element) && !isToggleDisabled(element)
+
+const isToggleActivationKey = (key: string): boolean => key === 'Enter' || key === ' '
+
+const isToggleKeyboardEvent = (event: Event, element: Element): event is KeyboardEvent => {
+  if (event instanceof KeyboardEvent) return true
+
+  const view = element.ownerDocument.defaultView
+
+  return view !== null && event instanceof view.KeyboardEvent
+}
+
+class LumenToggleBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return toggleObservedAttributeNames
+  }
+
+  #abortController: AbortController | undefined
+  #authoredAriaDisabled: string | null = null
+  #connected = false
+  #disabledAriaApplied = false
+  #disabledFocusApplied = false
+  #enabledTabIndex: string | null = null
+  #syncingAttributes = false
+
+  override connectedCallback() {
+    const authoredTabIndex = this.getAttribute('tabindex')
+
+    super.connectedCallback()
+
+    if (!hasDocument()) return
+
+    this.#abortController?.abort()
+
+    this.#abortController = undefined
+
+    this.#connected = true
+
+    if (isToggleForeignOwned(this)) return
+
+    this.#syncPressedAttribute()
+
+    this.#syncDisabledAria()
+
+    this.#syncFocusState(true, authoredTabIndex)
+
+    this.#abortController = new AbortController()
+
+    this.#bindEvents(this.#abortController.signal)
+  }
+
+  override disconnectedCallback() {
+    this.#connected = false
+
+    this.#abortController?.abort()
+
+    this.#abortController = undefined
+
+    super.disconnectedCallback()
+  }
+
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    if (this.#shouldIgnoreAttributeChange(previousValue, value)) return
+
+    if (name === 'pressed') {
+      this.#setPressedAttributeValue(isTogglePressedValue(value))
+
+      return
+    }
+
+    if (name === 'tabindex') {
+      this.#handleTabIndexChange(value)
+
+      return
+    }
+
+    if (name === 'aria-disabled') this.#handleAriaDisabledChange(value)
+
+    if (isToggleDisabledAttribute(name)) this.#syncDisabledState()
+  }
+
+  #shouldIgnoreAttributeChange(previousValue?: string | null, value?: string | null): boolean {
+    return (
+      !this.#connected ||
+      !this.isConnected ||
+      this.#syncingAttributes ||
+      previousValue === value ||
+      isToggleForeignOwned(this)
+    )
+  }
+
+  #bindEvents(signal: AbortSignal): void {
+    const root = this.getRootNode()
+    const eventRoot: EventTarget = root instanceof Document || root instanceof ShadowRoot ? root : this.ownerDocument
+
+    this.addEventListener(
+      'click',
+      event => {
+        if (!event.bubbles) this.#handleClick(event)
+      },
+      { signal }
+    )
+
+    eventRoot.addEventListener(
+      'click',
+      event => {
+        if (event.bubbles && this.#isClickTarget(event)) this.#handleClick(event)
+      },
+      { signal }
+    )
+
+    this.addEventListener(
+      'keydown',
+      event => {
+        if (!event.bubbles) this.#handleKeydown(event)
+      },
+      { signal }
+    )
+
+    eventRoot.addEventListener(
+      'keydown',
+      event => {
+        if (isToggleKeyboardEvent(event, this) && event.bubbles && event.target === this) this.#handleKeydown(event)
+      },
+      { signal }
+    )
+  }
+
+  #isClickTarget(event: Event): boolean {
+    for (const node of event.composedPath()) {
+      if (node === this) return true
+
+      if (node instanceof Element && node.matches(toggleNestedInteractiveSelector)) return false
+    }
+
+    return false
+  }
+
+  #handleAriaDisabledChange(value?: string | null): void {
+    this.#authoredAriaDisabled = value ?? null
+
+    if (!hasEnabledToggleAttribute(this, 'disabled')) this.#disabledAriaApplied = false
+  }
+
+  #handleTabIndexChange(value?: string | null): void {
+    this.#disabledFocusApplied = false
+
+    this.#enabledTabIndex = value ?? null
+  }
+
+  #syncDisabledState(): void {
+    this.#syncDisabledAria()
+
+    this.#syncFocusState(false, null)
+  }
+
+  #syncPressedAttribute(): void {
+    if (!this.hasAttribute('pressed')) return
+
+    this.#setPressedAttributeValue(this.getAttribute('pressed') !== 'false')
+  }
+
+  #setPressedAttributeValue(pressed: boolean): void {
+    const nextValue = String(pressed)
+
+    if (this.getAttribute('aria-pressed') === nextValue) return
+
+    this.#syncingAttributes = true
+
+    try {
+      this.setAttribute('aria-pressed', nextValue)
+    } finally {
+      this.#syncingAttributes = false
+    }
+  }
+
+  #setAriaDisabled(value: string | null): void {
+    if (this.getAttribute('aria-disabled') === value) return
+
+    this.#syncingAttributes = true
+
+    try {
+      if (value === null) this.removeAttribute('aria-disabled')
+      else this.setAttribute('aria-disabled', value)
+    } finally {
+      this.#syncingAttributes = false
+    }
+  }
+
+  #syncDisabledAria(): void {
+    if (hasEnabledToggleAttribute(this, 'disabled')) {
+      if (!this.#disabledAriaApplied) {
+        this.#authoredAriaDisabled = this.getAttribute('aria-disabled')
+
+        this.#disabledAriaApplied = true
+      }
+
+      this.#setAriaDisabled('true')
+
+      return
+    }
+
+    if (!this.#disabledAriaApplied) return
+
+    this.#disabledAriaApplied = false
+
+    if (this.getAttribute('aria-disabled') === 'true') this.#setAriaDisabled(this.#authoredAriaDisabled)
+  }
+
+  #setTabIndex(value: string): void {
+    if (this.getAttribute('tabindex') === value) return
+
+    this.#syncingAttributes = true
+
+    try {
+      this.setAttribute('tabindex', value)
+    } finally {
+      this.#syncingAttributes = false
+    }
+  }
+
+  #applyDisabledFocusState(currentTabIndex: string): void {
+    if (this.#disabledFocusApplied) return
+
+    this.#enabledTabIndex = currentTabIndex
+
+    if (currentTabIndex === '-1') return
+
+    this.#disabledFocusApplied = true
+
+    this.#setTabIndex('-1')
+  }
+
+  #syncFocusState(onConnect: boolean, authoredTabIndex: string | null): void {
+    const rawTabIndex = onConnect ? authoredTabIndex : this.getAttribute('tabindex')
+    const currentTabIndex = rawTabIndex ?? '0'
+
+    if (isToggleDisabled(this)) {
+      this.#applyDisabledFocusState(currentTabIndex)
+
+      return
+    }
+
+    if (!this.#disabledFocusApplied) {
+      if (onConnect) this.#enabledTabIndex = currentTabIndex
+
+      return
+    }
+
+    this.#disabledFocusApplied = false
+
+    if (this.getAttribute('tabindex') === '-1') this.#setTabIndex(this.#enabledTabIndex ?? '0')
+  }
+
+  #commitPressedState(pressed: boolean): void {
+    const nextValue = String(pressed)
+
+    this.#syncingAttributes = true
+
+    try {
+      this.setAttribute('aria-pressed', nextValue)
+
+      if (this.hasAttribute('pressed')) this.setAttribute('pressed', nextValue)
+    } finally {
+      this.#syncingAttributes = false
+    }
+  }
+
+  #handleClick(event: Event): void {
+    if (event.defaultPrevented || !isToggleInteractive(this)) return
+
+    const pressed = this.getAttribute('aria-pressed') !== 'true'
+
+    const intent = new CustomEvent('ui:toggle-intent', {
+      bubbles: true,
+      cancelable: true,
+      detail: { pressed }
+    })
+
+    this.dispatchEvent(intent)
+
+    if (intent.defaultPrevented || isToggleControlled(this)) return
+
+    this.#commitPressedState(pressed)
+  }
+
+  #handleKeydown(event: KeyboardEvent): void {
+    if (shouldIgnoreKeydown(event) || event.repeat || event.target !== this || !isToggleInteractive(this)) return
+
+    if (!isToggleActivationKey(event.key)) return
+
+    event.preventDefault()
+
+    this.click()
+  }
+}
+
 const withObservedAttributes = (config: LumenElementConfig): LumenElementConfig => ({
   ...config,
   observedAttributes: observedAttributeNames
@@ -13105,6 +13467,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   Toast: LumenToastBehaviorElement,
   ToastViewport: LumenToastViewportBehaviorElement,
   TimeField: LumenScalarFormControlElement,
+  Toggle: LumenToggleBehaviorElement,
   Tour: LumenTourBehaviorElement,
   Transfer: LumenTransferBehaviorElement,
   TreeSelect: LumenTreeSelectBehaviorElement,

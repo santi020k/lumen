@@ -947,3 +947,30 @@ fn transfer_renders_keep_no_handlers_from_earlier_renders() {
     assert_eq!(take_log(), ["target:ana"]);
     assert_eq!(take_focus_log(), ["ana@2"]);
 }
+
+#[test]
+fn transfer_empty_messages_follow_moved_items() {
+    let mut harness = Harness::new(transfer_app);
+    let hidden = |html: &str, side: &str| {
+        attribute(
+            &tag_with(html, "p", "data-ui-transfer-empty", side),
+            "hidden",
+        )
+        .is_some()
+    };
+
+    assert!(hidden(&harness.html(), "source"));
+    assert!(!hidden(&harness.html(), "target"));
+
+    // Moving every item empties the source list and fills the target list.
+    let ana = harness.find("onclick", Some(("value", "ana")));
+    harness.click(ana);
+    let bo = harness.find("onclick", Some(("value", "bo")));
+    harness.click(bo);
+    let to_target = harness.find("onclick", Some(("data-ui-transfer-move", "target")));
+    harness.click(to_target);
+
+    assert_eq!(take_log(), ["target:ana,bo"]);
+    assert!(!hidden(&harness.html(), "source"));
+    assert!(hidden(&harness.html(), "target"));
+}
