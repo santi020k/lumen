@@ -638,8 +638,14 @@ const elementsStatContent = (body: string): string =>
     return { end: tag.end, text: `<Stat${attributes.join('')}>${children.join('')}</Stat>` }
   })
 
+// Function props can't be attributes, so copied Elements examples assign them to element properties.
+const elementsChartProperties: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  CalendarHeatmap: { formatDate: 'dateFormatter' }
+}
+
 const chartDataBinding = (body: string, name: string, attribute: string, id: string) => {
   let expression = attribute
+  const properties: { expression: string; property: string }[] = []
 
   const markup = transformMarkup(body, (tag, start) => {
     if (tag.closing || tag.name !== name) return { end: tag.end, text: body.slice(start, tag.end) }
@@ -655,8 +661,12 @@ const chartDataBinding = (body: string, name: string, attribute: string, id: str
 
       const binding = snippetAttribute(body, nameStart)
 
+      const property = elementsChartProperties[name]?.[binding.name]
+
       if (binding.name === attribute && binding.expression !== undefined) {
         expression = binding.expression
+      } else if (property && binding.expression !== undefined) {
+        properties.push({ expression: binding.expression, property })
       } else {
         attributes.push(body.slice(cursor, binding.end))
       }
@@ -670,7 +680,7 @@ const chartDataBinding = (body: string, name: string, attribute: string, id: str
     }
   })
 
-  return { expression, markup }
+  return { expression, markup, properties }
 }
 
 const toElementsDataChartSnippet = (name: string, body: string, frontmatter: string): string => {
@@ -696,7 +706,7 @@ const toElementsDataChartSnippet = (name: string, body: string, frontmatter: str
 ${declarations}
 
 const chart = document.getElementById('${id}')
-
+${binding.properties.map(({ expression, property }) => `\nif (chart) chart.${property} = ${expression}\n`).join('')}
 chart?.setAttribute('${attribute}', JSON.stringify(${dataExpression}))
 </script>
 `
@@ -829,8 +839,8 @@ const Example = () => (
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />`,
   AttachmentPreview: `import { AttachmentPreview, Button } from '@santi020k/lumen-react'
 
-<AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo"
-  caption="Example attachment" actions={<Button type="button">Replace</Button>} />`,
+<AttachmentPreview src="/demo-media/coast-morning.webp" contentType="image/webp" alt="Waves breaking over dark rocks on a misty coastline at sunrise"
+  caption="coast-morning.webp" actions={<Button type="button">Replace</Button>} />`,
   // React takes the Astro copied and error slots as copiedContent and errorContent props.
   CopyButton: `import { CopyButton, Icon, Stack, Typography } from '@santi020k/lumen-react'
 
@@ -961,7 +971,7 @@ export function Example() {
 
 export const Example = () => (
   <AnimatedPortrait>
-    <Image alt="Mountain landscape illustration" src="/comparison-after.svg" width={960} height={600} />
+    <Image alt="Portrait of a smiling man with short grey-flecked hair and a trimmed beard" src="/demo-media/portrait-beard.webp" width={800} height={800} />
   </AnimatedPortrait>
 )
 `,
@@ -989,10 +999,10 @@ export const Example = () => (
 export const Example = () => (
   <Grid minItemWidth="14rem">
     <CoverImage>
-      <Image alt="Mountain landscape illustration" src="/comparison-before.svg" width={960} height={600} />
+      <Image alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width={1440} height={960} />
     </CoverImage>
     <CoverImage hover showBottomGradient>
-      <Image alt="The landscape in warm light" src="/comparison-after.svg" width={960} height={600} />
+      <Image alt="Waves breaking over dark rocks on a misty coastline at sunrise" src="/demo-media/coast-morning.webp" width={1440} height={960} />
     </CoverImage>
   </Grid>
 )
@@ -1079,10 +1089,10 @@ export const Example = () => (
     label="Compare the landscape treatment"
     beforeLabel="Original"
     afterLabel="Color adjusted"
-    ratio={1.6}
+    ratio={1.5}
     defaultValue={50}
-    before={<Image alt="Original landscape illustration" src="/comparison-before.svg" />}
-    after={<Image alt="Color-adjusted landscape illustration" src="/comparison-after.svg" />}
+    before={<Image alt="A muted, low-contrast view of a mountain lake at dusk" src="/demo-media/lake-dusk-muted.webp" width={1440} height={960} />}
+    after={<Image alt="The same mountain lake with warmer light and deeper color" src="/demo-media/lake-dusk.webp" width={1440} height={960} />}
   />
 )
 `,
@@ -1390,12 +1400,28 @@ if (chart instanceof LumenBulletChartElement) {
   <li><lumen-attachment><strong>Example file</strong><button type="button">Remove</button></lumen-attachment></li>
 </lumen-attachment-list>`,
   AttachmentPreview: `${elementsHeader}
-<lumen-attachment-preview aria-label="Logo attachment" content-type="image/svg+xml" error-label="Could not load the preview.">
-  <div data-slot="attachment-preview-media"><img data-ui-attachment-preview-image src="/logo.svg" alt="Lumen logo"></div>
+<lumen-attachment-preview aria-label="Image attachment" content-type="image/webp" error-label="Could not load the preview.">
+  <div data-slot="attachment-preview-media"><img data-ui-attachment-preview-image src="/demo-media/coast-morning.webp" alt="Waves breaking over dark rocks on a misty coastline at sunrise"></div>
   <p data-slot="attachment-preview-fallback" data-ui-attachment-preview-message role="status"></p>
-  <p>Example image attachment</p>
-  <div data-slot="attachment-preview-actions"><a href="/logo.svg" download>Download</a></div>
+  <p>coast-morning.webp</p>
+  <div data-slot="attachment-preview-actions"><a href="/demo-media/coast-morning.webp" download>Download</a></div>
 </lumen-attachment-preview>`,
+  // lumen-cover-image styles its image child; it has no image attribute.
+  CoverImage: `${elementsHeader}
+
+<lumen-grid gap="md" min-item-width="14rem">
+  <lumen-cover-image>
+    <lumen-image radius="none">
+      <img alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+  <lumen-cover-image hover>
+    <lumen-image radius="none">
+      <img alt="Waves breaking over dark rocks on a misty coastline at sunrise" src="/demo-media/coast-morning.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+</lumen-grid>
+`,
   Descriptions: compoundDescriptionsElementsExample,
   DescriptionItem: compoundDescriptionsElementsExample,
   DescriptionTerm: compoundDescriptionsElementsExample,
@@ -1474,11 +1500,11 @@ if (chart instanceof LumenBulletChartElement) {
   label="Compare the landscape treatment"
   before-label="Original"
   after-label="Color adjusted"
-  ratio="1.6"
+  ratio="1.5"
   value="50"
 >
-  <img slot="before" alt="Original landscape illustration" src="/comparison-before.svg" width="960" height="600" />
-  <img slot="after" alt="Color-adjusted landscape illustration" src="/comparison-after.svg" width="960" height="600" />
+  <img slot="before" alt="A muted, low-contrast view of a mountain lake at dusk" src="/demo-media/lake-dusk-muted.webp" width="1440" height="960" />
+  <img slot="after" alt="The same mountain lake with warmer light and deeper color" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
   <p>Illustrative color treatment with matching framing.</p>
 </lumen-image-comparison>
 `,
@@ -1487,7 +1513,7 @@ if (chart instanceof LumenBulletChartElement) {
 <lumen-grid style="align-items: start;">
   <lumen-parallax clip from="-8" to="8" zoom="1.2" style="border-radius: var(--ui-radius-lg);">
     <lumen-image radius="none">
-      <img alt="A mountain lake illustration in warm evening light" src="/comparison-after.svg" width="960" height="600" />
+      <img alt="A still mountain lake at dusk with warm light on the peaks" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
     </lumen-image>
   </lumen-parallax>
   <lumen-parallax from="10" to="-10">

@@ -143,8 +143,13 @@ minimumReleaseAgeExclude:
   - "@santi020k/og"
 minimumReleaseAgeStrict: true
 overrides:
-  # Harmony's CLI only uses tar.extract; keep its archive handling on the patched release.
-  "@react-native-oh/react-native-harmony-cli@0.86.1>tar": 7.5.23
+  # Harmony's CLI only uses tar.extract. Only tar 8 fixes the 7.x advisories, and the CLI patch
+  # moves its .har unpacking to the tar 8 promise API.
+  "@react-native-oh/react-native-harmony-cli@0.86.1>tar": 8.0.4
+  # The React Native CLI parses AndroidManifest.xml and Xcode project files with XMLParser
+  # and XMLValidator, whose API is unchanged in 5.x; every 4.x release has GHSA-7cfw-w2rf-f3jc.
+  "@react-native-community/cli-config-android@20.1.0>fast-xml-parser": 5.12.1
+  "@react-native-community/cli-platform-apple@20.1.0>fast-xml-parser": 5.12.1
   # json5-writer's older codemod runner uses the compatible micromatch.isMatch API.
   "jscodeshift@0.9.0>micromatch": 4.0.8
   ajv@>=8.0.0 <8.18.0: 8.20.0
@@ -153,11 +158,11 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.12: 5.0.12
   fast-uri@3: 3.1.9
   fflate@>=0.7.0 <0.7.5: 0.7.5
-  glob@>=9.0.0 <14.0.3: 14.0.3
+  glob@>=9.0.0 <14.0.7: 14.0.7
   js-yaml@4: 4.3.2
-  minimatch@>=7.0.0 <11.0.4: 11.0.4
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
   nanoid@3: 3.3.18
-  node-forge@1.4.0: 1.4.3
+  node-forge@>=1.0.0 <1.4.4: 1.4.4
   postcss@8: 8.5.34
   qs@6: 6.16.1
   react: 19.3.0
@@ -167,6 +172,8 @@ overrides:
   katex@<0.19.1: 0.19.1
   launch-editor@<2.14.2: 2.14.2
   undici@>=8.0.0 <8.12.4: 8.12.4
+  # Wrangler's local runtime pins ws 8.21.0 exactly; lift every 8.x below the GHSA-37g9-w4hg-h9qr fix.
+  ws@>=8.0.0 <8.23.1: 8.23.1
   yaml@>=2.0.0 <2.8.3: 2.8.3
 patchedDependencies:
   "@react-native-oh/react-native-harmony-cli@0.86.1": patches/@react-native-oh__react-native-harmony-cli@0.86.1.patch

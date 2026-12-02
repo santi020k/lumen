@@ -177,9 +177,10 @@ test('canonical validation and Quality run the Pawl gate', async () => {
 
   assert.equal(scripts['test:pawl'], 'node --test scripts/check-pawl.test.mjs')
 
-  assert.equal(scripts.lint, 'pawl check')
+  // One ESLint run type-checks every workspace project and needs about 7 GB of heap.
+  assert.equal(scripts.lint, 'NODE_OPTIONS=--max-old-space-size=8192 pawl check')
 
-  assert.equal(scripts['lint:fix'], 'pawl fix')
+  assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=8192 pawl fix')
 
   assert.equal(scripts.validate, 'pnpm run check:pawl && pnpm run validate:repo')
 
