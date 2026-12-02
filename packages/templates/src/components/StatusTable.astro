@@ -1,41 +1,43 @@
 ---
 import { Avatar, Badge, Button, Icon, Table } from '@santi020k/lumen-astro'
 
-interface StatusRow {
-  detail: string
-  id: string
-  label: string
-  owner: string
-  status: 'Active' | 'At risk' | 'Completed' | 'Pending' | 'Trial'
-  value: string
-}
+import type { TemplateRowStatus, TemplateStatusColumns, TemplateStatusRow } from './types'
 
 interface Props {
   caption: string
+  columns: TemplateStatusColumns
   id?: string
-  rows: readonly StatusRow[]
+  rows: readonly TemplateStatusRow[]
+  /** Right-align the value column with tabular figures for money, counts, and percentages. */
+  valueAlign?: 'end' | 'start'
 }
 
-const { caption, id, rows } = Astro.props
+const { caption, columns, id, rows, valueAlign = 'end' } = Astro.props
 
-const statusVariant = (status: StatusRow['status']) => {
-  if (status === 'Active' || status === 'Completed') return 'success'
+const statusVariant = (status: TemplateRowStatus) => {
+  if (status === 'Active' || status === 'Completed' || status === 'Healthy') return 'success'
 
   if (status === 'At risk') return 'destructive'
 
   return 'warning'
 }
+
+const initialsFor = (name: string): string =>
+  name
+    .split(' ')
+    .map(part => part.charAt(0))
+    .join('')
 ---
 
 <Table class="template-table" {id} layout="records">
   <table>
-    <caption>{caption}</caption>
+    <caption class="ui-sr-only">{caption}</caption>
     <thead>
       <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Owner</th>
-        <th scope="col">Status</th>
-        <th scope="col">Value</th>
+        <th scope="col">{columns.primary}</th>
+        <th scope="col">{columns.owner}</th>
+        <th scope="col">{columns.status}</th>
+        <th class:list={[valueAlign === 'end' && 'template-table__numeric']} scope="col">{columns.value}</th>
         <th scope="col"><span class="ui-sr-only">Actions</span></th>
       </tr>
     </thead>
@@ -47,18 +49,18 @@ const statusVariant = (status: StatusRow['status']) => {
             <small>{row.id} · {row.detail}</small>
           </th>
           <td>
-            <span class="ui-table__label" aria-hidden="true">Owner</span>
+            <span class="ui-table__label" aria-hidden="true">{columns.owner}</span>
             <span class="template-table__owner">
-              <Avatar fallback={row.owner.split(' ').map(part => part[0]).join('')} />
+              <Avatar fallback={initialsFor(row.owner)} />
               {row.owner}
             </span>
           </td>
           <td>
-            <span class="ui-table__label" aria-hidden="true">Status</span>
+            <span class="ui-table__label" aria-hidden="true">{columns.status}</span>
             <Badge variant={statusVariant(row.status)}>{row.status}</Badge>
           </td>
-          <td>
-            <span class="ui-table__label" aria-hidden="true">Value</span>
+          <td class:list={[valueAlign === 'end' && 'template-table__numeric']}>
+            <span class="ui-table__label" aria-hidden="true">{columns.value}</span>
             {row.value}
           </td>
           <td class="template-table__actions">

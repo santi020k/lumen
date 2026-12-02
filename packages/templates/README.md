@@ -53,12 +53,19 @@ The [editorial recipes](../../docs/editorial-recipes.md) extract nine independen
 from versions 4.1 and 5 of the website. Install them with `pnpm exec lumen add editorial --target astro`.
 The showcase imports the installable sources directly so the preview and copied components stay aligned.
 
-Dashboard metric cards own their frame and spacing. Their public `Stat` uses the bare
-variant, and change badges wrap below the value when a narrow card needs more room.
+The previews compose public Lumen components and render the default foundation unchanged, so
+every theme and mode applies without template overrides. Page titles use `PageHeader`, section
+titles use `SectionHeader`, and analytics filters sit in one `FilterBar` row with a
+`DateRangePicker` and `Select` controls. Metric cards place a bare `Stat` with `StatTrend` and
+`StatDescription` inside a `Card`; supporting metrics use a `StatGroup` strip. Charts render bare
+inside cards, with compact axis formatting and exact values in each chart's data table. Status
+tables take domain column labels, such as Account · Owner · Health · Annual value, and right-align
+numeric values.
 
-The v6 workspace and commerce references use a summary strip for supporting metrics, one focal
-surface for a milestone or sales story, and open groups for operational detail. Primary actions
-navigate to the relevant example section; the previews do not create projects or products.
+The v6 workspace and commerce references use one focal surface for a milestone or sales story,
+supporting metrics in a summary strip or inside that story, and open groups for operational
+detail. Primary actions navigate to the relevant example section; the previews do not create
+projects or products.
 The editorial reference uses a large cover and an open article grid with illustrative portfolio
 concepts. All three inherit the selected theme: compare typography, density, and surfaces in
 light and dark modes rather than embedding a separate palette in a recipe.
@@ -72,8 +79,10 @@ continues to share its exact source with the preview.
 
 The `auth-onboarding` template includes three visual login states: email-code request,
 code verification, and passkey cancellation with an email fallback. The preview actions are
-intentionally disabled and inputs are read-only; they do not send email, invoke WebAuthn,
-or establish a session. The same states ship in the Astro, React, and Elements CLI recipes.
+inert: each example groups its controls in an `aria-disabled` group with no handlers, so primary
+actions keep their visual prominence, and inputs are read-only. They do not send email, invoke
+WebAuthn, or establish a session. The same states ship in the Astro, React, and Elements CLI
+recipes.
 
 For an application with access to the private Auth workspace, Lumen owns presentation and accessibility while
 [`@santi020k/auth-client`](https://github.com/santi020k/auth/tree/main/packages/auth-client)

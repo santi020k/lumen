@@ -126,11 +126,19 @@ for captured browser/native evidence and its limits.
   palette. Extend it to Paper, Voltage, Signal and consumer overrides before claiming visual
   acceptance across every native theme.
 
-- **P2: Refine template information hierarchy.** Replace generic table “Value” labels with
-  domain labels such as “Progress” and “Order total”; reduce unused height in desktop supporting
-  panels; distinguish editorial secondary headings from the hero; align mobile commerce summaries
-  and compact secondary-action rows. These are polish opportunities from the new default audit,
-  which found no clipping or unreadable text in the reviewed template captures.
+- **P2: Distinguish editorial secondary headings.** The product templates now use domain table
+  labels, balanced supporting panels and aligned mobile summaries. The editorial reference still
+  sets its secondary headings too close to the hero scale.
+- **P2: Fix chart and table gaps found by the template refresh.**
+  - Vertical charts clip y-axis labels when they render narrower than their viewBox:
+    `getLumenChartAxisPadding` sizes the margin in viewBox units, while `chart.css` scales labels to
+    the container.
+  - LineChart defaults to 640×240 and BarChart to 480×240, so paired charts differ in height.
+  - `Table` has no public numeric (end-aligned, tabular figures) cell part.
+  - `ButtonLink variant="inline"` is styled only through Tailwind utilities.
+  - `SectionHeader` has no size option for card-level headings.
+    The templates work around these with compact formatters, explicit chart sizes and small local
+    rules.
 
 ### Docs site content
 

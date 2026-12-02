@@ -124,14 +124,36 @@ for (const slug of ['analytics-dashboard', 'saas-admin', 'commerce-dashboard']) 
         })
         expect(valueLines).toBe(1)
         const bounds = await metric.boundingBox()
-        const badgeBounds = await metric.locator('.template-metric__summary > span[data-variant]').boundingBox()
-        if (!bounds || !badgeBounds) throw new Error('Expected visible metric and change badge')
+        const badgeBounds = await metric.locator('[data-slot="stat-trend"]').boundingBox()
+        if (!bounds || !badgeBounds) throw new Error('Expected visible metric and change trend')
         expect(badgeBounds.x).toBeGreaterThanOrEqual(bounds.x)
         expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(bounds.x + bounds.width)
       }
     })
   }
 }
+
+for (const [slug, headers] of [
+  ['analytics-dashboard', ['Account', 'Owner', 'Health', 'Annual value']],
+  ['saas-admin', ['Member', 'Manager', 'Status', 'Role']],
+  ['commerce-dashboard', ['Customer', 'Assignee', 'Status', 'Order total']],
+  ['project-workspace', ['Project', 'Lead', 'Status', 'Progress']]
+] as const) {
+  test(`${slug} labels its table columns for the domain`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.goto(`/templates/${slug}`)
+    await expect(page.locator('.template-table thead th')).toHaveText([...headers, 'Actions'])
+  })
+}
+
+test('analytics filters form one toolbar row on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/templates/analytics-dashboard')
+  const controls = page.getByRole('region', { name: 'Report filters' }).locator('.ui-filter-bar__controls > *')
+  await expect(controls).toHaveCount(3)
+  const tops = await controls.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)))
+  expect(new Set(tops).size).toBe(1)
+})
 
 for (const width of [390, 1440]) {
   for (const theme of ['light', 'dark']) {
@@ -233,10 +255,12 @@ for (const scheme of ['light', 'dark']) {
     await page.evaluate(theme => {
       document.documentElement.dataset.theme = theme
     }, scheme)
-    await expect(page.locator('.ui-alert--destructive')).toHaveCount(2)
+    // The work-email field error and the canceled-passkey alert are the two validation messages.
+    await expect(page.locator('.ui-field-error:visible')).toHaveCount(1)
+    await expect(page.locator('.ui-alert--destructive')).toHaveCount(1)
     await page.addScriptTag({ path: axePath })
     const failures: unknown = await page.evaluate(
-      'axe.run(".ui-alert--destructive", { runOnly: ["color-contrast"] }).then(report => ({ violations: report.violations, incomplete: report.incomplete }))'
+      'axe.run({ include: [[".ui-field-error"], [".ui-alert--destructive"]] }, { runOnly: ["color-contrast"] }).then(report => ({ violations: report.violations, incomplete: report.incomplete }))'
     )
     expect(failures).toEqual({ violations: [], incomplete: [] })
   })
