@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recognize the canonical Button / Tone wrapper as one Button, preserving its nested settings and emitting independent danger/success tone only for v6 targets. Reject wrappers with substituted content or an unverified identity.
+- Offer the explicit Lumen foundation and Project/Light/Dark starting modes for v6 web exports. Preserve mode choices between supported appearances, validate them at the plugin boundary, and clear them for older or native contracts.
 - Default to the Lumen 6 preview contract while retaining Lumen 5 and 4.4 web exports and previous native targets. Label candidate contracts in setup and handoff without implying publication.
 - Add Classic, Clay, Luminous, Voltage, Signal and Kinjar web appearances and independent danger/success Button tones for the v6 web and native contracts.
 - Match native defaults to React Native 4.3.0, Compose 5.0.0 and Swift v6.0.0; keep native version selection and generated setup aligned.

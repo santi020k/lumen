@@ -1,3 +1,7 @@
+/*
+ * Shared layout for Lumen's product recipes. Lumen components own their surfaces, controls, and
+ * type; these rules only place them. Every color, radius, and space comes from the selected theme.
+ */
 .lumen-template {
   min-height: 100vh;
   background: hsl(var(--canvas));
@@ -13,201 +17,291 @@
 .lumen-template__sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: 1.25rem;
+  gap: var(--ui-space-xl);
+  padding: var(--ui-space-xl) var(--ui-space-lg);
   border: 0;
-  border-right: 1px solid hsl(var(--line));
+  border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: 0;
   background: hsl(var(--surface));
 }
 
 .lumen-template__sidebar nav {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--ui-space-xs);
 }
 
-.lumen-template__sidebar a {
-  padding: 0.7rem 0.8rem;
-  border-radius: 0.65rem;
+.lumen-template__sidebar nav a {
+  display: block;
+  min-height: 2.75rem;
+  padding: var(--ui-space-md);
+  border-radius: var(--ui-radius);
   color: hsl(var(--ink-soft));
+  font-weight: 500;
   text-decoration: none;
 }
 
-.lumen-template__sidebar a[aria-current="page"] {
+.lumen-template__sidebar nav a[aria-current="page"] {
   background: hsl(var(--brand-soft));
   color: hsl(var(--brand));
-  font-weight: 700;
+  font-weight: 600;
+}
+
+/* Elements link hosts style an authored anchor, which takes the host's color. */
+.lumen-template lumen-link > a {
+  color: inherit;
 }
 
 .lumen-template__main {
   display: grid;
   align-content: start;
-  gap: 1rem;
+  gap: var(--ui-space-section);
   min-width: 0;
-  padding: clamp(1rem, 4vw, 3rem);
+  padding: clamp(var(--ui-space-lg), 4vw, var(--ui-space-3xl));
 }
 
-.lumen-template__header,
-.lumen-template__section-header,
-.lumen-template__actions {
+.lumen-template__header {
   display: flex;
-  gap: 1rem;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-lg);
+  align-items: end;
   justify-content: space-between;
 }
 
 .lumen-template__header h1 {
-  margin: 0.4rem 0;
+  margin: var(--ui-space-sm) 0;
   font-size: clamp(2rem, 5vw, 3.25rem);
-  letter-spacing: -0.045em;
+  font-weight: var(--ui-heading-weight, 650);
+  line-height: 1.08;
+  letter-spacing: var(--ui-heading-tracking, -0.04em);
+  text-wrap: balance;
 }
 
-.lumen-template__header p,
-.lumen-template__section-header p,
+.lumen-template__header p:not(.ui-eyebrow),
 .lumen-template__muted {
   margin: 0;
   color: hsl(var(--ink-soft));
 }
 
-.lumen-template__metrics,
-.lumen-template__grid,
-.lumen-template__choices {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+/* Summary strips: StatGroup owns the frame and dividers. */
+.lumen-template__summary {
+  --ui-stat-group-min-width: 12rem;
 }
 
-.lumen-template__metric,
-.lumen-template__panel,
-.lumen-template__form {
-  display: grid;
-  gap: 1rem;
-  padding: 1.2rem;
-}
-
-.lumen-template__metric .ui-sparkline {
+.lumen-template__summary .ui-sparkline {
   width: 100%;
+  margin-block-start: var(--ui-space-sm);
 }
 
+/* Regions: two columns on wide screens, one column below 64rem. */
 .lumen-template__grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-xl);
+  align-items: start;
 }
 
-.lumen-template__table {
-  overflow-x: auto;
+.lumen-template__grid--weighted {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
 }
 
-.lumen-template__table table {
-  width: 100%;
-  border-collapse: collapse;
+.lumen-template__region {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-lg);
+  min-width: 0;
 }
 
-.lumen-template__table th,
-.lumen-template__table td {
-  padding: 0.8rem;
-  border-bottom: 1px solid hsl(var(--line));
-  text-align: left;
-  white-space: nowrap;
+/* One focal surface per screen: a tonal Card with its supporting Stat. */
+.lumen-template__focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 0.7fr);
+  gap: var(--ui-space-3xl);
+  align-items: center;
 }
 
+.lumen-template__focus h2 {
+  max-width: 20ch;
+  margin-block: var(--ui-space-md);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: var(--ui-heading-weight, 600);
+  line-height: 1.12;
+  letter-spacing: var(--ui-heading-tracking, -0.04em);
+  text-wrap: balance;
+}
+
+.lumen-template__focus p:not(.ui-eyebrow) {
+  max-width: 48ch;
+  margin: 0 0 var(--ui-space-lg);
+  color: hsl(var(--ink-soft));
+  line-height: 1.65;
+}
+
+.lumen-template__focus-stat {
+  display: grid;
+  gap: var(--ui-space-md);
+}
+
+/* Grouped rows: one divider between items instead of a border around each one. */
 .lumen-template__list {
   display: grid;
-  gap: 0.75rem;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
-.lumen-template__list li {
-  padding: 0.75rem;
-  border-radius: 0.65rem;
-  background: hsl(var(--surface-muted));
+.lumen-template__list > li {
+  display: grid;
+  gap: var(--ui-space-sm);
+  padding-block: var(--ui-space-md);
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
 }
 
+.lumen-template__list > li:first-child {
+  border-block-start: 0;
+}
+
+/* The row owns the spacing, so its Item sits flush with the section edge. */
+.lumen-template__list .ui-item {
+  padding: 0;
+}
+
+.lumen-template__signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--ui-space-md);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.lumen-template__signal {
+  display: flex;
+  gap: var(--ui-space-md);
+  align-items: center;
+  height: 100%;
+}
+
+.lumen-template__list-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.lumen-template__list-text small,
+.lumen-template__record small,
+.lumen-template__timeline time {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+}
+
+.lumen-template__timeline time {
+  display: block;
+}
+
+/*
+ * Record tables: the primary cell stacks a name and its reference; numbers align at the end.
+ * DataTable has no column alignment option, so `__numeric-column` targets the column before row actions.
+ */
+.lumen-template__record {
+  display: grid;
+  gap: var(--ui-space-xs);
+}
+
+.lumen-template__record strong {
+  color: hsl(var(--ink));
+  font-weight: 500;
+}
+
+.lumen-template__person {
+  display: inline-flex;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.lumen-template__person .ui-avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.6875rem;
+}
+
+.lumen-template__numeric,
+.lumen-template__numeric-column :is(th, td):nth-last-child(2) {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* Onboarding. */
 .lumen-template__form-shell {
   display: grid;
   min-height: 100vh;
-  place-items: center;
-  padding: 1rem;
-  background: radial-gradient(circle at 15% 15%, hsl(var(--brand) / 0.2), transparent 28rem), hsl(var(--canvas));
+  justify-items: center;
+  align-content: center;
+  gap: var(--ui-space-3xl);
+  padding: clamp(var(--ui-space-lg), 4vw, var(--ui-space-3xl));
 }
 
 .lumen-template__form {
+  display: grid;
+  gap: var(--ui-space-xl);
   width: min(100%, 38rem);
-  padding: clamp(1.4rem, 4vw, 2.5rem);
 }
 
-.lumen-template__field {
+.lumen-template__form h1 {
+  margin: var(--ui-space-sm) 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: var(--ui-heading-weight, 650);
+  line-height: 1.15;
+  letter-spacing: var(--ui-heading-tracking, -0.03em);
+}
+
+.lumen-template__form form {
   display: grid;
-  gap: 0.45rem;
+  gap: var(--ui-space-xl);
 }
 
 .lumen-template__choices {
-  grid-template-columns: 1fr 1fr;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--ui-space-md);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
 }
 
-.lumen-template__choice {
-  padding: 1rem;
-  border: 1px solid hsl(var(--line));
-  border-radius: 0.75rem;
-  background: hsl(var(--surface-muted));
+.lumen-template__choices legend {
+  grid-column: 1 / -1;
+  margin-block-end: var(--ui-space-sm);
+  padding: 0;
+  font-weight: 500;
 }
 
-@media (max-width: 64rem) {
-  .lumen-template__metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .lumen-template__grid {
-    grid-template-columns: 1fr;
-  }
+.lumen-template__check {
+  display: inline-flex;
+  gap: var(--ui-space-sm);
+  align-items: center;
 }
 
-@media (max-width: 48rem) {
-  .lumen-template__shell {
-    grid-template-columns: 1fr;
-  }
-
-  .lumen-template__sidebar {
-    position: static;
-    border-right: 0;
-    border-bottom: 1px solid hsl(var(--line));
-  }
-
-  .lumen-template__sidebar nav {
-    grid-template-columns: repeat(3, max-content);
-    overflow-x: auto;
-  }
-}
-
-@media (max-width: 34rem) {
-  .lumen-template__header,
-  .lumen-template__section-header {
-    align-items: start;
-    flex-direction: column;
-  }
-
-  .lumen-template__metrics,
-  .lumen-template__choices {
-    grid-template-columns: 1fr;
-  }
+.lumen-template__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+  justify-content: space-between;
 }
 
 .lumen-login-examples {
   box-sizing: border-box;
-  grid-column: 1 / -1;
-  width: 100%;
+  width: min(100%, 72rem);
   min-width: 0;
-  padding: clamp(1.25rem, 4vw, 3rem);
   color: hsl(var(--ink));
 }
 
 .lumen-login-examples header {
   max-width: 44rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--ui-space-xl);
 }
 
-.lumen-login-examples p {
+.lumen-login-examples p:not(.ui-eyebrow) {
   margin: 0;
   color: hsl(var(--ink-soft));
   line-height: 1.6;
@@ -221,166 +315,69 @@
 }
 
 .lumen-login-examples h2 {
-  margin-block: 0.5rem;
+  margin-block: var(--ui-space-sm);
   font-size: clamp(1.75rem, 3vw, 2.5rem);
 }
 
 .lumen-login-examples__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 1.25rem;
+  gap: var(--ui-space-xl);
 }
 
 .lumen-login-examples__card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
+  gap: var(--ui-space-lg);
 }
 
-.lumen-login-examples__card .ui-field {
-  display: grid;
-  gap: 0.5rem;
-}
-
-/* Product recipes: one focal surface, followed by open groups and quiet summaries. */
-.lumen-template__focus {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 0.7fr);
-  gap: var(--ui-space-3xl);
-  align-items: center;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border: 0;
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface-muted));
-}
-
-.lumen-template__focus h2 {
-  max-width: 20ch;
-  margin-block: var(--ui-space-lg);
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.lumen-template__focus p:not(.lumen-template__eyebrow) {
-  max-width: 48ch;
-  margin: 0;
-  color: hsl(var(--ink-soft));
-  line-height: 1.65;
-}
-
-.lumen-template__focus-progress {
+/* Inert sample controls: the group is aria-disabled and nothing is wired to it. */
+.lumen-login-examples__controls {
   display: grid;
   gap: var(--ui-space-md);
-  color: hsl(var(--ink-soft));
-  font-size: 0.8125rem;
-}
-
-.lumen-template__focus-progress > strong {
-  color: hsl(var(--ink));
-  font-size: clamp(3rem, 5vw, 4.5rem);
-  font-weight: 550;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-}
-
-.lumen-template--product .lumen-template__main {
-  gap: var(--ui-space-section);
-}
-
-.lumen-template--product .lumen-template__header {
-  align-items: end;
-}
-
-.lumen-template--product .lumen-template__header h1 {
-  line-height: 1.08;
-  font-weight: 650;
-  text-wrap: balance;
-}
-
-.lumen-template--product .lumen-template__eyebrow {
+  min-inline-size: 0;
+  padding: 0;
   margin: 0;
-  color: hsl(var(--ink-muted));
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.lumen-template--product .lumen-template__sidebar :is(a, lumen-link) {
-  display: block;
-  min-height: 2.75rem;
-  padding: var(--ui-space-md);
-  border-radius: var(--ui-radius);
-  color: hsl(var(--ink-soft));
-  text-decoration: none;
-}
-
-.lumen-template--product .lumen-template__sidebar :is(a, lumen-link)[aria-current="page"] {
-  background: hsl(var(--brand-soft));
-  color: hsl(var(--brand));
-}
-
-.lumen-template--product .lumen-template__metrics {
-  padding-block-end: var(--ui-space-xl);
-  border-block-end: 1px solid hsl(var(--line));
-}
-
-.lumen-template--product .lumen-template__metric {
-  justify-items: start;
-  min-width: 0;
-  padding: var(--ui-space-lg) 0;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
 }
 
-.lumen-template--product .lumen-template__metric--featured {
-  padding: var(--ui-space-lg);
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface-muted));
-}
-
-.lumen-template--product .lumen-template__panel {
-  min-width: 0;
-  padding-inline: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.lumen-template--product .lumen-template__panel h2 {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.lumen-template--product .lumen-template__list {
-  gap: 0;
-}
-
-.lumen-template--product .lumen-template__list li {
-  padding: var(--ui-space-lg) 0;
-  border-block-start: 1px solid hsl(var(--line));
-  border-radius: 0;
-  background: transparent;
+@media (max-width: 64rem) {
+  .lumen-template__grid,
+  .lumen-template__grid--weighted {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 48rem) {
+  .lumen-template__shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lumen-template__sidebar {
+    border-inline-end: 0;
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+  }
+
+  .lumen-template__sidebar nav {
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    overflow-x: auto;
+  }
+
   .lumen-template__focus {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ui-space-xl);
   }
 
-  .lumen-template__focus-progress {
+  .lumen-template__focus-stat {
     padding-block-start: var(--ui-space-xl);
-    border-block-start: 1px solid hsl(var(--line));
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+  }
+
+  /* Records stack at this width, so their values read from the start edge. */
+  .lumen-template__numeric,
+  .lumen-template__numeric-column :is(th, td):nth-last-child(2) {
+    text-align: start;
   }
 }

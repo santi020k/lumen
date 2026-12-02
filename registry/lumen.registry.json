@@ -295,12 +295,12 @@
     {
       "name": "theme-builder",
       "type": "recipe",
-      "components": ["ThemeBuilder", "ColorPicker", "Card", "Button", "Input"]
+      "components": ["ThemeBuilder", "ColorPicker", "Card", "Button", "Input", "Slider"]
     },
     {
       "name": "rich-text-editor",
       "type": "recipe",
-      "components": ["RichTextEditor", "ButtonGroup", "ToggleGroup", "Textarea"]
+      "components": ["RichTextEditor", "ButtonGroup", "ToggleGroup", "Textarea", "Toggle", "Button"]
     },
     {
       "name": "data-visualization",
@@ -324,27 +324,135 @@
     {
       "name": "analytics-dashboard",
       "type": "recipe",
-      "components": ["Sidebar", "Stat", "Sparkline", "LineChart", "BarChart", "DateRangePicker", "Table", "Badge"]
+      "components": [
+        "Sidebar",
+        "Stat",
+        "Sparkline",
+        "LineChart",
+        "BarChart",
+        "DateRangePicker",
+        "Table",
+        "DataTable",
+        "Badge",
+        "FilterBar",
+        "DatePicker",
+        "Field",
+        "Label",
+        "Select",
+        "StatGroup",
+        "StatLabel",
+        "StatValue",
+        "StatTrend",
+        "StatDescription",
+        "SectionHeader",
+        "Avatar",
+        "Eyebrow",
+        "Button",
+        "Icon",
+        "Link"
+      ]
     },
     {
       "name": "saas-admin",
       "type": "recipe",
-      "components": ["Sidebar", "Stat", "Sparkline", "Alert", "Progress", "SearchField", "Table", "Badge"]
+      "components": [
+        "Sidebar",
+        "Stat",
+        "Alert",
+        "SearchField",
+        "Table",
+        "DataTable",
+        "Badge",
+        "Meter",
+        "Item",
+        "Card",
+        "StatGroup",
+        "StatLabel",
+        "StatValue",
+        "StatTrend",
+        "StatDescription",
+        "SectionHeader",
+        "Avatar",
+        "Eyebrow",
+        "Button",
+        "Icon",
+        "Link"
+      ]
     },
     {
       "name": "commerce-dashboard",
       "type": "recipe",
-      "components": ["Sidebar", "Stat", "Sparkline", "BarChart", "PieChart", "Progress", "Table", "Badge"]
+      "components": [
+        "Sidebar",
+        "Stat",
+        "BarChart",
+        "PieChart",
+        "Progress",
+        "Table",
+        "DataTable",
+        "Badge",
+        "Card",
+        "StatGroup",
+        "StatLabel",
+        "StatValue",
+        "StatTrend",
+        "StatDescription",
+        "SectionHeader",
+        "Avatar",
+        "Eyebrow",
+        "ButtonLink",
+        "Icon",
+        "Link",
+        "Button"
+      ]
     },
     {
       "name": "project-workspace",
       "type": "recipe",
-      "components": ["Sidebar", "Stat", "Sparkline", "Progress", "Timeline", "Avatar", "Table", "Badge"]
+      "components": [
+        "Sidebar",
+        "Stat",
+        "Progress",
+        "Timeline",
+        "Avatar",
+        "Table",
+        "DataTable",
+        "Badge",
+        "Item",
+        "Card",
+        "StatGroup",
+        "StatLabel",
+        "StatValue",
+        "StatTrend",
+        "StatDescription",
+        "SectionHeader",
+        "Eyebrow",
+        "Button",
+        "ButtonLink",
+        "Icon",
+        "Link"
+      ]
     },
     {
       "name": "auth-onboarding",
       "type": "recipe",
-      "components": ["Card", "Stepper", "Field", "Label", "Input", "Alert", "Checkbox", "Progress", "Button", "Grid"]
+      "components": [
+        "Card",
+        "Stepper",
+        "Field",
+        "Label",
+        "Input",
+        "Alert",
+        "Checkbox",
+        "Button",
+        "Grid",
+        "RadioGroup",
+        "RadioCard",
+        "FieldError",
+        "Separator",
+        "Eyebrow",
+        "Icon"
+      ]
     },
     {
       "name": "docs-shell",
@@ -453,7 +561,7 @@
     {
       "name": "review-workflow",
       "type": "recipe",
-      "components": ["Form", "Field", "ErrorSummary", "ChangeSummary", "Button", "Alert"],
+      "components": ["Form", "Field", "ErrorSummary", "ChangeSummary", "Button", "Alert", "VisuallyHidden"],
       "files": ["docs/consumer-ui-recipes.md"]
     },
     {

@@ -1,52 +1,48 @@
+import { defaultStarterTheme, findStarterTheme, type StarterTheme } from './themes'
+
+type Mode = 'dark' | 'light'
+
 const themeSelect = document.querySelector<HTMLSelectElement>('#starter-theme')
 
 const modeToggle = document.querySelector<HTMLButtonElement>('[data-starter-mode]')
 
 const root = document.documentElement
 
-const families = ['lumen', 'santi020k', 'studio', 'paper', 'field', 'glass', 'harbor']
+const currentMode = (): Mode => (root.dataset.lumenScheme === 'dark' ? 'dark' : 'light')
+
+const currentTheme = (): StarterTheme => findStarterTheme(root.dataset.starterFamily) ?? defaultStarterTheme
 
 const syncModeToggle = () => {
   if (!modeToggle) return
 
-  const family = root.dataset.starterFamily === 'santi020k' ? 'santi020k' : 'lumen'
-  const isDark = root.dataset.lumenScheme === 'dark'
+  const { root: rootTheme } = currentTheme()
+  const isDark = currentMode() === 'dark'
 
-  modeToggle.dataset.darkTheme = `${family}-dark`
+  modeToggle.dataset.darkTheme = `${rootTheme}-dark`
 
-  modeToggle.dataset.lightTheme = `${family}-light`
+  modeToggle.dataset.lightTheme = `${rootTheme}-light`
 
   modeToggle.setAttribute('aria-pressed', String(isDark))
 
   modeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`)
 }
 
-const syncControls = () => {
-  if (themeSelect) {
-    themeSelect.value = root.dataset.starterFamily ?? 'lumen'
-
-    themeSelect.dispatchEvent(new Event('change'))
-  }
-
-  syncModeToggle()
-}
-
-const applyTheme = (family: string, mode: string) => {
-  root.dataset.starterFamily = family
+const applyTheme = (theme: StarterTheme, mode: Mode) => {
+  root.dataset.starterFamily = theme.value
 
   root.dataset.lumenScheme = mode
 
-  root.dataset.theme = `${family === 'santi020k' ? family : 'lumen'}-${mode}`
+  root.dataset.theme = `${theme.root}-${mode}`
 
-  if (family === 'lumen' || family === 'santi020k') delete root.dataset.lumenPreset
-  else root.dataset.lumenPreset = family === 'harbor' ? 'example-harbor' : family
+  if (theme.preset) root.dataset.lumenPreset = theme.preset
+  else delete root.dataset.lumenPreset
 
   root.classList.toggle('dark', mode === 'dark')
 
   syncModeToggle()
 
   try {
-    localStorage.setItem('lumen-starter-family', family)
+    localStorage.setItem('lumen-starter-family', theme.value)
 
     localStorage.setItem('lumen-starter-mode', mode)
   } catch {
@@ -54,12 +50,21 @@ const applyTheme = (family: string, mode: string) => {
   }
 }
 
-syncControls()
+if (themeSelect) {
+  themeSelect.value = currentTheme().value
+
+  // The enhanced picker reads the native value when it hears `change`.
+  themeSelect.dispatchEvent(new Event('change'))
+}
+
+syncModeToggle()
 
 themeSelect?.addEventListener('change', () => {
-  if (families.includes(themeSelect.value)) applyTheme(themeSelect.value, root.dataset.lumenScheme ?? 'light')
+  const theme = findStarterTheme(themeSelect.value)
+
+  if (theme && theme.value !== root.dataset.starterFamily) applyTheme(theme, currentMode())
 })
 
 modeToggle?.addEventListener('click', () => {
-  applyTheme(root.dataset.starterFamily ?? 'lumen', root.dataset.lumenScheme === 'dark' ? 'light' : 'dark')
+  applyTheme(currentTheme(), currentMode() === 'dark' ? 'light' : 'dark')
 })

@@ -23,15 +23,13 @@ const completeFrom =
     return values.filter(candidate => candidate.startsWith(prefix))
   }
 
-const targetArgument = completable(
-  z
-    .enum(lumenPromptTargets)
-    .optional()
-    .meta({
-      description: `Target framework or platform: ${lumenPromptTargets.join(', ')}. Omit to detect it from the project.`
-    }),
-  completeFrom(lumenPromptTargets)
-)
+// The SDK unwraps an optional argument before it looks for a completer, so the completer marks the
+// inner enum rather than the optional wrapper.
+const targetArgument = completable(z.enum(lumenPromptTargets), completeFrom(lumenPromptTargets))
+  .optional()
+  .meta({
+    description: `Target framework or platform: ${lumenPromptTargets.join(', ')}. Omit to detect it from the project.`
+  })
 
 const textArgument = (description: string) =>
   z.string().trim().min(1).max(maxPromptArgumentLength).meta({ description })

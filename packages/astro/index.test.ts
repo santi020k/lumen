@@ -1167,7 +1167,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(sparkline).toContain('label: string')
     expect(sparkline).toContain('role="img"')
     expect(styles).toContain('--chart-series-8')
-    expect(styles).toContain('--chart-series-7: 44 80% 38%;')
+    // b9e7f9380 reordered the categorical series: gold is series 3 and orange series 7.
+    expect(styles).toContain('--chart-series-3: 44 80% 38%;')
+    expect(styles).toContain('--chart-series-7: 24 78% 46%;')
     expect(styles).toContain('.ui-chart__legend')
     expect(styles).toContain('.ui-chart__data')
     expect(styles).toContain('.ui-chart__data summary::-webkit-details-marker')

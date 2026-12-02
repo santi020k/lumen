@@ -59,7 +59,9 @@ const appearanceName = (target: ExportTarget) => {
 
   if (isNativeTarget(target)) return 'Project appearance'
 
-  return appearancesFor(target.version).find(option => option.value === target.appearance)?.label
+  const label = appearancesFor(target.version).find(option => option.value === target.appearance)?.label
+
+  return target.scheme ? `${label} · ${target.scheme === 'dark' ? 'Dark' : 'Light'}` : label
 }
 
 const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) => {

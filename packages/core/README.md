@@ -97,7 +97,9 @@ adapters must preserve explicit consumer ARIA attributes when applying those def
 
 Cross-platform foundations originate in `tokens/lumen.tokens.json` and are published as
 `@santi020k/lumen-tokens`. Core also exports generated hexadecimal light/dark palettes and native
-numeric spacing, radius, typography, duration, easing, and elevation values.
+numeric spacing, radius, typography, duration, easing, and elevation values. The `/tokens` entry
+also exports the native surface foundations `lumenShadows`, `lumenControlHeights`,
+`lumenControlMetrics`, and `lumenColorMix`.
 `lumenCssColorTokens.light` and `lumenCssColorTokens.dark` carry CSS-ready HSL values.
 
 ## Install

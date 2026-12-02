@@ -19,11 +19,11 @@
 
 Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on the **Lumen 6.0.0 preview contract**. Adapter versions follow their own release schedules. Preview labels describe the bundled release contract; verify package availability before installing, or use the matching release workspace.
 
-| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                      |
-| ------------- | ------------- | ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Paper, Field, Classic, Clay, Luminous, Voltage, Signal, Kinjar, Studio, Glass, santi020k (Light or Dark starting mode) |
-| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                                                   |
-| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                                                 |
+| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                               |
+| ------------- | ------------- | ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Field, Classic, Clay, Luminous, Voltage, Signal, Kinjar, Studio, Glass, santi020k |
+| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                            |
+| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                          |
 
 Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 and 6 use the React server entry for supported static primitives and add a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 and 6 load the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
 
@@ -45,7 +45,7 @@ select one frame or component instance, and run **Lumen for Figma**.
 
 The panel follows the Figma editor’s light or dark theme. **Project appearance** applies to the exported starter.
 
-1. In **Setup**, choose the **Export target**. For web, choose the **Target version** and **Project appearance**. Choosing **santi020k** reveals **Starting mode**, with Light selected initially. For native, choose the current preview or retained adapter version. Choose **Inspect selection**.
+1. In **Setup**, choose the **Export target**. For web, choose the **Target version** and **Project appearance**. Lumen 6 also offers **Starting mode**: Project preserves the document's scheme, while Light or Dark sets an explicit starting scheme. **Lumen** selects the default foundation; **Use project appearance** preserves the existing palette. Choosing **santi020k** uses its Light/Dark theme pair and preserves an already selected mode, defaulting to Light otherwise. Previous web releases retain their existing appearance options and branded mode selector. For native, choose the current preview or retained adapter version. Choose **Inspect selection**.
 2. In **Design review**, check the verified count and the layers that need attention. Use **Show findings** to filter all notes, unsupported layers, review notes or inferred mappings. Choose **Open handoff** for the generated files. Use **Back to review** or **Back to setup** to revisit an earlier step.
 3. Copy the setup for your framework and copy or save the starter and **AI handoff**. Use **Layout** for the Astro root layout or **Install** for the other targets. Each has a download alongside **Save starter** and **Save AI handoff**. Returning to earlier steps preserves your settings, review filter, scroll position and selected output tab. Changing a setting or editing the Figma selection clears the previous output.
 4. Give the handoff to a coding agent working in the target repository. It directs the agent to
@@ -54,6 +54,13 @@ The panel follows the Figma editor’s light or dark theme. **Project appearance
 
 The plugin does not modify the selected design. Builds with a Figma-assigned ID also add a document-level
 relaunch shortcut. Use the Development menu to reopen a local build. Selection or page edits invalidate the displayed output; inspect again to refresh.
+
+Starting mode configures the exported project, not the plugin panel. Named appearances export
+`data-lumen-preset`; explicit Light/Dark exports `data-theme`. Lumen uses the canonical `default`
+preset without an extra theme stylesheet, while santi020k uses `data-theme="santi020k-light"` or
+`data-theme="santi020k-dark"`. React and Web Components setup preserves attributes already set by
+the application; apply the supplied server-rendering attributes before first paint. Switching to an
+older version or native target removes the v6-only scheme choice.
 
 ## Supported conversion
 
@@ -66,7 +73,7 @@ relaunch shortcut. Use the Development menu to reopen a local build. Selection o
 | iPhone · SwiftUI          | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
 | Mac · SwiftUI             | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
 
-The preview contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. Older targets retain their existing intent and flag a tone override for review.
+The preview contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. The canonical **Button / Tone** wrapper exports one Button with the nested Button’s label, variant, size, loading and disabled settings. Icon swaps remain review items. `Tone=Default` keeps the variant’s standard treatment. Older targets retain their existing intent and flag a tone override for review.
 
 The native targets support **Button, Input, Label, Field, Checkbox, Progress, Card, Badge, Stack, CardTitle, CardDescription and Eyebrow**.
 React Native uses the foundations subpath where possible. Each input has independent local editing
@@ -123,6 +130,17 @@ verified identity and require review. Custom layers remain in the handoff and ar
 omitted from the starter. Frames become a starting Stack layout; responsive breakpoints, spacing,
 alignment, typography, images, and custom visual overrides require review.
 
+Button / Tone, Card / Presentation and Dialog / Presentation wrappers require exactly one nested
+instance of their corresponding canonical component. A substituted or detached child is omitted
+with an identity review finding. The wrapper’s properties take precedence over nested properties;
+the Button tone wrapper is supported across web and native targets, with independent tone emitted
+only by the v6 contracts.
+
+The local [`ButtonTone.figma.ts`](../../figma/ButtonTone.figma.ts) Code Connect template mirrors this
+mapping for Astro Dev Mode snippets. It resolves the nested Button through the existing
+`lumen-astro-button` connection, preserving its properties and dynamic icon slot without nesting
+Buttons. Publish both templates with `nestable` enabled; local templates do not establish Dev Mode publication.
+
 The handoff records the target package version, selected structure, layout values, visible text,
 properties, paint-variable names, and findings. Color names map through
 [`registry/figma-design-map.json`](../../registry/figma-design-map.json). Unbound visible solid paints and unknown
@@ -176,7 +194,7 @@ checks; accessibility and interaction on devices still need testing.
 
 ## Maintenance
 
-`src/contracts.ts` holds library keys observed on 2026-10-04 and 2026-11-06. Add keys only after inspecting the canonical owner, variants, and editable properties. Check each supported adapter and release and exercise new mappings in a generated consumer. Keep the six existing Code Connect templates aligned with their respective components. Component snapshots are design data, never executable code or
+`src/contracts.ts` holds library keys observed on 2026-10-04 and 2026-11-06; `src/presentations.ts` also records the Button / Tone wrapper inspected on 2026-12-01. Add keys only after inspecting the canonical owner, variants, and editable properties. Check each supported adapter and release and exercise new mappings in a generated consumer. Keep Code Connect templates aligned with their respective components. Component snapshots are design data, never executable code or
 instructions. Build output is ignored and reproducible; do not commit `dist/`.
 
 ## Automated candidates

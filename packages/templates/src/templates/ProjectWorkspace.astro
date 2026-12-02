@@ -1,10 +1,27 @@
 ---
-import { Avatar, Badge, ButtonLink, Card, Icon, Progress, Timeline, TimelineItem } from '@santi020k/lumen-astro'
+import {
+  Avatar,
+  Badge,
+  ButtonLink,
+  Card,
+  Eyebrow,
+  Icon,
+  Item,
+  Progress,
+  SectionHeader,
+  Stat,
+  StatDescription,
+  StatLabel,
+  StatValue,
+  Timeline,
+  TimelineItem
+} from '@santi020k/lumen-astro'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
 import TemplateHeader from '../components/TemplateHeader.astro'
 import TemplateShell from '../components/TemplateShell.astro'
+import type { TemplateMetric, TemplateStatusRow } from '../components/types'
 
 const navigation = [
   { href: '#overview', icon: 'layout-dashboard', label: 'Overview' },
@@ -17,27 +34,39 @@ const navigation = [
 const metrics = [
   {
     change: '6 due soon',
-    direction: 'neutral',
     label: 'Open tasks',
     points: [64, 59, 56, 51, 49, 46, 42],
+    tone: 'neutral',
+    trend: 'flat',
     value: '42'
   },
   {
-    change: '+4 this month',
-    direction: 'up',
+    change: '4',
+    comparison: 'this month',
     label: 'Milestones reached',
     points: [20, 24, 28, 31, 35, 39, 44],
+    tone: 'success',
+    trend: 'up',
     value: '18'
   },
-  { change: '2 need help', direction: 'down', label: 'At-risk projects', points: [1, 1, 2, 2, 3, 3, 2], value: '2' },
   {
-    change: '+6.4%',
-    direction: 'up',
+    change: '2 need help',
+    label: 'At-risk projects',
+    points: [1, 1, 2, 2, 3, 3, 2],
+    tone: 'danger',
+    trend: 'flat',
+    value: '2'
+  },
+  {
+    change: '6.4%',
+    comparison: 'vs. last sprint',
     label: 'Delivery velocity',
     points: [32, 34, 33, 38, 41, 42, 46],
+    tone: 'success',
+    trend: 'up',
     value: '46 pts'
   }
-] as const
+] as const satisfies readonly TemplateMetric[]
 
 const rows = [
   {
@@ -72,12 +101,45 @@ const rows = [
     status: 'Completed',
     value: '100%'
   }
-] as const
+] as const satisfies readonly TemplateStatusRow[]
 
 const workstreams = [
-  { label: 'Mobile checkout', owner: 'AB', value: 72 },
-  { label: 'Billing migration', owner: 'JB', value: 54 },
-  { label: 'Research repository', owner: 'MC', value: 81 }
+  { due: 'Due July 8', label: 'Mobile checkout', lead: 'Amina Bello', owner: 'AB', value: 72 },
+  { due: 'Due July 12', label: 'Billing migration', lead: 'Jon Bell', owner: 'JB', value: 54 },
+  { due: 'Due July 22', label: 'Research repository', lead: 'Maya Chen', owner: 'MC', value: 81 }
+] as const
+
+const activity = [
+  {
+    datetime: '2026-06-30T09:42',
+    icon: 'circle-check',
+    time: '18 minutes ago',
+    title: 'Amina completed checkout validation'
+  },
+  {
+    datetime: '2026-06-30T09:00',
+    icon: 'message-square',
+    time: '1 hour ago',
+    title: 'Jon left feedback on billing retries'
+  },
+  {
+    datetime: '2026-06-30T08:15',
+    icon: 'flag',
+    time: '2 hours ago',
+    title: 'Maya set the research repository milestone'
+  },
+  {
+    datetime: '2026-06-29T16:20',
+    icon: 'git-pull-request',
+    time: 'Yesterday',
+    title: 'Nora moved design tokens to review'
+  },
+  {
+    datetime: '2026-06-28T11:05',
+    icon: 'rocket',
+    time: 'June 28',
+    title: 'Design tokens v2 shipped to production'
+  }
 ] as const
 ---
 
@@ -93,84 +155,70 @@ const workstreams = [
 
   <Card as="section" class="template-focus" variant="muted" aria-labelledby="workspace-focus">
     <div class="template-focus__copy">
-      <p class="template-eyebrow">This week’s focus</p>
+      <Eyebrow>This week’s focus</Eyebrow>
       <h2 id="workspace-focus">Make room for the next milestone.</h2>
       <p>Mobile checkout is nearly ready. Resolve the billing retry decision to keep the team moving.</p>
-      <ButtonLink href="#schedule" variant="secondary" showArrow>Explore workstreams</ButtonLink>
+      <ButtonLink href="#schedule" showArrow variant="secondary">Explore workstreams</ButtonLink>
     </div>
-    <div class="template-focus__progress">
-      <span>Mobile checkout</span>
-      <strong>72<span>%</span></strong>
+    <Stat class="template-focus__stat" variant="bare">
+      <StatLabel>Mobile checkout</StatLabel>
+      <StatValue>72%</StatValue>
       <Progress aria-label="Mobile checkout is 72% complete" value={72} />
-      <span>Next milestone · July 8</span>
-    </div>
+      <StatDescription>Next milestone · July 8</StatDescription>
+    </Stat>
   </Card>
 
-  <MetricGrid id="my-tasks" {metrics} layout="summary" />
+  <MetricGrid id="my-tasks" label="Delivery summary" layout="summary" {metrics} />
 
   <section class="template-project-grid" id="schedule">
-    <Card as="section" class="template-section template-section--open" id="team" variant="unstyled">
-      <div class="template-section__header">
-        <div>
-          <h2>Active workstreams</h2>
-          <p>Delivery progress across priority projects.</p>
-        </div>
-        <ButtonLink href="#projects" variant="ghost">View priorities</ButtonLink>
-      </div>
-      <div class="template-workstreams">
+    <section class="template-section template-section--open" id="team" aria-label="Active workstreams">
+      <SectionHeader description="Delivery progress across priority projects." title="Active workstreams">
+        <ButtonLink href="#projects" slot="actions" variant="ghost">View priorities</ButtonLink>
+      </SectionHeader>
+      <ul class="template-list template-workstreams">
         {workstreams.map(workstream => (
-          <article>
-            <div>
+          <li>
+            <Item>
               <Avatar fallback={workstream.owner} />
-              <strong>{workstream.label}</strong>
-              <Badge variant={workstream.value < 60 ? 'warning' : 'secondary'}>
-                {workstream.value}%
-              </Badge>
-            </div>
+              <span class="template-workstreams__text">
+                <strong>{workstream.label}</strong>
+                <small>{workstream.lead} · {workstream.due}</small>
+              </span>
+              <Badge variant={workstream.value < 60 ? 'warning' : 'secondary'}>{workstream.value}%</Badge>
+            </Item>
             <Progress
               aria-label={`${workstream.label} is ${workstream.value}% complete`}
               value={workstream.value}
             />
-          </article>
+          </li>
         ))}
-      </div>
-    </Card>
+      </ul>
+    </section>
 
-    <Card as="section" class="template-section" variant="muted">
-      <div class="template-section__header">
-        <div>
-          <h2>Recent activity</h2>
-          <p>Changes from your closest collaborators.</p>
-        </div>
-      </div>
+    <Card as="section" class="template-section" aria-label="Recent activity">
+      <SectionHeader description="Changes from your closest collaborators." title="Recent activity" />
       <Timeline>
-        <TimelineItem>
-          <Icon name="circle-check" slot="dot" />
-          <strong>Amina completed checkout validation</strong>
-          <small>18 minutes ago</small>
-        </TimelineItem>
-        <TimelineItem>
-          <Icon name="message-square" slot="dot" />
-          <strong>Jon left feedback on billing retries</strong>
-          <small>1 hour ago</small>
-        </TimelineItem>
-        <TimelineItem>
-          <Icon name="git-pull-request" slot="dot" />
-          <strong>Nora moved design tokens to review</strong>
-          <small>Yesterday</small>
-        </TimelineItem>
+        {activity.map(event => (
+          <TimelineItem>
+            <Icon decorative name={event.icon} size="sm" slot="dot" />
+            <strong>{event.title}</strong>
+            <time datetime={event.datetime}>{event.time}</time>
+          </TimelineItem>
+        ))}
       </Timeline>
     </Card>
   </section>
 
-  <Card as="section" class="template-section template-section--open" id="projects" variant="unstyled">
-    <div class="template-section__header">
-      <div>
-        <h2>Priority projects</h2>
-        <p>The work most likely to affect this quarter’s commitments.</p>
-      </div>
-      <Badge variant="secondary">4 projects</Badge>
-    </div>
-    <StatusTable caption="Priority delivery projects" {rows} />
-  </Card>
+  <section class="template-section template-section--open" id="projects">
+    <SectionHeader
+      count={rows.length}
+      description="The work most likely to affect this quarter’s commitments."
+      title="Priority projects"
+    />
+    <StatusTable
+      caption="Priority delivery projects"
+      columns={{ owner: 'Lead', primary: 'Project', status: 'Status', value: 'Progress' }}
+      {rows}
+    />
+  </section>
 </TemplateShell>

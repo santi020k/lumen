@@ -47,7 +47,7 @@
 @layer lumen.components {
   .ui-code {
     --ui-code-bg: hsl(var(--surface-muted));
-    --ui-code-border: hsl(var(--line));
+    --ui-code-border: var(--_ui-surface-line);
     --ui-code-copy-bg: hsl(var(--surface) / 0.6);
     --ui-code-fg: hsl(var(--ink));
     --ui-code-header-bg: hsl(var(--surface) / 0.72);
@@ -105,7 +105,7 @@
 @layer lumen.components {
   .ui-code[data-code-theme="lumen"] {
     --ui-code-bg: hsl(var(--surface-muted));
-    --ui-code-border: hsl(var(--line));
+    --ui-code-border: var(--_ui-surface-line);
     --ui-code-copy-bg: hsl(var(--surface) / 0.6);
     --ui-code-fg: hsl(var(--ink));
     --ui-code-header-bg: hsl(var(--surface) / 0.72);

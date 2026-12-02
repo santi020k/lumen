@@ -94,6 +94,14 @@ const webComponentSchema = z.strictObject({
     .optional()
 })
 
+// Named native usage examples; the first one is also the implementation's `example`.
+const nativeExampleSchema = z.strictObject({
+  code: textSchema,
+  description: textSchema.optional(),
+  id: textSchema,
+  label: textSchema
+})
+
 const nativeComponentSchema = z.strictObject({
   accessibility: textSchema,
   category: textSchema,
@@ -103,6 +111,7 @@ const nativeComponentSchema = z.strictObject({
   implementation: z.strictObject({
     api: z.array(apiRowSchema).optional(),
     example: textSchema.optional(),
+    examples: z.array(nativeExampleSchema).optional(),
     exportName: textSchema,
     importStatement: textSchema.optional(),
     install: textSchema.optional(),

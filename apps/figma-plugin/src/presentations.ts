@@ -3,12 +3,15 @@ import type { DesignNode } from './model.js'
 // The presentation sets expose their original canonical component as a nested
 // instance. Old instances retain their original Figma property IDs.
 export const presentationKeys = {
+  Button: '36ef06603e70cef37112e2e2354b59ce837bde87',
   Card: '1e21a9e58516679d291b2609408aa1c738866766',
   Dialog: '63563dfaa925dddacb9a3e7ecca680aa4c192fd0'
 } as const
 
 export const presentationName = (node: DesignNode) => {
   const key = node.component?.setKey
+
+  if (key === presentationKeys.Button) return 'Button'
 
   if (key === presentationKeys.Card) return 'Card'
 

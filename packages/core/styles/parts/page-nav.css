@@ -25,7 +25,7 @@
     align-content: center;
     gap: 0.25rem;
     padding: 0.875rem 1rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink));

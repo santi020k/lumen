@@ -20,6 +20,7 @@ import {
   type ExportTarget,
   isNativeTarget,
   platforms,
+  startingModeFor,
   v6ReleaseNotice,
   type WebTarget
 } from './targets.js'
@@ -331,6 +332,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
     lumenVersion,
     packageVersion,
     appearance: target.appearance,
+    scheme: startingModeFor(target),
     libraryFileKey,
     selection,
     findings,

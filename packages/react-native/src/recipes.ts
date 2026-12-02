@@ -318,7 +318,7 @@ const ringShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue
 const offsetDistances: Record<LumenShadowLevel, number> = { sm: 2, md: 4, lg: 6 }
 
 /** Theme depth layers for one level; an empty list keeps that level flat. */
-export const resolveLumenShadowLayers = (theme: LumenTheme, level: LumenShadowLevel): BoxShadowValue[] => {
+const resolveLumenShadowLayers = (theme: LumenTheme, level: LumenShadowLevel): BoxShadowValue[] => {
   const elevation = theme.appearance?.elevation
 
   // Dark brand fills are near white, so a brand-tinted soft shadow would glow; dark soft themes use the token scale.

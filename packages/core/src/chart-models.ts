@@ -433,7 +433,7 @@ export const createLumenWaterfallGeometry = (data: readonly unknown[], options: 
 
     if (step.kind === 'total') return 'series-1'
 
-    return step.value < 0 ? 'series-3' : 'series-2'
+    return step.value < 0 ? 'series-5' : 'series-2'
   }
 
   const frame = intervalFrame(valid ? steps.flatMap(step => [step.start, step.end]) : [], options)

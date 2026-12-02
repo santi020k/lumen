@@ -16,7 +16,7 @@
     top: calc(100% + 0.5rem);
     inset-inline-start: 0;
     min-width: min(18rem, calc(100vw - 2rem));
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));

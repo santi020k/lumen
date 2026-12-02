@@ -1,14 +1,29 @@
 ---
 import '@santi020k/lumen-astro/styles/foundation.css'
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+import '@santi020k/lumen-astro/styles/themes/santi020k.css'
 import '@santi020k/lumen-astro/styles/themes/studio.css'
 import '@santi020k/lumen-astro/styles/themes/paper.css'
 import '@santi020k/lumen-astro/styles/themes/field.css'
-import '@santi020k/lumen-astro/styles/themes/santi020k.css'
+import '@santi020k/lumen-astro/styles/themes/clay.css'
+import '@santi020k/lumen-astro/styles/themes/luminous.css'
+import '@santi020k/lumen-astro/styles/themes/voltage.css'
+import '@santi020k/lumen-astro/styles/themes/signal.css'
+import '@santi020k/lumen-astro/styles/themes/kinjar.css'
 import '@santi020k/lumen-astro/styles/effects/glass.css'
 import './styles/harbor.css'
 import './styles/starter.css'
 
-import { Badge, ButtonLink, Label, Link, Select, ThemeToggle } from '@santi020k/lumen-astro'
+import {
+  ButtonLink,
+  Label,
+  Select,
+  SiteFooter,
+  SiteHeader,
+  SkipLink,
+  ThemeToggle,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
 import lumenIcon from './assets/lumen-icon.svg?url'
@@ -16,6 +31,7 @@ import Dashboard from './components/Dashboard.astro'
 import Landing from './components/Landing.astro'
 import Portfolio from './components/Portfolio.astro'
 import Storefront from './components/Storefront.astro'
+import { defaultStarterTheme, starterThemes } from './scripts/themes'
 
 interface Props {
   page?: 'landing' | 'ecommerce' | 'dashboard' | 'portfolio'
@@ -44,15 +60,7 @@ const pages = [
   { id: 'portfolio', label: 'Portfolio' }
 ]
 
-const themes = [
-  { value: 'lumen', label: 'Lumen' },
-  { value: 'santi020k', label: 'Santi020k' },
-  { value: 'studio', label: 'Studio' },
-  { value: 'paper', label: 'Paper' },
-  { value: 'field', label: 'Field' },
-  { value: 'glass', label: 'Glass' },
-  { value: 'harbor', label: 'Harbor' }
-]
+const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
 
 const titles = {
   landing: 'Make room for your next idea',
@@ -63,9 +71,10 @@ const titles = {
 
 const title = `${titles[page]} · Lumen Astro Starter`
 const description =
-  'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in seven themes.'
+  'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in fourteen themes.'
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
 const imageAlt = `${title} social preview`
+const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
 
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
@@ -78,16 +87,13 @@ const structuredData = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang="en" data-theme="lumen-light" data-starter-family="lumen">
+<html lang="en" data-theme="lumen-light" data-starter-family={defaultStarterTheme.value}>
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href={lumenIcon} type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta
-      name="description"
-      content={description}
-    />
+    <meta name="description" content={description} />
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
@@ -109,133 +115,100 @@ const structuredData = JSON.stringify({
         <meta name="twitter:image:alt" content={imageAlt} />
       </>
     )}
-    <script is:inline>
-      ;
+    <!-- Applies the saved theme before the page paints. `src/scripts/themes.ts` lists the families. -->
+    <script is:inline define:vars={{ themes: starterThemes }}>
+      const root = document.documentElement
+      let theme = themes[0]
+      let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 
-(() => {
-        const root = document.documentElement
-        let family = 'lumen'
+      try {
+        const savedFamily = localStorage.getItem('lumen-starter-family')
+        const savedMode = localStorage.getItem('lumen-starter-mode')
 
-        let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ?
-    'dark' :
-    'light'
+        theme = themes.find(item => item.value === savedFamily) ?? theme
 
-        try {
-          const savedFamily = localStorage.getItem('lumen-starter-family')
-          const savedMode = localStorage.getItem('lumen-starter-mode')
+        if (savedMode === 'light' || savedMode === 'dark') mode = savedMode
+      } catch {
+        /* The starter also works when browser storage is unavailable. */
+      }
 
-          if (
-            [
-              'lumen',
-              'santi020k',
-              'studio',
-              'paper',
-              'field',
-              'glass',
-              'harbor'
-      ].includes(savedFamily)
-          )
-            family = savedFamily
+      root.dataset.theme = `${theme.root}-${mode}`
+      root.dataset.starterFamily = theme.value
+      root.dataset.lumenScheme = mode
 
-          if (savedMode === 'light' || savedMode === 'dark') mode = savedMode
-        } catch {
-          /* The starter also works when browser storage is unavailable. */
-        }
+      if (theme.preset) root.dataset.lumenPreset = theme.preset
 
-        root.dataset.theme = `${family === 'santi020k' ? family : 'lumen'}-${mode}`
-
-        root.dataset.starterFamily = family
-
-        root.dataset.lumenScheme = mode
-
-        if (family !== 'lumen' && family !== 'santi020k')
-          root.dataset.lumenPreset =
-            family === 'harbor' ? 'example-harbor' : family
-
-        root.classList.toggle('dark', mode === 'dark')
-      })()
-</script>
+      root.classList.toggle('dark', mode === 'dark')
+    </script>
   </head>
   <body class="starter-body">
-    <Link class="starter-skip" href="#main">
-      Skip to content
-    </Link>
-    <div class="starter-toolbar">
-      <div class="starter-toolbar-inner">
-        <Link
-          class="starter-wordmark"
-          href={route('landing')}
-          variant="inherit"
-        >
-          <img src={lumenIcon} alt="Lumen UI" width="28" height="28" />
-          <span>Astro starter</span>
-        </Link>
-        <nav aria-label="Template previews" class="starter-nav">
-          {pages.map(item => (
-            <Link
-              aria-current={page === item.id ? 'page' : undefined}
-              href={route(item.id)}
-              variant="inherit"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div class="starter-appearance">
-          <Label class="starter-sr-only" for="starter-theme">
-            Theme family
-          </Label>
-          <Select
-            id="starter-theme"
-            options={themes}
-            value="lumen"
-            visualSize="sm"
-          />
-          <ThemeToggle
-            controlled
-            data-starter-mode
-            aria-label="Switch to dark mode"
-          />
-        </div>
+    <SkipLink href="#main">Skip to content</SkipLink>
+    <SiteHeader class="starter-header" menuLabel="Pages and themes" navLabel="Template previews">
+      <a slot="brand" class="starter-brand" href={route('landing')}>
+        <img src={lumenIcon} alt="Lumen UI" width="28" height="28" />
+        <span>Astro starter</span>
+      </a>
+      {pages.map(item => (
+        <a aria-current={page === item.id ? 'page' : undefined} href={route(item.id)}>
+          {item.label}
+        </a>
+      ))}
+      <div slot="actions" class="starter-appearance">
+        <VisuallyHidden>
+          <Label for="starter-theme">Theme family</Label>
+        </VisuallyHidden>
+        <Select id="starter-theme" options={themeOptions} value={defaultStarterTheme.value} visualSize="sm" />
+        <ThemeToggle controlled data-starter-mode aria-label="Switch to dark mode" />
       </div>
-    </div>
+    </SiteHeader>
     <main id="main" tabindex="-1" class="starter-main">
       {page === 'landing' && <Landing basePath={basePath} />}
       {page === 'ecommerce' && <Storefront />}
       {page === 'dashboard' && <Dashboard />}
       {page === 'portfolio' && <Portfolio />}
     </main>
-    <footer class="starter-footer">
-      <div>
-        <strong>Make it yours.</strong>
-        <p>Four starting points. Seven themes. Your next idea.</p>
+    <SiteFooter class="starter-footer" navLabel="Starter links">
+      <strong slot="brand">Make it yours.</strong>
+      <p slot="brand">Four starting points. Fourteen themes. Free for personal and commercial projects.</p>
+      {showStarterLinks && (
+        <ButtonLink slot="brand" class="starter-footer-action" href="/downloads/lumen-astro-starter.zip" variant="secondary" download>
+          Download starter
+        </ButtonLink>
+      )}
+      <div data-slot="site-footer-group">
+        <h2>Templates</h2>
+        <ul>
+          {pages.map(item => (
+            <li>
+              <a href={route(item.id)}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div class="starter-footer-links">
-        {showStarterLinks && (
-          <>
-            <ButtonLink
-              href="/downloads/lumen-astro-starter.zip"
-              variant="secondary"
-              download
-            >
-              Download starter
-            </ButtonLink>
-            <ButtonLink
-              href="https://github.com/santi020k/lumen/tree/main/examples/astro-starter"
-              variant="ghost"
-              newTab
-            >
-              View source
-            </ButtonLink>
-          </>
-        )}
-        <Badge variant="outline">Free · MIT license</Badge>
-        <Link href="https://lumen.santi020k.com/docs/frameworks/astro">
-          Lumen documentation
-        </Link>
-        <Link href="https://santi020k.com">Made by santi020k</Link>
+      <div data-slot="site-footer-group">
+        <h2>Lumen UI</h2>
+        <ul>
+          <li>
+            <a href="https://lumen.santi020k.com/docs/frameworks/astro">Astro documentation</a>
+          </li>
+          <li>
+            <a href="https://lumen.santi020k.com/docs/components">Components</a>
+          </li>
+          <li>
+            <a href="https://lumen.santi020k.com/docs/web/themes">Themes</a>
+          </li>
+          {showStarterLinks && (
+            <li>
+              <a href={sourceUrl} rel="noopener noreferrer" target="_blank">
+                View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+              </a>
+            </li>
+          )}
+        </ul>
       </div>
-    </footer>
+      <p slot="legal">MIT license · Built with Astro and Lumen UI</p>
+      <p slot="legal">Made by <a href="https://santi020k.com">santi020k</a></p>
+    </SiteFooter>
     <UIPrimitives />
     <script>
       import './scripts/theme'

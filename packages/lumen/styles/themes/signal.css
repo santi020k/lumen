@@ -131,10 +131,15 @@
 }
 
 @layer lumen.components {
+  /* The surface mix inherits, so a different preset nested inside Signal starts from the default. */
+  :where([data-lumen-preset="signal"] [data-lumen-preset]:not([data-lumen-preset="signal"])) {
+    --_ui-surface-border-mix: initial;
+  }
+
   @scope ([data-lumen-preset="signal"]) to ([data-lumen-preset]) {
-    /* Graphic surfaces keep the full ink line instead of the softened card border. */
-    .ui-card {
-      --ui-card-border-color: hsl(var(--line));
+    /* Graphic surfaces keep the full ink line instead of the softened surface line. */
+    :scope {
+      --_ui-surface-border-mix: 100%;
     }
 
     /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
