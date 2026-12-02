@@ -304,7 +304,9 @@ moves focus a moved checkbox unless application code has moved focus elsewhere.
 `name` submits one hidden form field per target key. A disabled transfer submits no fields.
 Form reset restores uncontrolled initial membership and clears checks, respecting a canceled
 reset; controlled membership stays application-owned. Supply translated `sourceTitle` and
-`targetTitle` labels; move buttons use the same `Move to …` naming convention as Astro.
+`targetTitle` labels, which also name each list, and a translated `emptyLabel` for the message an
+empty list shows (`No items` by default); move buttons use the same `Move to …` naming convention
+as Astro.
 
 ## Tree selection
 

@@ -46,6 +46,18 @@ const checkbox = (key: string): HTMLInputElement => {
 }
 const values = (side: string): string[] =>
   [...container.querySelectorAll<HTMLInputElement>(`[data-side="${side}"] input`)].map(input => input.value)
+const listName = (side: string): string | null | undefined => {
+  const titleId = container.querySelector(`ul[data-side="${side}"]`)?.getAttribute('aria-labelledby')
+
+  return titleId ? document.getElementById(titleId)?.textContent : undefined
+}
+const emptyMessage = (side: string): HTMLParagraphElement => {
+  const found = container.querySelector<HTMLParagraphElement>(`[data-ui-transfer-empty="${side}"]`)
+
+  if (!found) throw new Error(`Missing ${side} empty message`)
+
+  return found
+}
 const form = (): HTMLFormElement => {
   const found = container.querySelector('form')
 
@@ -225,6 +237,42 @@ test('empty lists have labeled groups and inert move controls', async () => {
 
     expect(titleId && document.getElementById(titleId)?.textContent).toBeTruthy()
   }
+  expect(listName('source')).toBe('Available people')
+  expect(listName('target')).toBe('Team members')
+  expect(emptyMessage('source').hidden).toBe(false)
+  expect(emptyMessage('source').textContent).toBe('No items')
+  expect(emptyMessage('target').hidden).toBe(false)
+  expect(emptyMessage('target').textContent).toBe('No items')
+})
+
+test('empty messages use the translated label and follow moves between lists', async () => {
+  await render({ emptyLabel: 'Nothing to show', items: [{ key: 'alpha', label: 'Alpha' }], targetItems: [] })
+
+  expect(emptyMessage('source').hidden).toBe(true)
+  expect(emptyMessage('target').hidden).toBe(false)
+  expect(emptyMessage('target').textContent).toBe('Nothing to show')
+  expect(container.textContent).not.toContain('No items')
+
+  await run(() => {
+    checkbox('alpha').click()
+  })
+  await run(() => {
+    button('target').click()
+  })
+
+  expect(emptyMessage('source').hidden).toBe(false)
+  expect(emptyMessage('source').textContent).toBe('Nothing to show')
+  expect(emptyMessage('target').hidden).toBe(true)
+
+  await run(() => {
+    checkbox('alpha').click()
+  })
+  await run(() => {
+    button('source').click()
+  })
+
+  expect(emptyMessage('source').hidden).toBe(true)
+  expect(emptyMessage('target').hidden).toBe(false)
 })
 
 test('an accepted keyboard move follows the item to its destination', async () => {

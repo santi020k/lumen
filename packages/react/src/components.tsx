@@ -8121,6 +8121,8 @@ export interface TransferItem {
 export interface TransferProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
   defaultValue?: readonly string[]
   disabled?: boolean
+  /** Message shown in a list with no items. Defaults to `No items`. */
+  emptyLabel?: ReactNode
   items?: TransferItem[]
   name?: string
   onValueChange?: (value: string[]) => void
@@ -8153,6 +8155,7 @@ const transferTargetKeys = (keys: readonly string[], items: readonly TransferIte
 interface TransferListProps {
   checked: ReadonlySet<string>
   disabled: boolean
+  emptyLabel: ReactNode
   items: TransferItem[]
   onToggle: (key: string, checked: boolean) => void
   side: 'source' | 'target'
@@ -8160,7 +8163,7 @@ interface TransferListProps {
   titleId: string
 }
 
-const TransferList = ({ checked, disabled, items, onToggle, side, title, titleId }: TransferListProps) => (
+const TransferList = ({ checked, disabled, emptyLabel, items, onToggle, side, title, titleId }: TransferListProps) => (
   <div className="ui-transfer__panel">
     <p className="ui-transfer__title" id={titleId}>
       {title}
@@ -8184,6 +8187,9 @@ const TransferList = ({ checked, disabled, items, onToggle, side, title, titleId
         </li>
       ))}
     </ul>
+    <p className="ui-transfer__empty" data-ui-transfer-empty={side} hidden={items.length > 0}>
+      {emptyLabel}
+    </p>
   </div>
 )
 
@@ -8218,6 +8224,7 @@ const TransferState = ({
   className,
   defaultValue,
   disabled = false,
+  emptyLabel = 'No items',
   items = emptyTransferItems,
   name,
   onValueChange,
@@ -8356,6 +8363,7 @@ const TransferState = ({
       <TransferList
         checked={checked}
         disabled={disabled}
+        emptyLabel={emptyLabel}
         items={source}
         onToggle={toggle}
         side="source"
@@ -8393,6 +8401,7 @@ const TransferState = ({
       <TransferList
         checked={checked}
         disabled={disabled}
+        emptyLabel={emptyLabel}
         items={target}
         onToggle={toggle}
         side="target"

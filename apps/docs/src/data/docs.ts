@@ -5279,7 +5279,18 @@ const apiReferenceByComponent = {
   ],
   Transfer: [
     apiRow('items, targetItems', 'TransferItem[]', '[]', 'Defines the available and initially chosen collections.'),
-    apiRow('sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'),
+    apiRow(
+      'sourceTitle, targetTitle',
+      'string',
+      '"Available", "Selected"',
+      'Labels the two collections and names each list for assistive technology.'
+    ),
+    apiRow(
+      'emptyLabel',
+      'string (Astro) | ReactNode (React)',
+      '"No items"',
+      'Text shown in a list with no items. Pass a translated label for other locales.'
+    ),
     apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
     apiRow(
       'value, defaultValue, onValueChange',

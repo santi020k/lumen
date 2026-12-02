@@ -16550,20 +16550,17 @@ a.ui-pill:focus-visible {
   overflow-y: auto;
 }
 
-.ui-transfer__list:not(:has(.ui-transfer__item)) {
-  display: grid;
-  place-items: center;
-}
-
-.ui-transfer__list:not(:has(.ui-transfer__item))::after {
-  content: "No items";
-  display: grid;
-  min-height: 100%;
+.ui-transfer__empty {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
   padding: 1rem;
-  place-items: center;
-  text-align: center;
   color: hsl(var(--ink-muted));
   font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .ui-transfer__item {
