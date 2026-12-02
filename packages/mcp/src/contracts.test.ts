@@ -117,6 +117,33 @@ describe('structured usage contracts', () => {
     expect(componentOutputSchema.safeParse({ found: false, message: 'Unavailable' }).success).toBe(true)
   })
 
+  it('returns named native examples in structured usage and rejects malformed ones', () => {
+    const result = getNativeComponent({ name: 'Button', platform: 'react-native' }, data).data
+    const parsed = nativeComponentOutputSchema.parse(result)
+
+    if (!parsed.found || !result.component) throw new Error('Missing Button React Native fixture')
+
+    const examples = parsed.component.implementation.examples ?? []
+    const [first] = examples
+
+    expect(examples.length).toBeGreaterThan(1)
+    expect(first?.code).toBe(parsed.component.implementation.example)
+
+    const withExamples = (value: unknown) => ({
+      ...result,
+      component: {
+        ...result.component,
+        implementation: { ...result.component.implementation, examples: value }
+      }
+    })
+
+    expect(nativeComponentOutputSchema.safeParse(withExamples([{ code: 'x', id: 'basic' }])).success).toBe(false)
+    expect(
+      nativeComponentOutputSchema.safeParse(withExamples([{ code: 'x', id: 'basic', label: 'Basic', extra: true }]))
+        .success
+    ).toBe(false)
+  })
+
   it('keeps web and Dioxus component contracts distinct', () => {
     const web = getComponent({ framework: 'react', name: 'Button' }, data).data
     const dioxus = getComponent({ framework: 'dioxus', name: 'Button' }, data).data
