@@ -80,6 +80,16 @@ const categoryId = (category: string) => `coverage-${category.toLowerCase().repl
       </Fragment>
     </DocsPageHero>
 
+    <Note>
+      <p>
+        Lumen 6 introduces the independently versioned <code>lumen-dioxus</code> 1.0 release line.
+        The setup below follows the current release contract; check crates.io for publication before
+        installing. Existing experimental consumers should rename <code>ToggleProps</code> to
+        <code>CheckboxProps</code> and replace <code>CardVariant::Glass</code> with the
+        <code>glass</code> prop. See the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link>.
+      </p>
+    </Note>
+
     <section class="docs-section space-y-4" aria-labelledby="install-title">
       <div class="docs-section-heading">
         <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
@@ -208,6 +218,9 @@ const categoryId = (category: string) => `coverage-${category.toLowerCase().repl
         {dioxusThemePresets.map(preset => <li><code>{`LumenPreset::${preset}`}</code></li>)}
       </ul>
       <p class="max-w-3xl text-sm/7 text-ink-soft">
+        <code>LumenPreset::Default</code> uses the v6 cool neutrals, graphite actions, violet
+        emphasis and Inter. Choose <code>LumenPreset::Classic</code> for the earlier warm palette
+        and Montserrat. <code>LumenStyles</code> embeds the default font bytes with its CSS.
         Compare the presets in the <Link href="/docs/theme-playground">theme playground</Link>.
       </p>
     </section>

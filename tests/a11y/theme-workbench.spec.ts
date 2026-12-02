@@ -1,5 +1,33 @@
 import { expect, test } from '@playwright/test'
 
+test('theme typography remains the default and can be restored after an override', async ({ page }) => {
+  await page.goto('/docs/theme-playground')
+  await expect(page.locator('[data-theme-playground]')).toHaveAttribute('data-ui-theme-builder-bound', 'true')
+  const font = page.locator('#theme-font-family')
+  const preview = page.locator('#theme-playground-preview')
+  const opposite = page.locator('[data-theme-comparison]')
+  const output = page.locator('[data-ui-theme-output]')
+
+  await expect(font).toHaveValue('default')
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(opposite).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(output).toHaveValue(/--ui-font: "Lumen Inter"/u)
+
+  await font.selectOption('sans', { force: true })
+  await expect(preview).toHaveCSS('--ui-font', 'ui-sans-serif, system-ui, sans-serif')
+  await expect(output).toHaveValue(/--ui-font: ui-sans-serif, system-ui, sans-serif;/u)
+  await font.selectOption('default', { force: true })
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(output).toHaveValue(/--ui-font: "Lumen Inter"/u)
+
+  await page.locator('[data-ui-theme-preset="studio"]').click()
+  await expect(preview).toHaveCSS('--ui-font', /system-ui/u)
+  await expect(preview).not.toHaveCSS('--ui-font', /Lumen Inter/u)
+  await page.locator('[data-ui-theme-preset="default"]').click()
+  await expect(preview).toHaveCSS('--ui-font', /Lumen Inter/u)
+  await expect(opposite).toHaveCSS('--ui-font', /Lumen Inter/u)
+})
+
 test('font and elevation update independently and generated comparison follows the chosen hue', async ({ page }) => {
   await page.goto('/docs/theme-playground')
   await expect(page.locator('[data-theme-playground]')).toHaveAttribute('data-ui-theme-builder-bound', 'true')

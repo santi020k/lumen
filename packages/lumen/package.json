@@ -25,6 +25,7 @@
     "url": "https://santi020k.com"
   },
   "sideEffects": [
+    "./fonts/*.css",
     "./layers.css",
     "./styles.css",
     "./styles/critical.css",
@@ -59,6 +60,8 @@
     "./styles/critical.css": "./styles/critical.css",
     "./layers.css": "./layers.css",
     "./package.json": "./package.json",
+    "./fonts/*.css": "./fonts/*.css",
+    "./fonts/*.woff2": "./fonts/*.woff2",
     "./styles/motion.css": "./styles/motion.css",
     "./styles/route-motion.css": "./styles/route-motion.css",
     "./styles/world-map.css": "./styles/world-map.css",

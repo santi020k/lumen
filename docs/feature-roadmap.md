@@ -150,13 +150,6 @@ for captured browser/native evidence and its limits.
   planned for 2026-12-10, 2027-01-14, 2027-02-11, and 2027-03-11. Before removing each `draft`
   flag, confirm the Lumen 6 packages, Figma library, and plugin claims match what has shipped, and
   that every linked route is live.
-- **P2: Refresh stale v5 guidance found while writing the blog.** `docs/appearance-presets.md`
-  still calls Luminous a planned v6 default and counts five themes. `docs/ai-usage.md` recommends
-  the removed `exportThemeFigmaVariables`. `docs/figma-design-to-code.md` and
-  `apps/docs/src/pages/docs/figma.astro` still describe Lumen 5 plugin targets. The Combobox
-  keyboard table in `apps/docs/src/data/docs.ts` says Enter selects the first visible option and
-  focus moves into the list, but the runtime keeps focus in the input and commits only the active
-  option.
 
 ### Rust and Dioxus
 

@@ -289,7 +289,7 @@
     border-radius: 0.25rem;
     background: hsl(var(--surface-muted));
     padding: 0.125em 0.3em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.875em;
   }
 }
@@ -329,7 +329,7 @@
 @layer lumen.components {
   .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) pre {
     overflow-x: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 }
 

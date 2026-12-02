@@ -6,8 +6,20 @@ import {
   isDocsContextLinkCurrent,
   sharedDocumentationLinks
 } from './docs-context-navigation'
+import { getDocsPlatform } from './platforms'
 
 describe('documentation context navigation', () => {
+  it('makes fonts discoverable globally and within shared foundations', () => {
+    expect(getDocsPlatform('/docs/fonts')).toBe('foundations')
+    expect(sharedDocumentationLinks.some(link => link.href === '/docs/fonts')).toBe(true)
+
+    for (const platform of [undefined, 'foundations'] as const) {
+      expect(getCurrentDocsContextLink(getDocsContextLinks(platform), '/docs/fonts')?.label).toBe(
+        'Fonts and typography'
+      )
+    }
+  })
+
   it('links the Tailwind guide from web documentation', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks('web'), '/docs/web/tailwind')?.label).toBe('Tailwind CSS')
   })
@@ -35,6 +47,11 @@ describe('documentation context navigation', () => {
     for (const route of routes) {
       expect(getCurrentDocsContextLink(links, route)?.label).toBe('Migration guides')
     }
+  })
+
+  it('makes the v6 overview discoverable from shared documentation', () => {
+    expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/whats-new')?.label).toBe('New in Lumen 6')
+    expect(sharedDocumentationLinks.some(link => link.href === '/docs/whats-new')).toBe(true)
   })
 
   it('links the Lumen Classic guide from shared documentation', () => {

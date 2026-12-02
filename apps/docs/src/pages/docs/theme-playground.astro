@@ -1,6 +1,5 @@
 ---
 
-/* cspell:ignore Consolas Menlo */
 import {
   Button,
   ButtonGroup,
@@ -127,7 +126,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
 
         <Field>
           <Label for="theme-font-family">Typography</Label>
-          <Select id="theme-font-family" data-ui-theme-font-family value="sans" options={[{ label: 'System sans', value: 'sans' }, { label: 'Editorial serif', value: 'serif' }, { label: 'Monospace', value: 'mono' }]} />
+          <Select id="theme-font-family" data-ui-theme-font-family value="default" options={[{ label: 'Theme default', value: 'default' }, { label: 'System sans', value: 'sans' }, { label: 'Editorial serif', value: 'serif' }, { label: 'Monospace', value: 'mono' }]} />
         </Field>
         <Field>
           <Label for="theme-elevation">Elevation</Label>
@@ -786,7 +785,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
 
   .theme-playground__css {
     min-height: 20rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     font-size: 0.8125rem;
     line-height: 1.6;
   }

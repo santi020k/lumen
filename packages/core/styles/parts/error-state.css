@@ -175,7 +175,7 @@
   .ui-error-state__reference code {
     color: hsl(var(--ink-soft));
     font: inherit;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 }
 
@@ -183,7 +183,7 @@
   .ui-error-state [data-slot="error-state-reference"] code {
     color: hsl(var(--ink-soft));
     font: inherit;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 }
 

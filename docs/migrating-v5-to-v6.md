@@ -2,13 +2,18 @@
 
 Lumen 6 brings a new default design and removes compatibility aliases and tooling kept from earlier
 majors.
-Component APIs, token names and application data stay the same. Most applications upgrade in four
-steps: update packages together, run `lumen doctor`, replace removed surfaces, and review the new
-default appearance, or opt into Lumen Classic to keep the Lumen 5 look.
+Most component APIs and semantic token names remain familiar, but selection, form submission and
+confirmation behavior need review alongside the removals below. Application data is unchanged.
+Start by updating packages together, running `lumen doctor`, replacing removed surfaces, and
+reviewing the new default appearance, or opt into Lumen Classic to keep the Lumen 5 look.
 
-The [release notes](releases/v6.0.0.md) and the [versioned contract](../registry/lumen-6-contract.json)
-are the source of truth for this guide. Lumen 6 has no `lumen migrate v6` source rewrite: every
-change is either a direct replacement that `lumen doctor` reports or an appearance decision you make.
+The [release notes](releases/v6.0.0.md), [versioned contract](../registry/lumen-6-contract.json)
+and package changelogs describe the upgrade. Lumen 6 has no `lumen migrate v6` source rewrite.
+`lumen doctor` reports recognized removed imports and props; it does not audit your application
+callbacks, form behavior, chart semantics or native UI tests. Review those changes explicitly.
+
+This guide describes the v6 release candidate. Package and store publication are separate from
+source preparation; confirm the versions you need are available before running the install commands.
 
 ## At a glance
 
@@ -17,12 +22,15 @@ change is either a direct replacement that `lumen doctor` reports or an appearan
 | Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 6/10/12px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
 | Card               | `variant="glass"` alias removed                                                                      | Use `glass`, `glass="subtle"` or `glass="strong"`                                               |
 | PhoneInput         | `countries` removed                                                                                  | Pass `countryOptions`                                                                           |
+| React Select       | An unselected control no longer submits the first option and fails `required` validation             | Set an explicit initial selection when needed; see [React Select](#react-select)                |
+| React DataTable    | Selection uses React props; selected table rows no longer expose `aria-selected`                     | Move DOM listeners and seeded attributes to [selection state](#react-datatable-selection)       |
 | React Popconfirm   | Interactive, with a stricter single-trigger contract                                                 | Review [React Popconfirm](#react-popconfirm)                                                    |
 | Core exports       | Color, date-locale and Figma aliases removed                                                         | Use the [replacements](#core-exports)                                                           |
 | Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                             | Use the [current names](#icons)                                                                 |
 | Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                    | Use the [current names](#icon-names)                                                            |
 | Compose            | Hidden 4.1 `LumenNamedTheme` binary overloads removed                                                | Recompile; source is unchanged                                                                  |
 | Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                        | Remove host workarounds that kept space for an always-open panel                                |
+| Charts and stats   | Default series order changes; `Stat variant="accent"` no longer colors the value                     | Review [chart tones and stat values](#chart-tones-and-stat-values)                              |
 | Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows          | Review native snapshots; see [native components](#native-components)                            |
 | CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                         | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
 
@@ -48,7 +56,7 @@ Keep only the adapters your application already uses. Lumen 1.x and 2.x projects
 pnpm exec lumen doctor
 ```
 
-The doctor reports each removed surface that your source still uses:
+The doctor can report these removed surfaces in statically recognizable source:
 
 | Finding                      | Severity | What it finds                                                               | Fix                                           |
 | ---------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------- |
@@ -89,6 +97,65 @@ const countryOptions = ['US', 'CA', 'MX']
 Per-option `disabled` is no longer supported. When `countryOptions` no longer offers the selected
 country, React PhoneInput falls back to the default country, else the first option, and reports
 the change through `onValueChange`.
+
+### React Select
+
+A React `Select` without a selected option now keeps an empty value instead of silently submitting
+the first option. The generated disabled placeholder is omitted from `FormData`, so the field has
+no submitted entry until an option is selected. This matches its visible placeholder. A `required` control now blocks submission
+until the user chooses an option. If the first option is your intended default, set it explicitly:
+
+```tsx
+;<Select
+  name="status"
+  aria-label="Status"
+  options={[
+    { value: 'draft', label: 'Draft' },
+    { value: 'published', label: 'Published' }
+  ]}
+  defaultValue="draft"
+  required
+/>
+```
+
+Use `value` with `onValueChange` for controlled selection. Check both form submission and reset;
+do not rely on the first option to supply a hidden initial value.
+
+### React DataTable selection
+
+React `DataTable selectable` now renders and manages its checkbox column. Replace listeners for
+`ui:data-table-selection-change` with `onSelectedRowIdsChange`, and replace selection seeded through
+row `aria-selected` or `data-state` attributes with `selectedRowIds` or `defaultSelectedRowIds`:
+
+```tsx
+import { DataTable } from '@santi020k/lumen-react'
+import { useState } from 'react'
+
+export function Invoices() {
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>(['invoice-1043'])
+
+  return (
+    <DataTable
+      columns={[{ key: 'invoice', label: 'Invoice' }]}
+      rows={[{ id: 'invoice-1043', invoice: 'Invoice 1043' }]}
+      selectable
+      selectedRowIds={selectedRowIds}
+      onSelectedRowIdsChange={setSelectedRowIds}
+    />
+  )
+}
+```
+
+Selected IDs are strings, including stringified numeric row keys. Give records stable `id` or
+`rowValue` values. Use `defaultSelectedRowIds` for
+uncontrolled initial selection. For ordered multi-column sorting, use `sorting` or `defaultSorting`
+with `multiSort`; the single-criterion `sort` prop cannot retain secondary criteria.
+
+In Astro, React and Elements, selected table rows expose `data-state="selected"`, not
+`aria-selected`, because they belong to a static table rather than a grid. Update selectors and
+UI tests, and use the checkbox's checked state for accessibility assertions. Astro and Elements
+still read an initially authored `aria-selected="true"`, then remove it during enhancement; their
+`ui:data-table-selection-change` event remains available.
 
 ### React Popconfirm
 
@@ -283,7 +350,9 @@ import is needed. The default foundation now uses:
 - cool near-white surfaces in light mode and graphite surfaces in dark mode;
 - flat ink fills for primary actions, with violet for links, focus, selection and chart emphasis;
 - Inter, self-hosted from the shared font catalog on the web and bundled for native adapters;
-- 8px, 12px and 16px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
+- 6px, 10px and 12px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
+- Badges and TagGroup tags use 6px rounded rectangles instead of pills; named themes retain their
+  own radius scales. Review custom corner overrides and layouts that matched the earlier shapes.
 
 Token names do not change, and custom theme overrides remain authoritative. Named themes such as
 Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Studio and santi020k keep their own palettes.
@@ -294,8 +363,29 @@ Review these areas before accepting new visual baselines:
 2. Custom `--brand`, `--ui-font` or radius overrides that assumed the Lumen 5 values.
 3. Success and danger buttons inside nested custom themes; check the actual foreground/background
    contrast in both schemes.
-4. React Native: register Inter with the host if you want it. Without registration, text uses the
+4. Default web fields now match buttons at 40px, growing to 44px on coarse pointers and viewports
+   up to 40rem. Set `data-ui-density="comfortable"` if you need 44px fields on desktop too. Fields
+   use 16px text on phones to avoid focus zoom. Review fixed-height layouts and custom field wrappers.
+5. React Native: register Inter with the host if you want it. Without registration, text uses the
    system font. Android keeps its system fallback unless static Inter weights are registered.
+
+### Chart tones and stat values
+
+The default categorical series now run indigo, green, gold, teal, rose, purple, orange and slate.
+The default light/dark and santi020k mono charts use the new order; Classic retains its Lumen 5
+palette. If a color conveys a fixed meaning in your product, review hardcoded series indices:
+
+| Previous tone       | v6 tone for the same color |
+| ------------------- | -------------------------- |
+| `series-3` (purple) | `series-6`                 |
+| `series-4` (orange) | `series-7`                 |
+| `series-6` (teal)   | `series-4`                 |
+| `series-7` (gold)   | `series-3`                 |
+
+`WaterfallChart` decreases now default to `series-5` (rose); an explicit step `tone` still wins.
+`Stat variant="accent"` no longer recolors its value. Add `tone="brand"` when the value should
+carry brand emphasis. Compare chart legends and summaries with your product's existing meanings,
+including custom theme overrides.
 
 ### Native components
 
@@ -340,15 +430,40 @@ The full `styles.css` already includes Classic, so only the preset attribute is 
 
 ## 5. Adopt new capabilities when ready
 
-None of these is required for the upgrade:
+None of these is required for the upgrade. Browse the
+[component catalog](https://lumen.santi020k.com/docs/components) for framework-specific examples:
 
-- Button `tone="danger"` or `tone="success"` sets semantic color independently of prominence, for
-  example `variant="ghost" tone="danger"` for a quiet destructive action.
-- Dialog `layout="responsive"` stays centered on wide screens and becomes a bottom drawer at 40rem
-  and below.
+- [Button](https://lumen.santi020k.com/docs/components/button) `tone="danger"` or `tone="success"`
+  sets semantic color independently of prominence, for example `variant="ghost" tone="danger"`
+  for a quiet destructive action.
+- [Dialog](https://lumen.santi020k.com/docs/components/dialog) `layout="responsive"` stays
+  centered on wide screens and becomes a bottom drawer at 40rem and below.
+- New content and interaction primitives include `SecretValue`, `CharacterCount`, `Timer`,
+  `ReorderableList`, `SelectionBar` and `SwipeCard`. Page, section and site chrome components reduce
+  repeated layout work; AI message primitives keep provider calls and persistence in your app.
+- The [motion playground](https://lumen.santi020k.com/docs/motion-playground) covers `SplitText`,
+  scroll reveals, route transitions, parallax and motion groups. The new `entrance` and `scene`
+  durations apply to editorial entrances; interaction components retain their shorter timings.
 - Clay, Luminous, Voltage, Signal and KinJar are optional product themes on web and native.
-- `lumen create` and the [Create](create.md) page generate new projects; use `--dry-run` and a new
-  destination. Existing applications don't need to regenerate source.
+  [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) export paired light/dark
+  palettes for web, native adapters and Figma.
+- `lumen create` and the [Create](https://lumen.santi020k.com/create) page generate new projects;
+  use `--dry-run` and a new destination. Existing applications don't need to regenerate source.
+- [Product workbenches](https://lumen.santi020k.com/docs/web/workbenches) add editable records,
+  conversations and collection movement through installable source. Updated product recipes use
+  the v6 foundation. Existing installed recipes remain yours; review and merge changes instead of
+  overwriting local work. Their old `lumen-template--product`, `__metric(s)`, `__eyebrow`, `__table`
+  and `__focus-progress` CSS hooks are no longer included in the refreshed template stylesheet.
+- React Native adds `LumenScreen`, `LumenAdaptiveModal` and `LumenEntrance`. The adaptive modal
+  switches at 768 points; it has a different platform contract from the web responsive Dialog.
+- The [Dioxus adapter](https://lumen.santi020k.com/docs/frameworks/dioxus) covers the web catalog
+  with Rust components and versions independently as `lumen-dioxus` 1.x. Early experimental
+  consumers of the checkbox/switch props must rename `ToggleProps` to `CheckboxProps`; `ToggleProps`
+  now belongs to the actual Toggle component. Replace `CardVariant::Glass` with the Card `glass`
+  prop. Extensible enums such as `ButtonVariant`, `CardVariant` and `LumenPreset` are now
+  `#[non_exhaustive]`, so matches need a wildcard arm. Use Rust 1.88 or later and review the
+  [crate changelog](../packages/dioxus/CHANGELOG.md) and renderer limitations before choosing
+  Dioxus Native.
 
 ## 6. Verify
 
@@ -359,6 +474,9 @@ None of these is required for the upgrade:
 - Run `lumen doctor --json` again and confirm none of the findings above remain.
 - Check that icons render in every route, including names that come from data or configuration.
 - Check that React Popconfirm triggers open, confirm, cancel and restore focus with the keyboard.
+- Submit and reset forms containing React Select, including an unselected required control.
+- Exercise React DataTable selection, callbacks and sorting, and update tests that read row
+  `aria-selected`. Confirm chart series and stat tones still communicate the intended meaning.
 - Remove `lumen migrate v2`, `v3` and `v4` calls and MCP migration target `4.0.0` from scripts, CI
   and agent prompts.
 

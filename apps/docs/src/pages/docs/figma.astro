@@ -132,12 +132,14 @@ const workflow = [
       <Alert class="figma-version-note">
         <Icon name="info" size="sm" />
         <div>
-          <strong>These files and the plugin still follow Lumen 5.</strong>
+          <strong>Local v6 handoff and Community files have separate versions.</strong>
           <p>
-            The library shows the Lumen 5 look, which Lumen 6 keeps as <Link href="/docs/classic">Lumen Classic</Link>.
-            Plugin exports target Lumen 5.0.0 and 4.4.0, so check generated code against the{' '}
-            <Link href="/docs/migrations/v5-to-v6">Lumen 6 upgrade guide</Link>. For the new default palette, export
-            the current tokens as Figma variables (see the{' '}<Link href="https://github.com/santi020k/lumen/blob/main/docs/figma.md#theme-tokens" newTab>Figma notes</Link>).
+            The Community library linked below is the recorded v5 edition, whose look is available as{' '}
+            <Link href="/docs/classic">Lumen Classic</Link>. The local plugin now defaults to v6 preview
+            exports, and the editable library and companion sources have v6 updates. See the{' '}
+            <Link href="https://github.com/santi020k/lumen/blob/main/docs/figma-ai-working-guide.md#v6-working-source-update" newTab>working-source record</Link>{' '}
+            for their separate publication and synchronization status. Source updates and preview contracts
+            do not establish a refreshed public Community release.
           </p>
         </div>
       </Alert>
@@ -178,15 +180,21 @@ const workflow = [
         CodeTabs, Prose, Timeline and RevealGroup. Detached components and custom layers appear in the review findings.
       </p>
       <p>
-        Choose your framework and Lumen release. Lumen 5.0.0 offers selective styles, including Paper and Field.
-        Lumen 4.4.0 uses the full stylesheet and pairs Astro 4.4.0 with React and Elements 4.3.0.
-        Copy the setup alongside the starter to load the styles and behavior for your framework.
+        Choose your framework and Lumen release. The local build defaults to the Lumen 6.0.0 preview
+        for Astro, React and Web Components, with selective styles and named appearances including
+        Classic, Clay, Luminous, Voltage, Signal and KinJar. Starting mode selects Project, Light or Dark.
+        Lumen 5.0.0 remains available with its existing appearances; Lumen 4.4.0 uses the full stylesheet
+        and pairs Astro 4.4.0 with React and Elements 4.3.0. Copy the setup alongside the starter and
+        review the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link> for existing applications.
       </p>
       <p>
-        For native code, select React Native or Android Compose (adapter 4.1.0), or SwiftUI for
-        iPhone or Mac (Swift package v5.0.0). All four targets support twelve components, including
-        labeled inputs, checkboxes, progress and nested layouts. They use the app’s theme and list
-        unsupported layers in the handoff. Check package or tag availability before installing a target version.
+        Native previews target React Native 4.3.0, Android Compose 5.0.0 and SwiftUI v6.0.0 for
+        iPhone or Mac. Earlier React Native/Compose 4.1.0 and SwiftUI v5.0.0 targets remain available.
+        All four targets support twelve components, including labeled inputs, checkboxes, progress
+        and nested layouts. They use the app’s theme and list unsupported layers in the handoff.
+        V6 preview contracts preserve independent Button danger/success tone alongside prominence.
+        Bundled contracts do not establish publication: check npm, Maven or Swift tag availability
+        before installing a target version.
       </p>
       <CodeTabs
         ariaLabel="Build the Figma plugin"

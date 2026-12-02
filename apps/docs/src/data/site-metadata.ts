@@ -20,7 +20,7 @@ export const primaryPageMetadata = {
   docs: {
     badge: 'Docs',
     description:
-      'Set up Lumen UI for Astro, React, Web Components, React Native, SwiftUI, or Jetpack Compose. Explore component APIs, design tokens, and AI agent tools.',
+      'Set up Lumen UI for Astro, React, Web Components, Dioxus, React Native, SwiftUI, or Jetpack Compose. Explore component APIs, design tokens, and AI agent tools.',
     pathname: '/docs',
     title: 'UI Library Setup & API Documentation - Lumen UI'
   },

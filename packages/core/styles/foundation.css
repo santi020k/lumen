@@ -21,6 +21,12 @@
 }
 
 @layer lumen.tokens.foundation {
+  :root {
+    --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+}
+
+@layer lumen.tokens.foundation {
   :root,
   [data-theme="light"],
   [data-lumen-preset="default"][data-lumen-scheme="light"],
