@@ -355,6 +355,28 @@ test('prose table cells keep whole words when columns size themselves', async ()
   }
 })
 
+test('collapsed tree branches hide the group they own in every web stylesheet', async () => {
+  const collapse = css => css.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
+
+  const hidden =
+    '.ui-tree :where([role="treeitem"][aria-expanded="false"] + [role="group"], [role="treeitem"][aria-expanded="false"] > [role="group"]) { display: none; }'
+
+  for (const path of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/parts/tree.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    const css = collapse(await read(path))
+    const shown = css.indexOf('.ui-tree :where([role="group"]) { position: relative; display: grid;')
+
+    assert.ok(shown >= 0, `${path} lays out tree groups`)
+
+    // Both rules have the same specificity, so the collapsed rule must come later to win.
+    assert.ok(css.indexOf(hidden) > shown, `${path} hides collapsed tree groups`)
+  }
+})
+
 test('error summary titles keep their weight under CSS resets', async () => {
   // The v6 form refresh gives the title the same semibold weight as the alert and empty state
   // titles. It must stay explicit, because resets such as Tailwind preflight make headings inherit 400.
@@ -366,6 +388,17 @@ test('error summary titles keep their weight under CSS resets', async () => {
 test('the world map plot never transitions its zoomed width', async () => {
   for (const path of ['packages/lumen/styles/world-map.css', 'packages/core/styles/parts/world-map.css']) {
     assert.match(await read(path), /\.ui-world-map__plot \{[^}]*transition-property: none;/u, path)
+  }
+})
+
+test('transfer empty states come from localizable markup instead of generated CSS text', async () => {
+  // Components render the empty message with their translatable emptyLabel; CSS only places it.
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/transfer.css']) {
+    const css = await read(path)
+
+    assert.doesNotMatch(css, /\.ui-transfer[^{]*::(?:before|after)\s*\{[^}]*content:\s*"[^"]/u, path)
+    assert.doesNotMatch(css, /No items/u, path)
+    assert.match(css, /\.ui-transfer__empty \{[^}]*grid-row: 2;/u, path)
   }
 })
 

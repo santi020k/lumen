@@ -215,15 +215,16 @@ has no drag-and-drop.
 
 Two checkable lists with buttons that move the checked items.
 
-| Prop                           | Type                        | Default                 | Description                         |
-| ------------------------------ | --------------------------- | ----------------------- | ----------------------------------- |
-| `items`                        | `Vec<TransferItem>`         | `[]`                    | Items that start in the source list |
-| `target_items`                 | `Vec<TransferItem>`         | `[]`                    | Items that start in the target list |
-| `value`, `default_value`       | `Option<Vec<String>>`       | target item keys        | Target keys                         |
-| `on_value_change`              | `EventHandler<Vec<String>>` |                         | Called with the new target keys     |
-| `disabled`                     | `bool`                      | `false`                 | Disables everything                 |
-| `name`                         | `Option<String>`            |                         | Submits each target key             |
-| `source_title`, `target_title` | `String`                    | `Available`, `Selected` | List headings                       |
+| Prop                           | Type                        | Default                 | Description                              |
+| ------------------------------ | --------------------------- | ----------------------- | ---------------------------------------- |
+| `items`                        | `Vec<TransferItem>`         | `[]`                    | Items that start in the source list      |
+| `target_items`                 | `Vec<TransferItem>`         | `[]`                    | Items that start in the target list      |
+| `value`, `default_value`       | `Option<Vec<String>>`       | target item keys        | Target keys                              |
+| `on_value_change`              | `EventHandler<Vec<String>>` |                         | Called with the new target keys          |
+| `disabled`                     | `bool`                      | `false`                 | Disables everything                      |
+| `name`                         | `Option<String>`            |                         | Submits each target key                  |
+| `source_title`, `target_title` | `String`                    | `Available`, `Selected` | List headings, which also name the lists |
+| `empty_label`                  | `String`                    | `No items`              | Message shown in a list with no items    |
 
 ```rust
 rsx! {
@@ -236,9 +237,11 @@ rsx! {
 ```
 
 A check survives only while its item stays on the same side. Moving focuses the first moved item
-when the move button had focus. Deviation: the checkboxes are `button[role="checkbox"]` with
-`aria-checked` (the crate's native-safe `Checkbox` markup) where lumen-react renders
-`input[type="checkbox"]`, so only empty transfers are in the parity fixtures.
+when the move button had focus. Each list takes its accessible name from its heading, and an empty
+list shows `empty_label` as text; pass translated headings and `empty_label` for other locales.
+Deviation: the checkboxes are `button[role="checkbox"]` with `aria-checked` (the crate's
+native-safe `Checkbox` markup) where lumen-react renders `input[type="checkbox"]`, so only empty
+transfers are in the parity fixtures.
 
 ## Cascader
 

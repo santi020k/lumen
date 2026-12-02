@@ -14050,6 +14050,14 @@ lumen-dialog-close {
     background: hsl(var(--line));
   }
 
+.ui-tree
+    :where(
+      [role="treeitem"][aria-expanded="false"] + [role="group"],
+      [role="treeitem"][aria-expanded="false"] > [role="group"]
+    ) {
+    display: none;
+  }
+
 .ui-tree :where([role="treeitem"][aria-expanded]) {
     padding-inline-start: 0.5rem;
     color: hsl(var(--ink));
@@ -16655,20 +16663,17 @@ a.ui-pill:focus-visible {
   overflow-y: auto;
 }
 
-.ui-transfer__list:not(:has(.ui-transfer__item)) {
-  display: grid;
-  place-items: center;
-}
-
-.ui-transfer__list:not(:has(.ui-transfer__item))::after {
-  content: "No items";
-  display: grid;
-  min-height: 100%;
+.ui-transfer__empty {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
   padding: 1rem;
-  place-items: center;
-  text-align: center;
   color: hsl(var(--ink-muted));
   font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .ui-transfer__item {
@@ -20169,7 +20174,9 @@ a.ui-pill:focus-visible {
 .ui-media-thumbnail {
   position: relative;
   display: block;
+  width: var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
+  max-width: 100%;
   height: auto;
   padding: 0.25rem;
   white-space: normal;
@@ -20348,7 +20355,7 @@ button.ui-media-thumbnail:hover {
 }
 
 .ui-media-filmstrip__items > li {
-  flex: 0 0 9rem;
+  flex: 0 0 var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
   display: grid;
   align-content: start;
