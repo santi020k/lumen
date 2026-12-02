@@ -12,7 +12,12 @@ Read-only blocks selection while allowing expansion. Disabled trees block both.
 Loading, error, invalid and empty states hide stale controls. Hosts localize every
 status label and supply `formatDisclosure(label, expanded)` and `formatLevel(depth)`;
 depth is zero-based. Indentation stops growing after eight levels to retain usable
-phone width, while the visible/accessibility level label reports the actual depth.
+phone width, while the accessibility level label reports the actual depth.
+
+Rows follow the web tree: quiet pressable rows with a leading chevron that rotates when a branch
+opens and mirrors in right-to-left layouts, 20-point/dp indentation with a guide line, and a
+brand-soft fill for the selected row. The level and disclosure state are announced rather than
+printed, and multi-selection keeps its checkbox.
 
 `LumenTreeModel` exposes `valid`, `node`, `childrenOf`, `path`, `isDisabled`,
 `visibleRows`, `togglingExpansion` and `togglingSelection`. Graph validation and
