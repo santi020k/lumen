@@ -52,11 +52,11 @@ The source has 303 top-level assets in total, including 61 private dependencies,
 Catalog presence does not imply that every runtime interaction is reproduced in Figma. Motion,
 timers, route loading and platform actions use documented static states.
 
-The v6 team-library update is published, including the final 67-change refinement to chart
-palettes, surface borders and separate Alert/Toast treatments. Templates accepted the update on
-all pages and reports no pending updates. Playgrounds consumer sync remains blocked by the pending
-user acceptance of the SF Pro font agreement. Community publication is separate: the v5 listing
-above remains the last recorded public release.
+The v6 team-library update is published, including chart palettes, surface borders, separate
+Alert/Toast treatments and the latest radius, Badge and native-control alignment. Templates and
+Playgrounds accepted all-page library updates and show no pending updates. All three covers and
+twelve gallery images were exported on December 2, 2026. Community publication is separate: the
+v5 listing above remains the last recorded public release.
 
 The web references support twelve appearances. The native Playgrounds controls follow their current
 app sources with six presets: Normal, Studio, Glass, santi020k, Paper and Field. This describes the
@@ -66,9 +66,13 @@ source previews, not device captures. Figma Light/Dark preview modes do not exec
 System/Light/Dark preference, accessibility settings or platform interactions. See the
 [native theme APIs](appearance-presets.md#named-themes-on-mobile) for additional named themes.
 
+The iOS Figma previews use Inter for body and heading roles in place of SF Pro, while Paper keeps
+its Tinos heading substitute. Editable Lumen vector icons stand in for native symbol glyphs. These
+are design-preview substitutions; runtime native fonts and icons remain unchanged.
+
 Native selector text resolves through string variables, but the MCP raster renderer retained its
 initial labels during alternate-mode checks. API and SVG text resolved the selected mode correctly.
-The exported selling previews use the matching Normal/Light default state.
+The native selling previews were exported in the matching Normal/Light default state.
 
 The current Figma workspace allows ten modes per collection, so appearances use two selectors:
 
@@ -176,7 +180,7 @@ for web and native consumer configuration.
 
 Figma Code Connect connects published design components in Dev Mode to real Astro snippets from
 this repo. The root [`figma.config.json`](../figma.config.json) and initial templates in
-[`figma/`](../figma) cover `Button`, `Input`, `Field`, `Card`, `Tabs`, and `Dialog`.
+[`figma/`](../figma) cover `Button`, `Button / Tone`, `Input`, `Field`, `Card`, `Tabs`, and `Dialog`.
 
 The project uses the HTML parser with the `Lumen Astro` label:
 
