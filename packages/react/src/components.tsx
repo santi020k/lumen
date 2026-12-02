@@ -194,6 +194,7 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import { useToggleGroupRoving } from './toggle-group-roving.js'
 import {
   clampTourStep,
   getTourActiveElement,
@@ -6496,10 +6497,14 @@ export const Toggle = ({
   )
 }
 
-export type ToggleGroupProps = ComponentPropsWithoutRef<'div'>
-export const ToggleGroup = ({ className, ...props }: ToggleGroupProps) => (
-  <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} />
-)
+export type ToggleGroupProps = ComponentPropsWithRef<'div'>
+export const ToggleGroup = ({ className, onFocus, onKeyDown, ref, ...props }: ToggleGroupProps) => {
+  const rovingProps = useToggleGroupRoving({ onFocus, onKeyDown, ref })
+
+  return (
+    <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} {...rovingProps} />
+  )
+}
 
 export type TooltipProps = ComponentPropsWithoutRef<'span'> & Omit<TooltipOptions, 'id'>
 export const Tooltip = ({
@@ -9571,7 +9576,7 @@ export const Watermark = ({
     ` width="${tileSize}" height="${tileSize}" viewBox="0 0 ${tileSize} ${tileSize}">`,
     `<text x="${tileSize / 2}" y="${tileSize / 2}" dominant-baseline="middle" text-anchor="middle"`,
     ` transform="rotate(${rotate} ${tileSize / 2} ${tileSize / 2})"`,
-    ' fill="black" font-family="Montserrat, Avenir Next, Segoe UI, sans-serif" font-size="16" font-weight="500" letter-spacing="1.6">',
+    ' fill="black" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="500" letter-spacing="1.6">',
     `${escapedWatermarkText}</text></svg>`
   ].join('')
 

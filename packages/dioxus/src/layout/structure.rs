@@ -726,8 +726,8 @@ pub(crate) fn watermark_image(text: &str, gap: f64, rotate: f64) -> (String, Str
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{size}\" height=\"{size}\" viewBox=\"0 0 {size} {size}\">\
          <text x=\"{center}\" y=\"{center}\" dominant-baseline=\"middle\" text-anchor=\"middle\" \
          transform=\"rotate({rotate} {center} {center})\" fill=\"black\" \
-         font-family=\"Montserrat, Avenir Next, Segoe UI, sans-serif\" font-size=\"16\" \
-         font-weight=\"500\" letter-spacing=\"1.6\">{escaped}</text></svg>"
+         font-family=\"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif\" \
+         font-size=\"16\" font-weight=\"500\" letter-spacing=\"1.6\">{escaped}</text></svg>"
     );
 
     (
