@@ -4764,6 +4764,18 @@ const apiReferenceByComponent = {
   TreeGrid: [
     apiRow('role', 'ARIA role', '"treegrid"', 'Generated treegrid role for the root element.'),
     apiRow(
+      'aria-expanded, aria-level',
+      'ARIA attributes',
+      '-',
+      'Set on rows to describe the hierarchy. A row belongs to the nearest earlier row with a lower aria-level, so the Astro runtime hides the rows under a row with aria-expanded="false" and shows them again when it expands, from the keyboard or from application code.'
+    ),
+    apiRow(
+      'data-ui-tree-grid-collapsed',
+      'boolean attribute',
+      '-',
+      'Marks a row the runtime hid under a collapsed row. Render rows under a collapsed row with this attribute and hidden so they start closed without a flash; rows hidden without it stay hidden.'
+    ),
+    apiRow(
       'role="row", role="gridcell"',
       'ARIA roles',
       '-',

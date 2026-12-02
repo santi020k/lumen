@@ -152,7 +152,7 @@
       "ToggleGroup": "22e4aef20a3dbeaa85b283ccd6b0f51a490a42450d8fda0a93c4069578db2a1b",
       "Tooltip": "c712d59a1acb64b5c49e2d73233596e22485ea82fb9bad0ff7ed7ffd2cb4b32c",
       "Tree": "5fb34b1b992d0d8b9b2921acb8bcf968c5b782fa0fead0d88ffd76f0c0620873",
-      "TreeGrid": "f838d59c4eac5e355b4cfa13e77a87bafc3e9512600d4e10dcfaf8bda305d6d9",
+      "TreeGrid": "030d34508b9f913979df666462bd52530b870daa601ecfe1afc340e87b04ece9",
       "Typography": "ea6a6f9699231739aa1e54b3a4e4c822f716c70a800a8900f6fd2d32fe177096",
       "VirtualList": "156dcd72f9bc3f49e04629f5e185377e5d773f2941e8e1c015f60da2568adcdd",
       "LanguageToggle": "a53c443cf19482c66846fcf260730ba07479f563163bd6923d1440018929c5d7",
@@ -45398,6 +45398,18 @@
           "values": "ARIA role"
         },
         {
+          "attribute": "aria-expanded, aria-level",
+          "defaultValue": "-",
+          "description": "Set on rows to describe the hierarchy. A row belongs to the nearest earlier row with a lower aria-level, so the Astro runtime hides the rows under a row with aria-expanded=\"false\" and shows them again when it expands, from the keyboard or from application code.",
+          "values": "ARIA attributes"
+        },
+        {
+          "attribute": "data-ui-tree-grid-collapsed",
+          "defaultValue": "-",
+          "description": "Marks a row the runtime hid under a collapsed row. Render rows under a collapsed row with this attribute and hidden so they start closed without a flash; rows hidden without it stay hidden.",
+          "values": "boolean attribute"
+        },
+        {
           "attribute": "role=\"row\", role=\"gridcell\"",
           "defaultValue": "-",
           "description": "Use on children to build out the hierarchical grid rows and cells.",
@@ -45477,6 +45489,8 @@
           "attributes": [
             "role",
             "glass",
+            "aria-expanded, aria-level",
+            "data-ui-tree-grid-collapsed",
             "role=\"row\", role=\"gridcell\"",
             "CSS variables",
             "class, className",
@@ -73304,7 +73318,7 @@
     }
   },
   "meta": {
-    "catalogHash": "ac2ccb917016c6f9288809fb4da3b6a28bf24dc0097af538eae271be37b4f610",
+    "catalogHash": "4ae234258c59207d9df30b8268a58ad210ab1faf5046d0b6490b4ef1e153f317",
     "componentCount": 231,
     "nativeComponentCount": 128,
     "packages": [
