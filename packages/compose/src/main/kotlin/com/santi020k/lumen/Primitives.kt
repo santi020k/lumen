@@ -660,7 +660,7 @@ fun LumenBadge(
         modifier = modifier,
         color = palette.background,
         contentColor = palette.foreground,
-        shape = lumenScopedShape(LumenSurfaceRadius.Sm),
+        shape = RoundedCornerShape(LumenRadius.Full),
         border = BorderStroke(1.dp, palette.border)
     ) {
         Text(
