@@ -92,9 +92,23 @@
 }
 
 .ui-stepper__step[data-state="complete"] .ui-stepper__marker {
-  border-color: hsl(var(--brand-solid));
-  background: hsl(var(--brand-solid));
-  color: hsl(var(--canvas));
+  border-color: hsl(var(--brand));
+  background: hsl(var(--brand));
+  color: hsl(var(--on-brand));
+  font-size: 0;
+}
+
+.ui-stepper__step[data-state="complete"] .ui-stepper__marker::before {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  background: currentColor;
+  content: "";
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 .ui-stepper__step:not(:last-child)::after {
@@ -108,7 +122,14 @@
 }
 
 .ui-stepper__step[data-state="complete"]:not(:last-child)::after {
-  background: hsl(var(--brand-solid));
+  background: hsl(var(--brand));
+}
+
+@media (forced-colors: active) {
+  .ui-stepper__step[data-state="complete"] .ui-stepper__marker::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 .ui-stepper--vertical .ui-stepper__step:not(:last-child)::after {

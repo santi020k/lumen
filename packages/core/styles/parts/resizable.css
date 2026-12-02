@@ -42,7 +42,7 @@
     flex: 0 0 0.75rem;
     align-self: stretch;
     border: 0;
-    background: hsl(var(--surface-muted));
+    background: transparent;
     color: hsl(var(--ink-muted));
     cursor: col-resize;
     padding: 0;
@@ -53,16 +53,54 @@
 @layer lumen.components {
   .ui-resizable__handle::before {
     position: absolute;
-    inset: 0.75rem calc(50% - 1px);
-    border-radius: 999px;
+    inset: 0 calc(50% - 0.5px);
     background: hsl(var(--line));
     content: "";
+    transition: background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
   }
 }
 
 @layer lumen.components {
-  .ui-resizable__handle:is(:hover, [data-active="true"])::before {
+  .ui-resizable__handle::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: 0.375rem;
+    block-size: 1.5rem;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: 999px;
+    background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
+    content: "";
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition:
+      opacity var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+      border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-resizable__handle:is(:hover, :focus-visible, [data-active="true"])::before {
     background: hsl(var(--brand));
+  }
+}
+
+@layer lumen.components {
+  .ui-resizable__handle:is(:hover, :focus-visible, [data-active="true"])::after {
+    opacity: 1;
+  }
+}
+
+@layer lumen.components {
+  .ui-resizable__handle:is(:focus-visible, [data-active="true"])::after {
+    border-color: hsl(var(--brand));
+  }
+}
+
+@layer lumen.components {
+  .ui-resizable__handle:focus-visible {
+    outline: none;
   }
 }
 
@@ -75,6 +113,29 @@
 
 @layer lumen.components {
   .ui-resizable--vertical > .ui-resizable__handle::before {
-    inset: calc(50% - 1px) 0.75rem;
+    inset: calc(50% - 0.5px) 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-resizable--vertical > .ui-resizable__handle::after {
+    inline-size: 1.5rem;
+    block-size: 0.375rem;
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-resizable__handle::before {
+      background: CanvasText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-resizable__handle:focus-visible::before {
+      background: Highlight;
+    }
   }
 }

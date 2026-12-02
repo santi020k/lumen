@@ -25,8 +25,27 @@
 
 @layer lumen.components {
   .ui-input-group > :where(span, strong):not(.ui-icon) {
-    padding-inline: 0.75rem 0;
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    padding-inline: 0.75rem;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-muted));
     white-space: nowrap;
+  }
+}
+
+@layer lumen.components {
+  .ui-input-group > :where(span, strong):not(.ui-icon):first-child {
+    margin-inline-end: -0.5rem;
+    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+  }
+}
+
+@layer lumen.components {
+  .ui-input-group > :where(span, strong):not(.ui-icon):last-child {
+    margin-inline-start: -0.5rem;
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 }
 
