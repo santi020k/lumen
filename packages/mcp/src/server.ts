@@ -11,6 +11,7 @@ import {
 import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
+import { registerLumenPrompts } from './prompts.js'
 import {
   diagnose,
   diffCatalog,
@@ -801,6 +802,8 @@ export const createLumenServer = (): McpServer => {
       return jsonResource(uri, result.data)
     }
   )
+
+  registerLumenPrompts(server)
 
   return server
 }
