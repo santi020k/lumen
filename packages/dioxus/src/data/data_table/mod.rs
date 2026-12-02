@@ -1,0 +1,560 @@
+//! `DataTable`, its sort controls, `DataTableView`, saved views, and column layout controls.
+
+mod layout;
+mod model;
+mod saved;
+mod view;
+
+pub use layout::*;
+pub use model::*;
+pub use saved::*;
+pub use view::*;
+
+use std::fmt::Write as _;
+
+use dioxus::prelude::*;
+
+use super::table::TableLayout;
+use crate::class::{Glass, compose};
+use crate::hooks::{use_controllable, use_unique_id};
+use crate::icons::lucide;
+use crate::{Button, ButtonSize, ButtonVariant, Checkbox, Field, Icon, Label};
+
+/// When rows are sorted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DataTableSortMode {
+    /// The table sorts the rows it renders.
+    #[default]
+    Client,
+    /// The application sorts (for example on a server); headers only report the criteria.
+    Manual,
+}
+
+impl DataTableSortMode {
+    /// The `data-ui-datatable-sort-mode` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Client => "client",
+            Self::Manual => "manual",
+        }
+    }
+}
+
+/// Props for [`DataTable`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DataTableProps {
+    /// Columns. Without valid columns (non-empty, unique keys) the table renders its children.
+    #[props(default)]
+    pub columns: Vec<DataTableColumn>,
+    /// Records. Rows with duplicate or empty ids render no rows.
+    #[props(default)]
+    pub rows: Vec<DataTableRow>,
+    /// Controlled sort criteria; the first entry is the primary sort.
+    pub sorting: Option<Vec<DataTableSort>>,
+    /// Initial criteria when uncontrolled.
+    #[props(default)]
+    pub default_sorting: Vec<DataTableSort>,
+    /// Initial single criterion when uncontrolled and `default_sorting` is empty.
+    pub default_sort: Option<DataTableSort>,
+    /// Called with the criteria after a header activation.
+    pub on_sorting_change: Option<EventHandler<Vec<DataTableSort>>>,
+    /// Called with the primary criterion when it changes.
+    pub on_sort_change: Option<EventHandler<Option<DataTableSort>>>,
+    /// Who sorts the rows.
+    #[props(default)]
+    pub sort_mode: DataTableSortMode,
+    /// Shift+click or Shift+Enter on a header adds or reverses a secondary criterion.
+    #[props(default)]
+    pub multi_sort: bool,
+    /// Screen-reader text of a sort priority badge. Defaults to `Sort priority {n}, {direction}`.
+    pub sort_priority_label: Option<Callback<(usize, DataTableSortDirection), String>>,
+    /// Renders a leading checkbox column.
+    #[props(default)]
+    pub selectable: bool,
+    /// Controlled selected row ids.
+    pub selected_row_ids: Option<Vec<String>>,
+    /// Initially selected row ids when uncontrolled.
+    #[props(default)]
+    pub default_selected_row_ids: Vec<String>,
+    /// Called with the selected row ids.
+    pub on_selected_row_ids_change: Option<EventHandler<Vec<String>>>,
+    /// Name of the select-all checkbox. Defaults to `Select all rows`.
+    #[props(into)]
+    pub select_all_label: Option<String>,
+    /// Prefix of each row checkbox name. Defaults to `Select row`.
+    #[props(into)]
+    pub select_row_label: Option<String>,
+    /// Form field name of the row checkboxes, so selected row ids submit with a form.
+    #[props(into)]
+    pub name: Option<String>,
+    /// Names a record in disclosure, selection, and details labels. Defaults to the first column.
+    pub get_row_label: Option<Callback<DataTableRow, String>>,
+    /// Narrow-width behavior.
+    #[props(default)]
+    pub layout: TableLayout,
+    /// Renders an expandable details row for a record.
+    pub render_details: Option<Callback<DataTableRow, Element>>,
+    /// Controlled expanded row ids.
+    pub expanded_row_ids: Option<Vec<String>>,
+    /// Initially expanded row ids when uncontrolled.
+    #[props(default)]
+    pub default_expanded_row_ids: Vec<String>,
+    /// Called with the expanded row ids.
+    pub on_expanded_row_ids_change: Option<EventHandler<Vec<String>>>,
+    /// Prefix of the expand button name. Defaults to `Expand record`.
+    #[props(into)]
+    pub expand_label: Option<String>,
+    /// Prefix of the collapse button name. Defaults to `Collapse record`.
+    #[props(into)]
+    pub collapse_label: Option<String>,
+    /// Prefix of the details region name. Defaults to `Record details`.
+    #[props(into)]
+    pub details_label: Option<String>,
+    /// Glass intensity.
+    #[props(default, into)]
+    pub glass: Glass,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+    /// A static table rendered when there are no valid columns.
+    pub children: Element,
+}
+
+struct HeaderSort<'a> {
+    active: Option<&'a DataTableSort>,
+    aria_sort: Option<&'static str>,
+    priority: Option<usize>,
+}
+
+fn header_sort<'a>(column: &DataTableColumn, criteria: &'a [DataTableSort]) -> HeaderSort<'a> {
+    let position = criteria.iter().position(|sort| sort.key == column.key);
+    let active = position.and_then(|index| criteria.get(index));
+    let ranked = criteria.len() > 1 && active.is_some();
+    let priority = position.filter(|_| ranked).map(|index| index + 1);
+
+    if position == Some(0) {
+        return HeaderSort {
+            active,
+            aria_sort: active.map(|sort| sort.direction.as_str()),
+            priority,
+        };
+    }
+
+    HeaderSort {
+        active,
+        aria_sort: column.sortable.then_some("none"),
+        priority,
+    }
+}
+
+/// `{details_id}-{hex code points of the row id joined by -}`, like lumen-react.
+fn detail_region_id(details_id: &str, row_id: &str) -> String {
+    let mut id = details_id.to_string();
+
+    for character in row_id.chars() {
+        let _ = write!(id, "-{:x}", u32::from(character));
+    }
+
+    id
+}
+
+/// Styles dense tabular data: sortable headers (with optional multi-sort), row selection,
+/// expandable record details, and a records layout for narrow widths.
+///
+/// Selection checkboxes are lumen-dioxus [`Checkbox`]es (`<button role="checkbox">`) instead of
+/// native inputs, so they render the same on Dioxus Native.
+#[component]
+#[allow(clippy::too_many_lines)]
+pub fn DataTable(props: DataTableProps) -> Element {
+    let details_id = use_unique_id();
+    let initial_sorting = if props.default_sorting.is_empty() {
+        props.default_sort.clone().into_iter().collect()
+    } else {
+        valid_data_table_sorting(&props.default_sorting)
+    };
+    let sorting = use_controllable(
+        props.sorting.as_deref().map(valid_data_table_sorting),
+        || initial_sorting,
+        props.on_sorting_change,
+    );
+    let selection = use_controllable(
+        props.selected_row_ids.clone(),
+        || props.default_selected_row_ids.clone(),
+        props.on_selected_row_ids_change,
+    );
+    let expansion = use_controllable(
+        props.expanded_row_ids.clone(),
+        || props.default_expanded_row_ids.clone(),
+        props.on_expanded_row_ids_change,
+    );
+    let glass = props.glass.class("ui-data-table");
+    let class = compose([
+        Some("ui-data-table"),
+        glass.as_deref(),
+        (props.layout == TableLayout::Records).then_some("ui-table-wrap--records"),
+        props.class.as_deref(),
+    ]);
+    let columns = valid_data_table_columns(&props.columns).to_vec();
+    let root = |body: Element| {
+        rsx! {
+            div {
+                class: class.clone(),
+                "data-ui-datatable": "true",
+                "data-ui-datatable-name": props.name.clone(),
+                "data-ui-datatable-selectable": props.selectable.then_some("true"),
+                "data-ui-datatable-selection-bound": props.selectable.then_some("true"),
+                "data-ui-datatable-sort-mode": props.sort_mode.as_str(),
+                "data-ui-glass-track": (props.glass != Glass::Off).then_some("true"),
+                ..props.attributes.clone(),
+                {body}
+            }
+        }
+    };
+
+    if columns.is_empty() {
+        return root(props.children.clone());
+    }
+
+    let rows: Vec<DataTableRow> = if valid_data_table_rows(&props.rows) {
+        props.rows.clone()
+    } else {
+        Vec::new()
+    };
+    let criteria = sorting.get();
+    let order = sort_data_table_rows(
+        &rows,
+        &columns,
+        &criteria,
+        props.sort_mode == DataTableSortMode::Manual,
+    );
+    let rendered: Vec<String> = order
+        .iter()
+        .map(|index| rows[*index].value(*index))
+        .collect();
+    let selected = selection.get();
+    let expanded = expansion.get();
+    let selectable = props.selectable;
+    let multi_sort = props.multi_sort;
+    let on_sort_change = props.on_sort_change;
+    let records = props.layout == TableLayout::Records;
+    let toggle_sort = move |key: String, additive: bool| {
+        let current = sorting.peek();
+        let next = next_data_table_sorting(&current, &key, additive);
+
+        if current.first() != next.first()
+            && let Some(handler) = on_sort_change
+        {
+            handler.call(next.first().cloned());
+        }
+
+        sorting.set(next);
+    };
+    let selected_count = rendered.iter().filter(|id| selected.contains(id)).count();
+    let all_selected = !rendered.is_empty() && selected_count == rendered.len();
+    let select_all_rendered = rendered.clone();
+    let row_label = |row: &DataTableRow, row_id: &str| {
+        props
+            .get_row_label
+            .map(|label| label.call(row.clone()))
+            .filter(|label| !label.is_empty())
+            .or_else(|| {
+                columns
+                    .first()
+                    .map(|column| row.text(&column.key).to_string())
+                    .filter(|text| !text.is_empty())
+            })
+            .unwrap_or_else(|| row_id.to_string())
+    };
+
+    let body = rsx! {
+        table { role: "table",
+            thead { role: "rowgroup",
+                tr { role: "row",
+                    if selectable {
+                        th { class: "ui-data-table__selection", role: "columnheader", scope: "col",
+                            Checkbox {
+                                aria_label: props.select_all_label.clone().unwrap_or_else(|| "Select all rows".to_string()),
+                                checked: all_selected,
+                                "data-ui-datatable-select-all": "",
+                                disabled: rendered.is_empty(),
+                                indeterminate: selected_count > 0 && !all_selected,
+                                onchange: move |_| selection.set(toggle_data_table_ids(&selection.peek(), &select_all_rendered)),
+                            }
+                        }
+                    }
+                    for column in columns.iter() {
+                        {
+                            let header = header_sort(column, &criteria);
+                            let sort_key = column.key.clone();
+                            let key_key = column.key.clone();
+                            let priority_label = header.active.zip(header.priority).map(|(active, priority)| {
+                                props.sort_priority_label.map_or_else(
+                                    || format!("Sort priority {priority}, {}", active.direction.as_str()),
+                                    |label| label.call((priority, active.direction)),
+                                )
+                            });
+
+                            rsx! {
+                                th {
+                                    key: "{column.key}",
+                                    aria_sort: header.aria_sort,
+                                    "data-ui-datatable-sort-bound": "true",
+                                    "data-ui-datatable-sort-direction": header.active.map(|sort| sort.direction.as_str()),
+                                    "data-ui-datatable-sort-priority": header.priority.map(|priority| priority.to_string()),
+                                    "data-ui-datatable-sort-type": column.sort.map(DataTableSortType::as_str),
+                                    "data-ui-datatable-sortable": column.sortable.then_some("true"),
+                                    role: "columnheader",
+                                    scope: "col",
+                                    if column.sortable {
+                                        button {
+                                            class: "ui-data-table__sort",
+                                            "data-ui-datatable-sort": "true",
+                                            r#type: "button",
+                                            onclick: move |event| toggle_sort(sort_key.clone(), multi_sort && event.modifiers().shift()),
+                                            onkeydown: move |event| {
+                                                if multi_sort && event.modifiers().shift() && event.key() == Key::Enter {
+                                                    event.prevent_default();
+                                                    toggle_sort(key_key.clone(), true);
+                                                }
+                                            },
+                                            "{column.title()}"
+                                            if let (Some(priority), Some(label)) = (header.priority, priority_label) {
+                                                span { aria_hidden: "true", class: "ui-data-table__sort-priority", "{priority}" }
+                                                span { class: "ui-sr-only", "{label}" }
+                                            }
+                                        }
+                                    } else {
+                                        "{column.title()}"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            tbody { role: "rowgroup",
+                for index in order.iter().copied() {
+                    {
+                        let row = &rows[index];
+                        let row_id = row.value(index);
+                        let open = props.render_details.is_some() && expanded.contains(&row_id);
+                        let is_selected = selectable && selected.contains(&row_id);
+                        let region = detail_region_id(&details_id, &row_id);
+                        let label = row_label(row, &row_id);
+                        let toggle_id = row_id.clone();
+                        let select_id = row_id.clone();
+                        let disclosure_label = if open {
+                            props.collapse_label.clone().unwrap_or_else(|| "Collapse record".to_string())
+                        } else {
+                            props.expand_label.clone().unwrap_or_else(|| "Expand record".to_string())
+                        };
+                        let details_label = props.details_label.clone().unwrap_or_else(|| "Record details".to_string());
+                        let span = columns.len() + usize::from(selectable);
+
+                        rsx! {
+                            tr {
+                                key: "record:{row_id}",
+                                "data-expanded": open.then_some("true"),
+                                "data-state": is_selected.then_some("selected"),
+                                "data-ui-datatable-row": "true",
+                                "data-value": "{row_id}",
+                                role: "row",
+                                if selectable {
+                                    td { class: "ui-data-table__selection", role: "cell",
+                                        Checkbox {
+                                            aria_label: format!("{}: {label}", props.select_row_label.clone().unwrap_or_else(|| "Select row".to_string())),
+                                            checked: is_selected,
+                                            "data-ui-datatable-row-select": "",
+                                            name: props.name.clone(),
+                                            value: row_id.clone(),
+                                            onchange: move |_| selection.set(toggle_data_table_id(&selection.peek(), &select_id)),
+                                        }
+                                    }
+                                }
+                                for (column_index, column) in columns.iter().enumerate() {
+                                    {
+                                        let cell = row.get(&column.key);
+                                        let toggle_id = toggle_id.clone();
+
+                                        rsx! {
+                                            td {
+                                                key: "{column.key}",
+                                                class: column.wide.then_some("ui-table__cell--wide"),
+                                                "data-sort-value": cell.and_then(|cell| cell.sort_value.clone()),
+                                                role: "cell",
+                                                if records {
+                                                    span { aria_hidden: "true", class: "ui-table__label", "{column.title()}" }
+                                                }
+                                                div { class: "ui-table__value",
+                                                    if column_index == 0 && props.render_details.is_some() {
+                                                        Button {
+                                                            aria_controls: open.then(|| region.clone()),
+                                                            aria_expanded: if open { "true" } else { "false" },
+                                                            aria_label: "{disclosure_label}: {label}",
+                                                            class: "ui-data-table__expand",
+                                                            size: ButtonSize::Icon,
+                                                            variant: ButtonVariant::Ghost,
+                                                            onclick: move |_| expansion.set(toggle_data_table_id(&expansion.peek(), &toggle_id)),
+                                                            Icon { icon: &lucide::CHEVRON_RIGHT }
+                                                        }
+                                                    }
+                                                    if let Some(render) = column.render {
+                                                        {render.call((cell.cloned().unwrap_or_default(), row.clone()))}
+                                                    } else {
+                                                        "{cell.map_or(\"\", |cell| cell.text.as_str())}"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if open {
+                                tr { key: "detail:{row_id}", "data-ui-datatable-detail": "true", role: "row",
+                                    td { class: "ui-table__cell--wide", colspan: "{span}", role: "cell",
+                                        section { aria_label: "{details_label}: {label}", id: "{region}",
+                                            if let Some(render) = props.render_details {
+                                                {render.call(row.clone())}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+
+    root(body)
+}
+
+/// Props for [`DataTableSortControls`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DataTableSortControlsProps {
+    /// The table's columns; only sortable ones are offered.
+    pub columns: Vec<DataTableColumn>,
+    /// The current primary criterion.
+    pub sort: Option<DataTableSort>,
+    /// Called with the new criterion, or `None` for the default order.
+    pub on_sort_change: EventHandler<Option<DataTableSort>>,
+    /// Disables both controls.
+    #[props(default)]
+    pub disabled: bool,
+    /// Select label. Defaults to `Sort by`.
+    #[props(default = "Sort by".to_string(), into)]
+    pub label: String,
+    /// Direction button name prefix. Defaults to `Sort direction`.
+    #[props(default = "Sort direction".to_string(), into)]
+    pub direction_label: String,
+    /// Ascending text. Defaults to `Ascending`.
+    #[props(default = "Ascending".to_string(), into)]
+    pub ascending_label: String,
+    /// Descending text. Defaults to `Descending`.
+    #[props(default = "Descending".to_string(), into)]
+    pub descending_label: String,
+    /// Option for no sort. Defaults to `Default order`.
+    #[props(default = "Default order".to_string(), into)]
+    pub placeholder: String,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// A select and a direction toggle that drive the same sort as the table headers, for narrow
+/// layouts and toolbars.
+#[component]
+pub fn DataTableSortControls(props: DataTableSortControlsProps) -> Element {
+    let id = use_unique_id();
+    let columns: Vec<DataTableColumn> = valid_data_table_columns(&props.columns)
+        .iter()
+        .filter(|column| column.sortable)
+        .cloned()
+        .collect();
+    let selected = columns
+        .iter()
+        .find(|column| {
+            props
+                .sort
+                .as_ref()
+                .is_some_and(|sort| sort.key == column.key)
+        })
+        .map(|column| column.key.clone());
+    let descending = props
+        .sort
+        .as_ref()
+        .is_some_and(|sort| sort.direction == DataTableSortDirection::Descending);
+    let direction_text = if descending {
+        props.descending_label.clone()
+    } else {
+        props.ascending_label.clone()
+    };
+    let class = compose([Some("ui-data-table__sort-controls"), props.class.as_deref()]);
+    let on_sort_change = props.on_sort_change;
+    let keys: Vec<String> = columns.iter().map(|column| column.key.clone()).collect();
+    let toggle_key = selected.clone();
+    let ascending = props
+        .sort
+        .as_ref()
+        .is_some_and(|sort| sort.direction == DataTableSortDirection::Ascending);
+
+    rsx! {
+        div { class, ..props.attributes,
+            Field { control_id: "{id}",
+                Label { r#for: "{id}", "{props.label}" }
+                select {
+                    class: "ui-select",
+                    disabled: props.disabled,
+                    id: "{id}",
+                    oninput: move |event| {
+                        let value = event.value();
+                        let next = keys.iter().find(|key| **key == value).map(|key| DataTableSort::ascending(key.clone()));
+                        on_sort_change.call(next);
+                    },
+                    option { selected: selected.is_none(), value: "", "{props.placeholder}" }
+                    for column in columns.iter() {
+                        option {
+                            key: "{column.key}",
+                            selected: selected.as_deref() == Some(column.key.as_str()),
+                            value: "{column.key}",
+                            "{column.title()}"
+                        }
+                    }
+                }
+            }
+            Button {
+                aria_label: "{props.direction_label}: {direction_text}",
+                aria_pressed: if descending { "true" } else { "false" },
+                disabled: props.disabled || selected.is_none(),
+                variant: ButtonVariant::Outline,
+                onclick: move |_| {
+                    if let Some(key) = toggle_key.clone() {
+                        let direction = if ascending { DataTableSortDirection::Descending } else { DataTableSortDirection::Ascending };
+                        on_sort_change.call(Some(DataTableSort { key, direction }));
+                    }
+                },
+                Icon { icon: if descending { &lucide::ARROW_DOWN } else { &lucide::ARROW_UP } }
+                "{direction_text}"
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::detail_region_id;
+
+    #[test]
+    fn detail_ids_encode_code_points() {
+        assert_eq!(detail_region_id("x", "ada"), "x-61-64-61");
+        assert_eq!(detail_region_id("x", "é 1"), "x-e9-20-31");
+    }
+}

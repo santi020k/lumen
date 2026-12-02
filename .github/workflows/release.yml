@@ -309,3 +309,90 @@ jobs:
           gh workflow run publish-compose.yml \
             --ref "$COMPOSE_TAG" \
             --field publishing-type=AUTOMATIC
+
+      - name: Create and launch Dioxus release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./packages/lumen/package.json').version")"
+
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null 2>&1; then
+            echo "Tag v${VERSION} is not published; skipping Dioxus release."
+            exit 0
+          fi
+
+          git fetch --force origin "refs/tags/v${VERSION}:refs/tags/v${VERSION}"
+          release_commit="$(git rev-list -n 1 "v${VERSION}")"
+
+          if [[ "$release_commit" != "$GITHUB_SHA" ]]; then
+            echo "Tag v${VERSION} belongs to ${release_commit}; no Dioxus release is pending at ${GITHUB_SHA}."
+            exit 0
+          fi
+
+          DIOXUS_VERSION="$(node scripts/sync-dioxus-version.mjs --print)"
+          DIOXUS_TAG="dioxus-v${DIOXUS_VERSION}"
+          crate_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-dioxus/${DIOXUS_VERSION}")"
+
+          # An unchanged version that crates.io already serves needs no new tag or publication.
+          if [[ "$crate_status" == "200" ]]; then
+            echo "lumen-dioxus ${DIOXUS_VERSION} is already on crates.io; keeping its immutable tag and crate."
+            exit 0
+          fi
+
+          if [[ "$crate_status" != "404" ]]; then
+            echo "crates.io answered HTTP ${crate_status} for lumen-dioxus ${DIOXUS_VERSION}; rerun once it is reachable." >&2
+            exit 1
+          fi
+
+          crate_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-dioxus")"
+
+          if [[ "$crate_name_status" != "200" && "$crate_name_status" != "404" ]]; then
+            echo "crates.io answered HTTP ${crate_name_status} for lumen-dioxus; rerun once it is reachable." >&2
+            exit 1
+          fi
+
+          # Trusted Publishing only works for an existing crate; the first upload is a manual bootstrap.
+          if [[ "$crate_name_status" == "404" ]]; then
+            echo "lumen-dioxus is not on crates.io yet; follow docs/dioxus-release.md for the initial publication." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${DIOXUS_TAG}" >/dev/null 2>&1; then
+            git fetch --force origin "refs/tags/${DIOXUS_TAG}:refs/tags/${DIOXUS_TAG}"
+            existing_commit="$(git rev-list -n 1 "$DIOXUS_TAG")"
+
+            if [[ "$existing_commit" != "$GITHUB_SHA" ]]; then
+              if git diff --quiet "$DIOXUS_TAG" "$GITHUB_SHA" -- packages/dioxus; then
+                echo "Tag ${DIOXUS_TAG} contains the unchanged Dioxus source; checking publication status."
+              else
+                echo "Tag ${DIOXUS_TAG} already exists at ${existing_commit}, not ${GITHUB_SHA}." >&2
+                exit 1
+              fi
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$DIOXUS_TAG" -m "Release ${DIOXUS_TAG}"
+            git push origin "$DIOXUS_TAG"
+          fi
+
+          active_runs="$(
+            gh run list \
+              --workflow publish-dioxus.yml \
+              --branch "$DIOXUS_TAG" \
+              --limit 20 \
+              --json status \
+              --jq '[.[] | select(.status != "completed")] | length'
+          )"
+
+          if [[ "$active_runs" != "0" ]]; then
+            echo "Dioxus publication already active for ${DIOXUS_TAG}; skipping dispatch."
+            exit 0
+          fi
+
+          # A tag pushed with GITHUB_TOKEN does not trigger another workflow run.
+          gh workflow run publish-dioxus.yml --ref "$DIOXUS_TAG"

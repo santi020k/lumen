@@ -1,3 +1,5 @@
+//! Button semantic tone stays independent of its prominence and loading state.
+
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
 

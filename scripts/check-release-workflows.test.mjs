@@ -70,6 +70,7 @@ const assertSelectsCanary = (input, canary) => {
 
 const v2Inputs = [
   '.github/workflows/publish-compose.yml',
+  '.github/workflows/publish-dioxus.yml',
   '.github/workflows/release.yml',
   '.github/workflows/verify-native-release.yml',
   'registry/compose-api-classification.json',
@@ -686,6 +687,67 @@ test('initial Compose publication verifies the shared release commit before cred
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
     'name: Validate publication credentials',
     'name: Upload to Maven Central'
+  ])
+})
+
+test('Dioxus publication verifies the approved release commit before crates.io credentials', async () => {
+  const dioxusWorkflow = await readWorkflow('publish-dioxus.yml')
+
+  assertOrderedCommands(dioxusWorkflow, 'Dioxus publication', [
+    'fetch-depth: 0',
+    'if [[ "$GITHUB_REF" != "refs/tags/dioxus-v$LUMEN_DIOXUS_VERSION" ]]; then',
+    'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
+    'name: Verify approved release candidate',
+    `refs/tags/v\${umbrella_version}^{commit}`,
+    '--require-current-approval --candidate-ref "$GITHUB_SHA"',
+    'node scripts/check-release-contract.mjs --require-approved',
+    'node scripts/sync-dioxus-version.mjs --check',
+    'cargo clippy --all-targets --locked -- -D warnings',
+    'cargo test --locked',
+    'cargo package --locked',
+    'name: Authenticate with crates.io Trusted Publishing',
+    'rust-lang/crates-io-auth-action@',
+    'cargo publish --locked --no-verify',
+    'name: Smoke-test the published crate',
+    `cargo add "lumen-dioxus@=\${LUMEN_DIOXUS_VERSION}"`
+  ])
+
+  assert.match(dioxusWorkflow, /id-token: write/u, 'Trusted Publishing needs an OIDC token')
+
+  const verifyJob = dioxusWorkflow.slice(dioxusWorkflow.indexOf('  verify:'), dioxusWorkflow.indexOf('  publish:'))
+
+  assert.ok(verifyJob.includes('cargo test --locked'), 'the verify job must run the crate tests')
+  assert.ok(!verifyJob.includes('id-token'), 'build scripts and tests must run without an OIDC token')
+  assert.ok(dioxusWorkflow.includes('crates.io answered HTTP'), 'unexpected registry answers must fail the publication')
+
+  const publishJob = dioxusWorkflow.slice(dioxusWorkflow.indexOf('  publish:'), dioxusWorkflow.indexOf('  smoke:'))
+  const smokeJob = dioxusWorkflow.slice(dioxusWorkflow.indexOf('  smoke:'))
+
+  assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
+  assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
+  assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
+  assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
+
+  assert.ok(!dioxusWorkflow.includes('secrets.'), 'Dioxus publication must not use long-lived registry secrets')
+
+  assert.ok(!dioxusWorkflow.includes('pnpm run'), 'Dioxus publication must not invoke pnpm before installing it')
+})
+
+test('npm releases launch the Dioxus release from the tagged release commit', () => {
+  assertOrderedCommands(npmWorkflow, 'Dioxus release launch', [
+    'name: Create and launch Compose release',
+    'name: Create and launch Dioxus release',
+    `release_commit="$(git rev-list -n 1 "v\${VERSION}")"`,
+    'DIOXUS_VERSION="$(node scripts/sync-dioxus-version.mjs --print)"',
+    `DIOXUS_TAG="dioxus-v\${DIOXUS_VERSION}"`,
+    `"https://crates.io/api/v1/crates/lumen-dioxus/\${DIOXUS_VERSION}"`,
+    'is already on crates.io; keeping its immutable tag and crate.',
+    'crates.io answered HTTP',
+    'follow docs/dioxus-release.md for the initial publication',
+    'git diff --quiet "$DIOXUS_TAG" "$GITHUB_SHA" -- packages/dioxus',
+    'git tag -a "$DIOXUS_TAG"',
+    'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
+    'gh workflow run publish-dioxus.yml --ref "$DIOXUS_TAG"'
   ])
 })
 

@@ -34,6 +34,34 @@ button.ui-switch {
   font: inherit;
   flex-shrink: 0;
 }
+
+/* Dioxus Native has no document listeners or top layer. An open panel renders this layer behind
+   itself so a click outside closes it; panels keep Lumen's absolute-positioning fallback. */
+.ui-dioxus-dismiss-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: transparent;
+}
+
+/* Blitz does not hide the content of a closed <details>; browsers already do. */
+details:not([open]) > :not(summary:first-of-type) {
+  display: none;
+}
+
+/* LumenTheme carries the scheme and preset attributes on a wrapper, so it also paints the page. */
+.ui-dioxus-theme {
+  min-height: 100%;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font, system-ui, sans-serif);
+}
+
+/* Matches the ::backdrop of Lumen dialogs, which a non-top-layer dialog does not get. */
+.ui-dioxus-dismiss-layer--modal {
+  background: hsl(222 47% 11% / 0.56);
+  backdrop-filter: blur(4px);
+}
 `
 
 const parseImport = statement => {
@@ -171,13 +199,20 @@ export const addAriaStateAliases = source => {
   return changed ? parts.join('\n\n') : null
 }
 
+// Component-specific adapter rules live in scripts/dioxus-css/<group>.css. They join the
+// components layer so theme presets, which override component styles, keep winning.
+const componentAdapterPaths = [join(root, 'scripts/dioxus-css/inputs.css')]
+
 export const buildDioxusCss = async () => {
   const flattened = await inlineImports(sourcePath)
   const aliased = addAriaStateAliases(flattened)
 
   if (aliased === null) throw new Error('Expected checkbox and switch state rules in the standalone CSS.')
 
-  return formatGenerated(outputPath, `${banner}${aliased}\n${adapterRules}`)
+  const componentAdapters = await Promise.all(componentAdapterPaths.map(path => readFile(path, 'utf8')))
+  const layered = `@layer lumen.components {\n${componentAdapters.join('\n')}}\n`
+
+  return formatGenerated(outputPath, `${banner}${aliased}\n${adapterRules}\n${layered}`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -12,6 +12,29 @@ words:
   - overscroll
   - clippy
   - Dioxus
+  - gloo
+  - fieldset
+  - rowgroup
+  - columnheader
+  - figcaption
+  - srgb
+  - MSRV
+  - msrv
+  - RUSTDOCFLAGS
+  - mktemp
+  - onkeydown
+  - onblur
+  - onfocus
+  - onpointerdown
+  - onpointermove
+  - onpointerup
+  - onscroll
+  - onsubmit
+  - onmouseenter
+  - onmouseleave
+  - ondragstart
+  - ondragover
+  - ondrop
   - onchange
   - onclick
   - oninput
@@ -827,6 +850,14 @@ ignorePaths:
   - packages/swift/Sources/LumenUI/Icons.generated.swift
   - packages/swift/Sources/LumenUI/Resources/**
   - packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt
+  - packages/dioxus/src/icons/brand.rs
+  - packages/dioxus/src/icons/lucide.rs
+  - packages/dioxus/assets/lumen.css
+  - packages/dioxus/target/**
+  - packages/dioxus/tests/fixtures/**
+  # Generated from packages/dioxus/docs/components, which is spell-checked.
+  - apps/docs/src/data/dioxus-examples.json
+  - packages/dioxus/tests/doc_examples.rs
   - packages/compose/src/main/res/drawable/lumen_icon_*.xml
   - packages/compose/api/**
   - packages/compose/wear/api/**

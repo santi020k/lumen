@@ -34,9 +34,12 @@ test('describes every package and takes its version from the release manifest', 
   }
   expect(nativePackages.map(pkg => pkg.version)).toEqual([
     releaseManifest.release.swift.tag.replace(/^v/u, ''),
-    releaseManifest.release.compose.version
+    releaseManifest.release.compose.version,
+    releaseManifest.release.dioxus.version
   ])
-  for (const pkg of nativePackages) expect(pkg.href).toMatch(/^\/docs\/(?:apple|android)\/installation$/u)
+  for (const pkg of nativePackages) {
+    expect(pkg.href).toMatch(/^\/docs\/(?:(?:apple|android)\/installation|frameworks\/dioxus)$/u)
+  }
 })
 
 test('points every package choice at a section on the packages page', () => {

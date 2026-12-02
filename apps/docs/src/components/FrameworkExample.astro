@@ -31,6 +31,10 @@ stackBlitzUrl.searchParams.set(['initial', 'path'].join(''), `/docs/components/$
 
 stackBlitzUrl.searchParams.set('startScript', 'docs:dev')
 
+const adapterFrameworks = new Intl.ListFormat('en', { type: 'conjunction' }).format(
+  snippets.filter(snippet => snippet.label !== 'Astro').map(snippet => snippet.label)
+)
+
 const codeTabItems = snippets.map(snippet => ({
   code: snippet.code,
   label: snippet.label,
@@ -131,8 +135,8 @@ const codeTabItems = snippets.map(snippet => ({
       <p>Framework usage</p>
       <span>
         Switch targets to compare the adapter code. This live preview runs the Astro example.
-        React and Elements use their own behavior APIs; complete the matching framework setup
-        before copying an example.
+        Before copying an example, complete the matching framework setup; {adapterFrameworks} use
+        their own behavior APIs.
       </span>
     </div>
     <div class="framework-example__code-actions">
@@ -407,6 +411,11 @@ const codeTabItems = snippets.map(snippet => ({
 
     .framework-example__canvas {
       padding: 0.75rem;
+    }
+
+    /* Keep all four framework tabs visible on phones. */
+    .framework-example__code-tabs :global(.ui-code-tabs__tab) {
+      padding-inline: 0.45rem;
     }
   }
 </style>

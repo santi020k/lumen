@@ -291,7 +291,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     /^scripts\/generate-v5-migration\.mjs$/u,
-    /^\.github\/workflows\/(publish-compose|release|release-canary|verify-native-release)\.yml$/u,
+    /^\.github\/workflows\/(publish-compose|publish-dioxus|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])
 

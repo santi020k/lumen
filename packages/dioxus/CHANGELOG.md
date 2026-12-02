@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to `lumen-dioxus` are documented here. The crate follows
+[semantic versioning](https://semver.org) independently of the Lumen npm packages.
+
+## 1.0.0
+
+The first stable release, part of Lumen 6.
+
+### Added
+
+- Every component in the Lumen web catalog, rendering the same markup as `@santi020k/lumen-react`,
+  with interactions implemented in Rust for web, desktop, mobile, and Dioxus Native.
+- `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
+  renderer.
+- The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
+  `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
+- An `icon-names` default feature for runtime icon names; turn it off to link only the icon
+  constants an app uses.
+- Public building blocks: `hooks::{use_unique_id, use_id_or, use_controllable}` with
+  `Controllable::select` for picks that confirm the current value,
+  `overlay::{DismissLayer, is_escape, focus_element, wrap_index}`, and `time::sleep`.
+- Desktop, web, and server-rendering examples beside the Dioxus Native gallery.
+- Bundled `FONT_NOTICES.md` and `THIRD_PARTY_NOTICES.md` for the embedded fonts and icon artwork.
+- A Dioxus tab with a compiled example on every component page of the documentation site, and a
+  Dioxus framework guide.
+
+### Changed
+
+- Public enums that can gain variants, such as `ButtonVariant`, `BadgeVariant`, `CardVariant`,
+  `Glass`, and `LumenPreset`, are `#[non_exhaustive]`; add a wildcard arm when matching on them.
+  Closed pairs such as `Orientation` and sort directions stay exhaustive.
+- Toast actions own their handler (`ToastActionHandler`), so an action still runs after the
+  component that created the toast unmounts.
+- `ToggleProps` is now `CheckboxProps`, with `SwitchProps` as an alias, so `ToggleProps` belongs to
+  the `Toggle` component.
+- Generated ids now look like `lumen-uid-<n>`; pass `id` to control them.
+- `Input`, `Textarea`, `Checkbox`, and `Switch` inside an invalid `Field` merge your own
+  `aria_describedby` with the error id instead of rendering the attribute twice.
+- The minimum supported Rust version is 1.88.
+- Number columns in `DataTable` sort cells that are not numbers after every number, in both
+  directions, and carousel arrow keys pressed inside a slide are left to the slide.
+- The crate license is `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0`, covering the embedded fonts and the
+  bundled icon artwork.
+- Charts follow the Lumen 6 axes: value domains round to nice ticks, category labels are centred,
+  and the plot leaves room for edge labels and point markers. Automatic tick and histogram boundary
+  labels use en-US grouping (`1,000`) and switch the whole axis to compact notation (`15K`) when
+  labels get long; pass `format_value` or `format_boundary` for another locale or style.
+- `FilterBar` removable chips show an `x` icon instead of a `×` character.
+
+## 0.1.0
+
+The experimental first wave: buttons, cards, badges, alerts, progress, spinners, avatars,
+separators, form basics, checkboxes, switches, and tabs.

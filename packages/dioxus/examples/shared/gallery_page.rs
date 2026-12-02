@@ -1,9 +1,31 @@
 //! The gallery page shared by the native example and the visual comparison.
+//!
+//! The first wave lives here; every other component group renders from its own section file in
+//! `sections/`.
+
+#[path = "sections/charts.rs"]
+mod charts;
+#[path = "sections/content.rs"]
+mod content;
+#[path = "sections/data.rs"]
+mod data;
+#[path = "sections/inputs.rs"]
+mod inputs;
+#[path = "sections/layout.rs"]
+mod layout;
+#[path = "sections/motion.rs"]
+mod motion;
+#[path = "sections/navigation.rs"]
+mod navigation;
+#[path = "sections/overlays.rs"]
+mod overlays;
+#[path = "sections/pickers.rs"]
+mod pickers;
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
 
-/// Every first-wave component, in one scrolling page.
+/// Every Lumen component, in one scrolling page.
 #[component]
 pub fn Gallery() -> Element {
     let mut email = use_signal(String::new);
@@ -12,7 +34,7 @@ pub fn Gallery() -> Element {
     let name_invalid = email.read().is_empty();
 
     rsx! {
-        main { style: "display: flex; flex-direction: column; gap: 24px; max-width: 560px; padding: 24px;",
+        main { style: "display: flex; flex-direction: column; gap: 24px; max-width: 960px; padding: 24px;",
             section {
                 h2 { class: "ui-label", "Buttons" }
                 div { style: "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;",
@@ -103,6 +125,16 @@ pub fn Gallery() -> Element {
                 }
                 Separator {}
             }
+
+            layout::LayoutSection {}
+            motion::MotionSection {}
+            overlays::OverlaysSection {}
+            navigation::NavigationSection {}
+            inputs::InputsSection {}
+            pickers::PickersSection {}
+            content::ContentSection {}
+            data::DataSection {}
+            charts::ChartsSection {}
         }
     }
 }

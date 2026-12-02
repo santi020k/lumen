@@ -36,6 +36,8 @@ const solidMapExample = component.name === 'WorldMap' ? getExample('WorldMapSoli
 const SolidMapExample = solidMapExample?.component
 const solidMapSnippets = solidMapExample ? buildSnippets('WorldMapSolid', solidMapExample.source) : undefined
 const snippets = buildSnippets(component.name, component.name === 'DeviceFrame' ? deviceFrameQuickStart : source)
+const snippetFrameworks = snippets.map(snippet => snippet.label)
+const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
 const customizationContract = registryEntry?.type === 'component' ? registryEntry.contract : undefined
 const customizationRows = component.apiReference.filter(
@@ -54,7 +56,7 @@ const packageInstallSetups = frameworkSetups.map(setup => ({
 
 const glassExample = component.glass ? getGlassExample(component.name) : undefined
 const GlassExample = glassExample?.component
-const glassSnippets = glassExample ? buildSnippets(component.name, glassExample.source) : undefined
+const glassSnippets = glassExample ? buildSnippets(component.name, glassExample.source, { dioxus: false }) : undefined
 const paginationComponents = chartGuide ? chartGuides : componentDocs
 const index = paginationComponents.findIndex(entry => entry.name === component.name)
 const previous = index > 0 ? paginationComponents[index - 1] : undefined
@@ -142,7 +144,7 @@ undefined}
         <dl class="component-doc-hero__facts" aria-label={`${component.name} support`}>
           <div>
             <dt><Icon decorative name="layers" size="sm" />Frameworks</dt>
-            <dd>Astro · React · Elements</dd>
+            <dd>{snippetFrameworks.join(' · ')}</dd>
           </div>
           <div>
             <dt><Icon decorative name="package" size="sm" />Registry</dt>
@@ -185,8 +187,8 @@ undefined}
       </div>
       <p class="max-w-2xl text-sm/7 text-ink-soft">
         {chartGuide ?
-          'Explore the live chart, then open its code for Astro, React, or Elements.' :
-          'Choose Astro, React, or Elements to compare native usage against the shared visual output. Each example assumes the framework-level setup is already complete.'}
+          `Explore the live chart, then open its code for ${frameworkChoices}.` :
+          `Choose ${frameworkChoices} to compare native usage against the shared visual output. Each example assumes the framework-level setup is already complete.`}
       </p>
       {component.name === 'WorldMap' && <h3>Dotted destinations</h3>}
       <FrameworkExample

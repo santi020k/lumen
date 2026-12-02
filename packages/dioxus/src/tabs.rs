@@ -3,13 +3,11 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dioxus::prelude::*;
 
 use crate::class::{Glass, Orientation, compose};
-
-static NEXT_TABS_ID: AtomicUsize = AtomicUsize::new(0);
+use crate::hooks::use_unique_id;
 
 #[derive(Clone)]
 struct TabsContext {
@@ -98,8 +96,8 @@ pub struct TabsProps {
 /// `{id}-tab-{value}` and `{id}-panel-{value}`.
 #[component]
 pub fn Tabs(props: TabsProps) -> Element {
-    let generated =
-        use_hook(|| format!("ui-tabs-{}", NEXT_TABS_ID.fetch_add(1, Ordering::Relaxed)));
+    let unique = use_unique_id();
+    let generated = format!("ui-tabs-{unique}");
     let base_id = props.id.clone().unwrap_or(generated);
     let mut on_change = use_signal(|| props.on_value_change);
 

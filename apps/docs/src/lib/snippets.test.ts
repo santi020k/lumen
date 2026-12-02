@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { describe, expect, test as it, test } from 'vitest'
 
+import dioxusExamples from '../data/dioxus-examples.json'
 import { reactHooksReference } from '../data/docs'
 
 import { buildSnippets } from './snippets'
@@ -18,11 +19,37 @@ import { Button, Field, Input, Label } from '@santi020k/lumen-astro'
 </Field>`
 
 describe('framework snippets', () => {
-  it('builds Astro, React, and Elements usage from one canonical example', () => {
+  it('builds Astro, React, Elements, and Dioxus usage from one canonical example', () => {
     const snippets = buildSnippets('Field', example)
 
-    expect(snippets.map(snippet => snippet.label)).toEqual(['Astro', 'React', 'Elements'])
-    expect(snippets.map(snippet => snippet.lang)).toEqual(['astro', 'tsx', 'html'])
+    expect(snippets.map(snippet => snippet.label)).toEqual(['Astro', 'React', 'Elements', 'Dioxus'])
+    expect(snippets.map(snippet => snippet.lang)).toEqual(['astro', 'tsx', 'html', 'rust'])
+  })
+
+  it('adds the compiled Dioxus example only when the crate documents the component', () => {
+    const button = buildSnippets('Button', '<Button>Save</Button>')
+
+    expect(button.at(-1)).toEqual({ code: dioxusExamples.Button.code, label: 'Dioxus', lang: 'rust' })
+    expect(buildSnippets('WorldMapRegions', '<WorldMap />').map(snippet => snippet.label)).toEqual([
+      'Astro',
+      'React',
+      'Elements'
+    ])
+  })
+
+  it('omits the Dioxus tab for variant examples that differ from the documented one', () => {
+    const labels = buildSnippets('Card', '<Card glass>Glass</Card>', { dioxus: false }).map(snippet => snippet.label)
+
+    expect(labels).toEqual(['Astro', 'React', 'Elements'])
+  })
+
+  it('adds a Dioxus tab for every documented Dioxus example', () => {
+    for (const [name, { code }] of Object.entries(dioxusExamples)) {
+      const dioxus = buildSnippets(name, '').find(snippet => snippet.label === 'Dioxus')
+
+      expect(dioxus?.code).toBe(code)
+      expect(dioxus?.code).toContain('use lumen_dioxus::prelude::*;')
+    }
   })
 
   it('translates native and framework-specific attributes for React', () => {

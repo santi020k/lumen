@@ -1,0 +1,610 @@
+//! Dialogs: `Dialog` and its parts, `AlertDialog`, `Sheet`, `Drawer`, `DialogTrigger`, and
+//! [`use_dialog`].
+//!
+//! lumen-react opens these with `showModal()`. Dioxus Native has no top layer, so lumen-dioxus
+//! renders `<dialog open>` in the tree with a modal [`DismissLayer`] behind it. Escape closes the
+//! dialog through a key handler on the dialog, focus moves to the dialog when it opens, and a
+//! [`DialogTrigger`] gets focus back when it closes.
+
+use std::rc::Rc;
+
+use dioxus::prelude::*;
+
+use super::shared::{button_class, focus_stored, surface};
+use crate::class::{Glass, compose};
+use crate::hooks::{Controllable, use_controllable};
+use crate::overlay::{DismissLayer, is_escape};
+use crate::{ButtonSize, ButtonVariant};
+
+/// Open state and trigger of a dialog, shared by a [`DialogTrigger`] and the dialog it opens.
+///
+/// Create it with [`use_dialog`]. It is `Copy`, so event handlers can capture it.
+#[derive(Clone, Copy, PartialEq)]
+pub struct DialogController {
+    open: Signal<bool>,
+    trigger: Signal<Option<Rc<MountedData>>>,
+}
+
+impl DialogController {
+    /// Whether the dialog is open. Reading it subscribes the component.
+    pub fn is_open(&self) -> bool {
+        *self.open.read()
+    }
+
+    /// Opens or closes the dialog.
+    pub fn set_open(&self, open: bool) {
+        let mut state = self.open;
+
+        if *state.peek() != open {
+            state.set(open);
+        }
+    }
+
+    /// Opens the dialog.
+    pub fn open(&self) {
+        self.set_open(true);
+    }
+
+    /// Closes the dialog. Focus returns to the [`DialogTrigger`].
+    pub fn close(&self) {
+        self.set_open(false);
+    }
+
+    /// Opens a closed dialog or closes an open one.
+    pub fn toggle(&self) {
+        let open = *self.open.peek();
+        self.set_open(!open);
+    }
+}
+
+/// A closed dialog controller, like `useDialog` in lumen-react. Pass it to a [`DialogTrigger`]
+/// and to the `dialog` prop of [`Dialog`], [`AlertDialog`], [`Sheet`], or [`Drawer`].
+pub fn use_dialog() -> DialogController {
+    use_hook(|| DialogController {
+        open: Signal::new(false),
+        trigger: Signal::new(None),
+    })
+}
+
+/// Props for [`DialogTrigger`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DialogTriggerProps {
+    /// The dialog this button opens.
+    pub dialog: DialogController,
+    /// Visual treatment.
+    #[props(default)]
+    pub variant: ButtonVariant,
+    /// Control size.
+    #[props(default)]
+    pub size: ButtonSize,
+    /// Disables the trigger.
+    #[props(default)]
+    pub disabled: bool,
+    /// Click handler. Call `prevent_default()` to keep the dialog closed.
+    pub onclick: Option<EventHandler<MouseEvent>>,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<button>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = button)]
+    pub attributes: Vec<Attribute>,
+    /// Button label.
+    pub children: Element,
+}
+
+/// A Lumen button that opens a dialog and gets focus back when the dialog closes.
+#[component]
+pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
+    let dialog = props.dialog;
+    let onclick = props.onclick;
+    let mut trigger = dialog.trigger;
+    let class = button_class(
+        props.variant,
+        props.size,
+        props.disabled,
+        props.class.as_deref(),
+    );
+
+    rsx! {
+        button {
+            aria_haspopup: "dialog",
+            class,
+            "data-slot": "button",
+            disabled: props.disabled,
+            r#type: "button",
+            onclick: move |event: MouseEvent| {
+                if let Some(handler) = onclick {
+                    handler.call(event.clone());
+                }
+
+                if event.default_action_enabled() {
+                    dialog.open();
+                }
+            },
+            onmounted: move |event| trigger.set(Some(event.data())),
+            ..props.attributes,
+            span { class: "ui-button__content", {props.children} }
+        }
+    }
+}
+
+/// Open state shared by a dialog shell and its [`DialogClose`] buttons.
+#[derive(Clone, Copy)]
+struct DialogHandle {
+    state: Controllable<bool>,
+    controller: CopyValue<Option<DialogController>>,
+}
+
+impl DialogHandle {
+    fn set_open(self, open: bool) {
+        if let Some(controller) = *self.controller.peek() {
+            controller.set_open(open);
+        }
+
+        self.state.set(open);
+    }
+}
+
+fn use_dialog_handle(
+    controller: Option<DialogController>,
+    open: Option<bool>,
+    default_open: bool,
+    on_open_change: Option<EventHandler<bool>>,
+) -> DialogHandle {
+    let open_value = controller.map(|owner| owner.is_open()).or(open);
+    let state = use_controllable(open_value, || default_open, on_open_change);
+    let mut stored = use_hook(|| CopyValue::new(controller));
+    stored.set(controller);
+    let handle = DialogHandle {
+        state,
+        controller: stored,
+    };
+
+    use_context_provider(|| handle);
+    handle
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DialogKind {
+    Dialog,
+    Sheet,
+    Drawer,
+}
+
+struct DialogShell {
+    handle: DialogHandle,
+    kind: DialogKind,
+    alert: bool,
+    class: String,
+    layout: Option<&'static str>,
+    surface: &'static str,
+    dismiss_on_escape: bool,
+    dismiss_on_outside_press: bool,
+    attributes: Vec<Attribute>,
+    children: Element,
+}
+
+/// Focus moves into the dialog when it opens and back to the controller's trigger when it closes.
+fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<MountedData>>>) {
+    let mut was_open = use_hook(|| CopyValue::new(false));
+
+    use_effect(use_reactive((&open,), move |(open,)| {
+        let previous = *was_open.peek();
+        was_open.set(open);
+
+        if open && !previous {
+            focus_stored(node.peek().clone());
+        } else if !open
+            && previous
+            && let Some(controller) = *handle.controller.peek()
+        {
+            focus_stored(controller.trigger.peek().clone());
+        }
+    }));
+}
+
+fn render_dialog(shell: DialogShell) -> Element {
+    let DialogShell {
+        handle,
+        kind,
+        alert,
+        class,
+        layout,
+        surface,
+        dismiss_on_escape,
+        dismiss_on_outside_press,
+        attributes,
+        children,
+    } = shell;
+    let open = handle.state.get();
+    let mut node = use_signal(|| None::<Rc<MountedData>>);
+    use_dialog_focus(open, handle, node);
+    // Sheets and drawers have no z-index of their own; lift them above the dismiss layer.
+    let lifted = open && kind != DialogKind::Dialog;
+
+    rsx! {
+        if open {
+            DismissLayer {
+                modal: true,
+                on_dismiss: move |()| {
+                    if dismiss_on_outside_press {
+                        handle.set_open(false);
+                    }
+                },
+            }
+        }
+        dialog {
+            aria_modal: "true",
+            class,
+            "data-layout": layout,
+            "data-surface": surface,
+            "data-ui-alert-dialog": alert.then_some("true"),
+            "data-ui-bound": "true",
+            "data-ui-dialog": (!alert).then_some("true"),
+            "data-ui-drawer": (kind == DialogKind::Drawer).then_some("true"),
+            "data-ui-sheet": (kind == DialogKind::Sheet).then_some("true"),
+            open,
+            role: if alert { "alertdialog" } else { "dialog" },
+            style: lifted.then_some("z-index: 50"),
+            tabindex: open.then_some("-1"),
+            onkeydown: move |event: KeyboardEvent| {
+                if !is_escape(&event) || !event.default_action_enabled() {
+                    return;
+                }
+
+                event.prevent_default();
+                event.stop_propagation();
+
+                if dismiss_on_escape {
+                    handle.set_open(false);
+                }
+            },
+            onmounted: move |event| node.set(Some(event.data())),
+            ..attributes,
+            {children}
+        }
+    }
+}
+
+/// Layout of a [`Dialog`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DialogLayout {
+    /// A centered panel.
+    #[default]
+    Centered,
+    /// Covers the whole viewport.
+    Fullscreen,
+    /// Centered on wide screens, a bottom sheet on narrow ones.
+    Responsive,
+}
+
+impl DialogLayout {
+    /// The `data-layout` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Centered => "centered",
+            Self::Fullscreen => "fullscreen",
+            Self::Responsive => "responsive",
+        }
+    }
+}
+
+/// Props for [`Dialog`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DialogProps {
+    /// A controller from [`use_dialog`]. It owns the open state and lets a [`DialogTrigger`] get
+    /// focus back when the dialog closes.
+    pub dialog: Option<DialogController>,
+    /// Controlled open state.
+    pub open: Option<bool>,
+    /// Initial open state when uncontrolled.
+    #[props(default)]
+    pub default_open: bool,
+    /// Called with the requested open state.
+    pub on_open_change: Option<EventHandler<bool>>,
+    /// Makes it an `alertdialog` that ignores outside clicks by default.
+    #[props(default)]
+    pub alert: bool,
+    /// Closes on Escape. Defaults to true.
+    #[props(default = true)]
+    pub dismiss_on_escape: bool,
+    /// Closes on a click outside the dialog. Defaults to true, or false for alerts.
+    pub dismiss_on_outside_press: Option<bool>,
+    /// Layout.
+    #[props(default)]
+    pub layout: DialogLayout,
+    /// Glass intensity.
+    #[props(default, into)]
+    pub glass: Glass,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<dialog>` or global attribute. Name the dialog with `aria_labelledby`.
+    #[props(extends = GlobalAttributes, extends = dialog)]
+    pub attributes: Vec<Attribute>,
+    /// [`DialogHeader`], [`DialogBody`], [`DialogFooter`], or any content.
+    pub children: Element,
+}
+
+/// A modal dialog with Lumen's dialog surface.
+#[component]
+pub fn Dialog(props: DialogProps) -> Element {
+    let handle = use_dialog_handle(
+        props.dialog,
+        props.open,
+        props.default_open,
+        props.on_open_change,
+    );
+    let glass = props.glass.class("ui-dialog");
+    let class = compose([
+        Some("ui-dialog"),
+        props.alert.then_some("ui-alert-dialog"),
+        (props.layout == DialogLayout::Fullscreen).then_some("ui-dialog--fullscreen"),
+        (props.layout == DialogLayout::Responsive).then_some("ui-dialog--responsive"),
+        glass.as_deref(),
+        props.class.as_deref(),
+    ]);
+
+    render_dialog(DialogShell {
+        handle,
+        kind: DialogKind::Dialog,
+        alert: props.alert,
+        class,
+        layout: Some(props.layout.as_str()),
+        surface: surface(props.glass),
+        dismiss_on_escape: props.dismiss_on_escape,
+        dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(!props.alert),
+        attributes: props.attributes,
+        children: props.children,
+    })
+}
+
+/// Props shared by [`AlertDialog`], [`Sheet`], and [`Drawer`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DialogSurfaceProps {
+    /// A controller from [`use_dialog`]. It owns the open state and lets a [`DialogTrigger`] get
+    /// focus back when the dialog closes.
+    pub dialog: Option<DialogController>,
+    /// Controlled open state.
+    pub open: Option<bool>,
+    /// Initial open state when uncontrolled.
+    #[props(default)]
+    pub default_open: bool,
+    /// Called with the requested open state.
+    pub on_open_change: Option<EventHandler<bool>>,
+    /// Closes on Escape. Defaults to true.
+    #[props(default = true)]
+    pub dismiss_on_escape: bool,
+    /// Closes on a click outside. Defaults to true, or false for [`AlertDialog`].
+    pub dismiss_on_outside_press: Option<bool>,
+    /// Glass intensity.
+    #[props(default, into)]
+    pub glass: Glass,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<dialog>` or global attribute. Name the dialog with `aria_labelledby`.
+    #[props(extends = GlobalAttributes, extends = dialog)]
+    pub attributes: Vec<Attribute>,
+    /// Dialog content.
+    pub children: Element,
+}
+
+/// Props for [`AlertDialog`].
+pub type AlertDialogProps = DialogSurfaceProps;
+/// Props for [`Sheet`].
+pub type SheetProps = DialogSurfaceProps;
+/// Props for [`Drawer`].
+pub type DrawerProps = DialogSurfaceProps;
+
+/// A confirmation dialog with the `alertdialog` role. Outside clicks do not close it.
+#[component]
+pub fn AlertDialog(props: DialogSurfaceProps) -> Element {
+    let handle = use_dialog_handle(
+        props.dialog,
+        props.open,
+        props.default_open,
+        props.on_open_change,
+    );
+    let glass = props.glass.class("ui-dialog");
+    let class = compose([
+        Some("ui-dialog ui-alert-dialog"),
+        glass.as_deref(),
+        props.class.as_deref(),
+    ]);
+
+    render_dialog(DialogShell {
+        handle,
+        kind: DialogKind::Dialog,
+        alert: true,
+        class,
+        layout: None,
+        surface: surface(props.glass),
+        dismiss_on_escape: props.dismiss_on_escape,
+        dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(false),
+        attributes: props.attributes,
+        children: props.children,
+    })
+}
+
+fn side_panel(props: DialogSurfaceProps, kind: DialogKind, base: &str) -> Element {
+    let handle = use_dialog_handle(
+        props.dialog,
+        props.open,
+        props.default_open,
+        props.on_open_change,
+    );
+    let glass = props.glass.class(base);
+    let class = compose([Some(base), glass.as_deref(), props.class.as_deref()]);
+
+    render_dialog(DialogShell {
+        handle,
+        kind,
+        alert: false,
+        class,
+        layout: None,
+        surface: surface(props.glass),
+        dismiss_on_escape: props.dismiss_on_escape,
+        dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(true),
+        attributes: props.attributes,
+        children: props.children,
+    })
+}
+
+/// A modal panel that slides in from the inline end, for details and settings.
+#[component]
+pub fn Sheet(props: DialogSurfaceProps) -> Element {
+    side_panel(props, DialogKind::Sheet, "ui-sheet")
+}
+
+/// A modal panel that slides up from the bottom, for filters and quick actions.
+#[component]
+pub fn Drawer(props: DialogSurfaceProps) -> Element {
+    side_panel(props, DialogKind::Drawer, "ui-drawer")
+}
+
+/// Props shared by [`DialogHeader`], [`DialogBody`], and [`DialogFooter`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DialogPartProps {
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other global attribute.
+    #[props(extends = GlobalAttributes)]
+    pub attributes: Vec<Attribute>,
+    /// Content.
+    pub children: Element,
+}
+
+/// The `<header>` of a dialog, usually a [`DialogTitle`] and a description.
+#[component]
+pub fn DialogHeader(props: DialogPartProps) -> Element {
+    let class = compose([Some("ui-dialog-header"), props.class.as_deref()]);
+
+    rsx! {
+        header { class, "data-slot": "dialog-header", ..props.attributes, {props.children} }
+    }
+}
+
+/// The main content of a dialog.
+#[component]
+pub fn DialogBody(props: DialogPartProps) -> Element {
+    let class = compose([Some("ui-dialog-body"), props.class.as_deref()]);
+
+    rsx! {
+        div { class, "data-slot": "dialog-body", ..props.attributes, {props.children} }
+    }
+}
+
+/// The `<footer>` of a dialog, usually actions.
+#[component]
+pub fn DialogFooter(props: DialogPartProps) -> Element {
+    let class = compose([Some("ui-dialog-footer"), props.class.as_deref()]);
+
+    rsx! {
+        footer { class, "data-slot": "dialog-footer", ..props.attributes, {props.children} }
+    }
+}
+
+/// Heading level of a [`DialogTitle`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DialogTitleLevel {
+    /// `<h2>`.
+    #[default]
+    H2,
+    /// `<h3>`.
+    H3,
+    /// `<h4>`.
+    H4,
+}
+
+/// Props for [`DialogTitle`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DialogTitleProps {
+    /// Heading level, like `as` in lumen-react.
+    #[props(default)]
+    pub level: DialogTitleLevel,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other global attribute. Give it an `id` and point the dialog's `aria_labelledby` at it.
+    #[props(extends = GlobalAttributes)]
+    pub attributes: Vec<Attribute>,
+    /// Title text.
+    pub children: Element,
+}
+
+/// The title of a dialog.
+#[component]
+pub fn DialogTitle(props: DialogTitleProps) -> Element {
+    let class = compose([Some("ui-dialog-title"), props.class.as_deref()]);
+
+    match props.level {
+        DialogTitleLevel::H2 => rsx! {
+            h2 { class, "data-slot": "dialog-title", ..props.attributes, {props.children} }
+        },
+        DialogTitleLevel::H3 => rsx! {
+            h3 { class, "data-slot": "dialog-title", ..props.attributes, {props.children} }
+        },
+        DialogTitleLevel::H4 => rsx! {
+            h4 { class, "data-slot": "dialog-title", ..props.attributes, {props.children} }
+        },
+    }
+}
+
+/// Props for [`DialogClose`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DialogCloseProps {
+    /// Visual treatment.
+    #[props(default)]
+    pub variant: ButtonVariant,
+    /// Control size.
+    #[props(default)]
+    pub size: ButtonSize,
+    /// Disables the button.
+    #[props(default)]
+    pub disabled: bool,
+    /// Click handler. Call `prevent_default()` to keep the dialog open.
+    pub onclick: Option<EventHandler<MouseEvent>>,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<button>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = button)]
+    pub attributes: Vec<Attribute>,
+    /// Button label.
+    pub children: Element,
+}
+
+/// A Lumen button that closes the dialog it is in.
+#[component]
+pub fn DialogClose(props: DialogCloseProps) -> Element {
+    let handle = try_use_context::<DialogHandle>();
+    let onclick = props.onclick;
+    let extra = compose([Some("ui-dialog-close"), props.class.as_deref()]);
+    let class = button_class(props.variant, props.size, props.disabled, Some(&extra));
+
+    rsx! {
+        button {
+            class,
+            "data-slot": "dialog-close",
+            disabled: props.disabled,
+            r#type: "button",
+            onclick: move |event: MouseEvent| {
+                if let Some(handler) = onclick {
+                    handler.call(event.clone());
+                }
+
+                if event.default_action_enabled()
+                    && let Some(handle) = handle
+                {
+                    handle.set_open(false);
+                }
+            },
+            ..props.attributes,
+            span { class: "ui-button__content", {props.children} }
+        }
+    }
+}

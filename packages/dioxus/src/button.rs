@@ -6,6 +6,7 @@ use crate::class::compose;
 
 /// Visual treatment of a [`Button`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ButtonVariant {
     /// Solid brand button for the primary action.
     #[default]
@@ -38,6 +39,7 @@ impl ButtonVariant {
 
 /// Semantic color, independent of button prominence.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ButtonTone {
     /// A destructive action.
     Danger,
@@ -56,6 +58,7 @@ impl ButtonTone {
 
 /// Size of a [`Button`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ButtonSize {
     /// Default control height.
     #[default]
@@ -69,7 +72,8 @@ pub enum ButtonSize {
 }
 
 impl ButtonSize {
-    fn class(self) -> &'static str {
+    /// The size modifier class, such as `ui-button--sm`.
+    pub(crate) fn class(self) -> &'static str {
         match self {
             Self::Default => "ui-button--default-size",
             Self::Sm => "ui-button--sm",

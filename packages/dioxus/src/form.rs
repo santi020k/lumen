@@ -23,11 +23,40 @@ fn use_field() -> Option<FieldContext> {
 
 /// `aria-invalid` and `aria-describedby` for a control inside a [`Field`], mirroring what the
 /// Lumen web runtime sets after hydration.
-fn use_field_control_aria() -> (Option<&'static str>, Option<String>) {
+pub(crate) fn use_field_control_aria() -> (Option<&'static str>, Option<String>) {
     match use_field() {
         Some(field) if field.invalid => (Some("true"), field.error_id()),
         _ => (None, None),
     }
+}
+
+/// Removes the app's own `aria-describedby` from spread attributes and joins it with the field
+/// error id, so a control inside an invalid [`Field`] renders one attribute listing both.
+pub(crate) fn merge_described_by(
+    attributes: &mut Vec<Attribute>,
+    field_error: Option<&str>,
+) -> Option<String> {
+    let own = attributes
+        .iter()
+        .position(|attribute| attribute.name == "aria-describedby")
+        .and_then(|index| match attributes.remove(index).value {
+            dioxus::dioxus_core::AttributeValue::Text(text) => Some(text),
+            _ => None,
+        });
+    let mut ids: Vec<&str> = Vec::new();
+
+    for id in own
+        .as_deref()
+        .into_iter()
+        .chain(field_error)
+        .flat_map(str::split_whitespace)
+    {
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+
+    (!ids.is_empty()).then(|| ids.join(" "))
 }
 
 /// Props for [`Label`].
@@ -55,6 +84,7 @@ pub fn Label(props: LabelProps) -> Element {
 
 /// Height of a text control.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ControlSize {
     /// Default control height.
     #[default]
@@ -98,8 +128,9 @@ pub struct InputProps {
 
 /// A single-line text input.
 #[component]
-pub fn Input(props: InputProps) -> Element {
-    let (aria_invalid, aria_describedby) = use_field_control_aria();
+pub fn Input(mut props: InputProps) -> Element {
+    let (aria_invalid, field_error) = use_field_control_aria();
+    let aria_describedby = merge_described_by(&mut props.attributes, field_error.as_deref());
     let class = compose([
         Some("ui-input"),
         props.visual_size.input_class(),
@@ -146,8 +177,9 @@ pub struct TextareaProps {
 
 /// A multi-line text input.
 #[component]
-pub fn Textarea(props: TextareaProps) -> Element {
-    let (aria_invalid, aria_describedby) = use_field_control_aria();
+pub fn Textarea(mut props: TextareaProps) -> Element {
+    let (aria_invalid, field_error) = use_field_control_aria();
+    let aria_describedby = merge_described_by(&mut props.attributes, field_error.as_deref());
     let class = compose([Some("ui-textarea"), props.class.as_deref()]);
     let oninput = props.oninput;
 
@@ -272,7 +304,7 @@ pub fn FieldError(props: FieldErrorProps) -> Element {
 
 /// Props for [`Checkbox`] and [`Switch`].
 #[derive(Props, Clone, PartialEq)]
-pub struct ToggleProps {
+pub struct CheckboxProps {
     /// Controlled state. Leave unset to let the control manage itself.
     pub checked: Option<bool>,
     /// Initial state when uncontrolled.
@@ -302,7 +334,7 @@ pub struct ToggleProps {
     pub attributes: Vec<Attribute>,
 }
 
-fn toggle(base: &'static str, role: &'static str, props: ToggleProps) -> Element {
+fn checked_control(base: &'static str, role: &'static str, mut props: CheckboxProps) -> Element {
     let mut internal = use_signal(|| props.default_checked);
     let controlled = props.checked;
     let checked = controlled.unwrap_or_else(|| *internal.read());
@@ -311,7 +343,8 @@ fn toggle(base: &'static str, role: &'static str, props: ToggleProps) -> Element
         (false, true) => "true",
         (false, false) => "false",
     };
-    let (aria_invalid, aria_describedby) = use_field_control_aria();
+    let (aria_invalid, field_error) = use_field_control_aria();
+    let aria_describedby = merge_described_by(&mut props.attributes, field_error.as_deref());
     let class = compose([Some(base), props.class.as_deref()]);
     let onchange = props.onchange;
     let disabled = props.disabled;
@@ -350,17 +383,20 @@ fn toggle(base: &'static str, role: &'static str, props: ToggleProps) -> Element
     }
 }
 
+/// Props for [`Switch`]; the same as [`CheckboxProps`].
+pub type SwitchProps = CheckboxProps;
+
 /// A checkbox that renders the same in browsers and in Dioxus Native.
 ///
 /// It is a `<button role="checkbox">` with `aria-checked`, because Blitz does not yet support
 /// `appearance: none` on native inputs. Space and click toggle it.
 #[component]
-pub fn Checkbox(props: ToggleProps) -> Element {
-    toggle("ui-checkbox", "checkbox", props)
+pub fn Checkbox(props: CheckboxProps) -> Element {
+    checked_control("ui-checkbox", "checkbox", props)
 }
 
 /// An on/off switch, rendered as `<button role="switch">` for the same reason as [`Checkbox`].
 #[component]
-pub fn Switch(props: ToggleProps) -> Element {
-    toggle("ui-switch", "switch", props)
+pub fn Switch(props: SwitchProps) -> Element {
+    checked_control("ui-switch", "switch", props)
 }

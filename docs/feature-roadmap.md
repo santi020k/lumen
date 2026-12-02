@@ -134,21 +134,23 @@ for captured browser/native evidence and its limits.
 
 ### Rust and Dioxus
 
-`lumen-dioxus` shipped its first wave of components. The remaining Dioxus Native gaps are listed in
-the [crate README](../packages/dioxus/README.md#dioxus-native-support).
+`lumen-dioxus` 1.0 covers the complete component catalog and publishes to crates.io through the
+[release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
+[crate README](../packages/dioxus/README.md#dioxus-native-support).
 
 - **P1: Verify Dioxus Native's default renderer.** Run the gallery example on macOS with Vello GPU
   and decide whether glass surfaces need the Skia renderer by default.
 - **P1: Move to Dioxus 0.8 when it is stable.** Its Blitz draws tab lists, checkbox marks, and
-  switch thumbs that Dioxus Native 0.7 misses.
-- **P1: Publish the crate.** Add a crates.io release path with the same exact-revision approval as
-  the other adapters, then a docs-site Dioxus guide with setup data, navigation, and search.
+  switch thumbs that Dioxus Native 0.7 misses. This is a major crate release.
 - **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
   the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
-- **P2: Next component wave.** Port the components that rely on `:has()` or container queries by
-  setting data attributes from Rust state, starting with Select, Dialog, and Tooltip.
-- **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison into a CI
-  check with a per-component threshold.
+- **P1: Color SVG on Dioxus Native.** Blitz draws inline SVG as an image without Lumen's CSS, so
+  icons and chart marks keep default colors. Resolve `currentColor` and chart tones to explicit
+  colors on Native, or adopt a Blitz release that styles inline SVG.
+- **P2: Native focus and pointer events.** Move DOM focus, hover, scroll, and drag sizing to the
+  real events once Blitz reports mounted, pointer, and scroll events.
+- **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
+  gallery into a CI check with a per-component threshold.
 
 ### Consumer adoption tooling
 

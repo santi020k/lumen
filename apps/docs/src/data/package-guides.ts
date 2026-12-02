@@ -112,6 +112,14 @@ export const nativePackages = [
     name: 'Lumen Compose',
     packageName: 'com.santi020k:lumen-compose',
     version: releaseManifest.release.compose.version
+  },
+  {
+    description: 'Rust components for Dioxus on the web, desktop, mobile, and Dioxus Native.',
+    href: '/docs/frameworks/dioxus',
+    manager: 'Cargo (crates.io)',
+    name: 'Lumen Dioxus',
+    packageName: 'lumen-dioxus',
+    version: releaseManifest.release.dioxus.version
   }
 ] as const
 
@@ -121,6 +129,7 @@ export const packageChoices = [
   { href: '#lumen-elements', label: 'Any framework or plain HTML', packageName: '@santi020k/lumen-elements' },
   { href: '#lumen-react-native', label: 'A React Native or Expo app', packageName: '@santi020k/lumen-react-native' },
   { href: '#native-packages', label: 'SwiftUI or Jetpack Compose', packageName: 'LumenUI · lumen-compose' },
+  { href: '#native-packages', label: 'A Rust app with Dioxus', packageName: 'lumen-dioxus' },
   { href: '#lumen-mcp', label: 'A coding agent', packageName: '@santi020k/lumen-mcp' }
 ] as const
 

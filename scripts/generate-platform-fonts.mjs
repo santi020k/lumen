@@ -27,7 +27,9 @@ const noticeTargets = [
   'packages/compose/FONT_NOTICES.md',
   // Ships inside the AAR beside the icon notices.
   'packages/compose/src/main/resources/META-INF/FONT_NOTICES.md',
-  'packages/react-native/FONT_NOTICES.md'
+  'packages/react-native/FONT_NOTICES.md',
+  // The crate's bundled stylesheet embeds the web font subsets as data URLs.
+  'packages/dioxus/FONT_NOTICES.md'
 ]
 
 const outputs = new Map()
