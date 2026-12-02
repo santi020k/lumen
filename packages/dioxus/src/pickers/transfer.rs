@@ -131,10 +131,6 @@ struct MoveButton<F> {
 
 /// The markup of an outline icon `Button`, with focus tracking the shared `Button` lacks.
 fn move_button(button: MoveButton<impl FnMut(bool) + 'static>) -> Element {
-    let class = compose([
-        Some("ui-button ui-button--outline ui-button--icon"),
-        button.disabled.then_some("ui-button--disabled"),
-    ]);
     let MoveButton {
         from,
         mut focused,
@@ -145,7 +141,7 @@ fn move_button(button: MoveButton<impl FnMut(bool) + 'static>) -> Element {
     rsx! {
         button {
             aria_label: button.label,
-            class,
+            class: "ui-button ui-button--outline ui-button--icon",
             "data-slot": "button",
             "data-ui-transfer-move": button.to,
             disabled: button.disabled,

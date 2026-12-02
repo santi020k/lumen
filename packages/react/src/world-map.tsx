@@ -319,8 +319,6 @@ export const WorldMap = ({
     if (!button) return
 
     button.disabled = highlightedIds.length === 0
-
-    button.classList.toggle('ui-button--disabled', button.disabled)
   }, [highlightedIds, zoomable])
 
   const normalizedMarkers = useMemo(() => normalizeLumenWorldMapMarkers(markers), [markers])

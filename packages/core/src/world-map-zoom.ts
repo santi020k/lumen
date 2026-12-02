@@ -81,8 +81,6 @@ export const initLumenWorldMapZoom = (root: HTMLElement, signal: AbortSignal): v
       const action = button.dataset.uiWorldMapZoom
 
       button.disabled = isZoomControlDisabled(root, action, zoom)
-
-      button.classList.toggle('ui-button--disabled', button.disabled)
     }
   }
 

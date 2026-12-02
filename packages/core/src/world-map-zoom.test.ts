@@ -40,10 +40,13 @@ test.each([
   expect(normalizeLumenWorldMapZoom(value)).toBe(expected)
 })
 
+// The Button stylesheet's disabled selector; native buttons match it through `:disabled` alone.
+const disabledButtonStyle = '.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled'
+
 test('zoom buttons preserve the center, clamp limits, reset and clean up listeners', () => {
   document.body.innerHTML = `<figure><div data-ui-world-map-viewport></div>
-    <button data-ui-world-map-zoom="out"></button><button class="ui-button--disabled" data-ui-world-map-zoom="in"></button>
-    <button data-ui-world-map-zoom="reset"></button><output data-ui-world-map-zoom-status></output></figure>`
+    <button class="ui-button" data-ui-world-map-zoom="out"></button><button class="ui-button" data-ui-world-map-zoom="in" disabled></button>
+    <button class="ui-button" data-ui-world-map-zoom="reset"></button><output data-ui-world-map-zoom-status></output></figure>`
   const root = document.querySelector('figure')
   const viewport = document.querySelector<HTMLElement>('[data-ui-world-map-viewport]')
   const zoomIn = document.querySelector<HTMLButtonElement>('[data-ui-world-map-zoom="in"]')
@@ -57,8 +60,11 @@ test('zoom buttons preserve the center, clamp limits, reset and clean up listene
   const abort = new AbortController()
 
   initLumenWorldMapZoom(root, abort.signal)
-  expect(zoomIn.classList.contains('ui-button--disabled')).toBe(false)
+  // Server markup rendered disabled: enabling it at runtime also drops the disabled look.
+  expect(zoomIn.disabled).toBe(false)
+  expect(zoomIn.matches(disabledButtonStyle)).toBe(false)
   expect(zoomOut.disabled).toBe(true)
+  expect(zoomOut.matches(disabledButtonStyle)).toBe(true)
   expect(reset.disabled).toBe(true)
   zoomIn.click()
   expect(status.value).toBe('150%')
@@ -67,8 +73,11 @@ test('zoom buttons preserve the center, clamp limits, reset and clean up listene
   for (let index = 0; index < 20; index++) zoomIn.click()
   expect(status.value).toBe('800%')
   expect(zoomIn.disabled).toBe(true)
-  expect(zoomIn.classList.contains('ui-button--disabled')).toBe(true)
+  expect(zoomIn.matches(disabledButtonStyle)).toBe(true)
+  // The runtime leaves no class behind that would outlive the attribute.
+  expect(zoomIn.classList.contains('ui-button--disabled')).toBe(false)
   zoomOut.click()
+  expect(zoomOut.matches(disabledButtonStyle)).toBe(false)
   expect(status.value).toBe('750%')
   reset.click()
   expect(status.value).toBe('100%')

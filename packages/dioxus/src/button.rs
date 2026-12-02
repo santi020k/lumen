@@ -127,7 +127,6 @@ pub fn Button(props: ButtonProps) -> Element {
         props.tone.map(ButtonTone::class),
         Some(variant.as_str()),
         Some(props.size.class()),
-        is_disabled.then_some("ui-button--disabled"),
         props.loading.then_some("ui-button--loading"),
         props.class.as_deref(),
     ]);

@@ -29,6 +29,8 @@ const {
 
 const isDisabled = Boolean(disabled) || loading
 
+// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles
+// the button. A `ui-button--disabled` class here would outlive the attribute.
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
   [
@@ -44,7 +46,6 @@ const { classList, passthrough } = resolveLumenAstroProps(
     size === 'sm' && 'ui-button--sm',
     size === 'lg' && 'ui-button--lg',
     size === 'icon' && 'ui-button--icon',
-    isDisabled && 'ui-button--disabled',
     loading && 'ui-button--loading'
   ],
   classProp,

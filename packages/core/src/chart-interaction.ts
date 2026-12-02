@@ -329,8 +329,6 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
     button.disabled = false
 
-    button.classList.remove('ui-button--disabled')
-
     const toggle = (): void => {
       const id = button.dataset.uiChartToggle ?? ''
 
@@ -354,8 +352,6 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
       button.removeEventListener('click', toggle)
 
       button.disabled = true
-
-      button.classList.add('ui-button--disabled')
     })
   }
 

@@ -167,7 +167,7 @@ pub fn PopoverTrigger(props: PopoverTriggerProps) -> Element {
     trigger_disabled.set(disabled);
     let onclick = props.onclick;
     let mut trigger = context.trigger;
-    let class = button_class(props.variant, props.size, disabled, props.class.as_deref());
+    let class = button_class(props.variant, props.size, props.class.as_deref());
 
     rsx! {
         button {
@@ -548,9 +548,9 @@ pub fn Popconfirm(props: PopconfirmProps) -> Element {
     let disabled = props.disabled;
     let (on_confirm, on_cancel) = (props.on_confirm, props.on_cancel);
     let class = compose([Some("ui-popover ui-popconfirm"), props.class.as_deref()]);
-    let trigger_class = button_class(ButtonVariant::Default, ButtonSize::Default, disabled, None);
-    let cancel_class = button_class(ButtonVariant::Ghost, ButtonSize::Sm, false, None);
-    let confirm_class = button_class(ButtonVariant::Destructive, ButtonSize::Sm, false, None);
+    let trigger_class = button_class(ButtonVariant::Default, ButtonSize::Default, None);
+    let cancel_class = button_class(ButtonVariant::Ghost, ButtonSize::Sm, None);
+    let confirm_class = button_class(ButtonVariant::Destructive, ButtonSize::Sm, None);
     let (mut trigger, mut actions) = (focus.trigger, focus.actions);
 
     rsx! {

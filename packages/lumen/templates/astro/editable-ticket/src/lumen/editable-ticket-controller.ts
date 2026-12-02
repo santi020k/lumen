@@ -124,8 +124,6 @@ export class LumenEditableTicket extends HTMLElement {
     const undo = this.get('[data-undo]', HTMLButtonElement)
 
     undo.disabled = !this.previous || Boolean(this.active)
-
-    undo.classList.toggle('ui-button--disabled', undo.disabled)
   }
 
   private open(field: Field, button: HTMLButtonElement): void {

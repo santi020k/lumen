@@ -65,10 +65,11 @@ fn button_size_class(size: ButtonSize) -> &'static str {
 }
 
 /// The classes of a Lumen `Button`, for triggers that need handlers `Button` does not forward.
+///
+/// Disabled styling comes from the native `disabled` attribute, as it does for `Button`.
 pub(crate) fn button_class(
     variant: ButtonVariant,
     size: ButtonSize,
-    disabled: bool,
     extra: Option<&str>,
 ) -> String {
     let variant = format!("ui-button--{}", variant.as_str());
@@ -77,7 +78,6 @@ pub(crate) fn button_class(
         Some("ui-button"),
         Some(variant.as_str()),
         Some(button_size_class(size)),
-        disabled.then_some("ui-button--disabled"),
         extra,
     ])
 }
