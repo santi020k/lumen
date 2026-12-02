@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { validatePluginContracts, validateReviewer } from './lib/plugin-contract.mjs'
+import { validatePluginContracts, validateReviewer, validateSkill } from './lib/plugin-contract.mjs'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pluginRoot = join(repositoryRoot, 'plugins', 'lumen-ui')
@@ -41,6 +41,12 @@ await Promise.all(
 
     assert.deepEqual(packaged, source, `The packaged Lumen skill is stale: ${path}`)
   })
+)
+
+await Promise.all(
+  sourcePaths
+    .filter(path => path.endsWith('/SKILL.md'))
+    .map(async path => validateSkill(await readFile(join(sourceSkillRoot, path), 'utf8'), dirname(path)))
 )
 
 const openAIManifest = JSON.parse(await readFile(join(pluginRoot, '.codex-plugin', 'plugin.json'), 'utf8'))

@@ -1,9 +1,8 @@
 ---
-
 name: lumen-ui
 metadata:
-guidance-version: "5.1.0"
-description: Build or restyle product interfaces with Lumen UI for Astro, React, Web Components, React Native, SwiftUI, or Jetpack Compose. Use for implementation requests using Lumen packages, components, or tokens, including accessible interfaces composed from Lumen primitives. Use lumen-review for requested audits and lumen-migrate for version upgrades.
+  guidance-version: "6.0.0"
+description: Build or restyle product interfaces with Lumen UI for Astro, React, Web Components, Dioxus, React Native, SwiftUI, or Jetpack Compose. Use for implementation requests using Lumen packages, components, or tokens, including accessible interfaces composed from Lumen primitives. Use lumen-review for requested audits and lumen-migrate for version upgrades.
 ---
 
 # Lumen UI
@@ -19,6 +18,7 @@ Treat Astro as the reference surface, while following the user's existing stack.
    - Astro: `@santi020k/lumen-astro`
    - React: `@santi020k/lumen-react`
    - Web Components or framework-neutral HTML: `@santi020k/lumen-elements`
+   - Dioxus (Rust) on web, desktop, mobile, or Dioxus Native: the `lumen-dioxus` crate
    - React Native or Expo: `@santi020k/lumen-react-native`
    - SwiftUI or Apple platforms: `LumenUI`
    - Jetpack Compose or Android: `lumen-compose`
@@ -46,11 +46,12 @@ Treat Astro as the reference surface, while following the user's existing stack.
    to choose the encoding and verify its data and accessibility contract.
 5. Read only the matching setup and runtime reference:
    [Astro](references/astro.md), [React](references/react.md),
-   [Elements](references/elements.md), [React Native / Expo](references/react-native.md),
+   [Elements](references/elements.md), [Dioxus](references/dioxus.md),
+   [React Native / Expo](references/react-native.md),
    [SwiftUI](references/swiftui.md), or [Compose](references/compose.md).
    Keep Tailwind optional, use public named imports, and retain state in the host application.
 6. Implement with Lumen components and platform-native semantics. Follow the installed version's
-   style contract: v5 Astro imports component CSS automatically; React/Elements load the foundation
+   style contract: from v5, Astro imports component CSS automatically; React/Elements load the foundation
    once and selected component CSS. Full styles.css remains supported. Preserve the app's state, navigation, data, and domain logic.
 7. Customize through Lumen tokens and public props. Read
    [references/design-system.md](references/design-system.md) when theming, polishing, or reviewing
@@ -71,9 +72,9 @@ Treat Astro as the reference surface, while following the user's existing stack.
   focus, and mobile layout with the matching framework runtime enabled.
 - Prefer Astro only for a new project with no requested framework; do not migrate an existing app
   merely because Astro is the reference implementation.
-- Match CSS setup to the installed major version. For v5, prefer component CSS; keep full styles.css
+- Match CSS setup to the installed major version. From v5, prefer component CSS; keep full styles.css
   for existing setup or deliberate catalog-wide use. Native adapters do not use CSS.
-- Install the optional @santi020k/lumen CLI separately as a development dependency in v5.
+- Install the optional @santi020k/lumen CLI separately as a development dependency from v5.
 - Use verified public granular exports where available. Catalog fallbacks may traverse more code;
   measure built and requested assets before claiming that a route loads only its components.
 - Mount `UIPrimitives` once in an Astro root layout when interactive primitives are present.

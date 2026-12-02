@@ -1,6 +1,6 @@
 # Web Components Setup
 
-This bundled-app example targets Lumen 5. Load the foundation once, select component CSS and
+This bundled-app example targets Lumen 5 and 6. Load the foundation once, select component CSS and
 register each required constructor. V4 consumers retain their existing stylesheet setup.
 
 ```bash

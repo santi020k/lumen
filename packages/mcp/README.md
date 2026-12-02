@@ -205,10 +205,8 @@ Malformed keys are rejected instead of trimmed, so distinct entries cannot silen
 
 ## Resources
 
-| Guide                              | What you will find                                                     |
-| ---------------------------------- | ---------------------------------------------------------------------- |
 | Resource                           | Contents                                                               |
-| ---                                | ---                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------- |
 | `lumen://meta`                     | Snapshot provenance, package versions, and deterministic catalog hash. |
 | `lumen://catalog-manifest`         | Stable component and recipe fingerprints for change detection.         |
 | `lumen://diagnostics`              | Snapshot integrity results and framework coverage.                     |
@@ -349,7 +347,7 @@ import { createLumenServer } from '@santi020k/lumen-mcp'
 const server = createLumenServer()
 ```
 
-Lumen 4 uses the stable MCP TypeScript SDK v2. The embedded server is an
+Since Lumen 4, the server uses the stable MCP TypeScript SDK v2. The embedded server is an
 `McpServer` from `@modelcontextprotocol/server`; use v2 transports from that
 package (or `@modelcontextprotocol/server/stdio`) when connecting it. Rebuild
 programmatic integrations that previously imported SDK objects from

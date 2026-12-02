@@ -43,15 +43,83 @@ export const validatePluginContracts = ({ portable, portableMcp, openai, claude,
   assert.deepEqual(claude.agents, ['./agents/lumen-reviewer.md'])
 }
 
-export const validateReviewer = source => {
+// Returns the front matter lines between the opening and closing `---`. A blank line or a nested key
+// that lost its indentation means a Markdown formatter rewrote the YAML, which changes what clients read.
+const frontMatterLines = (source, label) => {
   const lines = source.split('\n')
   const end = lines.indexOf('---', 1)
 
-  assert.equal(lines[0], '---')
+  assert.equal(lines[0], '---', `${label} must start with YAML front matter.`)
 
-  assert.ok(end > 1, 'Missing reviewer frontmatter.')
+  assert.ok(end > 1, `Missing ${label} front matter.`)
 
-  const tools = lines.slice(1, end).find(line => line.startsWith('tools: '))
+  const block = lines.slice(1, end)
+
+  assert.ok(
+    block.every(line => line.trim() !== ''),
+    `${label} front matter must not contain blank lines; a Markdown formatter may have rewritten it.`
+  )
+
+  return block
+}
+
+// The Agent Skills specification's top-level fields. Anything else, such as a `metadata` child that
+// lost its indentation, makes strict skill validators reject the skill.
+const skillFields = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'])
+const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
+
+export const validateSkill = (source, directoryName) => {
+  const block = frontMatterLines(source, `Skill ${directoryName}`)
+  const fields = new Map()
+  let parent = ''
+
+  for (const line of block) {
+    const nested = /^ {2}([A-Za-z0-9-]+): \S/u.exec(line)
+
+    if (nested) {
+      assert.equal(parent, 'metadata', `Skill ${directoryName} nests "${nested[1]}" under "${parent}".`)
+
+      continue
+    }
+
+    const field = /^([A-Za-z0-9-]+):(?: (.*))?$/u.exec(line)
+
+    assert.ok(field, `Skill ${directoryName} has an unreadable front matter line: ${line}`)
+
+    const [, key, value = ''] = field
+
+    assert.ok(skillFields.has(key), `Skill ${directoryName} has the unsupported top-level field "${key}".`)
+
+    assert.ok(!fields.has(key), `Skill ${directoryName} repeats the "${key}" field.`)
+
+    fields.set(key, value.trim())
+
+    parent = key
+  }
+
+  assert.equal(fields.get('name'), directoryName, `Skill ${directoryName} must be named after its directory.`)
+
+  assert.ok(skillName.test(directoryName) && directoryName.length <= 64, `Skill name ${directoryName} is invalid.`)
+
+  const description = fields.get('description') ?? ''
+
+  assert.ok(
+    description.length > 0 && description.length <= 1024,
+    `Skill ${directoryName} needs a 1-1024 character description.`
+  )
+
+  if (fields.has('metadata')) assert.equal(fields.get('metadata'), '', `Skill ${directoryName} metadata must be a map.`)
+}
+
+export const validateReviewer = source => {
+  const block = frontMatterLines(source, 'Reviewer')
+
+  assert.ok(
+    block.includes('skills:') && block.includes('  - lumen-ui:lumen-review'),
+    'Reviewer must preload lumen-review.'
+  )
+
+  const tools = block.find(line => line.startsWith('tools: '))
 
   assert.equal(tools, 'tools: Read, Glob, Grep, mcp__lumen__*', 'Reviewer must retain the read-only tool allowlist.')
 }

@@ -1,5 +1,4 @@
 ---
-
 name: lumen-migrate
 description: Plan and implement an explicitly requested Lumen version upgrade, including version-specific migration diagnostics and consumer verification. Use when updating an application's Lumen dependencies or replacing older Lumen contracts.
 ---
