@@ -372,6 +372,12 @@ Review these areas before accepting new visual baselines:
    disabled look comes from `:disabled`, so setting `button.disabled` in a script restyles it.
    Custom CSS, tests and scripts that target the class on a native button should match `:disabled`
    instead. React `Button asChild` and `<lumen-button>` keep the class.
+7. Tree branches with `aria-expanded="false"` now hide their `role="group"`. The Astro runtime
+   toggles branches on click and from the keyboard; React, Elements and Dioxus markup must update
+   `aria-expanded` from your own handlers, or the children stay hidden.
+8. The Transfer empty state is real text instead of a stylesheet `No items`. Authored
+   `lumen-transfer` markup needs a `<p class="ui-transfer__empty" data-ui-transfer-empty="source">`
+   after the source list, and one with `"target"` after the target list, to show a message.
 
 ### Chart tones and stat values
 

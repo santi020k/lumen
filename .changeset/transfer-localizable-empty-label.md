@@ -4,6 +4,7 @@
 "@santi020k/lumen-astro": patch
 "@santi020k/lumen-react": patch
 "@santi020k/lumen-elements": patch
+"@santi020k/lumen-mcp": patch
 ---
 
 Make the `Transfer` empty state translatable and name each Astro list by its title.

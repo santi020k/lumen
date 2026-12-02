@@ -272,7 +272,10 @@ export interface LumenCalendarHeatmapMonthLabel {
 }
 
 export interface LumenCalendarHeatmapMonthLabelOptions {
-  /** BCP 47 locale for the month names. Omitted, malformed, or unsupported locales use English. */
+  /**
+   * BCP 47 locale, or a preference list, for the month names. Malformed tags are skipped; with no
+   * supported locale left, the names use English.
+   */
   locale?: string | readonly string[] | undefined
 }
 
@@ -288,16 +291,27 @@ const monthLabelColumns = 2
 
 const englishMonthLabel = (month: number): string => englishMonthLabels[month] ?? ''
 
+const isWellFormedLocale = (tag: unknown): tag is string => {
+  if (typeof tag !== 'string' || tag.length === 0) return false
+
+  try {
+    return Intl.getCanonicalLocales(tag).length === 1
+  } catch {
+    return false
+  }
+}
+
+// One malformed tag would make Intl reject the whole list, so each tag is checked on its own.
 const monthLabelLocales = (locale: LumenCalendarHeatmapMonthLabelOptions['locale']): string[] => {
-  if (typeof locale === 'string') return locale ? [locale] : []
+  if (typeof locale === 'string') return isWellFormedLocale(locale) ? [locale] : []
 
   if (locale === undefined || !isArrayCollection(locale)) return []
 
-  return Array.from(locale).filter(item => typeof item === 'string' && item.length > 0)
+  return Array.from(locale).filter(isWellFormedLocale)
 }
 
-// Locales are untrusted: malformed tags throw, and unsupported ones would fall back to the runtime's
-// own locale. Both use English, so server and client renders stay identical.
+// Locales are untrusted: unsupported ones would fall back to the runtime's own locale, so they use
+// English instead and server and client renders stay identical.
 const createMonthLabelFormatter = (locale: LumenCalendarHeatmapMonthLabelOptions['locale']) => {
   const locales = monthLabelLocales(locale)
 

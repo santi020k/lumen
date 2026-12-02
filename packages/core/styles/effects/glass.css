@@ -190,7 +190,7 @@
   }
 
   /* Glass fields keep the shared focus ring, in danger when the field is invalid. */
-  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):focus-visible,
+  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible,
   .ui-date-picker-field--glass :where(.ui-date-picker):focus-visible,
   .ui-select-field--glass :where(.ui-select):focus-visible {
     border-color: hsl(var(--_ui-field-ring, var(--brand)));

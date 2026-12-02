@@ -280,8 +280,7 @@
       > svg[style*="--ui-chart-viewbox-width"]
       :is(.ui-chart__grid, .ui-chart__axis-labels, .ui-chart__annotation)
       text {
-      font-size: clamp(
-        6px,
+      font-size: min(
         calc(var(--_ui-chart-label-size) * var(--ui-chart-viewbox-width) / tan(atan2(100cqi, 1px))),
         var(--_ui-chart-label-max)
       );

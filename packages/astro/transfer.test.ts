@@ -172,4 +172,24 @@ describe('Transfer runtime empty messages', () => {
 
     expect(document.querySelector<HTMLElement>('[data-ui-transfer-empty]')?.hidden).toBe(true)
   })
+
+  it('follows items that application code adds or removes', async () => {
+    const { sourceEmpty, targetEmpty } = transferFixture({
+      source: ['Ada'],
+      sourceEmptyHidden: true,
+      target: [],
+      targetEmptyHidden: false
+    })
+    const settle = () =>
+      new Promise(resolve => {
+        setTimeout(resolve, 0)
+      })
+
+    document.querySelector('[data-side="source"]')?.replaceChildren()
+    document.querySelector('[data-side="target"]')?.insertAdjacentHTML('beforeend', item('Grace'))
+    await settle()
+
+    expect(sourceEmpty.hidden).toBe(false)
+    expect(targetEmpty.hidden).toBe(true)
+  })
 })

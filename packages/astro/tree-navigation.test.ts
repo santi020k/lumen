@@ -157,6 +157,11 @@ const gridFixture = () => {
   initTreeCollections(document)
 }
 
+const settleMutations = () =>
+  new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+
 const visibleRows = (): string[] =>
   [...document.querySelectorAll<HTMLElement>('[role="row"][aria-level]')]
     .filter(item => !item.hidden)
@@ -216,12 +221,100 @@ test('tree grid follows rows collapsed by application code and keeps focus on a 
 
   packages.setAttribute('aria-expanded', 'false')
   // The runtime observes aria-expanded; let its mutation callback run.
-  await new Promise(resolve => {
-    setTimeout(resolve, 0)
-  })
+  await settleMutations()
 
   expect(visibleRows()).toEqual(['packages', 'apps', 'readme'])
   expect(document.activeElement).toBe(packages)
   expect(packages.tabIndex).toBe(0)
   expect(react.tabIndex).toBe(-1)
+})
+
+test('clicking a branch toggles its group and takes the tab stop', () => {
+  branchFixture()
+  const tests = element('#tests')
+
+  tests.click()
+  expect(tests.getAttribute('aria-expanded')).toBe('true')
+  expect(tests.tabIndex).toBe(0)
+  expect(document.querySelectorAll('[role="treeitem"][tabindex="0"]')).toHaveLength(1)
+  expect(focusTrail(tests, 'ArrowDown', 1)).toEqual(['unit'])
+
+  tests.click()
+  expect(tests.getAttribute('aria-expanded')).toBe('false')
+  expect(focusTrail(tests, 'ArrowDown', 1)).toEqual(['package'])
+
+  // Leaves have nothing to toggle.
+  element('#package').click()
+  expect(element('#package').hasAttribute('aria-expanded')).toBe(false)
+})
+
+test('clicks on item controls, canceled clicks and disabled branches leave the branch alone', () => {
+  document.body.innerHTML =
+    '<div role="tree"><div id="drafts" role="treeitem" aria-expanded="false">Drafts <button id="rename" type="button">Rename</button></div><div role="group"><div role="treeitem">Plan.md</div></div><div id="archive" role="treeitem" aria-disabled="true" aria-expanded="false">Archive</div><div role="group"><div role="treeitem">Old.md</div></div></div>'
+  initTreeCollections(document)
+  const drafts = element('#drafts')
+  const archive = element('#archive')
+
+  element('#rename').click()
+  expect(drafts.getAttribute('aria-expanded')).toBe('false')
+
+  drafts.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
+  drafts.click()
+  expect(drafts.getAttribute('aria-expanded')).toBe('false')
+
+  archive.click()
+  expect(archive.getAttribute('aria-expanded')).toBe('false')
+
+  drafts.click()
+  expect(drafts.getAttribute('aria-expanded')).toBe('true')
+})
+
+test('clicking a tree grid row reveals and hides the rows it owns', () => {
+  gridFixture()
+  const apps = element('#apps')
+
+  apps.click()
+  expect(visibleRows()).toEqual(['packages', 'astro', 'react', 'apps', 'docs', 'playground', 'readme'])
+  expect(apps.tabIndex).toBe(0)
+
+  // A click on a cell belongs to its row.
+  const cell = apps.querySelector('[role="gridcell"]')
+  if (!(cell instanceof HTMLElement)) throw new Error('Missing grid cell')
+  cell.click()
+  expect(visibleRows()).toEqual(['packages', 'astro', 'react', 'apps', 'readme'])
+})
+
+test('tree follows branches collapsed by application code and keeps focus on a visible item', async () => {
+  branchFixture()
+  const src = element('#src')
+  const index = element('#index')
+
+  index.focus()
+  expect(index.tabIndex).toBe(0)
+
+  src.setAttribute('aria-expanded', 'false')
+  await settleMutations()
+
+  expect(document.activeElement).toBe(src)
+  expect(src.tabIndex).toBe(0)
+  expect(index.tabIndex).toBe(-1)
+})
+
+test('trees owned by another adapter are left alone', () => {
+  document.body.innerHTML = `<div role="treegrid" data-ui-owner="react">${[
+    row('owned-parent', 1, 'parent', 'aria-expanded="false"'),
+    row('owned-child', 2, 'child')
+  ].join('')}</div>`
+  initTreeCollections(document)
+
+  expect(element('#owned-child').hidden).toBe(false)
+  expect(element('#owned-parent').hasAttribute('tabindex')).toBe(false)
+  element('#owned-parent').click()
+  expect(element('#owned-parent').getAttribute('aria-expanded')).toBe('false')
 })

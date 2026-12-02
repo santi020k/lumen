@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { LumenBadge, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenProvider } from './provider.js'
 import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
+import { LumenRadioGroup, LumenSegmentedControl } from './selection-components.js'
 import { LumenAlert, LumenCard } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
 import { luminousTheme } from './themes/luminous.js'
@@ -254,6 +255,27 @@ describe('themed primitives', () => {
 
     expect(styleOf(first(root, 'Text')).fontFamily).toBe('manrope_static')
     expect(styleOf(first(root, 'TextInput')).fontFamily).toBe('manrope_static')
+  })
+
+  it('selection group labels, options, and descriptions use the theme font', () => {
+    const options = [
+      { label: 'Design', value: 'design' },
+      { description: 'Builds and ships changes', label: 'Develop', value: 'develop' }
+    ]
+
+    const root = render(
+      undefined,
+      <>
+        <LumenSegmentedControl label="Primary role" onValueChange={vi.fn()} options={options} value="develop" />
+        <LumenRadioGroup label="Review role" onValueChange={vi.fn()} options={options} value="design" />
+      </>
+    )
+
+    const texts = root.container.queryAll(candidate => candidate.type === 'Text')
+
+    expect(texts.length).toBeGreaterThanOrEqual(7)
+
+    for (const text of texts) expect(styleOf(text)).toHaveProperty('fontFamily', 'Inter')
   })
 })
 

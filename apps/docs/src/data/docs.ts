@@ -4908,7 +4908,7 @@ const apiReferenceByComponent = {
       'role="group"',
       'ARIA role',
       '-',
-      'Wraps the children of a branch, placed right after its treeitem or inside it. The group stays hidden while the branch has aria-expanded="false", including in server-rendered markup; the Astro runtime toggles aria-expanded from the keyboard and skips hidden items.'
+      'Wraps the children of a branch, placed right after its treeitem or as its direct child. The group stays hidden while the branch has aria-expanded="false", including in server-rendered markup. The Astro runtime toggles aria-expanded on click and from the keyboard, follows changes made by application code, and skips hidden items; React, Elements and Dioxus markup leave the toggle to your app.'
     )
   ],
   TreeGrid: [

@@ -54,6 +54,10 @@ The first stable release, part of Lumen 6.
 - `Transfer` renders its empty-list message as markup from the new `empty_label` prop (default
   `No items`) instead of stylesheet text, so the message can be translated and assistive
   technology reads it.
+- `CalendarHeatmap` names each month once on its axis instead of printing a date every fourth week.
+  Names follow the chart's `lang` and default to English; pass `month_labels` to supply your own.
+- A `Tree` branch with `aria-expanded="false"` hides its `role="group"` children, so the app's
+  click and key handlers own the expanded state.
 
 ## 0.1.0
 

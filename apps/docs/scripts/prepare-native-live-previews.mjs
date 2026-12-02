@@ -91,7 +91,7 @@ const embeddedIndex = indexHtml
     <style>
       body[data-standalone-preview] { display: flex; flex-direction: column; }
       body[data-standalone-preview] #root { height: auto; min-height: 0; }
-      #preview-docs-banner { padding: 0.75rem 1rem; font: 1rem/1.5 system-ui; background: Canvas; color: CanvasText; }
+      #preview-docs-banner { padding: 0.75rem 1rem; font: 1rem/1.5 Inter, "Lumen Inter", ui-sans-serif, system-ui, sans-serif; background: Canvas; color: CanvasText; }
       .preview-docs-link { display: inline-block; padding-block: 0.25rem; }
     </style>
     <script>

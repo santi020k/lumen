@@ -188,7 +188,8 @@ private fun DestinationHeader(eyebrow: String, title: String, description: Strin
         ) { LumenIcon(LumenIconName.Sparkles, contentDescription = null) }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                LumenText(title, variant = LumenTextVariant.Title)
+                // The title yields width so a long title wraps between words instead of the badge.
+                LumenText(title, modifier = Modifier.weight(1f, fill = false), variant = LumenTextVariant.Title)
                 LumenBadge(eyebrow, tone = LumenBadgeTone.Accent)
             }
             LumenText(description, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)

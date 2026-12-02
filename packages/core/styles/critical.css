@@ -404,9 +404,10 @@
     );
   }
 
+  /* Set the line itself, not the mix, so a preset that resets the mix can't soften it again. */
   @media (prefers-contrast: more) {
-    :root {
-      --_ui-surface-border-mix: 100%;
+    :where(*, ::before, ::after) {
+      --_ui-surface-line: var(--ui-surface-border-color, hsl(var(--line)));
     }
   }
 
@@ -676,7 +677,7 @@
     border: var(--ui-border-width, 1px) solid var(--ui-card-border-color, var(--_ui-surface-line));
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
-    box-shadow: var(--ui-card-shadow, var(--ui-shadow-sm));
+    box-shadow: var(--ui-card-shadow, var(--_ui-card-shadow, var(--ui-shadow-sm)));
     color: hsl(var(--ink));
   }
 
@@ -1604,7 +1605,8 @@
     [readonly],
     [aria-invalid="true"],
     :user-invalid,
-    :focus-visible
+    :focus-visible,
+    [aria-expanded="true"]
   ):hover,
   .ui-textarea:not(
     :disabled,
@@ -1614,7 +1616,14 @@
     :user-invalid,
     :focus-visible
   ):hover,
-  .ui-select:not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, :focus-visible):hover,
+  .ui-select:not(
+    :disabled,
+    [aria-disabled="true"],
+    [aria-invalid="true"],
+    :user-invalid,
+    :focus-visible,
+    [aria-expanded="true"]
+  ):hover,
   .ui-input-otp:not(
     :disabled,
     [aria-disabled="true"],
@@ -1754,10 +1763,11 @@
 
   .ui-select__trigger[aria-expanded="true"],
   .ui-date-picker__trigger[aria-expanded="true"] {
-    border-color: hsl(var(--brand));
+    --_ui-field-ring: var(--brand);
+    border-color: hsl(var(--_ui-field-ring));
     box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+      0 0 0 1px hsl(var(--_ui-field-ring)),
+      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
   }
 
   .ui-select-field,
@@ -3528,7 +3538,7 @@
     box-shadow: inset 0 1px 2px hsl(var(--glass-shade));
   }
 
-  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):focus-visible,
+  .ui-field--glass :where(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible,
   .ui-date-picker-field--glass :where(.ui-date-picker):focus-visible,
   .ui-select-field--glass :where(.ui-select):focus-visible {
     border-color: hsl(var(--_ui-field-ring, var(--brand)));
@@ -3790,7 +3800,9 @@
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-textarea:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-select:is([aria-invalid="true"], :user-invalid):focus-visible,
-  .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible {
+  .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-select__trigger[aria-expanded="true"]:is([aria-invalid="true"], :user-invalid),
+  .ui-date-picker__trigger[aria-expanded="true"]:is([aria-invalid="true"], :user-invalid) {
     --_ui-field-ring: var(--danger);
     border-color: hsl(var(--danger));
   }
@@ -5223,7 +5235,7 @@
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid) {
+      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
 
@@ -5232,7 +5244,15 @@
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [readonly], [aria-invalid="true"], :user-invalid, :focus-visible):hover {
+      ):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
 

@@ -8,7 +8,8 @@
   border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   border-radius: 0.5rem;
   overflow: hidden;
-  background: hsl(var(--line));
+  /* The 1px gaps draw the dividers, in the same softened line as the frame. */
+  background: var(--_ui-surface-line);
 }
 
 .ui-descriptions__item {
