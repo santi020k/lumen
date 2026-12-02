@@ -518,3 +518,21 @@ test('interval charts format default ticks and boundaries until consumers supply
   expect(Reflect.set(waterfall, 'valueFormatter', (value: number) => `$${value}`)).toBe(true)
   expect(gridLabels(waterfall)).toEqual(['$0', '$2500', '$5000', '$7500', '$10000', '$12500'])
 })
+
+test.each([
+  ['lumen-bar-chart', { series: '[{"id":"a","label":"A","data":[{"x":"Mon","y":4}]}]' }],
+  ['lumen-line-chart', { series: '[{"id":"a","label":"A","data":[{"x":"Mon","y":4},{"x":"Tue","y":6}]}]' }],
+  ['lumen-combo-chart', { series: '[{"id":"a","label":"A","mark":"bar","data":[{"x":"Mon","y":4}]}]' }],
+  ['lumen-range-chart', { data: '[{"x":"Mon","low":4,"high":12}]' }],
+  ['lumen-scatter-chart', { series: '[{"id":"a","label":"A","data":[{"x":1,"y":4}]}]' }],
+  ['lumen-heatmap', { data: '[{"x":"Jan","y":"Monday","value":3}]' }],
+  ['lumen-histogram', { bins: '[{"start":0,"end":10,"count":2}]' }],
+  ['lumen-waterfall-chart', { data: '[{"id":"open","kind":"total","label":"Open","value":12}]' }]
+])('%s exposes its plot viewBox width so labels keep a steady rendered size', (name, attributes) => {
+  const svg = chart(name, attributes).querySelector('.ui-chart__plot > svg')
+  const style = /--ui-chart-viewbox-width:\s*([\d.]+)/u.exec(svg?.getAttribute('style') ?? '')?.[1]
+  const viewBox = Number(svg?.getAttribute('viewBox')?.split(' ')[2])
+
+  expect(viewBox).toBeGreaterThan(0)
+  expect(Number(style)).toBe(viewBox)
+})

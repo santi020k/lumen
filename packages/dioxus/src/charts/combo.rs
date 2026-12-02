@@ -424,7 +424,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: !has_data,
-            svg { "aria-hidden": "true", "viewBox": "0 0 640 320",
+            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: 640", "viewBox": "0 0 640 320",
                 g { class: "ui-chart__grid",
                     for (key, y, text) in grid {
                         g { key: "{key}",

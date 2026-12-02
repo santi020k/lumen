@@ -657,6 +657,7 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
 fn interval_svg(model: &IntervalModel, marks: &[MarkView]) -> Element {
     let frame = &model.frame;
     let view_box = format!("0 0 {} {}", js_number(frame.width), js_number(frame.height));
+    let viewbox_width = js_number(frame.width);
     let left = js_number(frame.left);
     let right = js_number(frame.right);
     let text_x = js_number(frame.left - 8.0);
@@ -692,7 +693,7 @@ fn interval_svg(model: &IntervalModel, marks: &[MarkView]) -> Element {
         .collect();
 
     rsx! {
-        svg { "aria-hidden": "true", "viewBox": "{view_box}",
+        svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
             g { class: "ui-chart__grid",
                 for (key, y, text) in grid {
                     line { key: "{key}", "x1": "{left}", "x2": "{right}", "y1": "{y}", "y2": "{y}" }
