@@ -127,6 +127,31 @@ The project-workspace, commerce-dashboard, and editorial templates demonstrate t
 patterns. Copy their public component structure and wire actions to the consuming product; their
 illustrative data is not a persistence or authorization implementation.
 
+## AI conversation surfaces
+
+Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
+`MessageActions`, `SourceCitation`, `ToolActivity`, and `ApprovalCard`. Lumen never contacts a model;
+the application owns requests, streaming, cancellation, storage, and authorization.
+
+- Use `PromptSuggestions` above the `PromptComposer` of an empty conversation. Give the composer an
+  `id` and pass the same value as `target`. Choosing a suggestion fills the composer and moves focus
+  there, so people can edit before sending. Set `submitOnSelect` only for prompts that are complete
+  on their own.
+- Use `Reasoning` above the streamed answer for the model's reasoning text; tool steps belong in
+  `ToolActivity`. Set its `status` to `streaming` while reasoning arrives and to `complete` once the
+  answer starts, so it closes as the answer appears, unless the person already opened or closed it.
+  Localize `label` in the application and update it with the status, such as "Thinking…" and then
+  "Thought for 12 seconds".
+- Do not announce every token. `Reasoning` and `StreamMessage` content stays out of live regions;
+  announce progress once through the `StreamMessage` `statusLabel`.
+- Use `MessageActions` under an assistant response for Copy, Retry, and a good or bad rating. Pass
+  `disabled` while the answer streams; Copy stays available. Retry and rating only report intent:
+  `onRetry` and `onFeedback` in React, `ui:message-retry` and `ui:message-feedback` in Astro and
+  Elements. The application regenerates the response, stores the rating, and asks any follow-up
+  question, such as what was wrong with a bad response.
+- Do not rebuild these controls from `ui-*` classes or a raw `<details>` element. The `ai-workbench`
+  recipe composes all of them in a complete React conversation.
+
 ## Pick the Right Package
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.
