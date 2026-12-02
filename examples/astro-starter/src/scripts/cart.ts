@@ -1,5 +1,6 @@
 const productRows = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]'))
 
+const maxQuantity = 99
 const quantities = new Map<string, number>()
 const storageKey = 'lumen-starter-cart'
 const cartStatus = document.querySelector<HTMLElement>('[data-cart-status]')
@@ -11,6 +12,13 @@ const currency = new Intl.NumberFormat('en-US', {
   currency: 'USD'
 })
 
+const isQuantity = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= maxQuantity
+
+const announce = (message: string) => {
+  cartStatus?.replaceChildren(message)
+}
+
 try {
   const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
 
@@ -19,8 +27,7 @@ try {
       const id = row.dataset.cartRow
       const quantity: unknown = id ? Reflect.get(stored, id) : undefined
 
-      if (id && typeof quantity === 'number' && Number.isInteger(quantity) && quantity > 0 && quantity <= 99)
-        quantities.set(id, quantity)
+      if (id && isQuantity(quantity)) quantities.set(id, quantity)
     }
   }
 } catch {
@@ -33,14 +40,19 @@ const renderCart = () => {
 
   for (const row of productRows) {
     const quantity = quantities.get(row.dataset.cartRow ?? '') ?? 0
+    const lineTotal = quantity * Number(row.dataset.price)
 
     row.hidden = quantity === 0
 
-    row.querySelector('[data-cart-quantity]')?.replaceChildren(String(quantity))
+    const input = row.querySelector<HTMLInputElement>('[data-cart-quantity]')
+
+    if (input) input.value = String(Math.max(quantity, 1))
+
+    row.querySelector('[data-cart-line-total]')?.replaceChildren(currency.format(lineTotal))
 
     count += quantity
 
-    total += quantity * Number(row.dataset.price)
+    total += lineTotal
   }
 
   document.querySelector('[data-cart-count]')?.replaceChildren(String(count))
@@ -51,11 +63,7 @@ const renderCart = () => {
 
   if (empty) empty.hidden = count > 0
 
-  if (checkout) {
-    checkout.disabled = count === 0
-
-    checkout.classList.toggle('ui-button--disabled', count === 0)
-  }
+  if (checkout) checkout.disabled = count === 0
 
   try {
     localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)))
@@ -72,8 +80,8 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
 
     const current = quantities.get(id) ?? 0
 
-    if (current >= 99) {
-      cartStatus?.replaceChildren('The sample cart supports up to 99 of each item.')
+    if (current >= maxQuantity) {
+      announce(`The sample cart supports up to ${maxQuantity} of each item.`)
 
       return
     }
@@ -82,7 +90,37 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
 
     renderCart()
 
-    cartStatus?.replaceChildren('Added to your bag. Your subtotal has been updated.')
+    announce('Added to your bag. Your subtotal has been updated.')
+  })
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>('[data-cart-quantity]')) {
+  input.addEventListener('change', () => {
+    const id = input.closest<HTMLElement>('[data-cart-row]')?.dataset.cartRow
+
+    if (!id) return
+
+    const requested = Number(input.value)
+
+    if (input.value.trim() === '' || !Number.isFinite(requested)) {
+      renderCart()
+
+      announce(`Enter a quantity from 1 to ${maxQuantity}, or remove the item.`)
+
+      return
+    }
+
+    const quantity = Math.min(Math.max(Math.round(requested), 1), maxQuantity)
+
+    quantities.set(id, quantity)
+
+    renderCart()
+
+    announce(
+      requested > maxQuantity
+        ? `The sample cart supports up to ${maxQuantity} of each item.`
+        : 'Quantity changed. Your subtotal has been updated.'
+    )
   })
 }
 
@@ -96,16 +134,20 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-remove-
 
     renderCart()
 
-    cartStatus?.replaceChildren('Item removed from your bag.')
+    announce('Item removed from your bag.')
 
-    document.querySelector<HTMLButtonElement>('[data-add-product]')?.focus()
+    // The removed row is hidden, so return focus to the next useful control.
+    const nextControl =
+      document.querySelector<HTMLElement>('[data-cart-row]:not([hidden]) [data-cart-quantity]') ??
+      document.querySelector<HTMLElement>('[data-cart-empty] a[href]') ??
+      document.querySelector<HTMLElement>('[data-add-product]')
+
+    nextControl?.focus()
   })
 }
 
 checkout?.addEventListener('click', () => {
-  cartStatus?.replaceChildren(
-    'This is a demo checkout. Your bag is ready to connect to a commerce provider. No order has been placed.'
-  )
+  announce('This is a demo checkout. Your bag is ready to connect to a commerce provider. No order has been placed.')
 })
 
 renderCart()

@@ -1,7 +1,8 @@
 # Lumen Astro Starter
 
-Four free, editable Astro templates with public Lumen UI components and seven theme families.
-Use them for personal or commercial projects under the included MIT license.
+Four free, editable Astro templates built from public Lumen UI 6 components, with fourteen theme
+families in light and dark. Use them for personal or commercial projects under the included MIT
+license.
 
 ## Start locally
 
@@ -29,16 +30,18 @@ alternative is outside this starter's supported setup.
 
 ## Choose a page
 
-| Route         | Source                            | Included behavior                                                           |
-| ------------- | --------------------------------- | --------------------------------------------------------------------------- |
-| `/`           | `src/components/Landing.astro`    | Template links and a component-based hero composition                       |
-| `/ecommerce/` | `src/components/Storefront.astro` | Local sample cart, quantities, removal, totals, demo checkout               |
-| `/dashboard/` | `src/components/Dashboard.astro`  | Sample metrics and charts for 7, 30, and 90 days, plus order-status filters |
-| `/portfolio/` | `src/components/Portfolio.astro`  | Project filters and editable project stories                                |
+| Route         | Source                            | Included behavior                                                                            |
+| ------------- | --------------------------------- | -------------------------------------------------------------------------------------------- |
+| `/`           | `src/components/Landing.astro`    | Hero with a live component preview, template cards, and feature grid                         |
+| `/ecommerce/` | `src/components/Storefront.astro` | Local sample cart with editable quantities, removal, totals, empty state, demo checkout      |
+| `/dashboard/` | `src/components/Dashboard.astro`  | Metric strip, sparkline trends, and charts for 7, 30, and 90 days, plus order-status filters |
+| `/portfolio/` | `src/components/Portfolio.astro`  | Segmented project filters, editable project stories, and a testimonial                       |
 
-`src/Starter.astro` owns the shared document, navigation, stylesheet imports, and one Lumen runtime.
-`src/styles/starter.css` owns layout and original illustrative artwork. Change the content and data in
-the page components, then remove any pages you do not need.
+`src/Starter.astro` owns the shared document, `SiteHeader` navigation, `SiteFooter`, stylesheet
+imports, and one Lumen runtime. Each page composes public Lumen components such as `Hero`,
+`SectionHeader`, `FeatureGrid`, `StatGroup`, `Table`, `Empty`, and `Segmented`.
+`src/styles/starter.css` only places those components and draws the original product artwork.
+Change the content and data in the page components, then remove any pages you do not need.
 
 The portfolio identity and storefront are fictional examples. Replace the sample content before
 publishing your own site. The storefront stores product identifiers and quantities in this browser.
@@ -47,15 +50,19 @@ The dashboard uses illustrative data and owns no authentication or backend servi
 
 ## Themes
 
-Choose Lumen, Santi020k, Studio, Paper, Field, Glass, or Harbor in the header. The adjacent control
-switches between light and dark. Preferences persist across pages when browser storage is available.
-A first visit follows the system color scheme.
+Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Studio, Paper, Field, Clay, Luminous,
+Voltage, Signal, KinJar, Glass, or Harbor in the header. The adjacent control switches between light
+and dark. Preferences persist across pages when browser storage is available. A first visit follows
+the system color scheme.
 
-The first six families use Lumen's public theme stylesheets. Harbor is the MIT-licensed community
-example from Lumen, included in `src/styles/harbor.css`. All page colors use semantic Lumen tokens.
+Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. The next twelve families use
+Lumen's public theme stylesheets; Classic, Luminous, Voltage, Signal, and KinJar load their
+open-licensed fonts only when selected. Harbor is the MIT-licensed community example from Lumen,
+included in `src/styles/harbor.css`. All page colors use semantic Lumen tokens.
 
-The theme controller lives in `src/scripts/theme.ts`. The small script in `src/Starter.astro` applies
-saved preferences before the page paints. Keep those family lists aligned when adding a theme.
+`src/scripts/themes.ts` is the single list of families. `src/Starter.astro` renders the picker from it
+and applies the saved choice before the page paints; `src/scripts/theme.ts` handles later changes.
+To add or remove a family, edit that list and the matching stylesheet import in `src/Starter.astro`.
 
 ## Deploy
 
