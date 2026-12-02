@@ -8,16 +8,16 @@ These images are **AI-generated** sample content for the media component example
 not real places and the portraits are not real people. Don't use them to represent a real person,
 customer, or product photo.
 
-| File                    | Used by                                                                |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `lake-dusk.webp`        | Parallax, ImageComparison, AspectRatio, MediaFilmstrip, MediaThumbnail |
-| `lake-dusk-muted.webp`  | ImageComparison (before)                                               |
-| `coast-morning.webp`    | AttachmentPreview, MediaFilmstrip, MediaThumbnail                      |
-| `highland-path.webp`    | MediaViewport, MediaFilmstrip, MediaThumbnail (error state)            |
-| `portrait-beard.webp`   | AnimatedPortrait                                                       |
-| `portrait-curly.webp`   | Avatar                                                                 |
-| `portrait-glasses.webp` | Avatar                                                                 |
-| `workspace-desk.webp`   | CoverImage                                                             |
+| File                    | Used by                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `lake-dusk.webp`        | Parallax, ImageComparison, AspectRatio, MediaFilmstrip, MediaThumbnail, studio workspace, editorial guide |
+| `lake-dusk-muted.webp`  | ImageComparison (before), studio workspace                                                                |
+| `coast-morning.webp`    | AttachmentPreview, MediaFilmstrip, MediaThumbnail, studio workspace                                       |
+| `highland-path.webp`    | MediaViewport, MediaFilmstrip, MediaThumbnail (error state)                                               |
+| `portrait-beard.webp`   | AnimatedPortrait                                                                                          |
+| `portrait-curly.webp`   | Avatar                                                                                                    |
+| `portrait-glasses.webp` | Avatar                                                                                                    |
+| `workspace-desk.webp`   | CoverImage                                                                                                |
 
 ## Provenance
 
