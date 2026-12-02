@@ -145,6 +145,7 @@ import {
 import { ChartInspection } from './chart-inspection.js'
 import { ChartInteraction, type ChartInteractionProps } from './chart-interaction.js'
 import { getChartPlotLabel } from './chart-label.js'
+import { chartPlotStyle } from './chart-plot-style.js'
 import {
   createReactChartDatumAction,
   formatReactChartTableValue,
@@ -1058,6 +1059,7 @@ export const BarChart = ({
         <svg
           aria-hidden="true"
           preserveAspectRatio="xMidYMid meet"
+          style={chartPlotStyle(geometry.width)}
           viewBox={`0 0 ${geometry.width} ${geometry.height}`}
         >
           <g className="ui-chart__grid">
@@ -1322,7 +1324,12 @@ export const LineChart = ({
           tabIndex={0}
           hidden={!hasData}
         >
-          <svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" viewBox={`0 0 ${width} ${height}`}>
+          <svg
+            aria-hidden="true"
+            preserveAspectRatio="xMidYMid meet"
+            style={chartPlotStyle(width)}
+            viewBox={`0 0 ${width} ${height}`}
+          >
             <g className="ui-chart__grid">
               {ticks.map((tick, index) => {
                 const y = scaleLumenChartValue(tick, domain, plotBottom, paddingTop)
@@ -1721,7 +1728,11 @@ export const ScatterChart = ({
         tabIndex={0}
         hidden={!hasData}
       >
-        <svg aria-hidden="true" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
+        <svg
+          aria-hidden="true"
+          style={chartPlotStyle(geometry.width)}
+          viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+        >
           <ScatterPlotClip plot={plot}>
             <g className="ui-scatter-chart__references">
               {referenceGeometry.map(reference =>
@@ -1879,7 +1890,11 @@ export const Heatmap = ({
         tabIndex={0}
         hidden={geometry.cells.length === 0}
       >
-        <svg aria-hidden="true" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
+        <svg
+          aria-hidden="true"
+          style={chartPlotStyle(geometry.width)}
+          viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+        >
           <g className="ui-chart__axis-labels">
             {geometry.xTicks.map(tick => (
               <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y="298">
@@ -2053,7 +2068,7 @@ export const RangeChart = ({
         tabIndex={0}
         hidden={geometry.points.length === 0}
       >
-        <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
+        <svg aria-hidden="true" style={chartPlotStyle(width)} viewBox={`0 0 ${width} ${height}`}>
           <g className="ui-chart__grid">
             {ticks.map((tick, index) => {
               const y = scaleLumenChartValue(tick, geometry.domain, plot.bottom, plot.top)
@@ -2289,7 +2304,7 @@ export const ComboChart = ({
         tabIndex={0}
         hidden={!hasData}
       >
-        <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
+        <svg aria-hidden="true" style={chartPlotStyle(width)} viewBox={`0 0 ${width} ${height}`}>
           <g className="ui-chart__grid">
             {ticks.map((tick, index) => {
               const y = scaleLumenChartValue(tick, domain, plotBottom, plotTop)

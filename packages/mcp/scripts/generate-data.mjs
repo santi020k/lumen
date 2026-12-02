@@ -549,8 +549,17 @@ const reactExampleOverrides = {
     '<WorldMap countries={lumenWorldMapCountries} label="Sample destinations" highlightedCountries={["CO", "JP"]} />',
   ImageComparison:
     '<ImageComparison label="Compare the landscape treatment" beforeLabel="Original" afterLabel="Color adjusted" ratio={1.6} defaultValue={50} before={<Image alt="Original landscape illustration" src="/comparison-before.svg" />} after={<Image alt="Color-adjusted landscape illustration" src="/comparison-after.svg" />} />',
-  PhoneInput:
-    '<PhoneInput name="phone" defaultCountryValue="+1" countries={[{ label: "+1", value: "+1" }, { label: "+44", value: "+44" }]} placeholder="(555) 000-0000" />',
+  Parallax:
+    '<Parallax clip from={-3} to={3} zoom={1.08}><Image alt="Team planning around a whiteboard" height={800} src="/team.jpg" width={1200} /></Parallax>',
+  PhoneInput: '<PhoneInput name="phone" defaultCountryValue="CO" locale="en-US" placeholder="Phone number" />',
+  RouteProgress: `import { RouteProgress } from '@santi020k/lumen-react'
+
+// Pass your router's pending-navigation state; the bar completes when it turns false.
+export function NavigationProgress({ pending }: { pending: boolean }) {
+  return <RouteProgress active={pending} label="Loading page" />
+}`,
+  SidebarItem:
+    '<Sidebar><nav aria-label="Workspace"><SidebarItem href="/inbox" label="Inbox" description="Messages and mentions" badge={12} current icon={<Icon name="inbox" />} /><SidebarItem href="/billing" label="Billing" disabled /></nav></Sidebar>',
   Tabs: `import { Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-react'
 
 export function SettingsTabs() {
@@ -674,6 +683,17 @@ const elementsExampleOverrides = {
   </div>
   <div data-slot="settings-row-control"><lumen-switch id="sync" aria-describedby="sync-description"></lumen-switch></div>
 </lumen-settings-row>`,
+  HoverCard: `<lumen-hover-card>
+  <button data-ui-trigger aria-controls="santiago-card" aria-expanded="false">About Santiago</button>
+  <div id="santiago-card" data-ui-panel hidden>Maintainer of Lumen UI.</div>
+</lumen-hover-card>`,
+  Parallax: `<lumen-parallax clip from="-3" to="3" zoom="1.08">
+  <lumen-image>
+    <img alt="Team planning around a whiteboard" height="800" src="/team.jpg" width="1200">
+  </lumen-image>
+</lumen-parallax>`,
+  PhoneInput:
+    '<lumen-phone-input name="phone" country="CO" locale="en-US" placeholder="Phone number"></lumen-phone-input>',
   SidebarItem: `<lumen-sidebar>
   <nav aria-label="Workspace">
     <lumen-sidebar-item current>
