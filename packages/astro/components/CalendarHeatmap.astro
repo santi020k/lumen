@@ -9,6 +9,7 @@ import {
   type LumenCalendarHeatmapDatum,
   type LumenCalendarHeatmapOptions,
   type LumenChartLabels,
+  resolveLumenCalendarHeatmapMonthLabels,
   resolveLumenChartLabels
 } from '@santi020k/lumen-core'
 
@@ -48,6 +49,8 @@ const {
 
 const text = resolveLumenChartLabels(labels)
 const model = createLumenCalendarHeatmapGeometry(data, { startDate, endDate, weekStartsOn, domain })
+const locale = typeof props.lang === 'string' && props.lang ? props.lang : undefined
+const months = resolveLumenCalendarHeatmapMonthLabels(model, { locale })
 const observed = model.cells.filter(cell => cell.value !== null).length
 const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
 const width = Math.max(240, model.weekCount * 18 + 52)
@@ -79,19 +82,21 @@ class="ui-calendar-heatmap__missing"
 >×</text>
 )}</g>
 ))}
-        {model.cells.filter(cell => cell.day === 0 && cell.week % 4 === 0).map(cell => (
+        {months.map(month => (
 <text
-x={cell.week * 18 + 46}
+x={month.week * 18 + 46}
 y="145"
-class="ui-calendar-heatmap__weekday"
->{cell.date.slice(5)}</text>
+class="ui-calendar-heatmap__month"
+>{month.label}</text>
 ))}
       </svg>
     </div>
-    <div class="ui-calendar-heatmap__legend"><span>{formatValue(model.domain.min)}</span><span
-class="ui-calendar-heatmap__scale"
-aria-hidden="true"
-                                                                                         /><span>{formatValue(model.domain.max)}</span><span>× {text.notAvailable}</span></div>
+    <div class="ui-calendar-heatmap__legend">
+      <span>{text.low}: {formatValue(model.domain.min)}</span>
+      <span class="ui-calendar-heatmap__scale" aria-hidden="true" />
+      <span>{text.high}: {formatValue(model.domain.max)}</span>
+      <span>× {text.notAvailable}</span>
+    </div>
     {!showTable && <ul class="ui-sr-only">{model.cells.map(cell => <li>{formatDate(cell.date)}: {format(cell.value)}</li>)}</ul>}
     {showTable && <details class="ui-chart__data"><summary>{text.viewData}</summary><div role="group" tabindex="0" aria-label={text.chartData}><table><thead><tr><th scope="col">{text.category}</th><th scope="col">{text.value}</th></tr></thead><tbody>{model.cells.map(cell => <tr><th scope="row">{formatDate(cell.date)}</th><td>{format(cell.value)}</td></tr>)}</tbody></table></div></details>}
   </>

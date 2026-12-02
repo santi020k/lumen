@@ -73,6 +73,9 @@ pub struct CalendarHeatmapProps {
     pub format_date: Option<Callback<String, String>>,
     /// Seven weekday labels indexed Sunday (0) through Saturday (6).
     pub weekday_labels: Option<Vec<String>>,
+    /// Twelve short month names, January first, for the month axis. Defaults to `Jan`…`Dec`;
+    /// JavaScript `Intl` is not available on every renderer, so pass them to localize the axis.
+    pub month_labels: Option<Vec<String>>,
     /// Visible and assistive text.
     pub labels: Option<ChartLabels>,
     /// Shows the collapsible data table; otherwise a screen reader list carries the values.
@@ -109,6 +112,11 @@ pub struct CalendarHeatmapProps {
 
 const MAXIMUM_DAYS: i64 = 3_660;
 const DEFAULT_WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DEFAULT_MONTHS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+/// Week columns (18px each) a month name needs before the next name or the end of the plot.
+const MONTH_LABEL_COLUMNS: i64 = 2;
 // lumen-react's JSX keeps the indentation of a multi-line class attribute.
 const CELL_CLASS: &str = "\n                        ui-calendar-heatmap__cell ui-chart-tone--series-1\n                      ";
 
@@ -330,6 +338,86 @@ pub(crate) fn calendar_geometry(
     }
 }
 
+/// A month named on the axis: its first day in the range and that day's week column.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct CalendarMonth {
+    pub(crate) date: String,
+    pub(crate) week: i64,
+    /// Zero-based: January is 0.
+    pub(crate) month: usize,
+}
+
+/// `resolveLumenCalendarHeatmapMonthLabels`: each month at the week column of its first day in
+/// the range. A name that would collide with the next one or run past the end of the plot is
+/// dropped, so a partial first or last month gives way; a plot too narrow for any name keeps its
+/// first month. Months come from the `YYYY-MM-DD` identities, never from local time.
+pub(crate) fn calendar_months(model: &CalendarModel) -> Vec<CalendarMonth> {
+    let mut starts: Vec<CalendarMonth> = Vec::new();
+    let mut previous = "";
+    let mut last_week = -1;
+
+    for cell in &model.cells {
+        if cell.week < 0 || parse_calendar_date(&cell.date).is_none() {
+            continue;
+        }
+
+        last_week = last_week.max(cell.week);
+
+        let (Some(key), Some(month)) = (cell.date.get(..7), cell.date.get(5..7)) else {
+            continue;
+        };
+
+        if key == previous {
+            continue;
+        }
+
+        previous = key;
+
+        if let Some(month) = month
+            .parse::<usize>()
+            .ok()
+            .and_then(|month| month.checked_sub(1))
+        {
+            starts.push(CalendarMonth {
+                date: cell.date.clone(),
+                week: cell.week,
+                month,
+            });
+        }
+    }
+
+    let mut boundary = model.week_count.max(last_week + 1);
+    let mut kept: Vec<CalendarMonth> = Vec::new();
+
+    for start in starts.iter().rev() {
+        if boundary - start.week >= MONTH_LABEL_COLUMNS {
+            kept.push(start.clone());
+            boundary = start.week;
+        }
+    }
+
+    if kept.is_empty()
+        && let Some(first) = starts.first()
+    {
+        kept.push(first.clone());
+    }
+
+    kept.reverse();
+    kept
+}
+
+fn month_label(labels: Option<&Vec<String>>, month: usize) -> String {
+    labels
+        .and_then(|labels| labels.get(month).cloned())
+        .unwrap_or_else(|| {
+            DEFAULT_MONTHS
+                .get(month)
+                .copied()
+                .unwrap_or_default()
+                .to_string()
+        })
+}
+
 fn weekday_label(labels: Option<&Vec<String>>, day: i64, week_starts_on: i64) -> String {
     let index = usize::try_from((day + week_starts_on) % 7).unwrap_or(0);
 
@@ -423,15 +511,13 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
             },
         })
         .collect();
-    let month_labels: Vec<(String, String, String)> = model
-        .cells
-        .iter()
-        .filter(|cell| cell.day == 0 && cell.week % 4 == 0)
-        .map(|cell| {
+    let months: Vec<(String, String, String)> = calendar_months(&model)
+        .into_iter()
+        .map(|month| {
             (
-                cell.date.clone(),
-                (cell.week * 18 + 36).to_string(),
-                cell.date.get(5..).unwrap_or_default().to_string(),
+                (month.week * 18 + 36).to_string(),
+                month_label(props.month_labels.as_ref(), month.month),
+                month.date,
             )
         })
         .collect();
@@ -511,10 +597,10 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
                         }
                     }
                 }
-                for (date, x, label) in month_labels {
+                for (x, label, date) in months {
                     text {
                         key: "{date}",
-                        class: "ui-calendar-heatmap__weekday",
+                        class: "ui-calendar-heatmap__month",
                         "x": "{x}",
                         "y": "142",
                         "{label}"
@@ -524,9 +610,9 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
         }
         div { class: "ui-calendar-heatmap__legend",
             span { "{labels.low}: {low}" }
-            span { "{labels.high}: {high}" }
             span { class: "ui-calendar-heatmap__scale", aria_hidden: "true" }
-            span { "×{labels.not_available}" }
+            span { "{labels.high}: {high}" }
+            span { "× {labels.not_available}" }
         }
         {details}
     };
@@ -542,10 +628,123 @@ fn fill_opacity(ratio: Option<f64>) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        CalendarHeatmapDatum, CalendarHeatmapWeekStart, calendar_geometry, civil_from_days,
-        parse_calendar_date,
+        CalendarHeatmapDatum, CalendarHeatmapWeekStart, calendar_geometry, calendar_months,
+        civil_from_days, month_label, parse_calendar_date,
     };
     use crate::charts::model::ChartDomain;
+
+    /// `(label, first date, week column)` of each named month.
+    fn months(
+        start: &str,
+        end: &str,
+        week_start: CalendarHeatmapWeekStart,
+    ) -> Vec<(String, String, i64)> {
+        let model = calendar_geometry(&[], start, end, week_start, None);
+
+        calendar_months(&model)
+            .into_iter()
+            .map(|month| (month_label(None, month.month), month.date, month.week))
+            .collect()
+    }
+
+    fn expected(rows: &[(&str, &str, i64)]) -> Vec<(String, String, i64)> {
+        rows.iter()
+            .map(|(label, date, week)| ((*label).to_string(), (*date).to_string(), *week))
+            .collect()
+    }
+
+    #[test]
+    fn months_are_named_once_at_the_column_of_their_first_day() {
+        let sunday = CalendarHeatmapWeekStart::Sunday;
+        assert_eq!(
+            months("2024-01-01", "2024-12-31", sunday),
+            expected(&[
+                ("Jan", "2024-01-01", 0),
+                ("Feb", "2024-02-01", 4),
+                ("Mar", "2024-03-01", 8),
+                ("Apr", "2024-04-01", 13),
+                ("May", "2024-05-01", 17),
+                ("Jun", "2024-06-01", 21),
+                ("Jul", "2024-07-01", 26),
+                ("Aug", "2024-08-01", 30),
+                ("Sep", "2024-09-01", 35),
+                ("Oct", "2024-10-01", 39),
+                ("Nov", "2024-11-01", 43),
+                ("Dec", "2024-12-01", 48),
+            ])
+        );
+        let monday = months("2023-01-01", "2023-12-31", CalendarHeatmapWeekStart::Monday);
+        assert_eq!(
+            monday[..3],
+            expected(&[
+                ("Jan", "2023-01-01", 0),
+                ("Feb", "2023-02-01", 5),
+                ("Mar", "2023-03-01", 9),
+            ])
+        );
+    }
+
+    #[test]
+    fn months_cross_year_and_leap_day_boundaries() {
+        let sunday = CalendarHeatmapWeekStart::Sunday;
+        assert_eq!(
+            months("2024-12-01", "2025-02-28", sunday),
+            expected(&[
+                ("Dec", "2024-12-01", 0),
+                ("Jan", "2025-01-01", 4),
+                ("Feb", "2025-02-01", 8),
+            ])
+        );
+        assert_eq!(
+            months("2024-02-01", "2024-04-30", sunday),
+            expected(&[
+                ("Feb", "2024-02-01", 0),
+                ("Mar", "2024-03-01", 4),
+                ("Apr", "2024-04-01", 9),
+            ])
+        );
+        assert_eq!(
+            months("2023-02-01", "2023-04-30", sunday),
+            expected(&[
+                ("Feb", "2023-02-01", 0),
+                ("Mar", "2023-03-01", 4),
+                ("Apr", "2023-04-01", 8),
+            ])
+        );
+    }
+
+    #[test]
+    fn colliding_or_clipped_months_are_dropped() {
+        let sunday = CalendarHeatmapWeekStart::Sunday;
+        assert_eq!(
+            months("2024-01-29", "2024-03-05", sunday),
+            expected(&[("Feb", "2024-02-01", 0), ("Mar", "2024-03-01", 4)])
+        );
+        let year = months("2024-01-01", "2024-12-03", sunday);
+        assert_eq!(year.len(), 11);
+        assert_eq!(
+            year.last(),
+            Some(&("Nov".to_string(), "2024-11-01".to_string(), 43))
+        );
+        assert_eq!(
+            months("2024-03-15", "2024-03-15", sunday),
+            expected(&[("Mar", "2024-03-15", 0)])
+        );
+        assert_eq!(
+            months("2024-01-31", "2024-02-01", sunday),
+            expected(&[("Jan", "2024-01-31", 0)])
+        );
+        let invalid = calendar_geometry(&[], "bad", "2024-01-01", sunday, None);
+        assert!(calendar_months(&invalid).is_empty());
+    }
+
+    #[test]
+    fn month_names_fall_back_to_english_per_index() {
+        let spanish: Vec<String> = ["ene", "feb"].map(String::from).to_vec();
+        assert_eq!(month_label(Some(&spanish), 0), "ene");
+        assert_eq!(month_label(Some(&spanish), 2), "Mar");
+        assert_eq!(month_label(None, 11), "Dec");
+    }
 
     #[test]
     fn dates_parse_strictly() {

@@ -3361,6 +3361,7 @@ const apiReferenceByComponent = {
       'Inclusive Gregorian range, at most 3660 days. Duplicate or out-of-range observations are invalid.'
     ),
     apiRow('weekStartsOn', '0 | 1', '0', 'Sunday or Monday. weekdayLabels always uses Sunday-first indexing.'),
+    apiRow('lang', 'string', 'English', 'Localizes the short month names on the axis, such as es for ene and feb.'),
     apiRow('domain', 'LumenChartDomain', 'automatic', 'Finite increasing domain enclosing every supplied observation.'),
     apiRow(
       'formatDate, formatValue, weekdayLabels, labels',

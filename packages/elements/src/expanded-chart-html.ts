@@ -10,11 +10,12 @@ import {
   type LumenBoxPlotStatisticLabels,
   type LumenCalendarHeatmapDatum,
   type LumenChartLabels,
-  type LumenFunnelDatum
+  type LumenFunnelDatum,
+  resolveLumenCalendarHeatmapMonthLabels
 } from '@santi020k/lumen-core'
 
 import { bulletNumberAttribute } from './bullet-chart-html.js'
-import { escapeChartHtml } from './chart-html.js'
+import { chartLocaleFor, escapeChartHtml } from './chart-html.js'
 
 const parseData = <T>(source: string | null, guard: (value: unknown) => value is T, invalid: T): readonly T[] => {
   try {
@@ -96,18 +97,17 @@ export const calendarHeatmapHtml = (
         `<g><rect class="ui-calendar-heatmap__cell ui-chart-tone--series-1"${cell.value === null ? ' data-missing="true"' : ''} x="${cell.week * 18 + 36}" y="${cell.day * 18 + 4}" width="14" height="14" rx="3" style="fill-opacity:${cell.ratio === null ? 1 : 0.15 + cell.ratio * 0.85}"><title>${escapeChartHtml(`${dateFormatter(cell.date)}: ${format(cell.value)}`)}</title></rect>${cell.value === null ? `<text class="ui-calendar-heatmap__missing" x="${cell.week * 18 + 43}" y="${cell.day * 18 + 15}" text-anchor="middle">×</text>` : ''}</g>`
     )
     .join('')
-  const dates = model.cells
-    .filter(cell => cell.day === 0 && cell.week % 4 === 0)
+  const months = resolveLumenCalendarHeatmapMonthLabels(model, { locale: chartLocaleFor(element) })
     .map(
-      cell =>
-        `<text class="ui-calendar-heatmap__weekday" x="${cell.week * 18 + 36}" y="142">${escapeChartHtml(cell.date.slice(5))}</text>`
+      month =>
+        `<text class="ui-calendar-heatmap__month" x="${month.week * 18 + 36}" y="142">${escapeChartHtml(month.label)}</text>`
     )
     .join('')
 
   return (
     summary(element, text.formatHeatmapSummary(available)) +
     (available === 0 ? status(text.empty) : '') +
-    `<p class="ui-calendar-heatmap__range">${escapeChartHtml(calendarRange(element, dateFormatter))}</p><div class="ui-calendar-heatmap__plot" role="group" tabindex="0" aria-label="${escapeChartHtml(text.chartData)}"><svg aria-hidden="true" width="${model.weekCount * 18 + 36}" height="146" viewBox="0 0 ${model.weekCount * 18 + 36} 146">${weekdayNames}${cells}${dates}</svg></div><div class="ui-calendar-heatmap__legend"><span>${escapeChartHtml(text.low)}: ${escapeChartHtml(formatter(model.domain.min))}</span><span>${escapeChartHtml(text.high)}: ${escapeChartHtml(formatter(model.domain.max))}</span><span class="ui-calendar-heatmap__scale" aria-hidden="true"></span><span>× ${escapeChartHtml(text.notAvailable)}</span></div>` +
+    `<p class="ui-calendar-heatmap__range">${escapeChartHtml(calendarRange(element, dateFormatter))}</p><div class="ui-calendar-heatmap__plot" role="group" tabindex="0" aria-label="${escapeChartHtml(text.chartData)}"><svg aria-hidden="true" width="${model.weekCount * 18 + 36}" height="146" viewBox="0 0 ${model.weekCount * 18 + 36} 146">${weekdayNames}${cells}${months}</svg></div><div class="ui-calendar-heatmap__legend"><span>${escapeChartHtml(text.low)}: ${escapeChartHtml(formatter(model.domain.min))}</span><span class="ui-calendar-heatmap__scale" aria-hidden="true"></span><span>${escapeChartHtml(text.high)}: ${escapeChartHtml(formatter(model.domain.max))}</span><span>× ${escapeChartHtml(text.notAvailable)}</span></div>` +
     (element.getAttribute('show-table') === 'false'
       ? `<ul class="ui-sr-only">${model.cells.map(cell => `<li>${escapeChartHtml(dateFormatter(cell.date))}: ${escapeChartHtml(format(cell.value))}</li>`).join('')}</ul>`
       : '') +

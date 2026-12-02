@@ -17278,7 +17278,8 @@ a.ui-pill:focus-visible {
     max-width: none;
     min-width: 240px;
   }
-  .ui-calendar-heatmap__weekday {
+  .ui-calendar-heatmap__weekday,
+  .ui-calendar-heatmap__month {
     fill: hsl(var(--chart-axis));
     font-size: 11px;
   }
@@ -17428,7 +17429,8 @@ a.ui-pill:focus-visible {
       fill: Canvas;
     }
     .ui-calendar-heatmap__missing,
-    .ui-calendar-heatmap__weekday {
+    .ui-calendar-heatmap__weekday,
+    .ui-calendar-heatmap__month {
       fill: CanvasText;
     }
     .ui-funnel-chart__bar,

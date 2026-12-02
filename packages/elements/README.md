@@ -1022,7 +1022,8 @@ available when `show-table="false"`. See the [shared visualization contract](htt
 CalendarHeatmap takes date-only UTC `startDate`/`endDate`, nullable `{ date, value }` data and optional
 `weekStartsOn` (0 for Sunday or 1 for Monday). It fills omitted dates as missing, keeps zero distinct,
 and limits the inclusive range to 3,660 days. `weekdayLabels` always indexes Sunday through Saturday;
-`dateFormatter` customizes readable dates without changing their identity.
+`dateFormatter` customizes readable dates without changing their identity. The axis names each month
+once in the element's own `lang` attribute (English by default), for example `lang="es"`.
 
 FunnelChart takes ordered `{ id, label, value, tone? }` stages with nonnegative nullable values.
 Stages retain the supplied order, including increasing values; the chart derives no conversion rates.
