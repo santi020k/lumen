@@ -146,6 +146,10 @@ overrides:
   # Harmony's CLI only uses tar.extract. Only tar 8 fixes the 7.x advisories, and the CLI patch
   # moves its .har unpacking to the tar 8 promise API.
   "@react-native-oh/react-native-harmony-cli@0.86.1>tar": 8.0.4
+  # The React Native CLI parses AndroidManifest.xml and Xcode project files with XMLParser
+  # and XMLValidator, whose API is unchanged in 5.x; every 4.x release has GHSA-7cfw-w2rf-f3jc.
+  "@react-native-community/cli-config-android@20.1.0>fast-xml-parser": 5.12.1
+  "@react-native-community/cli-platform-apple@20.1.0>fast-xml-parser": 5.12.1
   # json5-writer's older codemod runner uses the compatible micromatch.isMatch API.
   "jscodeshift@0.9.0>micromatch": 4.0.8
   ajv@>=8.0.0 <8.18.0: 8.20.0
