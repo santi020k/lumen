@@ -551,7 +551,7 @@ test('buttons and fields share one default height outside density scopes', async
     // Touch screens and narrow viewports keep 44px targets.
     assert.match(
       css,
-      /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;/u
+      /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*(?:@layer lumen\.tokens\.foundation \{\s*)?:root \{\s*--_ui-control-height: 2\.75rem;/u
     )
   }
 
@@ -561,7 +561,7 @@ test('buttons and fields share one default height outside density scopes', async
   // outside a density scope.
   assert.match(
     css,
-    /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*:root \{\s*--_ui-control-height: 2\.75rem;\s*--_ui-input-font-size: 1rem;/u
+    /@media \(any-pointer: coarse\), \(max-width: 40rem\) \{\s*(?:@layer lumen\.tokens\.foundation \{\s*)?:root \{\s*--_ui-control-height: 2\.75rem;\s*--_ui-input-font-size: 1rem;/u
   )
 
   assert.doesNotMatch(css, /var\(--ui-density-input-font-size, 0\.8?\d*rem\)/u)
@@ -635,7 +635,11 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     // The old inset well and the violet hover are gone; hover yields to focus.
     assert.doesNotMatch(css, /inset 0 1px 2px hsl\(222 47% 11% \/ 0\.04\)/u)
 
-    assert.doesNotMatch(css, /border-color: hsl\(var\(--brand\) \/ 0\.42\);/u)
+    // Linked attachments and pills keep that hover; fields must not.
+    assert.doesNotMatch(
+      css,
+      /\.ui-(?:input|textarea|select|input-otp)\b[^{}]*:hover[^{}]*\{[^}]*border-color: hsl\(var\(--brand\) \/ 0\.42\);/u
+    )
 
     assert.match(css, /:user-invalid, :focus-visible\):hover/u)
 
