@@ -104,8 +104,9 @@ Keep these findings in mind for future passes:
 - The library LineChart and BarChart are fixed sample drawings without axes or labels. Template
   charts stay as drawn artwork bound to chart tokens so their real data survives.
 - Template status tables use the records layout on narrow screens, matching `StatusTable`.
-- The React Native, SwiftUI and Compose pages in Playgrounds are static captures of the running
-  apps, not library instances. Their version labels follow each native package version.
+- At that QA revision, the React Native, SwiftUI and Compose pages in Playgrounds were static
+  captures of the running apps. The v6 source previews described below supersede those interiors;
+  their version labels still follow each native package version.
 - That published QA revision used Instrument Serif, DM Sans and Montserrat on companion covers.
   Current cover work follows the v6 brand guide; do not restore the historical font pairing as a rule.
 
@@ -118,22 +119,61 @@ pages and the Web, React Native, SwiftUI and Compose pages in Playgrounds.
 
 ## V6 working-source update
 
-The December 1, 2026 source update refreshed foundation values and local interface text styles for
-v6 while preserving existing component and variable IDs. The 203 public assets were retained;
-this foundation update does not establish full v6 component-catalog parity. Team-library and
-Community publication have not been performed for this update. Keep the published v5 evidence
-above separate from the working file's state.
+The December 1–2, 2026 source update refreshed foundation values and local interface text styles for
+v6 while preserving existing component and variable IDs. The original 203 public assets were
+retained. Adding 38 registry families and `Button / Tone` brings the working catalog to 242 public
+assets: 234 registry families, seven presentation sets and the preserved legacy Sonner asset.
+The source contains 303 top-level assets, including 61 private dependencies, and 893 variables
+after 35 surface-line and Toast role additions. The earlier property audit covered 294 assets
+without unused properties or missing descriptions; rerun it for the final catalog before recording
+a new property count. Catalog coverage does not establish complete runtime behavior parity.
+
+The v6 team library is published, including the final 67-change chart-palette, surface-line and
+Alert/Toast refinement. Templates accepted all updates on all pages and reports no pending updates.
+Playgrounds consumer sync remains blocked by the pending user acceptance of the SF Pro font
+agreement. Community publication has not been performed for this update. Keep the published v5
+Community evidence above separate from team-library and working-file state.
 
 The Themes page (`600:2`) retains its specimen frame (`600:3`) with twelve paired Light/Dark rows
 and 48 linked Button/Card instances. Use the collection selectors described below. Main-theme
 variable IDs and the pinned santi020k Color modes remain intact. Update existing variables in place
 and keep linked instances and theme font bindings; do not recreate the library to refresh its look.
 
-The Library, Templates and Playgrounds covers now use the canonical Open light vector logo,
-Inter typography and the shared decorative artwork. Their navigation remains editable. Templates
-and Playgrounds retain their published component references; their cover-only `Lumen 6 cover preview`
-variables are hidden from publication and should be replaced with published v6 roles after the team
-library update. Their existing product screens and native captures are not evidence of v6 parity.
+The Library, Templates and Playgrounds covers use the canonical Open light vector logo, Inter
+typography and the shared decorative artwork. Their navigation remains editable. Both companion
+covers now bind to published Color roles; the hidden `Lumen 6 cover preview` collection is unused
+historical staging and does not need removal. Templates and Playgrounds retain their published
+component references. All six template families have refreshed editable desktop and mobile
+compositions; Playgrounds
+consumer synchronization remains separate from these completed source edits.
+
+Web references expose twelve appearances. Native Playgrounds menus match their app sources with
+six presets: Normal, Studio, Glass, santi020k, Paper and Field. This is a playground-control contract,
+not a limit on the native adapter theme APIs. Native packages retain independent release versions;
+do not relabel an adapter or capture as v6 solely because the design foundations changed.
+
+Native Home and Settings, plus all six Examples and Components (Catalog) screens across React
+Native, SwiftUI and Compose, are rebuilt editable source previews, not runtime captures. Catalog
+previews include discovery controls and initial source sections; remaining component demonstrations
+stay in the apps. Preview modes do not execute system appearance, platform actions, screen-reader
+behavior or Dynamic Type. Paper's native system-serif heading uses Tinos in the design; Swift and
+Compose icon substitutes are documented preview differences.
+
+The native string-variable audit resolved alternate preset/scheme text correctly in the API and SVG
+export, while MCP raster screenshots retained the initial glyphs. Keep the variable/property bindings;
+do not detach or hardcode alternate-mode text to compensate for this renderer limitation. Export
+selling previews from the matching Normal/Light default state.
+
+The new `Reasoning`, `MessageActions` and `PromptSuggestions` sets reuse public Button/Icon
+instances and inherited theme roles. Keep their source states and editable content; do not claim
+that static shimmer, clipboard results, retry actions, feedback or prompt submission execute in
+Figma. PromptSuggestions' Wide/Compact axis is a container example, not an API prop.
+
+The source Button uses theme-aware paint roles for each prominence and semantic tone. Card borders
+and both shadow layers follow resolved release CSS, including Signal's offset shadow and the second
+Luminous/Kinjar outline shadow. Icon buttons keep their own size role, separate from the default
+labelled button's height. Collapsible, CardHeader, Progress and ErrorState retain their original IDs
+with responsive sizing; ErrorState has neutral surfaces and optional graphic, reference and actions.
 
 ## Page organization
 
@@ -170,6 +210,9 @@ Use:
 - **Theme extension** contains Inherit, Signal and Kinjar. Inherit is the default and aliases
   **Theme**; the other modes supply their own appearance values. Public Light/Dark colors and
   shared font and radius roles use this collection so all twelve appearances remain selectable.
+- **Button tone** contains Default, Danger and Success. Its public paint roles forward through the
+  selected appearance and color scheme. `Button / Tone` exposes a canonical nested Button; keep its
+  prominence, size and content controls independent from the tone.
 - **Radius**, **Effects** and **Foundations** hold dimensions, glass settings, fonts and shadow
   geometry. Use the public roles on component layers. Keep a description, suitable scopes and
   the matching web code syntax on every variable.
@@ -233,11 +276,10 @@ A canonical public asset is:
 
 - A `COMPONENT_SET`, or
 - A `COMPONENT` whose parent is not a `COMPONENT_SET`,
-- Excluding names beginning with `__`.
+- Excluding names beginning with `__` or `.`.
 
-The 36 `__IconAsset/*` components are private instance-swap dependencies. They make icon properties
-work without adding 36 separate icons to the public component count. Keep them hidden and exclude
-them from catalog coverage reports.
+The original 36 `__IconAsset/*` components and newer private helpers support instance swaps and
+compositions. Keep all 61 private assets hidden and exclude them from public catalog coverage.
 
 Do not count individual variants inside a component set as separate public assets.
 
@@ -248,6 +290,13 @@ Do not count individual variants inside a component set as separate public asset
   `<Button variant="destructive" size="sm" />`.
 - Bind every non-variant component property to at least one real descendant property.
 - Remove dead properties that cannot affect the component.
+- Do not share one text-property default across variants that must display different computed
+  output. Number formats, timer states and character counts retain their own resolved text.
+- Do not expose a shared instance-swap default when it replaces a nested variant selected by the
+  parent. FeatureGrid Card items, reorder controls and testimonial emphasis must follow the outer
+  variant while keeping nested content editable.
+- After adding a specimen section, let its category page grow with content. A fixed parent height
+  can clip valid component sets even when their own layout is correct.
 - Keep component descriptions concise and include the relevant code component or prop vocabulary.
 - Prefer component sets for state, size, orientation, and visual-variant axes.
 - Use instance swaps for replaceable controls or icons.
@@ -348,7 +397,7 @@ for (const page of figma.root.children) {
     assets.push({
       id: node.id,
       name: node.name,
-      hidden: node.name.startsWith("__"),
+      hidden: node.name.startsWith("__") || node.name.startsWith("."),
       description: node.description || "",
       unused,
     });
@@ -445,14 +494,15 @@ The local Code Connect setup uses the HTML parser, language `html`, and label `L
 
 The initial templates are:
 
-| Component | Figma node | Template                                            |
-| --------- | ---------- | --------------------------------------------------- |
-| Button    | `6:69`     | [`figma/Button.figma.ts`](../figma/Button.figma.ts) |
-| Input     | `14:21`    | [`figma/Input.figma.ts`](../figma/Input.figma.ts)   |
-| Field     | `14:22`    | [`figma/Field.figma.ts`](../figma/Field.figma.ts)   |
-| Card      | `14:27`    | [`figma/Card.figma.ts`](../figma/Card.figma.ts)     |
-| Tabs      | `355:43`   | [`figma/Tabs.figma.ts`](../figma/Tabs.figma.ts)     |
-| Dialog    | `45:12`    | [`figma/Dialog.figma.ts`](../figma/Dialog.figma.ts) |
+| Component     | Figma node | Template                                                    |
+| ------------- | ---------- | ----------------------------------------------------------- |
+| Button        | `6:69`     | [`figma/Button.figma.ts`](../figma/Button.figma.ts)         |
+| Button / Tone | `748:375`  | [`figma/ButtonTone.figma.ts`](../figma/ButtonTone.figma.ts) |
+| Input         | `14:21`    | [`figma/Input.figma.ts`](../figma/Input.figma.ts)           |
+| Field         | `14:22`    | [`figma/Field.figma.ts`](../figma/Field.figma.ts)           |
+| Card          | `14:27`    | [`figma/Card.figma.ts`](../figma/Card.figma.ts)             |
+| Tabs          | `355:43`   | [`figma/Tabs.figma.ts`](../figma/Tabs.figma.ts)             |
+| Dialog        | `45:12`    | [`figma/Dialog.figma.ts`](../figma/Dialog.figma.ts)         |
 
 At the validation boundary, validate locally:
 
