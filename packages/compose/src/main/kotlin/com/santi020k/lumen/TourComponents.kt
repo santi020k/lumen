@@ -1,3 +1,4 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
 import androidx.compose.foundation.background
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -77,6 +80,7 @@ private fun TourOverlay(label: String, viewport: LumenTourRect, layout: LumenTou
     formatProgress: (Int, Int) -> String, previousAvailable: Boolean, nextAvailable: Boolean, close: () -> Unit, previous: () -> Unit, advance: () -> Unit
 ) {
     val colors = LocalLumenTheme.current.colors
+    val named = LocalLumenNamedTheme.current
     val focus = remember { FocusRequester() }
     LaunchedEffect(index, status) { focus.requestFocus() }
     val target = layout?.highlight
@@ -91,18 +95,34 @@ private fun TourOverlay(label: String, viewport: LumenTourRect, layout: LumenTou
         Box(Modifier.matchParentSize().clickable(onClick = close).clearAndSetSemantics {})
         panels.forEach { rect -> Box(Modifier.offset(rect.x.dp, rect.y.dp).size(rect.width.dp, rect.height.dp).background(colors.ink.copy(alpha = 0.45f)).clearAndSetSemantics {}) }
         if (target != null) Box(Modifier.offset(target.x.dp, target.y.dp).size(target.width.dp, target.height.dp).border(3.dp, colors.brand, RoundedCornerShape(LumenRadius.Sm)).testTag("tour-highlight").clearAndSetSemantics {})
-        Column(Modifier.offset(panel.x.dp, panel.y.dp).size(panel.width.dp, panel.height.dp).background(colors.surface, RoundedCornerShape(LumenRadius.Md))
-            .focusRequester(focus).focusable().semantics { paneTitle = label }.verticalScroll(rememberScrollState()).padding(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-            LumenText(status ?: step?.title ?: label, modifier = Modifier.semantics { heading() })
+        // The popover follows the web: a framed surface with the large token shadow, the title beside a
+        // ghost close button, and a quiet back action before the primary next or finish action.
+        Column(Modifier.offset(panel.x.dp, panel.y.dp).size(panel.width.dp, panel.height.dp)
+            .lumenFramedSurface(colors, lumenScopedShape(LumenSurfaceRadius.Md), lumenScopedDepth(LumenShadowLevel.Lg), lumenStructuralBorderWidth(named, 1.dp))
+            .focusRequester(focus).focusable().semantics { paneTitle = label }.verticalScroll(rememberScrollState())
+            .padding(start = LumenSpacing.Lg, end = LumenSpacing.Xs, top = LumenSpacing.Xs, bottom = LumenSpacing.Lg)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(status ?: step?.title ?: label, modifier = Modifier.weight(1f).semantics { heading() }, color = colors.ink,
+                    style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, lineHeight = 21.sp))
+                LumenGhostIconButton(name = LumenIconName.X, contentDescription = closeLabel, onClick = close)
+            }
             if (status == null && step != null) {
-                LumenText(formatProgress(index, count)); LumenText(step.content)
-                if (target == null) LumenText(unavailableLabel)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    LumenButton(onClick = previous, enabled = !locked && previousAvailable) { LumenText(previousLabel) }
-                    LumenButton(onClick = advance, enabled = !locked) { LumenText(if (nextAvailable) nextLabel else finishLabel) }
+                Column(Modifier.fillMaxWidth().padding(end = LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                    Text(formatProgress(index, count), color = colors.inkMuted,
+                        style = lumenTextStyle(13.sp, LumenTypography.MediumWeight).copy(fontFeatureSettings = "tnum"))
+                    Text(step.content, color = colors.inkSoft, style = lumenTextStyle(14.sp))
+                    if (target == null) Text(unavailableLabel, color = colors.inkMuted, style = lumenTextStyle(13.sp))
+                    FlowRow(Modifier.fillMaxWidth().padding(top = LumenSpacing.Sm),
+                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                        LumenButton(onClick = previous, enabled = !locked && previousAvailable, intent = LumenButtonIntent.Quiet,
+                            size = LumenControlSize.Sm) { LumenText(previousLabel) }
+                        LumenButton(onClick = advance, enabled = !locked, size = LumenControlSize.Sm) {
+                            LumenText(if (nextAvailable) nextLabel else finishLabel)
+                        }
+                    }
                 }
             }
-            LumenButton(onClick = close, intent = LumenButtonIntent.Quiet) { LumenText(closeLabel) }
         }
     }
 }

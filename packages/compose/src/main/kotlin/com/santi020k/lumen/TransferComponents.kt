@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -27,14 +28,23 @@ fun LumenTransfer(label: String, items: List<LumenTransferItem>, value: LumenTra
             TransferPanel(sourceTitle, lists.source, value, locked, emptyLabel, formatCount) { item, checked ->
                 if (!locked) toggleLumenTransferItem(items, value, item.id, checked)?.let(onValueChange)
             }
+            // The stacked panels move items down to the target and up to the source, as the web's
+            // single-column layout turns its chevrons.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally)) {
+                listOf(
+                    Triple(LumenTransferSide.Target, moveToTargetLabel, LumenIconName.ChevronDown),
+                    Triple(LumenTransferSide.Source, moveToSourceLabel, LumenIconName.ChevronUp)
+                ).forEach { (side, title, icon) ->
+                    LumenGhostIconButton(
+                        name = icon,
+                        contentDescription = title,
+                        onClick = { if (!locked) moveLumenTransferItems(items, value, side)?.let(onValueChange) },
+                        enabled = !locked && moveLumenTransferItems(items, value, side) != null
+                    )
+                }
+            }
             TransferPanel(targetTitle, lists.target, value, locked, emptyLabel, formatCount) { item, checked ->
                 if (!locked) toggleLumenTransferItem(items, value, item.id, checked)?.let(onValueChange)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                listOf(LumenTransferSide.Target to moveToTargetLabel, LumenTransferSide.Source to moveToSourceLabel).forEach { (side, title) ->
-                    LumenButton(onClick = { if (!locked) moveLumenTransferItems(items, value, side)?.let(onValueChange) }, enabled = !locked && moveLumenTransferItems(items, value, side) != null,
-                        intent = LumenButtonIntent.Secondary, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = title }) { LumenText(title) }
-                }
             }
         }
     }

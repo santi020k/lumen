@@ -53,8 +53,8 @@ class CommandAccessibilityTest {
         search.performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertEquals("theme", selected); assertEquals(1, selections); assertTrue(open.value) }
         rule.runOnIdle { assertTrue(requireNotNull(inputMode).requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithText("Close commands").performSemanticsAction(SemanticsActions.RequestFocus) { it() }
-        rule.onNodeWithText("Close commands").assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        rule.onNodeWithContentDescription("Close commands").performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        rule.onNodeWithContentDescription("Close commands").assertIsFocused().performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertFalse(open.value); assertEquals("theme", query.value); assertEquals(1, selections) }
         rule.onNodeWithContentDescription("Toggle theme").assertDoesNotExist()
     }
@@ -72,10 +72,10 @@ class CommandAccessibilityTest {
         rule.runOnIdle { readOnly.value = false; loading.value = true }
         rule.onNodeWithText("Waiting").assertExists()
         rule.onNodeWithContentDescription("Search commands").assertDoesNotExist()
-        rule.onNodeWithText("Close commands").assertExists()
+        rule.onNodeWithContentDescription("Close commands").assertExists()
         rule.runOnIdle { loading.value = false; data.value = groups + groups }
         rule.onNodeWithText("Invalid commands").assertExists()
-        rule.onNodeWithText("Close commands").assertExists()
+        rule.onNodeWithContentDescription("Close commands").assertExists()
         rule.onNodeWithText("Run highlighted command").assertDoesNotExist()
     }
 }

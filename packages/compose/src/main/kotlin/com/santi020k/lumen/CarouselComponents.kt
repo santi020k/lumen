@@ -4,8 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.horizontalScroll
@@ -85,9 +85,16 @@ private fun CarouselReady(
             content(slides[page], page)
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenButton(onClick = { navigate(index - 1) }, enabled = !disabled && index > 0) { LumenText(labels.previous) }
-        LumenButton(onClick = { navigate(index + 1) }, enabled = !disabled && index < slides.size - 1) { LumenText(labels.next) }
+    // Ghost chevrons end-align like the web carousel footer and keep 48 dp hit slots.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        LumenGhostIconButton(
+            name = LumenIconName.ChevronLeft, contentDescription = labels.previous,
+            onClick = { navigate(index - 1) }, enabled = !disabled && index > 0, autoMirror = true
+        )
+        LumenGhostIconButton(
+            name = LumenIconName.ChevronRight, contentDescription = labels.next,
+            onClick = { navigate(index + 1) }, enabled = !disabled && index < slides.size - 1, autoMirror = true
+        )
     }
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
         slides.forEachIndexed { offset, slide ->

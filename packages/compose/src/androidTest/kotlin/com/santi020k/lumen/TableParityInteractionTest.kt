@@ -19,7 +19,7 @@ class TableParityInteractionTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val text = "Synthetic record with long content 😀.\nSecond line preserved."
     private val columns = listOf(LumenTableColumn("description", "Long description"), LumenTableColumn("owner", "Owner"),
-        LumenTableColumn("status", "Status"))
+        LumenTableColumn("status", "Status", align = LumenTableColumnAlign.End))
     private val rows = listOf(LumenTableRow("one", "One record", mapOf("description" to LumenTableCell(text),
         "status" to LumenTableCell("Ready"))))
     @Test fun recordsExposeNamedMissingCellsAndInvalidEmptyRestoreStates() {

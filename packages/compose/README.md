@@ -639,8 +639,8 @@ The host owns persistence and may reset the controlled value to zero.
 ## Progress, history and location
 
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
-descriptions and localized state labels. Vertical is the native default; horizontal
-layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and
+descriptions and localized state labels. Markers show the state; the labels are
+announced, not printed. Vertical is the native default; horizontal layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and
 actions with optional decorative markers. `LumenBreadcrumb` reports ancestor IDs
 through `onNavigate`; current and disabled locations cannot navigate. The host
 owns routing, event ordering and workflow updates. See the
@@ -651,7 +651,9 @@ owns routing, event ordering and workflow updates. See the
 `LumenTable` renders stable, labelled records using host-formatted cells, with a
 horizontal table layout available. `LumenDataTable` adds controlled sorting and
 row selection. Manual sorting preserves server order by default; explicit client
-sorting is stable and keeps missing values last. Selections retain filtered IDs;
+sorting is stable and keeps missing values last. Set
+`LumenTableColumn(align = LumenTableColumnAlign.End)` on numeric columns to end-align them
+with tabular figures in the scroll layout; sort state is announced with each header. Selections retain filtered IDs;
 visible bulk actions skip disabled rows. Loading/error states hide stale controls.
 Supply localized labels and `formatSort`; the host owns requests and persistence.
 See the [native contracts](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) for parameter names
@@ -660,7 +662,9 @@ and typed cell/column/row examples.
 ## Tree
 
 `LumenTree` supports controlled expansion and selection with stable IDs,
-inherited disabled branches and localized status/disclosure labels. Its iterative
+inherited disabled branches and localized status/disclosure labels. Branch rows toggle
+from the whole row (or their chevron when selection checkboxes are on); levels are announced,
+not printed. Its iterative
 `LumenTreeModel` rejects invalid graphs without changing application state.
 See the [native Tree contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tree.md).
 
@@ -672,7 +676,8 @@ The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Im
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 
 `LumenCascader` browses validated tree branches and emits controlled leaf paths,
-with localized navigation and safe loading/error states. See the
+with localized navigation and safe loading/error states. The selected path shows in a
+field-styled summary above the always-open option panel. See the
 [Cascader contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/cascader.md).
 
 ### Calendar, Agenda and Kanban

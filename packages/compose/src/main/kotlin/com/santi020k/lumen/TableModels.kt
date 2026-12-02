@@ -13,8 +13,24 @@ sealed interface LumenTableSortValue {
 }
 @Immutable
 data class LumenTableCell(val text: String, val sortValue: LumenTableSortValue? = null)
+/** How a column aligns its header and body text. End right-aligns numbers with tabular figures. */
+enum class LumenTableColumnAlign { Start, End }
+
 @Immutable
-data class LumenTableColumn(val key: String, val label: String, val sortable: Boolean = false)
+data class LumenTableColumn(
+    val key: String,
+    val label: String,
+    val sortable: Boolean = false,
+    val align: LumenTableColumnAlign = LumenTableColumnAlign.Start
+) {
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    constructor(key: String, label: String, sortable: Boolean = false) :
+        this(key, label, sortable, LumenTableColumnAlign.Start)
+
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    fun copy(key: String = this.key, label: String = this.label, sortable: Boolean = this.sortable): LumenTableColumn =
+        LumenTableColumn(key, label, sortable, align)
+}
 @Immutable
 data class LumenTableRow(val id: String, val label: String, val cells: Map<String, LumenTableCell>, val enabled: Boolean = true)
 enum class LumenTableSortDirection { Ascending, Descending }

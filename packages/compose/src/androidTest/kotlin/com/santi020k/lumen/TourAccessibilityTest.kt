@@ -51,7 +51,7 @@ class TourAccessibilityTest {
         rule.onNodeWithText("Previous").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(0, index.value) }
         rule.onNodeWithTag("tour-highlight").assertExists()
-        rule.onNodeWithText("Close tour").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Close tour").performScrollTo().performClick()
         rule.runOnIdle { assertFalse(open.value); assertEquals(0, index.value) }
         rule.onNodeWithText("Underlying target").assertExists()
     }
@@ -77,7 +77,7 @@ class TourAccessibilityTest {
         rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Tour")).assertIsFocused().performKeyInput { pressKey(Key.Escape) }
         rule.runOnIdle { assertFalse(open.value); open.value = true; loading.value = false; readOnly.value = false; data.value = steps + steps }
         rule.onNodeWithText("Invalid tour step").assertExists()
-        rule.onNodeWithText("Close tour").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Close tour").performScrollTo().performClick()
         rule.runOnIdle { assertFalse(open.value); assertEquals(0, changes) }
     }
 }

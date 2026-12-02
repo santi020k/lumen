@@ -1,24 +1,32 @@
 package com.santi020k.lumen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun LumenTreeSelect(
@@ -44,26 +52,89 @@ fun LumenTreeSelect(
     var open by remember { mutableStateOf(false) }
     val selection = model.selectionLabel(value, placeholder, unknownSelectionLabel)
     val status = when { loading -> loadingLabel; error != null -> error; !model.valid -> invalidLabel; else -> null }
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
     Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
         LumenText(label)
         if (status != null) LumenText(selection, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         if (status != null) LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         else {
-            LumenButton(enabled = enabled, onClick = { if (enabled) open = !open },
-                modifier = Modifier.semantics { contentDescription = "$label: $selection"; stateDescription = if (open) expandedLabel else collapsedLabel }) { LumenText(selection) }
-            if (open) LazyColumn(Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                if (model.rows.isEmpty()) item { LumenText(emptyLabel) }
-                items(model.rows, key = { it.node.id }) { row ->
-                    val interactive = enabled && !readOnly && model.canSelect(row.node.id)
-                    val name = formatOption(row.node.label, model.tree.path(row.node.id).map { it.label }, row.depth + 1)
-                    LumenButton(enabled = interactive, modifier = Modifier.padding(start = LumenSpacing.Sm * row.depth.coerceAtMost(8))
-                        .semantics { contentDescription = name; selected = value == row.node.id }, onClick = {
-                            if (interactive) {
-                                val next = model.selecting(row.node.id, value)
-                                if (next != null && next != value) onValueChange(next)
-                                open = false
+            LumenFieldTrigger(
+                text = selection,
+                trailingIcon = LumenIconName.ChevronDown,
+                placeholder = value == null,
+                expanded = open,
+                enabled = enabled,
+                readOnly = readOnly,
+                onClick = { if (enabled) open = !open },
+                modifier = Modifier.semantics {
+                    contentDescription = "$label: $selection"
+                    stateDescription = if (open) expandedLabel else collapsedLabel
+                }
+            )
+            if (open) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .lumenFramedSurface(
+                            colors,
+                            lumenScopedShape(LumenSurfaceRadius.Md),
+                            lumenScopedDepth(LumenShadowLevel.Lg),
+                            borderWidth
+                        )
+                        .padding(LumenSpacing.Sm)
+                ) {
+                    LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                        if (model.rows.isEmpty()) item { LumenText(emptyLabel) }
+                        items(model.rows, key = { it.node.id }) { row ->
+                            val interactive = enabled && !readOnly && model.canSelect(row.node.id)
+                            val selected = value == row.node.id
+                            val name = formatOption(row.node.label, model.tree.path(row.node.id).map { it.label }, row.depth + 1)
+                            LumenQuietRow(
+                                onClick = {
+                                    if (interactive) {
+                                        val next = model.selecting(row.node.id, value)
+                                        if (next != null && next != value) onValueChange(next)
+                                        open = false
+                                    }
+                                },
+                                enabled = interactive,
+                                selected = selected,
+                                contentPadding = PaddingValues(
+                                    horizontal = LumenTreeMetrics.RowHorizontalPadding,
+                                    vertical = LumenTreeMetrics.RowVerticalPadding
+                                ),
+                                horizontalArrangement = Arrangement.spacedBy(LumenTreeMetrics.Gap),
+                                modifier = Modifier
+                                    .drawBehind { drawLumenTreeGuides(row.depth, colors.line) }
+                                    .padding(start = lumenTreeIndent(row.depth))
+                                    .semantics {
+                                        contentDescription = name
+                                        this.selected = selected
+                                    }
+                            ) { pressed ->
+                                // Every branch is open in the panel, so its chevron points down.
+                                if (row.hasChildren) {
+                                    LumenGlyph(
+                                        name = LumenIconName.ChevronRight,
+                                        size = LumenTreeMetrics.ChevronSize,
+                                        tint = if (selected) colors.brand else colors.inkMuted,
+                                        rotation = lumenTreeChevronRotation(expanded = true, rtl = false)
+                                    )
+                                } else {
+                                    Spacer(Modifier.width(LumenTreeMetrics.ChevronSize))
+                                }
+                                val text = lumenTreeRowText(colors, row.hasChildren, selected, pressed, !interactive)
+                                Text(
+                                    text = row.node.label,
+                                    color = text.color,
+                                    style = lumenTextStyle(14.sp, text.weight, 17.5.sp),
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
-                        }) { LumenText(row.node.label) }
+                        }
+                    }
                 }
             }
         }

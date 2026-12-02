@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,9 +33,9 @@ class CarouselInteractionTest {
         rule.onNodeWithTag("page-a").performTouchInput { swipeLeft() }
         rule.waitForIdle()
         rule.runOnIdle { assertEquals(1, index.value) }
-        rule.onNodeWithText("Next slide").performClick()
+        rule.onNodeWithContentDescription("Next slide").performClick()
         rule.runOnIdle { assertEquals(2, index.value); disabled.value = true }
-        rule.onNodeWithText("Previous slide").performClick()
+        rule.onNodeWithContentDescription("Previous slide").performClick()
         rule.runOnIdle { assertEquals(2, index.value); disabled.value = false; index.value = 99 }
         rule.onNodeWithTag("page-c").assertDoesNotExist()
         rule.onNodeWithText("Invalid carousel selection").assertIsDisplayed()

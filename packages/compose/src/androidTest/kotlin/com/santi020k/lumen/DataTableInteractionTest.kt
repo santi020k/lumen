@@ -2,11 +2,14 @@ package com.santi020k.lumen
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,13 +32,15 @@ class DataTableInteractionTest {
                 onSortChange = { sort.value = it }, onSelectionChange = {},
                 formatSort = { it?.direction?.name ?: "None" })
         } }
-        rule.onNodeWithText("Amount").performClick()
+        // The inline sort header keeps a 48 dp hit slot around its compact label and chevron.
+        rule.onNodeWithText("Amount").assertHeightIsAtLeast(48.dp).performClick()
         rule.runOnIdle { assertEquals(LumenTableSort("amount", LumenTableSortDirection.Ascending), sort.value) }
         assertTrue(rule.onNodeWithText("Small").fetchSemanticsNode().boundsInRoot.top < rule.onNodeWithText("Large").fetchSemanticsNode().boundsInRoot.top)
-        rule.onNodeWithText("Amount, Ascending").performClick()
+        // The sort state is part of the accessible name; the visible header stays the column label.
+        rule.onNodeWithContentDescription("Amount, Ascending").assertTextEquals("Amount").performClick()
         rule.runOnIdle { assertEquals(LumenTableSortDirection.Descending, sort.value?.direction) }
         assertTrue(rule.onNodeWithText("Large").fetchSemanticsNode().boundsInRoot.top < rule.onNodeWithText("Small").fetchSemanticsNode().boundsInRoot.top)
-        rule.onNodeWithText("Amount, Descending").performClick()
+        rule.onNodeWithContentDescription("Amount, Descending").assertTextEquals("Amount").performClick()
         rule.runOnIdle { assertEquals(null, sort.value); client.value = false }
         rule.onNodeWithText("Amount").performClick()
         rule.runOnIdle { assertEquals(LumenTableSortDirection.Ascending, sort.value?.direction) }

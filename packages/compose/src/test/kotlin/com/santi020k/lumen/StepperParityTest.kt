@@ -16,4 +16,29 @@ class StepperParityTest {
         assertFalse(isLumenStepItemsValid(listOf(LumenStepItem("same", "Uno"), LumenStepItem("same", "Dos"))))
         assertFalse(isLumenStepItemsValid(listOf(LumenStepItem(" \n", "Uno"))))
     }
+    @Test fun markerStylesFollowTheWebStates() {
+        val colors = LumenColors.Light
+        val upcoming = lumenStepMarkerStyle(colors, LumenStepState.Upcoming)
+        assertEquals(LumenStepMarkerStyle(colors.surface, colors.line, colors.inkMuted, null, false), upcoming)
+        val current = lumenStepMarkerStyle(colors, LumenStepState.Current)
+        assertEquals(colors.brandSoft, current.fill)
+        assertEquals(colors.brand, current.border)
+        assertEquals(colors.brand, current.content)
+        assertEquals(colors.brand.copy(alpha = 0.1f), current.ring)
+        assertFalse(current.showsCheck)
+        val complete = lumenStepMarkerStyle(colors, LumenStepState.Complete)
+        assertEquals(LumenStepMarkerStyle(colors.brand, colors.brand, colors.onBrand, null, true), complete)
+        for (state in LumenStepState.entries) {
+            assertEquals(state == LumenStepState.Current, lumenStepMarkerStyle(LumenColors.Dark, state).ring != null)
+        }
+    }
+    @Test fun titlesAndConnectorsFollowProgress() {
+        val colors = LumenColors.Dark
+        assertEquals(colors.inkMuted, lumenStepTitleColor(colors, LumenStepState.Upcoming))
+        assertEquals(colors.inkSoft, lumenStepTitleColor(colors, LumenStepState.Complete))
+        assertEquals(colors.ink, lumenStepTitleColor(colors, LumenStepState.Current))
+        assertEquals(colors.brand, lumenStepConnectorColor(colors, LumenStepState.Complete))
+        assertEquals(colors.line, lumenStepConnectorColor(colors, LumenStepState.Current))
+        assertEquals(colors.line, lumenStepConnectorColor(colors, LumenStepState.Upcoming))
+    }
 }
