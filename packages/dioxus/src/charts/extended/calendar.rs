@@ -735,7 +735,7 @@ mod tests {
             expected(&[("Jan", "2024-01-31", 0)])
         );
         let invalid = calendar_geometry(&[], "bad", "2024-01-01", sunday, None);
-        assert!(calendar_months(&invalid).is_empty());
+        assert_eq!(calendar_months(&invalid), []);
     }
 
     #[test]

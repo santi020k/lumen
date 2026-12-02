@@ -1563,7 +1563,7 @@ mod tests {
                 resolved("Draft", "Draft"),
             ]
         );
-        assert!(normalize_prompt_suggestions(&[]).is_empty());
+        assert_eq!(normalize_prompt_suggestions(&[]), []);
     }
 
     #[test]
@@ -1575,8 +1575,9 @@ mod tests {
             normalize_prompt_suggestions(&[PromptSuggestion::new(padded)]),
             vec![resolved(&long, &long)]
         );
-        assert!(
-            normalize_prompt_suggestions(&[PromptSuggestion::new(" ".repeat(200_000))]).is_empty()
+        assert_eq!(
+            normalize_prompt_suggestions(&[PromptSuggestion::new(" ".repeat(200_000))]),
+            []
         );
     }
 
