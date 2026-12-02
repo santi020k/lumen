@@ -153,6 +153,9 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
     /^registry\/lumen-[56]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
+    // The MCP snapshot bundles lumen-dioxus contracts from the crate reference, README, and manifest.
+    /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md)$/u,
+    /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs)$/u,
     /^tokens\//u,
     /^registry\/lumen\.registry\.json$/u,
     /^llms\.txt$/u,

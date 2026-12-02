@@ -230,6 +230,14 @@ describe('Lumen MCP protocol server', () => {
       name: 'lumen_get_component'
     },
     {
+      arguments: { framework: 'rust', name: 'Button' },
+      name: 'lumen_get_component'
+    },
+    {
+      arguments: { code: '<Button>Save</Button>', framework: 'dioxus' },
+      name: 'lumen_validate'
+    },
+    {
       arguments: { limit: 101, query: 'button' },
       name: 'lumen_search'
     },
@@ -243,6 +251,89 @@ describe('Lumen MCP protocol server', () => {
 
       expect(result.isError).toBe(true)
       expect(resultText(result)).toContain('Invalid arguments')
+    })
+  })
+
+  it('serves lumen-dioxus contracts over MCP while recipes stay web-only', async () => {
+    await withClient(async client => {
+      const componentCount = loadLumenData().components.length
+
+      const [usage, source, summary, list, searchResult, recipe, unknown, diagnostics, astroResource] =
+        await Promise.all([
+          client.callTool({
+            arguments: { framework: 'dioxus', name: 'date-range-picker' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({
+            arguments: { detail: 'source', framework: 'dioxus', name: 'Button' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({
+            arguments: { detail: 'summary', framework: 'dioxus', name: 'Button' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({ arguments: { framework: 'dioxus' }, name: 'lumen_list_components' }),
+          client.callTool({
+            arguments: { framework: 'dioxus', limit: 5, query: 'searchable select options' },
+            name: 'lumen_search'
+          }),
+          client.callTool({ arguments: { framework: 'dioxus', name: 'scheduler' }, name: 'lumen_get_recipe' }),
+          client.callTool({
+            arguments: { framework: 'dioxus', name: 'NotARealComponent' },
+            name: 'lumen_get_component'
+          }),
+          client.callTool({ arguments: {}, name: 'lumen_diagnose' }),
+          client.readResource({ uri: 'lumen://components/button' })
+        ])
+
+      expect(usage.isError).toBe(false)
+      expect(resultText(usage)).toContain('# DateRangePicker')
+      expect(resultText(usage)).toContain('use lumen_dioxus::prelude::*;')
+      expect(resultStructuredContent(usage)).toMatchObject({
+        component: { framework: { crate: 'lumen-dioxus', language: 'rust' }, name: 'DateRangePicker' },
+        found: true
+      })
+
+      expect(source.isError).toBe(false)
+      expect(resultStructuredContent(source)).toMatchObject({
+        component: { framework: { sourceFile: 'packages/dioxus/src/button.rs' } },
+        found: true
+      })
+      expect(summary.isError).toBe(false)
+      expect(resultText(summary)).not.toContain('## Example')
+
+      expect(list.isError).toBe(false)
+      expect(resultStructuredContent(list)).toMatchObject({ count: componentCount })
+
+      expect(searchResult.isError).toBe(false)
+      expect(JSON.stringify(resultStructuredContent(searchResult))).toContain('"Combobox"')
+      expect(resultText(searchResult)).not.toContain('recipe:')
+
+      expect(recipe.isError).toBe(true)
+      expect(resultText(recipe)).toContain('dioxus starter files are not available')
+      expect(resultText(recipe)).not.toContain('Invalid arguments')
+      expect(resultStructuredContent(recipe)).toMatchObject({ found: false })
+
+      expect(unknown.isError).toBe(true)
+      expect(resultText(unknown)).toContain('Unknown component')
+
+      expect(diagnostics.isError).toBe(false)
+      expect(resultStructuredContent(diagnostics)).toMatchObject({
+        frameworkCoverage: { dioxus: componentCount },
+        status: 'healthy'
+      })
+      expect(resultText(diagnostics)).toContain(`Dioxus: ${componentCount}`)
+
+      const [resource] = astroResource.contents
+      const astroComponent: unknown = resource && 'text' in resource ? JSON.parse(resource.text) : undefined
+
+      expect(astroComponent).toMatchObject({
+        component: {
+          framework: { packageName: '@santi020k/lumen-astro' },
+          frameworks: ['astro', 'elements', 'react', 'dioxus']
+        },
+        found: true
+      })
     })
   })
 

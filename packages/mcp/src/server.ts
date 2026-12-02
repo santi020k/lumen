@@ -8,7 +8,7 @@ import {
   nativeComponentOutputSchema,
   recipeOutputSchema
 } from './contracts.js'
-import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
+import { type LumenNativePlatform, loadLumenData, lumenComponentFrameworks, lumenNativePlatforms } from './data.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import { registerLumenPrompts } from './prompts.js'
@@ -43,7 +43,7 @@ const componentSummarySchema = z.strictObject({
   category: z.string().trim(),
   collections: z.array(z.string().trim()),
   description: z.string().trim(),
-  frameworks: z.array(z.enum(['astro', 'elements', 'react'])),
+  frameworks: z.array(z.enum(lumenComponentFrameworks)),
   kebab: z.string().trim(),
   name: z.string().trim(),
   recipes: z.array(z.string().trim())
@@ -74,7 +74,7 @@ const listNativeComponentsOutputSchema = z.strictObject({
 const searchResultSchema = z.strictObject({
   category: z.string().trim().optional(),
   description: z.string().trim(),
-  frameworks: z.array(z.enum(['astro', 'elements', 'react'])).optional(),
+  frameworks: z.array(z.enum(lumenComponentFrameworks)).optional(),
   kind: z.enum(['component', 'native-component', 'recipe', 'rule', 'token']),
   matchedTerms: z.array(z.string().trim()),
   name: z.string().trim(),
@@ -209,7 +209,8 @@ const diagnosticsOutputSchema = z.strictObject({
   frameworkCoverage: z.strictObject({
     astro: z.int().min(0),
     elements: z.int().min(0),
-    react: z.int().min(0)
+    react: z.int().min(0),
+    dioxus: z.int().min(0)
   }),
   nativeCoverage: z.strictObject({
     compose: z.int().min(0),
@@ -322,12 +323,13 @@ export const createLumenServer = (): McpServer => {
       annotations: { ...readOnlyAnnotations, title: 'List Lumen web components' },
       description:
         'List Lumen components with descriptions, categories, framework availability, collections, ' +
-        'and recipes. Filter by framework, recipe, or a natural-language query.',
+        'and recipes. Filter by framework, recipe, or a natural-language query. ' +
+        'framework dioxus lists components of the lumen-dioxus Rust crate.',
       inputSchema: z.strictObject({
         framework: z
-          .enum(['astro', 'react', 'elements'])
+          .enum(lumenComponentFrameworks)
           .optional()
-          .meta({ description: 'Only list components available for this framework.' }),
+          .meta({ description: 'Only list components available for this framework or the dioxus crate.' }),
         query: z
           .string()
           .trim()
@@ -352,15 +354,17 @@ export const createLumenServer = (): McpServer => {
       annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web component' },
       description:
         'Get framework-specific Lumen component usage: description, imports, styles, typed props or ' +
-        'attributes, examples, guidance, accessibility, events, and optional reference source.',
+        'attributes, examples, guidance, accessibility, events, and optional reference source. ' +
+        'framework dioxus returns the lumen-dioxus Rust contract: crate setup, props, a Rust example, ' +
+        'renderer notes, and, at source detail, the declaring crate file.',
       inputSchema: z.strictObject({
         detail: z.enum(['summary', 'usage', 'source']).default('usage').meta({
           description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
         }),
         framework: z
-          .enum(['astro', 'react', 'elements'])
+          .enum(lumenComponentFrameworks)
           .default('astro')
-          .meta({ description: 'Framework contract to return.' }),
+          .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
         name: z.string().trim().min(1).meta({ description: 'Component name, for example "Button" or "data-table".' })
       }),
       outputSchema: componentOutputSchema
@@ -415,10 +419,9 @@ export const createLumenServer = (): McpServer => {
         'Get a Lumen recipe or component set with its purpose, categories, components, files, and ' +
         'framework-specific install command.',
       inputSchema: z.strictObject({
-        framework: z
-          .enum(['astro', 'react', 'elements'])
-          .default('astro')
-          .meta({ description: 'Framework used for the install command.' }),
+        framework: z.enum(lumenComponentFrameworks).default('astro').meta({
+          description: 'Framework used for the install command. Recipes are web-only; dioxus returns an error.'
+        }),
         name: z
           .string()
           .trim()
@@ -438,10 +441,10 @@ export const createLumenServer = (): McpServer => {
         'Rank natural-language matches across descriptions, categories, curated collections, ' +
         'framework contracts, props, attributes, recipes, tokens, and agent rules.',
       inputSchema: z.strictObject({
-        framework: z
-          .enum(['astro', 'react', 'elements'])
-          .optional()
-          .meta({ description: 'Only search framework-specific component contracts for this target.' }),
+        framework: z.enum(lumenComponentFrameworks).optional().meta({
+          description:
+            'Only search framework-specific component contracts for this target; dioxus searches lumen-dioxus contracts and skips recipes.'
+        }),
         kind: z
           .enum(['component', 'native-component', 'recipe', 'rule', 'token'])
           .optional()
@@ -571,7 +574,7 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'Check Lumen catalog integrity' },
       description:
-        'Run deterministic snapshot integrity checks and report web framework and native platform coverage. Useful when testing a new MCP connection.',
+        'Run deterministic snapshot integrity checks and report web framework, Dioxus, and native platform coverage. Useful when testing a new MCP connection.',
       inputSchema: z.strictObject({}),
       outputSchema: diagnosticsOutputSchema
     },

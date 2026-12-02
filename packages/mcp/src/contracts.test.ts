@@ -1,6 +1,12 @@
 import { describe, expect, test as it } from 'vitest'
 
-import { componentOutputSchema, nativeComponentOutputSchema, recipeOutputSchema } from './contracts.js'
+import {
+  componentOutputSchema,
+  dioxusComponentOutputSchema,
+  nativeComponentOutputSchema,
+  recipeOutputSchema,
+  webComponentOutputSchema
+} from './contracts.js'
 import { loadLumenData } from './data.js'
 import { getComponent, getNativeComponent, getRecipe } from './tools.js'
 
@@ -14,6 +20,18 @@ describe('structured usage contracts', () => {
         const result = getComponent({ detail, framework, name: component.name }, data)
 
         expect(componentOutputSchema.safeParse(result.data).success, `${component.name}/${framework}/${detail}`).toBe(
+          true
+        )
+      }
+    })
+
+    it('validates every dioxus component', () => {
+      for (const component of data.components) {
+        const result = getComponent({ detail, framework: 'dioxus', name: component.name }, data)
+
+        expect(result.data.found, `${component.name} has a Dioxus contract`).toBe(true)
+        expect(componentOutputSchema.safeParse(result.data).success, `${component.name}/dioxus/${detail}`).toBe(true)
+        expect(dioxusComponentOutputSchema.safeParse(result.data).success, `${component.name}/dioxus/${detail}`).toBe(
           true
         )
       }
@@ -40,9 +58,9 @@ describe('structured usage contracts', () => {
   })
 
   it('scopes React-only API rows without removing shared Elements values', () => {
-    const react = componentOutputSchema.parse(getComponent({ framework: 'react', name: 'DataTable' }).data)
-    const elements = componentOutputSchema.parse(getComponent({ framework: 'elements', name: 'DataTable' }).data)
-    const phone = componentOutputSchema.parse(getComponent({ framework: 'elements', name: 'PhoneInput' }).data)
+    const react = webComponentOutputSchema.parse(getComponent({ framework: 'react', name: 'DataTable' }).data)
+    const elements = webComponentOutputSchema.parse(getComponent({ framework: 'elements', name: 'DataTable' }).data)
+    const phone = webComponentOutputSchema.parse(getComponent({ framework: 'elements', name: 'PhoneInput' }).data)
 
     if (!react.found || !elements.found || !phone.found) throw new Error('Missing component fixtures')
 
@@ -65,7 +83,7 @@ describe('structured usage contracts', () => {
       for (const framework of ['astro', 'react', 'elements'] as const) {
         for (const detail of ['usage', 'source'] as const) {
           const result = getComponent({ detail, framework, name: component.name }, data)
-          const parsed = componentOutputSchema.parse(result.data)
+          const parsed = webComponentOutputSchema.parse(result.data)
 
           if (!parsed.found) throw new Error(`Missing ${component.name}/${framework}`)
           for (const row of component.apiReference.filter(row => row.frameworks)) {
@@ -97,5 +115,40 @@ describe('structured usage contracts', () => {
     expect(componentOutputSchema.safeParse({ found: true }).success).toBe(false)
     expect(componentOutputSchema.safeParse({ found: false, component: result.component }).success).toBe(false)
     expect(componentOutputSchema.safeParse({ found: false, message: 'Unavailable' }).success).toBe(true)
+  })
+
+  it('keeps web and Dioxus component contracts distinct', () => {
+    const web = getComponent({ framework: 'react', name: 'Button' }, data).data
+    const dioxus = getComponent({ framework: 'dioxus', name: 'Button' }, data).data
+    const dioxusSource = getComponent({ detail: 'source', framework: 'dioxus', name: 'Button' }, data).data
+
+    expect(webComponentOutputSchema.safeParse(web).success).toBe(true)
+    expect(webComponentOutputSchema.safeParse(dioxus).success).toBe(false)
+    expect(dioxusComponentOutputSchema.safeParse(web).success).toBe(false)
+    expect(dioxusComponentOutputSchema.safeParse(dioxusSource).success).toBe(true)
+  })
+
+  it('rejects malformed Dioxus contracts', () => {
+    const result = getComponent({ framework: 'dioxus', name: 'Button' }, data).data
+    const component = result.component
+
+    if (!component) throw new Error('Missing Button Dioxus fixture')
+
+    const withFramework = (framework: Record<string, unknown>) => ({
+      ...result,
+      component: { ...component, framework: { ...component.framework, ...framework } }
+    })
+
+    expect(componentOutputSchema.safeParse(withFramework({})).success).toBe(true)
+    expect(componentOutputSchema.safeParse(withFramework({ crate: 'lumen-react' })).success).toBe(false)
+    expect(componentOutputSchema.safeParse(withFramework({ language: 'tsx' })).success).toBe(false)
+    expect(componentOutputSchema.safeParse(withFramework({ packageName: 'lumen-dioxus' })).success).toBe(false)
+    expect(
+      componentOutputSchema.safeParse(withFramework({ props: [{ default: '', description: '', name: 'x', type: 1 }] }))
+        .success
+    ).toBe(false)
+    expect(
+      componentOutputSchema.safeParse({ ...result, component: { ...component, frameworks: ['rust'] } }).success
+    ).toBe(false)
   })
 })

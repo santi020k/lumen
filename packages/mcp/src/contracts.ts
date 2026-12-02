@@ -1,10 +1,11 @@
 import * as z from 'zod'
 
-import { lumenNativePlatforms } from './data.js'
+import { lumenComponentFrameworks, lumenNativePlatforms } from './data.js'
 
 const textSchema = z.string().trim()
 const stringsSchema = z.array(textSchema)
 const frameworkNameSchema = z.enum(['astro', 'react', 'elements'])
+const componentFrameworkNameSchema = z.enum(lumenComponentFrameworks)
 const platformNameSchema = z.enum(lumenNativePlatforms)
 
 const apiRowSchema = z.strictObject({
@@ -75,7 +76,7 @@ const webComponentSchema = z.strictObject({
   description: textSchema,
   files: z.array(fileSchema).optional(),
   framework: frameworkSchema,
-  frameworks: z.array(frameworkNameSchema),
+  frameworks: z.array(componentFrameworkNameSchema),
   guidance: z.strictObject({ distinction: textSchema.optional(), when: textSchema }).nullable(),
   kebab: textSchema,
   keyboardInteractions: z.array(z.strictObject({ action: textSchema, key: textSchema })).optional(),
@@ -121,12 +122,51 @@ const nativeComponentSchema = z.strictObject({
   tier: textSchema
 })
 
-const missingSchema = z.strictObject({ found: z.literal(false), message: textSchema })
+// lumen-dioxus contracts. Summary detail returns available, crate, and docsUrl; usage adds the contract
+// without the source fields, which source detail adds.
+const dioxusFrameworkSchema = z.strictObject({
+  available: z.boolean(),
+  crate: z.literal('lumen-dioxus'),
+  description: textSchema.optional(),
+  docsUrl: textSchema,
+  example: textSchema.optional(),
+  group: z.strictObject({ docsUrl: textSchema, name: textSchema, notes: stringsSchema, title: textSchema }).optional(),
+  importStatement: textSchema.optional(),
+  install: textSchema.optional(),
+  language: z.literal('rust').optional(),
+  notes: stringsSchema.optional(),
+  props: z
+    .array(z.strictObject({ default: textSchema, description: textSchema, name: textSchema, type: textSchema }))
+    .optional(),
+  rendererNotes: stringsSchema.optional(),
+  setup: textSchema.optional(),
+  sourceFile: textSchema.optional(),
+  sourceUrl: textSchema.optional()
+})
 
-export const componentOutputSchema = z.union([
-  z.strictObject({ component: webComponentSchema, found: z.literal(true) }),
-  missingSchema
-])
+const dioxusComponentSchema = z.strictObject({
+  category: textSchema,
+  collections: stringsSchema,
+  description: textSchema,
+  framework: dioxusFrameworkSchema,
+  frameworks: z.array(componentFrameworkNameSchema),
+  guidance: z.strictObject({ distinction: textSchema.optional(), when: textSchema }).nullable(),
+  kebab: textSchema,
+  keyboardInteractions: z.array(z.strictObject({ action: textSchema, key: textSchema })).optional(),
+  name: textSchema,
+  recipes: stringsSchema
+})
+
+const missingSchema = z.strictObject({ found: z.literal(false), message: textSchema })
+const webComponentFoundSchema = z.strictObject({ component: webComponentSchema, found: z.literal(true) })
+const dioxusComponentFoundSchema = z.strictObject({ component: dioxusComponentSchema, found: z.literal(true) })
+
+/** `lumen_get_component` for astro, react, and elements. */
+export const webComponentOutputSchema = z.union([webComponentFoundSchema, missingSchema])
+/** `lumen_get_component` for dioxus. */
+export const dioxusComponentOutputSchema = z.union([dioxusComponentFoundSchema, missingSchema])
+
+export const componentOutputSchema = z.union([webComponentFoundSchema, dioxusComponentFoundSchema, missingSchema])
 export const nativeComponentOutputSchema = z.union([
   z.strictObject({ component: nativeComponentSchema, found: z.literal(true) }),
   missingSchema
