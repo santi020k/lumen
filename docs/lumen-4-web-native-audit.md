@@ -271,3 +271,6 @@ or store update is implied by this audit.
 | `ToolActivity`      | Composition     | `surface` plus consumer-owned disclosure and tool status.                                                                                                             |
 | `WorldMap`          | Gap             | Web-only SVG visualization; native map renderers are not implemented. Consumers own travel data and routing.                                                          |
 | `SecretValue`       | Composition     | `text-field` plus host reveal, loading and copy state; native secure-entry and keychain APIs stay platform-owned.                                                     |
+| `Reasoning`         | Composition     | `disclosure` plus consumer-owned streaming status and reasoning content.                                                                                              |
+| `MessageActions`    | Composition     | `button-group` of icon buttons plus consumer-owned copy, retry and rating state.                                                                                      |
+| `PromptSuggestions` | Composition     | `chip` buttons plus consumer-owned prompt filling and submission.                                                                                                     |
