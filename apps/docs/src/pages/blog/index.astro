@@ -367,4 +367,11 @@ const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
       gap: 1.5rem;
     }
   }
+
+  /* When the two hero actions can't share a row, stack them at one full width. */
+  @media (max-width: 30rem) {
+    .blog-hero__actions > :global(*) {
+      flex: 1 1 100%;
+    }
+  }
 </style>
