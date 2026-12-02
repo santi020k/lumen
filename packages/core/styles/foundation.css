@@ -163,6 +163,7 @@
   @layer lumen.tokens.foundation {
     :root {
       --_ui-control-height: 2.75rem;
+      --_ui-input-font-size: 1rem;
     }
   }
 }

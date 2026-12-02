@@ -371,7 +371,8 @@
 /* Density is scoped independently from the palette; nested scopes reset every dimension. */
 @layer lumen.tokens {
   /* Outside a density scope, buttons and fields share one height: 40px with a fine pointer and
-     44px on touch screens and narrow viewports. */
+     44px on touch screens and narrow viewports. Field text there is 16px, because iOS zooms the
+     page when a field under 16px takes focus. */
   :root {
     --_ui-control-height: 2.5rem;
   }
@@ -379,6 +380,7 @@
   @media (any-pointer: coarse), (max-width: 40rem) {
     :root {
       --_ui-control-height: 2.75rem;
+      --_ui-input-font-size: 1rem;
     }
   }
 
@@ -1552,20 +1554,51 @@
     transform: translateY(-1px);
   }
 
+  /* A tinted note with a leading info mark and an even hairline, instead of a stripe that bends
+   around rounded corners. */
   .ui-callout {
+    position: relative;
     display: grid;
-    gap: 0.375rem;
-    padding: 1rem 1.125rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-left: 0.25rem solid hsl(var(--brand));
+    gap: 0.25rem;
+    padding: 0.875rem 1rem 0.875rem 2.75rem;
+    border: var(--ui-border-width, 1px) solid color-mix(in srgb, hsl(var(--brand)) 20%, hsl(var(--line)));
     border-radius: var(--ui-radius);
     background: hsl(var(--brand-soft) / 0.52);
     color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
     line-height: 1.6;
+  }
+
+  .ui-callout::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(0.875rem + (1lh - 1.125rem) / 2);
+    inset-inline-start: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: hsl(var(--brand));
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .ui-callout:dir(rtl) {
+    padding: 0.875rem 2.75rem 0.875rem 1rem;
   }
 
   .ui-callout :where(strong, b) {
     color: hsl(var(--ink));
+    font-weight: 600;
+  }
+
+  @media (forced-colors: active) {
+    .ui-callout::before {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
   }
 
   .ui-callout :where(p) {
@@ -4120,7 +4153,7 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
     transition:
       border-color 160ms ease,
@@ -10115,7 +10148,7 @@
     background: transparent;
     box-shadow: none;
     padding-inline: 0.875rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
   }
 
   .ui-command > :is(input, .ui-input):first-child:focus-visible {
@@ -10393,6 +10426,33 @@
     display: none;
   }
 
+  /* Six- and eight-digit codes read as two groups split by a short dash. The dash is the segment
+   row's ::after, ordered between the halves. */
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segments {
+    grid-template-columns: repeat(3, minmax(0, 2.5rem)) 0.5rem repeat(3, minmax(0, 2.5rem));
+  }
+
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segments {
+    grid-template-columns: repeat(4, minmax(0, 2.5rem)) 0.5rem repeat(4, minmax(0, 2.5rem));
+  }
+
+  .ui-input-otp-field:is([data-ui-input-otp-length="6"], [data-ui-input-otp-length="8"])
+    .ui-input-otp__segments::after {
+    content: "";
+    order: 1;
+    width: 0.5rem;
+    height: 2px;
+    align-self: center;
+    justify-self: center;
+    border-radius: 1px;
+    background: hsl(var(--ink-muted) / 0.6);
+  }
+
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
+    order: 2;
+  }
+
   .ui-input-otp__segment {
     display: inline-grid;
     width: 100%;
@@ -10405,14 +10465,11 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     cursor: text;
-    font:
-      600 1rem / 1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      "Liberation Mono",
-      monospace;
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
     padding: 0;
     transition:
       border-color 160ms ease,
@@ -11366,8 +11423,19 @@
     stroke-width: var(--chart-stroke-series, 2px);
   }
 
+  /* Each day's interval is a quiet dashed guide inside the band; it firms up on hover. */
   .ui-range-chart__interval {
+    stroke: color-mix(in srgb, var(--ui-chart-color) 45%, transparent);
+    stroke-dasharray: 2 3;
+    stroke-width: 1px;
+    transition:
+      stroke var(--ui-duration, 160ms) var(--ui-ease, ease),
+      stroke-width var(--ui-duration, 160ms) var(--ui-ease, ease);
+  }
+
+  .ui-range-chart__interval:hover {
     stroke: var(--ui-chart-color);
+    stroke-dasharray: none;
     stroke-width: var(--chart-stroke-reference, 2px);
   }
 
@@ -11884,7 +11952,7 @@
     color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
     font-weight: 500;
     line-height: 1.2;
     padding-block: 0;
@@ -12716,6 +12784,17 @@
     background: hsl(var(--line));
   }
 
+  /* A collapsed branch hides the group it owns, whether the group follows the item (Lumen's
+   markup) or nests inside it (the WAI-ARIA pattern). Keying on aria-expanded keeps server and
+   no-JS output closed, and display: none also removes the items from the accessibility tree. */
+  .ui-tree
+    :where(
+      [role="treeitem"][aria-expanded="false"] + [role="group"],
+      [role="treeitem"][aria-expanded="false"] > [role="group"]
+    ) {
+    display: none;
+  }
+
   .ui-tree :where([role="treeitem"][aria-expanded]) {
     padding-inline-start: 0.5rem;
     color: hsl(var(--ink));
@@ -13441,7 +13520,7 @@
   .ui-select--sm {
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     height: max(2.25rem, var(--ui-density-target-min, 0rem));
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
   }
 
   .ui-input--lg,
@@ -15079,7 +15158,7 @@ a.ui-pill:focus-visible {
     border-width: 0;
     background-color: transparent;
     box-shadow: none;
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
     font-weight: 500;
     padding-block: 0;
     padding-inline: 0.5rem 1.75rem;
@@ -15283,19 +15362,19 @@ a.ui-pill:focus-visible {
   list-style: none;
   overflow-y: auto;
 }
-.ui-transfer__list:not(:has(.ui-transfer__item)) {
-  display: grid;
-  place-items: center;
-}
-.ui-transfer__list:not(:has(.ui-transfer__item))::after {
-  content: "No items";
-  display: grid;
-  min-height: 100%;
+/* The empty message is markup rather than generated content, so its label can be translated and
+   assistive technology reads it. It shares the list's cell and is hidden while the list has items. */
+.ui-transfer__empty {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
   padding: 1rem;
-  place-items: center;
-  text-align: center;
   color: hsl(var(--ink-muted));
   font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
 }
 .ui-transfer__item {
   list-style: none;
@@ -15971,7 +16050,7 @@ a.ui-pill:focus-visible {
     background: transparent;
     color: hsl(var(--ink));
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     font-variant-numeric: tabular-nums slashed-zero;
     line-height: 1.4;
     padding: 0.5rem var(--ui-density-control-padding, 0.75rem);
@@ -16135,7 +16214,7 @@ a.ui-pill:focus-visible {
     padding: 0.5rem 0.625rem 0.25rem;
     color: hsl(var(--ink-muted));
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -16149,6 +16228,9 @@ a.ui-pill:focus-visible {
 
   .ui-list-box__option,
   [data-ui-list-box-option] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.5rem 0.625rem;
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink));
@@ -16171,6 +16253,30 @@ a.ui-pill:focus-visible {
   .ui-list-box__option[aria-disabled="true"],
   [data-ui-list-box-option][aria-disabled="true"] {
     opacity: 0.5;
+  }
+
+  .ui-list-box__option[aria-selected="true"]::after,
+  [data-ui-list-box-option][aria-selected="true"]::after {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-inline-start: auto;
+    background-color: currentColor;
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .ui-list-box__option[aria-selected="true"]::after,
+    [data-ui-list-box-option][aria-selected="true"]::after {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
   }
 
   .ui-container {
@@ -18642,10 +18748,13 @@ a.ui-pill:focus-visible {
 
 /* Photo-picker tiles: the image is the surface, selection is an inset brand ring with a check
    badge, and the caption is one quiet line. */
+/* A definite width keeps a standalone thumbnail from growing to its image's intrinsic size. */
 .ui-media-thumbnail {
   position: relative;
   display: block;
+  width: var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
+  max-width: 100%;
   height: auto;
   padding: 0.25rem;
   white-space: normal;
@@ -18805,7 +18914,7 @@ button.ui-media-thumbnail:hover {
   list-style: none;
 }
 .ui-media-filmstrip__items > li {
-  flex: 0 0 9rem;
+  flex: 0 0 var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
   display: grid;
   align-content: start;

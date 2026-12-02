@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -21,6 +22,17 @@ const { pages: builtPages } = await auditSite({
   root
 })
 
+// Blog posts reuse the Figma cover already shown in the article, so a share card matches the page.
+const getBlogCoverSource = pathname => {
+  const slug = /^\/blog\/([a-z0-9-]+)$/u.exec(pathname)?.[1]
+
+  if (!slug) return
+
+  const source = `src/assets/blog/${slug}.png`
+
+  return existsSync(path.join(root, source)) ? source : undefined
+}
+
 const pages = builtPages
   .filter(item => item.indexable && !item.redirect)
   .map(item => {
@@ -34,7 +46,9 @@ const pages = builtPages
       entry => metadata.pathname === `/docs/${entry.platform}/components/${entry.slug}`
     )
 
-    return { ...metadata, image: capture ? `public${capture.src}` : undefined }
+    const blogCover = getBlogCoverSource(metadata.pathname)
+
+    return { ...metadata, image: capture ? `public${capture.src}` : blogCover }
   })
 
 if (pages.length === 0) throw new Error('Build the documentation before generating social images.')

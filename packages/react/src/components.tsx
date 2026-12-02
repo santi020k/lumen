@@ -6389,19 +6389,111 @@ export const Toast = ({
 
 export interface ToggleProps extends ComponentPropsWithoutRef<'button'> {
   controlled?: boolean
+  defaultPressed?: boolean
+  onPressedChange?: (pressed: boolean) => void
   pressed?: boolean
 }
 
-export const Toggle = ({ className, controlled = false, pressed = false, type = 'button', ...props }: ToggleProps) => (
-  <button
-    aria-pressed={pressed}
-    className={composeClassName('ui-toggle', className)}
-    data-ui-controlled={controlled || undefined}
-    data-ui-toggle
-    type={type}
-    {...props}
-  />
-)
+interface TogglePressedState {
+  currentPressed: boolean
+  isExternallyControlled: boolean
+  renderedPressed: ToggleProps['aria-pressed']
+}
+
+const resolveTogglePressed = (
+  pressed: boolean | undefined,
+  ariaPressed: ToggleProps['aria-pressed'],
+  uncontrolledPressed: boolean
+): TogglePressedState => {
+  if (pressed !== undefined) {
+    return {
+      currentPressed: pressed,
+      isExternallyControlled: true,
+      renderedPressed: pressed
+    }
+  }
+
+  if (ariaPressed !== undefined) {
+    return {
+      currentPressed: ariaPressed === true || ariaPressed === 'true',
+      isExternallyControlled: true,
+      renderedPressed: ariaPressed
+    }
+  }
+
+  return {
+    currentPressed: uncontrolledPressed,
+    isExternallyControlled: false,
+    renderedPressed: uncontrolledPressed
+  }
+}
+
+const isToggleDisabled = (
+  button: HTMLButtonElement,
+  disabled: boolean | undefined,
+  ariaDisabled: ToggleProps['aria-disabled']
+): boolean =>
+  disabled === true ||
+  ariaDisabled === true ||
+  ariaDisabled === 'true' ||
+  button.matches(':disabled, [aria-disabled="true"]')
+
+const isToggleControlled = (button: HTMLButtonElement, controlled: boolean, isExternallyControlled: boolean): boolean =>
+  isExternallyControlled || controlled || button.hasAttribute('data-ui-controlled')
+
+export const Toggle = ({
+  'aria-pressed': ariaPressed,
+  className,
+  controlled = false,
+  defaultPressed = false,
+  onClick,
+  onPressedChange,
+  pressed,
+  type = 'button',
+  ...props
+}: ToggleProps) => {
+  const [uncontrolledPressed, setUncontrolledPressed] = useState(defaultPressed)
+  const { currentPressed, isExternallyControlled, renderedPressed } = resolveTogglePressed(
+    pressed,
+    ariaPressed,
+    uncontrolledPressed
+  )
+
+  const handleClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget
+
+    onClick?.(event)
+
+    if (event.defaultPrevented || isToggleDisabled(button, props.disabled, props['aria-disabled'])) return
+
+    const nextPressed = !currentPressed
+    const intent = new CustomEvent<{ pressed: boolean }>('ui:toggle-intent', {
+      bubbles: true,
+      cancelable: true,
+      detail: { pressed: nextPressed }
+    })
+
+    button.dispatchEvent(intent)
+
+    if (intent.defaultPrevented) return
+
+    onPressedChange?.(nextPressed)
+
+    if (!isToggleControlled(button, controlled, isExternallyControlled)) setUncontrolledPressed(nextPressed)
+  }
+
+  return (
+    <button
+      aria-pressed={renderedPressed}
+      className={composeClassName('ui-toggle', className)}
+      data-ui-controlled={controlled || undefined}
+      data-ui-toggle
+      onClick={handleClick}
+      type={type}
+      {...props}
+    />
+  )
+}
 
 export type ToggleGroupProps = ComponentPropsWithoutRef<'div'>
 export const ToggleGroup = ({ className, ...props }: ToggleGroupProps) => (
@@ -8121,6 +8213,8 @@ export interface TransferItem {
 export interface TransferProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
   defaultValue?: readonly string[]
   disabled?: boolean
+  /** Message shown in a list with no items. Defaults to `No items`. */
+  emptyLabel?: ReactNode
   items?: TransferItem[]
   name?: string
   onValueChange?: (value: string[]) => void
@@ -8153,6 +8247,7 @@ const transferTargetKeys = (keys: readonly string[], items: readonly TransferIte
 interface TransferListProps {
   checked: ReadonlySet<string>
   disabled: boolean
+  emptyLabel: ReactNode
   items: TransferItem[]
   onToggle: (key: string, checked: boolean) => void
   side: 'source' | 'target'
@@ -8160,7 +8255,7 @@ interface TransferListProps {
   titleId: string
 }
 
-const TransferList = ({ checked, disabled, items, onToggle, side, title, titleId }: TransferListProps) => (
+const TransferList = ({ checked, disabled, emptyLabel, items, onToggle, side, title, titleId }: TransferListProps) => (
   <div className="ui-transfer__panel">
     <p className="ui-transfer__title" id={titleId}>
       {title}
@@ -8184,6 +8279,9 @@ const TransferList = ({ checked, disabled, items, onToggle, side, title, titleId
         </li>
       ))}
     </ul>
+    <p className="ui-transfer__empty" data-ui-transfer-empty={side} hidden={items.length > 0}>
+      {emptyLabel}
+    </p>
   </div>
 )
 
@@ -8218,6 +8316,7 @@ const TransferState = ({
   className,
   defaultValue,
   disabled = false,
+  emptyLabel = 'No items',
   items = emptyTransferItems,
   name,
   onValueChange,
@@ -8356,6 +8455,7 @@ const TransferState = ({
       <TransferList
         checked={checked}
         disabled={disabled}
+        emptyLabel={emptyLabel}
         items={source}
         onToggle={toggle}
         side="source"
@@ -8393,6 +8493,7 @@ const TransferState = ({
       <TransferList
         checked={checked}
         disabled={disabled}
+        emptyLabel={emptyLabel}
         items={target}
         onToggle={toggle}
         side="target"

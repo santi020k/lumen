@@ -2225,6 +2225,48 @@ describe('@santi020k/lumen-elements', () => {
     })
   })
 
+  it('transfer shows each authored empty message only while its list has no items', () => {
+    document.body.innerHTML = `
+      <lumen-transfer>
+        <div class="ui-transfer__panel">
+          <p class="ui-transfer__title" id="source-title">People</p>
+          <ul aria-labelledby="source-title" data-side="source" data-ui-transfer-list>
+            <li class="ui-transfer__item"><input data-ui-transfer-item value="alpha"></li>
+          </ul>
+          <p class="ui-transfer__empty" data-ui-transfer-empty="source">Nothing to show</p>
+        </div>
+        <button data-ui-transfer-move="target">Move right</button>
+        <button data-ui-transfer-move="source">Move left</button>
+        <div class="ui-transfer__panel">
+          <p class="ui-transfer__title" id="target-title">Team</p>
+          <ul aria-labelledby="target-title" data-side="target" data-ui-transfer-list></ul>
+          <p class="ui-transfer__empty" data-ui-transfer-empty="target" hidden>Nothing to show</p>
+        </div>
+      </lumen-transfer>
+    `
+
+    const root = requireValue(document.querySelector<HTMLElement>('lumen-transfer'))
+    const checkbox = requireValue(root.querySelector<HTMLInputElement>('[data-ui-transfer-item]'))
+    const sourceEmpty = requireValue(root.querySelector<HTMLElement>('[data-ui-transfer-empty="source"]'))
+    const targetEmpty = requireValue(root.querySelector<HTMLElement>('[data-ui-transfer-empty="target"]'))
+
+    // Connecting corrects the authored state: the source has an item, the target has none.
+    expect(sourceEmpty.hidden).toBe(true)
+    expect(targetEmpty.hidden).toBe(false)
+
+    checkbox.checked = true
+    root.querySelector<HTMLButtonElement>('[data-ui-transfer-move="target"]')?.click()
+
+    expect(sourceEmpty.hidden).toBe(false)
+    expect(targetEmpty.hidden).toBe(true)
+
+    checkbox.checked = true
+    root.querySelector<HTMLButtonElement>('[data-ui-transfer-move="source"]')?.click()
+
+    expect(sourceEmpty.hidden).toBe(true)
+    expect(targetEmpty.hidden).toBe(false)
+  })
+
   it('mentions filters suggestions and inserts the selected value at the caret', () => {
     document.body.innerHTML = `
       <lumen-mentions data-ui-mentions-trigger="@">

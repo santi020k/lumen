@@ -1,0 +1,387 @@
+---
+import { Badge, ButtonLink, Card, Icon, Link } from '@santi020k/lumen-astro'
+
+import BlogCover from '../../components/BlogCover.astro'
+import { blogFeedHref, formatBlogDate, getBlogPostHref, getBlogTopics, getVisibleBlogPosts } from '../../data/blog'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const posts = getVisibleBlogPosts({ includeDrafts: import.meta.env.DEV })
+const [latest, ...earlier] = posts
+const topics = getBlogTopics(posts).slice(0, 8)
+---
+
+<BaseLayout
+  description="Notes on UI design, accessibility, design tokens, and building components for web and native apps, from the team behind Lumen UI."
+  title="Blog: UI design, components & accessibility — Lumen UI"
+>
+  <main class="blog-index">
+    <header class="blog-hero">
+      <div class="blog-hero__copy">
+        <Badge variant="outline">Lumen blog</Badge>
+        <h1>Notes on designing interfaces that hold up.</h1>
+        <p>
+          Design decisions, accessibility contracts, and component architecture behind Lumen, written
+          for designers and engineers who build product UI on the web and on native platforms.
+        </p>
+        <ButtonLink href={blogFeedHref} variant="inline">
+          <Icon decorative name="rss" size="sm" />
+          Follow the blog via RSS
+        </ButtonLink>
+      </div>
+      <Card class="blog-hero__topics" glass="subtle">
+        <span class="blog-eyebrow">What we write about</span>
+        <ul aria-label="Topics">
+          {topics.map(topic => (
+            <li><Badge variant="outline">{topic}</Badge></li>
+          ))}
+        </ul>
+        <p>One new post a month, written from the work on Lumen itself.</p>
+      </Card>
+    </header>
+
+    {latest && (
+      <section aria-labelledby="blog-latest-title" class="blog-section">
+        <div class="blog-section__heading">
+          <span class="blog-eyebrow">Latest post</span>
+        </div>
+        <Card as="article" class="blog-feature" variant="interactive">
+          <BlogCover
+            alt={latest.coverAlt}
+            loading="eager"
+            sizes="(min-width: 64rem) 38rem, 100vw"
+            slug={latest.slug}
+            widths={[480, 800, 1200]}
+          />
+          <div class="blog-feature__body">
+            <p class="blog-meta">
+              {latest.draft && <Badge variant="secondary">Draft</Badge>}
+              <span class="blog-topic">{latest.tags[0]}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={latest.publishedAt}>{formatBlogDate(latest.publishedAt)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{latest.readingTime}</span>
+            </p>
+            <h2 class="blog-card-title" id="blog-latest-title">
+              <Link class="blog-card-link" href={getBlogPostHref(latest)}>{latest.title}</Link>
+            </h2>
+            <p class="blog-feature__summary">{latest.description}</p>
+            <span aria-hidden="true" class="blog-read">
+              Read the post
+              <Icon decorative name="arrow-right" size="sm" />
+            </span>
+          </div>
+        </Card>
+      </section>
+    )}
+
+    {earlier.length > 0 && (
+      <section aria-labelledby="blog-archive-title" class="blog-section">
+        <div class="blog-section__heading">
+          <span class="blog-eyebrow">From the archive</span>
+          <h2 id="blog-archive-title">Earlier posts</h2>
+        </div>
+        <div class="blog-grid">
+          {earlier.map(post => (
+            <Card as="article" class="blog-card" variant="interactive">
+              <BlogCover
+                alt={post.coverAlt}
+                sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw"
+                slug={post.slug}
+                widths={[400, 720]}
+              />
+              <p class="blog-meta">
+                {post.draft && <Badge variant="secondary">Draft</Badge>}
+                <span class="blog-topic">{post.tags[0]}</span>
+                <span aria-hidden="true">·</span>
+                <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
+              </p>
+              <h3 class="blog-card-title">
+                <Link class="blog-card-link" href={getBlogPostHref(post)}>{post.title}</Link>
+              </h3>
+              <p class="blog-card__summary">{post.description}</p>
+              <p class="blog-card__footer">{post.readingTime}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="blog-follow-title" class="blog-follow">
+      <div>
+        <Badge variant="secondary">Follow along</Badge>
+        <h2 id="blog-follow-title">A new post every month.</h2>
+        <p>
+          Subscribe in any feed reader to get each post when it lands, or start building with the
+          step-by-step guides in the meantime.
+        </p>
+      </div>
+      <div class="blog-follow__actions">
+        <ButtonLink href={blogFeedHref}>
+          <Icon decorative name="rss" size="sm" />
+          Subscribe via RSS
+        </ButtonLink>
+        <ButtonLink href="/guides" showArrow variant="inline">Browse the guides</ButtonLink>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .blog-index {
+    width: min(100% - 2.5rem, 76rem);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+
+  .blog-hero {
+    display: grid;
+    align-items: end;
+    gap: 2rem;
+    padding: clamp(1.75rem, 5vw, 4rem);
+    border: 1px solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(circle at 92% 0%, hsl(var(--accent) / 0.16), transparent 34%),
+      hsl(var(--surface));
+  }
+
+  .blog-hero h1 {
+    max-width: 19ch;
+    margin-top: 1rem;
+    color: hsl(var(--ink));
+    font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .blog-hero__copy > p {
+    max-width: 40rem;
+    margin-block: 1.25rem 1rem;
+    color: hsl(var(--ink-soft));
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  :global(.blog-hero__topics.ui-card) {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .blog-hero__topics ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-hero__topics p {
+    color: hsl(var(--ink-soft));
+    font-size: 0.925rem;
+    line-height: 1.6;
+  }
+
+  .blog-eyebrow {
+    color: hsl(var(--brand));
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .blog-section {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .blog-section__heading h2,
+  .blog-follow h2 {
+    margin-top: 0.65rem;
+    color: hsl(var(--ink));
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  :global(.blog-feature.ui-card) {
+    position: relative;
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: center;
+    margin-top: 1.25rem;
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .blog-feature__body {
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+    padding: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  .blog-feature .blog-card-title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .blog-feature__summary,
+  .blog-card__summary {
+    color: hsl(var(--ink-soft));
+    line-height: 1.7;
+  }
+
+  .blog-read {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: 0.25rem;
+    color: hsl(var(--ink));
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    color: hsl(var(--ink-muted));
+    font-size: 0.85rem;
+  }
+
+  .blog-topic {
+    color: hsl(var(--brand));
+    font-weight: 700;
+  }
+
+  .blog-card-title {
+    color: hsl(var(--ink));
+  }
+
+  /* The title link covers its card, so the whole card is one target with one accessible name. */
+  .blog-card-title :global(.blog-card-link) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .blog-card-title :global(.blog-card-link)::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .blog-card-title :global(.blog-card-link:focus-visible) {
+    outline: none;
+  }
+
+  :global(.blog-feature.ui-card:has(.blog-card-link:focus-visible)),
+  :global(.blog-card.ui-card:has(.blog-card-link:focus-visible)) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+
+  :global(.blog-feature.ui-card:hover) .blog-card-title,
+  :global(.blog-card.ui-card:hover) .blog-card-title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+  }
+
+  .blog-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  :global(.blog-card.ui-card) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 1.25rem;
+  }
+
+  .blog-card > :not(:global(.blog-cover)) {
+    padding-inline: 0.5rem;
+  }
+
+  .blog-card .blog-meta {
+    margin-top: 0.4rem;
+  }
+
+  .blog-card .blog-card-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .blog-card__summary {
+    font-size: 0.95rem;
+  }
+
+  .blog-card__footer {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.85rem;
+  }
+
+  .blog-follow {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    margin-top: clamp(4rem, 9vw, 7rem);
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background: hsl(var(--surface-muted));
+  }
+
+  .blog-follow p {
+    max-width: 40rem;
+    margin-top: 0.8rem;
+    color: hsl(var(--ink-soft));
+    line-height: 1.7;
+  }
+
+  .blog-follow__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 40rem) {
+    .blog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .blog-follow {
+      grid-template-columns: minmax(0, 1.3fr) auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .blog-hero {
+      grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.55fr);
+    }
+
+    :global(.blog-feature.ui-card) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .blog-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

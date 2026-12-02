@@ -270,6 +270,21 @@ fn tree_nodes_render_items_groups_and_a_single_tab_stop() {
 }
 
 #[test]
+fn stylesheet_hides_hand_written_groups_of_collapsed_tree_branches() {
+    // Children render as written, so the bundled stylesheet hides the group a collapsed branch
+    // owns, whether the group follows the item or nests inside it.
+    for selector in [
+        r#"[role="treeitem"][aria-expanded="false"] + [role="group"]"#,
+        r#"[role="treeitem"][aria-expanded="false"] > [role="group"]"#,
+    ] {
+        assert!(
+            lumen_dioxus::LUMEN_CSS.contains(selector),
+            "missing {selector}"
+        );
+    }
+}
+
+#[test]
 fn tree_grid_rows_render_a_header_and_cells() {
     let rows = vec![
         TreeGridRow::new("packages", ["packages", "—"])

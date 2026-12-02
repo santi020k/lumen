@@ -111,7 +111,7 @@
     color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
     font-weight: 500;
     line-height: 1.2;
     padding-block: 0;

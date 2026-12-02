@@ -13,6 +13,17 @@ const bindTransfers = (root: HTMLElement): void => {
     }
   }
 
+  // Each empty message names its list's side and shows only while that list has no items.
+  const syncEmptyMessages = (): void => {
+    for (const message of root.querySelectorAll<HTMLElement>('[data-ui-transfer-empty]')) {
+      const list = lists.get(message.dataset.uiTransferEmpty ?? '')
+
+      if (list) message.hidden = list.querySelector('.ui-transfer__item') !== null
+    }
+  }
+
+  syncEmptyMessages()
+
   const move = (fromSide: string, toSide: string): void => {
     const from = lists.get(fromSide)
     const to = lists.get(toSide)
@@ -36,6 +47,8 @@ const bindTransfers = (root: HTMLElement): void => {
     }
 
     if (moved.length) {
+      syncEmptyMessages()
+
       root.dispatchEvent(
         new CustomEvent('ui:transfer-change', {
           bubbles: true,
