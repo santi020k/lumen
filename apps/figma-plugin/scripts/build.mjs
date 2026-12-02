@@ -24,7 +24,7 @@ const ui = await build({
   format: 'iife',
   jsx: 'automatic',
   // Inline the brand mark and the Lumen fonts so the installed plugin never fetches an asset.
-  loader: { '.png': 'dataurl', '.woff2': 'dataurl' }, // cspell:word dataurl
+  loader: { '.png': 'dataurl', '.svg': 'dataurl', '.woff2': 'dataurl' }, // cspell:word dataurl
   minify: true,
   outfile: 'ui.js',
   target: 'es2020',

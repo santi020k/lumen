@@ -1,4 +1,4 @@
-import { Field, Label, RadioGroup, Select } from '@santi020k/lumen-react'
+import { Field, Label, Note, RadioGroup, Select } from '@santi020k/lumen-react'
 import {
   adapterVersion,
   appearancesFor,
@@ -7,10 +7,13 @@ import {
   isBrandMode,
   isNativeTarget,
   isPlatform,
+  isV6Target,
   isVersion,
   isWebPlatform,
   nativeBaseline,
+  nativeVersionsFor,
   platforms,
+  readTarget,
   supportsAppearance,
   versions,
   type WebPlatform
@@ -22,9 +25,10 @@ const versionOptions = (platform: WebPlatform) =>
   versions.map(value => ({
     value,
     label:
-      platform === 'astro'
+      (platform === 'astro'
         ? `Lumen Astro ${value}`
-        : `Lumen ${value} · ${platforms[platform].label} ${adapterVersion(platform, value)}`
+        : `Lumen ${value} · ${platforms[platform].label} ${adapterVersion(platform, value)}`) +
+      (value === '6.0.0' ? ' · Preview' : '')
   }))
 
 const brandModes = [
@@ -64,15 +68,29 @@ export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsPro
         />
       </Field>
       {isNativeTarget(target) ? (
-        <div className="native-version">
-          <strong>Supported adapter version</strong>
-          <p>
-            {target.version}
-            {' · '}
-            {nativeBaseline[target.platform]}
-            {' · Uses project appearance'}
-          </p>
-        </div>
+        <>
+          <Field className="platform-field">
+            <Label htmlFor="lumen-version" id="version-label">
+              Target version
+            </Label>
+            <Select
+              aria-labelledby="version-label"
+              disabled={busy}
+              id="lumen-version"
+              onValueChange={version => {
+                const next = readTarget(platform, version, 'project')
+
+                if (next) changeTarget(next)
+              }}
+              options={nativeVersionsFor(target.platform).map(version => ({
+                value: version,
+                label: `${version}${version === defaultFor(target.platform).version ? ' · v6 preview' : ''}`
+              }))}
+              value={target.version}
+            />
+          </Field>
+          <p className="native-version">{nativeBaseline[target.platform]} · Uses project appearance</p>
+        </>
       ) : (
         <>
           <Field>
@@ -134,6 +152,11 @@ export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsPro
             </RadioGroup>
           )}
         </>
+      )}
+      {isV6Target(target) && (
+        <Note borderPosition="none" className="release-note" label="Lumen 6 preview">
+          Confirm the target version is published before installing.
+        </Note>
       )}
     </div>
   )

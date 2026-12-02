@@ -17,7 +17,7 @@ import {
   percentValue
 } from './native-controls.js'
 import type { createReview } from './review.js'
-import type { NativePlatform } from './targets.js'
+import { isV6Target, type NativeTarget } from './targets.js'
 
 // Only these observed library identities have native translations.
 type NativeComponent =
@@ -84,6 +84,7 @@ export type NativeNode =
       kind: 'button'
       label: string
       intent: (typeof intents)[keyof typeof intents]
+      tone?: 'danger' | 'success'
       size: Size
       disabled: boolean
       loading: boolean
@@ -136,7 +137,8 @@ const stackGap = (name: string): Gap => (hasKey(stackGaps, name) ? stackGaps[nam
 
 type Reader = (node: DesignNode) => NativeNode | null
 
-export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { issue, text, choice }: Review) => {
+export const nativeDesign = (selection: DesignNode, target: NativeTarget, { issue, text, choice }: Review) => {
+  const { platform } = target
   let fields = 0
   const checks: boolean[] = []
   const choices: string[] = []
@@ -208,6 +210,18 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
 
   const button = (node: DesignNode): NativeNode => {
     const variant = String(node.properties.Variant ?? '').toLowerCase()
+    const requestedTone = String(node.properties.Tone ?? '').toLowerCase()
+    let tone: 'danger' | 'success' | undefined
+
+    if (requestedTone && !['default', 'auto', 'none'].includes(requestedTone)) {
+      if (!isV6Target(target))
+        issue(
+          node,
+          'Independent Button tone requires the Lumen 6 native contract. The older target retains its intent.'
+        )
+      else if (requestedTone === 'danger' || requestedTone === 'success') tone = requestedTone
+      else issue(node, 'Unsupported Button tone. The starter retains its intent without a tone override.')
+    }
 
     if (!hasKey(intents, variant))
       issue(node, 'This Figma button variant has no verified native intent; using secondary.')
@@ -220,6 +234,7 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
     return {
       kind: 'button',
       intent: hasKey(intents, variant) ? intents[variant] : 'secondary',
+      ...(tone ? { tone } : {}),
       label: text(node, 'Label', 'Action'),
       size: sizeFor(node),
       loading: node.properties.Loading === true,
