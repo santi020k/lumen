@@ -653,9 +653,7 @@ const webThemeSetup = (
   }
 
   if (theme.fonts.selfHosted && theme.fonts.family) {
-    steps.push(
-      `${theme.stylesheet ? 'The stylesheet' : 'The foundation'} self-hosts ${theme.fonts.family} with @font-face; no font setup is needed.`
-    )
+    steps.push(`Lumen self-hosts ${theme.fonts.family} with @font-face for this theme; no font setup is needed.`)
   }
 
   const attribute = htmlAttribute(theme)

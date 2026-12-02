@@ -1181,20 +1181,22 @@ const loadRegistry = async p => {
 
 const loadNativeRegistry = async p => JSON.parse(await readFile(p('registry/native-components.json'), 'utf8'))
 
+const mavenCentralInstall = (artifact, version) =>
+  `Add mavenCentral() to the application repositories, then add implementation("${artifact}:${version}") to the app module's build.gradle.kts.`
+
 const nativePlatformConfigs = {
   compose: {
     adapter: 'compose',
     docsPlatform: 'android',
     importStatement: symbol => `import com.santi020k.lumen.${symbol}`,
-    install:
-      'Include packages/compose from a shallow Git checkout pinned to the Lumen release tag, then add implementation(project(":lumen-compose")).',
+    install: ({ compose }) => mavenCentralInstall('com.santi020k:lumen-compose', compose.version),
     setup: 'Wrap application content in LumenTheme and preserve Compose state and navigation.'
   },
   harmonyos: {
     adapter: 'arkUI',
     docsPlatform: 'harmonyos',
     importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-arkui'`,
-    install:
+    install: () =>
       'Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
     setup:
       'Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.'
@@ -1203,14 +1205,14 @@ const nativePlatformConfigs = {
     adapter: 'reactNative',
     docsPlatform: 'react-native',
     importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-react-native'`,
-    install: 'pnpm add @santi020k/lumen-react-native',
+    install: () => 'pnpm add @santi020k/lumen-react-native',
     setup: 'Mount one LumenProvider near the application root. Native adapters do not load CSS or the Astro runtime.'
   },
   swiftui: {
     adapter: 'swiftUI',
     docsPlatform: 'apple',
     importStatement: () => 'import LumenUI',
-    install:
+    install: () =>
       'Add https://github.com/santi020k/lumen with Swift Package Manager, pin an exact or compatible release version, and link the LumenUI product to the application target.',
     setup: 'Apply .lumenTheme(...) near the SwiftUI application root and preserve native environment behavior.'
   }
@@ -1225,8 +1227,7 @@ const nativeSourceExtensions = {
 
 const nativeImplementationOverrides = [
   {
-    install:
-      'Include packages/compose from a shallow Git checkout pinned to the Lumen release tag, then add implementation(project(":wear")).',
+    install: ({ compose }) => mavenCentralInstall('com.santi020k:lumen-compose-wear', compose.version),
     packageName: 'com.santi020k:lumen-compose-wear',
     platform: 'compose',
     setup: 'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.',
@@ -1234,7 +1235,7 @@ const nativeImplementationOverrides = [
   },
   {
     importStatement: 'import LumenWidgetUI',
-    install:
+    install: () =>
       'Add https://github.com/santi020k/lumen with Swift Package Manager and link the focused LumenWidgetUI product to the widget extension target.',
     packageName: 'LumenWidgetUI',
     platform: 'swiftui',
@@ -1304,7 +1305,7 @@ const nativeRegistryEntry = (nativeRegistry, id) =>
   nativeRegistry.components.find(component => component.id === id) ??
   nativeRegistry.platformComponents.find(component => component.id === id)
 
-const buildNativeImplementation = ({ config, implementation, nativeRegistry, platform, sources, symbol }) => {
+const buildNativeImplementation = ({ config, implementation, nativeRegistry, platform, release, sources, symbol }) => {
   const sourceFile = findNativeSourceFile(sources, platform, symbol)
 
   const implementationOverride = nativeImplementationOverrides.find(
@@ -1322,7 +1323,7 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
     })),
     exportName: implementation.exportName,
     importStatement: implementationOverride?.importStatement ?? config.importStatement(symbol),
-    install: implementationOverride?.install ?? config.install,
+    install: (implementationOverride?.install ?? config.install)(release),
     language: implementation.language,
     maturity: implementation.maturity,
     packageName: implementationOverride?.packageName ?? nativeRegistry.adapters[config.adapter].package,
@@ -1332,7 +1333,7 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
   }
 }
 
-const buildNativeComponents = async (repoRoot, files, nativeRegistry) => {
+const buildNativeComponents = async (repoRoot, files, nativeRegistry, release) => {
   const docsData = await loadDocsData(files.nativeDocsSource)
   const sources = await loadNativeSources(repoRoot, nativeRegistry)
   const registryEntries = [...nativeRegistry.components, ...nativeRegistry.platformComponents]
@@ -1364,6 +1365,7 @@ const buildNativeComponents = async (repoRoot, files, nativeRegistry) => {
         implementation,
         nativeRegistry,
         platform,
+        release,
         sources,
         symbol
       })
@@ -1834,7 +1836,8 @@ const main = async () => {
   const { components: nativeComponents, sources: nativeSources } = await buildNativeComponents(
     repoRoot,
     files,
-    nativeRegistry
+    nativeRegistry,
+    releaseManifest.release
   )
 
   const chart = parseVisualizationColors(platformTokensSource)

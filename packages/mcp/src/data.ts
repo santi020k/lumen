@@ -389,7 +389,10 @@ export interface LumenThemeSnapshot {
   colors: Record<LumenThemeScheme, { brand: string; canvas: string; ink: string }>
   description: string
   fonts: {
-    /** Families the theme's own stylesheet self-hosts with `@font-face`. */
+    /**
+     * Families the theme self-hosts with `@font-face`: its own stylesheet's faces, or the
+     * foundation's when the theme keeps the foundation font stack.
+     */
     family: null | string
     selfHosted: boolean
     /** The first `--ui-font` stack the stylesheet declares, if any. */

@@ -491,12 +491,13 @@ const nativeThemeEntries = ({ compose, dioxus, id, isPreset, reactNative, selfHo
     entries.push({
       api: `preset="${id}"`,
       importStatement: "import { LumenProvider } from '@santi020k/lumen-react-native'",
-      // The default preset renders Inter on iOS once the app registers the bundled file.
-      notes: selfHostedFont
-        ? [
-            'On iOS, register lumenThemeFonts.inter.source from @santi020k/lumen-react-native/fonts under the family Inter before rendering; Android keeps the system font unless the app registers static weights.'
-          ]
-        : [],
+      // Only the default preset renders Inter on iOS, once the app registers the bundled file.
+      notes:
+        id === 'default' && selfHostedFont
+          ? [
+              'On iOS, register lumenThemeFonts.inter.source from @santi020k/lumen-react-native/fonts under the family Inter before rendering; Android keeps the system font unless the app registers static weights.'
+            ]
+          : [],
       platform: 'react-native',
       usage: `<LumenProvider preset="${id}" scheme="system">`
     })
@@ -599,8 +600,18 @@ const themeColors = ({ css, family, id, presets, readings, tokenDocument }) =>
     })
   )
 
-const themeFonts = (css, fontCatalog) => {
-  const families = [...selfHostedFontFiles(css)].map(file => {
+// A preset that keeps the foundation's font stack, such as glass, renders the faces the foundation
+// self-hosts even though its own stylesheet registers none.
+const themeFonts = (css, fontCatalog, foundationCss) => {
+  const stack = firstDeclaration(css, '--ui-font')
+  const ownFiles = selfHostedFontFiles(css)
+
+  const files =
+    ownFiles.size === 0 && stack !== null && stack === firstDeclaration(foundationCss, '--ui-font')
+      ? selfHostedFontFiles(foundationCss)
+      : ownFiles
+
+  const families = [...files].map(file => {
     const entry = Object.values(fontCatalog.fonts).find(font => Object.values(font.web ?? {}).includes(file))
 
     if (!entry) fail(`self-hosted font file ${file} is not in fonts/lumen.fonts.json`)
@@ -613,7 +624,7 @@ const themeFonts = (css, fontCatalog) => {
   return {
     family: unique.length > 0 ? unique.join(', ') : null,
     selfHosted: unique.length > 0,
-    stack: firstDeclaration(css, '--ui-font')
+    stack
   }
 }
 
@@ -678,7 +689,7 @@ export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
 
     if (stylesheet && imports.length === 0) fail(`no web adapter exports ${stylesheet}`)
 
-    const fonts = themeFonts(css, fontCatalog)
+    const fonts = themeFonts(css, fontCatalog, foundationCss)
 
     themes.push({
       colors: themeColors({ css, family, id, presets, readings, tokenDocument }),
