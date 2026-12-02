@@ -356,12 +356,10 @@ test('prose table cells keep whole words when columns size themselves', async ()
 })
 
 test('error summary titles keep their weight under CSS resets', async () => {
+  // The v6 form refresh gives the title the same semibold weight as the alert and empty state
+  // titles. It must stay explicit, because resets such as Tailwind preflight make headings inherit 400.
   for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/error-summary.css']) {
-    assert.match(
-      await read(path),
-      /\.ui-error-summary > :where\(h2, h3\) \{[^}]*font-weight: var\(--ui-heading-weight, 700\);/u,
-      path
-    )
+    assert.match(await read(path), /\.ui-error-summary > :where\(h2, h3\) \{[^}]*font-weight: 600;/u, path)
   }
 })
 
