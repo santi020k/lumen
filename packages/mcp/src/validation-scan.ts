@@ -32,10 +32,19 @@ interface ImportBinding {
   source: string
 }
 
+/** One named import specifier and the offset of its imported name. */
+export interface ImportSpecifier {
+  imported: string
+  source: string
+  start: number
+}
+
 export interface ImportScan {
   bindings: Map<string, ImportBinding>
   namespaces: Map<string, string>
   sources: { source: string; start: number }[]
+  /** Named specifiers, type-only ones included, for removed-export checks. */
+  specifiers: ImportSpecifier[]
 }
 
 interface TagState {
@@ -342,6 +351,50 @@ const parseImportClause = (clause: string, source: string, scan: ImportScan): vo
   parseDefaultOrNamespace(text, source, scan)
 }
 
+const findInRange = (code: string, char: string, start: number, end: number): number => {
+  for (let index = start; index < end; index++) {
+    if (code[index] === char) return index
+  }
+
+  return -1
+}
+
+const identifierEnd = (code: string, start: number): number => {
+  let index = start
+
+  while (isIdentifierChar(code[index])) index++
+
+  return index
+}
+
+/** Record each named specifier inside the `{ ... }` of one bounded import clause, with offsets. */
+const collectSpecifiers = (code: string, start: number, end: number, source: string, scan: ImportScan): void => {
+  const open = findInRange(code, '{', start, end)
+  const close = open === -1 ? -1 : findInRange(code, '}', open + 1, end)
+
+  if (close === -1) return
+
+  let index = open + 1
+
+  while (index < close) {
+    let nameStart = skipWhitespace(code, index)
+    let nameEnd = identifierEnd(code, nameStart)
+
+    if (code.slice(nameStart, nameEnd) === 'type' && isWhitespace(code[nameEnd])) {
+      nameStart = skipWhitespace(code, nameEnd)
+
+      nameEnd = identifierEnd(code, nameStart)
+    }
+
+    if (nameEnd > nameStart)
+      scan.specifiers.push({ imported: code.slice(nameStart, nameEnd), source, start: nameStart })
+
+    const comma = findInRange(code, ',', Math.max(nameEnd, index), close)
+
+    index = comma === -1 ? close : comma + 1
+  }
+}
+
 const isImportKeyword = (code: string, index: number): boolean =>
   (index === 0 || importPreviousPattern.test(code[index - 1] ?? '')) && importNextPattern.test(code[index + 6] ?? '')
 
@@ -368,12 +421,16 @@ const readImport = (code: string, index: number, scan: ImportScan): void => {
 
   scan.sources.push({ source, start: index })
 
-  if (clause.length > 0) parseImportClause(clause.slice(0, -4), source, scan)
+  if (clause.length > 0) {
+    parseImportClause(clause.slice(0, -4), source, scan)
+
+    collectSpecifiers(code, cursor, quoteAt, source, scan)
+  }
 }
 
 /** Collect static import bindings; the bounded clause scan keeps repeated `import` text linear. */
 export const scanImports = (code: string): ImportScan => {
-  const scan: ImportScan = { bindings: new Map(), namespaces: new Map(), sources: [] }
+  const scan: ImportScan = { bindings: new Map(), namespaces: new Map(), sources: [], specifiers: [] }
   let index = code.indexOf('import')
 
   while (index !== -1) {

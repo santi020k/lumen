@@ -8,7 +8,8 @@ import {
   nativeComponentOutputSchema,
   recipeOutputSchema
 } from './contracts.js'
-import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
+import { type LumenNativePlatform, loadLumenData, lumenIconPacks, lumenNativePlatforms } from './data.js'
+import { iconSearchOutputSchema, maxIconQueryLength, searchIcons } from './icons.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import {
@@ -27,7 +28,7 @@ import {
   resolveNativeComponent,
   search
 } from './tools.js'
-import { maxValidationCodeLength, validateCode } from './validate.js'
+import { maxValidationCodeLength, validateCode, validationRuleIds } from './validate.js'
 
 const readOnlyAnnotations = {
   destructiveHint: false,
@@ -229,7 +230,7 @@ const validationOutputSchema = z.strictObject({
       component: z.string().trim().optional(),
       line: z.int().min(1),
       message: z.string().trim(),
-      ruleId: z.string().trim(),
+      ruleId: z.enum(validationRuleIds),
       severity: z.enum(['error', 'info', 'warning']),
       suggestion: z.string().trim()
     })
@@ -590,13 +591,44 @@ export const createLumenServer = (): McpServer => {
   )
 
   server.registerTool(
+    'lumen_search_icons',
+    {
+      annotations: { ...readOnlyAnnotations, title: 'Search Lumen icons' },
+      description:
+        'Find canonical Lumen icon names in the Lucide and brand packs by exact name or keyword, with web, Web Components, ' +
+        'Dioxus, React Native, SwiftUI and Compose usage. Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
+      inputSchema: z.strictObject({
+        limit: z
+          .int()
+          .min(1)
+          .max(100)
+          .optional()
+          .meta({ description: 'Maximum matches to return (1-100, default 20).' }),
+        pack: z
+          .enum(lumenIconPacks)
+          .optional()
+          .meta({ description: 'Only search Lucide interface icons or Font Awesome Free brand icons.' }),
+        query: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxIconQueryLength)
+          .meta({ description: 'Icon name, former name, or keyword, for example "trash", "trash-2" or "arrow left".' })
+      }),
+      outputSchema: iconSearchOutputSchema
+    },
+    args => toMcpResult(searchIcons(args))
+  )
+
+  server.registerTool(
     'lumen_validate',
     {
       annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
       description:
         'Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts: ' +
         'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
-        'raw colors, wrong-framework imports and missing runtime setup. Run it on generated code before handing it off. ' +
+        'raw colors, wrong-framework imports, missing runtime setup, Lumen 6 removed APIs and unknown icon names. ' +
+        'Run it on generated code before handing it off. ' +
         'Does not read files, render markup, or prove installed-version compatibility.',
       inputSchema: z.strictObject({
         code: z

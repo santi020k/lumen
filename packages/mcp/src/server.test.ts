@@ -1,8 +1,10 @@
+// cspell:words qwertyzzz serach
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import type { McpServer } from '@modelcontextprotocol/server'
 import { describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
+import { iconSearchOutputSchema } from './icons.js'
 import { createLumenServer } from './server.js'
 
 const isTextContent = (item: unknown): item is { text: string; type: 'text' } =>
@@ -81,6 +83,62 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('searches icons and reports removed names through the tool contract', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({ arguments: { limit: 3, query: 'trash-2' }, name: 'lumen_search_icons' })
+      const structured = resultStructuredContent(result)
+
+      expect(result.isError).toBe(false)
+      expect(iconSearchOutputSchema.safeParse(structured).success).toBe(true)
+      expect(structured).toMatchObject({ limit: 3, removedAlias: 'trash-2', replacedBy: 'trash' })
+      expect(iconSearchOutputSchema.parse(structured).matches[0]).toMatchObject({
+        matchedBy: 'replacement',
+        name: 'trash',
+        pack: 'lucide',
+        usage: { swiftui: 'LumenIcon(name: .trash)', web: '<Icon name="trash" />' }
+      })
+      expect(resultText(result)).toContain('"trash-2" was removed in Lumen 6. Use "trash" instead.')
+
+      const brand = await client.callTool({ arguments: { pack: 'brand', query: 'github' }, name: 'lumen_search_icons' })
+
+      expect(brand.isError).toBe(false)
+      expect(iconSearchOutputSchema.safeParse(resultStructuredContent(brand)).success).toBe(true)
+      expect(resultStructuredContent(brand)).toMatchObject({ pack: 'brand' })
+
+      const none = await client.callTool({ arguments: { query: 'qwertyzzz' }, name: 'lumen_search_icons' })
+
+      expect(none.isError).toBe(false)
+      expect(resultStructuredContent(none)).toMatchObject({ matches: [], total: 0 })
+    })
+  })
+
+  it('reports Lumen 6 removals and unknown icons through the validation contract', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({
+        arguments: {
+          code: [
+            "import { lumenColors } from '@santi020k/lumen-core'",
+            "import { Icon } from '@santi020k/lumen-react'",
+            '<Icon name="serach" />',
+            '<Icon name="trash-2" />'
+          ].join('\n'),
+          framework: 'react'
+        },
+        name: 'lumen_validate'
+      })
+
+      expect(result.isError).toBe(false)
+      expect(resultStructuredContent(result)).toMatchObject({
+        issues: [
+          { column: 10, line: 1, ruleId: 'removed-api' },
+          { column: 7, line: 3, ruleId: 'unknown-icon' },
+          { column: 7, line: 4, ruleId: 'removed-api' }
+        ],
+        valid: false
+      })
+    })
+  })
+
   it('registers the complete read-only tool surface with unique display titles', async () => {
     await withClient(async client => {
       const response = await client.listTools()
@@ -99,6 +157,7 @@ describe('Lumen MCP protocol server', () => {
         'lumen_diff_catalog',
         'lumen_diagnose',
         'lumen_get_tokens',
+        'lumen_search_icons',
         'lumen_validate',
         'lumen_get_rules'
       ])
@@ -236,6 +295,22 @@ describe('Lumen MCP protocol server', () => {
     {
       arguments: { targetVersion: '4.0.0' },
       name: 'lumen_get_migration'
+    },
+    {
+      arguments: { pack: 'material', query: 'trash' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { limit: 101, query: 'trash' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { query: '   ' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { query: 'x'.repeat(201) },
+      name: 'lumen_search_icons'
     }
   ])('rejects invalid arguments for $name', async ({ arguments: args, name }) => {
     await withClient(async client => {

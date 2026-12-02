@@ -1,6 +1,7 @@
+// cspell:words githb serach zq
 import { describe, expect, test as it } from 'vitest'
 
-import type { LumenFramework } from './data.js'
+import { type LumenFramework, loadLumenData } from './data.js'
 import { type ValidationRuleId, validateCode } from './validate.js'
 
 const validate = (code: string, framework: LumenFramework = 'react') => validateCode({ code, framework }).data
@@ -209,5 +210,220 @@ describe('validateCode', () => {
     expect(result.text).toContain('1 errors')
     expect(result.text).toContain('1:1 error missing-alt')
     expect(result.text).toContain('do not prove rendered accessibility')
+  })
+})
+
+describe('Lumen 6 removals and icon names', () => {
+  const reactIcon = "import { Icon } from '@santi020k/lumen-react'\n"
+  const astroIcon = "---\nimport { Icon } from '@santi020k/lumen-astro'\n---\n"
+  const elements = 'defineLumenElements()\n'
+
+  it('reports removed icon names with the canonical replacement in every framework', () => {
+    const cases = [
+      { code: `${reactIcon}<Icon name="trash-2" />`, column: 7, framework: 'react', line: 2 },
+      { code: `${reactIcon}<Icon name={'trash-2'} />`, column: 7, framework: 'react', line: 2 },
+      { code: `${astroIcon}<Icon name="trash-2" />`, column: 7, framework: 'astro', line: 4 },
+      { code: `${elements}<lumen-icon name="trash-2"></lumen-icon>`, column: 13, framework: 'elements', line: 2 }
+    ] as const
+
+    for (const { code, column, framework, line } of cases) {
+      const report = validate(code, framework)
+
+      expect(report.issues).toEqual([
+        expect.objectContaining({
+          column,
+          component: 'Icon',
+          line,
+          ruleId: 'removed-api',
+          severity: 'error',
+          suggestion: 'Use name="trash".'
+        })
+      ])
+      expect(report.valid).toBe(false)
+    }
+
+    expect(validate(`${reactIcon}<Icon name="brand:x" />`).issues[0]?.suggestion).toBe('Use name="brand:x-twitter".')
+    expect(validate(`${reactIcon}<Icon name="TriangleAlert" />`).issues[0]?.suggestion).toBe(
+      'Use name="triangle-exclamation-point".'
+    )
+    expect(validate(`${reactIcon}<Icon name="Trash2" />`).issues[0]).toMatchObject({
+      ruleId: 'removed-api',
+      suggestion: 'Use name="trash".'
+    })
+  })
+
+  it('reports unknown icon names with nearest canonical names', () => {
+    const [typo] = validate(`${reactIcon}<Icon name="serach" />`).issues
+
+    expect(typo).toMatchObject({ column: 7, component: 'Icon', line: 2, ruleId: 'unknown-icon', severity: 'error' })
+    expect(typo?.suggestion).toContain('name="search"')
+    expect(typo?.suggestion).toContain('lumen_search_icons')
+
+    expect(ruleIds(`${astroIcon}<Icon name="nope-nope" />`, 'astro')).toEqual(['unknown-icon'])
+    expect(validate(`${elements}<lumen-icon name="nope-nope"></lumen-icon>`, 'elements').issues[0]).toMatchObject({
+      column: 13,
+      line: 2,
+      ruleId: 'unknown-icon',
+      severity: 'error'
+    })
+
+    const brand = validate(`${reactIcon}<Icon name="brand:githb" />`)
+
+    expect(brand.issues[0]).toMatchObject({ ruleId: 'unknown-icon', severity: 'warning' })
+    expect(brand.issues[0]?.suggestion).toContain('name="brand:github"')
+    expect(brand.valid).toBe(true)
+  })
+
+  it('accepts canonical, dynamic and custom-pack icon names', () => {
+    expect(
+      ruleIds(
+        [
+          reactIcon,
+          '<Icon name={iconName} />',
+          `<Icon name={\`arrow-\${direction}\`} />`,
+          '<Icon name="trash" />',
+          '<Icon name="ArrowDown" />',
+          '<Icon name="arrow-down01" />',
+          '<Icon name="brand:github" />',
+          '<Icon name="my-pack:thing" />',
+          '<Icon name="x" />',
+          '<Icon name="" />'
+        ].join('\n')
+      )
+    ).toEqual([])
+    expect(ruleIds(`${elements}<lumen-icon name="triangle-exclamation-point"></lumen-icon>`, 'elements')).toEqual([])
+    expect(ruleIds('import { Icon } from \'./icon\'\n<Icon name="trash-2" />')).toEqual([])
+  })
+
+  it('reports removed names in icon attributes of other Lumen components', () => {
+    const sidebar = "import { Accordion, SidebarItem } from '@santi020k/lumen-react'\n"
+
+    expect(validate(`${sidebar}<SidebarItem href="/" label="Home" icon="trash-2" />`).issues).toContainEqual(
+      expect.objectContaining({ component: 'SidebarItem', ruleId: 'removed-api', suggestion: 'Use icon="trash".' })
+    )
+
+    const accordion = ruleIds(`${sidebar}<Accordion icon="plus" />`)
+
+    expect(accordion).not.toContain('removed-api')
+    expect(accordion).not.toContain('unknown-icon')
+  })
+
+  it('reports the removed Card glass variant without a duplicate prop-value error', () => {
+    const card = "import { Card, Stat } from '@santi020k/lumen-react'\n"
+
+    expect(validate(`${card}<Card variant="glass">Body</Card>`).issues).toEqual([
+      expect.objectContaining({
+        column: 7,
+        component: 'Card',
+        line: 2,
+        ruleId: 'removed-api',
+        severity: 'error',
+        suggestion: 'Use the glass prop instead: glass, glass="subtle" or glass="strong".'
+      })
+    ])
+    expect(ruleIds(`${card}<Card variant={'glass'}>Body</Card>`)).toEqual(['removed-api'])
+    expect(
+      ruleIds('---\nimport { Card } from \'@santi020k/lumen-astro\'\n---\n<Card variant="glass">Body</Card>', 'astro')
+    ).toEqual(['removed-api'])
+    expect(ruleIds(`${elements}<lumen-card variant="glass">Body</lumen-card>`, 'elements')).toEqual(['removed-api'])
+    expect(ruleIds(`${card}<Card glass="subtle" variant="muted">Body</Card>`)).toEqual([])
+    expect(ruleIds(`${card}<Stat variant="glass" label="Visits" value="12" />`)).not.toContain('removed-api')
+  })
+
+  it('reports the removed PhoneInput countries prop', () => {
+    const phone = "import { PhoneInput, WorldMap } from '@santi020k/lumen-react'\n"
+
+    expect(validate(`${phone}<PhoneInput countries={['US']} />`).issues).toContainEqual(
+      expect.objectContaining({
+        column: 13,
+        component: 'PhoneInput',
+        line: 2,
+        ruleId: 'removed-api',
+        suggestion: 'Pass countryOptions with LumenPhoneCountry entries instead.'
+      })
+    )
+    expect(ruleIds(`${elements}<lumen-phone-input countries="US"></lumen-phone-input>`, 'elements')).toEqual([
+      'removed-api'
+    ])
+    expect(ruleIds(`${phone}<PhoneInput countryOptions={options} />`)).not.toContain('removed-api')
+    expect(ruleIds(`${phone}<WorldMap countries={geometry} />`)).not.toContain('removed-api')
+  })
+
+  it('reports imports of removed exports with their replacements', () => {
+    const report = validate(
+      [
+        "import { lumenColors, type LumenDateLocale } from '@santi020k/lumen-core'",
+        "import type { lumenChart as chart } from '@santi020k/lumen-core/tokens'",
+        "import { migrateLumenV2, formatLumenV2Migration } from '@santi020k/lumen'",
+        "import { Trash2, Search } from '@santi020k/lumen-react/icons'",
+        "import { exportThemeFigmaVariables } from '@santi020k/lumen-core/figma'"
+      ].join('\n')
+    )
+
+    expect(report.issues.map(issue => [issue.line, issue.column, issue.ruleId, issue.severity])).toEqual([
+      [1, 10, 'removed-api', 'error'],
+      [1, 28, 'removed-api', 'error'],
+      [2, 15, 'removed-api', 'error'],
+      [3, 10, 'removed-api', 'error'],
+      [3, 26, 'removed-api', 'error'],
+      [4, 10, 'removed-api', 'error'],
+      [5, 10, 'removed-api', 'error']
+    ])
+    expect(report.issues.map(issue => issue.suggestion)).toEqual([
+      'Import lumenCssColorTokens from @santi020k/lumen-core and use lumenCssColorTokens.light instead.',
+      'Import type LumenLocale from @santi020k/lumen-core instead.',
+      'Import lumenChartCssColorTokens from @santi020k/lumen-core/tokens and use lumenChartCssColorTokens.light instead.',
+      expect.stringContaining('npx @santi020k/lumen@5 migrate v2'),
+      expect.stringContaining('lumen_get_migration'),
+      'Import Trash from @santi020k/lumen-react/icons instead.',
+      expect.stringContaining('Import exportLumenThemePackFigma from @santi020k/lumen-core instead.')
+    ])
+  })
+
+  it('flags every removed export the Lumen 6 contract lists and nothing else', () => {
+    const data = loadLumenData()
+    const removed = data.removalsV6.exports
+
+    expect(removed.map(entry => `${entry.module}#${entry.name}`)).toEqual(data.releaseManifest.migration.removedExports)
+
+    for (const { module, name } of removed) {
+      expect(ruleIds(`import { ${name} } from '${module}'`)).toEqual(['removed-api'])
+    }
+
+    expect(
+      ruleIds(
+        [
+          "import { lumenCssColorTokens, lumenLocales, type LumenLocale } from '@santi020k/lumen-core'",
+          "import { lumenColors } from './colors'",
+          "import { Search, Trash } from '@santi020k/lumen-react/icons'",
+          "import { Trash2 } from 'lucide-react'"
+        ].join('\n')
+      )
+    ).toEqual([])
+  })
+
+  it('stays linear on adversarial icon names, import clauses and removed props', () => {
+    const inputs: { code: string; framework: LumenFramework }[] = [
+      { code: `${reactIcon}<Icon name="${'a'.repeat(150_000)}" />`, framework: 'react' },
+      {
+        code: `${reactIcon}${Array.from({ length: 6_000 }, (_, index) => `<Icon name="zq${index}" />`).join('\n')}`,
+        framework: 'react'
+      },
+      { code: `${reactIcon}${'<Icon name="trash-2" />'.repeat(8_000)}`, framework: 'react' },
+      { code: `import {${' type'.repeat(380)} } from '@santi020k/lumen-core'\n`.repeat(80), framework: 'react' },
+      {
+        code: `import { ${'lumenColors,'.repeat(150)} } from '@santi020k/lumen-core'\n`.repeat(100),
+        framework: 'react'
+      },
+      { code: '<lumen-icon name="'.repeat(10_000), framework: 'elements' },
+      { code: '<lumen-card variant="glass">'.repeat(7_000), framework: 'elements' }
+    ]
+
+    for (const { code, framework } of inputs) {
+      const started = performance.now()
+
+      validate(code, framework)
+      expect(performance.now() - started).toBeLessThan(1_500)
+    }
   })
 })
