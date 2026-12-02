@@ -101,7 +101,8 @@ describe('lumen core metadata', () => {
 
   it('exports chart tokens and deterministic geometry helpers', () => {
     expect(lumenChartCssColorTokens.light.series1).toBeTruthy()
-    expect(lumenChartCssColorTokens.light.series7).toBe('44 80% 38%')
+    expect(lumenChartCssColorTokens.light.series3).toBe('44 80% 38%')
+    expect(lumenChartCssColorTokens.light.series7).toBe('24 78% 46%')
     expect(lumenChartCssColorTokens.light.sequentialHigh).toBeTruthy()
     expect(createLumenLineGeometry([{ x: 0, y: 1 }]).points).toHaveLength(1)
     const barGeometry = createLumenBarGeometry(
