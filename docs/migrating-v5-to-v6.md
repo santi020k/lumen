@@ -404,6 +404,14 @@ default theme. Named themes with their own elevation keep it.
   buttons. Words that only described state, such as a tree level or a step state, are announced
   rather than printed; update UI tests that matched that visible text.
 - Cascader opens its panel from a select-style trigger and closes it after a leaf is chosen.
+- Picker, autocomplete, multi-select and mentions use the web option list with a selected check;
+  the one-time code draws grouped cells over one native input; ratings use solid stars.
+- `LumenStat` now defaults to the neutral tone, so a stat without a tone reads in ink beside a brand
+  icon, as on the web. Pass the brand tone to keep a brand-colored value.
+- Compose text fields place their label above the field instead of Material's floating label.
+- Sheets, dialogs, menus, tooltips, the navigation bar, section headers, skeletons, agenda,
+  schedule and kanban follow the web chrome; overlays share one scrim. Kanban move controls are
+  icon buttons with the same accessible labels.
 
 ## Keep the Lumen 5 look with Classic
 
