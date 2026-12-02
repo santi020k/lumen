@@ -460,6 +460,14 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Foundations',
+    description: 'Use bundled fonts, customize interface and code typography, and register native font families.',
+    href: '/docs/fonts',
+    keywords: normalizeKeywords('fonts typography inter manrope montserrat bricolage grotesque woff2 mono font family'),
+    title: 'Fonts and typography',
+    type: 'Recipe'
+  },
+  {
+    category: 'Foundations',
     description: 'Keep the Lumen 5 appearance on Lumen 6 with the opt-in Classic theme on web and native.',
     href: '/docs/classic',
     keywords: normalizeKeywords(

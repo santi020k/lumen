@@ -62,7 +62,8 @@ describe('docs search ranking', () => {
     ['migration v4 v5', '/docs/migrations/v4-to-v5'],
     ['migration v5 v6', '/docs/migrations/v5-to-v6'],
     ['lumen classic', '/docs/classic'],
-    ['whats new v6', '/docs/whats-new']
+    ['whats new v6', '/docs/whats-new'],
+    ['fonts typography', '/docs/fonts']
   ])('finds the upgrade guide for %s', (query, href) => {
     expect(getMatchedSearchItems(docsSearchIndex, query).some(result => result.href === href)).toBe(true)
   })

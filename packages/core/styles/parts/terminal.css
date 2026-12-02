@@ -28,7 +28,7 @@
     box-shadow: var(--ui-shadow-sm);
     color: var(--ui-terminal-fg);
     color-scheme: dark;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
   }
 }
 

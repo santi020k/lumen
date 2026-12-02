@@ -470,7 +470,7 @@
 @layer lumen.components {
   .ui-input-otp {
     max-width: 16rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-family: var(--ui-font-mono);
     text-align: center;
   }
 }

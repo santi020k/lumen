@@ -970,6 +970,53 @@ selections through `onChange`, including controlled inputs. Disabled and read-on
 Applications should keep focus on the input and observe `aria-activedescendant` instead of calling
 focus on option buttons. The DOM adapters match both option labels and values.
 
+## Fonts and typography
+
+The web foundation self-hosts variable Inter under the family name `Lumen Inter`. Do not add a
+Google Fonts request or another Inter dependency for the default. Astro components import the
+foundation automatically; React and Elements applications import their adapter foundation once.
+The full adapter stylesheet also includes the font declarations. Set ordinary document text to
+`font-family: var(--ui-font)` so it follows the same typography as public Lumen components.
+
+Theme stylesheets register their own faces. To choose a bundled family independently of a theme,
+import one of `fonts/inter.css`, `fonts/manrope.css`, `fonts/bricolage-grotesque.css`, or
+`fonts/montserrat.css` from `@santi020k/lumen` or `@santi020k/lumen-core`. These imports only register
+faces; they do not select a theme or override application typography:
+
+```css
+@import "@santi020k/lumen/fonts/manrope.css";
+
+:root {
+  --ui-font: "Lumen Manrope", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--ui-font);
+}
+```
+
+Use the `Lumen` family alias shown in the [font guide](https://lumen.santi020k.com/docs/fonts).
+Apply overrides at the intended theme boundary. Use system fonts by setting `--ui-font` to
+`system-ui, sans-serif`; supply an application-owned `@font-face` when a brand requires another
+family. Keep font fallbacks and relative sizes. Use `Typography` for composed heading and paragraph
+rhythm, `Prose` for reading content, and `Code` for code rather than rebuilding their styles.
+Code surfaces read `--ui-font-mono`, which defaults to system monospace fonts. Override that token
+after loading an application-owned code font when needed, independently of the interface family.
+
+The bundled web fonts use upright variable faces, latin and latin-ext subsets, and
+`font-display: swap`. Only preload a face used above the fold when needed. For adapter foundations,
+use `@santi020k/lumen-core/fonts/inter-latin.woff2?url`; for the umbrella full stylesheet or its
+font-only imports, use `@santi020k/lumen/fonts/inter-latin.woff2?url`. Declare the imported package
+as a direct dependency and match the stylesheet's owning package so Astro/Vite resolve its asset URL.
+Do not preload every font. Keep real italic or additional language coverage in application-owned
+assets when required. Font licensing is recorded in the packages' `FONT_NOTICES.md`.
+
+Native setup follows each adapter: SwiftUI registers its bundled faces, Compose preserves explicit
+typography and platform fallbacks, and React Native leaves font registration to the application.
+Handle React Native font-loader errors as well as loading; never leave the application waiting
+indefinitely. Android React Native retains its documented system fallback unless static weights
+are registered and an explicit family override is configured. See the font guide's native links.
+
 ## Appearance presets
 
 The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"`, `"kinjar"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal, KinJar and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.

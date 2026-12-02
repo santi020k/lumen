@@ -829,6 +829,7 @@ const docsPlatformPrefixes: readonly (readonly [string, DocsPlatformId])[] = [
   ['/docs/apple', 'apple'],
   ['/docs/android', 'android'],
   ['/docs/foundations', 'foundations'],
+  ['/docs/fonts', 'foundations'],
   ['/docs/web', 'web'],
   ['/docs/components', 'web'],
   ['/docs/frameworks', 'web'],
