@@ -1615,7 +1615,12 @@ const apiReferenceByComponent = {
     apiRow('--ui-animated-logo-delay', 'CSS time', '"0ms"', 'Delays the reveal for coordinated compositions.')
   ],
   AnimatedPortrait: [
-    apiRow('src', 'ImageMetadata | string', 'required', 'Sets the portrait image source.'),
+    apiRow(
+      'src',
+      'ImageMetadata | string',
+      'required',
+      'Sets the portrait image source. A URL string that Astro cannot transform, such as a public/ file, is served unchanged as a plain img.'
+    ),
     apiRow('alt', 'string', 'required', 'Provides the portrait image accessible text.'),
     apiRow(
       'showFloatingBadges',
@@ -2139,7 +2144,18 @@ const apiReferenceByComponent = {
     )
   ],
   CoverImage: [
-    apiRow('image', 'ImageMetadata', 'required', 'Sets the source image processed by astro:assets.'),
+    apiRow(
+      'image',
+      'ImageMetadata | string',
+      'required',
+      'Sets the source image. Imported images are processed by astro:assets. A URL string is optimized when Astro can transform it and is otherwise served unchanged as a plain img.'
+    ),
+    apiRow(
+      'imageWidth / imageHeight',
+      'number',
+      'required with a string image',
+      'Gives the intrinsic size of a URL string image so the frame keeps its aspect ratio and orientation.'
+    ),
     apiRow('alt', 'string', 'required', 'Sets the alt text, or pass ariaHidden for decorative covers.'),
     apiRow('mode', '"card" | "detail"', '"card"', 'Switches between the card crop and the contained detail frame.'),
     apiRow('hover', 'boolean', 'false', 'Lifts the cover on hover (respects reduced motion).'),
@@ -2865,6 +2881,12 @@ const apiReferenceByComponent = {
       '"ready" | "loading" | "error" / string / boolean',
       '"ready" / English fallback / false',
       'Loading and failed media retain framing and disable selection. Localize stateLabel for non-ready items.'
+    ),
+    apiRow(
+      'CSS variable',
+      '--ui-media-thumbnail-size',
+      '9rem',
+      'Sets the thumbnail width, standalone or as a MediaFilmstrip item, so it never grows to the intrinsic width of its image.'
     )
   ],
   MediaFilmstrip: [
@@ -5290,7 +5312,18 @@ const apiReferenceByComponent = {
   ],
   Transfer: [
     apiRow('items, targetItems', 'TransferItem[]', '[]', 'Defines the available and initially chosen collections.'),
-    apiRow('sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'),
+    apiRow(
+      'sourceTitle, targetTitle',
+      'string',
+      '"Available", "Selected"',
+      'Labels the two collections and names each list for assistive technology.'
+    ),
+    apiRow(
+      'emptyLabel',
+      'string (Astro) | ReactNode (React)',
+      '"No items"',
+      'Text shown in a list with no items. Pass a translated label for other locales.'
+    ),
     apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
     apiRow(
       'value, defaultValue, onValueChange',

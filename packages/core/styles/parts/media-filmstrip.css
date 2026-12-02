@@ -35,7 +35,7 @@
 }
 
 .ui-media-filmstrip__items > li {
-  flex: 0 0 9rem;
+  flex: 0 0 var(--ui-media-thumbnail-size, 9rem);
   min-width: 0;
   display: grid;
   align-content: start;

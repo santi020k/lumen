@@ -1406,6 +1406,22 @@ if (chart instanceof LumenBulletChartElement) {
   <p>coast-morning.webp</p>
   <div data-slot="attachment-preview-actions"><a href="/demo-media/coast-morning.webp" download>Download</a></div>
 </lumen-attachment-preview>`,
+  // lumen-cover-image styles its image child; it has no image attribute.
+  CoverImage: `${elementsHeader}
+
+<lumen-grid gap="md" min-item-width="14rem">
+  <lumen-cover-image>
+    <lumen-image radius="none">
+      <img alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+  <lumen-cover-image hover>
+    <lumen-image radius="none">
+      <img alt="Waves breaking over dark rocks on a misty coastline at sunrise" src="/demo-media/coast-morning.webp" width="1440" height="960" />
+    </lumen-image>
+  </lumen-cover-image>
+</lumen-grid>
+`,
   Descriptions: compoundDescriptionsElementsExample,
   DescriptionItem: compoundDescriptionsElementsExample,
   DescriptionTerm: compoundDescriptionsElementsExample,

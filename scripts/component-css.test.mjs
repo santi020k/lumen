@@ -391,6 +391,17 @@ test('the world map plot never transitions its zoomed width', async () => {
   }
 })
 
+test('transfer empty states come from localizable markup instead of generated CSS text', async () => {
+  // Components render the empty message with their translatable emptyLabel; CSS only places it.
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/transfer.css']) {
+    const css = await read(path)
+
+    assert.doesNotMatch(css, /\.ui-transfer[^{]*::(?:before|after)\s*\{[^}]*content:\s*"[^"]/u, path)
+    assert.doesNotMatch(css, /No items/u, path)
+    assert.match(css, /\.ui-transfer__empty \{[^}]*grid-row: 2;/u, path)
+  }
+})
+
 test('badges space a leading icon or status dot from their label', async () => {
   assert.match(
     await read('packages/lumen/styles.css'),
