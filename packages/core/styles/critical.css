@@ -5130,7 +5130,6 @@
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
-      box-shadow: none;
       border-radius: var(--ui-radius-sm);
       background-color: hsl(var(--surface));
     }
@@ -5149,10 +5148,23 @@
         .ui-textarea,
         .ui-select:not(.ui-phone-input__country),
         .ui-input-otp
+      ):not(:disabled, [aria-disabled="true"], [readonly], [aria-invalid="true"], :user-invalid, :focus-visible):hover {
+      border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+    }
+
+    :is(
+        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
+        .ui-textarea,
+        .ui-select:not(.ui-phone-input__country),
+        .ui-input-otp
       ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible {
-      border-color: hsl(var(--brand));
-      outline: 2px solid hsl(var(--brand));
-      outline-offset: 2px;
+      --_ui-field-ring: var(--brand);
+      border-color: hsl(var(--_ui-field-ring));
+      outline: 2px solid transparent;
+      outline-offset: 0;
+      box-shadow:
+        0 0 0 1px hsl(var(--_ui-field-ring)),
+        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
     }
 
     .ui-label {
