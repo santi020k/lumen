@@ -194,6 +194,8 @@
     --ui-card-padding: 0.75rem 0.875rem;
 
     box-shadow: var(--ui-shadow-sm);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 }
 
