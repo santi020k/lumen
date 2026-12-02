@@ -45,6 +45,7 @@ ordinary docs development does not require Xcode or Android Studio.
 | `src/components` and `src/layouts` | Documentation shell and shared page composition                  |
 | `src/styles/global.css`            | Documentation theme layered over Lumen tokens                    |
 | `public/native-components`         | Optimized native component captures                              |
+| `public/demo-media`                | AI-generated sample images for the media component examples      |
 | `native-previews`                  | Small native hosts used to produce reference images              |
 | `scripts`                          | Capture synchronization, social images, and deployment packaging |
 
@@ -138,6 +139,8 @@ playground when no component matches. The link is hidden when the preview is fra
 - [Figma Community artwork](src/assets/figma-community/README.md) catalogs the three covers and their gallery screenshots.
 - [Native preview hosts](native-previews/README.md) separate real platform rendering from browser demos.
 - [Launch media](public/launch/README.md) explains reproducible campaign assets.
+- [Demo media](public/demo-media/README.md) records how the AI-generated example images were made and
+  how to keep their C2PA provenance.
 
 Keep `.astro`, `dist`, `cloudflare/dist`, and temporary captures out of commits. Deployment follows
 the [repository release workflow](../../CONTRIBUTING.md#publishing); a successful local build is
