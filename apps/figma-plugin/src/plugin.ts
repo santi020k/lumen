@@ -90,10 +90,10 @@ figma.ui.onmessage = (message: unknown) => {
 
   if (message.type !== 'analyze' || busy) return
 
-  const target = readTarget(message.platform, message.version, message.appearance)
+  const target = readTarget(message.platform, message.version, message.appearance, message.scheme)
 
   if (!target) {
-    send({ type: 'error', message: 'Choose a supported platform, adapter version and appearance.' })
+    send({ type: 'error', message: 'Choose a supported platform, adapter version, appearance and starting mode.' })
 
     return
   }

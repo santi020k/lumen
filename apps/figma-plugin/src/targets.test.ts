@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import releaseManifest from '../../../registry/release-manifest.json'
 
 import {
+  appearancesFor,
   defaultFor,
   isNativeTarget,
   isV6Target,
@@ -22,6 +23,34 @@ test('defaults each web adapter to its exact v6 release contract and retains pri
       expect(readTarget(platform, version, 'project')).toEqual({ platform, version, appearance: 'project' })
     }
   }
+})
+
+test('offers the explicit Lumen foundation and independent starting modes only in the v6 web contract', () => {
+  expect(appearancesFor('6.0.0').some(option => option.value === 'lumen')).toBe(true)
+  for (const platform of ['astro', 'react', 'elements'] as const) {
+    expect(readTarget(platform, '6.0.0', 'lumen', 'dark')).toEqual({
+      platform,
+      version: '6.0.0',
+      appearance: 'lumen',
+      scheme: 'dark'
+    })
+    expect(readTarget(platform, '6.0.0', 'signal', 'light')).toEqual({
+      platform,
+      version: '6.0.0',
+      appearance: 'signal',
+      scheme: 'light'
+    })
+    for (const version of ['5.0.0', '4.4.0'] as const) {
+      expect(appearancesFor(version).some(option => option.value === 'lumen')).toBe(false)
+      expect(readTarget(platform, version, 'lumen')).toBeNull()
+      expect(readTarget(platform, version, 'project', 'dark')).toBeNull()
+    }
+    for (const scheme of ['system', 'project', '', '__proto__', null, true]) {
+      expect(readTarget(platform, '6.0.0', 'paper', scheme)).toBeNull()
+    }
+  }
+  expect(readTarget('react-native', '4.3.0', 'project', 'dark')).toBeNull()
+  expect(readTarget('astro', '6.0.0', 'santi020k-light', 'dark')).toBeNull()
 })
 
 test('offers current and retained native targets with matching setup and candidate labels', () => {

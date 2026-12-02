@@ -17,6 +17,16 @@ declare module 'figma' {
     getBoolean(name: string): boolean
 
     getInstanceSwap(name: string): FigmaInstanceSwap | undefined
+
+    findConnectedInstance(id: string): FigmaInstanceHandle | FigmaErrorHandle
+  }
+
+  export interface FigmaInstanceHandle extends FigmaInstance, FigmaInstanceSwap {
+    type: 'INSTANCE'
+  }
+
+  export interface FigmaErrorHandle {
+    type: 'ERROR'
   }
 
   export interface FigmaStatic {

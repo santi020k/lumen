@@ -14,6 +14,7 @@ import {
   nativeVersionsFor,
   platforms,
   readTarget,
+  startingModeFor,
   supportsAppearance,
   versions,
   type WebPlatform
@@ -31,9 +32,10 @@ const versionOptions = (platform: WebPlatform) =>
       (value === '6.0.0' ? ' · Preview' : '')
   }))
 
-const brandModes = [
-  { value: 'santi020k-light', label: 'Light' },
-  { value: 'santi020k-dark', label: 'Dark' }
+const startingModes = [
+  { value: 'project', label: 'Project' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' }
 ] as const
 
 interface ExportSettingsProps {
@@ -102,12 +104,12 @@ export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsPro
               disabled={busy}
               id="lumen-version"
               onValueChange={version => {
-                if (isVersion(version))
-                  changeTarget({
-                    ...target,
-                    version,
-                    appearance: supportsAppearance(version, target.appearance) ? target.appearance : 'project'
-                  })
+                if (!isVersion(version)) return
+
+                const appearance = supportsAppearance(version, target.appearance) ? target.appearance : 'project'
+                const next = readTarget(platform, version, appearance, version === '6.0.0' ? target.scheme : undefined)
+
+                if (next) changeTarget(next)
               }}
               options={versionOptions(target.platform ?? 'astro')}
               value={target.version}
@@ -124,31 +126,47 @@ export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsPro
               onValueChange={appearance => {
                 if (appearance === 'santi020k' && isBrandMode(target.appearance)) return
 
-                const next = appearance === 'santi020k' ? 'santi020k-light' : appearance
+                const mode = startingModeFor(target)
+                const selected =
+                  appearance === 'santi020k' ? `santi020k-${mode === 'dark' ? 'dark' : 'light'}` : appearance
+                const scheme =
+                  target.version === '6.0.0' && !isBrandMode(selected) && mode !== 'project' ? mode : undefined
+                const next = readTarget(platform, target.version, selected, scheme)
 
-                if (supportsAppearance(target.version, next)) changeTarget({ ...target, appearance: next })
+                if (next) changeTarget(next)
               }}
               options={appearancesFor(target.version)}
               value={isBrandMode(target.appearance) ? 'santi020k' : target.appearance}
             />
           </Field>
-          {isBrandMode(target.appearance) && (
+          {(target.version === '6.0.0' || isBrandMode(target.appearance)) && (
             <RadioGroup className="starting-mode" disabled={busy}>
               <legend>Starting mode</legend>
-              {brandModes.map(({ value, label }) => (
-                <Label key={value}>
-                  <input
-                    checked={target.appearance === value}
-                    name="starting-mode"
-                    onChange={() => {
-                      changeTarget({ ...target, appearance: value })
-                    }}
-                    type="radio"
-                    value={value}
-                  />
-                  {label}
-                </Label>
-              ))}
+              {startingModes
+                .filter(mode => mode.value !== 'project' || !isBrandMode(target.appearance))
+                .map(({ value, label }) => (
+                  <Label key={value}>
+                    <input
+                      checked={startingModeFor(target) === value}
+                      name="starting-mode"
+                      onChange={() => {
+                        const branded = isBrandMode(target.appearance)
+                        const appearance = branded ? `santi020k-${value}` : target.appearance
+                        const next = readTarget(
+                          platform,
+                          target.version,
+                          appearance,
+                          !branded && value !== 'project' ? value : undefined
+                        )
+
+                        if (next) changeTarget(next)
+                      }}
+                      type="radio"
+                      value={value}
+                    />
+                    {label}
+                  </Label>
+                ))}
             </RadioGroup>
           )}
         </>

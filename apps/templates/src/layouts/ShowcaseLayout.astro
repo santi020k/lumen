@@ -2,7 +2,11 @@
 import '@santi020k/lumen-astro/styles.css'
 import '@santi020k/lumen-templates/styles.css'
 
+import { Image, Label, Link, Select, ThemeToggle } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
+
+import logo from '../../../docs/public/logo.svg'
+import { templateThemeFamilies, templateThemePreferences, templateThemeStorageKey } from '../lib/themes'
 
 interface Props {
   description: string
@@ -10,10 +14,16 @@ interface Props {
 }
 
 const { description, title } = Astro.props
+const bootstrapThemes = Object.fromEntries(
+  Object.entries(templateThemePreferences).map(([key, theme]) => [
+    key,
+    { rootTheme: theme.rootTheme, mode: theme.mode, preset: theme.family.preset }
+  ])
+)
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="lumen-light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,58 +31,151 @@ const { description, title } = Astro.props
     <meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111114" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
-    <script is:inline>
-      // Lumen scopes its default foundation to data-theme="light" and "dark". The template
-      // ThemeToggle stores the same key, so a reload keeps the chosen mode.
-      const storedTheme = localStorage.getItem('lumen-template-theme')
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      const isKnownTheme = storedTheme === 'dark' || storedTheme === 'light'
+    <script define:vars={{ bootstrapThemes, templateThemeStorageKey }}>
+      let key = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'lumen-dark' : 'lumen-light'
 
-      document.documentElement.dataset.theme = isKnownTheme ? storedTheme : prefersDark ? 'dark' : 'light'
+      try {
+        const stored = localStorage.getItem(templateThemeStorageKey)
+
+        if (stored && Object.hasOwn(bootstrapThemes, stored)) key = stored
+      } catch {
+        // The preview remains usable when browser storage is unavailable.
+      }
+
+      const theme = bootstrapThemes[key]
+      const root = document.documentElement
+
+      root.dataset.theme = theme.rootTheme
+      root.classList.toggle('dark', theme.mode === 'dark')
+
+      if (theme.preset) root.dataset.lumenPreset = theme.preset
     </script>
   </head>
   <body>
     <UIPrimitives />
+    <header class="showcase-toolbar" aria-label="Template preview controls" data-showcase-toolbar>
+      <Link class="showcase-brand" href="/templates" aria-label="Lumen template gallery">
+        <Image src={logo} alt="Lumen UI" width={134} height={40} loading="eager" radius="none" />
+        <span>Templates</span>
+      </Link>
+      <div class="showcase-appearance">
+        <Label for="showcase-theme">Theme</Label>
+        <Select
+          id="showcase-theme"
+          data-showcase-theme
+          options={templateThemeFamilies.map(family => ({ label: family.label, value: family.value }))}
+          value="lumen"
+        />
+        <ThemeToggle controlled aria-label="Switch to dark mode" data-showcase-mode />
+      </div>
+    </header>
     <slot />
-    <script>
-      // Template toggles are controlled so host apps, such as the docs, keep ownership of the
-      // theme. The showcase is a host too: it switches the default light and dark foundations.
-      const storageKey = 'lumen-template-theme'
-      const root = document.documentElement
-
-      const syncToggles = (theme: string): void => {
-        for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-ui-theme-toggle]')) {
-          toggle.setAttribute('aria-pressed', String(theme === 'dark'))
-        }
+    <script is:inline>
+      // All examples share this preview's appearance, including installable recipes.
+      for (const control of document.querySelectorAll('[data-ui-theme-toggle]')) {
+        control.setAttribute('data-ui-controlled', 'true')
       }
-
-      document.addEventListener('click', event => {
-        const target = event.target
-
-        if (!(target instanceof Element) || !target.closest('[data-ui-theme-toggle][data-ui-controlled]')) return
-
-        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-
-        root.dataset.theme = theme
-        root.classList.toggle('dark', theme === 'dark')
-        syncToggles(theme)
-
-        try {
-          localStorage.setItem(storageKey, theme)
-        } catch {
-          // Storage can be unavailable in privacy modes; the mode still changes for this page.
-        }
-      })
-
-      syncToggles(root.dataset.theme ?? 'light')
     </script>
   </body>
 </html>
 
+<script>
+  import {
+    createTemplateTheme,
+    resolveTemplateTheme,
+    templateThemeFamilies,
+    templateThemePreferences,
+    templateThemeStorageKey,
+    type TemplateTheme
+  } from '../lib/themes'
+
+  const systemScheme = window.matchMedia('(prefers-color-scheme: dark)')
+  const readPreference = (): string | null => {
+    try {
+      return localStorage.getItem(templateThemeStorageKey)
+    } catch {
+      return null
+    }
+  }
+  let selected = resolveTemplateTheme(readPreference(), systemScheme.matches ? 'dark' : 'light')
+  let hasSessionPreference = false
+
+  const applyTheme = (theme: TemplateTheme): void => {
+    selected = theme
+    const root = document.documentElement
+
+    root.dataset.theme = theme.rootTheme
+    root.classList.toggle('dark', theme.mode === 'dark')
+
+    if (theme.family.preset) root.dataset.lumenPreset = theme.family.preset
+    else delete root.dataset.lumenPreset
+
+    const canvasColor = getComputedStyle(root).backgroundColor
+
+    for (const meta of document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = canvasColor
+    }
+
+    for (const select of document.querySelectorAll<HTMLSelectElement>('[data-showcase-theme]')) {
+      select.value = theme.family.value
+      select.dispatchEvent(new Event('change'))
+    }
+    for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-ui-theme-toggle]')) {
+      toggle.setAttribute('aria-label', `Switch to ${theme.mode === 'light' ? 'dark' : 'light'} mode`)
+      toggle.setAttribute('aria-pressed', String(theme.mode === 'dark'))
+      toggle.dataset.uiTheme = theme.rootTheme
+      toggle.dataset.lightTheme = createTemplateTheme(theme.family, 'light').rootTheme
+      toggle.dataset.darkTheme = createTemplateTheme(theme.family, 'dark').rootTheme
+    }
+  }
+  const commitTheme = (theme: TemplateTheme): void => {
+    hasSessionPreference = true
+    applyTheme(theme)
+    try {
+      localStorage.setItem(templateThemeStorageKey, theme.key)
+    } catch {
+      // Keep the selected appearance for this page when storage is unavailable.
+    }
+  }
+
+  document.addEventListener('change', event => {
+    const select = event.target
+
+    if (!(select instanceof HTMLSelectElement) || !select.matches('[data-showcase-theme]')) return
+
+    const family = templateThemeFamilies.find(candidate => candidate.value === select.value)
+
+    if (family) commitTheme(createTemplateTheme(family, selected.mode))
+  })
+  document.addEventListener('click', event => {
+    const toggle = event.target instanceof Element ? event.target.closest('[data-ui-theme-toggle]') : null
+
+    if (toggle) commitTheme(createTemplateTheme(selected.family, selected.mode === 'light' ? 'dark' : 'light'))
+  })
+  systemScheme.addEventListener('change', () => {
+    const stored = readPreference()
+
+    if (!hasSessionPreference && (!stored || !Object.hasOwn(templateThemePreferences, stored))) {
+      applyTheme(resolveTemplateTheme(null, systemScheme.matches ? 'dark' : 'light'))
+    }
+  })
+
+  const toolbar = document.querySelector<HTMLElement>('[data-showcase-toolbar]')
+
+  if (toolbar) {
+    const updateOffset = (): void => {
+      document.body.style.setProperty('--template-sticky-offset', `${toolbar.offsetHeight}px`)
+    }
+    new ResizeObserver(updateOffset).observe(toolbar)
+    updateOffset()
+  }
+  applyTheme(selected)
+</script>
+
 <style is:global>
-  /* The showcase renders Lumen's default foundation unchanged; only layout offsets are app-owned. */
+  /* The showcase uses Lumen foundations unchanged; its toolbar owns the layout offset. */
   :root {
-    --template-sticky-offset: 0rem;
+    --template-sticky-offset: 5rem;
   }
 
   *,
@@ -92,5 +195,36 @@ const { description, title } = Astro.props
     background: hsl(var(--canvas));
     color: hsl(var(--ink));
     font-family: var(--ui-font);
+  }
+  .showcase-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-md);
+    padding: var(--ui-space-md) var(--ui-space-lg);
+    background: hsl(var(--canvas));
+    border-bottom: 1px solid hsl(var(--line));
+  }
+  .showcase-brand, .showcase-appearance {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-md);
+    min-width: 0;
+  }
+  .showcase-brand { color: hsl(var(--ink)); text-decoration: none; }
+  .showcase-brand span { color: hsl(var(--ink-soft)); font-size: 0.8125rem; }
+  .showcase-brand .ui-image { display: block; width: 8.375rem; height: 2.5rem; }
+  .showcase-appearance .ui-select-field { width: 11rem; }
+  @media (scripting: none) {
+    .showcase-appearance { display: none; }
+  }
+  @media (max-width: 40rem) {
+    .showcase-toolbar { gap: var(--ui-space-sm); padding: var(--ui-space-sm) var(--ui-space-md); }
+    .showcase-appearance { width: 100%; }
+    .showcase-appearance .ui-select-field { flex: 1; width: auto; }
   }
 </style>

@@ -15,6 +15,7 @@ AI agents maintaining the library itself should follow the reusable
 Lumen for Figma 1.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.0.0 preview** adds the current named appearances and independent Button tones. Select retained **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin matches 21 components by library key, including controls, editorial content, timelines and reveal groups. Review detached instances, custom layers, responsive behavior and application actions before integration.
 
 Native previews use React Native **4.3.0**, Android Compose **5.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Candidate labels describe bundled APIs, not public artifact availability.
+Native packages have independent release versions; a v6 design refresh does not rename those versions.
 Native exports support linked components including labels and checkboxes, text and nested layouts. Unmapped components and
 custom layers stay in the handoff with review findings.
 
@@ -44,10 +45,30 @@ Open a Community listing to get your own copy, or use the working file to inspec
 
 The [Community artwork](../apps/docs/src/assets/figma-community/README.md) contains each cover and its four gallery screenshots.
 
-The working library source now uses the v6 foundation values and Inter text styles while preserving
-existing component and variable IDs. This source update has not been published to the team library
-or Community; the v5 Community listing above remains the last recorded public release. The update
-refreshes foundations and theme specimens, and does not establish full v6 component-catalog parity.
+The working library source uses the v6 foundation values and Inter text styles while preserving
+existing component and variable IDs. Its 242 public assets cover all 234 registry component families,
+including 38 new families, plus seven presentation sets and the preserved legacy Sonner asset.
+The source has 303 top-level assets in total, including 61 private dependencies, and 893 variables.
+Catalog presence does not imply that every runtime interaction is reproduced in Figma. Motion,
+timers, route loading and platform actions use documented static states.
+
+The v6 team-library update is published, including the final 67-change refinement to chart
+palettes, surface borders and separate Alert/Toast treatments. Templates accepted the update on
+all pages and reports no pending updates. Playgrounds consumer sync remains blocked by the pending
+user acceptance of the SF Pro font agreement. Community publication is separate: the v5 listing
+above remains the last recorded public release.
+
+The web references support twelve appearances. The native Playgrounds controls follow their current
+app sources with six presets: Normal, Studio, Glass, santi020k, Paper and Field. This describes the
+playground menus, not the full native adapter theme API. Home and Settings, plus all six Examples
+and Components (Catalog) screens across React Native, SwiftUI and Compose, are rebuilt editable
+source previews, not device captures. Figma Light/Dark preview modes do not execute the app's
+System/Light/Dark preference, accessibility settings or platform interactions. See the
+[native theme APIs](appearance-presets.md#named-themes-on-mobile) for additional named themes.
+
+Native selector text resolves through string variables, but the MCP raster renderer retained its
+initial labels during alternate-mode checks. API and SVG text resolved the selected mode correctly.
+The exported selling previews use the matching Normal/Light default state.
 
 The current Figma workspace allows ten modes per collection, so appearances use two selectors:
 
@@ -71,6 +92,12 @@ The [Themes specimen](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-i
 contains twelve appearance rows, each paired in Light and Dark, with 48 linked Button and Card
 instances. Use these instances to compare the source update and check inherited or nested modes.
 
+**Button tone** is independent of the appearance and color scheme. Use the
+[Button / Tone presentation](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=748-375)
+for Default, Danger or Success, then edit its nested Button's variant, size, label, icon, loading
+and disabled controls. The plugin exports the wrapper as one Button with its supported `tone` prop.
+Default preserves the selected variant's normal colors, including the destructive variant.
+
 The variables expose web CSS names in Dev Mode. The [appearance guide](appearance-presets.md)
 documents the matching runtime choices and component-level glass treatment. Paper reading headings
 use Tinos in Figma as a substitute for the web serif fallback. The
@@ -85,6 +112,16 @@ props, so `Variant=Destructive, Size=Sm` corresponds to
 `<Button variant="destructive" size="sm" />`. Interactive primitives also include representative
 prototype transitions for toggles, disclosures, tabs, selection controls, menus, theme controls,
 and reveal behavior.
+
+Computed examples such as `FormattedNumber`, `Timer` and `CharacterCount` keep their format/state
+variants distinct. Their displayed output is editable text; Figma does not execute number formatting,
+countdowns or character counting. Composite families expose nested reusable instances. Change a
+nested instance's content without replacing the structural variant selected by its parent.
+
+`Reasoning`, `MessageActions` and `PromptSuggestions` include editable source states and nested
+Button/Icon instances. Streaming shimmer is a static frame; clipboard actions, retries, feedback,
+prompt submission and accessibility announcements remain runtime behavior. PromptSuggestions'
+Wide/Compact variants demonstrate container widths, not a code prop.
 
 Chart components share categorical series, sequential and diverging scales, axis, grid,
 reference, selection and tooltip roles. Use the semantic variables when adapting a chart.
