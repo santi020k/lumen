@@ -9,13 +9,24 @@
 .ui-media-filmstrip__heading {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--ui-space-sm);
+  color: hsl(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ui-media-filmstrip__heading > [data-ui-media-filmstrip-selection] {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
 }
 
 .ui-media-filmstrip__items {
   display: flex;
-  gap: var(--ui-space-sm);
+  gap: var(--ui-space-xs);
   min-width: 0;
   margin: 0;
   padding: var(--ui-space-xs);
