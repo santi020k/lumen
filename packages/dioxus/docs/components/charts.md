@@ -3,7 +3,8 @@
 Data visualization components that render the same SVG and HTML markup as
 `@santi020k/lumen-react`, so Lumen's stylesheet styles them. The geometry (domains, nice ticks,
 label fitting, and paths) is a Rust port of lumen-core's chart models, and numbers in the markup
-use JavaScript formatting (`String(value)` and `toFixed(3)` path coordinates).
+use JavaScript formatting: `String(value)` for coordinates and values, `toFixed(3)` for path
+coordinates, and `Intl.NumberFormat('en-US')` for automatic value-axis ticks.
 
 Shared types:
 
@@ -17,8 +18,17 @@ Shared types:
 - `ChartLabels`: every visible and assistive string. Override fields with
   `ChartLabels { empty: "Nothing yet".into(), ..ChartLabels::default() }`; the optional
   `format_*` callbacks replace the generated sentences.
-- Formatters are `Callback`s: `format_value: |value: f64| format!("${value}")`. Without one, values
-  print like JavaScript's `String(value)`.
+- Formatters are `Callback`s: `format_value: |value: f64| format!("${value}")`. Without one,
+  tooltips, tables, and summaries print values like JavaScript's `String(value)`, and value-axis
+  ticks use grouped `en-US` numbers (`1,000`, `2.5`). When the longest tick label would exceed
+  five characters, the whole axis switches to compact notation (`15K`, `1.25M`), and a
+  histogram's bin boundaries follow the same rule (`0–5K`).
+- Automatic value-axis bounds of the bar, line, range, combo, scatter (linear axes), histogram,
+  and waterfall charts round outward to the next 1, 2, 2.5, or 5 × 10ⁿ tick. Finite requested
+  bounds are kept exactly.
+- The `lang` attribute does not localize ticks in lumen-dioxus (lumen-react passes it to
+  `Intl.NumberFormat`); ticks always use `en-US` separators. Pass `format_value` (or a
+  histogram's `format_boundary`) to localize them.
 - `on_datum_activate` receives a `ChartDatumActivation` (`Series`, `Heatmap`, or `Range`) with data
   identities and values, never pixel coordinates.
 
@@ -93,17 +103,17 @@ endpoint dot is HTML and keeps its tone.
 Grouped or stacked bars, vertical or horizontal, with a legend, a data table, and optional datum
 activation.
 
-| Prop                              | Type                                         | Default              | Notes                                                         |
-| --------------------------------- | -------------------------------------------- | -------------------- | ------------------------------------------------------------- |
-| `series`                          | `Vec<ChartSeries>`                           | empty                | Categories come from every series, in first-seen order.       |
-| `layout`                          | `BarChartLayout`                             | `Grouped`            | `Stacked` stacks positive values up and negative values down. |
-| `orientation`                     | `BarChartOrientation`                        | `Vertical`           | `Horizontal` puts categories on the left.                     |
-| `category_width`                  | `Option<f64>`                                | `160`                | Label column of horizontal bars, 64 to 240.                   |
-| `format_value`, `format_category` | `Option<Callback<…>>`                        | `String(x)`          | Axis, tooltip, and table text.                                |
-| `empty_label`                     | `Option<String>`                             | `labels.empty`       | Shown without data.                                           |
-| `show_legend`                     | `Option<bool>`                               | more than one series |                                                               |
-| `show_table`                      | `bool`                                       | `true`               | Collapsible data table.                                       |
-| `on_datum_activate`               | `Option<EventHandler<ChartDatumActivation>>` | none                 | Click a bar or use the action menu.                           |
+| Prop                              | Type                                         | Default              | Notes                                                                                                            |
+| --------------------------------- | -------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `series`                          | `Vec<ChartSeries>`                           | empty                | Categories come from every series, in first-seen order.                                                          |
+| `layout`                          | `BarChartLayout`                             | `Grouped`            | `Stacked` stacks positive values up and negative values down.                                                    |
+| `orientation`                     | `BarChartOrientation`                        | `Vertical`           | `Horizontal` puts categories on the left.                                                                        |
+| `category_width`                  | `Option<f64>`                                | `160`                | Label column of horizontal bars, 64 to 240.                                                                      |
+| `format_value`, `format_category` | `Option<Callback<…>>`                        | `String(x)`          | Axis, tooltip, and table text. Without it, axis ticks use grouped `en-US` numbers, compact past five characters. |
+| `empty_label`                     | `Option<String>`                             | `labels.empty`       | Shown without data.                                                                                              |
+| `show_legend`                     | `Option<bool>`                               | more than one series |                                                                                                                  |
+| `show_table`                      | `bool`                                       | `true`               | Collapsible data table.                                                                                          |
+| `on_datum_activate`               | `Option<EventHandler<ChartDatumActivation>>` | none                 | Click a bar or use the action menu.                                                                              |
 
 ```rust
 let mut picked = use_signal(String::new);
@@ -129,21 +139,21 @@ Renderer notes: see the shared notes for SVG on Dioxus Native and the activation
 Lines and areas over categories, numbers, or dates, with optional keyboard and pointer
 inspection.
 
-| Prop                 | Type                                         | Default       | Notes                                                                |
-| -------------------- | -------------------------------------------- | ------------- | -------------------------------------------------------------------- |
-| `series`             | `Vec<ChartSeries>`                           | empty         | Missing values break the line.                                       |
-| `area`               | `bool`                                       | `false`       | Fills under each line.                                               |
-| `markers`            | `LineChartMarkers`                           | `Auto`        | `All`, `None`, `Every(n)`, or `true`/`false`.                        |
-| `x_scale`            | `LineChartScale`                             | `Categorical` | `Linear` for numbers, `Time` for ISO dates or timestamps.            |
-| `domain`, `x_domain` | `Option<ChartBounds>`                        | from the data |                                                                      |
-| `width`, `height`    | `Option<f64>`                                | 640 × 240     | `viewBox` size, at least 240.                                        |
-| `reference_value`    | `Option<f64>`                                | none          | A dashed reference line.                                             |
-| `annotations`        | `Vec<LineChartAnnotation>`                   | empty         | `LineChartAnnotation::y(id, label, value)` or `::x(id, label, x)`.   |
-| `interactive`        | `bool`                                       | `false`       | Inspection panel, crosshair, live announcements, and series toggles. |
-| `sync_group`         | `Option<String>`                             | none          | Charts in a group move their cursor together.                        |
-| `cursor`             | `Option<LineChartCursor>`                    | uncontrolled  | `At(x)` or `Cleared` controls the cursor.                            |
-| `on_cursor_change`   | `Option<EventHandler<Option<ChartX>>>`       | none          | Called on every inspection move.                                     |
-| `on_datum_activate`  | `Option<EventHandler<ChartDatumActivation>>` | none          |                                                                      |
+| Prop                 | Type                                         | Default       | Notes                                                                      |
+| -------------------- | -------------------------------------------- | ------------- | -------------------------------------------------------------------------- |
+| `series`             | `Vec<ChartSeries>`                           | empty         | Missing values break the line.                                             |
+| `area`               | `bool`                                       | `false`       | Fills under each line.                                                     |
+| `markers`            | `LineChartMarkers`                           | `Auto`        | `All`, `None`, `Every(n)`, or `true`/`false`.                              |
+| `x_scale`            | `LineChartScale`                             | `Categorical` | `Linear` for numbers, `Time` for ISO dates or timestamps.                  |
+| `domain`, `x_domain` | `Option<ChartBounds>`                        | from the data | Finite bounds are kept; automatic y bounds round outward to the next tick. |
+| `width`, `height`    | `Option<f64>`                                | 640 × 240     | `viewBox` size, at least 240.                                              |
+| `reference_value`    | `Option<f64>`                                | none          | A dashed reference line.                                                   |
+| `annotations`        | `Vec<LineChartAnnotation>`                   | empty         | `LineChartAnnotation::y(id, label, value)` or `::x(id, label, x)`.         |
+| `interactive`        | `bool`                                       | `false`       | Inspection panel, crosshair, live announcements, and series toggles.       |
+| `sync_group`         | `Option<String>`                             | none          | Charts in a group move their cursor together.                              |
+| `cursor`             | `Option<LineChartCursor>`                    | uncontrolled  | `At(x)` or `Cleared` controls the cursor.                                  |
+| `on_cursor_change`   | `Option<EventHandler<Option<ChartX>>>`       | none          | Called on every inspection move.                                           |
+| `on_datum_activate`  | `Option<EventHandler<ChartDatumActivation>>` | none          |                                                                            |
 
 ```rust
 let mut inspected = use_signal(|| None::<ChartX>);
@@ -210,15 +220,15 @@ Renderer notes: shares are formatted like `Intl.NumberFormat('en-US', { style: '
 
 Points and bubbles on two numeric axes, with reference lines and regions.
 
-| Prop                       | Type                                         | Default            | Notes                                                            |
-| -------------------------- | -------------------------------------------- | ------------------ | ---------------------------------------------------------------- |
-| `series`                   | `Vec<ChartSeries>`                           | empty              | `x` is numeric (or an ISO date on `Time`); `size` draws bubbles. |
-| `x_scale`                  | `ScatterChartScale`                          | `Linear`           | `Log` skips non-positive x values.                               |
-| `domain`, `x_domain`       | `Option<ChartBounds>`                        | padded data extent | Explicit bounds crop exactly.                                    |
-| `references`               | `Vec<ScatterChartReference>`                 | empty              | `x` or `y` draws a line; `x_end` and `y_end` make a region.      |
-| `format_value`, `format_y` | `Option<Callback<f64, String>>`              | `String(value)`    | `format_y` defaults to `format_value`.                           |
-| `format_x`                 | `Option<Callback<ChartX, String>>`           | `String(x)`        |                                                                  |
-| `on_datum_activate`        | `Option<EventHandler<ChartDatumActivation>>` | none               |                                                                  |
+| Prop                       | Type                                         | Default            | Notes                                                                                 |
+| -------------------------- | -------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------- |
+| `series`                   | `Vec<ChartSeries>`                           | empty              | `x` is numeric (or an ISO date on `Time`); `size` draws bubbles.                      |
+| `x_scale`                  | `ScatterChartScale`                          | `Linear`           | `Log` skips non-positive x values.                                                    |
+| `domain`, `x_domain`       | `Option<ChartBounds>`                        | padded data extent | Explicit bounds crop exactly; automatic linear bounds round outward to the next tick. |
+| `references`               | `Vec<ScatterChartReference>`                 | empty              | `x` or `y` draws a line; `x_end` and `y_end` make a region.                           |
+| `format_value`, `format_y` | `Option<Callback<f64, String>>`              | `String(value)`    | `format_y` defaults to `format_value`.                                                |
+| `format_x`                 | `Option<Callback<ChartX, String>>`           | `String(x)`        |                                                                                       |
+| `on_datum_activate`        | `Option<EventHandler<ChartDatumActivation>>` | none               |                                                                                       |
 
 ```rust
 rsx! {
@@ -275,13 +285,13 @@ supports it; missing cells are marked with `×`.
 
 Low-to-high intervals across categories, joined into a band.
 
-| Prop                | Type                                         | Default         | Notes                                                                  |
-| ------------------- | -------------------------------------------- | --------------- | ---------------------------------------------------------------------- |
-| `data`              | `Vec<RangeChartDatum>`                       | empty           | `RangeChartDatum::new(x, low, high)`; a missing bound breaks the band. |
-| `tone`              | `ChartTone`                                  | `Series1`       | Band color.                                                            |
-| `format_value`      | `Option<Callback<f64, String>>`              | `String(value)` |                                                                        |
-| `show_table`        | `bool`                                       | `true`          | Lists every row, including incomplete ones.                            |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none            |                                                                        |
+| Prop                | Type                                         | Default         | Notes                                                                             |
+| ------------------- | -------------------------------------------- | --------------- | --------------------------------------------------------------------------------- |
+| `data`              | `Vec<RangeChartDatum>`                       | empty           | `RangeChartDatum::new(x, low, high)`; a missing bound breaks the band.            |
+| `tone`              | `ChartTone`                                  | `Series1`       | Band color.                                                                       |
+| `format_value`      | `Option<Callback<f64, String>>`              | `String(value)` | Without it, axis ticks use grouped `en-US` numbers, compact past five characters. |
+| `show_table`        | `bool`                                       | `true`          | Lists every row, including incomplete ones.                                       |
+| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none            |                                                                                   |
 
 ```rust
 rsx! {
@@ -301,12 +311,12 @@ rsx! {
 
 Bars, lines, and areas on one shared value scale.
 
-| Prop                        | Type                                         | Default         | Notes                                                                   |
-| --------------------------- | -------------------------------------------- | --------------- | ----------------------------------------------------------------------- |
-| `series`                    | `Vec<ComboChartSeries>`                      | empty           | `ComboChartSeries::bar(series)`, `::line(series)`, or `::area(series)`. |
-| `format_value`              | `Option<Callback<f64, String>>`              | `String(value)` |                                                                         |
-| `show_legend`, `show_table` | `bool`                                       | `true`          |                                                                         |
-| `on_datum_activate`         | `Option<EventHandler<ChartDatumActivation>>` | none            |                                                                         |
+| Prop                        | Type                                         | Default         | Notes                                                                             |
+| --------------------------- | -------------------------------------------- | --------------- | --------------------------------------------------------------------------------- |
+| `series`                    | `Vec<ComboChartSeries>`                      | empty           | `ComboChartSeries::bar(series)`, `::line(series)`, or `::area(series)`.           |
+| `format_value`              | `Option<Callback<f64, String>>`              | `String(value)` | Without it, axis ticks use grouped `en-US` numbers, compact past five characters. |
+| `show_legend`, `show_table` | `bool`                                       | `true`          |                                                                                   |
+| `on_datum_activate`         | `Option<EventHandler<ChartDatumActivation>>` | none            |                                                                                   |
 
 ```rust
 rsx! {
@@ -505,14 +515,14 @@ known dot. The markup matches lumen-react on every renderer.
 
 A distribution over application-supplied bins; bar widths follow the bin boundaries.
 
-| Prop              | Type                            | Default                        | Notes                                                         |
-| ----------------- | ------------------------------- | ------------------------------ | ------------------------------------------------------------- |
-| `bins`            | `Vec<HistogramBin>`             | empty                          | Sorted by start; must not overlap.                            |
-| `frequency`       | `HistogramFrequency`            | `Count`                        | `Density` divides by the bin width and allows unequal widths. |
-| `tone`            | `ChartTone`                     | `Series1`                      | The bar color.                                                |
-| `value_label`     | `Option<String>`                | `Count` or `Frequency density` | The value axis title.                                         |
-| `format_boundary` | `Option<Callback<f64, String>>` | `String(value)`                | Formats bin boundaries.                                       |
-| `format_value`    | `Option<Callback<f64, String>>` | `String(value)`                | Formats values and ticks.                                     |
+| Prop              | Type                            | Default                        | Notes                                                                                                       |
+| ----------------- | ------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `bins`            | `Vec<HistogramBin>`             | empty                          | Sorted by start; must not overlap.                                                                          |
+| `frequency`       | `HistogramFrequency`            | `Count`                        | `Density` divides by the bin width and allows unequal widths.                                               |
+| `tone`            | `ChartTone`                     | `Series1`                      | The bar color.                                                                                              |
+| `value_label`     | `Option<String>`                | `Count` or `Frequency density` | The value axis title.                                                                                       |
+| `format_boundary` | `Option<Callback<f64, String>>` | grouped `en-US`                | Formats bin boundaries and default bin labels; compact past five characters (`0–5K`).                       |
+| `format_value`    | `Option<Callback<f64, String>>` | `String(value)`                | Formats values and ticks. Without it, axis ticks use grouped `en-US` numbers, compact past five characters. |
 
 ```rust
 rsx! {
@@ -536,12 +546,12 @@ the data.
 
 Running totals: each step spans from the previous balance to the new one, with connectors.
 
-| Prop           | Type                            | Default         | Notes                                                                |
-| -------------- | ------------------------------- | --------------- | -------------------------------------------------------------------- |
-| `data`         | `Vec<WaterfallChartDatum>`      | empty           | `WaterfallChartDatum::delta` changes the balance; `total` resets it. |
-| `value_label`  | `Option<String>`                | `Value`         | The value axis title.                                                |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values, ticks, and boundaries.                               |
-| `show_table`   | `bool`                          | `true`          | The collapsible data table.                                          |
+| Prop           | Type                            | Default         | Notes                                                                                                                    |
+| -------------- | ------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `data`         | `Vec<WaterfallChartDatum>`      | empty           | `WaterfallChartDatum::delta` changes the balance; `total` resets it.                                                     |
+| `value_label`  | `Option<String>`                | `Value`         | The value axis title.                                                                                                    |
+| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values, ticks, and boundaries. Without it, axis ticks use grouped `en-US` numbers, compact past five characters. |
+| `show_table`   | `bool`                          | `true`          | The collapsible data table.                                                                                              |
 
 ```rust
 rsx! {
