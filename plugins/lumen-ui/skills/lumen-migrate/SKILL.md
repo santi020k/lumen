@@ -19,7 +19,9 @@ same automation. Read [references/v4.md](references/v4.md) for Lumen 4,
 [references/v5.md](references/v5.md) for Lumen 5, or [references/v6.md](references/v6.md) for
 Lumen 6. When MCP
 is connected, read the migration contract without a package filter before narrowing to affected
-packages so cross-package changes are not missed. If shell execution is unavailable, inspect a
+packages so cross-package changes are not missed. For Lumen 6, run `lumen_validate` on changed web
+files to find removed props, exports, and icon aliases, and resolve icon replacements with
+`lumen_search_icons`. If shell execution is unavailable, inspect a
 supplied target-CLI preview and report remaining commands as unverified.
 
 Apply only the reviewed migration scope. Use `--apply` for supported deterministic edits; inspect

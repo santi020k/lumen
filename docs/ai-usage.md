@@ -296,14 +296,20 @@ Use this sequence:
 
 1. Read `lumen://meta` and `lumen://diagnostics` to identify and verify the snapshot.
 2. Read `lumen://rules`.
-3. Search for the use case with `lumen_search`, passing the target `framework` when known.
-4. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
-5. Follow its framework behavior setup and hook/controller contract.
-6. Read related multi-component guidance with `lumen_get_recipe`.
-7. Request `detail: "source"` only when the usage contract is insufficient.
-8. Read `lumen://tokens` before introducing custom styling.
-9. Check generated web code with `lumen_validate` and fix reported errors.
-10. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+3. For a new setup, call `lumen_get_setup` with the target, package manager, and theme.
+4. Search for the use case with `lumen_search`, passing the target `framework` (including
+   `dioxus`) when known.
+5. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
+6. Follow its framework behavior setup and hook/controller contract.
+7. Read related multi-component guidance with `lumen_get_recipe`.
+8. Request `detail: "source"` only when the usage contract is insufficient.
+9. Read `lumen://tokens` before introducing custom styling, and look up icon names with
+   `lumen_search_icons`.
+10. Check generated web code with `lumen_validate` and fix reported errors.
+11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
+
+Clients that support MCP prompts also list `lumen-build`, `lumen-review`, and `lumen-migrate`, which
+run the same workflows as the Lumen agent skills.
 
 Example framework-aware component request:
 

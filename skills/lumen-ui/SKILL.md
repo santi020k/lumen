@@ -29,8 +29,10 @@ Treat Astro as the reference surface, while following the user's existing stack.
      cover the requirement. Read `detail: "usage"` for the selected contracts; request source only
      to resolve a specific missing detail. Reuse retrieved contracts within the same matching
      catalog version instead of listing the full catalog for every component.
-   - For Astro, React, and Elements, when Lumen MCP is connected, read snapshot metadata and diagnostics, read agent rules,
+   - For Astro, React, Elements, and Dioxus, when Lumen MCP is connected, read snapshot metadata and diagnostics, read agent rules,
      compare resolved installed versions with `lumen_check_compatibility`, search with the target framework, then read the selected component's usage contract and tokens.
+     For a project without Lumen yet, call `lumen_get_setup` for the target, package manager, and theme
+     instead of guessing install commands, style imports, or runtime setup.
      Retain the catalog manifest when the client supports caching so a later catalog diff identifies
      only the contracts that changed.
    - For native targets, prefer `lumen_list_native_components` and `lumen_get_native_component`,
@@ -38,7 +40,8 @@ Treat Astro as the reference surface, while following the user's existing stack.
    - Otherwise inspect installed package types/source or use the Lumen CLI and online docs.
    - On a version mismatch, use a matching published MCP version or installed public types and package documentation. Do not apply a newer catalog as the installed API or silently upgrade the app.
    - For a requested upgrade, use the `lumen-migrate` workflow; for a requested audit, use `lumen-review`. Ordinary UI changes retain their requested scope.
-   - Never invent a component, prop, variant, event, or import path from memory.
+   - Never invent a component, prop, variant, event, icon name, or import path from memory. Look up
+     icon names with `lumen_search_icons`; Lumen 6 removed the renamed Lucide aliases.
 4. Plan the interface as product structure and states, then map each part to the smallest suitable
    Lumen primitive. Read [references/component-selection.md](references/component-selection.md)
    when choosing components or composing a full screen.

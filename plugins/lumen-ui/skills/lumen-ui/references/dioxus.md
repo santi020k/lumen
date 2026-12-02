@@ -40,7 +40,8 @@ fn SaveAction() -> Element {
 - Dioxus Native does not move DOM focus for roving tab stops yet. Server-rendered HTML that must
   hydrate needs explicit `id` props.
 
-Lumen MCP does not serve Dioxus contracts. Use the React contract from `lumen_get_component` for
-behavior, accessibility, and composition, then confirm Rust names and props in the installed
-crate's documentation (`cargo doc --open`) or the component references linked from the crate
-README. Earlier experimental builds name `ToggleProps` what 1.0 calls `CheckboxProps`.
+When Lumen MCP is connected, call `lumen_search` and `lumen_get_component` with
+`framework: "dioxus"` for the Rust props, example, and renderer notes, and `lumen_get_setup` with
+`target: "dioxus"` for installation. Confirm names against the installed crate's documentation
+(`cargo doc --open`) when its version differs from the catalog. `lumen_validate` does not check
+Rust. Earlier experimental builds name `ToggleProps` what 1.0 calls `CheckboxProps`.
