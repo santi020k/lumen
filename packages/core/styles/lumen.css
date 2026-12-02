@@ -371,7 +371,8 @@
 /* Density is scoped independently from the palette; nested scopes reset every dimension. */
 @layer lumen.tokens {
   /* Outside a density scope, buttons and fields share one height: 40px with a fine pointer and
-     44px on touch screens and narrow viewports. */
+     44px on touch screens and narrow viewports. Field text there is 16px, because iOS zooms the
+     page when a field under 16px takes focus. */
   :root {
     --_ui-control-height: 2.5rem;
   }
@@ -379,6 +380,7 @@
   @media (any-pointer: coarse), (max-width: 40rem) {
     :root {
       --_ui-control-height: 2.75rem;
+      --_ui-input-font-size: 1rem;
     }
   }
 
@@ -4120,7 +4122,7 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
     transition:
       border-color 160ms ease,
@@ -10115,7 +10117,7 @@
     background: transparent;
     box-shadow: none;
     padding-inline: 0.875rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
   }
 
   .ui-command > :is(input, .ui-input):first-child:focus-visible {
@@ -11884,7 +11886,7 @@
     color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
     font-weight: 500;
     line-height: 1.2;
     padding-block: 0;
@@ -13441,7 +13443,7 @@
   .ui-select--sm {
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     height: max(2.25rem, var(--ui-density-target-min, 0rem));
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
   }
 
   .ui-input--lg,
@@ -15079,7 +15081,7 @@ a.ui-pill:focus-visible {
     border-width: 0;
     background-color: transparent;
     box-shadow: none;
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
     font-weight: 500;
     padding-block: 0;
     padding-inline: 0.5rem 1.75rem;
@@ -15971,7 +15973,7 @@ a.ui-pill:focus-visible {
     background: transparent;
     color: hsl(var(--ink));
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     font-variant-numeric: tabular-nums slashed-zero;
     line-height: 1.4;
     padding: 0.5rem var(--ui-density-control-padding, 0.75rem);
