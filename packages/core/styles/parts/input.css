@@ -13,7 +13,7 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
     transition:
       border-color 160ms ease,
@@ -34,7 +34,7 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
     transition:
       border-color 160ms ease,
@@ -55,7 +55,7 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
     transition:
       border-color 160ms ease,
@@ -76,7 +76,7 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     font: inherit;
-    font-size: var(--ui-density-input-font-size, 0.875rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
     transition:
       border-color 160ms ease,
@@ -497,6 +497,44 @@
 }
 
 @layer lumen.components {
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segments {
+    grid-template-columns: repeat(3, minmax(0, 2.5rem)) 0.5rem repeat(3, minmax(0, 2.5rem));
+  }
+}
+
+@layer lumen.components {
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segments {
+    grid-template-columns: repeat(4, minmax(0, 2.5rem)) 0.5rem repeat(4, minmax(0, 2.5rem));
+  }
+}
+
+@layer lumen.components {
+  .ui-input-otp-field:is([data-ui-input-otp-length="6"], [data-ui-input-otp-length="8"])
+    .ui-input-otp__segments::after {
+    content: "";
+    order: 1;
+    width: 0.5rem;
+    height: 2px;
+    align-self: center;
+    justify-self: center;
+    border-radius: 1px;
+    background: hsl(var(--ink-muted) / 0.6);
+  }
+}
+
+@layer lumen.components {
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4) {
+    order: 2;
+  }
+}
+
+@layer lumen.components {
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
+    order: 2;
+  }
+}
+
+@layer lumen.components {
   .ui-input-otp__segment {
     display: inline-grid;
     width: 100%;
@@ -509,14 +547,11 @@
     color: hsl(var(--ink));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     cursor: text;
-    font:
-      600 1rem / 1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      "Liberation Mono",
-      monospace;
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
     padding: 0;
     transition:
       border-color 160ms ease,
@@ -692,7 +727,7 @@
   .ui-input--sm {
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     height: max(2.25rem, var(--ui-density-target-min, 0rem));
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
   }
 }
 
@@ -700,7 +735,7 @@
   .ui-select--sm {
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     height: max(2.25rem, var(--ui-density-target-min, 0rem));
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
   }
 }
 
@@ -728,7 +763,7 @@
     border-width: 0;
     background-color: transparent;
     box-shadow: none;
-    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.8125rem));
     font-weight: 500;
     padding-block: 0;
     padding-inline: 0.5rem 1.75rem;
