@@ -137,6 +137,10 @@ for captured browser/native evidence and its limits.
   - `Table` has no public numeric (end-aligned, tabular figures) cell part.
   - `ButtonLink variant="inline"` is styled only through Tailwind utilities.
   - `SectionHeader` has no size option for card-level headings.
+  - Elements has no data-driven table that emits the records-layout roles, so the Web Components
+    recipes scroll their tables on phones instead of stacking records.
+  - `lumen-button-link` has no button styling and does not navigate, and `lumen-stat` ignores the
+    `label`/`value` attributes its README documents.
     The templates work around these with compact formatters, explicit chart sizes and small local
     rules.
 
