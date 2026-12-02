@@ -579,6 +579,20 @@ test('portable skill and plugin changes select MCP validation', () => {
   }
 })
 
+test('lumen-dioxus reference sources select the MCP snapshot checks', () => {
+  for (const path of [
+    'packages/dioxus/docs/components/foundation.md',
+    'packages/dioxus/README.md',
+    'packages/dioxus/Cargo.toml',
+    'scripts/lib/dioxus-catalog.mjs',
+    'scripts/sync-dioxus-version.mjs'
+  ]) {
+    assert.equal(classifyCiPaths([path]).mcp, true, path)
+  }
+
+  assert.equal(classifyCiPaths(['packages/dioxus/tests/doc_examples.rs']).mcp, false)
+})
+
 test('hosted MCP deployment changes select protocol validation without native platform jobs', () => {
   for (const path of [
     '.github/workflows/deploy-mcp.yml',

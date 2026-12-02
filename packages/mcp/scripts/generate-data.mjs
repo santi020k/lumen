@@ -11,7 +11,22 @@ import { fileURLToPath } from 'node:url'
 
 import ts from 'typescript'
 
+import {
+  describeSection as describeDioxusSection,
+  componentNames as dioxusComponentNames,
+  dioxusReferenceLink,
+  dioxusReferenceUrl,
+  dioxusRepositoryUrl,
+  findReferenceTable,
+  blockText as markdownBlockText,
+  parseReference as parseDioxusReference,
+  presentableExample as presentableDioxusExample,
+  readReferenceTitle as readDioxusReferenceTitle,
+  rustFiles,
+  unwrapCodeSpan
+} from '../../../scripts/lib/dioxus-catalog.mjs'
 import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
+import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
 
@@ -1409,6 +1424,106 @@ const getDocDefaults = (name, ctx, registryComponent) =>
     summary: registryComponent.description ?? `${name} component.`
   }
 
+// Dioxus contracts. packages/dioxus/docs/components/*.md documents every registry component in a
+// `## Name` section; scripts/lib/dioxus-catalog.mjs is the parser the crate's own generators use.
+// LumenTheme, the crate's setup wrapper, is the only section without a registry component; the
+// shared setup text below covers it.
+const dioxusCrateName = 'lumen-dioxus'
+const dioxusImportStatement = 'use lumen_dioxus::prelude::*;'
+const dioxusInstall = `cargo add ${dioxusCrateName}`
+// The quick start of packages/dioxus/README.md.
+const dioxusSetup =
+  'Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from the prelude.'
+
+const loadDioxusSourceFiles = async (repoRoot, p) => {
+  const sources = new Map()
+
+  for (const file of (await rustFiles(p('packages/dioxus/src'))).sort()) {
+    for (const name of dioxusComponentNames(await readFile(file, 'utf8'))) {
+      if (sources.has(name)) {
+        throw new Error(`lumen-dioxus declares ${name} in ${sources.get(name)} and ${relative(repoRoot, file)}.`)
+      }
+
+      sources.set(name, relative(repoRoot, file).split('\\').join('/'))
+    }
+  }
+
+  return sources
+}
+
+const dioxusContract = ({ file, group, section, sourceFile }) => {
+  const described = describeDioxusSection(section)
+
+  return {
+    available: true,
+    crate: dioxusCrateName,
+    description: described.description,
+    docsUrl: dioxusReferenceLink(file, section.name),
+    example: presentableDioxusExample(section.example),
+    group: group.name,
+    importStatement: dioxusImportStatement,
+    install: dioxusInstall,
+    language: 'rust',
+    notes: described.notes,
+    props: described.props,
+    rendererNotes: described.rendererNotes,
+    setup: dioxusSetup,
+    ...(sourceFile ? { sourceFile, sourceUrl: `${dioxusRepositoryUrl}/${sourceFile}` } : {})
+  }
+}
+
+const loadDioxusFeatures = readme => {
+  const table = findReferenceTable(parseDioxusReference(readme), 'Feature')
+
+  if (!table) throw new Error('packages/dioxus/README.md must document its features in a "| Feature |" table.')
+
+  return table.rows.map(([name = '', isDefault = '', description = '']) => ({
+    default: isDefault.toLowerCase() === 'yes',
+    description,
+    name: unwrapCodeSpan(name)
+  }))
+}
+
+/** Reads the crate facts and every documented component's contract; sections without a Rust example are skipped. */
+const loadDioxusContracts = async (repoRoot, p) => {
+  const docsDirectory = p('packages/dioxus/docs/components')
+  const sources = await loadDioxusSourceFiles(repoRoot, p)
+  const contracts = new Map()
+  const groups = []
+
+  for (const file of (await readdir(docsDirectory)).filter(name => name.endsWith('.md')).sort()) {
+    const source = await readFile(join(docsDirectory, file), 'utf8')
+    const reference = parseDioxusReference(source)
+
+    const group = {
+      docsUrl: `${dioxusReferenceUrl}/${file}`,
+      name: file.slice(0, -'.md'.length),
+      notes: reference.preamble.map(markdownBlockText),
+      title: readDioxusReferenceTitle(source, file)
+    }
+
+    groups.push(group)
+
+    for (const section of reference.sections) {
+      if (section.example === undefined) continue
+
+      if (contracts.has(section.name)) throw new Error(`${file}: ${section.name} is documented twice.`)
+
+      contracts.set(section.name, dioxusContract({ file, group, section, sourceFile: sources.get(section.name) }))
+    }
+  }
+
+  const crate = {
+    crate: dioxusCrateName,
+    docsUrl: `${dioxusRepositoryUrl}/packages/dioxus/README.md`,
+    features: loadDioxusFeatures(await readFile(p('packages/dioxus/README.md'), 'utf8')),
+    groups,
+    version: readCrateVersion(await readFile(p('packages/dioxus/Cargo.toml'), 'utf8'))
+  }
+
+  return { contracts, crate }
+}
+
 const main = async () => {
   const repoRoot = await findRepoRoot(scriptDir)
   const p = (...parts) => resolve(repoRoot, ...parts)
@@ -1544,6 +1659,16 @@ const main = async () => {
     components.push(await buildComponentData(name, ctx))
   }
 
+  // Dioxus contracts join each component last, so they enter its manifest fingerprint. Notes shared by
+  // a whole reference file stay in the crate facts, which enter the catalog hash.
+  const dioxus = await loadDioxusContracts(repoRoot, p)
+
+  for (const component of components) {
+    const contract = dioxus.contracts.get(component.name)
+
+    if (contract) component.dioxus = contract
+  }
+
   const componentMap = new Map(components.map(component => [component.name, component]))
 
   const recipes = await Promise.all(
@@ -1640,8 +1765,11 @@ const main = async () => {
 
   packageVersions['com.santi020k:lumen-compose-wear'] = releaseManifest.release.compose.version
 
+  packageVersions[dioxus.crate.crate] = dioxus.crate.version
+
   const catalogHash = createCatalogHash({
     components,
+    dioxus: dioxus.crate,
     docs,
     migrationV5,
     migrationV6,
@@ -1686,6 +1814,7 @@ const main = async () => {
   const payload = {
     catalogManifest,
     components,
+    dioxus: dioxus.crate,
     docs,
     meta: {
       catalogHash,
@@ -1699,7 +1828,8 @@ const main = async () => {
             '@santi020k/lumen-elements',
             '@santi020k/lumen-core'
           ]),
-          ...Object.values(nativeRegistry.adapters).map(adapter => adapter.package)
+          ...Object.values(nativeRegistry.adapters).map(adapter => adapter.package),
+          dioxus.crate.crate
         ])
       ],
       packageVersions,

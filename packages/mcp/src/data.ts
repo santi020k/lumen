@@ -21,6 +21,8 @@ export interface LumenComponentSnapshot {
   contract: null | Record<string, unknown>
   dependencies: string[]
   description: string
+  /** The lumen-dioxus contract, separate from the web `frameworkDetails`. */
+  dioxus?: LumenDioxusSnapshot
   files: unknown[]
   frameworkDetails: Record<LumenFramework, LumenFrameworkSnapshot>
   frameworks: {
@@ -75,6 +77,8 @@ export interface LumenMigrationContract {
 export interface LumenData {
   catalogManifest: LumenCatalogManifest
   components: LumenComponentSnapshot[]
+  /** Crate-level facts for lumen-dioxus; component contracts live on each component. */
+  dioxus?: LumenDioxusCrate
   docs: {
     aiUsage: string
     readme: string
@@ -178,6 +182,69 @@ export const lumenNativePlatforms = ['react-native', 'swiftui', 'compose', 'harm
 export type LumenNativePlatform = (typeof lumenNativePlatforms)[number]
 
 export type LumenFramework = 'astro' | 'elements' | 'react'
+
+/** Component targets: the web frameworks plus the lumen-dioxus Rust crate. Recipes and validation stay web-only. */
+export type LumenComponentFramework = LumenFramework | 'dioxus'
+
+export const lumenComponentFrameworks = [
+  'astro',
+  'react',
+  'elements',
+  'dioxus'
+] as const satisfies readonly LumenComponentFramework[]
+
+/** One row of a component's props table in packages/dioxus/docs/components. */
+export interface LumenDioxusProp {
+  default: string
+  description: string
+  name: string
+  type: string
+}
+
+/** A component's lumen-dioxus contract, read from its section in packages/dioxus/docs/components. */
+export interface LumenDioxusSnapshot {
+  available: boolean
+  crate: 'lumen-dioxus'
+  /** The section's first paragraph. */
+  description: string
+  /** The section on GitHub, as the crate README links it. */
+  docsUrl: string
+  /** The section's first Rust example, wrapped as a complete component. */
+  example: string
+  /** The reference file name, such as `foundation`; its shared notes are in `LumenDioxusCrate.groups`. */
+  group: string
+  importStatement: string
+  install: string
+  language: 'rust'
+  /** Other paragraphs, list items, tables, and examples of the section, in order. */
+  notes: string[]
+  props: LumenDioxusProp[]
+  rendererNotes: string[]
+  setup: string
+  /** The crate file that declares the `#[component]` function. */
+  sourceFile?: string
+  sourceUrl?: string
+}
+
+/** A reference file in packages/dioxus/docs/components and the notes that apply to every component in it. */
+export interface LumenDioxusGroup {
+  docsUrl: string
+  name: string
+  notes: string[]
+  title: string
+}
+
+export interface LumenDioxusCrate {
+  crate: 'lumen-dioxus'
+  docsUrl: string
+  features: {
+    default: boolean
+    description: string
+    name: string
+  }[]
+  groups: LumenDioxusGroup[]
+  version: string
+}
 
 export interface LumenFrameworkSnapshot {
   attributes?: string[]
