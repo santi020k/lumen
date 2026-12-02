@@ -13945,6 +13945,14 @@ lumen-dialog-close {
     background: hsl(var(--line));
   }
 
+.ui-tree
+    :where(
+      [role="treeitem"][aria-expanded="false"] + [role="group"],
+      [role="treeitem"][aria-expanded="false"] > [role="group"]
+    ) {
+    display: none;
+  }
+
 .ui-tree :where([role="treeitem"][aria-expanded]) {
     padding-inline-start: 0.5rem;
     color: hsl(var(--ink));

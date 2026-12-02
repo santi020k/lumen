@@ -12715,6 +12715,17 @@
     background: hsl(var(--line));
   }
 
+  /* A collapsed branch hides the group it owns, whether the group follows the item (Lumen's
+   markup) or nests inside it (the WAI-ARIA pattern). Keying on aria-expanded keeps server and
+   no-JS output closed, and display: none also removes the items from the accessibility tree. */
+  .ui-tree
+    :where(
+      [role="treeitem"][aria-expanded="false"] + [role="group"],
+      [role="treeitem"][aria-expanded="false"] > [role="group"]
+    ) {
+    display: none;
+  }
+
   .ui-tree :where([role="treeitem"][aria-expanded]) {
     padding-inline-start: 0.5rem;
     color: hsl(var(--ink));
