@@ -42,7 +42,7 @@ platform's own authoring conventions. Astro is the reference implementation.
 
 <p>
   <a href="https://lumen.santi020k.com/docs/web/playground">
-    <img src="./apps/docs/src/assets/platforms/web.webp" alt="A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form" width="1184" height="760">
+    <img src="./apps/docs/src/assets/platforms/web.webp" alt="A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form" width="1184" height="744">
   </a>
 </p>
 

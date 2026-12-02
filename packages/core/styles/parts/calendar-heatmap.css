@@ -48,7 +48,13 @@
 @layer lumen.components {
   .ui-calendar-heatmap__missing {
     fill: hsl(var(--ink-muted));
-    font-size: 12px;
+    font-size: 10px;
+  }
+}
+
+@layer lumen.components {
+  .ui-calendar-heatmap__plot svg > text:nth-of-type(-n + 7):nth-of-type(even) {
+    display: none;
   }
 }
 
@@ -66,10 +72,22 @@
 
 @layer lumen.components {
   .ui-calendar-heatmap__scale {
-    width: 5rem;
-    height: 0.5rem;
-    border-radius: var(--ui-radius-sm);
-    background: linear-gradient(to right, hsl(var(--chart-series-1) / 0.15), hsl(var(--chart-series-1)));
+    width: 3.875rem;
+    height: 0.625rem;
+    background: linear-gradient(
+      to right,
+      hsl(var(--chart-series-1) / 0.15) 0 18.5%,
+      hsl(var(--chart-series-1) / 0.36) 18.5% 39.5%,
+      hsl(var(--chart-series-1) / 0.58) 39.5% 60.5%,
+      hsl(var(--chart-series-1) / 0.79) 60.5% 81.5%,
+      hsl(var(--chart-series-1)) 81.5%
+    );
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='10' viewBox='0 0 62 10'%3E%3Cpath d='M2 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='10' viewBox='0 0 62 10'%3E%3Cpath d='M2 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm13 0h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
   }
 }
 
