@@ -31,7 +31,7 @@ import androidPlaygroundPreview from '../../../playground-android/Store/Screensh
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
 import FigmaCommunityLink from '../components/FigmaCommunityLink.astro'
 import HomeLumenSix from '../components/HomeLumenSix.astro'
-import HomePlatformShowcase from '../components/HomePlatformShowcase.astro'
+import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
 import LuDemo from '../components/LuDemo.astro'
 import { frameworkSetups } from '../data/docs'
@@ -249,6 +249,29 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       </div>
     </section>
 
+    <section class="home-section home-container home-platforms" aria-labelledby="platforms-title">
+      <ScrollReveal animation="slide-up">
+        <div class="home-section__head home-section__head--split">
+          <div>
+            <Eyebrow>One contract, every platform</Eyebrow>
+            <h2 id="platforms-title">One screen.<br />Web, iOS, Android, and Rust.</h2>
+          </div>
+          <div class="home-section__aside">
+            <p>
+              Describe a screen once. Build it on each platform with the same component names, tokens,
+              and accessibility contract, while every platform keeps its own native behavior.
+            </p>
+            <Marker variant="success">Shared foundations. Platform-native behavior.</Marker>
+            <ButtonLink href="/docs/foundations" showArrow variant="inline">
+              Explore shared foundations
+            </ButtonLink>
+          </div>
+        </div>
+      </ScrollReveal>
+
+      <HomeParityShowcase />
+    </section>
+
     <HomeLumenSix />
 
     <section class="home-section home-container home-ai" id="ai-native" aria-labelledby="ai-title">
@@ -392,29 +415,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       <p class="home-playgrounds__note">
         Store apps follow their own release schedule. For the latest workspace examples, use the local setup in each guide.
       </p>
-    </section>
-
-    <section class="home-section home-container home-platforms" aria-labelledby="platforms-title">
-      <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-section__head--split">
-          <div>
-            <Eyebrow>Built for every surface</Eyebrow>
-            <h2 id="platforms-title">One design language.<br />Web and three native platforms.</h2>
-          </div>
-          <div class="home-section__aside">
-            <p>
-              Share semantic color, type, spacing, motion, and component intent—then let each
-              platform render and behave the way its users expect.
-            </p>
-            <Marker variant="success">Shared foundations. Platform-native behavior.</Marker>
-            <ButtonLink href="/docs/foundations" showArrow variant="inline">
-              Explore shared foundations
-            </ButtonLink>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      <HomePlatformShowcase />
     </section>
 
     <section class="home-section home-container" aria-labelledby="components-title">
