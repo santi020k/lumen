@@ -193,6 +193,7 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import { useToggleGroupRoving } from './toggle-group-roving.js'
 import {
   clampTourStep,
   getTourActiveElement,
@@ -6495,10 +6496,14 @@ export const Toggle = ({
   )
 }
 
-export type ToggleGroupProps = ComponentPropsWithoutRef<'div'>
-export const ToggleGroup = ({ className, ...props }: ToggleGroupProps) => (
-  <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} />
-)
+export type ToggleGroupProps = ComponentPropsWithRef<'div'>
+export const ToggleGroup = ({ className, onFocus, onKeyDown, ref, ...props }: ToggleGroupProps) => {
+  const rovingProps = useToggleGroupRoving({ onFocus, onKeyDown, ref })
+
+  return (
+    <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} {...rovingProps} />
+  )
+}
 
 export type TooltipProps = ComponentPropsWithoutRef<'span'> & Omit<TooltipOptions, 'id'>
 export const Tooltip = ({
