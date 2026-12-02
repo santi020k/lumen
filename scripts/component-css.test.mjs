@@ -482,3 +482,31 @@ test('curtain and rule reveals hide with a mask that IntersectionObserver ignore
     /\[data-ui-motion="reduce"\] \.ui-split-text \.ui-split-text__item/u
   )
 })
+
+test('scaled chart plots size labels from their viewBox width instead of the plot scale', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/chart.css']) {
+    const css = await read(path)
+
+    // SVG text is sized in viewBox units, so labels grew and shrank with the plot until the
+    // stylesheet divided the target size by the plot's scale.
+    assert.match(css, /@supports \(font-size: calc\(1px \* tan\(atan2\(1px, 1px\)\)\)\)/u)
+
+    assert.match(
+      css,
+      /calc\(var\(--_ui-chart-label-size\) \* var\(--ui-chart-viewbox-width\) \/ tan\(atan2\(100cqi, 1px\)\)\)/u
+    )
+
+    // Labels never outgrow the padding the chart geometry reserves for them.
+    assert.match(css, /--_ui-chart-label-max: 22px;/u)
+
+    assert.match(
+      css,
+      /\.ui-bar-chart \.ui-chart__plot > svg\[style\*="--ui-chart-viewbox-width"\] \{\s*--_ui-chart-label-max: 18px;/u
+    )
+
+    assert.match(
+      css,
+      /\.ui-heatmap \.ui-chart__plot > svg\[style\*="--ui-chart-viewbox-width"\] \{\s*--_ui-chart-label-max: 19px;/u
+    )
+  }
+})

@@ -15,6 +15,7 @@ import {
 import { Fragment, type ReactNode } from 'react'
 
 import { getChartPlotLabel } from './chart-label.js'
+import { chartPlotStyle } from './chart-plot-style.js'
 import { Chart, type ChartProps } from './components.js'
 
 interface IntervalChartProps extends Omit<ChartProps, 'children'> {
@@ -87,7 +88,7 @@ const IntervalPlot = ({
             tabIndex={0}
             aria-label={getChartPlotLabel(props['aria-label'], props.heading, text.chartData)}
           >
-            <svg aria-hidden="true" viewBox={`0 0 ${model.width} ${model.height}`}>
+            <svg aria-hidden="true" style={chartPlotStyle(model.width)} viewBox={`0 0 ${model.width} ${model.height}`}>
               <g className="ui-chart__grid">
                 {model.ticks.map((tick, index) => (
                   <Fragment key={tick}>

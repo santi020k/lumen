@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { describe, expect, it } from 'vitest'
 
-import { BarChart, ComboChart, LineChart, RangeChart, ScatterChart } from './components.js'
+import { BarChart, ComboChart, Heatmap, LineChart, RangeChart, ScatterChart } from './components.js'
 import { Histogram, WaterfallChart } from './interval-charts.js'
 
 const render = (element: ReactElement): HTMLElement => {
@@ -207,5 +207,46 @@ describe('chart value axes', () => {
     expect(texts(histogram, 'tbody tr:last-child > *')).toEqual(['5K–10K', '5K', '10K', '1200'])
     expect(texts(customHistogram, 'tbody tr > *')).toEqual(['0 ms–5000 ms', '0 ms', '5000 ms', '3'])
     expect(texts(waterfall, '.ui-chart__grid text')).toEqual(['0', '2.5K', '5K', '7.5K', '10K', '12.5K'])
+  })
+})
+
+describe('chart plot label scaling', () => {
+  const plotStyleWidth = (host: HTMLElement): { style: number; viewBox: number } => {
+    const svg = host.querySelector('.ui-chart__plot > svg')
+    const style = /--ui-chart-viewbox-width:\s*([\d.]+)/u.exec(svg?.getAttribute('style') ?? '')?.[1]
+
+    return { style: Number(style), viewBox: Number(svg?.getAttribute('viewBox')?.split(' ')[2]) }
+  }
+
+  it.each([
+    ['bar', () => createElement(BarChart, { series: revenue })],
+    ['horizontal bar', () => createElement(BarChart, { orientation: 'horizontal', series: revenue })],
+    ['line', () => createElement(LineChart, { series: revenue })],
+    [
+      'scatter',
+      () =>
+        createElement(ScatterChart, {
+          series: [{ data: [{ x: 1, y: 2 }], id: 'points', label: 'Points' }]
+        })
+    ],
+    ['heatmap', () => createElement(Heatmap, { data: [{ value: 3, x: 'Jan', y: 'Monday' }] })],
+    ['range', () => createElement(RangeChart, { data: [{ high: 24, low: 12, x: 'Mon' }] })],
+    [
+      'combo',
+      () =>
+        createElement(ComboChart, {
+          series: [{ data: revenue[0]?.data ?? [], id: 'bars', label: 'Bars', mark: 'bar' }]
+        })
+    ],
+    ['histogram', () => createElement(Histogram, { bins: [{ count: 3, end: 5000, start: 0 }] })],
+    [
+      'waterfall',
+      () => createElement(WaterfallChart, { data: [{ id: 'open', kind: 'total', label: 'Open', value: 12_000 }] })
+    ]
+  ])('exposes the %s plot viewBox width so labels keep a steady rendered size', (_name, element) => {
+    const { style, viewBox } = plotStyleWidth(render(element()))
+
+    expect(viewBox).toBeGreaterThan(0)
+    expect(style).toBe(viewBox)
   })
 })

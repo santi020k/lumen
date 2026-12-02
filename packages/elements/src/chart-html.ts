@@ -313,7 +313,7 @@ export const intervalChartHtml = (
       labels
     )
 
-  return `<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p><p class="ui-chart__axis-title">${escapeChartHtml(valueLabel)}</p><div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${model.width} ${model.height}">${chartAxesHtml(model)}${connectors}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${table}`
+  return `<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p><p class="ui-chart__axis-title">${escapeChartHtml(valueLabel)}</p><div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: ${model.width}" viewBox="0 0 ${model.width} ${model.height}">${chartAxesHtml(model)}${connectors}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${table}`
 }
 
 export const scatterPlotHtml = (
@@ -349,7 +349,7 @@ export const scatterPlotHtml = (
     .join('')
 
   return [
-    `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${geometry.width} ${geometry.height}">`,
+    `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: ${geometry.width}" viewBox="0 0 ${geometry.width} ${geometry.height}">`,
     `<defs><clipPath id="${plotId}"><rect x="${plot.left}" y="${plot.top}" width="${plot.right - plot.left}" height="${plot.bottom - plot.top}"></rect></clipPath></defs>`,
     `<g class="ui-scatter-chart__references" clip-path="url(#${plotId})">${references}</g><g class="ui-scatter-chart__marks" clip-path="url(#${plotId})">${marks}</g>${datumTargets}</svg></div>`,
     `<ul class="ui-scatter-chart__reference-labels">${referenceGeometry.map(item => `<li>${escapeChartHtml(item.label)}</li>`).join('')}</ul>`
