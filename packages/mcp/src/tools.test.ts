@@ -339,6 +339,20 @@ describe('native component tools', () => {
     expect(compose.text).toContain('import com.santi020k.lumen.LumenSettingsRow')
   })
 
+  it('lists every named native example and keeps a single example compact', () => {
+    const button = getNativeComponent({ name: 'Button', platform: 'react-native' })
+    const settingsRow = getNativeComponent({ name: 'Settings row', platform: 'compose' })
+    const buttonExamples = resolveNativeComponent('Button')?.implementations['react-native']?.examples ?? []
+
+    expect(buttonExamples.length).toBeGreaterThan(1)
+    expect(button.text).toContain('## Examples')
+
+    for (const example of buttonExamples) expect(button.text).toContain(`### ${example.label}`)
+
+    expect(settingsRow.text).toContain('## Example\n')
+    expect(settingsRow.text).not.toContain('## Examples')
+  })
+
   it('routes wearable Compose components to the Wear OS artifact', () => {
     const wearable = resolveNativeComponent('wearable-action')
 

@@ -871,7 +871,19 @@ const formatNativeComponent = (
     )
   }
 
-  sections.push('', '## Example', `\`\`\`${implementation.language}`, implementation.example, '```')
+  if (implementation.examples.length > 1) {
+    sections.push('', '## Examples')
+
+    for (const example of implementation.examples) {
+      sections.push('', `### ${example.label}`)
+
+      if (example.description) sections.push(example.description)
+
+      sections.push(`\`\`\`${implementation.language}`, example.code, '```')
+    }
+  } else {
+    sections.push('', '## Example', `\`\`\`${implementation.language}`, implementation.example, '```')
+  }
 
   if (detail === 'source') {
     sections.push(
