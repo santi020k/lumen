@@ -36,6 +36,11 @@ describe('Lumen workflow prompts', () => {
           expect.objectContaining({ name: 'target' })
         ])
       )
+
+      const target = byName.get('lumen-build')?.arguments?.find(argument => argument.name === 'target')
+
+      expect(target?.description).toContain('Omit to detect it from the project.')
+      expect(target?.required).toBe(false)
       expect(byName.get('lumen-review')?.arguments).toEqual(
         expect.arrayContaining([expect.objectContaining({ name: 'scope', required: true })])
       )
