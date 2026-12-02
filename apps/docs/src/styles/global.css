@@ -2410,9 +2410,13 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   }
 }
 
-:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 4px;
+/* The site-wide outline sits in the base layer so Lumen components keep their own focus
+   treatment, such as the ring attached to fields, instead of gaining a second outline. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 4px;
+  }
 }
 
 .docs-theme-controls {

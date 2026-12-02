@@ -17,7 +17,7 @@
     --ui-button-font-size: 0.875rem;
     --ui-button-font-weight: 600;
     --ui-button-gap: 0.5rem;
-    --ui-button-min-height: var(--ui-density-control-height, 2.5rem);
+    --ui-button-min-height: var(--ui-density-control-height, var(--_ui-control-height, 2.5rem));
     --ui-button-padding: var(--ui-density-button-padding, 0.5rem 1rem);
     --ui-button-radius: var(--ui-radius-sm);
 

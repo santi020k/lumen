@@ -2,8 +2,8 @@
 import { Image, ImageComparison } from '@santi020k/lumen-astro'
 ---
 
-<ImageComparison afterLabel="Color adjusted" beforeLabel="Original" label="Compare the landscape treatment" ratio={1.6} value={50}>
-  <Image slot="before" alt="A muted landscape illustration with mountains and a lake" height={600} radius="none" src="/comparison-before.svg" width={960} />
-  <Image slot="after" alt="The same landscape illustration with warmer light and deeper color" height={600} radius="none" src="/comparison-after.svg" width={960} />
+<ImageComparison afterLabel="Color adjusted" beforeLabel="Original" label="Compare the landscape treatment" ratio={1.5} value={50}>
+  <Image slot="before" alt="A muted, low-contrast view of a mountain lake at dusk" height={960} radius="none" src="/demo-media/lake-dusk-muted.webp" width={1440} />
+  <Image slot="after" alt="The same mountain lake with warmer light and deeper color" height={960} radius="none" src="/demo-media/lake-dusk.webp" width={1440} />
   <p>Illustrative color treatment. Move the control to compare the same framing.</p>
 </ImageComparison>
