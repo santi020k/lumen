@@ -529,6 +529,9 @@ test('scaled chart plots size labels from their viewBox width instead of the plo
 
     // Labels never outgrow the padding the chart geometry reserves for them.
     assert.match(css, /--_ui-chart-label-max: 22px;/u)
+    // A floor in viewBox units would grow labels again on wide plots, so only the cap remains.
+    assert.match(css, /font-size: min\(\s*calc\(var\(--_ui-chart-label-size\)/u)
+    assert.doesNotMatch(css, /font-size: clamp\(\s*6px,\s*calc\(var\(--_ui-chart-label-size\)/u)
 
     assert.match(
       css,
@@ -591,8 +594,11 @@ test('surfaces share a softer, overridable line that each element mixes from its
       /:where\(\*, ::before, ::after\) \{\s*--_ui-surface-line: var\(\s*--ui-surface-border-color,\s*color-mix\(in srgb, hsl\(var\(--line\)\) var\(--_ui-surface-border-mix, 55%\), hsl\(var\(--surface\)\)\)\s*\);/u
     )
 
-    // High-contrast mode restores the full line color.
-    assert.match(css, /@media \(prefers-contrast: more\) \{\s*:root \{\s*--_ui-surface-border-mix: 100%;/u)
+    // High-contrast mode sets the full line itself, so a nested preset resetting the mix can't soften it.
+    assert.match(
+      css,
+      /@media \(prefers-contrast: more\) \{\s*:where\(\*, ::before, ::after\) \{\s*--_ui-surface-line: var\(--ui-surface-border-color, hsl\(var\(--line\)\)\);/u
+    )
   }
 
   const css = await read('packages/lumen/styles.css')
@@ -622,18 +628,27 @@ test('cards use the surface line and the theme small shadow', async () => {
 
     assert.match(css, /solid var\(--ui-card-border-color, var\(--_ui-surface-line\)\);/u)
 
-    assert.match(css, /box-shadow: var\(--ui-card-shadow, var\(--ui-shadow-sm\)\);/u)
+    assert.match(css, /box-shadow: var\(--ui-card-shadow, var\(--_ui-card-shadow, var\(--ui-shadow-sm\)\)\);/u)
   }
 
+  // Presets change only the private default, so a consumer's --ui-card-shadow on any ancestor wins.
   const themes = {
-    classic: /:scope \{\s*--_ui-surface-border-mix: 100%;\s*\}\s*\.ui-card \{\s*--ui-card-shadow: none;/u,
+    classic: /:scope \{\s*--_ui-surface-border-mix: 100%;\s*\}\s*\.ui-card \{\s*--_ui-card-shadow: none;/u,
     signal: /:scope \{\s*--_ui-surface-border-mix: 100%;/u,
-    voltage: /\.ui-card \{\s*--ui-card-shadow: none;/u
+    voltage: /\.ui-card \{\s*--_ui-card-shadow: none;/u
   }
 
   for (const [theme, pattern] of Object.entries(themes)) {
-    assert.match(await read(`packages/lumen/styles/themes/${theme}.css`), pattern, theme)
+    const css = await read(`packages/lumen/styles/themes/${theme}.css`)
+
+    assert.match(css, pattern, theme)
+    assert.doesNotMatch(css, /--ui-card-shadow: none/u, theme)
   }
+
+  assert.match(
+    await read('packages/lumen/styles/themes/signal.css'),
+    /\.ui-card:not\(\.ui-card--muted, \.ui-card--unstyled, \.ui-card--glass\) \{\s*box-shadow: var\(--ui-card-shadow, var\(--ui-shadow-sm\)\);/u
+  )
 
   // A preset nested inside Classic or Signal starts from the default mix again.
   for (const theme of ['classic', 'signal']) {

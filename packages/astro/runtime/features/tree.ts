@@ -4,21 +4,27 @@ import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
 const collapsedBranchSelector = '[role="treeitem"][aria-expanded="false"]'
 
-// Mirrors the stylesheet, which hides the group that follows or nests inside a collapsed branch.
+// A click on one of these inside an item belongs to that control, not to the branch toggle.
+const itemControlSelector =
+  'a[href], button, input, select, textarea, summary, label, [contenteditable=""], [contenteditable="true"]'
+
+// Mirrors the stylesheet, which hides the group that follows a collapsed branch or is its direct
+// child. Returns the outermost collapsed branch above the item, which is the visible one, or null.
 // The walk stops at the root so a tree nested inside another tree's item keeps its own state.
-const isInCollapsedBranch = (item: HTMLElement, root: HTMLElement): boolean => {
+const collapsedBranchOwner = (item: HTMLElement, root: HTMLElement): HTMLElement | null => {
+  let owner: HTMLElement | null = null
+
   for (let node = item.parentElement; node && node !== root; node = node.parentElement) {
     if (!node.matches('[role="group"]')) continue
 
-    if (
-      node.previousElementSibling?.matches(collapsedBranchSelector) ||
-      node.parentElement?.matches(collapsedBranchSelector)
-    ) {
-      return true
-    }
+    const branch = [node.previousElementSibling, node.parentElement].find(
+      candidate => candidate instanceof HTMLElement && candidate.matches(collapsedBranchSelector)
+    )
+
+    if (branch instanceof HTMLElement) owner = branch
   }
 
-  return false
+  return owner
 }
 
 // Tree grid rows are flat siblings, so CSS can't tell which rows a collapsed row owns: a row belongs
@@ -67,17 +73,17 @@ const syncTreeGridRows = (rows: readonly HTMLElement[]): Map<HTMLElement, HTMLEl
   return owners
 }
 
-/** Moves the tab stop, and focus, from rows that were just hidden to the row that collapsed them. */
-const settleHiddenRows = (owners: ReadonlyMap<HTMLElement, HTMLElement>): void => {
-  for (const [row, owner] of owners) {
-    if (row.tabIndex === 0) {
-      row.tabIndex = -1
+/** Moves the tab stop, and focus, from items that were just hidden to the branch that collapsed them. */
+const settleHiddenItems = (owners: ReadonlyMap<HTMLElement, HTMLElement>): void => {
+  for (const [item, owner] of owners) {
+    if (item.tabIndex === 0) {
+      item.tabIndex = -1
       owner.tabIndex = 0
     }
 
-    const active = row.ownerDocument.activeElement
+    const active = item.ownerDocument.activeElement
 
-    if (active && row.contains(active)) owner.focus()
+    if (active && item.contains(active)) owner.focus()
   }
 }
 
@@ -102,7 +108,8 @@ const handleTreeBranchKey = (item: HTMLElement, event: KeyboardEvent): boolean =
 }
 
 const bindTreeCollections = (root: HTMLElement): void => {
-  if (root.dataset.uiBound === 'true') return
+  // React islands and other adapters that mark their root own its state; leave them alone.
+  if (root.dataset.uiBound === 'true' || root.closest('[data-ui-owner]')) return
 
   const itemSelector = '[role="treeitem"], [role="row"]'
 
@@ -111,7 +118,7 @@ const bindTreeCollections = (root: HTMLElement): void => {
   )
 
   const isNavigable = (item: HTMLElement): boolean =>
-    !item.matches(':disabled') && !item.closest('[hidden], [inert]') && !isInCollapsedBranch(item, root)
+    !item.matches(':disabled') && !item.closest('[hidden], [inert]') && !collapsedBranchOwner(item, root)
 
   const navigableItems = (): HTMLElement[] => items.filter(isNavigable)
 
@@ -121,16 +128,39 @@ const bindTreeCollections = (root: HTMLElement): void => {
 
   const rows = root.matches('[role="treegrid"]') ? items.filter(item => item.matches('[role="row"]')) : []
 
-  const syncRows = (): void => {
-    if (rows.length) settleHiddenRows(syncTreeGridRows(rows))
+  const collapsedTreeItems = (): Map<HTMLElement, HTMLElement> => {
+    const owners = new Map<HTMLElement, HTMLElement>()
+
+    for (const item of items) {
+      const owner = collapsedBranchOwner(item, root)
+
+      if (owner) owners.set(item, owner)
+    }
+
+    return owners
   }
 
-  syncRows()
+  const syncCollapsed = (): void => {
+    settleHiddenItems(rows.length ? syncTreeGridRows(rows) : collapsedTreeItems())
+  }
+
+  const takeTabStop = (item: HTMLElement): void => {
+    for (const other of items) {
+      other.tabIndex = other === item ? 0 : -1
+    }
+  }
+
+  syncCollapsed()
 
   const initialItem = navigableItems()[0]
 
   for (const item of items) {
     item.tabIndex = item === initialItem ? 0 : -1
+
+    // A pointer can focus any item, which then becomes the roving tab stop.
+    item.addEventListener('focus', () => {
+      if (isNavigable(item)) takeTabStop(item)
+    })
 
     item.addEventListener('keydown', event => {
       if (shouldIgnoreKeydown(event)) return
@@ -141,11 +171,9 @@ const bindTreeCollections = (root: HTMLElement): void => {
 
       if (handleTreeBranchKey(item, event)) {
         // Collapsing can hide the previous tab stop, so the branch the key acted on takes it.
-        for (const other of items) {
-          other.tabIndex = other === item ? 0 : -1
-        }
+        takeTabStop(item)
 
-        syncRows()
+        syncCollapsed()
 
         return
       }
@@ -169,14 +197,34 @@ const bindTreeCollections = (root: HTMLElement): void => {
     })
   }
 
-  // Application code can also expand or collapse rows; keep their descendants in step.
-  if (rows.length) {
-    new MutationObserver(syncRows).observe(root, {
-      attributeFilter: ['aria-expanded', 'aria-level'],
-      attributes: true,
-      subtree: true
-    })
-  }
+  // Delegated so a click handler on an item, or on a control inside it, runs first and can cancel
+  // the toggle with preventDefault.
+  root.addEventListener('click', event => {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return
+
+    const item = event.target.closest<HTMLElement>(itemSelector)
+
+    if (!item || !items.includes(item) || !item.hasAttribute('aria-expanded')) return
+
+    const control = event.target.closest(itemControlSelector)
+
+    if (control && control !== item && item.contains(control)) return
+
+    if (!isNavigable(item) || item.matches('[aria-disabled="true"]')) return
+
+    item.setAttribute('aria-expanded', String(item.getAttribute('aria-expanded') !== 'true'))
+
+    takeTabStop(item)
+
+    syncCollapsed()
+  })
+
+  // Application code can also expand or collapse branches; keep focus and hidden rows in step.
+  new MutationObserver(syncCollapsed).observe(root, {
+    attributeFilter: ['aria-expanded', 'aria-level'],
+    attributes: true,
+    subtree: true
+  })
 }
 
 export const initTreeCollections = (scope: ParentNode): void => {

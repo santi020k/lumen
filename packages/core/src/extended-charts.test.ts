@@ -229,6 +229,8 @@ describe('calendar heatmap month labels', () => {
     expect(names(['fr-FR', 'en'])).toEqual(['janv.', 'févr.', 'mars'])
     // A locale whose own calendar is not Gregorian still names the Gregorian month.
     expect(names('en-u-ca-islamic')).toEqual(['Jan', 'Feb', 'Mar'])
+    // One malformed tag in a preference list is skipped instead of discarding the whole list.
+    expect(names(['en_US', 'es'])).toEqual(['ene', 'feb', 'mar'])
     for (const locale of ['', 'not_a_locale', 'xx-YY', [], ['not_a_locale']]) {
       expect(names(locale)).toEqual(['Jan', 'Feb', 'Mar'])
     }

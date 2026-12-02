@@ -368,6 +368,16 @@ Review these areas before accepting new visual baselines:
    use 16px text on phones to avoid focus zoom. Review fixed-height layouts and custom field wrappers.
 5. React Native: register Inter with the host if you want it. Without registration, text uses the
    system font. Android keeps its system fallback unless static Inter weights are registered.
+6. A web `Button` that renders a native `<button>` no longer carries `ui-button--disabled`. Its
+   disabled look comes from `:disabled`, so setting `button.disabled` in a script restyles it.
+   Custom CSS, tests and scripts that target the class on a native button should match `:disabled`
+   instead. React `Button asChild` and `<lumen-button>` keep the class.
+7. Tree branches with `aria-expanded="false"` now hide their `role="group"`. The Astro runtime
+   toggles branches on click and from the keyboard; React, Elements and Dioxus markup must update
+   `aria-expanded` from your own handlers, or the children stay hidden.
+8. The Transfer empty state is real text instead of a stylesheet `No items`. Authored
+   `lumen-transfer` markup needs a `<p class="ui-transfer__empty" data-ui-transfer-empty="source">`
+   after the source list, and one with `"target"` after the target list, to show a message.
 
 ### Chart tones and stat values
 

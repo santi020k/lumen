@@ -65,6 +65,12 @@
 }
 
 @layer lumen.components {
+  .ui-tree-grid :where([role="row"]:not(:has(~ [role="row"]:not([hidden])))) {
+    border-block-end-color: transparent;
+  }
+}
+
+@layer lumen.components {
   .ui-tree-grid :where([role="gridcell"], [role="rowheader"], [role="columnheader"]) {
     min-width: 0;
     color: hsl(var(--ink-soft));

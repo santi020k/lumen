@@ -1,16 +1,34 @@
 import { readFile } from 'node:fs/promises'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 // Deliberate CSS contract fixtures: no runtime or docs-app styles can mask the library rules.
 const canonicalCss = readFile(new URL('../../packages/lumen/styles.css', import.meta.url), 'utf8')
 
-const mount = async (page: Page, markup: string) => {
+const themeCss = (theme: string) =>
+  readFile(new URL(`../../packages/lumen/styles/themes/${theme}.css`, import.meta.url), 'utf8')
+
+const mount = async (page: Page, markup: string, themes: readonly string[] = []) => {
   const css = (await canonicalCss)
     .split('\n')
     .filter(line => !line.startsWith('@import '))
     .join('\n')
-  await page.setContent(`<html lang="en"><head><style>${css}</style></head><body>${markup}</body></html>`)
+  const presets = (await Promise.all(themes.map(themeCss))).join('\n')
+  await page.setContent(`<html lang="en"><head><style>${css}\n${presets}</style></head><body>${markup}</body></html>`)
 }
+
+/**
+ * Resolves a token inside a scope to the rgb() string the browser reports for borders and shadows.
+ * Reading a field's own border instead can catch its color transition halfway, in oklab.
+ */
+const tokenColor = (scope: Locator, token: string) =>
+  scope.evaluate((element, name) => {
+    const probe = document.createElement('span')
+    probe.style.color = `hsl(var(--${name}))`
+    element.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  }, token)
 
 const controls = (id: string, density?: string) => `
   <section id="${id}" ${density ? `data-ui-density="${density}"` : ''}>
@@ -155,10 +173,10 @@ for (const theme of ['light', 'dark']) {
     await expect(invalid).toHaveCSS('border-color', invalidBorder)
     await invalid.focus()
     await expect(invalid).toHaveCSS('outline-style', 'none')
-    const danger = await invalid.evaluate(element => getComputedStyle(element).borderTopColor)
     const group = page.locator('.ui-input-group')
+    const danger = await tokenColor(group, 'danger')
     await expect(group).toHaveCSS('border-top-color', danger)
-    expect(await group.evaluate(element => getComputedStyle(element).boxShadow)).toContain(danger)
+    await expect.poll(() => group.evaluate(element => getComputedStyle(element).boxShadow)).toContain(danger)
 
     await page.getByRole('button', { name: 'Rename' }).focus()
     await expect(page.getByRole('button', { name: 'Rename' })).toHaveCSS('outline-width', '2px')
@@ -182,4 +200,77 @@ test('native constraint feedback appears after validation, with visible focus in
   await page.emulateMedia({ forcedColors: 'active' })
   await expect(input).toHaveCSS('outline-style', 'solid')
   await expect(input).toHaveCSS('outline-width', '2px')
+})
+
+for (const [context, height] of [
+  ['desktop', '40px'],
+  ['narrow', '44px']
+] as const) {
+  test(`phone input matches the other fields on ${context} screens`, async ({ browser }) => {
+    const browserContext = await browser.newContext({
+      viewport: { height: 900, width: context === 'narrow' ? 390 : 1280 }
+    })
+    const page = await browserContext.newPage()
+    try {
+      await mount(
+        page,
+        '<input class="ui-input" aria-label="Name"><div class="ui-input-group ui-phone-input" id="phone"><input class="ui-input ui-phone-input__number" aria-label="Phone"></div>'
+      )
+      await expect(page.getByRole('textbox', { name: 'Name' })).toHaveCSS('height', height)
+      await expect(page.locator('#phone')).toHaveCSS('min-height', height)
+    } finally {
+      await browserContext.close()
+    }
+  })
+}
+
+test('open pickers keep the field ring under the pointer and turn it danger when invalid', async ({ page }) => {
+  await mount(
+    page,
+    `<button type="button" class="ui-select ui-select__trigger" aria-haspopup="listbox" aria-expanded="true">Status</button>
+    <button type="button" class="ui-input ui-date-picker ui-date-picker__trigger" aria-haspopup="dialog" aria-expanded="true" aria-invalid="true">Due date</button>`
+  )
+  const brand = await tokenColor(page.locator('body'), 'brand')
+  const danger = await tokenColor(page.locator('body'), 'danger')
+
+  const select = page.getByRole('button', { name: 'Status' })
+  await select.hover()
+  await expect(select).toHaveCSS('border-top-color', brand)
+  await expect.poll(() => select.evaluate(element => getComputedStyle(element).boxShadow)).toContain(brand)
+
+  const datePicker = page.getByRole('button', { name: 'Due date' })
+  await datePicker.hover()
+  await expect(datePicker).toHaveCSS('border-top-color', danger)
+  await expect.poll(() => datePicker.evaluate(element => getComputedStyle(element).boxShadow)).toContain(danger)
+})
+
+test('high contrast keeps the full surface line inside a preset nested in Classic', async ({ page }) => {
+  await mount(
+    page,
+    `<div data-lumen-preset="classic"><section data-lumen-preset="paper">
+      <div class="ui-table-wrap" id="surface"><table><tbody><tr><td>Active</td></tr></tbody></table></div>
+    </section></div>`,
+    ['classic', 'paper']
+  )
+  const surface = page.locator('#surface')
+  const line = await tokenColor(surface, 'line')
+
+  // The nested preset softens surfaces again by default...
+  await expect(surface).not.toHaveCSS('border-top-color', line)
+  // ...but high contrast restores the full line even though the nested preset resets the mix.
+  await page.emulateMedia({ contrast: 'more' })
+  await expect(surface).toHaveCSS('border-top-color', line)
+})
+
+test('a card shadow set on an ancestor wins over the preset default', async ({ page }) => {
+  await mount(
+    page,
+    `<div data-lumen-preset="classic">
+      <div class="ui-card" id="flat">Flat</div>
+      <div style="--ui-card-shadow: 0 0 0 3px rgb(255, 0, 0)"><div class="ui-card" id="raised">Raised</div></div>
+    </div>`,
+    ['classic']
+  )
+  await expect(page.locator('#flat')).toHaveCSS('box-shadow', 'none')
+  await expect(page.locator('#raised')).toHaveCSS('box-shadow', 'rgb(255, 0, 0) 0px 0px 0px 3px')
 })

@@ -2,7 +2,11 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-phone-input {
-    --ui-phone-height: 2.75rem;
+    /* Match the other fields, including the taller phone and touch height and density scopes. */
+    --ui-phone-height: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
     --ui-phone-padding: 0.75rem;
     --ui-phone-country-gap: 0.5rem;
     width: 100%;

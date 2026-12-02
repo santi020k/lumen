@@ -161,7 +161,7 @@
     margin-block: 0.25rem;
     margin-inline: -0.25rem;
     border: 0;
-    background: hsl(var(--line));
+    background: var(--_ui-surface-line);
   }
 }
 
@@ -171,7 +171,7 @@
     margin-block: 0.25rem;
     margin-inline: -0.25rem;
     border: 0;
-    background: hsl(var(--line));
+    background: var(--_ui-surface-line);
   }
 }
 

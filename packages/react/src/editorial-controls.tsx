@@ -111,7 +111,7 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
 
 const buttonClassName = (
   className: string | undefined,
-  disabled: boolean,
+  disabledClass: boolean,
   loading: boolean,
   size: ButtonSize,
   variant: ButtonVariant,
@@ -122,7 +122,7 @@ const buttonClassName = (
     tone && `ui-button--tone-${tone}`,
     `ui-button--${variant}`,
     size === 'default' ? 'ui-button--default-size' : `ui-button--${size}`,
-    disabled && 'ui-button--disabled',
+    disabledClass && 'ui-button--disabled',
     loading && 'ui-button--loading',
     className
   )
@@ -141,7 +141,9 @@ export const Button = ({
   ...props
 }: ButtonProps) => {
   const isDisabled = disabled === true || loading
-  const classes = buttonClassName(className, isDisabled, loading, size, variant, tone)
+  // A native button styles through `:disabled`, which follows the attribute when a script toggles
+  // it. Only a slotted child, which may not support `disabled`, needs the class.
+  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)
 
   if (asChild)
     return (

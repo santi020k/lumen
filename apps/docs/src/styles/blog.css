@@ -1,47 +1,105 @@
 /*
- * Shared blog page styling. The pages compose public Lumen components; these rules only set the
- * blog's display scale on their documented parts.
+ * Shared blog page styling. The pages compose public Lumen components and follow the docs site's
+ * own patterns: bordered gradient panels, outline badges, and interactive card grids.
  */
 
-/* Large section titles with the count as a brand superscript, matching the index hero. */
-.blog-page .blog-display .ui-section-header__title {
+.blog-page {
+  overflow-x: clip;
+}
+
+.blog-shell {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+/* Section headings: a brand eyebrow, a heavy title, and an optional note beside it. */
+.blog-section-heading {
+  display: grid;
+  gap: 0.65rem 2rem;
+}
+
+.blog-section-heading h2 {
   color: hsl(var(--ink));
-  font-size: clamp(2.5rem, 6.5vw, 5.5rem);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 0.96;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
-.blog-page .blog-display .ui-section-header__count {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  margin-inline-start: 0.12em;
-  background: none;
-  color: hsl(var(--brand));
-  font-size: 0.26em;
-  font-weight: 600;
-  vertical-align: super;
-}
-
-/* The count already carries screen-reader parentheses; these are visual only. */
-.blog-page .blog-display .ui-section-header__count::before {
-  content: "(" / "";
-}
-
-.blog-page .blog-display .ui-section-header__count::after {
-  content: ")" / "";
-}
-
-.blog-page .blog-display .ui-section-header__actions {
-  max-width: 22rem;
+.blog-section-heading__note {
+  max-width: 26rem;
   color: hsl(var(--ink-soft));
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-@media (min-width: 48rem) {
-  .blog-page .blog-display {
+/* Card grids for the archive and related posts. */
+.blog-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-grid > li[hidden] {
+  display: none;
+}
+
+/* Topic filtering replays a short entrance on the cards that stay. */
+.blog-grid > li[data-blog-filter-enter] > .blog-card {
+  animation: blog-filter-enter var(--ui-duration-standard, 240ms) var(--ui-ease-out, ease-out) both;
+  animation-delay: calc(var(--blog-filter-index, 0) * 45ms);
+}
+
+@keyframes blog-filter-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-grid > li[data-blog-filter-enter] > .blog-card {
+    animation: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .blog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .blog-section-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    justify-content: space-between;
+  }
+
+  .blog-section-heading > :not(.blog-section-heading__note) {
+    grid-column: 1;
+  }
+
+  .blog-section-heading__note {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
+
+/* The article cover is the shared element a post card's cover morphs into on navigation. */
+.blog-cover-hero {
+  view-transition-name: blog-cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(blog-cover) {
+    animation-duration: var(--ui-duration-scene, 520ms);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

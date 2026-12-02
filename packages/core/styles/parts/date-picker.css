@@ -80,10 +80,11 @@
 
 @layer lumen.components {
   .ui-date-picker__trigger[aria-expanded="true"] {
-    border-color: hsl(var(--brand));
+    --_ui-field-ring: var(--brand);
+    border-color: hsl(var(--_ui-field-ring));
     box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+      0 0 0 1px hsl(var(--_ui-field-ring)),
+      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
   }
 }
 
@@ -156,6 +157,13 @@
   .ui-date-range-picker .ui-date-picker__trigger {
     min-width: 0;
     background: hsl(var(--surface));
+  }
+}
+
+@layer lumen.components {
+  .ui-date-picker__trigger[aria-expanded="true"]:is([aria-invalid="true"], :user-invalid) {
+    --_ui-field-ring: var(--danger);
+    border-color: hsl(var(--danger));
   }
 }
 

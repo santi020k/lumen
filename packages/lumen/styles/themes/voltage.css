@@ -166,7 +166,7 @@
   @scope ([data-lumen-preset="voltage"]) to ([data-lumen-preset]) {
     /* The small shadow is a 1px ring here; on a bordered card it would double the edge. */
     .ui-card {
-      --ui-card-shadow: none;
+      --_ui-card-shadow: none;
     }
 
     /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
