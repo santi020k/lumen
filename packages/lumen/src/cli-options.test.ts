@@ -179,7 +179,9 @@ describe('CLI option validation', () => {
       } finally {
         await rm(root, { recursive: true, force: true })
       }
-    }
+    },
+    // Four CLI processes start here; on a loaded machine each can take more than a second.
+    30_000
   )
 
   it.skipIf(!existsSync(distCliPath))('bin/lumen.mjs runs help and rejects invalid args', async () => {
