@@ -150,14 +150,14 @@ describe('lumen_get_setup package managers', () => {
     ['npm', `npm install ${react}`, `npm install -D ${cli}`, 'npx lumen'],
     ['yarn', `yarn add ${react}`, `yarn add -D ${cli}`, 'yarn lumen'],
     ['bun', `bun add ${react}`, `bun add --dev ${cli}`, 'bunx lumen']
-  ] as const)('builds %s install and CLI commands', (packageManager, install, cliInstall, exec) => {
+  ] as const)('builds %s install and CLI commands', (packageManager, install, cliInstall, runLumen) => {
     const setup = setupFor({ packageManager, recipe: 'scheduler', target: 'react' })
 
     expect(setup.packageManager).toBe(packageManager)
     expect(setup.install.commands).toEqual([install])
     expect(setup.cli?.install).toBe(cliInstall)
-    expect(setup.cli?.commands.every(entry => entry.command.startsWith(`${exec} `))).toBe(true)
-    expect(setup.recipe?.command).toBe(`${exec} lumen add scheduler --target react`)
+    expect(setup.cli?.commands.every(entry => entry.command.startsWith(`${runLumen} `))).toBe(true)
+    expect(setup.recipe?.command).toBe(`${runLumen} add scheduler --target react`)
   })
 
   it('defaults to pnpm and ignores the package manager for Swift, Gradle and Cargo installs', () => {

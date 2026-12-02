@@ -1,5 +1,24 @@
 ---
-import { Badge, Button, ButtonLink, Card, Icon, Link } from '@santi020k/lumen-astro'
+import {
+  Avatar,
+  Badge,
+  ButtonLink,
+  Card,
+  Container,
+  Eyebrow,
+  Graphic,
+  Grid,
+  Hero,
+  Icon,
+  Link,
+  SectionHeader,
+  Segmented,
+  StatusDot,
+  Testimonial,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+
+const categories = ['All', 'Product', 'Editorial', 'Brand'] as const
 
 const projects = [
   {
@@ -8,8 +27,9 @@ const projects = [
     category: 'Product',
     type: 'Digital storefront · 2026',
     description: 'An exploration of intentional shopping, thoughtful details, and a little more breathing room.',
-    style: 'starter-project-art-form',
-    heading: 'Objects for\neveryday living.'
+    heading: 'Objects for everyday living.',
+    graphic: 'orbit',
+    tone: 'brand'
   },
   {
     number: '02',
@@ -17,8 +37,9 @@ const projects = [
     category: 'Editorial',
     type: 'Reading experience · 2026',
     description: 'A home for ideas in progress. An editorial system designed around the simple pleasure of reading.',
-    style: 'starter-project-art-field',
-    heading: 'A place for\nsmall discoveries.'
+    heading: 'A place for small discoveries.',
+    graphic: 'grid',
+    tone: 'accent'
   },
   {
     number: '03',
@@ -26,8 +47,9 @@ const projects = [
     category: 'Product',
     type: 'Analytics workspace · 2025',
     description: 'A useful overview that helps a small team understand its work and choose what comes next.',
-    style: 'starter-project-art-clarity',
-    heading: 'See what\ncomes next.'
+    heading: 'See what comes next.',
+    graphic: 'glow',
+    tone: 'brand'
   },
   {
     number: '04',
@@ -35,135 +57,106 @@ const projects = [
     category: 'Brand',
     type: 'Visual identity · 2025',
     description: 'A flexible identity for people doing thoughtful work together. Built to feel human at every size.',
-    style: 'starter-project-art-studio',
-    heading: 'Good ideas\nlike company.'
+    heading: 'Good ideas like company.',
+    graphic: 'grid',
+    tone: 'neutral'
   }
-]
+] as const
 ---
 
-<section class="starter-container starter-portfolio-intro">
-  <div class="starter-between">
-    <span class="starter-portfolio-wordmark">
-      Alex Morgan<span> / independent designer</span>
+<Container size="lg">
+  <div class="starter-portfolio-identity">
+    <span class="starter-portfolio-person">
+      <Avatar aria-hidden="true" fallback="AM" />
+      <span>
+        <strong>Alex Morgan</strong>
+        <small>Independent designer</small>
+      </span>
     </span>
     <Badge variant="outline">
-      <span class="starter-dot"></span> Sample portfolio
+      <StatusDot tone="success" />
+      Sample portfolio
     </Badge>
   </div>
-  <h1>
-    Good design
-    <br />
-    <em>makes space.</em>
-  </h1>
-  <div class="starter-portfolio-summary">
-    <p class="starter-lead">
-      I make thoughtful digital experiences for people with something to share.
-      A little strategy, a lot of care, and room for the unexpected.
-    </p>
-    <ButtonLink href="#selected-work" variant="ghost" showArrow>
-      See selected work
-    </ButtonLink>
-  </div>
-</section>
-<section
-  class="starter-container starter-section"
-  id="selected-work"
-  aria-labelledby="work-heading"
->
-  <div class="starter-between starter-work-header">
-    <div>
-      <p class="starter-eyebrow">A few things I’ve made</p>
-      <h2 id="work-heading">Selected work</h2>
-    </div>
-    <div class="starter-filters" role="group" aria-label="Filter projects">
-      {['All', 'Product', 'Editorial', 'Brand'].map(category => (
-        <Button
-          variant="ghost"
-          data-project-filter={category}
-          aria-pressed={category === 'All'}
-        >
-          {category}
-        </Button>
-      ))}
-    </div>
-  </div>
-  <p class="starter-sr-only" data-project-status role="status">
-    Showing all 4 projects.
-  </p>
-  <div class="starter-project-grid">
+  <Hero
+    class="starter-display"
+    description="I make thoughtful digital experiences for people with something to share. A little strategy, a lot of care, and room for the unexpected."
+  >
+    <Fragment slot="title">Good design <span class="starter-title-quiet">makes space.</span></Fragment>
+    <ButtonLink slot="actions" href="#selected-work" variant="secondary" showArrow>See selected work</ButtonLink>
+  </Hero>
+</Container>
+<Container as="section" size="lg" class="starter-section" id="selected-work" aria-labelledby="work-heading">
+  <SectionHeader class="starter-section-header" eyebrow="A few things I’ve made">
+    <span slot="title" id="work-heading">Selected work</span>
+    <Segmented
+      slot="actions"
+      aria-label="Filter projects"
+      name="project-category"
+      options={[...categories]}
+      value="All"
+      data-project-filters
+    />
+  </SectionHeader>
+  <VisuallyHidden data-project-status role="status">Showing all 4 projects.</VisuallyHidden>
+  <Grid gap="2xl" minItemWidth="26rem">
     {projects.map(project => (
-      <article data-project-category={project.category}>
-        <Card class:list={['starter-project-art', project.style]}>
-          <span>
+      <article class="starter-project" data-project-category={project.category}>
+        <Card class="starter-project-art" variant="muted" aria-hidden="true">
+          <span class="starter-project-label">
             {project.number} / {project.category}
           </span>
-          <strong>{project.heading}</strong>
-          <div class="starter-project-shape" aria-hidden="true"></div>
-          <Icon name="arrow-up-right" />
+          <span class="starter-project-heading">{project.heading}</span>
+          <Graphic class="starter-project-graphic" size="lg" tone={project.tone} variant={project.graphic} />
         </Card>
         <div class="starter-project-copy">
-          <p class="starter-eyebrow">{project.type}</p>
+          <Eyebrow>{project.type}</Eyebrow>
           <h3>{project.title}</h3>
           <p>{project.description}</p>
         </div>
       </article>
     ))}
-  </div>
-</section>
-<section class="starter-container starter-section starter-about" id="about">
-  <div>
-    <p class="starter-eyebrow">A little about me</p>
-    <h2>
-      Curious by nature.
-      <br />
-      <em>Thoughtful by design.</em>
-    </h2>
-  </div>
-  <div>
-    <p>
-      I’m Alex, an independent designer working across digital products,
-      websites, and visual identities. I like simple ideas that hold up to
-      everyday life.
+  </Grid>
+</Container>
+<Container as="section" size="lg" class="starter-section starter-section-ruled starter-about" id="about" aria-labelledby="about-heading">
+  <SectionHeader class="starter-section-header" eyebrow="A little about me" description="I’m Alex, an independent designer working across digital products, websites, and visual identities. I like simple ideas that hold up to everyday life.">
+    <span slot="title" id="about-heading">Curious by nature. Thoughtful by design.</span>
+  </SectionHeader>
+  <div class="starter-about-detail">
+    <Testimonial author="Jordan Lee" authorRole="Founder, Form" featured initials="JL">
+      <p>Alex found the quiet version of our idea and made it feel obvious. Our customers noticed the difference in the first week.</p>
+    </Testimonial>
+    <p class="starter-muted">
+      This is a sample portfolio and a fictional testimonial. Replace the projects, quote, and introduction with your
+      own story, then add your preferred contact link.
     </p>
-    <p>
-      This is a sample portfolio. Replace these projects and this introduction
-      with your own story, then add your preferred contact link.
-    </p>
-    <Link href="https://lumen.santi020k.com/docs">
-      Explore the components behind this portfolio{' '}
-      <Icon name="arrow-up-right" />
+    <Link href="https://lumen.santi020k.com/docs/components">
+      Explore the components behind this portfolio
+      <Icon name="arrow-up-right" size="sm" />
     </Link>
   </div>
-</section>
+</Container>
 <script>
-  const filters = document.querySelectorAll<HTMLButtonElement>(
-    '[data-project-filter]'
-)
+  const filters = document.querySelector<HTMLElement>('[data-project-filters]')
 
-  const projects = document.querySelectorAll<HTMLElement>(
-    '[data-project-category]'
-)
+  const projects = document.querySelectorAll<HTMLElement>('[data-project-category]')
 
-  for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      const category = filter.dataset.projectFilter
-      let count = 0
+  filters?.addEventListener('change', event => {
+    if (!(event.target instanceof HTMLInputElement)) return
 
-      for (const project of projects) {
-        project.hidden =
-          category !== 'All' && project.dataset.projectCategory !== category
+    const category = event.target.value
+    let count = 0
 
-        if (!project.hidden) count += 1
-      }
+    for (const project of projects) {
+      project.hidden = category !== 'All' && project.dataset.projectCategory !== category
 
-      for (const button of filters)
-        button.setAttribute('aria-pressed', String(button === filter))
+      if (!project.hidden) count += 1
+    }
 
-      document
-        .querySelector('[data-project-status]')
-        ?.replaceChildren(
-          `Showing ${count} ${category === 'All' ? '' : `${category?.toLowerCase()} `}projects.`
+    document
+      .querySelector('[data-project-status]')
+      ?.replaceChildren(
+        `Showing ${count} ${category === 'All' ? '' : `${category.toLowerCase()} `}${count === 1 ? 'project' : 'projects'}.`
       )
-    })
-  }
+  })
 </script>

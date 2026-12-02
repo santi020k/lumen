@@ -385,8 +385,9 @@ describe('Lumen React Native primitive recipes', () => {
   })
 
   it('keeps the system font when a theme declares no family', () => {
-    const { appearance: _appearance, ...systemFontTheme } = lumenLightTheme
+    const { appearance, ...systemFontTheme } = lumenLightTheme
 
+    expect(appearance?.fontFamily).toBe('Inter')
     expect(resolveLumenFontFamilyStyle(systemFontTheme, 'web')).toEqual({})
   })
 })
