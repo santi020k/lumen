@@ -82,12 +82,13 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState
 } from 'react'
-import { Keyboard, ScrollView, StyleSheet, View } from 'react-native'
+import { BackHandler, Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AdvancedInputExamples } from './AdvancedInputExamples'
@@ -909,13 +910,36 @@ export const ComponentsScreen = ({
     updateWebQueryParameter('component', '')
   }
 
-  const backToCatalog = (): void => {
+  const backToCatalog = useCallback((): void => {
     pendingFocusRef.current = 'catalog'
 
     setFocusedComponent(undefined)
 
     updateWebQueryParameter('component', query)
-  }
+  }, [query])
+
+  useEffect(() => {
+    if (
+      Platform.OS !== 'android' ||
+      embedded ||
+      view !== 'catalog' ||
+      !focusedComponent ||
+      dialogVisible ||
+      sheetVisible
+    )
+      return
+
+    // Native modals own Back through onRequestClose; later overlay listeners retain priority.
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      backToCatalog()
+
+      return true
+    })
+
+    return () => {
+      subscription.remove()
+    }
+  }, [backToCatalog, dialogVisible, embedded, focusedComponent, sheetVisible, view])
 
   const openComponent = (name: string): void => {
     Keyboard.dismiss()
