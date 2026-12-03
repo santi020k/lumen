@@ -79,6 +79,24 @@ if $adb shell pm list features | grep -q 'android.hardware.type.watch'; then
     exit 0
 fi
 
+# An overloaded emulator can leave a not-responding dialog over the phone catalog.
+# Read the complete visible-window dump; auxiliary text can refer to old dialogs.
+ensure_no_not_responding_dialog() {
+    local window_dump line
+    local window_header='^[[:space:]]*Window #[0-9]+ Window\{[^}]*\}:[[:space:]]*$'
+    if ! window_dump="$("$adb" shell dumpsys window visible)"; then
+        echo "Could not inspect Android windows before capturing $1; check the device connection and retry." >&2
+        return 1
+    fi
+    while IFS= read -r line; do
+        if [[ "$line" =~ $window_header && "$line" == *"Application Not Responding"* ]]; then
+            echo "A visible not-responding dialog covers $1. Choose Wait on the emulator, let it recover, then retry the capture." >&2
+            return 1
+        fi
+    done <<< "$window_dump"
+    return 0
+}
+
 script_directory="$(cd "$(dirname "$0")" && pwd)"
 components=()
 while IFS= read -r component; do
@@ -98,10 +116,8 @@ for component in "${components[@]}"; do
         "Toggle"|"Checkbox") scroll_count=2 ;;
         "Radio group") scroll_count=3 ;;
         "Segmented control") scroll_count=4 ;;
-        "Tabs") scroll_count=5 ;;
-        "Slider") scroll_count=7 ;;
-        "Progress"|"Banner") scroll_count=1 ;;
-        "Toast"|"Data table") scroll_count=2 ;;
+        "Banner") scroll_count=1 ;;
+        "Data table") scroll_count=2 ;;
         "Backdrop") scroll_count=1 ;;
         "Illustration") scroll_count=2 ;;
         "Image") scroll_count=2 ;;
@@ -117,13 +133,16 @@ for component in "${components[@]}"; do
     $adb shell wm dismiss-keyguard
     sleep 0.5
     $adb shell am force-stop com.santi020k.lumen.playground.compose
-    $adb shell am start -W -n "$phone_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
+    # CLEAR_TASK | NEW_TASK prevents a previous capture's saved scroll position
+    # from being restored when the component activity restarts.
+    $adb shell am start -W -f 0x10008000 -n "$phone_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
     sleep "$capture_settle"
     for ((index = 0; index < scroll_count; index += 1)); do
         $adb shell input swipe 100 1500 100 650 250
         sleep 0.3
     done
     sleep "$capture_settle"
+    ensure_no_not_responding_dialog "$component"
     $adb exec-out screencap -p > "$output_directory/phone/$filename.png"
 done
 

@@ -147,7 +147,7 @@ public struct LumenBulletChart: View {
     }
 
     private func plot(_ model: LumenBulletModel) -> some View {
-        let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.formatValue, locale: locale)
+        let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.customFormatValue, locale: locale)
 
         return VStack(spacing: LumenSpacing.md) {
             Canvas { context, size in

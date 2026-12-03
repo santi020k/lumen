@@ -15,12 +15,12 @@ struct LumenChartValueAxis {
     }
 
     /// An automatic axis from data values; `format` is the consumer formatter, which wins over
-    /// core's tick labels whenever it differs from the default.
+    /// core's tick labels whenever it is supplied.
     init(
         values: [Double?],
         includeZero: Bool,
         count: Double = LumenChartAxisScale.defaultTickCount,
-        format: @escaping (Double) -> String,
+        format: ((Double) -> String)? = nil,
         locale: Locale
     ) {
         let domain = LumenChartAxisScale.axisDomain(values, includeZero: includeZero, count: count)

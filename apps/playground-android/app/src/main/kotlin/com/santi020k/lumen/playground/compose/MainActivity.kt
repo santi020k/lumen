@@ -409,7 +409,7 @@ private fun PlaygroundContent(
                                 SystemActionsExample()
                                 TooltipExample()
                             }
-                            "Forms" -> if (initialComponent in setOf("Date field", "Date range field", "Picker")) {
+                            "Forms" -> if (initialComponent in setOf("Date field", "Date range field", "Picker", "Tabs", "Slider")) {
                                 FocusedFormsExample(initialComponent)
                             } else if (initialComponent == "Settings row") {
                                 SettingsGroupExample(notificationsEnabled) { notificationsEnabled = it }
@@ -433,7 +433,13 @@ private fun PlaygroundContent(
                                 AdvancedFormsExample()
                                 SecureFormsExample()
                             }
-                            "Feedback" -> if (initialComponent == "Empty state") {
+                            "Feedback" -> if (initialComponent == "Divider") {
+                                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                                    LumenText("Workspace settings")
+                                    LumenDivider()
+                                    LumenText("Account preferences")
+                                }
+                            } else if (initialComponent == "Empty state") {
                                 FeedbackStatesExample(initialComponent)
                             } else if (initialComponent == "Pull to refresh") {
                                 PullToRefreshExample()
@@ -723,8 +729,6 @@ private fun FormsExample(
     onDensityChange: (String) -> Unit
 ) {
     var notes by remember { mutableStateOf("Native components now share one documented contract.") }
-    var sliderValue by remember { mutableFloatStateOf(72f) }
-    var activeTab by remember { mutableStateOf("overview") }
     val defaultPhoneCountry = remember {
         requireNotNull(LumenPhoneCountries.forRegion("CO"))
     }
@@ -805,37 +809,49 @@ private fun FormsExample(
             value = density,
             onValueChange = onDensityChange
         )
-        LumenTabs(
-            label = "Workspace views",
-            options = listOf(
-                LumenSelectionOption("overview", "Overview"),
-                LumenSelectionOption("activity", "Activity"),
-                LumenSelectionOption("archive", "Archive", enabled = false)
-            ),
-            value = activeTab,
-            onValueChange = { activeTab = it }
-        ) { selected ->
-            LumenSurface(tone = LumenSurfaceTone.Muted, padding = LumenSurfacePadding.Md) {
-                LumenText(
-                    if (selected == "overview") {
-                        "Workspace health is ready."
-                    } else {
-                        "Three components updated today."
-                    },
-                    variant = LumenTextVariant.Label
-                )
-            }
-        }
+        TabsExample()
         FocusedFormsExample("Picker")
-        LumenSlider(
-            label = "Documentation coverage",
-            value = sliderValue,
-            onValueChange = { sliderValue = it },
-            valueRange = 0f..100f,
-            steps = 99,
-            valueLabel = "${sliderValue.toInt()}%"
-        )
+        SliderExample()
     }
+}
+
+@Composable
+private fun TabsExample() {
+    var activeTab by remember { mutableStateOf("overview") }
+    LumenTabs(
+        label = "Workspace views",
+        options = listOf(
+            LumenSelectionOption("overview", "Overview"),
+            LumenSelectionOption("activity", "Activity"),
+            LumenSelectionOption("archive", "Archive", enabled = false)
+        ),
+        value = activeTab,
+        onValueChange = { activeTab = it }
+    ) { selected ->
+        LumenSurface(tone = LumenSurfaceTone.Muted, padding = LumenSurfacePadding.Md) {
+            LumenText(
+                if (selected == "overview") {
+                    "Workspace health is ready."
+                } else {
+                    "Three components updated today."
+                },
+                variant = LumenTextVariant.Label
+            )
+        }
+    }
+}
+
+@Composable
+private fun SliderExample() {
+    var sliderValue by remember { mutableFloatStateOf(72f) }
+    LumenSlider(
+        label = "Documentation coverage",
+        value = sliderValue,
+        onValueChange = { sliderValue = it },
+        valueRange = 0f..100f,
+        steps = 99,
+        valueLabel = "${sliderValue.toInt()}%"
+    )
 }
 
 @Composable
@@ -846,6 +862,8 @@ private fun FocusedFormsExample(name: String) {
     }
     var pickerProfile by remember { mutableStateOf("balanced") }
     when (name) {
+        "Tabs" -> TabsExample()
+        "Slider" -> SliderExample()
         "Date field" -> LumenDateField(
             label = "Release date",
             value = releaseDateMillis,

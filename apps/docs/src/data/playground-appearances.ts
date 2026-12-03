@@ -16,5 +16,3 @@ export const playgroundAppearances = siteThemeFamilies
     preset: family.preset ?? 'default',
     value: family.value
   }))
-
-export type PlaygroundAppearance = (typeof playgroundAppearances)[number]

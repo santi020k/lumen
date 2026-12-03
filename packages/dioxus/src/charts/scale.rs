@@ -129,9 +129,11 @@ fn tick_step(multiplier: f64, exponent: f64) -> f64 {
     }
 }
 
-/// `isChartTickQuotientWhole`: quotients within floating-point error of an integer count as one.
+/// `isChartTickQuotientWhole`: allow division noise, but never swallow a fractional step at a
+/// large offset.
 fn is_tick_quotient_whole(quotient: f64) -> bool {
-    (quotient - js_math_round(quotient)).abs() <= 1e-9_f64.max(quotient.abs() * 16.0 * f64::EPSILON)
+    (quotient - js_math_round(quotient)).abs()
+        <= 1e-7_f64.min(1e-9_f64.max(quotient.abs() * 16.0 * f64::EPSILON))
 }
 
 fn floor_tick_quotient(quotient: f64) -> f64 {
@@ -412,14 +414,32 @@ pub(crate) fn chart_ticks_with_count(domain: ChartDomain, count: usize) -> Vec<f
     }
 
     let precision = tick_precision(first, last, best.step);
+    let boundary_tolerance = best.step * 1e-9;
     let mut ticks: Vec<f64> = Vec::new();
     // `intervals` is a whole number of at most 16,384 here, so a float index stays exact.
     let mut index = 0.0;
 
     while index <= best.intervals {
-        let tick = tick_value(first + index * best.step, best.step, precision);
+        let mut tick = tick_value(first + index * best.step, best.step, precision);
 
-        if !tick.is_finite() || ticks.last().is_some_and(|previous| tick <= *previous) {
+        if !tick.is_finite() {
+            return bounds;
+        }
+
+        // Decimal cleanup can cross a bound slightly. A tolerance relative to the step keeps
+        // this correction small even when the domain has a large offset and narrow span.
+        if tick < domain.min && domain.min - tick <= boundary_tolerance {
+            tick = domain.min;
+        }
+        if tick > domain.max && tick - domain.max <= boundary_tolerance {
+            tick = domain.max;
+        }
+        if tick < domain.min || tick > domain.max {
+            index += 1.0;
+            continue;
+        }
+
+        if ticks.last().is_some_and(|previous| tick <= *previous) {
             return bounds;
         }
 
@@ -1093,6 +1113,125 @@ mod tests {
             chart_ticks_with_count(ChartDomain::new(0.0, 10.0), 0),
             vec![0.0, 10.0]
         );
+    }
+
+    #[test]
+    fn shared_tick_fixtures_stay_inside_exact_domains() {
+        // Matches charts/lumen.chart-conformance.json.tickBounds. Rust literals preserve the
+        // exact IEEE values; serde_json's default float parser can lose a bit at large offsets.
+        let cases: [(ChartDomain, &[f64]); 10] = [
+            (
+                ChartDomain::new(1e15 + 0.4, 1e15 + 3.4),
+                &[
+                    1e15 + 0.5,
+                    1e15 + 1.0,
+                    1e15 + 1.5,
+                    1e15 + 2.0,
+                    1e15 + 2.5,
+                    1e15 + 3.0,
+                ],
+            ),
+            (
+                ChartDomain::new(-1e15 - 3.4, -1e15 - 0.4),
+                &[
+                    -1e15 - 3.0,
+                    -1e15 - 2.5,
+                    -1e15 - 2.0,
+                    -1e15 - 1.5,
+                    -1e15 - 1.0,
+                    -1e15 - 0.5,
+                ],
+            ),
+            (
+                ChartDomain::new(1e14 + 0.125, 1e14 + 1.125),
+                &[
+                    100000000000000.2,
+                    100000000000000.4,
+                    100000000000000.61,
+                    100000000000000.8,
+                    100000000000001.0,
+                ],
+            ),
+            (
+                ChartDomain::new(-1e14 - 1.125, -1e14 - 0.125),
+                &[
+                    -100000000000001.0,
+                    -100000000000000.8,
+                    -100000000000000.6,
+                    -100000000000000.4,
+                    -100000000000000.2,
+                ],
+            ),
+            (
+                ChartDomain::new(0.1 + 0.2, 0.6),
+                &[0.1 + 0.2, 0.4, 0.5, 0.6],
+            ),
+            (
+                ChartDomain::new(-0.6, -(0.1 + 0.2)),
+                &[-0.6, -0.5, -0.4, -(0.1 + 0.2)],
+            ),
+            (ChartDomain::new(0.1, 0.3), &[0.1, 0.15, 0.2, 0.25, 0.3]),
+            (ChartDomain::new(1e16, 1e16 + 2.0), &[1e16, 1e16 + 2.0]),
+            (ChartDomain::new(-1e16 - 2.0, -1e16), &[-1e16 - 2.0, -1e16]),
+            (ChartDomain::new(0.0, 1e-323), &[0.0, 1e-323]),
+        ];
+
+        for (domain, expected) in cases {
+            let ticks = chart_ticks(domain);
+
+            assert_eq!(ticks, expected, "{domain:?}");
+            assert_eq!(
+                axis_domain(
+                    &[Some(domain.min), Some(domain.max)],
+                    Some(ChartBounds {
+                        min: Some(domain.min),
+                        max: Some(domain.max)
+                    }),
+                    false,
+                ),
+                domain,
+            );
+            assert!(ticks.len() >= 2);
+            assert!(
+                ticks
+                    .iter()
+                    .all(|tick| tick.is_finite() && *tick >= domain.min && *tick <= domain.max)
+            );
+            assert!(
+                ticks
+                    .iter()
+                    .all(|tick| (0.0..=1.0).contains(&scale_value(*tick, domain, 0.0, 1.0)))
+            );
+            assert!(ticks.windows(2).all(|pair| pair[0] < pair[1]));
+        }
+    }
+
+    #[test]
+    fn ticks_stay_inside_signed_narrow_domains_at_numeric_precision_limits() {
+        for magnitude in [1e-300, 1e-100, 1.0, 1e10, 1e14, 1e15, 1e16, 1e100, 1e300] {
+            for sign in [-1.0, 1.0] {
+                for width in [1.0, 3.0, 17.0, 100.0] {
+                    let min = sign * magnitude;
+                    let domain = ChartDomain::new(min, min + magnitude * f64::EPSILON * width);
+
+                    for count in [2, 5, 17] {
+                        let ticks = chart_ticks_with_count(domain, count);
+
+                        assert!(ticks.len() >= 2, "{domain:?}");
+                        assert!(
+                            ticks.iter().all(|tick| tick.is_finite()
+                                && *tick >= domain.min
+                                && *tick <= domain.max),
+                            "{domain:?}: {ticks:?}"
+                        );
+                        assert!(
+                            ticks.windows(2).all(|pair| pair[0] < pair[1]),
+                            "{domain:?}: {ticks:?}"
+                        );
+                    }
+                }
+            }
+        }
     }
 
     #[test]

@@ -160,7 +160,11 @@ arguments still select a focused capture.
 
 Captures temporarily disable Android transition animations and restore the original settings on
 exit, including failures. CI retains capture PNGs with the Android test reports for visual failure
-diagnosis.
+diagnosis. Before each phone screenshot, the script inspects visible window headers for a
+not-responding dialog. It stops before saving that screenshot if a dialog is visible or the window
+inspection fails. Choose Wait on the emulator and retry after it recovers; check the device
+connection if inspection fails. Historical dialog titles in auxiliary diagnostic text do not block
+captures, and the script does not send Back or try to dismiss system dialogs.
 
 The script writes one phone PNG per public component and a Wear catalog PNG beneath
 `build/screenshots`. It starts the phone activity with the `component` intent extra, which filters

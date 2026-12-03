@@ -91,7 +91,7 @@ describe('catalog icons in React components', () => {
   })
 
   it('draws WorldMap zoom steps as icons and keeps their accessible names', () => {
-    const markup = renderToStaticMarkup(<WorldMap label="Offices" />)
+    const markup = renderToStaticMarkup(<WorldMap countries={[]} label="Offices" />)
 
     expect(markup).toMatch(
       /aria-label="Zoom out"[^>]*><span class="ui-button__content"><span aria-hidden="true" class="ui-icon"><svg aria-hidden="true" class="ui-icon__svg lucide-minus"/u

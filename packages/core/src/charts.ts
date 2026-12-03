@@ -510,9 +510,9 @@ const resolveChartTickCount = (count: number): number =>
 const chartTickStep = (multiplier: number, exponent: number): number =>
   exponent < 0 ? multiplier / 10 ** -exponent : multiplier * 10 ** exponent
 
-// Quotients within floating-point error of an integer are treated as that integer.
+// Allow division noise near an integer without letting a large offset swallow a fractional step.
 const isChartTickQuotientWhole = (quotient: number): boolean =>
-  Math.abs(quotient - Math.round(quotient)) <= Math.max(1e-9, Math.abs(quotient) * 16 * Number.EPSILON)
+  Math.abs(quotient - Math.round(quotient)) <= Math.min(1e-7, Math.max(1e-9, Math.abs(quotient) * 16 * Number.EPSILON))
 
 const floorChartTickQuotient = (quotient: number): number =>
   isChartTickQuotientWhole(quotient) ? Math.round(quotient) : Math.floor(quotient)
@@ -709,15 +709,31 @@ const isValidChartTickSpan = (first: number, last: number, stepCount: number, sa
   stepCount >= 1 &&
   stepCount <= safeCount * 4
 
-const collectChartTicks = (first: number, last: number, step: number, stepCount: number): number[] | undefined => {
+const collectChartTicks = (
+  first: number,
+  last: number,
+  step: number,
+  stepCount: number,
+  domain: LumenChartDomain
+): number[] | undefined => {
   const precision = chartTickPrecision(first, last, step)
+  const boundaryTolerance = step * 1e-9
   const ticks: number[] = []
 
   for (let index = 0; index <= stepCount; index += 1) {
-    const tick = formatChartTickValue(first + index * step, step, precision)
+    let tick = formatChartTickValue(first + index * step, step, precision)
+
+    if (!Number.isFinite(tick)) return undefined
+
+    // Formatting may remove decimal noise at a bound. Snap only a tiny fraction of one step;
+    // magnitude-relative tolerance would put ticks outside narrow, large-offset domains.
+    if (tick < domain.min && domain.min - tick <= boundaryTolerance) tick = domain.min
+    if (tick > domain.max && tick - domain.max <= boundaryTolerance) tick = domain.max
+    if (tick < domain.min || tick > domain.max) continue
+
     const previous = ticks.at(-1)
 
-    if (!Number.isFinite(tick) || (previous !== undefined && tick <= previous)) {
+    if (previous !== undefined && tick <= previous) {
       return undefined
     }
 
@@ -747,7 +763,7 @@ export const getLumenChartTicks = (domain: LumenChartDomain, count = defaultChar
     return [domain.min, domain.max]
   }
 
-  return collectChartTicks(first, last, best.step, best.intervals) ?? [domain.min, domain.max]
+  return collectChartTicks(first, last, best.step, best.intervals, domain) ?? [domain.min, domain.max]
 }
 
 /** Characters of a tick label beyond which a value axis switches to compact notation. */

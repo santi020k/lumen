@@ -58,9 +58,9 @@ private fun lumenChartTickCount(count: Double): Double =
 private fun lumenChartTickStep(multiplier: Double, exponent: Double): Double =
     if (exponent < 0) multiplier / 10.0.pow(-exponent) else multiplier * 10.0.pow(exponent)
 
-// Quotients within floating-point error of an integer are treated as that integer.
+// Keep decimal endpoint noise from adding a tick, without treating large fractional quotients as whole.
 private fun lumenChartTickQuotientIsWhole(quotient: Double): Boolean =
-    abs(quotient - lumenChartRound(quotient)) <= max(1e-9, abs(quotient) * 16 * LumenChartEpsilon)
+    abs(quotient - lumenChartRound(quotient)) <= min(1e-7, max(1e-9, abs(quotient) * 16 * LumenChartEpsilon))
 
 private fun lumenChartFloorQuotient(quotient: Double): Double =
     if (lumenChartTickQuotientIsWhole(quotient)) lumenChartRound(quotient) else floor(quotient)
@@ -287,15 +287,31 @@ internal fun lumenChartAxisDomain(
 private fun lumenChartTickSpanIsValid(first: Double, last: Double, stepCount: Double, count: Double): Boolean =
     first.isFinite() && last.isFinite() && stepCount.isFinite() && stepCount >= 1 && stepCount <= count * 4
 
-private fun lumenCollectChartTicks(first: Double, last: Double, step: Double, stepCount: Int): List<Double>? {
+private fun lumenCollectChartTicks(
+    domain: LumenChartDomain,
+    first: Double,
+    last: Double,
+    step: Double,
+    stepCount: Int
+): List<Double>? {
     val precision = lumenChartTickPrecision(first, last, step)
     val ticks = ArrayList<Double>(stepCount + 1)
+    val tolerance = step * 1e-9
 
     for (index in 0..stepCount) {
-        val tick = lumenChartTickValue(first + index * step, step, precision)
+        var tick = lumenChartTickValue(first + index * step, step, precision)
+
+        if (!tick.isFinite()) return null
+        if (tick < domain.minimum) {
+            if (domain.minimum - tick > tolerance) continue
+            tick = domain.minimum
+        } else if (tick > domain.maximum) {
+            if (tick - domain.maximum > tolerance) continue
+            tick = domain.maximum
+        }
         val previous = ticks.lastOrNull()
 
-        if (!tick.isFinite() || (previous != null && tick <= previous)) return null
+        if (previous != null && tick <= previous) return null
 
         ticks += tick
     }
@@ -320,7 +336,7 @@ internal fun lumenChartTicks(domain: LumenChartDomain, count: Double = LumenChar
 
     if (!lumenChartTickSpanIsValid(first, last, best.intervals, safeCount)) return fallback
 
-    return lumenCollectChartTicks(first, last, best.step, best.intervals.toInt()) ?: fallback
+    return lumenCollectChartTicks(domain, first, last, best.step, best.intervals.toInt()) ?: fallback
 }
 
 /** Scales [value] from [domain] onto start–end; a domain spanning opposite extremes is halved first. */

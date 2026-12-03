@@ -191,6 +191,39 @@ describe('Sidebar', () => {
     expect(sheetRef.current).toBe(query('#app-nav'))
     expect(plainRef.current).toBe(query('#filters'))
   })
+
+  it.each(['none', 'sheet'] as const)('preserves callback ref cleanup with collapse=%s', collapse => {
+    const firstCleanup = vi.fn()
+    const nextCleanup = vi.fn()
+    const firstRef = vi.fn((element: HTMLElement | null) => (element ? firstCleanup : undefined))
+    const nextRef = vi.fn((element: HTMLElement | null) => (element ? nextCleanup : undefined))
+
+    act(() => {
+      root.render(<Sidebar aria-label="App" collapse={collapse} id="app-nav" ref={firstRef} />)
+    })
+    const sidebar = query('#app-nav')
+    expect(firstRef).toHaveBeenCalledExactlyOnceWith(sidebar)
+
+    act(() => {
+      root.render(<Sidebar aria-label="Updated app" collapse={collapse} id="app-nav" ref={firstRef} />)
+    })
+    expect(firstRef).toHaveBeenCalledTimes(1)
+    expect(firstCleanup).not.toHaveBeenCalled()
+
+    act(() => {
+      root.render(<Sidebar aria-label="App" collapse={collapse} id="app-nav" ref={nextRef} />)
+    })
+    expect(firstCleanup).toHaveBeenCalledTimes(1)
+    expect(firstRef).not.toHaveBeenCalledWith(null)
+    expect(nextRef).toHaveBeenCalledExactlyOnceWith(sidebar)
+
+    act(() => {
+      root.render(null)
+    })
+    expect(firstCleanup).toHaveBeenCalledTimes(1)
+    expect(nextCleanup).toHaveBeenCalledTimes(1)
+    expect(nextRef).not.toHaveBeenCalledWith(null)
+  })
 })
 
 describe('SidebarTrigger', () => {

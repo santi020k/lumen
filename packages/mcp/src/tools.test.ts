@@ -65,6 +65,21 @@ describe('lumen-mcp data snapshot', () => {
     ).toBe(true)
   })
 
+  it('discovers Elements ButtonLink and preserves its native anchor child contract', () => {
+    const component = resolveComponent('ButtonLink', loadLumenData())
+    const elements = component?.frameworkDetails.elements
+
+    expect(elements?.available).toBe(true)
+    expect(elements?.source).toContain('lumenButtonLinkElementConfig')
+    expect(elements?.attributes).toEqual(expect.arrayContaining(['shape', 'variant']))
+    expect(elements?.attributes).not.toContain('href')
+    expect(elements?.attributes).not.toContain('showArrow')
+    expect(elements?.attributes).not.toContain('newTab')
+    expect(elements?.example).toBe(
+      '<lumen-button-link variant="primary"><a href="/docs">Read the docs</a></lumen-button-link>'
+    )
+  })
+
   it('discovers attachment previews from their dedicated React module', () => {
     const preview = resolveComponent('AttachmentPreview', loadLumenData())
 
@@ -78,6 +93,40 @@ describe('lumen-mcp data snapshot', () => {
         expect.objectContaining({ name: 'retryKey' })
       ])
     )
+  })
+
+  it.each(['Sidebar', 'SidebarTrigger'])('discovers %s contracts from the dedicated adapter modules', name => {
+    const component = resolveComponent(name, loadLumenData())
+
+    expect(component?.frameworkDetails.react.available).toBe(true)
+    expect(component?.frameworkDetails.react.source).toContain(`${name}Props`)
+    expect(component?.frameworkDetails.react.source).toContain(`export const ${name} =`)
+    expect(component?.frameworkDetails.elements.available).toBe(true)
+    expect(component?.frameworkDetails.elements.source).toContain(`lumen${name}ElementConfig`)
+  })
+
+  it('describes the required sidebar trigger target and optional controls', () => {
+    const component = resolveComponent('SidebarTrigger', loadLumenData())
+
+    expect(component?.frameworkDetails.react.props).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'target', optional: false }),
+        expect.objectContaining({ name: 'action', optional: true }),
+        expect.objectContaining({ name: 'label', optional: true })
+      ])
+    )
+    expect(component?.frameworkDetails.elements.tagName).toBe('lumen-sidebar-trigger')
+    expect(component?.frameworkDetails.elements.attributes).toEqual(
+      expect.arrayContaining(['target', 'action', 'label'])
+    )
+  })
+
+  it('describes the collapsible sidebar identity and element attribute', () => {
+    const component = resolveComponent('Sidebar', loadLumenData())
+
+    expect(component?.frameworkDetails.react.source).toContain("collapse: 'sheet'; id: string")
+    expect(component?.frameworkDetails.elements.tagName).toBe('lumen-sidebar')
+    expect(component?.frameworkDetails.elements.attributes).toContain('collapse')
   })
 
   it.each(['CheckboxCard', 'RadioCard'])('discovers %s implementations and shared local prop contracts', name => {
@@ -353,15 +402,23 @@ describe('native component tools', () => {
   it('lists every named native example and keeps a single example compact', () => {
     const button = getNativeComponent({ name: 'Button', platform: 'react-native' })
     const settingsRow = getNativeComponent({ name: 'Settings row', platform: 'compose' })
+    const stat = getNativeComponent({ name: 'Stat', platform: 'compose' })
     const buttonExamples = resolveNativeComponent('Button')?.implementations['react-native']?.examples ?? []
+    const settingsExamples = resolveNativeComponent('Settings row')?.implementations.compose?.examples ?? []
+    const statExamples = resolveNativeComponent('Stat')?.implementations.compose?.examples ?? []
 
     expect(buttonExamples.length).toBeGreaterThan(1)
     expect(button.text).toContain('## Examples')
 
     for (const example of buttonExamples) expect(button.text).toContain(`### ${example.label}`)
 
-    expect(settingsRow.text).toContain('## Example\n')
-    expect(settingsRow.text).not.toContain('## Examples')
+    expect(settingsExamples.map(example => example.id)).toEqual(['basic', 'framed-group'])
+    expect(settingsRow.text).toContain('## Examples')
+    for (const example of settingsExamples) expect(settingsRow.text).toContain(`### ${example.label}`)
+
+    expect(statExamples).toHaveLength(1)
+    expect(stat.text).toContain('## Example\n')
+    expect(stat.text).not.toContain('## Examples')
   })
 
   it('routes wearable Compose components to the Wear OS artifact', () => {

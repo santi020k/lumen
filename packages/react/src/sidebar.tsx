@@ -9,10 +9,10 @@ import {
   resolveLumenSidebarTriggerLabel
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
-import { type ComponentPropsWithRef, type ReactNode, useCallback, useEffect, useRef } from 'react'
+import { type ComponentPropsWithRef, type ReactNode, useEffect, useMemo, useRef } from 'react'
 
 import { Button } from './editorial-controls.js'
-import { glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
+import { composeRefs, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
 
 interface SidebarBaseProps extends Omit<ComponentPropsWithRef<'aside'>, 'popover'>, SurfaceProps {
   variant?: 'default' | 'unstyled'
@@ -32,15 +32,7 @@ export type SidebarProps = SidebarBaseProps &
 const CollapsibleSidebar = ({ ref, ...props }: ComponentPropsWithRef<'aside'>) => {
   const rootRef = useRef<HTMLElement | null>(null)
 
-  const setRootRef = useCallback(
-    (element: HTMLElement | null) => {
-      rootRef.current = element
-
-      if (typeof ref === 'function') ref(element)
-      else if (ref) ref.current = element
-    },
-    [ref]
-  )
+  const setRootRef = useMemo(() => composeRefs(rootRef, ref), [ref])
 
   useEffect(() => {
     const root = rootRef.current

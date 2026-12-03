@@ -15,10 +15,18 @@ test('preset dimensions follow canonical radius and spacing tokens', () => {
   changed.space.lg.$value.value = 32
 
   const css = generatePresetCss(changed, readThemePresets(changed))
+  const rules = readCssNodes(readCssNodes(css)[0].body)
 
-  assert.match(css, /--ui-radius: 0\.75rem;/u)
+  for (const [preset, radius] of [
+    ['default', '1.25rem'],
+    ['glass', '1.75rem']
+  ]) {
+    const rule = rules.find(candidate => candidate.header === `[data-lumen-preset="${preset}"]`)
 
-  assert.match(css, /--ui-space-lg: 2rem;/u)
+    assert.ok(rule, `Missing ${preset} preset`)
+    assert.ok(rule.body.includes(`--ui-radius: ${radius};`))
+    assert.match(rule.body, /--ui-space-lg: 2rem;/u)
+  }
 
   assert.match(css, /data-lumen-scheme="light"/u)
 

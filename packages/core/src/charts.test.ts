@@ -153,6 +153,46 @@ describe('Lumen chart helpers', () => {
     expect(new Set(extremeTicks).size).toBe(extremeTicks.length)
   })
 
+  it.each(chartConformance.tickBounds)(
+    'keeps shared $name ticks inside exact bounds',
+    ({ domain, count, expected }) => {
+      const ticks = getLumenChartTicks(domain, count)
+
+      expect(ticks).toEqual(expected)
+      expect(resolveLumenChartAxisDomain([domain.min, domain.max], domain, false, count)).toEqual(domain)
+      expect(ticks.length).toBeGreaterThanOrEqual(2)
+      expect(ticks.slice(1).every((tick, index) => tick > (ticks[index] ?? tick))).toBe(true)
+
+      for (const tick of ticks) {
+        expect(Number.isFinite(tick)).toBe(true)
+        expect(tick).toBeGreaterThanOrEqual(domain.min)
+        expect(tick).toBeLessThanOrEqual(domain.max)
+        expect(scaleLumenChartValue(tick, domain, 0, 1)).toBeGreaterThanOrEqual(0)
+        expect(scaleLumenChartValue(tick, domain, 0, 1)).toBeLessThanOrEqual(1)
+      }
+    }
+  )
+
+  it('contains ticks across signed, narrow domains at the limits of numeric precision', () => {
+    for (const magnitude of [1e-300, 1e-100, 1, 1e10, 1e14, 1e15, 1e16, 1e100, 1e300]) {
+      for (const sign of [-1, 1]) {
+        for (const width of [1, 3, 17, 100]) {
+          const min = sign * magnitude
+          const max = min + magnitude * Number.EPSILON * width
+          const domain = { min, max }
+
+          for (const count of [2, 5, 17]) {
+            const ticks = getLumenChartTicks(domain, count)
+
+            expect(ticks.length).toBeGreaterThanOrEqual(2)
+            expect(ticks.every(tick => Number.isFinite(tick) && tick >= min && tick <= max)).toBe(true)
+            expect(ticks.every((tick, index) => index === 0 || tick > (ticks[index - 1] ?? min))).toBe(true)
+          }
+        }
+      }
+    }
+  })
+
   it('scales finite domains that span opposite numeric extremes', () => {
     const domain = { min: -Number.MAX_VALUE, max: Number.MAX_VALUE }
     expect(scaleLumenChartValue(0, domain, 0, 100)).toBe(50)

@@ -1786,13 +1786,13 @@
           "precise": "s:7LumenUI0A11ChartLabelsV5countSSvp"
         },
         {
-          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: @escaping @Sendable (Double) -> String = { $0.formatted() }, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
+          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: (@Sendable (Double) -> String)? = nil, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
           "kind": "swift.init",
           "path": [
             "LumenChartLabels",
             "init(empty:notAvailable:size:viewData:invalidData:start:end:value:count:density:column:row:formatValue:formatHeatmapSummary:formatRangeSummary:formatSummary:)"
           ],
-          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
+          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSgSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
         },
         {
           "declaration": "let empty: String",
@@ -37032,13 +37032,13 @@
           "precise": "s:7LumenUI0A9HistogramV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: @escaping (Double) -> String = { $0.formatted() })",
+          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenHistogram",
             "init(label:data:heading:description:labels:frequency:tone:showData:formatBoundary:)"
           ],
-          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdctcfc"
+          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdcSgtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLineChart",
@@ -39461,13 +39461,13 @@
           "precise": "s:7LumenUI0A11ChartLabelsV5countSSvp"
         },
         {
-          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: @escaping @Sendable (Double) -> String = { $0.formatted() }, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
+          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: (@Sendable (Double) -> String)? = nil, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
           "kind": "swift.init",
           "path": [
             "LumenChartLabels",
             "init(empty:notAvailable:size:viewData:invalidData:start:end:value:count:density:column:row:formatValue:formatHeatmapSummary:formatRangeSummary:formatSummary:)"
           ],
-          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
+          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSgSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
         },
         {
           "declaration": "let empty: String",
@@ -74663,13 +74663,13 @@
           "precise": "s:7LumenUI0A9HistogramV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: @escaping (Double) -> String = { $0.formatted() })",
+          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenHistogram",
             "init(label:data:heading:description:labels:frequency:tone:showData:formatBoundary:)"
           ],
-          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdctcfc"
+          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdcSgtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLineChart",
@@ -76857,13 +76857,13 @@
           "precise": "s:7LumenUI0A11ChartLabelsV5countSSvp"
         },
         {
-          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: @escaping @Sendable (Double) -> String = { $0.formatted() }, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
+          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: (@Sendable (Double) -> String)? = nil, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
           "kind": "swift.init",
           "path": [
             "LumenChartLabels",
             "init(empty:notAvailable:size:viewData:invalidData:start:end:value:count:density:column:row:formatValue:formatHeatmapSummary:formatRangeSummary:formatSummary:)"
           ],
-          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
+          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSgSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
         },
         {
           "declaration": "let empty: String",
@@ -108867,13 +108867,13 @@
           "precise": "s:7LumenUI0A9HistogramV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: @escaping (Double) -> String = { $0.formatted() })",
+          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenHistogram",
             "init(label:data:heading:description:labels:frequency:tone:showData:formatBoundary:)"
           ],
-          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdctcfc"
+          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdcSgtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLineChart",
@@ -111138,13 +111138,13 @@
           "precise": "s:7LumenUI0A11ChartLabelsV5countSSvp"
         },
         {
-          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: @escaping @Sendable (Double) -> String = { $0.formatted() }, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
+          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: (@Sendable (Double) -> String)? = nil, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
           "kind": "swift.init",
           "path": [
             "LumenChartLabels",
             "init(empty:notAvailable:size:viewData:invalidData:start:end:value:count:density:column:row:formatValue:formatHeatmapSummary:formatRangeSummary:formatSummary:)"
           ],
-          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
+          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSgSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
         },
         {
           "declaration": "let empty: String",
@@ -146340,13 +146340,13 @@
           "precise": "s:7LumenUI0A9HistogramV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: @escaping (Double) -> String = { $0.formatted() })",
+          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenHistogram",
             "init(label:data:heading:description:labels:frequency:tone:showData:formatBoundary:)"
           ],
-          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdctcfc"
+          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdcSgtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLineChart",
@@ -148534,13 +148534,13 @@
           "precise": "s:7LumenUI0A11ChartLabelsV5countSSvp"
         },
         {
-          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: @escaping @Sendable (Double) -> String = { $0.formatted() }, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
+          "declaration": "init(empty: String = \"No chart data available.\", notAvailable: String = \"Not available\", size: String = \"Size\", viewData: String = \"View chart data\", invalidData: String = \"Chart data is invalid.\", start: String = \"Start\", end: String = \"End\", value: String = \"Value\", count: String = \"Count\", density: String = \"Density\", column: String = \"Column\", row: String = \"Row\", formatValue: (@Sendable (Double) -> String)? = nil, formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) heatmap \\(count == 1 ? \"cell\" : \"cells\").\"\n        }, formatRangeSummary: @escaping @Sendable (Int) -> String = { count in\n            count == 0 ? \"No chart data available.\" : \"\\(count) \\(count == 1 ? \"range\" : \"ranges\").\"\n        }, formatSummary: @escaping @Sendable (LumenChartSummary) -> String = { $0.spokenDescription })",
           "kind": "swift.init",
           "path": [
             "LumenChartLabels",
             "init(empty:notAvailable:size:viewData:invalidData:start:end:value:count:density:column:row:formatValue:formatHeatmapSummary:formatRangeSummary:formatSummary:)"
           ],
-          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
+          "precise": "s:7LumenUI0A11ChartLabelsV5empty12notAvailable4size8viewData07invalidJ05start3end5value5count7density6column3row11formatValue0S14HeatmapSummary0s5RangeV00sV0ACSS_S12SSdYbcSgSSSiYbcSSSiYbcSSAA0acV0VYbctcfc"
         },
         {
           "declaration": "let empty: String",
@@ -180698,13 +180698,13 @@
           "precise": "s:7LumenUI0A9HistogramV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: @escaping (Double) -> String = { $0.formatted() })",
+          "declaration": "@MainActor init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenHistogram",
             "init(label:data:heading:description:labels:frequency:tone:showData:formatBoundary:)"
           ],
-          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdctcfc"
+          "precise": "s:7LumenUI0A9HistogramV5label4data7heading11description6labels9frequency4tone8showData14formatBoundaryACSS_SayAA0aC3BinVGSSSgApA0A11ChartLabelsVAA0aC9FrequencyOAA0aP4ToneOSbSSSdcSgtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLineChart",

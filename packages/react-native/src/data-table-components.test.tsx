@@ -254,10 +254,10 @@ test('sort headers are inline buttons with a muted up-down chevron until sorted,
 })
 
 test('rows share one framed container and selected rows fill with the soft brand', () => {
-  const { colors } = createLumenTheme('light')
+  const { colors, radii } = createLumenTheme('light')
   const { root } = render({ selectedIds: new Set(['small']) })
   const frames = root.container.queryAll(
-    item => item.type === 'View' && flatStyle(item).borderRadius === 16 && flatStyle(item).borderWidth === 1
+    item => item.type === 'View' && flatStyle(item).borderRadius === radii.lg && flatStyle(item).borderWidth === 1
   )
 
   expect(frames).toHaveLength(1)

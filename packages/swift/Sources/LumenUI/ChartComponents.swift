@@ -32,6 +32,7 @@ public struct LumenChartLabels: Sendable {
     public let column: String
     public let row: String
     public let formatValue: @Sendable (Double) -> String
+    let customFormatValue: (@Sendable (Double) -> String)?
     public let formatHeatmapSummary: @Sendable (Int) -> String
     public let formatRangeSummary: @Sendable (Int) -> String
     public let formatSummary: @Sendable (LumenChartSummary) -> String
@@ -49,7 +50,7 @@ public struct LumenChartLabels: Sendable {
         density: String = "Density",
         column: String = "Column",
         row: String = "Row",
-        formatValue: @escaping @Sendable (Double) -> String = { $0.formatted() },
+        formatValue: (@Sendable (Double) -> String)? = nil,
         formatHeatmapSummary: @escaping @Sendable (Int) -> String = { count in
             count == 0 ? "No chart data available." : "\(count) heatmap \(count == 1 ? "cell" : "cells")."
         },
@@ -70,7 +71,8 @@ public struct LumenChartLabels: Sendable {
         self.density = density
         self.column = column
         self.row = row
-        self.formatValue = formatValue
+        self.formatValue = formatValue ?? { $0.formatted() }
+        self.customFormatValue = formatValue
         self.formatHeatmapSummary = formatHeatmapSummary
         self.formatRangeSummary = formatRangeSummary
         self.formatSummary = formatSummary
@@ -755,7 +757,7 @@ public struct LumenLineChart: View {
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series) + [reference?.value],
             includeZero: false,
-            format: labels.formatValue,
+            format: labels.customFormatValue,
             locale: locale
         )
 
@@ -853,7 +855,7 @@ public struct LumenBarChart: View {
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series, stacked: layout == .stacked),
             includeZero: true,
-            format: labels.formatValue,
+            format: labels.customFormatValue,
             locale: locale
         )
 
@@ -939,7 +941,7 @@ public struct LumenScatterChart: View {
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series),
             includeZero: false,
-            format: labels.formatValue,
+            format: labels.customFormatValue,
             locale: locale
         )
 
@@ -983,7 +985,7 @@ public struct LumenScatterChart: View {
     private func lumenScatterXAxis<Content: View>(_ chart: Content) -> some View {
         if let xValues = lumenScatterNumericX(series) {
             chart.lumenChartValueXAxis(
-                LumenChartValueAxis(values: xValues, includeZero: false, format: labels.formatValue, locale: locale),
+                LumenChartValueAxis(values: xValues, includeZero: false, format: labels.customFormatValue, locale: locale),
                 theme: theme
             )
         } else {
@@ -1040,7 +1042,7 @@ public struct LumenRangeChart: View {
         let axis = LumenChartValueAxis(
             values: lumenAvailableRangeData(data).flatMap { [$0.low, $0.high] },
             includeZero: false,
-            format: labels.formatValue,
+            format: labels.customFormatValue,
             locale: locale
         )
 
@@ -1306,7 +1308,7 @@ public struct LumenComboChart: View {
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series),
             includeZero: true,
-            format: labels.formatValue,
+            format: labels.customFormatValue,
             locale: locale
         )
 

@@ -131,7 +131,7 @@ enum LumenChartAxisScale {
             best.intervals >= 1, best.intervals <= safeCount * 4
         else { return fallback }
 
-        return collectTicks(first: first, last: last, step: best.step, intervals: best.intervals) ?? fallback
+        return collectTicks(first: first, last: last, step: best.step, intervals: best.intervals, domain: domain) ?? fallback
     }
 
     // MARK: Labels
@@ -169,17 +169,14 @@ enum LumenChartAxisScale {
         return compactIsUsable ? formatCompact : formatStandard
     }
 
-    /// The label formatter for an axis. A consumer formatter wins, as in core; Swift closures
-    /// cannot be compared, so a formatter that differs from the default `formatted()` on any tick
-    /// counts as the consumer's own.
+    /// The label formatter for an axis. Every explicitly supplied consumer formatter wins;
+    /// only an omitted formatter uses compact labels and the environment locale.
     static func tickLabelFormatter(
         for ticks: [Double],
-        format: @escaping (Double) -> String,
+        format: ((Double) -> String)? = nil,
         locale: Locale
     ) -> (Double) -> String {
-        let isCustom = ticks.contains { $0.isFinite && format($0) != $0.formatted() }
-
-        return isCustom ? format : tickFormatter(for: ticks, locale: locale)
+        format ?? tickFormatter(for: ticks, locale: locale)
     }
 
     // MARK: Candidate selection
@@ -207,7 +204,7 @@ enum LumenChartAxisScale {
 
     /// Quotients within floating-point error of an integer are treated as that integer.
     private static func isWhole(_ quotient: Double) -> Bool {
-        abs(quotient - roundedHalfUp(quotient)) <= max(1e-9, abs(quotient) * 16 * Double.ulpOfOne)
+        abs(quotient - roundedHalfUp(quotient)) <= min(1e-7, max(1e-9, abs(quotient) * 16 * Double.ulpOfOne))
     }
 
     private static func floorQuotient(_ quotient: Double) -> Double {
@@ -305,20 +302,32 @@ enum LumenChartAxisScale {
         return best
     }
 
-    private static func collectTicks(first: Double, last: Double, step: Double, intervals: Double) -> [Double]? {
+    private static func collectTicks(
+        first: Double, last: Double, step: Double, intervals: Double, domain: LumenChartAxisDomain
+    ) -> [Double]? {
         let precision = tickPrecision(first, last, step: step)
         var ticks: [Double] = []
         var index = 0.0
 
         while index <= intervals {
-            let tick = roundedTick(first + index * step, step: step, precision: precision)
+            var tick = roundedTick(first + index * step, step: step, precision: precision)
+            index += 1
 
             if !tick.isFinite { return nil }
+
+            // Snap decimal arithmetic noise only relative to the step, never the domain's
+            // magnitude. Other out-of-domain values cannot become axis ticks.
+            if tick < domain.lower {
+                if domain.lower - tick > step * 1e-9 { continue }
+                tick = domain.lower
+            } else if tick > domain.upper {
+                if tick - domain.upper > step * 1e-9 { continue }
+                tick = domain.upper
+            }
 
             if let previous = ticks.last, tick <= previous { return nil }
 
             ticks.append(tick)
-            index += 1
         }
 
         return ticks.count >= 2 ? ticks : nil

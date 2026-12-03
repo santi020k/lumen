@@ -7,6 +7,22 @@ import Testing
 
 private let englishUS = Locale(identifier: "en_US")
 
+private struct ChartTickBoundsFixture: Decodable {
+    struct Bounds: Decodable {
+        let min: Double
+        let max: Double
+    }
+
+    let name: String
+    let domain: Bounds
+    let count: Double
+    let expected: [Double]
+}
+
+private struct ChartConformanceFixtures: Decodable {
+    let tickBounds: [ChartTickBoundsFixture]
+}
+
 private func domain(_ lower: Double, _ upper: Double) -> LumenChartAxisDomain {
     LumenChartAxisDomain(lower: lower, upper: upper)
 }
@@ -83,6 +99,32 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
         #expect(ticks.last == resolved.upper)
         #expect(ticks.count >= 4 && ticks.count <= 6)
     }
+}
+
+@Test func chartTicksStayInsideExplicitBoundsAtLargeOffsets() throws {
+    var root = URL(fileURLWithPath: #filePath)
+
+    for _ in 0..<5 { root.deleteLastPathComponent() }
+
+    let data = try Data(contentsOf: root.appendingPathComponent("charts/lumen.chart-conformance.json"))
+    let fixtures = try JSONDecoder().decode(ChartConformanceFixtures.self, from: data)
+
+    #expect(!fixtures.tickBounds.isEmpty)
+
+    for fixture in fixtures.tickBounds {
+        let extent = domain(fixture.domain.min, fixture.domain.max)
+        let ticks = LumenChartAxisScale.ticks(extent, count: fixture.count)
+
+        #expect(ticks == fixture.expected, "\(fixture.name)")
+        #expect(ticks.count >= 2)
+        #expect(ticks.allSatisfy { $0.isFinite && $0 >= extent.lower && $0 <= extent.upper })
+        #expect(zip(ticks, ticks.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(Set(ticks).count == ticks.count)
+        #expect(ticks == LumenChartAxisScale.ticks(extent, count: fixture.count))
+    }
+
+    #expect(LumenChartAxisScale.ticks(domain(0.1 + 0.2, 0.6)) == [0.1 + 0.2, 0.4, 0.5, 0.6])
+    #expect(LumenChartAxisScale.ticks(domain(0.1, 0.3)) == [0.1, 0.15, 0.2, 0.25, 0.3])
 }
 
 @Test func chartAxisTicksPreferWholeStepsOverFractionalHalfSteps() {
@@ -199,7 +241,7 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
 @Test func chartTickLabelsKeepAConsumerFormatter() {
     let ticks: [Double] = [0, 5_000, 10_000, 15_000, 20_000]
     let automatic = LumenChartAxisScale.tickLabelFormatter(
-        for: ticks, format: LumenChartLabels.english.formatValue, locale: englishUS
+        for: ticks, format: LumenChartLabels.english.customFormatValue, locale: englishUS
     )
     let custom = LumenChartAxisScale.tickLabelFormatter(for: ticks, format: { "\(Int($0)) ms" }, locale: englishUS)
 
@@ -207,15 +249,51 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
     #expect(ticks.map(custom) == ["0 ms", "5000 ms", "10000 ms", "15000 ms", "20000 ms"])
 }
 
+@Test func chartTickLabelsHonorExplicitStandardFormattingEvenWhenItMatchesTheDefault() {
+    let ticks: [Double] = [100_000, 200_000, 300_000]
+    let labels = LumenChartLabels(formatValue: { $0.formatted() })
+    let format = LumenChartAxisScale.tickLabelFormatter(
+        for: ticks, format: labels.customFormatValue, locale: Locale(identifier: "de_DE")
+    )
+
+    #expect(ticks.map(format) == ticks.map { $0.formatted() })
+    #expect(ticks.map(format) == ticks.map(labels.formatValue))
+    let automatic = LumenChartAxisScale.tickLabelFormatter(
+        for: ticks, format: LumenChartLabels(formatValue: nil).customFormatValue, locale: englishUS
+    )
+
+    #expect(ticks.map(automatic) == ["100K", "200K", "300K"])
+    #expect(LumenChartLabels.english.formatValue(100_000) == Double(100_000).formatted())
+}
+
+@Test func chartValueAxesHonorPinnedLocaleFormattersThatMatchTheDefault() {
+    let pinnedLocale = Locale.current
+    let labels = LumenChartLabels(formatValue: { $0.formatted(.number.locale(pinnedLocale)) })
+    let axis = LumenChartValueAxis(
+        values: [100_000, 300_000], includeZero: false,
+        format: labels.customFormatValue, locale: Locale(identifier: "de_DE")
+    )
+
+    #expect(axis.ticks.map(labels.formatValue) == axis.ticks.map { $0.formatted() })
+    #expect(axis.ticks.map(axis.format) == axis.ticks.map(labels.formatValue))
+    let english = LumenChartLabels(formatValue: { $0.formatted(.number.locale(Locale(identifier: "en_US"))) })
+    let pinned = LumenChartValueAxis(
+        values: [100_000, 300_000], includeZero: false,
+        format: english.customFormatValue, locale: Locale(identifier: "de_DE")
+    )
+
+    #expect(pinned.ticks.map(pinned.format) == ["100,000", "150,000", "200,000", "250,000", "300,000"])
+}
+
 @Test func chartValueAxesFollowEachChartsZeroRule() {
-    let bars = LumenChartValueAxis(values: [18_420, 9_870, 6_320, 4_210], includeZero: true, format: LumenChartLabels.english.formatValue, locale: englishUS)
+    let bars = LumenChartValueAxis(values: [18_420, 9_870, 6_320, 4_210], includeZero: true, format: LumenChartLabels.english.customFormatValue, locale: englishUS)
 
     #expect(bars.domain == domain(0, 20_000))
     #expect(bars.ticks == [0, 5_000, 10_000, 15_000, 20_000])
     #expect(bars.ticks.map(bars.format) == ["0", "5K", "10K", "15K", "20K"])
     #expect(bars.baseline == 0)
 
-    let line = LumenChartValueAxis(values: [82, 104, 238], includeZero: false, format: LumenChartLabels.english.formatValue, locale: englishUS)
+    let line = LumenChartValueAxis(values: [82, 104, 238], includeZero: false, format: LumenChartLabels.english.customFormatValue, locale: englishUS)
 
     #expect(line.domain == domain(50, 250))
     #expect(line.baseline == 50)
