@@ -207,9 +207,12 @@ export const createLumenDataTableSortingController = (
   let sorting = normalize(root.getAttribute(sortingAttribute) ?? authoredSorting(headers))
   let serialized: string | undefined
   let destroyed = false
+  // Rows indexed by an earlier controller may still be in its sorted order.
+  let previouslyIndexed = false
 
   for (const [index, row] of getLumenDataTableRecordRows(table).entries()) {
-    row.dataset.uiDatatableIndex = row.dataset.uiDatatableIndex ?? String(index)
+    if (row.dataset.uiDatatableIndex === undefined) row.dataset.uiDatatableIndex = String(index)
+    else previouslyIndexed = true
   }
 
   const refresh = (): void => {
@@ -344,7 +347,7 @@ export const createLumenDataTableSortingController = (
   }
 
   controllers.set(table, controller)
-  apply(sorting, sorting.length > 0)
+  apply(sorting, sorting.length > 0 || previouslyIndexed)
 
   return controller
 }

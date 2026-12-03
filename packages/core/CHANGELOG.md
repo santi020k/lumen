@@ -712,6 +712,9 @@
 
 ### Patch Changes
 
+- Restore the original DataTable row order when a destroyed sorting controller is recreated with
+  empty sorting criteria. Manual sorting and attached detail rows keep their existing behavior.
+
 - Polish the Luminous, Voltage and Signal themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. Desktop layouts and the classic themes are unchanged.
 
 - Space an icon from the label inside `Badge`, as a status dot already was. A badge such as
