@@ -325,7 +325,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",
-            hidden: !has_data,
+            hidden: (!has_data).then_some(true),
             svg {
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",

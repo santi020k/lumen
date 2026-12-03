@@ -3,6 +3,7 @@
 mod support;
 
 use dioxus::prelude::*;
+use dioxus::dioxus_core::{AttributeValue, ElementId, Mutation, Mutations};
 use lumen_dioxus::prelude::*;
 use support::Token;
 
@@ -39,6 +40,68 @@ fn first_attribute(html: &str, tag: &str, name: &str) -> String {
     attribute(first, name)
         .unwrap_or_else(|| panic!("missing {name}: {html}"))
         .to_string()
+}
+
+fn visibility_charts() -> Element {
+    let populated = use_context::<Signal<bool>>();
+    let data = if populated() { series() } else { ChartSeries::new("revenue", "Revenue", []) };
+    rsx! {
+        BarChart { series: vec![data.clone()], show_table: false }
+        PieChart { series: data, show_table: false }
+    }
+}
+
+fn plot_visibility_writes(mutations: Mutations) -> Vec<(ElementId, bool)> {
+    mutations.edits.into_iter().filter_map(|mutation| match mutation {
+        Mutation::SetAttribute { name: "hidden", value, id, .. } => {
+            let hidden = match value {
+                AttributeValue::None => false,
+                AttributeValue::Bool(true) => true,
+                other => panic!("plot visibility must remove the attribute or set true: {other:?}"),
+            };
+            Some((id, hidden))
+        }
+        _ => None,
+    }).collect()
+}
+
+fn assert_plot_markup(html: &str, hidden: bool) {
+    let plots: Vec<_> = tags(html, "div").into_iter().filter(|attributes| {
+        attribute(attributes, "class").is_some_and(|class| {
+            class.split_whitespace().any(|name| name == "ui-chart__plot")
+        })
+    }).collect();
+    assert_eq!(plots.len(), 2, "{html}");
+    assert!(plots.iter().all(|attributes| attribute(attributes, "hidden").is_some() == hidden), "{html}");
+    let empty_states: Vec<_> = tags(html, "p").into_iter().filter(|attributes| {
+        attribute(attributes, "class") == Some("ui-chart__empty")
+    }).collect();
+    assert_eq!(empty_states.len(), if hidden { 2 } else { 0 }, "{html}");
+    assert!(empty_states.iter().all(|attributes| attribute(attributes, "role") == Some("status")));
+}
+
+#[test]
+fn bar_and_pie_remove_hidden_attributes_when_data_returns() {
+    let mut dom = VirtualDom::new(visibility_charts);
+    let mut populated = dom.in_scope(ScopeId::ROOT, || Signal::new(true));
+    dom.provide_root_context(populated);
+    let initial = plot_visibility_writes(dom.rebuild_to_vec());
+    assert_eq!(initial.len(), 2);
+    assert!(initial.iter().all(|(_, hidden)| !hidden));
+    assert_plot_markup(&dioxus_ssr::render(&dom), false);
+
+    // Native 0.7.10 retains Bool(false) as hidden="false", unlike web/SSR. Inspect writes,
+    // not only serialized markup, so a visible plot must actually remove the attribute.
+    for hidden in [true, false] {
+        dom.in_scope(ScopeId::ROOT, || populated.set(!hidden));
+        let writes = plot_visibility_writes(dom.render_immediate_to_vec());
+        assert_eq!(writes.len(), 2);
+        for (id, value) in writes {
+            assert!(initial.iter().any(|(plot, _)| *plot == id));
+            assert_eq!(value, hidden);
+        }
+        assert_plot_markup(&dioxus_ssr::render(&dom), hidden);
+    }
 }
 
 #[test]
