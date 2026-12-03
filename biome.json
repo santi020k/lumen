@@ -289,7 +289,7 @@
         "noUndeclaredEnvVars": {
           "level": "error",
           "options": {
-            "allowedEnvVars": ["DEV"]
+            "allowedEnvVars": ["DEV", "BASE_URL"]
           }
         }
       },

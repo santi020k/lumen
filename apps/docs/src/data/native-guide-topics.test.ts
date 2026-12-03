@@ -17,6 +17,7 @@ describe('native guide routes', () => {
     expect(new Set(nativeGuideTopics.map(topic => topic.title)).size).toBe(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.metaTitle)).size).toBe(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.description)).size).toBe(9)
+    expect(new Set(nativeGuideTopics.map(topic => topic.metaDescription)).size).toBe(9)
 
     for (const platform of nativeGuidePlatforms) {
       const guide = getPlatformGuide(platform)
@@ -35,12 +36,17 @@ describe('native guide routes', () => {
         expect(topic.summary).not.toContain(guide.label)
         expect(topic.description.startsWith(topic.summary)).toBe(true)
         expect(`${topic.metaTitle} - Lumen UI`.length).toBeLessThanOrEqual(60)
+        expect(topic.metaDescription.length).toBeGreaterThanOrEqual(120)
+        expect(topic.metaDescription.length).toBeLessThanOrEqual(160)
       }
     }
 
     expect(getNativeGuideTopic('apple', 'theming').metaTitle).toBe('SwiftUI Theming and Dark Mode')
     expect(getNativeGuideTopic('android', 'theming').metaTitle).toBe('Jetpack Compose Theming and Dark Mode')
-    expect(getNativeGuideTopic('react-native', 'installation').metaTitle).toBe('React Native Installation')
+    expect(getNativeGuideTopic('react-native', 'installation').metaTitle).toBe(
+      'React Native Components: Installation & Setup'
+    )
+    expect(getNativeGuideTopic('apple', 'ai').metaDescription).toContain('SwiftUI')
   })
 
   it('map moved native section links without redirecting sections that still live on the overview', () => {

@@ -474,18 +474,6 @@ const checkPropValue = (
 ): void => {
   if (reportRemovedPropValue(context, component, entry)) return
 
-  if (entry.name === 'surface' && entry.value === 'glass') {
-    context.report(entry.start, {
-      component: component.name,
-      message: 'The overlay surface="glass" alias was removed.',
-      ruleId: 'removed-api',
-      severity: 'error',
-      suggestion: 'Use the glass prop instead.'
-    })
-
-    return
-  }
-
   const values = cachedAllowedValues(context, component).get(entry.name)
 
   if (!values || values.includes(entry.value)) return

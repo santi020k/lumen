@@ -1,5 +1,7 @@
 import { describe, expect, test as it } from 'vitest'
 
+import { metadataLimits, siteTitleSuffix } from '../lib/seo'
+
 import { getNativeComponentsForPlatform, type NativePlatformId } from './native-components'
 import { getDocsPlatform, getPlatformGuide, platformGuides, productPlatformGuides } from './platforms'
 
@@ -180,5 +182,21 @@ describe('platform documentation', () => {
     for (const guide of platformGuides) {
       expect(getPlatformGuide(guide.id)).toBe(guide)
     }
+  })
+
+  it('keeps every overview title and description within search display limits', () => {
+    for (const guide of platformGuides) {
+      expect(`${guide.metaTitle ?? guide.title}${siteTitleSuffix}`.length).toBeLessThanOrEqual(metadataLimits.title)
+      expect((guide.metaDescription ?? guide.summary).length).toBeLessThanOrEqual(metadataLimits.description)
+    }
+  })
+
+  it('gives the foundations overview search metadata separate from its visible hero copy', () => {
+    const guide = getPlatformGuide('foundations')
+
+    expect(guide.metaTitle).toEqual(expect.any(String))
+    expect(guide.metaTitle).not.toBe(guide.title)
+    expect(guide.metaDescription).toEqual(expect.any(String))
+    expect(guide.metaDescription).not.toBe(guide.summary)
   })
 })

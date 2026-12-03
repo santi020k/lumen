@@ -1,92 +1,58 @@
 ---
+import '../styles/dashboard.css'
+
 import {
+  AnimatedNumber,
   Badge,
+  BarChart,
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
   Container,
   Field,
+  FormattedDate,
   FormattedNumber,
   Icon,
   Label,
   LineChart,
+  Meter,
   PageHeader,
   SectionHeader,
   Select,
   Sidebar,
   SidebarItem,
+  SidebarTrigger,
   Sparkline,
   Stat,
   StatDescription,
   StatGroup,
+  StatIcon,
   StatLabel,
   StatTrend,
   StatusDot,
   StatValue,
-  Table
+  Table,
+  Timeline,
+  TimelineItem,
+  VisuallyHidden
 } from '@santi020k/lumen-astro'
 
-const periods = [
-  {
-    id: '7',
-    label: 'Last 7 days',
-    interval: 'Daily',
-    revenue: 4820,
-    orders: 42,
-    revenueChange: '+8.2%',
-    ordersChange: '+7.7%',
-    averageChange: '+0.5%',
-    revenuePoints: [420, 610, 580, 720, 690, 840, 960],
-    orderPoints: [4, 5, 5, 6, 6, 7, 9],
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-  },
-  {
-    id: '30',
-    label: 'Last 30 days',
-    interval: 'Weekly',
-    revenue: 18640,
-    orders: 164,
-    revenueChange: '+12.4%',
-    ordersChange: '+10.1%',
-    averageChange: '+2.1%',
-    revenuePoints: [3800, 4220, 4800, 5820],
-    orderPoints: [34, 38, 42, 50],
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4']
-  },
-  {
-    id: '90',
-    label: 'Last 90 days',
-    interval: 'Monthly',
-    revenue: 51280,
-    orders: 456,
-    revenueChange: '+16.8%',
-    ordersChange: '+12.3%',
-    averageChange: '+4.0%',
-    revenuePoints: [15200, 17440, 18640],
-    orderPoints: [138, 154, 164],
-    labels: ['Month 1', 'Month 2', 'Month 3']
-  }
-] as const
+import {
+  activity,
+  type DashboardGoal,
+  type DashboardPeriod,
+  defaultPeriod,
+  goals,
+  type OrderStatus,
+  orderStatuses,
+  orders,
+  periods,
+  summarizePeriod
+} from './dashboard/data'
 
-const defaultPeriod = '30'
-
-const orders = [
-  { id: '#FM-1048', item: 'Arc table lamp', date: 'Nov 8', amount: 89, status: 'Delivered' },
-  { id: '#FM-1047', item: 'Form lounge chair', date: 'Nov 8', amount: 249, status: 'Shipped' },
-  { id: '#FM-1046', item: 'Still ceramic vase', date: 'Nov 7', amount: 45, status: 'Delivered' },
-  { id: '#FM-1045', item: 'Column side table', date: 'Nov 7', amount: 129, status: 'Processing' }
-] as const
-
-type OrderStatus = (typeof orders)[number]['status']
-
-const statusVariant = (status: OrderStatus) => {
-  if (status === 'Delivered') return 'success'
-
-  if (status === 'Processing') return 'warning'
-
-  return 'secondary'
-}
+// The sheet sidebar and both of its triggers share this id.
+const navigationId = 'starter-dashboard-nav'
 
 const usd = new Intl.NumberFormat('en-US', { currency: 'USD', maximumFractionDigits: 0, style: 'currency' })
 
@@ -99,24 +65,168 @@ const compactUsd = new Intl.NumberFormat('en-US', {
   style: 'currency'
 })
 
-const formatRevenue = (value: number) => compactUsd.format(value)
+const percentChange = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 1,
+  minimumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+  style: 'percent'
+})
 
-const averagePoints = (revenue: readonly number[], count: readonly number[]) =>
-  revenue.map((value, index) => value / (count[index] ?? 1))
+const pointChange = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 1,
+  minimumFractionDigits: 1,
+  signDisplay: 'exceptZero'
+})
+
+const shortDate = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+const formatCompactUsd = (value: number) => compactUsd.format(value)
+
+const trendOf = (change: number) => {
+  if (change > 0) return { icon: 'trending-up', tone: 'success' } as const
+
+  if (change < 0) return { icon: 'trending-down', tone: 'danger' } as const
+
+  return { icon: 'minus', tone: 'neutral' } as const
+}
+
+const metricsFor = (period: DashboardPeriod) => {
+  const summary = summarizePeriod(period)
+
+  return [
+    {
+      label: 'Revenue',
+      icon: 'circle-dollar-sign',
+      value: summary.revenue,
+      decimals: 0,
+      prefix: '$',
+      suffix: '',
+      change: summary.revenueChange,
+      changeText: percentChange.format(summary.revenueChange),
+      points: period.revenue
+    },
+    {
+      label: 'Orders',
+      icon: 'shopping-bag',
+      value: summary.orders,
+      decimals: 0,
+      prefix: '',
+      suffix: '',
+      change: summary.ordersChange,
+      changeText: percentChange.format(summary.ordersChange),
+      points: period.orders
+    },
+    {
+      label: 'Average order',
+      icon: 'receipt',
+      value: summary.averageOrder,
+      decimals: 2,
+      prefix: '$',
+      suffix: '',
+      change: summary.averageOrderChange,
+      changeText: percentChange.format(summary.averageOrderChange),
+      points: period.revenue.map((value, index) => value / (period.orders[index] ?? 1))
+    },
+    {
+      label: 'Conversion',
+      icon: 'mouse-pointer-click',
+      value: summary.conversion,
+      decimals: 1,
+      prefix: '',
+      suffix: '%',
+      change: summary.conversionChange,
+      changeText: `${pointChange.format(summary.conversionChange)} pts`,
+      points: period.conversion
+    }
+  ]
+}
+
+const pointsFor = (period: DashboardPeriod, values: readonly number[]) =>
+  values.map((y, index) => ({ x: period.labels[index] ?? String(index + 1), y }))
+
+// The previous period draws in a neutral tone so the current one keeps the brand color.
+const revenueSeries = (period: DashboardPeriod) => [
+  { id: 'current', label: 'This period', tone: 'brand' as const, data: pointsFor(period, period.revenue) },
+  {
+    id: 'previous',
+    label: 'Previous period',
+    tone: 'neutral' as const,
+    data: pointsFor(period, period.previousRevenue)
+  }
+]
+
+const revenueSummary = (period: DashboardPeriod) => {
+  const change = percentChange.format(summarizePeriod(period).revenueChange)
+  const first = usd.format(period.revenue[0] ?? 0)
+  const last = usd.format(period.revenue.at(-1) ?? 0)
+
+  return `Revenue moved from ${first} to ${last}, ${change} on the previous period.`
+}
+
+const rankCategories = (period: DashboardPeriod) =>
+  [...period.categories].sort((first, second) => second.value - first.value)
+
+const topCategory = (period: DashboardPeriod) => {
+  const total = period.categories.reduce((sum, category) => sum + category.value, 0)
+  const [top] = rankCategories(period)
+
+  if (!top || total === 0) return
+
+  return { ...top, share: Math.round((top.value / total) * 100) }
+}
+
+const categorySummary = (period: DashboardPeriod) => {
+  const ranked = rankCategories(period).map(category => `${category.label} ${usd.format(category.value)}`)
+
+  return `Revenue by category: ${ranked.join(', ')}.`
+}
+
+const statusBadge = (status: OrderStatus) => {
+  if (status === 'Delivered') return 'success'
+
+  if (status === 'Processing') return 'warning'
+
+  return 'secondary'
+}
+
+const goalText = (goal: DashboardGoal, value: number) => {
+  if (goal.format === 'usd') return usd.format(value)
+
+  if (goal.format === 'percent') return `${value}%`
+
+  return new Intl.NumberFormat('en-US').format(value)
+}
+
+const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.target) * 100)
 ---
 
 <Container size="lg" class="starter-dashboard">
-  <Sidebar class="starter-dashboard-sidebar" aria-label="Dashboard">
-    <p class="starter-workspace">form<span> / studio</span></p>
+  <Sidebar aria-label="Dashboard" class="starter-dashboard-sidebar" collapse="sheet" id={navigationId}>
+    <div class="starter-dashboard-sidebar__head">
+      <p class="starter-workspace">
+        <span aria-hidden="true" class="starter-workspace__mark">f</span>
+        <span>form <small>studio</small></span>
+      </p>
+      <SidebarTrigger action="close" label="Close dashboard menu" target={navigationId} />
+    </div>
     <nav aria-label="Dashboard sections">
       <SidebarItem current href="#overview" label="Overview">
         <Icon slot="icon" name="layout-dashboard" size="sm" />
       </SidebarItem>
       <SidebarItem href="#revenue" label="Revenue">
-        <Icon slot="icon" name="chart-no-axes-combined" size="sm" />
+        <Icon slot="icon" name="chart-spline" size="sm" />
       </SidebarItem>
-      <SidebarItem badge={orders.length} href="#orders" label="Recent orders">
+      <SidebarItem href="#categories" label="Categories">
+        <Icon slot="icon" name="chart-bar-big" size="sm" />
+      </SidebarItem>
+      <SidebarItem badge={orders.length} href="#orders" label="Orders">
         <Icon slot="icon" name="receipt-text" size="sm" />
+      </SidebarItem>
+      <SidebarItem href="#goals" label="Goals">
+        <Icon slot="icon" name="target" size="sm" />
+      </SidebarItem>
+      <SidebarItem href="#activity" label="Activity">
+        <Icon slot="icon" name="activity" size="sm" />
       </SidebarItem>
     </nav>
     <div class="starter-sidebar-note">
@@ -124,112 +234,161 @@ const averagePoints = (revenue: readonly number[], count: readonly number[]) =>
         <StatusDot tone="neutral" />
         Illustrative data
       </Badge>
-      <p>A little clarity goes a long way.</p>
+      <p>Every number is a sample for a fictional store.</p>
     </div>
   </Sidebar>
+
   <div class="starter-dashboard-content" id="overview">
-    <PageHeader eyebrow="Your business, in perspective" title="A good day to see the bigger picture.">
-      <span slot="description" data-period-status role="status">Showing illustrative results for the last 30 days.</span>
-      <Field slot="actions" class="starter-period-field">
+    <div class="starter-dashboard-bar">
+      <SidebarTrigger target={navigationId}>
+        <Icon name="panel-left" size="sm" />
+        Dashboard menu
+      </SidebarTrigger>
+      <Badge variant="secondary">
+        <StatusDot tone="neutral" />
+        Illustrative data
+      </Badge>
+    </div>
+
+    <PageHeader eyebrow="form studio" title="Your store at a glance">
+      <span slot="description" data-period-status role="status">
+        Illustrative results for the last 30 days, compared with the period before.
+      </span>
+      <Field slot="actions" class="starter-dashboard-filter">
         <Label for="starter-period">Reporting period</Label>
         <Select
           id="starter-period"
           value={defaultPeriod}
-          options={periods.map(period => ({
-            value: period.id,
-            label: period.label
-          }))}
+          options={periods.map(period => ({ value: period.id, label: period.label }))}
         />
       </Field>
     </PageHeader>
-    {periods.map(period => (
-      <section
-        class="starter-period"
-        data-period-panel={period.id}
-        hidden={period.id !== defaultPeriod}
-        aria-label={`${period.label} results`}
-      >
-        <StatGroup aria-label="Key metrics" class="starter-metrics" dividers>
-          <Stat as="article">
-            <StatLabel>Revenue</StatLabel>
-            <StatValue>
-              <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={period.revenue} />
-            </StatValue>
-            <StatTrend tone="success">
-              <Icon name="trending-up" size="sm" />
-              {period.revenueChange}
-            </StatTrend>
-            <StatDescription>vs. previous period</StatDescription>
-            <Sparkline tone="brand" label={`${period.interval} revenue trend`} values={period.revenuePoints} />
-          </Stat>
-          <Stat as="article">
-            <StatLabel>Orders</StatLabel>
-            <StatValue>
-              <FormattedNumber value={period.orders} />
-            </StatValue>
-            <StatTrend tone="success">
-              <Icon name="trending-up" size="sm" />
-              {period.ordersChange}
-            </StatTrend>
-            <StatDescription>A little joy, delivered</StatDescription>
-            <Sparkline tone="brand" label={`${period.interval} order trend`} values={period.orderPoints} />
-          </Stat>
-          <Stat as="article">
-            <StatLabel>Average order</StatLabel>
-            <StatValue>
-              <FormattedNumber currency="USD" format="currency" value={period.revenue / period.orders} />
-            </StatValue>
-            <StatTrend tone="success">
-              <Icon name="trending-up" size="sm" />
-              {period.averageChange}
-            </StatTrend>
-            <StatDescription>Revenue per order</StatDescription>
-            <Sparkline
-              tone="brand"
-              label={`${period.interval} average order trend`}
-              values={averagePoints(period.revenuePoints, period.orderPoints)}
-            />
-          </Stat>
-        </StatGroup>
-        <Card as="section" data-revenue-chart id={period.id === defaultPeriod ? 'revenue' : undefined}>
-          <CardHeader>
-            <CardTitle as="h2">Revenue over time</CardTitle>
-            <CardDescription as="p">{period.interval} revenue in US dollars, {period.label.toLowerCase()}.</CardDescription>
-          </CardHeader>
-          <LineChart
-            area
-            aria-label={`Revenue chart, ${period.label.toLowerCase()}`}
-            formatValue={formatRevenue}
-            presentation="bare"
-            summary={`Revenue rose from ${usd.format(period.revenuePoints[0])} to ${usd.format(period.revenuePoints.at(-1) ?? 0)}.`}
-            series={[
-              {
-                id: 'revenue',
-                label: 'Revenue (USD)',
-                tone: 'brand',
-                data: period.revenuePoints.map((y, index) => ({
-                  x: period.labels[index] ?? String(index),
-                  y
-                }))
-              }
-            ]}
-          />
-        </Card>
-      </section>
-    ))}
-    <section class="starter-orders" id="orders" aria-labelledby="orders-title">
-      <SectionHeader eyebrow="The latest" description="Filter the sample orders by fulfillment status.">
-        <span slot="title" id="orders-title">Recent orders</span>
-        <Field slot="actions" class="starter-period-field">
+
+    {periods.map(period => {
+      const days = period.label.toLowerCase()
+      const isDefault = period.id === defaultPeriod
+      const top = topCategory(period)
+
+      return (
+        <section
+          class="starter-period"
+          data-period-label={period.label}
+          data-period-panel={period.id}
+          hidden={!isDefault}
+          aria-label={`Results for the ${days}`}
+        >
+          <StatGroup aria-label="Key metrics" class="starter-metrics" dividers role="group">
+            {metricsFor(period).map(metric => {
+              const trend = trendOf(metric.change)
+
+              return (
+                <Stat>
+                  <StatLabel>{metric.label}</StatLabel>
+                  <StatIcon>
+                    <Icon name={metric.icon} size="sm" />
+                  </StatIcon>
+                  <StatValue>
+                    <AnimatedNumber
+                      decimals={metric.decimals}
+                      prefix={metric.prefix}
+                      suffix={metric.suffix}
+                      value={metric.value}
+                      variant="odometer"
+                    />
+                  </StatValue>
+                  <StatTrend tone={trend.tone}>
+                    <Icon name={trend.icon} size="sm" />
+                    {metric.changeText}
+                    <VisuallyHidden>compared with the previous period</VisuallyHidden>
+                  </StatTrend>
+                  <Sparkline
+                    label={`${period.interval} ${metric.label.toLowerCase()} trend`}
+                    tone="brand"
+                    values={metric.points}
+                  />
+                </Stat>
+              )
+            })}
+          </StatGroup>
+
+          <div class="starter-dashboard-row">
+            <Card
+              as="section"
+              aria-labelledby={`starter-revenue-title-${period.id}`}
+              data-period-anchor="revenue"
+              id={isDefault ? 'revenue' : undefined}
+            >
+              <CardHeader>
+                <CardTitle as="h2" id={`starter-revenue-title-${period.id}`}>Revenue over time</CardTitle>
+                <CardDescription as="p">{period.interval} revenue in US dollars, {days}.</CardDescription>
+              </CardHeader>
+              <LineChart
+                interactive
+                aria-label={`Revenue chart, ${days}`}
+                formatValue={formatCompactUsd}
+                height={300}
+                presentation="bare"
+                series={revenueSeries(period)}
+                summary={revenueSummary(period)}
+              />
+            </Card>
+            <Card
+              as="section"
+              aria-labelledby={`starter-category-title-${period.id}`}
+              class="starter-category-card"
+              data-period-anchor="categories"
+              id={isDefault ? 'categories' : undefined}
+            >
+              <CardHeader>
+                <CardTitle as="h2" id={`starter-category-title-${period.id}`}>Sales by category</CardTitle>
+                <CardDescription as="p">In US dollars, {days}.</CardDescription>
+              </CardHeader>
+              <div class="starter-category">
+                <BarChart
+                  aria-label={`Revenue by category, ${days}`}
+                  formatValue={formatCompactUsd}
+                  orientation="horizontal"
+                  presentation="bare"
+                  series={[
+                    {
+                      id: 'categories',
+                      label: 'Revenue (USD)',
+                      tone: 'brand',
+                      data: period.categories.map(category => ({ x: category.label, y: category.value }))
+                    }
+                  ]}
+                  summary={categorySummary(period)}
+                />
+                {top && (
+                  <Stat variant="accent">
+                    <StatLabel>Top category</StatLabel>
+                    <StatIcon>
+                      <Icon name="crown" size="sm" />
+                    </StatIcon>
+                    <StatValue>{top.label}</StatValue>
+                    <StatDescription>
+                      {usd.format(top.value)}, {top.share}% of revenue
+                    </StatDescription>
+                  </Stat>
+                )}
+              </div>
+            </Card>
+          </div>
+        </section>
+      )
+    })}
+
+    <section class="starter-orders" id="orders" aria-labelledby="starter-orders-title">
+      <SectionHeader description="The latest sample orders, filtered by fulfillment status.">
+        <span slot="title" id="starter-orders-title">Recent orders</span>
+        <Field slot="actions" class="starter-dashboard-filter">
           <Label for="starter-order-status">Order status</Label>
           <Select
             id="starter-order-status"
             value="all"
             options={[
               { value: 'all', label: 'All orders' },
-              { value: 'Delivered', label: 'Delivered' },
-              { value: 'Shipped', label: 'Shipped' },
-              { value: 'Processing', label: 'Processing' }
+              ...orderStatuses.map(status => ({ value: status, label: status }))
             ]}
           />
         </Field>
@@ -238,7 +397,7 @@ const averagePoints = (revenue: readonly number[], count: readonly number[]) =>
         <table aria-label="Recent sample orders" role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th role="columnheader" scope="col">Product</th>
+              <th role="columnheader" scope="col">Order</th>
               <th role="columnheader" scope="col">Date</th>
               <th role="columnheader" scope="col">Status</th>
               <th class="starter-numeric" role="columnheader" scope="col">Amount</th>
@@ -249,15 +408,20 @@ const averagePoints = (revenue: readonly number[], count: readonly number[]) =>
               <tr data-order-status={order.status} role="row">
                 <th class="ui-table__cell--wide starter-order" role="rowheader" scope="row">
                   <span>{order.item}</span>
-                  <small>{order.id}</small>
+                  <small>
+                    {order.id} · {order.channel}
+                  </small>
                 </th>
                 <td role="cell">
                   <span class="ui-table__label" aria-hidden="true">Date</span>
-                  {order.date}
+                  <FormattedDate datetime={order.date}>{shortDate.format(new Date(order.date))}</FormattedDate>
                 </td>
                 <td role="cell">
                   <span class="ui-table__label" aria-hidden="true">Status</span>
-                  <Badge variant={statusVariant(order.status)}>{order.status}</Badge>
+                  <Badge variant={statusBadge(order.status)}>
+                    <StatusDot />
+                    {order.status}
+                  </Badge>
                 </td>
                 <td class="starter-numeric" role="cell">
                   <span class="ui-table__label" aria-hidden="true">Amount</span>
@@ -268,50 +432,51 @@ const averagePoints = (revenue: readonly number[], count: readonly number[]) =>
           </tbody>
         </table>
       </Table>
-      <p class="starter-fine" data-order-status-message role="status">Showing all 4 sample orders.</p>
+      <p class="starter-fine" data-order-status-message role="status">Showing {orders.length} sample orders.</p>
     </section>
+
+    <div class="starter-dashboard-row starter-dashboard-row--even">
+      <Card as="section" aria-labelledby="starter-goals-title" id="goals">
+        <CardHeader>
+          <CardTitle as="h2" id="starter-goals-title">Quarter goals</CardTitle>
+          <CardDescription as="p">Progress so far this quarter.</CardDescription>
+        </CardHeader>
+        <ul class="starter-goals">
+          {goals.map(goal => (
+            <li class="starter-goal">
+              <div class="starter-goal__head">
+                <span id={`starter-goal-${goal.id}`}>{goal.label}</span>
+                <strong>{goalPercent(goal)}%</strong>
+              </div>
+              <Meter
+                aria-labelledby={`starter-goal-${goal.id}`}
+                max={goal.target}
+                value={goal.value}
+                valueLabel={`${goalText(goal, goal.value)} of ${goalText(goal, goal.target)}`}
+              />
+              <p class="starter-fine">{goalText(goal, goal.value)} of {goalText(goal, goal.target)}</p>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card as="section" aria-labelledby="starter-activity-title" id="activity">
+        <CardHeader>
+          <CardTitle as="h2" id="starter-activity-title">Recent activity</CardTitle>
+          <CardDescription as="p">What changed in the store this week.</CardDescription>
+        </CardHeader>
+        <Timeline>
+          {activity.map(item => (
+            <TimelineItem>
+              <strong>{item.title}</strong>
+              <p>{item.detail}</p>
+              <time datetime={item.dateTime}>{item.time}</time>
+            </TimelineItem>
+          ))}
+        </Timeline>
+      </Card>
+    </div>
   </div>
 </Container>
 <script>
-  const periodSelect = document.querySelector<HTMLSelectElement>('#starter-period')
-
-  periodSelect?.addEventListener('change', () => {
-    const selectedPanel = document.querySelector<HTMLElement>(`[data-period-panel="${CSS.escape(periodSelect.value)}"]`)
-
-    if (!selectedPanel) return
-
-    for (const panel of document.querySelectorAll<HTMLElement>('[data-period-panel]')) {
-      const selected = panel === selectedPanel
-
-      panel.hidden = !selected
-
-      // The sidebar's Revenue link always targets the visible chart.
-      const chart = panel.querySelector<HTMLElement>('[data-revenue-chart]')
-
-      if (chart) {
-        if (selected) chart.id = 'revenue'
-        else chart.removeAttribute('id')
-      }
-    }
-
-    document
-      .querySelector('[data-period-status]')
-      ?.replaceChildren(`Showing illustrative results for the last ${periodSelect.value} days.`)
-  })
-
-  const orderStatus = document.querySelector<HTMLSelectElement>('#starter-order-status')
-
-  orderStatus?.addEventListener('change', () => {
-    let count = 0
-
-    for (const row of document.querySelectorAll<HTMLTableRowElement>('[data-order-status]')) {
-      row.hidden = orderStatus.value !== 'all' && row.dataset.orderStatus !== orderStatus.value
-
-      if (!row.hidden) count += 1
-    }
-
-    document
-      .querySelector('[data-order-status-message]')
-      ?.replaceChildren(`Showing ${count} sample ${count === 1 ? 'order' : 'orders'}.`)
-  })
+  import '../scripts/dashboard'
 </script>

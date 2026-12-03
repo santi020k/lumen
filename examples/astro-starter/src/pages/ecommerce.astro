@@ -1,5 +1,10 @@
 ---
+import Storefront from '../components/Storefront.astro'
 import Starter from '../Starter.astro'
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
-<Starter page="ecommerce" basePath={import.meta.env.BASE_URL.replace(/\/$/, '')} />
+<Starter page="ecommerce" basePath={basePath}>
+  <Storefront />
+</Starter>

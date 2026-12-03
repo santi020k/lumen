@@ -5,6 +5,7 @@ import ArticleReading from '../../../../../packages/lumen/templates/astro/articl
 import { getGuide } from '../../data/guides'
 import { articleSource, layoutSource, proseSource } from '../../data/snippets/build-an-editorial-article'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-an-editorial-article')
 
@@ -48,7 +49,7 @@ const auditCommands = [
 ]
 ---
 
-<BaseLayout title={`${guide.title} — Lumen UI`} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>
+<BaseLayout title={`${guide.title}${siteTitleSuffix}`} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>
   <main class="article-guide">
     <header class="article-guide__header">
       <Link href="/guides">All guides</Link>

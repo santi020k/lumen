@@ -201,7 +201,6 @@ import {
   clampTourStep,
   getTourActiveElement,
   positionAndFocusTourStep,
-  resolveTourHiddenOpen,
   resolveTourStepEntries,
   restoreTourFocus,
   type TourStep,
@@ -7716,7 +7715,7 @@ export const FileUpload = ({
 
 export type { TourStep } from './tour-helpers.js'
 
-export interface TourProps extends ComponentPropsWithoutRef<'div'> {
+export interface TourProps extends Omit<ComponentPropsWithoutRef<'div'>, 'hidden'> {
   closeLabel?: string
   defaultOpen?: boolean
   defaultStep?: number
@@ -7742,15 +7741,8 @@ const advanceTourStep = (
   else closeTour()
 }
 
-const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined, hidden: TourProps['hidden']) => {
-  const [prevHiddenProp, setPrevHiddenProp] = useState(hidden)
-  const [localOpen, setLocalOpen] = useState(() => defaultOpen ?? resolveTourHiddenOpen(hidden))
-
-  if (open === undefined && defaultOpen === undefined && prevHiddenProp !== hidden) {
-    setPrevHiddenProp(hidden)
-
-    setLocalOpen(resolveTourHiddenOpen(hidden))
-  }
+const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen === true)
 
   return { isOpen: open ?? localOpen, setLocalOpen }
 }
@@ -7761,7 +7753,6 @@ export const Tour = ({
   closeLabel = 'Done',
   defaultOpen,
   defaultStep = 0,
-  hidden,
   id,
   label = 'Guided tour',
   nextLabel = 'Next',
@@ -7774,7 +7765,7 @@ export const Tour = ({
   steps = emptyTourSteps,
   ...props
 }: TourProps) => {
-  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen, hidden)
+  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen)
   const [localStep, setLocalStep] = useState(() => clampTourStep(defaultStep, steps.length))
   const activeStep = clampTourStep(step ?? localStep, steps.length)
   const activeTarget = steps[activeStep]?.target
@@ -7871,11 +7862,11 @@ export const Tour = ({
       data-ui-bound="true"
       data-ui-owner="react"
       data-ui-tour
-      hidden={!isOpen}
       id={id}
       onClick={composeHandlers(onClick, handleRootClick)}
       ref={rootRef}
       {...props}
+      hidden={!isOpen}
     >
       <div aria-hidden="true" className="ui-tour__backdrop" data-ui-tour-backdrop />
       <div

@@ -1,6 +1,4 @@
 ---
-"@santi020k/lumen-core": patch
-"@santi020k/lumen-react": patch
 "@santi020k/lumen-react-native": patch
 ---
 

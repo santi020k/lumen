@@ -8,7 +8,7 @@ import DocsPageHero from '../../../../components/DocsPageHero.astro'
 import { worldMapTopics } from '../../../../data/package-guides'
 import DocsLayout from '../../../../layouts/DocsLayout.astro'
 ---
-<DocsLayout title="WorldMap guide — Lumen UI" description="Build reusable destination and coverage maps with country highlights, cursor-centered zoom, drag panning, and regional views.">
+<DocsLayout breadcrumbLabel="WorldMap guide" title="Interactive World Map Component Guide - Lumen UI" description="Build reusable destination and coverage maps with country highlights, cursor-centered zoom, drag panning, and regional views.">
   <DocsGuideContent>
   <DocsPageHero compact eyebrow="WorldMap guide" title="Give your destinations a place." description="Use the same map for travel, coverage, or regional storytelling. Your application owns destinations and country details; Lumen handles rendering and navigation." />
   <WorldMap countries={lumenWorldMapCountries} label="European destination map" highlightedCountries={['PT', 'ES', 'CH', 'DE', 'IT']} initialView="highlighted" caption="Starts fitted to the highlighted countries. Reset returns to the world." />

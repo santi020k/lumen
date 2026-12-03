@@ -140,6 +140,30 @@ for captured browser/native evidence and its limits.
 Numeric table presentation, compact section headings, paired bar/line chart defaults and
 Elements Stat attribute rendering are covered by the [v6 dashboard additions](releases/v6.0.0.md#upgrade-assistance-and-dashboard-composition).
 
+- **P2: Fix component gaps found by the Astro starter redesign.** The starter works around each
+  one locally; see `examples/astro-starter`.
+  - Form runtime (`packages/astro/runtime/features/forms.ts`): a field validates when it loses
+    focus, so its error appears between pressing and releasing the mouse on the submit button. The
+    layout shifts and the first submit click misses.
+    `ui:valid` also fires for fields and the whole form, told apart only by `detail.control`.
+  - `SplitText` leaves the full text and the split copy in the heading's text content, so
+    `innerText` repeats each phrase.
+  - `.ui-prose pre code` keeps the inline-code background, which stripes highlighted Markdown code.
+  - `ScrollProgress` shows its fixed track before the runtime binds it.
+  - `RevealGroup` slide-up moves children after load, so early clicks miss them.
+  - The santi020k palettes apply only on `:root`, so a nested element can't preview them the way
+    it can preview `data-lumen-preset` families.
+  - `RadioGroup`'s floated legend becomes a grid item when the group lays options out in columns.
+  - `VisuallyHidden` inside `Button` adds a space to the accessible name ("Add to bag , Lamp").
+  - Toasts are always live regions, so a toast and a status line announce one event twice.
+  - `Card density="compact"` forces a column layout; `Hero` switches to the split layout whenever
+    an aside is present, which squeezes display titles at tablet widths.
+  - Charts: `LumenChartSeries.dash` is validated but never drawn, `PieChart` has no
+    `presentation` prop, `BarChart` labels shrink to about 8px below 260px wide, and the odometer
+    `AnimatedNumber` rolls again when a theme font changes its reel height.
+  - Docs: `apps/docs/src/pages/blog/[slug].astro` puts `Pill`s straight inside `TagGroup`
+    (`role="list"`) without list items.
+
 ### Docs site content
 
 - **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts

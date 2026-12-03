@@ -72,8 +72,9 @@ export default definePolicy({
     '@typescript-eslint/prefer-nullish-coalescing': [{ ignorePrimitives: { string: true } }]
   },
   biomeOptions: {
-    // Astro and Vite define `import.meta.env.DEV` themselves; it never comes from the process environment.
-    'turbo/no-undeclared-env-vars': { allowedEnvVars: ['DEV'] },
+    // Astro and Vite define `import.meta.env.DEV` and `BASE_URL` themselves; they never come from the process
+    // environment.
+    'turbo/no-undeclared-env-vars': { allowedEnvVars: ['DEV', 'BASE_URL'] },
     // With verbatimModuleSyntax, `import { type X }` keeps an empty runtime import of the module; a type-only
     // import must stay `import type` so React Native and other peers are never loaded at runtime.
     'biome:style/useImportType': { style: 'auto' }
@@ -191,6 +192,12 @@ export default definePolicy({
       files: ['packages/lumen/templates/astro/editable-ticket/src/lumen/editable-ticket.astro'],
       rules: { 'n/no-unpublished-import': 'error' },
       options: { 'n/no-unpublished-import': [{ allowModules: ['@santi020k/lumen-astro'] }] }
+    },
+    {
+      // The downloadable Astro starter installs with npm and Bun as well as pnpm, and only pnpm
+      // understands the `catalog:` protocol.
+      files: ['examples/astro-starter/package.json'],
+      rules: { 'pnpm/json-enforce-catalog': 'off' }
     }
   ]
 })

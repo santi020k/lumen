@@ -3,7 +3,7 @@ import { strToU8, zipSync } from 'fflate'
 // Explicit source patterns keep credentials, dependencies, caches, and builds out of the download.
 const sources = import.meta.glob<string>(
   [
-    '../../../../examples/astro-starter/src/**/*.{astro,ts,css,svg}',
+    '../../../../examples/astro-starter/src/**/*.{astro,ts,css,svg,md}',
     '../../../../examples/astro-starter/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}'
   ],
   { eager: true, import: 'default', query: '?raw' }

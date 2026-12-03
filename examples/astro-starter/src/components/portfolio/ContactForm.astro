@@ -1,0 +1,110 @@
+---
+/**
+ * A demo contact form. Lumen's runtime validates each field and moves focus to the first problem;
+ * a valid message shows a local confirmation and nothing is sent. `method="dialog"` keeps the form
+ * from submitting anywhere even before JavaScript runs. To receive messages, replace it with your
+ * form service's `action` and `method="post"`, and remove the script below.
+ */
+import { Alert, Button, Field, FieldError, Form, Input, Label, Textarea } from '@santi020k/lumen-astro'
+---
+
+<Form aria-labelledby="contact-form-title" class="starter-folio-form" data-contact-form method="dialog">
+  <p class="starter-folio-form-title" id="contact-form-title">Tell me about your project</p>
+  <div class="starter-folio-form-fields">
+    <Field>
+      <Label for="contact-name">Name</Label>
+      <Input autocomplete="name" data-error-required="Add your name." id="contact-name" name="name" required />
+      <FieldError />
+    </Field>
+    <Field>
+      <Label for="contact-email">Email</Label>
+      <Input
+        autocomplete="email"
+        data-error-required="Add your email address."
+        data-error-type="Enter a valid email address."
+        id="contact-email"
+        name="email"
+        placeholder="name@example.com"
+        required
+        type="email"
+      />
+      <FieldError />
+    </Field>
+  </div>
+  <Field>
+    <Label for="contact-message">Message</Label>
+    <Textarea
+      data-error-required="Add a short message about your project."
+      data-error-too-short="Add a little more detail, at least 20 characters."
+      id="contact-message"
+      minlength="20"
+      name="message"
+      required
+      rows={5}
+    />
+    <p data-ui-field-hint>What you’re making, rough timing, and how you heard about me.</p>
+    <FieldError />
+  </Field>
+  <div class="starter-folio-form-actions">
+    <Button type="submit">Send message</Button>
+    <p class="starter-fine">Demo form. Nothing leaves your browser.</p>
+  </div>
+  <div class="starter-folio-form-status" data-contact-status role="status">
+    <Alert data-contact-confirmation hidden variant="success">
+      <strong data-contact-confirmation-title></strong>
+      <p data-contact-confirmation-text></p>
+    </Alert>
+  </div>
+</Form>
+
+<script>
+  const confirmMessage = (target: HTMLFormElement, confirmation: HTMLElement | null) => {
+    const name = new FormData(target).get('name')
+    const firstName = typeof name === 'string' ? (name.trim().split(' ')[0] ?? '') : ''
+
+    if (confirmation) {
+      confirmation.hidden = false
+
+      confirmation
+        .querySelector('[data-contact-confirmation-title]')
+        ?.replaceChildren(firstName ? `Thanks, ${firstName}. Your message is ready.` : 'Thanks. Your message is ready.')
+
+      confirmation
+        .querySelector('[data-contact-confirmation-text]')
+        ?.replaceChildren('This is a demo, so nothing was sent. Connect a form service to receive real messages.')
+    }
+
+    // Reset after Lumen's own submit handling finishes, so its validation state clears with the fields.
+    globalThis.setTimeout(() => target.reset())
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')
+
+  if (form) {
+    const confirmation = form.querySelector<HTMLElement>('[data-contact-confirmation]')
+
+    // The capture listener runs before Lumen's handler, so the form never submits.
+    form.addEventListener(
+      'submit',
+      event => {
+        event.preventDefault()
+
+        // Without the Lumen runtime, native validation has already passed when submit fires.
+        if (form.dataset.uiFormBound !== 'true') confirmMessage(form, confirmation)
+      },
+      { capture: true }
+    )
+
+    // Lumen also sends `ui:valid` for one field when it loses focus; only the whole-form event lacks `control`.
+    form.addEventListener('ui:valid', event => {
+      const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+      const isField = typeof detail === 'object' && detail !== null && 'control' in detail
+
+      if (!isField) confirmMessage(form, confirmation)
+    })
+
+    form.addEventListener('input', () => {
+      if (confirmation && !confirmation.hidden) confirmation.hidden = true
+    })
+  }
+</script>

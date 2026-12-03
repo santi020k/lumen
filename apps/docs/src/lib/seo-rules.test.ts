@@ -5,7 +5,7 @@ import path from 'node:path'
 import type { AuditedPage } from '@santi020k/og/audit'
 import { expect, test } from 'vitest'
 
-import { auditSocialCardMetadata, decodeMetadataText } from '../../scripts/seo-rules.mjs'
+import { auditSearchSnippets, auditSocialCardMetadata, decodeMetadataText } from '../../scripts/seo-rules.mjs'
 
 test('decodes HTML entities exactly once for readable social images', () => {
   expect(decodeMetadataText('Charts &amp; reporting &#8212; UI')).toBe('Charts & reporting — UI')
@@ -52,4 +52,39 @@ test('rejects missing cards and title/description drift while skipping noindex p
   } finally {
     await rm(directory, { force: true, recursive: true })
   }
+})
+
+test('flags repeated descriptions as errors and truncated snippets as warnings', () => {
+  const page: AuditedPage = {
+    alternates: [],
+    canonical: 'https://lumen.santi020k.com/docs',
+    description: 'Set up Lumen &amp; explore the docs.',
+    file: 'docs/index.html',
+    indexable: true,
+    route: '/docs/',
+    schemaTypes: ['WebPage'],
+    title: 'Docs - Lumen UI'
+  }
+
+  const sibling: AuditedPage = {
+    ...page,
+    canonical: 'https://lumen.santi020k.com/guides',
+    file: 'guides/index.html',
+    route: '/guides/'
+  }
+
+  expect(auditSearchSnippets({ pages: [page, { ...sibling, description: 'A different summary.' }] })).toEqual([])
+
+  expect(auditSearchSnippets({ pages: [page, sibling] })).toEqual([
+    expect.objectContaining({ code: 'duplicate-description', route: '/docs/', severity: 'error' }),
+    expect.objectContaining({ code: 'duplicate-description', route: '/guides/', severity: 'error' })
+  ])
+
+  expect(
+    auditSearchSnippets({ pages: [{ ...page, description: 'D'.repeat(161), title: 'T'.repeat(66) }] }).map(
+      item => `${item.code}:${item.severity}`
+    )
+  ).toEqual(['long-title:warning', 'long-description:warning'])
+
+  expect(auditSearchSnippets({ pages: [page, { ...sibling, indexable: false }] })).toEqual([])
 })

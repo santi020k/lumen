@@ -1765,9 +1765,9 @@ or enclosing dialog. A control that your application explicitly focused keeps fo
 ## Guided tours
 
 `Tour` supports controlled `open`/`onOpenChange` and `step`/`onStepChange` alongside uncontrolled
-`defaultOpen`/`defaultStep` (and `hidden={false}` compatibility when `open` and `defaultOpen` are
-omitted). Set `label` for the dialog `aria-label` (default `"Guided tour"`) and `prevLabel` to
-render a Back control on steps after the first. When `id` is provided, matching
+`defaultOpen`/`defaultStep`. The open state sets the root `hidden` attribute, so `Tour` doesn't
+accept a `hidden` prop. Set `label` for the dialog `aria-label` (default `"Guided tour"`) and
+`prevLabel` to render a Back control on steps after the first. When `id` is provided, matching
 `[data-ui-tour-open="#id"]` triggers request opening the tour. Escape, `[data-ui-tour-close]`,
 `[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
 mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When
