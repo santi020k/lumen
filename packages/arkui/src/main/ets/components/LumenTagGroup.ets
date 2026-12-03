@@ -19,31 +19,39 @@ export struct LumenTagGroup {
   onFocusRestoreFailure?: () => void
   private readonly groupId: string = `lumen-tags-${createLumenRadioGroupFallback()}`
   private pendingValue: string = ''
-  private pendingIndex: number = -1
+  private pendingOrder: string[] = []
   private focusTimer: number = -1
   private mounted: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
   aboutToAppear(): void { this.mounted = true }
-  aboutToDisappear(): void { this.mounted = false; clearTimeout(this.focusTimer) }
+  aboutToDisappear(): void {
+    this.mounted = false; clearTimeout(this.focusTimer)
+    this.pendingValue = ''; this.pendingOrder = []
+  }
   private removeId(value: string): string { return `${this.groupId}-${value}` }
   private canRemove(tag: LumenTagItem): boolean { return !this.isDisabled && tag.disabled !== true && lumenTagRemovable(tag, this.onRemove !== undefined) }
   private remove(tag: LumenTagItem): void {
-    const current = lumenTagItems(this.tags).find(item => item.value === tag.value)
+    const items = lumenTagItems(this.tags)
+    const current = items.find(item => item.value === tag.value)
     if (current === undefined || !this.canRemove(current)) return
+    clearTimeout(this.focusTimer)
     this.pendingValue = tag.value
-    this.pendingIndex = lumenTagItems(this.tags).findIndex(item => item.value === tag.value)
+    this.pendingOrder = items.filter(item => this.canRemove(item)).map(item => item.value)
     this.onRemove?.(tag.value)
   }
   tagsChanged(): void {
-    if (!this.mounted || this.pendingValue.length === 0 || lumenTagItems(this.tags).some(tag => tag.value === this.pendingValue)) return
-    const removedIndex = this.pendingIndex
+    if (!this.mounted || this.pendingValue.length === 0 || this.tags.some(tag => tag.value === this.pendingValue)) return
+    const removedValue = this.pendingValue
+    const previous = this.pendingOrder
     this.pendingValue = ''
-    this.pendingIndex = -1
+    this.pendingOrder = []
     clearTimeout(this.focusTimer)
     this.focusTimer = setTimeout(() => {
       if (!this.mounted) return
-      const next = this.isDisabled || this.onRemove === undefined ? '' : lumenTagRemovalFocus(this.tags, removedIndex)
-      this.restoreFocus(next.length > 0 ? this.removeId(next) : this.groupId)
+      const next = lumenTagRemovalFocus(this.tags, previous, removedValue)
+      if (next === undefined) return
+      const useGroup = this.isDisabled || this.onRemove === undefined || next.length === 0
+      this.restoreFocus(useGroup ? this.groupId : this.removeId(next))
     }, 0)
   }
   private async restoreFocus(id: string): Promise<void> {
