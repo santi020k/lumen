@@ -113,6 +113,31 @@ const pointer = (target: Element, type: string, clientY: number): void => {
   })
 }
 
+const mockReorderGeometry = (): void => {
+  for (const item of host.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]')) {
+    item.getBoundingClientRect = () => {
+      const index = Array.from(item.parentElement?.children ?? []).indexOf(item)
+
+      return DOMRect.fromRect({ height: 40, width: 200, x: 0, y: index * 40 })
+    }
+  }
+}
+
+const reorderStages = ['keyboard', 'pending pointer', 'active pointer'] as const
+
+const startReorder = (stage: (typeof reorderStages)[number]): void => {
+  const handle = control('p1', 'reorderable-list-handle')
+
+  if (stage === 'keyboard') {
+    click(handle)
+    press(handle, 'ArrowDown')
+  } else {
+    pointer(handle, 'pointerdown', 20)
+
+    if (stage === 'active pointer') pointer(handle, 'pointermove', 105)
+  }
+}
+
 describe('ReorderableList', () => {
   it('server render keeps controls hidden and names the list and handles', () => {
     const markup = renderToStaticMarkup(<ReorderableList defaultItems={photos} label="Photos" />)
@@ -355,6 +380,95 @@ describe('ReorderableList', () => {
     expect(order()).toEqual(['p2', 'p3', 'p4', 'p5', 'p1'])
 
     click(control('p1', 'reorderable-list-handle'))
+
+    expect(onReorder).toHaveBeenCalledOnce()
+    expect(onReorder.mock.calls[0]?.[1]).toEqual([...updated.slice(1), ...updated.slice(0, 1)])
+  })
+
+  it.each(reorderStages)('cancels a %s reorder when its item becomes disabled', stage => {
+    const onReorder = vi.fn<(detail: LumenReorderDetail, items: ReorderableListItem[]) => void>()
+    const disabled = photos.map(item => ({ ...item, disabled: item.id === 'p1' }))
+
+    mount(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
+    mockReorderGeometry()
+    startReorder(stage)
+
+    act(() => {
+      root?.render(<ReorderableList items={disabled} label="Photos" onReorder={onReorder} />)
+    })
+
+    const list = host.querySelector('[data-slot="reorderable-list"]')
+
+    if (!list) throw new Error('Expected a reorderable list')
+
+    expect(control('p1', 'reorderable-list-handle').disabled).toBe(true)
+    expect(order()).toEqual(photos.map(item => item.id))
+    expect(list.hasAttribute('data-state')).toBe(false)
+    expect(host.querySelector('[aria-pressed="true"]')).toBeNull()
+
+    press(list, 'End')
+    pointer(list, 'pointermove', 200)
+    pointer(list, 'pointerup', 200)
+    click(control('p1', 'reorderable-list-handle'))
+
+    expect(onReorder).not.toHaveBeenCalled()
+    expect(list.hasAttribute('data-state')).toBe(false)
+
+    // The disabled handle receives no synthetic click, so another handle must work immediately.
+    click(control('p2', 'reorderable-list-handle'))
+
+    expect(control('p2', 'reorderable-list-handle').getAttribute('aria-pressed')).toBe('true')
+
+    press(control('p2', 'reorderable-list-handle'), 'Escape')
+
+    act(() => {
+      root?.render(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
+    })
+
+    // Re-enabling cannot resume the canceled pointer gesture or keyboard session.
+    pointer(list, 'pointermove', 200)
+    pointer(list, 'pointerup', 200)
+
+    expect(list.hasAttribute('data-state')).toBe(false)
+    expect(onReorder).not.toHaveBeenCalled()
+
+    click(control('p1', 'reorderable-list-handle'))
+
+    expect(control('p1', 'reorderable-list-handle').getAttribute('aria-pressed')).toBe('true')
+
+    press(control('p1', 'reorderable-list-handle'), 'End')
+    click(control('p1', 'reorderable-list-handle'))
+
+    expect(onReorder).toHaveBeenCalledOnce()
+    expect(onReorder.mock.calls[0]?.[1]).toEqual([...photos.slice(1), ...photos.slice(0, 1)])
+  })
+
+  it.each(reorderStages)('preserves a %s reorder when another item becomes disabled', stage => {
+    const onReorder = vi.fn<(detail: LumenReorderDetail, items: ReorderableListItem[]) => void>()
+    const updated = photos.map(item => ({ ...item, disabled: item.id === 'p4', label: `${item.label} updated` }))
+
+    mount(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
+    mockReorderGeometry()
+    startReorder(stage)
+
+    act(() => {
+      root?.render(<ReorderableList items={updated} label="Photos" onReorder={onReorder} />)
+    })
+
+    expect(control('p4', 'reorderable-list-handle').disabled).toBe(true)
+
+    const handle = control('p1', 'reorderable-list-handle')
+
+    expect(handle.getAttribute('aria-pressed')).toBe(String(stage !== 'pending pointer'))
+
+    if (stage === 'keyboard') {
+      press(handle, 'End')
+      click(handle)
+    } else {
+      pointer(handle, 'pointermove', 200)
+      pointer(handle, 'pointerup', 200)
+      click(handle)
+    }
 
     expect(onReorder).toHaveBeenCalledOnce()
     expect(onReorder.mock.calls[0]?.[1]).toEqual([...updated.slice(1), ...updated.slice(0, 1)])

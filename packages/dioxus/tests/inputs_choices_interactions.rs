@@ -11,10 +11,15 @@ mod support;
 
 use std::any::Any;
 use std::cell::RefCell;
+use std::future::{Future, poll_fn};
+use std::pin::Pin;
 use std::rc::Rc;
+use std::task::{Poll, Waker};
 
 use dioxus::core::{ElementId, Event, Mutation, Mutations, VirtualDom};
-use dioxus::html::geometry::{ClientPoint, ElementPoint, PagePoint, ScreenPoint};
+use dioxus::html::geometry::{
+    ClientPoint, ElementPoint, PagePoint, PixelsRect, PixelsSize, ScreenPoint, euclid::Point2D,
+};
 use dioxus::html::input_data::{MouseButton, MouseButtonSet};
 use dioxus::html::point_interaction::{
     InteractionElementOffset, InteractionLocation, ModifiersInteraction, PointerInteraction,
@@ -22,9 +27,9 @@ use dioxus::html::point_interaction::{
 use dioxus::html::{
     AnimationData, CancelData, ClipboardData, Code, CompositionData, DragData, FocusData, FormData,
     HasFocusData, HasKeyboardData, HasMouseData, HtmlEventConverter, ImageData, KeyboardData,
-    Location, MediaData, Modifiers, MountedData, MouseData, PlatformEventData, PointerData,
-    ResizeData, ScrollData, SelectionData, ToggleData, TouchData, TransitionData, VisibleData,
-    WheelData, set_event_converter,
+    Location, MediaData, Modifiers, MountedData, MountedResult, MouseData, PlatformEventData,
+    PointerData, RenderedElementBacking, ResizeData, ScrollData, SelectionData, ToggleData, TouchData,
+    TransitionData, VisibleData, WheelData, set_event_converter,
 };
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -123,6 +128,54 @@ impl HasFocusData for TestFocus {
     }
 }
 
+#[derive(Default)]
+struct PendingRect {
+    rect: Option<PixelsRect>,
+    waker: Option<Waker>,
+}
+
+/// A renderer measurement whose completion is controlled by the test, without timers.
+#[derive(Clone, Default)]
+struct TestMounted(Rc<RefCell<PendingRect>>);
+
+impl TestMounted {
+    fn resolve(&self, midpoint: f64) {
+        let waker = {
+            let mut pending = self.0.borrow_mut();
+            pending.rect = Some(PixelsRect::new(
+                Point2D::new(0.0, midpoint - 10.0),
+                PixelsSize::new(200.0, 20.0),
+            ));
+            pending.waker.take()
+        };
+
+        if let Some(waker) = waker {
+            waker.wake();
+        }
+    }
+}
+
+impl RenderedElementBacking for TestMounted {
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn get_client_rect(&self) -> Pin<Box<dyn Future<Output = MountedResult<PixelsRect>>>> {
+        let state = self.0.clone();
+
+        Box::pin(poll_fn(move |context| {
+            let mut pending = state.borrow_mut();
+
+            if let Some(rect) = pending.rect {
+                Poll::Ready(Ok(rect))
+            } else {
+                pending.waker = Some(context.waker().clone());
+                Poll::Pending
+            }
+        }))
+    }
+}
+
 struct TestConverter;
 
 impl HtmlEventConverter for TestConverter {
@@ -170,8 +223,12 @@ impl HtmlEventConverter for TestConverter {
         unimplemented!("not used by these tests")
     }
 
-    fn convert_mounted_data(&self, _: &PlatformEventData) -> MountedData {
-        unimplemented!("not used by these tests")
+    fn convert_mounted_data(&self, event: &PlatformEventData) -> MountedData {
+        event
+            .downcast::<TestMounted>()
+            .cloned()
+            .expect("mounted events carry a TestMounted")
+            .into()
     }
 
     fn convert_mouse_data(&self, event: &PlatformEventData) -> MouseData {
@@ -952,6 +1009,25 @@ fn rendered_reorder_ids(harness: &Harness) -> Vec<String> {
         .collect()
 }
 
+fn mount_reorder_rows(harness: &mut Harness) -> [TestMounted; 3] {
+    let rows = std::array::from_fn(|_| TestMounted::default());
+
+    for (index, row) in rows.iter().enumerate() {
+        // Each row creates its own mounted listener, followed by the handle and two Move buttons.
+        harness.dispatch("mounted", index * 4, Box::new(row.clone()));
+    }
+
+    rows
+}
+
+fn resolve_reorder_rows(harness: &mut Harness, rows: &[TestMounted; 3], midpoints: [f64; 3]) {
+    for (row, midpoint) in rows.iter().zip(midpoints) {
+        row.resolve(midpoint);
+    }
+
+    harness.settle();
+}
+
 #[test]
 fn controlled_reorder_cancels_grabs_when_item_identities_change() {
     for (update, expected) in [
@@ -1033,4 +1109,124 @@ fn removing_a_dragged_item_does_not_swallow_the_next_keyboard_grab() {
 
     assert!(harness.html().contains("data-state=\"grabbed\""));
     assert_quiet("cancellation and a fresh grab must not commit a reorder");
+}
+
+fn disabled_reorder_app() -> Element {
+    let mut items = use_signal(reorder_photos);
+
+    rsx! {
+        button { onclick: move |_| items.write()[0].disabled = true, "Disable first" }
+        button { onclick: move |_| items.write()[0].disabled = false, "Enable first" }
+        button { onclick: move |_| items.write()[2].disabled = true, "Disable last" }
+        ReorderableList {
+            items: items(),
+            on_reorder: move |detail: ReorderableListDetail| {
+                log(detail.order.join(","));
+                items.set(detail.items);
+            },
+        }
+    }
+}
+
+#[test]
+fn disabling_the_grabbed_item_cancels_keyboard_and_pending_or_active_pointer_grabs() {
+    for input in ["keyboard", "pending pointer", "active pointer"] {
+        let mut harness = Harness::new(disabled_reorder_app);
+        let rows = mount_reorder_rows(&mut harness);
+        resolve_reorder_rows(&mut harness, &rows, [20.0, 60.0, 100.0]);
+
+        if input == "keyboard" {
+            harness.click(3);
+            harness.key_down(0, Key::End);
+        } else {
+            harness.dispatch("mousedown", 0, Box::new(TestPointer(20.0)));
+
+            if input == "active pointer" {
+                harness.dispatch("mousemove", 0, Box::new(TestPointer(80.0)));
+                harness.dispatch("mousemove", 0, Box::new(TestPointer(120.0)));
+                assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
+            }
+        }
+
+        harness.click(0);
+        harness.dispatch("mousemove", 0, Box::new(TestPointer(120.0)));
+        harness.dispatch("mousemove", 0, Box::new(TestPointer(140.0)));
+        harness.dispatch("mouseup", 0, Box::new(TestPointer(140.0)));
+
+        assert_eq!(rendered_reorder_ids(&harness), ["p1", "p2", "p3"]);
+        assert!(!harness.html().contains("data-state=\"grabbed\""));
+        assert!(!harness.html().contains("data-state=\"dragging\""));
+        assert_quiet("a newly disabled item must not be reordered");
+
+        // A disabled handle does not receive the synthesized pointer click.
+        harness.click(6);
+        assert!(harness.html().contains("data-state=\"grabbed\""));
+        harness.key_down(0, Key::Escape);
+        harness.click(1);
+        harness.click(3);
+        assert!(harness.html().contains("data-state=\"grabbed\""));
+        assert_quiet("enabled handles must be usable immediately after cancellation");
+    }
+}
+
+#[test]
+fn disabling_another_item_preserves_the_enabled_grab() {
+    let mut harness = Harness::new(disabled_reorder_app);
+
+    harness.click(3);
+    harness.key_down(0, Key::End);
+    harness.click(2);
+
+    assert!(harness.html().contains("data-state=\"grabbed\""));
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
+
+    harness.click(3);
+
+    assert_eq!(take_log(), ["p2,p3,p1"]);
+}
+
+#[test]
+fn old_measurements_cannot_overwrite_a_new_grab_of_the_same_item() {
+    let mut harness = Harness::new(controlled_reorder_app);
+    let old_rows = mount_reorder_rows(&mut harness);
+
+    harness.dispatch("mousedown", 0, Box::new(TestPointer(20.0)));
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(80.0)));
+    harness.key_down(0, Key::Escape);
+
+    let new_rows = mount_reorder_rows(&mut harness);
+    harness.dispatch("mousedown", 0, Box::new(TestPointer(20.0)));
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(80.0)));
+    resolve_reorder_rows(&mut harness, &new_rows, [200.0, 600.0, 1000.0]);
+    resolve_reorder_rows(&mut harness, &old_rows, [20.0, 60.0, 100.0]);
+
+    // The new geometry puts this pointer between p2 and p3; old geometry would move p1 to the end.
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(700.0)));
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p1", "p3"]);
+    harness.dispatch("mouseup", 0, Box::new(TestPointer(700.0)));
+
+    assert_eq!(take_log(), ["p2:Photo 2,p1:Photo 1,p3:Photo 3"]);
+}
+
+#[test]
+fn a_new_drag_waits_for_fresh_geometry_after_canceling_a_measured_drag() {
+    let mut harness = Harness::new(controlled_reorder_app);
+    let old_rows = mount_reorder_rows(&mut harness);
+    resolve_reorder_rows(&mut harness, &old_rows, [20.0, 60.0, 100.0]);
+    harness.dispatch("mousedown", 0, Box::new(TestPointer(20.0)));
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(80.0)));
+    harness.key_down(0, Key::Escape);
+
+    let new_rows = mount_reorder_rows(&mut harness);
+    harness.dispatch("mousedown", 0, Box::new(TestPointer(20.0)));
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(80.0)));
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(700.0)));
+
+    assert_eq!(rendered_reorder_ids(&harness), ["p1", "p2", "p3"]);
+
+    resolve_reorder_rows(&mut harness, &new_rows, [200.0, 600.0, 1000.0]);
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(700.0)));
+
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p1", "p3"]);
+    assert_quiet("previewing a fresh drag must not commit it");
 }

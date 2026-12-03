@@ -484,6 +484,10 @@ A vertical list reordered by keyboard (Space or Enter on a handle to grab, arrow
 to move, Space or Enter to drop, Escape to cancel), Move up and Move down buttons, or dragging a
 handle, with polite announcements.
 
+Changing item identities or order cancels an in-progress grab. Disabling the grabbed item also
+cancels pending or active movement; changes to labels, descriptions, or another item's disabled
+state preserve the grab. Delayed row measurements apply only to the drag that requested them.
+
 | Prop                      | Type                                  | Default | Description                                 |
 | ------------------------- | ------------------------------------- | ------- | ------------------------------------------- |
 | `items` / `default_items` | `Vec<ReorderableListItem>`            | `[]`    | Items in display order                      |
