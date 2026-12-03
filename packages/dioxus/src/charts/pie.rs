@@ -173,7 +173,6 @@ pub fn PieChart(props: PieChartProps) -> Element {
                 "viewBox": "0 0 320 320",
                 width: native_paints.map(|_| "320"),
                 height: native_paints.map(|_| "320"),
-                style: native_paints.map(|_| "width:320px;height:auto;max-width:100%;min-width:0;aspect-ratio:1"),
                 g { class: "ui-pie-chart__slices",
                     for slice in slices.iter() {
                         path {
