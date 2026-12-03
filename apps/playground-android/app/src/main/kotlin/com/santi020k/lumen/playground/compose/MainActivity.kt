@@ -484,6 +484,8 @@ private fun PlaygroundContent(
                                 NavigationOverlaysExample(initialComponent)
                                 NavigationExample(initialComponent)
                             }
+                            // Every AI component is a parity example, rendered above by CatalogParityExamples.
+                            "AI" -> Unit
                         }
                     }
                 }

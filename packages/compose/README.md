@@ -823,6 +823,82 @@ See the [Rating](https://github.com/santi020k/lumen/blob/main/docs/native-parity
 contracts for controlled state, localization, native composition and verification. Timeline items
 accept `isLast` to omit the final connector; application content and ordering remain host-owned.
 
+## AI components
+
+Nine composables cover a chat surface. They share the web catalog's behavior rules, and the host
+owns every message, request, rating, and network call.
+
+- `LumenMessage` is one chat bubble: a muted fill for the assistant on the leading edge, a brand
+  tint for the person on the trailing edge (`from = LumenMessageSender.User`), and an optional
+  `avatar` slot on the outer side. Use Material `Text` inside it to inherit the message type.
+- `LumenStreamMessage` is an assistant reply without a bubble: prose content, a status line with
+  an optional `actions` slot, then optional `sources`. The `LumenStreamStatus` dot pulses while
+  streaming, and `statusLabel` is announced politely when it changes, never on first render; the
+  content is never a live region.
+- `LumenPromptComposer` is a controlled multiline field with send, then stop, inside its frame.
+  `onSubmit` receives the trimmed text, and the host clears `value`. Send stays off while
+  `disabled` or `pending`, or when the trimmed text is empty or over `maxLength` (default 4,000).
+  The field never grows past `maxLength`: typing or a paste keeps only what fits at the caret and
+  leaves the rest of the text as it was. Stop appears only while `pending`. With
+  `submitOnEnter`, a hardware Enter without modifiers sends and Shift+Enter adds a line; the
+  on-screen keyboard's Enter always adds a line.
+- `LumenReasoning` opens while `status` is streaming and closes once when streaming ends
+  (`collapseOnComplete`). After the person opens or closes it, it never changes on its own again.
+  Pass `expanded` and `onExpandedChange` to control it, or omit `expanded` to let it keep its own
+  state. Its label shimmers while streaming.
+- `LumenMessageActions` shows copy (when `copyValue` is set), retry (`retry = true`), and a rating
+  pair. Copy writes to the system clipboard through `LocalClipboard` and shows and announces
+  `copiedLabel` or `copyErrorLabel` for two seconds. `disabled` or an empty `messageId` turns off
+  retry and rating. The rating is controlled: pass `feedback` and store what `onFeedback` reports.
+  Pressing the current rating reports `null`.
+- `LumenPromptSuggestions` renders starter prompts as wrapping pills. Labels are trimmed, empty ones
+  are dropped, and each value falls back to its label; `onSuggestionSelect` receives the value so
+  the host can fill or send its composer.
+- `LumenToolActivity` records one tool call in a framed disclosure with its `statusLabel` and
+  details. It starts collapsed and takes the same `expanded` and `onExpandedChange` pair. Collapsed,
+  its summary also speaks the status, and a changed status is announced politely either way.
+- `LumenApprovalCard` asks for a decision. Approve and reject are off while `disabled`, once
+  `status` is no longer `Pending`, or when `requestId` is empty. The card never changes `status`
+  itself: authorize the operation in the host, then update `status` and `statusLabel`.
+- `LumenSourceCitation` is a compact source chip. Only an absolute `http` or `https` `href` with a
+  host and without credentials, spaces, control characters, or backslashes opens, through
+  `LocalUriHandler`; anything else renders the same chip as inert text.
+
+Every action keeps a 48 dp touch target. The stream dot, reasoning shimmer, and chevron turns stop
+when Android's Remove animations setting is on, and disclosures take localized `expandedLabel` and
+`collapsedLabel` state names.
+
+```kotlin
+var prompt by remember { mutableStateOf("") }
+var pending by remember { mutableStateOf(false) }
+var feedback by remember { mutableStateOf<LumenMessageFeedback?>(null) }
+
+LumenStreamMessage(
+    statusLabel = if (pending) "Writing…" else "Answered in 4 seconds",
+    status = if (pending) LumenStreamStatus.Streaming else LumenStreamStatus.Complete,
+    actions = {
+        LumenMessageActions(
+            messageId = answer.id,
+            copyValue = answer.text,
+            feedback = feedback,
+            onFeedback = { _, next -> feedback = next },
+            disabled = pending
+        )
+    },
+    sources = { LumenSourceCitation("Lumen docs", "https://lumen.santi020k.com/docs") }
+) {
+    Text(answer.text)
+}
+
+LumenPromptComposer(
+    value = prompt,
+    onValueChange = { prompt = it },
+    onSubmit = { text -> send(text); prompt = ""; pending = true },
+    pending = pending,
+    onStop = { cancelReply(); pending = false }
+)
+```
+
 ## Maintainer checks
 
 The version in `packages/compose/gradle.properties` is canonical. `pnpm sync:compose-version`

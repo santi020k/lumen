@@ -53,6 +53,7 @@ internal fun catalogCategoryIcon(category: String): LumenIconName = when (catego
     "Forms" -> LumenIconName.TextCursorInput
     "Feedback" -> LumenIconName.Bell
     "Data" -> LumenIconName.ChartColumn
+    "AI" -> LumenIconName.Sparkles
     "Navigation" -> LumenIconName.Compass
     else -> LumenIconName.Blocks
 }

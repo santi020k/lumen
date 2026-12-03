@@ -77,6 +77,8 @@ for (const category of categories) {
 }
 
 const fileFacades = new Set([
+  'AIComponentsKt',
+  'AIModelsKt',
   'AgendaComponentsKt',
   'AgendaModelsKt',
   'BreadcrumbComponentsKt',
