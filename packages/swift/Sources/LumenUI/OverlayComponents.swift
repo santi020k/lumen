@@ -386,7 +386,7 @@ public struct LumenMenuItem {
     fileprivate let action: () -> Void
     fileprivate let disabled: Bool
     fileprivate let role: ButtonRole?
-    fileprivate let systemName: String?
+    fileprivate let icon: LumenIconSource?
     fileprivate let title: LocalizedStringKey
 
     public init(
@@ -396,8 +396,29 @@ public struct LumenMenuItem {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
+        self.init(title, source: systemName.map(LumenIconSource.system), role: role, disabled: disabled, action: action)
+    }
+
+    /// A menu action with an icon from the shared Lumen catalog.
+    public init(
+        _ title: LocalizedStringKey,
+        icon: LumenIconName,
+        role: ButtonRole? = nil,
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(title, source: .catalog(icon), role: role, disabled: disabled, action: action)
+    }
+
+    private init(
+        _ title: LocalizedStringKey,
+        source: LumenIconSource?,
+        role: ButtonRole?,
+        disabled: Bool,
+        action: @escaping () -> Void
+    ) {
         self.title = title
-        self.systemName = systemName
+        icon = source
         self.role = role
         self.disabled = disabled
         self.action = action
@@ -423,9 +444,12 @@ public struct LumenMenu<MenuLabel: View>: View {
         Menu {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Button(role: item.role, action: item.action) {
-                    if let systemName = item.systemName {
+                    switch item.icon {
+                    case let .catalog(name)?:
+                        SwiftUI.Label { Text(item.title) } icon: { Image(lumenIcon: name) }
+                    case let .system(systemName)?:
                         SwiftUI.Label(item.title, systemImage: systemName)
-                    } else {
+                    case nil:
                         Text(item.title)
                     }
                 }

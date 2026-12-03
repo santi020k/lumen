@@ -196,7 +196,7 @@ public struct LumenMediaThumbnail<Content: View>: View {
                 content.aspectRatio(1, contentMode: .fit).clipped().accessibilityHidden(true)
                 HStack(alignment: .top) {
                     Text(verbatim: label)
-                    if selected { LumenIcon(systemName: "checkmark", label: nil) }
+                    if selected { LumenIcon(name: .check) }
                     if let order { Text(verbatim: String(order)).monospacedDigit() }
                 }
                 if state != .ready { Text(verbatim: stateLabel) }

@@ -120,7 +120,7 @@ public struct LumenPasswordField: View {
                     revealed.toggle()
                     focused = true
                 } label: {
-                    LumenIcon(systemName: shown ? "eye.slash" : "eye", size: .sm)
+                    LumenIcon(name: shown ? .eyeOff : .eye, size: .sm)
                 }
                 .buttonStyle(LumenIconButtonStyle(intent: .quiet, size: .sm))
                 .disabled(!editable)
@@ -324,11 +324,14 @@ public struct LumenNumberField: View {
                 .modifier(LumenAdvancedInputStyle(label: label, error: message,
                                                   focused: focused?.wrappedValue ?? ownFocus, readOnly: readOnly))
             if showStepper {
+                // Minus and plus icon buttons named by the step labels, as on Compose.
                 LumenButtonGroup {
-                    LumenButton(.verbatim(decrementLabel), intent: .quiet, disabled: !canStep(-1)) {
+                    LumenIconButton(name: .minus, label: LocalizedStringKey(decrementLabel), intent: .quiet,
+                                    disabled: !canStep(-1)) {
                         if canStep(-1), let value = stepped(-1) { text = value }
                     }
-                    LumenButton(.verbatim(incrementLabel), intent: .quiet, disabled: !canStep(1)) {
+                    LumenIconButton(name: .plus, label: LocalizedStringKey(incrementLabel), intent: .quiet,
+                                    disabled: !canStep(1)) {
                         if canStep(1), let value = stepped(1) { text = value }
                     }
                 }

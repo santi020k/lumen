@@ -97,8 +97,10 @@ public struct LumenWatchActionButton<Label: View>: View {
         let color = lumenWatchColor(theme.colors, tone: tone)
 
         Button(action: action) {
+            // A LumenIcon label reads the control content color, so it matches a symbol's on-color.
             label
                 .foregroundStyle(foregroundColor)
+                .environment(\.lumenControlContentColor, foregroundColor)
                 .frame(width: metrics.dimension, height: metrics.dimension)
                 .background(color.opacity(enabled ? 1 : 0.48), in: Circle())
                 .shadow(color: isLuminanceReduced ? .clear : color.opacity(0.38), radius: 7)

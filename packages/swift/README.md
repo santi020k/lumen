@@ -355,10 +355,14 @@ Components preserve Dynamic Type, SwiftUI environment behavior, and native acces
 of reproducing DOM behavior. `LumenIconName` provides all canonical Lucide interface icons and
 namespaced Font Awesome Free brands used by web, React Native, and Compose. Use
 `LumenIcon(name: .search)`, `LumenIcon(name: .brandGithub)`, or
-`LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. The existing
-`systemName` initializers remain available for platform-specific controls that should follow SF
-Symbols conventions. Standalone icons are decorative unless labeled, and icon-only buttons require
-a label. See `THIRD_PARTY_NOTICES.md` for artwork licenses, attribution, and the brand-trademark
+`LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. `LumenEmptyState`,
+`LumenBanner`, `LumenStat`, `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`, `LumenMenuItem`,
+and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
+`Image(lumenIcon: .house)` returns a template image for native `tabItem`, `Menu`, `Label`, and
+toolbar content. Banner and status bar tones default to the same catalog icons as Compose and React
+Native. The existing `systemName` initializers remain available for platform-specific controls
+that should follow SF Symbols conventions. Standalone icons are decorative unless labeled, and
+icon-only buttons require a label. See `THIRD_PARTY_NOTICES.md` for artwork licenses, attribution, and the brand-trademark
 boundary.
 
 `LumenDisclosure` supports concise text labels and rich application-owned label views, with either

@@ -336,7 +336,7 @@ public struct LumenToast<Actions: View>: View {
             actions
             if let onDismiss {
                 LumenIconButton(
-                    systemName: "xmark",
+                    name: .x,
                     label: "Dismiss",
                     intent: .quiet,
                     size: .sm,
