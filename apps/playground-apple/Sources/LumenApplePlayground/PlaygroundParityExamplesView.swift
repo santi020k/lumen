@@ -8,6 +8,7 @@ struct PlaygroundParityExamplesView: View {
         if matches("Timer") {
             PlaygroundSection("Timer", description: "Countdown and elapsed time with quiet completion feedback.") { TimerParityExample() }
         }
+        EverydayParityExamples(matches: matches)
         if matches("Timeline") {
             PlaygroundSection("Timeline", description: "Host-owned chronological content with a terminal connector.") { TimelineParityExample() }
         }

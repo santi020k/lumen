@@ -60,6 +60,9 @@ enum PlaygroundCatalog {
                 "Share button",
                 "Tooltip",
                 "Command",
+                "Toggle button",
+                "Toggle group",
+                "Popover",
                 "Link"
             ]
         ),
@@ -94,6 +97,9 @@ enum PlaygroundCatalog {
                 "Tree select",
                 "Transfer",
                 "Mentions",
+                "Checkbox group",
+                "Checkbox card",
+                "Radio card",
                 "Shortcut recorder",
                 "Symbol picker"
             ]
@@ -113,7 +119,8 @@ enum PlaygroundCatalog {
                 "Banner",
                 "Stepper",
                 "Timeline",
-                "Timer"
+                "Timer",
+                "Status dot"
             ]
         ),
         (
@@ -157,7 +164,10 @@ enum PlaygroundCatalog {
                 "Kanban column",
                 "Schedule",
                 "Carousel",
-                "Tree grid"
+                "Tree grid",
+                "Accordion",
+                "Descriptions",
+                "Tag group"
             ]
         ),
         (

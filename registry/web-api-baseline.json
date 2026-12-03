@@ -921,6 +921,10 @@
           "import": "./dist/theme.js",
           "types": "./dist/theme.d.ts"
         },
+        "./timer": {
+          "import": "./dist/timer.js",
+          "types": "./dist/timer.d.ts"
+        },
         "./tokens": {
           "import": "./dist/tokens.js",
           "types": "./dist/tokens.d.ts"

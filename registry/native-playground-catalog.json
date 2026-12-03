@@ -21,7 +21,18 @@
       "id": "actions",
       "label": "Actions",
       "description": "Buttons, chips, menus, and operating-system actions.",
-      "componentIds": ["button", "button-group", "chip", "menu", "share-button", "tooltip", "command"]
+      "componentIds": [
+        "button",
+        "button-group",
+        "chip",
+        "menu",
+        "share-button",
+        "tooltip",
+        "command",
+        "toggle-button",
+        "toggle-group",
+        "popover"
+      ]
     },
     {
       "id": "forms",
@@ -55,7 +66,10 @@
         "color-picker",
         "tree-select",
         "transfer",
-        "mentions"
+        "mentions",
+        "checkbox-group",
+        "checkbox-card",
+        "radio-card"
       ]
     },
     {
@@ -75,7 +89,8 @@
         "banner",
         "stepper",
         "timeline",
-        "timer"
+        "timer",
+        "status-dot"
       ]
     },
     {
@@ -121,7 +136,10 @@
         "kanban-column",
         "schedule",
         "carousel",
-        "tree-grid"
+        "tree-grid",
+        "accordion",
+        "descriptions",
+        "tag-group"
       ]
     },
     {

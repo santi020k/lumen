@@ -1614,6 +1614,44 @@ React Native has no built-in clipboard, so `LumenMessageActions` shows Copy only
 the system clipboard from `copyValue`. `LumenSourceCitation` treats relative paths as inert natively;
 route in-app links yourself.
 
+## Everyday controls and information
+
+These contracts use native selection, focus, and layout conventions. The application owns data,
+validation, and the content of expandable or floating panels.
+
+| Contract       | React Native          | SwiftUI               | Compose               | ArkUI (pilot)         |
+| -------------- | --------------------- | --------------------- | --------------------- | --------------------- |
+| Accordion      | `LumenAccordion`      | `LumenAccordion`      | `LumenAccordion`      | `LumenAccordion`      |
+| Popover        | `LumenPopover`        | `.lumenPopover(...)`  | `LumenPopover`        | `LumenPopover`        |
+| Toggle button  | `LumenToggleButton`   | `LumenToggleButton`   | `LumenToggleButton`   | `LumenToggleButton`   |
+| Toggle group   | `LumenToggleGroup`    | `LumenToggleGroup`    | `LumenToggleGroup`    | `LumenToggleGroup`    |
+| Checkbox group | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  |
+| Checkbox card  | `LumenCheckboxCard`   | `LumenCheckboxCard`   | `LumenCheckboxCard`   | `LumenCheckboxCard`   |
+| Radio card     | `LumenRadioCardGroup` | `LumenRadioCardGroup` | `LumenRadioCardGroup` | `LumenRadioCardGroup` |
+| Tag group      | `LumenTagGroup`       | `LumenTagGroup`       | `LumenTagGroup`       | `LumenTagGroup`       |
+| Descriptions   | `LumenDescriptions`   | `LumenDescriptions`   | `LumenDescriptions`   | `LumenDescriptions`   |
+| Status dot     | `LumenStatusDot`      | `LumenStatusDot`      | `LumenStatusDot`      | `LumenStatusDot`      |
+
+Accordions support independent expansion or a single open section. Collapsed content is absent from
+the accessibility tree. Toggle groups contain independent pressed buttons; a segmented control is the
+single-choice alternative. Checkbox and radio cards make the entire card one selection target; keep
+trailing content non-interactive. Checkbox groups expose their requirement and error at group level.
+Tags request removal from their host and move focus to a surviving next or previous remove control
+after the data changes, falling back to the group when no previous eligible control survives.
+Descriptions read the term before the detail. In React Native, each item uses `id ?? label` as its
+stable identity; provide unique IDs for repeated or changing labels. Duplicate identities are rejected.
+Status dots remain decorative without a label
+and stop pulsing when reduced motion is enabled.
+
+React Native popovers present their anchored content in a native `Modal`, preserving surrounding
+React contexts and local Lumen themes. Background interaction and accessibility follow native modal
+semantics. Outside press, Escape, and Android Back request dismissal; focus returns to the trigger.
+SwiftUI uses system popover presentation and retains the platform's compact adaptation on older OS
+versions. Compose uses a focusable native `Popup`; ArkUI uses non-modal `bindPopup` without a
+background mask. The documentation for each adapter records its exact initializer and availability.
+
+For timers, see [Timers and movement detail](#timers-and-movement-detail).
+
 ## Timers and movement detail
 
 `LumenTimer` shares countdown and elapsed-time behavior across React Native, SwiftUI, and Compose.

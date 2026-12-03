@@ -138,9 +138,39 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(115)
-    expect(getPlatformGuide('android').components).toHaveLength(122)
-    expect(getPlatformGuide('apple').components).toHaveLength(123)
+    expect(getPlatformGuide('react-native').components).toHaveLength(126)
+    expect(getPlatformGuide('android').components).toHaveLength(136)
+    expect(getPlatformGuide('apple').components).toHaveLength(138)
+  })
+
+  it('gives everyday native controls usable examples rather than empty declarations', () => {
+    const slugs = [
+      'accordion',
+      'popover',
+      'toggle-button',
+      'toggle-group',
+      'checkbox-group',
+      'checkbox-card',
+      'radio-card',
+      'tag-group',
+      'descriptions',
+      'status-dot',
+      'timer'
+    ]
+    for (const platform of ['react-native', 'apple', 'android'] satisfies NativePlatformId[]) {
+      const components = getNativeComponentsForPlatform(platform)
+      for (const slug of slugs) {
+        const implementation = components.find(component => component.slug === slug)?.implementations[platform]
+        expect(implementation?.example).toBeDefined()
+        expect(implementation?.example).not.toContain('(...)')
+        expect(implementation?.example).not.toBe(`<${implementation?.exportName} />`)
+      }
+    }
+    const appleComponents = getNativeComponentsForPlatform('apple')
+    for (const slug of slugs.filter(candidate => candidate !== 'timer')) {
+      const implementation = appleComponents.find(component => component.slug === slug)?.implementations.apple
+      expect(implementation?.appleAvailability?.map(target => target.id)).toEqual(['ios', 'ipad', 'macos', 'visionos'])
+    }
   })
 
   it('documents accurate Apple ecosystem availability and Swift products', () => {

@@ -986,6 +986,67 @@ LumenPromptComposer(
 )
 ```
 
+## Everyday controls and content
+
+`LumenAccordion` accepts keyed `LumenAccordionItem` values and a controlled expanded set. Choose
+`Single` or `Multiple` expansion, `Default`, `Flush`, or `Hairline` framing, and chevron, plus, or no
+indicator. Disabled headers cannot expand, and collapsed content leaves the accessibility tree.
+
+```kotlin
+var expanded by remember { mutableStateOf(setOf("details")) }
+LumenAccordion(
+    items = listOf(LumenAccordionItem("details", "Workspace details")),
+    expanded = expanded,
+    onExpandedChange = { expanded = it }
+) { LumenText("Your workspace settings stay on this device.") }
+
+var formatting by remember { mutableStateOf(setOf("bold")) }
+LumenToggleGroup(
+    "Formatting", listOf(LumenToggleOption("bold", "Bold"), LumenToggleOption("italic", "Italic")),
+    pressed = formatting, onPressedChange = { formatting = it }
+)
+```
+
+`LumenToggleButton` and `LumenToggleGroup` expose independent pressed buttons, rather than switches
+or exclusive segmented choices. Native keyboard traversal skips disabled items; the group does not
+add web-style arrow-key roving. Every interactive option has at least a 48 dp target.
+
+`LumenCheckboxGroup` reuses checkbox rows with a visible legend, descriptions, required text,
+horizontal wrapping, and an optional error. `LumenCheckboxCard` is one checkbox over an entire card;
+`LumenRadioCardGroup` is one controlled selection from `LumenSelectionCardOption` values. Both card
+controls offer `Outline` and `Soft` variants, disabled states, and descriptions. Groups require
+unique values. Supply localized labels, descriptions, errors, and required text.
+
+`LumenPopover` wraps an interactive, focusable `anchor` and arbitrary panel content. Apply the supplied
+anchor modifier to its button so positioning, expanded semantics, and focus return use the actual control,
+including inside a padded or full-width outer container. Its controlled
+`expanded` state and `onDismissRequest` handle outside presses, Back, and Escape. The four logical
+placements resolve start/end in RTL, flip vertically, clamp to the window, and scroll tall content.
+Keyboard focus enters the panel and returns to the anchor's first focusable control; Android owns
+TalkBack focus announcements, which need a device observation. The panel stays anchored without a
+modal scrim. Native popup windows handle outside interaction; the first outside press dismisses.
+
+```kotlin
+LumenPopover(expanded = open, onDismissRequest = { open = false },
+    anchor = { anchorModifier -> LumenButton(onClick = { open = true }, modifier = anchorModifier) { LumenText("Details") } },
+    label = "Workspace details"
+) { LumenText("Three members can view this workspace.") }
+
+LumenDescriptions(listOf(LumenDescriptionItem("Plan", "Team")), label = "Account")
+LumenStatusDot(tone = LumenStatusDotTone.Success, label = "Available", pulse = true)
+```
+
+`LumenTagGroup` renders controlled `LumenTag` values. With `onRemove`, the host removes a value;
+keyboard focus then moves to the next surviving enabled removal control in the previous tag order,
+the previous surviving control, or the group when no previous control survives. Focus waits for the
+host to remove the tag, including when it first disables the tag during an asynchronous request.
+This also handles batched removals and complete replacement with new values; the group keeps fallback
+focus until focus moves to another control. Customize `removeLabel` for localization.
+Without `onRemove`, tags are static content.
+`LumenDescriptions` pairs each term with its value in a framed grid and clamps columns to at least
+one. `LumenStatusDot` inherits `LocalContentColor` with `Current`, accepts semantic tones, and is
+decorative unless its trimmed label is nonempty. Its optional pulse stops under reduced motion.
+
 ## Maintainer checks
 
 The version in `packages/compose/gradle.properties` is canonical. `pnpm sync:compose-version`

@@ -37,6 +37,9 @@ internal val playgroundSections = listOf(
             "Share button",
             "Tooltip",
             "Command",
+            "Toggle button",
+            "Toggle group",
+            "Popover",
             "Floating action button",
             "Swipe actions"
         )
@@ -72,7 +75,10 @@ internal val playgroundSections = listOf(
             "Color picker",
             "Tree select",
             "Transfer",
-            "Mentions"
+            "Mentions",
+            "Checkbox group",
+            "Checkbox card",
+            "Radio card"
         )
     ),
     PlaygroundSection(
@@ -92,6 +98,7 @@ internal val playgroundSections = listOf(
             "Stepper",
             "Timeline",
             "Timer",
+            "Status dot",
             "Pull to refresh"
         )
     ),
@@ -137,7 +144,10 @@ internal val playgroundSections = listOf(
             "Kanban column",
             "Schedule",
             "Carousel",
-            "Tree grid"
+            "Tree grid",
+            "Accordion",
+            "Descriptions",
+            "Tag group"
         )
     ),
     PlaygroundSection(

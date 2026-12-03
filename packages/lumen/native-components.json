@@ -1447,16 +1447,22 @@
       "contract": "Stacked disclosure sections with single or multiple expansion in card, flush, or hairline style",
       "accessibility": "Each header is a button with expanded state; collapsed content stays out of the accessibility tree",
       "symbols": {
-        "arkUI": "LumenAccordion"
+        "arkUI": "LumenAccordion",
+        "reactNative": "LumenAccordion",
+        "swiftUI": "LumenAccordion",
+        "compose": "LumenAccordion"
       }
     },
     {
       "id": "popover",
       "tier": "shared",
-      "contract": "Non-modal anchored panel with interactive content, placement, and outside-press dismissal",
-      "accessibility": "The trigger reports expanded state; focus moves into the panel on open and returns to the trigger on close",
+      "contract": "Anchored interactive panel with placement and outside dismissal: React Native uses a context-preserving native Modal; SwiftUI uses system popover presentation; Compose uses a focusable Popup; ArkUI uses a non-modal bindPopup without a background mask",
+      "accessibility": "The trigger reports expanded state; focus enters the panel and returns on close, with native modal focus/background semantics in React Native and platform presentation behavior elsewhere",
       "symbols": {
-        "arkUI": "LumenPopover"
+        "arkUI": "LumenPopover",
+        "reactNative": "LumenPopover",
+        "swiftUI": "lumenPopover",
+        "compose": "LumenPopover"
       }
     },
     {
@@ -1465,7 +1471,10 @@
       "contract": "Pressed-state button that turns one option on or off",
       "accessibility": "Exposes pressed state with a visible or accessible label",
       "symbols": {
-        "arkUI": "LumenToggleButton"
+        "arkUI": "LumenToggleButton",
+        "reactNative": "LumenToggleButton",
+        "swiftUI": "LumenToggleButton",
+        "compose": "LumenToggleButton"
       }
     },
     {
@@ -1474,7 +1483,10 @@
       "contract": "Framed row of independent pressed-state buttons sharing one label",
       "accessibility": "Named group whose items expose pressed state; disabled items cannot be activated",
       "symbols": {
-        "arkUI": "LumenToggleGroup"
+        "arkUI": "LumenToggleGroup",
+        "reactNative": "LumenToggleGroup",
+        "swiftUI": "LumenToggleGroup",
+        "compose": "LumenToggleGroup"
       }
     },
     {
@@ -1483,7 +1495,10 @@
       "contract": "Labeled group of checkboxes with multiple-value selection, orientation, and a group error",
       "accessibility": "The group name and error reach every option; each option keeps its own checked state",
       "symbols": {
-        "arkUI": "LumenCheckboxGroup"
+        "arkUI": "LumenCheckboxGroup",
+        "reactNative": "LumenCheckboxGroup",
+        "swiftUI": "LumenCheckboxGroup",
+        "compose": "LumenCheckboxGroup"
       }
     },
     {
@@ -1492,7 +1507,10 @@
       "contract": "Checkbox presented as a selectable card with label, description, and optional icon",
       "accessibility": "The whole card toggles with checkbox semantics and reads its description as the hint",
       "symbols": {
-        "arkUI": "LumenCheckboxCard"
+        "arkUI": "LumenCheckboxCard",
+        "reactNative": "LumenCheckboxCard",
+        "swiftUI": "LumenCheckboxCard",
+        "compose": "LumenCheckboxCard"
       }
     },
     {
@@ -1501,7 +1519,10 @@
       "contract": "Single choice from options presented as selectable cards",
       "accessibility": "Named radio group whose cards expose selected state and position",
       "symbols": {
-        "arkUI": "LumenRadioCardGroup"
+        "arkUI": "LumenRadioCardGroup",
+        "reactNative": "LumenRadioCardGroup",
+        "swiftUI": "LumenRadioCardGroup",
+        "compose": "LumenRadioCardGroup"
       }
     },
     {
@@ -1510,7 +1531,10 @@
       "contract": "Wrapping list of tags that the host can remove by value",
       "accessibility": "List semantics, named remove buttons, and focus moved to a neighbor after removal",
       "symbols": {
-        "arkUI": "LumenTagGroup"
+        "arkUI": "LumenTagGroup",
+        "reactNative": "LumenTagGroup",
+        "swiftUI": "LumenTagGroup",
+        "compose": "LumenTagGroup"
       }
     },
     {
@@ -1519,7 +1543,10 @@
       "contract": "Term and detail pairs in a framed grid of one or more columns",
       "accessibility": "Each item reads its term before its detail",
       "symbols": {
-        "arkUI": "LumenDescriptions"
+        "arkUI": "LumenDescriptions",
+        "reactNative": "LumenDescriptions",
+        "swiftUI": "LumenDescriptions",
+        "compose": "LumenDescriptions"
       }
     },
     {
@@ -1528,7 +1555,10 @@
       "contract": "Small toned status dot with an optional pulse",
       "accessibility": "Decorative unless labeled; a label makes it an image with that name",
       "symbols": {
-        "arkUI": "LumenStatusDot"
+        "arkUI": "LumenStatusDot",
+        "reactNative": "LumenStatusDot",
+        "swiftUI": "LumenStatusDot",
+        "compose": "LumenStatusDot"
       }
     }
   ],
