@@ -51,7 +51,7 @@ The generator uses the path-based Open light mark and wordmark from
 resolved for the light artwork; its geometry is unchanged.
 
 `themes.png` shows selected light palettes. Lumen comes from
-`registry/figma-theme-tokens.json`; Classic, Paper, Field, Voltage and Signal come from the
+`registry/figma-theme-tokens.json`; Classic, Paper, Voltage, Signal and Studio come from the
 `readingThemes` extension in `tokens/lumen.tokens.json`. The five swatches are `surface`,
 `surface-muted`, `ink`, `brand-solid` and `accent`. Card backgrounds use `canvas`.
 

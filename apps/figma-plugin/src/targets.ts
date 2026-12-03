@@ -123,9 +123,11 @@ export const supportsAppearance = (version: LumenVersion, value: unknown): value
 
   if (typeof value !== 'string' || !Object.hasOwn(appearanceOptions, value)) return false
 
-  // Field and Studio shipped in Lumen 5; Lumen 6 replaces them with generated palettes.
-  if (version === '6.0.0') return !['field', 'clay', 'kinjar', 'studio'].includes(value)
+  // Field shipped in Lumen 5; Lumen 6 replaces it with generated palettes. Studio ships in every
+  // release: Lumen 6 replaces the color-only Lumen 5 preset with the Studio product theme.
+  if (version === '6.0.0') return !['field', 'clay', 'kinjar'].includes(value)
 
+  // Appearances introduced in Lumen 6.
   if (['lumen', 'classic', 'luminous', 'voltage', 'signal'].includes(value)) return false
 
   return version === '5.0.0' || (value !== 'paper' && value !== 'field')

@@ -85,7 +85,7 @@ const themes = [
   { name: 'Lumen', detail: 'Precise & modern', values: defaultTheme },
   { name: 'Classic', detail: 'Warm & familiar', values: readingThemes.classic.light },
   { name: 'Paper', detail: 'Quiet & editorial', values: readingThemes.paper.light },
-  { name: 'Field', detail: 'Grounded & natural', values: readingThemes.field.light },
+  { name: 'Studio', detail: 'Dense & quiet', values: readingThemes.studio.light },
   { name: 'Voltage', detail: 'Focused & energetic', values: readingThemes.voltage.light },
   { name: 'Signal', detail: 'Bold & expressive', values: readingThemes.signal.light }
 ]
