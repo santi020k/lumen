@@ -27,12 +27,15 @@ const escapeHtml = (value: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;')
 
-const renderEmphasis = (value: string): string =>
-  escapeHtml(value).replaceAll(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+// A private-use character marks where a code span sits while bold text is resolved around it.
+const codeMarker = ''
 
-/** Renders inline code spans and bold text; an unpaired backtick stays literal. */
+/**
+ * Renders inline code spans and bold text. Bold may wrap a code span, asterisks inside code stay
+ * literal, and an unpaired backtick or bold marker stays literal.
+ */
 const renderCode = (value: string): string => {
-  const parts = value.split('`')
+  const parts = value.replaceAll(codeMarker, '').split('`')
 
   if (parts.length % 2 === 0) {
     const unpaired = parts.pop() ?? ''
@@ -40,13 +43,23 @@ const renderCode = (value: string): string => {
     parts[parts.length - 1] = `${parts.at(-1) ?? ''}\`${unpaired}`
   }
 
-  return parts
-    .map((part, index) => {
-      if (index % 2 === 0) return renderEmphasis(part)
+  const codeSpans: string[] = []
 
-      return part ? `<code>${escapeHtml(part)}</code>` : '``'
+  const text = parts
+    .map((part, index) => {
+      if (index % 2 === 0) return part
+
+      if (!part) return '``'
+
+      codeSpans.push(part)
+
+      return `${codeMarker}${codeSpans.length - 1}${codeMarker}`
     })
     .join('')
+
+  return escapeHtml(text)
+    .replaceAll(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replaceAll(/(\d+)/g, (_match, index: string) => `<code>${escapeHtml(codeSpans[Number(index)] ?? '')}</code>`)
 }
 
 export const renderChangelogInline = (value: string): string => {
