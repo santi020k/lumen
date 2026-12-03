@@ -172,13 +172,13 @@ export const MetricStrip = ({ items }: { items: readonly MetricStripItem[] }): R
   )
 }
 
-/** A small tonal tile that carries one decorative icon. */
+/** A small tonal tile that carries one decorative row icon at the shared leading-icon size. */
 export const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {
   const theme = useLumenTheme()
 
   return (
     <View style={[styles.iconTile, { backgroundColor: theme.colors.brandSoft, borderRadius: theme.radii.sm }]}>
-      <LumenIcon color={theme.colors.brand} decorative name={name} size="sm" />
+      <LumenIcon color={theme.colors.brand} decorative name={name} size="md" />
     </View>
   )
 }
@@ -190,7 +190,7 @@ export interface GroupedRowProps {
   subtitle?: string
   title: string
   trailing?: ReactNode
-  /** Trailing affordance for pressable rows: a chevron for navigation, an arrow for external links. */
+  /** Trailing affordance for pressable rows: a chevron for navigation, an external-link icon for links. */
   affordance?: 'chevron' | 'external' | 'none'
 }
 
@@ -202,7 +202,7 @@ const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailin
       <LumenIcon
         color={theme.colors.inkMuted}
         decorative
-        name={affordance === 'chevron' ? 'chevron-right' : 'arrow-up-right'}
+        name={affordance === 'chevron' ? 'chevron-right' : 'external-link'}
         size="sm"
       />
     )

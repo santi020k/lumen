@@ -5,6 +5,7 @@ import {
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
+  LumenIcon,
   LumenSearchField,
   LumenSegmentedControl,
   LumenSheet,
@@ -139,7 +140,13 @@ const WorkspacePlaceholder = ({
     return <LumenErrorState title={text.error} actions={<LumenButton onPress={onRetry}>{text.retry}</LumenButton>} />
   }
 
-  return <LumenEmptyState title={text.empty} />
+  // A ready list with no rows means the search matched nothing; the empty state has no records at all.
+  return (
+    <LumenEmptyState
+      graphic={<LumenIcon decorative name={state === 'success' ? 'search-x' : 'inbox'} size="lg" />}
+      title={text.empty}
+    />
+  )
 }
 
 const useWorkspaceBackNavigation = (
@@ -269,7 +276,8 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
             data={visibleRecords}
             keyExtractor={record => record.id}
             keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={empty}
+            // Inset the placeholder to the controls' column; the detail pane already pads it.
+            ListEmptyComponent={<View style={{ paddingHorizontal: theme.spacing.md }}>{empty}</View>}
             ListHeaderComponent={controls}
             contentContainerStyle={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.lg }}
             style={{ flex: 1 }}
