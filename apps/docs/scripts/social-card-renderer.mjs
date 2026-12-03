@@ -34,6 +34,40 @@ const logoUrl = dataUrl(
   logo.replaceAll('var(--lumen-ink)', color('ink')).replaceAll('var(--lumen-ink-soft)', color('ink-soft')),
   'image/svg+xml'
 )
+// Keep the light behind the visual column, fading to a quiet canvas beneath the copy.
+const backgroundUrl = dataUrl(
+  `
+  <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <defs>
+      <radialGradient id="halo" cx="84%" cy="40%" r="62%">
+        <stop stop-color="${color('brand')}" stop-opacity=".22"/>
+        <stop offset=".48" stop-color="${color('accent')}" stop-opacity=".08"/>
+        <stop offset="1" stop-color="${color('canvas')}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ribbon" x1="680" y1="0" x2="1160" y2="630" gradientUnits="userSpaceOnUse">
+        <stop stop-color="${color('surface')}" stop-opacity=".9"/>
+        <stop offset=".5" stop-color="${color('brand')}" stop-opacity=".06"/>
+        <stop offset="1" stop-color="${color('accent')}" stop-opacity=".16"/>
+      </linearGradient>
+      <linearGradient id="fade" x1="500" y1="0" x2="870" y2="0" gradientUnits="userSpaceOnUse">
+        <stop stop-color="white" stop-opacity="0"/>
+        <stop offset="1" stop-color="white"/>
+      </linearGradient>
+      <mask id="visual-column"><rect width="1200" height="630" fill="url(#fade)"/></mask>
+    </defs>
+    <rect width="1200" height="630" fill="url(#halo)"/>
+    <g mask="url(#visual-column)">
+      <g transform="translate(1010 298) rotate(-28)">
+        <ellipse rx="450" ry="290" fill="none" stroke="url(#ribbon)" stroke-width="112"/>
+        <ellipse rx="507" ry="346" fill="none" stroke="${color('brand')}" stroke-opacity=".14" stroke-width="1"/>
+        <ellipse rx="394" ry="234" fill="none" stroke="${color('surface')}" stroke-opacity=".9" stroke-width="2"/>
+        <ellipse rx="377" ry="217" fill="none" stroke="${color('brand')}" stroke-opacity=".1" stroke-width="1"/>
+      </g>
+    </g>
+  </svg>`,
+  'image/svg+xml'
+)
+
 const imageCache = new Map()
 const loadImage = source => {
   if (!imageCache.has(source)) {
@@ -158,7 +192,8 @@ export const socialCardRenderer = createSatoriRenderer({
     else if (data.cardTitle.length > 42) titleSize = 50
     return templateWithImages(
       `
-      <div style="display:flex;flex-direction:column;width:100%;height:100%;padding:32px 52px 28px;background:${color('canvas')};color:${color('ink')};font-family:Inter;">
+      <div style="display:flex;flex-direction:column;position:relative;overflow:hidden;width:100%;height:100%;padding:32px 52px 28px;background:${color('canvas')};color:${color('ink')};font-family:Inter;">
+        <img src="background" style="position:absolute;left:0;top:0;width:100%;height:100%;" />
         <div style="display:flex;align-items:center;justify-content:space-between;height:72px;">
           <img src="logo" style="width:241px;height:72px;margin-left:-9px;" />
           <span style="font-size:16px;color:${color('ink-muted')};">lumen.santi020k.com</span>
@@ -179,7 +214,7 @@ export const socialCardRenderer = createSatoriRenderer({
           <span style="color:${color('ink-muted')};">by santi020k</span>
         </div>
       </div>`,
-      { logo: logoUrl, web: webUrl, apple: appleUrl, ...(image ? { capture: image } : {}) },
+      { background: backgroundUrl, logo: logoUrl, web: webUrl, apple: appleUrl, ...(image ? { capture: image } : {}) },
       {
         'card-badge': home ? 'ACCESSIBLE WEB & NATIVE UI' : data.badge.toUpperCase(),
         'card-title': data.cardTitle,

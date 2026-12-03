@@ -177,7 +177,8 @@ Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices
 
 The documentation uses `@santi020k/og` with the project-owned Satori renderer in
 `scripts/social-card-renderer.mjs` and a route manifest with content-versioned image URLs.
-Cards use the canonical Open light logo, Inter, and Lumen's exported theme tokens. The homepage
+Cards use the canonical Open light logo, Inter, and Lumen's exported theme tokens. A violet
+light wash and fine orbital lines add depth behind the visual column while keeping the text clear. The homepage
 uses concise artwork copy and real web/SwiftUI previews; page cards retain their rendered
 metadata, with dedicated theme, chart, and agent illustrations. Native component captures and
 blog cover artwork remain visible at their original aspect ratios.
