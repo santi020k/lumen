@@ -5,6 +5,12 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "rootDir": "../../../../",
+    "rootDirs": [
+      "notification-bell/src/lumen",
+      "changelog/src/lumen",
+      "../shared/notification-bell/src/lumen",
+      "../shared/changelog/src/lumen"
+    ],
     "paths": {
       "@santi020k/lumen-react": ["../../../react/src/index.ts"],
       "@santi020k/lumen-react/components/media-viewport": ["../../../react/src/media-viewport.tsx"],

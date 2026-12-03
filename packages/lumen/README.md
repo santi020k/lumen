@@ -219,7 +219,9 @@ Complete product recipes are also bundled for `analytics-dashboard`, `saas-admin
 `commerce-dashboard`, `project-workspace`, `auth-onboarding`, and `validated-form`. The
 `dashboard-shell`, `docs-shell`, and `marketing-shell` recipes install editable application frames
 for Astro, React, and Elements that wrap your own pages; see
-[application shells](../../docs/consumer-ui-recipes.md#application-shells).
+[application shells](../../docs/consumer-ui-recipes.md#application-shells). The `error-handling`,
+`context-navigation`, and `data-visualization` recipes install editable sections for the same three
+targets; each recipe guide describes its starter.
 
 External registry manifests are treated as untrusted input. Inline recipe files must use unique,
 relative forward-slash paths with portable filenames. Paths must remain distinct when normalized to NFC
@@ -556,3 +558,44 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
+
+## Notification and changelog starters
+
+```bash
+pnpm exec lumen add notification-bell --target astro
+pnpm exec lumen add changelog --target astro
+```
+
+Both recipes also support `--target react` and `--target elements`. They install editable source,
+typed data models, and a small scoped stylesheet. Keep global adapter styles and runtime registration
+at the application entry. The [recipe guide](https://lumen.santi020k.com/docs/web/changelog-and-notifications)
+also shows the primitive compositions.
+
+Every starter accepts a unique, stable `id` and a `snapshot`: `{ state: 'loading' }`,
+`{ state: 'error', message }`, or ready data. Notifications use
+`{ state: 'ready', items: [{ id, title, href, sentAt, unread }] }`; changelogs use
+`{ state: 'ready', releases: [{ version, date, notes: [{ id, kind, text }] }] }`, where `kind` is
+`added`, `fixed`, or `breaking`. An empty ready array produces the empty state. Dates use ISO input
+and UTC display; edit the installed formatters and labels for your locale.
+
+React exports `NotificationBell` and `Changelog`. Supply `onRetry()` and, for notifications,
+`onRead(id)`. `NotificationBellDemo` demonstrates local read-state updates; replace its callbacks
+with your application service. Keep `pendingIds` set while saving, retain unread state on failure,
+and show safe feedback through `readError`. Change `announcement` once after a meaningful update
+for the polite live region. Opening the panel never marks notifications read.
+
+Astro components emit bubbling, composed `lumen:notification-read-request` events with `{ id }`
+detail, `lumen:notification-retry-request`, and `lumen:changelog-retry-request` from their recipe
+root. The host handles each request and supplies updated props on its next render. With JavaScript
+disabled, content remains visible but request buttons need application-owned form actions to submit.
+
+Elements exports `renderNotificationBell(root, options)` and `renderChangelog(root, options)`.
+Call them with fresh snapshots after application state changes; they emit the same request events
+as Astro. The included HTML starters show local event handling. The notification renderer keeps its
+popover shell mounted across updates and restores focused action context when a row changes.
+
+No starter installs a backend, initiates requests, stores read state, or publishes release notes.
+Treat provider data as untrusted at your application's input boundary; links reject executable
+schemes and content is rendered as text. `allHref` optionally links the notification bell to your
+full inbox. Release headings have stable self-links and releases display newest first without
+mutating the input array.

@@ -32,7 +32,17 @@
       "@santi020k/lumen-react/components/kbd": ["../react/src/entries/kbd.ts"],
       "@santi020k/lumen-elements/components/kbd": ["../elements/src/entries/kbd.ts"]
     },
-    "types": ["node"]
+    "types": ["node"],
+    "rootDirs": [
+      "templates/astro/notification-bell/src/lumen",
+      "templates/astro/changelog/src/lumen",
+      "templates/react/notification-bell/src/lumen",
+      "templates/react/changelog/src/lumen",
+      "templates/elements/notification-bell/src/lumen",
+      "templates/elements/changelog/src/lumen",
+      "templates/shared/notification-bell/src/lumen",
+      "templates/shared/changelog/src/lumen"
+    ]
   },
   "include": ["src/**/*.astro", "src/**/*.ts", "templates/**/*.astro", "templates/**/*.ts", "templates/**/*.tsx"]
 }

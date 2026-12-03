@@ -13,6 +13,97 @@
   ],
   "items": [
     {
+      "name": "notification-bell",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Badge",
+        "Button",
+        "Empty",
+        "FloatingBadge",
+        "FormattedDate",
+        "Icon",
+        "Link",
+        "Popover",
+        "SectionHeader",
+        "Spinner",
+        "Stack",
+        "VisuallyHidden"
+      ],
+      "files": ["apps/docs/src/pages/docs/web/changelog-and-notifications.astro"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the Astro runtime once in the root layout.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the React stylesheet once in the application entry.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the Elements stylesheet and register Lumen Elements once in the application entry.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        }
+      }
+    },
+    {
+      "name": "changelog",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Badge",
+        "Button",
+        "Empty",
+        "FormattedDate",
+        "Link",
+        "SectionHeader",
+        "Spinner",
+        "Stack",
+        "Timeline"
+      ],
+      "files": ["apps/docs/src/pages/docs/web/changelog-and-notifications.astro"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the Astro runtime once in the root layout.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the React stylesheet once in the application entry.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the Elements stylesheet and register Lumen Elements once in the application entry.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        }
+      }
+    },
+    {
       "name": "editorial",
       "type": "recipe",
       "components": [
@@ -274,8 +365,56 @@
     {
       "name": "error-handling",
       "type": "recipe",
-      "components": ["Alert", "ErrorState", "ErrorSummary", "FieldError", "Toast"],
-      "files": ["docs/error-handling.md"]
+      "components": [
+        "Alert",
+        "Button",
+        "Card",
+        "CardContent",
+        "CardDescription",
+        "CardHeader",
+        "CardTitle",
+        "ErrorState",
+        "ErrorSummary",
+        "Field",
+        "FieldError",
+        "Form",
+        "Icon",
+        "Illustration",
+        "Input",
+        "Item",
+        "Label",
+        "SectionHeader",
+        "Toast",
+        "ToastViewport"
+      ],
+      "files": ["docs/error-handling.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it validates the invite form in the browser and renders toasts.",
+            "Import the installed error-handling.css once in the application layout.",
+            "Pass your Astro Action's queryString as action and its result error as inviteError, then replace the retry and Save view stand-ins in the component script with your own requests."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and error-handling.css once in the application.",
+            "Pass onRetry, onInvite, and onSaveView; each one maps and reports its own errors and returns only user-safe details.",
+            "If the app already renders ToastProvider, export ErrorHandlingSection and render it instead of ErrorHandling."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Replace the retry and Save view stand-ins in the closing script with your own requests.",
+            "Set the form action to your endpoint and render server validation errors into the hidden error summary."
+          ]
+        }
+      }
     },
     {
       "name": "scheduler",
@@ -285,7 +424,33 @@
     {
       "name": "context-navigation",
       "type": "recipe",
-      "components": ["ContextNavigation", "NavigationMenu", "NativeSelect", "Link"]
+      "components": ["ContextNavigation", "NavigationMenu", "NativeSelect", "Button"],
+      "files": ["docs/consumer-ui-recipes.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "instructions": [
+            "Import the installed context-navigation.css once in the application layout.",
+            "Render the component below your primary header, pass your workspaces, and mark the current page's link current.",
+            "No Lumen runtime is needed. On a page rendered on demand, the no-script Switch button submits ?workspace= to choose the links."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and context-navigation.css once in the application.",
+            "Render WorkspaceNavigation below your primary header, pass your workspaces, and use onWorkspaceChange to remember the choice.",
+            "With server rendering, pass the submitted ?workspace= value as defaultWorkspace so switching works before hydration."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Give each workspace an option and a link group whose data-workspace-menu matches the option value; the closing script switches groups."
+          ]
+        }
+      }
     },
     {
       "name": "data-collections",
@@ -306,20 +471,46 @@
       "name": "data-visualization",
       "type": "recipe",
       "components": [
-        "Chart",
-        "Sparkline",
-        "BarChart",
-        "LineChart",
-        "PieChart",
-        "ScatterChart",
-        "Heatmap",
-        "RangeChart",
-        "ComboChart",
-        "Histogram",
-        "WaterfallChart",
+        "SectionHeader",
+        "StatGroup",
         "Stat",
-        "Meter"
-      ]
+        "StatLabel",
+        "StatValue",
+        "StatTrend",
+        "StatDescription",
+        "Icon",
+        "Sparkline",
+        "Meter",
+        "Card",
+        "LineChart",
+        "BarChart"
+      ],
+      "files": ["docs/data-visualization.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it adds pointer, tap, and keyboard inspection to the line chart.",
+            "Import the installed data-visualization.css once in the application layout.",
+            "Pass your own metrics, quota, throughput, and teams props; keep chart values numeric and use null for a missing week."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and data-visualization.css once in the application.",
+            "Render MetricsOverview with your own metrics, quota, throughput, and teams props; it takes no formatter functions, so a Server Component can render it."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Replace the sample values in place, or set each chart's series and each sparkline's values property from your application."
+          ]
+        }
+      }
     },
     {
       "name": "analytics-dashboard",

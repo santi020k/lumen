@@ -47,6 +47,13 @@ describe('changelog', () => {
     expect(renderChangelogInline('**<script>**')).toBe('<strong>&lt;script&gt;</strong>')
   })
 
+  it('renders bold text that wraps a code span', () => {
+    expect(renderChangelogInline('**Behavior change (React `Select`):** submits nothing.')).toBe(
+      '<strong>Behavior change (React <code>Select</code>):</strong> submits nothing.'
+    )
+    expect(renderChangelogInline('Strip 0 markers from `code`.')).toBe('Strip 0 markers from <code>code</code>.')
+  })
+
   it('keeps paragraphs and nested lists inside one entry', () => {
     const [release] = parseChangelog(`## 6.0.0
 

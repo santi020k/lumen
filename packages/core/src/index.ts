@@ -260,6 +260,13 @@ export {
   widenLumenDataTableDetailRows
 } from './data-table-expansion.js'
 export {
+  createLumenDataTableSortingController,
+  type LumenDataTableSort,
+  type LumenDataTableSortChangeDetail,
+  type LumenDataTableSortingController,
+  parseLumenDataTableSorting
+} from './data-table-sorting.js'
+export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,
@@ -383,10 +390,23 @@ export {
 } from './image-comparison.js'
 export {
   createLumenKanbanMoveDetail,
+  createLumenKanbanMoveResultDetail,
+  formatLumenKanbanMessage,
   getAdjacentKanbanColumn,
+  type LumenKanbanLabels,
   type LumenKanbanMoveDetail,
-  type LumenKanbanMoveInput
+  type LumenKanbanMoveInput,
+  type LumenKanbanMoveResultDetail,
+  type LumenKanbanMoveStatus,
+  resolveLumenKanbanLabels
 } from './kanban.js'
+export {
+  createLumenKanbanFeedbackController,
+  getLumenKanbanAnnouncement,
+  type LumenKanbanFeedbackController,
+  type LumenKanbanFeedbackOptions,
+  reportLumenKanbanMoveResult
+} from './kanban-feedback.js'
 export {
   formatLumenLanguageLabel,
   getLumenLocalePair,

@@ -67,6 +67,11 @@
 
 ### Minor Changes
 
+- Add installable `notification-bell` and `changelog` recipes for Astro, React, and Elements.
+  The editable starters include loading, empty, error, and ready states, explicit retry requests,
+  and application-owned notification read state. They compose public Lumen primitives and retain
+  safe text rendering, stable release links, and accessible unread-count announcements.
+
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
   a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
   of the home indicator. It stays the same dialog element, so typed values survive a rotation.
@@ -542,6 +547,19 @@
   previous/next links around `Prose`, and the marketing shell wraps pages in `SiteHeader`, `SiteFooter`,
   and `BackToTop`. Installing these recipes previously failed with "does not have starter files yet".
   The React shells are also published to the shadcn-compatible registry.
+
+- Add `lumen add` starters for the `error-handling`, `context-navigation`, and `data-visualization`
+  recipes in Astro, React, and Web Components. Installing these recipes previously failed with "does
+  not have starter files yet".
+
+  - `error-handling` places a persistent `Alert`, a compact `ErrorState` with a guarded retry, an
+    invite form with `ErrorSummary` and `FieldError`, and a `Toast` in one editable section.
+  - `context-navigation` renders a workspace switcher above the links for the chosen workspace, with
+    a no-JavaScript fallback in Astro and React.
+  - `data-visualization` renders key metrics with sparklines and a quota meter, then an aligned line
+    chart and bar chart that keep their data tables.
+
+  The `context-navigation` recipe now lists `Button` instead of `Link`, which it never used.
 
 - Add `SiteHeader`, `SiteFooter`, and `AppHeader` for website and app chrome. `SiteHeader` takes a
   brand, primary links, and actions; on narrow widths the links and actions collapse behind a menu

@@ -1,6 +1,5 @@
 import {
   alignLumenChartSeries,
-  appendLumenDataTableRecords,
   bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
@@ -14,9 +13,11 @@ import {
   createLumenChartDatumActivation,
   createLumenChartInteractionController,
   createLumenDataTableExpansionController,
+  createLumenDataTableSortingController,
   createLumenHeatmapDatumActivation,
   createLumenHeatmapModel,
   createLumenHistogramGeometry,
+  createLumenKanbanFeedbackController,
   createLumenKanbanMoveDetail,
   createLumenLineChartModel,
   createLumenLineGeometry,
@@ -62,9 +63,12 @@ import {
   type LumenComboSeries,
   type LumenComparisonDatum,
   type LumenComponentName,
+  type LumenDataTableSort,
+  type LumenDataTableSortingController,
   type LumenFunnelDatum,
   type LumenHistogramBin,
   type LumenIllustrationName,
+  type LumenKanbanFeedbackController,
   type LumenKanbanMoveDetail,
   type LumenLocaleOption,
   type LumenPaginationLabels,
@@ -87,6 +91,7 @@ import {
   normalizeThemeBuilderHex,
   observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
+  parseLumenDataTableSorting,
   parseThemeCss,
   type ResolvedLumenThemeToggleOptions,
   readLumenRootTheme,
@@ -430,8 +435,6 @@ export { LumenAmountFieldElement }
 type ToastPlacement = 'bottom-center' | 'bottom-left' | 'bottom-right' | 'top-center' | 'top-left' | 'top-right'
 
 type ToastVariant = string
-
-type DataTableSortDirection = 'ascending' | 'descending' | 'none'
 
 type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
@@ -4833,46 +4836,10 @@ const installContextMenuController = (): void => {
   })
 }
 
-const getDataTableSortValue = (cell: HTMLTableCellElement | undefined): string => {
-  if (!cell) return ''
-
-  return cell.dataset.sortValue ?? cell.textContent.trim()
-}
-
-const compareDataTableValues = (value: string, other: string, sortType: string | undefined): number => {
-  const numericValue = Number(value.replaceAll(',', ''))
-  const numericOther = Number(other.replaceAll(',', ''))
-
-  const useNumeric =
-    sortType === 'number' ||
-    (sortType !== 'string' &&
-      value.trim() !== '' &&
-      other.trim() !== '' &&
-      Number.isFinite(numericValue) &&
-      Number.isFinite(numericOther))
-
-  if (useNumeric) {
-    return numericValue - numericOther
-  }
-
-  return value.localeCompare(other, undefined, {
-    numeric: true,
-    sensitivity: 'base'
-  })
-}
-
 const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => getLumenDataTableRecordRows(table)
 
 const getDataTableRowValue = (row: HTMLTableRowElement, index: number): string =>
   row.dataset.value || row.id || String(index)
-
-const getNextDataTableSortDirection = (currentDirection: string | null): DataTableSortDirection => {
-  if (currentDirection === 'ascending') return 'descending'
-
-  if (currentDirection === 'descending') return 'none'
-
-  return 'ascending'
-}
 
 const getElementByIdInRoot = (node: Node, id: string): HTMLElement | null => {
   const root = node.getRootNode()
@@ -8045,7 +8012,31 @@ class LumenSelectBehaviorElement extends LumenElement {
 }
 
 class LumenDataTableBehaviorElement extends LumenElement {
+  static override config = {
+    ...elementConfigs.DataTable,
+    observedAttributes: [...observedAttributeNames, 'sorting']
+  }
+
   private abortController: AbortController | undefined
+  private sortingController: LumenDataTableSortingController | undefined
+
+  get sorting(): LumenDataTableSort[] {
+    return parseLumenDataTableSorting(this.getAttribute('sorting'))
+  }
+
+  set sorting(value: readonly LumenDataTableSort[]) {
+    if (this.sortingController) this.sortingController.setSorting(value)
+    else this.setAttribute('sorting', JSON.stringify(parseLumenDataTableSorting(value)))
+  }
+
+  override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null): void {
+    super.attributeChangedCallback(name, previous, value)
+
+    if (name !== 'sorting' || previous === value || !this.sortingController) return
+    if (JSON.stringify(this.sortingController.sorting) === value) return
+
+    this.sortingController.setSorting(parseLumenDataTableSorting(value))
+  }
 
   override connectedCallback() {
     super.connectedCallback()
@@ -8094,129 +8085,17 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 
   #setupSorting(table: HTMLTableElement, signal: AbortSignal): void {
-    const body = table.tBodies[0]
+    const sorting = createLumenDataTableSortingController(this, table, 'sorting')
 
-    if (!body) return
-
-    for (const [index, row] of getDataTableRows(table).entries()) {
-      row.dataset.uiDatatableIndex = row.dataset.uiDatatableIndex ?? String(index)
-    }
-
-    const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th')].filter(
-      header =>
-        header.dataset.uiDatatableSortable === 'true' ||
-        header.dataset.sortable === 'true' ||
-        header.hasAttribute('data-sortable')
+    this.sortingController = sorting
+    signal.addEventListener(
+      'abort',
+      () => {
+        sorting.destroy()
+        this.sortingController = undefined
+      },
+      { once: true }
     )
-
-    for (const header of headers) {
-      const row = header.parentElement
-      const columnIndex = row ? [...row.children].indexOf(header) : -1
-
-      if (columnIndex < 0) continue
-
-      header.dataset.uiDatatableColumn = String(columnIndex)
-
-      header.setAttribute('aria-sort', header.getAttribute('aria-sort') ?? 'none')
-
-      const button = this.#ensureSortButton(header)
-
-      button.addEventListener(
-        'click',
-        () => {
-          const nextDirection = getNextDataTableSortDirection(header.getAttribute('aria-sort'))
-
-          this.#updateSort(table, header, nextDirection)
-
-          if (this.getAttribute('sort-mode') !== 'manual' && this.dataset.uiDatatableSortMode !== 'manual') {
-            this.#sortRows(table, header, columnIndex, nextDirection)
-          }
-
-          this.dispatchEvent(
-            new CustomEvent('ui:data-table-sort-change', {
-              bubbles: true,
-              detail: {
-                key: header.dataset.uiDatatableSortKey ?? String(columnIndex),
-                columnIndex,
-                direction: nextDirection
-              }
-            })
-          )
-        },
-        { signal }
-      )
-    }
-  }
-
-  #ensureSortButton(header: HTMLTableCellElement): HTMLButtonElement {
-    const existing = header.querySelector<HTMLButtonElement>('[data-ui-datatable-sort]')
-
-    if (existing) return existing
-
-    const button = document.createElement('button')
-
-    button.type = 'button'
-
-    button.className = 'ui-data-table__sort'
-
-    button.dataset.uiDatatableSort = ''
-
-    while (header.firstChild) {
-      button.append(header.firstChild)
-    }
-
-    header.append(button)
-
-    return button
-  }
-
-  #updateSort(table: HTMLTableElement, header: HTMLTableCellElement, direction: DataTableSortDirection): void {
-    for (const item of table.querySelectorAll<HTMLTableCellElement>('thead th[aria-sort]')) {
-      item.setAttribute('aria-sort', item === header ? direction : 'none')
-
-      item.dataset.sort = item === header ? direction : 'none'
-    }
-
-    this.dataset.uiDatatableSortDirection = direction
-
-    if (direction === 'none') {
-      delete this.dataset.uiDatatableSortColumn
-    } else {
-      this.dataset.uiDatatableSortColumn = header.dataset.uiDatatableColumn ?? ''
-    }
-  }
-
-  #sortRows(
-    table: HTMLTableElement,
-    header: HTMLTableCellElement,
-    columnIndex: number,
-    direction: DataTableSortDirection
-  ): void {
-    const body = table.tBodies[0]
-
-    if (!body) return
-
-    const rows = getDataTableRows(table)
-    const sortType = header.dataset.uiDatatableSortType
-
-    rows.sort((row, other) => {
-      if (direction === 'none') {
-        return Number(row.dataset.uiDatatableIndex ?? '0') - Number(other.dataset.uiDatatableIndex ?? '0')
-      }
-
-      const result = compareDataTableValues(
-        getDataTableSortValue(row.cells[columnIndex]),
-        getDataTableSortValue(other.cells[columnIndex]),
-        sortType
-      )
-
-      return (
-        (direction === 'ascending' ? result : -result) ||
-        Number(row.dataset.uiDatatableIndex ?? '0') - Number(other.dataset.uiDatatableIndex ?? '0')
-      )
-    })
-
-    appendLumenDataTableRecords(body, rows)
   }
 
   #setupSelection(table: HTMLTableElement, signal: AbortSignal): void {
@@ -10753,6 +10632,7 @@ const getKanbanColumnValue = (column: HTMLElement): string =>
   column.dataset.uiKanbanColumn ?? column.getAttribute('value') ?? ''
 
 class LumenKanbanBoardBehaviorElement extends LumenElement {
+  private feedback: LumenKanbanFeedbackController | undefined
   private abortController: AbortController | undefined
   private mutationObserver: MutationObserver | undefined
   private pointer:
@@ -10776,6 +10656,9 @@ class LumenKanbanBoardBehaviorElement extends LumenElement {
     this.abortController = new AbortController()
 
     const { signal } = this.abortController
+
+    this.feedback?.destroy()
+    this.feedback = createLumenKanbanFeedbackController(this)
 
     this.#initializeHandles()
 
@@ -10869,6 +10752,9 @@ class LumenKanbanBoardBehaviorElement extends LumenElement {
   }
 
   override disconnectedCallback() {
+    this.feedback?.destroy()
+    this.feedback = undefined
+
     this.abortController?.abort()
 
     this.abortController = undefined
@@ -10908,43 +10794,7 @@ class LumenKanbanBoardBehaviorElement extends LumenElement {
 
     if (!detail) return
 
-    const accepted = this.dispatchEvent(
-      new CustomEvent('ui:kanban-move-request', {
-        bubbles: true,
-        cancelable: true,
-        detail
-      })
-    )
-
-    if (accepted) this.#announce(`Move requested to ${this.#columnLabel(targetColumn)}.`)
-  }
-
-  #columnLabel(column: HTMLElement): string {
-    return (
-      column.getAttribute('aria-label') ||
-      column.querySelector('h2, h3, [data-ui-kanban-column-label]')?.textContent.trim() ||
-      getKanbanColumnValue(column)
-    )
-  }
-
-  #announce(message: string): void {
-    let live = this.querySelector<HTMLElement>('[data-ui-kanban-live]')
-
-    if (!live) {
-      live = document.createElement('span')
-
-      live.className = 'ui-visually-hidden'
-
-      live.dataset.uiKanbanLive = ''
-
-      live.setAttribute('aria-live', 'polite')
-
-      live.setAttribute('role', 'status')
-
-      this.append(live)
-    }
-
-    live.textContent = message
+    this.feedback?.requestMove(detail)
   }
 
   #onDragStart(event: DragEvent): void {
@@ -13788,7 +13638,6 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   ColorPicker: LumenScalarFormControlElement,
   ComboChart: LumenComboChartBehaviorElement,
   CopyButton: LumenCopyButtonBehaviorElement,
-  DataTable: LumenDataTableBehaviorElement,
   Dialog: LumenDialogBehaviorElement,
   Drawer: LumenDialogBehaviorElement,
   DropdownMenu: LumenDisclosureBehaviorElement,
@@ -13848,6 +13697,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
 }
 
 const granularElementClasses: Partial<Record<LumenComponentName, LumenElementConstructor>> = {
+  DataTable: LumenDataTableBehaviorElement,
   AmountField: LumenAmountFieldElement,
   ChangeSummary: GranularLumenChangeSummaryElement,
   FilterBar: GranularLumenFilterBarElement,
@@ -14131,7 +13981,7 @@ export const LumenCommandElement = elementClasses.Command
 export const LumenContextNavigationElement = elementClasses.ContextNavigation
 export const LumenColorPickerElement = elementClasses.ColorPicker
 export const LumenContextMenuElement = elementClasses.ContextMenu
-export const LumenDataTableElement = elementClasses.DataTable
+export const LumenDataTableElement = LumenDataTableBehaviorElement
 export const LumenDatePickerElement = elementClasses.DatePicker
 export const LumenDateRangePickerElement = elementClasses.DateRangePicker
 export {

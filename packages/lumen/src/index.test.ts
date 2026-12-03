@@ -142,7 +142,7 @@ describe('@santi020k/lumen umbrella package', () => {
       components: ['Schedule', 'Agenda', 'Calendar', 'DatePicker']
     })
     expect(getLumenRegistryItem('context-navigation')).toMatchObject({
-      components: ['ContextNavigation', 'NavigationMenu', 'NativeSelect', 'Link']
+      components: ['ContextNavigation', 'NavigationMenu', 'NativeSelect', 'Button']
     })
 
     expect(lumenRegistry.components.map(component => component.name)).toEqual(lumenComponentNames)

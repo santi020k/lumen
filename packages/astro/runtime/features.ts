@@ -403,7 +403,8 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       import('./features/kanban.js').then(m => ({
         init: scope => {
           m.initKanbanBoards(scope)
-        }
+        },
+        cleanup: m.cleanupKanbanBoards
       }))
   },
   {

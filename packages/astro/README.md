@@ -627,6 +627,14 @@ the cancellable `ui:kanban-move-request` event for keyboard, mouse, and touch mo
 changing the DOM. Keep persistence, pending state, rollback, and status rules in the application.
 Use `Empty variant="compact"` inside empty columns and `Skeleton` cards while loading.
 
+Pass `locale` and optional `labels={{ requested, completed, failed }}` to localize feedback;
+templates accept `{column}` and `{item}`. Without `locale`, the board inherits its nearest `lang`.
+An accepted request announces only that a move was requested. After the application determines the
+outcome, call `reportLumenKanbanMoveResult(board, { ...move, status: 'completed' })` or use `'failed'`
+from `@santi020k/lumen-core`. This dispatches the validated `ui:kanban-move-result` event on the board.
+Optional `columnLabel` and `itemLabel` preserve labels when records are no longer rendered.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
+
 ## Disclosure indicators
 
 `Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
@@ -1376,3 +1384,49 @@ records layout retains its start-aligned labels and values.
   rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
 />
 ```
+
+### Ordered table sorting
+
+Set `multiSort` on `DataTable` to let Shift+click or Shift+Enter append or reverse a secondary
+sort without changing its priority. A plain activation replaces the criteria with one column.
+Multi-sort alternates ascending and descending; tables without `multiSort` keep the existing
+ascending, descending, unsorted cycle. Explicit criteria may contain multiple columns even when
+the Shift gesture is disabled, matching React's `sorting` contract.
+
+```astro
+<DataTable
+  multiSort
+  defaultSorting={[
+    { key: 'status', direction: 'ascending' },
+    { key: 'amount', direction: 'descending' }
+  ]}
+  columns={[
+    { key: 'status', header: 'Status', sortable: true },
+    { key: 'amount', header: 'Amount', sortable: true, sort: 'number' }
+  ]}
+  rows={rows}
+  sortPriorityLabel="Orden {priority}, {direction}"
+  sortAscendingLabel="ascendente"
+  sortDescendingLabel="descendente"
+/>
+```
+
+Mount `UIPrimitives` to enhance sorting. `defaultSorting` takes effect during enhancement; render
+rows in the desired fallback order when JavaScript is unavailable. Only the primary header has
+an active `aria-sort`; additional criteria have numbered badges and accessible priority names.
+`sortPriorityLabel` is a serializable template, unlike React's callback, and supports `{priority}`
+and `{direction}`. Its default is `Sort priority {priority}, {direction}`; direction labels default
+to `ascending` and `descending`. Localization strings render as text.
+
+The bubbling `ui:data-table-sort-change` event retains `key`, `columnIndex`, and `direction`
+for the activated column and adds `sorting`, the complete ordered array of `{ key, direction }`.
+Import `LumenDataTableSort` and `LumenDataTableSortChangeDetail` from this package for application
+types. Set `sortMode="manual"` for server sorting: controls update and report the full array,
+while supplied row order stays unchanged. A request does not imply server completion.
+
+The root's `data-ui-datatable-sorting` attribute reflects current criteria. Replace it with a JSON
+array to synchronize state without emitting another event; `[]` clears criteria and restores
+the original client order. Attribute changes apply on the next mutation delivery. Manual mode
+never reorders rows. Unknown keys, nonsortable columns, malformed entries and duplicate keys are
+ignored; invalid JSON clears criteria. Stable ties retain original record order, including any
+expanded detail rows, and selection stays attached to each record.

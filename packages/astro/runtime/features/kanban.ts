@@ -1,8 +1,9 @@
-import { createLumenKanbanMoveDetail } from '@santi020k/lumen-core'
+import { createLumenKanbanFeedbackController, createLumenKanbanMoveDetail } from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
 const kanbanColumnSelector = '[data-ui-kanban-column]'
+const controllers = new Map<HTMLElement, () => void>()
 
 const bindKanbanBoards = (root: HTMLElement): void => {
   for (const handle of root.querySelectorAll<HTMLElement>('[data-ui-kanban-handle]')) handle.draggable = true
@@ -10,6 +11,15 @@ const bindKanbanBoards = (root: HTMLElement): void => {
   if (root.dataset.uiKanbanBound === 'true') return
 
   root.dataset.uiKanbanBound = 'true'
+
+  const abort = new AbortController()
+  const feedback = createLumenKanbanFeedbackController(root)
+  const listen = <Key extends keyof HTMLElementEventMap>(
+    type: Key,
+    handler: (event: HTMLElementEventMap[Key]) => void
+  ): void => {
+    root.addEventListener(type, handler, { signal: abort.signal })
+  }
 
   let pointer:
     | {
@@ -44,32 +54,6 @@ const bindKanbanBoards = (root: HTMLElement): void => {
       if (column.dataset.state === 'drop-target') delete column.dataset.state
   }
 
-  const announce = (column: HTMLElement): void => {
-    let live = root.querySelector<HTMLElement>('[data-ui-kanban-live]')
-
-    if (!live) {
-      live = document.createElement('span')
-
-      live.className = 'ui-visually-hidden'
-
-      live.dataset.uiKanbanLive = ''
-
-      live.setAttribute('aria-live', 'polite')
-
-      live.setAttribute('role', 'status')
-
-      root.append(live)
-    }
-
-    const label =
-      column.getAttribute('aria-label') ||
-      column.querySelector('h2, h3, [data-ui-kanban-column-label]')?.textContent.trim() ||
-      column.dataset.uiKanbanColumn ||
-      ''
-
-    live.textContent = `Move requested to ${label}.`
-  }
-
   const requestMove = (item: HTMLElement, targetColumn: HTMLElement, input: 'keyboard' | 'pointer'): void => {
     const fromColumn = item.closest<HTMLElement>(kanbanColumnSelector)?.dataset.uiKanbanColumn ?? ''
 
@@ -82,18 +66,10 @@ const bindKanbanBoards = (root: HTMLElement): void => {
 
     if (!detail) return
 
-    const accepted = root.dispatchEvent(
-      new CustomEvent('ui:kanban-move-request', {
-        bubbles: true,
-        cancelable: true,
-        detail
-      })
-    )
-
-    if (accepted) announce(targetColumn)
+    feedback.requestMove(detail)
   }
 
-  root.addEventListener('dragstart', event => {
+  listen('dragstart', event => {
     const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-kanban-handle]') : null
 
     const item = itemFor(handle)
@@ -111,9 +87,9 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     item.dataset.state = 'dragging'
   })
 
-  root.addEventListener('dragend', clearState)
+  listen('dragend', clearState)
 
-  root.addEventListener('dragover', event => {
+  listen('dragover', event => {
     const column = columnFor(event.target)
 
     if (!column) return
@@ -125,7 +101,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
   })
 
-  root.addEventListener('dragleave', event => {
+  listen('dragleave', event => {
     const column = columnFor(event.target)
 
     if (!column || (event.relatedTarget instanceof Node && column.contains(event.relatedTarget))) return
@@ -133,7 +109,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     delete column.dataset.state
   })
 
-  root.addEventListener('drop', event => {
+  listen('drop', event => {
     const column = columnFor(event.target)
     const itemId = event.dataTransfer?.getData('text/plain') ?? ''
 
@@ -156,7 +132,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     return getComputedStyle(root).direction === 'rtl' ? -direction : direction
   }
 
-  root.addEventListener('keydown', event => {
+  listen('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
 
     const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-kanban-handle]') : null
@@ -177,7 +153,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     requestMove(item, target, 'keyboard')
   })
 
-  root.addEventListener('pointerdown', event => {
+  listen('pointerdown', event => {
     if (event.pointerType === 'mouse') return
 
     const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-kanban-handle]') : null
@@ -196,7 +172,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     }
   })
 
-  root.addEventListener('pointermove', event => {
+  listen('pointermove', event => {
     if (pointer?.pointerId !== event.pointerId) return
 
     if (!pointer.active && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) < 8) return
@@ -215,7 +191,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     }
   })
 
-  root.addEventListener('pointerup', event => {
+  listen('pointerup', event => {
     if (pointer?.pointerId !== event.pointerId) return
 
     const target = columnFor(document.elementFromPoint(event.clientX, event.clientY))
@@ -225,9 +201,31 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     clearState()
   })
 
-  root.addEventListener('pointercancel', clearState)
+  listen('pointercancel', clearState)
+
+  controllers.set(root, () => {
+    abort.abort()
+    feedback.destroy()
+    clearState()
+    delete root.dataset.uiKanbanBound
+  })
 }
 
 export const initKanbanBoards = (scope: ParentNode): void => {
-  for (const root of queryScope(scope, '[data-ui-kanban]')) bindKanbanBoards(root)
+  for (const [root, cleanup] of controllers) {
+    if (root.isConnected) continue
+
+    cleanup()
+    controllers.delete(root)
+  }
+
+  for (const root of queryScope(scope, '[data-ui-kanban]')) {
+    if (!root.closest('[data-ui-owner], lumen-kanban-board')) bindKanbanBoards(root)
+  }
+}
+
+export const cleanupKanbanBoards = (): void => {
+  for (const cleanup of controllers.values()) cleanup()
+
+  controllers.clear()
 }
