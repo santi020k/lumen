@@ -183,7 +183,7 @@ metadata, with dedicated theme, chart, and agent illustrations. Native component
 blog cover artwork remain visible at their original aspect ratios.
 
 Generation fingerprints include copy, renderer code, fonts, tokens, and source images so changes
-invalidate social preview caches. `pnpm run generate:og` regenerates cards from an existing docs
+invalidate social preview caches. `pnpm run generate:og` regenerates cards from a current docs
 build and synchronizes its image URLs. At the push boundary, the workspace build refreshes the
 HTML first and runs the metadata, image, and sitemap audit. Generated images and the manifest
 are tracked; temporary review contact sheets are not.
