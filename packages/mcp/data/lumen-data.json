@@ -18,19 +18,19 @@
       "BarChart": "b36d0af76e686fb6322111e84e0352ded8295aa77ef92bf3ef65babb39948b1a",
       "Breadcrumb": "d91f3a01f41fee970ba875e67d1317cc4413c2c9988a2196120b1e1a2382980d",
       "Bubble": "991bb34385338730c29a0777f31fbbd4c91768652ce4946823aa828b637a6184",
-      "Button": "eb7e7e5bbd808c0837ef5f90bb6fd5e9d9b09539f5c1e599437a75f5c31f2277",
+      "Button": "961ea9a262d8829918f02e93af74febb9a0ecd35c1a6a8ca3368a9eee67f35e1",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "8842b369d04e09294eb107fabb3a74460e50e45c0ee0c488c5ef64023f3d370d",
       "Callout": "006db575d4eb91ce9adf5bc1f2e6fc9142357ef4b7734c841867aa3622184224",
-      "Card": "f218a630398a105c5db80717cd12adbf7d2d807b7c701da71d48c305d70235e9",
-      "CardContent": "1ab4a2e332e57f15dc57293148aba288f135133fd3007f529c750aa2941f10d3",
-      "CardDescription": "7d89edaef62192d4639925ebe608ed0f2e664e151f9558f867756f78f760e5f5",
+      "Card": "768056f8d09c063e27d298e43eb8f2e11b6dca4f0cdd867644c1ceb40c8a6320",
+      "CardContent": "6ef7b59de2bd434182545b43fbe64b7ead162957903171564c6795bf80b92d65",
+      "CardDescription": "9f718fc695122c273def22a5dc238b81a5620343917b52de9d25b0219003e8b3",
       "CardFooter": "f4bf0c0258306539855ca8e0655dd8321abdd3ce61f005dd678ad611c81d5773",
-      "CardHeader": "07640f9c1f0c28e973171a793d9be181e3399b75a0469a0d4b50b2f0e57854f0",
-      "CardTitle": "400b7f0ad125e5496da972f9a3bdff304732fc7f0dbe22c3012395d38fb57b33",
+      "CardHeader": "1a08e83ff53c7367b738ae47a13a33f0a8cea2e975b717330916cd0455b892b5",
+      "CardTitle": "73032678dab0454bbfa323f1f6195acb5319035160b3d68a2a961b7ba0fbc181",
       "Carousel": "1aca98d3c4d15f225024a200350954717268479337c8322d1a5ee29a1c066c49",
       "CharacterCount": "cae5088e7cba87fb82336cacea82a6c46d88a2354010568ba5efe2e44f363300",
-      "Chart": "47f246344008983f451c082db5db60aac8e593901f686edeb9d4b9483fc2b70e",
+      "Chart": "38d6eccc210d6b63dbecdee551ceae6d45a37547b38ddf31322d9324d5196d73",
       "Checkbox": "e87b2d990714b8b386e75d21f69165cf3da23c2bf7158b78a14bf19b12b6cb56",
       "CheckboxCard": "25cef0e29dbf6fc315b658f6f230656803e2fce4a3bec3479a456e1997b4eb3c",
       "CheckboxGroup": "8aa9f35bdc3e15398e55f377954ce3626d6f3e5e89f605e646a8dd616c004cdd",
@@ -61,34 +61,34 @@
       "ErrorSummary": "e1cfe63b7ea05bee83d6eff19b11a0e528a846cbe17c90b89b9db5ffea3c2fa4",
       "Eyebrow": "190f6e60d1791bd1fdf2f657fd6202b9b6f9930687833cbdb2292662b954b1d1",
       "FeatureGrid": "25dc6db884dea185a9e557b4afd578dec6f39cd7402a90b37108e2681ab4c149",
-      "Field": "e64aaf201b0ada342da29a2c520cd4f50dc0b9d34af9ec20b2a123570253a4a9",
+      "Field": "dafd2f099d2a6aa1dd5bf136eddb7b4e93ff4ff5e9b64e5e5211eefb1e93456e",
       "FieldError": "4fb50c5348010dda36f1f41cae0012d962a7b5db28fe3ed1c51567c3c5fd39bd",
       "FloatingBadge": "e6bd35e058274ab3fddff9b1c6c4d0a2ffdda407f43d1b62d04933ef2c097050",
-      "Form": "9f00dbe644a92a4cbc459c85b2f74fa2b75d21d1b7f159889ff732c11f6c6fa6",
+      "Form": "c6dc18e11cdb2ec10d7d95479f5dd2c23f16b6be085b9f0b9918c0e0d3a361cc",
       "FormattedDate": "f26a27f8f12bc25d3fbafb55ebd617e9478af851512281d2f16ecb6c9d3db3f0",
       "FormattedNumber": "a46f129af6eb0d6d4fd17572138dfdbd5364d7dd283f501aa26f8d4d80654a4f",
       "Graphic": "f4dcc29249b5d520fae619bb9e62be68fc4decc4886d257a31dfaa6aecd26a87",
       "HeadingAnchor": "33400ad54bdf40050d405ec1f4aba1297975ede2c8c6a08cc56e531832ed3beb",
       "Hero": "4f8e06d8ed11b3bee20041e484192d960516f6b3cfcd11b1da4c97e4ff18b7b8",
       "HoverCard": "a28f59121bfc7b389e332869c45a2ad13b859f176212907dc4ae674beb285253",
-      "Icon": "da8b963654fcc93ece8851da989c4d31cdd69070be200f1de34b2c4aa213996a",
+      "Icon": "3865e61063c949e7fb633a732fab0912afdd2a6c272f240542dc88b8c0099a63",
       "Image": "33d43ec154ae6709d1510156ee92471e10654ce5bed5d7731bf0bf7bd9ff30da",
       "DeviceFrame": "00b4015c7d8f2ac92cb88f84548b3c0c0f27207bae15a79747709830e68476aa",
       "ImageComparison": "a7f8c300d1862b0790137f01af0a46b797f69a931633c3b0d6964a08b6216e98",
       "MediaViewport": "0fb385cc5672a4f7aecbf226564ad4f3d501f8184e0270c33baf20e136e3b0af",
       "MediaThumbnail": "2dc15b51a61319a060b7071391fee6455f237edddd62abcaf2a7ec1981e002fd",
       "MediaFilmstrip": "60143309a77984ffef23ccc5e5ff6878dcce7f893e65c99e952b4204f31d31d8",
-      "Illustration": "5da25a7dffb85be1882859375f0a25a2b55b5491e05b8028f1c0e3b12a82f802",
-      "Input": "0682476ace84a0ef5074cca25230100a87bb2681345602b57992f0787caa72c0",
+      "Illustration": "8cd8eb049826978649039dd611fcb1bcfa62f2f6ac7aa90d65f1e0289290f2b5",
+      "Input": "131ccb78032c73e7841723b650e093816922141e5058a015dede576812ee31eb",
       "InputGroup": "2a2479e0455613165c98c84e9daed8baa2cc9979dba569fdf230c532c39ae6aa",
       "InputOTP": "d5f1f3072a8c7827bd39604267a06a53a53a208860392dc945e24e206530eb77",
       "InstallCommand": "83463e93e22b40b74fcaa8d6de422d87f7aababf3f19fdfd3a73915953f34d10",
-      "Item": "52099887e92abf81c0283caf47fee029d66e750f1e5756b359df3cc379fc4423",
+      "Item": "bdfffaca22911cd5811a07d6de08850f519c376609bffde6fb8b951668b0d90f",
       "KanbanBoard": "44a132fe2a485a6265e25fb4ab7d3bddbd5fd0f1ee3b713d87a082fab704c1d1",
       "KanbanColumn": "90498b76094135150dd1cd1971ee245a057dee1e36cb19780fbcaae149e81830",
       "Kbd": "bb9e66fb78749327ede339552a92f3ca1425d289ddce97fbb348cd2d468b8a72",
-      "Label": "19ff1f9dc876d8e4bee04cbdee9784c55ade581b15de2438eac3d6ca05c5073c",
-      "Link": "1e981a8cc351c29340ade76fa47aa75b41d0a39a66ef59d3055d16a7279b4795",
+      "Label": "4001ad1c8141b97e73eb9109f0e4b15ee9c008924de772708479fa5b98ffd3b5",
+      "Link": "bb077a3a49c42b8d5b460c91abad73d79e73732798049e0fa73795abd50bdb1a",
       "LineChart": "28d3ffeff2a3b28f7ea07ea5e35b7113d8febb2224dfb4fbe707627d9a1e6c25",
       "ListBox": "c311f51f9417f8c53fcb8b998342d3adbee3797d7fdac7b90d5b82554a40d5ef",
       "LoadMore": "00538b15c6b18eecf45ff58a7ae1c26cdb92c19f83e449626d5566d4112022c7",
@@ -105,7 +105,7 @@
       "Pagination": "2e41245022790020f32dab03f9e1a7d9acd5ca9c6c09aeb4645fe22892c249fe",
       "PasswordField": "2517b6a8c03a2577f12cf2628969d05934e79a00e8c8fcd564843f36a66080c3",
       "PhoneInput": "d358f5ab8581a8205642855eb383c2037f822acee65ccb83977b9f9335529aaf",
-      "PieChart": "ecac6153219ea4283c845031b7c39d6ce243854425c6b3f1f38f0e90b840d0df",
+      "PieChart": "7cbf24bc3a07fcfeab2ec984d7d6196d1b003af1622970c315dc1e39db323b06",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
       "Popover": "acd778b67d3597ed15e97dd428bf3710150a4333993dfa43db87092a4203775c",
       "Progress": "fa4932538b77659896b621cf3b744e4ea4cfe28d31d0c04b382767a99064cb73",
@@ -120,7 +120,7 @@
       "ScrollProgress": "4cb1f6855c2fecf26acfbae385aa526ed0ae888ec7da8719df76ef2f737234df",
       "Schedule": "177af48b04039b474791698de5ee6e6a8b8b36d7a039f9de9b206b31905ac7f5",
       "SearchField": "854365bb52f2315bedd8645c62194cc125e70ec4940e5407744f1b3099080740",
-      "SectionHeader": "d4e0588b1c4076ab4378bb4f172fcd0a0bc81cfe2a8509453aa8f0dbbd4d1078",
+      "SectionHeader": "dc2f3d49a1af435702990d9af9d99966fd8c8d09141875a005673d42eab4e408",
       "Select": "ef9c8d9d99cca078e09e7c585977e4f0e332d8aa8d67aa57a8c955833b25535a",
       "SelectionBar": "9ab36ece7bc783897b34a8dbd9c8ab174c1ef980696919a8b79f466f4217769a",
       "Separator": "64a8014235e4811322f117333a64f9adc3e1d12acb9f495e6c456e43cbfef30c",
@@ -148,7 +148,7 @@
       "ThemeToggle": "cc9b5c32876ebf0c52aecb81f3791ac85651c3c05b702ac2c92812f0786861a2",
       "TimeField": "553eb0a9415db96d085f40574eda74227e297c4405d4693fa751c1be4b7dbf68",
       "Toast": "6a63dd4d40526b97f2726cce1c157409710566261f38db439c43e49097cad6ee",
-      "ToastViewport": "ea7a36dfce58126990a0028c84e7504604ccc18633cc36477a58f89496bd2e94",
+      "ToastViewport": "d3942721853d2ef8e953f481ead3dc439e4cc2fe3be79a0986f9a4749e733559",
       "Toggle": "005964856ce3ffc548d3402583684df99d0e18ed05e51dbfd43d6cd91ac25466",
       "ToggleGroup": "d6be89551ce4126f8be05254c6fdd7d3672d2f8c788c8d61afcc4f4cff5f2fdb",
       "Tooltip": "c712d59a1acb64b5c49e2d73233596e22485ea82fb9bad0ff7ed7ffd2cb4b32c",
@@ -163,12 +163,12 @@
       "ScrollReveal": "3923f817c9d6a23076022fa13834c6605a832c354b3ef4fd58e7add6bd2ded4c",
       "SplitText": "ee7067c420309b406055060f844db77755638fcf94398edeaa649d13a1086668",
       "Stat": "67a6ab643a45dbb0164ffb2b229d9921bdf307830d6b3cc5e8c43ca6103e9ff7",
-      "StatDescription": "78a03759fdbdf8e34dfdb88044be56a29195fca134c1e4927be7c58192986aab",
-      "StatGroup": "7a8104d73f23fbb4cf60b274b9ee2c801ece7daba66ede0f6b8a6463279a9465",
+      "StatDescription": "0057f506ed6922d48377c6d09e61981cfe51b41788ae06420d5848419cb67c27",
+      "StatGroup": "511fdff6dff39d4e9d2925958038cb92a8e85071f3f973aab80cc020889ddc31",
       "StatIcon": "611b50609ff6f4cdc85fb0ec6528fda15fb6785a7e6a2b1eb97083c9d7828f15",
-      "StatLabel": "19b138613b86fca09dd3365f1fdc2bf1ac15e1ad041c77644f8fd9507d9c091e",
-      "StatTrend": "abc92154eee79592ed850d6f69267dbbedc409195e48078ff967b0b48dcfd05a",
-      "StatValue": "b38d09fa1c8ab18ba346f070f8ae723d4d53530e78d8ae6671fbbad07c77607e",
+      "StatLabel": "45f4348c13c3f7f717121d35781f045f9f0184197d2048dad8b51a48c7fcf553",
+      "StatTrend": "dac4a0a0919247a1733a8569b2b77a5f685ad3e431fadbbfb0726697da8e4974",
+      "StatValue": "12d3655c4866e47a1d27a739b49aa6ff8e0d8f78d7f6e4926abc530980d768f3",
       "Stack": "995c4473f169011bee4249b180fffc3ac12575eab72e5fd2e1b5666b3789850d",
       "Meter": "f3d5492fa91588c2fb32c2bea6af693c7650eb49d43c5b5117b29b74b88692b8",
       "Note": "6c5ed1b9a7597681c7e6282a8f2089cad3a5bc6b0fa74aeb388a8ba05cdc2923",
@@ -201,10 +201,10 @@
       "Affix": "a985bbd99d0787b66617a9bf0252634d45569de8167435e94a64c7320138c654",
       "SpeedDial": "09982a6665479ae8cf0c2d2b4057ef4793735ee0238cbd8e9018053575e71864",
       "Grid": "68aa65f31635d5ea73a763c87d8985a0ecd11e7943af9206f02ad8032c218e5c",
-      "ScatterChart": "b7a6658194c5ae7f50422c90410693035f3acbc365cebaa858141fdb877b742d",
-      "Heatmap": "832bd3229ee6eba0fd5d2fac83c697829ebf09cbf0a26751ed2bb2e41bfe6b13",
-      "RangeChart": "bb816b20d0d5a6afb9d491d363adda14810a9f4d953f0eb800e2a5e34936ff4e",
-      "ComboChart": "2e6d9997a5c013897e666c7281a952cab9565d3a83386ac9b02208985fcad5e3",
+      "ScatterChart": "b2a9cc74ff0464e5affc7ebd908cc08c8d9f42affe0fb481745715411d7bf5d5",
+      "Heatmap": "7864c49835614e9eb677b78804a102049673541d1a6d5404ce7603360e926d40",
+      "RangeChart": "9bed1bc031f075abf482d3f75ef537490f1129c18943c721d8e377f16bcdd172",
+      "ComboChart": "928c55253aeea30d13c557b35efdcf39b707d1bddd21f4492a63c3bf9d0cc956",
       "VisuallyHidden": "ba439995b0b91d44667905d725f46e487898fb417d09fc0f096de08a45519443",
       "CalendarHeatmap": "d23a3e13ba0d7858e25958ca8eea01d9f1543815c1ab75a2d28d3c005d0fba50",
       "FunnelChart": "0ab3a4faca1af199bc955951779f48d51edf32e978b2bce0bbf4ea3d913f988b",
@@ -212,8 +212,8 @@
       "BulletChart": "02f9df3c2195ae85d0ea5d15ff1a7239a80ec6cafb714b0aecbb44a77093e5c4",
       "LollipopChart": "46684c39811e8c9d57cab698f8c86b8316342a3e15e03109af9c836b2bac2508",
       "DumbbellChart": "f8bbf13b9cd93c43f448927156d015e029ad16a7248b512bb369727e5f9fdc2d",
-      "Histogram": "349ffd23737d057a7612531b577dfa67b68da2e111ee636cc1a7445a47363e84",
-      "WaterfallChart": "d15d7246196af8e20283352c8db1d68109169d43a45bfff05ce43ea5e569bf1c",
+      "Histogram": "65b1ca85cd2ce4b70f3033205ecde691aa7eb20461781287a25df9d76ddeb6d1",
+      "WaterfallChart": "519dbd00a6b642bfabaef8dc2f948784c9e7c8ab2ca0bae4aecc8969b3ae4a54",
       "ChangeSummary": "d8ce01978693652ae9edb91d26eb2f37f00ffd2866d3433d1d466354a4a8a4e2",
       "FilterBar": "1cb398670e42530add86adb1bbe8a0424f8a84cb0618639c06e9edc84e1c07e2",
       "ChartMotion": "5d222f08453506e483e7c9809f8410a3f2a103f3f186d3aea096d8a52a4d106e",
@@ -382,13 +382,13 @@
       "content-flow-actions": "c8d5254b3fac65a320ce1f9fe89c432c35e39bd2e99ec713a8809f8198252e0a",
       "all-components": "478a6afc94be15d7b2b84351c2e74075f387cb4486059b35acb3987ff6ac32f5",
       "advanced-fields": "424948e03b38d1446ea511fc771f45c8d5dfc9314543c0b9ca0cc1c69bf8914d",
-      "error-handling": "5a62e039b42eb529aca2e769309a91ebf90c79f44a143477b5035e43680703b8",
+      "error-handling": "881c1a234f176686d5bda2beee5cbf531cd7095053bf81d892b148d0f05dea0a",
       "scheduler": "52e061c26d1289933b722e0eadb476ee203d00f94975b0b020c2b9885f1a1d4a",
-      "context-navigation": "88f25aff79903fc16d5ec5a146044fc5f77fb97cd492656f3ea2c55efecb2894",
+      "context-navigation": "a898bbfe53bf0db4c6813fe873a53cfab4d2c7d1a021215ccf4becd3ccba39fa",
       "data-collections": "72b90f2adb9026777209661c89ce161fa7693ba7578a299e0b28dc43cbae0477",
       "theme-builder": "d9d5e1b4bbb3a771b99d6d4cea006fb2546e85380bae2777eaa941796a8f9abc",
       "rich-text-editor": "bb9c6820e03c0bd0ee94e2d569ee583fb643a83d33946aee5f840acb01f06621",
-      "data-visualization": "65bc47b440c11867b04d1c74460dc107d9f13bdb25a059c5c16b530d4601126a",
+      "data-visualization": "355f28beecf5426c86dcb757fb4945c8a8bb76f56e5fee5ecec87ba00ce673da",
       "analytics-dashboard": "2cc831e075e3d57f788a44899f8f629e1fd2bf74bfdca2db518f2a35a029b903",
       "saas-admin": "a7e1c31a3b42015d7c3ce73d33d6003588c1a5c2f7b24a0899bddcb6291fc015",
       "commerce-dashboard": "c10c201ec66245f09a77d2c34349f6ef644c8f85dadd5e17faa5350149b2bffc",
@@ -5321,6 +5321,14 @@
           "type": "recipe"
         },
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
+          "name": "context-navigation",
+          "type": "recipe"
+        },
+        {
           "name": "theme-builder",
           "type": "recipe"
         },
@@ -6679,7 +6687,15 @@
           "type": "recipe"
         },
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
           "name": "theme-builder",
+          "type": "recipe"
+        },
+        {
+          "name": "data-visualization",
           "type": "recipe"
         },
         {
@@ -6945,6 +6961,10 @@
         {
           "name": "content-flow-list",
           "type": "recipe"
+        },
+        {
+          "name": "error-handling",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -7113,6 +7133,10 @@
       "recipes": [
         {
           "name": "content-flow-settings",
+          "type": "recipe"
+        },
+        {
+          "name": "error-handling",
           "type": "recipe"
         },
         {
@@ -7463,6 +7487,10 @@
           "type": "recipe"
         },
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
           "name": "marketing-shell",
           "type": "recipe"
         }
@@ -7640,6 +7668,10 @@
         },
         {
           "name": "content-flow-list",
+          "type": "recipe"
+        },
+        {
+          "name": "error-handling",
           "type": "recipe"
         },
         {
@@ -8577,12 +8609,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -18340,6 +18367,10 @@
           "type": "recipe"
         },
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
           "name": "analytics-dashboard",
           "type": "recipe"
         },
@@ -18986,6 +19017,10 @@
       ],
       "propsExtends": "HTMLAttributes<'form'>",
       "recipes": [
+        {
+          "name": "error-handling",
+          "type": "recipe"
+        },
         {
           "name": "validated-form",
           "type": "recipe"
@@ -21325,6 +21360,14 @@
       "recipes": [
         {
           "name": "editorial",
+          "type": "recipe"
+        },
+        {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
+          "name": "data-visualization",
           "type": "recipe"
         },
         {
@@ -23712,6 +23755,10 @@
       "propsExtends": "HTMLAttributes<'span'>",
       "recipes": [
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
           "name": "dashboard-shell",
           "type": "recipe"
         }
@@ -23971,6 +24018,10 @@
         },
         {
           "name": "content-flow-settings",
+          "type": "recipe"
+        },
+        {
+          "name": "error-handling",
           "type": "recipe"
         },
         {
@@ -25193,6 +25244,10 @@
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
           "name": "saas-admin",
           "type": "recipe"
         },
@@ -25896,6 +25951,10 @@
           "type": "recipe"
         },
         {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
           "name": "analytics-dashboard",
           "type": "recipe"
         },
@@ -26160,10 +26219,6 @@
         },
         {
           "name": "page-header",
-          "type": "recipe"
-        },
-        {
-          "name": "context-navigation",
           "type": "recipe"
         },
         {
@@ -32427,10 +32482,6 @@
       "propsExtends": "HTMLAttributes<'figure'>",
       "recipes": [
         {
-          "name": "data-visualization",
-          "type": "recipe"
-        },
-        {
           "name": "commerce-dashboard",
           "type": "recipe"
         }
@@ -36802,6 +36853,14 @@
       ],
       "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
       "recipes": [
+        {
+          "name": "error-handling",
+          "type": "recipe"
+        },
+        {
+          "name": "data-visualization",
+          "type": "recipe"
+        },
         {
           "name": "analytics-dashboard",
           "type": "recipe"
@@ -45317,7 +45376,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "error-handling",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -49952,6 +50016,10 @@
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [
         {
+          "name": "data-visualization",
+          "type": "recipe"
+        },
+        {
           "name": "analytics-dashboard",
           "type": "recipe"
         },
@@ -50225,6 +50293,10 @@
       ],
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [
+        {
+          "name": "data-visualization",
+          "type": "recipe"
+        },
         {
           "name": "analytics-dashboard",
           "type": "recipe"
@@ -50573,6 +50645,10 @@
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [
         {
+          "name": "data-visualization",
+          "type": "recipe"
+        },
+        {
           "name": "analytics-dashboard",
           "type": "recipe"
         },
@@ -50763,6 +50839,10 @@
       ],
       "propsExtends": "HTMLAttributes<'span'>",
       "recipes": [
+        {
+          "name": "data-visualization",
+          "type": "recipe"
+        },
         {
           "name": "analytics-dashboard",
           "type": "recipe"
@@ -50955,6 +51035,10 @@
       ],
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [
+        {
+          "name": "data-visualization",
+          "type": "recipe"
+        },
         {
           "name": "analytics-dashboard",
           "type": "recipe"
@@ -60317,12 +60401,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [
         {
           "detail": "LumenChartDatumActivationDetail: series { seriesId, x, y, datumId? }, heatmap { x, y, value, datumId? }, range { x, low, high, datumId? }",
@@ -60759,12 +60838,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>, LumenHeatmapOptions",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [
         {
           "detail": "LumenChartDatumActivationDetail: series { seriesId, x, y, datumId? }, heatmap { x, y, value, datumId? }, range { x, low, high, datumId? }",
@@ -61189,12 +61263,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>, LumenChartSizeOptions",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [
         {
           "detail": "LumenChartDatumActivationDetail: series { seriesId, x, y, datumId? }, heatmap { x, y, value, datumId? }, range { x, low, high, datumId? }",
@@ -61613,12 +61682,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>, LumenChartSizeOptions",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [
         {
           "detail": "LumenChartDatumActivationDetail: series { seriesId, x, y, datumId? }, heatmap { x, y, value, datumId? }, range { x, low, high, datumId? }",
@@ -64326,12 +64390,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -64672,12 +64731,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'figure'>",
-      "recipes": [
-        {
-          "name": "data-visualization",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -76063,7 +76117,7 @@
     }
   },
   "meta": {
-    "catalogHash": "2779a69b8cd1d5555e45d407f047b758f19d005b66ddc25064b476367b3b9ec6",
+    "catalogHash": "45db26c698a33c96d6d7e92dfc777badbf3885a43fb609c670f98621f8baf555",
     "componentCount": 235,
     "nativeComponentCount": 128,
     "packages": [
@@ -96109,20 +96163,80 @@
       "type": "recipe",
       "components": [
         "Alert",
+        "Button",
+        "Card",
+        "CardContent",
+        "CardDescription",
+        "CardHeader",
+        "CardTitle",
         "ErrorState",
         "ErrorSummary",
+        "Field",
         "FieldError",
-        "Toast"
+        "Form",
+        "Icon",
+        "Illustration",
+        "Input",
+        "Item",
+        "Label",
+        "SectionHeader",
+        "Toast",
+        "ToastViewport"
       ],
       "files": [
         "docs/error-handling.md"
       ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it validates the invite form in the browser and renders toasts.",
+            "Import the installed error-handling.css once in the application layout.",
+            "Pass your Astro Action's queryString as action and its result error as inviteError, then replace the retry and Save view stand-ins in the component script with your own requests."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and error-handling.css once in the application.",
+            "Pass onRetry, onInvite, and onSaveView; each one maps and reports its own errors and returns only user-safe details.",
+            "If the app already renders ToastProvider, export ErrorHandlingSection and render it instead of ErrorHandling."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Replace the retry and Save view stand-ins in the closing script with your own requests.",
+            "Set the form action to your endpoint and render server validation errors into the hidden error summary."
+          ]
+        }
+      },
       "categories": [
+        "Actions",
+        "Data display",
         "Feedback",
-        "Forms"
+        "Forms",
+        "Layout"
       ],
-      "examples": {},
-      "description": "An error handling composition using Alert, ErrorState, ErrorSummary, FieldError, Toast.",
+      "examples": {
+        "astro": "---\nimport {\n  Alert,\n  type AstroActionErrorLike,\n  Button,\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n  ErrorState,\n  ErrorSummary,\n  Field,\n  FieldError,\n  Form,\n  Icon,\n  Input,\n  Item,\n  Label,\n  normalizeAstroActionErrors,\n  SectionHeader,\n  ToastViewport\n} from '@santi020k/lumen-astro'\n\ninterface Props {\n  /** Invite form action. For an Astro Action, pass `actions.inviteTeammate.queryString`. */\n  action?: string | undefined\n  /** Supporting sentence under the title. */\n  description?: string\n  /** Prefix for the section's own ids. Give each section on one page a different value. */\n  id?: string\n  /** The invite action's error, such as `Astro.getActionResult(actions.inviteTeammate)?.error`. */\n  inviteError?: AstroActionErrorLike | undefined\n  /** Opaque support reference for the failed region. Never a token, key, stack trace, or personal data. */\n  reference?: string\n  /** Section title. */\n  title?: string\n}\n\nconst {\n  action,\n  description = 'Status, recent activity, and invites for your workspace.',\n  id = 'error-handling',\n  inviteError,\n  reference = 'REQ-7F3A2C',\n  title = 'Projects'\n} = Astro.props\n\n// Example content revealed once recent activity loads. Replace it with your own data.\nconst activity = [\n  { action: 'moved Website refresh to Review', person: 'Maya Patel', time: '12 min ago' },\n  { action: 'shared the Q3 roadmap', person: 'Jon Reyes', time: '1 hr ago' },\n  { action: 'created Mobile onboarding', person: 'Riley Chen', time: 'Yesterday' }\n] as const\n\nconst nameId = `${id}-name`\nconst emailId = `${id}-email`\n\n// Field errors from the action link to their controls. Any other action failure gets one user-safe\n// message instead of the server's own text.\nconst inviteErrors: ReturnType<typeof normalizeAstroActionErrors> = inviteError?.fields\n  ? normalizeAstroActionErrors(inviteError, { email: emailId, name: nameId })\n  : {\n      fields: [],\n      form: inviteError ? ['Could not send the invite. Check the details and try again in a moment.'] : []\n    }\n\nconst nameError = inviteErrors.fields.find(error => error.name === 'name')?.message\nconst emailError = inviteErrors.fields.find(error => error.name === 'email')?.message\n\n// Mount UIPrimitives once in your root layout: it validates the form in the browser, filling each\n// FieldError and focusing the first invalid field, and it renders toasts. The ErrorSummary lists the\n// errors your action returns, so it also works without JavaScript. The script at the end wires the\n// retry and Save view stand-ins; replace them with your own requests.\n---\n\n<section aria-labelledby={`${id}-title`} class=\"lumen-error-handling\" data-error-handling id={id}>\n  <SectionHeader description={description} eyebrow=\"Atlas workspace\">\n    <span id={`${id}-title`} slot=\"title\">{title}</span>\n    <Button data-error-handling-save slot=\"actions\" variant=\"outline\">Save view</Button>\n  </SectionHeader>\n\n  <!-- A persistent problem that coexists with content. Remove it once billing catches up. -->\n  <Alert variant=\"warning\">\n    <Icon name=\"triangle-exclamation-point\" />\n    <strong>Billing sync is delayed.</strong>\n    <p>Invoices from today can take up to an hour to appear. Projects and reports are up to date.</p>\n  </Alert>\n\n  <div class=\"lumen-error-handling__grid\">\n    <Card aria-labelledby={`${id}-activity-title`} as=\"section\">\n      <CardHeader>\n        <CardTitle as=\"h3\" id={`${id}-activity-title`}>Recent activity</CardTitle>\n        <CardDescription>Updates from your team this week.</CardDescription>\n      </CardHeader>\n      <CardContent>\n        <!-- Polite from the first render: the initial copy is not announced, but a failed retry that\n             changes it in place is. Without JavaScript the button does nothing; offer a reload link\n             instead if that matters to you. -->\n        <ErrorState\n          announce=\"polite\"\n          data-error-handling-state\n          description=\"Your projects are safe. Try again, or share the reference with support if this keeps happening.\"\n          headingLevel={4}\n          id={`${id}-activity-error`}\n          layout=\"compact\"\n          reference={reference}\n          title=\"Could not load recent activity\"\n        >\n          <Button data-error-handling-retry slot=\"actions\">Try again</Button>\n        </ErrorState>\n        <ul\n          aria-labelledby={`${id}-activity-title`}\n          class=\"lumen-error-handling__activity\"\n          data-error-handling-activity\n          hidden\n          tabindex=\"-1\"\n        >\n          {activity.map(item => (\n            <Item as=\"li\">\n              <span><strong>{item.person}</strong> {item.action}</span>\n              <small>{item.time}</small>\n            </Item>\n          ))}\n        </ul>\n      </CardContent>\n    </Card>\n\n    <Card aria-labelledby={`${id}-invite-title`} as=\"section\">\n      <CardHeader>\n        <CardTitle as=\"h3\" id={`${id}-invite-title`}>Invite a teammate</CardTitle>\n        <CardDescription>They get access to every project in Atlas.</CardDescription>\n      </CardHeader>\n      <CardContent>\n        <Form\n          action={action}\n          aria-labelledby={`${id}-invite-title`}\n          class=\"lumen-error-handling__form\"\n          method=\"post\"\n          status={inviteError ? 'error' : 'idle'}\n        >\n          <ErrorSummary errors={inviteErrors} heading=\"Check the invite\" id={`${id}-invite-errors`} />\n          <Field controlId={nameId}>\n            <Label for={nameId}>Name</Label>\n            <Input\n              aria-describedby={nameError ? `${nameId}-error` : undefined}\n              aria-invalid={nameError ? 'true' : undefined}\n              autocomplete=\"name\"\n              data-error-required=\"Enter their name.\"\n              id={nameId}\n              name=\"name\"\n              required\n            />\n            <FieldError id={`${nameId}-error`} {...(nameError ? { message: nameError } : {})} />\n          </Field>\n          <Field controlId={emailId}>\n            <Label for={emailId}>Email</Label>\n            <Input\n              aria-describedby={emailError ? `${emailId}-error` : undefined}\n              aria-invalid={emailError ? 'true' : undefined}\n              autocomplete=\"email\"\n              data-error-required=\"Enter an email address.\"\n              data-error-type=\"Enter an email address like name@example.com.\"\n              id={emailId}\n              name=\"email\"\n              required\n              type=\"email\"\n            />\n            <FieldError id={`${emailId}-error`} {...(emailError ? { message: emailError } : {})} />\n          </Field>\n          <Button class=\"lumen-error-handling__submit\" type=\"submit\">Send invite</Button>\n        </Form>\n      </CardContent>\n    </Card>\n  </div>\n\n  <!-- Toasts render into one viewport per page. Remove this one if your layout already has it. -->\n  <ToastViewport />\n</section>\n\n<script>\n  // A mapped failure: every field is safe to show.\n  interface ActivityFailure {\n    reference?: string\n  }\n\n  const delay = (milliseconds: number): Promise<void> =>\n    new Promise(resolve => {\n      setTimeout(resolve, milliseconds)\n    })\n\n  // Mirrors Button's loading state on the rendered button.\n  const setBusy = (button: HTMLButtonElement, busy: boolean): void => {\n    button.disabled = busy\n\n    if (busy) button.setAttribute('aria-busy', 'true')\n    else button.removeAttribute('aria-busy')\n  }\n\n  // The browser drops focus from a disabled button. Give it back once the work settles so keyboard\n  // users keep their place, unless they have moved on.\n  const returnFocus = (button: HTMLButtonElement, hadFocus: boolean): void => {\n    if (hadFocus && (document.activeElement === null || document.activeElement === document.body)) button.focus()\n  }\n\n  const showToast = (detail: { description?: string; title: string; variant: 'success' | 'warning' }): void => {\n    document.dispatchEvent(new CustomEvent('ui:toast', { detail }))\n  }\n\n  const bindSection = (section: HTMLElement): void => {\n    const state = section.querySelector<HTMLElement>('[data-error-handling-state]')\n    const retry = section.querySelector<HTMLButtonElement>('[data-error-handling-retry]')\n    const activity = section.querySelector<HTMLElement>('[data-error-handling-activity]')\n    const save = section.querySelector<HTMLButtonElement>('[data-error-handling-save]')\n    let attempts = 0\n    let retrying = false\n    let saving = false\n\n    // Stand-in for your request: the first retry fails with a new reference and the next one\n    // succeeds, so both outcomes are visible.\n    const loadActivity = async (): Promise<ActivityFailure | undefined> => {\n      attempts += 1\n\n      await delay(900)\n\n      return attempts === 1 ? { reference: 'REQ-9C1D4E' } : undefined\n    }\n\n    // Stand-in for your request. It fails so the toast is visible.\n    const saveViewRequest = async (): Promise<void> => {\n      await delay(500)\n\n      throw new Error('Example failure')\n    }\n\n    const retryActivity = async (button: HTMLButtonElement): Promise<void> => {\n      // Ignore activation while a retry is already running.\n      if (retrying || !state || !activity) return\n\n      const hadFocus = document.activeElement === button\n\n      retrying = true\n\n      // Keep the failure on screen and disable its action until the request settles.\n      setBusy(button, true)\n\n      let failure: ActivityFailure | undefined\n\n      try {\n        failure = await loadActivity()\n      } catch {\n        // Unexpected: show generic copy and drop the reference, which no longer applies.\n        failure = {}\n      }\n\n      setBusy(button, false)\n\n      retrying = false\n\n      if (failure) {\n        // A failure shows its own, newly mapped details; the polite state announces the change.\n        const row = state.querySelector<HTMLElement>('[data-slot=\"error-state-reference\"]')\n        const code = row?.querySelector('code')\n\n        if (row && code) {\n          row.hidden = !failure.reference\n\n          code.textContent = failure.reference ?? ''\n        }\n\n        returnFocus(button, hadFocus)\n\n        return\n      }\n\n      // Success replaces the state with content. The retry button goes with it, so keyboard focus\n      // moves to where the new content starts.\n      state.remove()\n\n      activity.hidden = false\n\n      if (hadFocus) activity.focus()\n    }\n\n    const saveView = async (button: HTMLButtonElement): Promise<void> => {\n      if (saving) return\n\n      const hadFocus = document.activeElement === button\n\n      saving = true\n\n      setBusy(button, true)\n\n      try {\n        await saveViewRequest()\n\n        showToast({ title: 'View saved', variant: 'success' })\n      } catch {\n        // A brief failure that blocks nothing: the filters still work, so a toast is enough.\n        showToast({\n          description: 'Your filters still apply on this page. Try saving again later.',\n          title: 'Could not save this view',\n          variant: 'warning'\n        })\n      } finally {\n        setBusy(button, false)\n\n        returnFocus(button, hadFocus)\n\n        saving = false\n      }\n    }\n\n    retry?.addEventListener('click', () => {\n      retryActivity(retry).catch(reportError)\n    })\n\n    save?.addEventListener('click', () => {\n      saveView(save).catch(reportError)\n    })\n  }\n\n  for (const section of document.querySelectorAll<HTMLElement>('[data-error-handling]')) bindSection(section)\n</script>\n",
+        "react": "'use client'\n\nimport {\n  Alert,\n  Button,\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n  ErrorState,\n  ErrorSummary,\n  Field,\n  FieldError,\n  Form,\n  Icon,\n  Input,\n  Item,\n  Label,\n  type LumenFormControl,\n  SectionHeader,\n  ToastProvider,\n  useLumenFormWorkflow,\n  useToast\n} from '@santi020k/lumen-react'\nimport { useEffect, useId, useRef, useState } from 'react'\n\n/** A failure your data layer has already classified and mapped. Every field is safe to show. */\nexport interface ActivityFailure {\n  /** Choose offline only after your app has classified the failure as connectivity. */\n  kind?: 'error' | 'offline'\n  /** Opaque request or correlation ID. Never a token, database key, stack trace, or personal data. */\n  reference?: string\n}\n\nexport interface InviteValues {\n  email: string\n  name: string\n}\n\nexport interface ErrorHandlingProps {\n  /** Supporting sentence under the title. */\n  description?: string\n  /** The mapped failure recent activity shows on first render. Defaults to an example. */\n  failure?: ActivityFailure\n  /** Sends the invite. Reject to show a form-level error; report the real error before rejecting. */\n  onInvite?: (values: InviteValues) => Promise<void>\n  /**\n   * Loads recent activity again. Resolve with nothing on success, or with the newly mapped failure.\n   * The signal aborts when the section unmounts. Defaults to an example that fails once.\n   */\n  onRetry?: (signal: AbortSignal) => Promise<ActivityFailure | undefined>\n  /** Saves the current view. Reject to show a brief failure toast. Defaults to an example failure. */\n  onSaveView?: () => Promise<void>\n  /** Section title. */\n  title?: string\n}\n\n// Example content shown once recent activity loads. Replace it with your own data.\nconst activity = [\n  { action: 'moved Website refresh to Review', id: 'activity-1', person: 'Maya Patel', time: '12 min ago' },\n  { action: 'shared the Q3 roadmap', id: 'activity-2', person: 'Jon Reyes', time: '1 hr ago' },\n  { action: 'created Mobile onboarding', id: 'activity-3', person: 'Riley Chen', time: 'Yesterday' }\n] as const\n\n// User-safe copy for each failure kind. Never show the caught error or the provider's message.\nconst failureDescriptions = {\n  error: 'Your projects are safe. Try again, or share the reference with support if this keeps happening.',\n  offline: 'Check your connection, then try again.'\n} as const\n\nconst sendFailureMessage = 'Could not send the invite. Check the details and try again in a moment.'\n\nconst delay = (milliseconds: number, signal?: AbortSignal): Promise<void> =>\n  new Promise((resolve, reject) => {\n    const timer = setTimeout(resolve, milliseconds)\n\n    signal?.addEventListener(\n      'abort',\n      () => {\n        clearTimeout(timer)\n\n        reject(new Error('The request was cancelled.'))\n      },\n      { once: true }\n    )\n  })\n\n// Example stand-ins so the starter runs on its own. Pass your own handlers instead.\nconst exampleInvite = (): Promise<void> => delay(700)\n\nconst exampleSaveView = async (): Promise<void> => {\n  await delay(500)\n\n  throw new Error('Example failure')\n}\n\n// Your own copy for each native constraint. An empty string means the control is valid.\nconst inviteMessage = (control: LumenFormControl): string => {\n  if (control.validity.valid) return ''\n\n  if (control.validity.valueMissing) return control.name === 'email' ? 'Enter an email address.' : 'Enter their name.'\n\n  if (control.validity.typeMismatch) return 'Enter an email address like name@example.com.'\n\n  return control.validationMessage\n}\n\nconst readText = (data: FormData, name: string): string => {\n  const value = data.get(name)\n\n  return typeof value === 'string' ? value.trim() : ''\n}\n\nconst ErrorHandlingSection = ({\n  description = 'Status, recent activity, and invites for your workspace.',\n  failure: initialFailure = { reference: 'REQ-7F3A2C' },\n  onInvite = exampleInvite,\n  onRetry,\n  onSaveView = exampleSaveView,\n  title = 'Projects'\n}: ErrorHandlingProps) => {\n  const id = useId()\n  const toast = useToast()\n  const invite = useLumenFormWorkflow({ validateControl: inviteMessage })\n  const [failure, setFailure] = useState<ActivityFailure | undefined>(initialFailure)\n  const [retrying, setRetrying] = useState(false)\n  const [saving, setSaving] = useState(false)\n  const [sending, setSending] = useState(false)\n  const [sendFailed, setSendFailed] = useState(false)\n  const activityRef = useRef<HTMLUListElement>(null)\n  const exampleAttempts = useRef(0)\n  const focusActivity = useRef(false)\n  const focusSummary = useRef(false)\n  const returnFocus = useRef<HTMLButtonElement | null>(null)\n  const retryController = useRef<AbortController | null>(null)\n  const busy = useRef({ retrying: false, saving: false, sending: false })\n\n  const titleId = `${id}-title`\n  const activityTitleId = `${id}-activity-title`\n  const inviteTitleId = `${id}-invite-title`\n  const summaryId = `${id}-invite-errors`\n  const nameId = `${id}-name`\n  const emailId = `${id}-email`\n  const nameError = invite.errors.find(issue => issue.name === 'name')?.message\n  const emailError = invite.errors.find(issue => issue.name === 'email')?.message\n\n  // Example stand-in for onRetry: the first retry fails with a new reference and the next one\n  // succeeds, so both outcomes are visible.\n  const loadActivity =\n    onRetry ??\n    (async (signal: AbortSignal): Promise<ActivityFailure | undefined> => {\n      exampleAttempts.current += 1\n\n      await delay(900, signal)\n\n      return exampleAttempts.current === 1 ? { reference: 'REQ-9C1D4E' } : undefined\n    })\n\n  // Cancel a retry that is still running when the section leaves the page.\n  useEffect(\n    () => () => {\n      retryController.current?.abort()\n    },\n    []\n  )\n\n  // Button loading disables the button, and the browser drops focus from a disabled control. Once\n  // the work settles, give focus back so keyboard users keep their place, unless they moved on.\n  useEffect(() => {\n    const button = returnFocus.current\n\n    if (!button || (button.isConnected && button.disabled)) return\n\n    returnFocus.current = null\n\n    if (button.isConnected && (document.activeElement === null || document.activeElement === document.body))\n      button.focus()\n  })\n\n  // The retry button is gone after a success, so keep keyboard focus where the new content starts.\n  useEffect(() => {\n    if (failure || !focusActivity.current) return\n\n    focusActivity.current = false\n\n    activityRef.current?.focus()\n  }, [failure])\n\n  // A failed send has no field to point at, so bring the summary into view the way a failed\n  // submission does.\n  useEffect(() => {\n    if (!sendFailed || !focusSummary.current) return\n\n    focusSummary.current = false\n\n    document.getElementById(summaryId)?.focus()\n  }, [sendFailed, summaryId])\n\n  const retry = async (button: HTMLButtonElement) => {\n    // Ignore activation while a retry is already running.\n    if (busy.current.retrying) return\n\n    const controller = new AbortController()\n    const hadFocus = document.activeElement === button\n\n    if (hadFocus) returnFocus.current = button\n\n    busy.current.retrying = true\n\n    retryController.current = controller\n\n    // Keep the failure on screen; Button loading disables the action until the request settles.\n    setRetrying(true)\n\n    let next: ActivityFailure | undefined\n\n    try {\n      next = await loadActivity(controller.signal)\n    } catch {\n      // onRetry should resolve with a mapped failure. Anything else gets generic copy and drops the\n      // previous reference, which no longer describes this failure.\n      next = {}\n    }\n\n    if (controller.signal.aborted) return\n\n    busy.current.retrying = false\n\n    focusActivity.current = next === undefined && hadFocus\n\n    setRetrying(false)\n\n    // Success replaces the state with content; a failure shows its own, newly mapped details.\n    setFailure(next)\n  }\n\n  const saveView = async (button: HTMLButtonElement) => {\n    if (busy.current.saving) return\n\n    if (document.activeElement === button) returnFocus.current = button\n\n    busy.current.saving = true\n\n    setSaving(true)\n\n    try {\n      await onSaveView()\n\n      toast.create({ title: 'View saved', variant: 'success' })\n    } catch {\n      // A brief failure that blocks nothing: the filters still work, so a toast is enough.\n      toast.create({\n        description: 'Your filters still apply on this page. Try saving again later.',\n        title: 'Could not save this view',\n        variant: 'warning'\n      })\n    } finally {\n      busy.current.saving = false\n\n      setSaving(false)\n    }\n  }\n\n  const sendInvite = async (form: HTMLFormElement) => {\n    if (busy.current.sending) return\n\n    setSendFailed(false)\n\n    // Shows each field error and the summary, then focuses the first invalid field.\n    if (!invite.validate(form)) return\n\n    const data = new FormData(form)\n    const submitter = document.activeElement\n\n    if (submitter instanceof HTMLButtonElement && form.contains(submitter)) returnFocus.current = submitter\n\n    busy.current.sending = true\n\n    setSending(true)\n\n    try {\n      await onInvite({ email: readText(data, 'email'), name: readText(data, 'name') })\n\n      form.reset()\n\n      toast.create({\n        description: 'They will get an email with a link to join Atlas.',\n        title: 'Invite sent',\n        variant: 'success'\n      })\n    } catch {\n      returnFocus.current = null\n\n      focusSummary.current = true\n\n      setSendFailed(true)\n    } finally {\n      busy.current.sending = false\n\n      setSending(false)\n    }\n  }\n\n  return (\n    <section aria-labelledby={titleId} className=\"lumen-error-handling\">\n      <SectionHeader\n        actions={\n          <Button\n            loading={saving}\n            onClick={event => {\n              saveView(event.currentTarget).catch(reportError)\n            }}\n            variant=\"outline\"\n          >\n            Save view\n          </Button>\n        }\n        description={description}\n        eyebrow=\"Atlas workspace\"\n        title={<span id={titleId}>{title}</span>}\n      />\n\n      {/* A persistent problem that coexists with content. Remove it once billing catches up. */}\n      <Alert variant=\"warning\">\n        <Icon name=\"triangle-exclamation-point\" />\n        <strong>Billing sync is delayed.</strong>\n        <p>Invoices from today can take up to an hour to appear. Projects and reports are up to date.</p>\n      </Alert>\n\n      <div className=\"lumen-error-handling__grid\">\n        <Card aria-labelledby={activityTitleId} as=\"section\">\n          <CardHeader>\n            <CardTitle as=\"h3\" id={activityTitleId}>\n              Recent activity\n            </CardTitle>\n            <CardDescription>Updates from your team this week.</CardDescription>\n          </CardHeader>\n          <CardContent>\n            {failure ? (\n              // Polite from the first render: the initial copy is not announced, but a failed retry\n              // that changes it in place is.\n              <ErrorState\n                actions={\n                  <Button\n                    loading={retrying}\n                    onClick={event => {\n                      retry(event.currentTarget).catch(reportError)\n                    }}\n                  >\n                    Try again\n                  </Button>\n                }\n                announce=\"polite\"\n                description={failureDescriptions[failure.kind ?? 'error']}\n                headingLevel={4}\n                id={`${id}-activity-error`}\n                kind={failure.kind ?? 'error'}\n                layout=\"compact\"\n                title=\"Could not load recent activity\"\n                {...(failure.reference ? { reference: failure.reference } : {})}\n              />\n            ) : (\n              <ul\n                aria-labelledby={activityTitleId}\n                className=\"lumen-error-handling__activity\"\n                ref={activityRef}\n                tabIndex={-1}\n              >\n                {activity.map(item => (\n                  <Item as=\"li\" key={item.id}>\n                    <span>\n                      <strong>{item.person}</strong> {item.action}\n                    </span>\n                    <small>{item.time}</small>\n                  </Item>\n                ))}\n              </ul>\n            )}\n          </CardContent>\n        </Card>\n\n        <Card aria-labelledby={inviteTitleId} as=\"section\">\n          <CardHeader>\n            <CardTitle as=\"h3\" id={inviteTitleId}>\n              Invite a teammate\n            </CardTitle>\n            <CardDescription>They get access to every project in Atlas.</CardDescription>\n          </CardHeader>\n          <CardContent>\n            <Form\n              {...invite.formProps}\n              aria-labelledby={inviteTitleId}\n              className=\"lumen-error-handling__form\"\n              onSubmit={event => {\n                event.preventDefault()\n\n                sendInvite(event.currentTarget).catch(reportError)\n              }}\n              status={sending ? 'submitting' : 'idle'}\n            >\n              <ErrorSummary\n                errors={{ fields: [...invite.errors], form: sendFailed ? [sendFailureMessage] : [] }}\n                heading=\"Check the invite\"\n                id={summaryId}\n              />\n              <Field controlId={nameId} invalid={Boolean(nameError)}>\n                <Label htmlFor={nameId}>Name</Label>\n                <Input\n                  aria-describedby={nameError ? `${nameId}-error` : undefined}\n                  aria-invalid={nameError ? true : undefined}\n                  autoComplete=\"name\"\n                  id={nameId}\n                  name=\"name\"\n                  required\n                />\n                <FieldError id={`${nameId}-error`} message={nameError} />\n              </Field>\n              <Field controlId={emailId} invalid={Boolean(emailError)}>\n                <Label htmlFor={emailId}>Email</Label>\n                <Input\n                  aria-describedby={emailError ? `${emailId}-error` : undefined}\n                  aria-invalid={emailError ? true : undefined}\n                  autoComplete=\"email\"\n                  id={emailId}\n                  name=\"email\"\n                  required\n                  type=\"email\"\n                />\n                <FieldError id={`${emailId}-error`} message={emailError} />\n              </Field>\n              <Button className=\"lumen-error-handling__submit\" loading={sending} type=\"submit\">\n                Send invite\n              </Button>\n            </Form>\n          </CardContent>\n        </Card>\n      </div>\n    </section>\n  )\n}\n\n/**\n * An Atlas projects section that shows each error surface in context: a persistent Alert, an\n * ErrorState with a guarded retry, an ErrorSummary with FieldError for an invalid submission, and a\n * Toast for a brief failure. If your app already renders ToastProvider, export ErrorHandlingSection\n * instead so the section shares it.\n */\nexport const ErrorHandling = (props: ErrorHandlingProps) => (\n  <ToastProvider>\n    <ErrorHandlingSection {...props} />\n  </ToastProvider>\n)\n",
+        "elements": "<link rel=\"stylesheet\" href=\"./error-handling.css\" />\n\n<script type=\"module\">\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\n  defineLumenElements()\n</script>\n\n<!--\n  Atlas projects section that shows each error surface in context: a persistent alert, an error\n  state with a guarded retry, an invite form with field errors and a summary, and a toast for a brief\n  failure. The script after the section wires the retry and Save view stand-ins; replace them with\n  your own requests. The form validates in the browser through data-ui-form, filling each field error\n  and focusing the first invalid field. Set its action to your endpoint, and when the server rejects\n  an invite, render the summary with one linked item per problem and remove hidden, for example\n  <li><a href=\"#error-handling-email\">This person already has an invite.</a></li>.\n-->\n<section aria-labelledby=\"error-handling-title\" class=\"lumen-error-handling\" data-error-handling>\n  <lumen-section-header description=\"Status, recent activity, and invites for your workspace.\" eyebrow=\"Atlas workspace\">\n    <div data-slot=\"section-header-content\">\n      <h2 data-slot=\"section-header-title\" id=\"error-handling-title\">Projects</h2>\n    </div>\n    <div data-slot=\"section-header-actions\">\n      <lumen-button data-error-handling-save variant=\"outline\">Save view</lumen-button>\n    </div>\n  </lumen-section-header>\n\n  <!-- A persistent problem that coexists with content. Remove it once billing catches up. -->\n  <lumen-alert variant=\"warning\">\n    <lumen-icon decorative name=\"triangle-exclamation-point\"></lumen-icon>\n    <strong>Billing sync is delayed.</strong>\n    <p>Invoices from today can take up to an hour to appear. Projects and reports are up to date.</p>\n  </lumen-alert>\n\n  <div class=\"lumen-error-handling__grid\">\n    <lumen-card aria-labelledby=\"error-handling-activity-title\" role=\"region\">\n      <lumen-card-header>\n        <lumen-card-title aria-level=\"3\" id=\"error-handling-activity-title\" role=\"heading\">Recent activity</lumen-card-title>\n        <lumen-card-description>Updates from your team this week.</lumen-card-description>\n      </lumen-card-header>\n      <lumen-card-content>\n        <!-- Polite from the first render: the initial copy is not announced, but a failed retry that\n             changes it in place is. -->\n        <lumen-error-state\n          aria-labelledby=\"error-handling-activity-error-title\"\n          aria-live=\"polite\"\n          data-error-handling-state\n          kind=\"error\"\n          layout=\"compact\"\n          role=\"status\"\n        >\n          <lumen-illustration aria-hidden=\"true\" data-slot=\"error-state-graphic\" size=\"sm\" variant=\"error\"></lumen-illustration>\n          <div data-slot=\"error-state-content\">\n            <h4 data-slot=\"error-state-title\" id=\"error-handling-activity-error-title\">Could not load recent activity</h4>\n            <p data-slot=\"error-state-description\">Your projects are safe. Try again, or share the reference with support if this keeps happening.</p>\n            <p data-slot=\"error-state-reference\">Reference: <code>REQ-7F3A2C</code></p>\n          </div>\n          <div data-slot=\"error-state-actions\">\n            <lumen-button data-error-handling-retry>Try again</lumen-button>\n          </div>\n        </lumen-error-state>\n        <ul\n          aria-labelledby=\"error-handling-activity-title\"\n          class=\"lumen-error-handling__activity\"\n          data-error-handling-activity\n          hidden\n          tabindex=\"-1\"\n        >\n          <li><lumen-item><span><strong>Maya Patel</strong> moved Website refresh to Review</span><small>12 min ago</small></lumen-item></li>\n          <li><lumen-item><span><strong>Jon Reyes</strong> shared the Q3 roadmap</span><small>1 hr ago</small></lumen-item></li>\n          <li><lumen-item><span><strong>Riley Chen</strong> created Mobile onboarding</span><small>Yesterday</small></lumen-item></li>\n        </ul>\n      </lumen-card-content>\n    </lumen-card>\n\n    <lumen-card aria-labelledby=\"error-handling-invite-title\" role=\"region\">\n      <lumen-card-header>\n        <lumen-card-title aria-level=\"3\" id=\"error-handling-invite-title\" role=\"heading\">Invite a teammate</lumen-card-title>\n        <lumen-card-description>They get access to every project in Atlas.</lumen-card-description>\n      </lumen-card-header>\n      <lumen-card-content>\n        <form aria-labelledby=\"error-handling-invite-title\" class=\"lumen-error-handling__form\" data-ui-form method=\"post\">\n          <lumen-error-summary aria-labelledby=\"error-handling-invite-errors-heading\" hidden>\n            <h2 id=\"error-handling-invite-errors-heading\">Check the invite</h2>\n            <ul></ul>\n          </lumen-error-summary>\n          <lumen-field data-error-required=\"Enter their name.\">\n            <lumen-label id=\"error-handling-name-label\">Name</lumen-label>\n            <lumen-input\n              aria-describedby=\"error-handling-name-error\"\n              aria-labelledby=\"error-handling-name-label\"\n              autocomplete=\"name\"\n              id=\"error-handling-name\"\n              name=\"name\"\n              required\n            ></lumen-input>\n            <lumen-field-error hidden id=\"error-handling-name-error\"></lumen-field-error>\n          </lumen-field>\n          <lumen-field\n            data-error-required=\"Enter an email address.\"\n            data-error-type=\"Enter an email address like name@example.com.\"\n          >\n            <lumen-label id=\"error-handling-email-label\">Email</lumen-label>\n            <lumen-input\n              aria-describedby=\"error-handling-email-error\"\n              aria-labelledby=\"error-handling-email-label\"\n              autocomplete=\"email\"\n              id=\"error-handling-email\"\n              name=\"email\"\n              required\n              type=\"email\"\n            ></lumen-input>\n            <lumen-field-error hidden id=\"error-handling-email-error\"></lumen-field-error>\n          </lumen-field>\n          <lumen-button class=\"lumen-error-handling__submit\" type=\"submit\">Send invite</lumen-button>\n        </form>\n      </lumen-card-content>\n    </lumen-card>\n  </div>\n</section>\n\n<script type=\"module\">\n  // Example wiring for the retry and Save view actions. Replace each stand-in with your own request;\n  // Lumen presents the states but does not fetch, retry automatically, or log. This script needs no\n  // imports, so it works whether it runs before or after the elements register.\n  const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))\n\n  // defineLumenElements() installs the toast controller, so wait for it before raising a toast.\n  const showToast = async detail => {\n    await customElements.whenDefined('lumen-toast-viewport')\n    document.dispatchEvent(new CustomEvent('ui:toast', { detail }))\n  }\n\n  for (const section of document.querySelectorAll('[data-error-handling]')) {\n    const state = section.querySelector('[data-error-handling-state]')\n    const retry = section.querySelector('[data-error-handling-retry]')\n    const activity = section.querySelector('[data-error-handling-activity]')\n    const save = section.querySelector('[data-error-handling-save]')\n    let attempts = 0\n    let retrying = false\n    let saving = false\n\n    // Stand-in for your request: the first retry fails with a new reference and the next one\n    // succeeds, so both outcomes are visible. Resolve with nothing on success, or a mapped failure.\n    const loadActivity = async () => {\n      attempts += 1\n      await delay(900)\n\n      return attempts === 1 ? { reference: 'REQ-9C1D4E' } : undefined\n    }\n\n    // Stand-in for your request. It fails so the toast is visible.\n    const saveViewRequest = async () => {\n      await delay(500)\n      throw new Error('Example failure')\n    }\n\n    retry?.addEventListener('click', async () => {\n      // Ignore activation while a retry is already running.\n      if (retrying || !state || !activity) return\n\n      const hadFocus = document.activeElement === retry\n\n      retrying = true\n      // Keep the failure on screen; loading disables the action and keeps its focus.\n      retry.setAttribute('loading', '')\n\n      let failure\n\n      try {\n        failure = await loadActivity()\n      } catch {\n        // Unexpected: show generic copy and drop the reference, which no longer applies.\n        failure = {}\n      }\n\n      retry.removeAttribute('loading')\n      retrying = false\n\n      if (failure) {\n        // A failure shows its own, newly mapped details; the polite state announces the change.\n        const row = state.querySelector('[data-slot=\"error-state-reference\"]')\n        const code = row?.querySelector('code')\n\n        if (row && code) {\n          row.hidden = !failure.reference\n          code.textContent = failure.reference ?? ''\n        }\n\n        return\n      }\n\n      // Success replaces the state with content. The retry button goes with it, so keyboard focus\n      // moves to where the new content starts.\n      state.remove()\n      activity.hidden = false\n\n      if (hadFocus) activity.focus()\n    })\n\n    save?.addEventListener('click', async () => {\n      if (saving) return\n\n      saving = true\n      save.setAttribute('loading', '')\n\n      try {\n        await saveViewRequest()\n        await showToast({ title: 'View saved', variant: 'success' })\n      } catch {\n        // A brief failure that blocks nothing: the filters still work, so a toast is enough.\n        await showToast({\n          description: 'Your filters still apply on this page. Try saving again later.',\n          title: 'Could not save this view',\n          variant: 'warning'\n        })\n      } finally {\n        save.removeAttribute('loading')\n        saving = false\n      }\n    })\n  }\n</script>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "An error handling composition using Alert, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ErrorState, ErrorSummary, Field, FieldError, Form, Icon, Illustration, Input, Item, Label, SectionHeader, Toast, ToastViewport.",
       "install": {
         "astro": "lumen add error-handling --target astro",
         "elements": "lumen add error-handling --target elements",
@@ -96166,14 +96280,58 @@
         "ContextNavigation",
         "NavigationMenu",
         "NativeSelect",
-        "Link"
+        "Button"
       ],
+      "files": [
+        "docs/consumer-ui-recipes.md"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "instructions": [
+            "Import the installed context-navigation.css once in the application layout.",
+            "Render the component below your primary header, pass your workspaces, and mark the current page's link current.",
+            "No Lumen runtime is needed. On a page rendered on demand, the no-script Switch button submits ?workspace= to choose the links."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and context-navigation.css once in the application.",
+            "Render WorkspaceNavigation below your primary header, pass your workspaces, and use onWorkspaceChange to remember the choice.",
+            "With server rendering, pass the submitted ?workspace= value as defaultWorkspace so switching works before hydration."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Give each workspace an option and a link group whose data-workspace-menu matches the option value; the closing script switches groups."
+          ]
+        }
+      },
       "categories": [
+        "Actions",
         "Forms",
         "Navigation"
       ],
-      "examples": {},
-      "description": "A context navigation composition using ContextNavigation, NavigationMenu, NativeSelect, Link.",
+      "examples": {
+        "astro": "---\nimport { Button, ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lumen-astro'\n\ninterface WorkspaceLink {\n  current?: boolean\n  href: string\n  label: string\n}\n\ninterface Workspace {\n  /** Stable value the switcher submits, such as the workspace slug in your routes. */\n  id: string\n  /** Visible name in the switcher. It also names the workspace's link group. */\n  label: string\n  links: readonly WorkspaceLink[]\n}\n\ninterface Props {\n  /** Workspace whose links show first. Defaults to the one holding the current page, then the first. */\n  current?: string\n  /** Accessible name of the switcher. Keep it stable; the chosen workspace is its value. */\n  label?: string\n  /** Query parameter the switcher submits without JavaScript. */\n  name?: string\n  /** Workspaces in switcher order, each with its own section links. */\n  workspaces?: readonly Workspace[]\n}\n\n// Point each href at your own routes and mark the current page's link with `current`.\nconst defaultWorkspaces: readonly Workspace[] = [\n  {\n    id: 'web',\n    label: 'Atlas Web',\n    links: [\n      { current: true, href: '/workspaces/web', label: 'Overview' },\n      { href: '/workspaces/web/deployments', label: 'Deployments' },\n      { href: '/workspaces/web/domains', label: 'Domains' },\n      { href: '/workspaces/web/analytics', label: 'Analytics' },\n      { href: '/workspaces/web/logs', label: 'Logs' },\n      { href: '/workspaces/web/storage', label: 'Storage' },\n      { href: '/workspaces/web/environment', label: 'Environment variables' },\n      { href: '/workspaces/web/settings', label: 'Settings' }\n    ]\n  },\n  {\n    id: 'mobile',\n    label: 'Atlas Mobile',\n    links: [\n      { href: '/workspaces/mobile', label: 'Overview' },\n      { href: '/workspaces/mobile/builds', label: 'Builds' },\n      { href: '/workspaces/mobile/releases', label: 'Releases' },\n      { href: '/workspaces/mobile/crashes', label: 'Crash reports' },\n      { href: '/workspaces/mobile/settings', label: 'Settings' }\n    ]\n  },\n  {\n    id: 'api',\n    label: 'Atlas API',\n    links: [\n      { href: '/workspaces/api', label: 'Overview' },\n      { href: '/workspaces/api/endpoints', label: 'Endpoints' },\n      { href: '/workspaces/api/keys', label: 'API keys' },\n      { href: '/workspaces/api/usage', label: 'Usage' },\n      { href: '/workspaces/api/webhooks', label: 'Webhooks' },\n      { href: '/workspaces/api/settings', label: 'Settings' }\n    ]\n  }\n]\n\nconst { current, label = 'Workspace', name = 'workspace', workspaces = defaultWorkspaces } = Astro.props\n\n// Without JavaScript, Switch reloads this page with ?workspace=<id>. Only a page rendered on demand\n// can read that request; a prerendered page has no query string, so it keeps `current`.\nconst requested = Astro.isPrerendered ? null : Astro.url.searchParams.get(name)\n\nconst selected =\n  workspaces.find(workspace => workspace.id === (requested ?? current)) ??\n  workspaces.find(workspace => workspace.links.some(link => link.current)) ??\n  workspaces[0]\n\n// Every workspace's links render, and all but the chosen group are hidden. The script below swaps\n// the group when the select changes and removes Switch. Changing the select never navigates, so\n// the page doesn't change under someone still choosing; following a link does.\n---\n\n<ContextNavigation class=\"lumen-context-navigation\" data-workspace-navigation>\n  <form class=\"lumen-context-navigation__switcher\" method=\"get\" slot=\"context\">\n    <NativeSelect aria-label={label} class=\"lumen-context-navigation__select\" name={name} visualSize=\"sm\">\n      {workspaces.map(workspace => (\n        <option selected={workspace.id === selected?.id} value={workspace.id}>{workspace.label}</option>\n      ))}\n    </NativeSelect>\n    <Button data-workspace-submit size=\"sm\" type=\"submit\" variant=\"outline\">Switch</Button>\n  </form>\n  {workspaces.map(workspace => (\n    <NavigationMenu\n      aria-label={`${workspace.label} sections`}\n      class=\"lumen-context-navigation__menu\"\n      data-workspace-menu={workspace.id}\n      hidden={workspace.id !== selected?.id}\n    >\n      {workspace.links.map(link => (\n        <a aria-current={link.current ? 'page' : undefined} href={link.href}>{link.label}</a>\n      ))}\n    </NavigationMenu>\n  ))}\n</ContextNavigation>\n\n<script>\n  const showWorkspace = (root: Element, id: string) => {\n    for (const menu of root.querySelectorAll('[data-workspace-menu]')) {\n      menu.toggleAttribute('hidden', menu.getAttribute('data-workspace-menu') !== id)\n    }\n  }\n\n  // Sync with a choice the browser restored on back navigation, then drop the no-script Switch button.\n  const enhance = () => {\n    for (const root of document.querySelectorAll('[data-workspace-navigation]')) {\n      const select = root.querySelector('select')\n\n      if (select) showWorkspace(root, select.value)\n\n      root.querySelector('[data-workspace-submit]')?.setAttribute('hidden', '')\n    }\n  }\n\n  // One document listener serves every instance, including ones a client-side router swaps in.\n  document.addEventListener('change', event => {\n    const select = event.target\n\n    if (!(select instanceof HTMLSelectElement)) return\n\n    const root = select.closest('[data-workspace-navigation]')\n\n    if (root) showWorkspace(root, select.value)\n  })\n\n  enhance()\n\n  // Astro's ClientRouter swaps pages without rerunning module scripts.\n  document.addEventListener('astro:page-load', enhance)\n</script>\n",
+        "react": "'use client'\n\nimport { Button, ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lumen-react'\nimport { useState, useSyncExternalStore } from 'react'\n\nexport interface WorkspaceNavigationLink {\n  current?: boolean\n  href: string\n  label: string\n}\n\nexport interface WorkspaceNavigationItem {\n  /** Stable value the switcher submits, such as the workspace slug in your routes. */\n  id: string\n  /** Visible name in the switcher. It also names the workspace's link group. */\n  label: string\n  links: readonly WorkspaceNavigationLink[]\n}\n\n// Point each href at your own routes and mark the current page's link with `current`.\nconst defaultWorkspaces: readonly WorkspaceNavigationItem[] = [\n  {\n    id: 'web',\n    label: 'Atlas Web',\n    links: [\n      { current: true, href: '/workspaces/web', label: 'Overview' },\n      { href: '/workspaces/web/deployments', label: 'Deployments' },\n      { href: '/workspaces/web/domains', label: 'Domains' },\n      { href: '/workspaces/web/analytics', label: 'Analytics' },\n      { href: '/workspaces/web/logs', label: 'Logs' },\n      { href: '/workspaces/web/storage', label: 'Storage' },\n      { href: '/workspaces/web/environment', label: 'Environment variables' },\n      { href: '/workspaces/web/settings', label: 'Settings' }\n    ]\n  },\n  {\n    id: 'mobile',\n    label: 'Atlas Mobile',\n    links: [\n      { href: '/workspaces/mobile', label: 'Overview' },\n      { href: '/workspaces/mobile/builds', label: 'Builds' },\n      { href: '/workspaces/mobile/releases', label: 'Releases' },\n      { href: '/workspaces/mobile/crashes', label: 'Crash reports' },\n      { href: '/workspaces/mobile/settings', label: 'Settings' }\n    ]\n  },\n  {\n    id: 'api',\n    label: 'Atlas API',\n    links: [\n      { href: '/workspaces/api', label: 'Overview' },\n      { href: '/workspaces/api/endpoints', label: 'Endpoints' },\n      { href: '/workspaces/api/keys', label: 'API keys' },\n      { href: '/workspaces/api/usage', label: 'Usage' },\n      { href: '/workspaces/api/webhooks', label: 'Webhooks' },\n      { href: '/workspaces/api/settings', label: 'Settings' }\n    ]\n  }\n]\n\nconst subscribeNothing = () => () => undefined\n\nexport interface WorkspaceNavigationProps {\n  /**\n   * Workspace whose links show first. Defaults to the one holding the current page, then the first.\n   * On a server-rendered page, pass the submitted query parameter here so switching works before\n   * hydration.\n   */\n  defaultWorkspace?: string\n  /** Accessible name of the switcher. Keep it stable; the chosen workspace is its value. */\n  label?: string\n  /** Query parameter the switcher submits before hydration. */\n  name?: string\n  /** Called after someone chooses a workspace, for example to remember the choice. */\n  onWorkspaceChange?: (workspace: WorkspaceNavigationItem) => void\n  /** Workspaces in switcher order, each with its own section links. */\n  workspaces?: readonly WorkspaceNavigationItem[]\n}\n\n/**\n * Choosing a workspace shows its links at once; it never navigates, so the page doesn't change\n * under someone still choosing. Following a link does. Until hydration, the Switch button submits\n * the form as a GET request instead.\n */\nexport const WorkspaceNavigation = ({\n  defaultWorkspace,\n  label = 'Workspace',\n  name = 'workspace',\n  onWorkspaceChange,\n  workspaces = defaultWorkspaces\n}: WorkspaceNavigationProps) => {\n  const [selectedId, setSelectedId] = useState(\n    () =>\n      (\n        workspaces.find(workspace => workspace.id === defaultWorkspace) ??\n        workspaces.find(workspace => workspace.links.some(link => link.current))\n      )?.id\n  )\n\n  // False for the server render and hydration, so the markup keeps the no-script Switch button.\n  const hydrated = useSyncExternalStore(\n    subscribeNothing,\n    () => true,\n    () => false\n  )\n\n  const selected = workspaces.find(workspace => workspace.id === selectedId) ?? workspaces[0]\n\n  if (!selected) return null\n\n  return (\n    <ContextNavigation\n      className=\"lumen-context-navigation\"\n      context={\n        <form className=\"lumen-context-navigation__switcher\" method=\"get\">\n          <NativeSelect\n            aria-label={label}\n            className=\"lumen-context-navigation__select\"\n            name={name}\n            onChange={event => {\n              const workspace = workspaces.find(item => item.id === event.currentTarget.value)\n\n              if (!workspace) return\n\n              setSelectedId(workspace.id)\n\n              onWorkspaceChange?.(workspace)\n            }}\n            value={selected.id}\n            visualSize=\"sm\"\n          >\n            {workspaces.map(workspace => (\n              <option key={workspace.id} value={workspace.id}>\n                {workspace.label}\n              </option>\n            ))}\n          </NativeSelect>\n          <Button hidden={hydrated} size=\"sm\" type=\"submit\" variant=\"outline\">\n            Switch\n          </Button>\n        </form>\n      }\n    >\n      {/* The key gives each workspace a fresh menu, so its link row starts scrolled to the beginning. */}\n      <NavigationMenu\n        aria-label={`${selected.label} sections`}\n        className=\"lumen-context-navigation__menu\"\n        key={selected.id}\n      >\n        {selected.links.map(link => (\n          <a aria-current={link.current ? 'page' : undefined} href={link.href} key={link.href}>\n            {link.label}\n          </a>\n        ))}\n      </NavigationMenu>\n    </ContextNavigation>\n  )\n}\n",
+        "elements": "<link rel=\"stylesheet\" href=\"./context-navigation.css\" />\n\n<script type=\"module\">\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\n  defineLumenElements()\n</script>\n\n<!--\n  Atlas workspace navigation. Place it below your primary header. Give each workspace an <option>\n  and one link group whose data-workspace-menu matches the option value, name the group after the\n  workspace, and mark the current page's link with aria-current=\"page\". Point each href at your\n  routes. lumen-navigation-menu doesn't add a navigation role, so each group sets one.\n-->\n<lumen-context-navigation class=\"lumen-context-navigation\" data-workspace-navigation>\n  <!-- The wrapper carries the slot: lumen-native-select renders its select with display: contents. -->\n  <div class=\"lumen-context-navigation__switcher\" slot=\"context\">\n    <lumen-native-select aria-label=\"Workspace\" class=\"lumen-context-navigation__select\" visual-size=\"sm\">\n      <option selected value=\"web\">Atlas Web</option>\n      <option value=\"mobile\">Atlas Mobile</option>\n      <option value=\"api\">Atlas API</option>\n    </lumen-native-select>\n  </div>\n  <lumen-navigation-menu\n    aria-label=\"Atlas Web sections\"\n    class=\"lumen-context-navigation__menu\"\n    data-workspace-menu=\"web\"\n    role=\"navigation\"\n  >\n    <a aria-current=\"page\" href=\"/workspaces/web\">Overview</a>\n    <a href=\"/workspaces/web/deployments\">Deployments</a>\n    <a href=\"/workspaces/web/domains\">Domains</a>\n    <a href=\"/workspaces/web/analytics\">Analytics</a>\n    <a href=\"/workspaces/web/logs\">Logs</a>\n    <a href=\"/workspaces/web/storage\">Storage</a>\n    <a href=\"/workspaces/web/environment\">Environment variables</a>\n    <a href=\"/workspaces/web/settings\">Settings</a>\n  </lumen-navigation-menu>\n  <lumen-navigation-menu\n    aria-label=\"Atlas Mobile sections\"\n    class=\"lumen-context-navigation__menu\"\n    data-workspace-menu=\"mobile\"\n    hidden\n    role=\"navigation\"\n  >\n    <a href=\"/workspaces/mobile\">Overview</a>\n    <a href=\"/workspaces/mobile/builds\">Builds</a>\n    <a href=\"/workspaces/mobile/releases\">Releases</a>\n    <a href=\"/workspaces/mobile/crashes\">Crash reports</a>\n    <a href=\"/workspaces/mobile/settings\">Settings</a>\n  </lumen-navigation-menu>\n  <lumen-navigation-menu\n    aria-label=\"Atlas API sections\"\n    class=\"lumen-context-navigation__menu\"\n    data-workspace-menu=\"api\"\n    hidden\n    role=\"navigation\"\n  >\n    <a href=\"/workspaces/api\">Overview</a>\n    <a href=\"/workspaces/api/endpoints\">Endpoints</a>\n    <a href=\"/workspaces/api/keys\">API keys</a>\n    <a href=\"/workspaces/api/usage\">Usage</a>\n    <a href=\"/workspaces/api/webhooks\">Webhooks</a>\n    <a href=\"/workspaces/api/settings\">Settings</a>\n  </lumen-navigation-menu>\n</lumen-context-navigation>\n\n<script type=\"module\">\n  // Choosing a workspace shows its link group. It never navigates, so the page doesn't change\n  // under someone still choosing; following a link does. lumen-native-select repeats its select's\n  // change event on the host, whose value is the select's value. This script needs no imports, so\n  // it works whether it runs before or after the elements register.\n  for (const root of document.querySelectorAll('[data-workspace-navigation]')) {\n    const select = root.querySelector('lumen-native-select')\n\n    if (!select) continue\n\n    const showWorkspace = () => {\n      for (const menu of root.querySelectorAll('[data-workspace-menu]')) {\n        menu.toggleAttribute('hidden', menu.getAttribute('data-workspace-menu') !== select.value)\n      }\n    }\n\n    select.addEventListener('change', showWorkspace)\n\n    // Once the select exists, sync with a choice the browser restored on back navigation.\n    customElements.whenDefined('lumen-native-select').then(showWorkspace)\n  }\n</script>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A context navigation composition using ContextNavigation, NavigationMenu, NativeSelect, Button.",
       "install": {
         "astro": "lumen add context-navigation --target astro",
         "elements": "lumen add context-navigation --target elements",
@@ -96282,25 +96440,69 @@
       "name": "data-visualization",
       "type": "recipe",
       "components": [
-        "Chart",
-        "Sparkline",
-        "BarChart",
-        "LineChart",
-        "PieChart",
-        "ScatterChart",
-        "Heatmap",
-        "RangeChart",
-        "ComboChart",
-        "Histogram",
-        "WaterfallChart",
+        "SectionHeader",
+        "StatGroup",
         "Stat",
-        "Meter"
+        "StatLabel",
+        "StatValue",
+        "StatTrend",
+        "StatDescription",
+        "Icon",
+        "Sparkline",
+        "Meter",
+        "Card",
+        "LineChart",
+        "BarChart"
       ],
+      "files": [
+        "docs/data-visualization.md"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it adds pointer, tap, and keyboard inspection to the line chart.",
+            "Import the installed data-visualization.css once in the application layout.",
+            "Pass your own metrics, quota, throughput, and teams props; keep chart values numeric and use null for a missing week."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and data-visualization.css once in the application.",
+            "Render MetricsOverview with your own metrics, quota, throughput, and teams props; it takes no formatter functions, so a Server Component can render it."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Replace the sample values in place, or set each chart's series and each sparkline's values property from your application."
+          ]
+        }
+      },
       "categories": [
-        "Data display"
+        "Data display",
+        "Layout"
       ],
-      "examples": {},
-      "description": "A data visualization composition using Chart, Sparkline, BarChart, LineChart, PieChart, ScatterChart, Heatmap, RangeChart, ComboChart, Histogram, WaterfallChart, Stat, Meter.",
+      "examples": {
+        "astro": "---\nimport {\n  BarChart,\n  Card,\n  Icon,\n  LineChart,\n  Meter,\n  SectionHeader,\n  Sparkline,\n  Stat,\n  StatDescription,\n  StatGroup,\n  StatLabel,\n  StatTrend,\n  StatValue\n} from '@santi020k/lumen-astro'\n\ninterface KeyMetric {\n  /** Size of the change since the previous period, formatted for display, such as \"4.2%\". */\n  change: string\n  /** What the change is measured against, such as \"vs. last week\". */\n  comparison: string\n  /** Which way the value moved. The trend icon names it, so color is never the only cue. */\n  direction: 'down' | 'up'\n  label: string\n  /** Whether the change is good news (success), bad news (danger or warning), or neither. */\n  tone: 'danger' | 'neutral' | 'success' | 'warning'\n  /** Recent values in one unit, oldest first. The sparkline draws only their shape. */\n  trend: readonly number[]\n  /** Accessible text for the sparkline: name the period and what the shape shows. */\n  trendLabel: string\n  /** Current value, formatted for display. */\n  value: string\n}\n\ninterface Quota {\n  label: string\n  /** Plan allowance, in `unit`. */\n  limit: number\n  unit: string\n  /** Amount used so far, in `unit`. */\n  used: number\n}\n\ninterface WeeklyCount {\n  /** Short axis label, such as \"Nov 30\". */\n  label: string\n  /** The week's count. Use null for a week without data: it draws as a gap, never as zero. */\n  value: number | null\n  /** ISO date of the week's first day. Charts use it as the point's stable identity. */\n  week: string\n}\n\ninterface CategoryCount {\n  /** Stable identity of the category; the label can change or be translated. */\n  id: string\n  label: string\n  value: number\n}\n\ninterface Props {\n  /** Supporting sentence under the overview title. */\n  description?: string\n  /** Key metrics, one Stat each, with a sparkline of recent values. */\n  metrics?: readonly KeyMetric[]\n  /** A usage limit, shown as a Meter at the end of the key metrics. */\n  quota?: Quota\n  /** Tasks each team completed this week, for the bar chart. */\n  teams?: readonly CategoryCount[]\n  /** Tasks completed per week, oldest first, for the line chart. */\n  throughput?: readonly WeeklyCount[]\n  /** Overview title. */\n  title?: string\n}\n\n// Illustrative data. Replace it with your own through the props.\nconst defaultMetrics: readonly KeyMetric[] = [\n  {\n    change: '4.2%',\n    comparison: 'vs. last week',\n    direction: 'up',\n    label: 'Active members',\n    tone: 'success',\n    trend: [1108, 1132, 1150, 1167, 1189, 1205, 1232, 1284],\n    trendLabel: 'Active members over 8 weeks, rising from 1,108 to 1,284',\n    value: '1,284'\n  },\n  {\n    change: '0.5 days',\n    comparison: 'faster than last week',\n    direction: 'down',\n    label: 'Median cycle time',\n    tone: 'success',\n    trend: [4.6, 4.4, 4.5, 4.1, 4, 3.8, 3.9, 3.4],\n    trendLabel: 'Median cycle time over 8 weeks, falling from 4.6 to 3.4 days',\n    value: '3.4 days'\n  },\n  {\n    change: '5',\n    comparison: 'more than last week',\n    direction: 'up',\n    label: 'Overdue tasks',\n    tone: 'warning',\n    trend: [31, 28, 24, 22, 25, 19, 22, 27],\n    trendLabel: 'Overdue tasks over 8 weeks, down from 31 to 19, now back up to 27',\n    value: '27'\n  }\n]\n\nconst defaultQuota: Quota = { label: 'Storage', limit: 500, unit: 'GB', used: 412 }\n\nconst defaultThroughput: readonly WeeklyCount[] = [\n  { label: 'Oct 12', value: 412, week: '2026-10-12' },\n  { label: 'Oct 19', value: 438, week: '2026-10-19' },\n  { label: 'Oct 26', value: 425, week: '2026-10-26' },\n  { label: 'Nov 2', value: 471, week: '2026-11-02' },\n  { label: 'Nov 9', value: 502, week: '2026-11-09' },\n  { label: 'Nov 16', value: 488, week: '2026-11-16' },\n  { label: 'Nov 23', value: 547, week: '2026-11-23' },\n  { label: 'Nov 30', value: 583, week: '2026-11-30' }\n]\n\nconst defaultTeams: readonly CategoryCount[] = [\n  { id: 'engineering', label: 'Engineering', value: 214 },\n  { id: 'support', label: 'Support', value: 148 },\n  { id: 'design', label: 'Design', value: 97 },\n  { id: 'marketing', label: 'Marketing', value: 68 },\n  { id: 'operations', label: 'Operations', value: 56 }\n]\n\nconst {\n  description = 'This week across the Atlas workspace, with eight weeks of context.',\n  metrics = defaultMetrics,\n  quota = defaultQuota,\n  teams = defaultTeams,\n  throughput = defaultThroughput,\n  title = 'Workspace metrics'\n} = Astro.props\n\nconst trendIcon = {\n  down: { label: 'Down', name: 'trending-down' },\n  up: { label: 'Up', name: 'trending-up' }\n} as const\n\n// Use your application's locale. Chart values stay numeric; only display text is formatted.\nconst numberFormat = new Intl.NumberFormat('en-US')\nconst formatQuota = (amount: number): string => `${numberFormat.format(amount)} ${quota.unit}`\n\n// Each chart point keeps a stable identity in `x` and short axis text in `xLabel`.\nconst throughputSeries = [\n  {\n    data: throughput.map(({ label, value, week }) => ({ x: week, xLabel: label, y: value })),\n    id: 'completed',\n    label: 'Tasks completed'\n  }\n]\n\nconst teamSeries = [\n  {\n    data: teams.map(({ id, label, value }) => ({ x: id, xLabel: label, y: value })),\n    id: 'completed',\n    label: 'Tasks completed'\n  }\n]\n\n// Neighboring plots share one SVG frame, so their plot areas and baselines line up side by side.\n// CSS still scales both to their cards.\nconst chartFrame = { height: 280, width: 640 }\n\n// BarChart names its focusable plot region from labels.chartData rather than aria-label, so both\n// get the same text.\nconst teamChartLabel = 'Tasks completed this week, by team'\n\n// The line chart inspects values by pointer, tap, or arrow keys once UIPrimitives from\n// @santi020k/lumen-astro/runtime is mounted in the root layout. Without it, both charts still\n// render, and their \"View data\" disclosures list every exact value.\n---\n\n<section class=\"lumen-data-visualization\">\n  <SectionHeader description={description} title={title} />\n\n  <StatGroup aria-label=\"Key metrics\" class=\"lumen-data-visualization__metrics\" dividers>\n    {metrics.map(metric => (\n      <Stat>\n        <StatLabel>{metric.label}</StatLabel>\n        <StatValue>{metric.value}</StatValue>\n        <StatTrend tone={metric.tone}>\n          <Icon {...trendIcon[metric.direction]} size=\"sm\" />\n          {metric.change}\n        </StatTrend>\n        <StatDescription>{metric.comparison}</StatDescription>\n        <Sparkline class=\"lumen-data-visualization__sparkline\" label={metric.trendLabel} values={metric.trend} />\n      </Stat>\n    ))}\n    <Stat>\n      <StatLabel>{quota.label}</StatLabel>\n      <StatValue>{formatQuota(quota.used)}</StatValue>\n      <Meter\n        aria-label={`${quota.label} used`}\n        max={quota.limit}\n        value={quota.used}\n        valueLabel={`{value} ${quota.unit} of {max} ${quota.unit}`}\n      />\n      <StatDescription>\n        {`${formatQuota(Math.max(quota.limit - quota.used, 0))} left of ${formatQuota(quota.limit)}`}\n      </StatDescription>\n    </Stat>\n  </StatGroup>\n\n  <div class=\"lumen-data-visualization__charts\">\n    <Card>\n      <LineChart\n        aria-label={`Tasks completed per week, last ${throughput.length} weeks`}\n        description={`Tasks completed each week, last ${throughput.length} weeks.`}\n        heading=\"Weekly throughput\"\n        interactive\n        presentation=\"bare\"\n        series={throughputSeries}\n        {...chartFrame}\n      />\n    </Card>\n    <Card>\n      <BarChart\n        aria-label={teamChartLabel}\n        description=\"Tasks each team completed this week.\"\n        heading=\"Completed by team\"\n        labels={{ chartData: teamChartLabel }}\n        presentation=\"bare\"\n        series={teamSeries}\n        {...chartFrame}\n      />\n    </Card>\n  </div>\n</section>\n",
+        "react": "import {\n  BarChart,\n  Card,\n  Icon,\n  LineChart,\n  Meter,\n  SectionHeader,\n  Sparkline,\n  Stat,\n  StatDescription,\n  StatGroup,\n  StatLabel,\n  StatTrend,\n  StatValue\n} from '@santi020k/lumen-react'\n\ninterface KeyMetric {\n  /** Size of the change since the previous period, formatted for display, such as \"4.2%\". */\n  change: string\n  /** What the change is measured against, such as \"vs. last week\". */\n  comparison: string\n  /** Which way the value moved. The trend icon names it, so color is never the only cue. */\n  direction: 'down' | 'up'\n  label: string\n  /** Whether the change is good news (success), bad news (danger or warning), or neither. */\n  tone: 'danger' | 'neutral' | 'success' | 'warning'\n  /** Recent values in one unit, oldest first. The sparkline draws only their shape. */\n  trend: readonly number[]\n  /** Accessible text for the sparkline: name the period and what the shape shows. */\n  trendLabel: string\n  /** Current value, formatted for display. */\n  value: string\n}\n\ninterface Quota {\n  label: string\n  /** Plan allowance, in `unit`. */\n  limit: number\n  unit: string\n  /** Amount used so far, in `unit`. */\n  used: number\n}\n\ninterface WeeklyCount {\n  /** Short axis label, such as \"Nov 30\". */\n  label: string\n  /** The week's count. Use null for a week without data: it draws as a gap, never as zero. */\n  value: number | null\n  /** ISO date of the week's first day. Charts use it as the point's stable identity. */\n  week: string\n}\n\ninterface CategoryCount {\n  /** Stable identity of the category; the label can change or be translated. */\n  id: string\n  label: string\n  value: number\n}\n\n// Illustrative data. Replace it with your own through the props.\nconst defaultMetrics: readonly KeyMetric[] = [\n  {\n    change: '4.2%',\n    comparison: 'vs. last week',\n    direction: 'up',\n    label: 'Active members',\n    tone: 'success',\n    trend: [1108, 1132, 1150, 1167, 1189, 1205, 1232, 1284],\n    trendLabel: 'Active members over 8 weeks, rising from 1,108 to 1,284',\n    value: '1,284'\n  },\n  {\n    change: '0.5 days',\n    comparison: 'faster than last week',\n    direction: 'down',\n    label: 'Median cycle time',\n    tone: 'success',\n    trend: [4.6, 4.4, 4.5, 4.1, 4, 3.8, 3.9, 3.4],\n    trendLabel: 'Median cycle time over 8 weeks, falling from 4.6 to 3.4 days',\n    value: '3.4 days'\n  },\n  {\n    change: '5',\n    comparison: 'more than last week',\n    direction: 'up',\n    label: 'Overdue tasks',\n    tone: 'warning',\n    trend: [31, 28, 24, 22, 25, 19, 22, 27],\n    trendLabel: 'Overdue tasks over 8 weeks, down from 31 to 19, now back up to 27',\n    value: '27'\n  }\n]\n\nconst defaultQuota: Quota = { label: 'Storage', limit: 500, unit: 'GB', used: 412 }\n\nconst defaultThroughput: readonly WeeklyCount[] = [\n  { label: 'Oct 12', value: 412, week: '2026-10-12' },\n  { label: 'Oct 19', value: 438, week: '2026-10-19' },\n  { label: 'Oct 26', value: 425, week: '2026-10-26' },\n  { label: 'Nov 2', value: 471, week: '2026-11-02' },\n  { label: 'Nov 9', value: 502, week: '2026-11-09' },\n  { label: 'Nov 16', value: 488, week: '2026-11-16' },\n  { label: 'Nov 23', value: 547, week: '2026-11-23' },\n  { label: 'Nov 30', value: 583, week: '2026-11-30' }\n]\n\nconst defaultTeams: readonly CategoryCount[] = [\n  { id: 'engineering', label: 'Engineering', value: 214 },\n  { id: 'support', label: 'Support', value: 148 },\n  { id: 'design', label: 'Design', value: 97 },\n  { id: 'marketing', label: 'Marketing', value: 68 },\n  { id: 'operations', label: 'Operations', value: 56 }\n]\n\nconst trendIcon = {\n  down: { label: 'Down', name: 'trending-down' },\n  up: { label: 'Up', name: 'trending-up' }\n} as const\n\n// Use your application's locale. A fixed locale also keeps server and client text identical.\nconst numberFormat = new Intl.NumberFormat('en-US')\n\n// Neighboring plots share one SVG frame, so their plot areas and baselines line up side by side.\n// CSS still scales both to their cards.\nconst chartFrame = { height: 280, width: 640 }\n\n// BarChart names its focusable plot region from labels.chartData rather than aria-label, so both\n// get the same text.\nconst teamChartLabel = 'Tasks completed this week, by team'\n\nexport interface MetricsOverviewProps {\n  /** Supporting sentence under the overview title. */\n  description?: string\n  /** Key metrics, one Stat each, with a sparkline of recent values. */\n  metrics?: readonly KeyMetric[]\n  /** A usage limit, shown as a Meter at the end of the key metrics. */\n  quota?: Quota\n  /** Tasks each team completed this week, for the bar chart. */\n  teams?: readonly CategoryCount[]\n  /** Tasks completed per week, oldest first, for the line chart. */\n  throughput?: readonly WeeklyCount[]\n  /** Overview title. */\n  title?: string\n}\n\n/**\n * Key metrics with sparklines and a quota meter, then a weekly trend and a team comparison. Every\n * prop is serializable and the charts take no formatter functions, so a Server Component can\n * render it. Each chart's \"View data\" disclosure lists every exact value.\n */\nexport const MetricsOverview = ({\n  description = 'This week across the Atlas workspace, with eight weeks of context.',\n  metrics = defaultMetrics,\n  quota = defaultQuota,\n  teams = defaultTeams,\n  throughput = defaultThroughput,\n  title = 'Workspace metrics'\n}: MetricsOverviewProps) => {\n  const formatQuota = (amount: number): string => `${numberFormat.format(amount)} ${quota.unit}`\n\n  // Each chart point keeps a stable identity in `x` and short axis text in `xLabel`.\n  const throughputSeries = [\n    {\n      data: throughput.map(({ label, value, week }) => ({ x: week, xLabel: label, y: value })),\n      id: 'completed',\n      label: 'Tasks completed'\n    }\n  ]\n\n  const teamSeries = [\n    {\n      data: teams.map(({ id, label, value }) => ({ x: id, xLabel: label, y: value })),\n      id: 'completed',\n      label: 'Tasks completed'\n    }\n  ]\n\n  return (\n    <section className=\"lumen-data-visualization\">\n      <SectionHeader description={description} title={title} />\n\n      <StatGroup aria-label=\"Key metrics\" className=\"lumen-data-visualization__metrics\" dividers>\n        {metrics.map(metric => (\n          <Stat key={metric.label}>\n            <StatLabel>{metric.label}</StatLabel>\n            <StatValue>{metric.value}</StatValue>\n            <StatTrend tone={metric.tone}>\n              <Icon {...trendIcon[metric.direction]} size=\"sm\" />\n              {metric.change}\n            </StatTrend>\n            <StatDescription>{metric.comparison}</StatDescription>\n            <Sparkline\n              className=\"lumen-data-visualization__sparkline\"\n              label={metric.trendLabel}\n              values={metric.trend}\n            />\n          </Stat>\n        ))}\n        <Stat>\n          <StatLabel>{quota.label}</StatLabel>\n          <StatValue>{formatQuota(quota.used)}</StatValue>\n          <Meter\n            aria-label={`${quota.label} used`}\n            max={quota.limit}\n            value={quota.used}\n            valueLabel={`{value} ${quota.unit} of {max} ${quota.unit}`}\n          />\n          <StatDescription>\n            {`${formatQuota(Math.max(quota.limit - quota.used, 0))} left of ${formatQuota(quota.limit)}`}\n          </StatDescription>\n        </Stat>\n      </StatGroup>\n\n      <div className=\"lumen-data-visualization__charts\">\n        <Card>\n          <LineChart\n            aria-label={`Tasks completed per week, last ${throughput.length} weeks`}\n            description={`Tasks completed each week, last ${throughput.length} weeks.`}\n            heading=\"Weekly throughput\"\n            interactive\n            presentation=\"bare\"\n            series={throughputSeries}\n            {...chartFrame}\n          />\n        </Card>\n        <Card>\n          <BarChart\n            aria-label={teamChartLabel}\n            description=\"Tasks each team completed this week.\"\n            heading=\"Completed by team\"\n            labels={{ chartData: teamChartLabel }}\n            presentation=\"bare\"\n            series={teamSeries}\n            {...chartFrame}\n          />\n        </Card>\n      </div>\n    </section>\n  )\n}\n",
+        "elements": "<link rel=\"stylesheet\" href=\"./data-visualization.css\" />\n\n<script type=\"module\">\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\n  defineLumenElements()\n</script>\n\n<!--\n  Atlas metrics overview with illustrative data. Replace the values in place, or set the charts'\n  `series` and the sparklines' `values` properties from your application; a property takes\n  precedence over its JSON attribute. Chart `x` values are stable identities (ISO dates and ids)\n  and `xLabel` is the short axis text. A null `y` draws as a gap, never as zero. Neighboring\n  charts share one width × height frame so their plots line up. Every chart keeps a \"View data\"\n  disclosure with each exact value.\n-->\n<section class=\"lumen-data-visualization\">\n  <lumen-section-header\n    description=\"This week across the Atlas workspace, with eight weeks of context.\"\n    heading=\"Workspace metrics\"\n  ></lumen-section-header>\n\n  <lumen-stat-group aria-label=\"Key metrics\" class=\"lumen-data-visualization__metrics\" dividers>\n    <lumen-stat>\n      <lumen-stat-label>Active members</lumen-stat-label>\n      <lumen-stat-value>1,284</lumen-stat-value>\n      <lumen-stat-trend tone=\"success\"><lumen-icon label=\"Up\" name=\"trending-up\" size=\"sm\"></lumen-icon> 4.2%</lumen-stat-trend>\n      <lumen-stat-description>vs. last week</lumen-stat-description>\n      <lumen-sparkline\n        class=\"lumen-data-visualization__sparkline\"\n        label=\"Active members over 8 weeks, rising from 1,108 to 1,284\"\n        values=\"[1108,1132,1150,1167,1189,1205,1232,1284]\"\n      ></lumen-sparkline>\n    </lumen-stat>\n    <lumen-stat>\n      <lumen-stat-label>Median cycle time</lumen-stat-label>\n      <lumen-stat-value>3.4 days</lumen-stat-value>\n      <lumen-stat-trend tone=\"success\"><lumen-icon label=\"Down\" name=\"trending-down\" size=\"sm\"></lumen-icon> 0.5 days</lumen-stat-trend>\n      <lumen-stat-description>faster than last week</lumen-stat-description>\n      <lumen-sparkline\n        class=\"lumen-data-visualization__sparkline\"\n        label=\"Median cycle time over 8 weeks, falling from 4.6 to 3.4 days\"\n        values=\"[4.6,4.4,4.5,4.1,4,3.8,3.9,3.4]\"\n      ></lumen-sparkline>\n    </lumen-stat>\n    <lumen-stat>\n      <lumen-stat-label>Overdue tasks</lumen-stat-label>\n      <lumen-stat-value>27</lumen-stat-value>\n      <lumen-stat-trend tone=\"warning\"><lumen-icon label=\"Up\" name=\"trending-up\" size=\"sm\"></lumen-icon> 5</lumen-stat-trend>\n      <lumen-stat-description>more than last week</lumen-stat-description>\n      <lumen-sparkline\n        class=\"lumen-data-visualization__sparkline\"\n        label=\"Overdue tasks over 8 weeks, down from 31 to 19, now back up to 27\"\n        values=\"[31,28,24,22,25,19,22,27]\"\n      ></lumen-sparkline>\n    </lumen-stat>\n    <lumen-stat>\n      <lumen-stat-label>Storage</lumen-stat-label>\n      <lumen-stat-value>412 GB</lumen-stat-value>\n      <lumen-meter aria-label=\"Storage used\" max=\"500\" value=\"412\" value-label=\"{value} GB of {max} GB\"></lumen-meter>\n      <lumen-stat-description>88 GB left of 500 GB</lumen-stat-description>\n    </lumen-stat>\n  </lumen-stat-group>\n\n  <div class=\"lumen-data-visualization__charts\">\n    <lumen-card>\n      <!-- interactive: inspect each week by pointer, tap, or arrow keys. -->\n      <lumen-line-chart\n        aria-label=\"Tasks completed per week, last 8 weeks\"\n        description=\"Tasks completed each week, last 8 weeks.\"\n        heading=\"Weekly throughput\"\n        height=\"280\"\n        interactive\n        presentation=\"bare\"\n        series='[{\"id\":\"completed\",\"label\":\"Tasks completed\",\"data\":[{\"x\":\"2026-10-12\",\"xLabel\":\"Oct 12\",\"y\":412},{\"x\":\"2026-10-19\",\"xLabel\":\"Oct 19\",\"y\":438},{\"x\":\"2026-10-26\",\"xLabel\":\"Oct 26\",\"y\":425},{\"x\":\"2026-11-02\",\"xLabel\":\"Nov 2\",\"y\":471},{\"x\":\"2026-11-09\",\"xLabel\":\"Nov 9\",\"y\":502},{\"x\":\"2026-11-16\",\"xLabel\":\"Nov 16\",\"y\":488},{\"x\":\"2026-11-23\",\"xLabel\":\"Nov 23\",\"y\":547},{\"x\":\"2026-11-30\",\"xLabel\":\"Nov 30\",\"y\":583}]}]'\n        width=\"640\"\n      ></lumen-line-chart>\n    </lumen-card>\n    <lumen-card>\n      <lumen-bar-chart\n        aria-label=\"Tasks completed this week, by team\"\n        description=\"Tasks each team completed this week.\"\n        heading=\"Completed by team\"\n        height=\"280\"\n        presentation=\"bare\"\n        series='[{\"id\":\"completed\",\"label\":\"Tasks completed\",\"data\":[{\"x\":\"engineering\",\"xLabel\":\"Engineering\",\"y\":214},{\"x\":\"support\",\"xLabel\":\"Support\",\"y\":148},{\"x\":\"design\",\"xLabel\":\"Design\",\"y\":97},{\"x\":\"marketing\",\"xLabel\":\"Marketing\",\"y\":68},{\"x\":\"operations\",\"xLabel\":\"Operations\",\"y\":56}]}]'\n        width=\"640\"\n      ></lumen-bar-chart>\n    </lumen-card>\n  </div>\n</section>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A data visualization composition using SectionHeader, StatGroup, Stat, StatLabel, StatValue, StatTrend, StatDescription, Icon, Sparkline, Meter, Card, LineChart, BarChart.",
       "install": {
         "astro": "lumen add data-visualization --target astro",
         "elements": "lumen add data-visualization --target elements",
