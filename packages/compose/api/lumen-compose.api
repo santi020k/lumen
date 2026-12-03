@@ -4673,6 +4673,15 @@ public final class com/santi020k/lumen/LumenNavigationItem {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenNavigationLayout : java/lang/Enum {
+	public static final field Automatic Lcom/santi020k/lumen/LumenNavigationLayout;
+	public static final field Bar Lcom/santi020k/lumen/LumenNavigationLayout;
+	public static final field Rail Lcom/santi020k/lumen/LumenNavigationLayout;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenNavigationLayout;
+	public static fun values ()[Lcom/santi020k/lumen/LumenNavigationLayout;
+}
+
 public final class com/santi020k/lumen/LumenPhoneCountries {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenPhoneCountries;
@@ -5914,7 +5923,7 @@ public final class com/santi020k/lumen/PhoneComponentsKt {
 }
 
 public final class com/santi020k/lumen/PlatformComponentsKt {
-	public static final fun LumenAdaptiveNavigationScaffold (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenAdaptiveNavigationScaffold (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenNavigationLayout;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenFloatingActionButton (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenFloatingActionButtonIntent;Lcom/santi020k/lumen/LumenFloatingActionButtonSize;Lcom/santi020k/lumen/LumenNavigationBarScrollState;Lcom/santi020k/lumen/LumenFloatingActionButtonNavigationBehavior;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenFloatingActionButton-V8w1Gx4 (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenFloatingActionButtonIntent;Lcom/santi020k/lumen/LumenFloatingActionButtonSize;Lcom/santi020k/lumen/LumenNavigationBarScrollState;Lcom/santi020k/lumen/LumenFloatingActionButtonNavigationBehavior;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenNavigationBar (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/santi020k/lumen/LumenNavigationBarScrollState;Landroidx/compose/runtime/Composer;II)V

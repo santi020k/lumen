@@ -41,7 +41,8 @@ primary destinations are Home, Examples, Components, and Settings:
   including loading, empty, error, success, disabled, validation, and destructive states.
   The Motion pattern adds expandable content, simulated save feedback, and a native sheet. Demo
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
-- Components opens a searchable directory grouped into six categories. Select a row to try its
+- Components opens a searchable directory grouped by category. Wide content panes show two
+  columns of component rows; narrow panes retain one. Select a row to try its
   focused example, then return to the same search and category. Deterministic `--component` launches
   continue to render examples directly for screenshot automation.
 - Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and santi020k
@@ -74,10 +75,19 @@ swift run --package-path apps/playground-apple LumenApplePlayground
 ```
 
 The home screen presents a live editable project preview and category cards that open the
-corresponding component directory. Its desktop sidebar includes destination descriptions,
-the adapter version, and author attribution. Theme and appearance pickers stay available in the
-window toolbar. The home composition stacks in narrower windows and on phones, keeping the same
-editable preview available at every width. Deterministic `--component` captures keep their existing launch behavior.
+corresponding component directory. iPad and Mac use a native sidebar with destination descriptions,
+the adapter version, and author attribution. On iPad, the same split navigation collapses in a narrow
+window; selecting a destination opens its detail, with native navigation back to the sidebar.
+iPhone keeps its compact tab navigation. Resizing does not replace the active destination. Visited
+destinations retain their drafts, searches, and focused examples when switching through the sidebar;
+inactive content is hidden from interaction and accessibility.
+
+Theme and appearance pickers stay in the Mac toolbar. On iPad, the palette button opens both
+controls in a popover, or a system sheet when space is limited. Sidebar destinations support
+**Command-1** through **Command-4** with a hardware keyboard. Native sheets and popovers keep
+keyboard navigation on their presenting destination until dismissed. The home composition and Settings
+appearance preview use the content width remaining after the sidebar, stacking when space is limited.
+The same editable preview remains available at every width. Deterministic `--component` captures keep their existing launch behavior.
 The preview is local and in-memory: Create confirms the entered project name without creating a
 persisted project.
 
@@ -103,8 +113,8 @@ signing. The default App Store identifier remains unchanged.
 The Navigate menu supports **Command-1** through **Command-4** for Home, Examples, Components, and
 Settings. **Command-comma** opens Settings in the active playground window. The View menu provides
 the native sidebar toggle, and Help links to the playground guide and component documentation.
-Navigation commands are disabled in deterministic component captures and when no gallery window
-is active. Each window keeps its own destination and theme controls.
+Navigation commands are disabled in deterministic component captures, while a native Mac sheet or
+alert is presented, and when no gallery window is active. Each window keeps its own destination and theme controls.
 
 For the distributable macOS application, open `LumenApplePlayground.xcodeproj`, select the shared
 `LumenMacPlayground` scheme, and run on **My Mac**. The target reuses the same gallery sources while
@@ -196,7 +206,9 @@ those groups. Component launch filters retain the compact deterministic capture 
 For regression verification, switch Dark → System → Light → System on Settings and through the
 toolbar on Examples and Components. Confirm selected menu values remain visible, entered demo
 values survive appearance changes, and light/dark chrome matches the preview. Inspect both the
-1240 × 860 default window and the 760 × 620 minimum window.
+1240 × 860 default window and the 760 × 620 minimum content size (plus native window chrome). On iPad, check portrait, landscape,
+and a narrow multitasking window; enter a project draft and a catalog search before resizing,
+then verify the draft, search, and selected example remain intact.
 
 ## Component screenshots
 

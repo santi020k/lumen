@@ -45,19 +45,66 @@ try {
 
   await page.getByRole('textbox', { name: 'Project name' }).fill('A draft across layouts')
 
-  await page.setViewportSize({ height: 900, width: 1440 })
+  const playgroundNavigation = page.getByRole('tablist', { name: 'Playground navigation' })
 
-  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
+  await expect(playgroundNavigation).toHaveAttribute('aria-orientation', 'horizontal')
 
-  await expect(review).toHaveAttribute('aria-checked', 'true')
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ height: 900, width })
+
+    await expect(playgroundNavigation).toHaveAttribute('aria-orientation', 'vertical')
+
+    await expect(page.getByTestId('home-introduction')).toHaveCSS('flex-direction', width === 1440 ? 'row' : 'column')
+
+    await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
+
+    await expect(review).toHaveAttribute('aria-checked', 'true')
+
+    const navigationBounds = await playgroundNavigation.boundingBox()
+    const previewBounds = await page.getByRole('textbox', { name: 'Project name' }).boundingBox()
+
+    assert(navigationBounds && previewBounds)
+    assert(navigationBounds.x + navigationBounds.width <= previewBounds.x, 'Rail must leave room for the preview')
+  }
 
   await page.setViewportSize({ height: 844, width: 390 })
 
   await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
 
+  await expect(playgroundNavigation).toHaveAttribute('aria-orientation', 'horizontal')
+
   await page.getByRole('button', { name: 'Browse components', exact: true }).click()
 
   const catalogSearch = page.getByRole('textbox', { name: 'Search components' })
+  const themeRow = page.getByRole('button', { name: 'Theme', exact: true })
+  const textRow = page.getByRole('button', { name: 'Text', exact: true })
+
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ height: 900, width })
+
+    await expect
+      .poll(async () => {
+        const first = await themeRow.boundingBox()
+        const second = await textRow.boundingBox()
+
+        assert(first && second)
+
+        return Math.abs(first.y - second.y) < 1 && second.x >= first.x + first.width - 1
+      })
+      .toBe(width === 1440)
+  }
+
+  await themeRow.focus()
+
+  await page.keyboard.press('Tab')
+
+  await expect(textRow).toBeFocused()
+
+  for (const width of [1024, 768, 390]) {
+    await page.setViewportSize({ height: 844, width })
+
+    await expect(textRow).toBeFocused()
+  }
 
   await catalogSearch.fill('button')
 
@@ -72,6 +119,14 @@ try {
   await expect(page.getByRole('button', { name: 'Primary', exact: true })).toBeVisible()
 
   await expect(page.getByRole('button', { name: 'Back to catalog', exact: true })).toBeFocused()
+
+  for (const width of [768, 1024, 1440, 390]) {
+    await page.setViewportSize({ height: 844, width })
+
+    await expect(page.getByRole('button', { name: 'Primary', exact: true })).toBeVisible()
+
+    await expect(page.getByRole('button', { name: 'Back to catalog', exact: true })).toBeFocused()
+  }
 
   await page.getByRole('button', { name: 'Back to catalog', exact: true }).click()
 
@@ -90,6 +145,34 @@ try {
   await expect(catalogSearch).toHaveValue('')
 
   await expect(page.getByRole('button', { name: 'Theme', exact: true })).toBeVisible()
+
+  await page.setViewportSize({ height: 320, width: 1024 })
+
+  await playgroundNavigation.getByRole('tab', { name: 'Components', exact: true }).focus()
+
+  await page.keyboard.press('End')
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Settings', exact: true })).toBeFocused()
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Settings', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+
+  await page.keyboard.press('Home')
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Home', exact: true })).toBeFocused()
+
+  await page.keyboard.press('ArrowDown')
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Examples', exact: true })).toBeFocused()
+
+  await expect(playgroundNavigation.getByRole('tab', { name: 'Examples', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+
+  await page.setViewportSize({ height: 844, width: 390 })
 
   url.searchParams.set('component', 'Image')
 
@@ -144,6 +227,8 @@ try {
   url.searchParams.set('embed', 'true')
 
   await page.goto(url.href, { waitUntil: 'load' })
+
+  await expect(page.getByRole('tablist', { name: 'Playground navigation' })).toHaveCount(0)
 
   await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toBeVisible()
 

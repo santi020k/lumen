@@ -1413,7 +1413,7 @@
       "id": "adaptive-navigation-scaffold",
       "adapter": "compose",
       "platforms": ["Android"],
-      "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture",
+      "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture, with an optional explicit bar or rail layout",
       "accessibility": "Uses Material navigation semantics while preserving application-owned destination content and routing",
       "symbol": "LumenAdaptiveNavigationScaffold"
     },

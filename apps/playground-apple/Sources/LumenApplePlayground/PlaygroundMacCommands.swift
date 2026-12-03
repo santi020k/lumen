@@ -1,16 +1,4 @@
-#if os(macOS)
 import SwiftUI
-
-private struct PlaygroundDestinationKey: FocusedValueKey {
-    typealias Value = Binding<PlaygroundDestination>
-}
-
-extension FocusedValues {
-    var playgroundDestination: Binding<PlaygroundDestination>? {
-        get { self[PlaygroundDestinationKey.self] }
-        set { self[PlaygroundDestinationKey.self] = newValue }
-    }
-}
 
 extension PlaygroundDestination {
     var keyboardShortcut: KeyEquivalent {
@@ -20,6 +8,19 @@ extension PlaygroundDestination {
         case .components: "3"
         case .settings: "4"
         }
+    }
+}
+
+#if os(macOS)
+
+private struct PlaygroundDestinationKey: FocusedValueKey {
+    typealias Value = Binding<PlaygroundDestination>
+}
+
+extension FocusedValues {
+    var playgroundDestination: Binding<PlaygroundDestination>? {
+        get { self[PlaygroundDestinationKey.self] }
+        set { self[PlaygroundDestinationKey.self] = newValue }
     }
 }
 
@@ -33,7 +34,7 @@ struct PlaygroundMacCommands: Commands {
                 destination?.wrappedValue = .settings
             }
             .keyboardShortcut(",", modifiers: .command)
-            .disabled(destination == nil)
+            .disabled(destination == nil || PlaygroundMacPresentation.blocksNavigation)
         }
 
         CommandMenu("Navigate") {
@@ -42,7 +43,7 @@ struct PlaygroundMacCommands: Commands {
                     destination?.wrappedValue = item
                 }
                 .keyboardShortcut(item.keyboardShortcut, modifiers: .command)
-                .disabled(destination == nil)
+                .disabled(destination == nil || PlaygroundMacPresentation.blocksNavigation)
             }
         }
 

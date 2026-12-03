@@ -2,6 +2,7 @@ package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +55,7 @@ import com.santi020k.lumen.LumenIllustrationSize
 import com.santi020k.lumen.LumenIllustrationVariant
 import com.santi020k.lumen.LumenMetricTone
 import com.santi020k.lumen.LumenNamedThemes
+import com.santi020k.lumen.LumenNavigationLayout
 import com.santi020k.lumen.LumenPicker
 import com.santi020k.lumen.LumenPickerOption
 import com.santi020k.lumen.LumenRadius
@@ -117,6 +120,7 @@ internal fun LumenReferenceApplication(
     var destination by rememberSaveable(initialDestination) { mutableStateOf(initialDestination) }
     var componentsCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var examplePattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
+    val destinationState = rememberSaveableStateHolder()
     // Catalog icons load from resources, so the items are built during composition.
     val navigationItems = listOf(
         lumenNavigationItem(PlaygroundDestination.Home, "Home", LumenIconName.House),
@@ -124,38 +128,41 @@ internal fun LumenReferenceApplication(
         lumenNavigationItem(PlaygroundDestination.Components, "Components", LumenIconName.Blocks),
         lumenNavigationItem(PlaygroundDestination.Settings, "Settings", LumenIconName.Settings)
     )
-    LumenAdaptiveNavigationScaffold(
-        items = navigationItems,
-        selectedValue = destination,
-        onValueChange = { selected ->
-            if (selected == PlaygroundDestination.Components) componentsCategory = null
-            destination = selected
-        },
-        onReselect = {}
-    ) {
-        when (destination) {
-            PlaygroundDestination.Home -> HomeScreen(
-                catalog = catalog,
-                themePreset = themePreset,
-                onThemePresetChange = onThemePresetChange,
-                onOpenComponents = { category ->
-                    componentsCategory = category
-                    destination = PlaygroundDestination.Components
-                },
-                onOpenExample = { pattern ->
-                    examplePattern = pattern
-                    destination = PlaygroundDestination.Examples
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        LumenAdaptiveNavigationScaffold(
+            items = navigationItems,
+            selectedValue = destination,
+            onValueChange = { destination = it },
+            layout = if (maxWidth >= 600.dp) LumenNavigationLayout.Rail else LumenNavigationLayout.Bar,
+            onReselect = {}
+        ) {
+            destinationState.SaveableStateProvider(destination.name) {
+                when (destination) {
+                    PlaygroundDestination.Home -> HomeScreen(
+                        catalog = catalog,
+                        themePreset = themePreset,
+                        onThemePresetChange = onThemePresetChange,
+                        onOpenComponents = { category ->
+                            destinationState.removeState(PlaygroundDestination.Components.name)
+                            componentsCategory = category
+                            destination = PlaygroundDestination.Components
+                        },
+                        onOpenExample = { pattern ->
+                            examplePattern = pattern
+                            destination = PlaygroundDestination.Examples
+                        }
+                    )
+                    PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
+                    PlaygroundDestination.Components -> components(componentsCategory)
+                    PlaygroundDestination.Settings -> SettingsScreen(
+                        darkTheme,
+                        themePreset,
+                        onThemePresetChange,
+                        scheme,
+                        onSchemeChange
+                    )
                 }
-            )
-            PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
-            PlaygroundDestination.Components -> components(componentsCategory)
-            PlaygroundDestination.Settings -> SettingsScreen(
-                darkTheme,
-                themePreset,
-                onThemePresetChange,
-                scheme,
-                onSchemeChange
-            )
+            }
         }
     }
 }
@@ -166,16 +173,17 @@ private fun ExamplesScreen(
     pattern: ExamplePattern,
     onPatternChange: (ExamplePattern) -> Unit
 ) {
-    var projectName by remember { mutableStateOf("Lumen Android") }
-    var accessibilityReview by remember { mutableStateOf(true) }
-    var releaseState by remember { mutableStateOf(ExampleState.Success) }
-    var releaseLoading by remember { mutableStateOf(false) }
+    var projectName by rememberSaveable { mutableStateOf("Lumen Android") }
+    var accessibilityReview by rememberSaveable { mutableStateOf(true) }
+    var releaseState by rememberSaveable { mutableStateOf(ExampleState.Success) }
+    var releaseLoading by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
-    var profileName by remember { mutableStateOf("Santiago") }
-    var profileEmail by remember { mutableStateOf("hello@lumen.dev") }
-    var role by remember { mutableStateOf("designer") }
-    var updatesEnabled by remember { mutableStateOf(true) }
+    var profileName by rememberSaveable { mutableStateOf("Santiago") }
+    var profileEmail by rememberSaveable { mutableStateOf("hello@lumen.dev") }
+    var role by rememberSaveable { mutableStateOf("designer") }
+    var updatesEnabled by rememberSaveable { mutableStateOf(true) }
     var showSavedToast by remember { mutableStateOf(false) }
+    val patternState = rememberSaveableStateHolder()
 
     if (pattern == ExamplePattern.ListDetail) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -188,13 +196,17 @@ private fun ExamplesScreen(
                 Spacer(Modifier.width(LumenSpacing.Sm))
                 Text("Back to examples")
             }
-            Box(Modifier.weight(1f)) { AdaptiveListDetailExample() }
+            Box(Modifier.weight(1f)) {
+                patternState.SaveableStateProvider(pattern.name) { AdaptiveListDetailExample() }
+            }
         }
         return
     }
 
     if (pattern == ExamplePattern.Workspace) {
-        WorkspaceExample(onBack = { onPatternChange(ExamplePattern.Release) })
+        patternState.SaveableStateProvider(pattern.name) {
+            WorkspaceExample(onBack = { onPatternChange(ExamplePattern.Release) })
+        }
         return
     }
 
@@ -232,7 +244,7 @@ private fun ExamplesScreen(
                                 { showResetDialog = true }
                             )
                             ExamplePattern.Workspace, ExamplePattern.ListDetail -> Unit
-                            ExamplePattern.Motion -> MotionExample()
+                            ExamplePattern.Motion -> patternState.SaveableStateProvider(pattern.name) { MotionExample() }
                             ExamplePattern.Health -> HealthPattern(layout.wide, catalog, releaseState) { releaseState = it }
                             ExamplePattern.Profile -> ProfilePattern(
                                 layout.wide,
@@ -593,9 +605,15 @@ private fun SettingsScreen(
     scheme: PlaygroundScheme,
     onSchemeChange: (PlaygroundScheme) -> Unit
 ) {
-    var reduceMotion by remember { mutableStateOf(false) }
-    var showHints by remember { mutableStateOf(true) }
-    var status by remember { mutableStateOf("Preferences are local to this session") }
+    var reduceMotion by rememberSaveable { mutableStateOf(false) }
+    var showHints by rememberSaveable { mutableStateOf(true) }
+    var status by rememberSaveable { mutableStateOf("Preferences are local to this session") }
+    var followPlayground by rememberSaveable { mutableStateOf(true) }
+    var showHarborSheet by rememberSaveable { mutableStateOf(false) }
+    var harborDraft by rememberSaveable { mutableStateOf("") }
+    var locale by rememberSaveable { mutableStateOf(PlaygroundLocale.English) }
+    var releaseNote by rememberSaveable { mutableStateOf("") }
+    var validated by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val appearance: @Composable () -> Unit = {
         AppearanceSettings(
@@ -609,7 +627,15 @@ private fun SettingsScreen(
                 reduceMotion = it
                 status = if (it) "Decorative motion reduced" else "Standard motion restored"
             },
-            onStatus = { status = it }
+            onStatus = { status = it },
+            harborPreview = {
+                HarborPreview(
+                    scheme, onSchemeChange,
+                    followPlayground, { followPlayground = it },
+                    showHarborSheet, { showHarborSheet = it },
+                    harborDraft, { harborDraft = it }
+                )
+            }
         )
     }
     val accessibility: @Composable () -> Unit = {
@@ -617,6 +643,13 @@ private fun SettingsScreen(
             showHints = it
             status = if (it) "Accessibility guidance shown" else "Guidance hidden"
         }
+    }
+    val localization: @Composable () -> Unit = {
+        RuntimeLocalizationSettings(
+            locale, { locale = it; validated = false },
+            releaseNote, { releaseNote = it; validated = false },
+            validated, { validated = true }
+        )
     }
     PlaygroundPage { layout ->
         item {
@@ -631,7 +664,7 @@ private fun SettingsScreen(
                     Box(modifier = Modifier.weight(1f)) { appearance() }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                         accessibility()
-                        RuntimeLocalizationSettings()
+                        localization()
                     }
                 }
             }
@@ -644,7 +677,7 @@ private fun SettingsScreen(
         } else {
             item { appearance() }
             item { accessibility() }
-            item { RuntimeLocalizationSettings() }
+            item { localization() }
             item { ApplicationSettings() }
             item { ResourceSettings(uriHandler) }
         }
@@ -664,34 +697,39 @@ private val harborTheme = LumenNamedThemes.Paper.copy(
 )
 
 @Composable
-private fun HarborPreview(scheme: PlaygroundScheme, onSchemeChange: (PlaygroundScheme) -> Unit) {
-    var followPlayground by rememberSaveable { mutableStateOf(true) }
-    var showSheet by rememberSaveable { mutableStateOf(false) }
-    var draft by rememberSaveable { mutableStateOf("") }
-
+private fun HarborPreview(
+    scheme: PlaygroundScheme,
+    onSchemeChange: (PlaygroundScheme) -> Unit,
+    followPlayground: Boolean,
+    onFollowPlaygroundChange: (Boolean) -> Unit,
+    showSheet: Boolean,
+    onShowSheetChange: (Boolean) -> Unit,
+    draft: String,
+    onDraftChange: (String) -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
         LumenText("Scoped theme", variant = LumenTextVariant.Label)
         LumenText(
-            "The Harbor note keeps its own Field palette inside any app theme.",
+            "The Harbor note keeps its own Paper palette inside any app theme.",
             variant = LumenTextVariant.Caption,
             tone = LumenTextTone.Muted
         )
     }
     LumenToggle(
         label = "Match note to app appearance", checked = followPlayground,
-        onCheckedChange = { followPlayground = it }
+        onCheckedChange = onFollowPlaygroundChange
     )
     LumenThemeScope(harborTheme, darkTheme = if (followPlayground) null else false) {
-        LumenButton(onClick = { showSheet = true }) { LumenText("Open Harbor note") }
+        LumenButton(onClick = { onShowSheetChange(true) }) { LumenText("Open Harbor note") }
         LumenSheet(
             visible = showSheet,
-            onDismiss = { showSheet = false },
+            onDismiss = { onShowSheetChange(false) },
             title = "Harbor note",
-            actions = { LumenButton(onClick = { showSheet = false }) { LumenText("Done") } }
+            actions = { LumenButton(onClick = { onShowSheetChange(false) }) { LumenText("Done") } }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                 LumenBadge(if (LocalLumenTheme.current.isDark) "Harbor Dark" else "Harbor Light", tone = LumenBadgeTone.Accent)
-                LumenTextField(draft, { draft = it }, label = "Draft")
+                LumenTextField(draft, onDraftChange, label = "Draft")
                 LumenPicker(
                     label = "App appearance", value = scheme,
                     options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.label) },
@@ -711,7 +749,8 @@ private fun AppearanceSettings(
     scheme: PlaygroundScheme,
     onSchemeChange: (PlaygroundScheme) -> Unit,
     onMotionChange: (Boolean) -> Unit,
-    onStatus: (String) -> Unit
+    onStatus: (String) -> Unit,
+    harborPreview: @Composable () -> Unit
 ) {
     SettingsGroup("Appearance", "Theme, color scheme and motion") {
         PlaygroundGroupBlock {
@@ -751,7 +790,7 @@ private fun AppearanceSettings(
             )
         }
         LumenDivider()
-        PlaygroundGroupBlock { HarborPreview(scheme, onSchemeChange) }
+        PlaygroundGroupBlock { harborPreview() }
         LumenDivider()
         PlaygroundGroupRow("Reduce decorative motion", "Keep transitions quiet and functional", LumenIconName.ZapOff) {
             LumenToggle(
@@ -794,10 +833,14 @@ private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -
 }
 
 @Composable
-private fun RuntimeLocalizationSettings() {
-    var locale by remember { mutableStateOf(PlaygroundLocale.English) }
-    var releaseNote by remember { mutableStateOf("") }
-    var validated by remember { mutableStateOf(false) }
+private fun RuntimeLocalizationSettings(
+    locale: PlaygroundLocale,
+    onLocaleChange: (PlaygroundLocale) -> Unit,
+    releaseNote: String,
+    onReleaseNoteChange: (String) -> Unit,
+    validated: Boolean,
+    onValidate: () -> Unit
+) {
     val spanish = locale == PlaygroundLocale.Spanish
     val errorMessage = if (validated && releaseNote.isBlank()) {
         if (spanish) "La nota de la versión es obligatoria." else "A release note is required."
@@ -812,16 +855,12 @@ private fun RuntimeLocalizationSettings() {
                 options = PlaygroundLocale.entries.map { LumenSelectionOption(it.name, it.label) },
                 value = locale.name,
                 onValueChange = { value ->
-                    locale = PlaygroundLocale.valueOf(value)
-                    validated = false
+                    onLocaleChange(PlaygroundLocale.valueOf(value))
                 }
             )
             LumenTextarea(
                 value = releaseNote,
-                onValueChange = {
-                    releaseNote = it
-                    validated = false
-                },
+                onValueChange = onReleaseNoteChange,
                 label = if (spanish) "Nota de la versión" else "Release note",
                 description = if (spanish) {
                     "Describe qué cambió para tus usuarios."
@@ -830,7 +869,7 @@ private fun RuntimeLocalizationSettings() {
                 },
                 errorMessage = errorMessage
             )
-            LumenButton(onClick = { validated = true }, intent = LumenButtonIntent.Secondary) {
+            LumenButton(onClick = onValidate, intent = LumenButtonIntent.Secondary) {
                 Text(if (spanish) "Validar nota" else "Validate note")
             }
             if (validated && errorMessage == null) {

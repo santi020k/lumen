@@ -74,6 +74,14 @@ internal fun HomeScreen(
     onOpenComponents: (category: String?) -> Unit,
     onOpenExample: (ExamplePattern) -> Unit
 ) {
+    var projectName by rememberSaveable { mutableStateOf("Weekend project") }
+    var reviewed by rememberSaveable { mutableStateOf(false) }
+    val preview: @Composable () -> Unit = {
+        HomeComponentPreview(
+            projectName, { projectName = it }, reviewed, { reviewed = it },
+            onOpenExample = { onOpenExample(ExamplePattern.Release) }
+        )
+    }
     PlaygroundPage { layout ->
         item { HomeHeader() }
         if (layout.wide) {
@@ -90,7 +98,7 @@ internal fun HomeScreen(
                         )
                     }
                     Box(modifier = Modifier.weight(1f)) {
-                        HomeComponentPreview(onOpenExample = { onOpenExample(ExamplePattern.Release) })
+                        preview()
                     }
                 }
             }
@@ -101,7 +109,7 @@ internal fun HomeScreen(
                     onOpenExamples = { onOpenExample(ExamplePattern.Release) }
                 )
             }
-            item { HomeComponentPreview(onOpenExample = { onOpenExample(ExamplePattern.Release) }) }
+            item { preview() }
         }
         item {
             PlaygroundOpenSection(
@@ -169,9 +177,13 @@ private fun HomeHero(onBrowse: () -> Unit, onOpenExamples: () -> Unit) {
 
 /** A small working composition that introduces the controls before catalog navigation. */
 @Composable
-internal fun HomeComponentPreview(onOpenExample: () -> Unit) {
-    var projectName by rememberSaveable { mutableStateOf("Weekend project") }
-    var reviewed by rememberSaveable { mutableStateOf(false) }
+internal fun HomeComponentPreview(
+    projectName: String,
+    onProjectNameChange: (String) -> Unit,
+    reviewed: Boolean,
+    onReviewedChange: (Boolean) -> Unit,
+    onOpenExample: () -> Unit
+) {
     val completeSteps = (if (projectName.isNotBlank()) 1 else 0) + (if (reviewed) 1 else 0)
     val ready = completeSteps == 2
     LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
@@ -186,7 +198,7 @@ internal fun HomeComponentPreview(onOpenExample: () -> Unit) {
             }
             LumenTextField(
                 value = projectName,
-                onValueChange = { projectName = it },
+                onValueChange = onProjectNameChange,
                 label = "Project name",
                 modifier = Modifier.fillMaxWidth(),
                 error = projectName.isBlank(),
@@ -195,7 +207,7 @@ internal fun HomeComponentPreview(onOpenExample: () -> Unit) {
             LumenCheckbox(
                 label = "Ready for a first look",
                 checked = reviewed,
-                onCheckedChange = { reviewed = it }
+                onCheckedChange = onReviewedChange
             )
             LumenProgress(value = completeSteps.toFloat(), max = 2f, label = "Project readiness")
             FlowRow(

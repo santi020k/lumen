@@ -47,14 +47,22 @@ An Android launch may select Settings with `--es destination settings`, choose a
 `--es theme paper`, and pin appearance with `--ez darkTheme true` or `false`. Omit the
 appearance extra to follow the system. Settings also groups accessibility, platform,
 privacy, and support information. Wide windows use paired panes alongside
-the adaptive navigation rail instead of stretching the phone layout. Theme swatch columns adapt to
-the available width and Android font scale, including narrow settings panes.
+the adaptive navigation rail instead of stretching the phone layout. The app uses a bottom bar below
+600 dp and a rail at 600 dp or wider, including short desktop windows; the rail scrolls when needed.
+Paired Home, Examples, and Settings panes require enough usable width after the rail and gutters for
+two readable columns, including Android font scaling. Theme swatch columns adapt to the available
+width and Android font scale, including narrow settings panes.
+
+Destination selection, catalog filters and focus, Home inputs, example drafts, and Settings drafts
+survive switching destinations and window resizing. Explicit Home category shortcuts start a fresh
+catalog request. These are saved session states, not durable storage after removing the app task.
 
 The Components destination starts with searchable component rows grouped by category. Select a row
-to open its interactive demo; Back restores the current search and category. Deterministic component
+to open its interactive demo; Back restores the current search and category. Wide catalogs arrange
+component rows in two columns while keeping a bounded reading width. Deterministic component
 launches retain the direct capture layout. The catalog covers foundations, actions, forms,
 feedback, visual content, structured data, controlled overlays, Android sharing, bottom
-navigation, navigation accessories, and adaptive navigation within the same six discovery categories
+navigation, navigation accessories, and adaptive navigation within the same discovery categories
 used by the other phone playgrounds. The Wear gallery renders every API
 in its intentionally smaller package, including the supported metric and list-row
 compositions.

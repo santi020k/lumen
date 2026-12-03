@@ -18,8 +18,10 @@ struct PlaygroundHomeView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let contentWidth = min(proxy.size.width, playgroundPageMaximumWidth)
-                - playgroundPageInset(horizontalSizeClass) * 2
+            let contentWidth = playgroundContentWidth(
+                availableWidth: proxy.size.width,
+                sizeClass: horizontalSizeClass
+            )
             PlaygroundScrollPage {
                 VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
                     VStack(alignment: .leading, spacing: LumenSpacing.xl) {
@@ -114,7 +116,7 @@ struct PlaygroundHomeView: View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             PlaygroundSectionHeader(
                 "Browse by category",
-                description: "\(PlaygroundCatalog.componentNames.count) components in six groups.",
+                description: "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundComponentCategory.allCases.count - 1) groups.",
                 actionTitle: "View all",
                 action: { openCategory(.all) }
             )

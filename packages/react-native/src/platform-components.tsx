@@ -4,6 +4,7 @@ import {
   Easing,
   Platform,
   Pressable,
+  type PressableProps,
   RefreshControl,
   type RefreshControlProps,
   type StyleProp,
@@ -28,9 +29,11 @@ import {
   resolveLumenRefreshColors
 } from './platform-recipes.js'
 import { LumenIcon, type LumenIconGraphic } from './primitives.js'
+import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 interface LumenNavigationItemBase {
   badge?: LumenNavigationBadge
@@ -62,6 +65,8 @@ const resolveNavigationItemGraphic = (item: LumenNavigationItem, selected: boole
 export interface LumenNavigationBarProps extends Omit<ViewProps, 'children'> {
   accessibilityLabel?: string
   items: readonly LumenNavigationItem[]
+  /** Horizontal bottom bar by default; rail uses vertical, leading-aligned destination rows. */
+  layout?: 'bar' | 'rail'
   onReselect?: (value: string) => void
   onValueChange: (value: string) => void
   ref?: LumenViewRef
@@ -123,9 +128,12 @@ const LumenNavigationItemIcon = ({
 }
 
 interface LumenNavigationDestinationProps {
+  controlRef: Ref<ComponentRef<typeof Pressable>>
   item: LumenNavigationItem
-  onReselect: ((value: string) => void) | undefined
-  onValueChange: (value: string) => void
+  layout: 'bar' | 'rail'
+  onActivate: () => void
+  onKeyDown: NonNullable<PressableProps['onKeyDown']>
+  tabIndex: -1 | 0 | undefined
   value: string
 }
 
@@ -147,13 +155,18 @@ const navigationEdgeStyle = (theme: LumenTheme): ViewStyle => ({
 })
 
 const LumenNavigationDestination = ({
+  controlRef,
   item,
-  onReselect,
-  onValueChange,
+  layout,
+  onActivate,
+  onKeyDown,
+  tabIndex,
   value
 }: LumenNavigationDestinationProps): ReactElement => {
   const theme = useLumenTheme()
   const { fontScale } = useWindowDimensions()
+  const [focused, setFocused] = useState(false)
+  const rail = layout === 'rail'
 
   const itemState = resolveLumenNavigationItemState(theme.colors, item.value, value, Boolean(item.disabled), false)
 
@@ -164,15 +177,15 @@ const LumenNavigationDestination = ({
 
   const label = (
     <Text
-      numberOfLines={fontScale >= 2 ? undefined : 1}
+      numberOfLines={rail || fontScale >= 2 ? undefined : 1}
       style={{
         color: itemState.labelColor,
         flexShrink: 1,
         maxWidth: '100%',
-        textAlign: 'center',
-        fontSize: theme.fontSizes.xs,
+        textAlign: rail ? 'left' : 'center',
+        fontSize: rail ? theme.fontSizes.sm : theme.fontSizes.xs,
         fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'],
-        lineHeight: lumenNavigationMetrics.labelLineHeight,
+        lineHeight: rail ? 20 : lumenNavigationMetrics.labelLineHeight,
         ...resolveLumenFontFamilyStyle(theme, Platform.OS)
       }}
     >
@@ -182,6 +195,7 @@ const LumenNavigationDestination = ({
 
   return (
     <Pressable
+      ref={controlRef}
       aria-disabled={item.disabled}
       aria-selected={selected}
       accessibilityLabel={item.label}
@@ -189,35 +203,48 @@ const LumenNavigationDestination = ({
       accessibilityState={{ disabled: item.disabled, selected }}
       accessibilityValue={badge ? { text: badge.accessibilityLabel } : undefined}
       disabled={item.disabled}
-      onPress={() => {
-        if (resolveLumenNavigationAction(item.value, value, Boolean(onReselect)) === 'reselect')
-          onReselect?.(item.value)
-        else onValueChange(item.value)
+      onBlur={() => {
+        setFocused(false)
       }}
+      onFocus={() => {
+        setFocused(true)
+      }}
+      onKeyDown={onKeyDown}
+      onPress={onActivate}
+      tabIndex={tabIndex}
       style={({ pressed }) => ({
         alignItems: 'center',
-        flex: 1,
-        gap: theme.spacing.xs,
-        justifyContent: 'center',
-        minHeight: 64,
+        backgroundColor: rail ? itemState.indicatorColor : 'transparent',
+        borderColor: focused ? theme.colors.brand : 'transparent',
+        borderRadius: theme.radii.md,
+        borderWidth: lumenControlMetrics.focusRingWidth,
+        flex: rail ? undefined : 1,
+        flexDirection: rail ? 'row' : 'column',
+        gap: rail ? theme.spacing.md : theme.spacing.xs,
+        justifyContent: rail ? 'flex-start' : 'center',
+        minHeight: rail ? 48 : 64,
         opacity: resolveLumenNavigationItemState(theme.colors, item.value, value, Boolean(item.disabled), pressed)
           .opacity,
-        paddingHorizontal: theme.spacing.xs,
-        paddingVertical: 6
+        paddingHorizontal: rail ? theme.spacing.md : Math.max(0, theme.spacing.xs - lumenControlMetrics.focusRingWidth),
+        paddingVertical: rail ? theme.spacing.sm : 6 - lumenControlMetrics.focusRingWidth
       })}
     >
       {hasIcon ? (
         <View
-          style={navigationIndicatorStyle(
-            theme,
-            itemState.indicatorColor,
-            lumenNavigationMetrics.indicatorPaddingHorizontal
-          )}
+          style={
+            rail
+              ? { flexShrink: 0 }
+              : navigationIndicatorStyle(
+                  theme,
+                  itemState.indicatorColor,
+                  lumenNavigationMetrics.indicatorPaddingHorizontal
+                )
+          }
         >
           <LumenNavigationItemIcon badge={badge} color={itemState.iconColor} graphic={graphic} />
         </View>
       ) : null}
-      {hasIcon ? (
+      {hasIcon || rail ? (
         label
       ) : (
         <View
@@ -241,6 +268,7 @@ const LumenNavigationDestination = ({
 export const LumenNavigationBar = ({
   accessibilityLabel = 'Primary navigation',
   items,
+  layout = 'bar',
   onReselect,
   onValueChange,
   ref,
@@ -249,6 +277,26 @@ export const LumenNavigationBar = ({
   ...props
 }: LumenNavigationBarProps): ReactElement => {
   const theme = useLumenTheme()
+  const rail = layout === 'rail'
+  const activate = (index: number): void => {
+    const item = items[index]
+
+    if (!item || item.disabled) return
+
+    if (resolveLumenNavigationAction(item.value, value, Boolean(onReselect)) === 'reselect') onReselect?.(item.value)
+    else onValueChange(item.value)
+  }
+  const keyboard = useLumenRadioKeyboard(
+    items.map(item => item.disabled === true),
+    activate
+  )
+  const selectedIndex = items.findIndex(item => !item.disabled && item.value === value)
+  const tabStop = selectedIndex < 0 ? items.findIndex(item => !item.disabled) : selectedIndex
+  const tabIndex = (index: number): -1 | 0 | undefined => {
+    if (Platform.OS !== 'web') return undefined
+
+    return index === tabStop ? 0 : -1
+  }
 
   return (
     <View
@@ -256,22 +304,58 @@ export const LumenNavigationBar = ({
       {...props}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="tablist"
+      aria-orientation={rail ? 'vertical' : 'horizontal'}
       style={[
         {
-          ...navigationEdgeStyle(theme),
-          flexDirection: 'row',
-          minHeight: 64,
-          paddingHorizontal: theme.spacing.sm
+          ...(rail ? { backgroundColor: theme.colors.surface } : navigationEdgeStyle(theme)),
+          flexDirection: rail ? 'column' : 'row',
+          gap: rail ? theme.spacing.xs : undefined,
+          minHeight: rail ? undefined : 64,
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: rail ? theme.spacing.sm : undefined
         },
         style
       ]}
     >
-      {items.map(item => (
+      {items.map((item, index) => (
         <LumenNavigationDestination
+          controlRef={instance => {
+            keyboard.setRef(index, instance)
+          }}
           item={item}
           key={item.value}
-          onReselect={onReselect}
-          onValueChange={onValueChange}
+          layout={layout}
+          onActivate={() => {
+            activate(index)
+          }}
+          onKeyDown={event => {
+            const modifiers: typeof event.nativeEvent & {
+              altKey?: boolean
+              ctrlKey?: boolean
+              metaKey?: boolean
+              shiftKey?: boolean
+              isComposing?: boolean
+            } = event.nativeEvent
+
+            if (
+              modifiers.altKey ||
+              modifiers.ctrlKey ||
+              modifiers.metaKey ||
+              modifiers.shiftKey ||
+              modifiers.isComposing
+            )
+              return
+
+            if (item.disabled) return
+
+            const key = resolveLumenKeyName(event)
+            const crossAxis = rail ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown']
+
+            if (crossAxis.includes(key)) return
+
+            keyboard.onKeyDown(index, event)
+          }}
+          tabIndex={tabIndex(index)}
           value={value}
         />
       ))}

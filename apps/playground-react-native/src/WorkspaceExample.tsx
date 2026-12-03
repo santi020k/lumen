@@ -20,6 +20,7 @@ import { type ComponentRef, type ReactElement, useEffect, useRef, useState } fro
 import { BackHandler, FlatList, Platform, ScrollView, type TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { usePlaygroundContentWidth } from './playground-ui.internal'
 import {
   filterWorkspaceRecords,
   updateWorkspaceRecord,
@@ -115,7 +116,8 @@ const cleanWorkspaceDraft = (draft: WorkspaceRecord | null): WorkspaceRecord | n
   draft?.name.trim() ? { ...draft, name: draft.name.trim() } : null
 
 const useWideWorkspace = (): boolean => {
-  const { width, fontScale } = useWindowDimensions()
+  const width = usePlaygroundContentWidth()
+  const { fontScale } = useWindowDimensions()
 
   return width >= 840 && fontScale < 2
 }

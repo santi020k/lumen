@@ -259,6 +259,37 @@ const ToastProbe = ({ ref, options }: ToastProbeProps): ReactElement | null => {
   return null
 }
 
+interface KeyboardNavigationFixtureProps {
+  layout: 'bar' | 'rail'
+  onReselect: (value: string) => void
+  onValueChange: (value: string) => void
+}
+
+const KeyboardNavigationFixture = ({
+  layout,
+  onReselect,
+  onValueChange
+}: KeyboardNavigationFixtureProps): ReactElement => {
+  const [value, setValue] = useState('home')
+
+  return (
+    <LumenNavigationBar
+      items={[
+        { label: 'Home', value: 'home' },
+        { disabled: true, label: 'Unavailable', value: 'unavailable' },
+        { badge: 3, label: 'Settings', value: 'settings' }
+      ]}
+      layout={layout}
+      onReselect={onReselect}
+      onValueChange={next => {
+        setValue(next)
+        onValueChange(next)
+      }}
+      value={value}
+    />
+  )
+}
+
 interface KeyboardTabsFixtureProps {
   onValueChange: (value: string) => void
 }
@@ -876,6 +907,90 @@ describe('Lumen React Native component behavior', () => {
     callAction(readProp(settings, 'onPress'), 'Missing destination action')
     expect(select).toHaveBeenCalledWith('settings')
     expect(readProp(findByAccessibilityLabel(root, 'Archivo'), 'disabled')).toBe(true)
+  })
+
+  it.each(['bar', 'rail'] as const)(
+    'supports %s navigation keys and disabled destinations without stealing other keys',
+    async layout => {
+      nativePlatform.OS = 'web'
+      const selected = vi.fn()
+      const reselected = vi.fn()
+      const root = await renderNative(
+        <KeyboardNavigationFixture layout={layout} onReselect={reselected} onValueChange={selected} />
+      )
+      const destination = (name: string): TestInstance => findByAccessibilityLabel(root, name)
+      const nextKey = layout === 'rail' ? 'ArrowDown' : 'ArrowRight'
+      const crossAxisKey = layout === 'rail' ? 'ArrowRight' : 'ArrowDown'
+
+      expect(readProp(findByAccessibilityRole(root, 'tablist'), 'aria-orientation')).toBe(
+        layout === 'rail' ? 'vertical' : 'horizontal'
+      )
+      expect(readProp(destination('Home'), 'tabIndex')).toBe(0)
+      expect(readProp(destination('Unavailable'), 'tabIndex')).toBe(-1)
+      expect(readProp(destination('Settings'), 'accessibilityValue')).toEqual({ text: '3 new items' })
+      expect(callKeyboardAction(readProp(destination('Home'), 'onKeyDown'), crossAxisKey)).not.toHaveBeenCalled()
+      for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey', 'isComposing'] as const)
+        expect(
+          callKeyboardAction(readProp(destination('Home'), 'onKeyDown'), nextKey, { [modifier]: true })
+        ).not.toHaveBeenCalled()
+      expect(callKeyboardAction(readProp(destination('Unavailable'), 'onKeyDown'), nextKey)).not.toHaveBeenCalled()
+      expect(selected).not.toHaveBeenCalled()
+
+      act(() => {
+        expect(callKeyboardAction(readProp(destination('Home'), 'onKeyDown'), nextKey)).toHaveBeenCalledOnce()
+      })
+      expect(selected).toHaveBeenLastCalledWith('settings')
+      expect(readProp(destination('Settings'), 'aria-selected')).toBe(true)
+      expect(readProp(destination('Settings'), 'tabIndex')).toBe(0)
+      expect(readProp(destination('Home'), 'tabIndex')).toBe(-1)
+      act(() => {
+        callKeyboardAction(readProp(destination('Settings'), 'onKeyDown'), 'Home')
+      })
+      expect(selected).toHaveBeenLastCalledWith('home')
+      act(() => {
+        callKeyboardAction(readProp(destination('Home'), 'onKeyDown'), 'End')
+      })
+      expect(selected).toHaveBeenLastCalledWith('settings')
+      callKeyboardAction(readProp(destination('Settings'), 'onKeyDown'), ' ')
+      expect(reselected).toHaveBeenCalledExactlyOnceWith('settings')
+      expect(selected).not.toHaveBeenCalledWith('unavailable')
+    }
+  )
+
+  it('keeps rail labels readable and shows focus without changing destination geometry', async () => {
+    const root = await renderNative(
+      <LumenNavigationBar
+        items={[{ label: 'A longer workspace destination', value: 'workspace' }]}
+        layout="rail"
+        onValueChange={vi.fn()}
+        value="workspace"
+      />
+    )
+    const destination = (): TestInstance => findByAccessibilityLabel(root, 'A longer workspace destination')
+    const style = (): unknown => {
+      const resolver = readProp(destination(), 'style')
+      if (typeof resolver !== 'function') throw new Error('Missing navigation style resolver')
+
+      return Reflect.apply(resolver, undefined, [{ pressed: false }])
+    }
+    const theme = createLumenTheme('light')
+    expect(style()).toMatchObject({
+      backgroundColor: theme.colors.brandSoft,
+      borderColor: 'transparent',
+      borderWidth: 2,
+      minHeight: 48
+    })
+    const label = root.container.queryAll(instance => instance.type === 'Text')[0]
+    if (!label) throw new Error('Missing rail label')
+    expect(readProp(label, 'numberOfLines')).toBeUndefined()
+    act(() => {
+      callAction(readProp(destination(), 'onFocus'), 'Missing focus handler')
+    })
+    expect(style()).toMatchObject({ borderColor: theme.colors.brand, borderWidth: 2, minHeight: 48 })
+    act(() => {
+      callAction(readProp(destination(), 'onBlur'), 'Missing blur handler')
+    })
+    expect(style()).toMatchObject({ borderColor: 'transparent' })
   })
 
   it('keeps alert actions inside safe areas and makes oversized content scrollable', async () => {

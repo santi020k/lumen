@@ -1,10 +1,27 @@
 package com.santi020k.lumen.playground.compose
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaygroundLayoutTest {
+    @Test
+    fun pairedPanesUseTheSpaceRemainingAfterRailAndGutters() {
+        assertFalse(playgroundUsesPairedPanes(600f - 80f - 40f, 1f))
+        assertFalse(playgroundUsesPairedPanes(800f - 80f - 64f, 1f))
+        assertTrue(playgroundUsesPairedPanes(1080f, 1f))
+        assertFalse(playgroundUsesPairedPanes(751f, 1f))
+        assertTrue(playgroundUsesPairedPanes(752f, 1f))
+    }
+
+    @Test
+    fun enlargedTextKeepsEachPairedPaneReadable() {
+        assertTrue(playgroundUsesPairedPanes(1080f, 1.3f))
+        assertFalse(playgroundUsesPairedPanes(1080f, 1.6f))
+        assertTrue(playgroundUsesPairedPanes(752f, 0.8f))
+    }
+
     @Test
     fun nestedPhoneSettingsDoNotForceThreeSwatches() {
         assertEquals(2, playgroundThemeColumns(248f, 1f, 4))

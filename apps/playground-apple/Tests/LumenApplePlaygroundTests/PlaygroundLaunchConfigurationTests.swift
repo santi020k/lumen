@@ -200,7 +200,7 @@ struct PlaygroundAppearanceTests {
 @MainActor
 @Test("Desktop columns use available width and stack in narrow windows")
 func desktopColumnLayout() {
-    for (width, expectedHeight) in [(500.0, 120.0 + LumenSpacing.md), (900.0, 80.0)] {
+    for (width, expectedHeight) in [(500.0, 120.0 + LumenSpacing.size2xl), (900.0, 80.0)] {
         let view = AdaptiveColumns {
             Color.clear.frame(height: 40)
         } secondary: {
@@ -210,3 +210,11 @@ func desktopColumnLayout() {
     }
 }
 #endif
+
+@Test("Page width uses the space remaining after the native sidebar")
+func availableContentWidth() {
+    #expect(playgroundContentWidth(availableWidth: 520, sizeClass: .regular) == 520 - LumenSpacing.xl * 2)
+    #expect(playgroundContentWidth(availableWidth: 390, sizeClass: .compact) == 390 - LumenSpacing.lg * 2)
+    #expect(playgroundContentWidth(availableWidth: 2000, sizeClass: .regular) == playgroundPageMaximumWidth)
+    #expect(playgroundContentWidth(availableWidth: 0, sizeClass: .regular) == 0)
+}

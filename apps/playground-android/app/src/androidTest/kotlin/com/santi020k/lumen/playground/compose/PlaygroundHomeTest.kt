@@ -1,6 +1,10 @@
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -23,7 +27,13 @@ class PlaygroundHomeTest {
     @Test
     fun projectPreviewRespondsToBothInputsAndOpensTheExample() {
         var opens = 0
-        composeRule.setContent { LumenTheme { HomeComponentPreview(onOpenExample = { opens += 1 }) } }
+        composeRule.setContent {
+            var name by remember { mutableStateOf("Weekend project") }
+            var reviewed by remember { mutableStateOf(false) }
+            LumenTheme {
+                HomeComponentPreview(name, { name = it }, reviewed, { reviewed = it }, onOpenExample = { opens += 1 })
+            }
+        }
         composeRule.onNodeWithText("In progress").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Project readiness").assert(
             SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo(1f, 0f..2f))
