@@ -180,8 +180,8 @@ The documentation uses `@santi020k/og` with the project-owned Satori renderer in
 Cards use the canonical Open light logo, Inter, and Lumen's exported theme tokens. A violet
 light wash and fine orbital lines add depth behind the visual column while keeping the text clear. The homepage
 uses concise artwork copy and [desktop and mobile product captures](src/assets/og/README.md)
-in browser and phone frames. It exports at 2400×1260 with lossless encoding for sharper small
-UI details; page cards retain their rendered
+in browser and phone frames. It renders its vectors at 1200×630 with lossless encoding for sharp
+small UI details; page cards retain their rendered
 metadata, with dedicated theme, chart, and agent illustrations. Native component captures and
 blog cover artwork remain visible at their original aspect ratios.
 

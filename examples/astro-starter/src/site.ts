@@ -29,7 +29,10 @@ interface StarterPage {
   label: string
   /** Path below the base path, without slashes. The landing page is the empty path. */
   path: string
-  /** Document title before the site name. */
+  /**
+   * Document title before the site name. Lead with what the page is, so search results name it; the
+   * blog also shows its title as the page heading.
+   */
   title: string
   description: string
 }
@@ -40,14 +43,14 @@ export const starterPages = [
     id: 'landing',
     label: 'Landing',
     path: '',
-    title: 'Make room for your next idea',
+    title: 'Free Astro Landing Page Template',
     description: `A free Astro landing page template built with Lumen UI, linking store, dashboard, portfolio, and blog templates, in ${starterThemes.length} themes.`
   },
   {
     id: 'ecommerce',
     label: 'Store',
     path: 'ecommerce',
-    title: 'Objects for everyday living',
+    title: 'Free Astro Ecommerce Template',
     description:
       'A free Astro ecommerce template built with Lumen UI: product categories, quick views, and a working browser cart, ready for your commerce backend.'
   },
@@ -55,14 +58,14 @@ export const starterPages = [
     id: 'dashboard',
     label: 'Dashboard',
     path: 'dashboard',
-    title: 'A clearer view of your business',
+    title: 'Free Astro Dashboard Template',
     description: `A free Astro dashboard template built with Lumen UI: key metrics, revenue and category charts, goals, and a filterable orders table in ${starterThemes.length} themes.`
   },
   {
     id: 'portfolio',
     label: 'Portfolio',
     path: 'portfolio',
-    title: 'Good design makes space',
+    title: 'Free Astro Portfolio Template',
     description:
       'A free Astro portfolio template built with Lumen UI, with filterable projects, services, testimonials, latest writing, and a contact form.'
   },

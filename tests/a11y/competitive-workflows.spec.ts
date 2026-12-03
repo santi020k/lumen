@@ -49,7 +49,7 @@ test('component customization exposes supported hooks and evidence guidance', as
   await expect(page.getByRole('heading', { name: 'Customize CopyButton' })).toBeVisible()
   await expect(page.getByText('Documented styling parts:')).toContainText('copy-button')
   await page.getByRole('link', { name: 'Accessibility verification scope' }).click()
-  await expect(page.getByRole('heading', { name: 'Accessibility evidence', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quality : Accessibility evidence', exact: true })).toBeVisible()
 })
 
 test('records retain rejected edits and save after retry', async ({ page }) => {
