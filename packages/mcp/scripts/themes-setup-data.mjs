@@ -451,7 +451,7 @@ const parseDioxusPresets = async p => {
 
   const presets = new Map()
 
-  // Match arms written as `Self::KinJar => "kinjar",`.
+  // Match arms written as `Self::Paper => "paper",`.
   for (const line of linesOf(source.slice(implStart, source.indexOf('\n}\n', implStart)))) {
     if (!line.startsWith('Self::') || !line.endsWith('",')) continue
 
