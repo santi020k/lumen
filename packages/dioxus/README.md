@@ -116,6 +116,13 @@ dx serve --example web --features web-example --platform web
 cargo run --example ssr > lumen.html                    # server rendering
 ```
 
+For a smaller Native preview of localized numbers and nested chart themes, run from
+`packages/dioxus` with build output outside the checkout:
+
+```sh
+CARGO_TARGET_DIR=/tmp/lumen-dioxus-target cargo run --example platform_gaps --features native-example
+```
+
 ## Theming
 
 `LumenTheme` sets the color scheme and appearance preset for its children, using the same
