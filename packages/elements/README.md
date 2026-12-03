@@ -104,7 +104,7 @@ import '@santi020k/lumen-elements/styles/components/button.css'
 import '@santi020k/lumen-elements/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -117,8 +117,8 @@ uses only the essential forms, feedback, tabs, dialogs, calendar, and data-table
 complete stylesheet for the full element catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
-loads its font declarations automatically. Luminous uses bundled Manrope, Voltage uses
-Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
+Studio use Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 

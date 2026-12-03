@@ -123,7 +123,7 @@ for captured browser/native evidence and its limits.
   ArkUI has no DevEco/hdc host. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
-  palette. Extend it to Paper, Voltage, Signal and consumer overrides before claiming visual
+  palette. Extend it to Paper, Voltage, Signal, Studio and consumer overrides before claiming visual
   acceptance across every native theme.
 
 - **P2: Distinguish editorial secondary headings.** The product templates now use domain table

@@ -39,16 +39,18 @@ individually. Keep foreground/background contrast valid in both light and dark m
   `styles/themes/luminous.css`, `styles/themes/voltage.css` or `styles/themes/signal.css` for the
   Luminous, dense Voltage or expressive Signal product themes, which self-host their fonts,
   `styles/themes/classic.css` for the opt-in Classic theme that keeps the Lumen 5 default look with
-  Montserrat, `styles/themes/santi020k.css` for the docs palette and branded Code, or
+  Montserrat, `styles/themes/studio.css` for the dense, quiet Studio theme for pro tools (pure grays,
+  ink actions, one blue for selection, flat bordered surfaces and 32px controls on fine pointers),
+  `styles/themes/santi020k.css` for the docs palette and branded Code, or
   `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 
 - For product colors in Lumen 6, generate a palette with `createLumenPalette` from
   `@santi020k/lumen-core`, emit it with `exportLumenPaletteCss`, and apply it with
-  `data-lumen-palette` on top of any preset. Lumen 6 removed the Field, Clay, KinJar and Studio themes; Santi020k Mono remains available. Start from `lumenPaletteStarters` (`field`, `clay`, `kinjar`, `studio`)
+  `data-lumen-palette` on top of any preset. Lumen 6 removed the Field, Clay and KinJar themes and the color-only Studio preset; Studio returns as a product theme and Santi020k Mono remains available. Start from `lumenPaletteStarters` (`field`, `clay`, `kinjar`, `studio`)
   instead of recreating their colors by hand.
 
-- From v4, choose `default` or `glass` through `data-lumen-preset` on a web theme boundary (Lumen 4
-  and 5 also offered `studio`). Keep the light/dark scheme independent with `data-lumen-scheme`.
+- From v4, choose `default` or `glass` through `data-lumen-preset` on a web theme boundary. Lumen 4
+  and 5 also offered a color-only `studio` preset; in Lumen 6, `studio` selects the Studio product theme. Keep the light/dark scheme independent with `data-lumen-scheme`.
   Preset changes preserve application state. Retrieve the matching installed contract before using
   these attributes; native adapters use their documented theme APIs.
 

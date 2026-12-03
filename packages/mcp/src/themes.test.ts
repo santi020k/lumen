@@ -43,7 +43,30 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.kind === 'stylesheet-theme')
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'voltage'])
+    ).toEqual(['classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'studio', 'voltage'])
+  })
+
+  it('describes Studio as a stylesheet theme with self-hosted Inter and every native API', () => {
+    const studio = themes.find(theme => theme.id === 'studio')
+
+    expect(studio).toMatchObject({
+      fonts: { family: 'Inter', selfHosted: true },
+      kind: 'stylesheet-theme',
+      presetAttribute: 'studio',
+      stylesheet: 'styles/themes/studio.css',
+      themeAttribute: null
+    })
+
+    expect(studio?.native.map(entry => [entry.platform, entry.api])).toEqual([
+      ['react-native', 'studioTheme'],
+      ['swiftui', 'LumenNamedTheme.studio'],
+      ['compose', 'LumenNamedThemes.Studio'],
+      ['dioxus', 'LumenPreset::Studio']
+    ])
+
+    expect(studio?.native.find(entry => entry.platform === 'react-native')?.importStatement).toBe(
+      "import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'"
+    )
   })
 
   it('matches the theme stylesheets that exist, so a new or removed file fails', async () => {
@@ -174,7 +197,7 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.native.some(entry => entry.platform === 'dioxus'))
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['classic', 'default', 'luminous', 'paper', 'signal', 'voltage'])
+    ).toEqual(['classic', 'default', 'luminous', 'paper', 'signal', 'studio', 'voltage'])
 
     for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
 
@@ -197,6 +220,7 @@ describe('lumen_get_tokens themes', () => {
     expect(text).toContain('lumen_get_setup')
     expect(text).toContain('React Native paperTheme')
     expect(text).toContain('data-lumen-preset="voltage"')
+    expect(text).toContain('data-lumen-preset="studio"')
   })
 
   it('derives default colors from the token document', () => {
