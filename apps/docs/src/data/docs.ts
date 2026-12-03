@@ -1363,8 +1363,8 @@ export const runtimeEvents: RuntimeEventRow[] = [
   {
     detail: '{ previousTheme?: string, storageKey: string, theme: string }',
     name: 'ui:theme-change',
-    target: 'ThemeToggle control ([data-ui-theme-toggle])',
-    when: 'Fires after ThemeToggle applies and persists a new document theme.'
+    target: 'ThemeToggle control ([data-ui-theme-toggle] or lumen-theme-toggle), or the root for React setTheme',
+    when: 'Fires after a ThemeToggle in any adapter applies and saves a theme the visitor picked. It bubbles to window; restoring a saved theme on load does not fire it.'
   },
   {
     detail:
@@ -4859,12 +4859,17 @@ const apiReferenceByComponent = {
     )
   ],
   ThemeToggle: [
-    apiRow('storageKey', 'string', '"lumen-theme"', 'Sets the local-storage key used to persist the selected theme.'),
+    apiRow(
+      'storageKey',
+      'string',
+      '"lumen-theme"',
+      'Sets the local-storage key for the saved theme. On load, a saved theme is put back on the document; nothing else is written.'
+    ),
     apiRow(
       'lightTheme, darkTheme',
       'string',
       '"light", "dark"',
-      'Sets the data-theme values toggled on the document element.'
+      'Sets the data-theme values toggled on the document element. Any theme ending in -dark counts as dark, so it switches to lightTheme.'
     ),
     apiRow(
       'controlled',
@@ -7121,7 +7126,11 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ThemeToggle: [
     {
       framework: 'React',
-      text: 'Connect the button to useThemeToggle. The Astro controlled prop does not supply React behavior.'
+      text: 'Connect the button to useThemeToggle and pass isDark to aria-pressed. The hook takes the same lightTheme, darkTheme, and storageKey options. The Astro controlled prop does not supply React behavior.'
+    },
+    {
+      framework: 'Elements',
+      text: 'lumen-theme-toggle takes light-theme, dark-theme, and storage-key attributes and follows the same contract as the Astro runtime.'
     }
   ],
   Toggle: [
@@ -9655,43 +9664,45 @@ export function CustomThemeBuilder() {
   {
     name: 'useThemeToggle',
     description:
-      'Reads the theme from the document root and switches it between light and dark, saving the choice to local storage and announcing it with the shared theme-change event. On mount it only restores a saved choice, so a theme the page sets is left alone. The optional pointer-origin transition respects reduced motion.',
+      'Reads the theme from the document root and switches it between a light and a dark theme with the contract the Astro ThemeToggle and lumen-theme-toggle share: the choice is saved under lumen-theme and announced with a bubbling ui:theme-change. On mount it only restores a saved choice, so a theme the page sets is left alone, and toggles from any adapter stay in sync. The optional pointer-origin transition respects reduced motion.',
     options: [
+      hookApiRow('lightTheme', 'string', '"light"', 'Theme a toggle switches to from a dark theme.'),
+      hookApiRow('darkTheme', 'string', '"dark"', 'Theme a toggle switches to from a light theme.'),
+      hookApiRow('storageKey', 'string', '"lumen-theme"', 'Local-storage key for the saved choice.'),
       hookApiRow(
         'defaultTheme',
         'string',
-        '"light"',
+        'lightTheme',
         'Theme reported when the root has no data-theme or dark class, and during server rendering. It is never written to the page.'
       )
     ],
     controller: [
       hookApiRow('theme', 'string', '-', 'The root theme. It updates when anything else changes the root.'),
       hookApiRow(
+        'isDark',
+        'boolean',
+        '-',
+        'Whether the theme is dark: dark, darkTheme, or any theme ending in -dark. Use it for aria-pressed.'
+      ),
+      hookApiRow(
         'setTheme',
         'Dispatch<SetStateAction<string>>',
         '-',
-        'Applies a theme to the root, saves it, and dispatches theme-change.'
+        'Applies a theme to the root, saves it, and dispatches ui:theme-change from the root.'
       ),
       hookApiRow(
         'toggleTheme',
         '(event?: MouseEvent<HTMLButtonElement>) => void',
         '-',
-        'Switches between light and dark and optionally starts the transition from the invoking button.'
+        'Switches between lightTheme and darkTheme. Given the click, it dispatches ui:theme-change from the button and starts the transition there.'
       )
     ],
     code: `import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'
 
 export function ThemeControl() {
-  const { theme, toggleTheme } = useThemeToggle()
+  const { isDark, toggleTheme } = useThemeToggle()
 
-  return (
-    <ThemeToggle
-      aria-label={\`Switch to \${theme === 'dark' ? 'light' : 'dark'} theme\`}
-      onClick={toggleTheme}
-    >
-      {theme === 'dark' ? 'Light' : 'Dark'}
-    </ThemeToggle>
-  )
+  return <ThemeToggle aria-pressed={isDark} onClick={toggleTheme} />
 }`
   }
 ]
