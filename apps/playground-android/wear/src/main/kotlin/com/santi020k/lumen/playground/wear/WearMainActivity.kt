@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,6 +26,7 @@ import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenIconSize
+import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenWearActionButton
 import com.santi020k.lumen.LumenWearListRow
 import com.santi020k.lumen.LumenWearMetric
@@ -64,7 +66,9 @@ private fun LumenWearGallery(initialComponent: String) {
         ) {
             BasicText(
                 if (initialComponent.isBlank()) "Lumen Wear" else initialComponent,
-                style = TextStyle(color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                modifier = Modifier.padding(horizontal = LumenSpacing.Lg),
+                style = TextStyle(color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center)
             )
             when (initialComponent) {
                 "Action button" -> WearActionExample()
@@ -72,6 +76,9 @@ private fun LumenWearGallery(initialComponent: String) {
                 "Status" -> WearStatusExample()
                 "Metric" -> WearMetricExample()
                 "List row" -> WearListRowExample()
+                "Action row" -> WearActionRowExample()
+                "Toggle" -> WearToggleExample()
+                "Value stepper" -> WearValueStepperExample()
                 else -> WearCatalogExample()
             }
         }
@@ -146,6 +153,9 @@ private fun WearListRowExample() {
 
 @Composable
 private fun WearCatalogExample() {
+    WearActionRowExample()
+    WearToggleExample()
+    WearValueStepperExample()
     WearStatusExample()
     WearProgressExample()
     WearMetricExample()

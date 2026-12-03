@@ -857,6 +857,39 @@
       }
     },
     {
+      "id": "wearable-action-row",
+      "tier": "shared",
+      "formFactor": "wearable",
+      "contract": "Compact full-width wearable action with optional detail and a disabled state",
+      "accessibility": "Presents one named button target with readable wrapping text",
+      "symbols": {
+        "swiftUI": "LumenWatchActionRow",
+        "compose": "LumenWearActionRow"
+      }
+    },
+    {
+      "id": "wearable-toggle",
+      "tier": "shared",
+      "formFactor": "wearable",
+      "contract": "Controlled wearable boolean setting with optional detail and a disabled state",
+      "accessibility": "Exposes the setting name, checked state, and native toggle semantics",
+      "symbols": {
+        "swiftUI": "LumenWatchToggle",
+        "compose": "LumenWearToggle"
+      }
+    },
+    {
+      "id": "wearable-value-stepper",
+      "tier": "shared",
+      "formFactor": "wearable",
+      "contract": "Controlled bounded integer adjustment with localized labels and overflow-safe steps",
+      "accessibility": "Names the value and adjustment actions and disables unavailable changes",
+      "symbols": {
+        "swiftUI": "LumenWatchValueStepper",
+        "compose": "LumenWearValueStepper"
+      }
+    },
+    {
       "id": "time-field",
       "tier": "shared",
       "contract": "Controlled local wall-clock selection with optional inclusive same-day bounds and native keyboard or clock input",

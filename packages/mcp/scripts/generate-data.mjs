@@ -1424,7 +1424,7 @@ const buildNativeComponents = async (repoRoot, files, nativeRegistry, release) =
     files.nativeDocsSource,
     new Map([
       ['../../../../registry/native-components.json', { default: nativeRegistry }],
-      ['./arkui-components.generated', { arkuiComponentExamples: arkuiData.arkuiComponentExamples }]
+      ['./arkui-components.generated.ts', { arkuiComponentExamples: arkuiData.arkuiComponentExamples }]
     ])
   )
   const sources = await loadNativeSources(repoRoot, nativeRegistry)

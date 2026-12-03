@@ -293,6 +293,14 @@ booted watch simulator with:
 apps/playground-apple/scripts/capture-watch-component-screenshots.sh
 ```
 
+The watch gallery includes interactive action-row, toggle, and integer value-stepper examples.
+Their captures use `--controls-only` to show the control without the gallery heading on small
+screens. Launch them with `--component "Wearable action row"`, `"Wearable toggle"`, or
+`"Wearable value stepper"`. Optional fixture flags are `--disabled`, `--long-labels`, and
+`--large-text` (the largest standard Dynamic Type size); the value stepper also accepts
+`--at-minimum` and `--at-maximum`. These flags set initial presentation state; actions and bindings
+remain interactive. Use `LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch for the capture script.
+
 After iPhone, macOS, and watchOS evidence is current, run `pnpm run sync:native-captures` from the
 repository root to update the optimized documentation gallery.
 

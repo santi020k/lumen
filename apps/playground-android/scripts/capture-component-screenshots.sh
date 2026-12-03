@@ -62,7 +62,7 @@ for key in "${animation_keys[@]}"; do
 done
 
 if $adb shell pm list features | grep -q 'android.hardware.type.watch'; then
-    wear_components=("Theme" "Action button" "Progress ring" "Status" "Metric" "List row")
+    wear_components=("Theme" "Action button" "Progress ring" "Status" "Metric" "List row" "Action row" "Toggle" "Value stepper")
     $adb shell input keyevent 224
     $adb shell wm dismiss-keyguard
 
