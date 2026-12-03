@@ -405,11 +405,7 @@
 
 @layer lumen.components {
   :where(.ui-rich-text-editor)
-    :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
-      [aria-pressed="true"],
-      [data-state="on"],
-      .ui-toggle--pressed
-    ) {
+    :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]) {
     border-color: transparent;
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
@@ -420,8 +416,7 @@
   :where(.ui-rich-text-editor)
     :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
       [aria-pressed="true"],
-      [data-state="on"],
-      .ui-toggle--pressed
+      [data-state="on"]
     ):hover {
     background: color-mix(in srgb, hsl(var(--brand)) 10%, hsl(var(--brand-soft)));
   }
@@ -437,11 +432,7 @@
 @layer lumen.components {
   @media (forced-colors: active) {
     :where(.ui-rich-text-editor)
-      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
-        [aria-pressed="true"],
-        [data-state="on"],
-        .ui-toggle--pressed
-      ) {
+      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]) {
       forced-color-adjust: none;
       border-color: Highlight;
       background: Highlight;
@@ -455,8 +446,7 @@
     :where(.ui-rich-text-editor)
       :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
         [aria-pressed="true"],
-        [data-state="on"],
-        .ui-toggle--pressed
+        [data-state="on"]
       ):hover {
       forced-color-adjust: none;
       border-color: Highlight;

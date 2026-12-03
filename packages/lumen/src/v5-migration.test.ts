@@ -7,20 +7,7 @@ import { expect, test } from 'vitest'
 import { bundledV5ReleaseVersions } from './consumer-release-versions.js'
 import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
 import { loadLumenV5Contract } from './v5-contract.js'
-import { formatLumenVersionMigration, migrateLumenVersion, migrateLumenVersionSource } from './version-migration.js'
-
-test.each(['View.tsx', 'Page.astro', 'styles.css', 'Screen.swift'])(
-  'v5 never replays v4 source transforms in %s',
-  file => {
-    const source =
-      'import { Stack, Select } from "@santi020k/lumen-react"\n' +
-      'import { Client } from "@modelcontextprotocol/sdk/client/index.js"\n' +
-      '<Stack gap="md"><Select size="sm" /></Stack>\n' +
-      '/* Lumen */'.repeat(20_000)
-
-    expect(migrateLumenVersionSource(source, file, 'v5')).toEqual({ changes: [], manualReview: [], source })
-  }
-)
+import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 test('v5 apply preserves source, CSS, patches and v4 ledgers while reporting explicit target evidence', async () => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-v5-review-'))

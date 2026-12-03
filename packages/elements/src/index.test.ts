@@ -1721,6 +1721,19 @@ describe('@santi020k/lumen-elements', () => {
     expect(writeText).toHaveBeenCalledWith(output.value)
   })
 
+  it('theme builder reads the brand hue only from data-ui-theme-brand-hue', () => {
+    document.body.innerHTML = `
+      <div id="hue-preview"></div>
+      <lumen-theme-builder data-ui-theme-target="#hue-preview" data-ui-theme-brand-hue="200">
+        <input data-ui-theme-hue type="range" max="360" value="40" />
+      </lumen-theme-builder>
+    `
+
+    const preview = requireValue(document.querySelector<HTMLElement>('#hue-preview'))
+
+    expect(preview.style.getPropertyValue('--brand')).toMatch(/^200 /u)
+  })
+
   it.each(['missing', 'rejected', 'throwing'] as const)(
     'theme builder still dispatches ui:theme-export when clipboard is %s',
     mode => {

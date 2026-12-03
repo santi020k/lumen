@@ -8438,7 +8438,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
   }
 
   #setupThemeBuilder(signal: AbortSignal): void {
-    const brandHue = this.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue], [data-ui-theme-hue]')
+    const brandHue = this.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]')
 
     const brandHueNumber = this.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue-number]')
 
@@ -8516,12 +8516,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
         spacingScale: this.querySelector<HTMLInputElement>('[data-ui-theme-spacing-scale]')?.value ?? null,
         borderWidth: this.querySelector<HTMLInputElement>('[data-ui-theme-border-width]')?.value ?? null,
         accentHue: accentHue?.value ?? accentHueNumber?.value ?? this.getAttribute('data-ui-theme-accent-hue') ?? null,
-        hue:
-          brandHue?.value ??
-          brandHueNumber?.value ??
-          this.getAttribute('data-ui-theme-brand-hue') ??
-          this.getAttribute('data-ui-theme-hue') ??
-          null,
+        hue: brandHue?.value ?? brandHueNumber?.value ?? this.getAttribute('data-ui-theme-brand-hue') ?? null,
         mode: this.#getButtonValue(modeButtons, 'data-ui-theme-mode', 'generated'),
         primaryColor: primaryHex?.value ?? primaryColor?.value ?? null,
         scheme: this.currentScheme,
