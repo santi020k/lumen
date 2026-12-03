@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,11 +31,9 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /** Resolved integer state; arithmetic stays in Long even at the full Int range. */
 internal data class LumenWearValueStepperState(
@@ -96,7 +94,7 @@ fun LumenWearActionRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(LumenRadius.Md))
+            .clip(MaterialTheme.shapes.medium)
             .background(colors.surfaceMuted)
             .alpha(if (enabled) 1f else 0.48f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -126,7 +124,7 @@ fun LumenWearToggle(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(LumenRadius.Md))
+            .clip(MaterialTheme.shapes.medium)
             .background(colors.surfaceMuted)
             .alpha(if (enabled) 1f else 0.48f)
             .toggleable(
@@ -185,7 +183,7 @@ fun LumenWearValueStepper(
 
     Column(
         modifier = modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(LumenRadius.Md))
+            .clip(MaterialTheme.shapes.medium)
             .background(colors.surfaceMuted)
             .alpha(if (enabled) 1f else 0.48f)
             .padding(LumenSpacing.Sm),
@@ -222,11 +220,11 @@ fun LumenWearValueStepper(
             },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            BasicText(label, style = TextStyle(
-                color = colors.inkSoft, fontSize = 12.sp, textAlign = TextAlign.Center
+            BasicText(label, style = MaterialTheme.typography.labelMedium.copy(
+                color = colors.inkSoft, textAlign = TextAlign.Center
             ))
-            BasicText(formattedValue, style = TextStyle(
-                color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            BasicText(formattedValue, style = MaterialTheme.typography.titleMedium.copy(
+                color = colors.ink, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             ))
         }
@@ -248,11 +246,11 @@ fun LumenWearValueStepper(
 private fun WearControlLabel(label: String, detail: String?, modifier: Modifier = Modifier) {
     val colors = LocalLumenTheme.current.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        BasicText(label, style = TextStyle(
-            color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+        BasicText(label, style = MaterialTheme.typography.bodyMedium.copy(
+            color = colors.ink, fontWeight = FontWeight.SemiBold
         ))
         if (detail != null) {
-            BasicText(detail, style = TextStyle(color = colors.inkSoft, fontSize = 12.sp))
+            BasicText(detail, style = MaterialTheme.typography.bodySmall.copy(color = colors.inkSoft))
         }
     }
 }
@@ -268,7 +266,7 @@ private fun WearValueAction(
     val colors = LocalLumenTheme.current.colors
     Box(
         modifier = modifier.widthIn(min = 48.dp).heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(LumenRadius.Sm))
+            .clip(MaterialTheme.shapes.small)
             .background(colors.surfaceStrong)
             .alpha(if (enabled) 1f else 0.48f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)

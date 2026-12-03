@@ -1,7 +1,11 @@
 package com.santi020k.lumen
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +29,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -33,6 +39,34 @@ import org.junit.Test
 class WearControlsAccessibilityTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun controlTextFollowsNamedThemeChanges() {
+        val theme = mutableStateOf(LumenNamedThemes.Paper)
+        var typography: Typography? = null
+        composeRule.setContent {
+            LumenWearTheme(theme = theme.value) {
+                val currentTypography = MaterialTheme.typography
+                SideEffect { typography = currentTypography }
+                Column {
+                    LumenWearActionRow("Resume", {}, detail = "Action detail")
+                    LumenWearToggle("Reminders", true, {}, detail = "Toggle detail")
+                    LumenWearValueStepper("Duration", 10, {}, formatValue = { "$it min" })
+                }
+            }
+        }
+        for (selectedTheme in listOf(LumenNamedThemes.Paper, LumenNamedThemes.Voltage)) {
+            composeRule.runOnIdle { theme.value = selectedTheme }
+            composeRule.waitForIdle()
+            val expected = requireNotNull(typography)
+            assertTextTypography("Resume", expected.bodyMedium)
+            assertTextTypography("Action detail", expected.bodySmall)
+            assertTextTypography("Reminders", expected.bodyMedium)
+            assertTextTypography("Toggle detail", expected.bodySmall)
+            assertTextTypography("Duration", expected.labelMedium)
+            assertTextTypography("10 min", expected.titleMedium)
+        }
+    }
 
     @Test
     fun actionRowWrapsItsLabelAndActivatesOnce() {
@@ -170,5 +204,16 @@ class WearControlsAccessibilityTest {
         composeRule.runOnIdle { action.action() }
         composeRule.onNodeWithContentDescription("Count")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "2147483646"))
+    }
+
+    private fun assertTextTypography(text: String, expected: TextStyle) {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val actual = layouts.single().layoutInput.style
+        assertEquals(expected.fontFamily, actual.fontFamily)
+        assertEquals(expected.fontSize, actual.fontSize)
+        assertEquals(expected.lineHeight, actual.lineHeight)
+        assertEquals(expected.letterSpacing, actual.letterSpacing)
     }
 }
