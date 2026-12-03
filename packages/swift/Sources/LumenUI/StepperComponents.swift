@@ -54,7 +54,7 @@ struct LumenStepperStyle: Equatable {
             return Self(markerFill: colors.brandSoft, markerBorder: colors.brand, markerForeground: colors.brand,
                         ring: colors.brand, showsCheck: false, title: colors.ink, connector: colors.line)
         case .complete:
-            return Self(markerFill: colors.brand, markerBorder: colors.brand, markerForeground: colors.onBrand,
+            return Self(markerFill: colors.brandSolid, markerBorder: colors.brandSolid, markerForeground: colors.onBrand,
                         ring: nil, showsCheck: true, title: colors.inkSoft, connector: colors.brand)
         }
     }

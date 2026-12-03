@@ -89,6 +89,7 @@ func lumenCheckboxNextValue(isChecked: Bool, isIndeterminate: Bool) -> Bool {
 
 public struct LumenRadioGroup<Value: Hashable>: View {
     @Binding private var selection: Value
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var markLineHeight: CGFloat = LumenSelectionMarkMetrics.lineHeight
@@ -131,7 +132,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(option.isDisabled)
-                .opacity(option.isDisabled ? 0.52 : 1)
+                .opacity(option.isDisabled || !isEnabled ? 0.52 : 1)
                 .accessibilityLabel(Text(option.title))
                 .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -266,26 +267,22 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
 
     private func segment(_ option: LumenSelectionOption<Value>, inset: CGFloat, outset: CGFloat) -> some View {
         let isSelected = selection == option.id
-        let shape = RoundedRectangle(cornerRadius: LumenSegmentedMetrics.optionRadius, style: .continuous)
-
         return Button { selection = option.id } label: {
             Text(option.title)
                 .lumenFont(size: LumenSegmentedMetrics.labelSize, weight: .medium, relativeTo: .subheadline)
                 .lineLimit(1)
                 .minimumScaleFactor(LumenSegmentedMetrics.minimumLabelScale)
-                .foregroundStyle(isSelected ? theme.colors.ink : theme.colors.inkSoft)
                 .padding(.vertical, LumenSegmentedMetrics.optionVerticalPadding)
                 .padding(.horizontal, LumenSegmentedMetrics.optionHorizontalPadding)
                 .frame(maxWidth: .infinity, minHeight: LumenSegmentedMetrics.optionMinHeight)
-                .background {
-                    shape.fill(isSelected ? theme.colors.surface : .clear)
-                        .lumenShadow(isSelected ? LumenSegmentedMetrics.selectedShadow(theme: theme) : nil)
-                }
-                // The track inset doubles as hit area, so the option reaches 44 points.
-                .padding(.vertical, inset + outset)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LumenSelectionButtonStyle(
+            isSelected: isSelected,
+            cornerRadius: LumenSegmentedMetrics.optionRadius,
+            verticalHitPadding: inset + outset,
+            trackFill: theme.colors.surfaceStrong,
+            selectedShadow: LumenSegmentedMetrics.selectedShadow(theme: theme)
+        ))
         .disabled(option.isDisabled)
         .opacity(option.isDisabled || !isEnabled ? LumenQuietControlMetrics.disabledOpacity : 1)
         .accessibilityLabel(Text(option.title))
@@ -310,6 +307,7 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
     @Binding private var selection: Value
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
     private let content: (Value) -> Content
@@ -382,28 +380,25 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
 
     private func tab(_ option: LumenSelectionOption<Value>) -> some View {
         let isSelected = selection == option.id
-        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
-
         return Button { selection = option.id } label: {
             // Selection changes the fill, not the weight, so labels never shift.
             Text(option.title)
                 .font(theme.font(.callout, weight: .semibold))
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
-                .foregroundStyle(isSelected ? theme.colors.ink : theme.colors.inkSoft)
                 .padding(.vertical, LumenTabsMetrics.tabVerticalPadding)
                 .padding(.horizontal, LumenTabsMetrics.tabHorizontalPadding)
                 .frame(minHeight: LumenTabsMetrics.tabMinHeight)
-                .background {
-                    shape.fill(isSelected ? theme.colors.surface : .clear)
-                        .lumenShadow(isSelected ? theme.depthShadow(.sm) : nil)
-                }
-                .padding(.vertical, LumenTabsMetrics.trackInset)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LumenSelectionButtonStyle(
+            isSelected: isSelected,
+            cornerRadius: theme.surfaceRadius(.sm),
+            verticalHitPadding: LumenTabsMetrics.trackInset,
+            trackFill: theme.colors.surfaceMuted,
+            selectedShadow: theme.depthShadow(.sm)
+        ))
         .disabled(option.isDisabled)
-        .opacity(option.isDisabled ? 0.52 : 1)
+        .opacity(option.isDisabled || !isEnabled ? 0.52 : 1)
         .id(option.id)
         .accessibilityLabel(Text(option.title))
         .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
@@ -412,6 +407,68 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
 
     private var selectedTitle: String {
         options.first(where: { $0.id == selection })?.title ?? String(describing: selection)
+    }
+}
+
+/// Hover stays on the track's neutral palette; only selection gets the raised surface.
+struct LumenSelectionInteractionPalette: Equatable {
+    let fill: Color
+    let border: Color
+    let foreground: Color
+
+    static func resolve(theme: LumenTheme, trackFill: Color, selected: Bool,
+                        enabled: Bool, hovered: Bool, pressed: Bool) -> Self {
+        let active = enabled && (hovered || pressed)
+        let fill: Color
+        if selected {
+            fill = theme.colors.surface
+        } else if active {
+            fill = lumenColorMix(theme.colors.ink, pressed ? 0.10 : 0.06, trackFill)
+        } else {
+            fill = .clear
+        }
+        return Self(fill: fill,
+                    border: active ? (pressed ? theme.colors.inkSoft : theme.colors.line) : .clear,
+                    foreground: selected || active ? theme.colors.ink : theme.colors.inkSoft)
+    }
+}
+
+private struct LumenSelectionButtonStyle: ButtonStyle {
+    let isSelected: Bool
+    let cornerRadius: CGFloat
+    let verticalHitPadding: CGFloat
+    let trackFill: Color
+    let selectedShadow: LumenResolvedShadow?
+
+    func makeBody(configuration: Configuration) -> some View {
+        LumenSelectionButtonBody(configuration: configuration, style: self)
+    }
+}
+
+private struct LumenSelectionButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let style: LumenSelectionButtonStyle
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
+        let palette = LumenSelectionInteractionPalette.resolve(
+            theme: theme, trackFill: style.trackFill, selected: style.isSelected,
+            enabled: isEnabled, hovered: hovering, pressed: configuration.isPressed
+        )
+        configuration.label
+            .foregroundStyle(palette.foreground)
+            .background {
+                shape.fill(palette.fill)
+                    .lumenShadow(style.isSelected ? style.selectedShadow : nil)
+            }
+            .overlay { shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth) }
+            // The surrounding track inset stays part of the target, outside the visible chrome.
+            .padding(.vertical, style.verticalHitPadding)
+            .contentShape(Rectangle())
+            .lumenHover($hovering)
     }
 }
 #endif

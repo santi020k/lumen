@@ -51,7 +51,7 @@ struct DataTableParityExample: View {
                 retryLabel: copy("Retry packages", "Reintentar paquetes"), selectAllLabel: copy("Select visible packages", "Seleccionar visibles"),
                 deselectAllLabel: copy("Deselect visible packages", "Deseleccionar visibles"), formatSort: formatSort)
                 .disabled(disabled).environment(\.locale, Locale(identifier: spanish ? "es" : "en"))
-            LumenFieldGroup(copy("Example controls", "Controles del ejemplo")) {
+            LumenFieldGroup(.verbatim(copy("Example controls", "Controles del ejemplo"))) {
                 LumenCheckbox(copy("Sort locally", "Ordenar aquí"), isChecked: $client)
                 LumenCheckbox(copy("Horizontal table", "Tabla horizontal"), isChecked: $scroll)
                 LumenCheckbox(copy("Hide React", "Ocultar React"), isChecked: $hideReact)

@@ -217,8 +217,14 @@ struct LumenButtonPalette: Equatable {
 
     /// Share of a tone in secondary tone fills, as `.ui-button--secondary` tones mix 8% into the surface.
     static let toneSecondarySurface = 0.08
+    /// Pointer hover strengthens a secondary or outline tone surface without changing its text.
+    static let toneHoveredSurface = 0.12
     /// Share of a tone in secondary, quiet and link tone text, mixed with ink for contrast.
     static let toneText = 0.55
+    /// Quiet hover moves tone text toward ink while preserving named status-text overrides.
+    static let quietHoveredToneText = 0.35
+    /// A single stronger edge replaces hover depth in ring and offset themes.
+    static let solidHoverBorderForeground = 0.24
 
     /// Share of brand in a pressed default-theme secondary fill, as `.ui-button--secondary:hover`.
     static let secondaryPressedBrand = 0.12
@@ -230,27 +236,32 @@ struct LumenButtonPalette: Equatable {
     static let loadingOpacity = 0.8
 
     /// Disabled actions use flat neutral colors at full opacity instead of a faded fill; quiet
-    /// actions only mute their text. `pressed` resolves the default theme's pressed secondary and
-    /// outline treatments; other actions keep their resting colors and dim while pressed.
+    /// actions only mute their text. Hover keeps solid contrast pairs unchanged and quiet fills
+    /// transparent. Pressed treatments take precedence over hover to preserve touch feedback.
     static func resolve(
         theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?, enabled: Bool = true,
-        pressed: Bool = false
+        pressed: Bool = false, hovered: Bool = false
     ) -> Self {
         guard enabled else {
             return intent == .quiet
                 ? Self(background: .clear, border: .clear, foreground: theme.colors.inkMuted)
                 : Self(background: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.inkMuted)
         }
+        let hovered = hovered && !pressed
         if let tone {
             let accent = tone == .danger ? theme.colors.danger : theme.colors.success
             let foreground = theme.toneText(accent, weight: toneText)
             switch intent {
-            case .quiet: return Self(background: .clear, border: .clear, foreground: foreground)
+            case .quiet:
+                return Self(background: .clear, border: .clear,
+                            foreground: hovered ? theme.toneText(accent, weight: quietHoveredToneText) : foreground)
             case .secondary:
-                return Self(background: lumenColorMix(accent, toneSecondarySurface, theme.colors.surface),
+                return Self(background: lumenColorMix(accent, hovered ? toneHoveredSurface : toneSecondarySurface,
+                                                      theme.colors.surface),
                             border: .clear, foreground: foreground)
             case .outline:
-                return Self(background: theme.colors.surface,
+                return Self(background: hovered ? lumenColorMix(accent, toneHoveredSurface, theme.colors.surface)
+                                                : theme.colors.surface,
                             border: lumenColorMix(accent, toneOutlineBorder, theme.colors.line), foreground: foreground)
             default: return Self(background: accent, border: accent,
                                  foreground: tone == .danger ? theme.colors.onDanger : theme.successForeground)
@@ -259,18 +270,21 @@ struct LumenButtonPalette: Equatable {
         switch intent {
         case .danger: return Self(background: theme.colors.danger, border: theme.colors.danger, foreground: theme.colors.onDanger)
         case .outline:
-            return pressed
+            return pressed || hovered
                 ? Self(background: theme.colors.surface, border: theme.colors.brand.opacity(outlinePressedBorder),
                        foreground: theme.colors.brand)
                 : Self(background: theme.colors.surface, border: theme.colors.line, foreground: theme.colors.ink)
         case .primary: return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
-        case .quiet: return Self(background: .clear, border: .clear, foreground: theme.colors.inkSoft)
+        case .quiet:
+            return Self(background: .clear, border: .clear,
+                        foreground: hovered ? theme.colors.ink : theme.colors.inkSoft)
         case .secondary:
             // The default theme tints secondary actions with brand; named themes keep the muted surface.
             guard theme.usesDefaultActionTreatment else {
-                return Self(background: theme.colors.surfaceMuted, border: .clear, foreground: theme.colors.ink)
+                return Self(background: hovered ? theme.colors.surfaceStrong : theme.colors.surfaceMuted,
+                            border: .clear, foreground: theme.colors.ink)
             }
-            let fill = pressed
+            let fill = pressed || hovered
                 ? lumenColorMix(theme.colors.brand, secondaryPressedBrand, theme.colors.surface)
                 : theme.colors.brandSoft
             return Self(background: fill, border: .clear, foreground: theme.colors.brand)
@@ -284,9 +298,44 @@ struct LumenButtonPalette: Equatable {
         return intent == .outline || (intent == .secondary && theme.usesDefaultActionTreatment)
     }
 
-    /// Primary actions sit on the theme's small shadow while they can be used.
-    static func shadow(theme: LumenTheme, intent: LumenButtonIntent, enabled: Bool) -> LumenResolvedShadow? {
-        intent == .primary && enabled ? theme.depthShadow(.sm) : nil
+    /// Solid actions gain depth on hover without altering their contrast-fitted colors. Themes
+    /// with ring or offset elevation use a hover border instead of adding blurred depth.
+    static func shadow(theme: LumenTheme, intent: LumenButtonIntent, enabled: Bool,
+                       hovered: Bool = false) -> LumenResolvedShadow? {
+        guard enabled else { return nil }
+        if hovered && (intent == .primary || intent == .danger || intent == .success) {
+            return theme.depthShadow(.md)
+        }
+        return intent == .primary ? theme.depthShadow(.sm) : nil
+    }
+}
+
+/// Shared state resolution for labelled and icon actions. Loading disables activation but keeps
+/// the enabled resting palette; neither loading nor disabled actions respond to pointer hover.
+struct LumenButtonVisualState: Equatable {
+    let palette: LumenButtonPalette
+    let shadow: LumenResolvedShadow?
+    let hoverBorder: Color?
+    let opacity: Double
+
+    static func resolve(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?,
+                        enabled: Bool, loading: Bool, hovered: Bool, pressed: Bool) -> Self {
+        let active = enabled || loading
+        let pressed = enabled && !loading && pressed
+        let hovered = enabled && !loading && !pressed && hovered
+        let dimsWhilePressed = !LumenButtonPalette.hasPressedPalette(theme: theme, intent: intent, tone: tone)
+        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
+                                                  pressed: pressed, hovered: hovered)
+        let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active, hovered: hovered)
+        let solid = intent == .primary || intent == .danger || intent == .success
+        return Self(
+            palette: palette,
+            shadow: shadow,
+            hoverBorder: hovered && solid && shadow == nil
+                ? lumenColorMix(palette.foreground, LumenButtonPalette.solidHoverBorderForeground, palette.background)
+                : nil,
+            opacity: loading ? LumenButtonPalette.loadingOpacity : pressed && dimsWhilePressed ? 0.84 : 1
+        )
     }
 }
 
@@ -421,12 +470,68 @@ private extension EnvironmentValues {
     }
 }
 
-public struct LumenIconButtonStyle: ButtonStyle {
-    @Environment(\.lumenButtonLoading) private var loading
-    @Environment(\.lumenControlDensity) private var density
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.lumenTheme) private var theme
+/// macOS indeterminate native indicators ignore tint. Keep ProgressView semantics while drawing
+/// its indicator in the requested token color; other platforms retain the native tinted style.
+private struct LumenProgressTint: ViewModifier {
+    let color: Color
 
+    func body(content: Content) -> some View {
+        content
+            .tint(color)
+#if os(macOS)
+            .progressViewStyle(LumenMacSpinnerStyle(color: color))
+#endif
+    }
+}
+
+#if os(macOS)
+private struct LumenMacSpinnerStyle: ProgressViewStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlSize) private var controlSize
+    let color: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        let motion = LumenSpinnerMotion.resolve(reduceMotion: reduceMotion)
+        let lineWidth = diameter / 8
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !motion.animates)) { context in
+            Circle()
+                .trim(from: 0, to: 0.75)
+                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .padding(lineWidth / 2)
+                .rotationEffect(motion.rotation(at: context.date.timeIntervalSinceReferenceDate))
+        }
+        .frame(width: diameter, height: diameter)
+    }
+
+    private var diameter: CGFloat {
+        switch controlSize {
+        case .mini: 12
+        case .small: 16
+        case .regular: 20
+        case .large: 32
+        default: 32
+        }
+    }
+}
+
+/// Reuse the timeline-driven motion pattern from streaming status dots. Reduce Motion pauses the
+/// timeline and keeps an opaque, stationary arc, including when the preference changes mid-cycle.
+struct LumenSpinnerMotion {
+    let animates: Bool
+
+    static func resolve(reduceMotion: Bool) -> Self { Self(animates: !reduceMotion) }
+
+    func rotation(at time: TimeInterval) -> Angle {
+        guard animates, time.isFinite else { return .degrees(-90) }
+        let cycle = LumenMotion.sceneDuration
+        let elapsed = time.truncatingRemainder(dividingBy: cycle)
+        let phase = (elapsed < 0 ? elapsed + cycle : elapsed) / cycle
+        return .degrees(phase * 360 - 90)
+    }
+}
+#endif
+
+public struct LumenIconButtonStyle: ButtonStyle {
     private let intent: LumenButtonIntent
     private let tone: LumenButtonTone?
     private let size: LumenControlSize
@@ -438,14 +543,27 @@ public struct LumenIconButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
+        LumenIconButtonBody(configuration: configuration, intent: intent, tone: tone, size: size)
+    }
+}
+
+private struct LumenIconButtonBody: View {
+    @Environment(\.lumenButtonLoading) private var loading
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let intent: LumenButtonIntent
+    let tone: LumenButtonTone?
+    let size: LumenControlSize
+
+    var body: some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
         let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
-        // Loading disables the button but keeps its palette, so the spinner stays on the action color.
-        let active = isEnabled || loading
-        let pressed = isEnabled && !loading && configuration.isPressed
-        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
-                                                 pressed: pressed)
-        let dimsWhilePressed = !LumenButtonPalette.hasPressedPalette(theme: theme, intent: intent, tone: tone)
+        let state = LumenButtonVisualState.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled,
+                                                   loading: loading, hovered: hovering, pressed: configuration.isPressed)
+        let palette = state.palette
 
         configuration.label
             .environment(\.lumenControlContentColor, palette.foreground)
@@ -453,15 +571,16 @@ public struct LumenIconButtonStyle: ButtonStyle {
             .frame(width: metrics.touchTarget, height: metrics.touchTarget)
             .background(palette.background)
             .overlay {
-                shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
+                shape.strokeBorder(state.hoverBorder ?? palette.border, lineWidth: theme.controlBorderWidth)
             }
             .clipShape(shape)
             .background {
-                if let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active) {
+                if let shadow = state.shadow {
                     shape.fill(palette.background).lumenShadow(shadow)
                 }
             }
-            .opacity(loading ? LumenButtonPalette.loadingOpacity : pressed && dimsWhilePressed ? 0.84 : 1)
+            .opacity(state.opacity)
+            .lumenHover($hovering)
     }
 }
 
@@ -585,12 +704,15 @@ public struct LumenIconButton: View {
 #if os(tvOS)
             ProgressView()
                 .environment(\.isEnabled, true)
-                .tint(foregroundColor)
+                .modifier(LumenProgressTint(color: foregroundColor))
 #else
             ProgressView()
                 .environment(\.isEnabled, true)
                 .controlSize(.small)
-                .tint(foregroundColor)
+                .modifier(LumenProgressTint(color: foregroundColor))
+#if os(macOS)
+                .accessibilityHidden(true)
+#endif
 #endif
         } else {
             icon(size: size)
@@ -599,9 +721,9 @@ public struct LumenIconButton: View {
 
     @ViewBuilder private func icon(size: LumenIconSize) -> some View {
         if let name {
-            LumenIcon(name: name, size: size, color: foregroundColor)
+            LumenIcon(name: name, size: size)
         } else if let systemName {
-            LumenIcon(systemName: systemName, size: size, color: foregroundColor)
+            LumenIcon(systemName: systemName, size: size)
         }
     }
 
@@ -636,11 +758,6 @@ public struct LumenButtonMetrics: Equatable, Sendable {
 }
 
 public struct LumenButtonStyle: ButtonStyle {
-    @Environment(\.lumenButtonLoading) private var loading
-    @Environment(\.lumenControlDensity) private var density
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.lumenTheme) private var theme
-
     private let intent: LumenButtonIntent
     private let tone: LumenButtonTone?
     private let size: LumenControlSize
@@ -656,16 +773,29 @@ public struct LumenButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
+        LumenButtonBody(configuration: configuration, intent: intent, tone: tone, size: size)
+    }
+}
+
+private struct LumenButtonBody: View {
+    @Environment(\.lumenButtonLoading) private var loading
+    @Environment(\.lumenControlDensity) private var density
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let intent: LumenButtonIntent
+    let tone: LumenButtonTone?
+    let size: LumenControlSize
+
+    var body: some View {
         let metrics = LumenButtonMetrics.resolve(size, density: density)
 
         let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
         let outlined = theme.elevation == .offset && intent != .quiet
-        // Loading disables the button but keeps its palette, so the spinner stays on the action color.
-        let active = isEnabled || loading
-        let pressed = isEnabled && !loading && configuration.isPressed
-        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
-                                                 pressed: pressed)
-        let dimsWhilePressed = !LumenButtonPalette.hasPressedPalette(theme: theme, intent: intent, tone: tone)
+        let state = LumenButtonVisualState.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled,
+                                                   loading: loading, hovered: hovering, pressed: configuration.isPressed)
+        let palette = state.palette
 
         configuration.label
             .environment(\.lumenControlContentColor, palette.foreground)
@@ -675,11 +805,12 @@ public struct LumenButtonStyle: ButtonStyle {
             .padding(.horizontal, metrics.horizontalPadding)
             .background(palette.background)
             .overlay {
-                shape.strokeBorder(outlined ? theme.colors.line : palette.border, lineWidth: theme.controlBorderWidth)
+                shape.strokeBorder(state.hoverBorder ?? (outlined ? theme.colors.line : palette.border),
+                                   lineWidth: theme.controlBorderWidth)
             }
             .clipShape(shape)
             .background {
-                if let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active) {
+                if let shadow = state.shadow {
                     shape.fill(palette.background).lumenShadow(shadow)
                 }
             }
@@ -689,7 +820,8 @@ public struct LumenButtonStyle: ButtonStyle {
             // Compact themes tighten the chrome while the hit target keeps its full height.
             .frame(minHeight: metrics.minHeight)
             .contentShape(shape)
-            .opacity(loading ? LumenButtonPalette.loadingOpacity : pressed && dimsWhilePressed ? 0.84 : 1)
+            .opacity(state.opacity)
+            .lumenHover($hovering)
     }
 
     private func labelFont(outlined: Bool) -> Font {
@@ -743,13 +875,13 @@ public struct LumenButton<Label: View>: View {
 #if os(tvOS)
                     ProgressView()
                         .environment(\.isEnabled, true)
-                        .tint(foregroundColor)
+                        .modifier(LumenProgressTint(color: foregroundColor))
                         .accessibilityHidden(true)
 #else
                     ProgressView()
                         .environment(\.isEnabled, true)
                         .controlSize(.small)
-                        .tint(foregroundColor)
+                        .modifier(LumenProgressTint(color: foregroundColor))
                         .accessibilityHidden(true)
 #endif
                 }
@@ -1064,7 +1196,7 @@ public struct LumenSpinner: View {
 
     public var body: some View {
         ProgressView()
-            .tint(tint ?? theme.colors.brand)
+            .modifier(LumenProgressTint(color: tint ?? theme.colors.brand))
             .accessibilityLabel(label.text)
     }
 }

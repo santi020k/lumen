@@ -256,6 +256,15 @@ Settings places appearance controls beside a live surface preview when space per
 accessibility, build details, localization, and resources in responsive cards. Narrow windows stack
 those groups. Component launch filters retain the compact deterministic capture layout.
 
+Home's product-example rows, component-directory rows, and theme swatches keep their native button
+activation while showing neutral hover and pressed feedback on Mac. Keyboard focus has a separate
+ring around the whole button; a selected theme keeps its tile outline and contrasting check badge.
+macOS 13 retains the native focus halo. With macOS Keyboard navigation enabled, verify Tab and
+Shift-Tab visit each control once, Space activates the focused button, and focusing a theme does not
+select it. Restore the original system preference after the check.
+The Icon button example shows primary, secondary, outline, quiet, loading, and disabled controls
+together so their pointer feedback and icon contrast can be compared in either appearance.
+
 For regression verification, switch Dark → System → Light → System on Settings and through the
 toolbar on Examples and Components. Confirm selected menu values remain visible, entered demo
 values survive appearance changes, and light/dark chrome matches the preview. Inspect both the

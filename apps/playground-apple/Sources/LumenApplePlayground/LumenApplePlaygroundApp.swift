@@ -40,6 +40,8 @@ struct ComponentsCatalogView: View {
     @State private var emptyEmail = ""
     @State private var invalidEmail = "hello"
     @State private var invalidNotes = ""
+    @State private var limitedName = "e\u{301}👩🏽‍💻🇨🇴"
+    @State private var limitedCaption = "e\u{301}👩🏽‍💻🇨🇴ABC"
     @State private var checkboxChecked = true
     @State private var checkboxMixedChecked = false
     @State private var accessibilityReviewed = false
@@ -231,7 +233,7 @@ struct ComponentsCatalogView: View {
                                         LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
                                     }
                                 }
-                                .buttonStyle(.plain)
+                                .playgroundInteractionStyle(cornerRadius: LumenRadius.sm * theme.appearance.radiusScale)
                                 .accessibilityLabel(Text(verbatim: name))
                                 .accessibilityHint("Opens an interactive example")
                                 .accessibilityIdentifier("component-entry-" + PlaygroundComponentSearch.normalized(name))
@@ -416,8 +418,26 @@ struct ComponentsCatalogView: View {
                         LumenIconButton(name: .search, label: "Search") {}
                     }
                     LumenText("Colors, spacing, radii, typography, and motion stay native.", tone: .soft)
+                    if matches("Icon button") {
+                        FlowLayout {
+                            iconButtonSample("Primary", intent: .primary)
+                            iconButtonSample("Secondary", intent: .secondary)
+                            iconButtonSample("Outline", intent: .outline)
+                            iconButtonSample("Quiet", intent: .quiet)
+                            iconButtonSample("Loading", intent: .primary, loading: true)
+                            iconButtonSample("Disabled", intent: .primary, disabled: true)
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    private func iconButtonSample(_ title: LocalizedStringKey, intent: LumenButtonIntent,
+                                  loading: Bool = false, disabled: Bool = false) -> some View {
+        VStack(spacing: LumenSpacing.sm) {
+            LumenIconButton(name: .search, label: title, intent: intent, loading: loading, disabled: disabled) {}
+            LumenText(title, variant: .caption, tone: .soft)
         }
     }
 
@@ -628,6 +648,15 @@ struct ComponentsCatalogView: View {
                             LumenTextField("you@example.com", text: .constant("hello@lumen.dev"), readOnly: true)
                                 .accessibilityIdentifier("read-only-email")
                         }
+                        LumenFieldGroup("Display name · character limit") {
+                            LumenTextField(
+                                .verbatim("Display name"),
+                                text: $limitedName,
+                                characterLimit: 4,
+                                characterCountLabel: { .verbatim("\($0.count) of \($0.max ?? 0) characters") }
+                            )
+                            .accessibilityIdentifier("character-limited-name")
+                        }
                     }
                     if matches("Textarea") {
                         LumenTextarea(
@@ -639,8 +668,21 @@ struct ComponentsCatalogView: View {
                                       errorMessage: "Add a short release summary.")
                         LumenTextarea("Archived notes", text: .constant("Published release notes."))
                             .disabled(true)
-                        LumenTextarea("Read-only notes", text: .constant("Published release notes."), readOnly: true)
-                            .accessibilityIdentifier("read-only-notes")
+                        LumenTextarea(
+                            .verbatim("Short caption"),
+                            text: $limitedCaption,
+                            description: .verbatim("Emoji and combined accents each count once. Extra text stays editable."),
+                            characterLimit: 4
+                        )
+                        .accessibilityIdentifier("character-limited-caption")
+                        LumenTextarea(
+                            .verbatim("Read-only notes"),
+                            text: .constant("Published release notes."),
+                            errorMessage: .verbatim("Published notes cannot be changed."),
+                            readOnly: true,
+                            characterLimit: 12
+                        )
+                        .accessibilityIdentifier("read-only-notes")
                     }
                     if matches("Field group") {
                         LumenFieldGroup(
@@ -771,10 +813,22 @@ struct ComponentsCatalogView: View {
                     }
                     if matches("Date field") {
                         LumenDateField(
-                            "Release date",
+                            .verbatim("Release date"),
                             selection: $releaseDate,
-                            description: "Choose when this component becomes available."
+                            description: .verbatim("Choose when this component becomes available.")
                         )
+                        .accessibilityIdentifier("runtime-release-date")
+                        LumenDateField(
+                            selection: $releaseDate,
+                            description: .verbatim("The custom label uses the same release date.")
+                        ) {
+                            HStack(spacing: LumenSpacing.sm) {
+                                LumenIcon(name: .calendar, size: .sm)
+                                    .accessibilityHidden(true)
+                                LumenText(.verbatim("Publish on"), variant: .label)
+                            }
+                        }
+                        .accessibilityIdentifier("custom-label-release-date")
                     }
                     if matches("Date range field") {
                         LumenDateRangeField(

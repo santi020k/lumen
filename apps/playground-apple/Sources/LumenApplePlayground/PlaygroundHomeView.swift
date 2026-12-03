@@ -187,7 +187,7 @@ struct PlaygroundHomeView: View {
                 LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
             }
         }
-        .buttonStyle(.plain)
+        .playgroundInteractionStyle(cornerRadius: LumenRadius.sm * theme.appearance.radiusScale)
         .accessibilityHint("Opens this example")
     }
 }

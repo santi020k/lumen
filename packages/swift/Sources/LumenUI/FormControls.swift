@@ -557,6 +557,11 @@ enum LumenSliderMetrics {
 
     enum KeyboardDirection { case left, right, up, down }
 
+    /// Arrow events can carry keypad or system flags without a user shortcut modifier.
+    static func allowsKeyboardAdjustment(modifiers: EventModifiers) -> Bool {
+        modifiers.intersection([.command, .control, .option, .shift]).isEmpty
+    }
+
     /// Horizontal arrows follow the displayed track; vertical arrows increase/decrease its value.
     /// Continuous controls move by one percent of their range, while stepped controls use one step.
     static func keyboardValue(_ current: Double, in bounds: ClosedRange<Double>, step: Double?,
@@ -736,7 +741,8 @@ private struct LumenSliderKeyboardModifier: ViewModifier {
                     }
                 }
                 .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
-                    guard focused.wrappedValue, isEnabled, press.modifiers.isEmpty else { return .ignored }
+                    guard focused.wrappedValue, isEnabled,
+                          LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: press.modifiers) else { return .ignored }
                     switch press.key {
                     case .leftArrow: adjust(.left)
                     case .rightArrow: adjust(.right)
