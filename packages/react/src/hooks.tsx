@@ -42,7 +42,8 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react'
 
 import {
@@ -3631,87 +3632,140 @@ export const useTooltip = ({
   }
 }
 
-export const useThemeToggle = (defaultTheme = 'light') => {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('theme') ?? (document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-    }
+const themeStorageKey = 'theme'
 
-    return defaultTheme
-  })
+const readStoredTheme = (): string | null => {
+  try {
+    return localStorage.getItem(themeStorageKey)
+  } catch {
+    // Storage can be unavailable in privacy modes; the root still carries the theme.
+    return null
+  }
+}
+
+/** The theme the root declares: its `data-theme`, else `dark` for the `dark` class, else the fallback. */
+const readRootTheme = (fallback: string): string => {
+  const root = document.documentElement
+
+  return root.dataset.theme || (root.classList.contains('dark') ? 'dark' : fallback)
+}
+
+const subscribeToRootTheme = (onChange: () => void): (() => void) => {
+  const observer = new MutationObserver(onChange)
+
+  observer.observe(document.documentElement, { attributeFilter: ['class', 'data-theme'], attributes: true })
+
+  return () => {
+    observer.disconnect()
+  }
+}
+
+const applyRootTheme = (theme: string): void => {
+  const root = document.documentElement
+
+  root.dataset.theme = theme
+
+  root.classList.toggle('dark', theme === 'dark')
+}
+
+/**
+ * Reads the theme from the document root and switches it between light and dark. The root stays the
+ * source of truth, so another toggle or a theme script that changes it updates this hook too.
+ *
+ * On mount it only restores a choice stored by an earlier toggle. It never writes a default, so a
+ * root theme set by the page, such as `data-theme="dark"` or a custom theme, is left as it is.
+ * `defaultTheme` is the theme reported when the root declares none, and during server rendering.
+ */
+export const useThemeToggle = (defaultTheme = 'light') => {
+  const getSnapshot = useCallback(() => readRootTheme(defaultTheme), [defaultTheme])
+  const getServerSnapshot = useCallback(() => defaultTheme, [defaultTheme])
+  const theme = useSyncExternalStore(subscribeToRootTheme, getSnapshot, getServerSnapshot)
 
   useEffect(() => {
-    const doc = document.documentElement
+    const storedTheme = readStoredTheme()
 
-    doc.setAttribute('data-theme', theme)
+    if (storedTheme && storedTheme !== readRootTheme(defaultTheme)) applyRootTheme(storedTheme)
+  }, [defaultTheme])
 
-    if (theme === 'dark') {
-      doc.classList.add('dark')
-    } else {
-      doc.classList.remove('dark')
-    }
+  const setTheme: Dispatch<SetStateAction<string>> = useCallback(
+    next => {
+      const currentTheme = readRootTheme(defaultTheme)
+      const nextTheme = typeof next === 'function' ? next(currentTheme) : next
 
-    localStorage.setItem('theme', theme)
+      if (document.documentElement.dataset.theme === nextTheme) return
 
-    window.dispatchEvent(new CustomEvent('theme-change', { detail: theme }))
-  }, [theme])
+      applyRootTheme(nextTheme)
 
-  const toggleTheme = (event?: React.MouseEvent<HTMLButtonElement>) => {
-    const isDark = theme === 'dark'
-    const newTheme = isDark ? 'light' : 'dark'
+      try {
+        localStorage.setItem(themeStorageKey, nextTheme)
+      } catch {
+        // Storage can be unavailable in privacy modes; switching the theme still works.
+      }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: nextTheme }))
+    },
+    [defaultTheme]
+  )
 
-    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  const toggleTheme = useCallback(
+    (event?: MouseEvent<HTMLButtonElement>) => {
+      const newTheme = readRootTheme(defaultTheme) === 'dark' ? 'light' : 'dark'
 
-    if (prefersReducedMotion || isTouchDevice || !event) {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+
+      if (prefersReducedMotion || isTouchDevice || !event) {
+        setTheme(newTheme)
+
+        return
+      }
+
+      const rect = event.currentTarget.getBoundingClientRect()
+      const x = Math.round(rect.left + rect.width / 2)
+      const y = Math.round(rect.top + rect.height / 2)
+
+      const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+
+      // The overlay keeps the current page color while the new theme is revealed beneath it.
+      const backgroundColor = getComputedStyle(document.body).backgroundColor
+      const overlay = document.createElement('div')
+
+      overlay.setAttribute('aria-hidden', 'true')
+
+      Object.assign(overlay.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '99999',
+        pointerEvents: 'none',
+        backgroundColor,
+        clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
+        willChange: 'clip-path'
+      })
+
+      document.body.appendChild(overlay)
+
+      // Switch theme behind the overlay
       setTheme(newTheme)
 
-      return
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect()
-    const x = Math.round(rect.left + rect.width / 2)
-    const y = Math.round(rect.top + rect.height / 2)
-
-    const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-
-    const oldBg = isDark ? 'hsl(277 20% 10%)' : 'hsl(268 20% 98%)'
-    const overlay = document.createElement('div')
-
-    overlay.setAttribute('aria-hidden', 'true')
-
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '99999',
-      pointerEvents: 'none',
-      backgroundColor: oldBg,
-      clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
-      willChange: 'clip-path'
-    })
-
-    document.body.appendChild(overlay)
-
-    // Switch theme behind the overlay
-    setTheme(newTheme)
-
-    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        overlay.style.transition = 'clip-path 580ms cubic-bezier(0.4, 0, 0.2, 1)'
+        requestAnimationFrame(() => {
+          overlay.style.transition = 'clip-path 580ms cubic-bezier(0.4, 0, 0.2, 1)'
 
-        overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`
+          overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`
 
-        const done = () => {
-          overlay.remove()
-        }
+          const done = () => {
+            overlay.remove()
+          }
 
-        overlay.addEventListener('transitionend', done, { once: true })
+          overlay.addEventListener('transitionend', done, { once: true })
 
-        setTimeout(done, 750)
+          setTimeout(done, 750)
+        })
       })
-    })
-  }
+    },
+    [defaultTheme, setTheme]
+  )
 
   return { theme, toggleTheme, setTheme }
 }

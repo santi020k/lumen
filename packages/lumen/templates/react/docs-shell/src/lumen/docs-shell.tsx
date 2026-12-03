@@ -141,14 +141,14 @@ export const DocsShell = ({ children, description = defaultDescription, title = 
   const id = useId()
   const navigationId = `${id}-navigation`
   const navigationTitleId = `${id}-navigation-title`
-  const { toggleTheme } = useThemeToggle()
+  const { theme, toggleTheme } = useThemeToggle()
 
   return (
     <div className="lumen-docs-shell">
       <SkipLink href="#main-content">Skip to main content</SkipLink>
 
       <SiteHeader
-        actions={<ThemeToggle onClick={toggleTheme} />}
+        actions={<ThemeToggle aria-pressed={theme === 'dark'} onClick={toggleTheme} />}
         brand={
           <a href="/">
             <Icon decorative name="book-open" />

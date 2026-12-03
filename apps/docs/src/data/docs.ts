@@ -9652,18 +9652,23 @@ export function CustomThemeBuilder() {
   {
     name: 'useThemeToggle',
     description:
-      'Synchronizes a light or dark theme with the document, local storage, and the shared theme-change event, with an optional pointer-origin transition that respects reduced motion.',
+      'Reads the theme from the document root and switches it between light and dark, saving the choice to local storage and announcing it with the shared theme-change event. On mount it only restores a saved choice, so a theme the page sets is left alone. The optional pointer-origin transition respects reduced motion.',
     options: [
       hookApiRow(
         'defaultTheme',
         'string',
         '"light"',
-        'Theme used when browser state is unavailable or has no saved value.'
+        'Theme reported when the root has no data-theme or dark class, and during server rendering. It is never written to the page.'
       )
     ],
     controller: [
-      hookApiRow('theme', 'string', '-', 'Current theme value.'),
-      hookApiRow('setTheme', 'Dispatch<SetStateAction<string>>', '-', 'Sets the current theme directly.'),
+      hookApiRow('theme', 'string', '-', 'The root theme. It updates when anything else changes the root.'),
+      hookApiRow(
+        'setTheme',
+        'Dispatch<SetStateAction<string>>',
+        '-',
+        'Applies a theme to the root, saves it, and dispatches theme-change.'
+      ),
       hookApiRow(
         'toggleTheme',
         '(event?: MouseEvent<HTMLButtonElement>) => void',
