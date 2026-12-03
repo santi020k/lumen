@@ -126,6 +126,9 @@ Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in
 separator before the first destructive action. `LumenTooltip` is an inverted ink bubble with 12 sp
 text. The selected `LumenNavigationBar` destination sits on a brand-soft pill with an ink label, and
 `LumenTopAppBar` is a 56 dp surface whose bottom hairline appears when content scrolls beneath it.
+Navigation labels in `LumenNavigationBar` and `LumenAdaptiveNavigationScaffold` show an ellipsis
+when narrow layouts or enlarged text cannot fit the full label. Their full accessible names remain
+available for TalkBack and selection.
 `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with

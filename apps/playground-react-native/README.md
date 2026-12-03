@@ -27,11 +27,17 @@
 
 An Expo reference app for every public component in `@santi020k/lumen-react-native`. It runs on
 web, iOS, and Android with four focused destinations: Home, Examples, Components, and Settings.
+Home starts with an editable project preview: change its name, complete the review step, and
+compare the same composition across themes. Theme choices follow the preview, with category and
+example shortcuts below. Every preview uses the public adapter components.
 Examples provides Release, Health, Profile, and Workspace patterns with switchable loading, empty, error, and
 success states. The Motion pattern demonstrates expandable content, simulated save feedback, and
 a native sheet. Demo effects respect the system motion preference and a local reduction toggle;
 sheet presentation follows the operating system. Components combines
-search, product-intent categories, and focused component detail views. Settings includes nine themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
+search and category filters with compact grouped rows. Open a row to mount its interactive detail;
+Back to catalog retains the search, category, scroll position, and originating control focus.
+Normal details isolate the selected control; embedded captures retain their composed fixtures.
+Exact component links still open directly. Settings includes nine themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
 > **Local candidate:** This checkout uses the current workspace adapter. Search accepts component IDs and

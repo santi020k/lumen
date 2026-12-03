@@ -5,13 +5,15 @@ builds have independent release workflows; check the release manifest and store 
 
 Lumen includes a native playground for each adapter. Use these apps to evaluate the real components,
 capture documentation screenshots, and prepare distributable marketing builds. The React Native,
-Apple, and Android playgrounds are organized as polished reference applications with the same Home,
-Examples, Components, and Settings destinations. Examples exposes the same Release, Health, and
+Apple, and Android playgrounds share Home, Examples, Components, and Settings destinations.
+Home opens with a small interactive project preview, followed by theme selection, component
+categories, and product examples. Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
-Their Components destinations retain the searchable deterministic catalogs used by capture scripts,
-while normal launches add category discovery, focused component views, interactive patterns, and
-adaptive layouts. Each catalog is generated from `registry/native-playground-catalog.json`, which
+Components starts with a searchable directory grouped by category. Choose a component to open its
+live example; Back returns to the directory with the search and category selection preserved.
+Deterministic component launches still open the requested example directly for capture scripts.
+Each catalog is generated from `registry/native-playground-catalog.json`, which
 maps every shared phone component from the native contract registry into the same six discovery
 categories and appends only genuine platform-specific entries. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and

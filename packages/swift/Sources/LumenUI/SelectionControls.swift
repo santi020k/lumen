@@ -56,10 +56,10 @@ public struct LumenCheckbox: View {
                     .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
 
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    Text(label).font(.callout.weight(.semibold)).foregroundStyle(theme.colors.ink)
+                    Text(label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
                     if let description {
                         Text(description)
-                            .font(.caption)
+                            .font(theme.font(.caption, weight: .regular))
                             .foregroundStyle(theme.colors.inkMuted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -96,7 +96,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(label).font(.callout.weight(.semibold)).foregroundStyle(theme.colors.ink)
+            Text(label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
             ForEach(options) { option in
                 let isSelected = selection == option.id
 
@@ -105,10 +105,10 @@ public struct LumenRadioGroup<Value: Hashable>: View {
                         LumenRadioIndicator(selected: isSelected)
                             .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                            Text(option.title).font(.callout).foregroundStyle(theme.colors.ink)
+                            Text(option.title).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.ink)
                             if let description = option.description {
                                 Text(description)
-                                    .font(.caption)
+                                    .font(theme.font(.caption, weight: .regular))
                                     .foregroundStyle(theme.colors.inkMuted)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -184,7 +184,7 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
 
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             if showsLabel {
-                Text(label).font(.callout.weight(.semibold)).foregroundStyle(theme.colors.ink)
+                Text(label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
             }
             HStack(spacing: LumenSegmentedMetrics.gap) {
                 ForEach(options) { option in

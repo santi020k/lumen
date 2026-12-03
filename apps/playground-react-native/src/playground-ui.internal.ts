@@ -1,10 +1,19 @@
 import type { LumenTheme } from '@santi020k/lumen-react-native'
-import { type TextStyle, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, type HostInstance, Platform, type TextStyle, useWindowDimensions } from 'react-native'
 
 /** Widths from which screens use a second column; phones keep one reading column. */
 const wideLayoutMinWidth = 900
 
 export const useWideLayout = (): boolean => useWindowDimensions().width >= wideLayoutMinWidth
+
+/** Match the adapter's overlay focus behavior for app-owned catalog navigation. */
+export const focusPlaygroundControl = (target: HostInstance | null): void => {
+  if (!target) return
+
+  target.focus()
+
+  if (Platform.OS !== 'web') AccessibilityInfo.sendAccessibilityEvent(target, 'focus')
+}
 
 /**
  * Heading metrics for a title rendered at `fontSize`. Theme tracking is stored in em, so it is

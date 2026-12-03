@@ -8,6 +8,7 @@ import {
   LumenCheckbox,
   LumenEmptyState,
   LumenErrorState,
+  LumenFieldGroup,
   LumenIcon,
   type LumenIconName,
   LumenListRow,
@@ -24,6 +25,7 @@ import {
   LumenTabs,
   LumenText,
   LumenTextarea,
+  LumenTextField,
   LumenToast,
   LumenToggle,
   useLumenTheme
@@ -180,7 +182,10 @@ const styles = StyleSheet.create({
     flex: 1
   },
   appNavigation: {
-    flexShrink: 0
+    alignSelf: 'center',
+    flexShrink: 0,
+    maxWidth: 760,
+    width: '100%'
   },
   content: {
     alignSelf: 'center',
@@ -540,16 +545,19 @@ const ExamplesScreen = ({
               title="Contributor onboarding"
             />
             <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-              <LumenTextarea
+              <LumenFieldGroup
                 errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
                 label="Display name"
-                onChangeText={value => {
-                  setProfileName(value)
+              >
+                <LumenTextField
+                  onChangeText={value => {
+                    setProfileName(value)
 
-                  setProfileSaved(false)
-                }}
-                value={profileName}
-              />
+                    setProfileSaved(false)
+                  }}
+                  value={profileName}
+                />
+              </LumenFieldGroup>
               <LumenSegmentedControl
                 label="Primary role"
                 onValueChange={value => {
@@ -652,7 +660,7 @@ const SettingsScreen = ({
 
       <View style={styles.section}>
         <SectionTitle subtitle="Applies to the whole playground and stays on this device." title="Appearance" />
-        <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
+        <View style={{ gap: theme.spacing.lg }}>
           <ThemeSwatchPicker
             layout="grid"
             onValueChange={onThemePresetChange}
@@ -677,7 +685,7 @@ const SettingsScreen = ({
             ]}
             value={scheme}
           />
-        </LumenCard>
+        </View>
         <ThemeScopePreview />
       </View>
 
