@@ -1,6 +1,6 @@
 package com.santi020k.lumen
 
-data class LumenKanbanCard(val id: String, val label: String, val disabled: Boolean = false)
+data class LumenKanbanCard(val id: String, val label: String, val disabled: Boolean = false, val meta: String? = null)
 data class LumenKanbanColumnData(val id: String, val label: String, val cards: List<LumenKanbanCard>, val capacity: Int? = null, val disabled: Boolean = false)
 
 /** Destination index is measured after removing the moving card. */

@@ -5,11 +5,19 @@ import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.
 import { LumenIllustration } from './content-components.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { LumenCountPill } from './count-pill.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenIcon } from './primitives.js'
-import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import {
+  mixLumenColors,
+  resolveLumenBorderWidth,
+  resolveLumenCardBorderColor,
+  resolveLumenFontFamilyStyle
+} from './recipes.js'
+import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
+import { LumenArrowUpIconGraphic } from './static-icons/arrow-up.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import {
   type LumenBannerVariant,
@@ -379,15 +387,63 @@ export const LumenBanner = ({
   )
 }
 
+export interface LumenStatTrend {
+  /** Localized text, including the direction when it matters to assistive technology. */
+  label: string
+  direction: 'up' | 'down'
+  tone?: 'neutral' | 'success' | 'warning' | 'danger'
+}
+
 export interface LumenStatProps extends ViewProps {
   detail?: string
   /** An icon drawn in a tile at the end of the label row; Lumen icons inside take the tone color. */
   graphic?: ReactNode
   label: string
   ref?: LumenViewRef
+  trend?: LumenStatTrend
   /** Colors the value and icon tile. The default, `neutral`, draws an ink value and a brand icon. */
   tone?: LumenMetricTone
   value: string
+}
+
+const StatTrend = ({ trend }: { trend: LumenStatTrend }): ReactElement => {
+  const theme = useLumenTheme()
+  const tone = trend.tone ?? 'neutral'
+  const raw = tone === 'neutral' ? theme.colors.inkMuted : theme.colors[tone]
+  const color = tone === 'neutral' ? raw : (theme.appearance?.statusText ?? mixLumenColors(raw, theme.colors.ink, 0.6))
+
+  return (
+    <View
+      style={{
+        alignItems: 'center',
+        backgroundColor: mixLumenColors(theme.colors.surface, raw, tone === 'neutral' ? 0.92 : 0.88),
+        borderRadius: theme.radii.full,
+        flexDirection: 'row',
+        flexShrink: 1,
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 2
+      }}
+    >
+      <LumenGlyphIcon
+        icon={trend.direction === 'up' ? LumenArrowUpIconGraphic : LumenArrowDownIconGraphic}
+        color={color}
+        size={12}
+      />
+      <Text
+        style={{
+          color,
+          flexShrink: 1,
+          fontSize: 12,
+          fontWeight: '600',
+          lineHeight: 16,
+          ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+        }}
+      >
+        {trend.label}
+      </Text>
+    </View>
+  )
 }
 
 // Web `.ui-stat`: 13px medium labels and descriptions on a 20px line, a 28px value at 1.2 with a
@@ -411,13 +467,14 @@ export const LumenStat = ({
   ref,
   style,
   tone = 'neutral',
+  trend,
   value,
   ...props
 }: LumenStatProps): ReactElement => {
   const theme = useLumenTheme()
   const colors = resolveLumenStatColors(theme, tone)
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
-  const accessibilityLabel = [label, value, detail].filter(Boolean).join(', ')
+  const accessibilityLabel = [label, value, trend?.label, detail].filter(Boolean).join(', ')
   const caption = {
     color: theme.colors.inkMuted,
     fontSize: statMetrics.captionSize,
@@ -483,7 +540,12 @@ export const LumenStat = ({
       >
         {value}
       </Text>
-      {detail ? <Text style={[caption, fontFamily]}>{detail}</Text> : null}
+      {trend || detail ? (
+        <View style={{ alignItems: 'flex-start', flexDirection: 'row', gap: theme.spacing.sm }}>
+          {trend ? <StatTrend trend={trend} /> : null}
+          {detail ? <Text style={[caption, fontFamily, { flex: 1 }]}>{detail}</Text> : null}
+        </View>
+      ) : null}
     </View>
   )
 }

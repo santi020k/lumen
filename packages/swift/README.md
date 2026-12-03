@@ -597,6 +597,13 @@ Pass `labels` for localized support copy. A finite zero remains valid data. Line
 `reference: LumenChartReference(...)`; set a datum's `tone` and `toneLabel` together so an
 intensity or status encoding is never communicated by color alone.
 
+Value axes match the web: they round the data outward to 1, 2, 2.5, or 5 × 10ⁿ ticks, and bar,
+combo, waterfall, and histogram axes include zero. Ticks use grouped labels and switch the whole
+axis to compact notation (`15K`, `1.25M`) when a label would pass five characters, in the
+environment locale. A `formatValue` that renders any tick differently from the default
+`formatted()` is treated as your own and labels every tick unchanged. Gridlines are hairlines in
+the theme's `line` color with a full-strength zero baseline; category axes draw none.
+
 `LumenLineChart` and `LumenBarChart` accept `bare: true` inside an existing surface and an exact
 plot `height` in points. The default is 220; zero, negative, or nonfinite heights fall back to 220.
 Headings, descriptions, and the readable data disclosure remain outside that plot height:
@@ -748,8 +755,10 @@ LumenCalendarHeatmap(data: [.init(date: "2026-09-01", value: 0)],
 
 All three use `LumenChartLabels` for application-localized numeric formatting, missing and invalid
 states, and expandable exact data. Funnel and box rows require unique IDs and nonempty labels.
-Optional increasing calendar/box domains must include every observed value; omitted domains
-resolve from measurements with finite padding for constant values. No raw-sample aggregation is
+Optional increasing calendar/box domains must include every observed value. An omitted box-plot
+domain rounds outward to about five nice value-axis ticks; an omitted calendar domain resolves
+from measurements with finite padding for constant values. Calendar cells ramp the first series
+color from 15% opacity, and the legend shows that ramp as five swatches. No raw-sample aggregation is
 performed. Native fonts, semantic chart colors and adaptive row labels preserve text accessibility.
 
 `LumenRangeSlider` provides a controlled numeric interval with independently named endpoints,
@@ -931,3 +940,36 @@ The redesigned default remains unchanged. Native charts use the existing named-t
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
 Status colors use the v6 accessible values, so status text meets AA
 contrast. Classic preserves appearance, not old runtime behavior.
+
+### Optional native v6 details
+
+`LumenStat` accepts a `trend: LumenStatTrend?` with localized text, an `.up` or `.down`
+arrow, and an independent `.neutral`, `.success`, `.warning`, or `.danger` tone. A decrease
+can therefore use the success tone. Include the meaning of the change in the label for VoiceOver.
+
+```swift
+LumenStat("Revenue", value: "$12,400",
+          trend: .init("Up 12% this month", direction: .up, tone: .success))
+LumenSettingsGroup {
+    LumenSettingsRow("Notifications") { LumenToggle("Enabled", isOn: $notifications) }
+    LumenSettingsRow("Sync") { LumenToggle("Enabled", isOn: $sync) }
+}
+```
+
+Pass `closeLabel: "Close details"` to `lumenSheet` to display an accessible close icon.
+The button follows the binding and respects `dismissible: false`; `onDismiss` remains the system
+sheet dismissal callback. Omitting the label preserves the previous presentation. Confirmation
+alerts use SwiftUI's native alert and its explicit cancel action; the system alert does not allow a
+custom close icon.
+
+`LumenSchedule` accepts `now: LumenScheduleNow(day: day, minute: 615, label: "Now, 10:15")`.
+The host owns time-zone conversion, localized label, and clock updates. Invalid minutes or times
+outside the visible range are omitted. `LumenKanbanCard` accepts optional host-localized `meta`
+text beneath its content. Visible movement controls remain available.
+
+Classic uses the named theme's `flatCards` treatment: full line borders and no card shadow.
+Overlay depth remains intact, and color overrides preserve this treatment.
+
+Small comparison, bullet, and box-plot charts use the shared value-axis rules: automatic domains
+round outward to readable bounds and target five ticks. Explicit bounds remain exact; marks and
+ticks share the same numeric positions.

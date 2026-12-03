@@ -56,6 +56,7 @@ import {
   LumenSearchField,
   LumenSectionHeader,
   LumenSegmentedControl,
+  LumenSettingsGroup,
   LumenSettingsRow,
   LumenShareButton,
   LumenSheet,
@@ -1045,6 +1046,7 @@ export const ComponentsScreen = ({
                 },
                 {
                   destructive: true,
+                  separatorBefore: true,
                   label: 'Delete example',
                   onPress: () => {
                     setLastAction('Deleted the example')
@@ -1068,6 +1070,7 @@ export const ComponentsScreen = ({
             {lastAction}
           </LumenText>
           <LumenAlertDialog
+            closeLabel="Close dialog"
             confirmLabel="Delete example"
             description="This gallery keeps the operation local so the destructive flow is safe to test."
             destructive
@@ -1083,6 +1086,7 @@ export const ComponentsScreen = ({
             visible={dialogVisible}
           />
           <LumenSheet
+            closeLabel="Close settings"
             actions={
               <LumenButton
                 onPress={() => {
@@ -1239,19 +1243,26 @@ export const ComponentsScreen = ({
               onValueChange={setNotificationsEnabled}
               value={notificationsEnabled}
             />
-            <LumenSettingsRow
-              control={
-                <LumenToggle
-                  label="Demo automatic updates"
-                  onValueChange={setNotificationsEnabled}
-                  showLabel={false}
-                  value={notificationsEnabled}
-                />
-              }
-              description="Example state only. The playground does not download updates."
-              graphic={<LumenIcon decorative name="check" size="sm" />}
-              title="Demo automatic updates"
-            />
+            <LumenSettingsGroup testID="component-settings-row">
+              <LumenSettingsRow
+                control={
+                  <LumenToggle
+                    label="Demo automatic updates"
+                    onValueChange={setNotificationsEnabled}
+                    showLabel={false}
+                    value={notificationsEnabled}
+                  />
+                }
+                description="Example state only. The playground does not download updates."
+                graphic={<LumenIcon decorative name="check" size="sm" />}
+                title="Demo automatic updates"
+              />
+              <LumenSettingsRow
+                title="Appearance"
+                description="Follows the device setting"
+                control={<LumenText tone="muted">System</LumenText>}
+              />
+            </LumenSettingsGroup>
             <LumenCheckbox
               checked={termsAccepted}
               description="Required before publishing this native component set."
@@ -1499,6 +1510,7 @@ export const ComponentsScreen = ({
             <LumenStat
               detail="Across three adapters"
               label="Shared components"
+              trend={{ label: '+6 this release', direction: 'up', tone: 'success' }}
               style={styles.statItem}
               tone="accent"
               value={String(componentNames.length)}

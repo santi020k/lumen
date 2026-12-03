@@ -1,7 +1,8 @@
-import type { ReactElement, ReactNode } from 'react'
+import { Children, type ReactElement, type ReactNode } from 'react'
 import {
   Platform,
   Pressable,
+  StyleSheet,
   Switch,
   type SwitchProps,
   Text,
@@ -17,7 +18,13 @@ import { resolveLumenSearchFieldState } from './form-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenSwitchRef, LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
-import { resolveLumenControlBorderWidth, resolveLumenFieldChrome, resolveLumenFontFamilyStyle } from './recipes.js'
+import {
+  resolveLumenBorderWidth,
+  resolveLumenCardBorderColor,
+  resolveLumenControlBorderWidth,
+  resolveLumenFieldChrome,
+  resolveLumenFontFamilyStyle
+} from './recipes.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { useLumenTheme } from './theme-context.js'
@@ -103,6 +110,44 @@ export const LumenToggle = ({
         value={value}
       />
     </Pressable>
+  )
+}
+
+export interface LumenSettingsGroupProps extends ViewProps {
+  children: ReactNode
+  ref?: LumenViewRef
+}
+
+/** Optional frame for settings rows; each control keeps its own accessible label and focus. */
+export const LumenSettingsGroup = ({ children, ref, style, ...props }: LumenSettingsGroupProps): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      ref={ref}
+      {...props}
+      style={[
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: resolveLumenCardBorderColor(theme),
+          borderRadius: theme.radii.lg,
+          borderWidth: resolveLumenBorderWidth(theme),
+          overflow: 'hidden',
+          paddingHorizontal: theme.spacing.lg
+        },
+        style
+      ]}
+    >
+      {Children.map(Children.toArray(children), (child, index) => (
+        <View
+          style={
+            index > 0 ? { borderTopColor: theme.colors.line, borderTopWidth: StyleSheet.hairlineWidth } : undefined
+          }
+        >
+          {child}
+        </View>
+      ))}
+    </View>
   )
 }
 

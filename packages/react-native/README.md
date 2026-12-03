@@ -711,6 +711,8 @@ and scroll week columns horizontally. Funnels preserve declared stage order and 
 they do not infer conversion percentages. Box plots accept ordered five-number summaries with
 optional supplied outliers, which remain included in the numeric domain and readable disclosure.
 Missing measurements use × marks; exact values remain available through the expandable data list.
+Calendar cells shade from 15% to full first-series color across the value domain, and a
+five-swatch legend shows the ramp in steps. Funnel stages cycle through the series palette.
 Invalid input produces the invalid-data state before application formatters run. Pass translated
 chart labels, date/value formatters, and box-plot statistic labels for localized output.
 
@@ -726,11 +728,18 @@ list preserve zero and use the first measurement at each coordinate. See the
 `LumenSparkline`, `LumenLineChart`, `LumenBarChart`, `LumenPieChart`, `LumenScatterChart`,
 `LumenHeatmap`, `LumenRangeChart`, `LumenComboChart`, `LumenWaterfallChart`, and `LumenHistogram` use shared geometry and generated chart
 tokens while rendering with `react-native-svg`. Data charts expose a concise image summary and an
-expandable readable data list; selection remains controlled by the application. Line and bar charts render
+expandable readable data list; selection remains controlled by the application. Line, bar, and combo charts render
 category and value axes even when the readable list is hidden. Dense axes select labels without
 removing data. Line, bar, scatter, range, and combo plots recompute geometry at the measured
 container width, keeping the full dataset visible on phones and resizing with split views or
 orientation changes. Axis text retains its size; chart data remains available in the disclosure.
+
+Value axes follow the web charts. Automatic domains round outward to ticks on 1, 2, 2.5, or 5 × 10ⁿ
+steps, and bar and combo axes include zero. Tick labels group thousands, and the whole axis switches
+to compact notation such as `15K` or `1.2M` when labels grow long. A supplied `formatValue` still
+formats every tick, and the readable data keeps exact values. Every tick draws a hairline gridline
+and zero draws a stronger baseline. Bullet, lollipop, dumbbell and box-plot axes consume the same nice domains and tick steps
+from the core engine. A supplied `domain` stays exact, including tick positions within its bounds.
 
 ```tsx
 import { LumenBarChart, type LumenChartSeries } from '@santi020k/lumen-react-native'
@@ -1121,3 +1130,39 @@ Classic restores warm neutrals, teal actions, and 6/10/12px radii. Native charts
 series 1 and the existing named-theme scale mapping; sequential middle/high values are not
 an exact copy of historical web gradients. Status contrast safety is retained: the historical
 light warning is slightly darkened to meet AA text contrast on Classic surfaces.
+
+## Optional native v6 details
+
+Existing calls keep their controls and layout. Add a localized `trend` to `LumenStat`,
+`closeLabel` to `LumenSheet`, `LumenAdaptiveModal` or `LumenAlertDialog`, a `now` marker to
+`LumenSchedule`, and `meta` text to `LumenKanbanCard` when those details are available.
+`LumenSettingsGroup` frames adjacent rows with hairline separators. Menu actions accept
+`separatorBefore`; the first action never receives a leading separator.
+
+```tsx
+<LumenStat label="Revenue" value="$1,240" trend={{ label: 'Up 12%', direction: 'up', tone: 'success' }} />
+<LumenSheet visible={open} onDismiss={close} title="Settings" closeLabel="Close settings">
+  <LumenSettingsGroup>
+    <LumenSettingsRow title="Notifications" control={notificationControl} />
+    <LumenSettingsRow title="Language" control={languageControl} />
+  </LumenSettingsGroup>
+</LumenSheet>
+<LumenSchedule
+  label="Today"
+  selectedDay={day}
+  onSelectedDayChange={setDay}
+  events={events}
+  now={{ day, minute: 630, label: 'Now, 10:30' }}
+/>
+```
+
+Trend tones are `neutral` (default), `success`, `warning`, and `danger`; the arrow direction is
+independent of tone. Include the direction in the localized label when it conveys meaning.
+The clock marker is controlled: update `now` from your application clock and local calendar;
+omit it to hide it. Invalid, out-of-range, and other-day markers are hidden. Card metadata is
+localized content, retained when a card moves; a custom `renderCard` owns its own metadata.
+The visible Kanban move buttons remain available. Sheet close buttons respect `dismissible`
+and an adaptive modal's pending confirmation state.
+
+Classic's named-theme `flatCards` flag keeps full card borders without card shadows. Other
+surfaces, controls and overlays retain their own depth treatments.

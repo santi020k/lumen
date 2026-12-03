@@ -33,7 +33,7 @@ class PrimitivesTest {
                 assertEquals(toneText, secondary.foreground)
                 val primary = lumenToneButtonPalette(colors, LumenButtonIntent.Primary, tone)
                 assertEquals(accent, primary.background)
-                assertEquals(if (tone == LumenButtonTone.Danger) colors.onDanger else if (colors == LumenColors.Dark) Color.Black else colors.onBrand, primary.foreground)
+                assertEquals(if (tone == LumenButtonTone.Danger) colors.onDanger else colors.onBrand, primary.foreground)
                 assertEquals(primary, lumenToneButtonPalette(colors, LumenButtonIntent.Danger, tone))
                 assertEquals(colors.ink, lumenToneButtonPalette(colors, LumenButtonIntent.Quiet, tone, colors.ink).foreground)
             }

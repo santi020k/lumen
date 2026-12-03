@@ -105,6 +105,7 @@ private struct LumenSheetModifier<SheetContent: View, Actions: View>: ViewModifi
 
     let actions: Actions
     let description: LumenTextContent?
+    let closeLabel: LumenTextContent?
     let dismissible: Bool
     let onDismiss: () -> Void
     let sheetContent: SheetContent
@@ -118,7 +119,9 @@ private struct LumenSheetModifier<SheetContent: View, Actions: View>: ViewModifi
                 description: description,
                 scrollable: scrollable,
                 sheetContent: sheetContent,
-                actions: actions
+                actions: actions,
+                closeLabel: dismissible ? closeLabel : nil,
+                onClose: { isPresented = false }
             )
             .background {
                 if let scopedScheme {
@@ -249,23 +252,34 @@ struct LumenSheetLayout<SheetContent: View, Actions: View>: View {
     let scrollable: Bool
     let sheetContent: SheetContent
     let actions: Actions
+    var closeLabel: LumenTextContent? = nil
+    var onClose: () -> Void = {}
 
-    private var hasHeading: Bool { title != nil || description != nil }
+    private var hasHeading: Bool { title != nil || description != nil || closeLabel != nil }
     private var hasActions: Bool { Actions.self != EmptyView.self }
 
     @ViewBuilder private var heading: some View {
         if hasHeading {
-            VStack(alignment: .leading, spacing: LumenSheetMetrics.headingSpacing) {
-                if let title {
-                    title.text
-                        .lumenFont(size: LumenSheetMetrics.titleSize, weight: .semibold, relativeTo: .title3)
-                        .foregroundStyle(theme.colors.ink)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                if let description {
-                    description.text
-                        .lumenFont(size: LumenSheetMetrics.descriptionSize, relativeTo: .subheadline)
-                        .foregroundStyle(theme.colors.inkSoft)
+            HStack(alignment: .top, spacing: LumenSpacing.md) {
+                VStack(alignment: .leading, spacing: LumenSheetMetrics.headingSpacing) {
+                    if let title {
+                        title.text
+                            .lumenFont(size: LumenSheetMetrics.titleSize, weight: .semibold, relativeTo: .title3)
+                            .foregroundStyle(theme.colors.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    if let description {
+                        description.text
+                            .lumenFont(size: LumenSheetMetrics.descriptionSize, relativeTo: .subheadline)
+                            .foregroundStyle(theme.colors.inkSoft)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                if let closeLabel {
+                    Button(action: onClose) {
+                        LumenGlyph(.x, size: LumenQuietControlMetrics.ghostGlyphSize)
+                    }
+                    .buttonStyle(LumenGhostIconButtonStyle())
+                    .accessibilityLabel(closeLabel.text)
                 }
             }
         }
@@ -320,6 +334,7 @@ public extension View {
         description: LocalizedStringKey? = nil,
         dismissible: Bool = true,
         scrollable: Bool = true,
+        closeLabel: LocalizedStringKey? = nil,
         onDismiss: @escaping () -> Void = {},
         @ViewBuilder actions: () -> Actions,
         @ViewBuilder content: () -> SheetContent
@@ -330,6 +345,7 @@ public extension View {
             description: description.map(LumenTextContent.localized),
             dismissible: dismissible,
             scrollable: scrollable,
+            closeLabel: closeLabel.map(LumenTextContent.localized),
             onDismiss: onDismiss,
             actions: actions,
             content: content
@@ -342,6 +358,7 @@ public extension View {
         description: LumenTextContent? = nil,
         dismissible: Bool = true,
         scrollable: Bool = true,
+        closeLabel: LumenTextContent? = nil,
         onDismiss: @escaping () -> Void = {},
         @ViewBuilder actions: () -> Actions,
         @ViewBuilder content: () -> SheetContent
@@ -351,6 +368,7 @@ public extension View {
                 isPresented: isPresented,
                 actions: actions(),
                 description: description,
+                closeLabel: closeLabel,
                 dismissible: dismissible,
                 onDismiss: onDismiss,
                 sheetContent: content(),
@@ -366,6 +384,7 @@ public extension View {
         description: LocalizedStringKey? = nil,
         dismissible: Bool = true,
         scrollable: Bool = true,
+        closeLabel: LocalizedStringKey? = nil,
         onDismiss: @escaping () -> Void = {},
         @ViewBuilder content: () -> SheetContent
     ) -> some View {
@@ -375,6 +394,7 @@ public extension View {
             description: description,
             dismissible: dismissible,
             scrollable: scrollable,
+            closeLabel: closeLabel,
             onDismiss: onDismiss,
             actions: { EmptyView() },
             content: content

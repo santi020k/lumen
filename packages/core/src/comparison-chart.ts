@@ -1,4 +1,11 @@
-import { type LumenChartDomain, type LumenChartTone, lumenChartTones, scaleLumenChartValue } from './charts.js'
+import {
+  getLumenChartNiceDomain,
+  getLumenChartTicks,
+  type LumenChartDomain,
+  type LumenChartTone,
+  lumenChartTones,
+  scaleLumenChartValue
+} from './charts.js'
 
 export interface LumenComparisonDatum {
   id: string
@@ -69,7 +76,7 @@ export const createLumenComparisonGeometry = (
       return true
     })
 
-  const requested = options.domain ?? { min, max: max === min ? max + 1 : max }
+  const requested = options.domain ?? getLumenChartNiceDomain({ min, max: max === min ? max + 1 : max })
   const valid = validData && encloses(requested, min, max)
   const domain = valid ? requested : { min: 0, max: 1 }
   const position = (value: number) => scaleLumenChartValue(value, domain, 0, 1)
@@ -77,7 +84,7 @@ export const createLumenComparisonGeometry = (
   return {
     valid,
     domain,
-    ticks: [domain.min, domain.min / 2 + domain.max / 2, domain.max],
+    ticks: getLumenChartTicks(domain),
     rows: valid
       ? entries.map(item => {
           const reference = options.paired ? (item.reference ?? null) : 0

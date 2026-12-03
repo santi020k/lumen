@@ -1,5 +1,5 @@
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
-import { describe, expect, test as it, vi } from 'vitest'
+import { describe, expect, test as it, test, vi } from 'vitest'
 
 import { createPlaygroundTheme, isThemePreset, themePresetOptions } from './playground-theme'
 
@@ -53,4 +53,10 @@ describe('playground appearance', () => {
     expect(createPlaygroundTheme('paper', scheme).appearance?.serifHeadings).toBe(true)
     expect(createPlaygroundTheme('paper', scheme).radii.md).toBeLessThan(normal.radii.md)
   })
+})
+
+test('Classic keeps the named card treatment in both schemes', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    expect(createPlaygroundTheme('classic', scheme).appearance?.flatCards).toBe(true)
+  }
 })

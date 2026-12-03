@@ -50,6 +50,8 @@ The first stable release, part of Lumen 6.
   and the plot leaves room for edge labels and point markers. Automatic tick and histogram boundary
   labels use en-US grouping (`1,000`) and switch the whole axis to compact notation (`15K`) when
   labels get long; pass `format_value` or `format_boundary` for another locale or style.
+- Comparison, bullet, and box plots use the same readable tick engine. Automatic bounds round
+  outward; explicit domains and observations stay exact, with labels positioned on the numeric scale.
 - `FilterBar` removable chips show an `x` icon instead of a `×` character.
 - `Transfer` renders its empty-list message as markup from the new `empty_label` prop (default
   `No items`) instead of stylesheet text, so the message can be translated and assistive

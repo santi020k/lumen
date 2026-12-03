@@ -37,8 +37,17 @@ the patch until the upstream CLI adopts patched dependencies and compatible impo
 
 ## Run on an emulator or device
 
-Prerequisites: DevEco Studio with the HarmonyOS SDK, a Huawei developer account, and a HarmonyOS
-NEXT emulator or device with developer mode enabled.
+Prerequisites: DevEco Studio 26 or Command Line Tools 26 with the matching HarmonyOS SDK 26.0.0.
+This RNOH 0.86.1 playground targets SDK 26; DevEco Studio 6.1.1's API 24 SDK cannot build that target.
+Run native CLI builds with a Node version supported by the root `package.json` engines.
+
+Hvigor installs its native build plugins with npm through the documented
+[`hvigor.dependency.useNpm` setting](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-set-options).
+This avoids Hvigor's separate legacy pnpm bootstrap. Workspace commands continue to use the
+repository's declared pnpm 12 version.
+
+Running the app also requires a Huawei developer account and a HarmonyOS NEXT emulator or device
+with developer mode enabled.
 
 The bundle and Metro commands prepare Inter from the canonical `fonts/` catalog, verify its
 checksum, and copy its font and OFL license into ignored native raw resources. The native host

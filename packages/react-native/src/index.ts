@@ -168,6 +168,8 @@ export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js
 export {
   LumenSearchField,
   type LumenSearchFieldProps,
+  LumenSettingsGroup,
+  type LumenSettingsGroupProps,
   LumenSettingsRow,
   type LumenSettingsRowProps,
   LumenToggle,
@@ -369,6 +371,7 @@ export {
   type LumenSectionHeaderProps,
   LumenStat,
   type LumenStatProps,
+  type LumenStatTrend,
   LumenStatusBar,
   type LumenStatusBarProps
 } from './structured-components.js'

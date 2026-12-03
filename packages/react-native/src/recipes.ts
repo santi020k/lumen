@@ -251,7 +251,7 @@ export const resolveLumenBadgeColors = (theme: LumenTheme, tone: LumenBadgeTone)
 
 /** Card edges sit a step lighter than controls; named depth treatments keep the full-strength line. */
 export const resolveLumenCardBorderColor = (theme: LumenTheme): string =>
-  theme.appearance?.elevation
+  theme.appearance?.elevation || theme.appearance?.flatCards
     ? theme.colors.line
     : mixLumenColors(theme.colors.line, theme.colors.surface, lumenColorMix.cardBorder)
 

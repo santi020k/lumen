@@ -200,7 +200,14 @@ const BoardCard = ({
       {...responder.panHandlers}
     >
       <LumenCard padding="none" style={chrome.card}>
-        {props.renderCard ? props.renderCard(card) : <LumenText style={chrome.title}>{card.label}</LumenText>}
+        {props.renderCard ? (
+          props.renderCard(card)
+        ) : (
+          <View style={{ gap: theme.spacing.xs }}>
+            <LumenText style={chrome.title}>{card.label}</LumenText>
+            {card.meta ? <LumenText style={chrome.meta}>{card.meta}</LumenText> : null}
+          </View>
+        )}
         <View style={chrome.controls}>
           <LumenGhostIconButton
             accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}

@@ -143,6 +143,44 @@ fun LumenSchedule(label: String, selectedDay: LumenCalendarDay, onSelectedDayCha
     loadingLabel: String = "Loading", emptyLabel: String = "No events in this time range", invalidLabel: String = "Invalid schedule",
     previousLabel: String = "Previous range", nextLabel: String = "Next range", previousDayLabel: String = "Move to previous day", nextDayLabel: String = "Move to next day", allDayLabel: String = "All day",
     formatDay: (LumenCalendarDay) -> String = { it.key }, formatTime: (Int) -> String = ::formatLumenAgendaMinute
+) = LumenSchedule(
+    label = label,
+    selectedDay = selectedDay,
+    onSelectedDayChange = onSelectedDayChange,
+    events = events,
+    modifier = modifier,
+    dayCount = dayCount,
+    startHour = startHour,
+    endHour = endHour,
+    onEventPress = onEventPress,
+    onEventMove = onEventMove,
+    enabled = enabled,
+    readOnly = readOnly,
+    loading = loading,
+    error = error,
+    loadingLabel = loadingLabel,
+    emptyLabel = emptyLabel,
+    invalidLabel = invalidLabel,
+    previousLabel = previousLabel,
+    nextLabel = nextLabel,
+    previousDayLabel = previousDayLabel,
+    nextDayLabel = nextDayLabel,
+    allDayLabel = allDayLabel,
+    formatDay = formatDay,
+    formatTime = formatTime,
+    now = null
+)
+
+/** A schedule with an optional caller-supplied current-time marker. */
+@Composable
+fun LumenSchedule(label: String, selectedDay: LumenCalendarDay, onSelectedDayChange: (LumenCalendarDay) -> Unit,
+    events: List<LumenAgendaEvent>, modifier: Modifier = Modifier, dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18,
+    onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Unit)? = null, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Unit)? = null,
+    enabled: Boolean = true, readOnly: Boolean = false, loading: Boolean = false, error: String? = null,
+    loadingLabel: String = "Loading", emptyLabel: String = "No events in this time range", invalidLabel: String = "Invalid schedule",
+    previousLabel: String = "Previous range", nextLabel: String = "Next range", previousDayLabel: String = "Move to previous day", nextDayLabel: String = "Move to next day", allDayLabel: String = "All day",
+    formatDay: (LumenCalendarDay) -> String = { it.key }, formatTime: (Int) -> String = ::formatLumenAgendaMinute,
+    now: LumenScheduleNow?
 ) {
     val colors = LocalLumenTheme.current.colors
     val panel = lumenPlanningPanelStyle()
@@ -212,6 +250,16 @@ fun LumenSchedule(label: String, selectedDay: LumenCalendarDay, onSelectedDayCha
                                             .width((width.toFloat() / item.laneCount - 4).dp).height(item.height.dp),
                                         locked || item.segment.event.event.disabled || (onEventPress == null && onEventMove == null),
                                         !enabled || item.segment.event.event.disabled, allDayLabel, formatDay, formatTime, ::focus)
+                                }
+                                lumenScheduleNowOffset(now, day.day, startHour, endHour)?.let { offset ->
+                                    Box(Modifier.offset(y = offset.dp).fillMaxWidth().height(2.dp)
+                                        .background(colors.danger)
+                                        .drawBehind {
+                                            val radius = 3.dp.toPx()
+                                            val x = if (layoutDirection == LayoutDirection.Rtl) size.width - radius else radius
+                                            drawCircle(colors.danger, radius, Offset(x, size.height / 2))
+                                        }
+                                        .semantics { contentDescription = now?.label.orEmpty() })
                                 }
                             }
                         }

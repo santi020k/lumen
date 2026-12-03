@@ -10,10 +10,21 @@ class ComparisonChartComponentsTest {
         val data = listOf(LumenComparisonDatum("a", "A", -10.0, 80.0), LumenComparisonDatum("b", "B", null))
         val model = lumenComparisonModel(data, true, null)
         assertTrue(model.valid)
-        assertEquals(-10.0..80.0, model.domain)
-        assertEquals(0f, model.position(-10.0), 0f)
-        assertEquals(1f, model.position(80.0), 0f)
+        assertTrue(model.domain.start <= -10.0 && model.domain.endInclusive >= 80.0)
+        assertEquals(0f, model.position(model.domain.start), 0f)
+        assertEquals(1f, model.position(model.domain.endInclusive), 0f)
         assertEquals(-10.0..0.0, lumenComparisonModel(data, false, null).domain)
+    }
+    @Test fun automaticAxesUseNiceTicksWhileExplicitBoundsStayExact() {
+        val data = listOf(LumenComparisonDatum("a", "A", 83.0, 43.0))
+        for (paired in listOf(false, true)) {
+            val automatic = lumenComparisonModel(data, paired, null)
+            assertEquals(0.0..100.0, automatic.domain)
+            assertEquals(listOf(0.0, 25.0, 50.0, 75.0, 100.0), automatic.ticks)
+            val explicit = lumenComparisonModel(data, paired, 0.0..83.0)
+            assertEquals(0.0..83.0, explicit.domain)
+            assertTrue(explicit.ticks.all { it in explicit.domain })
+        }
     }
     @Test fun rejectsInvalidInputAndKeepsExtremeFiniteValues() {
         val row = LumenComparisonDatum("a", "A", 20.0)

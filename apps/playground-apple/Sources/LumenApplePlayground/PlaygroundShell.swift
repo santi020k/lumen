@@ -103,7 +103,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     var summary: String {
         switch self {
         case .lumen: "Lumen 6 default: cool neutrals, ink actions, violet focus, Inter."
-        case .classic: "Lumen 5 look: warm paper, teal actions, Montserrat."
+        case .classic: "Lumen 5 look: warm paper, teal actions, Montserrat, full borders, and flat cards."
         case .glass: "Rounded translucent surfaces with accessible fallbacks."
         case .paper: "Ivory surfaces, burgundy actions, and serif titles."
         case .luminous: "Manrope, pill buttons, and soft brand-tinted shadows."

@@ -1,0 +1,151 @@
+<link rel="stylesheet" href="./dashboard-shell.css" />
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+</script>
+
+<!--
+  Atlas dashboard shell. Edit the navigation in both the sidebar and the sheet, point each href at
+  your routes, and replace the example empty state inside <main> with your page content.
+  The header account button is a placeholder; connect it to your account menu.
+-->
+<div class="lumen-dashboard-shell">
+  <lumen-skip-link><a href="#main-content">Skip to main content</a></lumen-skip-link>
+
+  <lumen-sidebar class="lumen-dashboard-shell__sidebar" role="complementary">
+    <p class="lumen-dashboard-shell__brand"><span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>Atlas</p>
+    <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
+      <lumen-sidebar-item current>
+        <a aria-current="page" data-slot="sidebar-item-link" href="#overview">
+          <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="layout-dashboard"></lumen-icon></span>
+          <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Overview</span></span>
+        </a>
+      </lumen-sidebar-item>
+      <lumen-sidebar-item>
+        <a data-slot="sidebar-item-link" href="#projects">
+          <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="folder-kanban"></lumen-icon></span>
+          <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Projects</span></span>
+          <span data-slot="sidebar-item-badge"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span>
+        </a>
+      </lumen-sidebar-item>
+      <lumen-sidebar-item>
+        <a data-slot="sidebar-item-link" href="#reports">
+          <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="chart-column"></lumen-icon></span>
+          <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Reports</span></span>
+        </a>
+      </lumen-sidebar-item>
+      <lumen-sidebar-item>
+        <a data-slot="sidebar-item-link" href="#team">
+          <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="users"></lumen-icon></span>
+          <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Team</span></span>
+        </a>
+      </lumen-sidebar-item>
+      <lumen-sidebar-item>
+        <a data-slot="sidebar-item-link" href="#settings">
+          <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="settings"></lumen-icon></span>
+          <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Settings</span></span>
+        </a>
+      </lumen-sidebar-item>
+    </nav>
+    <div class="lumen-dashboard-shell__account">
+      <lumen-avatar aria-hidden="true">RC</lumen-avatar>
+      <span class="lumen-dashboard-shell__account-text"><strong>Riley Chen</strong><small>Workspace admin</small></span>
+    </div>
+  </lumen-sidebar>
+
+  <div class="lumen-dashboard-shell__frame">
+    <lumen-app-header class="lumen-dashboard-shell__header" sticky>
+      <div data-slot="app-header-leading">
+        <lumen-button
+          aria-controls="dashboard-shell-navigation"
+          aria-haspopup="dialog"
+          aria-label="Open navigation"
+          class="lumen-dashboard-shell__menu"
+          data-ui-sheet-trigger="dashboard-shell-navigation"
+          size="icon"
+          variant="ghost"
+        ><lumen-icon decorative name="menu"></lumen-icon></lumen-button>
+      </div>
+      <p>Overview</p>
+      <div data-slot="app-header-actions">
+        <lumen-search-field aria-label="Search" class="lumen-dashboard-shell__search" placeholder="Search"></lumen-search-field>
+        <lumen-button aria-label="Account" class="lumen-dashboard-shell__account-button" size="icon" variant="ghost">
+          <lumen-avatar aria-hidden="true">RC</lumen-avatar>
+        </lumen-button>
+      </div>
+    </lumen-app-header>
+
+    <main class="lumen-dashboard-shell__main" id="main-content" tabindex="-1">
+      <lumen-page-header
+        description="Projects, reports, and team activity across your workspace."
+        eyebrow="Atlas workspace"
+        heading="Overview"
+      >
+        <div data-slot="page-header-actions">
+          <lumen-button><lumen-icon decorative name="plus" size="sm"></lumen-icon> New project</lumen-button>
+        </div>
+      </lumen-page-header>
+
+      <!-- Page content: replace this example empty state. -->
+      <lumen-empty class="lumen-dashboard-shell__empty">
+        <lumen-illustration size="sm" variant="empty"></lumen-illustration>
+        <h2>Nothing here yet</h2>
+        <p>Overview fills in as your team creates projects and shares reports.</p>
+        <lumen-button size="sm" variant="outline"><lumen-icon decorative name="user-plus" size="sm"></lumen-icon> Invite your team</lumen-button>
+      </lumen-empty>
+    </main>
+  </div>
+
+  <!-- Light-DOM sheet: the host is the panel. `hidden` keeps it closed until the elements register. -->
+  <lumen-sheet aria-label="Workspace navigation" class="lumen-dashboard-shell__sheet" hidden id="dashboard-shell-navigation">
+    <div class="lumen-dashboard-shell__sheet-body">
+      <div class="lumen-dashboard-shell__sheet-header">
+        <p class="lumen-dashboard-shell__brand"><span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>Atlas</p>
+        <lumen-button aria-label="Close navigation" class="lumen-dashboard-shell__close" data-ui-sheet-close size="icon" variant="ghost">
+          <lumen-icon decorative name="x"></lumen-icon>
+        </lumen-button>
+      </div>
+      <lumen-search-field aria-label="Search" class="lumen-dashboard-shell__sheet-search" placeholder="Search"></lumen-search-field>
+      <!-- data-ui-sheet-close on each link closes the sheet as the link is followed. -->
+      <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
+        <lumen-sidebar-item current>
+          <a aria-current="page" data-slot="sidebar-item-link" data-ui-sheet-close href="#overview">
+            <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="layout-dashboard"></lumen-icon></span>
+            <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Overview</span></span>
+          </a>
+        </lumen-sidebar-item>
+        <lumen-sidebar-item>
+          <a data-slot="sidebar-item-link" data-ui-sheet-close href="#projects">
+            <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="folder-kanban"></lumen-icon></span>
+            <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Projects</span></span>
+            <span data-slot="sidebar-item-badge"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span>
+          </a>
+        </lumen-sidebar-item>
+        <lumen-sidebar-item>
+          <a data-slot="sidebar-item-link" data-ui-sheet-close href="#reports">
+            <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="chart-column"></lumen-icon></span>
+            <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Reports</span></span>
+          </a>
+        </lumen-sidebar-item>
+        <lumen-sidebar-item>
+          <a data-slot="sidebar-item-link" data-ui-sheet-close href="#team">
+            <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="users"></lumen-icon></span>
+            <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Team</span></span>
+          </a>
+        </lumen-sidebar-item>
+        <lumen-sidebar-item>
+          <a data-slot="sidebar-item-link" data-ui-sheet-close href="#settings">
+            <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon decorative name="settings"></lumen-icon></span>
+            <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Settings</span></span>
+          </a>
+        </lumen-sidebar-item>
+      </nav>
+      <div class="lumen-dashboard-shell__account">
+        <lumen-avatar aria-hidden="true">RC</lumen-avatar>
+        <span class="lumen-dashboard-shell__account-text"><strong>Riley Chen</strong><small>Workspace admin</small></span>
+      </div>
+    </div>
+  </lumen-sheet>
+</div>

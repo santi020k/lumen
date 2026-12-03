@@ -7,14 +7,20 @@ import SwiftUI
 struct LumenApplePlaygroundApp: App {
     var body: some Scene {
         WindowGroup("Lumen Playground", id: "playground") {
-            #if os(macOS)
             PlaygroundRootView()
+                .task {
+                    guard ProcessInfo.processInfo.arguments.contains("--capture-ready") else { return }
+                    let marker = FileManager.default.temporaryDirectory.appendingPathComponent("lumen-component-capture-ready")
+                    do {
+                        try Data("ready".utf8).write(to: marker, options: .atomic)
+                    } catch {
+                        print("Could not mark component capture ready: \(error.localizedDescription)")
+                    }
+                }
+                #if os(macOS)
                 .frame(minWidth: 760, minHeight: 620)
-            #else
-            // iOS follows the device or window size; a minimum wider than the
-            // screen would push every destination past both edges.
-            PlaygroundRootView()
-            #endif
+                #endif
+            // iOS follows the device or window size without a minimum width.
         }
         #if os(macOS)
         .defaultSize(width: 1240, height: 860)
@@ -230,7 +236,7 @@ struct ComponentsCatalogView: View {
                 description: "Decorative primitives use semantic color and keep meaningful artwork labeled."
             ) {
                 LumenBackdrop(intensity: .subtle, tone: .accent, variant: .grid) {
-                    FlowLayout {
+                    FlowLayout(spacing: LumenSpacing.lg) {
                         LumenGraphic(label: "Shared component orbit", size: .sm, tone: .brand, variant: .orbit) {
                             LumenIcon(name: .sparkles, size: .lg)
                         }
@@ -452,7 +458,8 @@ struct ComponentsCatalogView: View {
                     .lumenSheet(
                         isPresented: $showSheet,
                         title: "Release details",
-                        description: "Application-owned content inside a native sheet."
+                        description: "Application-owned content inside a native sheet.",
+                        closeLabel: "Close release details"
                     ) {
                         LumenText("All Apple component contracts are represented.", tone: .soft)
                     }
@@ -509,6 +516,7 @@ struct ComponentsCatalogView: View {
                         )
                     }
                     if matches("Settings row") {
+                      LumenSettingsGroup {
                         LumenSettingsRow(
                             "Demo notification preference",
                             description: "Example state only. The playground does not register for notifications.",
@@ -519,6 +527,10 @@ struct ComponentsCatalogView: View {
                             }
                             .labelsHidden()
                         }
+                        LumenSettingsRow("Accessibility review", description: "Review progress for this session.", systemName: "checkmark.circle") {
+                            LumenToggle("Accessibility review", isOn: $accessibilityReviewed).labelsHidden()
+                        }
+                      }
                     }
                     if matches("Toggle") {
                         LumenToggle("Demo notification preference", isOn: $notificationsEnabled)
@@ -913,7 +925,8 @@ struct ComponentsCatalogView: View {
                                     value: String(componentNames.count),
                                     detail: "SwiftUI APIs",
                                     systemName: "square.grid.2x2",
-                                    tone: .brand
+                                    tone: .brand,
+                                    trend: .init("Up 12% this month", direction: .up, tone: .success)
                                 )
                             }
                             if matches("Gauge") {
@@ -1098,13 +1111,15 @@ struct PlaygroundSection<Content: View>: View {
 /// Lays out actions, chips, and badges in rows that wrap to the available width.
 struct FlowLayout<Content: View>: View {
     private let content: Content
+    private let spacing: CGFloat
 
-    init(@ViewBuilder content: () -> Content) {
+    init(spacing: CGFloat = LumenSpacing.sm, @ViewBuilder content: () -> Content) {
         self.content = content()
+        self.spacing = spacing
     }
 
     var body: some View {
-        PlaygroundWrapLayout(spacing: LumenSpacing.sm) { content }
+        PlaygroundWrapLayout(spacing: spacing) { content }
     }
 }
 

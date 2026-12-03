@@ -240,7 +240,8 @@ public extension LumenNamedTheme {
         lightChartBrand: Color(red: 0.054902, green: 0.376471, blue: 0.466667), darkChartBrand: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
         lightOnSuccess: Color(red: 1.000000, green: 1.000000, blue: 1.000000), darkOnSuccess: Color(red: 0.070588, green: 0.086275, blue: 0.090196),
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0)
+        typography: .init(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0),
+        flatCards: true
     )
 
     static let santi020k = LumenNamedTheme(

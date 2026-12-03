@@ -196,26 +196,16 @@
 
 @layer lumen.components {
   .ui-bullet-chart__ticks {
+    position: relative;
     margin-top: 1rem;
+    min-height: 1.5em;
   }
 }
 
 @layer lumen.components {
   .ui-bullet-chart__ticks > span {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-bullet-chart__ticks > span:nth-child(2) {
-    text-align: center;
-  }
-}
-
-@layer lumen.components {
-  .ui-bullet-chart__ticks > span:last-child {
-    text-align: end;
+    position: absolute;
+    white-space: nowrap;
   }
 }
 
@@ -248,9 +238,21 @@
 }
 
 @layer lumen.components {
+  .ui-comparison-chart__rows + .ui-bullet-chart__ticks {
+    margin-inline: 0.5rem;
+  }
+}
+
+@layer lumen.components {
   .ui-bullet-chart__values > div > strong {
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1;
     letter-spacing: -0.04em;
+  }
+}
+
+@layer lumen.components {
+  .ui-box-plot__rows + .ui-bullet-chart__ticks {
+    margin-inline: 0.875rem;
   }
 }

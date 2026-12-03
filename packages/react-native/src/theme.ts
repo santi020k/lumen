@@ -63,6 +63,8 @@ export interface LumenAppearance {
   serifHeadings?: boolean
   controlShape?: LumenControlShape
   density?: LumenThemeDensity
+  /** Keep card borders at full strength and omit card shadows. */
+  flatCards?: boolean
   elevation?: LumenThemeElevation
   /** Font family for iOS and other non-Android platforms. */
   fontFamily?: string
@@ -112,6 +114,8 @@ export interface LumenThemeDefinition {
   /** Set to `null` to keep the system font for a named theme. */
   typography?: LumenThemeTypography | null
   controlShape?: LumenControlShape
+  /** Keep card borders at full strength and omit card shadows. */
+  flatCards?: boolean
   elevation?: LumenThemeElevation
   borderWidth?: number
   density?: LumenThemeDensity
@@ -142,14 +146,15 @@ const definitionStatusAppearance = (
 }
 
 const definitionStructureAppearance = (definition: LumenThemeDefinition): Partial<LumenAppearance> => {
-  const { borderWidth, controlShape, density, elevation } = definition
+  const { borderWidth, controlShape, density, elevation, flatCards } = definition
 
   return {
     // A named theme's outline width reaches controls as well as surfaces.
     ...(borderWidth !== undefined && { borderWidth, controlBorderWidth: borderWidth }),
     ...(controlShape && { controlShape }),
     ...(density && { density }),
-    ...(elevation && { elevation })
+    ...(elevation && { elevation }),
+    ...(flatCards !== undefined && { flatCards })
   }
 }
 

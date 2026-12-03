@@ -119,6 +119,7 @@ private func intervalSummary(_ model: LumenIntervalModel, labels: LumenChartLabe
 
 public struct LumenWaterfallChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenWaterfallDatum]
     private let label: String
     private let heading: String?
@@ -140,6 +141,12 @@ public struct LumenWaterfallChart: View {
     public var body: some View {
         let model = lumenWaterfallModel(data)
         let title = valueLabel ?? labels.value
+        let axis = LumenChartValueAxis(
+            values: model.marks.flatMap { [Optional($0.start), Optional($0.end)] },
+            includeZero: true,
+            format: labels.formatValue,
+            locale: locale
+        )
         LumenChartFrame(label: label, heading: heading, description: description, summary: intervalSummary(model, labels: labels, valueLabel: title)) {
             if model.marks.isEmpty {
                 Text(model.valid ? labels.empty : labels.invalidData).foregroundStyle(theme.colors.inkSoft)
@@ -164,19 +171,15 @@ public struct LumenWaterfallChart: View {
                     AxisMarks(values: Array(Set([0, (model.marks.count - 1) / 2, model.marks.count - 1])).sorted().map { Double($0) + 0.5 }) { value in
                         AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == value.count - 1 ? .topTrailing : .top) {
                             if let position = value.as(Double.self), model.marks.indices.contains(Int(position)) {
-                                Text(model.marks[Int(position)].label).lineLimit(1)
+                                Text(model.marks[Int(position)].label)
+                                    .font(.caption)
+                                    .foregroundStyle(theme.colors.inkMuted)
+                                    .lineLimit(1)
                             }
                         }
                     }
                 }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 5]))
-                        AxisValueLabel {
-                            if let number = value.as(Double.self) { Text(labels.formatValue(number)) }
-                        }
-                    }
-                }
+                .lumenChartValueYAxis(axis, theme: theme)
                 .frame(height: 240)
                 .accessibilityLabel(label)
                 if showData {
@@ -189,6 +192,7 @@ public struct LumenWaterfallChart: View {
 
 public struct LumenHistogram: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenHistogramBin]
     private let label: String
     private let heading: String?
@@ -214,6 +218,15 @@ public struct LumenHistogram: View {
     public var body: some View {
         let model = lumenHistogramModel(data, frequency: frequency, tone: tone, formatBoundary: formatBoundary)
         let title = frequency == .density ? labels.density : labels.count
+        let axis = LumenChartValueAxis(
+            values: model.marks.map { Optional($0.value) },
+            includeZero: true,
+            format: labels.formatValue,
+            locale: locale
+        )
+        // Boundary labels share one rule, as core formats histogram edges with its tick formatter.
+        let boundaries = Array(Set(model.marks.flatMap { [$0.start, $0.end] })).sorted()
+        let boundaryLabel = LumenChartAxisScale.tickLabelFormatter(for: boundaries, format: formatBoundary, locale: locale)
         LumenChartFrame(label: label, heading: heading, description: description, summary: intervalSummary(model, labels: labels, valueLabel: title)) {
             if model.marks.isEmpty {
                 Text(model.valid ? labels.empty : labels.invalidData).foregroundStyle(theme.colors.inkSoft)
@@ -226,20 +239,16 @@ public struct LumenHistogram: View {
                 .chartXScale(domain: (model.marks.first?.start ?? 0)...(model.marks.last?.end ?? 1))
                 .chartXAxis {
                     AxisMarks { value in
-                        AxisGridLine()
                         AxisValueLabel {
-                            if let boundary = value.as(Double.self) { Text(formatBoundary(boundary)) }
+                            if let boundary = value.as(Double.self) {
+                                Text(boundaryLabel(boundary))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(theme.colors.inkMuted)
+                            }
                         }
                     }
                 }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 5]))
-                        AxisValueLabel {
-                            if let number = value.as(Double.self) { Text(labels.formatValue(number)) }
-                        }
-                    }
-                }
+                .lumenChartValueYAxis(axis, theme: theme)
                 .frame(height: 240)
                 .accessibilityLabel(label)
                 if showData {

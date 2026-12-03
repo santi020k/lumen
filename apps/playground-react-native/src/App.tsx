@@ -7,7 +7,6 @@ import {
   LumenButton,
   LumenCard,
   LumenCheckbox,
-  LumenDivider,
   LumenEmptyState,
   LumenErrorState,
   LumenIcon,
@@ -15,6 +14,7 @@ import {
   LumenNavigationBar,
   LumenProvider,
   LumenSegmentedControl,
+  LumenSettingsGroup,
   LumenSettingsRow,
   type LumenSettingsRowProps,
   LumenSkeleton,
@@ -29,7 +29,7 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
-import { Fragment, type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
 import {
   AccessibilityInfo,
   Linking,
@@ -607,17 +607,11 @@ const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactEl
   const theme = useLumenTheme()
 
   return (
-    <LumenCard padding="none" style={{ gap: 0, overflow: 'hidden' }}>
-      {rows.map(({ key, ...row }, index) => (
-        <Fragment key={key}>
-          {index > 0 ? <LumenDivider style={{ marginLeft: theme.spacing.lg }} /> : null}
-          <LumenSettingsRow
-            {...row}
-            style={{ paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md }}
-          />
-        </Fragment>
+    <LumenSettingsGroup>
+      {rows.map(({ key, ...row }) => (
+        <LumenSettingsRow {...row} key={key} style={{ paddingVertical: theme.spacing.md }} />
       ))}
-    </LumenCard>
+    </LumenSettingsGroup>
   )
 }
 

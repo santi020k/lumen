@@ -43,6 +43,14 @@ struct DataTableParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            LumenDataTable(copy("Synthetic packages", "Paquetes sintéticos"), columns: columns, rows: rows,
+                layout: scroll ? .scroll : .records, sort: $sort, sortMode: client ? .client : .manual, selection: $selected,
+                readOnly: readOnly, loading: loading, error: error ? copy("Packages unavailable", "Paquetes no disponibles") : nil,
+                onRetry: { error = false }, loadingLabel: copy("Loading packages", "Cargando paquetes"),
+                emptyLabel: copy("No packages", "No hay paquetes"), missingLabel: copy("Unavailable", "Sin datos"),
+                retryLabel: copy("Retry packages", "Reintentar paquetes"), selectAllLabel: copy("Select visible packages", "Seleccionar visibles"),
+                deselectAllLabel: copy("Deselect visible packages", "Deseleccionar visibles"), formatSort: formatSort)
+                .disabled(disabled).environment(\.locale, Locale(identifier: spanish ? "es" : "en"))
             LumenCheckbox(copy("Sort locally", "Ordenar aquí"), isChecked: $client)
             LumenCheckbox(copy("Horizontal table", "Tabla horizontal"), isChecked: $scroll)
             LumenCheckbox(copy("Hide React", "Ocultar React"), isChecked: $hideReact)
@@ -54,14 +62,6 @@ struct DataTableParityExample: View {
             LumenCheckbox("Español", isChecked: $spanish)
             LumenText(.verbatim("\(copy("Selected IDs", "IDs seleccionados")): \(selected.sorted().joined(separator: ", "))"))
             LumenText(.verbatim("\(client ? "Client" : "Manual"): \(formatSort(sort))"))
-            LumenDataTable(copy("Synthetic packages", "Paquetes sintéticos"), columns: columns, rows: rows,
-                layout: scroll ? .scroll : .records, sort: $sort, sortMode: client ? .client : .manual, selection: $selected,
-                readOnly: readOnly, loading: loading, error: error ? copy("Packages unavailable", "Paquetes no disponibles") : nil,
-                onRetry: { error = false }, loadingLabel: copy("Loading packages", "Cargando paquetes"),
-                emptyLabel: copy("No packages", "No hay paquetes"), missingLabel: copy("Unavailable", "Sin datos"),
-                retryLabel: copy("Retry packages", "Reintentar paquetes"), selectAllLabel: copy("Select visible packages", "Seleccionar visibles"),
-                deselectAllLabel: copy("Deselect visible packages", "Deseleccionar visibles"), formatSort: formatSort)
-                .disabled(disabled).environment(\.locale, Locale(identifier: spanish ? "es" : "en"))
         }
     }
 }

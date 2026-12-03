@@ -252,6 +252,7 @@
             "lg": 12
           },
           "serifHeadings": false,
+          "flatCards": true,
           "chartBrand": {
             "light": "193 79% 26%",
             "dark": "185 56% 72%"

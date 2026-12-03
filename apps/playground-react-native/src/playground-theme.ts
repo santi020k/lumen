@@ -14,7 +14,11 @@ export type PlaygroundColorScheme = 'dark' | 'light'
 /** Every appearance the React Native adapter ships, in the shared playground order. */
 export const themePresetOptions = [
   { description: 'Cool surfaces, ink actions, violet accents and Inter.', label: 'Lumen', value: 'lumen' },
-  { description: 'Lumen 5 look: warm paper, teal actions, Montserrat.', label: 'Classic', value: 'classic' },
+  {
+    description: 'Warm paper, teal actions, Montserrat and fully bordered cards without shadows.',
+    label: 'Classic',
+    value: 'classic'
+  },
   { description: 'Rounder corners with the optional glass material.', label: 'Glass', value: 'glass' },
   { description: 'Warm paper, serif titles and burgundy ink.', label: 'Paper', value: 'paper' },
   { description: 'Bright accents, pill buttons, soft depth and Manrope.', label: 'Luminous', value: 'luminous' },

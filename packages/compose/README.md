@@ -473,6 +473,17 @@ LumenLineChart(
 
 `formatX` and `formatValue` format readable data; `formatValue` also formats the reference value.
 For localized summary sentences, provide `formatSummary` or an explicit chart `summary` as well.
+
+Value axes match the web charts. Automatic extents round outward to 1, 2, 2.5, or 5 × 10ⁿ ticks;
+bar, combo, waterfall, and histogram axes include zero. Each tick has a hairline gridline, and zero
+gets a stronger baseline. Tick labels use 12sp muted tabular digits with grouped numbers, and the
+whole axis switches to compact notation such as `15K` or `1.25M` when a label would exceed five
+characters. A custom `formatValue` formats value ticks instead, and a custom `formatX` formats
+numeric scatter x ticks. Category labels stay centered on their points or bands, are shortened with
+an ellipsis when long, and are thinned to an even stride only when they would overlap. Box plots,
+bullet, lollipop, and dumbbell charts use the same five-tick target and numeric tick positions.
+Explicit domain bounds stay exact. Calendar heatmaps shade days from 15 % to full series color with a
+five-step legend, and funnel rows cycle through the series palette unless a row sets `tone`.
 Keep `showData` enabled unless equivalent accessible values appear nearby. Swift's `bare` and
 `height` options are not Compose parameters.
 
@@ -849,3 +860,30 @@ The redesigned default remains unchanged. Native charts use the existing named-t
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
 Status colors use the v6 accessible values, so status text meets AA
 contrast. Classic preserves appearance, not old runtime behavior.
+
+## Optional native details
+
+`LumenStat` accepts a localized `LumenStatTrend`; direction and tone are independent so a
+reduction can be a success. The label includes the direction for assistive technology.
+
+```kotlin
+LumenStat("Revenue", "$12,400", trend = LumenStatTrend(
+    "Increased 12%", LumenStatTrendDirection.Up, LumenMetricTone.Success
+))
+LumenSettingsGroup(rows = listOf(
+    { LumenSettingsRow("Notifications") { LumenText("Enabled") } },
+    { LumenSettingsRow("Language") { LumenText("English") } }
+))
+```
+
+`LumenAlertDialog` and `LumenSheet` show an optional x button when `closeLabel` is supplied;
+provide the localized accessible name. Non-dismissible sheets omit the button. Existing dismissal
+callbacks and controlled visibility still own closure.
+
+`LumenSchedule(now = LumenScheduleNow(day, 615, "Now, 10:15"), …)` draws a current-time line
+only on that day and within the visible hours. The caller supplies and updates civil time and its
+localized label; the component never assumes a timezone or runs its own clock. `LumenKanbanCard`
+accepts optional `meta` text below its label, while existing visible move controls remain available.
+
+Classic's generated `flatCards` treatment preserves full-strength surface borders and removes card
+shadows. Other themes retain their current depth, and overlay shadows remain independent.

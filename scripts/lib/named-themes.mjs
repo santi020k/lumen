@@ -58,14 +58,16 @@ const styleRules = {
   controlShape: value => controlShapes.includes(value),
   elevation: value => elevations.includes(value),
   borderWidth: value => Number.isFinite(value) && value >= 1 && value <= 3,
-  density: value => densities.includes(value)
+  density: value => densities.includes(value),
+  flatCards: value => typeof value === 'boolean'
 }
 
 const styleLabels = {
   controlShape: 'control shape',
   elevation: 'elevation',
   borderWidth: 'border width',
-  density: 'density'
+  density: 'density',
+  flatCards: 'flat cards'
 }
 
 const resolveStyle = (name, recipe, fonts) => {
@@ -369,6 +371,8 @@ const swiftStyle = theme => {
 
   if (theme.density) args.push(`density: .${theme.density}`)
 
+  if (theme.flatCards !== undefined) args.push(`flatCards: ${theme.flatCards}`)
+
   return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
 }
 
@@ -388,6 +392,8 @@ const kotlinStyle = theme => {
   if (theme.borderWidth !== undefined) args.push(`borderWidth = ${theme.borderWidth}f`)
 
   if (theme.density) args.push(`density = LumenThemeDensity.${pascal(theme.density)}`)
+
+  if (theme.flatCards !== undefined) args.push(`flatCards = ${theme.flatCards}`)
 
   return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
 }

@@ -67,7 +67,7 @@ test('bullet charts retain finite positions at numeric extremes and an all-zero 
   expect(extreme.valueStartRatio).toBe(0)
   expect(extreme.valueWidthRatio).toBe(0.5)
   expect(extreme.targetRatio).toBe(1)
-  expect(extreme.ticks.map(tick => tick.position)).toEqual([0, 0.5, 1])
+  expect(extreme.ticks.map(tick => tick.position)).toEqual([0, 1])
   expect(createLumenBulletGeometry(0, 0).domain).toEqual({ min: 0, max: 1 })
 })
 

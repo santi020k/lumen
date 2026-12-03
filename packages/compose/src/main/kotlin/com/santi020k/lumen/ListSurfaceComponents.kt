@@ -97,7 +97,8 @@ internal fun lumenListOptionStyle(
 internal fun lumenSurfaceLine(): Color = lumenCardPalette(
     LocalLumenTheme.current.colors,
     LumenCardVariant.Default,
-    LocalLumenNamedTheme.current?.elevation
+    LocalLumenNamedTheme.current?.elevation,
+    LocalLumenNamedTheme.current?.flatCards == true
 ).border
 
 /** The option list frame: surface fill, mixed hairline, medium radius, and the medium token shadow. */

@@ -511,7 +511,7 @@ fun LumenDisclosure(
         shape = shape,
         border = BorderStroke(
             lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
-            lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation).border
+            lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
         )
     ) {
         Column {

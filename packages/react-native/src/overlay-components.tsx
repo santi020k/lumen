@@ -1,5 +1,6 @@
 import {
   type ComponentRef,
+  Fragment,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -19,13 +20,14 @@ import {
   Share,
   type ShareContent,
   type ShareOptions,
+  StyleSheet,
   Text,
   type TextStyle,
   useWindowDimensions,
   View,
   type ViewStyle
 } from 'react-native'
-
+import { LumenGhostIconButton } from './ghost-icon-button.js'
 import {
   type LumenMenuPosition,
   type LumenOverlayDividers,
@@ -44,6 +46,7 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenOverlayShadowStyle
 } from './recipes.js'
+import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -108,6 +111,8 @@ const overlayDescriptionStyle = (theme: LumenTheme): TextStyle => ({
 })
 
 export interface LumenAlertDialogProps {
+  /** Adds a close button named with this localized label. */
+  closeLabel?: string
   cancelLabel?: string
   confirmDisabled?: boolean
   confirmLabel: string
@@ -125,6 +130,7 @@ export interface LumenAlertDialogProps {
 /** A controlled native confirmation dialog with explicit cancel and confirm actions. */
 export const LumenAlertDialog = ({
   cancelLabel = 'Cancel',
+  closeLabel,
   confirmDisabled = false,
   confirmLabel,
   confirmLoading = false,
@@ -178,7 +184,17 @@ export const LumenAlertDialog = ({
             style={{ borderRadius: theme.radii.lg, maxHeight: '100%' }}
           >
             <View style={{ gap: lumenOverlayHeadingMetrics.gap }}>
-              <Text style={overlayTitleStyle(theme)}>{title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
+                <Text style={[overlayTitleStyle(theme), { flex: 1 }]}>{title}</Text>
+                {closeLabel ? (
+                  <LumenGhostIconButton
+                    accessibilityLabel={closeLabel}
+                    disabled={false}
+                    icon={LumenXIconGraphic}
+                    onPress={onDismiss}
+                  />
+                ) : null}
+              </View>
               {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
             </View>
             <View
@@ -209,6 +225,8 @@ export const LumenAlertDialog = ({
 }
 
 export interface LumenSheetProps {
+  /** Adds a close button named with this localized label. Respects dismissible. */
+  closeLabel?: string
   /** Names sheets without a title; defaults to the visible title. */
   accessibilityLabel?: string
   actions?: ReactNode
@@ -252,23 +270,46 @@ const getSheetContainerStyle = (
   }
 }
 
-interface SheetHeadingProps extends Pick<LumenSheetProps, 'title' | 'description'> {
+interface SheetHeadingProps extends Pick<LumenSheetProps, 'title' | 'description' | 'closeLabel'> {
+  onClose?: (() => void) | undefined
+  closeDisabled?: boolean
   titleRef?: RefObject<HostInstance | null> | undefined
 }
 
-const SheetHeading = ({ title, description, titleRef }: SheetHeadingProps) => {
+const SheetHeading = ({
+  title,
+  description,
+  titleRef,
+  closeLabel,
+  closeDisabled = false,
+  onClose
+}: SheetHeadingProps) => {
   const theme = useLumenTheme()
 
-  if (!title && !description) return null
+  if (!title && !description && !closeLabel) return null
 
   return (
     <View style={{ gap: lumenOverlayHeadingMetrics.gap, flexShrink: 0 }}>
-      {title ? (
-        <Text ref={titleRef} accessibilityRole="header" accessible style={overlayTitleStyle(theme)}>
-          {title}
-        </Text>
-      ) : null}
-      {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
+        <View style={{ flex: 1, gap: lumenOverlayHeadingMetrics.gap }}>
+          {title ? (
+            <Text ref={titleRef} accessibilityRole="header" accessible style={overlayTitleStyle(theme)}>
+              {title}
+            </Text>
+          ) : null}
+          {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
+        </View>
+        {closeLabel ? (
+          <LumenGhostIconButton
+            accessibilityLabel={closeLabel}
+            disabled={closeDisabled}
+            icon={LumenXIconGraphic}
+            onPress={() => {
+              if (!closeDisabled) onClose?.()
+            }}
+          />
+        ) : null}
+      </View>
     </View>
   )
 }
@@ -510,13 +551,18 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
         />
         <SheetPanel
           {...heading}
+          closeDisabled={!dismissible}
+          onClose={dismiss}
           actions={actions}
           centered={centered}
           safeAreaInsets={safeAreaInsets}
           scrollAll={scrollAll}
         >
           <SheetBody
-            edges={{ bottom: Boolean(actions), top: Boolean(heading.title) || Boolean(heading.description) }}
+            edges={{
+              bottom: Boolean(actions),
+              top: Boolean(heading.title) || Boolean(heading.description) || Boolean(heading.closeLabel)
+            }}
             scrollable={scrollable && !scrollAll}
           >
             {children}
@@ -640,6 +686,8 @@ export const LumenAdaptiveModal = ({
 }
 
 export interface LumenMenuItem {
+  /** Draw a decorative separator before this action (ignored on the first action). */
+  separatorBefore?: boolean
   destructive?: boolean
   disabled?: boolean
   label: string
@@ -690,7 +738,15 @@ export const LumenMenu = ({
           anchorX: x,
           anchorY: y,
           bottomInset: safeInset(safeAreaInsets.bottom),
-          itemCount: items.length,
+          itemCount:
+            items.length +
+            items
+              .slice(1)
+              .reduce(
+                (extra, item) =>
+                  item.separatorBefore ? extra + (theme.spacing.xs * 2 + StyleSheet.hairlineWidth) / 48 : extra,
+                0
+              ),
           leftInset: safeInset(safeAreaInsets.left),
           margin: theme.spacing.lg,
           menuWidth,
@@ -747,42 +803,53 @@ export const LumenMenu = ({
               ...resolveLumenOverlayShadowStyle(theme)
             }}
           >
-            {items.map(item => (
-              <Pressable
-                key={item.label}
-                accessibilityRole="menuitem"
-                accessibilityState={{ disabled: item.disabled }}
-                disabled={item.disabled}
-                onPress={() => {
-                  setVisible(false)
+            {items.map((item, index) => (
+              <Fragment key={item.label}>
+                {index > 0 && item.separatorBefore ? (
+                  <View
+                    accessible={false}
+                    style={{
+                      height: StyleSheet.hairlineWidth,
+                      backgroundColor: theme.colors.line,
+                      marginVertical: theme.spacing.xs
+                    }}
+                  />
+                ) : null}
+                <Pressable
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ disabled: item.disabled }}
+                  disabled={item.disabled}
+                  onPress={() => {
+                    setVisible(false)
 
-                  item.onPress()
-                }}
-                style={({ pressed }): ViewStyle => {
-                  const appearance = resolveLumenMenuItemAppearance(theme, menuItemState(item, pressed))
+                    item.onPress()
+                  }}
+                  style={({ pressed }): ViewStyle => {
+                    const appearance = resolveLumenMenuItemAppearance(theme, menuItemState(item, pressed))
 
-                  return {
-                    backgroundColor: appearance.backgroundColor,
-                    borderRadius: theme.radii.sm,
-                    justifyContent: 'center',
-                    minHeight: lumenMenuMetrics.itemMinHeight,
-                    opacity: appearance.opacity,
-                    paddingHorizontal: lumenMenuMetrics.itemPaddingHorizontal,
-                    paddingVertical: lumenMenuMetrics.itemPaddingVertical
-                  }
-                }}
-              >
-                <Text
-                  style={{
-                    color: resolveLumenMenuItemAppearance(theme, menuItemState(item, false)).color,
-                    fontSize: theme.fontSizes.sm,
-                    lineHeight: lumenMenuMetrics.itemLineHeight,
-                    ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+                    return {
+                      backgroundColor: appearance.backgroundColor,
+                      borderRadius: theme.radii.sm,
+                      justifyContent: 'center',
+                      minHeight: lumenMenuMetrics.itemMinHeight,
+                      opacity: appearance.opacity,
+                      paddingHorizontal: lumenMenuMetrics.itemPaddingHorizontal,
+                      paddingVertical: lumenMenuMetrics.itemPaddingVertical
+                    }
                   }}
                 >
-                  {item.label}
-                </Text>
-              </Pressable>
+                  <Text
+                    style={{
+                      color: resolveLumenMenuItemAppearance(theme, menuItemState(item, false)).color,
+                      fontSize: theme.fontSizes.sm,
+                      lineHeight: lumenMenuMetrics.itemLineHeight,
+                      ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+                    }}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              </Fragment>
             ))}
           </View>
         </Pressable>

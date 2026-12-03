@@ -135,7 +135,8 @@ http://localhost:8081/?destination=examples&pattern=profile
 http://localhost:8081/?destination=components&category=forms
 ```
 
-The existing `embed=true`, `scheme=light|dark|system`, and `theme=lumen|glass|santi020k|paper` parameters remain
+The existing `embed=true`, `scheme=light|dark|system`, and
+`theme=lumen|classic|glass|paper|luminous|voltage|signal|santi020k` parameters are
 available for documentation previews. Embedded component captures continue to match component names
 exactly and omit the application shell.
 
@@ -163,7 +164,8 @@ or Android because browser support is environment-dependent.
 
 ## Appearance comparison
 
-Open Settings to switch between Normal, Glass, santi020k and Paper while editing a note.
+Open Settings to switch between Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal and santi020k while editing a note.
+Classic retains full card borders without a card shadow.
 The Harbor preview demonstrates an app-owned theme. Choose **Follow playground** or **Always light**, then open the sheet, edit its note, and reopen it to see the draft. Light, dark and system appearance remain independent. Glass keeps the adapter's opaque
 material fallback. See [the playground guide](../../docs/playgrounds.md#appearance-comparison)
 for browser regression checks and reproducible preview links.

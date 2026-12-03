@@ -330,8 +330,10 @@ Automatic value axes are nice: `getLumenChartNiceDomain(domain)` extends a domai
 nearest ticks, and `getLumenChartAxisDomain(values, includeZero)` does the same for data, using
 0–1 for empty or all-zero data. `resolveLumenChartAxisDomain(values, requested)` keeps finite
 requested bounds exact and rounds only the automatic side. The line, bar, range, scatter
-(linear axes), waterfall, and histogram geometry use them, so the data never rises past the last
-labelled gridline and both domain ends are ticks.
+(linear axes), waterfall, histogram, comparison, bullet, and box-plot geometry use them, so the data
+never rises past the last labelled gridline and both automatic domain ends are ticks. Small-chart
+explicit domains remain exact, and labels use numeric positions rather than assuming three evenly
+spaced labels.
 
 `formatLumenChartTicks(ticks, { formatValue, locale })` formats one value axis with a single rule:
 grouped standard notation (`1,500`) unless the longest label would exceed five characters, in

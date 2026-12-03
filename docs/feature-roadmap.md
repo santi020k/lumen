@@ -262,7 +262,8 @@ of existing primitives covers the need.
 
 - **P2: Responsive sidebar.** Consider a Sidebar that collapses into a Sheet on narrow screens.
   It came up with the settings row and sidebar item (6 projects), which `SettingsRow` and
-  `SidebarItem` now cover.
+  `SidebarItem` now cover. The `dashboard-shell` and `docs-shell` starters now compose a Sidebar
+  with a Sheet below 64rem. Promote that to a component only if consumers keep rebuilding it.
 - **P2: Native countdown and elapsed timer.** One project needs it on three platforms. Web `Timer`
   covers the browser; React Native, SwiftUI, and Compose have no equivalent. It must announce
   updates politely and respect reduced motion.
