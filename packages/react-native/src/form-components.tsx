@@ -141,7 +141,9 @@ export const LumenSettingsGroup = ({ children, ref, style, ...props }: LumenSett
       {Children.map(Children.toArray(children), (child, index) => (
         <View
           style={
-            index > 0 ? { borderTopColor: theme.colors.line, borderTopWidth: StyleSheet.hairlineWidth } : undefined
+            index > 0
+              ? { borderTopColor: resolveLumenCardBorderColor(theme), borderTopWidth: StyleSheet.hairlineWidth }
+              : undefined
           }
         >
           {child}
