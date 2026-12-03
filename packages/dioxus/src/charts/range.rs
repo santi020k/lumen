@@ -5,8 +5,8 @@ use dioxus::prelude::*;
 use super::activation::{ChartDatumActivation, DatumAction};
 use super::format::js_number;
 use super::frame::{
-    ChartFrame, ChartPresentation, activate_on_click, datum_actions, render_frame, serialized,
-    table_value,
+    ChartFrame, ChartPresentation, activate_on_click, datum_actions, plot_label, render_frame,
+    serialized, table_value,
 };
 use super::geometry::{
     COMPACT_AXIS_LABEL_SIZE, Margin, RangeChartDatum, chart_size, range_geometry,
@@ -198,6 +198,11 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
         })
         .collect();
     let empty = geometry.points.is_empty();
+    let plot_name = plot_label(
+        &props.attributes,
+        props.heading.as_ref(),
+        &labels.chart_data,
+    );
     let frame = ChartFrame {
         chart_class: Some(compose([
             Some("ui-range-chart"),
@@ -232,7 +237,7 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }
         }
         div {
-            aria_label: "{labels.chart_data}",
+            aria_label: "{plot_name}",
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",

@@ -141,7 +141,7 @@ internal fun Modifier.lumenScrollEdgeDividers(
 /**
  * A controlled native confirmation dialog with explicit cancel and confirm actions. It draws a
  * surface panel with the large radius, an 18 sp semibold title, and a soft 14 sp description
- * over the shared Lumen scrim.
+ * over the shared Lumen scrim. A [closeLabel] adds a localized close control beside the title.
  */
 @Composable
 fun LumenAlertDialog(
@@ -156,39 +156,8 @@ fun LumenAlertDialog(
     destructive: Boolean = false,
     confirmEnabled: Boolean = true,
     confirmLoading: Boolean = false,
-    confirmLoadingLabel: String = "Loading"
-) = LumenAlertDialog(
-    visible = visible,
-    title = title,
-    confirmLabel = confirmLabel,
-    onConfirm = onConfirm,
-    onDismiss = onDismiss,
-    modifier = modifier,
-    description = description,
-    cancelLabel = cancelLabel,
-    destructive = destructive,
-    confirmEnabled = confirmEnabled,
-    confirmLoading = confirmLoading,
-    confirmLoadingLabel = confirmLoadingLabel,
-    closeLabel = null
-)
-
-/** A confirmation dialog with an optional localized close control. */
-@Composable
-fun LumenAlertDialog(
-    visible: Boolean,
-    title: String,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-    description: String? = null,
-    cancelLabel: String = "Cancel",
-    destructive: Boolean = false,
-    confirmEnabled: Boolean = true,
-    confirmLoading: Boolean = false,
     confirmLoadingLabel: String = "Loading",
-    closeLabel: String?
+    closeLabel: String? = null
 ) {
     if (!visible) return
 
@@ -236,23 +205,9 @@ fun LumenAlertDialog(
 /**
  * A controlled Material bottom sheet with a shared heading, description, and action layout. The
  * sheet is a surface with large top corners over the shared Lumen scrim; while its body scrolls,
- * hairlines separate it from the heading and the actions.
+ * hairlines separate it from the heading and the actions. A [closeLabel] adds a localized close
+ * control to a dismissible sheet's heading.
  */
-@Composable
-fun LumenSheet(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-    title: String? = null,
-    description: String? = null,
-    dismissible: Boolean = true,
-    scrollable: Boolean = true,
-    actions: @Composable () -> Unit = {},
-    content: @Composable () -> Unit
-) = LumenSheet(visible, onDismiss, modifier, title, description, dismissible, scrollable,
-    closeLabel = null, actions = actions, content = content)
-
-/** A sheet with an optional localized close control. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LumenSheet(
@@ -263,7 +218,7 @@ fun LumenSheet(
     description: String? = null,
     dismissible: Boolean = true,
     scrollable: Boolean = true,
-    closeLabel: String?,
+    closeLabel: String? = null,
     actions: @Composable () -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -373,17 +328,7 @@ class LumenMenuItem(
     val leadingIcon: ImageVector? = null,
     val leadingIconName: LumenIconName? = null,
     val onClick: () -> Unit
-) {
-    // Keep the released constructor for consumers compiled before catalog icon names.
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
-    constructor(
-        label: String,
-        enabled: Boolean = true,
-        destructive: Boolean = false,
-        leadingIcon: ImageVector? = null,
-        onClick: () -> Unit
-    ) : this(label, enabled, destructive, leadingIcon, null, onClick)
-}
+)
 
 /** The inset between a menu panel's edge and its rows. */
 internal val LumenMenuInset: Dp = LumenSpacing.Xs

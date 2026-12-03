@@ -19,6 +19,7 @@ import {
 } from '@santi020k/lumen-core'
 import type { ReactNode } from 'react'
 
+import { getChartPlotLabel } from './chart-label.js'
 import { Chart, type ChartProps } from './components.js'
 
 interface DataChartProps extends Omit<ChartProps, 'children'> {
@@ -107,6 +108,7 @@ export const CalendarHeatmap = ({
 }: CalendarHeatmapProps) => {
   const dateFormatter = calendarDateFormatter(formatDate)
   const text = resolveLumenChartLabels(labels)
+  const plotLabel = getChartPlotLabel(props['aria-label'], props.heading, text.chartData)
   const model = createLumenCalendarHeatmapGeometry(data, { startDate, endDate, weekStartsOn, domain })
   const months = resolveLumenCalendarHeatmapMonthLabels(model, { locale: props.lang })
   const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
@@ -129,7 +131,7 @@ export const CalendarHeatmap = ({
             {dateFormatter(startDate)} – {dateFormatter(endDate)}
           </p>
           {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: the heatmap plot scrolls horizontally, so its labelled group stays keyboard reachable (WCAG 2.1.1). */}
-          <div className="ui-calendar-heatmap__plot" role="group" tabIndex={0} aria-label={text.chartData}>
+          <div className="ui-calendar-heatmap__plot" role="group" tabIndex={0} aria-label={plotLabel}>
             <svg
               aria-hidden="true"
               width={model.weekCount * 18 + 36}

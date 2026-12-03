@@ -6,7 +6,7 @@ use super::activation::{ChartDatumActivation, DatumAction, motion_key};
 use super::format::js_number;
 use super::frame::{
     ChartFrame, ChartPresentation, activate_on_click, chart_data_table, chart_legend,
-    datum_actions, detail_label, render_frame, serialized,
+    datum_actions, detail_label, plot_label, render_frame, serialized,
 };
 use super::geometry::{
     BarChartLayout, BarChartOrientation, BarGeometryOptions, bar_geometry, chart_size,
@@ -267,6 +267,11 @@ pub fn BarChart(props: BarChartProps) -> Element {
         .summary
         .clone()
         .or_else(|| Some(labels.summary(summarize(&aligned, format_value))));
+    let plot_name = plot_label(
+        &props.attributes,
+        props.heading.as_ref(),
+        &labels.chart_data,
+    );
     let frame = ChartFrame {
         chart_class: Some(compose([Some("ui-bar-chart"), props.class.as_deref()])),
         heading: props.heading.clone(),
@@ -303,7 +308,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
             }
         }
         div {
-            aria_label: "{labels.chart_data}",
+            aria_label: "{plot_name}",
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",

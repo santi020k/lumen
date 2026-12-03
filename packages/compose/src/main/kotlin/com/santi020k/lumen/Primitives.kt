@@ -241,21 +241,6 @@ data class LumenIconButtonMetrics(
     }
 }
 
-// Keep the released signature for consumers compiled against the stable 4.x adapter.
-@Composable
-fun LumenIconButton(
-    imageVector: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    intent: LumenButtonIntent = LumenButtonIntent.Quiet,
-    size: LumenControlSize = LumenControlSize.Md,
-    enabled: Boolean = true
-) = LumenIconButton(
-    imageVector = imageVector, contentDescription = contentDescription, onClick = onClick,
-    modifier = modifier, intent = intent, size = size, enabled = enabled, tone = null
-)
-
 @Composable
 fun LumenIconButton(
     imageVector: ImageVector,
@@ -265,7 +250,7 @@ fun LumenIconButton(
     intent: LumenButtonIntent = LumenButtonIntent.Quiet,
     size: LumenControlSize = LumenControlSize.Md,
     enabled: Boolean = true,
-    tone: LumenButtonTone?
+    tone: LumenButtonTone? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val palette = lumenShownButtonPalette(
@@ -300,21 +285,6 @@ fun LumenIconButton(
     }
 }
 
-// Keep the released signature for consumers compiled against the stable 4.x adapter.
-@Composable
-fun LumenIconButton(
-    name: LumenIconName,
-    contentDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    intent: LumenButtonIntent = LumenButtonIntent.Quiet,
-    size: LumenControlSize = LumenControlSize.Md,
-    enabled: Boolean = true
-) = LumenIconButton(
-    name = name, contentDescription = contentDescription, onClick = onClick,
-    modifier = modifier, intent = intent, size = size, enabled = enabled, tone = null
-)
-
 @Composable
 fun LumenIconButton(
     name: LumenIconName,
@@ -324,7 +294,7 @@ fun LumenIconButton(
     intent: LumenButtonIntent = LumenButtonIntent.Quiet,
     size: LumenControlSize = LumenControlSize.Md,
     enabled: Boolean = true,
-    tone: LumenButtonTone?
+    tone: LumenButtonTone? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val palette = lumenShownButtonPalette(
@@ -488,7 +458,6 @@ internal fun lumenButtonShadowLevel(intent: LumenButtonIntent, enabled: Boolean,
 private fun lumenButtonDepth(intent: LumenButtonIntent, enabled: Boolean, loading: Boolean): LumenDepth =
     lumenButtonShadowLevel(intent, enabled, loading)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
 
-// The tone overload is additive; keep the original content-lambda and binary signature.
 @Composable
 fun LumenButton(
     onClick: () -> Unit,
@@ -498,22 +467,7 @@ fun LumenButton(
     loading: Boolean = false,
     loadingLabel: String = "Loading",
     enabled: Boolean = true,
-    content: @Composable RowScope.() -> Unit
-) = LumenButton(
-    onClick = onClick, modifier = modifier, intent = intent, size = size,
-    loading = loading, loadingLabel = loadingLabel, enabled = enabled, tone = null, content = content
-)
-
-@Composable
-fun LumenButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    intent: LumenButtonIntent = LumenButtonIntent.Primary,
-    size: LumenControlSize = LumenControlSize.Md,
-    loading: Boolean = false,
-    loadingLabel: String = "Loading",
-    enabled: Boolean = true,
-    tone: LumenButtonTone?,
+    tone: LumenButtonTone? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     val colors = LocalLumenTheme.current.colors
@@ -691,14 +645,6 @@ fun LumenDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier = modifier, color = colors.line)
 }
 
-@Composable
-fun LumenSpinner(
-    modifier: Modifier = Modifier,
-    label: String = "Loading"
-) {
-    LumenSpinner(modifier = modifier, label = label, tint = null)
-}
-
 /**
  * A compact indeterminate loading ring: a brand arc on a line track, 20 dp unless [modifier] sizes
  * it. A [tint] colors the arc for nested use, such as inside a filled control, and drops the track.
@@ -707,7 +653,7 @@ fun LumenSpinner(
 fun LumenSpinner(
     modifier: Modifier = Modifier,
     label: String = "Loading",
-    tint: Color?
+    tint: Color? = null
 ) {
     val colors = LocalLumenTheme.current.colors
 

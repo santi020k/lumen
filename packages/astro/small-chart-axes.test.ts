@@ -64,6 +64,9 @@ beforeAll(async () => {
     './components/LineChart.astro',
     './components/RangeChart.astro',
     './components/ComboChart.astro',
+    './components/ScatterChart.astro',
+    './components/Heatmap.astro',
+    './components/CalendarHeatmap.astro',
     './internal/ComparisonChart.astro',
     './components/BulletChart.astro',
     './components/BoxPlot.astro',
@@ -214,5 +217,64 @@ describe('Cartesian chart sizing', () => {
       expect(host.querySelector('table')?.textContent).toContain('Jan')
       expect(host.innerHTML).not.toMatch(/NaN|Infinity/u)
     }
+  })
+})
+
+describe('chart plot names', () => {
+  const series = [
+    {
+      id: 'sales',
+      label: 'Sales',
+      data: [
+        { x: 'Jan', y: 10 },
+        { x: 'Feb', y: 20 }
+      ]
+    }
+  ]
+  const scatterSeries = series.map(item => ({
+    ...item,
+    data: item.data.map((datum, index) => ({ ...datum, x: index }))
+  }))
+  const heatmapData = [
+    { x: 'Mon', y: 'AM', value: 3 },
+    { x: 'Tue', y: 'AM', value: 8 }
+  ]
+  const rangeData = [
+    { x: 'Jan', low: 5, high: 10 },
+    { x: 'Feb', low: 15, high: 20 }
+  ]
+  const calendarData = [
+    { date: '2026-01-05', value: 2 },
+    { date: '2026-01-06', value: 4 }
+  ]
+  const charts: readonly (readonly [string, Record<string, unknown>])[] = [
+    ['BarChart', { series }],
+    ['LineChart', { series }],
+    ['ScatterChart', { series: scatterSeries }],
+    ['Heatmap', { data: heatmapData }],
+    ['RangeChart', { data: rangeData }],
+    ['ComboChart', { series: series.map(item => ({ ...item, mark: 'bar' })) }],
+    ['CalendarHeatmap', { data: calendarData, endDate: '2026-01-11', startDate: '2026-01-05' }]
+  ]
+
+  // CalendarHeatmap's scrollable plot is a labelled group; the other plots are regions.
+  const plotName = (host: HTMLElement): string | null | undefined =>
+    host
+      .querySelector('.ui-chart__plot[role="region"], .ui-calendar-heatmap__plot[role="group"]')
+      ?.getAttribute('aria-label')
+
+  it.each(charts)('%s names its plot from aria-label, then heading, then the data label', async (name, props) => {
+    const labelled = await render(name, { ...props, 'aria-label': 'Sales by month', heading: 'Sales' })
+    expect(plotName(labelled)).toBe('Sales by month')
+    // The disclosure table keeps the generic data label; the plot region carries the chart's name.
+    expect(labelled.querySelector('.ui-chart__data [role="group"]')?.getAttribute('aria-label')).toBe('Chart data')
+
+    const headed = await render(name, { ...props, heading: 'Sales', labels: { chartData: 'Sales data' } })
+    expect(plotName(headed)).toBe('Sales')
+
+    const custom = await render(name, { ...props, labels: { chartData: 'Sales data' } })
+    expect(plotName(custom)).toBe('Sales data')
+
+    expect(plotName(await render(name, props))).toBe('Chart data')
   })
 })

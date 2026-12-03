@@ -56,6 +56,10 @@ export interface PlatformGuide {
   id: DocsPlatformId
   installNote: string
   label: string
+  /** Search-result description; defaults to the visible summary. */
+  metaDescription?: string
+  /** Search-result title without the site suffix; defaults to the visible title. */
+  metaTitle?: string
   packageName: string
   playgroundCommands?: PlatformCodeExample[]
   playgroundLaunch?: PlatformPlaygroundLaunch
@@ -201,8 +205,11 @@ npx react-native start`,
     eyebrow: 'React Native',
     href: '/docs/react-native',
     id: 'react-native',
-    installNote: `The Lumen 6 release plan targets React Native adapter ${lumenReactNativeVersion}; adapters version independently. Check npm availability before upgrading. Install its required react-native-svg peer, mount one LumenProvider near the root, and add the optional date picker only when using /datetime.`,
+    installNote: `The Lumen 6 release plan targets React Native adapter ${lumenReactNativeVersion}, which shares the Lumen major with every other package. Check npm availability before upgrading. Install its required react-native-svg peer, mount one LumenProvider near the root, and add the optional date picker only when using /datetime.`,
     label: 'React Native',
+    metaDescription:
+      "Build React Native apps with Lumen's native components, shared tokens, and accessible behavior, without depending on CSS, the DOM, or the web runtime.",
+    metaTitle: 'React Native UI Component Library',
     packageName: '@santi020k/lumen-react-native',
     playgroundCommands: [
       {
@@ -410,6 +417,9 @@ struct ExampleApp: App {
     id: 'apple',
     installNote: `LumenUI installs through Swift Package Manager. The release plan targets ${lumenSwiftVersion}; confirm the matching tag is published before pinning it. Add the repository URL, choose an exact version for reproducible builds, and attach the LumenUI product to your application target.`,
     label: 'Apple / SwiftUI',
+    metaDescription:
+      "Lumen's SwiftUI components share one design language across iPhone, iPad, Mac, Apple TV, and Apple Watch while keeping behavior and accessibility native.",
+    metaTitle: 'SwiftUI Component Library for iOS and macOS',
     packageName: 'LumenUI',
     playgroundCommands: [
       {
@@ -601,6 +611,9 @@ LumenTheme {
     id: 'android',
     installNote: `The Lumen 6 release plan targets ${lumenComposeCoordinate}; confirm Maven Central availability before upgrading. Add ${lumenComposeWearCoordinate} only to a Wear OS module, then wrap content in the appropriate Lumen theme.`,
     label: 'Android / Compose',
+    metaDescription:
+      "Build Android apps with Lumen's Jetpack Compose components on Material 3, sharing Lumen foundations while keeping Android interaction and accessibility.",
+    metaTitle: 'Jetpack Compose Component Library for Android',
     packageName: 'com.santi020k:lumen-compose',
     playgroundCommands: [
       {
@@ -770,6 +783,9 @@ LumenTheme(darkTheme = useDarkTheme) {
     installNote:
       'Most applications should consume tokens through their platform package. Use the platform-neutral token package for tooling and custom adapters.',
     label: 'Foundations',
+    metaDescription:
+      'Learn the semantic design tokens for color, spacing, type, and motion, and the shared contracts behind Lumen on web, React Native, SwiftUI, and Compose.',
+    metaTitle: 'Design Tokens & Cross-Platform UI Foundations',
     packageName: '@santi020k/lumen-tokens',
     principles: [
       {

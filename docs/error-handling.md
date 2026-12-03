@@ -20,6 +20,22 @@ Use the offline kind only when the application knows connectivity is the relevan
 translate every unknown request failure into “offline.” Keep a successful empty result in `Empty`
 or `LumenEmptyState`, not an error state.
 
+## Starter
+
+`lumen add error-handling --target astro|react|elements` installs an editable "Atlas projects"
+section that puts each surface in its place: a persistent `Alert`, a compact `ErrorState` with a
+guarded retry, an invite form with `FieldError` and `ErrorSummary`, and a `Toast` for a brief
+failed action. Import the installed `error-handling.css` once in the application layout.
+
+The retry ignores repeat activation, keeps its button busy while it runs, replaces the state with
+content on success, and shows the newly mapped failure and reference when it fails again. Only
+opaque references and user-safe copy reach the page; your callbacks or Astro Action own logging,
+classification, and retry policy. Replace the example stand-ins: React takes `onRetry` (with an
+`AbortSignal`), `onInvite`, and `onSaveView`; Astro takes your action's `queryString` as `action`
+and its result error as `inviteError` and needs the `UIPrimitives` runtime for browser validation
+and toasts; Elements keeps its wiring in the closing module script. If your React app already
+renders `ToastProvider`, export and render `ErrorHandlingSection` instead of `ErrorHandling`.
+
 ## Shared ErrorState contract
 
 - `title` is required. State what could not be shown in plain language, such as “Could not load
@@ -45,8 +61,9 @@ Treat retry as an application state transition, not a presentation callback with
 behavior:
 
 1. Guard against an already-running retry and mark the request as in flight.
-2. Keep the error context visible or replace it with an intentional loading state. Disable the
-   recovery action while retrying so repeated activation cannot duplicate work.
+2. Keep the error context visible or replace it with an intentional loading state. Mark the
+   recovery action `loading` while retrying so repeated activation cannot duplicate work; a loading
+   Lumen Button ignores activation but keeps keyboard focus.
 3. Cancel work when the owning screen disappears if its result is no longer useful.
 4. On success, replace the error state with content and clear obsolete error data.
 5. On failure, classify and map the latest failure again. Do not assume it has the same kind or

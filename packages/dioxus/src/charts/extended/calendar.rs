@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use dioxus::prelude::*;
 
 use super::super::format::js_number;
-use super::super::frame::{ChartPresentation, render_frame};
+use super::super::frame::{ChartPresentation, plot_label, render_frame};
 use super::super::model::{ChartDomain, ChartLabels, format_with};
 use super::super::scale::scale_value;
 use super::{empty_status, is_measurement, summary_table};
@@ -472,6 +472,11 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
     });
     let class = crate::class::compose([Some("ui-calendar-heatmap"), props.class.as_deref()]);
     let frame = super::super::frame::chart_frame!(props, class, summary);
+    let plot_name = plot_label(
+        &props.attributes,
+        props.heading.as_ref(),
+        &labels.chart_data,
+    );
 
     if !model.valid {
         return render_frame(frame, empty_status(&labels.invalid_data));
@@ -558,7 +563,7 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
             class: "ui-calendar-heatmap__plot",
             role: "group",
             tabindex: "0",
-            aria_label: "{labels.chart_data}",
+            aria_label: "{plot_name}",
             svg {
                 "aria-hidden": "true",
                 "width": "{size}",

@@ -9,6 +9,7 @@ import reactExample from '../../components/AiSettingsReact.tsx?raw'
 import { getGuide } from '../../data/guides'
 import { astroLayoutExample } from '../../data/snippets/build-ui-with-ai'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-ui-with-ai')
 
@@ -48,7 +49,7 @@ Verify the keyboard flow, invalid input, status announcement, and layout at 390p
   article={{ author: guide.author, publishedAt: guide.publishedAt }}
   breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
   description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <Container as="main" class="ai-guide" size="md">
     <Stack gap="section">

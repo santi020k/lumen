@@ -26,15 +26,15 @@ enum PlaygroundExamplePattern: String, CaseIterable, Identifiable {
     var summary: LocalizedStringKey {
         switch self {
         case .release:
-            "Prepare and review a component release with explicit operational states."
+            "Prepare a release, save a draft, and request a review."
         case .health:
-            "Inspect factual catalog distribution and recoverable health states."
+            "Explore charts and try loading, empty, and error states."
         case .profile:
-            "Complete contributor onboarding and verify saved preference feedback."
+            "Edit your profile and save your preferences."
         case .workspace:
-            "Search records, edit a protected form, and inspect activity across adaptive panes."
+            "Find a record, make a change, and review its activity."
         case .motion:
-            "Explore expandable content, state feedback, and native sheets with optional motion."
+            "Expand a card, save a change, and open a sheet."
         }
     }
 }
@@ -70,7 +70,7 @@ struct PlaygroundExamplesView: View {
         } else {
             PlaygroundPage(
                 "Examples",
-                subtitle: "Try complete product flows, from a release checklist to an editable workspace. Every control is live."
+                subtitle: "Real flows built from the components you can explore here."
             ) {
                 patternGallery
             }
@@ -120,7 +120,7 @@ struct PlaygroundExamplesView: View {
         AdaptiveColumns {
             PlaygroundSection(
                 "Prepare a release",
-                description: "Validation, review state, and submission feedback stay in one focused task."
+                description: "Check the details before requesting review."
             ) {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     LumenTextField(

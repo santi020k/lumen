@@ -715,6 +715,21 @@ removes its listeners during Astro navigation.
 Compose this header into the marketing or docs shell below with the application's brand,
 search, language and theme controls. Desktop links retain ordinary browser keyboard navigation.
 
+## Context navigation
+
+Use `ContextNavigation` below a primary header when the available links change with a selected
+workspace, product, or platform. `lumen add context-navigation --target astro|react|elements`
+installs a workspace switcher above the links for the chosen workspace; import the installed
+`context-navigation.css` once. Pass an array of workspaces, each with an `id`, a `label`, and its
+own `links`, and mark the current page's link `current` so it gets `aria-current="page"`.
+
+The select keeps one accessible name, and each link menu is named after its workspace. Choosing a
+workspace only changes which links are shown; following a link is what navigates, so the page never
+changes while someone is still choosing. Without JavaScript, a **Switch** button submits
+`?workspace=<id>`, which Astro pages rendered on demand and server-rendered React pages (through
+`defaultWorkspace`) can read; the Elements starter needs JavaScript. Long link sets scroll inside the
+bar, and the page itself never scrolls sideways.
+
 ## Application shells
 
 Shells are editable frames that wrap your own pages. Install one with

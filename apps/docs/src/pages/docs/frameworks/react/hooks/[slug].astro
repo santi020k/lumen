@@ -9,6 +9,7 @@ import DocsReferenceTable from '../../../../../components/DocsReferenceTable.ast
 import { reactHookGuides } from '../../../../../data/react-hooks'
 import DocsLayout from '../../../../../layouts/DocsLayout.astro'
 import { getExample } from '../../../../../lib/examples'
+import { siteTitleSuffix } from '../../../../../lib/seo'
 
 export const getStaticPaths = () =>
   reactHookGuides.map(hook => ({
@@ -35,14 +36,14 @@ const breadcrumbs = [
 
 <DocsLayout
   {breadcrumbs}
-  description={`${hook.metadataDescription} React usage, options, controller return values, and a ${hook.componentName} component preview.`}
+  description={hook.metadataDescription}
   pageNavigation={[
     { id: 'preview', label: 'Component preview' },
     { id: 'usage', label: 'React usage' },
     { id: 'options', label: 'Options' },
     { id: 'controller', label: 'Return values' }
   ]}
-  title={`${hook.name}: React hook examples & API — Lumen UI`}
+  title={`${hook.name}: React Hook Examples & API${siteTitleSuffix}`}
 >
   <div class="hook-reference">
     <Breadcrumb class="docs-breadcrumb">

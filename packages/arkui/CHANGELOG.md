@@ -1,0 +1,25 @@
+# @santi020k/lumen-arkui
+
+## 6.0.0
+
+### Major Changes
+
+- Share the Lumen major version. The private ArkUI pilot moves from 0.x to 6.0.0 so its version
+  matches the rest of Lumen 6. It is still unpublished.
+
+- Replace the default Lumen visual foundation with cool neutral surfaces, graphite primary actions,
+  violet selection accents and bundled Inter typography; the 6/10/12px corner scale is unchanged.
+  Theme exports and native foundations share the new defaults; existing named themes retain their own palettes.
+  Applications using default tokens adopt this appearance automatically on upgrading to v6. Existing
+  custom theme overrides remain authoritative. React Native custom fonts still require host font
+  registration; Android keeps its system fallback unless static font weights are registered.
+
+### Minor Changes
+
+- Add optional danger and success button tone independently of primary, secondary, and quiet action
+  hierarchy. Preserve existing intent defaults and accessible loading/disabled behavior. Matching
+  SwiftUI and Compose adapters support the same contract. Compose adds an optional `tone` parameter
+  that defaults to `null`.
+
+  Correct solid success foreground fallback in React Native, SwiftUI, and Compose so default dark
+  success fills use readable ink while explicit theme on-success overrides remain authoritative.

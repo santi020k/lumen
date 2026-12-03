@@ -1,9 +1,11 @@
-import { describe, expect, test as it, test } from 'vitest'
+// @vitest-environment jsdom
+import { afterEach, describe, expect, test as it, test } from 'vitest'
 
 import {
   createLumenFormFailure,
   createLumenFormSuccess,
   getLumenFieldErrors,
+  isLumenFieldErrorShown,
   normalizeLumenFormErrors,
   normalizeLumenSchemaIssues
 } from './forms.js'
@@ -173,5 +175,79 @@ describe('normalizeLumenSchemaIssues', () => {
     expect(errors.fields).toEqual([{ message: 'At cap.', name: atCap.join('.') }])
     expect(errors.form).toEqual(['Over cap.'])
     expect(errors.fields.some(error => error.message === 'Over cap.')).toBe(false)
+  })
+})
+
+describe('isLumenFieldErrorShown', () => {
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
+
+  const control = (markup: string): HTMLElement => {
+    document.body.innerHTML = markup
+
+    const element = document.querySelector<HTMLElement>('#email')
+
+    if (!element) throw new Error('Expected the email control')
+
+    return element
+  }
+
+  it('reports a visible error message in the control field', () => {
+    expect(
+      isLumenFieldErrorShown(
+        control('<div class="ui-field"><input id="email"><p class="ui-field__error">Enter an email address.</p></div>')
+      )
+    ).toBe(true)
+  })
+
+  it('finds the message from a control nested deeper in the field', () => {
+    expect(
+      isLumenFieldErrorShown(
+        control(
+          '<div data-ui-field><span class="ui-input-group"><input id="email"></span><p data-ui-field-error>Required.</p></div>'
+        )
+      )
+    ).toBe(true)
+  })
+
+  it('ignores a hidden error or one inside a hidden region', () => {
+    expect(
+      isLumenFieldErrorShown(
+        control('<div class="ui-field"><input id="email"><p class="ui-field__error" hidden>Required.</p></div>')
+      )
+    ).toBe(false)
+    expect(
+      isLumenFieldErrorShown(
+        control(
+          '<div class="ui-field"><input id="email"><div hidden><p class="ui-field__error">Required.</p></div></div>'
+        )
+      )
+    ).toBe(false)
+  })
+
+  it('ignores an empty or whitespace-only error', () => {
+    expect(
+      isLumenFieldErrorShown(control('<div class="ui-field"><input id="email"><p class="ui-field__error"></p></div>'))
+    ).toBe(false)
+    expect(
+      isLumenFieldErrorShown(
+        control('<div class="ui-field"><input id="email"><p class="ui-field__error">\n   </p></div>')
+      )
+    ).toBe(false)
+  })
+
+  it('returns false for a control outside any field', () => {
+    expect(
+      isLumenFieldErrorShown(control('<form><input id="email"><p class="ui-field__error">Required.</p></form>'))
+    ).toBe(false)
+  })
+
+  it('reads the Elements field and error tags', () => {
+    expect(
+      isLumenFieldErrorShown(
+        control('<lumen-field><input id="email"><lumen-field-error>Required.</lumen-field-error></lumen-field>')
+      )
+    ).toBe(true)
   })
 })

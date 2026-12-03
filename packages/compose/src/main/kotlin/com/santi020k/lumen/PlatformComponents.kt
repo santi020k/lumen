@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -207,13 +208,14 @@ internal fun lumenNavigationItemStyle(
     }
 }
 
-/** A navigation label: 12 sp medium, as the web's compact navigation text. */
+/** A compact navigation label that shows an ellipsis when needed and keeps its full text semantics. */
 @Composable
 private fun LumenNavigationLabel(text: String, color: Color) {
     Text(
         text,
         color = color,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         style = lumenTextStyle(LumenTypography.XsSize, LumenTypography.MediumWeight, 16.sp)
     )
 }

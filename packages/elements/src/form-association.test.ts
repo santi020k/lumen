@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { enhanceLumenForms } from './define.js'
 
 afterEach(() => {
+  vi.restoreAllMocks()
   document.body.replaceChildren()
 })
 
@@ -46,4 +47,52 @@ test('error summary focuses external controls owned by the form and ignores othe
   links[1].dispatchEvent(otherClick)
   expect(otherClick.defaultPrevented).toBe(false)
   expect(document.activeElement).toBe(owned)
+})
+
+test('focuses the first invalid control without the browser bubble when its field error shows the message', () => {
+  document.body.innerHTML = `<form data-ui-form><div data-ui-field>
+    <label for="name">Name</label><input id="name" name="name" required data-error-required="Enter their name.">
+    <p data-ui-field-error hidden></p></div>
+    <div data-ui-field><label for="team">Team</label><input id="team" name="team" required>
+    <p data-ui-field-error hidden></p></div></form>`
+  const form = document.querySelector('form')
+  const input = document.querySelector<HTMLInputElement>('#name')
+  const error = document.querySelector<HTMLElement>('[data-ui-field-error]')
+  if (!form || !input || !error) throw new Error('Expected field fixture')
+  const reportValidity = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+  enhanceLumenForms(document)
+  expect(form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))).toBe(false)
+  expect(error.hidden).toBe(false)
+  expect(error.textContent).toBe('Enter their name.')
+  expect(document.activeElement).toBe(input)
+  expect(reportValidity).not.toHaveBeenCalled()
+})
+
+test('reports validity through the browser when no field error shows the message', () => {
+  document.body.innerHTML = `<form data-ui-form><div data-ui-field>
+    <label for="email">Email</label><input id="email" name="email" required></div>
+    <label for="team">Team</label><input id="team" name="team" required></form>`
+  const form = document.querySelector('form')
+  const input = document.querySelector<HTMLInputElement>('#email')
+  if (!form || !input) throw new Error('Expected field fixture')
+  const reportValidity = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+  enhanceLumenForms(document)
+  expect(form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))).toBe(false)
+  expect(document.activeElement).toBe(input)
+  expect(reportValidity).toHaveBeenCalledOnce()
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+})
+
+test('reports validity through the browser while the field error sits in a hidden container', () => {
+  document.body.innerHTML = `<form data-ui-form><div data-ui-field>
+    <label for="email">Email</label><input id="email" name="email" required>
+    <div hidden><p data-ui-field-error></p></div></div></form>`
+  const form = document.querySelector('form')
+  const input = document.querySelector<HTMLInputElement>('#email')
+  if (!form || !input) throw new Error('Expected field fixture')
+  const reportValidity = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+  enhanceLumenForms(document)
+  form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))
+  expect(document.activeElement).toBe(input)
+  expect(reportValidity).toHaveBeenCalledOnce()
 })

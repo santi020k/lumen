@@ -130,6 +130,18 @@
 }
 
 @layer lumen.components {
+  :where(lumen-meter.ui-meter[data-state="suboptimum"]) > .ui-meter__fill {
+    background: hsl(var(--warning));
+  }
+}
+
+@layer lumen.components {
+  :where(lumen-meter.ui-meter[data-state="even-less-good"]) > .ui-meter__fill {
+    background: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
   .ui-meter--segmented .ui-meter__fill {
     border-radius: 0;
   }

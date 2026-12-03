@@ -5,8 +5,8 @@ use dioxus::prelude::*;
 use super::activation::{ChartDatumActivation, DatumAction};
 use super::format::js_number;
 use super::frame::{
-    ChartFrame, ChartPresentation, activate_on_click, chart_legend, datum_actions, render_frame,
-    serialized, table_value,
+    ChartFrame, ChartPresentation, activate_on_click, chart_legend, datum_actions, plot_label,
+    render_frame, serialized, table_value,
 };
 use super::geometry::{
     Margin, ScatterChartReference, ScatterChartScale, scatter_geometry, scatter_references,
@@ -246,6 +246,11 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
         .clone()
         .or_else(|| Some(labels.summary(summarize(&rendered, format_y))));
     let frame = ChartFrame { summary, ..frame };
+    let plot_name = plot_label(
+        &props.attributes,
+        props.heading.as_ref(),
+        &labels.chart_data,
+    );
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
     let viewbox_width = js_number(width);
     let clip_rect = [
@@ -263,7 +268,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }
         }
         div {
-            aria_label: "{labels.chart_data}",
+            aria_label: "{plot_name}",
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",

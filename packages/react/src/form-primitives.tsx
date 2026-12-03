@@ -38,7 +38,7 @@ export const Field = ({
   )
 }
 
-export interface FieldErrorProps extends ComponentPropsWithoutRef<'p'> {
+export interface FieldErrorProps extends ComponentPropsWithRef<'p'> {
   message?: ReactNode
 }
 

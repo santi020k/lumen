@@ -1,0 +1,29 @@
+/*
+ * Atlas workspace navigation. ContextNavigation owns the bar, the divider after the switcher, and
+ * the link row's horizontal scrolling; these rules only size the switcher and keep each link on
+ * one line. Every color, radius, and space comes from the selected theme.
+ */
+.lumen-context-navigation__switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  margin: 0;
+}
+
+/* Lumen selects fill their container; here the select sizes to the longest workspace name. */
+.lumen-context-navigation__select {
+  width: auto;
+}
+
+/*
+ * The row scrolls instead of wrapping, so multi-word labels stay on one line. The block padding
+ * keeps focus rings inside the scroll container, which would otherwise clip them.
+ */
+.lumen-context-navigation__menu {
+  padding-block: var(--ui-space-xs);
+}
+
+.lumen-context-navigation__menu a {
+  flex: none;
+  white-space: nowrap;
+}

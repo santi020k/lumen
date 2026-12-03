@@ -581,7 +581,7 @@ struct PlaygroundSectionHeader: View {
     var body: some View {
         HStack(alignment: .center, spacing: LumenSpacing.md) {
             VStack(alignment: .leading, spacing: 2) {
-                LumenText(title, variant: .label)
+                LumenText(title, variant: .title)
                     .accessibilityAddTraits(.isHeader)
                 if let description {
                     LumenText(description, variant: .caption, tone: .muted)
@@ -632,18 +632,6 @@ struct PlaygroundAppMark: View {
               let image = UIImage(named: name) else { return nil }
         return Image(uiImage: image)
         #endif
-    }
-}
-
-/// A one-point rule between items of an open metric strip.
-struct PlaygroundVerticalRule: View {
-    @Environment(\.lumenTheme) private var theme
-
-    var body: some View {
-        Rectangle()
-            .fill(theme.colors.line)
-            .frame(width: 1)
-            .accessibilityHidden(true)
     }
 }
 

@@ -83,7 +83,9 @@ test('disabled and loading prop changes restyle a native button without a disabl
 
   const button = nativeButton()
 
+  // Loading matches the disabled look through aria-disabled and keeps the button focusable.
   expect(button.matches(disabledButtonStyle)).toBe(true)
+  expect(button.disabled).toBe(false)
   expect(button.classList.contains('ui-button--loading')).toBe(true)
   expect(button.classList.contains('ui-button--disabled')).toBe(false)
 })

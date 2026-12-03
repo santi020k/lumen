@@ -11,7 +11,8 @@ fn semantic_tone_preserves_prominence_and_pending_state() {
     assert!(html.contains("ui-button--tone-danger"));
     assert!(html.contains("ui-button--ghost"));
     assert!(html.contains("aria-busy=\"true\""));
-    assert!(html.contains("disabled"));
+    assert!(html.contains("aria-disabled=\"true\""));
+    assert!(!html.contains(" disabled"));
 }
 
 #[test]

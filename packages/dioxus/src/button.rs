@@ -97,7 +97,8 @@ pub struct ButtonProps {
     /// Disables the button.
     #[props(default)]
     pub disabled: bool,
-    /// Shows a spinner, sets `aria-busy`, and disables the button.
+    /// Shows a spinner and sets `aria-busy` and `aria-disabled`. The button stays focusable, so
+    /// keyboard focus survives the request, and ignores clicks until loading ends.
     #[props(default)]
     pub loading: bool,
     /// The native button type. Defaults to `button`, so it never submits a form by accident.
@@ -120,32 +121,38 @@ pub struct ButtonProps {
 /// Renders the same markup as `Button` in `@santi020k/lumen-react`.
 #[component]
 pub fn Button(props: ButtonProps) -> Element {
-    let is_disabled = props.disabled || props.loading;
+    let loading = props.loading;
     let variant = format!("ui-button--{}", props.variant.as_str());
     let class = compose([
         Some("ui-button"),
         props.tone.map(ButtonTone::class),
         Some(variant.as_str()),
         Some(props.size.class()),
-        props.loading.then_some("ui-button--loading"),
+        loading.then_some("ui-button--loading"),
         props.class.as_deref(),
     ]);
     let onclick = props.onclick;
 
+    // Loading uses `aria-disabled` rather than the native attribute, which would drop keyboard
+    // focus mid-request. Canceling the click also cancels a submit button's form submission.
     rsx! {
         button {
-            aria_busy: props.loading.then_some("true"),
+            aria_busy: loading.then_some("true"),
+            aria_disabled: loading.then_some("true"),
             class,
             "data-slot": "button",
-            disabled: is_disabled,
+            disabled: props.disabled,
             r#type: props.r#type,
             onclick: move |event| {
-                if let Some(handler) = onclick {
+                if loading {
+                    event.prevent_default();
+                    event.stop_propagation();
+                } else if let Some(handler) = onclick {
                     handler.call(event);
                 }
             },
             ..props.attributes,
-            if props.loading {
+            if loading {
                 span { aria_hidden: "true", class: "ui-spinner" }
             }
             span { class: "ui-button__content", {props.children} }

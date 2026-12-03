@@ -1,0 +1,177 @@
+---
+import { Avatar, Graphic, Pill, Sparkline, StatusDot } from '@santi020k/lumen-astro'
+
+import type { StarterPageId } from '../../site'
+
+interface Props {
+  /** The template the miniature describes. */
+  page: Exclude<StarterPageId, 'landing'>
+}
+
+const { page } = Astro.props
+
+const products = [
+  { shape: 'lamp', tone: 'brand', price: '$89' },
+  { shape: 'vase', tone: 'accent', price: '$64' },
+  { shape: 'stool', tone: 'neutral', price: '$120' },
+  { shape: 'vase', tone: 'neutral', price: '$42' },
+  { shape: 'stool', tone: 'brand', price: '$150' },
+  { shape: 'lamp', tone: 'accent', price: '$96' }
+] as const
+
+const orders = [
+  { tone: 'success', width: 62 },
+  { tone: 'warning', width: 48 },
+  { tone: 'success', width: 70 }
+] as const
+
+const posts = [
+  { tone: 'brand', width: 82 },
+  { tone: 'accent', width: 68 },
+  { tone: 'ink', width: 76 },
+  { tone: 'brand', width: 58 }
+] as const
+---
+
+<!-- A decorative miniature of each template, drawn with semantic tokens so it follows the theme. -->
+<div aria-hidden="true" class="starter-landing-art" data-art={page}>
+  <div class="starter-landing-art-window">
+    {page === 'ecommerce' && (
+      <>
+        <div class="starter-landing-art-row">
+          <span class="starter-landing-art-logo"></span>
+          <span class="starter-landing-art-bar starter-landing-art-bar--nav"></span>
+          <span class="starter-landing-art-bag">Bag <span>2</span></span>
+        </div>
+        <span class="starter-landing-art-headline"></span>
+        <div class="starter-landing-art-products">
+          {products.map(product => (
+            <div class="starter-landing-art-product">
+              <div class:list={['starter-landing-art-media', `starter-landing-art-media--${product.tone}`]}>
+                <svg viewBox="0 0 48 48">
+                  {product.shape === 'lamp' && (
+                    <>
+                      <path class="starter-landing-art-stroke" d="M17 40h14M24 40V21M24 21c0-7 4-11 10-11" />
+                      <path class="starter-landing-art-fill" d="M28 10h12l3 8H25z" />
+                    </>
+                  )}
+                  {product.shape === 'vase' && (
+                    <path
+                      class="starter-landing-art-fill"
+                      d="M19 8h10v6c5 3 7 8 7 14 0 7-5 12-12 12s-12-5-12-12c0-6 2-11 7-14z"
+                    />
+                  )}
+                  {product.shape === 'stool' && (
+                    <>
+                      <rect class="starter-landing-art-fill" height="6" rx="3" width="26" x="11" y="16" />
+                      <path class="starter-landing-art-stroke" d="M15 22l-3 18M33 22l3 18M14 32h20" />
+                    </>
+                  )}
+                </svg>
+              </div>
+              <span class="starter-landing-art-bar"></span>
+              <span class="starter-landing-art-price">{product.price}</span>
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+    {page === 'dashboard' && (
+      <div class="starter-landing-art-dashboard">
+        <div class="starter-landing-art-side">
+          <span class="starter-landing-art-logo"></span>
+          <span class="starter-landing-art-bar starter-landing-art-bar--active"></span>
+          <span class="starter-landing-art-bar"></span>
+          <span class="starter-landing-art-bar"></span>
+          <span class="starter-landing-art-bar"></span>
+        </div>
+        <div class="starter-landing-art-main">
+          <div class="starter-landing-art-stats">
+            <span class="starter-landing-art-stat">
+              <span class="starter-landing-art-bar"></span>
+              <strong>$4.8k</strong>
+            </span>
+            <span class="starter-landing-art-stat">
+              <span class="starter-landing-art-bar"></span>
+              <strong>318</strong>
+            </span>
+            <span class="starter-landing-art-stat">
+              <span class="starter-landing-art-bar"></span>
+              <strong class="starter-landing-art-up">+12%</strong>
+            </span>
+          </div>
+          <div class="starter-landing-art-chart-card">
+            <Sparkline
+              area
+              class="starter-landing-art-chart"
+              label="Sample revenue"
+              showEndpoint
+              tone="brand"
+              values={[18, 24, 21, 30, 28, 36, 33, 44, 41, 52, 49, 58]}
+            />
+          </div>
+          <div class="starter-landing-art-table">
+            {orders.map(order => (
+              <span class="starter-landing-art-table-row">
+                <StatusDot tone={order.tone} />
+                <span class="starter-landing-art-bar" style={`width:${order.width}%`}></span>
+                <span class="starter-landing-art-bar starter-landing-art-bar--amount"></span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+    {page === 'portfolio' && (
+      <>
+        <div class="starter-landing-art-row">
+          <Avatar class="starter-landing-art-avatar" fallback="NV" />
+          <span class="starter-landing-art-bar starter-landing-art-bar--nav"></span>
+          <span class="starter-landing-art-chips">
+            <span class="starter-landing-art-chip starter-landing-art-chip--active"></span>
+            <span class="starter-landing-art-chip"></span>
+            <span class="starter-landing-art-chip"></span>
+          </span>
+        </div>
+        <span class="starter-landing-art-headline"></span>
+        <span class="starter-landing-art-headline starter-landing-art-headline--short"></span>
+        <div class="starter-landing-art-gallery">
+          <div class="starter-landing-art-tile starter-landing-art-tile--tall">
+            <Graphic class="starter-landing-art-graphic" size="sm" variant="grid" />
+          </div>
+          <div class="starter-landing-art-tile starter-landing-art-tile--accent">
+            <Graphic class="starter-landing-art-graphic" size="sm" tone="accent" variant="glow" />
+          </div>
+          <div class="starter-landing-art-tile starter-landing-art-tile--ink"></div>
+          <div class="starter-landing-art-tile"></div>
+          <div class="starter-landing-art-tile starter-landing-art-tile--brand"></div>
+        </div>
+      </>
+    )}
+    {page === 'blog' && (
+      <>
+        <div class="starter-landing-art-row">
+          <span class="starter-landing-art-kicker">Notes</span>
+          <span class="starter-landing-art-feed">RSS</span>
+        </div>
+        <span class="starter-landing-art-headline"></span>
+        <span class="starter-landing-art-headline starter-landing-art-headline--short"></span>
+        <ul class="starter-landing-art-posts">
+          {posts.map((post, index) => (
+            <li>
+              <span class:list={['starter-landing-art-cover', `starter-landing-art-cover--${post.tone}`]}></span>
+              <span class="starter-landing-art-post-lines">
+                <span
+                  class="starter-landing-art-bar starter-landing-art-bar--strong"
+                  style={`width:${post.width}%`}
+                ></span>
+                <span class="starter-landing-art-bar"></span>
+              </span>
+              {index === 0 && <Pill class="starter-landing-art-tag" variant="brand">New</Pill>}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</div>

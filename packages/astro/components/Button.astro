@@ -9,6 +9,10 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'button'> {
   class?: string | null
   className?: string
+  /**
+   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the
+   * UIPrimitives runtime blocks its activation.
+   */
   loading?: boolean
   size?: 'default' | 'sm' | 'lg' | 'icon'
   tone?: 'danger' | 'success'
@@ -27,10 +31,14 @@ const {
   ...rest
 } = Astro.props
 
-const isDisabled = Boolean(disabled) || loading
+const isDisabled = Boolean(disabled)
 
 // The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles
 // the button. A `ui-button--disabled` class here would outlive the attribute.
+// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a
+// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives
+// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with
+// `setLumenButtonLoading` from `@santi020k/lumen-core`.
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
   [
@@ -60,6 +68,7 @@ const slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'
 
 <button
   aria-busy={loading || undefined}
+  aria-disabled={loading ? 'true' : undefined}
   class:list={classList}
   data-slot={slot}
   disabled={isDisabled || undefined}

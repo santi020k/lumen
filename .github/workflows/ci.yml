@@ -337,8 +337,8 @@ jobs:
           path: |
             test-results/
             playwright-report/
-            packages/motion/test-results/
-            packages/motion/playwright-report/
+            apps/motion/test-results/
+            apps/motion/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -479,7 +479,7 @@ jobs:
             matrix.node-version == '22.x' &&
             needs.classify.outputs.skip-changelog != 'true'
           }}
-        run: pnpm changeset status --since=origin/main
+        run: pnpm changeset status --since=origin/main && pnpm run check:package-majors
 
       - name: Install Chromium for affected package tests
         # Affected workspace tests include the motion app's browser suite.

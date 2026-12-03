@@ -1187,8 +1187,8 @@ test('motion uses a fresh production preview and browser failures retain their d
   for (const path of [
     'test-results/',
     'playwright-report/',
-    'packages/motion/test-results/',
-    'packages/motion/playwright-report/'
+    'apps/motion/test-results/',
+    'apps/motion/playwright-report/'
   ]) {
     assert.ok(diagnostics.split('\n').some(line => line.trim() === path))
   }

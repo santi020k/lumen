@@ -380,6 +380,10 @@ and Spanish defaults when `locales` is omitted.
 accessibility contract without replacing form state. Native-backed controls forward refs to their
 submitted DOM controls and work directly with React Hook Form's `register()`.
 
+`useFormValidation` fills each `FieldError` on an invalid submit and focuses the first invalid
+control. The browser's own validation bubble appears only when that control's `FieldError` shows no
+message, so the two never repeat each other.
+
 Native form resets defer past the browser's default action and honor a cancelled `reset` event:
 `DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, and `Combobox` only restore uncontrolled defaults when
 the reset is not prevented, and leave a controlled `value` untouched. `DatePicker` calendar
@@ -412,6 +416,20 @@ Its native select retains form submission and required validation while staying 
 and accessibility tree. An unselected required single list remains invalid until a choice is made;
 validation focuses the visible list. Canceled form resets preserve the current selection, and
 `aria-activedescendant` identifies the enabled option reached by keyboard navigation.
+
+## Pending buttons
+
+`Button loading` shows a spinner and sets `aria-busy` and `aria-disabled` instead of the native
+`disabled` attribute, so a focused button keeps keyboard focus while its request runs. It ignores
+clicks until loading ends, which also blocks form submission, including Enter in a text field, and
+`onClick` isn't called. With `asChild`, the child gets the same state and stays focusable. Use
+`disabled` for an action that is unavailable; it also removes the button from the tab order.
+
+```tsx
+;<Button loading={saving} onClick={saveView}>
+  Save view
+</Button>
+```
 
 ## Error states
 
@@ -842,6 +860,15 @@ Use `KanbanBoard`, `KanbanColumn`, and ordinary `Card` items for status-based wo
 requests for keyboard, mouse, and touch input. It never moves application data or DOM. Keep pending
 state, persistence, rollback, and workflow rules in the host. Use `Empty variant="compact"` inside
 columns and card-shaped `Skeleton` blocks while loading.
+
+`useKanban({ locale, labels: { requested, completed, failed }, onMoveRequest })` exposes
+`announcement` and `liveRegionProps`. Render `<span {...kanban.liveRegionProps} />` inside the board
+for polite, atomic announcements. Message templates accept `{column}` and `{item}`; locale defaults
+to the board's inherited `lang`. Identical messages are cleared briefly before being announced again.
+After the host confirms the outcome, call `kanban.reportMoveResult({ ...move, status: 'completed' })`
+or `'failed'`. A callback returning or its promise resolving never implies success. Results can
+include `columnLabel` and `itemLabel`, and always use their own move detail instead of the latest request.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
 
 ## Motion
 
@@ -1765,9 +1792,9 @@ or enclosing dialog. A control that your application explicitly focused keeps fo
 ## Guided tours
 
 `Tour` supports controlled `open`/`onOpenChange` and `step`/`onStepChange` alongside uncontrolled
-`defaultOpen`/`defaultStep` (and `hidden={false}` compatibility when `open` and `defaultOpen` are
-omitted). Set `label` for the dialog `aria-label` (default `"Guided tour"`) and `prevLabel` to
-render a Back control on steps after the first. When `id` is provided, matching
+`defaultOpen`/`defaultStep`. The open state sets the root `hidden` attribute, so `Tour` doesn't
+accept a `hidden` prop. Set `label` for the dialog `aria-label` (default `"Guided tour"`) and
+`prevLabel` to render a Back control on steps after the first. When `id` is provided, matching
 `[data-ui-tour-open="#id"]` triggers request opening the tour. Escape, `[data-ui-tour-close]`,
 `[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
 mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When

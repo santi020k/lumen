@@ -1,0 +1,86 @@
+<link rel="stylesheet" href="./context-navigation.css" />
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+</script>
+
+<!--
+  Atlas workspace navigation. Place it below your primary header. Give each workspace an <option>
+  and one link group whose data-workspace-menu matches the option value, name the group after the
+  workspace, and mark the current page's link with aria-current="page". Point each href at your
+  routes. Each lumen-navigation-menu is a navigation landmark, so its name tells the groups apart.
+-->
+<lumen-context-navigation class="lumen-context-navigation" data-workspace-navigation>
+  <!-- The wrapper carries the slot: lumen-native-select renders its select with display: contents. -->
+  <div class="lumen-context-navigation__switcher" slot="context">
+    <lumen-native-select aria-label="Workspace" class="lumen-context-navigation__select" visual-size="sm">
+      <option selected value="web">Atlas Web</option>
+      <option value="mobile">Atlas Mobile</option>
+      <option value="api">Atlas API</option>
+    </lumen-native-select>
+  </div>
+  <lumen-navigation-menu
+    aria-label="Atlas Web sections"
+    class="lumen-context-navigation__menu"
+    data-workspace-menu="web"
+  >
+    <a aria-current="page" href="/workspaces/web">Overview</a>
+    <a href="/workspaces/web/deployments">Deployments</a>
+    <a href="/workspaces/web/domains">Domains</a>
+    <a href="/workspaces/web/analytics">Analytics</a>
+    <a href="/workspaces/web/logs">Logs</a>
+    <a href="/workspaces/web/storage">Storage</a>
+    <a href="/workspaces/web/environment">Environment variables</a>
+    <a href="/workspaces/web/settings">Settings</a>
+  </lumen-navigation-menu>
+  <lumen-navigation-menu
+    aria-label="Atlas Mobile sections"
+    class="lumen-context-navigation__menu"
+    data-workspace-menu="mobile"
+    hidden
+  >
+    <a href="/workspaces/mobile">Overview</a>
+    <a href="/workspaces/mobile/builds">Builds</a>
+    <a href="/workspaces/mobile/releases">Releases</a>
+    <a href="/workspaces/mobile/crashes">Crash reports</a>
+    <a href="/workspaces/mobile/settings">Settings</a>
+  </lumen-navigation-menu>
+  <lumen-navigation-menu
+    aria-label="Atlas API sections"
+    class="lumen-context-navigation__menu"
+    data-workspace-menu="api"
+    hidden
+  >
+    <a href="/workspaces/api">Overview</a>
+    <a href="/workspaces/api/endpoints">Endpoints</a>
+    <a href="/workspaces/api/keys">API keys</a>
+    <a href="/workspaces/api/usage">Usage</a>
+    <a href="/workspaces/api/webhooks">Webhooks</a>
+    <a href="/workspaces/api/settings">Settings</a>
+  </lumen-navigation-menu>
+</lumen-context-navigation>
+
+<script type="module">
+  // Choosing a workspace shows its link group. It never navigates, so the page doesn't change
+  // under someone still choosing; following a link does. lumen-native-select repeats its select's
+  // change event on the host, whose value is the select's value. This script needs no imports, so
+  // it works whether it runs before or after the elements register.
+  for (const root of document.querySelectorAll('[data-workspace-navigation]')) {
+    const select = root.querySelector('lumen-native-select')
+
+    if (!select) continue
+
+    const showWorkspace = () => {
+      for (const menu of root.querySelectorAll('[data-workspace-menu]')) {
+        menu.toggleAttribute('hidden', menu.getAttribute('data-workspace-menu') !== select.value)
+      }
+    }
+
+    select.addEventListener('change', showWorkspace)
+
+    // Once the select exists, sync with a choice the browser restored on back navigation.
+    customElements.whenDefined('lumen-native-select').then(showWorkspace)
+  }
+</script>

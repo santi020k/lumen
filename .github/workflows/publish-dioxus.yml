@@ -55,7 +55,7 @@ jobs:
 
       - name: Verify approved release candidate
         run: |
-          # lumen-dioxus versions independently, so an initial umbrella major (for example 6.0.0)
+          # lumen-dioxus shares the Lumen major, so an initial umbrella major (for example 6.0.0)
           # must also prove the approved umbrella contract for the shared release commit.
           umbrella_version="$(node -p "require('./packages/lumen/package.json').version")"
           if [[ "$umbrella_version" =~ ^[1-9][0-9]*\.0\.0$ ]]; then

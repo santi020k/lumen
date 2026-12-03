@@ -18,7 +18,8 @@ export const documentationPaths = [
   'packages/dioxus/README.md',
   'packages/dioxus/docs/components/content.md',
   'packages/dioxus/examples/shared/sections/content.rs',
-  'packages/dioxus/src/lib.rs'
+  'packages/dioxus/src/lib.rs',
+  'skills/lumen-ui/references/dioxus.md'
 ]
 
 const requirementPrefix = 'lumen-dioxus = '

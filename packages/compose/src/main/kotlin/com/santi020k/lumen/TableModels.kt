@@ -22,15 +22,7 @@ data class LumenTableColumn(
     val label: String,
     val sortable: Boolean = false,
     val align: LumenTableColumnAlign = LumenTableColumnAlign.Start
-) {
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
-    constructor(key: String, label: String, sortable: Boolean = false) :
-        this(key, label, sortable, LumenTableColumnAlign.Start)
-
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
-    fun copy(key: String = this.key, label: String = this.label, sortable: Boolean = this.sortable): LumenTableColumn =
-        LumenTableColumn(key, label, sortable, align)
-}
+)
 @Immutable
 data class LumenTableRow(val id: String, val label: String, val cells: Map<String, LumenTableCell>, val enabled: Boolean = true)
 enum class LumenTableSortDirection { Ascending, Descending }

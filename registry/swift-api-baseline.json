@@ -492,15 +492,6 @@
           "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description6layout7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAKSgAA0acD6LayoutOxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil, @ViewBuilder actions: () -> Actions)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:actions:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAJSgxyXEtcfc"
-        },
-        {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default, @ViewBuilder actions: () -> Actions)",
           "kind": "swift.init",
           "path": [
@@ -526,15 +517,6 @@
             "init(_:systemName:description:layout:)"
           ],
           "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11description6layoutACyAFGAD18LocalizedStringKeyV_SSALSgAA0acD6LayoutOtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11descriptionACyAFGAD18LocalizedStringKeyV_SSAKSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default)",
@@ -633,31 +615,13 @@
           "precise": "s:7LumenUI0A10IconButtonV"
         },
         {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(systemName:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role7loading0L18AccessibilityValue8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAL0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -669,31 +633,13 @@
           "precise": "s:7LumenUI0A10IconButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAP0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -2951,22 +2897,13 @@
           "precise": "s:7LumenUI0A11SearchFieldV"
         },
         {
-          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>, clearLabel: String)",
+          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>, clearLabel: String = \"Clear search\")",
           "kind": "swift.init",
           "path": [
             "LumenSearchField",
             "init(_:text:clearLabel:)"
           ],
           "precise": "s:7LumenUI0A11SearchFieldV_4text10clearLabelACSS_05SwiftB07BindingVySSGSStcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSearchField",
-            "init(_:text:)"
-          ],
-          "precise": "s:7LumenUI0A11SearchFieldV_4textACSS_05SwiftB07BindingVySSGtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -9876,16 +9813,7 @@
           "precise": "s:7LumenUI0A4CardV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenCard",
-            "init(variant:action:material:content:)"
-          ],
-          "precise": "s:7LumenUI0A4CardV7variant6action8material7contentACyxGAA0aC7VariantO_yycSgAA0A15SurfaceMaterialOxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding, radius: LumenSurfaceRadius, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
+          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding = .xl, radius: LumenSurfaceRadius = .lg, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenCard",
@@ -10164,15 +10092,6 @@
             "LumenStat"
           ],
           "precise": "s:7LumenUI0A4StatV"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
-          "kind": "swift.init",
-          "path": [
-            "LumenStat",
-            "init(_:value:detail:systemName:tone:)"
-          ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
@@ -10753,7 +10672,7 @@
           "precise": "s:7LumenUI0A6ButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
+          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -10762,25 +10681,7 @@
           "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue4role8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentO05SwiftB00C4RoleVSgSbyycxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:loadingAccessibilityValue:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentOSbyycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOS2byycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -10789,40 +10690,13 @@
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAqD0C4RoleVSgSbyyctcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
             "init(_:intent:tone:size:loading:loadingAccessibilityValue:role:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOAD0C4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAPSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOS2byyctcfc"
         },
         {
           "declaration": "enum LumenChartX",
@@ -11193,15 +11067,6 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSlider",
-            "init(_:value:in:step:valueLabel:showsLabel:)"
-          ],
-          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG0AC05SwiftB018LocalizedStringKeyV_AI7BindingVySdGSNySdGSdSgSSSgSbtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -11633,7 +11498,7 @@
           "precise": "s:7LumenUI0A7SpinnerV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color?)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -11642,7 +11507,7 @@
           "precise": "s:7LumenUI0A7SpinnerV_4tintAC05SwiftB018LocalizedStringKeyV_AE5ColorVSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color?)",
+          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -11658,24 +11523,6 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7SpinnerV4bodyQrvp"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\")",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAC05SwiftB018LocalizedStringKeyVcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LumenTextContent)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAcA0A11TextContentOcfc"
         },
         {
           "declaration": "@MainActor struct LumenStepper",
@@ -37078,15 +36925,6 @@
           "precise": "s:7LumenUI0A8TextareaV_4text11description12errorMessage9minHeight9lineLimitAcA0A11TextContentO_05SwiftB07BindingVySSGAJSgAO14CoreFoundation7CGFloatVSNySiGSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, text: Binding<String>, description: LocalizedStringKey? = nil, errorMessage: LocalizedStringKey? = nil, minHeight: CGFloat = 112)",
-          "kind": "swift.init",
-          "path": [
-            "LumenTextarea",
-            "init(_:text:description:errorMessage:minHeight:)"
-          ],
-          "precise": "s:7LumenUI0A8TextareaV_4text11description12errorMessage9minHeightAC05SwiftB018LocalizedStringKeyV_AH7BindingVySSGAJSgAN14CoreFoundation7CGFloatVtcfc"
-        },
-        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -38344,22 +38182,13 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
+          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
             "View",
             "lumenTheme(_:enforceColorScheme:applyTint:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorScheme9applyTintQrAD0dF0V_S2btF"
-        },
-        {
-          "declaration": "@MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenTheme(_:enforceColorScheme:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorSchemeQrAD0dF0V_SbtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -38378,15 +38207,6 @@
             "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:confirmLoadingAccessibilityValue:onConfirm:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading0lQ18AccessibilityValue9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVATSgA2tA06ButtonO0VSgS2bAD0D11TextContentOyyctF"
-        },
-        {
-          "declaration": "@MainActor func lumenAlertDialog(isPresented: Binding<Bool>, title: LocalizedStringKey, description: LocalizedStringKey? = nil, confirmLabel: LocalizedStringKey, cancelLabel: LocalizedStringKey = \"Cancel\", confirmRole: ButtonRole? = nil, confirmDisabled: Bool = false, confirmLoading: Bool = false, onConfirm: @escaping () -> Void) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVASSgA2sA06ButtonO0VSgS2byyctF"
         },
         {
           "declaration": "@MainActor func lumenControlDensity(_ density: LumenControlDensity) -> some View\n",
@@ -38909,15 +38729,6 @@
           "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description6layout7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAKSgAA0acD6LayoutOxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil, @ViewBuilder actions: () -> Actions)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:actions:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAJSgxyXEtcfc"
-        },
-        {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default, @ViewBuilder actions: () -> Actions)",
           "kind": "swift.init",
           "path": [
@@ -38943,15 +38754,6 @@
             "init(_:systemName:description:layout:)"
           ],
           "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11description6layoutACyAFGAD18LocalizedStringKeyV_SSALSgAA0acD6LayoutOtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11descriptionACyAFGAD18LocalizedStringKeyV_SSAKSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default)",
@@ -39050,31 +38852,13 @@
           "precise": "s:7LumenUI0A10IconButtonV"
         },
         {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(systemName:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role7loading0L18AccessibilityValue8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAL0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -39086,31 +38870,13 @@
           "precise": "s:7LumenUI0A10IconButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAP0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -41368,22 +41134,13 @@
           "precise": "s:7LumenUI0A11SearchFieldV"
         },
         {
-          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>, clearLabel: String)",
+          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>, clearLabel: String = \"Clear search\")",
           "kind": "swift.init",
           "path": [
             "LumenSearchField",
             "init(_:text:clearLabel:)"
           ],
           "precise": "s:7LumenUI0A11SearchFieldV_4text10clearLabelACSS_05SwiftB07BindingVySSGSStcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSearchField",
-            "init(_:text:)"
-          ],
-          "precise": "s:7LumenUI0A11SearchFieldV_4textACSS_05SwiftB07BindingVySSGtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -48285,16 +48042,7 @@
           "precise": "s:7LumenUI0A4CardV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenCard",
-            "init(variant:action:material:content:)"
-          ],
-          "precise": "s:7LumenUI0A4CardV7variant6action8material7contentACyxGAA0aC7VariantO_yycSgAA0A15SurfaceMaterialOxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding, radius: LumenSurfaceRadius, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
+          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding = .xl, radius: LumenSurfaceRadius = .lg, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenCard",
@@ -48573,15 +48321,6 @@
             "LumenStat"
           ],
           "precise": "s:7LumenUI0A4StatV"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
-          "kind": "swift.init",
-          "path": [
-            "LumenStat",
-            "init(_:value:detail:systemName:tone:)"
-          ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
@@ -49162,7 +48901,7 @@
           "precise": "s:7LumenUI0A6ButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
+          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -49171,25 +48910,7 @@
           "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue4role8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentO05SwiftB00C4RoleVSgSbyycxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:loadingAccessibilityValue:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentOSbyycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOS2byycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -49198,40 +48919,13 @@
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAqD0C4RoleVSgSbyyctcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
             "init(_:intent:tone:size:loading:loadingAccessibilityValue:role:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOAD0C4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAPSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOS2byyctcfc"
         },
         {
           "declaration": "enum LumenChartX",
@@ -49602,15 +49296,6 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSlider",
-            "init(_:value:in:step:valueLabel:showsLabel:)"
-          ],
-          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG0AC05SwiftB018LocalizedStringKeyV_AI7BindingVySdGSNySdGSdSgSSSgSbtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -50042,7 +49727,7 @@
           "precise": "s:7LumenUI0A7SpinnerV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color?)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -50051,7 +49736,7 @@
           "precise": "s:7LumenUI0A7SpinnerV_4tintAC05SwiftB018LocalizedStringKeyV_AE5ColorVSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color?)",
+          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -50067,24 +49752,6 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7SpinnerV4bodyQrvp"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\")",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAC05SwiftB018LocalizedStringKeyVcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LumenTextContent)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAcA0A11TextContentOcfc"
         },
         {
           "declaration": "@MainActor struct LumenStepper",
@@ -75451,15 +75118,6 @@
           "precise": "s:7LumenUI0A8TextareaV_4text11description12errorMessage9minHeight9lineLimitAcA0A11TextContentO_05SwiftB07BindingVySSGAJSgAO14CoreFoundation7CGFloatVSNySiGSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, text: Binding<String>, description: LocalizedStringKey? = nil, errorMessage: LocalizedStringKey? = nil, minHeight: CGFloat = 112)",
-          "kind": "swift.init",
-          "path": [
-            "LumenTextarea",
-            "init(_:text:description:errorMessage:minHeight:)"
-          ],
-          "precise": "s:7LumenUI0A8TextareaV_4text11description12errorMessage9minHeightAC05SwiftB018LocalizedStringKeyV_AH7BindingVySSGAJSgAN14CoreFoundation7CGFloatVtcfc"
-        },
-        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -76717,22 +76375,13 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
+          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
             "View",
             "lumenTheme(_:enforceColorScheme:applyTint:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorScheme9applyTintQrAD0dF0V_S2btF"
-        },
-        {
-          "declaration": "@MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenTheme(_:enforceColorScheme:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorSchemeQrAD0dF0V_SbtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -76751,15 +76400,6 @@
             "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:confirmLoadingAccessibilityValue:onConfirm:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading0lQ18AccessibilityValue9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVATSgA2tA06ButtonO0VSgS2bAD0D11TextContentOyyctF"
-        },
-        {
-          "declaration": "@MainActor func lumenAlertDialog(isPresented: Binding<Bool>, title: LocalizedStringKey, description: LocalizedStringKey? = nil, confirmLabel: LocalizedStringKey, cancelLabel: LocalizedStringKey = \"Cancel\", confirmRole: ButtonRole? = nil, confirmDisabled: Bool = false, confirmLoading: Bool = false, onConfirm: @escaping () -> Void) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVASSgA2sA06ButtonO0VSgS2byyctF"
         },
         {
           "declaration": "@MainActor func lumenControlDensity(_ density: LumenControlDensity) -> some View\n",
@@ -77187,15 +76827,6 @@
           "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description6layout7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAKSgAA0acD6LayoutOxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil, @ViewBuilder actions: () -> Actions)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:actions:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAJSgxyXEtcfc"
-        },
-        {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default, @ViewBuilder actions: () -> Actions)",
           "kind": "swift.init",
           "path": [
@@ -77221,15 +76852,6 @@
             "init(_:systemName:description:layout:)"
           ],
           "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11description6layoutACyAFGAD18LocalizedStringKeyV_SSALSgAA0acD6LayoutOtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11descriptionACyAFGAD18LocalizedStringKeyV_SSAKSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default)",
@@ -77310,31 +76932,13 @@
           "precise": "s:7LumenUI0A10IconButtonV"
         },
         {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(systemName:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role7loading0L18AccessibilityValue8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAL0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -77346,31 +76950,13 @@
           "precise": "s:7LumenUI0A10IconButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAP0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -84005,16 +83591,7 @@
           "precise": "s:7LumenUI0A4CardV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenCard",
-            "init(variant:action:material:content:)"
-          ],
-          "precise": "s:7LumenUI0A4CardV7variant6action8material7contentACyxGAA0aC7VariantO_yycSgAA0A15SurfaceMaterialOxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding, radius: LumenSurfaceRadius, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
+          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding = .xl, radius: LumenSurfaceRadius = .lg, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenCard",
@@ -84258,15 +83835,6 @@
             "LumenStat"
           ],
           "precise": "s:7LumenUI0A4StatV"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
-          "kind": "swift.init",
-          "path": [
-            "LumenStat",
-            "init(_:value:detail:systemName:tone:)"
-          ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
@@ -84717,7 +84285,7 @@
           "precise": "s:7LumenUI0A6ButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
+          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -84726,25 +84294,7 @@
           "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue4role8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentO05SwiftB00C4RoleVSgSbyycxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:loadingAccessibilityValue:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentOSbyycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOS2byycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -84753,40 +84303,13 @@
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAqD0C4RoleVSgSbyyctcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
             "init(_:intent:tone:size:loading:loadingAccessibilityValue:role:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOAD0C4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAPSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOS2byyctcfc"
         },
         {
           "declaration": "enum LumenChartX",
@@ -85388,7 +84911,7 @@
           "precise": "s:7LumenUI0A7SpinnerV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color?)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -85397,7 +84920,7 @@
           "precise": "s:7LumenUI0A7SpinnerV_4tintAC05SwiftB018LocalizedStringKeyV_AE5ColorVSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color?)",
+          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -85413,24 +84936,6 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7SpinnerV4bodyQrvp"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\")",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAC05SwiftB018LocalizedStringKeyVcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LumenTextContent)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAcA0A11TextContentOcfc"
         },
         {
           "declaration": "@MainActor struct LumenSurface<Content> where Content : View",
@@ -111339,22 +110844,13 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
+          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
             "View",
             "lumenTheme(_:enforceColorScheme:applyTint:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorScheme9applyTintQrAD0dF0V_S2btF"
-        },
-        {
-          "declaration": "@MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenTheme(_:enforceColorScheme:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorSchemeQrAD0dF0V_SbtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -111373,15 +110869,6 @@
             "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:confirmLoadingAccessibilityValue:onConfirm:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading0lQ18AccessibilityValue9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVATSgA2tA06ButtonO0VSgS2bAD0D11TextContentOyyctF"
-        },
-        {
-          "declaration": "@MainActor func lumenAlertDialog(isPresented: Binding<Bool>, title: LocalizedStringKey, description: LocalizedStringKey? = nil, confirmLabel: LocalizedStringKey, cancelLabel: LocalizedStringKey = \"Cancel\", confirmRole: ButtonRole? = nil, confirmDisabled: Bool = false, confirmLoading: Bool = false, onConfirm: @escaping () -> Void) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVASSgA2sA06ButtonO0VSgS2byyctF"
         },
         {
           "declaration": "@MainActor func lumenControlDensity(_ density: LumenControlDensity) -> some View\n",
@@ -111904,15 +111391,6 @@
           "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description6layout7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAKSgAA0acD6LayoutOxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil, @ViewBuilder actions: () -> Actions)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:actions:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAJSgxyXEtcfc"
-        },
-        {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default, @ViewBuilder actions: () -> Actions)",
           "kind": "swift.init",
           "path": [
@@ -111938,15 +111416,6 @@
             "init(_:systemName:description:layout:)"
           ],
           "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11description6layoutACyAFGAD18LocalizedStringKeyV_SSALSgAA0acD6LayoutOtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11descriptionACyAFGAD18LocalizedStringKeyV_SSAKSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default)",
@@ -112045,31 +111514,13 @@
           "precise": "s:7LumenUI0A10IconButtonV"
         },
         {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(systemName:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role7loading0L18AccessibilityValue8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAL0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -112081,31 +111532,13 @@
           "precise": "s:7LumenUI0A10IconButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAP0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -114363,22 +113796,13 @@
           "precise": "s:7LumenUI0A11SearchFieldV"
         },
         {
-          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>, clearLabel: String)",
+          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>, clearLabel: String = \"Clear search\")",
           "kind": "swift.init",
           "path": [
             "LumenSearchField",
             "init(_:text:clearLabel:)"
           ],
           "precise": "s:7LumenUI0A11SearchFieldV_4text10clearLabelACSS_05SwiftB07BindingVySSGSStcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ prompt: String = \"Search\", text: Binding<String>)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSearchField",
-            "init(_:text:)"
-          ],
-          "precise": "s:7LumenUI0A11SearchFieldV_4textACSS_05SwiftB07BindingVySSGtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -121280,16 +120704,7 @@
           "precise": "s:7LumenUI0A4CardV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenCard",
-            "init(variant:action:material:content:)"
-          ],
-          "precise": "s:7LumenUI0A4CardV7variant6action8material7contentACyxGAA0aC7VariantO_yycSgAA0A15SurfaceMaterialOxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding, radius: LumenSurfaceRadius, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
+          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding = .xl, radius: LumenSurfaceRadius = .lg, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenCard",
@@ -121568,15 +120983,6 @@
             "LumenStat"
           ],
           "precise": "s:7LumenUI0A4StatV"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
-          "kind": "swift.init",
-          "path": [
-            "LumenStat",
-            "init(_:value:detail:systemName:tone:)"
-          ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
@@ -122157,7 +121563,7 @@
           "precise": "s:7LumenUI0A6ButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
+          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -122166,25 +121572,7 @@
           "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue4role8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentO05SwiftB00C4RoleVSgSbyycxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:loadingAccessibilityValue:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentOSbyycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOS2byycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -122193,40 +121581,13 @@
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAqD0C4RoleVSgSbyyctcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
             "init(_:intent:tone:size:loading:loadingAccessibilityValue:role:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOAD0C4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAPSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOS2byyctcfc"
         },
         {
           "declaration": "enum LumenChartX",
@@ -122597,15 +121958,6 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSlider",
-            "init(_:value:in:step:valueLabel:showsLabel:)"
-          ],
-          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG0AC05SwiftB018LocalizedStringKeyV_AI7BindingVySdGSNySdGSdSgSSSgSbtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -123037,7 +122389,7 @@
           "precise": "s:7LumenUI0A7SpinnerV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color?)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -123046,7 +122398,7 @@
           "precise": "s:7LumenUI0A7SpinnerV_4tintAC05SwiftB018LocalizedStringKeyV_AE5ColorVSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color?)",
+          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -123062,24 +122414,6 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7SpinnerV4bodyQrvp"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\")",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAC05SwiftB018LocalizedStringKeyVcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LumenTextContent)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAcA0A11TextContentOcfc"
         },
         {
           "declaration": "@MainActor struct LumenStepper",
@@ -148446,15 +147780,6 @@
           "precise": "s:7LumenUI0A8TextareaV_4text11description12errorMessage9minHeight9lineLimitAcA0A11TextContentO_05SwiftB07BindingVySSGAJSgAO14CoreFoundation7CGFloatVSNySiGSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, text: Binding<String>, description: LocalizedStringKey? = nil, errorMessage: LocalizedStringKey? = nil, minHeight: CGFloat = 112)",
-          "kind": "swift.init",
-          "path": [
-            "LumenTextarea",
-            "init(_:text:description:errorMessage:minHeight:)"
-          ],
-          "precise": "s:7LumenUI0A8TextareaV_4text11description12errorMessage9minHeightAC05SwiftB018LocalizedStringKeyV_AH7BindingVySSGAJSgAN14CoreFoundation7CGFloatVtcfc"
-        },
-        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -149712,22 +149037,13 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
+          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
             "View",
             "lumenTheme(_:enforceColorScheme:applyTint:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorScheme9applyTintQrAD0dF0V_S2btF"
-        },
-        {
-          "declaration": "@MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenTheme(_:enforceColorScheme:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorSchemeQrAD0dF0V_SbtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -149746,15 +149062,6 @@
             "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:confirmLoadingAccessibilityValue:onConfirm:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading0lQ18AccessibilityValue9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVATSgA2tA06ButtonO0VSgS2bAD0D11TextContentOyyctF"
-        },
-        {
-          "declaration": "@MainActor func lumenAlertDialog(isPresented: Binding<Bool>, title: LocalizedStringKey, description: LocalizedStringKey? = nil, confirmLabel: LocalizedStringKey, cancelLabel: LocalizedStringKey = \"Cancel\", confirmRole: ButtonRole? = nil, confirmDisabled: Bool = false, confirmLoading: Bool = false, onConfirm: @escaping () -> Void) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVASSgA2sA06ButtonO0VSgS2byyctF"
         },
         {
           "declaration": "@MainActor func lumenControlDensity(_ density: LumenControlDensity) -> some View\n",
@@ -150182,15 +149489,6 @@
           "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description6layout7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAKSgAA0acD6LayoutOxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil, @ViewBuilder actions: () -> Actions)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:actions:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateV_10systemName11description7actionsACyxG05SwiftB018LocalizedStringKeyV_SSAJSgxyXEtcfc"
-        },
-        {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default, @ViewBuilder actions: () -> Actions)",
           "kind": "swift.init",
           "path": [
@@ -150216,15 +149514,6 @@
             "init(_:systemName:description:layout:)"
           ],
           "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11description6layoutACyAFGAD18LocalizedStringKeyV_SSALSgAA0acD6LayoutOtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, systemName: String, description: LocalizedStringKey? = nil)",
-          "kind": "swift.init",
-          "path": [
-            "LumenEmptyState",
-            "init(_:systemName:description:)"
-          ],
-          "precise": "s:7LumenUI0A10EmptyStateVAA05SwiftB00C4ViewVRszrlE_10systemName11descriptionACyAFGAD18LocalizedStringKeyV_SSAKSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, description: LocalizedStringKey? = nil, layout: LumenEmptyStateLayout = .default)",
@@ -150305,31 +149594,13 @@
           "precise": "s:7LumenUI0A10IconButtonV"
         },
         {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(systemName:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role7loading0L18AccessibilityValue8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size4role8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAL0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(systemName: String, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(systemName:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV10systemName5label6intent4tone4size8disabled6actionACSS_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -150341,31 +149612,13 @@
           "precise": "s:7LumenUI0A10IconButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole? = nil, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenIconButton",
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAP0D4RoleVSgSbAA0A11TextContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:role:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOAN0D4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(name: LumenIconName, label: LocalizedStringKey, intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenIconButton",
-            "init(name:label:intent:tone:size:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size8disabled6actionAcA0aC4NameO_05SwiftB018LocalizedStringKeyVAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeOSbyyctcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -157207,16 +156460,7 @@
           "precise": "s:7LumenUI0A4CardV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenCard",
-            "init(variant:action:material:content:)"
-          ],
-          "precise": "s:7LumenUI0A4CardV7variant6action8material7contentACyxGAA0aC7VariantO_yycSgAA0A15SurfaceMaterialOxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding, radius: LumenSurfaceRadius, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
+          "declaration": "@MainActor init(variant: LumenCardVariant = .default, padding: LumenSurfacePadding = .xl, radius: LumenSurfaceRadius = .lg, action: (() -> Void)? = nil, material: LumenSurfaceMaterial = .solid, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenCard",
@@ -157407,15 +156651,6 @@
             "LumenStat"
           ],
           "precise": "s:7LumenUI0A4StatV"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
-          "kind": "swift.init",
-          "path": [
-            "LumenStat",
-            "init(_:value:detail:systemName:tone:)"
-          ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
@@ -157866,7 +157101,7 @@
           "precise": "s:7LumenUI0A6ButtonV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
+          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -157875,25 +157110,7 @@
           "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue4role8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentO05SwiftB00C4RoleVSgSbyycxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:loadingAccessibilityValue:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading0G18AccessibilityValue8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOSbAA0A11TextContentOSbyycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(intent:tone:size:loading:disabled:action:label:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonV6intent4tone4size7loading8disabled6action5labelACyxGAA0aC6IntentO_AA0aC4ToneOSgAA0A11ControlSizeOS2byycxyXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
@@ -157902,40 +157119,13 @@
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAqD0C4RoleVSgSbyyctcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole?, disabled: Bool = false, action: @escaping () -> Void)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), role: ButtonRole? = nil, disabled: Bool = false, action: @escaping () -> Void)",
           "kind": "swift.init",
           "path": [
             "LumenButton",
             "init(_:intent:tone:size:loading:loadingAccessibilityValue:role:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue4role8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOAD0C4RoleVSgSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LumenTextContent, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAA0aE7ContentO_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAPSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, loadingAccessibilityValue: LumenTextContent = .localizedKey(\"Loading\"), disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:loadingAccessibilityValue:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading0I18AccessibilityValue8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOSbAA0aE7ContentOSbyyctcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, intent: LumenButtonIntent = .primary, tone: LumenButtonTone? = nil, size: LumenControlSize = .md, loading: Bool = false, disabled: Bool = false, action: @escaping () -> Void)",
-          "kind": "swift.init",
-          "path": [
-            "LumenButton",
-            "init(_:intent:tone:size:loading:disabled:action:)"
-          ],
-          "precise": "s:7LumenUI0A6ButtonVAA05SwiftB04TextVRszrlE_6intent4tone4size7loading8disabled6actionACyAFGAD18LocalizedStringKeyV_AA0aC6IntentOAA0aC4ToneOSgAA0A11ControlSizeOS2byyctcfc"
         },
         {
           "declaration": "enum LumenChartX",
@@ -158537,7 +157727,7 @@
           "precise": "s:7LumenUI0A7SpinnerV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color?)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\", tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -158546,7 +157736,7 @@
           "precise": "s:7LumenUI0A7SpinnerV_4tintAC05SwiftB018LocalizedStringKeyV_AE5ColorVSgtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color?)",
+          "declaration": "@MainActor init(_ label: LumenTextContent, tint: Color? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSpinner",
@@ -158562,24 +157752,6 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7SpinnerV4bodyQrvp"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey = \"Loading\")",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAC05SwiftB018LocalizedStringKeyVcfc"
-        },
-        {
-          "declaration": "@MainActor init(_ label: LumenTextContent)",
-          "kind": "swift.init",
-          "path": [
-            "LumenSpinner",
-            "init(_:)"
-          ],
-          "precise": "s:7LumenUI0A7SpinnerVyAcA0A11TextContentOcfc"
         },
         {
           "declaration": "@MainActor struct LumenSurface<Content> where Content : View",
@@ -184488,22 +183660,13 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
+          "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
             "View",
             "lumenTheme(_:enforceColorScheme:applyTint:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorScheme9applyTintQrAD0dF0V_S2btF"
-        },
-        {
-          "declaration": "@MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenTheme(_:enforceColorScheme:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenTheme_18enforceColorSchemeQrAD0dF0V_SbtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -184522,15 +183685,6 @@
             "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:confirmLoadingAccessibilityValue:onConfirm:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading0lQ18AccessibilityValue9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVATSgA2tA06ButtonO0VSgS2bAD0D11TextContentOyyctF"
-        },
-        {
-          "declaration": "@MainActor func lumenAlertDialog(isPresented: Binding<Bool>, title: LocalizedStringKey, description: LocalizedStringKey? = nil, confirmLabel: LocalizedStringKey, cancelLabel: LocalizedStringKey = \"Cancel\", confirmRole: ButtonRole? = nil, confirmDisabled: Bool = false, confirmLoading: Bool = false, onConfirm: @escaping () -> Void) -> some View\n",
-          "kind": "swift.method",
-          "path": [
-            "View",
-            "lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:)"
-          ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E16lumenAlertDialog11isPresented5title11description12confirmLabel06cancelM00L4Role0L8Disabled0L7Loading9onConfirmQrAA7BindingVySbG_AA18LocalizedStringKeyVASSgA2sA06ButtonO0VSgS2byyctF"
         },
         {
           "declaration": "@MainActor func lumenControlDensity(_ density: LumenControlDensity) -> some View\n",

@@ -64,6 +64,7 @@ jobs:
         if: steps.scope.outputs.has-packages == 'true'
         run: >-
           pnpm run check:release-manifest &&
+          pnpm run check:package-majors &&
           node scripts/check-release-contract.mjs --require-approved
 
       - name: Validate web release contracts

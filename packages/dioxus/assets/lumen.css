@@ -2785,7 +2785,7 @@ lumen-button-link {
     color: hsl(var(--ink-muted));
   }
 
-.ui-button--loading:is(:disabled, .ui-button--disabled) {
+.ui-button--loading:is(:disabled, [aria-disabled="true"], .ui-button--disabled) {
     opacity: 0.88;
   }
 
@@ -7687,7 +7687,6 @@ lumen-dialog-close {
   }
 
 .ui-toggle:hover,
-  .ui-toggle--pressed,
   .ui-toggle[aria-pressed="true"] {
     border-color: hsl(var(--brand) / 0.28);
     background: hsl(var(--brand-soft));
@@ -15724,6 +15723,16 @@ lumen-sidebar-trigger {
     background: hsl(var(--brand));
   }
 
+  /* lumen-meter mirrors the native meter's low/high/optimum regions in data-state, with the same
+     warning and danger fills; :where() keeps the forced-colors fill below in charge. */
+  :where(lumen-meter.ui-meter[data-state="suboptimum"]) > .ui-meter__fill {
+    background: hsl(var(--warning));
+  }
+
+  :where(lumen-meter.ui-meter[data-state="even-less-good"]) > .ui-meter__fill {
+    background: hsl(var(--danger));
+  }
+
   .ui-meter--segmented .ui-meter__fill {
     border-radius: 0;
   }
@@ -16616,17 +16625,9 @@ lumen-sidebar-trigger {
   /* Pressed toggles, aria-pressed commands and runtime-active commands (data-state="on") share one fill,
    anywhere in an editor as before, so command controls outside the row keep their state. */
   :where(.ui-toolbar)
-    :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
-      [aria-pressed="true"],
-      [data-state="on"],
-      .ui-toggle--pressed
-    ),
+    :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]),
   :where(.ui-rich-text-editor)
-    :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
-      [aria-pressed="true"],
-      [data-state="on"],
-      .ui-toggle--pressed
-    ) {
+    :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]) {
     border-color: transparent;
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
@@ -16635,14 +16636,12 @@ lumen-sidebar-trigger {
   :where(.ui-toolbar)
     :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
       [aria-pressed="true"],
-      [data-state="on"],
-      .ui-toggle--pressed
+      [data-state="on"]
     ):hover,
   :where(.ui-rich-text-editor)
     :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
       [aria-pressed="true"],
-      [data-state="on"],
-      .ui-toggle--pressed
+      [data-state="on"]
     ):hover {
     background: color-mix(in srgb, hsl(var(--brand)) 10%, hsl(var(--brand-soft)));
   }
@@ -16674,28 +16673,18 @@ lumen-sidebar-trigger {
 
   @media (forced-colors: active) {
     :where(.ui-toolbar)
-      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
-        [aria-pressed="true"],
-        [data-state="on"],
-        .ui-toggle--pressed
-      ),
+      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]),
     :where(.ui-toolbar)
       :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
         [aria-pressed="true"],
-        [data-state="on"],
-        .ui-toggle--pressed
+        [data-state="on"]
       ):hover,
     :where(.ui-rich-text-editor)
-      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
-        [aria-pressed="true"],
-        [data-state="on"],
-        .ui-toggle--pressed
-      ),
+      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]),
     :where(.ui-rich-text-editor)
       :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
         [aria-pressed="true"],
-        [data-state="on"],
-        .ui-toggle--pressed
+        [data-state="on"]
       ):hover {
       forced-color-adjust: none;
       border-color: Highlight;

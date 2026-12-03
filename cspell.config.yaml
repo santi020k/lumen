@@ -16,6 +16,11 @@ words:
   - gridlines
   - biomejs
   - HTMLOListElement
+  - HTMLUListElement
+  - nowrap
+  - prerendered
+  - sparklines
+  - suboptimum
   - oklab
   - oklch
   - listitem
@@ -850,6 +855,15 @@ words:
   - deeplink
   - popovertarget
   - popovertargetaction
+  - apos
+  - bento
+  - Halden
+  - Natarajan
+  - Northlight
+  - Okafor
+  - Priya
+  - Tessel
+  - themechange
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
   - c2patool

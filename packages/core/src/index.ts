@@ -39,6 +39,7 @@ export {
   lumenButtonLinkVariants,
   normalizeLumenButtonLinkVariant
 } from './button-link.js'
+export { setLumenButtonLoading } from './button-loading.js'
 export {
   bindLumenCalendarPointerFocus,
   handleLumenCalendarPointerFocus,
@@ -260,6 +261,13 @@ export {
   widenLumenDataTableDetailRows
 } from './data-table-expansion.js'
 export {
+  createLumenDataTableSortingController,
+  type LumenDataTableSort,
+  type LumenDataTableSortChangeDetail,
+  type LumenDataTableSortingController,
+  parseLumenDataTableSorting
+} from './data-table-sorting.js'
+export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,
@@ -312,6 +320,7 @@ export {
   createLumenFormFailure,
   createLumenFormSuccess,
   getLumenFieldErrors,
+  isLumenFieldErrorShown,
   type LumenFieldError,
   type LumenFormErrorInput,
   type LumenFormErrors,
@@ -383,10 +392,23 @@ export {
 } from './image-comparison.js'
 export {
   createLumenKanbanMoveDetail,
+  createLumenKanbanMoveResultDetail,
+  formatLumenKanbanMessage,
   getAdjacentKanbanColumn,
+  type LumenKanbanLabels,
   type LumenKanbanMoveDetail,
-  type LumenKanbanMoveInput
+  type LumenKanbanMoveInput,
+  type LumenKanbanMoveResultDetail,
+  type LumenKanbanMoveStatus,
+  resolveLumenKanbanLabels
 } from './kanban.js'
+export {
+  createLumenKanbanFeedbackController,
+  getLumenKanbanAnnouncement,
+  type LumenKanbanFeedbackController,
+  type LumenKanbanFeedbackOptions,
+  reportLumenKanbanMoveResult
+} from './kanban-feedback.js'
 export {
   formatLumenLanguageLabel,
   getLumenLocalePair,
@@ -538,8 +560,7 @@ export {
   type LumenAstroPropsResult,
   type LumenClassValue,
   type LumenGlass,
-  resolveLumenAstroProps,
-  resolveLumenGlass
+  resolveLumenAstroProps
 } from './props.js'
 export {
   createLumenReorderableListController,
@@ -552,7 +573,6 @@ export {
   type LumenReorderableListMessage,
   type LumenReorderDetail,
   type LumenReorderKeyAction,
-  lumenReorderableListIcons,
   lumenReorderableListLabelAttributes,
   lumenReorderableListLabels,
   lumenReorderDragThreshold,

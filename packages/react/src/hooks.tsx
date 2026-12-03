@@ -6,15 +6,21 @@ import {
   commitLumenTheme,
   composeClassName,
   createLumenKanbanMoveDetail,
+  createLumenKanbanMoveResultDetail,
   createThemeBuilderTokens,
   exportThemeBuilderValue,
   resolveLumenLocale as getCalendarLocale,
   getLumenDirectionalKey,
+  getLumenKanbanAnnouncement,
   getLumenLocalePair,
   hasLumenCalendarLostFocus,
   isLumenDateBoundsValid as isCalendarBoundsValid,
   isLumenDarkTheme,
+  isLumenFieldErrorShown,
+  type LumenKanbanLabels,
   type LumenKanbanMoveDetail,
+  type LumenKanbanMoveResultDetail,
+  type LumenKanbanMoveStatus,
   type LumenLocaleOption,
   type LumenThemeBuilderExportFormat,
   type LumenThemeBuilderMode,
@@ -399,14 +405,19 @@ export interface ScheduleController {
 }
 
 export interface KanbanOptions {
+  locale?: string
+  labels?: Partial<LumenKanbanLabels>
   onMoveRequest?: ChangeHandler<LumenKanbanMoveDetail> | undefined
 }
 
 export interface KanbanController {
+  announcement: string
   getColumnProps: (column: string, props?: ComponentPropsWithRef<'section'>) => LumenProps<'section'>
   getHandleProps: (itemId: string, props?: ComponentPropsWithRef<'button'>) => LumenProps<'button'>
   getItemProps: (itemId: string, props?: ComponentPropsWithRef<'article'>) => LumenProps<'article'>
   requestMove: (detail: LumenKanbanMoveDetail) => boolean
+  reportMoveResult: (detail: LumenKanbanMoveResultDetail) => boolean
+  liveRegionProps: LumenProps<'span'>
   rootProps: LumenProps<'section'>
   rootRef: RefObject<HTMLElement | null>
 }
@@ -1670,7 +1681,8 @@ export const useFormValidation = ({
 
         firstInvalid.focus({ preventScroll: true })
 
-        firstInvalid.reportValidity()
+        // A FieldError already shows the message; the browser's bubble would repeat it beside the field.
+        if (!isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
 
         return
       }
@@ -2859,15 +2871,72 @@ const finishKanbanPointer = (
   if (fromColumn && toColumn) requestMove({ fromColumn, input: 'pointer', itemId: pointer.itemId, toColumn })
 }
 
-export const useKanban = ({ onMoveRequest }: KanbanOptions = {}): KanbanController => {
+export const useKanban = ({ onMoveRequest, locale, labels }: KanbanOptions = {}): KanbanController => {
   const rootRef = useRef<HTMLElement | null>(null)
   const pointerRef = useRef<KanbanPointerState | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const announcementTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const announcementRevision = useRef(0)
+  const active = useRef(true)
+  const feedbackOptions = useRef({ locale, labels })
+
+  useLayoutEffect(() => {
+    feedbackOptions.current = { locale, labels }
+  }, [locale, labels])
+
+  useEffect(() => {
+    active.current = true
+
+    return () => {
+      active.current = false
+      clearTimeout(announcementTimer.current)
+      pointerRef.current = null
+    }
+  }, [])
+
+  const announce = useCallback(
+    (
+      detail: LumenKanbanMoveDetail & { columnLabel?: string; itemLabel?: string },
+      status: LumenKanbanMoveStatus
+    ): void => {
+      announcementRevision.current += 1
+      clearTimeout(announcementTimer.current)
+      const current = feedbackOptions.current
+      const text = getLumenKanbanAnnouncement(rootRef.current, detail, status, {
+        ...(current.locale === undefined ? {} : { locale: current.locale }),
+        ...(current.labels === undefined ? {} : { labels: current.labels })
+      })
+
+      setAnnouncement('')
+      announcementTimer.current = setTimeout(() => {
+        announcementTimer.current = undefined
+
+        if (active.current) setAnnouncement(text)
+      }, 30)
+    },
+    []
+  )
+
+  const reportMoveResult = useCallback<KanbanController['reportMoveResult']>(
+    input => {
+      const detail = createLumenKanbanMoveResultDetail(input)
+
+      if (!detail || !active.current) return false
+
+      announce(detail, detail.status)
+
+      return true
+    },
+    [announce]
+  )
 
   const requestMove = useCallback<KanbanController['requestMove']>(
     detail => {
       const normalized = createLumenKanbanMoveDetail(detail)
 
-      if (!normalized) return false
+      if (!normalized || !active.current) return false
+
+      const before = announcementRevision.current
 
       const accepted =
         rootRef.current && typeof CustomEvent !== 'undefined'
@@ -2880,11 +2949,15 @@ export const useKanban = ({ onMoveRequest }: KanbanOptions = {}): KanbanControll
             )
           : true
 
-      if (accepted) onMoveRequest?.(normalized)
+      if (accepted) {
+        onMoveRequest?.(normalized)
+
+        if (before === announcementRevision.current) announce(normalized, 'requested')
+      }
 
       return accepted
     },
-    [onMoveRequest]
+    [onMoveRequest, announce]
   )
 
   const getItemProps = useCallback<KanbanController['getItemProps']>(
@@ -3005,13 +3078,24 @@ export const useKanban = ({ onMoveRequest }: KanbanOptions = {}): KanbanControll
   )
 
   return {
+    announcement,
     getColumnProps,
     getHandleProps,
     getItemProps,
     requestMove,
+    reportMoveResult,
+    liveRegionProps: {
+      'aria-atomic': true,
+      'aria-live': 'polite',
+      'data-ui-kanban-live': true,
+      children: announcement,
+      className: 'ui-visually-hidden',
+      role: 'status'
+    },
     rootProps: {
       'aria-orientation': 'horizontal',
       'data-ui-kanban': true,
+      'data-ui-owner': 'react',
       ref: rootRef,
       tabIndex: 0
     },

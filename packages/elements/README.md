@@ -326,6 +326,31 @@ internal native control provides the same contract when `ElementInternals` is un
 <lumen-native-select size="8" visual-size="lg"></lumen-native-select>
 ```
 
+Write custom messages as `data-error-*` attributes on the control itself, such as
+`data-error-required` or `data-error-type`. Scalar controls such as `lumen-input`, `lumen-textarea`,
+and `lumen-native-select` forward them, including later changes, to the internal native control the
+form workflow validates. A `data-error-*` attribute on `lumen-field` applies when the control has no
+message for that constraint.
+
+```html
+<lumen-field>
+  <lumen-label id="email-label">Email</lumen-label>
+  <lumen-input
+    aria-labelledby="email-label"
+    data-error-required="Enter an email address."
+    data-error-type="Enter an email address like name@example.com."
+    name="email"
+    required
+    type="email"
+  ></lumen-input>
+  <lumen-field-error hidden></lumen-field-error>
+</lumen-field>
+```
+
+On an invalid submit, the form focuses a visible `data-ui-error-summary`, or else the first invalid
+control. That control gets the browser's validation bubble only when no `lumen-field-error` already
+shows its message, so the same error isn't shown twice.
+
 ## Breadcrumb trails
 
 Set the `items` property or a JSON `items` attribute to render the ordered trail. The host gains
@@ -343,6 +368,10 @@ array renders no list, as in the Astro and React adapters.
 Use `lumen-context-navigation` below a primary header when links change with a selected platform,
 product, or workspace. Mark the stable selector or identity with `slot="context"` and compose the
 related links with one independently named navigation menu. Long link sets scroll horizontally.
+
+`lumen-navigation-menu` is a navigation landmark: the host gains `role="navigation"` when no role is
+authored, like the `<nav>` the Astro and React adapters render. Don't wrap it in another `<nav>`;
+give each menu its own `aria-label` instead.
 
 ```html
 <lumen-context-navigation>
@@ -447,6 +476,15 @@ Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 updates change only those generated parts; removing an attribute removes its generated part.
 Authored `lumen-stat-label`/`lumen-stat-value` children or matching `data-slot` parts take precedence,
 and supporting children retain their identity and event handlers.
+
+`lumen-meter` reads `low`, `high`, and `optimum` like the native `<meter>` the Astro and React
+adapters render. `data-state` names the region the value falls in, `optimum`, `suboptimum`, or
+`even-less-good`, and the fill takes the brand, warning, or danger color. It updates whenever the
+value or a threshold changes.
+
+```html
+<lumen-meter aria-label="Storage used" high="450" low="300" max="500" optimum="100" value="412"></lumen-meter>
+```
 
 ## Data visualization
 
@@ -624,6 +662,15 @@ contract. Mark ordinary card items with `data-ui-kanban-item` and put `data-ui-k
 dedicated button. The board emits the cancellable `ui:kanban-move-request` event for keyboard,
 mouse, and touch movement without moving DOM or application data. Use
 `<lumen-empty variant="compact">` for column-level empty states.
+
+The board inherits `lang` and accepts `requested-message`, `completed-message` and `failed-message`
+attributes with `{column}` and `{item}` placeholders. It announces the request without inferring
+persistence. After the host determines an outcome, call
+`reportLumenKanbanMoveResult(board, { ...move, status: 'completed' })` or use `'failed'`, importing
+the helper from `@santi020k/lumen-core`. It dispatches `ui:kanban-move-result` on that board; nested
+boards keep their own feedback. Optional `columnLabel` and `itemLabel` work even after the record
+leaves the DOM. Disconnecting cancels pending announcements and removes generated status markup.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
 
 ```html
 <p id="invite">Join the Lumen workspace</p>
@@ -1503,3 +1550,47 @@ on matching `th` and `td` elements for end alignment and tabular figures. It fol
 direction, including RTL, and does not enable sorting. Set `data-numeric="false"` on the header
 and cells to opt out of the legacy numeric-sort presentation. The compact records layout keeps
 its start-aligned labels and values.
+
+### Ordered table sorting
+
+Use `multi-sort` on `lumen-data-table` for Shift+click and Shift+Enter additions. Plain activation
+selects one column; additive activation appends a new ascending criterion or reverses an existing
+one in place. Multi-sort alternates ascending and descending. Without `multi-sort`, the original
+ascending, descending, unsorted cycle remains. Explicit `sorting` may contain multiple criteria
+even when the Shift gesture is disabled, matching React.
+
+```html
+<lumen-data-table
+  multi-sort
+  sorting='[{"key":"status","direction":"ascending"},{"key":"amount","direction":"descending"}]'
+  sort-priority-label="Orden {priority}, {direction}"
+  sort-ascending-label="ascendente"
+  sort-descending-label="descendente"
+>
+  <table>
+    <thead><tr>
+      <th scope="col" data-ui-datatable-sortable="true" data-ui-datatable-sort-key="status">Status</th>
+      <th scope="col" data-ui-datatable-sortable="true" data-ui-datatable-sort-key="amount" data-ui-datatable-sort-type="number">Amount</th>
+    </tr></thead>
+    <tbody><tr data-value="invoice-1"><td>Paid</td><td>24000</td></tr></tbody>
+  </table>
+</lumen-data-table>
+```
+
+The `sorting` attribute reflects the current ordered array of `{ key, direction }`. The typed
+`LumenDataTableElement.sorting` instance property reads or replaces the same array synchronously;
+assigning the property or attribute is silent. `[]` clears criteria and restores original client
+order. Render the desired fallback row order for pages before custom-element registration.
+Unknown or nonsortable keys, invalid entries and duplicates are ignored; invalid JSON clears
+criteria. Reconnection retains state and does not duplicate controls or event listeners.
+
+`ui:data-table-sort-change` retains the activated column's `key`, `columnIndex`, and `direction`
+and adds the full `sorting` array. With `sort-mode="manual"`, headers and events update while
+supplied row order stays unchanged, including during programmatic synchronization. Import
+`LumenDataTableSort` and `LumenDataTableSortChangeDetail` from this package for application types.
+
+Only the primary header has an active `aria-sort`. Secondary criteria display numbered badges
+with accessible text from `sort-priority-label` (default `Sort priority {priority}, {direction}`).
+The `{priority}` and `{direction}` placeholders use one-based priority and the localized
+`sort-ascending-label`/`sort-descending-label`, which default to `ascending`/`descending`.
+All copy remains text. Selection and expanded detail rows remain attached to their records.

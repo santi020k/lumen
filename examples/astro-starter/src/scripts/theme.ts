@@ -2,6 +2,14 @@ import { defaultStarterTheme, findStarterTheme, type StarterTheme } from './them
 
 type Mode = 'dark' | 'light'
 
+/** Fired on `document` after the family or color mode changes. */
+export const starterThemeChangeEvent = 'starter:themechange'
+
+export interface StarterThemeChangeDetail {
+  family: StarterTheme['value']
+  mode: Mode
+}
+
 const themeSelect = document.querySelector<HTMLSelectElement>('#starter-theme')
 
 const modeToggle = document.querySelector<HTMLButtonElement>('[data-starter-mode]')
@@ -48,6 +56,33 @@ const applyTheme = (theme: StarterTheme, mode: Mode) => {
   } catch {
     /* Applying a theme does not require persistent storage. */
   }
+
+  document.dispatchEvent(
+    new CustomEvent<StarterThemeChangeDetail>(starterThemeChangeEvent, { detail: { family: theme.value, mode } })
+  )
+}
+
+/** The active family and mode, for controls outside the header. */
+export const readStarterTheme = (): StarterThemeChangeDetail => ({ family: currentTheme().value, mode: currentMode() })
+
+/**
+ * Selects a family from anywhere on the page. The header picker stays the single source of truth: it
+ * hears the change, applies the family, and saves it.
+ */
+export const chooseStarterTheme = (value: string) => {
+  const theme = findStarterTheme(value)
+
+  if (!theme) return
+
+  if (!themeSelect) {
+    applyTheme(theme, currentMode())
+
+    return
+  }
+
+  themeSelect.value = theme.value
+
+  themeSelect.dispatchEvent(new Event('change'))
 }
 
 if (themeSelect) {

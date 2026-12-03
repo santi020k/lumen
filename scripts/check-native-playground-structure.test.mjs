@@ -6,7 +6,17 @@ import { checkNativePlaygroundStructure } from './check-native-playground-struct
 
 const joined = values => values.join('\n')
 
+const canvasResource = hex => `<resources>\n    <color name="lumen_canvas">${hex}</color>\n</resources>`
+
 const validSources = {
+  androidWindowDark: canvasResource('#101014'),
+  androidWindowLight: canvasResource('#f9f9fb'),
+  composeTokens: joined([
+    'val Light = LumenColorPalette(',
+    '    canvas = Color(0xFFF9F9FB),',
+    'val Dark = LumenColorPalette(',
+    '    canvas = Color(0xFF101014),'
+  ]),
   android: joined([
     'Home',
     'Examples',
@@ -58,6 +68,18 @@ test('accepts the shared native playground structure', () => {
     examplePatterns: 3,
     settingsSections: 5
   })
+})
+
+test('rejects an Android launch window that drifts from the Lumen canvas', () => {
+  assert.throws(
+    () => checkNativePlaygroundStructure({ ...validSources, androidWindowDark: canvasResource('#0F172A') }),
+    /Android playground dark window canvas is #0F172A; expected #101014\./u
+  )
+
+  assert.throws(
+    () => checkNativePlaygroundStructure({ ...validSources, androidWindowLight: '<resources />' }),
+    /Android playground light window canvas is missing; expected #F9F9FB\./u
+  )
 })
 
 test('rejects a missing platform example pattern', () => {

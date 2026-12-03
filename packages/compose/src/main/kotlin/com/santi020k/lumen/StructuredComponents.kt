@@ -485,14 +485,14 @@ internal fun lumenStatValueColor(colors: LumenColorPalette, tone: LumenMetricTon
         lumenColorMix(lumenMetricColor(colors, tone), colors.ink, LumenToneTextMix)
 }
 
-/**
- * A stat icon tile's fill: brand soft for brand and neutral stats, like the web's default stat, else the
- * tone over the surface.
- */
 /** A stat icon's color: brand on neutral stats, whose value stays ink, else the value color. */
 internal fun lumenStatIconColor(colors: LumenColorPalette, tone: LumenMetricTone): Color =
     if (tone == LumenMetricTone.Neutral) colors.brand else lumenStatValueColor(colors, tone)
 
+/**
+ * A stat icon tile's fill: brand soft for brand and neutral stats, like the web's default stat, else the
+ * tone over the surface.
+ */
 internal fun lumenStatIconFill(colors: LumenColorPalette, tone: LumenMetricTone): Color = when (tone) {
     LumenMetricTone.Brand, LumenMetricTone.Neutral -> colors.brandSoft
     LumenMetricTone.Accent, LumenMetricTone.Danger, LumenMetricTone.Success, LumenMetricTone.Warning ->
@@ -501,7 +501,8 @@ internal fun lumenStatIconFill(colors: LumenColorPalette, tone: LumenMetricTone)
 
 /**
  * A metric on a neutral framed surface: the label leads, the value follows in the tone color, and
- * an optional [graphic] sits in a tinted tile that closes the label row.
+ * an optional [graphic] sits in a tinted tile that closes the label row. A [trend] adds a localized
+ * trend pill after the value.
  */
 @Composable
 fun LumenStat(
@@ -511,19 +512,7 @@ fun LumenStat(
     detail: String? = null,
     density: LumenStatDensity = LumenStatDensity.Default,
     tone: LumenMetricTone = LumenMetricTone.Neutral,
-    graphic: (@Composable () -> Unit)? = null
-) = LumenStat(label, value, modifier, detail, density, tone, trend = null, graphic = graphic)
-
-/** A stat with an optional localized trend pill. */
-@Composable
-fun LumenStat(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    detail: String? = null,
-    density: LumenStatDensity = LumenStatDensity.Default,
-    tone: LumenMetricTone = LumenMetricTone.Neutral,
-    trend: LumenStatTrend?,
+    trend: LumenStatTrend? = null,
     graphic: (@Composable () -> Unit)? = null
 ) {
     val theme = LocalLumenTheme.current

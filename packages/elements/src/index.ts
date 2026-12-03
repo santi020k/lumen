@@ -1,5 +1,7 @@
 export type {
   LumenChartDatumActivationDetail,
+  LumenDataTableSort,
+  LumenDataTableSortChangeDetail,
   LumenTabsChangeDetail,
   LumenTabsChangeEvent
 } from '@santi020k/lumen-core'

@@ -201,7 +201,6 @@ import {
   clampTourStep,
   getTourActiveElement,
   positionAndFocusTourStep,
-  resolveTourHiddenOpen,
   resolveTourStepEntries,
   restoreTourFocus,
   type TourStep,
@@ -445,7 +444,7 @@ export const Accordion = ({ className, icon = 'chevron', variant = 'default', ..
   />
 )
 
-export interface AlertProps extends ComponentPropsWithoutRef<'aside'> {
+export interface AlertProps extends ComponentPropsWithRef<'aside'> {
   glass?: LumenGlassProp
   variant?: AlertVariant
 }
@@ -1054,7 +1053,7 @@ export const BarChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -1726,7 +1725,7 @@ export const ScatterChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -2069,7 +2068,7 @@ export const RangeChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -2306,7 +2305,7 @@ export const ComboChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -3789,7 +3788,7 @@ export const KanbanColumn = ({ className, value, ...props }: KanbanColumnProps) 
   <section className={composeClassName('ui-kanban__column', className)} data-ui-kanban-column={value} {...props} />
 )
 
-export interface ErrorSummaryProps extends ComponentPropsWithoutRef<'section'> {
+export interface ErrorSummaryProps extends ComponentPropsWithRef<'section'> {
   errors?: LumenFormErrorInput
   heading?: ReactNode
 }
@@ -7716,7 +7715,7 @@ export const FileUpload = ({
 
 export type { TourStep } from './tour-helpers.js'
 
-export interface TourProps extends ComponentPropsWithoutRef<'div'> {
+export interface TourProps extends Omit<ComponentPropsWithoutRef<'div'>, 'hidden'> {
   closeLabel?: string
   defaultOpen?: boolean
   defaultStep?: number
@@ -7742,15 +7741,8 @@ const advanceTourStep = (
   else closeTour()
 }
 
-const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined, hidden: TourProps['hidden']) => {
-  const [prevHiddenProp, setPrevHiddenProp] = useState(hidden)
-  const [localOpen, setLocalOpen] = useState(() => defaultOpen ?? resolveTourHiddenOpen(hidden))
-
-  if (open === undefined && defaultOpen === undefined && prevHiddenProp !== hidden) {
-    setPrevHiddenProp(hidden)
-
-    setLocalOpen(resolveTourHiddenOpen(hidden))
-  }
+const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen === true)
 
   return { isOpen: open ?? localOpen, setLocalOpen }
 }
@@ -7761,7 +7753,6 @@ export const Tour = ({
   closeLabel = 'Done',
   defaultOpen,
   defaultStep = 0,
-  hidden,
   id,
   label = 'Guided tour',
   nextLabel = 'Next',
@@ -7774,7 +7765,7 @@ export const Tour = ({
   steps = emptyTourSteps,
   ...props
 }: TourProps) => {
-  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen, hidden)
+  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen)
   const [localStep, setLocalStep] = useState(() => clampTourStep(defaultStep, steps.length))
   const activeStep = clampTourStep(step ?? localStep, steps.length)
   const activeTarget = steps[activeStep]?.target
@@ -7871,11 +7862,11 @@ export const Tour = ({
       data-ui-bound="true"
       data-ui-owner="react"
       data-ui-tour
-      hidden={!isOpen}
       id={id}
       onClick={composeHandlers(onClick, handleRootClick)}
       ref={rootRef}
       {...props}
+      hidden={!isOpen}
     >
       <div aria-hidden="true" className="ui-tour__backdrop" data-ui-tour-backdrop />
       <div

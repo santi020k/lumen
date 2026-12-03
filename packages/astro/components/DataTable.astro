@@ -4,7 +4,12 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/data-table.css'
 
-import { resolveLumenAstroProps, resolveLumenTableNumeric } from '@santi020k/lumen-core'
+import {
+  type LumenDataTableSort,
+  parseLumenDataTableSorting,
+  resolveLumenAstroProps,
+  resolveLumenTableNumeric
+} from '@santi020k/lumen-core'
 
 import { createLumenAstroRenderId } from '../internal/render-id'
 
@@ -45,6 +50,13 @@ interface Props extends HTMLAttributes<'div'> {
   columns?: DataTableColumn[]
   layout?: 'records' | 'scroll'
   sortMode?: 'client' | 'manual'
+  /** Shift+click or Shift+Enter appends or reverses criteria in priority order. */
+  multiSort?: boolean
+  defaultSorting?: readonly LumenDataTableSort[]
+  /** Accessible priority template with {priority} and {direction} placeholders. */
+  sortPriorityLabel?: string
+  sortAscendingLabel?: string
+  sortDescendingLabel?: string
   glass?: boolean | 'subtle' | 'strong'
   name?: string
   rows?: DataTableRow[]
@@ -65,6 +77,11 @@ const {
   glass = false,
   layout = 'scroll',
   sortMode = 'client',
+  multiSort = false,
+  defaultSorting,
+  sortPriorityLabel,
+  sortAscendingLabel,
+  sortDescendingLabel,
   name,
   rows = [],
   selectable = false,
@@ -144,6 +161,11 @@ const records = rows.map((row, rowIndex) => {
   data-ui-datatable
   data-ui-datatable-name={name}
   data-ui-datatable-sort-mode={sortMode}
+  data-ui-datatable-multi-sort={multiSort ? 'true' : undefined}
+  data-ui-datatable-sorting={defaultSorting === undefined ? undefined : JSON.stringify(parseLumenDataTableSorting(defaultSorting))}
+  data-ui-datatable-sort-priority-label={sortPriorityLabel}
+  data-ui-datatable-sort-ascending-label={sortAscendingLabel}
+  data-ui-datatable-sort-descending-label={sortDescendingLabel}
   data-layout={layout}
   data-ui-datatable-selectable={selectable ? 'true' : undefined}
   data-ui-glass-track={glass ? true : undefined}

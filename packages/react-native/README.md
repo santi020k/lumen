@@ -269,6 +269,9 @@ Pass `style` to override the separator's height, width, or color when needed.
 
 ## Component catalog
 
+`LumenProgress` exposes its normalized current value and range through both native accessibility
+values and browser ARIA attributes, so screen readers can announce progress in either renderer.
+
 React Native foundations and primitives for Lumen UI. The package exposes canonical light and dark
 themes together with native Text, Icon, IconButton, Surface, Button, ButtonGroup, TextField,
 Textarea, FieldGroup, Badge, Chip, Divider, Spinner, Card, Alert, Toast, Progress, Avatar, Toggle,

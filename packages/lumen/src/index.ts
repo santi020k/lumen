@@ -250,6 +250,5 @@ export {
   type LumenVersionMigrationOptions,
   type LumenVersionMigrationReport,
   type LumenVersionSourceMigration,
-  migrateLumenVersion,
-  migrateLumenVersionSource
+  migrateLumenVersion
 } from './version-migration.js'
