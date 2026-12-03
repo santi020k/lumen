@@ -73,7 +73,7 @@ struct PlaygroundSettingsView: View {
     var body: some View {
         PlaygroundPage(
             "Settings",
-            subtitle: "Choose your look, preview each surface, and make the playground feel at home."
+            subtitle: "Make the playground feel at home."
         ) {
             appearanceSection
             AdaptiveColumns {
@@ -92,7 +92,7 @@ struct PlaygroundSettingsView: View {
     private var appearanceSection: some View {
         PlaygroundSection(
             "Appearance",
-            description: "Pick a theme and a color scheme. Changes apply to every destination."
+            description: "Choose a theme for the whole playground."
         ) {
             PlaygroundThemeSwatchGrid(selection: $themePreset, scheme: theme.scheme)
             VStack(alignment: .leading, spacing: 2) {
@@ -124,7 +124,7 @@ struct PlaygroundSettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 LumenText("Theme preview", variant: .label)
                 LumenText(
-                    "\(themePreset.title) semantic roles preserve hierarchy in \(themePreference.title.lowercased()) appearance.",
+                    "Try your theme on everyday controls.",
                     variant: .caption,
                     tone: .muted
                 )
@@ -174,7 +174,7 @@ struct PlaygroundSettingsView: View {
     private var accessibilitySection: some View {
         PlaygroundSection(
             "Accessibility",
-            description: "Read-only values reflect current Apple settings; Lumen responds through SwiftUI environments.",
+            description: "Your current device preferences.",
             padding: .none,
             footer: "VoiceOver, focus, Dynamic Type, contrast, and reduced motion remain platform-owned."
         ) {
@@ -201,7 +201,7 @@ struct PlaygroundSettingsView: View {
     private var appSection: some View {
         PlaygroundSection(
             "App and platform",
-            description: "Reference build details are grouped for quick support and review checks.",
+            description: "Version, platform, and privacy details.",
             padding: .none,
             footer: "A local reference app. It works offline and needs no account."
         ) {

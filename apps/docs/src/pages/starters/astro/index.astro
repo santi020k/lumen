@@ -1,0 +1,12 @@
+---
+import Landing from '../../../../../../examples/astro-starter/src/components/Landing.astro'
+import Starter from '../../../../../../examples/astro-starter/src/Starter.astro'
+import { getSocialImageUrl } from '../../../lib/social-image'
+
+// The live demo of the free Astro starter renders the starter's own template.
+const basePath = '/starters/astro'
+---
+
+<Starter basePath={basePath} page="landing" showStarterLinks socialImage={getSocialImageUrl(Astro.url.pathname, Astro.site)}>
+  <Landing basePath={basePath} />
+</Starter>

@@ -1,22 +1,64 @@
+/**
+ * Sample cart. It keeps product ids and quantities in this browser only; connect a commerce provider
+ * for real prices, stock, shipping, tax, and checkout.
+ */
 const productRows = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]'))
 
 const maxQuantity = 99
 const quantities = new Map<string, number>()
 const storageKey = 'lumen-starter-cart'
+const toastId = 'starter-bag-toast'
 const cartStatus = document.querySelector<HTMLElement>('[data-cart-status]')
 
 const checkout = document.querySelector<HTMLButtonElement>('[data-demo-checkout]')
+
+const bag = document.querySelector<HTMLElement>('#bag')
+
+const shipping = document.querySelector<HTMLElement>('[data-shipping]')
+
+const shippingThreshold = Number(shipping?.dataset.threshold)
 
 const currency = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD'
 })
 
+const wholeCurrency = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0
+})
+
+/** The fields of Lumen's `ui:toast` event that this page uses. */
+interface ToastDetail {
+  id: string
+  title: string
+  description: string
+  variant?: 'default' | 'warning'
+  action?: { label: string; onClick: () => void }
+}
+
 const isQuantity = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= maxQuantity
 
 const announce = (message: string) => {
   cartStatus?.replaceChildren(message)
+}
+
+// Lumen's runtime renders the toast from this event, so the page needs no toast markup of its own.
+const showToast = (detail: ToastDetail) => {
+  document.dispatchEvent(new CustomEvent<ToastDetail>('ui:toast', { detail }))
+}
+
+const viewBag = {
+  label: 'View bag',
+  onClick: () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    bag?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+
+    bag?.focus({ preventScroll: true })
+  }
 }
 
 try {
@@ -34,7 +76,31 @@ try {
   /* Invalid or unavailable storage starts a fresh cart. */
 }
 
-const renderCart = () => {
+const renderShipping = (total: number) => {
+  if (!shipping || !Number.isFinite(shippingThreshold) || shippingThreshold <= 0) return
+
+  const remaining = shippingThreshold - total
+  const progressValue = Math.min(total, shippingThreshold)
+  const progress = shipping.querySelector<HTMLElement>('[data-shipping-progress]')
+
+  let message = 'Your order qualifies for free shipping.'
+
+  if (total === 0) message = `Free shipping on orders over ${wholeCurrency.format(shippingThreshold)}.`
+  else if (remaining > 0) message = `Add ${currency.format(remaining)} more for free shipping.`
+
+  shipping.querySelector('[data-shipping-message]')?.replaceChildren(message)
+
+  progress?.setAttribute('aria-valuenow', String(progressValue))
+
+  progress?.setAttribute('aria-valuetext', `${currency.format(progressValue)} of ${currency.format(shippingThreshold)}`)
+
+  const indicator = progress?.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
+
+  if (indicator) indicator.style.width = `${(progressValue / shippingThreshold) * 100}%`
+}
+
+/** Updates every bag surface from `quantities` and returns the subtotal. */
+const renderCart = (): number => {
   let count = 0
   let total = 0
 
@@ -65,11 +131,15 @@ const renderCart = () => {
 
   if (checkout) checkout.disabled = count === 0
 
+  renderShipping(total)
+
   try {
     localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)))
   } catch {
     /* The cart remains usable in memory. */
   }
+
+  return total
 }
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-product]')) {
@@ -78,19 +148,33 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
 
     if (!id) return
 
+    const name = productRows.find(row => row.dataset.cartRow === id)?.dataset.name ?? 'Item'
     const current = quantities.get(id) ?? 0
 
     if (current >= maxQuantity) {
-      announce(`The sample cart supports up to ${maxQuantity} of each item.`)
+      const limit = `The sample cart supports up to ${maxQuantity} of each item.`
+
+      announce(limit)
+
+      showToast({ id: toastId, title: 'Bag limit reached', description: limit, variant: 'warning', action: viewBag })
 
       return
     }
 
     quantities.set(id, current + 1)
 
-    renderCart()
+    const total = renderCart()
 
-    announce('Added to your bag. Your subtotal has been updated.')
+    // The toast announces the addition. Clearing the bag status keeps an older message from lingering.
+    announce('')
+
+    showToast({
+      id: toastId,
+      title: 'Added to your bag',
+      description: `${name}. Subtotal ${currency.format(total)}.`,
+      variant: 'default',
+      action: viewBag
+    })
   })
 }
 

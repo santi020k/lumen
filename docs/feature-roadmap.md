@@ -140,6 +140,30 @@ for captured browser/native evidence and its limits.
 Numeric table presentation, compact section headings, paired bar/line chart defaults and
 Elements Stat attribute rendering are covered by the [v6 dashboard additions](releases/v6.0.0.md#upgrade-assistance-and-dashboard-composition).
 
+- **P2: Fix component gaps found by the Astro starter redesign.** The starter works around each
+  one locally; see `examples/astro-starter`.
+  - Form runtime (`packages/astro/runtime/features/forms.ts`): a field validates when it loses
+    focus, so its error appears between pressing and releasing the mouse on the submit button. The
+    layout shifts and the first submit click misses.
+    `ui:valid` also fires for fields and the whole form, told apart only by `detail.control`.
+  - `SplitText` leaves the full text and the split copy in the heading's text content, so
+    `innerText` repeats each phrase.
+  - `.ui-prose pre code` keeps the inline-code background, which stripes highlighted Markdown code.
+  - `ScrollProgress` shows its fixed track before the runtime binds it.
+  - `RevealGroup` slide-up moves children after load, so early clicks miss them.
+  - The santi020k palettes apply only on `:root`, so a nested element can't preview them the way
+    it can preview `data-lumen-preset` families.
+  - `RadioGroup`'s floated legend becomes a grid item when the group lays options out in columns.
+  - `VisuallyHidden` inside `Button` adds a space to the accessible name ("Add to bag , Lamp").
+  - Toasts are always live regions, so a toast and a status line announce one event twice.
+  - `Card density="compact"` forces a column layout; `Hero` switches to the split layout whenever
+    an aside is present, which squeezes display titles at tablet widths.
+  - Charts: `LumenChartSeries.dash` is validated but never drawn, `PieChart` has no
+    `presentation` prop, `BarChart` labels shrink to about 8px below 260px wide, and the odometer
+    `AnimatedNumber` rolls again when a theme font changes its reel height.
+  - Docs: `apps/docs/src/pages/blog/[slug].astro` puts `Pill`s straight inside `TagGroup`
+    (`role="list"`) without list items.
+
 ### Docs site content
 
 - **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts
@@ -149,14 +173,15 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
 
 ### Rust and Dioxus
 
-`lumen-dioxus` 1.0 covers the complete component catalog and publishes to crates.io through the
+`lumen-dioxus` 6.0 covers the complete component catalog and publishes to crates.io through the
 [release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
 [crate README](../packages/dioxus/README.md#dioxus-native-support).
 
 - **P1: Verify Dioxus Native's default renderer.** Run the gallery example on macOS with Vello GPU
   and decide whether glass surfaces need the Skia renderer by default.
 - **P1: Move to Dioxus 0.8 when it is stable.** Its Blitz draws tab lists, checkbox marks, and
-  switch thumbs that Dioxus Native 0.7 misses. This is a major crate release.
+  switch thumbs that Dioxus Native 0.7 misses. This is a breaking crate change, so it ships with the
+  next Lumen major.
 - **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
   the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
 - **P1: Color SVG on Dioxus Native.** Blitz draws inline SVG as an image without Lumen's CSS, so
@@ -173,8 +198,8 @@ Carried from the [Lumen 4.2 consumer upgrade findings](archive/lumen-4.2-consume
 Re-check each one against the v5 CLI before starting work.
 
 - **P1: Release-map-aware rollout.** `lumen rollout` and `lumen migrate --dry-run` should read the
-  release manifest so an independently versioned family does not report false mismatches or
-  downgrade newer compatible packages.
+  release manifest so companions on a different minor or patch version do not report false
+  mismatches or downgrade newer compatible packages.
 - **P2: Verify the transitive umbrella.** `lumen audit-consumer` should compare the resolved graph
   with the release manifest and suggest the smallest package-manager-specific update.
 - **P2: Recognize critical CSS imports.** Consumer audits should follow CSS import chains and

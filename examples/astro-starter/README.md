@@ -1,19 +1,40 @@
 # Lumen Astro Starter
 
-Four free, editable Astro templates built from public Lumen UI 6 components, with eleven theme
-families in light and dark. Use them for personal or commercial projects under the included MIT
-license.
+Five free, editable Astro templates built from public [Lumen UI 6](https://lumen.santi020k.com)
+components: a landing page, a storefront, a dashboard, a portfolio, and a blog. Every page works
+in eleven theme families, light and dark. Use it for personal or commercial projects under the
+included MIT license.
 
-## Start locally
+[Live demo](https://lumen.santi020k.com/starters/astro) ·
+[Walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·
+[Lumen Astro docs](https://lumen.santi020k.com/docs/frameworks/astro)
 
-Use Node.js 22.23.4 or newer and pnpm 12.18.0.
+## Create a project
+
+Use Node.js 22.23.4 or newer.
+
+[Download the ZIP](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip), unzip it, and
+run:
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open the local address printed by Astro. Build and inspect the static output with:
+The starter declares plain version ranges, so npm and Bun can install it too. pnpm 12 is the
+reference toolchain: `pnpm-lock.yaml` pins every version, and `pnpm install --frozen-lockfile`
+reproduces it.
+
+To work from Git without downloading the whole Lumen repository, use a sparse clone:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/santi020k/lumen.git
+cd lumen
+git sparse-checkout set examples/astro-starter
+cd examples/astro-starter
+```
+
+Check and preview the static build with:
 
 ```bash
 pnpm check
@@ -21,59 +42,102 @@ pnpm build
 pnpm preview
 ```
 
-The starter is independent of the Lumen monorepo. Its dependencies resolve from npm and its local
-workspace configuration lets it run both inside the repository and after downloading the ZIP.
+Browser editors are not supported: WebContainers cannot run the native pnpm 12 executable the
+starter declares.
 
-Use the starter locally with the required Node.js and pnpm versions. Browser editor launches are
-not supported: WebContainers cannot run the native pnpm 12 executable, and its experimental WASM
-alternative is outside this starter's supported setup.
+## Choose a template
 
-## Choose a page
+| Route        | Source                                        | What it shows                                                                                                                               |
+| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`          | `src/components/Landing.astro`                | Launch page with template previews, a live theme gallery, a feature bento, an FAQ, and a download CTA                                       |
+| `/ecommerce` | `src/components/Storefront.astro`             | Boutique storefront with a category filter, quick views, toast feedback, a local cart, shipping progress, a demo checkout, and a newsletter |
+| `/dashboard` | `src/components/Dashboard.astro`              | Sheet sidebar, rolling metrics, revenue and category charts for 7, 30, and 90 days, goals, activity, and an order filter                    |
+| `/portfolio` | `src/components/Portfolio.astro`              | Editorial portfolio with project filters, services, experience, testimonials, latest posts, and a demo contact form                         |
+| `/blog`      | `src/components/Blog.astro`, `BlogPost.astro` | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
 
-| Route         | Source                            | Included behavior                                                                            |
-| ------------- | --------------------------------- | -------------------------------------------------------------------------------------------- |
-| `/`           | `src/components/Landing.astro`    | Hero with a live component preview, template cards, and feature grid                         |
-| `/ecommerce/` | `src/components/Storefront.astro` | Local sample cart with editable quantities, removal, totals, empty state, demo checkout      |
-| `/dashboard/` | `src/components/Dashboard.astro`  | Metric strip, sparkline trends, and charts for 7, 30, and 90 days, plus order-status filters |
-| `/portfolio/` | `src/components/Portfolio.astro`  | Segmented project filters, editable project stories, and a testimonial                       |
+Each route file in `src/pages/` wraps one template in `src/Starter.astro`, so a page bundles only
+its own styles and scripts. Sample data sits at the top of each template, or in
+`src/components/dashboard/data.ts` for the dashboard.
 
-`src/Starter.astro` owns the shared document, `SiteHeader` navigation, `SiteFooter`, stylesheet
-imports, and one Lumen runtime. Each page composes public Lumen components such as `Hero`,
-`SectionHeader`, `FeatureGrid`, `StatGroup`, `Table`, `Empty`, and `Segmented`.
-`src/styles/starter.css` only places those components and draws the original product artwork.
-Change the content and data in the page components, then remove any pages you do not need.
+Remove a template by deleting its entry in `starterPages` in `src/site.ts`, its route file in
+`src/pages/`, and its component and stylesheet.
 
-The portfolio identity and storefront are fictional examples. Replace the sample content before
-publishing your own site. The storefront stores product identifiers and quantities in this browser.
-Connect your commerce provider for checkout, server-validated prices, inventory, shipping, and tax.
-The dashboard uses illustrative data and owns no authentication or backend service.
+## Project structure
+
+```text
+src/
+  site.ts                 Site name, description, links, and the template list
+  Starter.astro           Wraps a template in the shell with its title and metadata
+  layouts/StarterLayout.astro
+                          Document, header, footer, theme picker, and the Lumen runtime
+  components/             One component per template, plus their parts
+  content/blog/           Markdown posts
+  content.config.ts       Blog schema
+  lib/                    Post queries, RSS feed
+  pages/                  Routes, 404 page, rss.xml, robots.txt
+  scripts/                Theme, cart, and other small client scripts
+  styles/                 starter.css for the shell, one stylesheet per template
+```
+
+Lumen components style themselves. The stylesheets in `src/styles/` only place them and draw the
+original artwork, and each template prefixes its classes (`starter-landing-`, `starter-folio-`, and
+so on). Every color is a semantic Lumen token such as `hsl(var(--brand))`, so your additions follow
+every theme.
+
+## Write posts
+
+Add a Markdown file to `src/content/blog/`. Its file name becomes the URL. The front matter is
+validated by `src/content.config.ts`:
+
+```md
+---
+
+title: Your post title
+description: One or two sentences for the blog index, search results, and the feed.
+pubDate: 2026-12-01
+tags: [Design]
+cover: grid # glow, grid, or orbit
+featured: false
+draft: false
+---
+```
+
+Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xml`.
 
 ## Themes
 
 Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Signal,
-Glass, or Harbor in the header. The adjacent control switches between light and dark. Preferences
-persist across pages when browser storage is available. A first visit follows the system color
-scheme.
+Glass, or Harbor from the header or the landing page's theme gallery. The adjacent control switches
+between light and dark. A first visit follows the system color scheme, and choices persist across
+pages when browser storage is available.
 
-Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. The next eight families use
-Lumen's public theme stylesheets; Classic, Luminous, Voltage, Studio, and Signal load their
-open-licensed fonts only when selected. Studio is the dense, quiet theme for pro tools, with 32px
-controls on desktop and 44px touch targets on phones. Harbor is the MIT-licensed community example
-from Lumen, included in `src/styles/harbor.css`. All page colors use semantic Lumen tokens.
+Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
+Studio, and Signal load their open-licensed fonts only when selected, or when the landing page's
+theme gallery scrolls into view. Studio is the dense, quiet theme for pro tools, with 32px controls
+on desktop and 44px touch targets on phones. Harbor is an MIT-licensed community example in
+`src/styles/harbor.css`; copy it to build your own family.
 
-`src/scripts/themes.ts` is the single list of families. `src/Starter.astro` renders the picker from it
-and applies the saved choice before the page paints; `src/scripts/theme.ts` handles later changes.
-To add or remove a family, edit that list and the matching stylesheet import in `src/Starter.astro`.
+`src/scripts/themes.ts` is the single list of families. `src/layouts/StarterLayout.astro` renders
+the picker from it and applies the saved choice before the page paints; `src/scripts/theme.ts`
+handles later changes. To add or remove a family, edit that list and the matching stylesheet import
+in `src/layouts/StarterLayout.astro`.
+
+## Sample data
+
+The portfolio identity, posts, products, and dashboard figures are fictional. Replace them before
+publishing. The storefront keeps product ids and quantities in this browser only; connect your
+commerce provider for checkout, server-validated prices, inventory, shipping, and tax. Forms are
+demos that never send data. The starter adds no analytics, cookies, or third-party requests.
 
 ## Deploy
 
-Run `pnpm build` and serve the `dist` directory with your static host. Set Astro's `site` option in
-`astro.config.mjs` to your canonical production URL before deployment. The page will then include a
-canonical URL and WebPage structured data. For deployment under a path prefix, also configure
-Astro's `base`. The page wrappers pass it through to the shared navigation.
+Run `pnpm build` and serve `dist/` with any static host. Before deploying, set Astro's `site`
+option in `astro.config.mjs` to your production URL. The starter then emits canonical URLs,
+structured data, a sitemap, absolute feed links, and a `robots.txt` that points to the sitemap. For
+deployment under a path prefix, also set Astro's `base`; the pages pass it to every link.
 
-Pass an absolute image URL as `socialImage` to `Starter` for social previews. The default image size
-is 1200 by 630 pixels; set `socialImageWidth` and `socialImageHeight` when using a different size.
+Pass an absolute image URL as `socialImage` to `Starter` for social previews. The default size is
+1200 by 630 pixels; set `socialImageWidth` and `socialImageHeight` for another size.
 
 ## Resources
 

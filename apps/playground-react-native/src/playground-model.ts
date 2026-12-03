@@ -26,6 +26,13 @@ export const getComponentCatalogIndex = (names: readonly string[]): number => {
 
 export const normalizeComponentQuery = (value: string): string => value.toLowerCase().replace(/[\s_-]+/g, '')
 
+/** Resolve an explicit detail link without confusing a partial search with a selection. */
+export const getComponentName = (value: string): string | undefined => {
+  const normalized = normalizeComponentQuery(value)
+
+  return componentNames.find(name => normalizeComponentQuery(name) === normalized)
+}
+
 export const getVisibleComponentNames = (
   query: string,
   category: ComponentCategory | 'all',

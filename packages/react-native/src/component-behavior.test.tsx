@@ -60,6 +60,7 @@ import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
 import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
 import { LumenCheckbox, LumenRadioGroup, LumenSegmentedControl, LumenTabs } from './selection-components.js'
+import { LumenProgress } from './shared-components.js'
 import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { LumenStepper } from './stepper-components.js'
@@ -424,6 +425,27 @@ const findByAccessibilityRole = (root: Root, role: string): TestInstance => {
 
   return match
 }
+
+test.each([
+  { value: 1, max: 2, expected: 1, expectedMax: 2 },
+  { value: 3, max: 2, expected: 2, expectedMax: 2 },
+  { value: -1, max: 2, expected: 0, expectedMax: 2 },
+  { value: Number.NaN, max: 0, expected: 0, expectedMax: 100 }
+])(
+  'progress exposes normalized native and browser values: $value / $max',
+  async ({ value, max, expected, expectedMax }) => {
+    nativePlatform.OS = 'web'
+
+    const root = await renderNative(<LumenProgress label="Project readiness" max={max} value={value} />)
+    const progress = findByAccessibilityRole(root, 'progressbar')
+
+    expect(readProp(progress, 'accessibilityLabel')).toBe('Project readiness')
+    expect(readProp(progress, 'accessibilityValue')).toEqual({ max: expectedMax, min: 0, now: expected })
+    expect(readProp(progress, 'aria-valuemax')).toBe(expectedMax)
+    expect(readProp(progress, 'aria-valuemin')).toBe(0)
+    expect(readProp(progress, 'aria-valuenow')).toBe(expected)
+  }
+)
 
 const findByAccessibilityLabel = (root: Root, label: string): TestInstance => {
   const matches = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === label)

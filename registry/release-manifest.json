@@ -3,11 +3,11 @@
   "release": {
     "compose": {
       "artifacts": ["com.santi020k:lumen-compose", "com.santi020k:lumen-compose-wear"],
-      "version": "5.0.0"
+      "version": "6.0.0"
     },
     "dioxus": {
       "crate": "lumen-dioxus",
-      "version": "1.0.0"
+      "version": "6.0.0"
     },
     "npm": {
       "packages": {
@@ -29,7 +29,7 @@
         },
         "@santi020k/lumen-icons-brand": {
           "peerDependencies": {},
-          "version": "4.0.2"
+          "version": "6.0.0"
         },
         "@santi020k/lumen": {
           "peerDependencies": {
@@ -55,7 +55,7 @@
             "react": ">=19",
             "react-hook-form": ">=7.76.0 <8"
           },
-          "version": "4.0.3"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-react-native": {
           "peerDependencies": {
@@ -64,11 +64,11 @@
             "react-native": ">=0.86.2",
             "react-native-svg": ">=12 <16"
           },
-          "version": "4.3.0"
+          "version": "6.0.0"
         },
         "@santi020k/lumen-tokens": {
           "peerDependencies": {},
-          "version": "4.3.0"
+          "version": "6.0.0"
         }
       }
     },

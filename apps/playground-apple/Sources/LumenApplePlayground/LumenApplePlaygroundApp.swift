@@ -38,6 +38,7 @@ struct ComponentsCatalogView: View {
     @State private var email = "hello@lumen.dev"
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
+    @State private var focusedComponent: String?
     @State private var disclosureExpanded = true
     @Binding private var themePreference: PlaygroundThemePreference
     @State private var notificationsEnabled = true
@@ -95,58 +96,17 @@ struct ComponentsCatalogView: View {
                         LumenSearchField("Search components", text: $query)
                         catalogCountRow
                     }
+                } else if let focusedComponent {
+                    focusedHeader(focusedComponent)
                 } else {
                     catalogHeader
                 }
 
-                // Gate each pair so an empty pair adds no section spacing.
-                if matches(any: CatalogSection.foundations + CatalogSection.visual) {
-                    AdaptiveColumns {
-                        foundationsSection
-                    } secondary: {
-                        visualSection
-                    }
+                if isDeterministicFilter || focusedComponent != nil {
+                    componentExamples
+                } else {
+                    componentDirectory
                 }
-                PlaygroundMediaWorkspaceView(matches: { matches($0) })
-                PlaygroundAdvancedInputsView(matches: { matches($0) })
-                PlaygroundParityExamplesView(matches: { matches($0) })
-                if matches(any: CatalogSection.actions + CatalogSection.forms) {
-                    AdaptiveColumns {
-                        actionsSection
-                    } secondary: {
-                        formsSection
-                    }
-                }
-                if matches(any: CatalogSection.feedback + CatalogSection.contentStates) {
-                    AdaptiveColumns {
-                        feedbackSection
-                    } secondary: {
-                        contentStatesSection
-                    }
-                }
-                if matches(any: CatalogSection.data + CatalogSection.charts) {
-                    AdaptiveColumns {
-                        dataSection
-                    } secondary: {
-                        chartSection
-                    }
-                }
-                if matches(any: CatalogSection.navigation + CatalogSection.presentation) {
-                    AdaptiveColumns {
-                        navigationSection
-                    } secondary: {
-                        presentationSection
-                    }
-                }
-                emptyStateSection
-
-                if query.isEmpty, selectedCategory == .all {
-                    aboutSection
-                }
-
-                #if os(macOS)
-                macUtilitiesSection
-                #endif
 
                 if visibleCount == 0 {
                     LumenEmptyState(
@@ -162,6 +122,111 @@ struct ComponentsCatalogView: View {
                 }
             }
         }
+        .id(focusedComponent ?? "component-directory")
+    }
+
+    @ViewBuilder
+    private var componentExamples: some View {
+        // Gate each pair so an empty pair adds no section spacing.
+        if matches(any: CatalogSection.foundations + CatalogSection.visual) {
+            AdaptiveColumns {
+                foundationsSection
+            } secondary: {
+                visualSection
+            }
+        }
+        PlaygroundMediaWorkspaceView(matches: { matches($0) })
+        PlaygroundAdvancedInputsView(matches: { matches($0) })
+        PlaygroundParityExamplesView(matches: { matches($0) })
+        if matches(any: CatalogSection.actions + CatalogSection.forms) {
+            AdaptiveColumns {
+                actionsSection
+            } secondary: {
+                formsSection
+            }
+        }
+        if matches(any: CatalogSection.feedback + CatalogSection.contentStates) {
+            AdaptiveColumns {
+                feedbackSection
+            } secondary: {
+                contentStatesSection
+            }
+        }
+        if matches(any: CatalogSection.data + CatalogSection.charts) {
+            AdaptiveColumns {
+                dataSection
+            } secondary: {
+                chartSection
+            }
+        }
+        if matches(any: CatalogSection.navigation + CatalogSection.presentation) {
+            AdaptiveColumns {
+                navigationSection
+            } secondary: {
+                presentationSection
+            }
+        }
+        emptyStateSection
+
+        if isDeterministicFilter, query.isEmpty, selectedCategory == .all {
+            aboutSection
+        }
+
+        #if os(macOS)
+        macUtilitiesSection
+        #endif
+    }
+
+    private func focusedHeader(_ name: String) -> some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenButton("Back to components", intent: .quiet, size: .sm) {
+                focusedComponent = nil
+            }
+            HStack(alignment: .top, spacing: LumenSpacing.md) {
+                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                    LumenText(.verbatim(name), variant: .title)
+                        .accessibilityAddTraits(.isHeader)
+                    LumenText("Try the example, then choose another component.", tone: .soft)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                themeButton
+            }
+        }
+    }
+
+    private var componentDirectory: some View {
+        ForEach(PlaygroundComponentCategory.allCases.filter { $0 != .all }) { category in
+            let names = componentNames.filter { category.contains($0) && isVisible($0) }
+            if !names.isEmpty {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                    PlaygroundSectionHeader(LocalizedStringKey(category.title))
+                    LumenCard(padding: .none, radius: .lg) {
+                        VStack(spacing: 0) {
+                            ForEach(names, id: \.self) { name in
+                                if name != names.first {
+                                    LumenDivider().padding(.leading, LumenSpacing.lg)
+                                }
+                                Button {
+                                    focusedComponent = name
+                                } label: {
+                                    LumenListRow {
+                                        EmptyView()
+                                    } content: {
+                                        LumenText(.verbatim(name), variant: .label)
+                                    } trailing: {
+                                        LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text(verbatim: name))
+                                .accessibilityHint("Opens an interactive example")
+                                .accessibilityIdentifier("component-entry-" + PlaygroundComponentSearch.normalized(name))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private var catalogHeader: some View {
@@ -169,7 +234,7 @@ struct ComponentsCatalogView: View {
             HStack(alignment: .top, spacing: LumenSpacing.md) {
                 PlaygroundPageHeading(
                     "Components",
-                    subtitle: "Every public SwiftUI component, live. Search by name or ID, or narrow by category."
+                    subtitle: "Find a component and open its interactive example."
                 )
                 themeButton
             }
@@ -238,27 +303,33 @@ struct ComponentsCatalogView: View {
             ) {
                 LumenBackdrop(intensity: .subtle, tone: .accent, variant: .grid) {
                     FlowLayout(spacing: LumenSpacing.lg) {
-                        LumenGraphic(label: "Shared component orbit", size: .sm, tone: .brand, variant: .orbit) {
-                            LumenIcon(name: .sparkles, size: .lg)
-                        }
-                        LumenIllustration(
-                            variant: .success,
-                            tone: .auto,
-                            size: .sm,
-                            label: "Successful native build"
-                        )
-                        LumenImage(
-                            aspectRatio: 1,
-                            fit: .contain,
-                            radius: .md,
-                            label: "Photo placeholder"
-                        ) {
-                            LumenSurface(tone: .muted, padding: .none, radius: .none) {
-                                LumenIcon(name: .image, size: .lg, color: theme.colors.inkMuted)
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        if showsFocusedDemo("Graphic", "Backdrop") {
+                            LumenGraphic(label: "Shared component orbit", size: .sm, tone: .brand, variant: .orbit) {
+                                LumenIcon(name: .sparkles, size: .lg)
                             }
                         }
-                        .frame(width: 96)
+                        if showsFocusedDemo("Illustration", "Backdrop") {
+                            LumenIllustration(
+                                variant: .success,
+                                tone: .auto,
+                                size: .sm,
+                                label: "Successful native build"
+                            )
+                        }
+                        if showsFocusedDemo("Image", "Backdrop") {
+                            LumenImage(
+                                aspectRatio: 1,
+                                fit: .contain,
+                                radius: .md,
+                                label: "Photo placeholder"
+                            ) {
+                                LumenSurface(tone: .muted, padding: .none, radius: .none) {
+                                    LumenIcon(name: .image, size: .lg, color: theme.colors.inkMuted)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                }
+                            }
+                            .frame(width: 96)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(LumenSpacing.md)
@@ -335,25 +406,33 @@ struct ComponentsCatalogView: View {
     private var actionsSection: some View {
         if matches(any: CatalogSection.actions) {
             PlaygroundSection("Buttons", description: "Try every intent, loading, and disabled state.") {
-                LumenButtonGroup {
-                    LumenButton("Primary") {}
-                    LumenButton("Secondary", intent: .secondary) {}
-                    LumenButton("Danger", intent: .danger) {}
+                if showsFocusedDemo("Button", "Button group") {
+                    LumenButtonGroup {
+                        LumenButton("Primary") {}
+                        LumenButton("Secondary", intent: .secondary) {}
+                        LumenButton("Danger", intent: .danger) {}
+                    }
                 }
                 FlowLayout {
-                    LumenButton("Loading", loading: true) {}
-                    LumenButton("Disabled", disabled: true) {}
-                    LumenChip(
-                        "Design",
-                        selected: designSelected,
-                        onPress: { designSelected.toggle() }
-                    )
-                    LumenLink(
-                        "Native guidance",
-                        destination: URL(string: "https://lumen.santi020k.com/docs/apple")
-                            ?? URL(fileURLWithPath: "/docs/apple"),
-                        showsExternalIndicator: true
-                    )
+                    if showsFocusedDemo("Button") {
+                        LumenButton("Loading", loading: true) {}
+                        LumenButton("Disabled", disabled: true) {}
+                    }
+                    if showsFocusedDemo("Chip") {
+                        LumenChip(
+                            "Design",
+                            selected: designSelected,
+                            onPress: { designSelected.toggle() }
+                        )
+                    }
+                    if showsFocusedDemo("Link") {
+                        LumenLink(
+                            "Native guidance",
+                            destination: URL(string: "https://lumen.santi020k.com/docs/apple")
+                                ?? URL(fileURLWithPath: "/docs/apple"),
+                            showsExternalIndicator: true
+                        )
+                    }
                 }
             }
         }
@@ -441,41 +520,46 @@ struct ComponentsCatalogView: View {
                 description: "System-owned overlays retain native dismissal, keyboard, and assistive behavior."
             ) {
                 FlowLayout {
-                    LumenButton("Confirm publication", intent: .danger) {
-                        showAlertDialog = true
+                    if showsFocusedDemo("Alert dialog") {
+                        LumenButton("Confirm publication", intent: .danger) {
+                            showAlertDialog = true
+                        }
+                        .lumenAlertDialog(
+                            isPresented: $showAlertDialog,
+                            title: "Publish components?",
+                            description: "This demonstrates a destructive confirmation.",
+                            confirmLabel: "Publish",
+                            confirmRole: .destructive,
+                            onConfirm: {}
+                        )
                     }
-                    .lumenAlertDialog(
-                        isPresented: $showAlertDialog,
-                        title: "Publish components?",
-                        description: "This demonstrates a destructive confirmation.",
-                        confirmLabel: "Publish",
-                        confirmRole: .destructive,
-                        onConfirm: {}
-                    )
-
-                    LumenButton("Open release sheet", intent: .secondary) {
-                        showSheet = true
+                    if showsFocusedDemo("Sheet") {
+                        LumenButton("Open release sheet", intent: .secondary) {
+                            showSheet = true
+                        }
+                        .lumenSheet(
+                            isPresented: $showSheet,
+                            title: "Release details",
+                            description: "Application-owned content inside a native sheet.",
+                            closeLabel: "Close release details"
+                        ) {
+                            LumenText("All Apple component contracts are represented.", tone: .soft)
+                        }
                     }
-                    .lumenSheet(
-                        isPresented: $showSheet,
-                        title: "Release details",
-                        description: "Application-owned content inside a native sheet.",
-                        closeLabel: "Close release details"
-                    ) {
-                        LumenText("All Apple component contracts are represented.", tone: .soft)
+                    if showsFocusedDemo("Menu") {
+                        LumenMenu(
+                            items: [
+                                LumenMenuItem("Duplicate", icon: .copy, action: {}),
+                                LumenMenuItem("Archive", icon: .archive, disabled: true, action: {}),
+                                LumenMenuItem("Delete", icon: .trash, role: .destructive, action: {})
+                            ]
+                        ) {
+                            LumenBadge("More actions", tone: .accent)
+                        }
                     }
-
-                    LumenMenu(
-                        items: [
-                            LumenMenuItem("Duplicate", icon: .copy, action: {}),
-                            LumenMenuItem("Archive", icon: .archive, disabled: true, action: {}),
-                            LumenMenuItem("Delete", icon: .trash, role: .destructive, action: {})
-                        ]
-                    ) {
-                        LumenBadge("More actions", tone: .accent)
+                    if showsFocusedDemo("Share button") {
+                        LumenShareButton("Share catalog", item: "Lumen SwiftUI component catalog")
                     }
-
-                    LumenShareButton("Share catalog", item: "Lumen SwiftUI component catalog")
                 }
             }
         }
@@ -646,22 +730,26 @@ struct ComponentsCatalogView: View {
                 description: "Loading placeholders and disclosures preserve native semantics."
             ) {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                    HStack(spacing: LumenSpacing.md) {
-                        LumenSkeleton(width: 44, height: 44, shape: .circle)
-                        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                            LumenSkeleton(width: 180, height: 16, label: "Loading profile")
-                            LumenSkeleton(width: 120, height: 12)
+                    if showsFocusedDemo("Skeleton") {
+                        HStack(spacing: LumenSpacing.md) {
+                            LumenSkeleton(width: 44, height: 44, shape: .circle)
+                            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                                LumenSkeleton(width: 180, height: 16, label: "Loading profile")
+                                LumenSkeleton(width: 120, height: 12)
+                            }
                         }
                     }
-                    LumenDisclosure(
-                        "Implementation notes",
-                        isExpanded: $disclosureExpanded,
-                        description: "Expand to inspect native content behavior."
-                    ) {
-                        LumenText(
-                            "Each adapter owns its native rendering and focus behavior.",
-                            tone: .soft
-                        )
+                    if showsFocusedDemo("Disclosure") {
+                        LumenDisclosure(
+                            "Implementation notes",
+                            isExpanded: $disclosureExpanded,
+                            description: "Expand to inspect native content behavior."
+                        ) {
+                            LumenText(
+                                "Each adapter owns its native rendering and focus behavior.",
+                                tone: .soft
+                            )
+                        }
                     }
                 }
             }
@@ -991,7 +1079,10 @@ struct ComponentsCatalogView: View {
                             icon: .circleCheck,
                             description: "Browse another category or try the native controls above."
                         ) {
-                            LumenButton("Explore components") { query = "" }
+                            LumenButton("Explore components") {
+                                focusedComponent = nil
+                                resetFilters()
+                            }
                         }
                     }
                     if matches("Error state") {
@@ -1044,7 +1135,16 @@ struct ComponentsCatalogView: View {
         names.contains(where: isVisible)
     }
 
+    /// Legacy capture compositions stay intact; normal detail views start with the chosen control.
+    private func showsFocusedDemo(_ names: String...) -> Bool {
+        guard let focusedComponent else { return true }
+        return names.contains { PlaygroundComponentSearch.matches($0, query: focusedComponent, exact: true) }
+    }
+
     private func isVisible(_ name: String) -> Bool {
+        if let focusedComponent {
+            return PlaygroundComponentSearch.matches(name, query: focusedComponent, exact: true)
+        }
         let matchesQuery = PlaygroundComponentSearch.matches(name, query: query, exact: isDeterministicFilter)
         return matchesQuery && selectedCategory.contains(name)
     }

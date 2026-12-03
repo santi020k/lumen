@@ -41,7 +41,12 @@ const readPublishedPackages = source => {
     .sort((left, right) => left.name.localeCompare(right.name))
 }
 
-if (!['2.0.0', '3.0.0', '4.0.0', '5.0.0'].includes(version)) {
+// Every package shares the umbrella's major (see "Shared major versions" in CONTRIBUTING.md), so each
+// initial major release from 2.0.0 onward publishes the whole npm family at exactly `X.0.0`. The
+// mixed-version 5.0.0 release predates that policy and keeps its reviewed publication set below.
+const initialMajorRelease = /^([1-9]\d*)\.0\.0$/u.exec(version)
+
+if (!initialMajorRelease || Number(initialMajorRelease[1]) < 2) {
   if (auditPackagesMode) {
     process.stdout.write(`${JSON.stringify(readPublishedPackages(publishedPackagesSource || '[]'))}\n`)
 

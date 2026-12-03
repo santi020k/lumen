@@ -59,13 +59,15 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 **Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can
 change in any release.
 
-| Part                                              | State                                                                                                |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                    |
-| ArkUI components (`.ets`)                         | Written against the API 12 documentation; **not yet compiled** with DevEco Studio or run on a device |
+| Part                                              | State                                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                                               |
+| ArkUI components (`.ets`)                         | All sixteen pilot components compiled into an unsigned SDK 24 consuming app; device rendering and interaction remain unverified |
 
-Treat the first DevEco Studio build as the acceptance test for the `.ets` sources. Everything a
-component decides, such as colors, sizes, and error state, lives in the tested `.ts` resolvers.
+The December 3, 2026 [SDK 24 compatibility probe](../../docs/harmonyos.md#sdk-24-compatibility-probe)
+compiled the HAR and all sixteen components with no ArkTS diagnostics in the consuming app.
+This establishes compilation, not a device or accessibility pass. Everything a component decides,
+such as colors, sizes, and error state, lives in the tested `.ts` resolvers.
 For a HarmonyOS application that needs the complete Lumen catalog today, use the
 [React Native preview](../../docs/harmonyos.md).
 
@@ -87,8 +89,9 @@ Then run `ohpm install`.
 
 ## Usage
 
-Render one `LumenTheme` at the application root. It publishes the palette to every Lumen component
-in the application through `AppStorage`. Without it, components use the light palette.
+Render one `LumenTheme` inside the application's built-in root container. An `@Entry` component
+requires a built-in container such as `Column` at the root of `build()`. The theme publishes its
+palette to every Lumen component through `AppStorage`. Without it, components use the light palette.
 
 ```ts
 import {
@@ -108,29 +111,31 @@ struct SignIn {
   @State error: string = ''
 
   build() {
-    LumenTheme() {
-      Column({ space: 16 }) {
-        LumenText({ text: 'Sign in', variant: LumenTextVariant.Title })
-        LumenCard({ fillsWidth: true }) {
-          LumenTextField({
-            value: this.email,
-            label: 'Email',
-            errorMessage: this.error,
-            inputType: InputType.Email,
-            onValueChange: (value: string) => {
-              this.email = value
+    Column() {
+      LumenTheme() {
+        Column({ space: 16 }) {
+          LumenText({ text: 'Sign in', variant: LumenTextVariant.Title })
+          LumenCard({ fillsWidth: true }) {
+            LumenTextField({
+              value: this.email,
+              label: 'Email',
+              errorMessage: this.error,
+              inputType: InputType.Email,
+              onValueChange: (value: string) => {
+                this.email = value
+              }
+            })
+          }
+          LumenButton({
+            label: 'Continue',
+            onPress: () => {
+              this.error = this.email.length > 0 ? '' : 'Enter your email address'
             }
           })
+          LumenText({ text: 'We never share your address.', tone: LumenTextTone.Muted })
         }
-        LumenButton({
-          label: 'Continue',
-          onPress: () => {
-            this.error = this.email.length > 0 ? '' : 'Enter your email address'
-          }
-        })
-        LumenText({ text: 'We never share your address.', tone: LumenTextTone.Muted })
+        .padding(24)
       }
-      .padding(24)
     }
   }
 }
@@ -212,7 +217,7 @@ units and clamps `value` to the range from zero through `max`. Nonfinite values 
 Nonpositive or nonfinite maxima default to 100. Its fill and track use the active theme’s
 `brandSolid` and `surfaceStrong` colors.
 
-These `.ets` additions still require compilation and device verification with DevEco Studio.
+These `.ets` additions passed SDK 24 compilation; device verification remains pending.
 
 ### Boolean selection
 
@@ -244,8 +249,8 @@ Native controls preserve their checked state and keyboard behavior; disabled or 
 notifications do not call the consumer callback. When `groupName` is omitted, `LumenRadioGroup`
 isolates each instance in its own generated native `Radio` group by default so sibling groups
 (including groups with identical or blank labels) never deselect each other; pass an explicit
-`groupName` when shared grouping is intentional. These controls still need DevEco compilation and
-native interaction verification, including screen readers and touch-target behavior.
+`groupName` when shared grouping is intentional. These controls passed SDK 24 compilation and still
+need native interaction verification, including screen readers and touch-target behavior.
 
 ## Maintainer checks
 

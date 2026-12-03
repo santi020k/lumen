@@ -14,8 +14,8 @@ AI agents maintaining the library itself should follow the reusable
 
 Lumen for Figma 1.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.0.0 preview** adds the current named appearances and independent Button tones. Select retained **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin matches 21 components by library key, including controls, editorial content, timelines and reveal groups. Review detached instances, custom layers, responsive behavior and application actions before integration.
 
-Native previews use React Native **4.3.0**, Android Compose **5.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Candidate labels describe bundled APIs, not public artifact availability.
-Native packages have independent release versions; a v6 design refresh does not rename those versions.
+Native previews use React Native **6.0.0**, Android Compose **6.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Candidate labels describe bundled APIs, not public artifact availability.
+Native packages share the Lumen major with the web packages, so the Lumen 6 targets are all 6.0.0; see [shared major versions](../CONTRIBUTING.md#shared-major-versions).
 Native exports support linked components including labels and checkboxes, text and nested layouts. Unmapped components and
 custom layers stay in the handoff with review findings.
 

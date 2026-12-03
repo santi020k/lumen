@@ -1,6 +1,8 @@
 // cspell:words spinbutton
 import { expect, test } from '@playwright/test'
 
+import { starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
+
 test('starter keeps appearance across templates and supports keyboard theme selection', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/starters/astro')
@@ -103,10 +105,110 @@ test('dashboard periods and portfolio categories update the visible content', as
   await expect(page.locator('[data-project-category]:visible')).toHaveCount(4)
 })
 
+test('starter copy counts the themes the picker offers', async ({ page }) => {
+  await page.goto('/starters/astro')
+  await page.locator('#starter-theme-trigger').click()
+  await expect(page.getByRole('option')).toHaveCount(starterThemes.length)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('contentinfo')).toContainText(`${starterThemes.length} themes`)
+})
+
+test('starter blog lists posts, opens a post, and publishes a feed', async ({ page, request }) => {
+  await page.goto('/starters/astro/blog')
+  await expect(page.locator('main h1')).toBeVisible()
+  await expect(
+    page.getByRole('navigation', { name: 'Template previews' }).getByRole('link', { name: 'Blog' })
+  ).toHaveAttribute('aria-current', 'page')
+  await page.locator('main a[href="/starters/astro/blog/start-with-the-page-you-need"]').first().click()
+  await expect(page).toHaveURL(/\/starters\/astro\/blog\/start-with-the-page-you-need$/u)
+  await expect(page.locator('main h1')).toHaveText('Start with the page you need')
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
+  const feed = await request.get('/starters/astro/rss.xml')
+  expect(feed.ok()).toBe(true)
+  expect(feed.headers()['content-type']).toContain('application/rss+xml')
+  expect(await feed.text()).toContain('/starters/astro/blog/start-with-the-page-you-need</link>')
+})
+
+test('landing theme gallery and header picker stay in sync', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/starters/astro')
+  const gallery = page.getByRole('group', { name: 'Theme family' })
+  await expect(gallery.getByRole('radio')).toHaveCount(starterThemes.length)
+  await gallery.getByRole('radio', { name: 'Paper' }).check()
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Paper')
+  await page.locator('#starter-theme-trigger').focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await expect(gallery.getByRole('radio', { name: 'Harbor' })).toBeChecked()
+  await expect(gallery.getByRole('radio', { name: 'Paper' })).not.toBeChecked()
+})
+
+test('storefront filters categories and adds from a quick view', async ({ page }) => {
+  await page.goto('/starters/astro/ecommerce')
+  await page
+    .getByRole('group', { name: 'Filter products by category' })
+    .getByRole('radio', { name: 'Lighting' })
+    .check()
+  await expect(page.locator('[data-product-category]:visible')).toHaveCount(2)
+  await expect(page.locator('[data-store-filter-status]')).toHaveText('Showing 2 lighting pieces.')
+  await page.getByRole('button', { name: 'Quick view, Arc table lamp' }).first().click()
+  const quickView = page.getByRole('dialog', { name: 'Arc table lamp' })
+  await expect(quickView).toBeVisible()
+  await quickView.getByRole('button', { name: 'Add to bag, Arc table lamp' }).click()
+  await expect(quickView).toBeHidden()
+  await expect(page.locator('[data-cart-count]')).toHaveText('1')
+  await expect(page.locator('[data-cart-total]')).toContainText('$89.00')
+})
+
+test('dashboard navigation opens as a sheet on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/starters/astro/dashboard')
+  const sections = page.getByRole('navigation', { name: 'Dashboard sections' })
+  await expect(sections).toBeHidden()
+  await page.getByRole('button', { name: 'Dashboard menu' }).click()
+  await expect(sections).toBeVisible()
+  await sections.getByRole('link', { name: 'Orders' }).click()
+  await expect(sections).toBeHidden()
+  await expect(page).toHaveURL(/#orders$/u)
+})
+
+test('blog tag filter narrows posts and opens from a shared link', async ({ page }) => {
+  await page.goto('/starters/astro/blog')
+  const filters = page.getByRole('group', { name: 'Filter posts by tag' })
+  await filters.getByRole('radio', { name: 'Design', exact: true }).check()
+  await expect(page.locator('[data-post-tags]:visible')).toHaveCount(3)
+  await expect(page.locator('[data-post-status]')).toHaveText('Showing 3 posts tagged Design.')
+  await expect(page).toHaveURL(/\?tag=Design/u)
+  await page.goto('/starters/astro/blog?tag=Accessibility#posts')
+  await expect(page.locator('[data-post-tags]:visible')).toHaveCount(1)
+  await expect(filters.getByRole('radio', { name: 'Accessibility', exact: true })).toBeChecked()
+})
+
+test('portfolio contact form validates and confirms without sending', async ({ page }) => {
+  await page.goto('/starters/astro/portfolio')
+  const requests: string[] = []
+  page.on('request', request => {
+    if (request.method() !== 'GET') requests.push(request.url())
+  })
+  const send = page.getByRole('button', { name: 'Send message' })
+  await send.click()
+  await expect(page.locator('#contact-name')).toBeFocused()
+  await expect(page.getByText('Add your name.')).toBeVisible()
+  await page.locator('#contact-name').fill('Ada Rivera')
+  await page.locator('#contact-email').fill('ada@example.com')
+  await page.locator('#contact-message').fill('A small catalog site for a ceramics studio, ready by spring.')
+  await send.click()
+  await expect(page.locator('[data-contact-status]')).toContainText('Thanks, Ada. Your message is ready.')
+  await expect(page.locator('[data-contact-status]')).toContainText('nothing was sent')
+  expect(requests).toEqual([])
+})
+
 for (const width of [390, 1440]) {
   test(`all starter templates fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    for (const route of ['', '/ecommerce', '/dashboard', '/portfolio']) {
+    for (const route of ['', '/ecommerce', '/dashboard', '/portfolio', '/blog', '/blog/start-with-the-page-you-need']) {
       await page.goto(`/starters/astro${route}`)
       await expect(page.locator('main h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)

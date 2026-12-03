@@ -1,17 +1,16 @@
 import LumenUI
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
-/// Open Lumen 6 home: a focal hero, an open metric strip, the theme showcase, categories,
-/// and one grouped list of product examples. Wide windows place a live preview beside the hero
-/// and the two discovery sections side by side.
+/// A live introduction to Lumen, followed by theme choices and component discovery.
+/// The same editable preview stacks on phones and sits beside the hero in wide windows.
 struct PlaygroundHomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
     @Binding var themePreset: PlaygroundThemePreset
+    @State private var notifications = true
+    @State private var projectName = "My next great idea"
+    @State private var savedProject: String?
 
     let openDestination: (PlaygroundDestination) -> Void
     let openCategory: (PlaygroundComponentCategory) -> Void
@@ -27,7 +26,6 @@ struct PlaygroundHomeView: View {
                         header
                         hero(wide: contentWidth >= 720 && !dynamicTypeSize.isAccessibilitySize)
                     }
-                    metricStrip
                     themeShowcase
                     AdaptiveColumns {
                         categorySection
@@ -44,13 +42,24 @@ struct PlaygroundHomeView: View {
     }
 
     private var header: some View {
-        HStack(spacing: LumenSpacing.sm) {
-            PlaygroundAppMark(size: 28)
-            LumenText("Lumen Playground", variant: .label)
-            Spacer(minLength: LumenSpacing.sm)
+        headerLayout {
+            HStack(spacing: LumenSpacing.sm) {
+                PlaygroundAppMark(size: 28)
+                LumenText("Lumen Playground", variant: .label)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: LumenSpacing.sm)
+            }
             LumenBadge(.verbatim(PlaygroundLinks.lumenRelease), tone: .neutral)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var headerLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.sm))
+            : AnyLayout(HStackLayout(spacing: LumenSpacing.sm))
     }
 
     @ViewBuilder
@@ -59,20 +68,23 @@ struct PlaygroundHomeView: View {
             HStack(alignment: .center, spacing: LumenSpacing.size2xl) {
                 heroCopy
                     .frame(maxWidth: .infinity, alignment: .leading)
-                PlaygroundLivePreview()
+                PlaygroundLivePreview(notifications: $notifications, projectName: $projectName, savedProject: $savedProject)
                     .frame(width: 340)
             }
         } else {
-            heroCopy
+            VStack(alignment: .leading, spacing: LumenSpacing.xl) {
+                heroCopy
+                PlaygroundLivePreview(notifications: $notifications, projectName: $projectName, savedProject: $savedProject)
+            }
         }
     }
 
     private var heroCopy: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                PlaygroundDisplayTitle(verbatim: "\(PlaygroundLinks.lumenRelease) on \(deviceName)")
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                PlaygroundDisplayTitle("Explore Lumen")
                 LumenText(
-                    "Native SwiftUI components with Lumen’s shared tokens, themes, and accessibility contract.",
+                    "Native SwiftUI components. Try them, change the theme, and make them yours.",
                     tone: .soft
                 )
                 .fixedSize(horizontal: false, vertical: true)
@@ -85,51 +97,11 @@ struct PlaygroundHomeView: View {
         }
     }
 
-    private var deviceName: String {
-        #if os(macOS)
-        "Mac"
-        #else
-        UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
-        #endif
-    }
-
-    private var metricStrip: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: LumenSpacing.lg) {
-                metricItems(rule: PlaygroundVerticalRule())
-                Spacer(minLength: 0)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                metricItems(rule: LumenDivider())
-            }
-        }
-        .accessibilityElement(children: .contain)
-    }
-
-    @ViewBuilder
-    private func metricItems<Rule: View>(rule: Rule) -> some View {
-        metric(String(PlaygroundCatalog.componentNames.count), label: "Components")
-        rule
-        metric(String(PlaygroundThemePreset.allCases.count), label: "Themes")
-        rule
-        metric("Light · Dark", label: "Every theme")
-    }
-
-    private func metric(_ value: String, label: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            LumenText(.verbatim(value), variant: .title)
-            LumenText(label, variant: .caption, tone: .muted)
-        }
-        .fixedSize()
-        .accessibilityElement(children: .combine)
-    }
-
     private var themeShowcase: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             PlaygroundSectionHeader(
                 "Try a theme",
-                description: "Each swatch restyles the whole playground right away."
+                description: "See the same components in a different light."
             )
             PlaygroundThemeSwatchStrip(selection: $themePreset, scheme: theme.scheme)
             LumenText(.verbatim(themePreset.summary), variant: .caption, tone: .soft)
@@ -178,7 +150,7 @@ struct PlaygroundHomeView: View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             PlaygroundSectionHeader(
                 "Product examples",
-                description: "Complete flows composed only from Lumen components."
+                description: "See how the pieces work together."
             )
             LumenCard(padding: .none, radius: .lg) {
                 VStack(spacing: 0) {
@@ -220,39 +192,71 @@ struct PlaygroundHomeView: View {
 
 /// A small, local composition of real controls. Create confirms the name in memory only.
 private struct PlaygroundLivePreview: View {
-    @State private var notifications = true
-    @State private var projectName = "My next great idea"
-    @State private var savedProject: String?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Binding var notifications: Bool
+    @Binding var projectName: String
+    @Binding var savedProject: String?
 
     var body: some View {
         LumenCard(padding: .lg, radius: .lg) {
-            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                previewHeaderLayout {
                     VStack(alignment: .leading, spacing: 2) {
                         LumenText("Create a project", variant: .label)
-                        LumenText("Every control here is live.", variant: .caption, tone: .muted)
+                        LumenText("A little space for your next idea.", variant: .caption, tone: .muted)
                     }
-                    Spacer(minLength: LumenSpacing.sm)
-                    LumenBadge("Preview", tone: .accent)
+                    .fixedSize(horizontal: false, vertical: true)
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer(minLength: LumenSpacing.sm)
+                    }
+                    LumenBadge("Live preview", tone: .neutral)
                 }
                 LumenTextField("Project name", text: $projectName)
                     .onChange(of: projectName) { _ in savedProject = nil }
                 LumenToggle(isOn: $notifications) {
-                    Text("Project notifications")
+                    LumenText("Project notifications")
                 }
+                .onChange(of: notifications) { _ in savedProject = nil }
                 if let savedProject {
-                    LumenToast("Project created", description: LocalizedStringKey(savedProject), variant: .success)
+                    LumenToast(
+                        "Project ready",
+                        description: LocalizedStringKey("\(savedProject) · \(notifications ? "Notifications on" : "Notifications off"). Preview only."),
+                        variant: .success
+                    )
+                    .accessibilityIdentifier("home-project-feedback")
                 }
-                HStack(spacing: LumenSpacing.sm) {
-                    LumenAvatar(fallback: "LM", size: .sm, label: "Workspace owner")
-                    LumenText("Your workspace", variant: .caption, tone: .soft)
-                    Spacer(minLength: LumenSpacing.xs)
-                    LumenButton("Create", size: .sm, disabled: trimmedName.isEmpty) {
+                previewFooterLayout {
+                    HStack(spacing: LumenSpacing.sm) {
+                        LumenAvatar(fallback: "LM", size: .sm, label: "Workspace owner")
+                        LumenText("Your workspace", variant: .caption, tone: .soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer(minLength: LumenSpacing.xs)
+                    }
+                    LumenButton(
+                        savedProject == nil ? "Create" : "Created",
+                        size: .sm,
+                        disabled: trimmedName.isEmpty || savedProject != nil
+                    ) {
                         savedProject = trimmedName
                     }
                 }
             }
         }
+        .accessibilityIdentifier("home-project-preview")
+    }
+
+    private var previewHeaderLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.sm))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LumenSpacing.sm))
+    }
+
+    private var previewFooterLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
+            : AnyLayout(HStackLayout(spacing: LumenSpacing.sm))
     }
 
     private var trimmedName: String {

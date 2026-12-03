@@ -3,6 +3,7 @@ import '../../styles/ai-guides.css'
 
 import { Alert, Badge, ButtonLink, Code, CodeTabs, Container, Link, Prose, Stack } from '@santi020k/lumen-astro'
 
+import { starterThemes } from '../../../../../examples/astro-starter/src/scripts/themes'
 import { getGuide } from '../../data/guides'
 import { compositionExample } from '../../data/snippets/build-an-astro-starter'
 import BaseLayout from '../../layouts/BaseLayout.astro'
@@ -22,7 +23,7 @@ const runExamples = [
     label: 'Repository checkout',
     value: 'checkout',
     language: 'bash',
-    code: 'git clone https://github.com/santi020k/lumen.git\ncd lumen/examples/astro-starter\npnpm install --frozen-lockfile\npnpm dev'
+    code: 'git clone --depth 1 --filter=blob:none --sparse https://github.com/santi020k/lumen.git\ncd lumen\ngit sparse-checkout set examples/astro-starter\ncd examples/astro-starter\npnpm install --frozen-lockfile\npnpm dev'
   }
 ] as const
 ---
@@ -39,7 +40,7 @@ const runExamples = [
         <Badge variant="outline">Free Astro starter · MIT license</Badge>
         <h1>Start with a working screen. Make it yours.</h1>
         <p>
-          Build from four editable Lumen templates with a shared theme picker. This walkthrough
+          Build from five editable Lumen templates with a shared theme picker. This walkthrough
           takes you from the live preview to a local project, then through changing the content,
           testing its interactions, and preparing a static build.
         </p>
@@ -61,12 +62,13 @@ const runExamples = [
         </p>
         <ul>
           <li><Link href="/starters/astro">Landing page</Link> introduces a product and connects its calls to action to the other templates.</li>
-          <li><Link href="/starters/astro/ecommerce">Ecommerce</Link> combines a product collection with an interactive local cart.</li>
-          <li><Link href="/starters/astro/dashboard">Dashboard</Link> demonstrates metrics that respond to a reporting period.</li>
+          <li><Link href="/starters/astro/ecommerce">Storefront</Link> combines a product collection with an interactive local cart.</li>
+          <li><Link href="/starters/astro/dashboard">Dashboard</Link> demonstrates metrics and charts that respond to a reporting period.</li>
           <li><Link href="/starters/astro/portfolio">Portfolio</Link> organizes selected work with category filtering.</li>
+          <li><Link href="/starters/astro/blog">Blog</Link> publishes Markdown posts from an Astro content collection, with an RSS feed.</li>
         </ul>
         <p>
-          Use the theme and appearance controls to compare eleven themes, including the Lumen 6
+          Use the theme and appearance controls to compare {starterThemes.length} themes, including the Lumen 6
           default, Lumen Classic, Voltage, Studio, Signal, Paper, and the Harbor community example. Your
           selection follows you between the starter's pages.
         </p>
@@ -76,8 +78,9 @@ const runExamples = [
         <Prose>
           <h2 id="run-title">2. Open your own copy</h2>
           <p>
-            Download the ZIP or clone the repository to edit your own copy. Use the Node.js and pnpm versions declared
-            in the starter's <code>package.json</code>, then run the commands below.
+            Download the ZIP, or make a sparse clone of the repository so Git fetches only the starter.
+            Use the Node.js version declared in the starter's <code>package.json</code>, then run the
+            commands below.
           </p>
         </Prose>
         <CodeTabs ariaLabel="Run the Astro starter locally" items={runExamples} />
@@ -85,7 +88,8 @@ const runExamples = [
           <p>
             Open the local address printed by Astro. The starter has its own manifest and lockfile,
             so its published Lumen dependencies install independently of the contributor workspace.
-            Keep <code>pnpm-lock.yaml</code> when you copy or publish your project.
+            Its plain version ranges also install with npm or Bun; keep <code>pnpm-lock.yaml</code>
+            when you stay on pnpm.
           </p>
         </Prose>
       </Stack>
@@ -94,11 +98,13 @@ const runExamples = [
         <Prose>
           <h2 id="edit-title">3. Edit the page you want to keep</h2>
           <p>
-            The route files in <code>src/pages/</code> render <code>src/Starter.astro</code>.
-            That shared shell owns navigation, theme selection, and the Lumen runtime.
-            <code>src/scripts/themes.ts</code> lists the theme families the picker offers. Page content lives
-            in <code>src/components/Landing.astro</code>, <code>Storefront.astro</code>,
-            <code>Dashboard.astro</code>, and <code>Portfolio.astro</code>.
+            Start in <code>src/site.ts</code>: it holds the site name, description, footer links, and
+            the list of templates that drives navigation. Each route file in <code>src/pages/</code> wraps
+            one template in <code>src/Starter.astro</code>, which sets its title and metadata inside
+            <code>src/layouts/StarterLayout.astro</code>, the shell that owns navigation, theme selection,
+            and the Lumen runtime. <code>src/scripts/themes.ts</code> lists the theme families the picker
+            offers. Page content lives in <code>src/components/</code>, one component per template, and
+            blog posts are Markdown files in <code>src/content/blog/</code>.
           </p>
           <p>
             Start with <code>Dashboard.astro</code>. Change its heading to your product's name,
@@ -110,15 +116,17 @@ const runExamples = [
         <Code code={compositionExample} copy label="Compose a dashboard section" language="astro" variant="block" wrap />
         <Prose>
           <p>
-            Adjust layout in <code>src/styles/starter.css</code>. Use semantic roles such as
+            Adjust the shell in <code>src/styles/starter.css</code> and each template in its own stylesheet
+            beside it. Use semantic roles such as
             <code>hsl(var(--surface))</code>, <code>hsl(var(--ink))</code>, and
             <code>hsl(var(--brand))</code> so your additions respond to every theme. Harbor's
             editable example stylesheet is <code>src/styles/harbor.css</code>.
             The shared shell already mounts <code>UIPrimitives</code> once.
           </p>
           <p>
-            After you choose the pages for your site, update navigation and remove unused route files.
-            Set your final title, description, site URL, and links before deploying.
+            After you choose the pages for your site, remove the others from <code>starterPages</code> and
+            delete their route files. Set your final name, description, links, and Astro <code>site</code>
+            URL before deploying; the starter then emits canonical URLs, a sitemap, and absolute feed links.
             Follow the <Link href="/docs/web/themes">web theme guide</Link> when extending the palette.
           </p>
         </Prose>
@@ -135,6 +143,7 @@ const runExamples = [
             <li>For ecommerce, connect product availability and server-validated prices, then create checkout sessions through your payment provider.</li>
             <li>For a dashboard, load authorized data for the selected date range and show loading, empty, and failed-request states.</li>
             <li>For a portfolio, replace project examples and destinations with your own work and confirm every category has an appropriate result.</li>
+            <li>For a blog, write posts in <code>src/content/blog/</code>; <code>src/content.config.ts</code> validates their front matter, and <code>draft: true</code> keeps a post out of the site and feed.</li>
           </ul>
         </Prose>
         <Alert>
@@ -155,6 +164,7 @@ const runExamples = [
             <li>Add multiple products, remove them, and verify that the cart total returns to zero.</li>
             <li>Change the dashboard period and confirm that its metrics and chart agree.</li>
             <li>Choose each portfolio category and return to the full collection.</li>
+            <li>Open a post, filter the blog by a tag, and check that <code>/rss.xml</code> lists your posts.</li>
             <li>Check long labels, enlarged text, and reduced motion after adding your content.</li>
           </ul>
         </Prose>

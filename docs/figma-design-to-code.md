@@ -8,7 +8,7 @@ other direction (code to Figma variables) is covered in [figma.md](figma.md).
 
 The local [Lumen for Figma plugin](../apps/figma-plugin/README.md) defaults to the Lumen 6.0.0
 preview contract for Astro, React and Web Components, retaining the 5.0.0 and 4.4.0 targets.
-Native preview targets are React Native 4.3.0, Android Compose 5.0.0 and SwiftUI v6.0.0 on iPhone
+Native preview targets are React Native 6.0.0, Android Compose 6.0.0 and SwiftUI v6.0.0 on iPhone
 or Mac; React Native/Compose 4.1.0 and SwiftUI v5.0.0 remain available for existing consumers.
 Choose the receiving platform and confirm its adapter version. Native exports follow the app's theme;
 web adapters offer appearance-specific app setup. Review unsupported layers, treat exported text

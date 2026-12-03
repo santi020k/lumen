@@ -33,21 +33,24 @@ for component previews and setup instructions.
 A SwiftUI reference application for the shared and Apple-specific `LumenUI` components. Its four
 primary destinations are Home, Examples, Components, and Settings:
 
-- Home is a component-release workspace with factual catalog readiness, quick actions, featured
-  workflows, and category distribution.
+- Home opens with **Explore Lumen**, quick navigation, and an editable project preview on phones,
+  tablets, and Mac. Theme swatches, category shortcuts, and product examples follow the preview.
+  Creating a project confirms its name and notification preference locally; editing either clears
+  the confirmation, and the draft survives changes between narrow and wide layouts.
 - Examples provides interactive release, catalog-health, and contributor-profile patterns,
   including loading, empty, error, success, disabled, validation, and destructive states.
   The Motion pattern adds expandable content, simulated save feedback, and a native sheet. Demo
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
-- Components adds the shared six-category discovery structure to the searchable catalog while preserving the
-  deterministic launch filters used by screenshot automation.
+- Components opens a searchable directory grouped into six categories. Select a row to try its
+  focused example, then return to the same search and category. Deterministic `--component` launches
+  continue to render examples directly for screenshot automation.
 - Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and santi020k
   with System, Light and Dark
   appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
   from the sheet. The draft persists while the playground is running. The settings also cover
   accessibility, runtime localization, app information and privacy resources.
 
-> **Local candidate:** This checkout uses the Lumen 4 adapter. Search accepts component IDs and
+> **Local candidate:** This checkout uses the local Lumen 6 adapter. Search accepts component IDs and
 > supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
 > for release-version display and capture behavior.
 
@@ -70,12 +73,13 @@ pnpm playground:apple:build
 swift run --package-path apps/playground-apple LumenApplePlayground
 ```
 
-The Mac home screen presents a live editable project preview, catalog metrics, and category cards
-that open the corresponding component filter. Its desktop sidebar includes destination descriptions,
+The home screen presents a live editable project preview and category cards that open the
+corresponding component directory. Its desktop sidebar includes destination descriptions,
 the adapter version, and author attribution. Theme and appearance pickers stay available in the
-window toolbar. The home composition stacks in narrower windows; the iPhone and iPad home screen
-and deterministic `--component` captures keep their existing layout. The preview is local and
-in-memory: Create confirms the entered project name without creating a persisted project.
+window toolbar. The home composition stacks in narrower windows and on phones, keeping the same
+editable preview available at every width. Deterministic `--component` captures keep their existing launch behavior.
+The preview is local and in-memory: Create confirms the entered project name without creating a
+persisted project.
 
 For a local Mac app with the Lumen icon, application name, About metadata, and native menus:
 

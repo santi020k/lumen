@@ -26,7 +26,8 @@ supplied target-CLI preview and report remaining commands as unverified.
 
 Apply only the reviewed migration scope. Use `--apply` for supported deterministic edits; inspect
 their diff. Use the target release manifest for individual package pins and update the lock file with the
-consumer's package manager. V5 companions can remain on v4; never assign one version to the family.
+consumer's package manager. V5 companions can remain on v4. From Lumen 6 every package shares the
+Lumen major, but exact minor and patch pins still come from the manifest.
 Review the changed public contracts and affected consumer workarounds. Keep ambiguous expressions
 and application-owned policy for explicit review.
 Never remove a workaround until the equivalent target behavior is verified. For changed setup,
