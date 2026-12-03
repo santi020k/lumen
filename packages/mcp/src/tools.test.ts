@@ -548,6 +548,10 @@ describe('native component tools', () => {
 
     expect(names).toEqual(expect.arrayContaining(['lightColors', 'darkColors', 'fontFamily']))
     expect(names).not.toContain('registeredFontFamilies')
+
+    const timeline = components.find(component => component.id === 'timeline')
+
+    expect(timeline?.implementations.harmonyos?.api.map(entry => entry.name)).toEqual(['label', 'content'])
   })
 
   it('keeps wearable-only components unavailable for harmonyos', () => {

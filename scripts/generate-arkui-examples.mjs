@@ -45,7 +45,11 @@ for (const entry of entries.sort((a, b) => a.id.localeCompare(b.id))) {
     'utf8'
   )
   const api = []
-  const publicSource = source.slice(source.indexOf(`export struct ${symbol}`))
+  const publicStart = source.indexOf(`export struct ${symbol} `)
+  const publicEnd = source.indexOf('\n}', publicStart)
+  if (publicStart < 0 || publicEnd < 0) throw new Error(`Missing ArkUI component declaration: ${symbol}`)
+  // Component declarations use an unindented closing brace; sibling exported structs have their own API.
+  const publicSource = source.slice(publicStart, publicEnd)
   const sourceLines = publicSource.split('\n')
   for (let lineIndex = 0; lineIndex < sourceLines.length; lineIndex++) {
     let line = sourceLines[lineIndex]

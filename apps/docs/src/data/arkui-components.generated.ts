@@ -6057,18 +6057,6 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "() => void",
         "defaultValue": "this.emptyContent",
         "description": "Native content builder preserving child controls and accessibility."
-      },
-      {
-        "name": "isLast",
-        "values": "boolean",
-        "defaultValue": "false",
-        "description": "Native component input. See the usage example and package contract."
-      },
-      {
-        "name": "content",
-        "values": "() => void",
-        "defaultValue": "this.emptyContent",
-        "description": "Native content builder preserving child controls and accessibility."
       }
     ]
   },

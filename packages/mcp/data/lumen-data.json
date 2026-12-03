@@ -351,7 +351,7 @@
       "Rating": "aec1d6ba9e1e07279bd49ab53ebd837b39be9e37b29624651737a05a355d9993",
       "Breadcrumb": "6cbca23f6865f4fe28ef338ef07842ee19e671c9094d3e6b28e31e35e54bc291",
       "Stepper": "53a31d15f596719b2639099b8fe7c618eee471e997db134bf9a330852133d8da",
-      "Timeline": "8a72a58dec2dff7a515ce410ff4e3591911095fc95d88b9f1e53e2af24e5e942",
+      "Timeline": "f41216bed885d63c0c7ffcc33566c325a9266ebf82b3d1c055f46ae2efd10bbe",
       "Command": "9e39b483ea20a8352681fa3ff626384b1f8734aac2746e916e654404274e1c50",
       "Tree grid": "c6f2e7cff61b4a1aede049a933a8008b95a7ca3c3682c5284299d5e71fbfb206",
       "Carousel": "f50ac798f52d387dcc8ac3e9cebc82ed94f328ec1cea3c50148e0783a1e4d2b0",
@@ -76372,7 +76372,7 @@
     }
   },
   "meta": {
-    "catalogHash": "4bda3d689f1f557a1ce9825830548546ef3caff1c6d971f8f4cf9dd865f698b5",
+    "catalogHash": "d7924b16dfccd8725d2743ac558eabadbe76a8c1163ae35331d11eb1928c3e98",
     "componentCount": 235,
     "nativeComponentCount": 148,
     "packages": [
@@ -98777,18 +98777,6 @@
               "name": "label",
               "values": "string",
               "defaultValue": "Required",
-              "description": "Native component input. See the usage example and package contract."
-            },
-            {
-              "name": "content",
-              "values": "() => void",
-              "defaultValue": "this.emptyContent",
-              "description": "Native content builder preserving child controls and accessibility."
-            },
-            {
-              "name": "isLast",
-              "values": "boolean",
-              "defaultValue": "false",
               "description": "Native component input. See the usage example and package contract."
             },
             {
