@@ -280,9 +280,6 @@ each item against the current catalog before starting. When existing components 
 apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
 component.
 
-- **P2: Native countdown and elapsed timer.** One project needs it on three platforms. Web `Timer`
-  covers the browser; React Native, SwiftUI, and Compose have no equivalent. It must announce
-  updates politely and respect reduced motion.
 - **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
   in `registry/native-components.json`, because its registration needs a device capture.
 - **P2: Native bottom tab bar and navigation rail.** 4 projects. `LumenScreen`,

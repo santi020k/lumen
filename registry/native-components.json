@@ -1302,6 +1302,127 @@
         "swiftUI": "LumenSourceCitation",
         "compose": "LumenSourceCitation"
       }
+    },
+    {
+      "id": "accordion",
+      "tier": "shared",
+      "contract": "Stacked disclosure sections with single or multiple expansion in card, flush, or hairline style",
+      "accessibility": "Each header is a button with expanded state; collapsed content stays out of the accessibility tree",
+      "symbols": {
+        "reactNative": "LumenAccordion",
+        "swiftUI": "LumenAccordion",
+        "compose": "LumenAccordion"
+      }
+    },
+    {
+      "id": "popover",
+      "tier": "shared",
+      "contract": "Anchored panel with interactive content, placement, and outside-press dismissal; React Native uses a context-preserving native modal",
+      "accessibility": "The trigger reports expanded state; focus moves into the panel on open and returns to the trigger on close",
+      "symbols": {
+        "reactNative": "LumenPopover",
+        "swiftUI": "lumenPopover",
+        "compose": "LumenPopover"
+      }
+    },
+    {
+      "id": "toggle-button",
+      "tier": "shared",
+      "contract": "Pressed-state button that turns one option on or off",
+      "accessibility": "Exposes pressed state with a visible or accessible label",
+      "symbols": {
+        "reactNative": "LumenToggleButton",
+        "swiftUI": "LumenToggleButton",
+        "compose": "LumenToggleButton"
+      }
+    },
+    {
+      "id": "toggle-group",
+      "tier": "shared",
+      "contract": "Framed row of independent pressed-state buttons sharing one label",
+      "accessibility": "Named group whose items expose pressed state; disabled items cannot be activated",
+      "symbols": {
+        "reactNative": "LumenToggleGroup",
+        "swiftUI": "LumenToggleGroup",
+        "compose": "LumenToggleGroup"
+      }
+    },
+    {
+      "id": "checkbox-group",
+      "tier": "shared",
+      "contract": "Labeled group of checkboxes with multiple-value selection, orientation, and a group error",
+      "accessibility": "The group name and error reach every option; each option keeps its own checked state",
+      "symbols": {
+        "reactNative": "LumenCheckboxGroup",
+        "swiftUI": "LumenCheckboxGroup",
+        "compose": "LumenCheckboxGroup"
+      }
+    },
+    {
+      "id": "checkbox-card",
+      "tier": "shared",
+      "contract": "Checkbox presented as a selectable card with label, description, and optional icon",
+      "accessibility": "The whole card toggles with checkbox semantics and reads its description as the hint",
+      "symbols": {
+        "reactNative": "LumenCheckboxCard",
+        "swiftUI": "LumenCheckboxCard",
+        "compose": "LumenCheckboxCard"
+      }
+    },
+    {
+      "id": "radio-card",
+      "tier": "shared",
+      "contract": "Single choice from options presented as selectable cards",
+      "accessibility": "Named radio group whose cards expose selected state and position",
+      "symbols": {
+        "reactNative": "LumenRadioCardGroup",
+        "swiftUI": "LumenRadioCardGroup",
+        "compose": "LumenRadioCardGroup"
+      }
+    },
+    {
+      "id": "tag-group",
+      "tier": "shared",
+      "contract": "Wrapping list of tags that the host can remove by value",
+      "accessibility": "List semantics, named remove buttons, and focus moved to a neighbor after removal",
+      "symbols": {
+        "reactNative": "LumenTagGroup",
+        "swiftUI": "LumenTagGroup",
+        "compose": "LumenTagGroup"
+      }
+    },
+    {
+      "id": "descriptions",
+      "tier": "shared",
+      "contract": "Term and detail pairs in a framed grid of one or more columns",
+      "accessibility": "Each item reads its term before its detail",
+      "symbols": {
+        "reactNative": "LumenDescriptions",
+        "swiftUI": "LumenDescriptions",
+        "compose": "LumenDescriptions"
+      }
+    },
+    {
+      "id": "status-dot",
+      "tier": "shared",
+      "contract": "Small toned status dot with an optional pulse",
+      "accessibility": "Decorative unless labeled; a label makes it an image with that name",
+      "symbols": {
+        "reactNative": "LumenStatusDot",
+        "swiftUI": "LumenStatusDot",
+        "compose": "LumenStatusDot"
+      }
+    },
+    {
+      "id": "timer",
+      "tier": "shared",
+      "contract": "Countdown or elapsed time from a host-provided instant, with a completion callback",
+      "accessibility": "Silent by default; optional polite announcements at most once a minute and on completion",
+      "symbols": {
+        "reactNative": "LumenTimer",
+        "swiftUI": "LumenTimer",
+        "compose": "LumenTimer"
+      }
     }
   ],
   "platformComponents": [

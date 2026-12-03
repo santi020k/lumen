@@ -17,6 +17,18 @@ import { CascaderParityExample } from './CascaderParityExample'
 import { ColorPickerParityExample } from './ColorPickerParityExample'
 import { CommandParityExample } from './CommandParityExample'
 import { DataTableParityExample } from './DataTableParityExample'
+import {
+  AccordionParityExample,
+  CheckboxCardParityExample,
+  CheckboxGroupParityExample,
+  DescriptionsParityExample,
+  PopoverParityExample,
+  RadioCardParityExample,
+  StatusDotParityExample,
+  TagGroupParityExample,
+  ToggleButtonParityExample,
+  ToggleGroupParityExample
+} from './EverydayParityExamples'
 import { KanbanBoardParityExample } from './KanbanBoardParityExample'
 import { KanbanColumnParityExample } from './KanbanColumnParityExample'
 import { MentionsParityExample } from './MentionsParityExample'
@@ -26,6 +38,7 @@ import { ScheduleParityExample } from './ScheduleParityExample'
 import { StepperParityExample } from './StepperParityExample'
 import { TableParityExample } from './TableParityExample'
 import { TimelineParityExample } from './TimelineParityExample'
+import { TimerParityExample } from './TimerParityExample'
 import { TooltipParityExample } from './TooltipParityExample'
 import { TourParityExample } from './TourParityExample'
 import { TransferParityExample } from './TransferParityExample'
@@ -35,6 +48,73 @@ import { TreeSelectParityExample } from './TreeSelectParityExample'
 
 /** Parity fixtures, each with the open header the Components catalog renders above its preview. */
 export const catalogParityExamples = [
+  {
+    Component: TimerParityExample,
+    name: 'Timer',
+    slug: 'timer',
+    description: 'Countdown and elapsed time with optional completion announcements.'
+  },
+  {
+    Component: AccordionParityExample,
+    name: 'Accordion',
+    slug: 'accordion',
+    description: 'Expandable sections with independent or single selection.'
+  },
+  {
+    Component: PopoverParityExample,
+    name: 'Popover',
+    slug: 'popover',
+    description: 'Anchored preferences with outside and Back dismissal.'
+  },
+  {
+    Component: ToggleButtonParityExample,
+    name: 'Toggle button',
+    slug: 'toggle-button',
+    description: 'Independent pressed state with a visible accessible name.'
+  },
+  {
+    Component: ToggleGroupParityExample,
+    name: 'Toggle group',
+    slug: 'toggle-group',
+    description: 'A named group of independent formatting controls.'
+  },
+  {
+    Component: CheckboxGroupParityExample,
+    name: 'Checkbox group',
+    slug: 'checkbox-group',
+    description: 'Multiple selections with required and error feedback.'
+  },
+  {
+    Component: CheckboxCardParityExample,
+    name: 'Checkbox card',
+    slug: 'checkbox-card',
+    description: 'A full-card checkbox with optional supporting content.'
+  },
+  {
+    Component: RadioCardParityExample,
+    name: 'Radio card',
+    slug: 'radio-card',
+    description: 'Single selection through accessible cards.'
+  },
+  {
+    Component: TagGroupParityExample,
+    name: 'Tag group',
+    slug: 'tag-group',
+    description: 'Host-owned removable tags with focus recovery.'
+  },
+  {
+    Component: DescriptionsParityExample,
+    name: 'Descriptions',
+    slug: 'descriptions',
+    description: 'Labeled details in a responsive column grid.'
+  },
+  {
+    Component: StatusDotParityExample,
+    name: 'Status dot',
+    slug: 'status-dot',
+    description: 'Semantic status colors with reduced-motion-aware pulses.'
+  },
+
   {
     Component: TimelineParityExample,
     description: 'Ordered events with markers, connectors, and host-owned actions.',

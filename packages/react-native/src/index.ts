@@ -21,6 +21,7 @@ export {
   type LumenPhoneNumber,
   resolveLumenPhoneNumber
 } from '@santi020k/lumen-core/phone'
+export type { LumenTimerAnnounce, LumenTimerFormat, LumenTimerMode, LumenTimerUnit } from '@santi020k/lumen-core/timer'
 export {
   LumenButtonGroup,
   type LumenButtonGroupOrientation,
@@ -198,6 +199,34 @@ export type {
 } from './content-recipes.js'
 export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js'
 export {
+  LumenCheckboxCard,
+  type LumenCheckboxCardProps,
+  LumenCheckboxGroup,
+  type LumenCheckboxGroupProps,
+  LumenRadioCardGroup,
+  type LumenRadioCardGroupProps,
+  type LumenRadioCardOption,
+  LumenToggleButton,
+  type LumenToggleButtonProps,
+  LumenToggleGroup,
+  type LumenToggleGroupItem,
+  type LumenToggleGroupProps
+} from './everyday-controls.js'
+export {
+  LumenAccordion,
+  type LumenAccordionItem,
+  type LumenAccordionProps,
+  type LumenDescriptionItem,
+  LumenDescriptions,
+  type LumenDescriptionsProps,
+  LumenStatusDot,
+  type LumenStatusDotProps,
+  type LumenStatusDotTone,
+  type LumenTag,
+  LumenTagGroup,
+  type LumenTagGroupProps
+} from './everyday-data.js'
+export {
   LumenSearchField,
   type LumenSearchFieldProps,
   LumenSettingsGroup,
@@ -313,6 +342,8 @@ export {
   resolveLumenNavigationBadge,
   resolveLumenNavigationVisibility
 } from './platform-recipes.js'
+export { LumenPopover, type LumenPopoverProps } from './popover-components.js'
+export type { LumenPopoverPlacement } from './popover-recipes.js'
 export {
   LumenBadge,
   type LumenBadgeProps,
@@ -465,6 +496,7 @@ export {
   type LumenTimelineItemProps,
   type LumenTimelineProps
 } from './timeline-components.js'
+export { LumenTimer, type LumenTimerProps } from './timer-components.js'
 export {
   type LumenChartColor,
   type LumenColorScheme,

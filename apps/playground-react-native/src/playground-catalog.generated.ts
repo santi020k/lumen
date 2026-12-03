@@ -40,7 +40,10 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Menu",
       "Share button",
       "Tooltip",
-      "Command"
+      "Command",
+      "Toggle button",
+      "Toggle group",
+      "Popover"
     ],
     value: 'actions'
   },
@@ -75,7 +78,10 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Color picker",
       "Tree select",
       "Transfer",
-      "Mentions"
+      "Mentions",
+      "Checkbox group",
+      "Checkbox card",
+      "Radio card"
     ],
     value: 'forms'
   },
@@ -95,6 +101,7 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Banner",
       "Stepper",
       "Timeline",
+      "Status dot",
       "Refresh control"
     ],
     value: 'feedback'
@@ -141,7 +148,11 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Kanban column",
       "Schedule",
       "Carousel",
-      "Tree grid"
+      "Tree grid",
+      "Accordion",
+      "Descriptions",
+      "Tag group",
+      "Timer"
     ],
     value: 'data'
   },

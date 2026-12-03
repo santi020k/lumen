@@ -60,7 +60,18 @@ const phoneExampleSlugs = [
   'prompt-suggestions',
   'tool-activity',
   'approval-card',
-  'source-citation'
+  'source-citation',
+  'accordion',
+  'popover',
+  'toggle-button',
+  'toggle-group',
+  'checkbox-group',
+  'checkbox-card',
+  'radio-card',
+  'tag-group',
+  'descriptions',
+  'status-dot',
+  'timer'
 ]
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 const requested = process.argv
@@ -103,6 +114,13 @@ try {
     await page.evaluate(async () => {
       await document.fonts.ready
     })
+
+    if (component.slug === 'popover') {
+      await page.getByRole('button', { name: 'Notification preferences', exact: true }).click()
+      await page.getByRole('dialog', { name: 'Notification preferences', exact: true }).waitFor()
+      await page.screenshot({ path: join(outputDirectory, `${component.slug}.png`) })
+      continue
+    }
 
     if (component.slug === 'menu') {
       await page.getByLabel('Component actions').click()

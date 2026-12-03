@@ -44,6 +44,7 @@
 - [Tree](#tree)
 - [QRCode and Cascader](#qrcode-and-cascader)
 - [Maintainer checks](#maintainer-checks)
+- [Everyday controls and content](#everyday-controls-and-content)
 - [Resources](#resources)
 
 </details>
@@ -988,6 +989,68 @@ rerunning the same consumer proof against the final immutable repository tag wit
 The Swift release version follows the umbrella version in `registry/release-manifest.json`.
 `pnpm run sync:swift-version` updates every public Swift installation example, and
 `pnpm run check:swift-version` prevents release validation from passing with a stale tag or pin.
+
+## Everyday controls and content
+
+Lumen 6 adds `LumenAccordion`, `.lumenPopover`, `LumenToggleButton`, `LumenToggleGroup`,
+`LumenCheckboxGroup`, `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`,
+`LumenDescriptions`, and `LumenStatusDot` on iOS, macOS, and visionOS. Their string properties
+accept application-localized runtime text. Collections require unique, nonblank IDs; invalid
+collections render no controls instead of routing an action to an ambiguous item.
+
+```swift
+LumenAccordion(items: [
+    .init(id: "shipping", title: "Where can I use Lumen?")
+], expanded: $expanded, mode: .single) { _ in
+    LumenText("Use shared foundations across web and native apps.")
+}
+
+LumenToggleGroup("Formatting", selection: $formatting, items: [
+    .init(id: "italic", label: "Italic", icon: .italic),
+    .init(id: "underline", label: "Underline", icon: .underline)
+])
+
+LumenCheckboxGroup("Channels", selection: $channels, options: [
+    .init("Email", value: "email"), .init("Community", value: "community")
+], required: true)
+
+LumenCheckboxCard("Release updates", isOn: $subscribed, description: "A concise email summary.")
+
+LumenRadioCardGroup("Plan", selection: $plan, options: [
+    .init(id: "personal", label: "Personal"), .init(id: "team", label: "Team")
+])
+
+LumenTagGroup("Topics", tags: tags, removeLabel: { "Remove \($0)" }) { id in
+    tags.removeAll { $0.id == id }
+}
+
+LumenDescriptions(items: [.init("Project", value: "Lumen UI")], columns: 2, label: "Project details")
+LumenStatusDot(tone: .success, pulse: true, label: "Available")
+```
+
+Accordion expansion uses a `Binding<Set<String>>`, or `defaultExpanded` for internal state.
+Single mode closes the previous section when another opens; disabled headers cannot change
+selection. Toggle groups are independent multiple selection; use `LumenSegmentedControl` for
+one choice. Groups use the platform's normal keyboard focus order rather than web roving arrows.
+Checkbox and radio-card groups can wrap with `orientation: .horizontal`. Required and error copy
+is descriptive; the host owns validation and selection. Multiple-selection updates preserve unrelated
+host IDs. A tag removal callback changes no data itself; after the host removes the tag, focus
+moves to the next available remove button, then the previous one, or the empty group.
+
+```swift
+LumenButton("Sharing options") { showingSharing = true }
+    .lumenPopover(isPresented: $showingSharing, placement: .bottomStart) {
+        LumenCheckbox("Email updates", isChecked: $subscribed)
+        LumenButton("Done") { showingSharing = false }
+    }
+```
+
+The native popover owns collision avoidance, arrow spacing, outside-press and keyboard dismissal,
+and presentation focus. Start/end placement follows layout direction. The panel scrolls when its
+content exceeds the available presentation space, with a 480-point preferred height cap. Dismissal
+restores accessibility focus to the anchor. On iOS 16.0–16.3 compact widths retain the system's
+adaptive sheet; iOS 16.4+ requests a popover. Status dots inherit the foreground by default, are
+decorative without a nonblank label, and stop pulsing under Reduce Motion.
 
 ## Resources
 

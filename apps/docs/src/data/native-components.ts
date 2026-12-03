@@ -137,6 +137,16 @@ const applePhoneTabletAndMacTargets = [
 const applePhoneAndTabletTargets = [appleEcosystemTargets.ios, appleEcosystemTargets.ipad]
 
 const applePhoneTabletAndMacOnlySlugs = new Set([
+  'accordion',
+  'popover',
+  'toggle-button',
+  'toggle-group',
+  'checkbox-group',
+  'checkbox-card',
+  'radio-card',
+  'tag-group',
+  'descriptions',
+  'status-dot',
   'backdrop',
   'prompt-composer',
   'reasoning',
@@ -11069,6 +11079,347 @@ export function Sources() {
   }
 ]
 
+const everydayDefinitions: ComponentDefinition[] = [
+  {
+    accessibility: 'Each header is a button with expanded state; collapsed content is hidden.',
+    category: 'Layout',
+    examples: {
+      android:
+        'var expanded by remember { mutableStateOf(setOf("details")) }\nLumenAccordion(\n    items = listOf(LumenAccordionItem("details", "Workspace details")),\n    expanded = expanded, onExpandedChange = { expanded = it }\n) { LumenText("Your workspace settings stay on this device.") }',
+      apple:
+        'LumenAccordion(items: [.init(id: "details", title: "Release details")], expanded: $expanded) { _ in\n    LumenText("Review the release before publishing.")\n}',
+      'react-native':
+        '<LumenAccordion items={[{ value: "delivery", title: "Delivery" }]} defaultValue={["delivery"]} renderContent={() => "Arrives in 3 days."} />'
+    },
+    exports: { android: 'LumenAccordion', apple: 'LumenAccordion', 'react-native': 'LumenAccordion' },
+    guidance: 'Use single mode for one open section at a time. Keep titles short and put detail in the body.',
+    name: 'Accordion',
+    slug: 'accordion',
+    summary: 'Stack disclosure sections with single or multiple expansion.',
+    properties: [
+      property(
+        {
+          android: 'items / type / variant',
+          apple: 'items / mode / variant',
+          'react-native': 'items / type / variant'
+        },
+        'sections / single or multiple / card, flush, or hairline',
+        'required / multiple / default',
+        'Use single mode for one open section at a time.'
+      )
+    ]
+  },
+  {
+    accessibility:
+      'The trigger reports expanded state; focus moves into the panel and back to the trigger. React Native uses native modal interaction and accessibility semantics.',
+    category: 'Layout',
+    examples: {
+      android:
+        'var open by remember { mutableStateOf(false) }\nLumenPopover(\n    expanded = open, onDismissRequest = { open = false },\n    anchor = { anchorModifier ->\n        LumenButton(onClick = { open = true }, modifier = anchorModifier) { LumenText("Details") }\n    }, label = "Workspace details"\n) { LumenText("Three members can view this workspace.") }',
+      apple:
+        'LumenButton("Options") { presented = true }\n    .lumenPopover(isPresented: $presented, placement: .bottomStart) {\n        LumenCheckbox("Email updates", isChecked: $subscribed)\n        LumenButton("Done") { presented = false }\n    }',
+      'react-native':
+        '<LumenPopover label="Preferences" open={open} onOpenChange={setOpen} trigger={<LumenText>Preferences</LumenText>}><LumenButton onPress={() => setOpen(false)}>Done</LumenButton></LumenPopover>'
+    },
+    exports: { android: 'LumenPopover', apple: 'lumenPopover', 'react-native': 'LumenPopover' },
+    guidance:
+      'Use it for short forms or option panels. React Native uses a native Modal that preserves surrounding React contexts; background interaction follows modal semantics. Supply non-interactive trigger content and an initialFocusRef for the first panel control. Use a sheet for long tasks.',
+    name: 'Popover',
+    slug: 'popover',
+    summary: 'Show interactive content anchored to a trigger with platform-native presentation.',
+    properties: [
+      property(
+        {
+          android: 'expanded / placement / content',
+          apple: 'isPresented / placement / content',
+          'react-native': 'open / placement / children'
+        },
+        'controlled visibility / logical side and alignment / interactive panel content',
+        'required / bottom-start / required',
+        'Use it for short forms or option panels.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Exposes pressed state; icon-only buttons keep the label as their name.',
+    category: 'Actions',
+    examples: {
+      android:
+        'var pressed by remember { mutableStateOf(false) }\nLumenToggleButton("Bold", pressed, onPressedChange = { pressed = it })',
+      apple: 'LumenToggleButton("Italic", isPressed: $italic, icon: .italic)',
+      'react-native': '<LumenToggleButton label="Bold" pressed={bold} onPressedChange={setBold} />'
+    },
+    exports: { android: 'LumenToggleButton', apple: 'LumenToggleButton', 'react-native': 'LumenToggleButton' },
+    guidance: 'Use it for formatting or view options. Use a toggle switch for settings.',
+    name: 'Toggle button',
+    slug: 'toggle-button',
+    summary: 'Turn one option on or off with a pressed-state button.',
+    properties: [
+      property(
+        {
+          android: 'pressed / label / icon',
+          apple: 'isPressed / label / icon',
+          'react-native': 'pressed / label / icon'
+        },
+        'controlled state / name / leading icon',
+        'required / required / none',
+        'Use it for formatting or view options.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named group; each item exposes pressed state.',
+    category: 'Actions',
+    examples: {
+      android:
+        'var pressed by remember { mutableStateOf(setOf("bold")) }\nLumenToggleGroup(\n    "Formatting", listOf(LumenToggleOption("bold", "Bold"), LumenToggleOption("italic", "Italic")),\n    pressed = pressed, onPressedChange = { pressed = it }\n)',
+      apple:
+        'LumenToggleGroup("Formatting", selection: $formatting, items: [\n    .init(id: "italic", label: "Italic", icon: .italic),\n    .init(id: "underline", label: "Underline", icon: .underline)\n])',
+      'react-native':
+        '<LumenToggleGroup label="Formatting" items={[{ value: "italic", label: "Italic" }]} value={formats} onValueChange={setFormats} />'
+    },
+    exports: { android: 'LumenToggleGroup', apple: 'LumenToggleGroup', 'react-native': 'LumenToggleGroup' },
+    guidance: 'Items are independent. Use a segmented control when exactly one option must be chosen.',
+    name: 'Toggle group',
+    slug: 'toggle-group',
+    summary: 'Group related pressed-state buttons in one frame.',
+    properties: [
+      property(
+        {
+          android: 'items / pressed / label',
+          apple: 'items / selection / label',
+          'react-native': 'items / value / label'
+        },
+        'buttons / pressed values / group name',
+        'required / none pressed / required',
+        'Items are independent.'
+      )
+    ]
+  },
+  {
+    accessibility:
+      'The group has a visible label and error hint; each checkbox also reads the group name, requirement, and error alongside its own description.',
+    category: 'Forms',
+    examples: {
+      android:
+        'var selected by remember { mutableStateOf(setOf("email")) }\nLumenCheckboxGroup(\n    "Delivery", listOf(LumenSelectionOption("email", "Email"), LumenSelectionOption("push", "Push")),\n    selected = selected, onSelectedChange = { selected = it }, required = true\n)',
+      apple:
+        'LumenCheckboxGroup("Channels", selection: $channels, options: [\n    .init("Email", value: "email"), .init("Community", value: "community")\n], required: true)',
+      'react-native':
+        '<LumenCheckboxGroup label="Channels" options={[{ value: "email", label: "Email" }]} value={channels} onValueChange={setChannels} />'
+    },
+    exports: { android: 'LumenCheckboxGroup', apple: 'LumenCheckboxGroup', 'react-native': 'LumenCheckboxGroup' },
+    guidance: 'Use it for several choices from a short list. Show the error on the group, not on each option.',
+    name: 'Checkbox group',
+    slug: 'checkbox-group',
+    summary: 'Choose any number of related options under one label.',
+    properties: [
+      property(
+        {
+          android: 'options / selected / orientation',
+          apple: 'options / selection / orientation',
+          'react-native': 'options / value / orientation'
+        },
+        'choices / selected values / layout',
+        'required / required / vertical',
+        'Use it for several choices from a short list.'
+      )
+    ]
+  },
+  {
+    accessibility: 'The whole card is one checkbox, and its description is the hint.',
+    category: 'Forms',
+    examples: {
+      android:
+        'var checked by remember { mutableStateOf(true) }\nLumenCheckboxCard(\n    "Activity summaries", checked, onCheckedChange = { checked = it },\n    description = "Receive a digest of your team updates."\n)',
+      apple:
+        'LumenCheckboxCard("Release updates", isOn: $subscribed,\n    description: "Receive a concise release summary.", icon: .bell)',
+      'react-native':
+        '<LumenCheckboxCard label="Priority support" description="One business day" checked={support} onCheckedChange={setSupport} />'
+    },
+    exports: { android: 'LumenCheckboxCard', apple: 'LumenCheckboxCard', 'react-native': 'LumenCheckboxCard' },
+    guidance: 'Use it when each choice needs a description or an icon.',
+    name: 'Checkbox card',
+    slug: 'checkbox-card',
+    summary: 'Present a checkbox as a selectable card with supporting text.',
+    properties: [
+      property(
+        {
+          android: 'checked / label / variant',
+          apple: 'isOn / label / variant',
+          'react-native': 'checked / label / variant'
+        },
+        'controlled state / name / card style',
+        'required / required / outline',
+        'Use it when each choice needs a description or an icon.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named radio group; each card exposes selected state.',
+    category: 'Forms',
+    examples: {
+      android:
+        'var plan by remember { mutableStateOf<String?>("team") }\nLumenRadioCardGroup(\n    "Plan", listOf(LumenSelectionCardOption("personal", "Personal"), LumenSelectionCardOption("team", "Team")),\n    value = plan, onValueChange = { plan = it }\n)',
+      apple:
+        'LumenRadioCardGroup("Plan", selection: $plan, options: [\n    .init(id: "personal", label: "Personal"),\n    .init(id: "team", label: "Team", description: "Share work with your team.")\n])',
+      'react-native':
+        '<LumenRadioCardGroup label="Delivery" options={[{ value: "standard", label: "Standard" }]} value={delivery} onValueChange={setDelivery} />'
+    },
+    exports: { android: 'LumenRadioCardGroup', apple: 'LumenRadioCardGroup', 'react-native': 'LumenRadioCardGroup' },
+    guidance: 'Use it when options need descriptions or icons. Use a radio group for short labels.',
+    name: 'Radio card',
+    slug: 'radio-card',
+    summary: 'Choose one option from selectable cards.',
+    properties: [
+      property(
+        {
+          android: 'options / value / variant',
+          apple: 'options / selection / variant',
+          'react-native': 'options / value / variant'
+        },
+        'choices / selected value / card style',
+        'required / required / outline',
+        'Use it when options need descriptions or icons.'
+      )
+    ]
+  },
+  {
+    accessibility: 'List semantics; remove buttons are named, and focus moves to a neighbor after a removal.',
+    category: 'Data display',
+    examples: {
+      android:
+        'var tags by remember { mutableStateOf(listOf(LumenTag("design", "Design"), LumenTag("mobile", "Mobile"))) }\nLumenTagGroup("Filters", tags, onRemove = { value -> tags = tags.filter { it.value != value } })',
+      apple: 'LumenTagGroup("Topics", tags: tags) { id in\n    tags.removeAll { $0.id == id }\n}',
+      'react-native':
+        '<LumenTagGroup label="Topics" tags={tags} onRemove={value => setTags(current => current.filter(tag => tag.value !== value))} />'
+    },
+    exports: { android: 'LumenTagGroup', apple: 'LumenTagGroup', 'react-native': 'LumenTagGroup' },
+    guidance: 'The host owns the tags and removes them in onRemove (value in React Native/Compose, id in SwiftUI).',
+    name: 'Tag group',
+    slug: 'tag-group',
+    summary: 'Show removable tags in a wrapping list.',
+    properties: [
+      property(
+        'tags / onRemove / removeLabel',
+        'tags / removal callback / remove button name',
+        'required / none / Remove {label}',
+        'The host owns the tags and removes them in onRemove (value in React Native/Compose, id in SwiftUI).'
+      )
+    ]
+  },
+  {
+    accessibility: 'Each item reads its term before its detail.',
+    category: 'Data display',
+    examples: {
+      android:
+        'LumenDescriptions(\n    listOf(LumenDescriptionItem("Workspace", "Atlas"), LumenDescriptionItem("Plan", "Team")),\n    columns = 2, label = "Workspace details"\n)',
+      apple:
+        'LumenDescriptions(items: [\n    .init("Project", value: "Lumen UI"), .init("Release", value: "6.0.0")\n], columns: 2, label: "Project details")',
+      'react-native':
+        '<LumenDescriptions label="Order" columns={2} items={[{ label: "Status", value: "Ready" }, { label: "Number", value: "1042" }]} />'
+    },
+    exports: { android: 'LumenDescriptions', apple: 'LumenDescriptions', 'react-native': 'LumenDescriptions' },
+    guidance: 'Use it for read-only record facts. Use a table for comparable rows.',
+    name: 'Descriptions',
+    slug: 'descriptions',
+    summary: 'Show term and detail pairs in a framed grid.',
+    properties: [
+      property(
+        'items / columns / label',
+        'pairs / grid columns / list name',
+        'required / 1 / none',
+        'Use it for read-only record facts. React Native items use id ?? label as stable identity; provide unique IDs for repeated or changing labels. Duplicate identities are rejected.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Decorative unless labeled.',
+    category: 'Data display',
+    examples: {
+      android: 'LumenStatusDot(tone = LumenStatusDotTone.Success, label = "Available", pulse = true)',
+      apple: 'LumenStatusDot(tone: .success, pulse: true, label: "Available")',
+      'react-native': '<LumenStatusDot tone="success" pulse label="Connected" />'
+    },
+    exports: { android: 'LumenStatusDot', apple: 'LumenStatusDot', 'react-native': 'LumenStatusDot' },
+    guidance: 'Pair it with visible text, or give it a label when it stands alone.',
+    name: 'Status dot',
+    slug: 'status-dot',
+    summary: 'Mark status with a small toned dot.',
+    properties: [
+      property(
+        'tone / pulse / label',
+        'color / animated ring / accessible name',
+        'current / false / none',
+        'Pair it with visible text, or give it a label when it stands alone.'
+      )
+    ]
+  },
+  {
+    accessibility:
+      'One named timer exposes its current value. Ticking digits are not a live region; opt into polite completion or minute announcements.',
+    category: 'Feedback',
+    examples: {
+      android: `val deadline = remember { System.currentTimeMillis() + 65_000L }
+LumenTimer(
+    label = "Time remaining",
+    to = deadline,
+    units = listOf(LumenTimerUnit.Minutes, LumenTimerUnit.Seconds),
+    announce = LumenTimerAnnounce.Complete,
+    completeLabel = "Countdown finished"
+)`,
+      apple: `struct CountdownExample: View {
+    @State private var deadline = Date().addingTimeInterval(65)
+    var body: some View {
+        LumenTimer("Time remaining", to: deadline,
+                   units: [.minutes, .seconds], announce: .complete,
+                   completeLabel: "Countdown finished")
+    }
+}`,
+      'react-native': `const [deadline] = useState(() => Date.now() + 65_000)
+return <LumenTimer label="Time remaining" to={deadline}
+  units={['minutes', 'seconds']} announce="complete"
+  completeLabel="Countdown finished" />`
+    },
+    exports: { android: 'LumenTimer', apple: 'LumenTimer', 'react-native': 'LumenTimer' },
+    guidance:
+      'Keep the target instant in host state. Updates pause while the app is in the background and absolute time continues. Invalid targets show a placeholder; countdowns stop at zero and report completion once after running. The timer uses no animation.',
+    name: 'Timer',
+    properties: [
+      property('label', 'Localized string', 'Required', 'Names the timer independently of its changing digits.'),
+      property('mode', 'countdown · elapsed', 'countdown', 'Counts toward to or from the elapsed start.'),
+      property(
+        'to / from',
+        { android: 'Long? epoch milliseconds', apple: 'Date?', 'react-native': 'Date | number | string' },
+        'Absent',
+        'Supplies an absolute instant. Missing or invalid targets show --:--.'
+      ),
+      property('format', 'clock · units', 'clock', 'Selects a clock or localized duration units.'),
+      property(
+        'units',
+        'days · hours · minutes · seconds',
+        'Countdown: all; elapsed: hours/minutes/seconds',
+        'The largest selected unit absorbs larger values.'
+      ),
+      property(
+        'announce',
+        'off · complete · minute',
+        'off',
+        'Limits polite announcements to completion or minute changes.'
+      ),
+      property('completeLabel', 'String', 'Timer complete', 'Application-localized completion copy.'),
+      property(
+        'onComplete',
+        'Optional callback',
+        'Absent',
+        'Reports one running-to-complete transition per target; an already-expired target is silent.'
+      )
+    ],
+    slug: 'timer',
+    summary: 'Display absolute-clock countdowns and elapsed time with controlled announcement frequency.'
+  }
+]
+
 export const nativeComponentDocs = [
   ...sharedDefinitions,
   ...additionalDefinitions,
@@ -11076,7 +11427,8 @@ export const nativeComponentDocs = [
   ...authenticationAndMediaDefinitions,
   ...composeProductDefinitions,
   ...catalogParityDefinitions,
-  ...aiDefinitions
+  ...aiDefinitions,
+  ...everydayDefinitions
 ].map(createComponent)
 
 export const nativeComponentCategories: NativeComponentCategory[] = [

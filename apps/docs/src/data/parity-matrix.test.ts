@@ -161,13 +161,10 @@ describe('cross-platform parity matrix', () => {
     }
   })
 
-  it('matches the native toggle switch to the web Switch rather than the pressed-state Toggle', () => {
+  it('matches the native toggle switch to the web Switch and the pressed-state Toggle to the toggle button', () => {
     expect(contractRow('toggle').web?.name).toBe('Switch')
-    expect(parityMatrix.webOnly.find(row => row.name === 'Toggle')?.sameNameContract).toEqual({
-      id: 'toggle',
-      name: 'Toggle',
-      webName: 'Switch'
-    })
+    expect(contractRow('toggle-button').web).toMatchObject({ matchedBy: 'alias', name: 'Toggle' })
+    expect(parityMatrix.webOnly.some(row => row.name === 'Toggle')).toBe(false)
   })
 
   it('matches the remaining contracts by kebab-cased name only', () => {

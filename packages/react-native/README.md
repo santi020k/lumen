@@ -1234,3 +1234,75 @@ and an adaptive modal's pending confirmation state.
 
 The Classic and Studio named themes set `flatCards`, which keeps full card borders without card
 shadows. Other surfaces, controls and overlays retain their own depth treatments.
+
+## Everyday controls and information
+
+Use unique `value` identifiers within each accordion, toggle group, checkbox group, radio card group,
+and tag group. Duplicate identifiers throw a descriptive error instead of creating ambiguous controls.
+
+The native catalog includes `LumenAccordion`, `LumenPopover`, `LumenToggleButton`,
+`LumenToggleGroup`, `LumenCheckboxGroup`, `LumenCheckboxCard`, `LumenRadioCardGroup`,
+`LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`, and `LumenTimer`.
+
+```tsx
+const [channels, setChannels] = useState(['email'])
+const [formats, setFormats] = useState<string[]>([])
+
+<LumenCheckboxGroup
+  label="Notifications"
+  options={[{ value: 'email', label: 'Email' }, { value: 'push', label: 'Push' }]}
+  value={channels}
+  onValueChange={setChannels}
+/>
+<LumenToggleGroup
+  label="Formatting"
+  items={[{ value: 'bold', label: 'Bold' }, { value: 'italic', label: 'Italic' }]}
+  value={formats}
+  onValueChange={setFormats}
+/>
+<LumenAccordion
+  type="single"
+  variant="flush"
+  items={[{ value: 'delivery', title: 'Delivery' }]}
+  renderContent={() => 'Orders arrive within three business days.'}
+/>
+<LumenDescriptions items={[{ label: 'Order', value: '#1042' }]} />
+<LumenStatusDot tone="success" label="Connected" />
+<LumenTimer label="Time remaining" to={deadline} units={['minutes', 'seconds']} announce="complete" />
+```
+
+Accordion and toggle controls accept controlled state or `defaultValue` / `defaultPressed` for
+local state. A toggle group contains independent choices; use `LumenSegmentedControl` for one
+choice. Toggle groups retain the platform's normal sequential keyboard focus order. Radio cards
+support arrow keys, Home, End, and Space on React Native Web, skipping disabled options. A checkbox
+card is one control: keep its optional `addon` non-interactive. Checkbox groups and radio card groups
+use host-owned selection; `required` describes the checkbox group's requirement and the host provides
+its validation message.
+
+`LumenTagGroup` requests removal through `onRemove(value)`; the host removes the tag from `tags`.
+After the update, focus moves to the next surviving removable enabled tag, then a previous tag, or
+the group when no previous eligible removal control survives.
+Without `onRemove`, tags have no remove control. `LumenDescriptions` clamps columns to a positive
+integer; its cells announce the term before the value. Each description uses `id ?? label` as its
+stable identity. Keep those identities unique; provide an `id` when labels repeat or can change.
+Duplicate identities throw a descriptive error. Reordering items with stable identities preserves
+their child state. Status dots inherit surrounding content color
+by default, remain decorative without a non-empty label, and stop pulsing under reduced motion.
+
+`LumenPopover` takes `open`, `onOpenChange`, `label`, non-interactive `trigger` content, and panel
+children. Lumen supplies the trigger button and expanded state. Its panel flips above or below the
+anchor, follows RTL start/end alignment, and scrolls when the window cannot contain its content.
+React Native presents the anchored panel in a native `Modal`: background interaction and accessibility
+follow the platform's modal behavior while it is open. The panel stays in its declaration-site React
+tree, so form, application, local Lumen theme, and inherited content contexts remain available without
+another provider or context bridge. Outside press, Escape, and Android Back request dismissal.
+Provide `initialFocusRef` for the first panel control; otherwise focus enters a named panel header.
+Focus returns to the trigger on close. Reduced motion disables its entrance animation.
+
+Timers use `Date`, epoch milliseconds, or a parseable date string: `to` for countdown and `from` for elapsed time. They round
+countdowns up and elapsed time down, align updates to second boundaries, pause background polling,
+and resynchronize when the app returns. `onComplete` fires once when a running countdown completes,
+including after time spent in the background, and never for an initially complete or invalid instant. Announcements
+are off by default; `minute` announces at most once per minute and on completion, while `complete`
+announces only completion. `completeLabel` customizes that announcement. `format="units"` and
+`locale` use the shared timer formatter; invalid targets display `--:--`.

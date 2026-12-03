@@ -133,6 +133,10 @@
       "types": "./dist/ai-surfaces.d.ts",
       "import": "./dist/ai-surfaces.js"
     },
+    "./timer": {
+      "types": "./dist/timer.d.ts",
+      "import": "./dist/timer.js"
+    },
     "./styles/foundation.css": "./styles/foundation.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",

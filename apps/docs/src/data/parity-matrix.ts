@@ -201,6 +201,11 @@ export const parityContractAliases: readonly ParityContractAlias[] = [
     webName: 'Input'
   },
   {
+    nativeId: 'toggle-button',
+    reason: 'A pressed-state button that turns one option on or off and exposes its pressed state.',
+    webName: 'Toggle'
+  },
+  {
     nativeId: 'toggle',
     reason:
       'Both are labeled on/off switches. The web Toggle shares the name but is a pressed-state button, a different contract.',
