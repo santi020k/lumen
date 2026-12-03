@@ -89,6 +89,8 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 - Cancel stale `ReorderableList` interactions when item identities change, preserving newly added
   entries instead of emitting an outdated list when an item is dropped.
+- Cancel pending and active reorder interactions when the grabbed item becomes disabled, and ignore
+  delayed row measurements from an earlier drag session.
 
 ## 0.1.0
 

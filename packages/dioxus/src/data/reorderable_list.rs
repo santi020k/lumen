@@ -30,7 +30,8 @@ pub struct ReorderableListItem {
     pub label: String,
     /// Secondary text shown under the label.
     pub description: Option<String>,
-    /// Keeps the item in place; other items can still move around it.
+    /// Prevents grabbing and cancels a pending or active grab of this item. Other items can still
+    /// move around it.
     pub disabled: bool,
 }
 
@@ -190,6 +191,7 @@ struct Session {
 #[derive(Clone, Debug, PartialEq)]
 struct PointerState {
     active: bool,
+    epoch: u64,
     id: String,
     initial_order: Vec<String>,
     start_y: f64,
@@ -197,6 +199,11 @@ struct PointerState {
 
 fn matches_item_order(order: &[String], items: &[ReorderableListItem]) -> bool {
     order.len() == items.len() && order.iter().zip(items).all(|(id, item)| *id == item.id)
+}
+
+fn can_reorder(id: &str, order: &[String], items: &[ReorderableListItem]) -> bool {
+    matches_item_order(order, items)
+        && items.iter().any(|item| item.id == id && !item.disabled)
 }
 
 fn committed_ids(items: &[ReorderableListItem]) -> Vec<String> {
@@ -210,7 +217,7 @@ fn reorder_detail(
     initial_order: &[String],
     committed: &[ReorderableListItem],
 ) -> Option<ReorderableListDetail> {
-    if !matches_item_order(initial_order, committed) {
+    if !can_reorder(id, initial_order, committed) {
         return None;
     }
 
@@ -277,7 +284,8 @@ fn format_message(
 #[derive(Props, Clone, PartialEq)]
 pub struct ReorderableListProps {
     /// Items in display order. Pass with `on_reorder` to control the order. Changing their ids or
-    /// order cancels an active grab; updates to labels and descriptions preserve it.
+    /// order, or disabling the grabbed item, cancels the grab. Updates to labels and descriptions
+    /// preserve it, as does disabling another item.
     pub items: Option<Vec<ReorderableListItem>>,
     /// Initial items for an uncontrolled list.
     #[props(default)]
@@ -319,6 +327,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
     let announcement = use_signal(String::new);
     let mut enhanced = use_signal(|| false);
     let mut pointer = use_signal(|| None::<PointerState>);
+    let mut pointer_epoch = use_signal(|| 0_u64);
     let mut slots = use_signal(Vec::<f64>::new);
     let mut suppress_click = use_signal(|| false);
     let mut moving = use_signal(|| false);
@@ -350,7 +359,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
     let stale_session = session
         .peek()
         .as_ref()
-        .is_some_and(|active| !matches_item_order(&active.initial_order, &committed));
+        .is_some_and(|active| !can_reorder(&active.id, &active.initial_order, &committed));
 
     // A refresh owns the current membership and order. Clear the old grab before rendering it,
     // while leaving content-only updates available to the eventual reorder callback.
@@ -363,8 +372,10 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
     let stale_pointer = pointer
         .peek()
         .as_ref()
-        .filter(|state| !matches_item_order(&state.initial_order, &committed))
-        .map(|state| state.active && committed.iter().any(|item| item.id == state.id));
+        .filter(|state| !can_reorder(&state.id, &state.initial_order, &committed))
+        .map(|state| {
+            state.active && committed.iter().any(|item| item.id == state.id && !item.disabled)
+        });
 
     if let Some(active) = stale_pointer {
         suppress_click.set(active);
@@ -446,7 +457,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
 
             session.set(None);
 
-            if !matches_item_order(&active.initial_order, &committed) {
+            if !can_reorder(&active.id, &active.initial_order, &committed) {
                 return;
             }
 
@@ -460,8 +471,9 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
         let committed = committed.clone();
 
         move || {
-            let (mut pointer, mut session) = (pointer, session);
+            let (mut pointer, mut session, mut slots) = (pointer, session, slots);
             pointer.set(None);
+            slots.set(Vec::new());
 
             let Some(active) = session.peek().clone() else {
                 return;
@@ -543,6 +555,11 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                 return;
             };
 
+            if !can_reorder(&state.id, &state.initial_order, &committed) {
+                cancel();
+                return;
+            }
+
             let y = event.client_coordinates().y;
 
             if !state.active {
@@ -560,6 +577,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                 let origin = order.iter().position(|id| *id == state.id).unwrap_or(0);
 
                 pointer.set(Some(state.clone()));
+                slots.set(Vec::new());
                 session.set(Some(Session {
                     id: state.id.clone(),
                     input: Input::Pointer,
@@ -588,7 +606,20 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                         midpoints.push(midpoint);
                     }
 
-                    slots.set(midpoints);
+                    // The renderer may finish an old measurement after a cancel and a new grab
+                    // of the same item. Only this pointer interaction may publish its geometry.
+                    let current_pointer = pointer.peek().as_ref().is_some_and(|current| {
+                        current.active && current.epoch == state.epoch
+                    });
+                    let current_session = session.peek().as_ref().is_some_and(|current| {
+                        current.input == Input::Pointer
+                            && current.id == state.id
+                            && current.initial_order == state.initial_order
+                    });
+
+                    if current_pointer && current_session {
+                        slots.set(midpoints);
+                    }
                 });
 
                 return;
@@ -802,8 +833,11 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                         }
 
                                         suppress_click.set(false);
+                                        let epoch = pointer_epoch.peek().wrapping_add(1);
+                                        pointer_epoch.set(epoch);
                                         pointer.set(Some(PointerState {
                                             active: false,
+                                            epoch,
                                             id: pointer_id.clone(),
                                             initial_order: committed_ids(&pointer_committed),
                                             start_y: event.client_coordinates().y,
@@ -949,5 +983,25 @@ mod tests {
         .expect("content updates preserve a valid reorder");
 
         assert_eq!(detail.items, vec![updated[1].clone(), updated[0].clone()]);
+    }
+
+    #[test]
+    fn commit_rejects_a_disabled_grab_but_allows_other_disabled_items() {
+        let mut items = vec![
+            ReorderableListItem::new("a", "Alpha"),
+            ReorderableListItem::new("b", "Beta"),
+        ];
+        let initial_order = committed_ids(&items);
+        let moved = vec!["b".into(), "a".into()];
+        items[0].disabled = true;
+
+        assert!(reorder_detail(moved.clone(), "a", 0, &initial_order, &items).is_none());
+
+        items[0].disabled = false;
+        items[1].disabled = true;
+        let detail = reorder_detail(moved, "a", 0, &initial_order, &items)
+            .expect("another disabled item does not prevent this reorder");
+
+        assert_eq!(detail.items, vec![items[1].clone(), items[0].clone()]);
     }
 }

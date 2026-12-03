@@ -34,7 +34,7 @@ import { renderCatalogIconSvg } from './icon-svg.js'
 export interface ReorderableListItem {
   /** Secondary text shown under the label. */
   description?: ReactNode
-  /** Keeps the item in place; other items can still move around it. */
+  /** Prevents grabbing the item and cancels its pending or active grab; other items can still move around it. */
   disabled?: boolean
   /** Stable identity reported in `onReorder`. */
   id: string
@@ -46,7 +46,10 @@ export interface ReorderableListProps<Item extends ReorderableListItem = Reorder
   extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'defaultValue' | 'onChange'> {
   /** Initial items for an uncontrolled list. */
   defaultItems?: readonly Item[]
-  /** Items in display order. Changing their IDs or order cancels an active grab; content updates preserve it. */
+  /**
+   * Items in display order. Changing their IDs/order or disabling the grabbed item cancels its
+   * pending or active grab. Content updates and disabling other items preserve the grab.
+   */
   items?: readonly Item[]
   /** Accessible name of the list. */
   label?: string
@@ -81,6 +84,9 @@ const subscribeNothing = (): (() => void) => () => undefined
 
 const matchesItemOrder = (order: readonly string[], items: readonly ReorderableListItem[]): boolean =>
   order.length === items.length && order.every((id, index) => id === items[index]?.id)
+
+const canReorderItem = (id: string, order: readonly string[], items: readonly ReorderableListItem[]): boolean =>
+  matchesItemOrder(order, items) && items.some(item => item.id === id && !item.disabled)
 
 /**
  * A vertical list whose items reorder by dragging a handle, by keyboard (Space or Enter on a handle
@@ -122,16 +128,17 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
   const committed: readonly Item[] = controlledItems ?? uncontrolledItems
   const copy = resolveLumenReorderableListLabels(labelOverrides)
   const byId = new Map(committed.map(item => [item.id, item]))
-  const session = storedSession && matchesItemOrder(storedSession.initialOrder, committed) ? storedSession : null
+  const session =
+    storedSession && canReorderItem(storedSession.id, storedSession.initialOrder, committed) ? storedSession : null
 
-  // A server refresh can change membership or ordering while a handle is grabbed. Cancel before
+  // A refresh can change membership, ordering, or whether the grabbed item can move. Cancel before
   // rendering the new items so a later drop cannot overwrite that refresh with the old snapshot.
   if (storedSession !== session) setSession(session)
 
   useLayoutEffect(() => {
     const active = sessionRef.current
 
-    if (active && !matchesItemOrder(active.initialOrder, committed)) {
+    if (active && !canReorderItem(active.id, active.initialOrder, committed)) {
       sessionRef.current = null
 
       focusRef.current = null
@@ -141,8 +148,10 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     const pointer = pointerRef.current
 
-    if (pointer && !matchesItemOrder(pointer.initialOrder, committed)) {
-      suppressClickRef.current = pointer.active && byId.has(pointer.id)
+    if (pointer && !canReorderItem(pointer.id, pointer.initialOrder, committed)) {
+      const item = byId.get(pointer.id)
+
+      suppressClickRef.current = pointer.active && item !== undefined && !item.disabled
 
       pointerRef.current = null
     }
@@ -166,7 +175,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
   }
 
   const commit = (order: readonly string[], id: string, origin: number, initialOrder: readonly string[]): boolean => {
-    if (!matchesItemOrder(initialOrder, committed)) return false
+    if (!canReorderItem(id, initialOrder, committed)) return false
 
     const detail = createLumenReorderDetail(order, id, origin)
 
@@ -335,6 +344,8 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
   /** Starts a drag once the pointer has moved past the threshold; returns whether it is dragging. */
   const startPointerDrag = (state: PointerState, pointerId: number, clientY: number): boolean => {
+    if (!canReorderItem(state.id, state.initialOrder, committed)) return false
+
     if (Math.abs(clientY - state.startY) < lumenReorderDragThreshold) return false
 
     state.active = true
