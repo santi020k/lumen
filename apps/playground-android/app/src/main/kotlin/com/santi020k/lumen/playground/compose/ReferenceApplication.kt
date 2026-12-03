@@ -5,20 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,13 +46,13 @@ import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenColors
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenEmptyState
+import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
 import com.santi020k.lumen.LumenIllustrationVariant
 import com.santi020k.lumen.LumenMetricTone
 import com.santi020k.lumen.LumenNamedThemes
-import com.santi020k.lumen.LumenNavigationItem
 import com.santi020k.lumen.LumenPicker
 import com.santi020k.lumen.LumenPickerOption
 import com.santi020k.lumen.LumenRadius
@@ -82,6 +75,7 @@ import com.santi020k.lumen.LumenTextarea
 import com.santi020k.lumen.LumenThemeScope
 import com.santi020k.lumen.LumenToast
 import com.santi020k.lumen.LumenToggle
+import com.santi020k.lumen.lumenNavigationItem
 
 internal data class CatalogCategorySummary(val name: String, val componentCount: Int)
 
@@ -123,24 +117,13 @@ internal fun LumenReferenceApplication(
     var destination by rememberSaveable(initialDestination) { mutableStateOf(initialDestination) }
     var componentsCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var examplePattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
-    val navigationItems = remember {
-        listOf(
-            LumenNavigationItem(PlaygroundDestination.Home, "Home", Icons.Outlined.Home, Icons.Filled.Home),
-            LumenNavigationItem(PlaygroundDestination.Examples, "Examples", Icons.Outlined.Star, Icons.Filled.Star),
-            LumenNavigationItem(
-                PlaygroundDestination.Components,
-                "Components",
-                Icons.AutoMirrored.Outlined.List,
-                Icons.AutoMirrored.Filled.List
-            ),
-            LumenNavigationItem(
-                PlaygroundDestination.Settings,
-                "Settings",
-                Icons.Outlined.Settings,
-                Icons.Filled.Settings
-            )
-        )
-    }
+    // Catalog icons load from resources, so the items are built during composition.
+    val navigationItems = listOf(
+        lumenNavigationItem(PlaygroundDestination.Home, "Home", LumenIconName.House),
+        lumenNavigationItem(PlaygroundDestination.Examples, "Examples", LumenIconName.Layers),
+        lumenNavigationItem(PlaygroundDestination.Components, "Components", LumenIconName.Blocks),
+        lumenNavigationItem(PlaygroundDestination.Settings, "Settings", LumenIconName.Settings)
+    )
     LumenAdaptiveNavigationScaffold(
         items = navigationItems,
         selectedValue = destination,
@@ -200,7 +183,11 @@ private fun ExamplesScreen(
                 onClick = { onPatternChange(ExamplePattern.Release) },
                 modifier = Modifier.padding(horizontal = LumenSpacing.Md),
                 intent = LumenButtonIntent.Quiet
-            ) { LumenText("Back to examples") }
+            ) {
+                LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                Spacer(Modifier.width(LumenSpacing.Sm))
+                Text("Back to examples")
+            }
             Box(Modifier.weight(1f)) { AdaptiveListDetailExample() }
         }
         return
@@ -766,7 +753,7 @@ private fun AppearanceSettings(
         LumenDivider()
         PlaygroundGroupBlock { HarborPreview(scheme, onSchemeChange) }
         LumenDivider()
-        PlaygroundGroupRow("Reduce decorative motion", "Keep transitions quiet and functional") {
+        PlaygroundGroupRow("Reduce decorative motion", "Keep transitions quiet and functional", LumenIconName.ZapOff) {
             LumenToggle(
                 label = "Reduce decorative motion",
                 checked = reduceMotion,
@@ -775,7 +762,7 @@ private fun AppearanceSettings(
             )
         }
         LumenDivider()
-        PlaygroundGroupRow("Text and display size", "Managed by Android settings") {
+        PlaygroundGroupRow("Text and display size", "Managed by Android settings", LumenIconName.ALargeSmall) {
             LumenBadge("System", tone = LumenBadgeTone.Neutral)
         }
     }
@@ -784,7 +771,7 @@ private fun AppearanceSettings(
 @Composable
 private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -> Unit) {
     SettingsGroup("Accessibility", "TalkBack, contrast, focus, and scaling") {
-        PlaygroundGroupRow("Review guidance", "Show inclusive design reminders") {
+        PlaygroundGroupRow("Review guidance", "Show inclusive design reminders", LumenIconName.Ear) {
             LumenToggle(
                 label = "Accessibility guidance",
                 checked = showHints,
@@ -865,7 +852,7 @@ private fun ApplicationSettings() {
             LumenBadge("Native", tone = LumenBadgeTone.Success)
         }
         LumenDivider()
-        PlaygroundGroupRow("Version", BuildConfig.VERSION_NAME, LumenIconName.Package) {
+        PlaygroundGroupRow("Version", BuildConfig.VERSION_NAME, LumenIconName.Hash) {
             LumenBadge("${BuildConfig.VERSION_CODE}", tone = LumenBadgeTone.Neutral)
         }
         LumenDivider()
