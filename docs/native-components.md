@@ -1514,3 +1514,30 @@ native child content; compose named sibling LumenButton actions for reorder.
 
 `LumenImageComparisonMode` adds reveal, side-by-side, before and after modes. Mode changes
 retain the host-controlled reveal value. Only reveal mode exposes an adjustable slider.
+
+## AI and chat
+
+The web AI components have shared native contracts in React Native, SwiftUI and Compose. They follow
+the web design and decisions, and the host owns the conversation, transport, tools and authorization.
+
+| Contract           | React Native             | SwiftUI                  | Compose                  | Shared behavior                                                       |
+| ------------------ | ------------------------ | ------------------------ | ------------------------ | --------------------------------------------------------------------- |
+| Message            | `LumenMessage`           | `LumenMessage`           | `LumenMessage`           | Assistant or user bubble aligned to its sender, with optional avatar  |
+| Stream message     | `LumenStreamMessage`     | `LumenStreamMessage`     | `LumenStreamMessage`     | Status dot and one polite status announcement per change              |
+| Prompt composer    | `LumenPromptComposer`    | `LumenPromptComposer`    | `LumenPromptComposer`    | Controlled prompt, send and stop actions, length limit, pending state |
+| Reasoning          | `LumenReasoning`         | `LumenReasoning`         | `LumenReasoning`         | Opens while streaming and closes on completion unless toggled         |
+| Message actions    | `LumenMessageActions`    | `LumenMessageActions`    | `LumenMessageActions`    | Copy, retry, and a rating that clears when pressed again              |
+| Prompt suggestions | `LumenPromptSuggestions` | `LumenPromptSuggestions` | `LumenPromptSuggestions` | Wrapping starter prompts that report the chosen value                 |
+| Tool activity      | `LumenToolActivity`      | `LumenToolActivity`      | `LumenToolActivity`      | Collapsed disclosure for tool status and results                      |
+| Approval card      | `LumenApprovalCard`      | `LumenApprovalCard`      | `LumenApprovalCard`      | Approve or reject, both disabled once the request is decided          |
+| Source citation    | `LumenSourceCitation`    | `LumenSourceCitation`    | `LumenSourceCitation`    | Named chip that opens only absolute http and https links              |
+
+The status vocabularies match the web: `LumenStreamStatus` (idle, streaming, complete, error,
+canceled), `LumenToolStatus` (queued, running, success, error, canceled) and `LumenApprovalStatus`
+(pending, approved, rejected). Streamed and reasoning text is never a live region; only status labels
+and copy results are announced.
+
+React Native has no built-in clipboard, so `LumenMessageActions` shows Copy only when the host passes
+`onCopy` and writes the clipboard itself, for example with `expo-clipboard`. SwiftUI and Compose write
+the system clipboard from `copyValue`. `LumenSourceCitation` treats relative paths as inert natively;
+route in-app links yourself.

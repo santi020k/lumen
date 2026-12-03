@@ -180,6 +180,11 @@ the application owns requests, streaming, cancellation, storage, and authorizati
   question, such as what was wrong with a bad response.
 - Do not rebuild these controls from `ui-*` classes or a raw `<details>` element. The `ai-workbench`
   recipe composes all of them in a complete React conversation.
+- In React Native, SwiftUI, and Compose, use the matching `LumenMessage`, `LumenStreamMessage`,
+  `LumenPromptComposer`, `LumenReasoning`, `LumenMessageActions`, `LumenPromptSuggestions`,
+  `LumenToolActivity`, `LumenApprovalCard`, and `LumenSourceCitation`. Native suggestions report the
+  chosen value through a callback, and the application fills its own composer state. React Native
+  copy needs an `onCopy` handler that writes the clipboard, such as `expo-clipboard`.
 
 ## Pick the Right Package
 

@@ -16,9 +16,10 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 235 web entries: 98 counterparts, 86 compositions,
-49 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
-contracts, controlled examples and focused behavior checks. Full catalog captures and combined
+Reviewed 235 web entries: 107 counterparts, 78 compositions,
+48 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
+counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
+behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
 
@@ -56,7 +57,7 @@ or store update is implied by this audit.
 | `Badge`             | Counterpart     | `badge`                                                                                                                                                               |
 | `BarChart`          | Counterpart     | `bar-chart`                                                                                                                                                           |
 | `Breadcrumb`        | Counterpart     | `breadcrumb`; Stable ancestor IDs and current-page semantics; host owns routing.                                                                                      |
-| `Bubble`            | Composition     | `card` plus host slots/state; no matching standalone export.                                                                                                          |
+| `Bubble`            | Composition     | `message` draws the chat frame; no standalone Bubble export.                                                                                                          |
 | `Button`            | Counterpart     | `button`                                                                                                                                                              |
 | `ButtonGroup`       | Counterpart     | `button-group`                                                                                                                                                        |
 | `Calendar`          | Counterpart     | `calendar`; Controlled month/day selection, bounds and event indicators.                                                                                              |
@@ -133,7 +134,7 @@ or store update is implied by this audit.
 | `LoadMore`          | Composition     | `button` plus native lazy-list paging (SwiftUI `onAppear`, Compose `LazyListState`, React Native `onEndReached`) with consumer-owned fetching and announcements.      |
 | `Marker`            | Composition     | `badge` plus host slots/state; no matching standalone export.                                                                                                         |
 | `Menubar`           | Platform / host | Platform shortcut and menu APIs; LumenMenu covers contextual actions.                                                                                                 |
-| `Message`           | Composition     | `card` plus host slots/state; no matching standalone export.                                                                                                          |
+| `Message`           | Counterpart     | `message`; host owns message content, avatars and conversation state.                                                                                                 |
 | `MessageScroller`   | Platform / host | Native scrolling/lazy-list containers with stable record identities.                                                                                                  |
 | `NativeSelect`      | Counterpart     | `picker`                                                                                                                                                              |
 | `NavigationMenu`    | Composition     | `navigation-bar` plus host slots/state; no matching standalone export.                                                                                                |
@@ -258,9 +259,9 @@ or store update is implied by this audit.
 | `ChartMotion`       | Platform / host | Web SVG interpolation; native chart animation remains adapter-owned.                                                                                                  |
 | `MotionGroup`       | Platform / host | Web keyed DOM geometry; native layout transitions remain adapter-owned.                                                                                               |
 | `VisualEffect`      | Platform / host | Web CSS and pointer effects; native rendering uses platform drawing APIs.                                                                                             |
-| `ApprovalCard`      | Composition     | `surface` plus consumer-owned approval state and native actions.                                                                                                      |
-| `PromptComposer`    | Composition     | `text-field` plus consumer-owned submission, stop and transport state.                                                                                                |
-| `SourceCitation`    | Platform / host | Named native links and OS URL opening plus consumer-owned citation metadata.                                                                                          |
+| `ApprovalCard`      | Counterpart     | `approval-card`; host owns the request, authorization and decision state.                                                                                             |
+| `PromptComposer`    | Counterpart     | `prompt-composer`; host owns the prompt text, submission, stop and transport state.                                                                                   |
+| `SourceCitation`    | Counterpart     | `source-citation`; opens safe http and https links through the OS; host owns citation metadata.                                                                       |
 | `Marquee`           | Platform / host | Web CSS loop whose duplicate set is `aria-hidden` and `inert`, with a native pause control; native hosts own continuous-motion containers.                            |
 | `ShareLinks`        | Composition     | `share-button` plus host-built share targets and copy feedback; native share sheets stay platform-owned.                                                              |
 | `Testimonial`       | Composition     | `surface` plus `avatar` and consumer-owned quote and attribution.                                                                                                     |
@@ -268,10 +269,10 @@ or store update is implied by this audit.
 | `TextRoll`          | Platform / host | Web CSS glyph roll for hover and focus motion; native text animation remains adapter-owned.                                                                           |
 | `Parallax`          | Platform / host | Web CSS scroll-driven drift on a view timeline; native scroll effects remain adapter-owned.                                                                           |
 | `ViewProgress`      | Platform / host | Web CSS scroll-driven progress property; native scroll observation remains adapter-owned.                                                                             |
-| `StreamMessage`     | Composition     | `surface` plus consumer-owned streamed content and accessible status.                                                                                                 |
-| `ToolActivity`      | Composition     | `surface` plus consumer-owned disclosure and tool status.                                                                                                             |
+| `StreamMessage`     | Counterpart     | `stream-message`; host owns streamed text, status labels, actions and sources.                                                                                        |
+| `ToolActivity`      | Counterpart     | `tool-activity`; host owns tool execution, status labels and results.                                                                                                 |
 | `WorldMap`          | Gap             | Web-only SVG visualization; native map renderers are not implemented. Consumers own travel data and routing.                                                          |
 | `SecretValue`       | Composition     | `text-field` plus host reveal, loading and copy state; native secure-entry and keychain APIs stay platform-owned.                                                     |
-| `Reasoning`         | Composition     | `disclosure` plus consumer-owned streaming status and reasoning content.                                                                                              |
-| `MessageActions`    | Composition     | `button-group` of icon buttons plus consumer-owned copy, retry and rating state.                                                                                      |
-| `PromptSuggestions` | Composition     | `chip` buttons plus consumer-owned prompt filling and submission.                                                                                                     |
+| `Reasoning`         | Counterpart     | `reasoning`; host owns reasoning text and stream status.                                                                                                              |
+| `MessageActions`    | Counterpart     | `message-actions`; host owns retry, rating persistence and, on React Native, the clipboard.                                                                           |
+| `PromptSuggestions` | Counterpart     | `prompt-suggestions`; host fills and submits its own composer.                                                                                                        |

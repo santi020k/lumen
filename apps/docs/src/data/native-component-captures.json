@@ -82,6 +82,22 @@
       "width": 900
     },
     {
+      "alt": "Approval card rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/approval-card-dark.webp",
+        "sha256": "7ee339d5b33f9f87d7c15c8719d10eb6bf1dcfd8c7defc45301fd55566b57051",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "a0b9d233f08fcd149477555a69f35511a3ecb0faf8f6b6f63d948dcf8bb9a966",
+      "slug": "approval-card",
+      "src": "/native-components/android/approval-card.webp",
+      "width": 900
+    },
+    {
       "alt": "Autocomplete rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -914,6 +930,38 @@
       "width": 900
     },
     {
+      "alt": "Message rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/message-dark.webp",
+        "sha256": "fada4ce3b994cc080075292f87facdf9119982ef5d148bbac218fd925f732e4f",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "3cfb4c31801da149bb1a0d7c5313fbf65b699f7f7b0c8f9fd889df154e6f7455",
+      "slug": "message",
+      "src": "/native-components/android/message.webp",
+      "width": 900
+    },
+    {
+      "alt": "Message actions rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/message-actions-dark.webp",
+        "sha256": "cb97dab64dfd6f233e4f20c1d97857cfbf5b993e0d524a12333eb877f1cc6fb4",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "05411c87b6b6717a2c6d47c09557527a875bb8c4d41167cb9dba8a779ae2e875",
+      "slug": "message-actions",
+      "src": "/native-components/android/message-actions.webp",
+      "width": 900
+    },
+    {
       "alt": "Multi select rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -1074,6 +1122,38 @@
       "width": 900
     },
     {
+      "alt": "Prompt composer rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/prompt-composer-dark.webp",
+        "sha256": "71ce7dbb5097b30560b7fe817fca4a113f5fecc6f02b1a521b876e0f76513ba6",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "b2faa13c2e13620290c927087cbac0999d5b8b361cbc1967075a073643b12dce",
+      "slug": "prompt-composer",
+      "src": "/native-components/android/prompt-composer.webp",
+      "width": 900
+    },
+    {
+      "alt": "Prompt suggestions rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/prompt-suggestions-dark.webp",
+        "sha256": "fa266eede79e3980031a415c73679532b8897e25ab164521ad21265f0f22a321",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "c28eef490a15bac3f7fe7de88cf5a68b4b3b49884693c421ed283d45a7e268fd",
+      "slug": "prompt-suggestions",
+      "src": "/native-components/android/prompt-suggestions.webp",
+      "width": 900
+    },
+    {
       "alt": "Pull to refresh rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -1167,6 +1247,22 @@
       "sha256": "537d81c9fc5a288cf4a258652707f1a747e301893c3deb9b5de998a09da1d4c4",
       "slug": "rating",
       "src": "/native-components/android/rating.webp",
+      "width": 900
+    },
+    {
+      "alt": "Reasoning rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/reasoning-dark.webp",
+        "sha256": "b22e68ac3357ff1ed66e4a23df54b928f2bf2d32f9f2f5dcba33f68bcab4ebd2",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "023b562c98c91cc1039c3219fa282d57e29e5c630099bcf58786ab5a77c3b761",
+      "slug": "reasoning",
+      "src": "/native-components/android/reasoning.webp",
       "width": 900
     },
     {
@@ -1330,6 +1426,22 @@
       "width": 900
     },
     {
+      "alt": "Source citation rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/source-citation-dark.webp",
+        "sha256": "f9d4ed2bf7ee3a336fc39fb2948b32c77f26a441345187a7990f61f3561fe7e6",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "65b087567b6b13d34fd5a6402c293a6ef1f47f66fe5010dff478ffec3f7bdf2b",
+      "slug": "source-citation",
+      "src": "/native-components/android/source-citation.webp",
+      "width": 900
+    },
+    {
       "alt": "Sparkline rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "height": 2004,
@@ -1407,6 +1519,22 @@
       "sha256": "863a6a4848f7bd52e67dff51cdbe465d27553906f9ffb2489eaff0588ac282f8",
       "slug": "stepper",
       "src": "/native-components/android/stepper.webp",
+      "width": 900
+    },
+    {
+      "alt": "Stream message rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/stream-message-dark.webp",
+        "sha256": "2e5973a3980c55aac92f5ae02d187ce2d145f1ca613081e5d2df52c617c92d79",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "982bdae0324ae52a03b237c1f30feecb33531ac5fa6f4075e401ea2ba67c5cf3",
+      "slug": "stream-message",
+      "src": "/native-components/android/stream-message.webp",
       "width": 900
     },
     {
@@ -1599,6 +1727,22 @@
       "sha256": "658c0747243f65ae09343126e6084d4f67497cf6dc94e141d30652bb40805d7a",
       "slug": "toggle",
       "src": "/native-components/android/toggle.webp",
+      "width": 900
+    },
+    {
+      "alt": "Tool activity rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/tool-activity-dark.webp",
+        "sha256": "c4b2d806e1d63413aea505ce3298475882dff5e398dd362986e840300db004cc",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "a95e6ad39ff047c84f6ad68046de6f76899f46f83a1477e579398f628d52f867",
+      "slug": "tool-activity",
+      "src": "/native-components/android/tool-activity.webp",
       "width": 900
     },
     {
@@ -1825,6 +1969,22 @@
       "sha256": "096d84e54ac31dca87721e041ace937f8f33c43344049e8b92316105a770078e",
       "slug": "alert-dialog",
       "src": "/native-components/apple/alert-dialog.webp",
+      "width": 900
+    },
+    {
+      "alt": "Approval card rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/approval-card-dark.webp",
+        "sha256": "4287a131e0dd8a557d0334a0d252e5478ac9b7ffcfba21815515edb6983cbf00",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "f2ee96a4269198dd7d052316c3872620ca8d11362ae8b3c217b6f256b517919b",
+      "slug": "approval-card",
+      "src": "/native-components/apple/approval-card.webp",
       "width": 900
     },
     {
@@ -2660,6 +2820,38 @@
       "width": 900
     },
     {
+      "alt": "Message rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/message-dark.webp",
+        "sha256": "e19197790bc9a1ea24f5f487b86b875801a6165a2471f6d006e3e4742dcf2fa8",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "4c524b3b9ad253dbc2d3a0ce1e8bfff6fc8ae2a983cc5279a168cbaa8e3d8151",
+      "slug": "message",
+      "src": "/native-components/apple/message.webp",
+      "width": 900
+    },
+    {
+      "alt": "Message actions rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/message-actions-dark.webp",
+        "sha256": "63c0bcd38e600caca3394ee15eda17b5b14916fb0d0499bcf8f61447662d52ce",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "2399b8a77a5ceabf3c73ee47ed5841faa1d70e24928607079ca26669c9550156",
+      "slug": "message-actions",
+      "src": "/native-components/apple/message-actions.webp",
+      "width": 900
+    },
+    {
       "alt": "Multi select rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -2788,6 +2980,38 @@
       "width": 900
     },
     {
+      "alt": "Prompt composer rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/prompt-composer-dark.webp",
+        "sha256": "e7c76dfe23cdf7a2dd163edb94efae29fa9cac982fea83a7baccab598ce51822",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "86049dcc90a1a4a85e24df283311e0438211e1ef44d0b664e81b9d7617e3377e",
+      "slug": "prompt-composer",
+      "src": "/native-components/apple/prompt-composer.webp",
+      "width": 900
+    },
+    {
+      "alt": "Prompt suggestions rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/prompt-suggestions-dark.webp",
+        "sha256": "a8da08f2749c919beb47b63ac0d454b3bfbf500b078f3074794eb7f20f7b83e9",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "c988194dd72c84ddc1d30661871f33ec4a3d3aa96fddf0af8b24dae6136b5926",
+      "slug": "prompt-suggestions",
+      "src": "/native-components/apple/prompt-suggestions.webp",
+      "width": 900
+    },
+    {
       "alt": "QR code rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -2865,6 +3089,22 @@
       "sha256": "e5442256d8aeaeda3c1deec0975e0407959c07346293f89c6929081eed1c6a8f",
       "slug": "rating",
       "src": "/native-components/apple/rating.webp",
+      "width": 900
+    },
+    {
+      "alt": "Reasoning rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/reasoning-dark.webp",
+        "sha256": "d9616c34030df6033d4894694e2b5091dd9a5670f71a7f8c16162454f8dd04d4",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "7c0165f17173510061cf8f5c6642cb01d4ab465f2b4cc6f1052dae38f0849c58",
+      "slug": "reasoning",
+      "src": "/native-components/apple/reasoning.webp",
       "width": 900
     },
     {
@@ -3038,6 +3278,22 @@
       "width": 900
     },
     {
+      "alt": "Source citation rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/source-citation-dark.webp",
+        "sha256": "a7050c6d35932f5984416e20f560d8a1724cd20577749d56c207a6521eb71897",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "ad301e782ae4f988136869d7a3b58b3ec64b3ba284e6f67a3dfa3e98749a4711",
+      "slug": "source-citation",
+      "src": "/native-components/apple/source-citation.webp",
+      "width": 900
+    },
+    {
       "alt": "Sparkline rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "height": 1957,
@@ -3115,6 +3371,22 @@
       "sha256": "4eda9b65747464b85deb8aba8f902c99443864843a24a1bcd2c0600e2454196c",
       "slug": "stepper",
       "src": "/native-components/apple/stepper.webp",
+      "width": 900
+    },
+    {
+      "alt": "Stream message rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/stream-message-dark.webp",
+        "sha256": "9ff82425a7c53d9757e289ed39b52c5c9d99cd5027b578e1ba2a846e20d9cd9e",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "38dd2401a58314f9d254b8779eda2e78ad3dcda014a91c260a4e9af71ba9c204",
+      "slug": "stream-message",
+      "src": "/native-components/apple/stream-message.webp",
       "width": 900
     },
     {
@@ -3333,6 +3605,22 @@
       "sha256": "24d00f78faed4be4078c34fd735d687fe5ddf4e4fef67ae59f81b59b4aa62f65",
       "slug": "toggle",
       "src": "/native-components/apple/toggle.webp",
+      "width": 900
+    },
+    {
+      "alt": "Tool activity rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/tool-activity-dark.webp",
+        "sha256": "8833f6c82136efd5eeccdfe485674afde08411f158bb55d9311a196213f035ca",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "816b8ce9b437cdb517940c27aacaf6220ca479714cc97d89779fddd1119d1ed3",
+      "slug": "tool-activity",
+      "src": "/native-components/apple/tool-activity.webp",
       "width": 900
     },
     {
@@ -3600,6 +3888,16 @@
       "slug": "alert-dialog",
       "src": "/native-components/react-native/alert-dialog.webp",
       "width": 780
+    },
+    {
+      "alt": "Approval card rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 894,
+      "platform": "react-native",
+      "sha256": "bc6075537e9f77ae58bd687f9f5a347d3a6c30fd759207ddfc1e8f76cb69a121",
+      "slug": "approval-card",
+      "src": "/native-components/react-native/approval-card.webp",
+      "width": 648
     },
     {
       "alt": "Autocomplete rendered in the Expo web renderer Lumen playground",
@@ -4132,6 +4430,26 @@
       "width": 780
     },
     {
+      "alt": "Message rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 408,
+      "platform": "react-native",
+      "sha256": "78dcfa309555aab8542a98f7cb5810a590e968290614f61eaaea34225614f9fd",
+      "slug": "message",
+      "src": "/native-components/react-native/message.webp",
+      "width": 648
+    },
+    {
+      "alt": "Message actions rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 264,
+      "platform": "react-native",
+      "sha256": "d1f0fca61c413ac45de69fcf51beb374cac969c0a4933f113b3bdeebf636e3a9",
+      "slug": "message-actions",
+      "src": "/native-components/react-native/message-actions.webp",
+      "width": 648
+    },
+    {
       "alt": "Multi select rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 633,
@@ -4222,6 +4540,26 @@
       "width": 900
     },
     {
+      "alt": "Prompt composer rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 640,
+      "platform": "react-native",
+      "sha256": "f38274f5faea03244ef697710937414a2150b77a05e0c1c9ad2b0bf08e89ac23",
+      "slug": "prompt-composer",
+      "src": "/native-components/react-native/prompt-composer.webp",
+      "width": 648
+    },
+    {
+      "alt": "Prompt suggestions rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 276,
+      "platform": "react-native",
+      "sha256": "708a1428a7ef5eb0e345424ed2c5148b6ee3a5ace37143f48b3fbc5620656c0b",
+      "slug": "prompt-suggestions",
+      "src": "/native-components/react-native/prompt-suggestions.webp",
+      "width": 648
+    },
+    {
       "alt": "QR code rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 468,
@@ -4270,6 +4608,16 @@
       "slug": "rating",
       "src": "/native-components/react-native/rating.webp",
       "width": 358
+    },
+    {
+      "alt": "Reasoning rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 558,
+      "platform": "react-native",
+      "sha256": "703183fa076516015781a0558723d096ec80132ccf79be922cb7b8a3b4068f11",
+      "slug": "reasoning",
+      "src": "/native-components/react-native/reasoning.webp",
+      "width": 648
     },
     {
       "alt": "Refresh control rendered in the Expo web renderer Lumen playground",
@@ -4392,6 +4740,16 @@
       "width": 780
     },
     {
+      "alt": "Source citation rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 280,
+      "platform": "react-native",
+      "sha256": "3a659662742230cebb2f16540bef8be4b38fc425ef83db1af910457dd869c75a",
+      "slug": "source-citation",
+      "src": "/native-components/react-native/source-citation.webp",
+      "width": 648
+    },
+    {
       "alt": "Sparkline rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 1800,
@@ -4440,6 +4798,16 @@
       "slug": "stepper",
       "src": "/native-components/react-native/stepper.webp",
       "width": 358
+    },
+    {
+      "alt": "Stream message rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 702,
+      "platform": "react-native",
+      "sha256": "d023ffee06e155b133479e586bcba5e2cbb007f87a06fc37e70af9d5afef4020",
+      "slug": "stream-message",
+      "src": "/native-components/react-native/stream-message.webp",
+      "width": 648
     },
     {
       "alt": "Surface rendered in the Expo web renderer Lumen playground",
@@ -4550,6 +4918,16 @@
       "slug": "toggle",
       "src": "/native-components/react-native/toggle.webp",
       "width": 780
+    },
+    {
+      "alt": "Tool activity rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 650,
+      "platform": "react-native",
+      "sha256": "18387efca7db02eb985c308143996c502b9fbfb7a1341f4c4a1edc3331db9055",
+      "slug": "tool-activity",
+      "src": "/native-components/react-native/tool-activity.webp",
+      "width": 648
     },
     {
       "alt": "Tooltip rendered in the Expo web renderer Lumen playground",

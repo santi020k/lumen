@@ -109,9 +109,9 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(106)
-    expect(getPlatformGuide('android').components).toHaveLength(113)
-    expect(getPlatformGuide('apple').components).toHaveLength(114)
+    expect(getPlatformGuide('react-native').components).toHaveLength(115)
+    expect(getPlatformGuide('android').components).toHaveLength(122)
+    expect(getPlatformGuide('apple').components).toHaveLength(123)
   })
 
   it('documents accurate Apple ecosystem availability and Swift products', () => {

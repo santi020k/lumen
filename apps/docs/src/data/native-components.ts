@@ -9,6 +9,7 @@ export type NativePlatformId = 'android' | 'apple' | 'react-native'
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'
 
 export type NativeComponentCategory =
+  | 'AI'
   | 'Actions'
   | 'Data display'
   | 'Feedback'
@@ -137,6 +138,11 @@ const applePhoneAndTabletTargets = [appleEcosystemTargets.ios, appleEcosystemTar
 
 const applePhoneTabletAndMacOnlySlugs = new Set([
   'backdrop',
+  'prompt-composer',
+  'reasoning',
+  'message-actions',
+  'prompt-suggestions',
+  'tool-activity',
   'tree',
   'cascader',
   'qr-code',
@@ -10234,13 +10240,843 @@ export function ProjectColumnExample() {
   }
 ]
 
+const aiDefinitions: ComponentDefinition[] = [
+  {
+    accessibility: 'Content stays in reading order; nested links and actions remain reachable.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ConversationExample() {
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenMessage(avatar = { LumenAvatar(fallback = "AI", size = LumenAvatarSize.Sm) }) {
+            Text("Hi! I can summarize documents and draft replies.")
+        }
+        LumenMessage(from = LumenMessageSender.User) {
+            Text("Summarize the release notes in two sentences.")
+        }
+    }
+}`,
+          description:
+            'One chat bubble, muted for the assistant on the leading edge and brand-tinted for the person on the trailing edge, with an optional avatar on the outer side.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ConversationExample: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            LumenMessage("Can you summarize the release?", from: .user)
+            LumenMessage(from: .assistant) {
+                Text("Lumen 6 adds AI surfaces and native parity.")
+            } avatar: {
+                LumenAvatar(fallback: "AI", size: .sm)
+            }
+        }
+    }
+}`,
+          description: 'One chat message row aligned to its sender, with an optional avatar on the outer side.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenAvatar, LumenMessage } from '@santi020k/lumen-react-native'
+import { View } from 'react-native'
+
+export function Conversation() {
+  return (
+    <View style={{ gap: 12 }}>
+      <LumenMessage avatar={<LumenAvatar fallback="AI" size="sm" />}>
+        Hi! I can help you plan the launch checklist.
+      </LumenMessage>
+      <LumenMessage from="user">Start with the release notes, then the migration guide.</LumenMessage>
+    </View>
+  )
+}`,
+          description:
+            'A short exchange where the assistant bubble carries an avatar and the user bubble sits at the trailing edge.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenMessage', apple: 'LumenMessage', 'react-native': 'LumenMessage' },
+    guidance:
+      'Assistant messages sit on surface-muted at the leading edge; user messages sit on brand-soft at the trailing edge. Pass an avatar for multi-person threads.',
+    name: 'Message',
+    slug: 'message',
+    summary: 'Show one assistant or user chat message aligned to its sender.',
+    properties: [
+      property(
+        'from / avatar',
+        'sender / optional leading content',
+        'assistant / none',
+        'Assistant messages sit on surface-muted at the leading edge; user messages sit on brand-soft at the trailing edge.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Announces the status label once per change; streamed text never announces.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun StreamedAnswerExample(answer: String, streaming: Boolean) {
+    var feedback by remember { mutableStateOf<LumenMessageFeedback?>(null) }
+
+    LumenStreamMessage(
+        statusLabel = if (streaming) "Writing…" else "Answered in 4 seconds",
+        status = if (streaming) LumenStreamStatus.Streaming else LumenStreamStatus.Complete,
+        actions = {
+            LumenMessageActions(
+                messageId = "answer-1",
+                copyValue = answer,
+                feedback = feedback,
+                onFeedback = { _, next -> feedback = next },
+                disabled = streaming
+            )
+        },
+        sources = { LumenSourceCitation("Lumen docs", "https://lumen.santi020k.com/docs") }
+    ) {
+        Text(answer)
+    }
+}`,
+          description:
+            'An assistant reply without a bubble, followed by a status line that announces changes politely, optional actions, and optional sources.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ReplyExample: View {
+    let text: String
+    let isStreaming: Bool
+
+    var body: some View {
+        LumenStreamMessage(status: isStreaming ? .streaming : .complete,
+                           statusLabel: isStreaming ? "Writing a response…" : "Response complete") {
+            Text(verbatim: text)
+        } sources: {
+            LumenSourceCitation("Release notes", href: "https://lumen.santi020k.com/docs")
+        }
+    }
+}`,
+          description: 'An assistant reply without a bubble, with a polite status line, optional actions and sources.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import * as Clipboard from 'expo-clipboard'
+import {
+  LumenMessageActions,
+  LumenSourceCitation,
+  LumenStreamMessage,
+  type LumenStreamStatus
+} from '@santi020k/lumen-react-native'
+import { View } from 'react-native'
+
+export function AssistantReply({ status, text }: { status: LumenStreamStatus; text: string }) {
+  return (
+    <LumenStreamMessage
+      actions={
+        <LumenMessageActions copyValue={text} messageId="answer-1" onCopy={({ value }) => Clipboard.setStringAsync(value)} />
+      }
+      sources={
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <LumenSourceCitation href="https://lumen.santi020k.com/docs" label="Lumen docs" />
+        </View>
+      }
+      status={status}
+      statusLabel={status === 'streaming' ? 'Writing…' : 'Done'}
+    >
+      {text}
+    </LumenStreamMessage>
+  )
+}`,
+          description: 'A reply with its stream status, copy and rating actions, and a source chip.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenStreamMessage', apple: 'LumenStreamMessage', 'react-native': 'LumenStreamMessage' },
+    guidance:
+      'Update statusLabel with the status, such as "Writing…" then "Done". Put message actions in actions and source citations in sources.',
+    name: 'Stream message',
+    slug: 'stream-message',
+    summary: 'Show an assistant reply with one concise status announcement.',
+    properties: [
+      property(
+        'status / statusLabel / label',
+        'stream status / announced text / accessible name',
+        'idle / required / Assistant',
+        'Update statusLabel with the status, such as "Writing…" then "Done".'
+      )
+    ]
+  },
+  {
+    accessibility: 'Visible label, named send and stop buttons, busy while pending.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun AskExample(send: (String) -> Unit, cancel: () -> Unit) {
+    var prompt by remember { mutableStateOf("") }
+    var pending by remember { mutableStateOf(false) }
+
+    LumenPromptComposer(
+        value = prompt,
+        onValueChange = { prompt = it },
+        onSubmit = { text -> send(text); prompt = ""; pending = true },
+        label = "Ask Lumen",
+        pending = pending,
+        onStop = { cancel(); pending = false },
+        actions = {
+            LumenIconButton(
+                name = LumenIconName.Paperclip,
+                contentDescription = "Attach a file",
+                onClick = {},
+                size = LumenControlSize.Sm
+            )
+        }
+    )
+}`,
+          description:
+            'A controlled multiline prompt field with send and stop inside its frame; the host clears the text after `onSubmit` receives the trimmed prompt.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ComposerExample: View {
+    @State private var draft = ""
+    @State private var pending = false
+
+    var body: some View {
+        LumenPromptComposer(text: $draft, pending: pending, submitOnEnter: true, onSubmit: { prompt in
+            print("Send", prompt)
+            draft = ""
+            pending = true
+        }, onStop: {
+            pending = false
+        })
+    }
+}`,
+          description: 'A labelled chat prompt field with send and stop actions, controlled through a text binding.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenPromptComposer } from '@santi020k/lumen-react-native'
+
+export function ChatInput({ onSend }: { onSend: (prompt: string) => Promise<void> }) {
+  const [value, setValue] = useState('')
+  const [pending, setPending] = useState(false)
+
+  return (
+    <LumenPromptComposer
+      onStop={() => setPending(false)}
+      onSubmit={text => {
+        setValue('')
+        setPending(true)
+        onSend(text).finally(() => setPending(false))
+      }}
+      onValueChange={setValue}
+      pending={pending}
+      placeholder="Ask anything"
+      submitOnEnter
+      value={value}
+    />
+  )
+}`,
+          description:
+            'A controlled composer that hands the trimmed prompt to the host, shows Stop while the answer is pending, and submits on Return.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenPromptComposer', apple: 'LumenPromptComposer', 'react-native': 'LumenPromptComposer' },
+    guidance:
+      'The host owns the text and clears it after submit. Send is disabled until the trimmed prompt fits maxLength; Stop appears only while pending.',
+    name: 'Prompt composer',
+    slug: 'prompt-composer',
+    summary: 'Collect a prompt with send and stop actions.',
+    properties: [
+      property(
+        'value / maxLength / pending',
+        'controlled text / character limit / show stop',
+        'required / 4000 / false',
+        'The host owns the text and clears it after submit.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Header button with expanded state; reasoning text is never a live region.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ReasoningExample(thinking: Boolean) {
+    LumenReasoning(
+        label = if (thinking) "Thinking…" else "Thought for 12 seconds",
+        status = if (thinking) LumenStreamStatus.Streaming else LumenStreamStatus.Complete
+    ) {
+        Text("The person wants a short summary, so I'll lead with the new components.")
+    }
+}`,
+          description:
+            "A disclosure for the model's reasoning that opens while streaming, closes once when streaming ends, and leaves the person's own choice alone.",
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ReasoningExample: View {
+    let isThinking: Bool
+
+    var body: some View {
+        LumenReasoning(isThinking ? "Thinking…" : "Thought for 12 seconds",
+                       status: isThinking ? .streaming : .complete) {
+            Text("Checked each platform adapter before answering.")
+        }
+    }
+}`,
+          description: 'A disclosure for model reasoning that opens while streaming and closes once when it finishes.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenReasoning, type LumenStreamStatus } from '@santi020k/lumen-react-native'
+
+export function ModelThoughts({ status, seconds, text }: { status: LumenStreamStatus; seconds: number; text: string }) {
+  return (
+    <LumenReasoning label={status === 'streaming' ? 'Thinking…' : \`Thought for \${seconds} seconds\`} status={status}>
+      {text}
+    </LumenReasoning>
+  )
+}`,
+          description:
+            'Reasoning that opens while the model thinks and closes once the answer starts, unless the person toggled it.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenReasoning', apple: 'LumenReasoning', 'react-native': 'LumenReasoning' },
+    guidance:
+      "Set status to streaming while reasoning arrives and complete once the answer starts. A person's toggle always wins.",
+    name: 'Reasoning',
+    slug: 'reasoning',
+    summary: 'Disclose model reasoning above the answer.',
+    properties: [
+      property(
+        'label / status / collapseOnComplete',
+        'header text / stream status / close after streaming',
+        'required / complete / true',
+        'Set status to streaming while reasoning arrives and complete once the answer starts.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named group; rating buttons expose selected state; copy results announce politely.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun AnswerActionsExample(answer: String, regenerate: (String) -> Unit) {
+    var feedback by remember { mutableStateOf<LumenMessageFeedback?>(null) }
+
+    LumenMessageActions(
+        messageId = "answer-1",
+        copyValue = answer,
+        retry = true,
+        onRetry = regenerate,
+        feedback = feedback,
+        onFeedback = { _, next -> feedback = next }
+    )
+}`,
+          description:
+            'Copy, retry, and a good or bad rating under an assistant reply; pressing the current rating clears it.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct AnswerActionsExample: View {
+    @State private var rating: LumenMessageFeedback?
+
+    var body: some View {
+        LumenMessageActions(messageId: "answer-1", copyValue: "Install the package first.", retry: true,
+                            onRetry: { id in print("Retry", id) }, feedback: $rating,
+                            onFeedback: { id, value in print(id, value?.rawValue ?? "cleared") })
+    }
+}`,
+          description: 'Copy, retry and a good or bad rating under an assistant answer.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import * as Clipboard from 'expo-clipboard'
+import { useState } from 'react'
+import { LumenMessageActions, type LumenMessageFeedback } from '@santi020k/lumen-react-native'
+
+export function AnswerActions({ id, text, onRetry }: { id: string; text: string; onRetry: (id: string) => void }) {
+  const [feedback, setFeedback] = useState<LumenMessageFeedback | null>(null)
+
+  return (
+    <LumenMessageActions
+      copyValue={text}
+      feedback={feedback}
+      messageId={id}
+      onCopy={({ value }) => Clipboard.setStringAsync(value)}
+      onFeedback={(_, value) => setFeedback(value)}
+      onRetry={onRetry}
+      retry
+    />
+  )
+}`,
+          description: 'Copy through `expo-clipboard`, retry, and the good/bad rating pair under an answer.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenMessageActions', apple: 'LumenMessageActions', 'react-native': 'LumenMessageActions' },
+    guidance: 'Pass disabled while streaming; Copy stays available. Retry and rating only report intent.',
+    name: 'Message actions',
+    slug: 'message-actions',
+    summary: 'Copy, retry, and rate one message.',
+    properties: [
+      property(
+        'messageId / retry / showFeedback',
+        'owning message / show retry / show rating',
+        'required / false / true',
+        'Pass disabled while streaming; Copy stays available.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named group of buttons; renders nothing without suggestions.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun StarterPromptsExample(onPrompt: (String) -> Unit) {
+    LumenPromptSuggestions(
+        suggestions = listOf(
+            LumenPromptSuggestion("Summarize this page"),
+            LumenPromptSuggestion("Draft a reply", "Draft a short, friendly reply to this message.")
+        ),
+        onSuggestionSelect = onPrompt
+    )
+}`,
+          description:
+            'Starter prompts as wrapping pills; selecting one hands its value to the host so it can fill or send the composer.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SuggestionsExample: View {
+    @State private var draft = ""
+
+    var body: some View {
+        LumenPromptSuggestions([
+            LumenPromptSuggestion("Summarize this thread"),
+            LumenPromptSuggestion("Translate", value: "Translate the last answer to Spanish")
+        ]) { prompt in
+            draft = prompt
+        }
+    }
+}`,
+          description: 'Starter prompts as wrapping pill buttons; choosing one hands its value to the host.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenPromptComposer, LumenPromptSuggestions } from '@santi020k/lumen-react-native'
+import { View } from 'react-native'
+
+export function EmptyChat({ onSend }: { onSend: (prompt: string) => void }) {
+  const [value, setValue] = useState('')
+
+  return (
+    <View style={{ gap: 16 }}>
+      <LumenPromptSuggestions
+        onSuggestionSelect={setValue}
+        suggestions={[
+          { label: 'Summarize this thread' },
+          { label: 'Draft a reply', value: 'Draft a friendly reply that confirms Thursday' }
+        ]}
+      />
+      <LumenPromptComposer onSubmit={onSend} onValueChange={setValue} value={value} />
+    </View>
+  )
+}`,
+          description: "Starter prompts that fill the host's composer when chosen.",
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: {
+      android: 'LumenPromptSuggestions',
+      apple: 'LumenPromptSuggestions',
+      'react-native': 'LumenPromptSuggestions'
+    },
+    guidance: 'Fill your composer with the chosen value so people can edit before sending.',
+    name: 'Prompt suggestions',
+    slug: 'prompt-suggestions',
+    summary: 'Offer starter prompts for an empty conversation.',
+    properties: [
+      property(
+        'suggestions / label / disabled',
+        'label and optional value / group name / disable all',
+        'required / Suggested prompts / false',
+        'Fill your composer with the chosen value so people can edit before sending.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Summary button with expanded state; status label announced politely.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SearchToolExample(running: Boolean) {
+    LumenToolActivity(
+        label = "Search the documentation",
+        statusLabel = if (running) "Searching 3 sources…" else "Found 3 results",
+        status = if (running) LumenToolStatus.Running else LumenToolStatus.Success
+    ) {
+        Text("Query: \\"prompt composer accessibility\\"")
+    }
+}`,
+          description:
+            'A framed, collapsed-by-default record of one tool call whose body shows the politely announced status label and details.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ToolActivityExample: View {
+    let isRunning: Bool
+
+    var body: some View {
+        LumenToolActivity("Search documentation", status: isRunning ? .running : .success,
+                          statusLabel: isRunning ? "Searching…" : "Found 3 pages") {
+            Text("Query: prompt composer keyboard")
+        }
+    }
+}`,
+          description: 'A collapsible record of one tool call whose status text is announced politely when it changes.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenToolActivity, type LumenToolStatus } from '@santi020k/lumen-react-native'
+
+export function SearchStep({ status, found }: { status: LumenToolStatus; found: number }) {
+  return (
+    <LumenToolActivity
+      label="Search the web"
+      status={status}
+      statusLabel={status === 'running' ? 'Searching…' : \`Found \${found} sources\`}
+    >
+      lumen.santi020k.com, reactnative.dev and developer.apple.com
+    </LumenToolActivity>
+  )
+}`,
+          description: 'A running web search shown as a collapsible card with its live status.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenToolActivity', apple: 'LumenToolActivity', 'react-native': 'LumenToolActivity' },
+    guidance:
+      'The host runs the tool and updates status and statusLabel. Keep it collapsed unless the result needs attention.',
+    name: 'Tool activity',
+    slug: 'tool-activity',
+    summary: 'Disclose tool status and results.',
+    properties: [
+      property(
+        'label / status / statusLabel',
+        'summary / tool status / status text',
+        'required / queued / required',
+        'The host runs the tool and updates status and statusLabel.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Card named by its label; decision status announced politely.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DeleteApprovalExample(deleteProjects: () -> Unit) {
+    var status by remember { mutableStateOf(LumenApprovalStatus.Pending) }
+
+    LumenApprovalCard(
+        label = "Delete 3 archived projects?",
+        requestId = "request-42",
+        statusLabel = when (status) {
+            LumenApprovalStatus.Pending -> "Waiting for your decision"
+            LumenApprovalStatus.Approved -> "Approved"
+            LumenApprovalStatus.Rejected -> "Rejected. Nothing was deleted."
+        },
+        status = status,
+        onResponse = { _, response ->
+            if (response == LumenApprovalResponse.Approve) {
+                deleteProjects()
+                status = LumenApprovalStatus.Approved
+            } else {
+                status = LumenApprovalStatus.Rejected
+            }
+        }
+    ) {
+        Text("The assistant wants to permanently delete Atlas, Beacon, and Comet.")
+    }
+}`,
+          description:
+            'A card asking for a decision whose approve and reject buttons answer only a pending request with an ID; the host authorizes the action and updates the status.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DeployApprovalExample: View {
+    @State private var status = LumenApprovalStatus.pending
+
+    var body: some View {
+        LumenApprovalCard("Deploy release 6.0.0", requestId: "deploy-6-0-0", status: status,
+                          statusLabel: status == .pending ? "Waiting for your decision" : "Decision recorded",
+                          onResponse: { _, response in
+                              status = response == .approve ? .approved : .rejected
+                          }) {
+            Text("The assistant wants to publish the docs preview.")
+        }
+    }
+}`,
+          description: 'A card that asks a person to approve or reject an action the host then authorizes.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenApprovalCard, type LumenApprovalStatus } from '@santi020k/lumen-react-native'
+
+export function SendReportApproval() {
+  const [status, setStatus] = useState<LumenApprovalStatus>('pending')
+
+  return (
+    <LumenApprovalCard
+      label="Send the weekly report?"
+      onResponse={(_, response) => setStatus(response === 'approve' ? 'approved' : 'rejected')}
+      requestId="request-1"
+      status={status}
+      statusLabel={status === 'pending' ? 'Waiting for your approval' : \`Request \${status}\`}
+    >
+      The agent will email the report to 4 people on the launch team.
+    </LumenApprovalCard>
+  )
+}`,
+          description: 'Ask before the agent sends an email; the host updates the status after deciding.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenApprovalCard', apple: 'LumenApprovalCard', 'react-native': 'LumenApprovalCard' },
+    guidance: 'The host authorizes and runs the operation, then updates status. Both buttons disable once decided.',
+    name: 'Approval card',
+    slug: 'approval-card',
+    summary: 'Ask for an approve or reject decision on an application-owned request.',
+    properties: [
+      property(
+        'requestId / status / onResponse',
+        'request identity / decision / response callback',
+        'required / pending / required',
+        'The host authorizes and runs the operation, then updates status.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Link role only for safe http and https URLs.',
+    category: 'AI',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SourcesExample() {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+        LumenSourceCitation("Lumen docs", "https://lumen.santi020k.com/docs")
+        LumenSourceCitation("Offline source", null)
+    }
+}`,
+          description:
+            'A compact source chip that opens only safe absolute http or https URLs and otherwise renders as inert text.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SourcesExample: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            LumenSourceCitation("Lumen docs", href: "https://lumen.santi020k.com/docs")
+            LumenSourceCitation("Internal note", href: nil)
+        }
+    }
+}`,
+          description: 'A compact source chip that links only to safe web destinations and stays inert otherwise.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenSourceCitation } from '@santi020k/lumen-react-native'
+import { View } from 'react-native'
+
+export function Sources() {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <LumenSourceCitation href="https://lumen.santi020k.com/docs" label="Lumen docs" />
+      <LumenSourceCitation href="https://reactnative.dev/docs/accessibility" label="React Native" />
+      <LumenSourceCitation href="/notes/launch" label="Local notes" />
+    </View>
+  )
+}`,
+          description: 'Source chips under an answer; the local path stays an inert chip.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenSourceCitation', apple: 'LumenSourceCitation', 'react-native': 'LumenSourceCitation' },
+    guidance: 'Unsafe or relative links render inert text. Route in-app links yourself.',
+    name: 'Source citation',
+    slug: 'source-citation',
+    summary: 'Link a named source under an answer.',
+    properties: [
+      property(
+        'label / href',
+        'source name / absolute URL',
+        'required / required',
+        'Unsafe or relative links render inert text.'
+      )
+    ]
+  }
+]
+
 export const nativeComponentDocs = [
   ...sharedDefinitions,
   ...additionalDefinitions,
   ...advancedInputDefinitions,
   ...authenticationAndMediaDefinitions,
   ...composeProductDefinitions,
-  ...catalogParityDefinitions
+  ...catalogParityDefinitions,
+  ...aiDefinitions
 ].map(createComponent)
 
 export const nativeComponentCategories: NativeComponentCategory[] = [
@@ -10251,6 +11087,7 @@ export const nativeComponentCategories: NativeComponentCategory[] = [
   'Navigation',
   'Data display',
   'Feedback',
+  'AI',
   'WidgetKit',
   'macOS utilities'
 ]
