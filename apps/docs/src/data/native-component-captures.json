@@ -1912,13 +1912,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/bar-chart-dark.webp",
-        "sha256": "71db5ccae21ccd4c630194c4d989c9c7339764faa66f571b0b854e0671c565c0",
+        "sha256": "42ccfaafcdaebd4aa493089de22eb17fdb2baf314f36afb8a3a0346ff95977ca",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "e82af6bc605e1db5b73d557b16f7180b8f500f2c41338440ec98401d817b49c9",
+      "sha256": "4d9b8a45c267ed4fe5e097369ffe7a127bbc999129c1300718b51941fa5d9432",
       "slug": "bar-chart",
       "src": "/native-components/apple/bar-chart.webp",
       "width": 900
@@ -1928,13 +1928,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/box-plot-dark.webp",
-        "sha256": "1f766c8a75737b460b697be1df36dcad93033902b1008f88a328e9a7e48b98ac",
+        "sha256": "31fc5cbd5072972255f6ea9706ccc9061ea8746a1b9f6fc3d5183d0744b183dd",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "e468787c74b5fd5031bb6dd4d3182be542549ddff4baaf81833d7c2e89ab480b",
+      "sha256": "9f15f28e470e76fbc2dcb641b18bf0adca75fa049527f601acae047c70288e0d",
       "slug": "box-plot",
       "src": "/native-components/apple/box-plot.webp",
       "width": 900
@@ -1960,13 +1960,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/bullet-chart-dark.webp",
-        "sha256": "acea1f14e26aba998948045621b7b6b7e8561d3870654d124210fb41d2221796",
+        "sha256": "ee738f53341ced97d44ab1ff2a5fa8a7b8ed83ff65e3de0a41588e29be6a37cd",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "e90aa4ee3890783c3e77287d18279c8709f180461c827c77f6ca8f99cecb6178",
+      "sha256": "6cf3b48c89bd6d56ea3cdb26b589625ff8d4749c70318bb33706e1dd1c94db2b",
       "slug": "bullet-chart",
       "src": "/native-components/apple/bullet-chart.webp",
       "width": 900
@@ -2024,13 +2024,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/calendar-heatmap-dark.webp",
-        "sha256": "aea7bb3b7b5316ee380e6689c7bf413bf8d2fb02160572b2ced00b440574b174",
+        "sha256": "e4c27dda0fdfbd0d8322347641f4f92e9c9031f16f82a44df2600cca5308adf2",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "127869ec9348e45b4fb99a514470459a982641339fbebbdb4d8634ce4d541de4",
+      "sha256": "cc317c62b4ec876acce8e18486720d0fc05a7617516db3bcb0f29cd9065ec22a",
       "slug": "calendar-heatmap",
       "src": "/native-components/apple/calendar-heatmap.webp",
       "width": 900
@@ -2136,13 +2136,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/combo-chart-dark.webp",
-        "sha256": "70fe60008bd43896b8dc89112da0af0553bb37e389f5ae3ff8d5684f159d3967",
+        "sha256": "ac151aeaae543d6165ab06f3e18de68283db95669cc2f0e51341230fb62c4b21",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "c84e1f3b5f25ca800e9ca51f3f89e66a004978ae97c560455b021573b0cb2282",
+      "sha256": "acb97606a11c69ce454673970645164e4b0cfa455e7138948534fb9903b89256",
       "slug": "combo-chart",
       "src": "/native-components/apple/combo-chart.webp",
       "width": 900
@@ -2248,13 +2248,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/dumbbell-chart-dark.webp",
-        "sha256": "44da7f533c9919263f0e13c08f3361d50c109da7dc9834a452d570e52109172f",
+        "sha256": "3ec2858e7664f749359b3b37a9ab34ff49caf14c2d012d787194a91d24144dcb",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "7048a9868c222d296c37022c6c8c7d19c92a269a001fca1e2b03eaa46e8c6a68",
+      "sha256": "be588256bc2cde5429db142e4d0e35eff5319371e6b99b209b5eda33065d4375",
       "slug": "dumbbell-chart",
       "src": "/native-components/apple/dumbbell-chart.webp",
       "width": 900
@@ -2312,13 +2312,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/funnel-chart-dark.webp",
-        "sha256": "5c316dd5473fd304e531ea4c0a1c7bf91d6041c57b69f1b136c96b3d6eca71b6",
+        "sha256": "15e769b0defae319d52342fc834e1ec1efd2691058889092ec248b80c242dd2d",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "19b46c1ae144fff635225a094aa236027aa1b86958bf359491c9b8220cc52a45",
+      "sha256": "555d2112604145a18aa72cf02a537646f738946cc6121a1f39231b0cfa64e46e",
       "slug": "funnel-chart",
       "src": "/native-components/apple/funnel-chart.webp",
       "width": 900
@@ -2360,13 +2360,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/heatmap-dark.webp",
-        "sha256": "bc7d911fa44ce411faf2be2ab4ab87920ca150842695941d63da5dbc49224254",
+        "sha256": "1d70979b10b0b94db8c0c611adbce7a95a1092f404c3f13a29ea03a302a63e2e",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "bf5b898455e64eafc6241d3a09fcc84554874dd0126c2f49e3e41107fcc0cda7",
+      "sha256": "646c4e79ac5ab5329a2a931a2340aacbd7f395d9544429d33d7b8bc658c92180",
       "slug": "heatmap",
       "src": "/native-components/apple/heatmap.webp",
       "width": 900
@@ -2376,13 +2376,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/histogram-dark.webp",
-        "sha256": "121fbd37e98d44a1ab1a4ed4e85821000969c7cc7abe1ecf110d0051c1381532",
+        "sha256": "f627914ee5068d804f3a8b9655c5daf951923c8e62e83d27e48092020c7f909e",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "84295fd91cab8574f2c81075e5935b635c4c09d78da782a73c70187d9c22261e",
+      "sha256": "2052ac01b4bf837b760c066e67476fd65f53b3684d763a51f4190025104b746e",
       "slug": "histogram",
       "src": "/native-components/apple/histogram.webp",
       "width": 900
@@ -2520,13 +2520,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/line-chart-dark.webp",
-        "sha256": "5c39c21a13c15572b7f2f6e1484993f573c8944ae88a43e84bdcd1f831c3cd04",
+        "sha256": "efcd976fed774adc0bcdc1fb80aa6df028147ef7c8bba5f7bcda5dd57006a37f",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "8910f1e655c0b3f2060a05a03168f0cc4c95ff359f57bae9cadd7f9763a9797b",
+      "sha256": "b49e60608bf6540c64de7e35f64a40f2b1aecbe73c058452723e700a5f15c360",
       "slug": "line-chart",
       "src": "/native-components/apple/line-chart.webp",
       "width": 900
@@ -2568,13 +2568,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/lollipop-chart-dark.webp",
-        "sha256": "e2c4b5645fe43cc981373558b3a382542ca9f639fa7fb674d4484471aa5457d6",
+        "sha256": "78d5f8698e10bd20346fe0b9827fa526d132efa5291c98789b430fdb34d13ab5",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "ea34f92f6d641492d18fcd2d9ef4f42a0f94997f45cc2bc77b4af13d347e315e",
+      "sha256": "a31f26f68a7b16b531bc2b0c529295c7f6c039dfc76363b2c3f2f58cd9c1ede4",
       "slug": "lollipop-chart",
       "src": "/native-components/apple/lollipop-chart.webp",
       "width": 900
@@ -2760,13 +2760,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/pie-chart-dark.webp",
-        "sha256": "bc74cb3c401cb29a1dddb66cd899153b679c42ceceac43b100ad31648568b117",
+        "sha256": "17bcd3b0d2804de9d9b3f9a712454de7d1a79eb705ba713d2c25cbc8511ec511",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "f3042b7d14c5649eda3c44ff49dcbc227197188f58d3f03146e4a0cddeb554ba",
+      "sha256": "10f08c98a85721c5c836848ec59f8b6225f7d31f601cd5b72c79924b41c82629",
       "slug": "pie-chart",
       "src": "/native-components/apple/pie-chart.webp",
       "width": 900
@@ -2824,13 +2824,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/range-chart-dark.webp",
-        "sha256": "45bd98b3cfd4d7b1e478fc81ccb59139ef0592c10f0964c67b7466358226adf6",
+        "sha256": "079e5deb73efacbfa4ec56ed0b82267989ed5d530f7de31804bb18888a377958",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "590b2f9bd36200ceada8e2e2c5cd7ef1b43e6ee96a7de191d95449cf5c164820",
+      "sha256": "8d86cc8ea52542c383f3fde193008ab0e1f8ca82e3cc29764eb31b6bafe92ecc",
       "slug": "range-chart",
       "src": "/native-components/apple/range-chart.webp",
       "width": 900
@@ -2872,13 +2872,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/scatter-chart-dark.webp",
-        "sha256": "0035b73f695e1a934d39c328908f979ac58106ff0ea14e20265cb6afdfea5509",
+        "sha256": "ebf675d4f4c951653f8110cca90c1037e1c6ad98acc0d013aa227293bd37f15c",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "97af168ffaa4887fbfae25ec36e16fa3a4912b1c7a97977d2eb5139e9ddeb65d",
+      "sha256": "80eb84189afcecfa42a512fa447b8a84b805d178a9854e61beb84097501d86fc",
       "slug": "scatter-chart",
       "src": "/native-components/apple/scatter-chart.webp",
       "width": 900
@@ -3042,13 +3042,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/sparkline-dark.webp",
-        "sha256": "aca619f790ed0bbba041af00e35d7a503a946725b4d64a1a8623399bb50fe040",
+        "sha256": "d5603279e4684789ca2e96490091e9afb441887ab60cd0f71620be3784afff94",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "3269bf3f3055516d91d4033a37d78fad0f6da98b9e1bcf1518599fce950c7f5b",
+      "sha256": "6ad4c09dffb5bee9304657461e98125949a7278de9f238b069d96b682d71870e",
       "slug": "sparkline",
       "src": "/native-components/apple/sparkline.webp",
       "width": 900
@@ -3436,13 +3436,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/waterfall-chart-dark.webp",
-        "sha256": "7e5ab1b38b70f00d8e4857ade66fea4117222e653f76f7826aaa6237a2456806",
+        "sha256": "e07adee6bd13845024d60e3488cdfca4df757e136937cce5a5243d573edb9baf",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "aa67ec04afbd87f324768531b0b643fa3bc7b49f604f12fafcd6e3d5d8615381",
+      "sha256": "a4b5e8470686ca442ba0af6f3184b2c4a033b33989dd5fbdddf8be829d297842",
       "slug": "waterfall-chart",
       "src": "/native-components/apple/waterfall-chart.webp",
       "width": 900
@@ -3702,7 +3702,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "9799c032fb3e8e72d60e0f86e1b6d991bdd045c297735d30013c038567096925",
+      "sha256": "b559b080475486ff472e93e5ab118cf162646d86ef6188b09c8fdfeb4538526a",
       "slug": "calendar-heatmap",
       "src": "/native-components/react-native/calendar-heatmap.webp",
       "width": 780
@@ -3852,7 +3852,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "7454945c98d0d10f3b55b8613b85bf303b05d6af7fc63b6f30600c8361463621",
+      "sha256": "56ffda6ab57eb1229907f95ccc84b1611a0c8093fda0f52e988cf72d42d32a77",
       "slug": "dumbbell-chart",
       "src": "/native-components/react-native/dumbbell-chart.webp",
       "width": 780
@@ -3902,7 +3902,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "e71b00782c582f27b95bc0e67bfe84c5c90947d4e377e82872aea8001180cfb2",
+      "sha256": "601a0f8cbe7ce561c1737f4d0258d32167ecfaf67e5101f5acbefcf1bb2afe0c",
       "slug": "funnel-chart",
       "src": "/native-components/react-native/funnel-chart.webp",
       "width": 780
@@ -4032,7 +4032,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "d191398763da11bf8f542b197441e354f4dcfe35b59c82212619c61123b37e81",
+      "sha256": "ab0f2c830b10043bfc5d63b1b8a380c9c988d7df8a9a5e7bcab1fa9406359ab6",
       "slug": "line-chart",
       "src": "/native-components/react-native/line-chart.webp",
       "width": 780
