@@ -87,7 +87,12 @@
                   "LumenBadge",
                   "LumenAlertTitle",
                   "LumenAlertDescription",
-                  "SvgText"
+                  "SvgText",
+                  "LumenMessage",
+                  "LumenStreamMessage",
+                  "LumenReasoning",
+                  "LumenToolActivity",
+                  "LumenApprovalCard"
                 ]
               }
             }

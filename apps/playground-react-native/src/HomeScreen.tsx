@@ -30,6 +30,7 @@ export interface ExamplePatternOption {
 
 const categoryIcons: Record<ComponentCategory, LumenIconName> = {
   actions: 'mouse-pointer-click',
+  ai: 'bot-message-square',
   data: 'chart-column',
   feedback: 'bell',
   forms: 'text-cursor-input',

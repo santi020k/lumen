@@ -1,4 +1,11 @@
 export type {
+  LumenApprovalStatus,
+  LumenMessageFeedback,
+  LumenPromptSuggestion,
+  LumenStreamStatus,
+  LumenToolStatus
+} from '@santi020k/lumen-core/ai-surfaces'
+export type {
   LumenBoxPlotDatum,
   LumenCalendarHeatmapDatum,
   LumenComparisonDatum,
@@ -47,6 +54,31 @@ export {
   type LumenAgendaSegment,
   lumenAgendaGroups
 } from './agenda-recipes.js'
+export {
+  LumenApprovalCard,
+  type LumenApprovalCardProps,
+  LumenReasoning,
+  type LumenReasoningProps,
+  LumenToolActivity,
+  type LumenToolActivityProps
+} from './ai-activity-components.js'
+export {
+  LumenMessage,
+  LumenMessageActions,
+  type LumenMessageActionsProps,
+  type LumenMessageProps,
+  LumenSourceCitation,
+  type LumenSourceCitationProps,
+  LumenStreamMessage,
+  type LumenStreamMessageProps
+} from './ai-message-components.js'
+export {
+  LumenPromptComposer,
+  type LumenPromptComposerProps,
+  LumenPromptSuggestions,
+  type LumenPromptSuggestionsProps
+} from './ai-prompt-components.js'
+export type { LumenApprovalResponse, LumenMessageCopyDetail, LumenMessageSender } from './ai-recipes.js'
 export { LumenBreadcrumb, type LumenBreadcrumbItem, type LumenBreadcrumbProps } from './breadcrumb-components.js'
 export { LumenCalendar, type LumenCalendarProps } from './calendar-components.js'
 export {

@@ -1,4 +1,15 @@
 import { AgendaParityExample } from './AgendaParityExample'
+import {
+  ApprovalCardParityExample,
+  MessageActionsParityExample,
+  MessageParityExample,
+  PromptComposerParityExample,
+  PromptSuggestionsParityExample,
+  ReasoningParityExample,
+  SourceCitationParityExample,
+  StreamMessageParityExample,
+  ToolActivityParityExample
+} from './AIParityExamples'
 import { BreadcrumbParityExample } from './BreadcrumbParityExample'
 import { CalendarParityExample } from './CalendarParityExample'
 import { CarouselParityExample } from './CarouselParityExample'
@@ -161,5 +172,59 @@ export const catalogParityExamples = [
     description: 'Encode text as a scannable QR code.',
     name: 'QR code',
     slug: 'qr-code'
+  },
+  {
+    Component: MessageParityExample,
+    description: 'One chat message as a bubble, with an optional avatar.',
+    name: 'Message',
+    slug: 'message'
+  },
+  {
+    Component: StreamMessageParityExample,
+    description: 'An assistant reply with its stream status, actions, and sources.',
+    name: 'Stream message',
+    slug: 'stream-message'
+  },
+  {
+    Component: PromptComposerParityExample,
+    description: 'A prompt field with send, stop, and a character limit.',
+    name: 'Prompt composer',
+    slug: 'prompt-composer'
+  },
+  {
+    Component: ReasoningParityExample,
+    description: 'Model reasoning that opens while it streams and closes when it ends.',
+    name: 'Reasoning',
+    slug: 'reasoning'
+  },
+  {
+    Component: MessageActionsParityExample,
+    description: 'Copy, retry, and rating actions under an answer.',
+    name: 'Message actions',
+    slug: 'message-actions'
+  },
+  {
+    Component: PromptSuggestionsParityExample,
+    description: 'Starter prompts as wrapping pills.',
+    name: 'Prompt suggestions',
+    slug: 'prompt-suggestions'
+  },
+  {
+    Component: ToolActivityParityExample,
+    description: 'A tool call with its status and details in a collapsible card.',
+    name: 'Tool activity',
+    slug: 'tool-activity'
+  },
+  {
+    Component: ApprovalCardParityExample,
+    description: 'Ask the person to approve or reject an agent action.',
+    name: 'Approval card',
+    slug: 'approval-card'
+  },
+  {
+    Component: SourceCitationParityExample,
+    description: 'Compact source chips that open safe web links.',
+    name: 'Source citation',
+    slug: 'source-citation'
   }
 ] as const

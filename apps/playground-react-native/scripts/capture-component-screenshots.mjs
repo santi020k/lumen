@@ -51,7 +51,16 @@ const phoneExampleSlugs = [
   'kanban-column',
   'cascader',
   'tree',
-  'qr-code'
+  'qr-code',
+  'message',
+  'stream-message',
+  'prompt-composer',
+  'reasoning',
+  'message-actions',
+  'prompt-suggestions',
+  'tool-activity',
+  'approval-card',
+  'source-citation'
 ]
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 const requested = process.argv

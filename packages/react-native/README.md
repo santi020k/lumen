@@ -1105,6 +1105,56 @@ See the [Rating](https://github.com/santi020k/lumen/blob/main/docs/native-parity
 contracts for controlled state, localization, native composition and verification. Timeline items
 accept `isLast` to omit the final connector; application content and ordering remain host-owned.
 
+## AI chat surfaces
+
+`LumenMessage`, `LumenStreamMessage`, `LumenPromptComposer`, `LumenReasoning`, `LumenMessageActions`,
+`LumenPromptSuggestions`, `LumenToolActivity`, `LumenApprovalCard`, and `LumenSourceCitation` follow the web
+`ai-surfaces` contract in `@santi020k/lumen-core`. The application owns the model, the conversation, the
+clipboard, and every decision; the components render state and request work.
+
+```tsx
+import * as Clipboard from 'expo-clipboard'
+import {
+  LumenMessageActions,
+  LumenSourceCitation,
+  LumenStreamMessage,
+  type LumenStreamStatus
+} from '@santi020k/lumen-react-native'
+
+export function Reply({ id, status, text }: { id: string; status: LumenStreamStatus; text: string }) {
+  return (
+    <LumenStreamMessage
+      actions={
+        <LumenMessageActions copyValue={text} messageId={id} onCopy={({ value }) => Clipboard.setStringAsync(value)} />
+      }
+      sources={<LumenSourceCitation href="https://lumen.santi020k.com/docs" label="Lumen docs" />}
+      status={status}
+      statusLabel={status === 'streaming' ? 'Writing…' : 'Done'}
+    >
+      {text}
+    </LumenStreamMessage>
+  )
+}
+```
+
+- `LumenPromptComposer` is controlled through `value` and `onValueChange`. Send turns off while `disabled`,
+  while `pending`, for blank text, and past `maxLength` (4000 by default); `onSubmit` receives the trimmed
+  prompt, and the host clears `value`. Stop shows only while `pending`. With `submitOnEnter`, the web submits on
+  Enter and keeps Shift+Enter for a newline; iOS and Android use the native multiline submit behavior, so their
+  Return key submits.
+- `LumenReasoning` opens while `status` is `streaming` and closes once when it ends (`collapseOnComplete`). After
+  the person toggles it, status changes never move it again. Pass `open` and `onOpenChange` to control it.
+- `LumenMessageActions` shows copy only with `onCopy`, because React Native has no clipboard; `expo-clipboard` is
+  the usual choice. Return or resolve `false`, or throw, to show the error state for two seconds. Retry and the
+  rating pair turn off while `disabled` or without a `messageId`, and pressing the current rating clears it.
+- `LumenSourceCitation` opens only absolute `http` and `https` URLs without credentials, through
+  `Linking.openURL` or your `onOpen`. Anything else renders an inert chip without a link role.
+- Status labels on `LumenStreamMessage`, `LumenToolActivity`, and `LumenApprovalCard` are announced politely when
+  they change, never on first render, including while a tool activity is collapsed. Streamed and reasoning content
+  is never a live region, and every animation holds still when the system reduces motion.
+- The rating pair are toggle buttons: `togglebutton` with a `checked` state on iOS and Android, and `aria-pressed` on
+  the web.
+
 ## Studio media workspace
 
 Compose MediaViewport, MediaThumbnail, MediaFilmstrip and ImageComparison modes with the

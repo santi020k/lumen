@@ -85,7 +85,20 @@ export default definePolicy({
       rules: { 'biome:correctness/noReactNativeRawText': 'error' },
       biomeOptions: {
         'biome:correctness/noReactNativeRawText': {
-          skip: ['LumenText', 'LumenButton', 'LumenBadge', 'LumenAlertTitle', 'LumenAlertDescription', 'SvgText']
+          skip: [
+            'LumenText',
+            'LumenButton',
+            'LumenBadge',
+            'LumenAlertTitle',
+            'LumenAlertDescription',
+            'SvgText',
+            // The AI surfaces render plain string and number content in their own typography.
+            'LumenMessage',
+            'LumenStreamMessage',
+            'LumenReasoning',
+            'LumenToolActivity',
+            'LumenApprovalCard'
+          ]
         }
       }
     },
