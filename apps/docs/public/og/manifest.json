@@ -8775,15 +8775,15 @@
     },
     "/docs/frameworks/react/hooks/use-theme-toggle": {
       "alt": "useThemeToggle: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Synchronizes a light or dark theme with the document, local storage, and the shared theme-change event, with an optional pointer-origin transition that respects reduced motion. React usage, options, controller return values, and a ThemeToggle component preview.",
+      "description": "Reads the theme from the document root and switches it between light and dark, saving the choice to local storage and announcing it with the shared theme-change event. On mount it only restores a saved choice, so a theme the page sets is left alone. The optional pointer-origin transition respects reduced motion. React usage, options, controller return values, and a ThemeToggle component preview.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-theme-toggle.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-toggle.webp?v=fb3fd772112f",
-          "version": "fb3fd772112f",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-toggle.webp?v=6b1afbece2dc",
+          "version": "6b1afbece2dc",
           "width": 1200
         }
       ],
