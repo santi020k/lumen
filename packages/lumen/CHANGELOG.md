@@ -543,6 +543,19 @@
   and `BackToTop`. Installing these recipes previously failed with "does not have starter files yet".
   The React shells are also published to the shadcn-compatible registry.
 
+- Add `lumen add` starters for the `error-handling`, `context-navigation`, and `data-visualization`
+  recipes in Astro, React, and Web Components. Installing these recipes previously failed with "does
+  not have starter files yet".
+
+  - `error-handling` places a persistent `Alert`, a compact `ErrorState` with a guarded retry, an
+    invite form with `ErrorSummary` and `FieldError`, and a `Toast` in one editable section.
+  - `context-navigation` renders a workspace switcher above the links for the chosen workspace, with
+    a no-JavaScript fallback in Astro and React.
+  - `data-visualization` renders key metrics with sparklines and a quota meter, then an aligned line
+    chart and bar chart that keep their data tables.
+
+  The `context-navigation` recipe now lists `Button` instead of `Link`, which it never used.
+
 - Add `SiteHeader`, `SiteFooter`, and `AppHeader` for website and app chrome. `SiteHeader` takes a
   brand, primary links, and actions; on narrow widths the links and actions collapse behind a menu
   toggle that closes on Escape, on link activation, or when the header widens. Without JavaScript the
