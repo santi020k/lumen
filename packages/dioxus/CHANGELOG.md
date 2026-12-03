@@ -58,6 +58,8 @@ The first stable release, part of Lumen 6.
   labels get long; pass `format_value` or `format_boundary` for another locale or style.
 - Comparison, bullet, and box plots use the same readable tick engine. Automatic bounds round
   outward; explicit domains and observations stay exact, with labels positioned on the numeric scale.
+- Chart ticks remain within exact explicit bounds even for narrow ranges at large offsets, with
+  endpoint fallback when floating-point precision cannot represent a distinct tick sequence.
 - `FilterBar` removable chips show an `x` icon instead of a `×` character.
 - `Transfer` renders its empty-list message as markup from the new `empty_label` prop (default
   `No items`) instead of stylesheet text, so the message can be translated and assistive

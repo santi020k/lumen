@@ -260,7 +260,7 @@ public struct LumenBoxPlot: View {
                     }
                 }
                 let ticks = model.ticks
-                let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: ticks, format: labels.formatValue, locale: locale)
+                let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: ticks, format: labels.customFormatValue, locale: locale)
                 LumenChartTickRow(labels: ticks.map(tickLabel), positions: ticks.map(model.position), inset: lumenBoxPlotInset)
                 if showData { LumenStructuredChartDataList(labels: labels, rows: data.map { .init(id: $0.id, label: exact($0)) }) }
             }

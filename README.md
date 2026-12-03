@@ -51,7 +51,7 @@ _Real Lumen components with illustrative data. [Open the web playground →](htt
 ## Start building
 
 **Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)
-includes landing page, ecommerce, dashboard, and portfolio templates with fourteen Lumen theme families
+includes landing page, ecommerce, dashboard, and portfolio templates with ten Lumen theme families
 and light/dark modes. Use it for personal or commercial projects under the MIT license.
 
 [View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·

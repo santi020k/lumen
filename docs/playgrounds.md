@@ -371,6 +371,8 @@ Dark component captures are optional companions to the light gallery. Save Apple
 `apps/playground-android/build/screenshots/phone/dark/`, using the same component slug and state.
 The sync command records separate hashes and dimensions and exposes a dark-appearance link on the
 component page. Never synthesize a dark capture by recoloring a light image.
+Light refreshes keep existing dark companions when their source PNGs are absent, including full
+syncs from a fresh worktree. A new dark PNG replaces its companion on the next sync.
 Add `--dark-only` with `--platform` and `--components` to publish dark companions while preserving
 the existing light captures and their hashes. This mode requires every selected dark PNG to exist.
 

@@ -337,17 +337,21 @@ if (checkOnly) {
 }
 
 const existingManifest =
-  (chartsOnly || selectedComponents) && !compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
+  !checkOnly && !compareOnly && (chartsOnly || selectedComponents || (await exists(manifestPath)))
+    ? JSON.parse(await readFile(manifestPath, 'utf8'))
+    : undefined
 const existingCaptures = new Map(
   existingManifest?.captures.map(capture => [`${capture.platform}:${capture.slug}`, capture]) ?? []
 )
 
 const captureEntries =
-  existingManifest?.captures.filter(capture =>
-    selectedComponents
-      ? !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform)
-      : !chartSlugs.has(capture.slug)
-  ) ?? []
+  chartsOnly || selectedComponents
+    ? (existingManifest?.captures.filter(capture =>
+        selectedComponents
+          ? !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform)
+          : !chartSlugs.has(capture.slug)
+      ) ?? [])
+    : []
 
 const missing = []
 const comparedManifest = compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
@@ -440,7 +444,11 @@ if (!checkOnly)
         continue
       }
 
-      const dark = await renderDarkCapture(platform, component.slug, source.path)
+      // Source PNGs are ignored; a fresh worktree can refresh light captures without having
+      // the original dark inputs. Keep the committed companion until a new dark capture exists.
+      const dark =
+        (await renderDarkCapture(platform, component.slug, source.path)) ??
+        existingCaptures.get(`${platform}:${component.slug}`)?.dark
 
       captureEntries.push({
         alt: `${component.name} rendered in the ${source.device} Lumen playground`,

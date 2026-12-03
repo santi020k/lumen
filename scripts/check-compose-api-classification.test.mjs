@@ -55,7 +55,7 @@ test('accepts the reviewed Compose API maturity classification', async () => {
 
   assert.equal(result.status, 0, result.stderr)
 
-  assert.match(result.stdout, /Validated 353 Supported, 0 Experimental/)
+  assert.match(result.stdout, /Validated 355 Supported, 0 Experimental/)
 })
 
 test('rejects an unclassified Compose declaration', async () => {
