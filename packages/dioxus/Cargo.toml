@@ -73,6 +73,10 @@ name = "gallery"
 required-features = ["native-example"]
 
 [[example]]
+name = "platform_gaps"
+required-features = ["native-example"]
+
+[[example]]
 name = "desktop"
 required-features = ["desktop-example"]
 
