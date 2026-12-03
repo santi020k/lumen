@@ -77,7 +77,7 @@ pub fn Sparkline(props: SparklineProps) -> Element {
                 "aria-hidden": "true",
                 "preserveAspectRatio": "none",
                 "viewBox": "0 0 120 40",
-                if let Some(paints) = native_paints {
+                if let Some(ref paints) = native_paints {
                     style { "{paints.css}" }
                 }
                 for path in area_paths {
