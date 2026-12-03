@@ -115,6 +115,16 @@
 @layer lumen.components {
   @media (width < 48rem) {
     @supports selector(:popover-open) {
+      lumen-sidebar[collapse="sheet"]:not(:defined) {
+        display: none;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (width < 48rem) {
+    @supports selector(:popover-open) {
       .ui-sidebar--sheet::backdrop {
         background: hsl(240 16% 8% / 0.48);
         backdrop-filter: blur(2px);

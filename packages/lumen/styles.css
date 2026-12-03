@@ -7658,6 +7658,11 @@
         display: none;
       }
 
+      /* An Elements sidebar has no classes until it registers, so keep the drawer out of the flow. */
+      lumen-sidebar[collapse="sheet"]:not(:defined) {
+        display: none;
+      }
+
       /* The same scrim as Sheet and Dialog. */
       .ui-sidebar--sheet::backdrop {
         background: hsl(240 16% 8% / 0.48);
