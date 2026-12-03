@@ -322,7 +322,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
                 "preserveAspectRatio": "xMidYMid meet",
                 "style": "--ui-chart-viewbox-width: {viewbox_width}",
                 "viewBox": "{view_box}",
-                if let Some(paints) = native_paints {
+                if let Some(ref paints) = native_paints {
                     style { "{paints.css}" }
                 }
                 g { class: "ui-chart__grid",

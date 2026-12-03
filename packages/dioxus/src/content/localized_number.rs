@@ -122,11 +122,11 @@ fn number_text(
         GroupingStrategy::Auto
     };
     let formatter = DecimalFormatter::try_new(locale.into(), grouping.into()).ok()?;
-    let mut text = formatter.format_to_string(&value);
+    let mut text = formatter.format(&value).write_to_string().into_owned();
     if matches!(spec.notation, Notation::Scientific | Notation::Engineering) {
         let exponent = IcuDecimal::from(-rounded.multiplier);
         text.push_str(string(symbols(locale)?.exponent)?);
-        text.push_str(&formatter.format_to_string(&exponent));
+        text.push_str(&formatter.format(&exponent).write_to_string());
     }
     Some(text)
 }

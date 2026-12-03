@@ -169,7 +169,7 @@ pub fn PieChart(props: PieChartProps) -> Element {
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
                 "viewBox": "0 0 320 320",
-                if let Some(paints) = native_paints {
+                if let Some(ref paints) = native_paints {
                     style { "{paints.css}" }
                 }
                 g { class: "ui-pie-chart__slices",
