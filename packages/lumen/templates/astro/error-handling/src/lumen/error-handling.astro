@@ -69,9 +69,10 @@ const nameError = inviteErrors.fields.find(error => error.name === 'name')?.mess
 const emailError = inviteErrors.fields.find(error => error.name === 'email')?.message
 
 // Mount UIPrimitives once in your root layout: it validates the form in the browser, filling each
-// FieldError and focusing the first invalid field, and it renders toasts. The ErrorSummary lists the
-// errors your action returns, so it also works without JavaScript. The script at the end wires the
-// retry and Save view stand-ins; replace them with your own requests.
+// FieldError and focusing the first invalid field, blocks activation of a loading button, and renders
+// toasts. The ErrorSummary lists the errors your action returns, so it also works without
+// JavaScript. The script at the end wires the retry and Save view stand-ins with
+// setLumenButtonLoading from @santi020k/lumen-core; replace them with your own requests.
 ---
 
 <section aria-labelledby={`${id}-title`} class="lumen-error-handling" data-error-handling id={id}>
@@ -179,6 +180,8 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
 </section>
 
 <script>
+  import { setLumenButtonLoading } from '@santi020k/lumen-core'
+
   // A mapped failure: every field is safe to show.
   interface ActivityFailure {
     reference?: string
@@ -188,20 +191,6 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
     new Promise(resolve => {
       setTimeout(resolve, milliseconds)
     })
-
-  // Mirrors Button's loading state on the rendered button.
-  const setBusy = (button: HTMLButtonElement, busy: boolean): void => {
-    button.disabled = busy
-
-    if (busy) button.setAttribute('aria-busy', 'true')
-    else button.removeAttribute('aria-busy')
-  }
-
-  // The browser drops focus from a disabled button. Give it back once the work settles so keyboard
-  // users keep their place, unless they have moved on.
-  const returnFocus = (button: HTMLButtonElement, hadFocus: boolean): void => {
-    if (hadFocus && (document.activeElement === null || document.activeElement === document.body)) button.focus()
-  }
 
   const showToast = (detail: { description?: string; title: string; variant: 'success' | 'warning' }): void => {
     document.dispatchEvent(new CustomEvent('ui:toast', { detail }))
@@ -241,8 +230,9 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
 
       retrying = true
 
-      // Keep the failure on screen and disable its action until the request settles.
-      setBusy(button, true)
+      // Keep the failure on screen. Button loading blocks the action until the request settles and
+      // keeps keyboard focus on it.
+      setLumenButtonLoading(button, true)
 
       let failure: ActivityFailure | undefined
 
@@ -253,7 +243,7 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
         failure = {}
       }
 
-      setBusy(button, false)
+      setLumenButtonLoading(button, false)
 
       retrying = false
 
@@ -267,8 +257,6 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
 
           code.textContent = failure.reference ?? ''
         }
-
-        returnFocus(button, hadFocus)
 
         return
       }
@@ -285,11 +273,9 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
     const saveView = async (button: HTMLButtonElement): Promise<void> => {
       if (saving) return
 
-      const hadFocus = document.activeElement === button
-
       saving = true
 
-      setBusy(button, true)
+      setLumenButtonLoading(button, true)
 
       try {
         await saveViewRequest()
@@ -303,9 +289,7 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
           variant: 'warning'
         })
       } finally {
-        setBusy(button, false)
-
-        returnFocus(button, hadFocus)
+        setLumenButtonLoading(button, false)
 
         saving = false
       }

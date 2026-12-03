@@ -32,13 +32,16 @@ export interface ButtonChildProps extends HTMLAttributes<HTMLElement> {
   ref?: Ref<HTMLElement> | undefined
 }
 
-const blockSlottedClick = (event: ReactMouseEvent<HTMLElement>): void => {
+// Blocks activation in the capture phase, before any consumer handler runs. Canceling the click
+// also cancels a submit button's form submission, including implicit submission from a text field,
+// which the browser performs as a click on the form's default button.
+const blockActivation = (event: ReactMouseEvent<HTMLElement>): void => {
   event.preventDefault()
 
   event.stopPropagation()
 }
 
-const blockSlottedKey = (event: KeyboardEvent<HTMLElement>): void => {
+const blockActivationKey = (event: KeyboardEvent<HTMLElement>): void => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
 
@@ -61,8 +64,16 @@ const composeOptionalHandlers = <Event,>(
   }
 }
 
-const slottedBehavior = (disabled: boolean, props: ButtonProps, child: ButtonChildProps) => {
-  if (disabled) return { onClickCapture: blockSlottedClick, onKeyDownCapture: blockSlottedKey, tabIndex: -1 }
+const slottedBehavior = (disabled: boolean, loading: boolean, props: ButtonProps, child: ButtonChildProps) => {
+  if (disabled) return { onClickCapture: blockActivation, onKeyDownCapture: blockActivationKey, tabIndex: -1 }
+
+  // A loading child keeps its place in the tab order so keyboard focus survives the request.
+  if (loading)
+    return {
+      onClickCapture: blockActivation,
+      onKeyDownCapture: blockActivationKey,
+      tabIndex: props.tabIndex ?? child.tabIndex
+    }
 
   return {
     onClickCapture: composeOptionalHandlers(child.onClickCapture, props.onClickCapture),
@@ -91,9 +102,9 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
     <ChildComponent
       {...children.props}
       {...props}
-      {...slottedBehavior(disabled, props, children.props)}
+      {...slottedBehavior(disabled, loading, props, children.props)}
       aria-busy={loading ? true : (props['aria-busy'] ?? children.props['aria-busy'])}
-      aria-disabled={disabled ? true : (props['aria-disabled'] ?? children.props['aria-disabled'])}
+      aria-disabled={disabled || loading ? true : (props['aria-disabled'] ?? children.props['aria-disabled'])}
       className={composeClassName(className, children.props.className)}
       data-slot="button"
       onBlur={composeOptionalHandlers(children.props.onBlur, props.onBlur)}
@@ -140,7 +151,7 @@ export const Button = ({
   variant = 'default',
   ...props
 }: ButtonProps) => {
-  const isDisabled = disabled === true || loading
+  const isDisabled = disabled === true
   // A native button styles through `:disabled`, which follows the attribute when a script toggles
   // it. Only a slotted child, which may not support `disabled`, needs the class.
   const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)
@@ -152,15 +163,20 @@ export const Button = ({
       </SlottedButton>
     )
 
+  // Loading uses aria-disabled rather than the native attribute: the browser drops focus from a
+  // disabled button, so a keyboard user would land on the page body mid-request. Activation is
+  // blocked here instead, and an explicit `disabled` stays native.
   return (
     <button
-      aria-busy={loading || undefined}
       className={classes}
       data-slot="button"
       disabled={isDisabled}
       ref={ref}
       type={type}
       {...props}
+      aria-busy={loading ? true : props['aria-busy']}
+      aria-disabled={loading ? true : props['aria-disabled']}
+      onClickCapture={loading ? blockActivation : props.onClickCapture}
     >
       {loading && <span aria-hidden="true" className="ui-spinner" />}
       <span className="ui-button__content">{children}</span>

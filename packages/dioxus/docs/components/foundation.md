@@ -13,7 +13,7 @@ Runs an action. Defaults to `type="button"`, so it never submits a form by accid
 | `tone`     | `Option<ButtonTone>`       | `None`     | `Danger` or `Success`, independent of the variant                    |
 | `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
 | `disabled` | `bool`                     | `false`    | Disables the button                                                  |
-| `loading`  | `bool`                     | `false`    | Shows a spinner, sets `aria-busy`, and disables the button           |
+| `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks   |
 | `r#type`   | `String`                   | `"button"` | The native button type                                               |
 | `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                        |
 

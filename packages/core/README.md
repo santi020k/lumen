@@ -95,6 +95,14 @@ normalize placeholder options. Numeric sizes become pixels, and bounded CSS size
 custom-property casing. `resolveLumenLoadingSemantics` supplies decorative or named status defaults;
 adapters must preserve explicit consumer ARIA attributes when applying those defaults.
 
+`setLumenButtonLoading(button, loading)` toggles Button's loading state on rendered `.ui-button`
+markup from a plain script, such as an Astro Button. It sets `aria-busy`, `aria-disabled`, the
+loading class, and the spinner instead of the native `disabled` attribute, so a focused button keeps
+keyboard focus. The Astro runtime blocks activation of an `aria-disabled` button; elsewhere, ignore
+activation in your own handler. `isLumenFieldErrorShown(control)` reports whether a control's field
+already shows a Lumen error message, so a form workflow can skip `reportValidity()` and the
+browser's duplicate bubble.
+
 Cross-platform foundations originate in `tokens/lumen.tokens.json` and are published as
 `@santi020k/lumen-tokens`. Core also exports generated hexadecimal light/dark palettes and native
 numeric spacing, radius, typography, duration, easing, and elevation values. The `/tokens` entry

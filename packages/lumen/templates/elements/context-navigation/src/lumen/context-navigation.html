@@ -10,7 +10,7 @@
   Atlas workspace navigation. Place it below your primary header. Give each workspace an <option>
   and one link group whose data-workspace-menu matches the option value, name the group after the
   workspace, and mark the current page's link with aria-current="page". Point each href at your
-  routes. lumen-navigation-menu doesn't add a navigation role, so each group sets one.
+  routes. Each lumen-navigation-menu is a navigation landmark, so its name tells the groups apart.
 -->
 <lumen-context-navigation class="lumen-context-navigation" data-workspace-navigation>
   <!-- The wrapper carries the slot: lumen-native-select renders its select with display: contents. -->
@@ -25,7 +25,6 @@
     aria-label="Atlas Web sections"
     class="lumen-context-navigation__menu"
     data-workspace-menu="web"
-    role="navigation"
   >
     <a aria-current="page" href="/workspaces/web">Overview</a>
     <a href="/workspaces/web/deployments">Deployments</a>
@@ -41,7 +40,6 @@
     class="lumen-context-navigation__menu"
     data-workspace-menu="mobile"
     hidden
-    role="navigation"
   >
     <a href="/workspaces/mobile">Overview</a>
     <a href="/workspaces/mobile/builds">Builds</a>
@@ -54,7 +52,6 @@
     class="lumen-context-navigation__menu"
     data-workspace-menu="api"
     hidden
-    role="navigation"
   >
     <a href="/workspaces/api">Overview</a>
     <a href="/workspaces/api/endpoints">Endpoints</a>

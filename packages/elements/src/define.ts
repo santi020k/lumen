@@ -50,6 +50,7 @@ import {
   hasLumenPieData,
   isLumenDarkTheme,
   isLumenDateBoundsValid,
+  isLumenFieldErrorShown,
   isLumenRichTextToggleCommand,
   type LumenAttachmentPreviewController,
   type LumenBoxPlotDatum,
@@ -421,7 +422,11 @@ import {
   parseFunnelData
 } from './expanded-chart-html.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
-import { observedAttributeNames, scalarObservedAttributeNames } from './observed-attributes.js'
+import {
+  observedAttributeNames,
+  scalarObservedAttributeNames,
+  validityMessageAttributes
+} from './observed-attributes.js'
 
 export { LumenDialogElement } from './editorial-behaviors.js'
 export { LumenElement } from './element-base.js'
@@ -514,19 +519,6 @@ const selectOptionSelector = '[data-ui-select-option]'
 const defaultToastDuration = 5000
 const defaultToastMax = 5
 const toastCloseDelay = 240
-
-const validityMessageAttributes = [
-  ['valueMissing', 'data-error-required'],
-  ['typeMismatch', 'data-error-type'],
-  ['patternMismatch', 'data-error-pattern'],
-  ['tooShort', 'data-error-too-short'],
-  ['tooLong', 'data-error-too-long'],
-  ['rangeUnderflow', 'data-error-min'],
-  ['rangeOverflow', 'data-error-max'],
-  ['stepMismatch', 'data-error-step'],
-  ['badInput', 'data-error-bad-input'],
-  ['customError', 'data-error-custom']
-] as const
 
 const toastTimers = new WeakMap<
   HTMLElement,
@@ -1140,6 +1132,8 @@ const elementConfigs = {
       'data-slot': 'navigation-menu',
       'data-ui-navigation-menu': ''
     },
+    // A custom element host has no implicit landmark, so it takes the role Astro and React's `<nav>` has.
+    role: 'navigation',
     tagName: 'lumen-navigation-menu'
   },
   PageHeader: lumenPageHeaderElementConfig,
@@ -2147,7 +2141,8 @@ const initLumenForms = (scope: ParentNode): void => {
         } else {
           firstInvalid.focus({ preventScroll: true })
 
-          firstInvalid.reportValidity()
+          // A field error already showing the message would be repeated by the browser's bubble.
+          if (!isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
         }
 
         return
@@ -2191,6 +2186,7 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
 
       input.type = 'password'
 
+      // The `data-error-*` messages go along so the form workflow, which validates this input, reads them.
       for (const attribute of [
         'autocomplete',
         'disabled',
@@ -2203,7 +2199,8 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
         'placeholder',
         'readonly',
         'required',
-        'value'
+        'value',
+        ...validityMessageAttributes.map(([, attributeName]) => attributeName)
       ]) {
         const attributeValue = root.getAttribute(attribute)
 

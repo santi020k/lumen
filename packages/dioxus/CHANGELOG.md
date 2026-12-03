@@ -49,6 +49,10 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Changed
 
+- A loading `Button` stays focusable: it renders `aria-disabled` and `aria-busy` instead of the native
+  `disabled` attribute and ignores clicks until loading ends, matching lumen-react.
+- `BarChart`, `ComboChart`, `RangeChart`, `ScatterChart`, and `CalendarHeatmap` name their plot region
+  from the `aria-label` attribute, then `heading`, then `labels.chart_data`, like `LineChart`.
 - Public enums that can gain variants, such as `ButtonVariant`, `BadgeVariant`, `CardVariant`,
   `Glass`, and `LumenPreset`, are `#[non_exhaustive]`; add a wildcard arm when matching on them.
   Closed pairs such as `Orientation` and sort directions stay exhaustive.

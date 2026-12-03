@@ -301,7 +301,7 @@ export const lumenRegistry = {
       files: ['docs/error-handling.md'],
       setup: {
         astro: {
-          dependencies: ['@santi020k/lumen-astro'],
+          dependencies: ['@santi020k/lumen-astro', '@santi020k/lumen-core'],
           runtime: '@santi020k/lumen-astro/runtime',
           instructions: [
             'Mount the public Astro runtime once in the root layout; it validates the invite form in the browser and renders toasts.',

@@ -84,27 +84,27 @@
             <h2 id="error-handling-invite-errors-heading">Check the invite</h2>
             <ul></ul>
           </lumen-error-summary>
-          <lumen-field data-error-required="Enter their name.">
+          <lumen-field>
             <lumen-label id="error-handling-name-label">Name</lumen-label>
             <lumen-input
               aria-describedby="error-handling-name-error"
               aria-labelledby="error-handling-name-label"
               autocomplete="name"
+              data-error-required="Enter their name."
               id="error-handling-name"
               name="name"
               required
             ></lumen-input>
             <lumen-field-error hidden id="error-handling-name-error"></lumen-field-error>
           </lumen-field>
-          <lumen-field
-            data-error-required="Enter an email address."
-            data-error-type="Enter an email address like name@example.com."
-          >
+          <lumen-field>
             <lumen-label id="error-handling-email-label">Email</lumen-label>
             <lumen-input
               aria-describedby="error-handling-email-error"
               aria-labelledby="error-handling-email-label"
               autocomplete="email"
+              data-error-required="Enter an email address."
+              data-error-type="Enter an email address like name@example.com."
               id="error-handling-email"
               name="email"
               required

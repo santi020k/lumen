@@ -326,6 +326,31 @@ internal native control provides the same contract when `ElementInternals` is un
 <lumen-native-select size="8" visual-size="lg"></lumen-native-select>
 ```
 
+Write custom messages as `data-error-*` attributes on the control itself, such as
+`data-error-required` or `data-error-type`. Scalar controls such as `lumen-input`, `lumen-textarea`,
+and `lumen-native-select` forward them, including later changes, to the internal native control the
+form workflow validates. A `data-error-*` attribute on `lumen-field` applies when the control has no
+message for that constraint.
+
+```html
+<lumen-field>
+  <lumen-label id="email-label">Email</lumen-label>
+  <lumen-input
+    aria-labelledby="email-label"
+    data-error-required="Enter an email address."
+    data-error-type="Enter an email address like name@example.com."
+    name="email"
+    required
+    type="email"
+  ></lumen-input>
+  <lumen-field-error hidden></lumen-field-error>
+</lumen-field>
+```
+
+On an invalid submit, the form focuses a visible `data-ui-error-summary`, or else the first invalid
+control. That control gets the browser's validation bubble only when no `lumen-field-error` already
+shows its message, so the same error isn't shown twice.
+
 ## Breadcrumb trails
 
 Set the `items` property or a JSON `items` attribute to render the ordered trail. The host gains
@@ -343,6 +368,10 @@ array renders no list, as in the Astro and React adapters.
 Use `lumen-context-navigation` below a primary header when links change with a selected platform,
 product, or workspace. Mark the stable selector or identity with `slot="context"` and compose the
 related links with one independently named navigation menu. Long link sets scroll horizontally.
+
+`lumen-navigation-menu` is a navigation landmark: the host gains `role="navigation"` when no role is
+authored, like the `<nav>` the Astro and React adapters render. Don't wrap it in another `<nav>`;
+give each menu its own `aria-label` instead.
 
 ```html
 <lumen-context-navigation>
@@ -447,6 +476,15 @@ Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 updates change only those generated parts; removing an attribute removes its generated part.
 Authored `lumen-stat-label`/`lumen-stat-value` children or matching `data-slot` parts take precedence,
 and supporting children retain their identity and event handlers.
+
+`lumen-meter` reads `low`, `high`, and `optimum` like the native `<meter>` the Astro and React
+adapters render. `data-state` names the region the value falls in, `optimum`, `suboptimum`, or
+`even-less-good`, and the fill takes the brand, warning, or danger color. It updates whenever the
+value or a threshold changes.
+
+```html
+<lumen-meter aria-label="Storage used" high="450" low="300" max="500" optimum="100" value="412"></lumen-meter>
+```
 
 ## Data visualization
 

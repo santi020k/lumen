@@ -601,6 +601,18 @@
 
 ### Patch Changes
 
+- A loading `Button` stays focusable: it renders `aria-busy` and `aria-disabled` instead of the native
+  `disabled` attribute, and the runtime cancels activation of any `.ui-button` with
+  `aria-disabled="true"`, so a loading submit button can't submit. Mount `UIPrimitives` for that
+  guard. An explicit `disabled` is still native.
+
+- `BarChart`, `ComboChart`, `RangeChart`, `ScatterChart`, and `CalendarHeatmap` name their plot region
+  from `aria-label`, then `heading`, then `labels.chartData`, like `LineChart`, instead of always
+  "Chart data".
+
+- The form runtime shows the browser's validation bubble only when no field error already shows its
+  message.
+
 - Polish the Luminous, Voltage and Signal themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. Desktop layouts and the classic themes are unchanged.
 
 - Tune the default Lumen status and chart colors to the brand palette. Danger, success, and warning

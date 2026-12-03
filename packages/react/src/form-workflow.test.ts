@@ -751,6 +751,54 @@ test('legacy validation includes owned external required fields before submittin
   expect(document.activeElement).toBe(control(container, '[name="required"]'))
 })
 
+test('legacy validation skips the browser bubble only when a FieldError shows the message', async () => {
+  const report = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+  const { container } = await mount(() => {
+    const validation = useFormValidation()
+
+    return createElement(
+      'form',
+      validation.formProps,
+      createElement(
+        'div',
+        { className: 'ui-field' },
+        createElement('input', { 'data-error-required': 'Enter their name.', name: 'name', required: true }),
+        createElement('p', { className: 'ui-field__error', hidden: true })
+      ),
+      createElement('div', { className: 'ui-field' }, createElement('input', { name: 'email', required: true }))
+    )
+  })
+  const form = container.querySelector('form')
+  const name = control(container, '[name="name"]')
+  const email = control(container, '[name="email"]')
+
+  if (!form) throw new Error('Missing validation fixture')
+
+  const submit = async (): Promise<Event> => {
+    const event = new Event('submit', { bubbles: true, cancelable: true })
+
+    await act(async () => {
+      form.dispatchEvent(event)
+
+      await Promise.resolve()
+    })
+
+    return event
+  }
+
+  expect((await submit()).defaultPrevented).toBe(true)
+  expect(document.activeElement).toBe(name)
+  expect(container.querySelector('.ui-field__error')?.textContent).toBe('Enter their name.')
+  expect(report).not.toHaveBeenCalled()
+
+  // A field without a visible Lumen message still gets the browser's own report.
+  name.value = 'Ada'
+
+  expect((await submit()).defaultPrevented).toBe(true)
+  expect(document.activeElement).toBe(email)
+  expect(report).toHaveBeenCalledOnce()
+})
+
 test('form control guards accept adopted nodes and reject non-DOM lookalikes', () => {
   const frame = document.createElement('iframe')
 

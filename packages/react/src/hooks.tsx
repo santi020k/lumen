@@ -14,6 +14,7 @@ import {
   hasLumenCalendarLostFocus,
   isLumenDateBoundsValid as isCalendarBoundsValid,
   isLumenDarkTheme,
+  isLumenFieldErrorShown,
   type LumenKanbanMoveDetail,
   type LumenLocaleOption,
   type LumenThemeBuilderExportFormat,
@@ -1670,7 +1671,8 @@ export const useFormValidation = ({
 
         firstInvalid.focus({ preventScroll: true })
 
-        firstInvalid.reportValidity()
+        // A FieldError already shows the message; the browser's bubble would repeat it beside the field.
+        if (!isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
 
         return
       }

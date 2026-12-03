@@ -134,7 +134,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--loading:is(:disabled, .ui-button--disabled) {
+  .ui-button--loading:is(:disabled, [aria-disabled="true"], .ui-button--disabled) {
     opacity: 0.88;
   }
 }

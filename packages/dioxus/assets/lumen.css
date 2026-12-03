@@ -2785,7 +2785,7 @@ lumen-button-link {
     color: hsl(var(--ink-muted));
   }
 
-.ui-button--loading:is(:disabled, .ui-button--disabled) {
+.ui-button--loading:is(:disabled, [aria-disabled="true"], .ui-button--disabled) {
     opacity: 0.88;
   }
 
@@ -15721,6 +15721,16 @@ lumen-sidebar-trigger {
     height: 100%;
     border-radius: 999px;
     background: hsl(var(--brand));
+  }
+
+  /* lumen-meter mirrors the native meter's low/high/optimum regions in data-state, with the same
+     warning and danger fills; :where() keeps the forced-colors fill below in charge. */
+  :where(lumen-meter.ui-meter[data-state="suboptimum"]) > .ui-meter__fill {
+    background: hsl(var(--warning));
+  }
+
+  :where(lumen-meter.ui-meter[data-state="even-less-good"]) > .ui-meter__fill {
+    background: hsl(var(--danger));
   }
 
   .ui-meter--segmented .ui-meter__fill {

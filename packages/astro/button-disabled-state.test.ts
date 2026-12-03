@@ -96,12 +96,37 @@ describe('Button disabled state', () => {
     expect(enabled).toBe(withoutDisabled(await startTag({ disabled: true, size: 'sm', tone: 'danger' })))
   })
 
-  it('keeps loading styling while the native attribute blocks input', async () => {
+  it('keeps a loading button focusable with aria-disabled instead of the native attribute', async () => {
     const tag = await startTag({ loading: true })
 
     expect(tag).toContain('aria-busy="true"')
+    expect(tag).toContain('aria-disabled="true"')
     expect(tag).toContain('ui-button--loading')
-    expect(tag).toMatch(/ disabled(?:="")?[ >]/u)
+    expect(tag).not.toMatch(/ disabled(?:="")?[ >]/u)
     expect(tag).not.toContain('ui-button--disabled')
+  })
+
+  it('renders the loading spinner before the label', async () => {
+    const html = await container.renderToString(Button, { props: { loading: true }, slots: { default: 'Save' } })
+
+    expect(html).toMatch(
+      /<span aria-hidden="true" class="ui-spinner"><\/span>\s*<span class="ui-button__content">Save/u
+    )
+  })
+
+  it('keeps an explicit disabled native alongside loading', async () => {
+    const tag = await startTag({ disabled: true, loading: true })
+
+    expect(tag).toMatch(/ disabled(?:="")?[ >]/u)
+    expect(tag).toContain('aria-busy="true"')
+    expect(tag).toContain('aria-disabled="true"')
+  })
+
+  it('drops every loading hook when the button is not loading', async () => {
+    const tag = await startTag({ loading: false })
+
+    expect(tag).not.toContain('aria-busy')
+    expect(tag).not.toContain('aria-disabled')
+    expect(tag).not.toContain('ui-button--loading')
   })
 })

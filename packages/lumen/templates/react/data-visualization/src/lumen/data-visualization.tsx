@@ -124,10 +124,6 @@ const numberFormat = new Intl.NumberFormat('en-US')
 // CSS still scales both to their cards.
 const chartFrame = { height: 280, width: 640 }
 
-// BarChart names its focusable plot region from labels.chartData rather than aria-label, so both
-// get the same text.
-const teamChartLabel = 'Tasks completed this week, by team'
-
 export interface MetricsOverviewProps {
   /** Supporting sentence under the overview title. */
   description?: string
@@ -225,10 +221,9 @@ export const MetricsOverview = ({
         </Card>
         <Card>
           <BarChart
-            aria-label={teamChartLabel}
+            aria-label="Tasks completed this week, by team"
             description="Tasks each team completed this week."
             heading="Completed by team"
-            labels={{ chartData: teamChartLabel }}
             presentation="bare"
             series={teamSeries}
             {...chartFrame}

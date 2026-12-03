@@ -45,7 +45,8 @@ test.each(['disabled', 'loading'] as const)('blocks %s slotted pointer and keybo
   const link = container.querySelector('a')
   if (!link) throw new Error('Expected slotted link')
   expect(link.getAttribute('aria-disabled')).toBe('true')
-  expect(link.tabIndex).toBe(-1)
+  // A disabled child leaves the tab order; a loading one stays focusable so focus survives.
+  expect(link.tabIndex).toBe(state === 'disabled' ? -1 : 0)
   for (const event of [
     new MouseEvent('click', { bubbles: true, cancelable: true }),
     new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }),
@@ -60,17 +61,26 @@ test.each(['disabled', 'loading'] as const)('blocks %s slotted pointer and keybo
 
 test('loading prevents duplicate native submission and preserves the accessible label', async () => {
   const onClick = vi.fn()
+  const onSubmit = vi.fn()
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(Button, { loading: true, onClick, type: 'submit' }, 'Save changes'))
+    root.render(
+      createElement(
+        'form',
+        { onSubmit },
+        createElement(Button, { loading: true, onClick, type: 'submit' }, 'Save changes')
+      )
+    )
   })
   const button = container.querySelector('button')
   if (!button) throw new Error('Expected native button')
-  expect(button.disabled).toBe(true)
+  expect(button.disabled).toBe(false)
+  expect(button.getAttribute('aria-disabled')).toBe('true')
   expect(button.textContent).toBe('Save changes')
   expect(button.getAttribute('aria-busy')).toBe('true')
   button.click()
   expect(onClick).not.toHaveBeenCalled()
+  expect(onSubmit).not.toHaveBeenCalled()
 })
 
 test('enabled slotted controls keep consumer capture and bubble handlers', async () => {

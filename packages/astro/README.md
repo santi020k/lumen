@@ -365,6 +365,10 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 reset, and no-JavaScript submission. Compose it with `Field`, `Label`, `FieldError`, and
 `ErrorSummary`.
 
+With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focuses a visible
+`ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
+control whose `FieldError` shows no message, so the two never repeat each other.
+
 Astro Actions remain application-owned. Use `accept: 'form'`, read the result with
 `Astro.getActionResult()`, and pass `ActionInputError` to `normalizeAstroActionErrors()` so field
 errors receive stable control IDs.
@@ -387,6 +391,40 @@ const errors = result?.error && isInputError(result.error)
 ```
 
 See the [Astro Actions form guide](https://lumen.santi020k.com/docs/forms/astro-actions).
+
+## Pending buttons
+
+`Button loading` renders a spinner, `aria-busy`, and `aria-disabled` instead of the native
+`disabled` attribute, so a focused button keeps keyboard focus while its request runs. The
+`UIPrimitives` runtime cancels clicks on a `.ui-button` with `aria-disabled="true"`, which also
+blocks form submission, including Enter in a text field. The markup alone doesn't block
+activation, so without the runtime guard your own handler. Use `disabled` for an action that is
+unavailable; it also removes the button from the tab order.
+
+In a client script, toggle the same state with `setLumenButtonLoading` from `@santi020k/lumen-core`.
+Add that package to your dependencies to import it.
+
+```astro
+<Button data-save>Save</Button>
+
+<script>
+  import { setLumenButtonLoading } from '@santi020k/lumen-core'
+
+  const button = document.querySelector<HTMLButtonElement>('[data-save]')
+
+  if (button) {
+    button.addEventListener('click', async () => {
+      setLumenButtonLoading(button, true)
+
+      try {
+        await saveView()
+      } finally {
+        setLumenButtonLoading(button, false)
+      }
+    })
+  }
+</script>
+```
 
 ## Error states
 

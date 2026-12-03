@@ -137,7 +137,6 @@ const RecordActions = ({
       {canCheck && (
         <Button
           type="button"
-          disabled={checkPending}
           loading={checkPending}
           onClick={event => {
             const { ownerDocument } = event.currentTarget

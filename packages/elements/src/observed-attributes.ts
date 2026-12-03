@@ -1,4 +1,24 @@
+/** Each validity flag and the `data-error-*` attribute whose text replaces the browser's message for it. */
+export const validityMessageAttributes = [
+  ['valueMissing', 'data-error-required'],
+  ['typeMismatch', 'data-error-type'],
+  ['patternMismatch', 'data-error-pattern'],
+  ['tooShort', 'data-error-too-short'],
+  ['tooLong', 'data-error-too-long'],
+  ['rangeUnderflow', 'data-error-min'],
+  ['rangeOverflow', 'data-error-max'],
+  ['stepMismatch', 'data-error-step'],
+  ['badInput', 'data-error-bad-input'],
+  ['customError', 'data-error-custom']
+] as const
+
+/**
+ * Host attributes a scalar form control element copies to its internal native control. The
+ * `data-error-*` messages go along so the form workflow, which validates that native control, reads
+ * the messages authored on the host.
+ */
 export const scalarControlAttributes = [
+  ...validityMessageAttributes.map(([, attributeName]) => attributeName),
   'accept',
   'aria-describedby',
   'aria-label',

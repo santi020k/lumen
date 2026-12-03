@@ -209,3 +209,23 @@ export const normalizeLumenSchemaIssues = (
 
   return { fields, form }
 }
+
+const fieldRootSelector = '[data-ui-field], .ui-field, lumen-field'
+const fieldErrorSelector = '[data-ui-field-error], .ui-field__error, lumen-field-error'
+
+/**
+ * Whether the control's field already shows a Lumen error message. Form workflows focus such a
+ * control without `reportValidity()`, so the browser's own bubble doesn't repeat the message beside
+ * it. A control without a visible message still gets the browser's report.
+ */
+export const isLumenFieldErrorShown = (control: Element): boolean => {
+  const field = control.closest(fieldRootSelector)
+
+  if (!field) return false
+
+  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
+    if (!error.hidden && !error.closest('[hidden]') && error.textContent?.trim()) return true
+  }
+
+  return false
+}

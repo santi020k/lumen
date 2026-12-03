@@ -96,7 +96,7 @@ const datumActions = drilldown
 
 <Chart class:list={['ui-range-chart', getLumenChartToneClassName(tone), classProp, className]} {caption} {description} {heading} {summary} {...rest} data-ui-chart-activation={drilldown || undefined}>
   {geometry.points.length === 0 && <p class="ui-chart__empty" role="status">{resolvedLabels.empty}</p>}
-  <div aria-label={resolvedLabels.chartData} class="ui-chart__plot" role="region" tabindex="0" hidden={geometry.points.length === 0}><svg aria-hidden="true" style={`--ui-chart-viewbox-width: ${width}`} viewBox={`0 0 ${width} ${height}`}><g class="
+  <div aria-label={rest['aria-label'] ?? heading ?? resolvedLabels.chartData} class="ui-chart__plot" role="region" tabindex="0" hidden={geometry.points.length === 0}><svg aria-hidden="true" style={`--ui-chart-viewbox-width: ${width}`} viewBox={`0 0 ${width} ${height}`}><g class="
     ui-chart__grid
   "
                                                                                                                                                                                                 >{ticks.map((tick, index) => {

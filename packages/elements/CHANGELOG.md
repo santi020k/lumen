@@ -707,6 +707,23 @@
   `<aside>` landmark Astro and React render. The Elements dashboard and docs shell starters no longer
   add the role by hand.
 
+- `lumen-navigation-menu` now takes `role="navigation"` unless you set its own `role`, matching the
+  `<nav>` landmark Astro and React render. Don't wrap it in another `<nav>`. The Elements context
+  navigation starter no longer adds the role by hand.
+
+- `data-error-*` messages written on `lumen-input`, `lumen-textarea`, and the other scalar form
+  controls now reach the form workflow. The controls forward them, including later changes, to their
+  internal native control, and `lumen-password-field` copies them to the input it creates. A message
+  on `lumen-field` still applies when the control has none.
+
+- An invalid submit without a visible error summary still focuses the first invalid control, but
+  shows the browser's validation bubble only when no `lumen-field-error` already shows its message.
+
+- `lumen-meter` reads `low`, `high`, and `optimum` like the native `<meter>`. Its `data-state` names
+  the region the value falls in, `optimum`, `suboptimum`, or `even-less-good`, and updates when the
+  value or a threshold changes. The fill turns warning or danger in those regions, like the native
+  meter's.
+
 - Refine empty states, steppers, disclosures, resizable handles, and input group addons.
 
   - Empty gives its first heading a semibold title and the following paragraph a muted hint, with a

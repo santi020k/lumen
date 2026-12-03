@@ -8,7 +8,7 @@ use super::activation::{ChartDatumActivation, DatumAction};
 use super::format::js_number;
 use super::frame::{
     ChartFrame, ChartPresentation, activate_on_click, chart_data_table, chart_legend,
-    datum_actions, render_frame, serialized,
+    datum_actions, plot_label, render_frame, serialized,
 };
 use super::geometry::{
     BarGeometryOptions, COMPACT_AXIS_LABEL_SIZE, LineChartScale, LineGeometryOptions, bar_geometry,
@@ -401,6 +401,11 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
         .summary
         .clone()
         .or_else(|| Some(labels.summary(summarize(&plain, format_value))));
+    let plot_name = plot_label(
+        &props.attributes,
+        props.heading.as_ref(),
+        &labels.chart_data,
+    );
     let frame = ChartFrame {
         chart_class: Some(compose([Some("ui-combo-chart"), props.class.as_deref()])),
         heading: props.heading.clone(),
@@ -429,7 +434,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }
         }
         div {
-            aria_label: "{labels.chart_data}",
+            aria_label: "{plot_name}",
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",

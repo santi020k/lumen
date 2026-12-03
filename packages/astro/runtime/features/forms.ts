@@ -1,3 +1,5 @@
+import { isLumenFieldErrorShown } from '@santi020k/lumen-core'
+
 import { getScopeTarget } from '../relationships.js'
 import { queryScope } from '../scope.js'
 
@@ -313,7 +315,8 @@ const bindForms = (form: HTMLFormElement): void => {
       } else {
         firstInvalid?.focus({ preventScroll: true })
 
-        firstInvalid?.reportValidity()
+        // A FieldError already shows the message; the browser's bubble would repeat it beside the field.
+        if (firstInvalid && !isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
       }
 
       return

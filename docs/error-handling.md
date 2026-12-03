@@ -61,8 +61,9 @@ Treat retry as an application state transition, not a presentation callback with
 behavior:
 
 1. Guard against an already-running retry and mark the request as in flight.
-2. Keep the error context visible or replace it with an intentional loading state. Disable the
-   recovery action while retrying so repeated activation cannot duplicate work.
+2. Keep the error context visible or replace it with an intentional loading state. Mark the
+   recovery action `loading` while retrying so repeated activation cannot duplicate work; a loading
+   Lumen Button ignores activation but keeps keyboard focus.
 3. Cancel work when the owning screen disappears if its result is no longer useful.
 4. On success, replace the error state with content and clear obsolete error data.
 5. On failure, classify and map the latest failure again. Do not assume it has the same kind or

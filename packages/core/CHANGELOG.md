@@ -36,6 +36,12 @@
 
 ### Minor Changes
 
+- Add `isLumenFieldErrorShown(control)`, which form workflows use to show the browser's validation
+  bubble only when no Lumen field error already shows its message, and
+  `setLumenButtonLoading(button, loading)`, which gives a script-driven button the same busy markup as
+  a loading Lumen Button: `aria-busy`, `aria-disabled`, the loading class and spinner, while it stays
+  focusable.
+
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
   a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
   of the home indicator. It stays the same dialog element, so typed values survive a rotation.

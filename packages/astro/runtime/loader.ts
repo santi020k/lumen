@@ -1,3 +1,4 @@
+import { blockUnavailableButtonActivation } from './button-activation.js'
 import type { ToastApi } from './features/toast.js'
 import { runtimeFeatures } from './features.js'
 import { reportLumenRuntimeError } from './report-error.js'
@@ -222,6 +223,9 @@ export const installRuntime = (): void => {
 
   if (document.documentElement.dataset.uiPrimitivesGlobalBound !== 'true') {
     document.documentElement.dataset.uiPrimitivesGlobalBound = 'true'
+
+    // Registered first, so a blocked click never loads or replays a controller.
+    document.addEventListener('click', blockUnavailableButtonActivation, true)
 
     document.addEventListener('click', bindBeforeClick, true)
 

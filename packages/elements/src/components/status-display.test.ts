@@ -86,6 +86,100 @@ describe('lumen-meter', () => {
       )
     ).toBe('Three seats')
   })
+
+  it('is in the optimum region without thresholds', () => {
+    expect(mount('<lumen-meter value="64"></lumen-meter>').dataset.state).toBe('optimum')
+    expect(mount('<lumen-meter value="0"></lumen-meter>').dataset.state).toBe('optimum')
+    expect(mount('<lumen-meter value="100"></lumen-meter>').dataset.state).toBe('optimum')
+  })
+
+  it('marks the band around a middle optimum as optimum and both ends as suboptimum', () => {
+    const state = (value: number) =>
+      mount(`<lumen-meter low="20" high="80" value="${value}"></lumen-meter>`).dataset.state
+
+    expect(state(20)).toBe('optimum')
+    expect(state(50)).toBe('optimum')
+    expect(state(80)).toBe('optimum')
+    expect(state(10)).toBe('suboptimum')
+    expect(state(90)).toBe('suboptimum')
+  })
+
+  it('reads a high optimum as higher is better', () => {
+    const state = (value: number) =>
+      mount(`<lumen-meter low="20" high="80" optimum="90" value="${value}"></lumen-meter>`).dataset.state
+
+    expect(state(95)).toBe('optimum')
+    expect(state(80)).toBe('optimum')
+    expect(state(50)).toBe('suboptimum')
+    expect(state(20)).toBe('suboptimum')
+    expect(state(10)).toBe('even-less-good')
+  })
+
+  it('reads a low optimum as lower is better', () => {
+    const state = (value: number) =>
+      mount(`<lumen-meter max="500" low="300" high="450" optimum="100" value="${value}"></lumen-meter>`).dataset.state
+
+    expect(state(200)).toBe('optimum')
+    expect(state(300)).toBe('optimum')
+    expect(state(412)).toBe('suboptimum')
+    expect(state(450)).toBe('suboptimum')
+    expect(state(480)).toBe('even-less-good')
+  })
+
+  it('clamps thresholds into the range and ignores invalid ones', () => {
+    // A high below low rises to low, so values past low leave the optimum and suboptimum bands.
+    expect(mount('<lumen-meter low="60" high="40" optimum="0" value="70"></lumen-meter>').dataset.state).toBe(
+      'even-less-good'
+    )
+    // Thresholds outside the range clamp to min and max.
+    expect(mount('<lumen-meter low="-50" high="900" value="99"></lumen-meter>').dataset.state).toBe('optimum')
+    // A hexadecimal optimum is ignored, so the midpoint stays between low and high.
+    expect(mount('<lumen-meter low="20" high="80" optimum="0x5A" value="10"></lumen-meter>').dataset.state).toBe(
+      'suboptimum'
+    )
+    // An unparsable low falls back to min.
+    expect(mount('<lumen-meter low="abc" high="80" optimum="90" value="10"></lumen-meter>').dataset.state).toBe(
+      'suboptimum'
+    )
+  })
+
+  it('restyles when the value or a threshold changes', () => {
+    const meter = mount('<lumen-meter aria-label="Storage used" max="500" value="200"></lumen-meter>')
+
+    expect(meter.dataset.state).toBe('optimum')
+
+    meter.setAttribute('high', '450')
+    meter.setAttribute('low', '300')
+    meter.setAttribute('optimum', '100')
+
+    expect(meter.dataset.state).toBe('optimum')
+
+    meter.setAttribute('value', '412')
+
+    expect(meter.dataset.state).toBe('suboptimum')
+
+    meter.setAttribute('value', '480')
+
+    expect(meter.dataset.state).toBe('even-less-good')
+    expect(fill(meter).style.width).toBe('96%')
+
+    meter.setAttribute('optimum', '500')
+
+    expect(meter.dataset.state).toBe('optimum')
+
+    // The default optimum, the 250 midpoint, sits below low, so lower is better again.
+    meter.removeAttribute('optimum')
+
+    expect(meter.dataset.state).toBe('even-less-good')
+
+    meter.removeAttribute('high')
+
+    expect(meter.dataset.state).toBe('suboptimum')
+
+    meter.removeAttribute('low')
+
+    expect(meter.dataset.state).toBe('optimum')
+  })
 })
 
 describe('lumen-formatted-number', () => {

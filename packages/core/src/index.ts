@@ -39,6 +39,7 @@ export {
   lumenButtonLinkVariants,
   normalizeLumenButtonLinkVariant
 } from './button-link.js'
+export { setLumenButtonLoading } from './button-loading.js'
 export {
   bindLumenCalendarPointerFocus,
   handleLumenCalendarPointerFocus,
@@ -312,6 +313,7 @@ export {
   createLumenFormFailure,
   createLumenFormSuccess,
   getLumenFieldErrors,
+  isLumenFieldErrorShown,
   type LumenFieldError,
   type LumenFormErrorInput,
   type LumenFormErrors,

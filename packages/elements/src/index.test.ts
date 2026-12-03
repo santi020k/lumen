@@ -432,6 +432,40 @@ describe('@santi020k/lumen-elements', () => {
     expect(contextNavigation.dataset.slot).toBe('context-navigation')
   })
 
+  it('exposes lumen-navigation-menu as a navigation landmark like the nav Astro and React render', () => {
+    document.body.innerHTML = `
+      <lumen-navigation-menu aria-label="Docs sections"><a href="/docs">Docs</a></lumen-navigation-menu>
+    `
+
+    const menu = requireValue(document.querySelector<HTMLElement>('lumen-navigation-menu'))
+
+    expect(menu.getAttribute('role')).toBe('navigation')
+    expect(menu.classList.contains('ui-navigation-menu')).toBe(true)
+    expect(menu.dataset.slot).toBe('navigation-menu')
+
+    // A menu created by script gains the role when it connects.
+    const created = document.createElement('lumen-navigation-menu')
+
+    expect(created.hasAttribute('role')).toBe(false)
+
+    document.body.append(created)
+
+    expect(created.getAttribute('role')).toBe('navigation')
+  })
+
+  it('keeps an authored lumen-navigation-menu role, such as none inside an authored nav', () => {
+    document.body.innerHTML = `
+      <nav aria-label="Docs sections">
+        <lumen-navigation-menu role="none"><a href="/docs">Docs</a></lumen-navigation-menu>
+      </nav>
+    `
+
+    const menu = requireValue(document.querySelector<HTMLElement>('lumen-navigation-menu'))
+
+    expect(menu.getAttribute('role')).toBe('none')
+    expect(document.querySelectorAll('[role="navigation"]')).toHaveLength(0)
+  })
+
   it('registers stable compound Card and Stat part contracts', () => {
     const cardHeader = document.createElement('lumen-card-header')
     const cardTitle = document.createElement('lumen-card-title')
@@ -1305,6 +1339,93 @@ describe('@santi020k/lumen-elements', () => {
     form.reset()
 
     expect(form.dataset.status).toBe('idle')
+  })
+
+  it('forms read data-error messages written on wrapped controls and skip the browser bubble', () => {
+    document.body.innerHTML = `
+      <form data-ui-form id="invite">
+        <lumen-field data-error-required="Name is required.">
+          <lumen-label id="name-label">Name</lumen-label>
+          <lumen-input aria-labelledby="name-label" data-error-required="Enter their name." id="name" name="name" required></lumen-input>
+          <lumen-field-error hidden></lumen-field-error>
+        </lumen-field>
+        <lumen-field>
+          <lumen-label id="email-label">Email</lumen-label>
+          <lumen-input
+            aria-labelledby="email-label"
+            data-error-type="Enter an email address like name@example.com."
+            id="email"
+            name="email"
+            type="email"
+            value="not-an-email"
+          ></lumen-input>
+          <lumen-field-error hidden></lumen-field-error>
+        </lumen-field>
+        <lumen-field>
+          <lumen-label id="note-label">Note</lumen-label>
+          <lumen-textarea aria-labelledby="note-label" data-error-required="Add a note." name="note" required></lumen-textarea>
+          <lumen-field-error hidden></lumen-field-error>
+        </lumen-field>
+        <lumen-field>
+          <lumen-label id="password-label">Password</lumen-label>
+          <lumen-password-field
+            aria-labelledby="password-label"
+            data-error-required="Choose a password."
+            name="password"
+            required
+          ></lumen-password-field>
+          <lumen-field-error hidden></lumen-field-error>
+        </lumen-field>
+      </form>
+    `
+
+    enhanceLumenForms(document)
+
+    const form = requireValue(document.querySelector<HTMLFormElement>('#invite'))
+    const nameInput = requireValue(document.querySelector<HTMLElement>('lumen-input#name'))
+    const nameControl = requireValue(nameInput.querySelector<HTMLInputElement>('[data-ui-element-control]'))
+    const note = requireValue(document.querySelector<HTMLElement>('lumen-textarea'))
+    const noteControl = requireValue(note.querySelector<HTMLTextAreaElement>('[data-ui-element-control]'))
+    const passwordControl = requireValue(document.querySelector<HTMLInputElement>('input[data-ui-password-input]'))
+    const [nameError, emailError, noteError, passwordError] = [
+      ...document.querySelectorAll<HTMLElement>('lumen-field-error')
+    ]
+    const reportValidity = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
+
+    const submit = () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+
+    try {
+      expect(nameControl.getAttribute('data-error-required')).toBe('Enter their name.')
+      expect(noteControl.getAttribute('data-error-required')).toBe('Add a note.')
+      expect(passwordControl.getAttribute('data-error-required')).toBe('Choose a password.')
+      expect(submit()).toBe(false)
+      expect(requireValue(nameError).textContent).toBe('Enter their name.')
+      expect(requireValue(emailError).textContent).toBe('Enter an email address like name@example.com.')
+      expect(requireValue(noteError).textContent).toBe('Add a note.')
+      expect(requireValue(passwordError).textContent).toBe('Choose a password.')
+      expect(document.activeElement).toBe(nameControl)
+      expect(reportValidity).not.toHaveBeenCalled()
+
+      nameInput.setAttribute('data-error-required', 'Add their name first.')
+
+      expect(nameControl.getAttribute('data-error-required')).toBe('Add their name first.')
+
+      submit()
+
+      expect(requireValue(nameError).textContent).toBe('Add their name first.')
+
+      // Without a message on the control, the field's own message applies again.
+      nameInput.removeAttribute('data-error-required')
+
+      expect(nameControl.hasAttribute('data-error-required')).toBe(false)
+
+      submit()
+
+      expect(requireValue(nameError).textContent).toBe('Name is required.')
+      expect(reportValidity).not.toHaveBeenCalled()
+    } finally {
+      reportValidity.mockRestore()
+    }
   })
 
   it('date range pickers keep native date inputs in range', () => {

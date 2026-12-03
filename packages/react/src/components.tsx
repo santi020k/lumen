@@ -444,7 +444,7 @@ export const Accordion = ({ className, icon = 'chevron', variant = 'default', ..
   />
 )
 
-export interface AlertProps extends ComponentPropsWithoutRef<'aside'> {
+export interface AlertProps extends ComponentPropsWithRef<'aside'> {
   glass?: LumenGlassProp
   variant?: AlertVariant
 }
@@ -1053,7 +1053,7 @@ export const BarChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -1725,7 +1725,7 @@ export const ScatterChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -2068,7 +2068,7 @@ export const RangeChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -2305,7 +2305,7 @@ export const ComboChart = ({
       )}
       {/* biome-ignore lint/a11y/useSemanticElements: the plot keeps the div element shared with the Astro chart markup and its tests. */}
       <div
-        aria-label={resolvedLabels.chartData}
+        aria-label={getChartPlotLabel(props['aria-label'], props.heading, resolvedLabels.chartData)}
         className="ui-chart__plot"
         role="region"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the plot scrolls and takes chart keyboard interaction, so it must be focusable.
@@ -3788,7 +3788,7 @@ export const KanbanColumn = ({ className, value, ...props }: KanbanColumnProps) 
   <section className={composeClassName('ui-kanban__column', className)} data-ui-kanban-column={value} {...props} />
 )
 
-export interface ErrorSummaryProps extends ComponentPropsWithoutRef<'section'> {
+export interface ErrorSummaryProps extends ComponentPropsWithRef<'section'> {
   errors?: LumenFormErrorInput
   heading?: ReactNode
 }

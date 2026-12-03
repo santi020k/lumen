@@ -2,6 +2,7 @@ import {
   formatLumenNumber,
   type LumenMeterRange,
   lumenFormattedNumberFallback,
+  parseLumenNumber,
   resolveLumenMeterRange,
   resolveLumenMeterSegments,
   resolveLumenMeterValueText
@@ -19,16 +20,56 @@ import { readLumenTextAttribute, whenLumenChildrenParsed } from '../parse-ready.
 export const lumenMeterElementConfig = {
   baseClassName: 'ui-meter',
   defaults: { 'data-slot': 'meter' },
-  observedAttributes: ['locale', 'max', 'min', 'segments', 'value', 'value-label'],
+  observedAttributes: ['high', 'locale', 'low', 'max', 'min', 'optimum', 'segments', 'value', 'value-label'],
   role: 'meter',
   tagName: 'lumen-meter'
 } as const satisfies LumenElementConfig
 
+/** The native `<meter>` gauge region the value falls in, which picks the fill color. */
+type LumenMeterRegion = 'even-less-good' | 'optimum' | 'suboptimum'
+
+interface LumenMeterThresholds {
+  high: string | null
+  low: string | null
+  optimum: string | null
+}
+
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value))
+
+/**
+ * Applies the HTML `<meter>` region rules. `low` defaults to `min` and `high` to `max`, both clamp
+ * into the range with `high` never below `low`, and `optimum` defaults to the midpoint. When the
+ * optimum sits between `low` and `high`, that band is optimum and the rest suboptimum; otherwise the
+ * band on the optimum's side is optimum, the middle band suboptimum, and the far band even less good.
+ */
+const resolveMeterRegion = (range: LumenMeterRange, thresholds: LumenMeterThresholds): LumenMeterRegion => {
+  const { max, min, value } = range
+  const low = clamp(parseLumenNumber(thresholds.low) ?? min, min, max)
+  const high = clamp(parseLumenNumber(thresholds.high) ?? max, low, max)
+  const optimum = clamp(parseLumenNumber(thresholds.optimum) ?? (min + max) / 2, min, max)
+
+  if (optimum < low) {
+    if (value <= low) return 'optimum'
+
+    return value <= high ? 'suboptimum' : 'even-less-good'
+  }
+
+  if (optimum > high) {
+    if (value >= high) return 'optimum'
+
+    return value >= low ? 'suboptimum' : 'even-less-good'
+  }
+
+  return value >= low && value <= high ? 'optimum' : 'suboptimum'
+}
+
 /**
  * A measurement within a known range. Reads `value`, `min` (default 0), and `max` (default 100),
- * mirrors them to `aria-value*`, and paints a `meter-fill` part. `segments` draws one mark per
- * slot (2-24) and reads as "3 of 5"; `value-label` localizes that text. An authored
- * `aria-valuetext` is kept.
+ * mirrors them to `aria-value*`, and paints a `meter-fill` part. `low`, `high`, and `optimum` work
+ * as on the native `<meter>`: `data-state` names the region the value falls in, `optimum`,
+ * `suboptimum`, or `even-less-good`, and the fill takes the brand, warning, or danger color.
+ * `segments` draws one mark per slot (2-24) and reads as "3 of 5"; `value-label` localizes that
+ * text. An authored `aria-valuetext` is kept.
  */
 export class LumenMeterElement extends LumenElement {
   static override config: LumenElementConfig = lumenMeterElementConfig
@@ -66,6 +107,12 @@ export class LumenMeterElement extends LumenElement {
     this.#syncValueText(range, segments)
 
     this.#syncSegments(segments)
+
+    this.dataset.state = resolveMeterRegion(range, {
+      high: this.getAttribute('high'),
+      low: this.getAttribute('low'),
+      optimum: this.getAttribute('optimum')
+    })
 
     const span = range.max - range.min
 

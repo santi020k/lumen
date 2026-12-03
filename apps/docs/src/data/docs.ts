@@ -1880,7 +1880,13 @@ const apiReferenceByComponent = {
       'loading',
       'boolean',
       'false',
-      'Shows a spinner, sets aria-busy, and blocks pointer interaction while pending.'
+      'Shows a spinner and sets aria-busy and aria-disabled instead of disabled, so a focused button keeps keyboard focus while pending. Activation, including form submission, is blocked. In Astro the UIPrimitives runtime blocks it; scripts toggle the state with setLumenButtonLoading from @santi020k/lumen-core.'
+    ),
+    apiRow(
+      'disabled',
+      'boolean',
+      'false',
+      'Sets the native disabled attribute, which also removes the button from the tab order. Use loading for a pending action.'
     ),
     apiRow('type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.')
   ],
@@ -5652,11 +5658,21 @@ const apiReferenceByComponent = {
     apiRow('id', 'string', '"ui-error-summary"', 'Sets the focus target and heading relationship.')
   ],
   FieldError: [
-    apiRow('message', 'string', '-', 'Shows the error text and reveals the live field error region.'),
+    apiRow(
+      'message',
+      'string',
+      '-',
+      'Shows the error text and reveals the live field error region. While it shows text, an invalid submit focuses the control without the browser validation bubble.'
+    ),
     apiRow('children', 'phrasing content', '-', 'Overrides the message prop with authored content.')
   ],
   Form: [
-    apiRow('enhance', 'boolean', 'true', 'Enables Lumen constraint-validation enhancement.'),
+    apiRow(
+      'enhance',
+      'boolean',
+      'true',
+      'Enables Lumen constraint-validation enhancement. An invalid submit focuses the first invalid control, or a visible ErrorSummary in Astro. The browser validation bubble appears only when that control has no visible FieldError message.'
+    ),
     apiRow('status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.')
   ],
   Grid: [

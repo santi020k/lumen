@@ -63,7 +63,7 @@ const factual = model.valid
 (
 <>
     <p class="ui-calendar-heatmap__range">{formatDate(startDate)} – {formatDate(endDate)}</p>
-    <div class="ui-calendar-heatmap__plot" role="group" tabindex="0" aria-label={text.chartData}>
+    <div class="ui-calendar-heatmap__plot" role="group" tabindex="0" aria-label={props['aria-label'] ?? props.heading ?? text.chartData}>
       <svg viewBox={`0 0 ${width} 152`} width={width} height="152" aria-hidden="true">
         {Array.from({ length: 7 }, (_, day) => (
 <text

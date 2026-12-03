@@ -132,14 +132,13 @@ const ErrorHandlingSection = ({
   const exampleAttempts = useRef(0)
   const focusActivity = useRef(false)
   const focusSummary = useRef(false)
-  const returnFocus = useRef<HTMLButtonElement | null>(null)
+  const summaryRef = useRef<HTMLElement>(null)
   const retryController = useRef<AbortController | null>(null)
   const busy = useRef({ retrying: false, saving: false, sending: false })
 
   const titleId = `${id}-title`
   const activityTitleId = `${id}-activity-title`
   const inviteTitleId = `${id}-invite-title`
-  const summaryId = `${id}-invite-errors`
   const nameId = `${id}-name`
   const emailId = `${id}-email`
   const nameError = invite.errors.find(issue => issue.name === 'name')?.message
@@ -165,19 +164,6 @@ const ErrorHandlingSection = ({
     []
   )
 
-  // Button loading disables the button, and the browser drops focus from a disabled control. Once
-  // the work settles, give focus back so keyboard users keep their place, unless they moved on.
-  useEffect(() => {
-    const button = returnFocus.current
-
-    if (!button || (button.isConnected && button.disabled)) return
-
-    returnFocus.current = null
-
-    if (button.isConnected && (document.activeElement === null || document.activeElement === document.body))
-      button.focus()
-  })
-
   // The retry button is gone after a success, so keep keyboard focus where the new content starts.
   useEffect(() => {
     if (failure || !focusActivity.current) return
@@ -194,8 +180,8 @@ const ErrorHandlingSection = ({
 
     focusSummary.current = false
 
-    document.getElementById(summaryId)?.focus()
-  }, [sendFailed, summaryId])
+    summaryRef.current?.focus()
+  }, [sendFailed])
 
   const retry = async (button: HTMLButtonElement) => {
     // Ignore activation while a retry is already running.
@@ -204,13 +190,12 @@ const ErrorHandlingSection = ({
     const controller = new AbortController()
     const hadFocus = document.activeElement === button
 
-    if (hadFocus) returnFocus.current = button
-
     busy.current.retrying = true
 
     retryController.current = controller
 
-    // Keep the failure on screen; Button loading disables the action until the request settles.
+    // Keep the failure on screen. Button loading blocks the action until the request settles and
+    // keeps keyboard focus on it.
     setRetrying(true)
 
     let next: ActivityFailure | undefined
@@ -235,10 +220,8 @@ const ErrorHandlingSection = ({
     setFailure(next)
   }
 
-  const saveView = async (button: HTMLButtonElement) => {
+  const saveView = async () => {
     if (busy.current.saving) return
-
-    if (document.activeElement === button) returnFocus.current = button
 
     busy.current.saving = true
 
@@ -271,9 +254,6 @@ const ErrorHandlingSection = ({
     if (!invite.validate(form)) return
 
     const data = new FormData(form)
-    const submitter = document.activeElement
-
-    if (submitter instanceof HTMLButtonElement && form.contains(submitter)) returnFocus.current = submitter
 
     busy.current.sending = true
 
@@ -290,8 +270,6 @@ const ErrorHandlingSection = ({
         variant: 'success'
       })
     } catch {
-      returnFocus.current = null
-
       focusSummary.current = true
 
       setSendFailed(true)
@@ -308,8 +286,8 @@ const ErrorHandlingSection = ({
         actions={
           <Button
             loading={saving}
-            onClick={event => {
-              saveView(event.currentTarget).catch(reportError)
+            onClick={() => {
+              saveView().catch(reportError)
             }}
             variant="outline"
           >
@@ -402,7 +380,7 @@ const ErrorHandlingSection = ({
               <ErrorSummary
                 errors={{ fields: [...invite.errors], form: sendFailed ? [sendFailureMessage] : [] }}
                 heading="Check the invite"
-                id={summaryId}
+                ref={summaryRef}
               />
               <Field controlId={nameId} invalid={Boolean(nameError)}>
                 <Label htmlFor={nameId}>Name</Label>
