@@ -3,5 +3,6 @@ import { createRNOHProjectPlugin } from '@rnoh/hvigor-plugin';
 
 export default {
   system: appTasks,
-  plugins: [createRNOHProjectPlugin()],
+  // The workspace bundle script selects index.ts, prepares fonts, and resolves the RN Hermes compiler.
+  plugins: [createRNOHProjectPlugin({ bundler: { enabled: false } })],
 };
