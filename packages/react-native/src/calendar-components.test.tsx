@@ -192,10 +192,11 @@ test('points the month chevrons outward when the renderer leaves isRTL undefined
 })
 
 test('the frame, header and day states follow the web calendar', () => {
-  const { colors } = createLumenTheme('light')
+  const { colors, radii } = createLumenTheme('light')
   const root = render({ ...props(), today: { year: 2026, month: 3, day: 8 } })
   const frame = root.container.queryAll(
-    instance => instance.type === 'View' && styleOf(instance).padding === 16 && styleOf(instance).borderRadius === 16
+    instance =>
+      instance.type === 'View' && styleOf(instance).padding === 16 && styleOf(instance).borderRadius === radii.lg
   )[0]
 
   if (!frame) throw new Error('Missing calendar frame')
@@ -203,7 +204,7 @@ test('the frame, header and day states follow the web calendar', () => {
   expect(styleOf(frame)).toHaveProperty('boxShadow')
   const next = find(root, 'Next month')
 
-  expect(styleOf(next)).toMatchObject({ backgroundColor: 'transparent', borderRadius: 8, height: 36, width: 36 })
+  expect(styleOf(next)).toMatchObject({ backgroundColor: 'transparent', borderRadius: radii.sm, height: 36, width: 36 })
   expect(read(next, 'hitSlop')).toBe(4)
   expect(next.queryAll(instance => instance.type === 'Svg')).toHaveLength(1)
   expect(
@@ -228,7 +229,7 @@ test('the frame, header and day states follow the web calendar', () => {
   // The selected day is also today: a solid brand fill, on-brand semibold numeral and an on-brand dot.
   expect(styleOf(dayFace('2026-03-08, Today'))).toMatchObject({
     backgroundColor: colors.brandSolid,
-    borderRadius: 8,
+    borderRadius: radii.sm,
     height: 36,
     width: 36
   })

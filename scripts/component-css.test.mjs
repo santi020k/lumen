@@ -9,6 +9,14 @@ import { readCssNodes, splitCssSelectors } from './lib/css-source.mjs'
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
 
+const styleRules = css =>
+  readCssNodes(css).flatMap(node => {
+    if (node.body === null) return []
+    if (node.header.startsWith('@')) return styleRules(node.body)
+
+    return [{ selectors: splitCssSelectors(node.header), body: node.body }]
+  })
+
 test('CSS scanning preserves nested and quoted delimiters', () => {
   const css = '/* heading */ @layer demo { .ui-button::before { content: "};{,"; } } .ui-card { color:red; }'
   const nodes = readCssNodes(css)
@@ -686,12 +694,34 @@ test('read-only badges stay pills while interactive tags share the control radiu
 })
 
 test('open pickers keep the field focus ring', async () => {
-  const css = await read('packages/lumen/styles.css')
+  for (const [path, pickers] of [
+    ['packages/lumen/styles.css', ['select', 'date-picker']],
+    ['packages/core/styles/parts/input.css', ['select']],
+    ['packages/core/styles/parts/date-picker.css', ['date-picker']]
+  ]) {
+    const css = await read(path)
+    const rules = styleRules(css)
 
-  assert.match(
-    css,
-    /\.ui-select__trigger\[aria-expanded="true"\],\s*\.ui-date-picker__trigger\[aria-expanded="true"\] \{\s*border-color: hsl\(var\(--brand\)\);\s*box-shadow:\s*0 0 0 1px hsl\(var\(--brand\)\),\s*0 0 0 4px hsl\(var\(--brand\) \/ 0\.18\);/u
-  )
+    for (const picker of pickers) {
+      const selector = `.ui-${picker}__trigger[aria-expanded="true"]`
+      const open = rules.find(rule => rule.selectors.includes(selector))
+      const invalid = rules.find(rule =>
+        rule.selectors.includes(`${selector}:is([aria-invalid="true"], :user-invalid)`)
+      )
+
+      assert.ok(open, `${path}: ${selector}`)
+      assert.match(
+        open.body,
+        /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
+      )
+
+      // The open ring consumes this variable so invalid pickers retain their danger treatment.
+      assert.ok(invalid && rules.indexOf(invalid) > rules.indexOf(open), `${path}: invalid ${picker}`)
+      assert.match(invalid.body, /--_ui-field-ring: var\(--danger\);\s*border-color: hsl\(var\(--danger\)\);/u)
+    }
+  }
+
+  const css = await read('packages/lumen/styles.css')
 
   // The default appearance's resting border would otherwise win over the open state. Each selector
   // names one component so the generator keeps the DatePicker part separate from Input.
@@ -702,25 +732,58 @@ test('open pickers keep the field focus ring', async () => {
 test('fields draw an attached focus ring and keep hover neutral', async () => {
   for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/input.css']) {
     const css = await read(path)
-    const focus = css.indexOf(
-      ':is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible {'
+    const rules = styleRules(css)
+    const focus = rules.find(rule =>
+      rule.selectors.includes(
+        ':is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible'
+      )
     )
-    const readonly = css.indexOf('.ui-input[readonly]')
+    const readonly = rules.find(rule => rule.selectors.includes('.ui-input[readonly]'))
 
-    assert.ok(focus > 0, path)
+    assert.ok(focus, path)
 
     // The ring must come after the read-only rule, which clears the resting shadow.
-    assert.ok(readonly > 0 && focus > readonly, path)
+    assert.ok(readonly && rules.indexOf(focus) > rules.indexOf(readonly), path)
+    assert.match(readonly.body, /box-shadow: none;/u)
 
     assert.match(
-      css.slice(focus, focus + 400),
-      /--_ui-field-ring: var\(--brand\);[^}]*outline: 2px solid transparent;\s*outline-offset: 0;[^}]*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
+      focus.body,
+      /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*outline: 2px solid transparent;\s*outline-offset: 0;\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
     )
 
-    assert.match(
-      css,
-      /:is\(\[aria-invalid="true"\], :user-invalid\):focus-visible \{\s*--_ui-field-ring: var\(--danger\);/u
-    )
+    for (const field of ['.ui-input', '.ui-textarea', '.ui-select', '.ui-input-otp']) {
+      const invalid = rules.find(rule =>
+        rule.selectors.includes(`${field}:is([aria-invalid="true"], :user-invalid):focus-visible`)
+      )
+
+      assert.ok(invalid && rules.indexOf(invalid) > rules.indexOf(focus), `${path}: invalid ${field}`)
+      assert.match(invalid.body, /--_ui-field-ring: var\(--danger\);\s*border-color: hsl\(var\(--danger\)\);/u)
+
+      const hoverPrefix = `${field}:not(`
+      const hover = rules.find(rule =>
+        rule.selectors.some(selector => selector.startsWith(hoverPrefix) && selector.endsWith('):hover'))
+      )
+      const hoverSelector = hover?.selectors.find(
+        selector => selector.startsWith(hoverPrefix) && selector.endsWith('):hover')
+      )
+
+      assert.ok(hover && hoverSelector, `${path}: neutral hover ${field}`)
+      const exclusions = splitCssSelectors(hoverSelector.slice(hoverPrefix.length, -'):hover'.length))
+
+      for (const state of [
+        ':disabled',
+        '[aria-disabled="true"]',
+        '[aria-invalid="true"]',
+        ':user-invalid',
+        ':focus-visible'
+      ]) {
+        assert.ok(exclusions.includes(state), `${path}: ${field} hover excludes ${state}`)
+      }
+      if (field === '.ui-input' || field === '.ui-select') {
+        assert.ok(exclusions.includes('[aria-expanded="true"]'), `${path}: ${field} hover excludes open pickers`)
+      }
+      assert.match(hover.body, /border-color: color-mix\(in srgb, hsl\(var\(--line\)\), hsl\(var\(--ink\)\) 18%\);/u)
+    }
 
     // The old inset well and the violet hover are gone; hover yields to focus.
     assert.doesNotMatch(css, /inset 0 1px 2px hsl\(222 47% 11% \/ 0\.04\)/u)
@@ -730,8 +793,6 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       css,
       /\.ui-(?:input|textarea|select|input-otp)\b[^{}]*:hover[^{}]*\{[^}]*border-color: hsl\(var\(--brand\) \/ 0\.42\);/u
     )
-
-    assert.match(css, /:user-invalid, :focus-visible\):hover/u)
 
     // The default appearance used to replace the ring with an offset outline.
     assert.doesNotMatch(

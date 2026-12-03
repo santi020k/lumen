@@ -5,13 +5,18 @@ import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeAll, expect, test } from 'vitest'
 
+import { defineLumenElements } from '../../../../packages/elements/src/define.js'
 import { DashboardShell } from '../../../../packages/lumen/templates/react/dashboard-shell/src/lumen/dashboard-shell.js'
 import { DocsShell } from '../../../../packages/lumen/templates/react/docs-shell/src/lumen/docs-shell.js'
 import { MarketingShell } from '../../../../packages/lumen/templates/react/marketing-shell/src/lumen/marketing-shell.js'
 
 const templates = resolve(import.meta.dirname, '../../../../packages/lumen/templates')
+
+beforeAll(() => {
+  defineLumenElements()
+})
 
 const elementsMarkup = async (name: string): Promise<string> => {
   const source = await readFile(resolve(templates, `elements/${name}/src/lumen/${name}.html`), 'utf8')

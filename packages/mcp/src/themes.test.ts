@@ -72,9 +72,31 @@ describe('lumen_get_tokens themes', () => {
       expect(selectors.length).toBeGreaterThan(0)
 
       for (const selector of selectors) expect(css).toContain(selector)
-
-      expect(theme.fonts.selfHosted).toBe(css.includes('@font-face'))
     }
+  })
+
+  it('reports self-hosted fonts from each theme or its inherited foundation stack', async () => {
+    const foundation = await readText('packages/core/styles/foundation.css')
+    const fontStack = (css: string): string | null => /--ui-font:\s*([^;]+);/u.exec(css)?.[1]?.trim() ?? null
+    const foundationStack = fontStack(foundation)
+
+    expect(foundationStack).not.toBeNull()
+    expect(foundation).toContain('@font-face')
+
+    for (const theme of themes) {
+      const css = await readText(`packages/core/${theme.stylesheet ?? 'styles/foundation.css'}`)
+      const stack = fontStack(css)
+      const inheritsFoundationFaces = stack !== null && stack === foundationStack
+
+      expect(theme.fonts.stack).toBe(stack)
+      expect(theme.fonts.selfHosted).toBe(css.includes('@font-face') || inheritsFoundationFaces)
+    }
+
+    // Glass shares the foundation's Inter faces instead of registering duplicate font resources.
+    expect(await readText('packages/core/styles/effects/glass.css')).not.toContain('@font-face')
+    expect(themes.find(theme => theme.id === 'glass')?.fonts).toEqual(
+      themes.find(theme => theme.id === 'default')?.fonts
+    )
   })
 
   it('imports every stylesheet through a path its web adapter exports', async () => {

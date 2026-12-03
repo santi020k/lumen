@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -85,4 +85,120 @@ test('dark-only sync preserves the light gallery and requires a real dark captur
   } finally {
     await rm(root, { force: true, recursive: true })
   }
+})
+
+test('metadata-only sync repairs selected metadata without writing images or changing other captures', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-capture-metadata-'))
+  const docs = join(root, 'apps/docs')
+  const script = join(docs, 'scripts/sync-native-component-captures.mjs')
+  const manifest = join(docs, 'src/data/native-component-captures.json')
+  const publicDirectory = join(docs, 'public/native-components/android')
+
+  try {
+    for (const directory of [dirname(script), dirname(manifest), publicDirectory]) {
+      await mkdir(directory, { recursive: true })
+    }
+    await writeFile(
+      script,
+      await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
+    )
+    await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+    await writeFile(
+      join(dirname(manifest), 'native-components.ts'),
+      "export const getNativeComponentsForPlatform = (platform: string) => platform === 'react-native' ? [] : [{ name: 'Card', slug: 'card' }, { name: 'Stat', slug: 'stat' }]\n"
+    )
+
+    const light = await sharp({ create: { width: 40, height: 60, channels: 3, background: '#ffffff' } })
+      .webp()
+      .toBuffer()
+    const dark = await sharp({ create: { width: 32, height: 48, channels: 3, background: '#111111' } })
+      .webp()
+      .toBuffer()
+    const capture = {
+      alt: 'Keep the authored description',
+      device: 'Android phone emulator',
+      height: 2,
+      platform: 'android',
+      sha256: 'stale-light',
+      slug: 'stat',
+      src: '/native-components/android/stat.webp',
+      width: 1
+    }
+    const darkCapture = {
+      src: '/native-components/android/stat-dark.webp',
+      sha256: 'stale-dark',
+      width: 3,
+      height: 4
+    }
+    const cardCapture = { ...capture, slug: 'card', src: '/native-components/android/card.webp' }
+    const appleCapture = {
+      ...capture,
+      platform: 'apple',
+      device: 'iPhone simulator',
+      src: '/native-components/apple/stat.webp'
+    }
+    const images = new Map([
+      [join(publicDirectory, 'stat.webp'), light],
+      [join(publicDirectory, 'stat-dark.webp'), dark],
+      [join(publicDirectory, 'card.webp'), light],
+      [join(docs, 'public/native-components/apple/stat.webp'), light],
+      [join(publicDirectory, 'unreferenced.webp'), dark]
+    ])
+    for (const [path, contents] of images) {
+      await mkdir(dirname(path), { recursive: true })
+      await writeFile(path, contents)
+      await utimes(path, 0, 0)
+    }
+    await writeFile(
+      manifest,
+      JSON.stringify({
+        schemaVersion: 1,
+        captures: [cardCapture, { ...capture, dark: darkCapture }, appleCapture]
+      })
+    )
+
+    const arguments_ = [script, '--metadata-only', '--platform=android', '--components=stat']
+    const result = await execute(process.execPath, arguments_)
+    expect(result.stdout).toContain('Refreshed metadata for 1 native component captures.')
+    const refreshed = { ...capture, sha256: digest(light), width: 40, height: 60, dark: darkCapture }
+    const updated: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+    expect(updated).toEqual({ schemaVersion: 1, captures: [cardCapture, refreshed, appleCapture] })
+
+    await execute(process.execPath, [...arguments_, '--dark-only'])
+    const updatedDark: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+    expect(updatedDark).toEqual({
+      schemaVersion: 1,
+      captures: [
+        cardCapture,
+        { ...refreshed, dark: { ...darkCapture, sha256: digest(dark), width: 32, height: 48 } },
+        appleCapture
+      ]
+    })
+    for (const [path, contents] of images) {
+      expect(await readFile(path)).toEqual(contents)
+      expect((await stat(path)).mtimeMs).toBe(0)
+    }
+
+    await rm(join(publicDirectory, 'stat-dark.webp'))
+    await expect(execute(process.execPath, [...arguments_, '--dark-only'])).rejects.toThrow('ENOENT')
+    const unchanged: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+    expect(unchanged).toEqual(updatedDark)
+  } finally {
+    await rm(root, { force: true, recursive: true })
+  }
+})
+
+test.each([
+  ['--components=stat'],
+  ['--platform=android'],
+  ['--platform=android', '--components=stat', '--compare'],
+  ['--platform=android', '--components=stat', '--check'],
+  ['--platform=android', '--components=stat', '--charts'],
+  ['--platform=android', '--components=stat', '--source=default'],
+  ['--platform=android', '--components=stat', '--tolerance=0.1']
+])('metadata-only sync rejects incompatible arguments %j', async (...arguments_) => {
+  const script = fileURLToPath(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
+  await expect(execute(process.execPath, [script, '--metadata-only', ...arguments_])).rejects.toThrow(
+    '--metadata-only requires --components and --platform'
+  )
 })

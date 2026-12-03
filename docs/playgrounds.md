@@ -374,6 +374,11 @@ component page. Never synthesize a dark capture by recoloring a light image.
 Add `--dark-only` with `--platform` and `--components` to publish dark companions while preserving
 the existing light captures and their hashes. This mode requires every selected dark PNG to exist.
 
+To repair capture hashes or dimensions after an image-only Git change, run the same script with
+`--metadata-only --platform=<platform> --components=<slugs>`. It reads the existing gallery WebPs
+without rewriting images or requiring source PNGs. Only the selected light metadata changes;
+add `--dark-only` to repair selected dark metadata instead. Run `--check` afterward.
+
 For a focused refresh, run `node apps/docs/scripts/sync-native-component-captures.mjs
 --components=stat,sheet,settings-row,schedule,kanban-board,kanban-column`. Add `--platform=apple`,
 `--platform=android`, or `--platform=react-native` when refreshing one adapter. Specialized device

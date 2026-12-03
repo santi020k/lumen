@@ -48,17 +48,17 @@ vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props)
 }))
 
-vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({
-    colors: { ink: '#111111', inkSoft: '#444444', line: '#dddddd', surface: '#ffffff' },
-    elevation: { overlay: 6, raised: 3, resting: 1 },
-    fontSizes: { lg: 18, sm: 14 },
-    fontWeights: { semibold: 600 },
-    radii: { lg: 16 },
-    scheme: 'light',
-    spacing: { lg: 16, sm: 8, xl: 24 }
-  })
+vi.mock('react-native-svg', () => ({
+  Path: (props: Record<string, unknown>): ReactElement => createElement('Path', props),
+  Svg: (props: Record<string, unknown>): ReactElement => createElement('Svg', props)
 }))
+
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
 
 const roots: Root[] = []
 

@@ -353,15 +353,23 @@ describe('native component tools', () => {
   it('lists every named native example and keeps a single example compact', () => {
     const button = getNativeComponent({ name: 'Button', platform: 'react-native' })
     const settingsRow = getNativeComponent({ name: 'Settings row', platform: 'compose' })
+    const stat = getNativeComponent({ name: 'Stat', platform: 'compose' })
     const buttonExamples = resolveNativeComponent('Button')?.implementations['react-native']?.examples ?? []
+    const settingsExamples = resolveNativeComponent('Settings row')?.implementations.compose?.examples ?? []
+    const statExamples = resolveNativeComponent('Stat')?.implementations.compose?.examples ?? []
 
     expect(buttonExamples.length).toBeGreaterThan(1)
     expect(button.text).toContain('## Examples')
 
     for (const example of buttonExamples) expect(button.text).toContain(`### ${example.label}`)
 
-    expect(settingsRow.text).toContain('## Example\n')
-    expect(settingsRow.text).not.toContain('## Examples')
+    expect(settingsExamples.map(example => example.id)).toEqual(['basic', 'framed-group'])
+    expect(settingsRow.text).toContain('## Examples')
+    for (const example of settingsExamples) expect(settingsRow.text).toContain(`### ${example.label}`)
+
+    expect(statExamples).toHaveLength(1)
+    expect(stat.text).toContain('## Example\n')
+    expect(stat.text).not.toContain('## Examples')
   })
 
   it('routes wearable Compose components to the Wear OS artifact', () => {
