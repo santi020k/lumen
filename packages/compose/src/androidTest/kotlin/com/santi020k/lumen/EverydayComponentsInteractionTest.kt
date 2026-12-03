@@ -1,5 +1,7 @@
 package com.santi020k.lumen
 
+import android.graphics.Rect as AndroidRect
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +15,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -92,6 +100,42 @@ class EverydayComponentsInteractionTest {
         rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
         rule.onNodeWithContentDescription("Remove Beta").assertIsFocused().performClick()
         rule.onNodeWithContentDescription("Filters").assertIsFocused()
+    }
+
+    @Test fun removingTheFinalTagKeepsAVisibleAccessibleKeyboardFocusTarget() {
+        val tags = mutableStateOf(listOf(LumenTag("a", "Alpha")))
+        var inputMode: InputModeManager? = null
+        rule.setContent { LumenTheme { Column {
+            inputMode = LocalInputModeManager.current
+            LumenTagGroup("Filters", tags.value, onRemove = { value ->
+                tags.value = tags.value.filter { it.value != value }
+            })
+            LumenButton(onClick = {}) { LumenText("Next action") }
+        } } }
+        rule.runOnIdle { assertTrue(requireNotNull(inputMode).requestInputMode(InputMode.Keyboard)) }
+        rule.onNodeWithContentDescription("Remove Alpha")
+            .performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        rule.onNodeWithContentDescription("Remove Alpha").assertIsFocused()
+            .performKeyInput { pressKey(Key.Enter) }
+        rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Filters").assertIsDisplayed().assertIsFocused()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        // Compose bounds alone can hide an empty FlowRow's zero-sized native accessibility node.
+        rule.waitUntil(timeoutMillis = 5_000) {
+            val root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
+            val node = root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            if (node == null) false else {
+                val bounds = AndroidRect()
+                node.getBoundsInScreen(bounds)
+                node.contentDescription?.toString() == "Filters" && node.isFocused &&
+                    node.isVisibleToUser && bounds.width() > 0 && bounds.height() > 0
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Filters").assertIsFocused()
+            .performKeyInput { pressKey(Key.Tab) }
+        rule.onNodeWithText("Next action").assertIsFocused()
+        rule.onNodeWithContentDescription("Filters").assertIsNotFocused()
     }
 
     @Test fun batchedTagRemovalsFocusTheNextSurvivingNeighbor() {

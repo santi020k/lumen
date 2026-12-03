@@ -101,7 +101,9 @@ struct EverydayParityExamples: View {
         }
         if matches("Tag group") {
             PlaygroundSection("Tag group", description: "Host-owned removable tags with focus recovery.") {
-                LumenTagGroup("Project topics", tags: tags) { id in tags.removeAll { $0.id == id } }
+                LumenTagGroup("Project topics", tags: tags, onRemove: { id in
+                    tags.removeAll { $0.id == id }
+                })
                 LumenText("Native is fixed; Archived cannot be removed.", variant: .caption, tone: .muted)
             }
         }

@@ -70,41 +70,47 @@ fun LumenTagGroup(label: String, tags: List<LumenTag>, modifier: Modifier = Modi
             removed = null
         }
     }
-    FlowRow(modifier.focusRequester(groupFocus).onFocusChanged { groupFocused = it.isFocused }
+    Box(modifier
+        // Empty FlowRow content measures zero; keep fallback focus on this stable outer surface.
+        .then(if (tags.isEmpty()) Modifier.sizeIn(minWidth = LumenMinTouchTarget, minHeight = LumenMinTouchTarget) else Modifier)
+        .lumenFocusRing(groupFocused, colors.brand, lumenScopedShape(LumenSurfaceRadius.Sm))
+        .focusRequester(groupFocus).onFocusChanged { groupFocused = it.isFocused }
         // Keep fallback focus after acknowledging removal until focus moves to another control.
         .focusable(enabled = values.isEmpty() || groupFallback || groupFocused).semantics {
         contentDescription = label; isTraversalGroup = true; collectionInfo = CollectionInfo(tags.size, 1)
-    }, horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        tags.forEachIndexed { index, tag -> key(tag.value) {
-            var labelHeight by remember { mutableIntStateOf(0) }
-            val radiusScale = LocalLumenTheme.current.appearance.radiusScale
-            val tagRadius = LumenSurfaceRadius.Sm.scoped(radiusScale)
-            Row(Modifier.heightIn(min = if (onRemove != null && tag.removable) LumenMinTouchTarget else 28.dp)
-                .drawBehind {
-                    val height = maxOf(28.dp.toPx(), labelHeight.toFloat()).coerceAtMost(size.height)
-                    val inset = (size.height - height) / 2f
-                    val radius = CornerRadius(tagRadius.toPx())
-                    drawRoundRect(colors.brandSoft, Offset(0f, inset), Size(size.width, height), radius)
-                    drawRoundRect(colors.line, Offset(0.5.dp.toPx(), inset + 0.5.dp.toPx()),
-                        Size((size.width - 1.dp.toPx()).coerceAtLeast(0f), (height - 1.dp.toPx()).coerceAtLeast(0f)), radius, style = Stroke(1.dp.toPx()))
+    }, propagateMinConstraints = true) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            tags.forEachIndexed { index, tag -> key(tag.value) {
+                var labelHeight by remember { mutableIntStateOf(0) }
+                val radiusScale = LocalLumenTheme.current.appearance.radiusScale
+                val tagRadius = LumenSurfaceRadius.Sm.scoped(radiusScale)
+                Row(Modifier.heightIn(min = if (onRemove != null && tag.removable) LumenMinTouchTarget else 28.dp)
+                    .drawBehind {
+                        val height = maxOf(28.dp.toPx(), labelHeight.toFloat()).coerceAtMost(size.height)
+                        val inset = (size.height - height) / 2f
+                        val radius = CornerRadius(tagRadius.toPx())
+                        drawRoundRect(colors.brandSoft, Offset(0f, inset), Size(size.width, height), radius)
+                        drawRoundRect(colors.line, Offset(0.5.dp.toPx(), inset + 0.5.dp.toPx()),
+                            Size((size.width - 1.dp.toPx()).coerceAtLeast(0f), (height - 1.dp.toPx()).coerceAtLeast(0f)), radius, style = Stroke(1.dp.toPx()))
+                    }
+                    .semantics { collectionItemInfo = CollectionItemInfo(index, 1, 0, 1) }
+                    .padding(start = 9.dp, end = if (onRemove != null && tag.removable) 0.dp else 9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tag.label, Modifier.padding(vertical = 4.dp).onSizeChanged { labelHeight = it.height },
+                        color = if (tag.disabled) colors.inkMuted else colors.ink, style = lumenTextStyle(13.sp, LumenTypography.SemiboldWeight))
+                    if (onRemove != null && tag.removable) {
+                        val requester = requesters[tag.value]
+                        LumenGhostIconButton(LumenIconName.X, removeLabel(tag.label), onClick = {
+                            beforeRemoval = values
+                            removed = tag.value
+                            onRemove(tag.value)
+                        }, modifier = (if (requester == null) Modifier else Modifier.focusRequester(requester))
+                            .drawBehind { drawCircle(colors.ink.copy(alpha = 0.1f), radius = 9.dp.toPx()) },
+                            enabled = !tag.disabled, visualSize = 18.dp, iconSize = 12.dp)
+                    }
                 }
-                .semantics { collectionItemInfo = CollectionItemInfo(index, 1, 0, 1) }
-                .padding(start = 9.dp, end = if (onRemove != null && tag.removable) 0.dp else 9.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tag.label, Modifier.padding(vertical = 4.dp).onSizeChanged { labelHeight = it.height },
-                    color = if (tag.disabled) colors.inkMuted else colors.ink, style = lumenTextStyle(13.sp, LumenTypography.SemiboldWeight))
-                if (onRemove != null && tag.removable) {
-                    val requester = requesters[tag.value]
-                    LumenGhostIconButton(LumenIconName.X, removeLabel(tag.label), onClick = {
-                        beforeRemoval = values
-                        removed = tag.value
-                        onRemove(tag.value)
-                    }, modifier = (if (requester == null) Modifier else Modifier.focusRequester(requester))
-                        .drawBehind { drawCircle(colors.ink.copy(alpha = 0.1f), radius = 9.dp.toPx()) },
-                        enabled = !tag.disabled, visualSize = 18.dp, iconSize = 12.dp)
-                }
-            }
-        } }
+            } }
+        }
     }
 }
 

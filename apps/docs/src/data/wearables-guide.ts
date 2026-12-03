@@ -110,8 +110,7 @@ private struct RoundsScreen: View {
                 .frame(width: 112, height: 112)
                 LumenWatchMetric("Completed", value: "\(rounds) / \(goal)")
                 LumenWatchListRow {
-                    Text("Tap after each round")
-                        .font(.caption2)
+                    LumenText("Tap after each round", variant: .caption)
                 }
             }
             .frame(maxWidth: .infinity)

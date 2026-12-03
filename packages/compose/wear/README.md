@@ -28,9 +28,9 @@
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Resources](#resources)
 
-> The Wear theme, tone, actions, progress, status, metric, list-row, toggle, and value-stepper
-> surface has Supported API status in Lumen 6. Publication and physical-watch accessibility
-> qualification remain pending; emulator captures do not establish a hardware pass.
+> The Wear theme, tone, and wearable components have Supported API status in Lumen 6. This describes
+> API maturity, not publication or physical-device verification; emulator captures do not establish
+> a hardware pass.
 
 ## Install
 
@@ -83,6 +83,7 @@ import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenWearActionButton
 import com.santi020k.lumen.LumenWearProgressRing
 import com.santi020k.lumen.LumenWearTheme
+import com.santi020k.lumen.LumenWearTone
 
 LumenWearTheme {
     LumenWearProgressRing(value = elapsed, maximum = threshold, tone = LumenWearTone.Accent) {
@@ -190,12 +191,12 @@ actions, toggles, and bounded numeric adjustments can be exercised on the watch.
 
 ## Resources
 
-| Guide                                                                                                       | What you will find                                    |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| [Compose installation](https://github.com/santi020k/lumen/blob/main/packages/compose/README.md)             | Maven coordinates and application theme setup.        |
-| [Device validation evidence](https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md) | Physical-device checks and outstanding qualification. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                | Setup, checks, and contribution workflow.             |
-| [Release history](https://github.com/santi020k/lumen/releases)                                              | Published releases and version notes.                 |
+| Guide                                                                                                           | What you will find                                         |
+| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [Compose installation](https://github.com/santi020k/lumen/blob/main/packages/compose/README.md)                 | Maven coordinates and application theme setup.             |
+| [Native device evidence history](https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md) | Historical device observations; not current release gates. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                    | Setup, checks, and contribution workflow.                  |
+| [Release history](https://github.com/santi020k/lumen/releases)                                                  | Published releases and version notes.                      |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

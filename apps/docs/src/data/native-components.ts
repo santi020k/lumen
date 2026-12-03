@@ -8150,7 +8150,7 @@ fun TimerHistoryRow() {
       apple: [
         {
           code: `LumenWatchListRow {
-    Text("Last timer: 42 seconds")
+    LumenText("Last timer: 42 seconds")
 }`,
           description: 'The content-only initializer supplies EmptyView for both side slots.',
           id: 'content',
@@ -8160,9 +8160,9 @@ fun TimerHistoryRow() {
           code: `LumenWatchListRow {
     LumenIcon(systemName: "timer")
 } content: {
-    Text("Last timer")
+    LumenText("Last timer")
 } trailing: {
-    Text("42 seconds")
+    LumenText("42 seconds")
 }`,
           description:
             'The three-slot initializer requires leading, content, and trailing. Supply EmptyView() for either unused side slot.',
@@ -11729,7 +11729,7 @@ const everydayDefinitions: ComponentDefinition[] = [
     examples: {
       android:
         'var tags by remember { mutableStateOf(listOf(LumenTag("design", "Design"), LumenTag("mobile", "Mobile"))) }\nLumenTagGroup("Filters", tags, onRemove = { value -> tags = tags.filter { it.value != value } })',
-      apple: 'LumenTagGroup("Topics", tags: tags) { id in\n    tags.removeAll { $0.id == id }\n}',
+      apple: 'LumenTagGroup("Topics", tags: tags, onRemove: { id in\n    tags.removeAll { $0.id == id }\n})',
       'react-native':
         '<LumenTagGroup label="Topics" tags={tags} onRemove={value => setTags(current => current.filter(tag => tag.value !== value))} />'
     },

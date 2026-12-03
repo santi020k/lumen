@@ -9,6 +9,9 @@ Add eleven everyday native contracts: accordion, popover, toggle button, toggle 
 checkbox card, radio card, tag group, descriptions, status dot, and timer. The native playground catalog
 and documentation expose these controls alongside the web catalog.
 
+Compose keeps an empty tag group measurable and visibly focused after its final tag is removed, so
+keyboard users can continue to the next control.
+
 React Native adds controlled and local selection APIs, named accessible controls, disabled choices,
 radio keyboard navigation, host-owned tag removal with focus recovery, and reduced-motion-aware status
 and popover animation. Its anchored popover uses the native `Modal` to preserve declaration-site React

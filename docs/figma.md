@@ -61,23 +61,27 @@ is a newer working-file update: Studio now matches the product theme, Santi020k 
 and retired theme specimens are separated into a legacy migration reference. Publishing this
 update and accepting it in the companion files remain pending.
 
-The working theme sheet supports ten appearances, including Glass as an optional effect.
-The native Playgrounds Figma controls still reflect the earlier six-preset capture: Normal, Studio,
-Glass, santi020k, Paper and Field. They require reconciliation with the final native playground
-menus before publication. This describes the preview controls, not the full native adapter theme API.
-Home and Settings, plus all six Examples
-and Components (Catalog) screens across React Native, SwiftUI and Compose, are rebuilt editable
-source previews, not device captures. Figma Light/Dark preview modes do not execute the app's
-System/Light/Dark preference, accessibility settings or platform interactions. See the
-[native theme APIs](appearance-presets.md#named-themes-on-mobile) for additional named themes.
+The working library theme sheet supports ten appearances, including Glass as an optional effect.
+The December 3 native Playgrounds working-file update aligns preview foundations and controls with
+the nine playground themes: Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and
+santi020k. It preserves the legacy Field mode for migration references; this update has not been
+published. This describes the preview controls, not the full native adapter theme API.
+Home and Settings, plus all six Examples and Components (Catalog) screens across React Native,
+SwiftUI and Compose, are rebuilt editable source previews, not device captures. Figma Light/Dark
+preview modes do not execute the app's System/Light/Dark preference, accessibility settings or
+platform interactions. See the [native theme APIs](appearance-presets.md#named-themes-on-mobile)
+for adapter-specific configuration.
 
-The iOS Figma previews use Inter for body and heading roles in place of SF Pro, while Paper keeps
-its Tinos heading substitute. Editable Lumen vector icons stand in for native symbol glyphs. These
-are design-preview substitutions; runtime native fonts and icons remain unchanged.
+Native preview typography follows the React Native, SwiftUI and Compose theme font assignments,
+using Inter, Montserrat, Manrope and Bricolage Grotesque. Paper retains Tinos as a Figma heading
+substitute, and editable Lumen vector icons stand in for native symbol glyphs. Those substitutions
+do not change runtime font registration or platform icons. Native elevation remains a design-reference
+approximation; the previews do not establish equivalent runtime shadows or material behavior.
 
-Native selector text resolves through string variables, but the MCP raster renderer retained its
-initial labels during alternate-mode checks. API and SVG text resolved the selected mode correctly.
-The native selling previews were exported in the matching Normal/Light default state.
+During earlier alternate-mode checks, the MCP raster renderer retained initial selector labels,
+while API and SVG text resolved the selected string variables correctly. The December 2 native
+selling previews used the then-current Normal/Light default. The December 3 working-file update
+restores all default frames to Lumen/Light.
 
 The current Figma workspace allows ten modes per collection, so appearances use two selectors:
 
