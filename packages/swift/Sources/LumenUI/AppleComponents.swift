@@ -56,9 +56,9 @@ public struct LumenDateField: View {
 
     private let bounds: LumenDateFieldBounds
     private let components: LumenDateFieldComponents
-    private let description: LocalizedStringKey?
-    private let errorMessage: LocalizedStringKey?
-    private let title: LocalizedStringKey
+    private let description: LumenTextContent?
+    private let errorMessage: LumenTextContent?
+    private let label: AnyView
 
     public init(
         _ title: LocalizedStringKey,
@@ -68,7 +68,33 @@ public struct LumenDateField: View {
         description: LocalizedStringKey? = nil,
         errorMessage: LocalizedStringKey? = nil
     ) {
-        self.title = title
+        self.init(.localized(title), selection: selection, components: components, bounds: bounds,
+                  description: description.map(LumenTextContent.localized),
+                  errorMessage: errorMessage.map(LumenTextContent.localized))
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        selection: Binding<Date>,
+        components: LumenDateFieldComponents = .date,
+        bounds: LumenDateFieldBounds = .unbounded,
+        description: LumenTextContent? = nil,
+        errorMessage: LumenTextContent? = nil
+    ) {
+        self.init(selection: selection, components: components, bounds: bounds,
+                  description: description, errorMessage: errorMessage) { title.text }
+    }
+
+    /// A native date picker with caller-owned label content. Give icon-only labels an accessible name.
+    public init<Label: View>(
+        selection: Binding<Date>,
+        components: LumenDateFieldComponents = .date,
+        bounds: LumenDateFieldBounds = .unbounded,
+        description: LumenTextContent? = nil,
+        errorMessage: LumenTextContent? = nil,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.label = AnyView(label())
         _selection = selection
         self.components = components
         self.bounds = bounds
@@ -83,12 +109,12 @@ public struct LumenDateField: View {
                 .lumenAccessibilityHint(errorMessage ?? description)
 
             if let errorMessage {
-                Text(errorMessage)
+                errorMessage.text
                     .font(.caption)
                     .foregroundStyle(theme.statusText(theme.colors.danger))
                     .fixedSize(horizontal: false, vertical: true)
             } else if let description {
-                Text(description)
+                description.text
                     .font(.caption)
                     .foregroundStyle(theme.colors.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -102,31 +128,27 @@ public struct LumenDateField: View {
         switch bounds {
         case let .closed(range):
             DatePicker(
-                title,
                 selection: boundedSelection,
                 in: range,
                 displayedComponents: components.displayedComponents
-            )
+            ) { label }
         case let .from(lowerBound):
             DatePicker(
-                title,
                 selection: boundedSelection,
                 in: lowerBound...,
                 displayedComponents: components.displayedComponents
-            )
+            ) { label }
         case let .through(upperBound):
             DatePicker(
-                title,
                 selection: boundedSelection,
                 in: ...upperBound,
                 displayedComponents: components.displayedComponents
-            )
+            ) { label }
         case .unbounded:
             DatePicker(
-                title,
                 selection: boundedSelection,
                 displayedComponents: components.displayedComponents
-            )
+            ) { label }
         }
     }
 

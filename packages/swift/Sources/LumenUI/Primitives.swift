@@ -435,7 +435,7 @@ public struct LumenIconButton: View {
     private let disabled: Bool
     private let intent: LumenButtonIntent
     private let tone: LumenButtonTone?
-    private let label: LocalizedStringKey
+    private let label: LumenTextContent
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
     private let name: LumenIconName?
@@ -446,6 +446,23 @@ public struct LumenIconButton: View {
     public init(
         name: LumenIconName,
         label: LocalizedStringKey,
+        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
+        size: LumenControlSize = .md,
+        role: ButtonRole? = nil,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(name: name, label: .localized(label), intent: intent, tone: tone, size: size,
+                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
+                  disabled: disabled, action: action)
+    }
+
+    public init(
+        name: LumenIconName,
+        label: LumenTextContent,
         intent: LumenButtonIntent = .quiet,
         tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
@@ -480,6 +497,23 @@ public struct LumenIconButton: View {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
+        self.init(systemName: systemName, label: .localized(label), intent: intent, tone: tone, size: size,
+                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
+                  disabled: disabled, action: action)
+    }
+
+    public init(
+        systemName: String,
+        label: LumenTextContent,
+        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
+        size: LumenControlSize = .md,
+        role: ButtonRole? = nil,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
         self.name = nil
         self.systemName = systemName
         self.label = label
@@ -503,7 +537,7 @@ public struct LumenIconButton: View {
         .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
         .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
-        .accessibilityLabel(label)
+        .accessibilityLabel(label.text)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
 
@@ -743,6 +777,7 @@ public extension LumenButton where Label == Text {
     }
 }
 
+/// A native text field. `characterLimit` adds grapheme validation and a counter without truncating edits.
 public struct LumenTextField: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
@@ -750,6 +785,8 @@ public struct LumenTextField: View {
     @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
 
+    private let characterLimit: Int?
+    private let characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)?
     private let error: Bool
     private let errorMessage: LumenTextContent?
     private let size: LumenControlSize
@@ -760,10 +797,14 @@ public struct LumenTextField: View {
         text: Binding<String>,
         size: LumenControlSize = .md,
         error: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: String? = nil,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
         self.title = .verbatim(title)
         _text = text
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.size = size
         self.error = error
         self.errorMessage = errorMessage.map(LumenTextContent.verbatim)
@@ -774,23 +815,46 @@ public struct LumenTextField: View {
         text: Binding<String>,
         size: LumenControlSize = .md,
         error: Bool = false,
-        errorMessage: LumenTextContent? = nil
+        errorMessage: LumenTextContent? = nil,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
         self.title = title
         _text = text
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.size = size
         self.error = error
         self.errorMessage = errorMessage
     }
 
+    private var characterCount: LumenCharacterCountSnapshot {
+        LumenCharacterCountSnapshot(text: text, max: characterLimit)
+    }
+
+    private var countLabel: LumenTextContent? { characterCount.label(format: characterCountLabel) }
+
+    private var validationMessage: LumenTextContent? {
+        if error || errorMessage != nil { return errorMessage ?? .localizedKey("Invalid value") }
+        return characterCount.isOverLimit ? countLabel : nil
+    }
+
     public var body: some View {
-        let validationMessage = error || errorMessage != nil
-            ? errorMessage ?? .localized(LocalizedStringKey("Invalid value"))
-            : nil
+        if characterCount.max != nil {
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                field
+                LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
+            }
+        } else {
+            field
+        }
+    }
+
+    private var field: some View {
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
                                               readOnly: false, disabled: !isEnabled)
 
-        TextField(text: $text) {
+        return TextField(text: $text) {
             title.text
         }
             .textFieldStyle(.plain)
@@ -885,12 +949,17 @@ struct LumenBadgePalette: Equatable {
 public struct LumenDivider: View {
     @Environment(\.lumenTheme) private var theme
 
-    public init() {}
+    private let orientation: Axis
+
+    /// Horizontal by default. Give vertical dividers a host height, or use them in a bounded row.
+    public init(orientation: Axis = .horizontal) {
+        self.orientation = orientation
+    }
 
     public var body: some View {
         Rectangle()
             .fill(theme.colors.line)
-            .frame(height: 1)
+            .frame(width: orientation == .vertical ? 1 : nil, height: orientation == .horizontal ? 1 : nil)
             .accessibilityHidden(true)
     }
 }
