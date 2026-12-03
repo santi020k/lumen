@@ -48,6 +48,7 @@ export interface NativeComponentSummary {
   id: string
   name: string
   platforms: LumenNativePlatform[]
+  supportedPlatforms?: string[]
   summary: string
   tier: string
 }
@@ -183,6 +184,7 @@ const nativeComponentSummary = (component: LumenNativeComponentSnapshot): Native
   id: component.id,
   name: component.name,
   platforms: availableNativePlatforms(component),
+  ...(component.supportedPlatforms ? { supportedPlatforms: component.supportedPlatforms } : {}),
   summary: component.summary,
   tier: component.tier
 })
@@ -996,7 +998,7 @@ export const listNativeComponents = (
     text:
       components.length === 0
         ? 'No native components matched the given filters.'
-        : `${components.length} native component(s):\n\n${components.map(component => `${component.name} (${component.id}) — ${component.summary} — ${component.platforms.join(', ')}`).join('\n')}`
+        : `${components.length} native component(s):\n\n${components.map(component => `${component.name} (${component.id}) — ${component.summary} — ${component.platforms.join(', ')}${component.supportedPlatforms ? ` — OS: ${component.supportedPlatforms.join(', ')}` : ''}`).join('\n')}`
   }
 }
 
@@ -1055,6 +1057,9 @@ const formatNativeComponent = (
     `Tier: ${component.tier}`,
     `Platform: ${platform}`,
     `Available platforms: ${availableNativePlatforms(component).join(', ')}`,
+    ...(component.supportedPlatforms
+      ? [`Supported operating systems: ${component.supportedPlatforms.join(', ')}`]
+      : []),
     `Package: ${implementation.packageName}`,
     ...(implementation.maturity === 'Supported' ? [] : [`Maturity: ${implementation.maturity}`]),
     `Install: ${implementation.install}`,
@@ -1586,6 +1591,9 @@ export const diagnose = (
 const themeNativeLabels: Record<LumenThemeNativeSnapshot['platform'], string> = {
   compose: 'Compose',
   dioxus: 'Dioxus',
+  harmonyos: 'ArkUI (pilot)',
+  widgetkit: 'WidgetKit',
+  wearos: 'Wear OS',
   'react-native': 'React Native',
   swiftui: 'SwiftUI'
 }

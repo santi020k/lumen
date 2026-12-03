@@ -18,6 +18,7 @@ await Promise.all([server.connect(serverTransport), client.connect(clientTranspo
 let evaluatedContracts = 0
 let evaluatedDioxusContracts = 0
 let evaluatedNativeContracts = 0
+let evaluatedSetupTargets = 0
 
 try {
   for (const searchCase of searchCases) {
@@ -47,6 +48,36 @@ try {
 
   if (!searchOnly) {
     const data = loadLumenData()
+
+    for (const target of Object.keys(data.setup.targets)) {
+      const result = await client.callTool({ arguments: { target }, name: 'lumen_get_setup' })
+      const setup = result.structuredContent?.setup
+
+      assert.equal(result.isError, false, `${target} setup returned an MCP error`)
+
+      assert.equal(result.structuredContent?.found, true, `${target} setup was not found`)
+
+      assert.equal(setup?.target, target, `${target} setup returned another target`)
+
+      assert.ok(setup?.packages?.length > 0, `${target} setup omitted package identity`)
+
+      assert.ok(setup?.verification?.length > 0, `${target} setup omitted verification guidance`)
+
+      for (const [name, args] of [
+        ['lumen-build', { request: 'Build an accessible status surface.', target }],
+        ['lumen-review', { scope: 'Review the status surface without editing.', target }],
+        ['lumen-migrate', { target, targetVersion: '6.0.0' }]
+      ]) {
+        const prompt = await client.getPrompt({ arguments: args, name })
+
+        assert.ok(
+          prompt.messages.some(message => message.content.type === 'text' && message.content.text.trim()),
+          `${name} omitted the ${target} workflow`
+        )
+      }
+
+      evaluatedSetupTargets += 1
+    }
 
     const evaluateComponent = async component => {
       for (const framework of ['astro', 'react', 'elements']) {
@@ -198,7 +229,8 @@ try {
   const evaluationSummary = searchOnly
     ? '\n'
     : `; ${evaluatedContracts} web framework contracts, ${evaluatedDioxusContracts} Dioxus contracts, and ` +
-      `${evaluatedNativeContracts} native platform contracts passed end-to-end\n`
+      `${evaluatedNativeContracts} native platform contracts, plus setup and workflow prompts for ` +
+      `${evaluatedSetupTargets} targets passed end-to-end\n`
 
   process.stdout.write(`lumen-mcp: ${searchCases.length} search cases passed${evaluationSummary}`)
 } finally {

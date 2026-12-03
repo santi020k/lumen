@@ -2172,6 +2172,7 @@ const main = async () => {
   }
 
   packageVersions.LumenUI = releaseManifest.release.version
+  packageVersions.LumenWidgetUI = releaseManifest.release.version
 
   packageVersions['com.santi020k:lumen-compose'] = releaseManifest.release.compose.version
 
@@ -2248,13 +2249,16 @@ const main = async () => {
             '@santi020k/lumen-core'
           ]),
           ...Object.values(nativeRegistry.adapters).map(adapter => adapter.package),
+          ...nativeComponents.flatMap(component =>
+            Object.values(component.implementations).map(implementation => implementation.packageName)
+          ),
           dioxus.crate.crate
         ])
       ],
       packageVersions,
       registryName: registry.name ?? 'lumen',
       registryVersion: registry.version ?? 1,
-      schemaVersion: 9,
+      schemaVersion: 10,
       serverVersion: packageJson.version
     },
     migrationV5,

@@ -19,9 +19,9 @@ same automation. Read [references/v4.md](references/v4.md) for Lumen 4,
 [references/v5.md](references/v5.md) for Lumen 5, or [references/v6.md](references/v6.md) for
 Lumen 6. When MCP
 is connected, read the migration contract without a package filter before narrowing to affected
-packages so cross-package changes are not missed. For Lumen 6, run `lumen_validate` on changed web
-files to find removed props, exports, and icon aliases, and resolve icon replacements with
-`lumen_search_icons`. If shell execution is unavailable, inspect a
+packages so cross-package changes are not missed. For Lumen 6, use `lumen_validate` on changed Astro,
+React, and Elements files to find removed props, exports, and icon aliases, and resolve icon
+replacements with `lumen_search_icons`. If shell execution is unavailable, inspect a
 supplied target-CLI preview and report remaining commands as unverified.
 
 Apply only the reviewed migration scope. Use `--apply` for supported deterministic edits; inspect
@@ -32,9 +32,14 @@ Review the changed public contracts and affected consumer workarounds. Keep ambi
 and application-owned policy for explicit review.
 Never remove a workaround until the equivalent target behavior is verified. For changed setup,
 read only the matching target from [framework contracts](../lumen-ui/references/frameworks.md).
+Retain the correct Swift product or Compose artifact for widgets and wearables. Check native
+`supportedPlatforms` before replacing an API. ArkUI pilot revisions and the React Native HarmonyOS
+preview have separate compatibility limits; an npm or catalog update does not qualify a native app.
 
-Run the consumer's relevant types, tests, lint, build, and rendered interaction checks. Include
-phone/desktop and keyboard/focus for web changes; use native compilation and accessibility checks
-for native adapters. Re-run the supported preview to establish idempotence. Read
+Follow the consumer's validation policy for relevant types, tests, lint, build, and rendered
+interaction checks. Include phone/desktop and keyboard/focus for web changes; use native compilation and accessibility checks
+for native adapters. Dioxus needs Rust compilation and checks on the application's selected renderer;
+`lumen_validate` covers neither Rust nor native source. Re-run a supported migration preview only
+where that adapter has one to establish idempotence. Read
 [the interaction checklist](../lumen-ui/references/verification.md) for affected UI behavior.
 Report remaining manual findings and local versus published/deployed evidence accurately.

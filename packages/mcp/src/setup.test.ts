@@ -52,7 +52,9 @@ describe('lumen_get_setup targets', () => {
 
     expect(setup.target).toBe(target)
     expect(setup.label).toBe(snapshot.label)
-    expect(setup.docs).toMatch(/^https:\/\/lumen\.santi020k\.com\/docs\//)
+    expect(setup.docs).toMatch(
+      /^https:\/\/(?:lumen\.santi020k\.com\/docs\/|github\.com\/santi020k\/lumen\/blob\/main\/docs\/)/
+    )
     expect(setup.runtime.steps.length).toBeGreaterThan(0)
     expect(setup.verification.length).toBeGreaterThan(1)
     expect(setup.theme).toBeNull()

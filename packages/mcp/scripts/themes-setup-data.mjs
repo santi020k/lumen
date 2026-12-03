@@ -471,8 +471,71 @@ const parseDioxusPresets = async p => {
 
 const lowerSymbol = symbol => symbol.toLowerCase()
 
-const nativeThemeEntries = ({ compose, dioxus, id, isPreset, reactNative, selfHostedFont, swift }) => {
+const focusedThemeEntries = async p => {
+  const arkExports = await readFile(p('packages/arkui/Index.ets'), 'utf8')
+  const arkTheme = await readFile(p('packages/arkui/src/main/ets/theme/LumenTheme.ets'), 'utf8')
+  const arkFonts = await readFile(p('packages/arkui/src/main/ets/fonts/FontCatalog.generated.ts'), 'utf8')
+  const widget = await readFile(p('packages/swift-widget/Sources/LumenWidgetUI/WidgetComponents.swift'), 'utf8')
+  const wear = await readFile(
+    p('packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear/WearComponents.kt'),
+    'utf8'
+  )
+
+  requireText(arkExports, 'export { LumenTheme }', 'ArkUI public exports')
+  requireText(arkExports, 'LumenColorSchemePreference,', 'ArkUI public exports')
+  requireText(arkTheme, 'LumenColorSchemePreference.System', 'ArkUI theme')
+  requireText(arkExports, 'export { LumenFontFamily }', 'ArkUI public font exports')
+  requireText(arkTheme, 'fontFamily: string = LumenFontFamily.Inter', 'ArkUI default font')
+  requireText(arkTheme, 'this.getUIContext().getFont().registerFont', 'ArkUI font registration')
+  requireText(arkTheme, 'this.onFontRegistrationError(family)', 'ArkUI font failure callback')
+  for (const family of ['System', 'Inter', 'Manrope', 'BricolageGrotesque', 'Montserrat'])
+    requireText(arkFonts, `  ${family} = `, 'ArkUI font catalog')
+  requireText(widget, 'public struct LumenWidgetText:', 'WidgetKit components')
+  requireText(widget, '.modifier(LumenWidgetForegroundModifier(tone: tone))', 'WidgetKit semantic rendering')
+  requireText(wear, 'fun LumenWearTheme(', 'Wear theme')
+  requireText(wear, 'package com.santi020k.lumen', 'Wear public package')
+
+  return [
+    {
+      api: 'LumenTheme',
+      importStatement:
+        "import { LumenTheme, LumenColorSchemePreference, LumenFontFamily } from '@santi020k/lumen-arkui'",
+      notes: [
+        'Unpublished ArkUI pilot. Render one theme inside a built-in root container; it publishes an application-wide palette, not a scoped subtree.',
+        'The default semantic palette follows system light/dark appearance. Named presets and a glass preset are not exported; lightColors and darkColors accept application-provided palettes, read when the theme appears.',
+        'LumenTheme registers bundled Inter by default. Select LumenFontFamily.Manrope, BricolageGrotesque, Montserrat, or System with fontFamily; custom family strings must already be registered by the application. Registration failures fall back to the system font and invoke onFontRegistrationError.'
+      ],
+      platform: 'harmonyos',
+      usage:
+        'LumenTheme({ colorScheme: LumenColorSchemePreference.System, fontFamily: LumenFontFamily.Inter }) { /* application content */ }'
+    },
+    {
+      api: 'LumenWidgetText',
+      importStatement: 'import LumenWidgetUI',
+      notes: [
+        'WidgetKit presentation adapts automatically to the system rendering mode and color scheme; it has no application theme provider or named presets.',
+        'Keep widget families and container backgrounds in the extension. Use only the supported iOS, macOS, and watchOS targets.'
+      ],
+      platform: 'widgetkit',
+      usage: 'LumenWidgetText(.verbatim("Status"), style: .body, tone: .primary)'
+    },
+    {
+      api: 'LumenWearTheme',
+      importStatement: 'import com.santi020k.lumen.LumenWearTheme',
+      notes: [
+        'Place LumenWearTheme inside the application-owned Wear Material theme. The default wearable palette is dark; pass darkTheme = false for light.',
+        'Named presets are not a Wear theme parameter. Applications can provide explicit LumenThemeValues through values when custom styling is required.'
+      ],
+      platform: 'wearos',
+      usage: 'LumenWearTheme { /* wearable content */ }'
+    }
+  ]
+}
+
+const nativeThemeEntries = ({ compose, dioxus, focused, id, isPreset, reactNative, selfHostedFont, swift }) => {
   const entries = []
+
+  if (id === 'default') entries.push(...focused)
   const rnExport = reactNative.named.get(id)
 
   if (rnExport) {
@@ -651,6 +714,7 @@ export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
   const swift = await parseSwiftThemes(p)
   const compose = await parseComposeThemes(p)
   const dioxus = await parseDioxusPresets(p)
+  const focused = await focusedThemeEntries(p)
   const themes = []
 
   for (const family of families) {
@@ -702,6 +766,7 @@ export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
       native: nativeThemeEntries({
         compose,
         dioxus,
+        focused,
         id,
         isPreset,
         reactNative,
@@ -1007,8 +1072,13 @@ const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
   const rnReadme = await readFile(p('packages/react-native/README.md'), 'utf8')
   const rnInstalled = readmeInstallPackages(rnReadme, rnManifest.name)
   const rnUsage = requireBlock(rnReadme, '## Usage', block => block.language === 'tsx', 'React Native usage')
+  const harmonyReadme = await readFile(p('docs/harmonyos.md'), 'utf8')
+  const harmonyPlayground = await readFile(p('apps/playground-harmony/README.md'), 'utf8')
 
   requireText(rnUsage.code, '<LumenProvider', 'packages/react-native/README.md usage')
+  requireText(harmonyReadme, '## Versions', 'HarmonyOS preview version tuple')
+  requireText(harmonyReadme, '@react-native-oh/react-native-harmony', 'HarmonyOS preview dependency')
+  requireText(harmonyPlayground, 'expo-font', 'HarmonyOS preview font adapter')
 
   const swiftReadme = await readFile(p('packages/swift/README.md'), 'utf8')
   const swiftPackage = await readFile(p('Package.swift'), 'utf8')
@@ -1071,7 +1141,10 @@ const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
       docs: rnManifest.homepage,
       ecosystem: 'npm',
       installCommands: [],
-      installNotes: [],
+      installNotes: [
+        'HarmonyOS uses the separate pinned React Native for OpenHarmony (RNOH) preview, not the ArkUI pilot. Read https://github.com/santi020k/lumen/blob/main/docs/harmonyos.md and https://github.com/santi020k/lumen/blob/main/apps/playground-harmony/README.md before applying the generic install and runtime snippets.',
+        'For HarmonyOS, preserve the documented React Native/RNOH/CLI and SVG, Safe Area Context, and date-picker port versions as one tuple. Preserve Metro aliases and native font registration; do not apply generic Expo setup or upgrade the ports independently.'
+      ],
       installSnippets: [],
       label: 'React Native',
       packages: [{ name: rnManifest.name, version: packageVersions[rnManifest.name] }],
@@ -1105,15 +1178,131 @@ const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
   }
 }
 
+const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, native) => {
+  const arkReadme = await readFile(p('packages/arkui/README.md'), 'utf8')
+  const arkManifest = await readFile(p('packages/arkui/oh-package.json5'), 'utf8')
+  const arkWorkspace = await readJson(p('packages/arkui/package.json'))
+  const arkInstall = requireBlock(
+    arkReadme,
+    '## Install',
+    block => block.language === 'json5',
+    'ArkUI source dependency'
+  )
+  const arkUsage = requireBlock(arkReadme, '## Usage', block => block.language === 'ts', 'ArkUI application usage')
+  const arkMinimum = requireParagraph(arkReadme, '## Install', 'The minimum is', 'HarmonyOS minimum')
+  const arkDocs = 'https://github.com/santi020k/lumen/blob/main/docs/harmonyos.md'
+
+  requireText(arkReadme, arkDocs, 'ArkUI documentation link')
+  requireText(arkReadme, 'Then run `ohpm install`.', 'ArkUI installation')
+  requireText(arkManifest, `"version": "${arkWorkspace.version}"`, 'ArkUI source module version')
+  requireText(arkInstall.code, 'file:../path/to/lumen/packages/arkui', 'ArkUI source dependency')
+  requireText(arkUsage.code, 'LumenTheme()', 'ArkUI application usage')
+
+  const widgetReadme = await readFile(p('packages/swift-widget/README.md'), 'utf8')
+  const swiftPackage = await readFile(p('Package.swift'), 'utf8')
+  const widgetUsage = requireBlock(widgetReadme, '## Usage', block => block.language === 'swift', 'WidgetKit usage')
+  const widgetInstall = native.swiftui.installSnippets.map(snippet => ({
+    ...snippet,
+    code: snippet.code.replaceAll('.product(name: "LumenUI",', '.product(name: "LumenWidgetUI",')
+  }))
+
+  requireText(swiftPackage, '.library(name: "LumenWidgetUI"', 'Swift package products')
+  requireText(widgetUsage.code, 'import LumenWidgetUI', 'WidgetKit usage')
+
+  const wearReadme = await readFile(p('packages/compose/wear/README.md'), 'utf8')
+  const wearBuild = await readFile(p('packages/compose/wear/build.gradle.kts'), 'utf8')
+  const wearInstall = requireBlock(wearReadme, '## Install', block => block.language === 'kotlin', 'Wear artifact')
+  const wearUsage = requireBlock(wearReadme, '## Usage', block => block.language === 'kotlin', 'Wear usage')
+  const wearMinSdk = linesOf(wearBuild).find(line => line.startsWith('minSdk = '))
+  const wearPackage = 'com.santi020k:lumen-compose-wear'
+
+  requireText(wearInstall.code, `${wearPackage}:${packageVersions[wearPackage]}`, 'Wear artifact version')
+  requireText(wearUsage.code, 'LumenWearTheme {', 'Wear usage')
+  if (!wearMinSdk) fail('Wear build lacks minSdk')
+
+  return {
+    harmonyos: {
+      docs: arkDocs,
+      ecosystem: 'ohpm',
+      installCommands: ['ohpm install'],
+      installNotes: [
+        'Unpublished pilot: use a local source module from the intended Lumen checkout, not an npm or registry package. Add the dependency snippet to the consuming module before running ohpm install.',
+        'Pin the source checkout revision; a matching module version does not establish publication or device qualification.'
+      ],
+      installSnippets: [{ code: arkInstall.code, language: 'json5' }],
+      label: 'HarmonyOS ArkUI (pilot)',
+      packages: [{ name: '@santi020k/lumen-arkui', version: arkWorkspace.version }],
+      peers: [],
+      requirements: [
+        firstSentence(arkMinimum),
+        'DevEco Studio and the consuming application SDK; device rendering and accessibility need separate verification.'
+      ],
+      runtime: {
+        code: { code: arkUsage.code, language: 'arkts' },
+        summary: nativeSetup(nativeComponents, 'harmonyos', '@santi020k/lumen-arkui')
+      },
+      styles: noStyles('none', [])
+    },
+    widgetkit: {
+      docs: firstDocsUrl(widgetReadme, 'WidgetKit README'),
+      ecosystem: 'swiftpm',
+      installCommands: [],
+      installNotes: [requireParagraph(widgetReadme, '## Install', 'In Xcode', 'WidgetKit installation')],
+      installSnippets: widgetInstall,
+      label: 'WidgetKit',
+      packages: [{ name: 'LumenWidgetUI', version: packageVersions.LumenWidgetUI }],
+      peers: [],
+      requirements: [
+        ...native.swiftui.requirements.slice(0, 1),
+        'An iOS, macOS, or watchOS widget extension; tvOS and visionOS are not part of the WidgetKit contract.'
+      ],
+      runtime: {
+        code: { code: widgetUsage.code, language: 'swift' },
+        summary: nativeSetup(nativeComponents, 'swiftui', 'LumenWidgetUI')
+      },
+      styles: noStyles('none', ['WidgetKit handles rendering modes; no LumenUI application theme is required.'])
+    },
+    wearos: {
+      docs: firstDocsUrl(wearReadme, 'Wear README'),
+      ecosystem: 'gradle',
+      installCommands: [],
+      installNotes: [
+        ...native.compose.installNotes,
+        'Use the dedicated Wear artifact with the application-selected Wear Compose Material version.'
+      ],
+      installSnippets: [{ code: wearInstall.code, language: 'kotlin' }],
+      label: 'Wear OS',
+      packages: [{ name: wearPackage, version: packageVersions[wearPackage] }],
+      peers: [],
+      requirements: [`Wear OS minSdk ${wearMinSdk.slice('minSdk = '.length)}`],
+      runtime: {
+        code: {
+          code: `import com.santi020k.lumen.LumenWearTheme\nimport com.santi020k.lumen.LumenWearProgressRing\nimport com.santi020k.lumen.LumenWearActionButton\n\n${wearUsage.code}`,
+          language: 'kotlin'
+        },
+        summary: nativeSetup(nativeComponents, 'compose', wearPackage)
+      },
+      styles: noStyles('none', [])
+    }
+  }
+}
+
 export const buildSetup = async ({ components, nativeComponents, packageVersions, releaseManifest, repoRoot }) => {
   const p = (...parts) => join(repoRoot, ...parts)
 
-  for (const name of ['@santi020k/lumen-react-native', 'LumenUI', 'com.santi020k:lumen-compose']) {
+  for (const name of [
+    '@santi020k/lumen-react-native',
+    'LumenUI',
+    'com.santi020k:lumen-compose',
+    'LumenWidgetUI',
+    'com.santi020k:lumen-compose-wear'
+  ]) {
     if (!packageVersions[name]) fail(`meta.packageVersions lacks ${name}`)
   }
 
   const web = await buildWebTargets(p, { components, packageVersions })
   const native = await buildNativeTargets(p, { nativeComponents, packageVersions })
+  const focused = await buildFocusedTargets(p, { nativeComponents, packageVersions }, native)
 
   return {
     cli: await buildCli(p),
@@ -1128,7 +1317,10 @@ export const buildSetup = async ({ components, nativeComponents, packageVersions
       dioxus: await buildDioxusTarget(p, releaseManifest),
       'react-native': native['react-native'],
       swiftui: native.swiftui,
-      compose: native.compose
+      compose: native.compose,
+      harmonyos: focused.harmonyos,
+      widgetkit: focused.widgetkit,
+      wearos: focused.wearos
     }
   }
 }

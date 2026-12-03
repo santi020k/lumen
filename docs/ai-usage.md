@@ -198,9 +198,11 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | Web Components             | `@santi020k/lumen-elements`                                           | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
 | React Native / Expo        | `@santi020k/lumen-react-native`                                       | `@santi020k/lumen-react-native`              | Not applicable                                   |
 | Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension      | `LumenWidgetUI`                              | Not applicable                                   |
 | Android / Compose          | Maven Central `com.santi020k:lumen-compose:6.0.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
 | Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:6.0.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
 | Rust / Dioxus              | crates.io `lumen-dioxus = "6.0"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| HarmonyOS / ArkUI pilot    | Local source module; not published to npm or OHPM                     | The pilot's `Index.ets` public exports       | Native tokens; no CSS                            |
 | Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
 
@@ -213,6 +215,13 @@ Swift Package product to the application target, use an exact or compatible rele
 and apply `.lumenTheme(...)` near the root. For Compose, install
 `com.santi020k:lumen-compose:6.0.0` from Maven Central and wrap content in `LumenTheme`. Native
 adapters do not load CSS or the Astro runtime.
+
+WidgetKit extensions use `LumenWidgetUI`, and Wear OS apps use the dedicated Wear artifact and
+`LumenWearTheme`; their focused presentation and wearable components are not the full app catalog.
+Read the returned native `supportedPlatforms` before selecting a component for iOS, macOS, tvOS,
+visionOS, watchOS, widgets, or Wear OS. The [HarmonyOS guide](harmonyos.md) distinguishes the
+unpublished ArkUI pilot from the separate React Native Harmony preview; neither implies device
+qualification or a stable public package.
 
 React Native can use ordinary React hooks and platform-neutral application hooks. Import native
 Lumen controllers such as `useDialog`, `useTabs`, `useSelect`, `useLanguageToggle`,
@@ -334,8 +343,10 @@ Connect `@santi020k/lumen-mcp` when the agent supports Model Context Protocol. T
 validated structured content as well as readable text, so agents can select components without
 scraping documentation.
 
-The MCP per-component catalog covers Astro, React, Web Components, React Native, SwiftUI, and
-Compose. Use `lumen_list_native_components` to discover platform availability and
+The MCP per-component catalog covers Astro, React, Web Components, Dioxus, React Native, SwiftUI,
+Compose, and the ArkUI pilot. WidgetKit and Apple wearable contracts use `platform: "swiftui"`;
+Wear OS uses `platform: "compose"`, and ArkUI uses `platform: "harmonyos"`.
+Use `lumen_list_native_components` to discover adapter and operating-system availability and
 `lumen_get_native_component` for installation, setup, API, examples, accessibility guidance, and
 optional reference source. The skill still verifies installed packages when local versions differ.
 
@@ -356,16 +367,21 @@ Use this sequence:
 
 1. Read `lumen://meta` and `lumen://diagnostics` to identify and verify the snapshot.
 2. Read `lumen://rules`.
-3. For a new setup, call `lumen_get_setup` with the target, package manager, and theme.
+3. For a new setup, call `lumen_get_setup` with the target, package manager, and theme. In addition
+   to the main adapters, use `widgetkit`, `wearos`, or `harmonyos` for those dedicated setups.
 4. Search for the use case with `lumen_search`, passing the target `framework` (including
-   `dioxus`) when known.
-5. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`.
+   `dioxus`) when known, or the native `platform` for native components.
+5. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`, or use
+   `lumen_get_native_component` for native targets and check its `supportedPlatforms`.
 6. Follow its framework behavior setup and hook/controller contract.
-7. Read related multi-component guidance with `lumen_get_recipe`.
+7. Read related web composition guidance with `lumen_get_recipe`. Editable recipe starters target
+   Astro, React, or Elements; compose native and Rust interfaces from their verified contracts.
 8. Request `detail: "source"` only when the usage contract is insufficient.
 9. Read `lumen://tokens` before introducing custom styling, and look up icon names with
    `lumen_search_icons`.
-10. Check generated web code with `lumen_validate` and fix reported errors.
+10. Check generated Astro, React, or Elements code with `lumen_validate` and fix reported errors.
+    Rust and native targets use the installed compiler, platform checks, and rendered verification;
+    a web validator cannot establish their correctness.
 11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
 
 Clients that support MCP prompts also list `lumen-build`, `lumen-review`, and `lumen-migrate`, which

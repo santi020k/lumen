@@ -28,7 +28,8 @@ const generatedIdentifiers = (
   source: string,
   prefix: string,
   separator: string,
-  marker: string
+  marker: string,
+  quote = '"'
 ): Map<string, string> => {
   const identifiers = new Map<string, string>()
 
@@ -36,7 +37,7 @@ const generatedIdentifiers = (
     const start = line.indexOf(prefix)
     const end = start === -1 ? -1 : line.indexOf(separator, start + prefix.length)
     const valueStart = end === -1 ? -1 : line.indexOf(marker, end)
-    const valueEnd = valueStart === -1 ? -1 : line.indexOf('"', valueStart + marker.length)
+    const valueEnd = valueStart === -1 ? -1 : line.indexOf(quote, valueStart + marker.length)
 
     if (valueEnd !== -1) {
       identifiers.set(line.slice(valueStart + marker.length, valueEnd), line.slice(start + prefix.length, end))
@@ -79,7 +80,7 @@ describe('icon snapshot', () => {
     }
   })
 
-  it('matches the identifiers in the generated SwiftUI, Compose, React Native and Dioxus catalogs', () => {
+  it('matches the identifiers in the generated SwiftUI, Compose, ArkUI, React Native and Dioxus catalogs', () => {
     const swift = generatedIdentifiers(
       readRepositoryFile('packages/swift/Sources/LumenUI/Icons.generated.swift'),
       'case ',
@@ -92,6 +93,14 @@ describe('icon snapshot', () => {
       'val ',
       ':',
       'LumenIconName("'
+    )
+
+    const arkui = generatedIdentifiers(
+      readRepositoryFile('packages/arkui/src/main/ets/icons/IconNames.generated.ts'),
+      '  ',
+      ' = ',
+      "= '",
+      "'"
     )
 
     const reactNative = generatedIdentifiers(
@@ -122,6 +131,7 @@ describe('icon snapshot', () => {
     const names = allIconNames()
 
     expect(swift.size).toBe(names.length)
+    expect(arkui.size).toBe(names.length)
 
     for (const name of names) {
       const usage = iconUsageFor(name)
@@ -130,6 +140,9 @@ describe('icon snapshot', () => {
 
       expect(usage?.swiftui).toBe(`LumenIcon(name: .${swift.get(name)})`)
       expect(usage?.compose).toBe(`LumenIcon(name = LumenIconName.${compose.get(name)})`)
+      expect(usage?.harmonyos).toBe(
+        `import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.${arkui.get(name)} })`
+      )
       expect(usage?.reactNativeGraphic).toContain(`import { ${reactNative.get(name.replaceAll(':', '-'))} }`)
       expect(usage?.dioxus).toBe(
         `Icon { icon: &icons::${brand ? 'brand' : 'lucide'}::${(brand ? dioxus.brand : dioxus.lucide).get(key)} }`
@@ -161,10 +174,15 @@ describe('searchIcons', () => {
         dioxus: 'Icon { icon: &icons::lucide::TRASH }',
         dioxusName: 'Icon { name: "trash" }',
         elements: '<lumen-icon name="trash"></lumen-icon>',
+        harmonyos:
+          "import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.Trash })",
         reactNative: '<LumenIcon name="trash" />',
         reactNativeGraphic: "import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'",
         swiftui: 'LumenIcon(name: .trash)',
-        web: '<Icon name="trash" />'
+        web: '<Icon name="trash" />',
+        wearos:
+          'import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.Trash)',
+        widgetkit: null
       }
     })
     expect(report.matches.slice(1).every(match => match.score < 100)).toBe(true)

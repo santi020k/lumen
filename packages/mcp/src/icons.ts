@@ -24,10 +24,13 @@ const iconUsageSchema = z.strictObject({
   dioxus: textSchema,
   dioxusName: textSchema,
   elements: textSchema,
+  harmonyos: textSchema,
   reactNative: textSchema,
   reactNativeGraphic: textSchema,
   swiftui: textSchema,
-  web: textSchema
+  web: textSchema,
+  wearos: textSchema,
+  widgetkit: z.null()
 })
 
 export const iconSearchOutputSchema = z.strictObject({
@@ -310,10 +313,13 @@ const iconUsage = (entry: IconEntry): IconUsage => {
     dioxus: `Icon { icon: &icons::${entry.pack}::${dioxusConstant(entry.key)} }`,
     dioxusName: `Icon { name: "${entry.name}" }`,
     elements: `<lumen-icon name="${entry.name}"></lumen-icon>`,
+    harmonyos: `import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.${pascalIdentifier(entry.name)} })`,
     reactNative: `<LumenIcon name="${entry.name}" />`,
     reactNativeGraphic: `import { ${graphic} } from '@santi020k/lumen-react-native/icons/${entry.name.replaceAll(':', '-')}'`,
     swiftui: `LumenIcon(name: .${swiftCaseName(entry.name)})`,
-    web: `<Icon name="${entry.name}" />`
+    web: `<Icon name="${entry.name}" />`,
+    wearos: `import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.${pascalIdentifier(entry.name)})`,
+    widgetkit: null
   }
 }
 
@@ -602,12 +608,15 @@ const searchNotes = (index: IconIndex, matches: readonly IconMatch[], removed: R
     'Web: import Icon from @santi020k/lumen-astro or @santi020k/lumen-react; Web Components render <lumen-icon> after defineLumenElements().',
     'Native: LumenIcon from @santi020k/lumen-react-native takes the same name, or pair a per-icon graphic with LumenIcon icon={...} from @santi020k/lumen-react-native/graphics. ' +
       'SwiftUI and Compose use LumenIconName; LumenIcon(systemName:) still takes SF Symbols on SwiftUI and LumenIcon(imageVector:) an app-provided ImageVector on Compose.',
-    'Dioxus: icons comes from lumen_dioxus::prelude; name lookups need the default icon-names feature.'
+    'Dioxus: icons comes from lumen_dioxus::prelude; name lookups need the default icon-names feature.',
+    'HarmonyOS ArkUI: import LumenIcon and LumenIconName from @santi020k/lumen-arkui; the unpublished pilot includes the shared Lucide and brand catalog. Set label for meaningful icons and leave decorative icons unlabeled.',
+    'WidgetKit: canonical icon usage is unavailable (null). The focused LumenWidgetUI product uses LumenWidgetIcon(systemName:) with SF Symbols; Lucide and brand names are not SF Symbol identifiers.',
+    'Wear OS: lumen-compose-wear exposes the Compose foundation dependency. Use its public LumenIcon and LumenIconName for canonical icons inside the wearable theme.'
   ]
 
   if (matches.some(match => match.pack === 'brand')) {
     notes.push(
-      'Brand icons: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once on the web and enable the lumen-dioxus brand-icons feature; native adapters bundle them.'
+      'Brand icons: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once on the web and enable the lumen-dioxus brand-icons feature; React Native, SwiftUI application, Compose, and ArkUI adapters bundle them.'
     )
   }
 

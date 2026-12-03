@@ -12,25 +12,30 @@ does not authorize edits or dependency upgrades.
 Identify the framework and resolved installed Lumen versions. Compare them with `lumen_get_meta`
 and `lumen_check_compatibility` when MCP is connected. Read installed public types and documentation
 when versions differ; a healthy server is not proof that its catalog matches the application.
-Without MCP, use installed types, package READMEs, and `lumen show <component>`.
+Without MCP, use installed types and package READMEs; `lumen show <component>` covers the web catalog.
 
 Inspect public component imports and props, theme/style ownership, and the framework's setup:
 Astro runtime once, React hooks/controllers, Elements registration, Dioxus `LumenStyles` and
 `LumenTheme` once, or native providers/themes.
 Read only the matching setup reference from
 [framework contracts](../lumen-ui/references/frameworks.md) when checking adapter-specific details.
-From v5, check component CSS coverage, await Astro enhancement, and account for lazy first
-interactions and navigation cleanup. Full stylesheet usage is supported, not automatically a defect.
+For Astro, React, and Elements from v5, check component CSS coverage, await Astro enhancement where
+applicable, and account for lazy first interactions and navigation cleanup. Full stylesheet usage
+is supported, not automatically a defect.
 Keep source-only setup findings separate from measured route requests.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,
 application CSS that breaks public slots, and unsupported adapter APIs. When MCP is connected and
-the catalog matches the installed versions, run `lumen_validate` on reviewed web files as a first
-pass, then confirm each reported issue in context before listing it as a finding.
+the catalog matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
+files as a first pass, then confirm each reported issue in context before listing it as a finding.
+It does not validate Dioxus Rust or native source. Inspect their compiler results and actual target
+rendering when available; never treat a web validation result as native evidence.
 
 Review actual interactions and states: keyboard/focus and dismissal, accessible names, validation,
 loading/error/empty feedback, touch targets, reduced motion, and phone/desktop layout. Use existing
 project checks and rendered evidence when permitted; distinguish source findings from verified
-behavior. Native reviews use platform semantics and supported target availability. Use
+behavior. Native reviews use platform semantics and `supportedPlatforms`: WidgetKit is a separate
+Swift product, Wear OS is a separate Compose artifact, and ArkUI is an unpublished pilot. Do not
+apply iPhone or Android phone contracts to every Apple or wearable target. Use
 [the interaction checklist](../lumen-ui/references/verification.md) for the reviewed behavior;
 report unavailable checks without treating source inspection as rendered verification.
 

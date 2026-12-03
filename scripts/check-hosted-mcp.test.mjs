@@ -14,6 +14,19 @@ const snapshot = {
 
 const mockHosted = (overrides = {}) => {
   const seen = []
+  const coverage = { components: [], native: [], prompts: [], setups: [] }
+  const adapters = {
+    astro: '@santi020k/lumen-astro',
+    compose: 'com.santi020k:lumen-compose',
+    dioxus: 'lumen-dioxus',
+    elements: '@santi020k/lumen-elements',
+    harmonyos: '@santi020k/lumen-arkui',
+    react: '@santi020k/lumen-react',
+    'react-native': '@santi020k/lumen-react-native',
+    swiftui: 'LumenUI',
+    wearos: 'com.santi020k:lumen-compose-wear',
+    widgetkit: 'LumenWidgetUI'
+  }
 
   const request = async (_url, options) => {
     if (!options?.body) return Response.json({ status: overrides.health ?? 'ok' })
@@ -50,6 +63,36 @@ const mockHosted = (overrides = {}) => {
         }
       })
 
+    if (method === 'prompts/list')
+      return Response.json({
+        result: {
+          prompts: ['lumen-build', 'lumen-review', 'lumen-migrate']
+            .filter(name => name !== overrides.missingPrompt)
+            .map(name => ({ name }))
+        }
+      })
+
+    if (method === 'prompts/get') {
+      coverage.prompts.push({ name: params.name, target: params.arguments.target })
+
+      if (params.arguments.target === overrides.unsupportedPromptTarget)
+        return Response.json({ error: { code: -32602, message: 'Unsupported target' } })
+
+      return Response.json({
+        result: {
+          messages: [
+            {
+              content: {
+                text: params.name === overrides.emptyPrompt ? '' : 'Follow the platform contracts.',
+                type: 'text'
+              },
+              role: 'user'
+            }
+          ]
+        }
+      })
+    }
+
     assert.equal(method, 'tools/call')
 
     if (params.name === 'lumen_get_meta')
@@ -58,20 +101,75 @@ const mockHosted = (overrides = {}) => {
     if (params.name === 'lumen_diagnose')
       return Response.json({ result: { structuredContent: { status: overrides.diagnosis ?? 'healthy' } } })
 
-    assert.equal(params.name, 'lumen_get_component')
+    if (params.name === 'lumen_get_setup') {
+      const { target } = params.arguments
 
-    assert.equal(params.arguments.framework, 'react')
+      coverage.setups.push(target)
+
+      return Response.json({
+        result: {
+          structuredContent: {
+            found: target !== overrides.missingSetup,
+            setup: {
+              packages: [{ name: overrides.setupPackage ?? adapters[target], role: 'adapter' }],
+              target: overrides.wrongSetupTarget ?? target
+            }
+          }
+        }
+      })
+    }
+
+    if (params.name === 'lumen_get_native_component') {
+      const { detail, name, platform } = params.arguments
+      const key = `${platform}:${name}`
+      let packageName = adapters[platform]
+
+      if (name === 'widget-text') packageName = adapters.widgetkit
+      else if (name === 'wearable-action' && platform === 'compose') packageName = adapters.wearos
+
+      assert.equal(detail, 'usage')
+
+      coverage.native.push(key)
+
+      return Response.json({
+        result: {
+          structuredContent: {
+            component: {
+              implementation: {
+                example: overrides.emptyNativeExample === key ? '' : 'A public platform example.',
+                packageName: overrides.nativePackage ?? packageName
+              },
+              platform: overrides.wrongNativePlatform ?? platform,
+              ...(name === 'widget-text'
+                ? { supportedPlatforms: overrides.widgetPlatforms ?? ['iOS', 'macOS', 'watchOS'] }
+                : {})
+            },
+            found: key !== overrides.missingNative
+          }
+        }
+      })
+    }
+
+    assert.equal(params.name, 'lumen_get_component')
 
     assert.equal(params.arguments.detail, 'usage')
 
     seen.push(params.arguments.name)
 
+    coverage.components.push(params.arguments.framework)
+
     return Response.json({
-      result: { structuredContent: { found: params.arguments.name !== overrides.missingComponent } }
+      result: {
+        structuredContent: {
+          found:
+            params.arguments.name !== overrides.missingComponent &&
+            params.arguments.framework !== overrides.missingFramework
+        }
+      }
     })
   }
 
-  return { request, seen }
+  return { coverage, request, seen }
 }
 
 test('verifies the exact released catalog and retrieves old and new usage contracts', async () => {
@@ -98,6 +196,74 @@ test('rejects an old server, a different snapshot, missing tools, and broken cat
     [{ diagnosis: 'issues' }, /catalog integrity failed/u],
     [{ health: 'unhealthy' }, /is unhealthy/u],
     [{ missingComponent: 'BoxPlot' }, /missing BoxPlot/u]
+  ]) {
+    await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
+  }
+})
+
+test('retrieves every adapter and the focused widget and wearable packages', async () => {
+  const { coverage, request } = mockHosted()
+
+  await verifyHostedMcp(snapshot, request)
+
+  assert.deepEqual([...new Set(coverage.components)].sort(), ['astro', 'dioxus', 'elements', 'react'])
+
+  assert.deepEqual(coverage.native, [
+    'react-native:button',
+    'swiftui:button',
+    'compose:button',
+    'harmonyos:button',
+    'swiftui:widget-text',
+    'swiftui:wearable-action',
+    'compose:wearable-action'
+  ])
+
+  assert.deepEqual(coverage.setups.sort(), [
+    'astro',
+    'compose',
+    'dioxus',
+    'elements',
+    'harmonyos',
+    'react',
+    'react-native',
+    'swiftui',
+    'wearos',
+    'widgetkit'
+  ])
+
+  for (const target of coverage.setups) {
+    assert.deepEqual(
+      coverage.prompts.filter(prompt => prompt.target === target).map(prompt => prompt.name),
+      ['lumen-build', 'lumen-review', 'lumen-migrate']
+    )
+  }
+})
+
+test('rejects missing platform contracts and incorrect native package or OS metadata', async () => {
+  for (const [overrides, diagnostic] of [
+    [{ missingFramework: 'dioxus' }, /missing Button for dioxus/u],
+    [{ missingNative: 'harmonyos:button' }, /missing button for harmonyos/u],
+    [{ missingNative: 'swiftui:widget-text' }, /missing widget-text for swiftui/u],
+    [{ missingNative: 'compose:wearable-action' }, /missing wearable-action for compose/u],
+    [{ nativePackage: 'wrong-adapter' }, /wrong package/u],
+    [{ wrongNativePlatform: 'wrong-platform' }, /wrong platform/u],
+    [{ emptyNativeExample: 'swiftui:widget-text' }, /omitted the usage example for widget-text/u],
+    [{ widgetPlatforms: [] }, /omitted WidgetKit OS availability/u]
+  ]) {
+    await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
+  }
+})
+
+test('requires setup and all workflow prompts for every platform target', async () => {
+  for (const [overrides, diagnostic] of [
+    [{ missingSetup: 'harmonyos' }, /missing setup for harmonyos/u],
+    [{ missingSetup: 'widgetkit' }, /missing setup for widgetkit/u],
+    [{ missingSetup: 'wearos' }, /missing setup for wearos/u],
+    [{ setupPackage: 'wrong-adapter' }, /setup is missing the/u],
+    [{ wrongSetupTarget: 'wrong-target' }, /wrong setup target/u],
+    [{ missingPrompt: 'lumen-review' }, /missing prompt lumen-review/u],
+    [{ unsupportedPromptTarget: 'harmonyos' }, /prompts\/get returned a protocol error/u],
+    [{ emptyPrompt: 'lumen-migrate' }, /lumen-migrate has no instructions/u]
   ]) {
     await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
   }

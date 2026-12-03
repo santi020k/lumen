@@ -371,7 +371,15 @@ interface LumenRemovalsSnapshot {
 type LumenThemeScheme = 'dark' | 'light'
 
 /** Native and Rust adapters with a theme API. */
-export const lumenThemeNativePlatforms = ['react-native', 'swiftui', 'compose', 'dioxus'] as const
+export const lumenThemeNativePlatforms = [
+  'react-native',
+  'swiftui',
+  'compose',
+  'dioxus',
+  'harmonyos',
+  'widgetkit',
+  'wearos'
+] as const
 
 type LumenThemeNativePlatform = (typeof lumenThemeNativePlatforms)[number]
 
@@ -412,11 +420,32 @@ export interface LumenThemeSnapshot {
   themeAttribute: null | Record<LumenThemeScheme, string>
 }
 
-export const lumenSetupTargets = ['astro', 'react', 'elements', 'dioxus', 'react-native', 'swiftui', 'compose'] as const
+export const lumenSetupTargets = [
+  'astro',
+  'react',
+  'elements',
+  'dioxus',
+  'react-native',
+  'swiftui',
+  'compose',
+  'harmonyos',
+  'widgetkit',
+  'wearos'
+] as const
 
 export type LumenSetupTarget = (typeof lumenSetupTargets)[number]
 
-export type LumenSetupEcosystem = 'cargo' | 'gradle' | 'npm' | 'swiftpm'
+/** Setup targets can select a focused package while component tools keep their adapter keys. */
+export const lumenNativeSetupPlatforms = {
+  compose: 'compose',
+  harmonyos: 'harmonyos',
+  'react-native': 'react-native',
+  swiftui: 'swiftui',
+  widgetkit: 'swiftui',
+  wearos: 'compose'
+} as const satisfies Partial<Record<LumenSetupTarget, LumenNativePlatform>>
+
+export type LumenSetupEcosystem = 'cargo' | 'gradle' | 'npm' | 'ohpm' | 'swiftpm'
 
 export interface LumenSetupCode {
   code: string

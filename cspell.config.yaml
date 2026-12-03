@@ -818,6 +818,7 @@ words:
   - watchos
   - watchsimulator
   - widgetkit
+  - wearos
   - xmark
   - xcrun
   - xcodegen

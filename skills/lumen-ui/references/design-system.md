@@ -66,7 +66,9 @@ individually. Keep foreground/background contrast valid in both light and dark m
 
 ## Content flow
 
-- Retrieve complete content-flow-header/settings/list/actions recipes with lumen_get_recipe.
+- For Astro, React, and Elements, retrieve complete content-flow-header/settings/list/actions
+  recipes with `lumen_get_recipe`. Recipe starters are not Rust or native examples; compose those
+  targets from their public component contracts.
   Container gutters grow from group to section spacing; avoid a second page padding.
   Reading blocks trim outer child margins. Card allows overlays and focus to extend beyond its
   border; use AspectRatio to clip media. Wire recipe actions and replace sample IDs for repeats.

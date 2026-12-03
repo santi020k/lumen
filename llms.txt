@@ -62,8 +62,10 @@ modules. Include styles and registration for conditional content, compound child
 
 Rules for agents:
 
-- When Lumen MCP is connected, read `lumen://meta`, `lumen://diagnostics`, and `lumen://rules`, pass the target framework to `lumen_search`, and follow the framework behavior returned by `lumen_get_component`. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades when the client supports cached context.
-- Prefer Astro unless the user explicitly targets React or Web Components.
+- When Lumen MCP is connected, read `lumen://meta`, `lumen://diagnostics`, and `lumen://rules`. Search with the target `framework` for Astro, React, Elements or Dioxus, or the native `platform` for React Native, SwiftUI, Compose or the ArkUI pilot. Read the selected component's usage contract and native `supportedPlatforms`. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades when the client supports cached context.
+- Preserve the user's framework and platform. Prefer Astro only for a new project with no requested stack.
+- For new setup, use `lumen_get_setup` with the adapter target, or `widgetkit`, `wearos` or `harmonyos` for those dedicated products. WidgetKit/watch components use native lookup `swiftui`; Wear OS uses `compose`; ArkUI uses `harmonyos`. ArkUI is an unpublished pilot; React Native Harmony is a separate preview. Check package publication and operating-system availability before adoption.
+- Use `lumen_validate` and editable recipe starters for Astro, React and Elements. Verify Dioxus and native code with the installed compiler and actual renderer or device; web validation cannot prove native behavior.
 - In React, use the visual components with behavior hooks for Dialog, Popover, DropdownMenu, Tabs, Select, Toast, and Tooltip instead of mounting the Astro runtime.
 - In Web Components, registered `lumen-*` elements include behavior parity for Dialog, Popover, DropdownMenu, Tabs, Select, Toast, and Tooltip, including ARIA state, keyboard paths, Escape/outside dismissal, focus handling, native select form participation, and the shared toast controller.
 - For React report filters, use `DateRangeInput` (`value`, `onValueChange`, localized `labels`, bounds and presets) or inline `DateRangeCalendar`. These React-specific compositions are documented in packages/react/README.md and the reporting example at /docs/web/reporting.

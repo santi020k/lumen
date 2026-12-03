@@ -124,6 +124,98 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
 
     assert.equal(result.found, true, `Hosted catalog is missing ${name}`)
   }
+
+  for (const framework of ['astro', 'elements', 'dioxus']) {
+    const result = await call('lumen_get_component', { detail: 'usage', framework, name: 'Button' })
+
+    assert.equal(result.found, true, `Hosted catalog is missing Button for ${framework}`)
+  }
+
+  const nativeSamples = [
+    { name: 'button', packageName: '@santi020k/lumen-react-native', platform: 'react-native' },
+    { name: 'button', packageName: 'LumenUI', platform: 'swiftui' },
+    { name: 'button', packageName: 'com.santi020k:lumen-compose', platform: 'compose' },
+    { name: 'button', packageName: '@santi020k/lumen-arkui', platform: 'harmonyos' },
+    { name: 'widget-text', packageName: 'LumenWidgetUI', platform: 'swiftui' },
+    { name: 'wearable-action', packageName: 'LumenUI', platform: 'swiftui' },
+    { name: 'wearable-action', packageName: 'com.santi020k:lumen-compose-wear', platform: 'compose' }
+  ]
+
+  for (const { name, packageName, platform } of nativeSamples) {
+    const result = await call('lumen_get_native_component', { detail: 'usage', name, platform })
+    const label = `${name} for ${platform}`
+
+    assert.equal(result.found, true, `Hosted catalog is missing ${label}`)
+
+    assert.equal(result.component?.platform, platform, `Hosted catalog returned the wrong platform for ${label}`)
+
+    assert.equal(
+      result.component?.implementation?.packageName,
+      packageName,
+      `Hosted catalog returned the wrong package for ${label}`
+    )
+
+    assert.ok(
+      result.component?.implementation?.example?.trim(),
+      `Hosted catalog omitted the usage example for ${label}`
+    )
+
+    if (name === 'widget-text') {
+      assert.deepEqual(
+        result.component.supportedPlatforms,
+        ['iOS', 'macOS', 'watchOS'],
+        'Hosted catalog omitted WidgetKit OS availability'
+      )
+    }
+  }
+
+  const targets = [
+    ['astro', '@santi020k/lumen-astro'],
+    ['react', '@santi020k/lumen-react'],
+    ['elements', '@santi020k/lumen-elements'],
+    ['dioxus', 'lumen-dioxus'],
+    ['react-native', '@santi020k/lumen-react-native'],
+    ['swiftui', 'LumenUI'],
+    ['compose', 'com.santi020k:lumen-compose'],
+    ['harmonyos', '@santi020k/lumen-arkui'],
+    ['widgetkit', 'LumenWidgetUI'],
+    ['wearos', 'com.santi020k:lumen-compose-wear']
+  ]
+  const workflows = [
+    { args: { request: 'Build an accessible status surface.' }, name: 'lumen-build' },
+    { args: { scope: 'Review the status surface.' }, name: 'lumen-review' },
+    { args: { targetVersion: '6.0.0' }, name: 'lumen-migrate' }
+  ]
+  const prompts = await rpc('prompts/list', {})
+
+  for (const { name } of workflows) {
+    assert.ok(
+      prompts.prompts?.some(prompt => prompt.name === name),
+      `Hosted catalog is missing prompt ${name}`
+    )
+  }
+
+  for (const [target, packageName] of targets) {
+    const result = await call('lumen_get_setup', { target })
+
+    assert.equal(result.found, true, `Hosted catalog is missing setup for ${target}`)
+
+    assert.equal(result.setup?.target, target, `Hosted catalog returned the wrong setup target for ${target}`)
+
+    assert.ok(
+      result.setup?.packages?.some(entry => entry.name === packageName && entry.role === 'adapter'),
+      `Hosted setup is missing the ${packageName} adapter for ${target}`
+    )
+
+    for (const { args, name } of workflows) {
+      const prompt = await rpc('prompts/get', { arguments: { ...args, target }, name })
+
+      assert.ok(
+        prompt.messages?.some(message => message.content?.type === 'text' && message.content.text?.trim()),
+        `Hosted prompt ${name} has no instructions for ${target}`
+      )
+    }
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
