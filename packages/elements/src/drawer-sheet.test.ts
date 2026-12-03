@@ -409,3 +409,49 @@ test.each(['drawer', 'sheet'] as const)(
     expect(host.hidden).toBe(true)
   }
 )
+
+test('Sheet docks to the inline end by default', () => {
+  document.body.innerHTML = '<lumen-sheet aria-label="Details"></lumen-sheet>'
+
+  const host = document.querySelector('lumen-sheet')
+
+  expect(host?.classList.contains('ui-sheet')).toBe(true)
+  expect(host?.classList.contains('ui-sheet--start')).toBe(false)
+})
+
+test('Sheet side="start" docks to the inline start and follows attribute changes', () => {
+  document.body.innerHTML = '<lumen-sheet aria-label="Navigation" glass="subtle" side="start"></lumen-sheet>'
+
+  const host = document.querySelector('lumen-sheet')
+
+  if (!host) throw new Error('Missing sheet fixture')
+
+  expect([...host.classList]).toEqual(
+    expect.arrayContaining(['ui-sheet', 'ui-sheet--start', 'ui-sheet--glass', 'ui-glass-subtle'])
+  )
+
+  host.setAttribute('side', 'end')
+  expect(host.classList.contains('ui-sheet--start')).toBe(false)
+  expect(host.classList.contains('ui-sheet--glass')).toBe(true)
+
+  host.setAttribute('side', 'start')
+  expect(host.classList.contains('ui-sheet--start')).toBe(true)
+
+  host.removeAttribute('side')
+  expect(host.classList.contains('ui-sheet--start')).toBe(false)
+})
+
+test('Sheet ignores unknown side values', () => {
+  document.body.innerHTML = '<lumen-sheet aria-label="Navigation" side="left"></lumen-sheet>'
+
+  expect(document.querySelector('lumen-sheet')?.classList.contains('ui-sheet--start')).toBe(false)
+})
+
+test('Drawer has no side option', () => {
+  document.body.innerHTML = '<lumen-drawer aria-label="Filters" side="start"></lumen-drawer>'
+
+  const host = document.querySelector('lumen-drawer')
+
+  expect(host?.classList.contains('ui-sheet--start')).toBe(false)
+  expect(host?.className).not.toContain('--start')
+})

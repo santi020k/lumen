@@ -61,9 +61,9 @@ struct PlaygroundAdvancedInputsView: View {
                     if matches("Image comparison") {
                         LumenImageComparison(copy("Compare images", "Comparar imágenes"), value: $comparison,
                                              beforeLabel: copy("Before", "Antes"), afterLabel: copy("After", "Después")) {
-                            Rectangle().fill(.gray.gradient).overlay(Image(systemName: "mountain.2").font(.largeTitle))
+                            Rectangle().fill(.gray.gradient).overlay { PlaygroundSampleArtwork(icon: .mountain) }
                         } after: {
-                            Rectangle().fill(.blue.gradient).overlay(Image(systemName: "mountain.2.fill").font(.largeTitle))
+                            Rectangle().fill(.blue.gradient).overlay { PlaygroundSampleArtwork(icon: .mountainSnow) }
                         }
                         .disabled(readOnly)
                     }

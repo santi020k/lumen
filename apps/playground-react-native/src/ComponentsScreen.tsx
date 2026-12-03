@@ -2,7 +2,6 @@
 
 import {
   createEmptyLumenPhoneNumber,
-  getLumenIconGraphic,
   getLumenPhoneCountry,
   LumenAlert,
   LumenAlertDescription,
@@ -108,9 +107,6 @@ import {
   updateWebQueryParameter
 } from './playground-web'
 
-const componentIcon = getLumenIconGraphic('blocks')
-const settingsIcon = getLumenIconGraphic('settings')
-const updatesIcon = getLumenIconGraphic('bell')
 const defaultPhoneCountry = getLumenPhoneCountry('CO', { locale: 'en-US' })
 
 if (!defaultPhoneCountry) throw new Error('Expected Colombia phone metadata')
@@ -120,9 +116,9 @@ const sampleImage = {
 }
 
 const demoNavigationItems = [
-  { badge: 3, icon: componentIcon, label: 'Components', value: 'components' },
-  { badge: true, icon: updatesIcon, label: 'Updates', value: 'updates' },
-  { disabled: true, icon: settingsIcon, label: 'Settings', value: 'settings' }
+  { badge: 3, iconName: 'blocks', label: 'Components', value: 'components' },
+  { badge: true, iconName: 'bell', label: 'Updates', value: 'updates' },
+  { disabled: true, iconName: 'settings', label: 'Settings', value: 'settings' }
 ] as const
 
 const formFieldNames = [
@@ -581,7 +577,7 @@ const EmptyStateExample = (): ReactElement => {
         </LumenButton>
       }
       description="Projects you create will appear here with their latest activity."
-      graphic={<LumenIcon decorative name="folder-plus" size="lg" />}
+      graphic={<LumenIcon decorative name="inbox" size="lg" />}
       testID="component-empty-state"
       title="No projects yet"
     />
@@ -698,12 +694,7 @@ const CatalogDiscovery = ({
         </View>
       </View>
 
-      <LumenSearchField
-        graphic={<LumenIcon decorative name="search" size="sm" />}
-        onChangeText={onQueryChange}
-        prompt="Search components"
-        value={query}
-      />
+      <LumenSearchField onChangeText={onQueryChange} prompt="Search components" value={query} />
 
       <ScrollView
         accessibilityLabel="Component categories"
@@ -894,8 +885,8 @@ export const ComponentsScreen = ({
       content: (
         <View style={styles.row}>
           <LumenIcon label="Search" name="search" />
-          <LumenIcon label="Complete" name="check" size="lg" />
-          <LumenIcon label="GitHub" name="brand:github" size="lg" />
+          <LumenIcon label="Complete" name="circle-check" />
+          <LumenIcon label="GitHub" name="brand:github" />
           <LumenIconButton label="Search the catalog" name="search" onPress={clearCatalogFocus} />
         </View>
       )
@@ -1053,7 +1044,7 @@ export const ComponentsScreen = ({
                   }
                 }
               ]}
-              trigger={<LumenIcon name="ellipsis" size="md" />}
+              trigger={<LumenIcon decorative name="ellipsis" size="md" />}
             />
             <LumenShareButton
               content={{ message: 'Explore Lumen UI at https://lumen.santi020k.com' }}
@@ -1254,13 +1245,14 @@ export const ComponentsScreen = ({
                   />
                 }
                 description="Example state only. The playground does not download updates."
-                graphic={<LumenIcon decorative name="check" size="sm" />}
+                graphic={<LumenIcon decorative name="refresh-cw" size="md" />}
                 title="Demo automatic updates"
               />
               <LumenSettingsRow
                 title="Appearance"
                 description="Follows the device setting"
                 control={<LumenText tone="muted">System</LumenText>}
+                graphic={<LumenIcon decorative name="sun-moon" size="md" />}
               />
             </LumenSettingsGroup>
             <LumenCheckbox
@@ -1647,7 +1639,7 @@ export const ComponentsScreen = ({
               </LumenButton>
             }
             description="Try another component name, or reset the search and category."
-            graphic={<LumenIcon decorative name="search" size="lg" />}
+            graphic={<LumenIcon decorative name="search-x" size="lg" />}
             title="No matching component"
           />
         </Visibility>

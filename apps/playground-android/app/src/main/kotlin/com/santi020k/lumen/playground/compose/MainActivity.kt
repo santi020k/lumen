@@ -24,11 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -41,10 +36,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LumenAlert
 import com.santi020k.lumen.LumenAlertDialog
@@ -115,6 +116,7 @@ import com.santi020k.lumen.LumenHeatmapDatum
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconButton
 import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenImage
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
@@ -127,7 +129,6 @@ import com.santi020k.lumen.LumenMenuItem
 import com.santi020k.lumen.LumenNavigationBadge
 import com.santi020k.lumen.LumenNavigationBar
 import com.santi020k.lumen.LumenNavigationBarAccessory
-import com.santi020k.lumen.LumenNavigationItem
 import com.santi020k.lumen.LumenProgress
 import com.santi020k.lumen.LumenPicker
 import com.santi020k.lumen.LumenPickerOption
@@ -175,7 +176,9 @@ import com.santi020k.lumen.LumenThemePreset
 import com.santi020k.lumen.LumenThemeScope
 import com.santi020k.lumen.LumenToggle
 import com.santi020k.lumen.LumenToast
+import com.santi020k.lumen.lumenIconPainter
 import com.santi020k.lumen.lumenNavigationBarScrollBehavior
+import com.santi020k.lumen.lumenNavigationItem
 import com.santi020k.lumen.rememberLumenNavigationBarScrollState
 
 class MainActivity : ComponentActivity() {
@@ -342,9 +345,7 @@ private fun PlaygroundContent(
                         },
                         prompt = "Search components",
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        LumenIcon(LumenIconName.Search, contentDescription = null)
-                    }
+                    )
                 }
 
                 if (enhancedDiscovery) {
@@ -487,7 +488,7 @@ private fun PlaygroundContent(
                             title = "No matching component",
                             description = "Try another component name or reset the catalog.",
                             modifier = Modifier.padding(top = 12.dp),
-                            graphic = { LumenIcon(LumenIconName.Search, contentDescription = null) },
+                            graphic = { LumenIcon(LumenIconName.SearchX, contentDescription = null, size = LumenIconSize.Lg) },
                             actions = {
                                 LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Secondary) {
                                     Text("Reset filters")
@@ -629,7 +630,7 @@ private fun FoundationsExample() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     LumenIcon(LumenIconName.Search, contentDescription = "Search")
                     LumenIcon(LumenIconName.BrandGithub, contentDescription = "GitHub")
                     LumenText("Shared native foundations", variant = LumenTextVariant.Label)
@@ -666,12 +667,12 @@ private fun ActionsExample() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LumenFloatingActionButton(
-                imageVector = Icons.Default.Add,
+                name = LumenIconName.Plus,
                 contentDescription = "Create component",
                 onClick = {}
             )
             LumenFloatingActionButton(
-                imageVector = Icons.Default.Add,
+                name = LumenIconName.Plus,
                 contentDescription = "Create urgent component",
                 onClick = {},
                 intent = LumenFloatingActionButtonIntent.Danger,
@@ -688,7 +689,7 @@ private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsC
             LumenSettingsRow(
                 title = "Demo automatic updates",
                 description = "Example state only. The playground does not download updates.",
-                graphic = { LumenIcon(LumenIconName.Check, contentDescription = null) }
+                graphic = { LumenIcon(LumenIconName.RefreshCw, contentDescription = null) }
             ) {
                 LumenToggle(
                     label = "Demo automatic updates",
@@ -698,7 +699,13 @@ private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsC
                 )
             }
         },
-        { LumenSettingsRow(title = "Connection", description = "Local demo workspace") { LumenText("Offline") } }
+        {
+            LumenSettingsRow(
+                title = "Connection",
+                description = "Local demo workspace",
+                graphic = { LumenIcon(LumenIconName.WifiOff, contentDescription = null) }
+            ) { LumenText("Offline") }
+        }
     ))
 }
 
@@ -973,8 +980,12 @@ private fun VisualContentExample() {
                 label = "Offline illustration"
             )
         }
+        val colors = LocalLumenTheme.current.colors
+        val imageIcon = lumenIconPainter(LumenIconName.Image)
         LumenImage(
-            painter = rememberVectorPainter(Icons.Default.Home),
+            painter = remember(imageIcon, colors.surfaceMuted, colors.inkMuted) {
+                ImagePlaceholderPainter(imageIcon, colors.surfaceMuted, colors.inkMuted, iconSize = 40.dp)
+            },
             label = "Lumen image placeholder",
             aspectRatio = 16f / 9f,
             modifier = Modifier.fillMaxWidth()
@@ -998,11 +1009,11 @@ private fun SystemActionsExample() {
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
                 items = listOf(
-                    LumenMenuItem("Duplicate", leadingIcon = Icons.Default.Add) {
+                    LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy) {
                         lastAction = "Workspace duplicated"
                     },
-                    LumenMenuItem("Archive", enabled = false) {},
-                    LumenMenuItem("Delete", destructive = true) {
+                    LumenMenuItem("Archive", enabled = false, leadingIconName = LumenIconName.Archive) {},
+                    LumenMenuItem("Delete", destructive = true, leadingIconName = LumenIconName.Trash) {
                         lastAction = "Workspace deleted"
                     }
                 )
@@ -1077,27 +1088,22 @@ private fun NavigationExample(initialComponent: String) {
     var destination by remember { mutableStateOf("home") }
     var reselectionCount by remember { mutableIntStateOf(0) }
     val scrollState = rememberLumenNavigationBarScrollState()
-    val items = remember {
-        listOf(
-            LumenNavigationItem(
-                value = "home",
-                label = "Home",
-                icon = Icons.Default.Home
-            ),
-            LumenNavigationItem(
-                value = "search",
-                label = "Search",
-                icon = Icons.Default.Search,
-                badge = LumenNavigationBadge.count(7)
-            ),
-            LumenNavigationItem(
-                value = "settings",
-                label = "Settings",
-                icon = Icons.Default.Settings,
-                badge = LumenNavigationBadge.dot("Settings require attention")
-            )
+    // Catalog icons load from resources, so the items are built during composition.
+    val items = listOf(
+        lumenNavigationItem(value = "home", label = "Home", iconName = LumenIconName.House),
+        lumenNavigationItem(
+            value = "search",
+            label = "Search",
+            iconName = LumenIconName.Search,
+            badge = LumenNavigationBadge.count(7)
+        ),
+        lumenNavigationItem(
+            value = "settings",
+            label = "Settings",
+            iconName = LumenIconName.Settings,
+            badge = LumenNavigationBadge.dot("Settings require attention")
         )
-    }
+    )
 
     Column(
         modifier = Modifier.lumenNavigationBarScrollBehavior(scrollState),
@@ -1446,6 +1452,23 @@ private fun ChartExample(visibleNames: Set<String>) {
     }
 }
 
+/** A muted frame with the catalog image icon centered, standing in for artwork that has not loaded. */
+private class ImagePlaceholderPainter(
+    private val icon: Painter,
+    private val background: Color,
+    private val tint: Color,
+    private val iconSize: Dp
+) : Painter() {
+    override val intrinsicSize = Size(640f, 360f)
+
+    override fun DrawScope.onDraw() {
+        drawRect(background)
+        val side = iconSize.toPx()
+        translate(left = (size.width - side) / 2f, top = (size.height - side) / 2f) {
+            with(icon) { draw(Size(side, side), colorFilter = ColorFilter.tint(tint)) }
+        }
+    }
+}
 
 /** Deterministic fixture selected by the existing component launch extra. */
 @Composable
