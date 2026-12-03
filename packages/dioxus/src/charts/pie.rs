@@ -166,7 +166,7 @@ pub fn PieChart(props: PieChartProps) -> Element {
         if !has_data {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }
         }
-        div { class: "ui-chart__plot ui-pie-chart__plot", hidden: !has_data,
+        div { class: "ui-chart__plot ui-pie-chart__plot", hidden: (!has_data).then_some(true),
             svg {
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
