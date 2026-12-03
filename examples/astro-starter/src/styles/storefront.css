@@ -282,6 +282,11 @@
 }
 
 /* Collection */
+.starter-product-filters {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
 .starter-products-wrap {
   display: grid;
   gap: 1.25rem;
@@ -593,6 +598,10 @@
 }
 
 /* Newsletter */
+.starter-newsletter {
+  container: starter-newsletter / inline-size;
+}
+
 .starter-newsletter-panel.ui-visual-effect {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -653,6 +662,16 @@
 
 .starter-newsletter-field[data-invalid="true"] ~ .starter-newsletter-status {
   visibility: hidden;
+}
+
+@container starter-newsletter (width < 26rem) {
+  .starter-newsletter-form.ui-form {
+    grid-template-areas:
+      "input"
+      "submit"
+      "message";
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Narrow screens */
@@ -726,9 +745,9 @@
     display: none;
   }
 
-  /* Small cards keep the object clear: the quick view button becomes an icon in the free corner. */
+  /* Keep the quick view separate from product tags, even with wider theme fonts. */
   .starter-product-peek {
-    inset: 0.5rem 0.5rem auto auto;
+    inset: auto 0.5rem 0.5rem auto;
     aspect-ratio: 1;
     padding-inline: 0;
   }

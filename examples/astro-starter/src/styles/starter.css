@@ -67,20 +67,60 @@
   width: 10.5rem;
 }
 
-@container ui-site-header (width < 40rem) {
-  /* The open menu is short. Let the theme list extend past it instead of being clipped by its scroll box. */
+/* Five page links and appearance controls need more room than a minimal site header. */
+@container ui-site-header (width < 60rem) {
+  .starter-header .ui-site-header__toggle:not([hidden]) {
+    display: inline-flex;
+  }
+
+  .starter-header .ui-site-header__panel {
+    flex-basis: 100%;
+  }
+
   .starter-header[data-collapsible] .ui-site-header__panel {
-    overflow: visible;
+    max-block-size: calc(100dvh - 5rem);
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-block-start: 1px solid hsl(var(--line));
+    padding-block: 0.5rem;
+  }
+
+  .starter-header[data-collapsible]:not([data-state="open"]) .ui-site-header__panel {
+    display: none;
+  }
+
+  .starter-header[data-collapsible] .ui-site-header__nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .starter-header .ui-site-header__actions {
+    width: 100%;
   }
 
   .starter-appearance {
+    align-items: flex-start;
     width: 100%;
     padding-block-start: 0.5rem;
   }
 
   .starter-appearance .ui-select-field {
     flex: 1 1 auto;
+    min-width: 0;
     width: auto;
+  }
+
+  .starter-appearance :is(.ui-select__trigger, .starter-command-trigger) {
+    min-block-size: 2.75rem;
+  }
+
+  /* Keep all themes reachable inside the menu's scroll area, even in landscape. */
+  .starter-appearance .ui-select__list {
+    position: static;
+    max-block-size: min(18rem, 50dvh);
+    margin-block-start: 0.375rem;
   }
 }
 
