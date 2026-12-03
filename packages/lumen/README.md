@@ -219,7 +219,9 @@ Complete product recipes are also bundled for `analytics-dashboard`, `saas-admin
 `commerce-dashboard`, `project-workspace`, `auth-onboarding`, and `validated-form`. The
 `dashboard-shell`, `docs-shell`, and `marketing-shell` recipes install editable application frames
 for Astro, React, and Elements that wrap your own pages; see
-[application shells](../../docs/consumer-ui-recipes.md#application-shells).
+[application shells](../../docs/consumer-ui-recipes.md#application-shells). The `error-handling`,
+`context-navigation`, and `data-visualization` recipes install editable sections for the same three
+targets; each recipe guide describes its starter.
 
 External registry manifests are treated as untrusted input. Inline recipe files must use unique,
 relative forward-slash paths with portable filenames. Paths must remain distinct when normalized to NFC

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { createSatoriRenderer, html } from '@santi020k/og/satori'
+import { createSharpRenderer } from '@santi020k/og/sharp'
 import sharp from 'sharp'
 
 const root = new URL('../', import.meta.url)
@@ -11,12 +12,13 @@ const fontDirectory = '../figma-plugin/community/assets/source/fonts/'
 export const socialCardSources = [
   'scripts/social-card-renderer.mjs',
   'src/lib/social-cards.ts',
+  'src/lib/social-image.ts',
   'public/logo.svg',
   '../../registry/figma-theme-tokens.json',
   '../../tokens/lumen.tokens.json',
   'src/assets/platforms/web.webp',
   'src/assets/og/home-desktop.webp',
-  'public/native-components/apple/pie-chart.webp',
+  'src/assets/og/home-mobile.webp',
   ...['Regular', 'Semibold', 'Bold'].map(weight => `${fontDirectory}Inter-${weight}.ttf`)
 ]
 
@@ -82,10 +84,10 @@ const loadImage = source => {
   }
   return imageCache.get(source)
 }
-const [webUrl, homeWebUrl, homeAppleUrl] = await Promise.all([
+const [webUrl, homeWebUrl, homeMobileUrl] = await Promise.all([
   loadImage('src/assets/platforms/web.webp'),
   loadImage('src/assets/og/home-desktop.webp'),
-  loadImage('public/native-components/apple/pie-chart.webp')
+  loadImage('src/assets/og/home-mobile.webp')
 ])
 
 // Attach image data after parsing so large captures never pass through the HTML parser.
@@ -114,7 +116,7 @@ const themeSwatches = () =>
 
 const homeVisual = () => `
   <div style="display:flex;position:relative;width:468px;height:400px;">
-    <span style="position:absolute;left:-8px;top:0;font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};">WEB + NATIVE</span>
+    <span style="position:absolute;left:-8px;top:0;font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};">DESKTOP + MOBILE WEB</span>
     <div style="display:flex;position:absolute;left:-8px;top:27px;width:474px;flex-direction:column;padding:4px;border:1px solid ${color('line')};border-radius:14px;background:${color('surface')};box-shadow:0 16px 34px #24203d18;">
       <div style="display:flex;align-items:center;gap:4px;height:21px;padding-left:7px;">
         ${[0, 1, 2].map(() => `<div style="display:flex;width:4px;height:4px;border-radius:4px;background:${color('line')};"></div>`).join('')}
@@ -122,8 +124,8 @@ const homeVisual = () => `
       </div>
       <img src="home-web" style="width:464px;height:351.06px;object-fit:contain;border-radius:9px;" />
     </div>
-    <div style="display:flex;position:absolute;right:-4px;top:78px;padding:5px;border:1px solid ${color('ink-soft')};border-radius:23px;background:${color('ink')};box-shadow:0 16px 28px #17132230;">
-      <img src="home-apple" style="width:146px;height:317.47px;object-fit:contain;border-radius:17px;" />
+    <div style="display:flex;position:absolute;right:-4px;top:70px;padding:4px;border:1px solid ${color('ink-soft')};border-radius:22px;background:${color('ink')};box-shadow:0 16px 28px #17132230;">
+      <img src="home-mobile" style="width:152px;height:328.94px;object-fit:contain;border-radius:17px;" />
     </div>
   </div>`
 
@@ -174,8 +176,10 @@ const chartVisual =
   <div style="display:flex;justify-content:space-between;font-size:14px;color:${color('ink-muted')};margin-top:14px;"><span>Jan</span><span>Jun</span></div>
 </div>`
 
-/** @type {import('@santi020k/og').OgRenderer<ReturnType<typeof import('../src/lib/social-cards.ts').getSocialCardMetadata> & { image?: string }>} */
-export const socialCardRenderer = createSatoriRenderer({
+/** @typedef {ReturnType<typeof import('../src/lib/social-cards.ts').getSocialCardMetadata> & { image?: string }} SocialCardData */
+
+/** @type {import('@santi020k/og/satori').SatoriRendererOptions<SocialCardData>} */
+const rendererOptions = {
   satori: {
     fonts: [
       { name: 'Inter', data: regular, weight: 400 },
@@ -230,7 +234,7 @@ export const socialCardRenderer = createSatoriRenderer({
         logo: logoUrl,
         web: webUrl,
         'home-web': homeWebUrl,
-        'home-apple': homeAppleUrl,
+        'home-mobile': homeMobileUrl,
         ...(image ? { capture: image } : {})
       },
       {
@@ -243,4 +247,21 @@ export const socialCardRenderer = createSatoriRenderer({
       }
     )
   }
+}
+
+// Keep the approved composition at 1200×630, then rasterize its vectors at the final resolution.
+// Lossless encoding avoids compression artifacts around small UI labels and thin chart lines.
+const standardCardRenderer = createSatoriRenderer(rendererOptions)
+/** @type {import('@santi020k/og').OgRenderer<SocialCardData>} */
+const homeCardRenderer = createSharpRenderer({
+  webp: { lossless: true, effort: 4 },
+  renderSvg: async (data, context) => {
+    const svg = await standardCardRenderer(data, { ...context, format: 'svg', width: 1200, height: 630 })
+    if (typeof svg !== 'string') throw new TypeError('Expected SVG from the social card layout renderer.')
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${context.width}" height="${context.height}" viewBox="0 0 1200 630">${svg}</svg>`
+  }
 })
+
+/** @type {import('@santi020k/og').OgRenderer<SocialCardData>} */
+export const socialCardRenderer = (data, context) =>
+  data.visual === 'home' ? homeCardRenderer(data, context) : standardCardRenderer(data, context)

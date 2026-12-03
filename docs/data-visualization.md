@@ -25,6 +25,22 @@ React owns its interaction. Elements requires `defineLumenElements` in a browser
 your bundler; register only the components you use. In React Server Components apps, keep formatter
 functions in a client component rather than passing functions across the server/client boundary.
 
+## Starter
+
+`lumen add data-visualization --target astro|react|elements` installs an editable metrics overview.
+A row of key metrics pairs each `Stat` with a labelled `Sparkline` and a trend direction that never
+relies on color alone, and ends with a `Meter` for a quota. Below it, a weekly `LineChart` and a team
+`BarChart` sit side by side in cards, share one 640 × 280 frame so their plots line up, and keep
+their built-in "View chart data" tables. Import the installed `data-visualization.css` once; its
+columns follow the section's own width, so it also fits beside a sidebar.
+
+Replace the typed sample arrays through props in Astro and React (`MetricsOverview` takes
+`metrics`, `quota`, `throughput`, and `teams`, and no formatter functions, so a React Server
+Component can render it) or through the JSON attributes in Elements. Keep values numeric, use stable
+ISO dates or ids for `x` with a short `xLabel`, and pass `null` for a missing week so it shows as a
+gap rather than zero. Astro needs `UIPrimitives` for line-chart inspection; without it both charts
+still render with their data tables.
+
 ## Align neighboring plots
 
 `BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
