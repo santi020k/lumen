@@ -1,5 +1,7 @@
 import { type LucideIconData, icons as lucideIcons } from '@lucide/icons'
 
+import { type LumenIconSvgOptions, resolveLumenIconSvgAttributes } from './icon-element.js'
+
 export type LumenIconNode = readonly [
   tagName: string,
   attributes: Readonly<Record<string, number | string>>,
@@ -121,22 +123,7 @@ export const getLumenIcon = (name: string): LumenIconData | undefined => {
   return prefix ? registeredIconPacks.get(prefix)?.[iconName] : lumenIcons[iconName]
 }
 
-export interface LumenIconSvgOptions {
-  className?: string
-}
-
-const resolveLumenIconDimensions = (icon: LumenIconData) => {
-  if ('size' in icon) {
-    const size = icon.size ?? 24
-
-    return { height: size, width: size }
-  }
-
-  return {
-    height: icon.height ?? 24,
-    width: icon.width ?? 24
-  }
-}
+export type { LumenIconSvgOptions } from './icon-element.js'
 
 const resolveLumenIconClassName = (icon: LumenIconData, requestedName: string) =>
   icon.name ?? parseIconName(requestedName).iconName
@@ -146,25 +133,7 @@ export const renderLumenIconSvg = (name: string, options: LumenIconSvgOptions = 
 
   if (!icon) return ''
 
-  const iconStyle = icon.style ?? 'stroke'
-  const source = icon.source ?? 'lucide'
-  const iconName = resolveLumenIconClassName(icon, name)
-  const { height, width } = resolveLumenIconDimensions(icon)
+  const attributes = resolveLumenIconSvgAttributes(icon, resolveLumenIconClassName(icon, name), options)
 
-  const className = ['ui-icon__svg', `${source}-${iconName}`, options.className].filter(Boolean).join(' ')
-
-  return `<svg ${renderAttributes({
-    'aria-hidden': 'true',
-    class: className,
-    fill: iconStyle === 'fill' ? 'currentColor' : 'none',
-    focusable: 'false',
-    height: '1em',
-    stroke: iconStyle === 'stroke' ? 'currentColor' : 'none',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
-    'stroke-width': iconStyle === 'stroke' ? '2' : '0',
-    viewBox: `0 0 ${width} ${height}`,
-    width: '1em',
-    xmlns: 'http://www.w3.org/2000/svg'
-  })}>${icon.node.map(renderIconNode).join('')}</svg>`
+  return `<svg ${renderAttributes(attributes)}>${icon.node.map(renderIconNode).join('')}</svg>`
 }

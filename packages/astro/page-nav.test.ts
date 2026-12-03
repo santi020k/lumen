@@ -47,7 +47,9 @@ describe('PageNav', () => {
       read('../core/styles/parts/page-nav.css')
     ])
 
-    expect(source).toContain('<svg aria-hidden="true" class="ui-page-nav__icon" focusable="false"')
+    expect(source).toContain("side.direction === 'previous' ? 'arrow-left' : 'arrow-right'")
+    expect(source).toContain("className: 'ui-page-nav__icon'")
+    expect(source).not.toContain('<path')
     expect(css).toContain('.ui-page-nav__icon:dir(rtl)')
     expect(css).toContain('.ui-page-nav__link[data-direction="next"]')
   })

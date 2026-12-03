@@ -8,6 +8,19 @@ import { resolveLumenShadowStyle } from './recipes.js'
 import { createLumenTheme } from './theme.js'
 import { LumenTreeSelect, type LumenTreeSelectProps } from './tree-select-components.js'
 
+interface TimingConfig {
+  duration: number
+  toValue: number
+  useNativeDriver: boolean
+}
+
+const motion = vi.hoisted(() => {
+  const timings: TimingConfig[] = []
+  const values: { value: number }[] = []
+
+  return { reduced: true, timings, values }
+})
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => {
   const host =
@@ -15,7 +28,44 @@ vi.mock('react-native', () => {
     (props: Record<string, unknown>): ReactElement =>
       createElement(name, props)
 
+  class Value {
+    value: number
+
+    constructor(initial: number) {
+      this.value = initial
+
+      motion.values.push(this)
+    }
+
+    setValue(next: number): void {
+      this.value = next
+    }
+
+    interpolate(config: { outputRange: readonly string[] }): { outputRange: readonly string[] } {
+      return { outputRange: config.outputRange }
+    }
+  }
+
   return {
+    AccessibilityInfo: {
+      addEventListener: () => ({ remove: () => undefined }),
+      isReduceMotionEnabled: () => Promise.resolve(motion.reduced)
+    },
+    Animated: {
+      timing: (value: Value, config: TimingConfig) => {
+        motion.timings.push(config)
+
+        return {
+          start: () => {
+            value.setValue(config.toValue)
+          },
+          stop: () => undefined
+        }
+      },
+      Value,
+      View: host('AnimatedView')
+    },
+    Easing: { bezier: () => (progress: number) => progress },
     FlatList: (props: {
       data: readonly unknown[]
       renderItem: (parameters: { item: unknown }) => ReactElement
@@ -73,6 +123,9 @@ afterEach(() => {
     for (const root of roots) root.unmount()
   })
   roots.length = 0
+  motion.reduced = true
+  motion.timings.length = 0
+  motion.values.length = 0
 })
 const render = (props: Partial<LumenTreeSelectProps> = {}): { root: Root; change: ReturnType<typeof vi.fn> } => {
   const root = createRoot()
@@ -84,6 +137,19 @@ const render = (props: Partial<LumenTreeSelectProps> = {}): { root: Root; change
   })
 
   return { root, change }
+}
+/** Renders and lets the asynchronous reduced-motion preference settle before assertions. */
+const renderSettled = async (props: Partial<LumenTreeSelectProps> = {}): Promise<Root> => {
+  const root = createRoot()
+
+  roots.push(root)
+  await act(async () => {
+    root.render(<LumenTreeSelect label="Team" nodes={nodes} value="unknown" onValueChange={vi.fn()} {...props} />)
+
+    await Promise.resolve()
+  })
+
+  return root
 }
 const read = (instance: TestInstance, key: string): unknown => {
   const props: Record<string, unknown> = instance.props
@@ -219,8 +285,30 @@ test('the trigger draws field chrome that focuses while its panel is open', () =
   expect(read(open, 'accessibilityState')).toEqual({ disabled: false, expanded: true })
   expect(read(open, 'accessibilityValue')).toEqual({ text: 'Open' })
   expect(style(open).borderColor).toBe(theme.colors.brand)
-  // The trailing chevron-down turns up while open.
-  expect(JSON.stringify(open.toJSON())).toContain('180deg')
+  // The trailing chevron-down turns up while open; reduced motion, the default here, snaps it.
+  expect(all(open, 'AnimatedView')).toHaveLength(1)
+  expect(motion.values.map(entry => entry.value)).toEqual([180])
+  expect(motion.timings).toEqual([])
+})
+
+test('the trigger chevron turns with the standard motion token when motion is allowed', async () => {
+  motion.reduced = false
+
+  const root = await renderSettled({ value: null, placeholder: 'Choose' })
+
+  expect(motion.values.map(entry => entry.value)).toEqual([0])
+
+  press(find(root, 'Team: Choose'))
+
+  expect(motion.timings).toEqual([
+    expect.objectContaining({ duration: theme.durations.standard, toValue: 180, useNativeDriver: true })
+  ])
+  expect(motion.values.map(entry => entry.value)).toEqual([180])
+
+  press(find(root, 'Team: Choose'))
+
+  expect(motion.timings.map(timing => timing.toValue)).toEqual([180, 0])
+  expect(motion.values.map(entry => entry.value)).toEqual([0])
 })
 
 test('options are quiet indented rows with brand-soft selection and faded blocked rows in a framed panel', () => {

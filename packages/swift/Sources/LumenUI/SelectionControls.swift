@@ -20,11 +20,25 @@ public struct LumenSelectionOption<Value: Hashable>: Identifiable {
     }
 }
 
+/// The slot a checkbox or radio mark sits in: as tall as the label's first line, so the mark
+/// centers on that line when a description wraps below it, and as wide as the former 24-point mark.
+enum LumenSelectionMarkMetrics {
+    /// The line height of the label's first line: the system callout is 16 points on touch
+    /// platforms and 12 points on macOS.
+    #if os(macOS)
+    static let lineHeight: CGFloat = 15
+    #else
+    static let lineHeight: CGFloat = 21
+    #endif
+    static let width: CGFloat = 24
+}
+
 public struct LumenCheckbox: View {
     @Binding private var isChecked: Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .callout) private var markLineHeight: CGFloat = LumenSelectionMarkMetrics.lineHeight
 
     private let description: String?
     private let label: String
@@ -38,11 +52,8 @@ public struct LumenCheckbox: View {
     public var body: some View {
         Button { isChecked.toggle() } label: {
             HStack(alignment: .top, spacing: LumenSpacing.md) {
-                Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(isChecked ? theme.colors.brandSolid : theme.colors.inkMuted)
-                    .frame(width: 24, height: 24)
-                    .accessibilityHidden(true)
+                LumenCheckIndicator(checked: isChecked)
+                    .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
 
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                     Text(label).font(.callout.weight(.semibold)).foregroundStyle(theme.colors.ink)
@@ -72,6 +83,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
     @Binding private var selection: Value
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .callout) private var markLineHeight: CGFloat = LumenSelectionMarkMetrics.lineHeight
 
     private let label: String
     private let options: [LumenSelectionOption<Value>]
@@ -90,11 +102,8 @@ public struct LumenRadioGroup<Value: Hashable>: View {
 
                 Button { selection = option.id } label: {
                     HStack(alignment: .top, spacing: LumenSpacing.md) {
-                        Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(isSelected ? theme.colors.brandSolid : theme.colors.inkMuted)
-                            .frame(width: 24, height: 24)
-                            .accessibilityHidden(true)
+                        LumenRadioIndicator(selected: isSelected)
+                            .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                             Text(option.title).font(.callout).foregroundStyle(theme.colors.ink)
                             if let description = option.description {

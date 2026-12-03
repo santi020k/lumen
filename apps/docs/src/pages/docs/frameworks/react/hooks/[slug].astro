@@ -1,5 +1,5 @@
 ---
-import { Badge, Breadcrumb, Link, Note, Pagination } from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Link, Note, PageNav } from '@santi020k/lumen-astro'
 import type { InferGetStaticPropsType } from 'astro'
 
 import CodeBlock from '../../../../../components/CodeBlock.astro'
@@ -101,14 +101,14 @@ const breadcrumbs = [
       />
     </section>
 
-    <Pagination
-aria-label="React hook guides"
-class="hook-reference__pagination"
-    >
-      {previous && <Link href={previous.href}>← {previous.name}</Link>}
-      <Link href="/docs/frameworks/react/hooks">All React hooks</Link>
-      {next && <Link href={next.href}>{next.name} →</Link>}
-    </Pagination>
+    <div class="hook-reference__pagination">
+      <PageNav
+        labels={{ label: 'React hook guides', next: 'Next hook', previous: 'Previous hook' }}
+        {...(previous ? { previous: { href: previous.href, title: previous.name } } : {})}
+        {...(next ? { next: { href: next.href, title: next.name } } : {})}
+      />
+      <p><Link href="/docs/frameworks/react/hooks">All React hooks</Link></p>
+    </div>
   </div>
 </DocsLayout>
 
@@ -142,12 +142,15 @@ class="hook-reference__pagination"
     line-height: 1.7;
   }
 
-  :global(.hook-reference__pagination) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+  .hook-reference__pagination {
+    display: grid;
     gap: 1rem;
     border-top: 1px solid hsl(var(--line));
     padding-top: 1.5rem;
+  }
+
+  .hook-reference__pagination > p {
+    font-size: 0.875rem;
+    text-align: center;
   }
 </style>

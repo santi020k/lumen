@@ -146,8 +146,8 @@
   },
   "Calendar": {
     "stylesheet": "styles/components/calendar.css",
-    "parts": ["calendar"],
-    "dependencies": []
+    "parts": ["calendar", "icon"],
+    "dependencies": ["Icon"]
   },
   "CalendarHeatmap": {
     "stylesheet": "styles/components/calendar-heatmap.css",
@@ -196,8 +196,8 @@
   },
   "Cascader": {
     "stylesheet": "styles/components/cascader.css",
-    "parts": ["input", "cascader"],
-    "dependencies": []
+    "parts": ["input", "icon", "cascader"],
+    "dependencies": ["Icon"]
   },
   "ChangeSummary": {
     "stylesheet": "styles/components/change-summary.css",
@@ -311,8 +311,8 @@
   },
   "DatePicker": {
     "stylesheet": "styles/components/date-picker.css",
-    "parts": ["input", "date-picker", "calendar"],
-    "dependencies": ["Calendar"]
+    "parts": ["input", "date-picker", "calendar", "icon"],
+    "dependencies": ["Calendar", "Icon"]
   },
   "DateRangePicker": {
     "stylesheet": "styles/components/date-range-picker.css",
@@ -456,8 +456,8 @@
   },
   "FileUpload": {
     "stylesheet": "styles/components/file-upload.css",
-    "parts": ["file-upload"],
-    "dependencies": []
+    "parts": ["icon", "file-upload"],
+    "dependencies": ["Icon"]
   },
   "FilterBar": {
     "stylesheet": "styles/components/filter-bar.css",
@@ -506,8 +506,8 @@
   },
   "HeadingAnchor": {
     "stylesheet": "styles/components/heading-anchor.css",
-    "parts": ["button", "input", "copy-button", "heading-anchor"],
-    "dependencies": ["CopyButton"]
+    "parts": ["button", "input", "icon", "copy-button", "heading-anchor"],
+    "dependencies": ["CopyButton", "Icon"]
   },
   "Heatmap": {
     "stylesheet": "styles/components/heatmap.css",
@@ -711,8 +711,8 @@
   },
   "PageNav": {
     "stylesheet": "styles/components/page-nav.css",
-    "parts": ["page-nav"],
-    "dependencies": []
+    "parts": ["icon", "page-nav"],
+    "dependencies": ["Icon"]
   },
   "Pagination": {
     "stylesheet": "styles/components/pagination.css",
@@ -826,8 +826,8 @@
   },
   "ReorderableList": {
     "stylesheet": "styles/components/reorderable-list.css",
-    "parts": ["reorderable-list"],
-    "dependencies": []
+    "parts": ["icon", "reorderable-list"],
+    "dependencies": ["Icon"]
   },
   "Resizable": {
     "stylesheet": "styles/components/resizable.css",
@@ -1251,7 +1251,7 @@
   },
   "WorldMap": {
     "stylesheet": "styles/components/world-map.css",
-    "parts": ["world-map", "button", "spinner", "input"],
-    "dependencies": ["Button"]
+    "parts": ["world-map", "button", "spinner", "input", "icon"],
+    "dependencies": ["Button", "Icon"]
   }
 }

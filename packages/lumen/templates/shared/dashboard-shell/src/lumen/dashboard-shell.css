@@ -1,7 +1,9 @@
 /*
  * Atlas dashboard shell. Lumen components own their surfaces, controls, and type; these rules only
- * place them. Every color, radius, and space comes from the selected theme. From 64rem the sidebar
- * stays beside the content; below it, the header menu button opens the same navigation in a sheet.
+ * place them. Every color, radius, and space comes from the selected theme. From 48rem, the
+ * Sidebar's fixed breakpoint, the sidebar stays beside the content; below it, the Sidebar is its own
+ * off-canvas sheet that the header menu button opens, so keep any sidebar placement inside the 48rem
+ * query.
  */
 .lumen-dashboard-shell {
   min-height: 100dvh;
@@ -9,15 +11,25 @@
   color: hsl(var(--ink));
 }
 
+/* Below 48rem the Sidebar places and animates its own sheet; these only size it and space its blocks. */
 .lumen-dashboard-shell__sidebar {
-  display: none;
+  --ui-sidebar-gap: var(--ui-space-lg);
+  --ui-sidebar-padding: var(--ui-space-lg);
+  --ui-sidebar-width: 20rem;
 }
 
 .lumen-dashboard-shell__frame {
   min-width: 0;
 }
 
-/* Brand, navigation, and account blocks are shared by the sidebar and the sheet. */
+/* The brand row holds the close button, which hides itself from 48rem. */
+.lumen-dashboard-shell__sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-sm);
+}
+
 .lumen-dashboard-shell__brand {
   display: flex;
   align-items: center;
@@ -76,9 +88,14 @@
   font-size: 0.8125rem;
 }
 
-/* Header controls. AppHeader shrinks leading icon buttons, so the menu keeps a 44px target. */
+/*
+ * Sidebar triggers keep a 44px target; AppHeader shrinks leading icon buttons. The Elements trigger
+ * host is `display: contents` and renders its own button, so the rule also reaches that button.
+ */
 .lumen-dashboard-shell__menu,
-.lumen-dashboard-shell__close {
+.lumen-dashboard-shell__menu > button,
+.lumen-dashboard-shell__close,
+.lumen-dashboard-shell__close > button {
   --ui-button-min-height: 2.75rem;
 }
 
@@ -104,55 +121,7 @@
   min-height: 18rem;
 }
 
-/*
- * Sheet: Lumen sheets open from the end edge; the shell's navigation opens from the start edge.
- * The z-index only matters for the Elements sheet, which is not a top-layer dialog.
- */
-.lumen-dashboard-shell__sheet {
-  z-index: 50;
-  inset-inline: 0 auto;
-  width: min(100% - var(--ui-space-3xl), 20rem);
-  margin-inline: 0 auto;
-  padding: var(--ui-space-lg);
-  overflow-y: auto;
-  border-inline-start: 0;
-  border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
-}
-
-.lumen-dashboard-shell__sheet:not([open]) {
-  transform: translateX(-100%);
-}
-
-.lumen-dashboard-shell__sheet:not([open]):dir(rtl) {
-  transform: translateX(100%);
-}
-
-@starting-style {
-  .lumen-dashboard-shell__sheet[open] {
-    transform: translateX(-100%);
-  }
-
-  .lumen-dashboard-shell__sheet[open]:dir(rtl) {
-    transform: translateX(100%);
-  }
-}
-
-/* The wrapper owns the layout so the closed dialog keeps its native `display: none`. */
-.lumen-dashboard-shell__sheet-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-lg);
-  min-height: 100%;
-}
-
-.lumen-dashboard-shell__sheet-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-sm);
-}
-
-/* The header search moves into the sheet where it no longer fits beside the title. */
+/* The header search moves into the sidebar sheet where it no longer fits beside the title. */
 @media (width < 30rem) {
   .lumen-dashboard-shell__search {
     display: none;
@@ -160,23 +129,23 @@
 }
 
 @media (width >= 30rem) {
-  .lumen-dashboard-shell__sheet-search {
+  .lumen-dashboard-shell__sidebar-search {
     display: none;
   }
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .lumen-dashboard-shell {
     display: grid;
     grid-template-columns: 16rem minmax(0, 1fr);
   }
 
   .lumen-dashboard-shell__sidebar {
+    --ui-sidebar-gap: var(--ui-space-xl);
+
     position: sticky;
     inset-block-start: 0;
-    display: flex;
     align-self: start;
-    gap: var(--ui-space-xl);
     height: 100dvh;
     min-height: 0;
     padding: var(--ui-space-lg) var(--ui-space-md);
@@ -187,7 +156,7 @@
     box-shadow: none;
   }
 
-  /* The persistent sidebar replaces the menu button. */
+  /* The persistent sidebar replaces the menu button, so its empty header slot leaves no gap. */
   .lumen-dashboard-shell__header [data-slot="app-header-leading"] {
     display: none;
   }

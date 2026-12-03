@@ -1,5 +1,3 @@
-'use client'
-
 import {
   AppHeader,
   Avatar,
@@ -9,11 +7,10 @@ import {
   Illustration,
   PageHeader,
   SearchField,
-  Sheet,
   Sidebar,
   SidebarItem,
-  SkipLink,
-  useDialog
+  SidebarTrigger,
+  SkipLink
 } from '@santi020k/lumen-react'
 import { type ReactNode, useId } from 'react'
 
@@ -25,7 +22,7 @@ interface NavigationItem {
   label: string
 }
 
-// One list feeds the sidebar and the small-screen sheet. Point each href at your own routes.
+// The sidebar renders this list once at every width. Point each href at your own routes.
 const navigation: readonly NavigationItem[] = [
   { current: true, href: '#overview', icon: 'layout-dashboard', label: 'Overview' },
   { badge: 12, href: '#projects', icon: 'folder-kanban', label: 'Projects' },
@@ -49,34 +46,11 @@ export interface DashboardShellProps {
   title?: string
 }
 
-const Brand = () => (
-  <p className="lumen-dashboard-shell__brand">
-    <span aria-hidden="true" className="lumen-dashboard-shell__mark">
-      A
-    </span>
-    Atlas
-  </p>
-)
-
-const AccountSummary = () => (
-  <div className="lumen-dashboard-shell__account">
-    <Avatar aria-hidden="true" fallback={account.initials} />
-    <span className="lumen-dashboard-shell__account-text">
-      <strong>{account.name}</strong>
-      <small>{account.role}</small>
-    </span>
-  </div>
-)
-
-/** `onNavigate` closes the sheet after a link is chosen, which client-side routers need. */
-const WorkspaceNavigation = ({ onNavigate }: { onNavigate?: () => void }) => (
-  <nav aria-label="Workspace" className="lumen-dashboard-shell__nav">
-    {navigation.map(({ icon, ...item }) => (
-      <SidebarItem {...item} icon={<Icon name={icon} />} key={item.href} onClick={onNavigate} />
-    ))}
-  </nav>
-)
-
+/**
+ * From 48rem the sidebar sits beside the content; below that, the header menu button opens it as a
+ * sheet. The Sidebar closes the sheet after a link is chosen, including client-side router links,
+ * when focus leaves it, and when the window widens.
+ */
 export const DashboardShell = ({
   actions,
   children,
@@ -85,17 +59,45 @@ export const DashboardShell = ({
   title = 'Overview'
 }: DashboardShellProps) => {
   const id = useId()
-  const sheetId = `${id}-navigation`
-  const sheet = useDialog()
+  const navigationId = `${id}-navigation`
 
   return (
     <div className="lumen-dashboard-shell">
       <SkipLink href="#main-content">Skip to main content</SkipLink>
 
-      <Sidebar className="lumen-dashboard-shell__sidebar">
-        <Brand />
-        <WorkspaceNavigation />
-        <AccountSummary />
+      <Sidebar
+        aria-label="Workspace navigation"
+        className="lumen-dashboard-shell__sidebar"
+        collapse="sheet"
+        id={navigationId}
+      >
+        <div className="lumen-dashboard-shell__sidebar-header">
+          <p className="lumen-dashboard-shell__brand">
+            <span aria-hidden="true" className="lumen-dashboard-shell__mark">
+              A
+            </span>
+            Atlas
+          </p>
+          <SidebarTrigger
+            action="close"
+            className="lumen-dashboard-shell__close"
+            label="Close navigation"
+            target={navigationId}
+          />
+        </div>
+        <SearchField aria-label="Search" className="lumen-dashboard-shell__sidebar-search" placeholder="Search" />
+        <nav aria-label="Workspace" className="lumen-dashboard-shell__nav">
+          {navigation.map(({ icon, ...item }) => (
+            <SidebarItem {...item} icon={<Icon name={icon} />} key={item.href} />
+          ))}
+        </nav>
+        <div className="lumen-dashboard-shell__account">
+          <Avatar aria-hidden="true" fallback={account.initials} />
+          <span className="lumen-dashboard-shell__account-text">
+            <strong>{account.name}</strong>
+            <small>{account.role}</small>
+          </span>
+        </div>
       </Sidebar>
 
       <div className="lumen-dashboard-shell__frame">
@@ -116,16 +118,7 @@ export const DashboardShell = ({
           }
           className="lumen-dashboard-shell__header"
           leading={
-            <Button
-              {...sheet.triggerProps}
-              aria-controls={sheetId}
-              aria-label="Open navigation"
-              className="lumen-dashboard-shell__menu"
-              size="icon"
-              variant="ghost"
-            >
-              <Icon name="menu" />
-            </Button>
+            <SidebarTrigger className="lumen-dashboard-shell__menu" label="Open navigation" target={navigationId} />
           }
           sticky
         >
@@ -159,31 +152,6 @@ export const DashboardShell = ({
           )}
         </main>
       </div>
-
-      <Sheet
-        {...sheet.dialogProps}
-        aria-label="Workspace navigation"
-        className="lumen-dashboard-shell__sheet"
-        id={sheetId}
-      >
-        <div className="lumen-dashboard-shell__sheet-body">
-          <div className="lumen-dashboard-shell__sheet-header">
-            <Brand />
-            <Button
-              {...sheet.closeProps}
-              aria-label="Close navigation"
-              className="lumen-dashboard-shell__close"
-              size="icon"
-              variant="ghost"
-            >
-              <Icon name="x" />
-            </Button>
-          </div>
-          <SearchField aria-label="Search" className="lumen-dashboard-shell__sheet-search" placeholder="Search" />
-          <WorkspaceNavigation onNavigate={sheet.close} />
-          <AccountSummary />
-        </div>
-      </Sheet>
     </div>
   )
 }

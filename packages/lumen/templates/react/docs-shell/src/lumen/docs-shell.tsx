@@ -4,19 +4,17 @@ import {
   Anchor,
   type AnchorLink,
   Breadcrumb,
-  Button,
   Code,
   Icon,
   PageNav,
   Prose,
-  Sheet,
   Sidebar,
   SidebarItem,
+  SidebarTrigger,
   SiteFooter,
   SiteHeader,
   SkipLink,
   ThemeToggle,
-  useDialog,
   useThemeToggle
 } from '@santi020k/lumen-react'
 import { type ReactNode, useId } from 'react'
@@ -94,21 +92,15 @@ export interface DocsShellProps {
   title?: string
 }
 
-interface DocsNavigationProps {
-  heading: 'h2' | 'h3'
-  /** Runs when a link is followed, so client-side routers leave the page with the sheet closed. */
-  onNavigate?: (() => void) | undefined
-}
-
-const DocsNavigation = ({ heading: Heading, onNavigate }: DocsNavigationProps) => (
+const DocsNavigation = () => (
   <nav aria-label="Documentation" className="lumen-docs-shell__navigation">
     {navigation.map(group => (
       <div className="lumen-docs-shell__group" key={group.title}>
-        <Heading className="lumen-docs-shell__group-title">{group.title}</Heading>
+        <h2 className="lumen-docs-shell__group-title">{group.title}</h2>
         <ul className="lumen-docs-shell__group-list">
           {group.links.map(link => (
             <li key={link.href}>
-              <SidebarItem current={link.current === true} href={link.href} label={link.label} onClick={onNavigate} />
+              <SidebarItem current={link.current === true} href={link.href} label={link.label} />
             </li>
           ))}
         </ul>
@@ -140,12 +132,15 @@ const FallbackArticle = ({ description, title }: Required<Pick<DocsShellProps, '
   </>
 )
 
-/** Documentation site frame: header, sidebar navigation, page content, outline, and footer. */
+/**
+ * Documentation site frame: header, sidebar navigation, page content, outline, and footer. The
+ * navigation renders once: from 48rem the sidebar sits beside the content, and below it the Browse
+ * documentation trigger opens the same sidebar as a sheet that closes after a link is followed.
+ */
 export const DocsShell = ({ children, description = defaultDescription, title = 'Introduction' }: DocsShellProps) => {
   const id = useId()
   const navigationId = `${id}-navigation`
   const navigationTitleId = `${id}-navigation-title`
-  const sheet = useDialog()
   const { toggleTheme } = useThemeToggle()
 
   return (
@@ -169,21 +164,29 @@ export const DocsShell = ({ children, description = defaultDescription, title = 
       </SiteHeader>
 
       <div className="lumen-docs-shell__body">
-        <Sidebar className="lumen-docs-shell__sidebar">
-          <DocsNavigation heading="h2" />
+        <Sidebar
+          aria-labelledby={navigationTitleId}
+          className="lumen-docs-shell__sidebar"
+          collapse="sheet"
+          id={navigationId}
+        >
+          <div className="lumen-docs-shell__sidebar-header">
+            <h2 className="lumen-docs-shell__sidebar-title" id={navigationTitleId}>
+              Documentation
+            </h2>
+            <SidebarTrigger action="close" className="lumen-docs-shell__close" target={navigationId}>
+              <Icon decorative name="x" size="sm" />
+              Close
+            </SidebarTrigger>
+          </div>
+          <DocsNavigation />
         </Sidebar>
 
         <div className="lumen-docs-shell__content">
-          <Button
-            {...sheet.triggerProps}
-            aria-controls={navigationId}
-            aria-expanded={sheet.open}
-            className="lumen-docs-shell__browse"
-            variant="outline"
-          >
+          <SidebarTrigger className="lumen-docs-shell__browse" target={navigationId}>
             <Icon decorative name="panel-left" size="sm" />
             Browse documentation
-          </Button>
+          </SidebarTrigger>
 
           <main className="lumen-docs-shell__main" id="main-content" tabIndex={-1}>
             <Breadcrumb
@@ -202,24 +205,6 @@ export const DocsShell = ({ children, description = defaultDescription, title = 
           <Anchor className="lumen-docs-shell__toc-nav" items={tableOfContents} />
         </div>
       </div>
-
-      <Sheet
-        {...sheet.dialogProps}
-        aria-labelledby={navigationTitleId}
-        className="lumen-docs-shell__sheet"
-        id={navigationId}
-      >
-        <div className="lumen-docs-shell__sheet-header">
-          <h2 className="lumen-docs-shell__sheet-title" id={navigationTitleId}>
-            Documentation
-          </h2>
-          <Button {...sheet.closeProps} className="lumen-docs-shell__close" variant="ghost">
-            <Icon decorative name="x" size="sm" />
-            Close
-          </Button>
-        </div>
-        <DocsNavigation heading="h3" onNavigate={sheet.close} />
-      </Sheet>
 
       <SiteFooter
         brand={

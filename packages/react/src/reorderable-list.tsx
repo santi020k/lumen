@@ -7,7 +7,6 @@ import {
   type LumenReorderableListLabels,
   type LumenReorderableListMessage,
   type LumenReorderDetail,
-  lumenReorderableListIcons,
   lumenReorderDragThreshold,
   moveLumenReorderableItem,
   resolveLumenReorderableListLabels,
@@ -15,6 +14,7 @@ import {
   resolveLumenReorderKeyTarget,
   resolveLumenReorderPointerIndex
 } from '@santi020k/lumen-core'
+import { ChevronDown, ChevronUp, GripVertical } from '@santi020k/lumen-core/icon-data'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithRef,
@@ -28,6 +28,8 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
+
+import { renderCatalogIconSvg } from './icon-svg.js'
 
 export interface ReorderableListItem {
   /** Secondary text shown under the label. */
@@ -74,12 +76,6 @@ interface PointerState {
 }
 
 const subscribeNothing = (): (() => void) => () => undefined
-
-const Icon = ({ path }: { path: string }) => (
-  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-    <path d={path} />
-  </svg>
-)
 
 /**
  * A vertical list whose items reorder by dragging a handle, by keyboard (Space or Enter on a handle
@@ -456,7 +452,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
                 }}
                 type="button"
               >
-                <Icon path={lumenReorderableListIcons.handle} />
+                {renderCatalogIconSvg(GripVertical)}
               </button>
               <div className="ui-reorderable-list__content" data-slot="reorderable-list-content">
                 {renderItem ? (
@@ -487,7 +483,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
                   }}
                   type="button"
                 >
-                  <Icon path={lumenReorderableListIcons.up} />
+                  {renderCatalogIconSvg(ChevronUp)}
                 </button>
                 <button
                   aria-disabled={Boolean(item.disabled) || index === displayed.length - 1}
@@ -499,7 +495,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
                   }}
                   type="button"
                 >
-                  <Icon path={lumenReorderableListIcons.down} />
+                  {renderCatalogIconSvg(ChevronDown)}
                 </button>
               </div>
             </li>

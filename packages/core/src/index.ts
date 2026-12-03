@@ -343,6 +343,7 @@ export {
   resolveLumenHeadingAnchorHref,
   resolveLumenHeadingAnchorUrl
 } from './heading-anchor.js'
+export { createLumenIconElement, type LumenIconSvgOptions } from './icon-element.js'
 export {
   getLumenIcon,
   getLumenIconPack,

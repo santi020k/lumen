@@ -6,7 +6,7 @@
   defineLumenElements()
 </script>
 
-<!-- Keep the sidebar and sheet navigation lists in sync, and point the outline at the current page's heading ids. -->
+<!-- Below 48rem the sidebar opens as a sheet. Point the outline at the current page's heading ids. -->
 <div class="lumen-docs-shell">
   <lumen-skip-link><a href="#main-content">Skip to main content</a></lumen-skip-link>
 
@@ -25,7 +25,20 @@
 
   <div class="lumen-docs-shell__body">
     <!-- A custom element host has no implicit landmark, so the sidebar declares its complementary role. -->
-    <lumen-sidebar class="lumen-docs-shell__sidebar" role="complementary">
+    <lumen-sidebar
+      aria-labelledby="docs-shell-navigation-title"
+      class="lumen-docs-shell__sidebar"
+      collapse="sheet"
+      id="docs-shell-navigation"
+      role="complementary"
+    >
+      <div class="lumen-docs-shell__sidebar-header">
+        <h2 class="lumen-docs-shell__sidebar-title" id="docs-shell-navigation-title">Documentation</h2>
+        <lumen-sidebar-trigger action="close" class="lumen-docs-shell__close" target="docs-shell-navigation">
+          <lumen-icon decorative name="x" size="sm"></lumen-icon>
+          Close
+        </lumen-sidebar-trigger>
+      </div>
       <nav aria-label="Documentation" class="lumen-docs-shell__navigation">
         <div class="lumen-docs-shell__group">
           <h2 class="lumen-docs-shell__group-title">Getting started</h2>
@@ -83,16 +96,10 @@
     </lumen-sidebar>
 
     <div class="lumen-docs-shell__content">
-      <lumen-button
-        aria-controls="docs-shell-navigation"
-        aria-haspopup="dialog"
-        class="lumen-docs-shell__browse"
-        data-ui-sheet-trigger="docs-shell-navigation"
-        variant="outline"
-      >
+      <lumen-sidebar-trigger class="lumen-docs-shell__browse" target="docs-shell-navigation">
         <lumen-icon decorative name="panel-left" size="sm"></lumen-icon>
         Browse documentation
-      </lumen-button>
+      </lumen-sidebar-trigger>
 
       <main class="lumen-docs-shell__main" id="main-content" tabindex="-1">
         <lumen-breadcrumb aria-label="Breadcrumb" class="lumen-docs-shell__breadcrumb" role="navigation">
@@ -148,75 +155,6 @@
       </lumen-anchor>
     </div>
   </div>
-
-  <lumen-sheet
-    aria-labelledby="docs-shell-navigation-title"
-    class="lumen-docs-shell__sheet"
-    hidden
-    id="docs-shell-navigation"
-  >
-    <div class="lumen-docs-shell__sheet-header">
-      <h2 class="lumen-docs-shell__sheet-title" id="docs-shell-navigation-title">Documentation</h2>
-      <lumen-button class="lumen-docs-shell__close" data-ui-sheet-close variant="ghost">
-        <lumen-icon decorative name="x" size="sm"></lumen-icon>
-        Close
-      </lumen-button>
-    </div>
-    <nav aria-label="Documentation" class="lumen-docs-shell__navigation">
-      <div class="lumen-docs-shell__group">
-        <h3 class="lumen-docs-shell__group-title">Getting started</h3>
-        <ul class="lumen-docs-shell__group-list">
-          <li>
-            <lumen-sidebar-item current>
-              <a aria-current="page" data-slot="sidebar-item-link" href="/docs/introduction">
-                <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Introduction</span></span>
-              </a>
-            </lumen-sidebar-item>
-          </li>
-          <li>
-            <lumen-sidebar-item>
-              <a data-slot="sidebar-item-link" href="/docs/installation">
-                <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Installation</span></span>
-              </a>
-            </lumen-sidebar-item>
-          </li>
-          <li>
-            <lumen-sidebar-item>
-              <a data-slot="sidebar-item-link" href="/docs/theming">
-                <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Theming</span></span>
-              </a>
-            </lumen-sidebar-item>
-          </li>
-        </ul>
-      </div>
-      <div class="lumen-docs-shell__group">
-        <h3 class="lumen-docs-shell__group-title">Components</h3>
-        <ul class="lumen-docs-shell__group-list">
-          <li>
-            <lumen-sidebar-item>
-              <a data-slot="sidebar-item-link" href="/docs/components/button">
-                <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Button</span></span>
-              </a>
-            </lumen-sidebar-item>
-          </li>
-          <li>
-            <lumen-sidebar-item>
-              <a data-slot="sidebar-item-link" href="/docs/components/dialog">
-                <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Dialog</span></span>
-              </a>
-            </lumen-sidebar-item>
-          </li>
-          <li>
-            <lumen-sidebar-item>
-              <a data-slot="sidebar-item-link" href="/docs/components/table">
-                <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Table</span></span>
-              </a>
-            </lumen-sidebar-item>
-          </li>
-        </ul>
-      </div>
-    </nav>
-  </lumen-sheet>
 
   <lumen-site-footer class="lumen-docs-shell__footer">
     <div data-slot="site-footer-brand">

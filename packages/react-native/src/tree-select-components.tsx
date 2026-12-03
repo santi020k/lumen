@@ -14,6 +14,7 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenShadowStyle
 } from './recipes.js'
+import { LumenRotatingGlyph } from './rotating-glyph.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import {
@@ -59,7 +60,10 @@ export interface LumenTreeFieldTriggerProps {
   disabled: boolean
   expanded: boolean
   icon: LumenIconGraphic
-  /** Degrees the trailing icon turns; TreeSelect flips its chevron while open. */
+  /**
+   * Degrees the trailing icon turns; TreeSelect and Picker flip their chevron while open. Setting it
+   * animates each change with the standard motion token, snapping under reduced motion.
+   */
   iconRotation?: number | undefined
   /** Draws the invalid field edge and exposes `aria-invalid`. */
   invalid?: boolean | undefined
@@ -88,8 +92,6 @@ export const LumenTreeFieldTrigger = ({ ref, ...props }: LumenTreeFieldTriggerPr
     invalid,
     readOnly: props.readOnly
   })
-
-  const rotation = props.iconRotation ?? 0
 
   return (
     <Pressable
@@ -127,12 +129,17 @@ export const LumenTreeFieldTrigger = ({ ref, ...props }: LumenTreeFieldTriggerPr
       >
         {props.text}
       </Text>
-      <LumenGlyphIcon
-        color={theme.colors.inkMuted}
-        icon={props.icon}
-        size={triggerIconSize}
-        style={rotation === 0 ? undefined : { transform: [{ rotate: `${rotation}deg` }] }}
-      />
+      {props.iconRotation === undefined ? (
+        <LumenGlyphIcon color={theme.colors.inkMuted} icon={props.icon} size={triggerIconSize} />
+      ) : (
+        // Turns with the standard motion token, like the tree disclosure chevron; reduced motion snaps it.
+        <LumenRotatingGlyph
+          color={theme.colors.inkMuted}
+          degrees={props.iconRotation}
+          icon={props.icon}
+          size={triggerIconSize}
+        />
+      )}
     </Pressable>
   )
 }

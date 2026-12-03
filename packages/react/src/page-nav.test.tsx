@@ -61,6 +61,10 @@ describe('PageNav', () => {
   it('hides decorative arrows from assistive technology', () => {
     const markup = renderToStaticMarkup(<PageNav next={next} previous={previous} />)
 
-    expect(markup.match(/<svg aria-hidden="true" class="ui-page-nav__icon" focusable="false"/gu)).toHaveLength(2)
+    expect(
+      markup.match(/<svg aria-hidden="true" class="ui-icon__svg lucide-arrow-(?:left|right) ui-page-nav__icon"/gu)
+    ).toHaveLength(2)
+    expect(markup).toContain('lucide-arrow-left ui-page-nav__icon')
+    expect(markup).toContain('lucide-arrow-right ui-page-nav__icon')
   })
 })

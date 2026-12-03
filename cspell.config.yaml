@@ -10,6 +10,8 @@ words:
   - subpaths
   - subview
   - Sankey
+  - lsaquo
+  - rsaquo
   - gridline
   - gridlines
   - biomejs

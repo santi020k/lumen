@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -111,8 +109,9 @@ fun LumenToggle(
 
 /**
  * One settings row: an optional leading [graphic], a 15 sp semibold ink [title] over a 13 sp
- * muted [description], and a trailing [control]. Stack rows inside a framed group with hairlines
- * between them, as the web settings list does.
+ * muted [description], and a trailing [control]. Lumen icons and text in [graphic] take soft ink
+ * unless they set their own color. Stack rows inside a framed group with hairlines between them, as
+ * the web settings list does.
  */
 @Composable
 fun LumenSettingsRow(
@@ -132,7 +131,8 @@ fun LumenSettingsRow(
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        graphic?.invoke()
+        // The web settings row draws its leading graphic in soft ink.
+        if (graphic != null) LumenTintedSlot(colors.inkSoft, graphic)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
@@ -232,10 +232,13 @@ private fun rememberLumenSelectableDates(
     }
 }
 
+/** A date trigger uses the select field chrome with a trailing calendar, as the web date picker. */
 @Composable
 private fun LumenDateFieldLayout(
     label: String,
     value: String,
+    placeholder: Boolean,
+    expanded: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
     description: String?,
@@ -255,20 +258,19 @@ private fun LumenDateFieldLayout(
             color = colors.ink,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
         )
-        OutlinedButton(
-            onClick = onClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
-                .semantics {
-                    contentDescription = "$label: $value"
-                    if (errorMessage != null) error(errorMessage)
-                },
+        LumenFieldTrigger(
+            text = value,
+            trailingIcon = LumenIconName.Calendar,
+            placeholder = placeholder,
+            expanded = expanded,
             enabled = enabled,
-            shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped())
-        ) {
-            Text(value, modifier = Modifier.fillMaxWidth(), color = colors.ink)
-        }
+            invalid = errorMessage != null,
+            onClick = onClick,
+            modifier = Modifier.semantics {
+                contentDescription = "$label: $value"
+                if (errorMessage != null) error(errorMessage)
+            }
+        )
         val supportingText = errorMessage ?: description
 
         if (supportingText != null) {
@@ -307,9 +309,13 @@ fun LumenDateField(
         if (!enabled) dialogVisible = false
     }
 
+    val displayValue = formatLumenDateMillis(value)
+
     LumenDateFieldLayout(
         label = label,
-        value = formatLumenDateMillis(value) ?: placeholder,
+        value = displayValue ?: placeholder,
+        placeholder = displayValue == null,
+        expanded = dialogVisible && enabled,
         onClick = { dialogVisible = true },
         modifier = modifier,
         description = description,
@@ -382,6 +388,8 @@ fun LumenDateRangeField(
     LumenDateFieldLayout(
         label = label,
         value = displayValue,
+        placeholder = start == null || end == null,
+        expanded = dialogVisible && enabled,
         onClick = { dialogVisible = true },
         modifier = modifier,
         description = description,

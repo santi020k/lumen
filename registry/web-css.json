@@ -120,7 +120,7 @@
     },
     "Calendar": {
       "parts": ["calendar"],
-      "dependencies": []
+      "dependencies": ["Icon"]
     },
     "CalendarHeatmap": {
       "parts": ["calendar-heatmap", "chart"],
@@ -160,7 +160,7 @@
     },
     "Cascader": {
       "parts": ["cascader", "select"],
-      "dependencies": []
+      "dependencies": ["Icon"]
     },
     "ChangeSummary": {
       "parts": ["change-summary"],
@@ -252,7 +252,7 @@
     },
     "DatePicker": {
       "parts": ["date-picker", "input"],
-      "dependencies": ["Calendar"]
+      "dependencies": ["Calendar", "Icon"]
     },
     "DateRangePicker": {
       "parts": ["date-range-picker"],
@@ -368,7 +368,7 @@
     },
     "FileUpload": {
       "parts": ["file-upload"],
-      "dependencies": []
+      "dependencies": ["Icon"]
     },
     "FilterBar": {
       "parts": ["filter-bar"],
@@ -408,7 +408,7 @@
     },
     "HeadingAnchor": {
       "parts": ["heading-anchor"],
-      "dependencies": ["CopyButton"]
+      "dependencies": ["CopyButton", "Icon"]
     },
     "Heatmap": {
       "parts": ["chart", "heatmap"],
@@ -572,7 +572,7 @@
     },
     "PageNav": {
       "parts": ["page-nav"],
-      "dependencies": []
+      "dependencies": ["Icon"]
     },
     "Pagination": {
       "parts": ["pagination"],
@@ -664,7 +664,7 @@
     },
     "ReorderableList": {
       "parts": ["reorderable-list"],
-      "dependencies": []
+      "dependencies": ["Icon"]
     },
     "Resizable": {
       "parts": ["resizable"],
@@ -1004,7 +1004,7 @@
     },
     "WorldMap": {
       "parts": ["select", "world-map"],
-      "dependencies": ["Button"]
+      "dependencies": ["Button", "Icon"]
     }
   }
 }

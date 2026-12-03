@@ -11,6 +11,7 @@ use super::dates::{
 };
 use crate::class::{Glass, compose};
 use crate::hooks::{use_controllable, use_unique_id};
+use crate::icons::{Icon, lucide};
 
 /// Text the date controls show. Every field is optional; unset fields use the built-in English
 /// copy (or the navigation labels of the `locale` language pack).
@@ -545,7 +546,7 @@ pub fn Calendar(props: CalendarProps) -> Element {
                             show_month(visible.add_months(-1).start_of_month());
                         }
                     },
-                    span { aria_hidden: "true", "‹" }
+                    Icon { icon: &lucide::CHEVRON_LEFT }
                 }
                 strong {
                     class: "ui-calendar__label",
@@ -564,7 +565,7 @@ pub fn Calendar(props: CalendarProps) -> Element {
                             show_month(visible.add_months(1).start_of_month());
                         }
                     },
-                    span { aria_hidden: "true", "›" }
+                    Icon { icon: &lucide::CHEVRON_RIGHT }
                 }
             }
             table {

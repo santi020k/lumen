@@ -10,14 +10,16 @@ use dioxus::prelude::*;
 use super::stat::fill_template;
 use crate::class::compose;
 use crate::hooks::use_unique_id;
+use crate::icons::{IconData, icon_svg, icon_svg_class, lucide};
 use crate::overlay::focus_element;
 
 /// Distance in CSS pixels a pointer must travel on a handle before a drag starts.
 pub const REORDERABLE_LIST_DRAG_THRESHOLD: f64 = 4.0;
 
-const HANDLE_ICON: &str = "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01";
-const UP_ICON: &str = "m18 15-6-6-6 6";
-const DOWN_ICON: &str = "m6 9 6 6 6-6";
+/// Catalog artwork for a grip or move button, with the same classes as lumen-react.
+fn control_icon(icon: &'static IconData) -> Element {
+    icon_svg(icon, &icon_svg_class(icon))
+}
 
 /// One item of a [`ReorderableList`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -752,7 +754,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                             start_y: event.client_coordinates().y,
                                         }));
                                     },
-                                    svg { "aria-hidden": "true", "focusable": "false", view_box: "0 0 24 24", path { d: HANDLE_ICON } }
+                                    {control_icon(&lucide::GRIP_VERTICAL)}
                                 }
                                 div { class: "ui-reorderable-list__content", "data-slot": "reorderable-list-content", {content} }
                                 div {
@@ -769,7 +771,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                             controls.write().insert((up_id.clone(), Slot::MoveUp), event.data());
                                         },
                                         onclick: move |_| move_by(&up_item, -1, &up_committed, &up_commit, &up_announce),
-                                        svg { "aria-hidden": "true", "focusable": "false", view_box: "0 0 24 24", path { d: UP_ICON } }
+                                        {control_icon(&lucide::CHEVRON_UP)}
                                     }
                                     button {
                                         aria_disabled: if disabled || index + 1 == count { "true" } else { "false" },
@@ -781,7 +783,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                             controls.write().insert((down_id.clone(), Slot::MoveDown), event.data());
                                         },
                                         onclick: move |_| move_by(&down_item, 1, &down_committed, &down_commit, &down_announce),
-                                        svg { "aria-hidden": "true", "focusable": "false", view_box: "0 0 24 24", path { d: DOWN_ICON } }
+                                        {control_icon(&lucide::CHEVRON_DOWN)}
                                     }
                                 }
                             }

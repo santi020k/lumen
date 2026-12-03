@@ -1,7 +1,6 @@
 ---
 import { ButtonLink, Icon, Link, Separator } from '@santi020k/lumen-astro'
 
-import GitHubIcon from './GitHubIcon.astro'
 import LumenLogo from './LumenLogo.astro'
 
 const footerGroups = [
@@ -88,7 +87,7 @@ const primaryAction = getPrimaryAction(currentPath)
             newTab
             variant="secondary"
           >
-            <GitHubIcon />
+            <Icon decorative name="brand:github" size="sm" />
             View on GitHub
           </ButtonLink>
         </div>

@@ -56,6 +56,18 @@ class OverlayDisplayParityTest {
     }
 
     @Test
+    fun menuItemsAcceptACatalogIconNameWithoutAVector() {
+        val named = LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy) {}
+        assertEquals(LumenIconName.Copy, named.leadingIconName)
+        assertEquals(null, named.leadingIcon)
+
+        val plain = LumenMenuItem("Archive", enabled = false) {}
+        assertEquals(null, plain.leadingIconName)
+        assertEquals(null, plain.leadingIcon)
+        assertFalse(plain.enabled)
+    }
+
+    @Test
     fun menuSeparatorSetsTheFirstDestructiveRunApart() {
         val items = listOf(false, false, true, true)
         assertEquals(listOf(false, false, true, false), items.indices.map { lumenMenuSeparatorBefore(items, it) })
