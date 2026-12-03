@@ -198,6 +198,27 @@ toolbar on Examples and Components. Confirm selected menu values remain visible,
 values survive appearance changes, and light/dark chrome matches the preview. Inspect both the
 1240 × 860 default window and the 760 × 620 minimum window.
 
+## Mac sidebar selection
+
+The Mac sidebar uses quiet Lumen buttons with a neutral selected surface, a small accent marker,
+and full-strength label colors. Selection, hover, and keyboard focus have distinct treatments;
+the selected destination is also exposed to assistive technology. Descriptions wrap at narrow
+sidebar widths, and the header keeps the release below the app name instead of crowding a badge
+beside it. Up/Down moves between focused destinations; Command-1 through Command-4 still work.
+
+Keep row fill, text, and icon colors under the same owner. Native `List(selection:)` can supply
+an operating-system accent fill while `LumenText` and `LumenIcon` retain their explicit semantic
+foregrounds, creating unreadable selected labels. Use system-inherited labels in native selection
+containers, or own the complete row treatment as the Mac sidebar does.
+
+For a visual regression pass, inspect every destination at the default and minimum Mac window
+sizes in light and dark, with focus both inside the sidebar and in the content. Include a narrow
+sidebar, alternate themes, keyboard navigation, and Increased Contrast. Tab to an unselected row
+and use Space to activate it; focus alone must not navigate. On macOS 14 and later, Return also
+activates the focused row. Keep focus and activation connected: adding keyboard focus alone does
+not activate a nested button. The app's Swift package includes rendered sidebar regressions for
+themes, wrapping, and selection geometry; run them at the repository's validation boundary.
+
 ## Component screenshots
 
 Every catalog entry accepts a launch filter so visual evidence is deterministic. In Xcode, add
