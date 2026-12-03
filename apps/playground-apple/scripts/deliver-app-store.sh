@@ -87,7 +87,7 @@ if [[ "$platform" == macOS ]]; then
   archived_app="$work/Playground.xcarchive/Products/Applications/Lumen Playground.app"
 else
   archived_app="$work/Playground.xcarchive/Products/Applications/LumenApplePlayground.app"
-  node "$repository_root/apps/playground-apple/scripts/check-watch-companion.mjs" "$archived_app" "$version" "$build_number"
+  node "$repository_root/apps/playground-apple/scripts/check-phone-release-payload.mjs" "$archived_app" "$version" "$build_number"
 fi
 node "$repository_root/apps/playground-apple/scripts/check-app-store-permissions.mjs" "$archived_app"
 node "$repository_root/apps/playground-apple/scripts/check-app-store-signatures.mjs" "$archived_app" "$work/distribution-fingerprint.txt"

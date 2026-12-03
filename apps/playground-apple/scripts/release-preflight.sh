@@ -108,7 +108,7 @@ xcodebuild \
 
 ios_version="$(node -p 'require(process.argv[1]).version' "$apple_root/release.json")"
 ios_build="$(plutil -extract CFBundleVersion raw "$ios_archive_app/Info.plist")"
-node "$apple_root/scripts/check-watch-companion.mjs" "$ios_archive_app" "$ios_version" "$ios_build"
+node "$apple_root/scripts/check-phone-release-payload.mjs" "$ios_archive_app" "$ios_version" "$ios_build"
 
 xcodebuild \
     -project "$project" \

@@ -137,11 +137,14 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
 struct PlaygroundLaunchConfiguration: Equatable {
     let componentFilter: String?
     let destination: PlaygroundDestination
+    let catalogSection: PlaygroundCatalogSection
     let themePreset: PlaygroundThemePreset
     let forcesDarkAppearance: Bool
 
     init(arguments: [String]) {
         forcesDarkAppearance = arguments.contains("--dark")
+        let section = arguments.firstIndex(of: "--section").flatMap { arguments.dropFirst($0 + 1).first }
+        catalogSection = section.flatMap { PlaygroundCatalogSection(rawValue: $0.lowercased()) } ?? .appUI
         let preset = arguments.firstIndex(of: "--theme").flatMap { arguments.dropFirst($0 + 1).first }
         themePreset = preset.flatMap { PlaygroundThemePreset(rawValue: $0.lowercased()) } ?? .lumen
 
@@ -173,6 +176,7 @@ struct PlaygroundRootView: View {
     @State private var themePreference: PlaygroundThemePreference
     @State private var themePreset = PlaygroundThemePreset.lumen
     @State private var catalogCategory = PlaygroundComponentCategory.all
+    @State private var catalogSection: PlaygroundCatalogSection
     @State private var catalogRequest = UUID()
     @State private var examplePattern = PlaygroundExamplePattern.release
     @State private var sidebarVisibility = NavigationSplitViewVisibility.all
@@ -184,6 +188,7 @@ struct PlaygroundRootView: View {
         let configuration = PlaygroundLaunchConfiguration(arguments: arguments)
         launchConfiguration = configuration
         _destination = State(initialValue: configuration.destination)
+        _catalogSection = State(initialValue: configuration.catalogSection)
         _visitedDestinations = State(initialValue: [configuration.destination])
         _themePreset = State(initialValue: configuration.themePreset)
         _themePreference = State(initialValue: configuration.forcesDarkAppearance ? .dark : .system)
@@ -370,6 +375,7 @@ struct PlaygroundRootView: View {
                 openDestination: { destination = $0 },
                 openCategory: { category in
                     catalogCategory = category
+                    catalogSection = .appUI
                     catalogRequest = UUID()
                     destination = .components
                 },
@@ -381,7 +387,11 @@ struct PlaygroundRootView: View {
         case .examples:
             PlaygroundExamplesView(pattern: $examplePattern)
         case .components:
-            ComponentsCatalogView(themePreference: $themePreference, initialCategory: catalogCategory)
+            ComponentsCatalogView(
+                themePreference: $themePreference,
+                initialCategory: catalogCategory,
+                initialSection: catalogSection
+            )
                 .id(catalogRequest)
         case .settings:
             PlaygroundSettingsView(themePreference: $themePreference, themePreset: $themePreset)

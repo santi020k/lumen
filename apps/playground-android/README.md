@@ -25,9 +25,11 @@
 
 <!-- cspell:words screencap Automator Pandroid keyboardqualification performancequalification -->
 
-A polished Jetpack Compose reference application for `lumen-compose`, plus a focused Wear
-application that compiles the separate `lumen-compose-wear` artifact. The phone experience has four
-adaptive destinations: Home, complete Examples, the searchable Components catalog, and Settings.
+A polished Jetpack Compose reference application for `lumen-compose`, plus a local Wear
+application that compiles the separate `lumen-compose-wear` artifact. Only the phone application
+is published; the Wear OS application stays available for local testing and captures. The phone
+experience has four adaptive destinations: Home, complete Examples, the searchable Components
+catalog, and Settings.
 Install the phone gallery from
 [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose),
 or build it locally using the instructions below.
@@ -57,13 +59,31 @@ Destination selection, catalog filters and focus, Home inputs, example drafts, a
 survive switching destinations and window resizing. Explicit Home category shortcuts start a fresh
 catalog request. These are saved session states, not durable storage after removing the app task.
 
-The Components destination starts with searchable component rows grouped by category. Select a row
-to open its interactive demo; Back restores the current search and category. Wide catalogs arrange
+The Components destination has **App UI** and **Wearables** sections. App UI starts with searchable
+component rows grouped by category. Select a row to open its interactive demo; Back restores the
+current search and category. Wide catalogs arrange
 component rows in two columns while keeping a bounded reading width. Deterministic component
 launches retain the direct capture layout. The catalog covers foundations, actions, forms,
 feedback, visual content, structured data, controlled overlays, Android sharing, bottom
 navigation, navigation accessories, and adaptive navigation within the same discovery categories
-used by the other phone playgrounds. The Wear gallery renders every API
+used by the other phone playgrounds.
+
+Wearables includes searchable Action, Progress, Status, Metric, List row, Action row, Toggle, and
+Value stepper previews. Select a row to open its focused example; **Back to wearables** restores the
+filtered directory. These use public phone components in compact layouts, with local interactive
+state and the same theme and appearance as the rest of the app. Previews expand with larger text,
+and the directory uses paired columns where space allows. Each section keeps its search, scroll
+position, and demo state when switching sections or destinations. The previews do not reproduce
+rotary input or establish watch accessibility behavior. The phone app does not depend on the
+Wear-only artifact.
+To open this section directly on a connected phone or emulator:
+
+```bash
+adb shell am start -n com.santi020k.lumen.playground.compose/.MainActivity \
+  --es destination components --es section wearables
+```
+
+The separate local Wear gallery renders every API
 in its intentionally smaller package. Its Home screen connects action, progress, status, and metric
 components in a local session example with start/pause, advance, and reset controls. The catalog
 opens focused examples, including loading and disabled actions; theme and light/dark controls let

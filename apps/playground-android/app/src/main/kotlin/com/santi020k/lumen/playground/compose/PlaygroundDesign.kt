@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -90,7 +91,10 @@ internal data class PlaygroundLayout(val wide: Boolean, val gutter: Dp)
  * larger gutters and a bounded reading width so paired sections do not stretch.
  */
 @Composable
-internal fun PlaygroundPage(content: LazyListScope.(layout: PlaygroundLayout) -> Unit) {
+internal fun PlaygroundPage(
+    listState: LazyListState = rememberLazyListState(),
+    content: LazyListScope.(layout: PlaygroundLayout) -> Unit
+) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val minimumGutter = if (maxWidth >= 600.dp) 32.dp else 20.dp
         val gutter = maxOf(minimumGutter, (maxWidth - PlaygroundMaxContentWidth) / 2)
@@ -103,6 +107,7 @@ internal fun PlaygroundPage(content: LazyListScope.(layout: PlaygroundLayout) ->
             radius = LumenSurfaceRadius.None
         ) {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize().statusBarsPadding(),
                 contentPadding = PaddingValues(start = gutter, end = gutter, top = 16.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(PlaygroundSectionGap)

@@ -82,6 +82,26 @@ struct PlaygroundLaunchConfigurationTests {
         #expect(configuration.destination == .settings)
         #expect(configuration.componentFilter == nil)
     }
+
+    @Test("opens wearable previews without changing deterministic component captures")
+    func catalogSection() {
+        let configuration = PlaygroundLaunchConfiguration(
+            arguments: ["--destination", "components", "--section", "Wearables"]
+        )
+        #expect(configuration.destination == .components)
+        #expect(configuration.catalogSection == .wearables)
+        #expect(configuration.componentFilter == nil)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--section", "app-ui"]).catalogSection == .appUI)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--section", "unknown"]).catalogSection == .appUI)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--section"]).catalogSection == .appUI)
+        #expect(PlaygroundLaunchConfiguration(arguments: []).catalogSection == .appUI)
+
+        let capture = PlaygroundLaunchConfiguration(
+            arguments: ["--section", "wearables", "--component", "Gauge"]
+        )
+        #expect(capture.componentFilter == "Gauge")
+        #expect(capture.catalogSection == .wearables)
+    }
 }
 
 @Suite("Playground catalog")

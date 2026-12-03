@@ -12,8 +12,7 @@ const app = 'com.santi020k.lumen.playground.apple'
 const targets = {
   iOS: {
     [app]: 'LUMEN_IOS_APP_STORE_PROFILE',
-    [`${app}.widget`]: 'LUMEN_IOS_WIDGET_STORE_PROFILE',
-    [`${app}.watch`]: 'LUMEN_WATCH_APP_STORE_PROFILE'
+    [`${app}.widget`]: 'LUMEN_IOS_WIDGET_STORE_PROFILE'
   },
   macOS: { [app]: 'LUMEN_MAC_APP_STORE_PROFILE' }
 }

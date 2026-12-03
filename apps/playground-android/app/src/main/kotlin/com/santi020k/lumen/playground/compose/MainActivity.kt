@@ -185,7 +185,8 @@ class MainActivity : ComponentActivity() {
                 initialComponent = intent.getStringExtra(COMPONENT_EXTRA).orEmpty(),
                 initialDestination = PlaygroundDestination.fromLaunchValue(
                     intent.getStringExtra(DESTINATION_EXTRA).orEmpty()
-                )
+                ),
+                initialSection = PlaygroundComponentSection.fromLaunchValue(intent.getStringExtra("section").orEmpty())
             )
         }
     }
@@ -203,7 +204,8 @@ internal fun LumenAndroidPlayground(
     initialScheme: PlaygroundScheme,
     initialTheme: PlaygroundThemePreset,
     initialDestination: PlaygroundDestination,
-    onResolvedScheme: (Boolean) -> Unit
+    onResolvedScheme: (Boolean) -> Unit,
+    initialSection: PlaygroundComponentSection = PlaygroundComponentSection.AppUI
 ) {
     var scheme by rememberSaveable(initialScheme) { mutableStateOf(initialScheme) }
     var themePreset by rememberSaveable(initialTheme) { mutableStateOf(initialTheme) }
@@ -238,13 +240,19 @@ internal fun LumenAndroidPlayground(
                     CatalogCategorySummary(section.title, section.names.size)
                 },
                 components = { category ->
-                    PlaygroundContent(
+                    PlaygroundComponentSections(
                         darkTheme = darkTheme,
-                        initialComponent = "",
-                        enhancedDiscovery = true,
                         onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
-                        initialCategory = category
-                    )
+                        initialSection = if (category == null) initialSection else PlaygroundComponentSection.AppUI
+                    ) {
+                        PlaygroundContent(
+                            darkTheme = darkTheme,
+                            initialComponent = "",
+                            enhancedDiscovery = true,
+                            onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
+                            initialCategory = category
+                        )
+                    }
                 }
             )
         }
@@ -612,7 +620,7 @@ private fun CaptureCatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) 
 }
 
 @Composable
-private fun SchemeToggle(darkTheme: Boolean, onToggleTheme: () -> Unit) {
+internal fun SchemeToggle(darkTheme: Boolean, onToggleTheme: () -> Unit) {
     LumenIconButton(
         name = if (darkTheme) LumenIconName.Sun else LumenIconName.Moon,
         contentDescription = if (darkTheme) "Use light appearance" else "Use dark appearance",

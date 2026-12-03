@@ -144,7 +144,7 @@ internal fun LumenReferenceApplication(
                         onThemePresetChange = onThemePresetChange,
                         onOpenComponents = { category ->
                             destinationState.removeState(PlaygroundDestination.Components.name)
-                            componentsCategory = category
+                            componentsCategory = category ?: ALL_CATEGORIES
                             destination = PlaygroundDestination.Components
                         },
                         onOpenExample = { pattern ->
