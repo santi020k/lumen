@@ -1878,7 +1878,7 @@
       "device": "Wear OS emulator",
       "height": 454,
       "platform": "android",
-      "sha256": "1360659154fe5efc79431bec0d2e2e4754aea8fd0b6a92fcd9f28f7fbd6ceafc",
+      "sha256": "2617f8e38650a6042a38614549220843ad159eb3b12d0d4f98977d00da416d99",
       "slug": "wearable-action",
       "src": "/native-components/android/wearable-action.webp",
       "width": 454
@@ -1888,7 +1888,7 @@
       "device": "Wear OS emulator",
       "height": 454,
       "platform": "android",
-      "sha256": "74762ffb4ee657dc4d3d94e60fe66d53862ac0248421afd4bfaedfbea460393c",
+      "sha256": "40d4dd86a336f21e5af588b0bc28fd212fa89494c81d575aa21e1e92a90bcdfc",
       "slug": "wearable-list-row",
       "src": "/native-components/android/wearable-list-row.webp",
       "width": 454
@@ -1898,7 +1898,7 @@
       "device": "Wear OS emulator",
       "height": 454,
       "platform": "android",
-      "sha256": "8f3c405e3454db95bf9d7b95ea8373e7cab916234fc2919eafdb3b6e5c3bae95",
+      "sha256": "583db80fb92116de10bb5619b3f3ff2939bed5bf1f5f36c13a1327188fce3477",
       "slug": "wearable-metric",
       "src": "/native-components/android/wearable-metric.webp",
       "width": 454
@@ -1908,7 +1908,7 @@
       "device": "Wear OS emulator",
       "height": 454,
       "platform": "android",
-      "sha256": "4b49ccb1e5f04bc41d8f45c7d922e73713db2621dccf701eadf8bc291d6a7884",
+      "sha256": "2c94cef3eb0a49c1b510475a0cf84139bd54f992ec0af66f1bbd084ba5b6cb8d",
       "slug": "wearable-progress",
       "src": "/native-components/android/wearable-progress.webp",
       "width": 454
@@ -1918,7 +1918,7 @@
       "device": "Wear OS emulator",
       "height": 454,
       "platform": "android",
-      "sha256": "03b03f3c0bb4b863b892bf9e55e2fc3662af43e9a5765d3546b65312a8f6d1d8",
+      "sha256": "07b7ff99ce2ca1ac9295e9206cae282d815b28c9a22731f18da25799c47ce748",
       "slug": "wearable-status",
       "src": "/native-components/android/wearable-status.webp",
       "width": 454
@@ -3738,65 +3738,65 @@
     {
       "alt": "Wearable action rendered in the watchOS simulator Lumen playground",
       "device": "watchOS simulator",
-      "height": 496,
+      "height": 446,
       "platform": "apple",
-      "sha256": "c6e0f2a3b5b85231e111bb58c11f3415466129d6925664538b8e2dddcaf1e0b8",
+      "sha256": "673f2680b2debb6b40a5774b73060f9e41d470c83db5c13d2ea310103a90aad4",
       "slug": "wearable-action",
       "src": "/native-components/apple/wearable-action.webp",
-      "width": 416
+      "width": 374
     },
     {
       "alt": "Wearable list row rendered in the watchOS simulator Lumen playground",
       "device": "watchOS simulator",
-      "height": 496,
+      "height": 446,
       "platform": "apple",
-      "sha256": "e1d2db60f4b577fec44d62e8f8a752247d40f20e05cda17d8d571035cf63d186",
+      "sha256": "759f5068d99445b560c2f8e97868e42a5e16db4782bf3bf3adb4d0c2362afa09",
       "slug": "wearable-list-row",
       "src": "/native-components/apple/wearable-list-row.webp",
-      "width": 416
+      "width": 374
     },
     {
       "alt": "Wearable metric rendered in the watchOS simulator Lumen playground",
       "device": "watchOS simulator",
-      "height": 496,
+      "height": 446,
       "platform": "apple",
-      "sha256": "e42fd66758d6ce2e9ab106f3743d55301f1a8e532c21944baba931bccfe8fc0d",
+      "sha256": "661167ed69934a1d26409fee8624faad6bcd0c7fcc8aeb0f16921e575520ec77",
       "slug": "wearable-metric",
       "src": "/native-components/apple/wearable-metric.webp",
-      "width": 416
+      "width": 374
     },
     {
       "alt": "Wearable progress rendered in the watchOS simulator Lumen playground",
       "device": "watchOS simulator",
-      "height": 496,
+      "height": 446,
       "platform": "apple",
-      "sha256": "05f7aea84a90b17607d31edc06ce895465543b8f1dc3963cd999d62943b91152",
+      "sha256": "c0f2efbb214f8349bf84b8e7b4003d2cb7a3d244b10d394bf0d772ca6939bf21",
       "slug": "wearable-progress",
       "src": "/native-components/apple/wearable-progress.webp",
-      "width": 416
+      "width": 374
     },
     {
       "alt": "Wearable status rendered in the watchOS simulator Lumen playground",
       "device": "watchOS simulator",
-      "height": 496,
+      "height": 446,
       "platform": "apple",
-      "sha256": "532fff95b7a7216ccf2044749364d97939b0ea202cdb2700956f2ae2ddbfe444",
+      "sha256": "f5bd8cc683fd82a347de04155a80120dd922890a256fd3e70164184a6f81b377",
       "slug": "wearable-status",
       "src": "/native-components/apple/wearable-status.webp",
-      "width": 416
+      "width": 374
     },
     {
       "alt": "Widget badge rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",
       "device": "iPhone simulator (WidgetKit Home Screen)",
       "dark": {
         "src": "/native-components/apple/widget-badge-dark.webp",
-        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "sha256": "2954538cedd855fd3091c5700de64f4e0d1db569788ef0781920ed7d2579ec59",
         "width": 900,
-        "height": 426
+        "height": 424
       },
-      "height": 426,
+      "height": 424,
       "platform": "apple",
-      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
+      "sha256": "be4f0a134b8b614da08a31f18c07f171583fff082e4e1221f3d72a8180c16286",
       "slug": "widget-badge",
       "src": "/native-components/apple/widget-badge.webp",
       "width": 900
@@ -3806,13 +3806,13 @@
       "device": "iPhone simulator (WidgetKit Home Screen)",
       "dark": {
         "src": "/native-components/apple/widget-compact-stat-dark.webp",
-        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "sha256": "2954538cedd855fd3091c5700de64f4e0d1db569788ef0781920ed7d2579ec59",
         "width": 900,
-        "height": 426
+        "height": 424
       },
-      "height": 426,
+      "height": 424,
       "platform": "apple",
-      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
+      "sha256": "be4f0a134b8b614da08a31f18c07f171583fff082e4e1221f3d72a8180c16286",
       "slug": "widget-compact-stat",
       "src": "/native-components/apple/widget-compact-stat.webp",
       "width": 900
@@ -3822,15 +3822,31 @@
       "device": "iPhone simulator (WidgetKit Home Screen)",
       "dark": {
         "src": "/native-components/apple/widget-icon-dark.webp",
-        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "sha256": "2954538cedd855fd3091c5700de64f4e0d1db569788ef0781920ed7d2579ec59",
         "width": 900,
-        "height": 426
+        "height": 424
       },
-      "height": 426,
+      "height": 424,
       "platform": "apple",
-      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
+      "sha256": "be4f0a134b8b614da08a31f18c07f171583fff082e4e1221f3d72a8180c16286",
       "slug": "widget-icon",
       "src": "/native-components/apple/widget-icon.webp",
+      "width": 900
+    },
+    {
+      "alt": "Widget progress rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",
+      "device": "iPhone simulator (WidgetKit Home Screen)",
+      "dark": {
+        "src": "/native-components/apple/widget-progress-dark.webp",
+        "sha256": "2954538cedd855fd3091c5700de64f4e0d1db569788ef0781920ed7d2579ec59",
+        "width": 900,
+        "height": 424
+      },
+      "height": 424,
+      "platform": "apple",
+      "sha256": "be4f0a134b8b614da08a31f18c07f171583fff082e4e1221f3d72a8180c16286",
+      "slug": "widget-progress",
+      "src": "/native-components/apple/widget-progress.webp",
       "width": 900
     },
     {
@@ -3838,13 +3854,13 @@
       "device": "iPhone simulator (WidgetKit Home Screen)",
       "dark": {
         "src": "/native-components/apple/widget-text-dark.webp",
-        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "sha256": "2954538cedd855fd3091c5700de64f4e0d1db569788ef0781920ed7d2579ec59",
         "width": 900,
-        "height": 426
+        "height": 424
       },
-      "height": 426,
+      "height": 424,
       "platform": "apple",
-      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
+      "sha256": "be4f0a134b8b614da08a31f18c07f171583fff082e4e1221f3d72a8180c16286",
       "slug": "widget-text",
       "src": "/native-components/apple/widget-text.webp",
       "width": 900

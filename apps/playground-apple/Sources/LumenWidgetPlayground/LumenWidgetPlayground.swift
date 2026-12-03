@@ -4,11 +4,16 @@ import WidgetKit
 
 private struct LumenWidgetEntry: TimelineEntry {
   let date: Date
+  var isPlaceholder = false
+
+  // This is a sample snapshot, not a running timer or a health measurement.
+  let completedMinutes = 18.0
+  let sessionMinutes = 25.0
 }
 
 private struct LumenWidgetProvider: TimelineProvider {
   func placeholder(in _: Context) -> LumenWidgetEntry {
-    LumenWidgetEntry(date: Date())
+    LumenWidgetEntry(date: Date(), isPlaceholder: true)
   }
 
   func getSnapshot(in _: Context, completion: @escaping (LumenWidgetEntry) -> Void) {
@@ -30,9 +35,7 @@ private struct LumenWidgetPlaygroundView: View {
   @ViewBuilder
   var body: some View {
     if #available(iOS 17.0, *) {
-      content.containerBackground(for: .widget) {
-        backgroundColor
-      }
+      content.containerBackground(for: .widget) { backgroundColor }
     } else {
       content.background(backgroundColor)
     }
@@ -48,95 +51,94 @@ private struct LumenWidgetPlaygroundView: View {
       case .systemMedium where !dynamicTypeSize.isAccessibilitySize:
         mediumContent
       case .accessoryRectangular:
-        accessoryContent
+        rectangularContent
+      case .accessoryCircular:
+        circularContent
+      case .accessoryInline:
+        Label("Focus demo · 7 min left", systemImage: "timer")
       default:
         compactContent
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    .redacted(reason: entry.isPlaceholder ? .placeholder : [])
     .accessibilityElement(children: .contain)
   }
 
   private var compactContent: some View {
-    VStack(alignment: .leading, spacing: LumenWidgetSpacing.md) {
-      statusHeader
-      LumenWidgetText(.verbatim("Lumen Widget"), style: .title)
+    VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+      if !dynamicTypeSize.isAccessibilitySize {
+        LumenWidgetBadge(.verbatim("Focus demo"), iconSystemName: "sparkles", tone: .accent)
+      }
       Spacer(minLength: LumenWidgetSpacing.zero)
       LumenWidgetCompactStat(
-        label: .verbatim("Duration"),
-        value: .verbatim("01:15"),
-        iconSystemName: "timer"
+        label: .verbatim("Minutes left"),
+        value: .verbatim("07:00"),
+        tone: .primary
       )
-      updatedTime
+      Spacer(minLength: LumenWidgetSpacing.zero)
+      if !dynamicTypeSize.isAccessibilitySize {
+        sessionProgress(showsValue: false)
+      }
     }
   }
 
   private var mediumContent: some View {
-    HStack(alignment: .center, spacing: LumenWidgetSpacing.xl) {
+    HStack(alignment: .top, spacing: LumenWidgetSpacing.xl) {
       VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
-        statusHeader
-        Spacer(minLength: LumenWidgetSpacing.zero)
-        LumenWidgetIcon(systemName: "sparkles", tone: .accent, size: 22)
-        LumenWidgetText(.verbatim("Lumen Widget"), style: .title)
-        LumenWidgetText(
-          .verbatim("WidgetKit reference"),
-          style: .caption,
-          tone: .secondary
-        )
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-
-      VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
-        LumenWidgetText(.verbatim("Current session"), style: .label, tone: .secondary)
+        LumenWidgetBadge(.verbatim("Focus demo"), iconSystemName: "sparkles", tone: .accent)
         Spacer(minLength: LumenWidgetSpacing.zero)
         LumenWidgetCompactStat(
-          label: .verbatim("Duration"),
-          value: .verbatim("01:15"),
-          iconSystemName: "timer"
+          label: .verbatim("Minutes left"),
+          value: .verbatim("07:00"),
+          tone: .primary,
+          detail: .verbatim("One thing at a time")
         )
-        Spacer(minLength: LumenWidgetSpacing.zero)
-        updatedTime
       }
-      .padding(LumenWidgetSpacing.lg)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-      .background(palette.surfaceMuted, in: RoundedRectangle(cornerRadius: LumenWidgetRadius.xl))
-      .overlay {
-        RoundedRectangle(cornerRadius: LumenWidgetRadius.xl)
-          .stroke(palette.line, lineWidth: 1)
+
+      VStack(alignment: .leading, spacing: LumenWidgetSpacing.md) {
+        LumenWidgetIcon(systemName: "timer", tone: .accent, size: 24)
+        Spacer(minLength: LumenWidgetSpacing.zero)
+        sessionProgress(showsValue: true)
+        LumenWidgetText(.verbatim("18 of 25 minutes"), style: .caption, tone: .secondary)
       }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
   }
 
-  private var accessoryContent: some View {
-    HStack(spacing: LumenWidgetSpacing.sm) {
-      LumenWidgetIcon(systemName: "timer", tone: .accent, size: 14)
-      LumenWidgetText(.verbatim("Lumen"), style: .label)
-      Spacer(minLength: LumenWidgetSpacing.xs)
-      LumenWidgetText(.verbatim("01:15"), style: .label, tone: .accent)
-    }
-  }
-
-  private var statusHeader: some View {
-    HStack(spacing: LumenWidgetSpacing.sm) {
-      LumenWidgetBadge(
-        .verbatim("Ready"),
-        iconSystemName: "checkmark.circle.fill",
-        tone: .success
+  private var rectangularContent: some View {
+    VStack(alignment: .leading, spacing: LumenWidgetSpacing.xs) {
+      LumenWidgetText(.verbatim("Focus demo · 7 min left"), style: .label)
+      LumenWidgetProgress(
+        .verbatim("Session"),
+        value: entry.completedMinutes,
+        maximum: entry.sessionMinutes,
+        showsValue: false,
+        valueLabel: .verbatim("18 of 25 minutes")
       )
-      Spacer(minLength: LumenWidgetSpacing.zero)
     }
   }
 
-  private var updatedTime: some View {
-    LumenWidgetText(
-      .verbatim("Updated \(entry.date.formatted(date: .omitted, time: .shortened))"),
-      style: .caption,
-      tone: .secondary
-    )
+  private var circularContent: some View {
+    Gauge(value: entry.completedMinutes, in: 0...entry.sessionMinutes) {
+      Image(systemName: "timer")
+    } currentValueLabel: {
+      Text("7").monospacedDigit()
+    }
+    .gaugeStyle(.accessoryCircularCapacity)
+    .widgetAccentable()
+    .accessibilityLabel(Text("Focus demo"))
+    .accessibilityValue(Text("7 minutes remaining"))
   }
 
-  private var palette: LumenWidgetColorPalette {
-    colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light
+  private func sessionProgress(showsValue: Bool) -> some View {
+    LumenWidgetProgress(
+      .verbatim("Session"),
+      value: entry.completedMinutes,
+      maximum: entry.sessionMinutes,
+      showsValue: showsValue
+    )
   }
 }
 
@@ -148,8 +150,10 @@ private struct LumenWidgetPlayground: Widget {
       LumenWidgetPlaygroundView(entry: entry)
     }
     .configurationDisplayName("Lumen Widget")
-    .description("Review LumenWidgetUI presentation on a physical device.")
-    .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    .description("A sample focus session with adaptive metrics and progress.")
+    .supportedFamilies([
+      .systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline
+    ])
   }
 }
 

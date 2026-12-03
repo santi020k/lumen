@@ -374,6 +374,11 @@ Calls that use named arguments or a trailing lambda compile unchanged. Name the 
 `LumenButton` `content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick`
 positionally, or `LumenSchedule` `formatTime` as a trailing lambda.
 
+Wear actions add `loading` and `loadingLabel`; `LumenWearTheme` adds a named `theme` option.
+Existing named-argument and trailing-content calls keep their defaults. Name a positional `content`
+argument and recompile Wear binaries against 6.0.0. A loading action prevents repeat activation;
+the application still owns work completion and the loading state.
+
 ### SwiftUI initializers
 
 SwiftUI initializers and modifiers that differed only by one omitted parameter are now a single
@@ -383,6 +388,12 @@ declaration with that parameter defaulted: `LumenEmptyState`, `LumenStat`, `Lume
 render as before. Only an unapplied reference to a removed overload, such as `LumenSpinner.init(_:)`
 or `lumenTheme(_:enforceColorScheme:)`, needs the full selector (for example
 `LumenSpinner.init(_:tint:)`) or a closure.
+
+`LumenWatchActionButton` adds defaulted `loading` and `loadingAccessibilityValue` parameters, and
+`LumenWidgetCompactStat` adds defaulted `detail`. Existing calls keep their defaults. Unapplied
+initializer references must use the new complete selectors or a closure. The Watch action also
+accepts `LumenTextContent` for runtime names. WidgetKit's new `LumenWidgetProgress` is opt-in and
+does not change host timeline, privacy, or background-update policy.
 
 ### Retired Field, Clay and KinJar themes and the Studio preset
 

@@ -64,8 +64,12 @@ launches retain the direct capture layout. The catalog covers foundations, actio
 feedback, visual content, structured data, controlled overlays, Android sharing, bottom
 navigation, navigation accessories, and adaptive navigation within the same discovery categories
 used by the other phone playgrounds. The Wear gallery renders every API
-in its intentionally smaller package, including the supported metric and list-row
-compositions.
+in its intentionally smaller package. Its Home screen connects action, progress, status, and metric
+components in a local session example with start/pause, advance, and reset controls. The catalog
+opens focused examples, including loading and disabled actions; theme and light/dark controls let
+you compare the same state. Existing `component` intent routes remain available for captures, and
+`darkTheme` and `theme` extras select their appearance. Session state is local and does not schedule
+background work.
 
 > **Local candidate:** This checkout prepares Lumen 6 using the local Compose adapter. The catalog
 > header displays its manifest version. Search accepts component IDs and supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)

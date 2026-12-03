@@ -28,8 +28,8 @@
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Resources](#resources)
 
-> The complete Wear theme, tone, action, progress, status, metric, and list-row surface is Supported
-> for Lumen 2. Publication and physical-watch evidence remain release gates.
+> The Wear theme, tone, action, progress, status, metric, and list-row surface is Supported in
+> Lumen 6. Publication and physical-watch evidence remain release gates.
 
 ## Install
 
@@ -45,22 +45,50 @@ dependencies {
 composition without forcing an application to migrate between Wear Compose Material 2.5 and Wear
 Material 3.
 
+## What changes in Lumen 6
+
+Wear now uses the shared theme scope, including bundled Inter, named-theme typography, and
+component shapes. Metrics use opaque tonal surfaces and tabular values; rows retain a minimum
+48 dp target. Status labels keep text readable without depending on color alone. The default
+remains dark, while `darkTheme = false` and `theme = LumenNamedThemes.Studio` opt into other looks.
+Explicit `values` still take precedence over a named theme's palette.
+
+Round actions add `loading` and a caller-localized `loadingLabel`. Busy actions keep their tone,
+show a spinner, and block repeat activation. Explicitly disabled actions use neutral opaque colors,
+even while loading. Each tone
+chooses readable action content, including custom palettes. Lumen text, icons, and Material text inherit this content
+color through the shared control scope. Explicit text tones and icon tints remain authoritative. A supplied action
+name owns the accessibility label, so its decorative content does not repeat it.
+
+Progress values normalize invalid or negative input and clamp to the maximum. A ring smaller than
+its stroke skips drawing instead of passing negative geometry to Canvas; its accessible range is
+still available. Metric and status text follow the shared typography and font scaling.
+
+Recompile Wear consumers for v6: the theme and action signatures gain defaulted parameters.
+Existing named-argument calls with trailing content lambdas continue to work. Calls that pass the
+content lambda positionally should use `content = ...` or a trailing lambda.
+
 ## Usage
 
 ```kotlin
 LumenWearTheme {
-    LumenWearProgressRing(value = elapsed, maximum = threshold) {
+    LumenWearProgressRing(value = elapsed, maximum = threshold, tone = LumenWearTone.Accent) {
         LumenWearActionButton(
-            accessibilityLabel = "Start contraction",
-            onClick = ::startContraction
+            accessibilityLabel = "Start session",
+            loading = saving,
+            loadingLabel = "Saving session",
+            onClick = ::startSession
         ) {
-            TimerLabel()
+            LumenIcon(
+                LumenIconName.Play,
+                contentDescription = null
+            )
         }
     }
 }
 ```
 
-The initial tier includes:
+The public surface includes:
 
 - Supported: `LumenWearTheme`, `LumenWearTone`, `LumenWearActionButton`,
   `LumenWearProgressRing`, `LumenWearStatus`, `LumenWearMetric`, and `LumenWearListRow`.
@@ -81,7 +109,12 @@ action, progress, and status surface. `./gradlew :wear:assembleDebugAndroidTest`
 `./gradlew :wear:connectedDebugAndroidTest` runs it against a connected Wear OS target. Automated
 checks complement, but do not replace, TalkBack and round-screen validation on physical hardware.
 
-The `apps/playground-android/wear` consumer demonstrates every public API on a round display. With
+The [Wear playground](../../../apps/playground-android/wear/README.md) opens a browsable catalog
+with a local session example: start/pause, manually advance progress, and reset. Focused pages
+show action loading/disabled states, progress boundaries, status tones, metrics, and selectable
+rows. Seven named/default theme choices and light/dark controls are available on every page.
+Changing appearance retains the current example's state. Existing `component` intent extras still
+open focused capture fixtures; `theme` and `darkTheme` extras now set the initial appearance. With
 that debug application installed on a Wear emulator, run
 `apps/playground-android/scripts/capture-component-screenshots.sh` from the repository root. The
 script detects the wearable target and captures theme, action, progress, status, metric, and

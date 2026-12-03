@@ -28,7 +28,7 @@ application baselines; the physical-device ledger records those exact minimums r
 - Pull requests that change native packages, canonical tokens or icons, their generators, or native
   workflows must run the native contract and generated platform drift checks.
 - Swift changes must pass the repository-tag and target-specific API comparisons plus macOS tests.
-  The focused WidgetKit product remains unavailable on visionOS for Lumen 2 because its rendering
+  The focused WidgetKit product remains unavailable on visionOS in Lumen 6 because its rendering
   contract requires visionOS 26 while the application library supports visionOS 1.
 - Compose changes must pass the separate phone/tablet and Wear API comparisons, unit tests and lint,
   build the instrumentation APK, verify Maven publication metadata, and pass the API 35 emulator

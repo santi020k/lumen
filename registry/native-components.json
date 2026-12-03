@@ -1653,6 +1653,14 @@
       "symbol": "LumenWidgetCompactStat"
     },
     {
+      "id": "widget-progress",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "watchOS"],
+      "contract": "Determinate WidgetKit progress with bounded values and rendering-mode-aware semantic tone",
+      "accessibility": "Combines a localized or verbatim label and formatted value in one accessibility element",
+      "symbol": "LumenWidgetProgress"
+    },
+    {
       "id": "pull-to-refresh",
       "adapter": "compose",
       "platforms": ["Android"],

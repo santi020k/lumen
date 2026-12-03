@@ -40,7 +40,7 @@ is managed through `Controller`.
 ## Install
 
 Requires React 19 or newer, React Hook Form 7.76 or newer within major 7, and a compatible
-Lumen React 4 or 5 release. Load `@santi020k/lumen-react/styles.css` once in the application entry;
+Lumen React 4, 5, or 6 release. Load `@santi020k/lumen-react/styles.css` once in the application entry;
 this adapter does not load global styles for you.
 
 ```bash
@@ -106,6 +106,18 @@ visible trigger or list as the focus target, so `setFocus` and invalid submits m
 control people use while native validity stays on the submitted native field. The field is marked
 touched when focus leaves the whole component, not when it moves into its calendar or options.
 A ListBox focus exit invokes blur validation once, including when its native proxy forwards focus events.
+
+### Empty selections and reset in Lumen 6
+
+Initialize a required Select with an empty string when the person must make a choice. Lumen 6 keeps
+that value empty and shows the placeholder; it does not silently select the first option. Use
+`rules={{ required: 'Choose a role' }}` for React Hook Form validation. Add `required` too when the
+native field should expose browser validity. The generated empty placeholder is not a real choice.
+
+Call `reset()` to restore the form defaults, or `resetField('role')` to restore only that field.
+Both the visible selection and the native submitted value follow React Hook Form. Pass `disabled`
+to the controller when a field must be excluded from submission; disabling only a surrounding
+visual element does not update React Hook Form's field state.
 
 ## Zod and Yup
 

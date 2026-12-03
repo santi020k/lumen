@@ -166,6 +166,20 @@ hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanb
 quiet muted lanes with framed cards, and each reachable move is a quiet icon button named by
 `formatMove`.
 
+## Custom control content
+
+Custom adapter controls can wrap their content in `LumenControlContent(color = foreground) { ... }`
+to let default `LumenText` and `LumenIcon` inherit the resolved control foreground. Explicit text
+tones and icon tints still win. The surrounding control must provide its own readable fill/foreground
+pair, accessible name, interaction, and disabled state; this provider changes content color only.
+
+```kotlin
+LumenControlContent(color = foreground) {
+    LumenIcon(LumenIconName.Check, contentDescription = null)
+    LumenText("Save")
+}
+```
+
 ## Install
 
 ### 6.0.0 release notes

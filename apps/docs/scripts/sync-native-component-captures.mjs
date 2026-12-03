@@ -133,6 +133,7 @@ const platformSources = {
       'widget-icon': ['widgetHost', 'widget-icon.png', 'iPhone simulator (WidgetKit Home Screen)'],
       'widget-badge': ['widgetHost', 'widget-badge.png', 'iPhone simulator (WidgetKit Home Screen)'],
       'widget-compact-stat': ['widgetHost', 'widget-compact-stat.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-progress': ['widgetHost', 'widget-progress.png', 'iPhone simulator (WidgetKit Home Screen)'],
       'shortcut-recorder': ['macos', 'shortcut-recorder.png', 'macOS'],
       'symbol-picker': ['macos', 'symbol-picker.png', 'macOS'],
       'wearable-action': ['watchos', 'wearable-action.png', 'watchOS simulator'],

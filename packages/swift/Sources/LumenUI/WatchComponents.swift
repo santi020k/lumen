@@ -56,16 +56,75 @@ func lumenWatchColor(_ palette: LumenColorPalette, tone: LumenWatchTone) -> Colo
     }
 }
 
+struct LumenWatchActionState: Equatable {
+    let enabled: Bool
+    let loading: Bool
+
+    var canActivate: Bool { enabled && !loading }
+    var showsLoading: Bool { enabled && loading }
+
+    func perform(_ action: () -> Void) {
+        if canActivate { action() }
+    }
+}
+
+struct LumenWatchActionPalette: Equatable {
+    let fill: Color
+    let foreground: Color
+
+    static func resolve(theme: LumenTheme, tone: LumenWatchTone, enabled: Bool) -> Self {
+        guard enabled else {
+            return Self(fill: theme.colors.surfaceStrong, foreground: theme.colors.inkMuted)
+        }
+        let fill: Color = switch tone {
+        case .brand: theme.actionFill
+        case .neutral: theme.colors.surfaceStrong
+        default: lumenWatchColor(theme.colors, tone: tone)
+        }
+        let preferred: Color = switch tone {
+        case .brand: theme.actionForeground
+        case .danger: theme.colors.onDanger
+        case .success: theme.successForeground
+        case .accent, .neutral, .warning: theme.colors.ink
+        }
+        return Self(fill: fill, foreground: lumenReadableButtonForeground(background: fill, preferred: preferred))
+    }
+}
+
+private extension LumenWatchTone {
+    var role: LumenToneRole {
+        switch self {
+        case .accent: .accent
+        case .brand: .brand
+        case .danger: .danger
+        case .neutral: .neutral
+        case .success: .success
+        case .warning: .warning
+        }
+    }
+}
+
+func lumenWatchTextColor(_ theme: LumenTheme, tone: LumenWatchTone) -> Color {
+    switch tone {
+    case .neutral, .warning: theme.colors.ink
+    default: theme.toneText(tone.role.color(in: theme), weight: 0.55)
+    }
+}
+
 #if os(watchOS)
 public struct LumenWatchActionButton<Label: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(\.lumenTheme) private var theme
 
-    private let accessibilityLabel: LocalizedStringKey
+    private let accessibilityLabel: LumenTextContent
     private let action: () -> Void
     private let dimension: CGFloat
     private let enabled: Bool
     private let label: Label
+    private let loading: Bool
+    private let loadingAccessibilityValue: LumenTextContent
     private let tone: LumenWatchTone
 
     public init(
@@ -73,6 +132,22 @@ public struct LumenWatchActionButton<Label: View>: View {
         tone: LumenWatchTone = .brand,
         dimension: CGFloat = 120,
         enabled: Bool = true,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        action: @escaping () -> Void,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(.localized(accessibilityLabel), tone: tone, dimension: dimension, enabled: enabled,
+                  loading: loading, loadingAccessibilityValue: loadingAccessibilityValue, action: action, label: label)
+    }
+
+    public init(
+        _ accessibilityLabel: LumenTextContent,
+        tone: LumenWatchTone = .brand,
+        dimension: CGFloat = 120,
+        enabled: Bool = true,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) {
@@ -80,34 +155,40 @@ public struct LumenWatchActionButton<Label: View>: View {
         self.tone = tone
         self.dimension = dimension
         self.enabled = enabled
+        self.loading = loading
+        self.loadingAccessibilityValue = loadingAccessibilityValue
         self.action = action
         self.label = label()
     }
 
-    private var foregroundColor: Color {
-        switch tone {
-        case .danger: theme.colors.onDanger
-        case .success: theme.successForeground
-        default: theme.colors.onBrand
-        }
-    }
-
     public var body: some View {
         let metrics = LumenWatchActionMetrics.resolve(dimension: dimension, ringWidth: 4)
-        let color = lumenWatchColor(theme.colors, tone: tone)
+        let state = LumenWatchActionState(enabled: enabled && isEnabled, loading: loading)
+        let palette = LumenWatchActionPalette.resolve(theme: theme, tone: tone, enabled: state.enabled)
 
-        Button(action: action) {
-            // A LumenIcon label reads the control content color, so it matches a symbol's on-color.
+        Button { state.perform(action) } label: {
             label
-                .foregroundStyle(foregroundColor)
-                .environment(\.lumenControlContentColor, foregroundColor)
+                .opacity(state.showsLoading ? 0 : 1)
+                .overlay {
+                    if state.showsLoading {
+                        if reduceMotion || isLuminanceReduced {
+                            LumenIcon(name: .hourglass, size: .lg)
+                        } else {
+                            LumenSpinner(loadingAccessibilityValue, tint: palette.foreground)
+                                .environment(\.isEnabled, true)
+                        }
+                    }
+                }
+                .foregroundStyle(palette.foreground)
+                .environment(\.lumenControlContentColor, palette.foreground)
                 .frame(width: metrics.dimension, height: metrics.dimension)
-                .background(color.opacity(enabled ? 1 : 0.48), in: Circle())
-                .shadow(color: isLuminanceReduced ? .clear : color.opacity(0.38), radius: 7)
+                .background(palette.fill, in: Circle())
+                .accessibilityHidden(true)
         }
         .buttonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityLabel(Text(accessibilityLabel))
+        .disabled(!state.canActivate)
+        .accessibilityLabel(accessibilityLabel.text)
+        .accessibilityValue(state.showsLoading ? loadingAccessibilityValue.text : Text(""))
     }
 }
 
@@ -143,6 +224,7 @@ public struct LumenWatchProgressRing<Content: View>: View {
             if !isLuminanceReduced {
                 Circle()
                     .stroke(theme.colors.line.opacity(0.5), lineWidth: metrics.ringWidth)
+                    .accessibilityHidden(true)
                 Circle()
                     .trim(from: 0, to: progress.fraction)
                     .stroke(
@@ -155,11 +237,13 @@ public struct LumenWatchProgressRing<Content: View>: View {
             content
         }
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Progress"))
         .accessibilityValue(Text("\(progress.accessibilityPercentage) percent"))
     }
 }
 
 public struct LumenWatchStatus: View {
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
     private let systemName: String?
@@ -177,6 +261,8 @@ public struct LumenWatchStatus: View {
     }
 
     public var body: some View {
+        let surface = theme.toneSurface(tone.role)
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
         Group {
             if let systemName {
                 Label(title, systemImage: systemName)
@@ -184,19 +270,18 @@ public struct LumenWatchStatus: View {
                 Text(title)
             }
         }
-        .font(.caption2.weight(.semibold))
-        .foregroundStyle(foregroundColor)
+        .font(theme.font(.caption2, weight: .semibold))
+        .foregroundStyle(lumenWatchTextColor(theme, tone: tone))
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, LumenSpacing.sm)
         .padding(.vertical, LumenSpacing.xs)
-        .background(color.opacity(0.24), in: Capsule())
-    }
-
-    private var color: Color {
-        lumenWatchColor(theme.colors, tone: tone)
-    }
-
-    private var foregroundColor: Color {
-        tone == .neutral ? theme.colors.inkSoft : color
+        .background(surface.fill, in: shape)
+        .overlay {
+            shape.strokeBorder(contrast == .increased ? theme.colors.inkSoft : surface.border,
+                               lineWidth: contrast == .increased ? 2 : theme.appearance.borderWidth)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -221,26 +306,30 @@ public struct LumenWatchMetric: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             Text(label)
-                .font(.caption2)
+                .font(theme.font(.caption2, weight: .regular))
                 .foregroundStyle(theme.colors.inkMuted)
             Text(value)
-                .font(.system(.body, design: .rounded, weight: .bold))
-                .foregroundStyle(lumenWatchColor(theme.colors, tone: tone))
+                .font(theme.font(.body, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(lumenWatchTextColor(theme, tone: tone))
             if let detail {
                 Text(detail)
-                    .font(.caption2)
+                    .font(theme.font(.caption2, weight: .regular))
                     .foregroundStyle(theme.colors.inkSoft)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(LumenSpacing.sm)
-        .background(theme.colors.surfaceMuted.opacity(0.84), in: RoundedRectangle(cornerRadius: LumenRadius.md))
+        .modifier(LumenPanelChrome())
         .accessibilityElement(children: .combine)
     }
 }
 
 public struct LumenWatchListRow<Content: View, Leading: View, Trailing: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
 
     private let content: Content
@@ -258,14 +347,21 @@ public struct LumenWatchListRow<Content: View, Leading: View, Trailing: View>: V
     }
 
     public var body: some View {
-        HStack(spacing: LumenSpacing.sm) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.sm))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: LumenSpacing.sm))
+        layout {
             leading
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
             trailing
         }
+        .font(theme.textStyles.caption)
+        .foregroundStyle(theme.colors.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(LumenSpacing.sm)
-        .background(theme.colors.surfaceMuted.opacity(0.84), in: RoundedRectangle(cornerRadius: LumenRadius.md))
+        .modifier(LumenPanelChrome())
     }
 }
 
