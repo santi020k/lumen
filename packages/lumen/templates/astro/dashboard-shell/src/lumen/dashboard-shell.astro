@@ -8,9 +8,9 @@ import {
   Illustration,
   PageHeader,
   SearchField,
-  Sheet,
   Sidebar,
   SidebarItem,
+  SidebarTrigger,
   SkipLink
 } from '@santi020k/lumen-astro'
 
@@ -33,7 +33,7 @@ interface Props {
   title?: string
 }
 
-// One list feeds the sidebar and the small-screen sheet. Point each href at your own routes.
+// The sidebar renders this list once at every width. Point each href at your own routes.
 const navigation: readonly NavigationItem[] = [
   { current: true, href: '#overview', icon: 'layout-dashboard', label: 'Overview' },
   { badge: 12, href: '#projects', icon: 'folder-kanban', label: 'Projects' },
@@ -51,20 +51,31 @@ const {
   title = 'Overview'
 } = Astro.props
 
-const sheetId = `${id}-navigation`
+const navigationId = `${id}-navigation`
 
-// Mount UIPrimitives once in your root layout: it opens and closes the navigation sheet.
-// The header account button is a placeholder; connect it to your account menu.
+// From 48rem the sidebar sits beside the content; below that, the header menu button opens it as a
+// sheet. Mount UIPrimitives once in your root layout: it closes the sheet after a link is chosen,
+// when focus leaves it, and when the window widens. Without script, the native popover still opens
+// and closes. The header account button is a placeholder; connect it to your account menu.
 ---
 
 <div class="lumen-dashboard-shell" id={id}>
   <SkipLink href="#main-content">Skip to main content</SkipLink>
 
-  <Sidebar class="lumen-dashboard-shell__sidebar">
-    <p class="lumen-dashboard-shell__brand">
-      <span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>
-      Atlas
-    </p>
+  <Sidebar aria-label="Workspace navigation" class="lumen-dashboard-shell__sidebar" collapse="sheet" id={navigationId}>
+    <div class="lumen-dashboard-shell__sidebar-header">
+      <p class="lumen-dashboard-shell__brand">
+        <span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>
+        Atlas
+      </p>
+      <SidebarTrigger
+        action="close"
+        class="lumen-dashboard-shell__close"
+        label="Close navigation"
+        target={navigationId}
+      />
+    </div>
+    <SearchField aria-label="Search" class="lumen-dashboard-shell__sidebar-search" placeholder="Search" />
     <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
       {navigation.map(({ icon, ...item }) => (
         <SidebarItem {...item}>
@@ -83,17 +94,12 @@ const sheetId = `${id}-navigation`
 
   <div class="lumen-dashboard-shell__frame">
     <AppHeader class="lumen-dashboard-shell__header" sticky>
-      <Button
-        aria-controls={sheetId}
-        aria-label="Open navigation"
+      <SidebarTrigger
         class="lumen-dashboard-shell__menu"
-        data-ui-sheet-trigger={sheetId}
-        size="icon"
+        label="Open navigation"
         slot="leading"
-        variant="ghost"
-      >
-        <Icon name="menu" />
-      </Button>
+        target={navigationId}
+      />
       <p>{title}</p>
       <Fragment slot="actions">
         <SearchField aria-label="Search" class="lumen-dashboard-shell__search" placeholder="Search" />
@@ -127,39 +133,4 @@ const sheetId = `${id}-navigation`
       </slot>
     </main>
   </div>
-
-  <Sheet aria-label="Workspace navigation" class="lumen-dashboard-shell__sheet" id={sheetId}>
-    <div class="lumen-dashboard-shell__sheet-body">
-      <div class="lumen-dashboard-shell__sheet-header">
-        <p class="lumen-dashboard-shell__brand">
-          <span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>
-          Atlas
-        </p>
-        <Button
-          aria-label="Close navigation"
-          class="lumen-dashboard-shell__close"
-          data-ui-sheet-close
-          size="icon"
-          variant="ghost"
-        >
-          <Icon name="x" />
-        </Button>
-      </div>
-      <SearchField aria-label="Search" class="lumen-dashboard-shell__sheet-search" placeholder="Search" />
-      <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
-        {navigation.map(({ icon, ...item }) => (
-          <SidebarItem {...item} data-ui-sheet-close>
-            <Icon name={icon} slot="icon" />
-          </SidebarItem>
-        ))}
-      </nav>
-      <div class="lumen-dashboard-shell__account">
-        <Avatar aria-hidden="true" fallback={account.initials} />
-        <span class="lumen-dashboard-shell__account-text">
-          <strong>{account.name}</strong>
-          <small>{account.role}</small>
-        </span>
-      </div>
-    </div>
-  </Sheet>
 </div>
