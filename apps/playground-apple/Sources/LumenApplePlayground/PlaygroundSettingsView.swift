@@ -94,28 +94,32 @@ struct PlaygroundSettingsView: View {
             "Appearance",
             description: "Choose a theme for the whole playground."
         ) {
-            PlaygroundThemeSwatchGrid(selection: $themePreset, scheme: theme.scheme)
-            VStack(alignment: .leading, spacing: 2) {
-                LumenText(.verbatim(themePreset.title), variant: .label)
-                LumenText(.verbatim(themePreset.summary), variant: .caption, tone: .muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .combine)
-            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                LumenPicker("Appearance", selection: $themePreference, style: .segmented) {
-                    ForEach(PlaygroundThemePreference.allCases) { preference in
-                        Text(preference.title).tag(preference)
+            AdaptiveColumns {
+                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                    PlaygroundThemeSwatchGrid(selection: $themePreset, scheme: theme.scheme)
+                    VStack(alignment: .leading, spacing: 2) {
+                        LumenText(.verbatim(themePreset.title), variant: .label)
+                        LumenText(.verbatim(themePreset.summary), variant: .caption, tone: .muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                        LumenPicker("Appearance", selection: $themePreference, style: .segmented) {
+                            ForEach(PlaygroundThemePreference.allCases) { preference in
+                                Text(preference.title).tag(preference)
+                            }
+                        }
+                        LumenText(
+                            "System follows your device’s appearance. Light and Dark keep a fixed appearance in this playground.",
+                            variant: .caption,
+                            tone: .muted
+                        )
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                LumenText(
-                    "System follows your device’s appearance. Light and Dark keep a fixed appearance in this playground.",
-                    variant: .caption,
-                    tone: .muted
-                )
-                .fixedSize(horizontal: false, vertical: true)
+            } secondary: {
+                themePreview
             }
-            LumenDivider()
-            themePreview
         }
     }
 

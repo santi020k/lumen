@@ -443,6 +443,19 @@ const destinations = [
 />
 ```
 
+Set `layout="rail"` for vertical, leading-aligned destination rows beside tablet or desktop
+content. The default `layout="bar"` keeps compact bottom navigation. Both layouts share item IDs,
+icons, badges, disabled states, and selection/reselection callbacks. Rail labels wrap at normal
+and enlarged text sizes; each row has a minimum 48-point target. Keep one navigation instance
+mounted when changing layouts, and let the application choose its breakpoint, width, safe-area
+padding, and a scrolling rail container for short windows. Adapt the content to the width left
+beside the rail rather than the full window width.
+
+On web, navigation has one tab stop at the selected enabled destination (or the first enabled
+destination). Left/Right move through a bar and Up/Down through a rail; Home/End select the first
+or last enabled destination, skipping disabled items. Focus has a visible token-colored outline.
+Keyboard events with modifiers and arrows on the other axis remain available to the host.
+
 For a scroll-responsive destination bar, pass the controller to any native vertical scroll
 container and render the collapsible wrapper alongside it:
 

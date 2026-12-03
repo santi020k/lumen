@@ -3,6 +3,8 @@ import LumenUI
 import SwiftUI
 #if os(macOS)
 import AppKit
+#elseif os(iOS)
+import UIKit
 #endif
 
 let playgroundBottomScrollClearance: CGFloat = {
@@ -167,10 +169,14 @@ struct PlaygroundRootView: View {
     @Environment(\.colorScheme) private var colorScheme
     #endif
     @State private var destination: PlaygroundDestination
+    @State private var visitedDestinations: Set<PlaygroundDestination>
     @State private var themePreference: PlaygroundThemePreference
     @State private var themePreset = PlaygroundThemePreset.lumen
     @State private var catalogCategory = PlaygroundComponentCategory.all
+    @State private var catalogRequest = UUID()
     @State private var examplePattern = PlaygroundExamplePattern.release
+    @State private var sidebarVisibility = NavigationSplitViewVisibility.all
+    @State private var showsAppearance = false
 
     private let launchConfiguration: PlaygroundLaunchConfiguration
 
@@ -178,6 +184,7 @@ struct PlaygroundRootView: View {
         let configuration = PlaygroundLaunchConfiguration(arguments: arguments)
         launchConfiguration = configuration
         _destination = State(initialValue: configuration.destination)
+        _visitedDestinations = State(initialValue: [configuration.destination])
         _themePreset = State(initialValue: configuration.themePreset)
         _themePreference = State(initialValue: configuration.forcesDarkAppearance ? .dark : .system)
     }
@@ -208,44 +215,135 @@ struct PlaygroundRootView: View {
     @ViewBuilder
     private var applicationShell: some View {
         #if os(macOS)
-        NavigationSplitView {
-            macSidebar
+        splitShell
+            .focusedSceneValue(\.playgroundDestination, navigationSelection)
+        #elseif os(iOS)
+        // Keep one shell identity throughout iPad window resizing. NavigationSplitView
+        // collapses natively instead of replacing the destination with a second tab tree.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            splitShell
+        } else {
+            phoneTabs
+        }
+        #else
+        phoneTabs
+        #endif
+    }
+
+    private var splitShell: some View {
+        NavigationSplitView(columnVisibility: $sidebarVisibility) {
+            sidebar
                 .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 280)
         } detail: {
-            destinationView(destination)
+            retainedDestinations
                 .navigationTitle(destination.title)
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .toolbar {
+                    #if os(macOS)
                     ToolbarItemGroup(placement: .automatic) {
-                        LumenPicker(selection: $themePreset, style: .menu) {
-                            Text("Theme")
-                        } currentValueLabel: {
-                            Text(themePreset.title)
-                        } content: {
-                            ForEach(PlaygroundThemePreset.allCases) { preset in
-                                Text(preset.title).tag(preset)
-                            }
-                        }
-                        .frame(width: 150)
-                        .accessibilityLabel("Theme")
-                        .help("Choose the playground theme")
-                        LumenPicker(selection: $themePreference, style: .menu) {
-                            Text("Appearance")
-                        } currentValueLabel: {
-                            Text(themePreference.title)
-                        } content: {
-                            ForEach(PlaygroundThemePreference.allCases) { preference in
-                                Text(preference.title).tag(preference)
-                            }
-                        }
-                        .frame(width: 155)
-                        .accessibilityLabel("Appearance")
-                        .help("Choose light, dark, or system appearance")
+                        themePicker.frame(width: 150)
+                        appearancePicker.frame(width: 155)
                     }
+                    #else
+                    ToolbarItem(placement: .primaryAction) {
+                        LumenIconButton(name: .palette, label: "Theme and appearance") {
+                            showsAppearance = true
+                        }
+                        .popover(isPresented: $showsAppearance) {
+                            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                                LumenText("Appearance", variant: .title)
+                                themePicker
+                                appearancePicker
+                            }
+                            .padding(LumenSpacing.lg)
+                            .frame(width: 300)
+                            .lumenTheme(activeTheme)
+                        }
+                    }
+                    #endif
                 }
         }
         .navigationSplitViewStyle(.balanced)
-        .focusedSceneValue(\.playgroundDestination, $destination)
-        #else
+    }
+
+    /// Match TabView's per-destination state lifetime without rendering a tab strip on large screens.
+    /// Mount on first visit; hide inactive roots from input, focusable controls, and accessibility.
+    private var retainedDestinations: some View {
+        ZStack {
+            ForEach(PlaygroundDestination.allCases) { item in
+                if item == destination || visitedDestinations.contains(item) {
+                    destinationView(item)
+                        .opacity(item == destination ? 1 : 0)
+                        .disabled(item != destination)
+                        .allowsHitTesting(item == destination)
+                        .accessibilityHidden(item != destination)
+                        .zIndex(item == destination ? 1 : 0)
+                }
+            }
+        }
+        .onChange(of: destination) { selected in
+            visitedDestinations.insert(selected)
+            #if os(iOS)
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            #elseif os(macOS)
+            if NSApplication.shared.keyWindow?.firstResponder is NSTextView {
+                NSApplication.shared.keyWindow?.makeFirstResponder(nil)
+            }
+            #endif
+        }
+    }
+
+    private var navigationSelection: Binding<PlaygroundDestination> {
+        Binding(get: { destination }, set: { selected in
+            // Native sheets and alerts retain priority over Command-1…4. The state
+            // remains with its visible destination until that presentation is dismissed.
+            guard !showsAppearance else { return }
+            #if os(macOS)
+            guard !PlaygroundMacPresentation.blocksNavigation else { return }
+            #elseif os(iOS)
+            guard !PlaygroundUIKitPresentation.blocksNavigation else { return }
+            #endif
+            destination = selected
+        })
+    }
+
+    private var sidebarSelection: Binding<PlaygroundDestination?> {
+        Binding(get: { destination }, set: { selected in
+            if let selected { navigationSelection.wrappedValue = selected }
+        })
+    }
+
+    private var themePicker: some View {
+        LumenPicker(selection: $themePreset, style: .menu) {
+            Text("Theme")
+        } currentValueLabel: {
+            Text(themePreset.title)
+        } content: {
+            ForEach(PlaygroundThemePreset.allCases) { preset in
+                Text(preset.title).tag(preset)
+            }
+        }
+        .accessibilityLabel("Theme")
+        .help("Choose the playground theme")
+    }
+
+    private var appearancePicker: some View {
+        LumenPicker(selection: $themePreference, style: .menu) {
+            Text("Appearance")
+        } currentValueLabel: {
+            Text(themePreference.title)
+        } content: {
+            ForEach(PlaygroundThemePreference.allCases) { preference in
+                Text(preference.title).tag(preference)
+            }
+        }
+        .accessibilityLabel("Appearance")
+        .help("Choose light, dark, or system appearance")
+    }
+
+    private var phoneTabs: some View {
         TabView(selection: $destination) {
             ForEach(PlaygroundDestination.allCases) { item in
                 destinationView(item)
@@ -261,7 +359,6 @@ struct PlaygroundRootView: View {
                     .tag(item)
             }
         }
-        #endif
     }
 
     @ViewBuilder
@@ -273,6 +370,7 @@ struct PlaygroundRootView: View {
                 openDestination: { destination = $0 },
                 openCategory: { category in
                     catalogCategory = category
+                    catalogRequest = UUID()
                     destination = .components
                 },
                 openExample: { pattern in
@@ -284,37 +382,53 @@ struct PlaygroundRootView: View {
             PlaygroundExamplesView(pattern: $examplePattern)
         case .components:
             ComponentsCatalogView(themePreference: $themePreference, initialCategory: catalogCategory)
-                .id(catalogCategory)
+                .id(catalogRequest)
         case .settings:
             PlaygroundSettingsView(themePreference: $themePreference, themePreset: $themePreset)
         }
     }
 
-    #if os(macOS)
-    private var macSidebar: some View {
+    private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: LumenSpacing.sm) {
                 PlaygroundAppMark(size: 28)
-                LumenText("Lumen Playground", variant: .label)
-                Spacer(minLength: LumenSpacing.xs)
-                LumenBadge("Lumen 6", tone: .neutral)
+                VStack(alignment: .leading, spacing: 2) {
+                    LumenText("Lumen Playground", variant: .label)
+                    LumenText(.verbatim(PlaygroundLinks.lumenRelease), variant: .caption, tone: .muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, LumenSpacing.lg)
             .padding(.top, LumenSpacing.lg)
             .padding(.bottom, LumenSpacing.sm)
 
-            List(selection: $destination) {
+            List(selection: sidebarSelection) {
                 Section("Explore") {
                     ForEach(PlaygroundDestination.allCases) { item in
-                        HStack(spacing: LumenSpacing.sm) {
-                            LumenIcon(name: item.icon, size: .sm)
-                                .frame(width: 20)
-                            VStack(alignment: .leading, spacing: 2) {
-                                LumenText(LocalizedStringKey(item.title), variant: .label)
-                                LumenText(item.sidebarDetail, variant: .caption, tone: .muted)
+                        NavigationLink(value: item) {
+                            HStack(spacing: LumenSpacing.sm) {
+                                // Native navigation labels inherit the system selection foreground.
+                                // LumenText and LumenIcon intentionally resolve their own semantic colors.
+                                Image(lumenIcon: item.icon)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 20, height: 20)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(LocalizedStringKey(item.title))
+                                        .font(activeTheme.textStyles.label)
+                                    Text(item.sidebarDetail)
+                                        .font(activeTheme.textStyles.caption)
+                                        .opacity(0.8)
+                                }
+                                .padding(.vertical, LumenSpacing.xs)
                             }
-                            .padding(.vertical, LumenSpacing.xs)
                         }
+                        #if os(iOS)
+                        .keyboardShortcut(item.keyboardShortcut, modifiers: .command)
+                        #endif
+                        .accessibilityIdentifier("destination-" + item.rawValue)
                         .tag(item)
                     }
                 }
@@ -325,8 +439,8 @@ struct PlaygroundRootView: View {
                 .padding(LumenSpacing.lg)
         }
         .background(activeTheme.colors.surfaceMuted)
+        .accessibilityIdentifier("playground-sidebar")
     }
-    #endif
 
     private var enforcesWindowAppearance: Bool {
         #if os(macOS)
@@ -349,7 +463,37 @@ struct PlaygroundRootView: View {
     }
 }
 
+#if os(iOS)
+@MainActor
+private enum PlaygroundUIKitPresentation {
+    static var blocksNavigation: Bool {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .filter { $0.activationState == .foregroundActive }
+            .flatMap(\.windows)
+            .filter(\.isKeyWindow)
+            .contains { hasPresentation($0.rootViewController) }
+    }
+
+    private static func hasPresentation(_ controller: UIViewController?) -> Bool {
+        guard let controller else { return false }
+        return controller.presentedViewController != nil
+            || controller.children.contains { hasPresentation($0) }
+    }
+}
+#endif
+
 #if os(macOS)
+@MainActor
+enum PlaygroundMacPresentation {
+    static var blocksNavigation: Bool {
+        let application = NSApplication.shared
+        return application.modalWindow != nil
+            || application.keyWindow?.sheetParent != nil
+            || application.keyWindow?.attachedSheet != nil
+    }
+}
+
 enum PlaygroundMacAppearance {
     static func scheme(for appearance: NSAppearance) -> ColorScheme {
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .dark : .light
@@ -360,6 +504,11 @@ enum PlaygroundMacAppearance {
 /// Horizontal inset of every destination. Edge-to-edge carousels bleed by the same amount.
 func playgroundPageInset(_ sizeClass: UserInterfaceSizeClass?) -> CGFloat {
     sizeClass == .compact ? LumenSpacing.lg : LumenSpacing.xl
+}
+
+/// Use the destination's proposed width after native sidebar and window chrome have taken space.
+func playgroundContentWidth(availableWidth: CGFloat, sizeClass: UserInterfaceSizeClass?) -> CGFloat {
+    min(max(0, availableWidth - playgroundPageInset(sizeClass) * 2), playgroundPageMaximumWidth)
 }
 
 /// Canvas, scroll view, readable maximum width, and tab-bar clearance shared by destinations.

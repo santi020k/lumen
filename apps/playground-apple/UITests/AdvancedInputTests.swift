@@ -1,7 +1,96 @@
-// cspell:words Capacidad
+// cspell:words BEGINSWITH Capacidad
 import XCTest
+import UIKit
 
 final class AdvancedInputTests: XCTestCase {
+    @MainActor
+    func testTabletNavigationPreservesDraftAndFocusedExampleAcrossRotation() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("This regression exercises the iPad split navigation shell.")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        let name = app.textFields["Project name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.tabBars.count, 0)
+        name.tap()
+        name.typeText(" on iPad")
+        let draft = name.value as? String
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertEqual(name.value as? String, draft)
+        app.descendants(matching: .any)["destination-settings"].firstMatch.tap()
+        app.descendants(matching: .any)["destination-home"].firstMatch.tap()
+        XCTAssertEqual(name.value as? String, draft)
+        let components = app.descendants(matching: .any)["destination-components"].firstMatch
+        XCTAssertTrue(components.waitForExistence(timeout: 5))
+        components.tap()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Tabs")
+        app.buttons["component-entry-tabs"].tap()
+        app.buttons["Activity"].tap()
+        app.descendants(matching: .any)["destination-home"].firstMatch.tap()
+        components.tap()
+        XCTAssertTrue(app.staticTexts["Three components updated today."].exists)
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(app.staticTexts["Three components updated today."].exists)
+        app.buttons["Back to components"].tap()
+        XCTAssertEqual(search.value as? String, "Tabs")
+        XCTAssertTrue(app.buttons["component-entry-tabs"].exists)
+    }
+
+    @MainActor
+    func testTabletShortcutCannotHideAPresentedSheet() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("This regression exercises iPad hardware keyboard navigation.")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "settings"]
+        app.launch()
+        let openNote = app.buttons["Open Harbor note"]
+        reveal(openNote, in: app)
+        openNote.tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(done.isEnabled)
+        done.tap()
+        XCTAssertTrue(openNote.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Project name"].exists)
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(app.textFields["Project name"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testRepeatedHomeCategoryShortcutStartsFreshCatalog() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        let forms = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Forms,")).firstMatch
+        reveal(forms, in: app)
+        forms.tap()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Tabs")
+        app.buttons["component-entry-tabs"].tap()
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.descendants(matching: .any)["destination-home"].firstMatch.tap()
+        } else {
+            app.tabBars.buttons["Home"].tap()
+        }
+        reveal(forms, in: app)
+        forms.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertEqual(search.value as? String, "Search components")
+        XCTAssertFalse(app.buttons["Back to components"].exists)
+        XCTAssertTrue(app.buttons["component-entry-textfield"].exists)
+    }
+
     @MainActor
     func testHomeProjectPreviewCreatesAndReopensAnEditedDraft() {
         let app = XCUIApplication()

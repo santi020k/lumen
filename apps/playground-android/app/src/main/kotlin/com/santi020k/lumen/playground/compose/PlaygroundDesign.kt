@@ -79,9 +79,6 @@ import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenThemeScope
 
-/** Width at which destinations switch to paired columns beside the navigation rail. */
-internal val PlaygroundWideBreakpoint = 720.dp
-
 private val PlaygroundMaxContentWidth = 1080.dp
 private val PlaygroundSectionGap = 24.dp
 
@@ -95,9 +92,9 @@ internal data class PlaygroundLayout(val wide: Boolean, val gutter: Dp)
 @Composable
 internal fun PlaygroundPage(content: LazyListScope.(layout: PlaygroundLayout) -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val wide = maxWidth >= PlaygroundWideBreakpoint
-        val minimumGutter = if (wide) 32.dp else 20.dp
+        val minimumGutter = if (maxWidth >= 600.dp) 32.dp else 20.dp
         val gutter = maxOf(minimumGutter, (maxWidth - PlaygroundMaxContentWidth) / 2)
+        val wide = playgroundUsesPairedPanes((maxWidth - gutter * 2).value, LocalDensity.current.fontScale)
         val layout = PlaygroundLayout(wide, gutter)
         LumenSurface(
             modifier = Modifier.fillMaxSize(),

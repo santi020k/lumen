@@ -88,7 +88,7 @@ import {
   useRef,
   useState
 } from 'react'
-import { BackHandler, Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native'
+import { BackHandler, Keyboard, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AdvancedInputExamples } from './AdvancedInputExamples'
@@ -732,33 +732,40 @@ const CatalogGroups = ({
   originRef: Ref<ComponentRef<typeof View>>
   onSelectComponent: (name: string) => void
   visibleNames: readonly string[]
-}): ReactElement => (
-  <View style={styles.sections}>
-    {componentCategories.map(category => {
-      const names = category.names.filter(name => visibleNames.includes(name))
+}): ReactElement => {
+  const wide = useWideLayout()
+  const { fontScale } = useWindowDimensions()
+  const columns = wide && fontScale < 2 ? 2 : 1
 
-      if (names.length === 0) return null
+  return (
+    <View style={styles.sections}>
+      {componentCategories.map(category => {
+        const names = category.names.filter(name => visibleNames.includes(name))
 
-      return (
-        <View key={category.value} style={styles.section}>
-          <SectionTitle subtitle={category.description} title={category.label} />
-          <GroupedList
-            accessibilityLabel={`${category.label} components`}
-            rows={names.map(name => ({
-              affordance: 'chevron',
-              focusRef: name === originName ? originRef : undefined,
-              key: name,
-              onPress: () => {
-                onSelectComponent(name)
-              },
-              title: name
-            }))}
-          />
-        </View>
-      )
-    })}
-  </View>
-)
+        if (names.length === 0) return null
+
+        return (
+          <View key={category.value} style={styles.section}>
+            <SectionTitle subtitle={category.description} title={category.label} />
+            <GroupedList
+              accessibilityLabel={`${category.label} components`}
+              columns={columns}
+              rows={names.map(name => ({
+                affordance: 'chevron',
+                focusRef: name === originName ? originRef : undefined,
+                key: name,
+                onPress: () => {
+                  onSelectComponent(name)
+                },
+                title: name
+              }))}
+            />
+          </View>
+        )
+      })}
+    </View>
+  )
+}
 
 interface DemoSection {
   content: ReactNode

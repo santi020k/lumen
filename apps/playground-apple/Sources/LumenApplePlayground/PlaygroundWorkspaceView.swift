@@ -20,6 +20,7 @@ struct PlaygroundWorkspaceView: View {
     @State private var spanish = false
     @State private var state = "success"
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.lumenTheme) private var theme
     @FocusState private var nameFocused: Bool
 
     private func copy(_ english: String, _ spanish: String) -> LocalizedStringKey {
@@ -56,20 +57,26 @@ struct PlaygroundWorkspaceView: View {
                 LumenButton(copy("Back to examples", "Volver a ejemplos"), intent: .quiet, action: onBack)
                 LumenButton(spanish ? "English" : "Español", intent: .secondary) { spanish.toggle() }
                 LumenTextField(spanish ? "Buscar registros" : "Search records", text: $query)
-                LumenButtonGroup {
+                FlowLayout {
                     LumenButton(copy("Ready", "Listo"), intent: .quiet) { state = "success" }
                     LumenButton(copy("Loading", "Cargando"), intent: .quiet) { state = "loading" }
                     LumenButton(copy("Empty", "Vacío"), intent: .quiet) { state = "empty" }
                     LumenButton("Error", intent: .quiet) { state = "error" }
                 }
                 List(visibleRecords, selection: $selection) { record in
-                    LumenText(LocalizedStringKey(record.name)).tag(record.id)
+                    NavigationLink(value: record.id) {
+                        // Preserve the native selected-row foreground, including inactive windows.
+                        Text(LocalizedStringKey(record.name))
+                            .font(theme.textStyles.body)
+                    }
+                    .tag(record.id)
                 }
                 .accessibilityIdentifier("workspace-records")
                 if visibleRecords.isEmpty { placeholder }
             }
             .padding(LumenSpacing.md)
             .navigationTitle(spanish ? "Registros" : "Records")
+            .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         } detail: {
             ScrollView {
                 if let record = selectedRecord {

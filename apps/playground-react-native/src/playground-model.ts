@@ -75,3 +75,10 @@ export const getInitialComponentsView = ({
   embedded: boolean
 }): ComponentsView =>
   embedded && normalizeComponentQuery(component).length === 0 && !isComponentCategory(category) ? 'showcase' : 'catalog'
+
+/** Keep phone destinations reachable below content; reserve a readable rail from tablet widths. */
+export const getPlaygroundShellLayout = (width: number): { layout: 'bar' | 'rail'; railWidth: number } => {
+  if (width < 768) return { layout: 'bar', railWidth: 0 }
+
+  return { layout: 'rail', railWidth: width >= 1200 ? 224 : 208 }
+}

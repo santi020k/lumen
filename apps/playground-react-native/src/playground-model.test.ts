@@ -5,12 +5,23 @@ import {
   componentNames,
   getComponentCategory,
   getComponentName,
+  getPlaygroundShellLayout,
   getVisibleComponentNames,
   isAppDestination,
   isComponentCategory
 } from './playground-model.js'
 
 describe('React Native playground model', () => {
+  it.each([
+    { width: 390, layout: 'bar', railWidth: 0 },
+    { width: 767, layout: 'bar', railWidth: 0 },
+    { width: 768, layout: 'rail', railWidth: 208 },
+    { width: 1024, layout: 'rail', railWidth: 208 },
+    { width: 1440, layout: 'rail', railWidth: 224 }
+  ])('reserves navigation space at $width points', ({ width, layout, railWidth }) => {
+    expect(getPlaygroundShellLayout(width)).toEqual({ layout, railWidth })
+  })
+
   it('assigns every component to exactly one discovery category', () => {
     const categorizedNames = componentCategories.flatMap(category => category.names)
 

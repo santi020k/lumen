@@ -8,7 +8,7 @@ import {
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { type ComponentRef, Fragment, type ReactElement, type ReactNode, type Ref } from 'react'
+import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react'
 import { type AccessibilityRole, Pressable, StyleSheet, View } from 'react-native'
 
 import playgroundMark from '../assets/favicon.png'
@@ -246,24 +246,30 @@ const GroupedRow = (props: GroupedRowProps): ReactElement => {
   )
 }
 
-/** A single contained group whose rows are divided by inset hairlines. */
+/** A contained group with stable row-major order in one or two columns. */
 export const GroupedList = ({
   accessibilityLabel,
+  columns = 1,
   rows
 }: {
   accessibilityLabel?: string
+  columns?: 1 | 2
   rows: readonly (GroupedRowProps & { key: string })[]
 }): ReactElement => {
   const theme = useLumenTheme()
   const inset = rows.some(row => row.icon) ? theme.spacing.lg + 32 + theme.spacing.md : theme.spacing.lg
 
   return (
-    <LumenCard accessibilityLabel={accessibilityLabel} padding="none" style={{ gap: 0, overflow: 'hidden' }}>
+    <LumenCard
+      accessibilityLabel={accessibilityLabel}
+      padding="none"
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 0, overflow: 'hidden' }}
+    >
       {rows.map(({ key, ...row }, index) => (
-        <Fragment key={key}>
-          {index > 0 ? <LumenDivider style={{ marginLeft: inset }} /> : null}
+        <View key={key} style={{ minWidth: 0, width: columns === 2 ? '50%' : '100%' }}>
+          {index >= columns ? <LumenDivider style={{ marginLeft: inset }} /> : null}
           <GroupedRow {...row} />
-        </Fragment>
+        </View>
       ))}
     </LumenCard>
   )

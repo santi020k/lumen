@@ -42,6 +42,7 @@ import {
   ScrollView,
   StyleSheet,
   useColorScheme,
+  useWindowDimensions,
   View
 } from 'react-native'
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -58,6 +59,7 @@ import {
   componentCategories,
   componentNames,
   type ExamplePattern,
+  getPlaygroundShellLayout,
   isAppDestination,
   isComponentCategory,
   isExamplePattern,
@@ -72,7 +74,7 @@ import {
   themePresetOptions
 } from './playground-theme'
 import { GroupedList, IconTile, MetricStrip, ScreenHeader, SectionTitle } from './playground-ui'
-import { useWideLayout } from './playground-ui.internal'
+import { PlaygroundContentWidthContext, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
   getWebQueryParameter,
@@ -177,16 +179,25 @@ const platformLabels: Record<string, string> = {
 
 const styles = StyleSheet.create({
   app: {
-    flex: 1
+    flex: 1,
+    minHeight: 0
   },
   appBody: {
-    flex: 1
+    flex: 1,
+    minHeight: 0,
+    minWidth: 0
   },
   appNavigation: {
     alignSelf: 'center',
     flexShrink: 0,
     maxWidth: 760,
     width: '100%'
+  },
+  railHeading: {
+    gap: 4,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    paddingTop: 28
   },
   content: {
     alignSelf: 'center',
@@ -908,6 +919,10 @@ const AppShell = ({
   const theme = useLumenTheme()
   const embedded = isEmbeddedPreview()
   const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const shellLayout = getPlaygroundShellLayout(width - insets.left - insets.right)
+  const rail = !embedded && shellLayout.layout === 'rail'
+  const [contentWidth, setContentWidth] = useState<number | undefined>(undefined)
   const [destination, setDestination] = useState<AppDestination>(getInitialDestination)
   const [examplePattern, setExamplePattern] = useState<ExamplePattern>(getInitialExamplePattern)
   const [componentCategory, setComponentCategory] = useState<ComponentCategory | 'all'>(getInitialComponentCategory)
@@ -935,70 +950,112 @@ const AppShell = ({
   return (
     <>
       <ExpoStatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
-      {/* The navigation bar pads the home-indicator inset itself, so its surface reaches the screen edge. */}
+      {/* Only the phone bar owns the home-indicator inset; rail content keeps the full safe area. */}
       <SafeAreaView
-        edges={embedded ? ['top', 'right', 'bottom', 'left'] : ['top', 'right', 'left']}
+        edges={embedded || rail ? ['top', 'right', 'bottom', 'left'] : ['top', 'right', 'left']}
         style={[styles.safeArea, { backgroundColor: theme.colors.canvas }]}
       >
-        <LumenSurface padding="none" radius="none" style={styles.app} tone="canvas">
-          <View style={styles.appBody}>
-            {destination === 'home' && (
-              <HomeScreen
-                examples={examplePatternOptions}
-                onBrowse={category => {
-                  setComponentCategory(category ?? 'all')
-
-                  navigate('components')
-
-                  updateWebQueryParameter('category', category ?? '')
-                }}
-                onOpenExample={pattern => {
-                  if (pattern) changeExamplePattern(pattern)
-
-                  navigate('examples')
-                }}
-                onOpenSettings={() => {
-                  navigate('settings')
-                }}
-                onThemePresetChange={onThemePresetChange}
-                scheme={theme.scheme}
-                themePreset={themePreset}
-              />
-            )}
-            {destination === 'examples' && (
-              <ExamplesScreen onPatternChange={changeExamplePattern} pattern={examplePattern} />
-            )}
-            {destination === 'components' && (
-              <ComponentsScreen
-                initialCategory={componentCategory}
-                onCategoryChange={setComponentCategory}
-                onSchemeChange={onSchemeChange}
-                onThemePresetChange={onThemePresetChange}
-                themePreset={themePreset}
-              />
-            )}
-            {destination === 'settings' && (
-              <SettingsScreen
-                onSchemeChange={onSchemeChange}
-                onThemePresetChange={onThemePresetChange}
-                scheme={scheme}
-                themePreset={themePreset}
-              />
-            )}
-          </View>
+        <LumenSurface
+          padding="none"
+          radius="none"
+          style={[styles.app, { flexDirection: rail ? 'row' : 'column-reverse' }]}
+          tone="canvas"
+        >
           {!embedded && (
-            <LumenNavigationBar
-              accessibilityLabel="Playground navigation"
-              items={appNavigationItems}
-              onValueChange={value => {
-                if (isAppDestination(value)) {
-                  navigate(value)
-                }
+            <View
+              style={{
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.line,
+                borderRightWidth: rail ? 1 : 0,
+                flexShrink: 0,
+                minHeight: 0,
+                paddingBottom: rail ? 0 : insets.bottom,
+                width: rail ? shellLayout.railWidth : '100%'
               }}
-              style={[styles.appNavigation, { paddingBottom: insets.bottom }]}
-              value={destination}
-            />
+            >
+              <ScrollView
+                contentContainerStyle={{ flexGrow: 1, width: '100%' }}
+                horizontal={!rail}
+                keyboardShouldPersistTaps="handled"
+                style={{ flexGrow: rail ? 1 : 0, flexShrink: rail ? 1 : 0 }}
+              >
+                <View style={{ flexGrow: 1, minWidth: 0 }}>
+                  <View style={[styles.railHeading, { display: rail ? 'flex' : 'none' }]}>
+                    <LumenText variant="title">Lumen</LumenText>
+                    <LumenText tone="muted" variant="caption">
+                      React Native playground
+                    </LumenText>
+                  </View>
+                  <LumenNavigationBar
+                    accessibilityLabel="Playground navigation"
+                    items={appNavigationItems}
+                    layout={rail ? 'rail' : 'bar'}
+                    onValueChange={value => {
+                      if (isAppDestination(value)) navigate(value)
+                    }}
+                    style={styles.appNavigation}
+                    value={destination}
+                  />
+                </View>
+              </ScrollView>
+            </View>
           )}
+          <View
+            onLayout={event => {
+              setContentWidth(event.nativeEvent.layout.width)
+            }}
+            style={styles.appBody}
+          >
+            <PlaygroundContentWidthContext.Provider
+              value={
+                contentWidth ?? Math.max(0, width - insets.left - insets.right - (rail ? shellLayout.railWidth : 0))
+              }
+            >
+              {destination === 'home' && (
+                <HomeScreen
+                  examples={examplePatternOptions}
+                  onBrowse={category => {
+                    setComponentCategory(category ?? 'all')
+
+                    navigate('components')
+
+                    updateWebQueryParameter('category', category ?? '')
+                  }}
+                  onOpenExample={pattern => {
+                    if (pattern) changeExamplePattern(pattern)
+
+                    navigate('examples')
+                  }}
+                  onOpenSettings={() => {
+                    navigate('settings')
+                  }}
+                  onThemePresetChange={onThemePresetChange}
+                  scheme={theme.scheme}
+                  themePreset={themePreset}
+                />
+              )}
+              {destination === 'examples' && (
+                <ExamplesScreen onPatternChange={changeExamplePattern} pattern={examplePattern} />
+              )}
+              {destination === 'components' && (
+                <ComponentsScreen
+                  initialCategory={componentCategory}
+                  onCategoryChange={setComponentCategory}
+                  onSchemeChange={onSchemeChange}
+                  onThemePresetChange={onThemePresetChange}
+                  themePreset={themePreset}
+                />
+              )}
+              {destination === 'settings' && (
+                <SettingsScreen
+                  onSchemeChange={onSchemeChange}
+                  onThemePresetChange={onThemePresetChange}
+                  scheme={scheme}
+                  themePreset={themePreset}
+                />
+              )}
+            </PlaygroundContentWidthContext.Provider>
+          </View>
         </LumenSurface>
       </SafeAreaView>
     </>

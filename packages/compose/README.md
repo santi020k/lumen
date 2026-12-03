@@ -252,8 +252,12 @@ Pass a remembered `LumenNavigationBarScrollState` to the bar and attach
 forward scrolling and reveal it on reverse scrolling. Navigation items support accessible badges
 and `onReselect` for application-owned scroll-to-top or nested-stack behavior.
 `LumenNavigationBarAccessory` adds compact status or actions above bottom navigation, while
-`LumenAdaptiveNavigationScaffold` uses Material's window and posture information to switch between
-a bottom bar and navigation rail. The Android-specific tier also includes
+`LumenAdaptiveNavigationScaffold` defaults to `LumenNavigationLayout.Automatic`, using Material's
+window and posture information to switch between a bottom bar and navigation rail. Pass
+`layout = LumenNavigationLayout.Bar` or `.Rail` when the application owns its responsive policy;
+for example, the playground keeps a rail in windows at least 600 dp wide even at compact heights.
+Rails scroll when their destinations exceed the available height. Changing layout keeps the content
+composition mounted; the application still owns saved destination and draft state. The Android-specific tier also includes
 `LumenFloatingActionButton`, with Material-native geometry, semantic intents, and optional hide or
 follow-navigation behavior.
 

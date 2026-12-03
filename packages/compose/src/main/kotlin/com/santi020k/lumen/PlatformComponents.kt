@@ -9,12 +9,19 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -23,10 +30,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.NavigationBar as MaterialNavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScope
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
@@ -346,9 +360,22 @@ fun LumenNavigationBarAccessory(
     }
 }
 
+/** Automatic follows Material window/posture policy; Bar and Rail opt into app-owned layout policy. */
+enum class LumenNavigationLayout { Automatic, Bar, Rail }
+
+internal fun resolveLumenNavigationLayout(
+    layout: LumenNavigationLayout,
+    automatic: NavigationSuiteType
+): NavigationSuiteType = when (layout) {
+    LumenNavigationLayout.Automatic -> automatic
+    LumenNavigationLayout.Bar -> NavigationSuiteType.NavigationBar
+    LumenNavigationLayout.Rail -> NavigationSuiteType.NavigationRail
+}
+
 /**
- * Material adaptive navigation that switches between a bottom bar and navigation rail as the
- * application window and device posture change. Destination content and routing remain app-owned.
+ * Material adaptive navigation with an optional app-owned [layout] policy. Automatic retains
+ * Material's window and posture behavior. Rails scroll when their destinations exceed the window
+ * height. Destination content and routing remain app-owned.
  */
 @Composable
 fun <Value> LumenAdaptiveNavigationScaffold(
@@ -357,55 +384,78 @@ fun <Value> LumenAdaptiveNavigationScaffold(
     onValueChange: (Value) -> Unit,
     modifier: Modifier = Modifier,
     onReselect: ((Value) -> Unit)? = null,
+    layout: LumenNavigationLayout = LumenNavigationLayout.Automatic,
     content: @Composable () -> Unit
 ) {
     val colors = LocalLumenTheme.current.colors
+    val layoutType = resolveLumenNavigationLayout(
+        layout,
+        NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfoV2())
+    )
+    val railScroll = rememberScrollState()
+    val navigationItems: NavigationSuiteScope.() -> Unit = {
+        items.forEach { navigationItem ->
+            val selected = navigationItem.value == selectedValue
+            val style = lumenNavigationItemStyle(colors, selected, navigationItem.enabled)
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            items.forEach { navigationItem ->
-                val selected = navigationItem.value == selectedValue
-                val style = lumenNavigationItemStyle(colors, selected, navigationItem.enabled)
-
-                item(
-                    selected = selected,
-                    onClick = {
-                        dispatchLumenNavigationSelection(
-                            navigationItem.value,
-                            selectedValue,
-                            onValueChange,
-                            onReselect
-                        )
-                    },
-                    icon = {
-                        LumenIcon(
-                            imageVector = if (selected) navigationItem.selectedIcon else navigationItem.icon,
-                            contentDescription = null,
-                            size = LumenIconSize.Md,
-                            tint = style.icon
-                        )
-                    },
-                    enabled = navigationItem.enabled,
-                    label = { LumenNavigationLabel(navigationItem.label, style.label) },
-                    badge = navigationItem.badge?.let { badge ->
-                        { LumenNavigationBadgeView(badge) }
-                    }
+            item(
+                selected = selected,
+                onClick = {
+                    dispatchLumenNavigationSelection(
+                        navigationItem.value,
+                        selectedValue,
+                        onValueChange,
+                        onReselect
+                    )
+                },
+                icon = {
+                    LumenIcon(
+                        imageVector = if (selected) navigationItem.selectedIcon else navigationItem.icon,
+                        contentDescription = null,
+                        size = LumenIconSize.Md,
+                        tint = style.icon
+                    )
+                },
+                enabled = navigationItem.enabled,
+                label = { LumenNavigationLabel(navigationItem.label, style.label) },
+                badge = navigationItem.badge?.let { badge ->
+                    { LumenNavigationBadgeView(badge) }
+                }
+            )
+        }
+    }
+    Surface(modifier = modifier, color = colors.canvas, contentColor = colors.ink) {
+        NavigationSuiteScaffoldLayout(
+            layoutType = layoutType,
+            navigationSuite = {
+                NavigationSuite(
+                    layoutType = layoutType,
+                    modifier = (if (layoutType == NavigationSuiteType.NavigationRail) {
+                        Modifier
+                            .fillMaxHeight()
+                            .windowInsetsPadding(NavigationRailDefaults.windowInsets)
+                            .verticalScroll(railScroll)
+                    } else Modifier).semantics { contentDescription = "Primary navigation" },
+                    content = navigationItems
                 )
             }
-        },
-        modifier = modifier,
-        containerColor = colors.canvas,
-        contentColor = colors.ink,
-        content = {
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .consumeWindowInsets(
+                        if (layoutType == NavigationSuiteType.NavigationBar) {
+                            NavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom)
+                        } else {
+                            NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)
+                        }
+                    )
                     .navigationBarsPadding()
             ) {
                 content()
             }
         }
-    )
+    }
 }
 
 enum class LumenFloatingActionButtonIntent {

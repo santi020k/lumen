@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +30,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
@@ -225,7 +226,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun LumenAndroidPlayground(
+internal fun LumenAndroidPlayground(
     initialComponent: String,
     initialScheme: PlaygroundScheme,
     initialTheme: PlaygroundThemePreset,
@@ -286,12 +287,12 @@ private fun PlaygroundContent(
     onToggleTheme: () -> Unit,
     initialCategory: String? = null
 ) {
-    var email by remember { mutableStateOf("hello@lumen.dev") }
-    var notificationsEnabled by remember { mutableStateOf(true) }
-    var accessibilityReviewed by remember { mutableStateOf(false) }
-    var profile by remember { mutableStateOf("balanced") }
-    var density by remember { mutableStateOf("comfortable") }
-    var disclosureExpanded by remember { mutableStateOf(true) }
+    var email by rememberSaveable { mutableStateOf("hello@lumen.dev") }
+    var notificationsEnabled by rememberSaveable { mutableStateOf(true) }
+    var accessibilityReviewed by rememberSaveable { mutableStateOf(false) }
+    var profile by rememberSaveable { mutableStateOf("balanced") }
+    var density by rememberSaveable { mutableStateOf("comfortable") }
+    var disclosureExpanded by rememberSaveable { mutableStateOf(true) }
     var query by rememberSaveable(initialComponent) { mutableStateOf(initialComponent) }
     var saved by remember { mutableStateOf(false) }
     var showBanner by remember { mutableStateOf(true) }
@@ -306,9 +307,6 @@ private fun PlaygroundContent(
     val exactMatch = !enhancedDiscovery || focusedComponent != null
     val browseListState = rememberLazyListState()
     val detailListState = rememberLazyListState()
-    LaunchedEffect(focusedComponent) {
-        if (focusedComponent != null) detailListState.scrollToItem(0)
-    }
     BackHandler(enabled = focusedComponent != null) { focusedComponent = null }
     val visibleSections = playgroundSections.filter { section ->
         (selectedCategory == ALL_CATEGORIES || section.title == selectedCategory) &&
@@ -326,6 +324,7 @@ private fun PlaygroundContent(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gutter = maxOf(20.dp, (maxWidth - 880.dp) / 2)
+        val catalogColumns = if (playgroundUsesPairedPanes((maxWidth - gutter * 2).value, LocalDensity.current.fontScale)) 2 else 1
         LumenSurface(
             modifier = Modifier
                 .fillMaxSize()
@@ -434,18 +433,26 @@ private fun PlaygroundContent(
                             modifier = Modifier.padding(top = LumenSpacing.Sm)
                         ) {
                             PlaygroundGroup {
-                                names.forEachIndexed { index, name ->
+                                names.chunked(catalogColumns).forEachIndexed { index, row ->
                                     if (index > 0) LumenDivider()
-                                    PlaygroundLinkRow(
-                                        title = name,
-                                        description = null,
-                                        icon = catalogCategoryIcon(section.title),
-                                        onClick = {
-                                            focusManager.clearFocus()
-                                            keyboardController?.hide()
-                                            focusedComponent = name
+                                    Row(Modifier.fillMaxWidth()) {
+                                        row.forEach { name ->
+                                            Box(Modifier.weight(1f)) {
+                                                PlaygroundLinkRow(
+                                                    title = name,
+                                                    description = null,
+                                                    icon = catalogCategoryIcon(section.title),
+                                                    onClick = {
+                                                        focusManager.clearFocus()
+                                                        keyboardController?.hide()
+                                                        detailListState.requestScrollToItem(0)
+                                                        focusedComponent = name
+                                                    }
+                                                )
+                                            }
                                         }
-                                    )
+                                        if (row.size < catalogColumns) Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }

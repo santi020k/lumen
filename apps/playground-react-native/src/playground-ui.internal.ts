@@ -1,10 +1,21 @@
 import type { LumenTheme } from '@santi020k/lumen-react-native'
+import { createContext, useContext } from 'react'
 import { AccessibilityInfo, type HostInstance, Platform, type TextStyle, useWindowDimensions } from 'react-native'
 
 /** Widths from which screens use a second column; phones keep one reading column. */
 const wideLayoutMinWidth = 900
 
-export const useWideLayout = (): boolean => useWindowDimensions().width >= wideLayoutMinWidth
+export const PlaygroundContentWidthContext = createContext<number | undefined>(undefined)
+
+/** Screens adapt to their measured space beside navigation, including embedded previews. */
+export const usePlaygroundContentWidth = (): number => {
+  const contentWidth = useContext(PlaygroundContentWidthContext)
+  const { width } = useWindowDimensions()
+
+  return contentWidth ?? width
+}
+
+export const useWideLayout = (): boolean => usePlaygroundContentWidth() >= wideLayoutMinWidth
 
 /** Match the adapter's overlay focus behavior for app-owned catalog navigation. */
 export const focusPlaygroundControl = (target: HostInstance | null): void => {

@@ -13,11 +13,26 @@ Appearance, Accessibility, Runtime localization, App and platform, and Privacy a
 Components starts with a searchable directory grouped by category. Choose a component to open its
 live example; Back returns to the directory with the search and category selection preserved.
 Deterministic component launches still open the requested example directly for capture scripts.
+
 Each catalog is generated from `registry/native-playground-catalog.json`, which
-maps every shared phone component from the native contract registry into the same six discovery
+maps every shared phone component from the native contract registry into shared discovery
 categories and appends only genuine platform-specific entries. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and
 `pnpm run check:native-playground-structure` to verify the shared application structure.
+
+## Desktop and tablet layouts
+
+The playgrounds adapt navigation and content independently. React Native uses a labeled left
+sidebar from 768 logical pixels and a bottom bar in compact windows. Its Mac experience is the
+browser app; the SwiftUI playground supplies the native Mac application. iPad and Mac use native
+split navigation, while iPhone keeps tabs. Android uses a rail from 600dp, including short desktop
+windows, and a bottom bar below that width.
+
+Screens measure the space remaining beside navigation before adding columns. Narrow tablet panes
+keep readable single-column forms; wider panes pair previews and supporting content. Drafts,
+component searches, and selected examples survive window resizing. Navigation remains reachable
+in short windows and supports keyboard focus and selection.
+
 The galleries cover semantic Card variants, multiline and
 grouped forms, chips, action groups, transient feedback, metrics, rows, empty states, and light/dark
 theme behavior. Every phone gallery exercises Picker, Slider, Gauge, DateField, and DateRangeField

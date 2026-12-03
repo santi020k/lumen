@@ -267,7 +267,7 @@ export const HomeScreen = ({
       >
         <AppBar trailing={<LumenBadge>{playgroundGeneration}</LumenBadge>} />
 
-        <View style={[styles.introduction, wide && styles.introductionWide]}>
+        <View style={[styles.introduction, wide && styles.introductionWide]} testID="home-introduction">
           <View style={[styles.hero, wide && styles.heroWide]}>
             <ScreenHeader description="Native components. Your next idea." size="display" title="Explore Lumen" />
             <LumenText tone="muted" variant="caption">

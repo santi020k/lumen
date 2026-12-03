@@ -204,6 +204,7 @@
     "LumenNavigationBarScrollState",
     "lumenNavigationItem",
     "LumenNavigationItem",
+    "LumenNavigationLayout",
     "LumenNumberField",
     "LumenPasswordField",
     "LumenPhoneCountries",

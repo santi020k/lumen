@@ -33,6 +33,7 @@ struct LumenApplePlaygroundApp: App {
 }
 
 struct ComponentsCatalogView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
     @State private var email = "hello@lumen.dev"
@@ -88,6 +89,13 @@ struct ComponentsCatalogView: View {
     }
 
     var body: some View {
+        GeometryReader { proxy in
+            let width = playgroundContentWidth(availableWidth: proxy.size.width, sizeClass: horizontalSizeClass)
+            catalogPage(directoryColumns: width >= 700 && !dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+        }
+    }
+
+    private func catalogPage(directoryColumns: Int) -> some View {
         PlaygroundScrollPage {
             LazyVStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
                 if isDeterministicFilter {
@@ -105,7 +113,7 @@ struct ComponentsCatalogView: View {
                 if isDeterministicFilter || focusedComponent != nil {
                     componentExamples
                 } else {
-                    componentDirectory
+                    componentDirectory(columns: directoryColumns)
                 }
 
                 if visibleCount == 0 {
@@ -194,18 +202,19 @@ struct ComponentsCatalogView: View {
         }
     }
 
-    private var componentDirectory: some View {
+    private func componentDirectory(columns: Int) -> some View {
         ForEach(PlaygroundComponentCategory.allCases.filter { $0 != .all }) { category in
             let names = componentNames.filter { category.contains($0) && isVisible($0) }
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     PlaygroundSectionHeader(LocalizedStringKey(category.title))
                     LumenCard(padding: .none, radius: .lg) {
-                        VStack(spacing: 0) {
-                            ForEach(names, id: \.self) { name in
-                                if name != names.first {
-                                    LumenDivider().padding(.leading, LumenSpacing.lg)
-                                }
+                        LazyVGrid(
+                            columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: columns),
+                            alignment: .leading,
+                            spacing: 0
+                        ) {
+                            ForEach(Array(names.enumerated()), id: \.element) { index, name in
                                 Button {
                                     focusedComponent = name
                                 } label: {
@@ -221,6 +230,11 @@ struct ComponentsCatalogView: View {
                                 .accessibilityLabel(Text(verbatim: name))
                                 .accessibilityHint("Opens an interactive example")
                                 .accessibilityIdentifier("component-entry-" + PlaygroundComponentSearch.normalized(name))
+                                .overlay(alignment: .bottom) {
+                                    if index + columns < names.count {
+                                        LumenDivider().padding(.leading, LumenSpacing.lg)
+                                    }
+                                }
                             }
                         }
                     }

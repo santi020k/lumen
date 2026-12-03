@@ -27,6 +27,11 @@
 
 An Expo reference app for every public component in `@santi020k/lumen-react-native`. It runs on
 web, iOS, and Android with four focused destinations: Home, Examples, Components, and Settings.
+Phones use bottom navigation. At 768 points and wider, the same public `LumenNavigationBar`
+becomes a labeled left rail with its own scrolling region. Screen layouts use their measured
+remaining width: tablet previews stay in one column, while wider browser windows can show a
+second column. Resizing preserves the mounted screen, project draft, catalog search, and focused
+detail. Web navigation supports arrow keys along its orientation, Home/End, and visible focus.
 Home starts with an editable project preview: change its name, complete the review step, and
 compare the same composition across themes. Theme choices follow the preview, with category and
 example shortcuts below. Every preview uses the public adapter components.
@@ -34,7 +39,9 @@ Examples provides Release, Health, Profile, and Workspace patterns with switchab
 success states. The Motion pattern demonstrates expandable content, simulated save feedback, and
 a native sheet. Demo effects respect the system motion preference and a local reduction toggle;
 sheet presentation follows the operating system. Components combines
-search and category filters with compact grouped rows. Open a row to mount its interactive detail;
+search and category filters with compact grouped rows. Categories use two columns once the available
+content reaches 900 points, returning to one column at doubled text size. Row order and focus stay
+stable as the layout changes. Open a row to mount its interactive detail.
 Back to catalog retains the search, category, scroll position, and originating control focus.
 Normal details isolate the selected control; embedded captures retain their composed fixtures.
 Exact component links still open directly. Settings includes nine themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
