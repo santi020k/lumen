@@ -161,6 +161,129 @@ test('BackToTop rebinds when reveal-after is added or removed', () => {
   expect(scrollTo).toHaveBeenCalledTimes(1)
 })
 
+const press = (target: HTMLElement, type: 'keydown' | 'keyup', key: string, init: KeyboardEventInit = {}) => {
+  const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key, ...init })
+
+  target.dispatchEvent(event)
+
+  return event
+}
+
+test('BackToTop exposes button semantics and joins the tab order', () => {
+  document.body.innerHTML = '<lumen-back-to-top>Top</lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+
+  expect(button.getAttribute('role')).toBe('button')
+
+  expect(button.getAttribute('tabindex')).toBe('0')
+
+  button.focus()
+
+  expect(document.activeElement).toBe(button)
+})
+
+test('BackToTop keeps role and tabindex the author set', () => {
+  document.body.innerHTML = '<lumen-back-to-top role="link" tabindex="-1">Top</lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+
+  expect(button.getAttribute('role')).toBe('link')
+
+  expect(button.getAttribute('tabindex')).toBe('-1')
+})
+
+test('BackToTop activates on Enter and moves focus to the target', () => {
+  document.body.innerHTML =
+    '<main id="main">Content</main><lumen-back-to-top focus-target="#main">Top</lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+  const main = getElement('#main', HTMLElement)
+  const clicks = vi.fn()
+
+  button.addEventListener('click', clicks)
+
+  button.focus()
+
+  press(button, 'keydown', 'Enter')
+
+  expect(clicks).toHaveBeenCalledTimes(1)
+
+  expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 })
+
+  expect(document.activeElement).toBe(main)
+})
+
+test('BackToTop activates on Space release without scrolling the page on press', () => {
+  document.body.innerHTML = '<lumen-back-to-top>Top</lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+
+  const keydown = press(button, 'keydown', ' ')
+
+  expect(keydown.defaultPrevented).toBe(true)
+
+  expect(scrollTo).not.toHaveBeenCalled()
+
+  press(button, 'keyup', ' ')
+
+  expect(scrollTo).toHaveBeenCalledTimes(1)
+})
+
+test('BackToTop ignores repeats, composition, cancelled presses, other keys, and child targets', () => {
+  document.body.innerHTML = '<lumen-back-to-top><span id="label">Top</span></lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+  const label = getElement('#label', HTMLElement)
+
+  press(button, 'keydown', 'Enter', { repeat: true })
+
+  press(button, 'keydown', 'Enter', { isComposing: true })
+
+  press(button, 'keydown', 'a')
+
+  press(label, 'keydown', 'Enter')
+
+  button.addEventListener(
+    'keydown',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true, once: true }
+  )
+
+  press(button, 'keydown', 'Enter')
+
+  // A Space released without a press on the host, or after the host lost focus, does nothing.
+  press(button, 'keyup', ' ')
+
+  press(button, 'keydown', ' ')
+
+  button.dispatchEvent(new FocusEvent('blur'))
+
+  press(button, 'keyup', ' ')
+
+  expect(scrollTo).not.toHaveBeenCalled()
+})
+
+test('BackToTop keyboard handling survives rebinding without double activation', () => {
+  document.body.innerHTML = '<lumen-back-to-top>Top</lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+
+  button.setAttribute('reveal-after', '0')
+
+  button.removeAttribute('reveal-after')
+
+  button.remove()
+
+  document.body.append(button)
+
+  press(button, 'keydown', 'Enter')
+
+  expect(scrollTo).toHaveBeenCalledTimes(1)
+})
+
 test('Pagination data mode renders page links, steps, and the current page', () => {
   document.body.innerHTML = '<lumen-pagination current="2" total="5" href-template="/blog/{page}/"></lumen-pagination>'
 

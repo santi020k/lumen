@@ -4422,7 +4422,15 @@ const apiReferenceByComponent = {
       'The control at the end of the row. In React, pass a function to receive id, aria-labelledby, and aria-describedby and spread them on the control, so the row wires it without controlId.'
     )
   ],
-  Sheet: [...dialogTriggerApiRows('sheet')],
+  Sheet: [
+    apiRow(
+      'side',
+      '"start" | "end"',
+      '"end"',
+      'Sets the inline edge the sheet docks to and slides in from. Right-to-left pages mirror both edges. For app navigation, use Sidebar collapse="sheet" instead.'
+    ),
+    ...dialogTriggerApiRows('sheet')
+  ],
   Sidebar: [
     apiRow(
       'collapse',
@@ -6734,7 +6742,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use Field for form inputs that stack a label above the control. For a titled group, place rows inside a Card under a SectionHeader; consecutive rows draw a separator between them.'
   },
   Sheet: {
-    when: 'Use for secondary details or workflows that stay visually connected to the current page.',
+    when: 'Use for secondary details or workflows that stay visually connected to the current page. Set side="start" for a start-edge panel such as filters.',
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
   },
@@ -7001,6 +7009,12 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Wrap one <a data-slot="sidebar-item-link"> in lumen-sidebar-item. The host has no box of its own; current and disabled on the host update the link.'
     }
   ],
+  BackToTop: [
+    {
+      framework: 'Elements',
+      text: 'lumen-back-to-top is a role="button" host in the tab order that activates on click, Enter, and Space. Put its label directly inside it; do not nest a native button.'
+    }
+  ],
   SidebarTrigger: [
     {
       framework: 'React',
@@ -7017,6 +7031,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Use standard target, rel, and aria-label attributes. Compose Icon as a child for an arrow; showArrow and newTab belong to the Astro adapter.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Wrap one native <a href> in lumen-button-link and set variant and shape on the host. The host renders no box; the link gets the Astro and React classes and keeps native navigation. Put target, rel, and aria-label on the link.'
     }
   ],
   Combobox: [

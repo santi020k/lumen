@@ -19,6 +19,8 @@ The first stable release, part of Lumen 6.
   and turns it into a native popover sheet below that width, which the new `SidebarTrigger` opens
   and closes through the Popover API with no script. The sheet needs an `id` for the trigger to
   target. Dioxus Native has no Popover API, so keep `collapse` at `None` there.
+- `Sheet` takes `side: SheetSide::Start` to dock and slide in from the inline start;
+  `SheetSide::End` stays the default. `SheetProps` is now its own struct.
 - `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
   renderer.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with

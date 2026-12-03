@@ -723,8 +723,9 @@ resize or content reflow refreshes the measurement.
 
 Use `lumen-dialog`, `lumen-drawer`, or `lumen-sheet` as the behavior owner (with matching
 `data-ui-dialog-*`, `data-ui-drawer-*`, and `data-ui-sheet-*` trigger and close attributes). Their
-public methods are `show(trigger?)` and `close()`, not `showModal()` on the custom host. A native
-`dialog` child is their documented modal contract:
+public methods are `show(trigger?)` and `close()`, not `showModal()` on the custom host. A sheet
+docks to the inline end; `side="start"` docks it to the inline start, and right-to-left pages mirror
+both. A native `dialog` child is their documented modal contract:
 
 ```html
 <lumen-button data-ui-dialog-trigger="profile-dialog">Edit profile</lumen-button>
@@ -872,7 +873,8 @@ other Lumen elements, and defining them also defines those dependencies:
 also registers `lumen-testimonial`. Pass `items` to `lumen-marquee` as a JSON string array or
 through the `items` property. `lumen-pagination` renders its own page list from `current`, `total`,
 and a validated `href-template` containing `{page}`. `lumen-back-to-top` accepts `reveal-after`
-and `focus-target`.
+and `focus-target`. It is a `role="button"` host in the tab order that activates on click, Enter, and
+Space like a native button, so put its label directly inside it rather than nesting a `<button>`.
 
 Without `items`, `lumen-marquee` turns the direct children present at its first render into a
 visible list, wrapping non-`<li>` children in a list item, plus an `aria-hidden`, `inert` clone with
@@ -1363,6 +1365,18 @@ Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tint
 variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
 variant’s semantic color. The API is unchanged; replace
 `variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+For a call to action that navigates, wrap one native `<a href>` in `lumen-button-link`. The host
+renders no box of its own and gives the link the classes Astro and React `ButtonLink` render, so the
+link keeps native navigation, focus, and context menus. `variant` is `primary` by default, or
+`secondary`, `outline`, `ghost`, `inline`, or `unstyled`; unknown values render as `primary`.
+`shape="icon"` makes a square icon link, so give the link an accessible name. Links added after the
+host connects are styled too, and classes written on the link are kept.
+
+```html
+<lumen-button-link><a href="/get-started">Get started</a></lumen-button-link>
+<lumen-button-link variant="outline"><a href="/contact">Talk to sales</a></lumen-button-link>
+```
 
 ## Popconfirm actions
 
