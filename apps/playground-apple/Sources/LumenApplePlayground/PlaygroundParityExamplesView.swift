@@ -107,5 +107,56 @@ struct PlaygroundParityExamplesView: View {
                 TreeParityExample()
             }
         }
+        aiExamples
+    }
+
+    @ViewBuilder private var aiExamples: some View {
+        if matches("Message") {
+            PlaygroundSection("Message", description: "Chat rows aligned to their sender, with optional avatars.") {
+                MessageParityExample()
+            }
+        }
+        if matches("Stream message") {
+            PlaygroundSection("Stream message", description: "Assistant replies with a polite status line, actions and sources.") {
+                StreamMessageParityExample()
+            }
+        }
+        #if os(iOS) || os(macOS) || os(visionOS)
+        if matches("Prompt composer") {
+            PlaygroundSection("Prompt composer", description: "Controlled prompt with send, stop and a hardware Return shortcut.") {
+                PromptComposerParityExample()
+            }
+        }
+        if matches("Reasoning") {
+            PlaygroundSection("Reasoning", description: "Opens while the model thinks and closes once it finishes.") {
+                ReasoningParityExample()
+            }
+        }
+        if matches("Message actions") {
+            PlaygroundSection("Message actions", description: "Copy, retry and a rating that clears when pressed again.") {
+                MessageActionsParityExample()
+            }
+        }
+        if matches("Prompt suggestions") {
+            PlaygroundSection("Prompt suggestions", description: "Starter prompts as wrapping pills; the host fills its composer.") {
+                PromptSuggestionsParityExample()
+            }
+        }
+        if matches("Tool activity") {
+            PlaygroundSection("Tool activity", description: "A collapsible record of one tool call with a polite status.") {
+                ToolActivityParityExample()
+            }
+        }
+        #endif
+        if matches("Approval card") {
+            PlaygroundSection("Approval card", description: "A host-owned decision request; the card only reports the answer.") {
+                ApprovalCardParityExample()
+            }
+        }
+        if matches("Source citation") {
+            PlaygroundSection("Source citation", description: "Safe web sources open as links; anything else stays inert.") {
+                SourceCitationParityExample()
+            }
+        }
     }
 }

@@ -915,6 +915,64 @@ See the [Rating](https://github.com/santi020k/lumen/blob/main/docs/native-parity
 contracts for controlled state, localization, native composition and verification. Timeline items
 accept `isLast` to omit the final connector; application content and ordering remain host-owned.
 
+## AI and chat
+
+Nine components build chat and agent screens. The host owns every request, stream, rating and
+decision; the components present state and report what the person pressed. All copy is shown
+verbatim, so pass localized strings. Status vocabularies match `@santi020k/lumen-core`:
+`LumenStreamStatus`, `LumenToolStatus`, `LumenApprovalStatus`, `LumenApprovalResponse`,
+`LumenMessageFeedback` and `LumenMessageSender`.
+
+- `LumenMessage` is one chat row: the assistant on the muted surface at the leading edge, the person
+  on brand soft at the trailing edge, at most 85% of the column, with an optional avatar slot.
+- `LumenStreamMessage` is an assistant reply without a bubble: content, a status line whose dot
+  pulses while streaming, then optional `actions` and `sources`. A changed `statusLabel` is
+  announced politely; the growing content is not.
+- `LumenPromptComposer` binds the prompt text. Send turns on for visible text within `maxLength`
+  (UTF-16 code units, default 4000). At the limit, typing or pasting keeps only the inserted
+  characters that fit, never splits a character and never drops existing text; deleting is always
+  allowed. `onSubmit` receives the text trimmed like JavaScript's `trim()`; the host clears the
+  binding. While `pending` the field is marked busy and a Stop button follows Send and calls
+  `onStop`. With `submitOnEnter`, Return sends instead of breaking the line: on iOS and visionOS any
+  Return from a hardware or on-screen keyboard sends, so the prompt has no typed line breaks; on
+  macOS 14 a Return without modifiers sends and Shift-Return breaks the line (macOS 13 keeps Return
+  as a line break).
+- `LumenReasoning` opens while `status` is `.streaming`, shimmers its label, and closes once when
+  streaming ends unless `collapseOnComplete` is false. Once the person toggles it, it stays where
+  they left it. Pass `isExpanded` to own the state.
+- `LumenMessageActions` shows Copy (when `copyValue` is set), Retry (with `retry: true`) and a good
+  and bad rating. Pressing the current rating clears it. `disabled` or an empty `messageId` turns off
+  Retry and the ratings; Copy stays available, writes the system pasteboard and announces the result.
+  `onCopy` receives the message id and the copied value after a successful write.
+- `LumenPromptSuggestions` trims suggestions like JavaScript's `trim()`, drops empty labels, falls
+  back to the label as the value and keeps duplicates. `onSelect` receives the value; the host fills its composer.
+- `LumenToolActivity` is a collapsible record of one tool call whose `statusLabel` is announced
+  politely when it changes.
+- `LumenApprovalCard` asks for a decision. Approve and Reject respond only while the request is
+  `.pending` with a non-empty `requestId`; the host updates `status` and must still authorize the
+  operation itself.
+- `LumenSourceCitation` links only absolute `http` and `https` URLs without credentials, through the
+  environment's `openURL` so hosts can route it in-app. Anything else renders the same chip as inert
+  text.
+
+`LumenMessage`, `LumenStreamMessage`, `LumenApprovalCard` and `LumenSourceCitation` are available on
+every Apple platform; citations are always inert on tvOS, which has no browser. The composer,
+reasoning, message actions, suggestions and tool activity are available on iOS, iPadOS, macOS and
+visionOS.
+
+```swift
+LumenStreamMessage(status: reply.status, statusLabel: reply.statusLabel) {
+    Text(verbatim: reply.text)
+} actions: {
+    LumenMessageActions(messageId: reply.id, copyValue: reply.text, retry: true,
+                        onRetry: regenerate, onFeedback: { id, rating in store(rating, for: id) })
+} sources: {
+    LumenSourceCitation("Release notes", href: reply.sourceURL)
+}
+LumenPromptComposer(text: $draft, pending: reply.status == .streaming, submitOnEnter: true,
+                    onSubmit: { prompt in send(prompt); draft = "" }, onStop: cancel)
+```
+
 ## Maintainer checks
 
 Maintainers can prove semantic-tag resolution, clean consumer builds for every declared Apple

@@ -26,9 +26,11 @@
 		3322905321148FA091DAE0D5 /* CalendarParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C6713B0CADD67BC29E2E936 /* CalendarParityExample.swift */; };
 		335D2FA3C54ACA2B893F678F /* LumenWidgetPlayground.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98080257A4C04BB0ACA9566 /* LumenWidgetPlayground.swift */; };
 		3465F0C342BCB6E8BD62064F /* BreadcrumbParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5F44834DDC6CFA03FE0F30 /* BreadcrumbParityExample.swift */; };
+		34AAF43A0E489B4D3C155CC2 /* AIParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6293A9464DB168C11DD20B3C /* AIParityExamples.swift */; };
 		3720CAC58F48F17F4380823C /* PlaygroundHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19CC216C8A44A82EF86293B /* PlaygroundHomeView.swift */; };
 		3B161D679836623944870272 /* LumenWidgetPlayground.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 399D6F6E9C693782368B32EC /* LumenWidgetPlayground.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		3F78C1BF0A31445B3A1BC333 /* PlaygroundExamplesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61F6D18637F340320DB6A5D /* PlaygroundExamplesView.swift */; };
+		41306F166A32C572AD68F482 /* AIParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6293A9464DB168C11DD20B3C /* AIParityExamples.swift */; };
 		4C9A4892BC1BFDCB83E13957 /* PlaygroundMacCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589EA975D33D82FDDB65885C /* PlaygroundMacCommands.swift */; };
 		4CDA689407D8CD8FC7256454 /* CommandParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CE65254E96890A73A14FCB /* CommandParityExample.swift */; };
 		4DABABE223E01D04ABDC04F0 /* BreadcrumbParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5F44834DDC6CFA03FE0F30 /* BreadcrumbParityExample.swift */; };
@@ -145,6 +147,7 @@
 		581FE601DC8DCCAACDE42246 /* PlaygroundShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundShell.swift; sourceTree = "<group>"; };
 		589EA975D33D82FDDB65885C /* PlaygroundMacCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundMacCommands.swift; sourceTree = "<group>"; };
 		5DB685E8C1D6ED87B7329F1E /* LumenWatchPlaygroundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenWatchPlaygroundApp.swift; sourceTree = "<group>"; };
+		6293A9464DB168C11DD20B3C /* AIParityExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIParityExamples.swift; sourceTree = "<group>"; };
 		63BB1942FA8B6D286F1A9EBE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		665A7EE097F09530030DCF0D /* PlaygroundCatalog.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundCatalog.generated.swift; sourceTree = "<group>"; };
 		72B8880B20E69D9623FBE419 /* PlaygroundWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundWorkspaceView.swift; sourceTree = "<group>"; };
@@ -284,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */,
+				6293A9464DB168C11DD20B3C /* AIParityExamples.swift */,
 				7B5F44834DDC6CFA03FE0F30 /* BreadcrumbParityExample.swift */,
 				4C6713B0CADD67BC29E2E936 /* CalendarParityExample.swift */,
 				BD50AF3AC7403C3CAC165F51 /* CarouselParityExample.swift */,
@@ -510,6 +514,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				41306F166A32C572AD68F482 /* AIParityExamples.swift in Sources */,
 				E8C8495E7FF73558F9242C62 /* AgendaParityExample.swift in Sources */,
 				3465F0C342BCB6E8BD62064F /* BreadcrumbParityExample.swift in Sources */,
 				A274D3205D7F8E1D119AA734 /* CalendarParityExample.swift in Sources */,
@@ -552,6 +557,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				34AAF43A0E489B4D3C155CC2 /* AIParityExamples.swift in Sources */,
 				1FD33D9C49CD77D173073503 /* AgendaParityExample.swift in Sources */,
 				4DABABE223E01D04ABDC04F0 /* BreadcrumbParityExample.swift in Sources */,
 				3322905321148FA091DAE0D5 /* CalendarParityExample.swift in Sources */,

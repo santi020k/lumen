@@ -105,8 +105,9 @@ struct PlaygroundCatalogTests {
         #expect(PlaygroundComponentCategory.navigation.contains("Sheet"))
         #expect(PlaygroundComponentCategory.data.contains("Line chart"))
         #expect(PlaygroundComponentCategory.allCases.map(\.title) == [
-            "All", "Foundations", "Actions", "Forms", "Feedback", "Data", "Navigation"
+            "All", "Foundations", "Actions", "Forms", "Feedback", "Data", "AI", "Navigation"
         ])
+        #expect(PlaygroundComponentCategory.ai.contains("Prompt composer"))
     }
 }
 

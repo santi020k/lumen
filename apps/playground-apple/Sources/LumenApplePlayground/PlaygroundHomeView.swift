@@ -270,6 +270,7 @@ extension PlaygroundComponentCategory {
         case .forms: .textCursorInput
         case .feedback: .bell
         case .data: .chartColumn
+        case .ai: .sparkles
         case .navigation: .compass
         }
     }

@@ -63,6 +63,14 @@
           "precise": "s:7LumenUI04moveA8TourStep_5index9directionSiSgSayAA0adE0VG_SiAA0aD9DirectionOtF"
         },
         {
+          "declaration": "func nextLumenMessageFeedback(_ current: LumenMessageFeedback?, pressed: LumenMessageFeedback) -> LumenMessageFeedback?",
+          "kind": "swift.func",
+          "path": [
+            "nextLumenMessageFeedback(_:pressed:)"
+          ],
+          "precise": "s:7LumenUI04nextA15MessageFeedback_7pressedAA0adE0OSgAF_AEtF"
+        },
+        {
           "declaration": "func formatLumenAgendaMinute(_ minute: Int) -> String",
           "kind": "swift.func",
           "path": [
@@ -87,6 +95,14 @@
           "precise": "s:7LumenUI07resolveA10TourLayout_8viewportAA0adE0VSgAA0aD4RectVSg_AHtF"
         },
         {
+          "declaration": "func resolveLumenCitationURL(_ href: String?) -> URL?",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenCitationURL(_:)"
+          ],
+          "precise": "s:7LumenUI07resolveA11CitationURLy10Foundation0E0VSgSSSgF"
+        },
+        {
           "declaration": "func resolveLumenPhoneNumber(country: LumenPhoneCountry, input: String, locale: Locale = .current) -> LumenPhoneNumber",
           "kind": "swift.func",
           "path": [
@@ -103,6 +119,14 @@
           "precise": "s:7LumenUI07resolveA13CommandActive_5query8activeIdAA0aD4ItemVSgSayAA0aD5GroupVG_S2SSgtF"
         },
         {
+          "declaration": "func resolveLumenReasoningOpen(open: Bool, previous: LumenStreamStatus, next: LumenStreamStatus, userToggled: Bool, collapseOnComplete: Bool = true) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenReasoningOpen(open:previous:next:userToggled:collapseOnComplete:)"
+          ],
+          "precise": "s:7LumenUI07resolveA13ReasoningOpen4open8previous4next11userToggled18collapseOnCompleteS2b_AA0A12StreamStatusOAIS2btF"
+        },
+        {
           "declaration": "func resolveLumenTourStep(_ steps: [LumenTourStep], index: Int) -> LumenTourStep?",
           "kind": "swift.func",
           "path": [
@@ -117,6 +141,30 @@
             "sanitizeLumenPhoneInput(_:)"
           ],
           "precise": "s:7LumenUI08sanitizeA10PhoneInputyS2SF"
+        },
+        {
+          "declaration": "func canSubmitLumenPrompt(_ text: String, limit: Int = 4000) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "canSubmitLumenPrompt(_:limit:)"
+          ],
+          "precise": "s:7LumenUI09canSubmitA6Prompt_5limitSbSS_SitF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptLimit(_ value: Int) -> Int",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptLimit(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA11PromptLimityS2iF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptSuggestions(_ suggestions: [LumenPromptSuggestion]) -> [LumenResolvedPromptSuggestion]",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptSuggestions(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA17PromptSuggestionsySayAA0a8ResolvedD10SuggestionVGSayAA0adG0VGF"
         },
         {
           "declaration": "struct LumenAppearance",
@@ -1104,6 +1152,68 @@
             "init(sm:md:lg:)"
           ],
           "precise": "s:7LumenUI0A10ThemeRadiiV2sm2md2lgAC14CoreFoundation7CGFloatV_A2Itcfc"
+        },
+        {
+          "declaration": "enum LumenToolStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToolStatus"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case queued",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "queued"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO6queuedyA2CmF"
+        },
+        {
+          "declaration": "case running",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "running"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7runningyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7successyA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenTourLayout",
@@ -3473,6 +3583,41 @@
           "precise": "s:7LumenUI0A12AlertVariantO7warningyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenApprovalCard<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenApprovalCard"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV_9requestId6status0G5Label07approveH006rejectH08disabled10onResponse7contentACyxGSS_SSAA0aC6StatusOS3SSbySS_AA0acM0OtcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenApprovalCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardVAA05SwiftB09EmptyViewVRszrlE_9requestId6status0J5Label07approveK006rejectK08disabled10onResponseACyAFGSS_SSAA0aC6StatusOS3SSbySS_AA0acP0Otctcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenAutocomplete<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -4516,6 +4661,68 @@
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgAA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
         },
         {
+          "declaration": "enum LumenStreamStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStreamStatus"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "case complete",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "complete"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8completeyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case streaming",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "streaming"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
           "declaration": "struct LumenSymbolOption",
           "kind": "swift.struct",
           "path": [
@@ -4689,6 +4896,41 @@
             "init(isLast:content:)"
           ],
           "precise": "s:7LumenUI0A12TimelineItemVAA05SwiftB06CircleVRs_rlE6isLast7contentACyxAFGSb_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenToolActivity<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenToolActivity"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenToolStatus = .queued, statusLabel: String, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolActivity",
+            "init(_:status:statusLabel:isExpanded:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV_6status0E5Label10isExpanded7contentACyxGSS_AA0aC6StatusOSS05SwiftB07BindingVySbGSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenToolActivity",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenToolStatus = .queued, statusLabel: String, isExpanded: Binding<Bool>? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolActivity",
+            "init(_:status:statusLabel:isExpanded:)"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityVAA05SwiftB09EmptyViewVRszrlE_6status0H5Label10isExpandedACyAFGSS_AA0aC6StatusOSSAD7BindingVySbGSgtcfc"
         },
         {
           "declaration": "struct LumenTransferItem",
@@ -5413,6 +5655,41 @@
           "precise": "s:7LumenUI0A13MentionsValueV9selectionAA0aC9SelectionVvp"
         },
         {
+          "declaration": "enum LumenMessageSender",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageSender"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO"
+        },
+        {
+          "declaration": "case user",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "user"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO4useryA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageSender",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case assistant",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "assistant"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO9assistantyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenNavigationBar<Selection> where Selection : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -5647,6 +5924,59 @@
             "warning"
           ],
           "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenStreamMessage<Content, Actions, Sources> where Content : View, Actions : View, Sources : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStreamMessage"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV_6status0E5Label7content7actions7sourcesACyxq_q0_GSS_AA0aC6StatusOSSxyXEq_yXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStreamMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_AFRs0_rlE_6status0H5Label7contentACyxA2FGSS_AA0aC6StatusOSSxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_rlE_6status0H5Label7content7sourcesACyxAFq0_GSS_AA0aC6StatusOSSxyXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs0_rlE_6status0H5Label7content7actionsACyxq_AFGSS_AA0aC6StatusOSSxyXEq_yXEtcfc"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -5945,6 +6275,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A13WaterfallKindO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenApprovalStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalStatus"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case approved",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "approved"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8approvedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case rejected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "rejected"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
           "declaration": "enum LumenBarChartLayout",
@@ -6456,6 +6830,41 @@
           "precise": "s:7LumenUI0A14MediaThumbnailV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor struct LumenMessageActions<Extra> where Extra : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessageActions"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessageActions",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(messageId: String, label: String = \"Message actions\", copyValue: String? = nil, copyLabel: String = \"Copy\", copiedLabel: String = \"Copied\", copyErrorLabel: String = \"Could not copy\", onCopy: ((String, String) -> Void)? = nil, retry: Bool = false, retryLabel: String = \"Retry\", onRetry: @escaping (String) -> Void = { _ in }, showFeedback: Bool = true, positiveLabel: String = \"Good response\", negativeLabel: String = \"Bad response\", feedback: Binding<LumenMessageFeedback?>? = nil, onFeedback: @escaping (String, LumenMessageFeedback?) -> Void = { _, _ in }, disabled: Bool = false, @ViewBuilder content: () -> Extra)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageActions",
+            "init(messageId:label:copyValue:copyLabel:copiedLabel:copyErrorLabel:onCopy:retry:retryLabel:onRetry:showFeedback:positiveLabel:negativeLabel:feedback:onFeedback:disabled:content:)"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV9messageId5label9copyValue0H5Label06copiedJ00h5ErrorJ06onCopy5retry0oJ00M5Retry12showFeedback08positiveJ008negativeJ08feedback0mR08disabled7contentACyxGSS_S2SSgS3SySS_SStcSgSbSSySScSbS2S05SwiftB07BindingVyAA0acR0OSgGSgySS_A1_tcSbxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(messageId: String, label: String = \"Message actions\", copyValue: String? = nil, copyLabel: String = \"Copy\", copiedLabel: String = \"Copied\", copyErrorLabel: String = \"Could not copy\", onCopy: ((String, String) -> Void)? = nil, retry: Bool = false, retryLabel: String = \"Retry\", onRetry: @escaping (String) -> Void = { _ in }, showFeedback: Bool = true, positiveLabel: String = \"Good response\", negativeLabel: String = \"Bad response\", feedback: Binding<LumenMessageFeedback?>? = nil, onFeedback: @escaping (String, LumenMessageFeedback?) -> Void = { _, _ in }, disabled: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageActions",
+            "init(messageId:label:copyValue:copyLabel:copiedLabel:copyErrorLabel:onCopy:retry:retryLabel:onRetry:showFeedback:positiveLabel:negativeLabel:feedback:onFeedback:disabled:)"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsVAA05SwiftB09EmptyViewVRszrlE9messageId5label9copyValue0K5Label06copiedM00k5ErrorM06onCopy5retry0rM00P5Retry12showFeedback08positiveM008negativeM08feedback0pU08disabledACyAFGSS_S2SSgS3SySS_SStcSgSbSSySScSbS2SAD7BindingVyAA0acU0OSgGSgySS_A2_tcSbtcfc"
+        },
+        {
           "declaration": "struct LumenNavigationItem<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -6589,6 +6998,41 @@
           "precise": "s:7LumenUI0A14PhoneCountriesO9forRegion_6localeAA0aC7CountryVSgSS_10Foundation6LocaleVtFZ"
         },
         {
+          "declaration": "@MainActor struct LumenPromptComposer<Actions> where Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptComposer"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Message\", text: Binding<String>, sendLabel: String = \"Send\", stopLabel: String = \"Stop\", maxLength: Int = 4000, disabled: Bool = false, pending: Bool = false, submitOnEnter: Bool = false, onSubmit: @escaping (String) -> Void, onStop: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptComposer",
+            "init(_:text:sendLabel:stopLabel:maxLength:disabled:pending:submitOnEnter:onSubmit:onStop:actions:)"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV_4text9sendLabel04stopG09maxLength8disabled7pending13submitOnEnter8onSubmit0P4Stop7actionsACyxGSS_05SwiftB07BindingVySSGS2SSiS3bySScyycxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptComposer",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Message\", text: Binding<String>, sendLabel: String = \"Send\", stopLabel: String = \"Stop\", maxLength: Int = 4000, disabled: Bool = false, pending: Bool = false, submitOnEnter: Bool = false, onSubmit: @escaping (String) -> Void, onStop: @escaping () -> Void = {})",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptComposer",
+            "init(_:text:sendLabel:stopLabel:maxLength:disabled:pending:submitOnEnter:onSubmit:onStop:)"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerVAA05SwiftB09EmptyViewVRszrlE_4text9sendLabel04stopJ09maxLength8disabled7pending13submitOnEnter8onSubmit0S4StopACyAFGSS_AD7BindingVySSGS2SSiS3bySScyyctcfc"
+        },
+        {
           "declaration": "enum LumenRichTextFormat",
           "kind": "swift.enum",
           "path": [
@@ -6631,6 +7075,41 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14RichTextFormatO9underlineyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenSourceCitation",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSourceCitation"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, url: URL?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:url:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_3urlACSS_10Foundation3URLVSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, href: String?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:href:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_4hrefACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSourceCitation",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV4bodyQrvp"
         },
         {
           "declaration": "enum LumenSurfacePadding",
@@ -7178,6 +7657,41 @@
           "precise": "s:7LumenUI0A15ImageComparisonV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenMessageFeedback",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageFeedback"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO"
+        },
+        {
+          "declaration": "case negative",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "negative"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8negativeyA2CmF"
+        },
+        {
+          "declaration": "case positive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "positive"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8positiveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageFeedback",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -7468,6 +7982,41 @@
           "precise": "s:7LumenUI0A15TreeSelectModelV9selecting_7currentSSSgSS_AFtF"
         },
         {
+          "declaration": "enum LumenApprovalResponse",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalResponse"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO"
+        },
+        {
+          "declaration": "case reject",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "reject"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO6rejectyA2CmF"
+        },
+        {
+          "declaration": "case approve",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "approve"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO7approveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalResponse",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenEmptyStateLayout",
           "kind": "swift.enum",
           "path": [
@@ -7677,6 +8226,41 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A16KanbanColumnDataV8disabledSbvp"
+        },
+        {
+          "declaration": "struct LumenPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestion",
+            "init(_:value:)"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV_5valueACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
           "declaration": "enum LumenQRCodeCorrection",
@@ -8296,6 +8880,41 @@
             "start"
           ],
           "precise": "s:7LumenUI0A17MentionsSelectionV5startSivp"
+        },
+        {
+          "declaration": "@MainActor struct LumenPromptSuggestions<Extra> where Extra : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestions"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV"
+        },
+        {
+          "declaration": "@MainActor init(_ suggestions: [LumenPromptSuggestion], label: String = \"Suggested prompts\", disabled: Bool = false, onSelect: @escaping (String) -> Void, @ViewBuilder content: () -> Extra)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestions",
+            "init(_:label:disabled:onSelect:content:)"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV_5label8disabled8onSelect7contentACyxGSayAA0aC10SuggestionVG_SSSbySScxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ suggestions: [LumenPromptSuggestion], label: String = \"Suggested prompts\", disabled: Bool = false, onSelect: @escaping (String) -> Void) where Extra == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestions",
+            "init(_:label:disabled:onSelect:)"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV_5label8disabled8onSelectACy05SwiftB09EmptyViewVGSayAA0aC10SuggestionVG_SSSbySSctcAIRszrlufc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestions",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV4bodyQrvp"
         },
         {
           "declaration": "struct LumenSchedulePlacement",
@@ -9203,6 +9822,41 @@
             "automatic"
           ],
           "precise": "s:7LumenUI0A22TabBarMinimizeBehaviorO9automaticyA2CmF"
+        },
+        {
+          "declaration": "struct LumenResolvedPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenResolvedPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -10810,6 +11464,59 @@
             "init(leading:content:)"
           ],
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessage"
+          ],
+          "precise": "s:7LumenUI0A7MessageV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content, @ViewBuilder avatar: () -> Avatar)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:avatar:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7content6avatarACyxq_GAA0aC6SenderO_xyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content) where Avatar == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7contentACyx05SwiftB09EmptyViewVGAA0aC6SenderO_xyXEtcAHRs_rlufc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: LumenTextContent, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGAA0aE7ContentO_AA0aC6SenderOtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: String, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGSS_AA0aC6SenderOtcfc"
         },
         {
           "declaration": "enum LumenShadows",
@@ -37076,6 +37783,32 @@
           "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6heightACSS_SayAA0aD6SeriesVGSSSgA2sA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenReasoning<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenReasoning"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenStreamStatus = .complete, collapseOnComplete: Bool = true, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenReasoning",
+            "init(_:status:collapseOnComplete:isExpanded:content:)"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV_6status18collapseOnComplete10isExpanded7contentACyxGSS_AA0A12StreamStatusOSb05SwiftB07BindingVySbGSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenReasoning",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV4bodyQrvp"
+        },
+        {
           "declaration": "@MainActor struct LumenSparkline",
           "kind": "swift.struct",
           "path": [
@@ -37747,6 +38480,14 @@
           "precise": "s:7LumenUI04moveA8TourStep_5index9directionSiSgSayAA0adE0VG_SiAA0aD9DirectionOtF"
         },
         {
+          "declaration": "func nextLumenMessageFeedback(_ current: LumenMessageFeedback?, pressed: LumenMessageFeedback) -> LumenMessageFeedback?",
+          "kind": "swift.func",
+          "path": [
+            "nextLumenMessageFeedback(_:pressed:)"
+          ],
+          "precise": "s:7LumenUI04nextA15MessageFeedback_7pressedAA0adE0OSgAF_AEtF"
+        },
+        {
           "declaration": "func formatLumenAgendaMinute(_ minute: Int) -> String",
           "kind": "swift.func",
           "path": [
@@ -37771,6 +38512,14 @@
           "precise": "s:7LumenUI07resolveA10TourLayout_8viewportAA0adE0VSgAA0aD4RectVSg_AHtF"
         },
         {
+          "declaration": "func resolveLumenCitationURL(_ href: String?) -> URL?",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenCitationURL(_:)"
+          ],
+          "precise": "s:7LumenUI07resolveA11CitationURLy10Foundation0E0VSgSSSgF"
+        },
+        {
           "declaration": "func resolveLumenPhoneNumber(country: LumenPhoneCountry, input: String, locale: Locale = .current) -> LumenPhoneNumber",
           "kind": "swift.func",
           "path": [
@@ -37787,6 +38536,14 @@
           "precise": "s:7LumenUI07resolveA13CommandActive_5query8activeIdAA0aD4ItemVSgSayAA0aD5GroupVG_S2SSgtF"
         },
         {
+          "declaration": "func resolveLumenReasoningOpen(open: Bool, previous: LumenStreamStatus, next: LumenStreamStatus, userToggled: Bool, collapseOnComplete: Bool = true) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenReasoningOpen(open:previous:next:userToggled:collapseOnComplete:)"
+          ],
+          "precise": "s:7LumenUI07resolveA13ReasoningOpen4open8previous4next11userToggled18collapseOnCompleteS2b_AA0A12StreamStatusOAIS2btF"
+        },
+        {
           "declaration": "func resolveLumenTourStep(_ steps: [LumenTourStep], index: Int) -> LumenTourStep?",
           "kind": "swift.func",
           "path": [
@@ -37801,6 +38558,30 @@
             "sanitizeLumenPhoneInput(_:)"
           ],
           "precise": "s:7LumenUI08sanitizeA10PhoneInputyS2SF"
+        },
+        {
+          "declaration": "func canSubmitLumenPrompt(_ text: String, limit: Int = 4000) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "canSubmitLumenPrompt(_:limit:)"
+          ],
+          "precise": "s:7LumenUI09canSubmitA6Prompt_5limitSbSS_SitF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptLimit(_ value: Int) -> Int",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptLimit(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA11PromptLimityS2iF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptSuggestions(_ suggestions: [LumenPromptSuggestion]) -> [LumenResolvedPromptSuggestion]",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptSuggestions(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA17PromptSuggestionsySayAA0a8ResolvedD10SuggestionVGSayAA0adG0VGF"
         },
         {
           "declaration": "struct LumenAppearance",
@@ -38788,6 +39569,68 @@
             "init(sm:md:lg:)"
           ],
           "precise": "s:7LumenUI0A10ThemeRadiiV2sm2md2lgAC14CoreFoundation7CGFloatV_A2Itcfc"
+        },
+        {
+          "declaration": "enum LumenToolStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToolStatus"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case queued",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "queued"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO6queuedyA2CmF"
+        },
+        {
+          "declaration": "case running",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "running"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7runningyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7successyA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenTourLayout",
@@ -41157,6 +42000,41 @@
           "precise": "s:7LumenUI0A12AlertVariantO7warningyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenApprovalCard<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenApprovalCard"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV_9requestId6status0G5Label07approveH006rejectH08disabled10onResponse7contentACyxGSS_SSAA0aC6StatusOS3SSbySS_AA0acM0OtcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenApprovalCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardVAA05SwiftB09EmptyViewVRszrlE_9requestId6status0J5Label07approveK006rejectK08disabled10onResponseACyAFGSS_SSAA0aC6StatusOS3SSbySS_AA0acP0Otctcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenAutocomplete<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -42200,6 +43078,68 @@
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgAA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
         },
         {
+          "declaration": "enum LumenStreamStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStreamStatus"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "case complete",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "complete"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8completeyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case streaming",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "streaming"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
           "kind": "swift.struct",
           "path": [
@@ -42285,6 +43225,41 @@
             "init(isLast:content:)"
           ],
           "precise": "s:7LumenUI0A12TimelineItemVAA05SwiftB06CircleVRs_rlE6isLast7contentACyxAFGSb_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenToolActivity<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenToolActivity"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenToolStatus = .queued, statusLabel: String, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolActivity",
+            "init(_:status:statusLabel:isExpanded:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV_6status0E5Label10isExpanded7contentACyxGSS_AA0aC6StatusOSS05SwiftB07BindingVySbGSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenToolActivity",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenToolStatus = .queued, statusLabel: String, isExpanded: Binding<Bool>? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolActivity",
+            "init(_:status:statusLabel:isExpanded:)"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityVAA05SwiftB09EmptyViewVRszrlE_6status0H5Label10isExpandedACyAFGSS_AA0aC6StatusOSSAD7BindingVySbGSgtcfc"
         },
         {
           "declaration": "struct LumenTransferItem",
@@ -43009,6 +43984,41 @@
           "precise": "s:7LumenUI0A13MentionsValueV9selectionAA0aC9SelectionVvp"
         },
         {
+          "declaration": "enum LumenMessageSender",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageSender"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO"
+        },
+        {
+          "declaration": "case user",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "user"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO4useryA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageSender",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case assistant",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "assistant"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO9assistantyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenNavigationBar<Selection> where Selection : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -43243,6 +44253,59 @@
             "warning"
           ],
           "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenStreamMessage<Content, Actions, Sources> where Content : View, Actions : View, Sources : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStreamMessage"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV_6status0E5Label7content7actions7sourcesACyxq_q0_GSS_AA0aC6StatusOSSxyXEq_yXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStreamMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_AFRs0_rlE_6status0H5Label7contentACyxA2FGSS_AA0aC6StatusOSSxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_rlE_6status0H5Label7content7sourcesACyxAFq0_GSS_AA0aC6StatusOSSxyXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs0_rlE_6status0H5Label7content7actionsACyxq_AFGSS_AA0aC6StatusOSSxyXEq_yXEtcfc"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -43541,6 +44604,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A13WaterfallKindO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenApprovalStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalStatus"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case approved",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "approved"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8approvedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case rejected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "rejected"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
           "declaration": "enum LumenBarChartLayout",
@@ -44158,6 +45265,41 @@
           "precise": "s:7LumenUI0A14MentionsStatusO7loadingyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenMessageActions<Extra> where Extra : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessageActions"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessageActions",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(messageId: String, label: String = \"Message actions\", copyValue: String? = nil, copyLabel: String = \"Copy\", copiedLabel: String = \"Copied\", copyErrorLabel: String = \"Could not copy\", onCopy: ((String, String) -> Void)? = nil, retry: Bool = false, retryLabel: String = \"Retry\", onRetry: @escaping (String) -> Void = { _ in }, showFeedback: Bool = true, positiveLabel: String = \"Good response\", negativeLabel: String = \"Bad response\", feedback: Binding<LumenMessageFeedback?>? = nil, onFeedback: @escaping (String, LumenMessageFeedback?) -> Void = { _, _ in }, disabled: Bool = false, @ViewBuilder content: () -> Extra)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageActions",
+            "init(messageId:label:copyValue:copyLabel:copiedLabel:copyErrorLabel:onCopy:retry:retryLabel:onRetry:showFeedback:positiveLabel:negativeLabel:feedback:onFeedback:disabled:content:)"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV9messageId5label9copyValue0H5Label06copiedJ00h5ErrorJ06onCopy5retry0oJ00M5Retry12showFeedback08positiveJ008negativeJ08feedback0mR08disabled7contentACyxGSS_S2SSgS3SySS_SStcSgSbSSySScSbS2S05SwiftB07BindingVyAA0acR0OSgGSgySS_A1_tcSbxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(messageId: String, label: String = \"Message actions\", copyValue: String? = nil, copyLabel: String = \"Copy\", copiedLabel: String = \"Copied\", copyErrorLabel: String = \"Could not copy\", onCopy: ((String, String) -> Void)? = nil, retry: Bool = false, retryLabel: String = \"Retry\", onRetry: @escaping (String) -> Void = { _ in }, showFeedback: Bool = true, positiveLabel: String = \"Good response\", negativeLabel: String = \"Bad response\", feedback: Binding<LumenMessageFeedback?>? = nil, onFeedback: @escaping (String, LumenMessageFeedback?) -> Void = { _, _ in }, disabled: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageActions",
+            "init(messageId:label:copyValue:copyLabel:copiedLabel:copyErrorLabel:onCopy:retry:retryLabel:onRetry:showFeedback:positiveLabel:negativeLabel:feedback:onFeedback:disabled:)"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsVAA05SwiftB09EmptyViewVRszrlE9messageId5label9copyValue0K5Label06copiedM00k5ErrorM06onCopy5retry0rM00P5Retry12showFeedback08positiveM008negativeM08feedback0pU08disabledACyAFGSS_S2SSgS3SySS_SStcSgSbSSySScSbS2SAD7BindingVyAA0acU0OSgGSgySS_A2_tcSbtcfc"
+        },
+        {
           "declaration": "struct LumenNavigationItem<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -44291,6 +45433,41 @@
           "precise": "s:7LumenUI0A14PhoneCountriesO9forRegion_6localeAA0aC7CountryVSgSS_10Foundation6LocaleVtFZ"
         },
         {
+          "declaration": "@MainActor struct LumenPromptComposer<Actions> where Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptComposer"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Message\", text: Binding<String>, sendLabel: String = \"Send\", stopLabel: String = \"Stop\", maxLength: Int = 4000, disabled: Bool = false, pending: Bool = false, submitOnEnter: Bool = false, onSubmit: @escaping (String) -> Void, onStop: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptComposer",
+            "init(_:text:sendLabel:stopLabel:maxLength:disabled:pending:submitOnEnter:onSubmit:onStop:actions:)"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV_4text9sendLabel04stopG09maxLength8disabled7pending13submitOnEnter8onSubmit0P4Stop7actionsACyxGSS_05SwiftB07BindingVySSGS2SSiS3bySScyycxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptComposer",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Message\", text: Binding<String>, sendLabel: String = \"Send\", stopLabel: String = \"Stop\", maxLength: Int = 4000, disabled: Bool = false, pending: Bool = false, submitOnEnter: Bool = false, onSubmit: @escaping (String) -> Void, onStop: @escaping () -> Void = {})",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptComposer",
+            "init(_:text:sendLabel:stopLabel:maxLength:disabled:pending:submitOnEnter:onSubmit:onStop:)"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerVAA05SwiftB09EmptyViewVRszrlE_4text9sendLabel04stopJ09maxLength8disabled7pending13submitOnEnter8onSubmit0S4StopACyAFGSS_AD7BindingVySSGS2SSiS3bySScyyctcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRichTextEditor",
           "kind": "swift.struct",
           "path": [
@@ -44359,6 +45536,41 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14RichTextFormatO9underlineyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenSourceCitation",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSourceCitation"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, url: URL?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:url:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_3urlACSS_10Foundation3URLVSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, href: String?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:href:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_4hrefACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSourceCitation",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV4bodyQrvp"
         },
         {
           "declaration": "enum LumenSurfacePadding",
@@ -44906,6 +46118,41 @@
           "precise": "s:7LumenUI0A15ImageComparisonV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenMessageFeedback",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageFeedback"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO"
+        },
+        {
+          "declaration": "case negative",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "negative"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8negativeyA2CmF"
+        },
+        {
+          "declaration": "case positive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "positive"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8positiveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageFeedback",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -45196,6 +46443,41 @@
           "precise": "s:7LumenUI0A15TreeSelectModelV9selecting_7currentSSSgSS_AFtF"
         },
         {
+          "declaration": "enum LumenApprovalResponse",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalResponse"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO"
+        },
+        {
+          "declaration": "case reject",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "reject"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO6rejectyA2CmF"
+        },
+        {
+          "declaration": "case approve",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "approve"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO7approveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalResponse",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenEmptyStateLayout",
           "kind": "swift.enum",
           "path": [
@@ -45405,6 +46687,41 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A16KanbanColumnDataV8disabledSbvp"
+        },
+        {
+          "declaration": "struct LumenPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestion",
+            "init(_:value:)"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV_5valueACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
           "declaration": "enum LumenQRCodeCorrection",
@@ -45998,6 +47315,41 @@
             "start"
           ],
           "precise": "s:7LumenUI0A17MentionsSelectionV5startSivp"
+        },
+        {
+          "declaration": "@MainActor struct LumenPromptSuggestions<Extra> where Extra : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestions"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV"
+        },
+        {
+          "declaration": "@MainActor init(_ suggestions: [LumenPromptSuggestion], label: String = \"Suggested prompts\", disabled: Bool = false, onSelect: @escaping (String) -> Void, @ViewBuilder content: () -> Extra)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestions",
+            "init(_:label:disabled:onSelect:content:)"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV_5label8disabled8onSelect7contentACyxGSayAA0aC10SuggestionVG_SSSbySScxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ suggestions: [LumenPromptSuggestion], label: String = \"Suggested prompts\", disabled: Bool = false, onSelect: @escaping (String) -> Void) where Extra == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestions",
+            "init(_:label:disabled:onSelect:)"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV_5label8disabled8onSelectACy05SwiftB09EmptyViewVGSayAA0aC10SuggestionVG_SSSbySSctcAIRszrlufc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestions",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV4bodyQrvp"
         },
         {
           "declaration": "struct LumenSchedulePlacement",
@@ -46879,6 +48231,41 @@
             "automatic"
           ],
           "precise": "s:7LumenUI0A22TabBarMinimizeBehaviorO9automaticyA2CmF"
+        },
+        {
+          "declaration": "struct LumenResolvedPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenResolvedPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -48486,6 +49873,59 @@
             "init(leading:content:)"
           ],
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessage"
+          ],
+          "precise": "s:7LumenUI0A7MessageV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content, @ViewBuilder avatar: () -> Avatar)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:avatar:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7content6avatarACyxq_GAA0aC6SenderO_xyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content) where Avatar == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7contentACyx05SwiftB09EmptyViewVGAA0aC6SenderO_xyXEtcAHRs_rlufc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: LumenTextContent, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGAA0aE7ContentO_AA0aC6SenderOtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: String, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGSS_AA0aC6SenderOtcfc"
         },
         {
           "declaration": "enum LumenShadows",
@@ -74716,6 +76156,32 @@
           "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6heightACSS_SayAA0aD6SeriesVGSSSgA2sA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenReasoning<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenReasoning"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenStreamStatus = .complete, collapseOnComplete: Bool = true, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenReasoning",
+            "init(_:status:collapseOnComplete:isExpanded:content:)"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV_6status18collapseOnComplete10isExpanded7contentACyxGSS_AA0A12StreamStatusOSb05SwiftB07BindingVySbGSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenReasoning",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV4bodyQrvp"
+        },
+        {
           "declaration": "@MainActor struct LumenSparkline",
           "kind": "swift.struct",
           "path": [
@@ -75387,6 +76853,14 @@
           "precise": "s:7LumenUI04moveA8TourStep_5index9directionSiSgSayAA0adE0VG_SiAA0aD9DirectionOtF"
         },
         {
+          "declaration": "func nextLumenMessageFeedback(_ current: LumenMessageFeedback?, pressed: LumenMessageFeedback) -> LumenMessageFeedback?",
+          "kind": "swift.func",
+          "path": [
+            "nextLumenMessageFeedback(_:pressed:)"
+          ],
+          "precise": "s:7LumenUI04nextA15MessageFeedback_7pressedAA0adE0OSgAF_AEtF"
+        },
+        {
           "declaration": "func formatLumenAgendaMinute(_ minute: Int) -> String",
           "kind": "swift.func",
           "path": [
@@ -75411,6 +76885,14 @@
           "precise": "s:7LumenUI07resolveA10TourLayout_8viewportAA0adE0VSgAA0aD4RectVSg_AHtF"
         },
         {
+          "declaration": "func resolveLumenCitationURL(_ href: String?) -> URL?",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenCitationURL(_:)"
+          ],
+          "precise": "s:7LumenUI07resolveA11CitationURLy10Foundation0E0VSgSSSgF"
+        },
+        {
           "declaration": "func resolveLumenCommandActive(_ groups: [LumenCommandGroup], query: String, activeId: String?) -> LumenCommandItem?",
           "kind": "swift.func",
           "path": [
@@ -75419,12 +76901,44 @@
           "precise": "s:7LumenUI07resolveA13CommandActive_5query8activeIdAA0aD4ItemVSgSayAA0aD5GroupVG_S2SSgtF"
         },
         {
+          "declaration": "func resolveLumenReasoningOpen(open: Bool, previous: LumenStreamStatus, next: LumenStreamStatus, userToggled: Bool, collapseOnComplete: Bool = true) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenReasoningOpen(open:previous:next:userToggled:collapseOnComplete:)"
+          ],
+          "precise": "s:7LumenUI07resolveA13ReasoningOpen4open8previous4next11userToggled18collapseOnCompleteS2b_AA0A12StreamStatusOAIS2btF"
+        },
+        {
           "declaration": "func resolveLumenTourStep(_ steps: [LumenTourStep], index: Int) -> LumenTourStep?",
           "kind": "swift.func",
           "path": [
             "resolveLumenTourStep(_:index:)"
           ],
           "precise": "s:7LumenUI07resolveA8TourStep_5indexAA0adE0VSgSayAEG_SitF"
+        },
+        {
+          "declaration": "func canSubmitLumenPrompt(_ text: String, limit: Int = 4000) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "canSubmitLumenPrompt(_:limit:)"
+          ],
+          "precise": "s:7LumenUI09canSubmitA6Prompt_5limitSbSS_SitF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptLimit(_ value: Int) -> Int",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptLimit(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA11PromptLimityS2iF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptSuggestions(_ suggestions: [LumenPromptSuggestion]) -> [LumenResolvedPromptSuggestion]",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptSuggestions(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA17PromptSuggestionsySayAA0a8ResolvedD10SuggestionVGSayAA0adG0VGF"
         },
         {
           "declaration": "struct LumenAppearance",
@@ -76219,6 +77733,68 @@
             "init(sm:md:lg:)"
           ],
           "precise": "s:7LumenUI0A10ThemeRadiiV2sm2md2lgAC14CoreFoundation7CGFloatV_A2Itcfc"
+        },
+        {
+          "declaration": "enum LumenToolStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToolStatus"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case queued",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "queued"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO6queuedyA2CmF"
+        },
+        {
+          "declaration": "case running",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "running"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7runningyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7successyA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenTourLayout",
@@ -77899,6 +79475,41 @@
           "precise": "s:7LumenUI0A12AlertVariantO7warningyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenApprovalCard<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenApprovalCard"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV_9requestId6status0G5Label07approveH006rejectH08disabled10onResponse7contentACyxGSS_SSAA0aC6StatusOS3SSbySS_AA0acM0OtcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenApprovalCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardVAA05SwiftB09EmptyViewVRszrlE_9requestId6status0J5Label07approveK006rejectK08disabled10onResponseACyAFGSS_SSAA0aC6StatusOS3SSbySS_AA0acP0Otctcfc"
+        },
+        {
           "declaration": "struct LumenBoxPlotDatum",
           "kind": "swift.struct",
           "path": [
@@ -78714,6 +80325,68 @@
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgAA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
         },
         {
+          "declaration": "enum LumenStreamStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStreamStatus"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "case complete",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "complete"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8completeyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case streaming",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "streaming"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
           "kind": "swift.struct",
           "path": [
@@ -79462,6 +81135,41 @@
           "precise": "s:7LumenUI0A13MentionsValueV9selectionAA0aC9SelectionVvp"
         },
         {
+          "declaration": "enum LumenMessageSender",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageSender"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO"
+        },
+        {
+          "declaration": "case user",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "user"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO4useryA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageSender",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case assistant",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "assistant"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO9assistantyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenNavigationBar<Selection> where Selection : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -79609,6 +81317,59 @@
             "warning"
           ],
           "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenStreamMessage<Content, Actions, Sources> where Content : View, Actions : View, Sources : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStreamMessage"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV_6status0E5Label7content7actions7sourcesACyxq_q0_GSS_AA0aC6StatusOSSxyXEq_yXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStreamMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_AFRs0_rlE_6status0H5Label7contentACyxA2FGSS_AA0aC6StatusOSSxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_rlE_6status0H5Label7content7sourcesACyxAFq0_GSS_AA0aC6StatusOSSxyXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs0_rlE_6status0H5Label7content7actionsACyxq_AFGSS_AA0aC6StatusOSSxyXEq_yXEtcfc"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -79837,6 +81598,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A13WaterfallKindO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenApprovalStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalStatus"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case approved",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "approved"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8approvedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case rejected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "rejected"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
           "declaration": "enum LumenBarChartLayout",
@@ -80394,6 +82199,41 @@
           "precise": "s:7LumenUI0A14RichTextFormatO9underlineyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenSourceCitation",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSourceCitation"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, url: URL?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:url:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_3urlACSS_10Foundation3URLVSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, href: String?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:href:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_4hrefACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSourceCitation",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenSurfacePadding",
           "kind": "swift.enum",
           "path": [
@@ -80684,6 +82524,41 @@
           "precise": "s:7LumenUI0A15IconButtonStyleV8makeBody13configurationQr05SwiftB00dE13ConfigurationV_tF"
         },
         {
+          "declaration": "enum LumenMessageFeedback",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageFeedback"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO"
+        },
+        {
+          "declaration": "case negative",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "negative"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8negativeyA2CmF"
+        },
+        {
+          "declaration": "case positive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "positive"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8positiveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageFeedback",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -80895,6 +82770,41 @@
           "precise": "s:7LumenUI0A15TreeSelectModelV9selecting_7currentSSSgSS_AFtF"
         },
         {
+          "declaration": "enum LumenApprovalResponse",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalResponse"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO"
+        },
+        {
+          "declaration": "case reject",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "reject"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO6rejectyA2CmF"
+        },
+        {
+          "declaration": "case approve",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "approve"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO7approveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalResponse",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenEmptyStateLayout",
           "kind": "swift.enum",
           "path": [
@@ -81025,6 +82935,41 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A16KanbanColumnDataV8disabledSbvp"
+        },
+        {
+          "declaration": "struct LumenPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestion",
+            "init(_:value:)"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV_5valueACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
           "declaration": "struct LumenRichTextDocument",
@@ -82006,6 +83951,41 @@
             "automatic"
           ],
           "precise": "s:7LumenUI0A22TabBarMinimizeBehaviorO9automaticyA2CmF"
+        },
+        {
+          "declaration": "struct LumenResolvedPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenResolvedPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -83239,6 +85219,59 @@
             "init(leading:content:)"
           ],
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessage"
+          ],
+          "precise": "s:7LumenUI0A7MessageV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content, @ViewBuilder avatar: () -> Avatar)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:avatar:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7content6avatarACyxq_GAA0aC6SenderO_xyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content) where Avatar == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7contentACyx05SwiftB09EmptyViewVGAA0aC6SenderO_xyXEtcAHRs_rlufc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: LumenTextContent, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGAA0aE7ContentO_AA0aC6SenderOtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: String, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGSS_AA0aC6SenderOtcfc"
         },
         {
           "declaration": "enum LumenShadows",
@@ -109442,6 +111475,14 @@
           "precise": "s:7LumenUI04moveA8TourStep_5index9directionSiSgSayAA0adE0VG_SiAA0aD9DirectionOtF"
         },
         {
+          "declaration": "func nextLumenMessageFeedback(_ current: LumenMessageFeedback?, pressed: LumenMessageFeedback) -> LumenMessageFeedback?",
+          "kind": "swift.func",
+          "path": [
+            "nextLumenMessageFeedback(_:pressed:)"
+          ],
+          "precise": "s:7LumenUI04nextA15MessageFeedback_7pressedAA0adE0OSgAF_AEtF"
+        },
+        {
           "declaration": "func formatLumenAgendaMinute(_ minute: Int) -> String",
           "kind": "swift.func",
           "path": [
@@ -109466,6 +111507,14 @@
           "precise": "s:7LumenUI07resolveA10TourLayout_8viewportAA0adE0VSgAA0aD4RectVSg_AHtF"
         },
         {
+          "declaration": "func resolveLumenCitationURL(_ href: String?) -> URL?",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenCitationURL(_:)"
+          ],
+          "precise": "s:7LumenUI07resolveA11CitationURLy10Foundation0E0VSgSSSgF"
+        },
+        {
           "declaration": "func resolveLumenPhoneNumber(country: LumenPhoneCountry, input: String, locale: Locale = .current) -> LumenPhoneNumber",
           "kind": "swift.func",
           "path": [
@@ -109482,6 +111531,14 @@
           "precise": "s:7LumenUI07resolveA13CommandActive_5query8activeIdAA0aD4ItemVSgSayAA0aD5GroupVG_S2SSgtF"
         },
         {
+          "declaration": "func resolveLumenReasoningOpen(open: Bool, previous: LumenStreamStatus, next: LumenStreamStatus, userToggled: Bool, collapseOnComplete: Bool = true) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenReasoningOpen(open:previous:next:userToggled:collapseOnComplete:)"
+          ],
+          "precise": "s:7LumenUI07resolveA13ReasoningOpen4open8previous4next11userToggled18collapseOnCompleteS2b_AA0A12StreamStatusOAIS2btF"
+        },
+        {
           "declaration": "func resolveLumenTourStep(_ steps: [LumenTourStep], index: Int) -> LumenTourStep?",
           "kind": "swift.func",
           "path": [
@@ -109496,6 +111553,30 @@
             "sanitizeLumenPhoneInput(_:)"
           ],
           "precise": "s:7LumenUI08sanitizeA10PhoneInputyS2SF"
+        },
+        {
+          "declaration": "func canSubmitLumenPrompt(_ text: String, limit: Int = 4000) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "canSubmitLumenPrompt(_:limit:)"
+          ],
+          "precise": "s:7LumenUI09canSubmitA6Prompt_5limitSbSS_SitF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptLimit(_ value: Int) -> Int",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptLimit(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA11PromptLimityS2iF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptSuggestions(_ suggestions: [LumenPromptSuggestion]) -> [LumenResolvedPromptSuggestion]",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptSuggestions(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA17PromptSuggestionsySayAA0a8ResolvedD10SuggestionVGSayAA0adG0VGF"
         },
         {
           "declaration": "struct LumenAppearance",
@@ -110483,6 +112564,68 @@
             "init(sm:md:lg:)"
           ],
           "precise": "s:7LumenUI0A10ThemeRadiiV2sm2md2lgAC14CoreFoundation7CGFloatV_A2Itcfc"
+        },
+        {
+          "declaration": "enum LumenToolStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToolStatus"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case queued",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "queued"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO6queuedyA2CmF"
+        },
+        {
+          "declaration": "case running",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "running"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7runningyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7successyA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenTourLayout",
@@ -112852,6 +114995,41 @@
           "precise": "s:7LumenUI0A12AlertVariantO7warningyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenApprovalCard<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenApprovalCard"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV_9requestId6status0G5Label07approveH006rejectH08disabled10onResponse7contentACyxGSS_SSAA0aC6StatusOS3SSbySS_AA0acM0OtcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenApprovalCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardVAA05SwiftB09EmptyViewVRszrlE_9requestId6status0J5Label07approveK006rejectK08disabled10onResponseACyAFGSS_SSAA0aC6StatusOS3SSbySS_AA0acP0Otctcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenAutocomplete<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -113895,6 +116073,68 @@
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgAA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
         },
         {
+          "declaration": "enum LumenStreamStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStreamStatus"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "case complete",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "complete"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8completeyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case streaming",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "streaming"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
           "kind": "swift.struct",
           "path": [
@@ -113980,6 +116220,41 @@
             "init(isLast:content:)"
           ],
           "precise": "s:7LumenUI0A12TimelineItemVAA05SwiftB06CircleVRs_rlE6isLast7contentACyxAFGSb_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenToolActivity<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenToolActivity"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenToolStatus = .queued, statusLabel: String, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolActivity",
+            "init(_:status:statusLabel:isExpanded:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV_6status0E5Label10isExpanded7contentACyxGSS_AA0aC6StatusOSS05SwiftB07BindingVySbGSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenToolActivity",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenToolStatus = .queued, statusLabel: String, isExpanded: Binding<Bool>? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolActivity",
+            "init(_:status:statusLabel:isExpanded:)"
+          ],
+          "precise": "s:7LumenUI0A12ToolActivityVAA05SwiftB09EmptyViewVRszrlE_6status0H5Label10isExpandedACyAFGSS_AA0aC6StatusOSSAD7BindingVySbGSgtcfc"
         },
         {
           "declaration": "struct LumenTransferItem",
@@ -114704,6 +116979,41 @@
           "precise": "s:7LumenUI0A13MentionsValueV9selectionAA0aC9SelectionVvp"
         },
         {
+          "declaration": "enum LumenMessageSender",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageSender"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO"
+        },
+        {
+          "declaration": "case user",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "user"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO4useryA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageSender",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case assistant",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "assistant"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO9assistantyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenNavigationBar<Selection> where Selection : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -114938,6 +117248,59 @@
             "warning"
           ],
           "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenStreamMessage<Content, Actions, Sources> where Content : View, Actions : View, Sources : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStreamMessage"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV_6status0E5Label7content7actions7sourcesACyxq_q0_GSS_AA0aC6StatusOSSxyXEq_yXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStreamMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_AFRs0_rlE_6status0H5Label7contentACyxA2FGSS_AA0aC6StatusOSSxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_rlE_6status0H5Label7content7sourcesACyxAFq0_GSS_AA0aC6StatusOSSxyXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs0_rlE_6status0H5Label7content7actionsACyxq_AFGSS_AA0aC6StatusOSSxyXEq_yXEtcfc"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -115236,6 +117599,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A13WaterfallKindO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenApprovalStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalStatus"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case approved",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "approved"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8approvedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case rejected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "rejected"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
           "declaration": "enum LumenBarChartLayout",
@@ -115853,6 +118260,41 @@
           "precise": "s:7LumenUI0A14MentionsStatusO7loadingyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenMessageActions<Extra> where Extra : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessageActions"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessageActions",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(messageId: String, label: String = \"Message actions\", copyValue: String? = nil, copyLabel: String = \"Copy\", copiedLabel: String = \"Copied\", copyErrorLabel: String = \"Could not copy\", onCopy: ((String, String) -> Void)? = nil, retry: Bool = false, retryLabel: String = \"Retry\", onRetry: @escaping (String) -> Void = { _ in }, showFeedback: Bool = true, positiveLabel: String = \"Good response\", negativeLabel: String = \"Bad response\", feedback: Binding<LumenMessageFeedback?>? = nil, onFeedback: @escaping (String, LumenMessageFeedback?) -> Void = { _, _ in }, disabled: Bool = false, @ViewBuilder content: () -> Extra)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageActions",
+            "init(messageId:label:copyValue:copyLabel:copiedLabel:copyErrorLabel:onCopy:retry:retryLabel:onRetry:showFeedback:positiveLabel:negativeLabel:feedback:onFeedback:disabled:content:)"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsV9messageId5label9copyValue0H5Label06copiedJ00h5ErrorJ06onCopy5retry0oJ00M5Retry12showFeedback08positiveJ008negativeJ08feedback0mR08disabled7contentACyxGSS_S2SSgS3SySS_SStcSgSbSSySScSbS2S05SwiftB07BindingVyAA0acR0OSgGSgySS_A1_tcSbxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(messageId: String, label: String = \"Message actions\", copyValue: String? = nil, copyLabel: String = \"Copy\", copiedLabel: String = \"Copied\", copyErrorLabel: String = \"Could not copy\", onCopy: ((String, String) -> Void)? = nil, retry: Bool = false, retryLabel: String = \"Retry\", onRetry: @escaping (String) -> Void = { _ in }, showFeedback: Bool = true, positiveLabel: String = \"Good response\", negativeLabel: String = \"Bad response\", feedback: Binding<LumenMessageFeedback?>? = nil, onFeedback: @escaping (String, LumenMessageFeedback?) -> Void = { _, _ in }, disabled: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageActions",
+            "init(messageId:label:copyValue:copyLabel:copiedLabel:copyErrorLabel:onCopy:retry:retryLabel:onRetry:showFeedback:positiveLabel:negativeLabel:feedback:onFeedback:disabled:)"
+          ],
+          "precise": "s:7LumenUI0A14MessageActionsVAA05SwiftB09EmptyViewVRszrlE9messageId5label9copyValue0K5Label06copiedM00k5ErrorM06onCopy5retry0rM00P5Retry12showFeedback08positiveM008negativeM08feedback0pU08disabledACyAFGSS_S2SSgS3SySS_SStcSgSbSSySScSbS2SAD7BindingVyAA0acU0OSgGSgySS_A2_tcSbtcfc"
+        },
+        {
           "declaration": "struct LumenNavigationItem<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -115986,6 +118428,41 @@
           "precise": "s:7LumenUI0A14PhoneCountriesO9forRegion_6localeAA0aC7CountryVSgSS_10Foundation6LocaleVtFZ"
         },
         {
+          "declaration": "@MainActor struct LumenPromptComposer<Actions> where Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptComposer"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Message\", text: Binding<String>, sendLabel: String = \"Send\", stopLabel: String = \"Stop\", maxLength: Int = 4000, disabled: Bool = false, pending: Bool = false, submitOnEnter: Bool = false, onSubmit: @escaping (String) -> Void, onStop: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptComposer",
+            "init(_:text:sendLabel:stopLabel:maxLength:disabled:pending:submitOnEnter:onSubmit:onStop:actions:)"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV_4text9sendLabel04stopG09maxLength8disabled7pending13submitOnEnter8onSubmit0P4Stop7actionsACyxGSS_05SwiftB07BindingVySSGS2SSiS3bySScyycxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptComposer",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Message\", text: Binding<String>, sendLabel: String = \"Send\", stopLabel: String = \"Stop\", maxLength: Int = 4000, disabled: Bool = false, pending: Bool = false, submitOnEnter: Bool = false, onSubmit: @escaping (String) -> Void, onStop: @escaping () -> Void = {})",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptComposer",
+            "init(_:text:sendLabel:stopLabel:maxLength:disabled:pending:submitOnEnter:onSubmit:onStop:)"
+          ],
+          "precise": "s:7LumenUI0A14PromptComposerVAA05SwiftB09EmptyViewVRszrlE_4text9sendLabel04stopJ09maxLength8disabled7pending13submitOnEnter8onSubmit0S4StopACyAFGSS_AD7BindingVySSGS2SSiS3bySScyyctcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRichTextEditor",
           "kind": "swift.struct",
           "path": [
@@ -116054,6 +118531,41 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14RichTextFormatO9underlineyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenSourceCitation",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSourceCitation"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, url: URL?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:url:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_3urlACSS_10Foundation3URLVSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, href: String?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:href:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_4hrefACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSourceCitation",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV4bodyQrvp"
         },
         {
           "declaration": "enum LumenSurfacePadding",
@@ -116601,6 +119113,41 @@
           "precise": "s:7LumenUI0A15ImageComparisonV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenMessageFeedback",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageFeedback"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO"
+        },
+        {
+          "declaration": "case negative",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "negative"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8negativeyA2CmF"
+        },
+        {
+          "declaration": "case positive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "positive"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8positiveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageFeedback",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -116891,6 +119438,41 @@
           "precise": "s:7LumenUI0A15TreeSelectModelV9selecting_7currentSSSgSS_AFtF"
         },
         {
+          "declaration": "enum LumenApprovalResponse",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalResponse"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO"
+        },
+        {
+          "declaration": "case reject",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "reject"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO6rejectyA2CmF"
+        },
+        {
+          "declaration": "case approve",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "approve"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO7approveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalResponse",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenEmptyStateLayout",
           "kind": "swift.enum",
           "path": [
@@ -117100,6 +119682,41 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A16KanbanColumnDataV8disabledSbvp"
+        },
+        {
+          "declaration": "struct LumenPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestion",
+            "init(_:value:)"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV_5valueACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
           "declaration": "enum LumenQRCodeCorrection",
@@ -117693,6 +120310,41 @@
             "start"
           ],
           "precise": "s:7LumenUI0A17MentionsSelectionV5startSivp"
+        },
+        {
+          "declaration": "@MainActor struct LumenPromptSuggestions<Extra> where Extra : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestions"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV"
+        },
+        {
+          "declaration": "@MainActor init(_ suggestions: [LumenPromptSuggestion], label: String = \"Suggested prompts\", disabled: Bool = false, onSelect: @escaping (String) -> Void, @ViewBuilder content: () -> Extra)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestions",
+            "init(_:label:disabled:onSelect:content:)"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV_5label8disabled8onSelect7contentACyxGSayAA0aC10SuggestionVG_SSSbySScxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ suggestions: [LumenPromptSuggestion], label: String = \"Suggested prompts\", disabled: Bool = false, onSelect: @escaping (String) -> Void) where Extra == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestions",
+            "init(_:label:disabled:onSelect:)"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV_5label8disabled8onSelectACy05SwiftB09EmptyViewVGSayAA0aC10SuggestionVG_SSSbySSctcAIRszrlufc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestions",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A17PromptSuggestionsV4bodyQrvp"
         },
         {
           "declaration": "struct LumenSchedulePlacement",
@@ -118574,6 +121226,41 @@
             "automatic"
           ],
           "precise": "s:7LumenUI0A22TabBarMinimizeBehaviorO9automaticyA2CmF"
+        },
+        {
+          "declaration": "struct LumenResolvedPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenResolvedPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -120181,6 +122868,59 @@
             "init(leading:content:)"
           ],
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessage"
+          ],
+          "precise": "s:7LumenUI0A7MessageV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content, @ViewBuilder avatar: () -> Avatar)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:avatar:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7content6avatarACyxq_GAA0aC6SenderO_xyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content) where Avatar == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7contentACyx05SwiftB09EmptyViewVGAA0aC6SenderO_xyXEtcAHRs_rlufc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: LumenTextContent, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGAA0aE7ContentO_AA0aC6SenderOtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: String, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGSS_AA0aC6SenderOtcfc"
         },
         {
           "declaration": "enum LumenShadows",
@@ -146411,6 +149151,32 @@
           "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6heightACSS_SayAA0aD6SeriesVGSSSgA2sA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenReasoning<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenReasoning"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, status: LumenStreamStatus = .complete, collapseOnComplete: Bool = true, isExpanded: Binding<Bool>? = nil, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenReasoning",
+            "init(_:status:collapseOnComplete:isExpanded:content:)"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV_6status18collapseOnComplete10isExpanded7contentACyxGSS_AA0A12StreamStatusOSb05SwiftB07BindingVySbGSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenReasoning",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9ReasoningV4bodyQrvp"
+        },
+        {
           "declaration": "@MainActor struct LumenSparkline",
           "kind": "swift.struct",
           "path": [
@@ -147082,6 +149848,14 @@
           "precise": "s:7LumenUI04moveA8TourStep_5index9directionSiSgSayAA0adE0VG_SiAA0aD9DirectionOtF"
         },
         {
+          "declaration": "func nextLumenMessageFeedback(_ current: LumenMessageFeedback?, pressed: LumenMessageFeedback) -> LumenMessageFeedback?",
+          "kind": "swift.func",
+          "path": [
+            "nextLumenMessageFeedback(_:pressed:)"
+          ],
+          "precise": "s:7LumenUI04nextA15MessageFeedback_7pressedAA0adE0OSgAF_AEtF"
+        },
+        {
           "declaration": "func formatLumenAgendaMinute(_ minute: Int) -> String",
           "kind": "swift.func",
           "path": [
@@ -147106,6 +149880,14 @@
           "precise": "s:7LumenUI07resolveA10TourLayout_8viewportAA0adE0VSgAA0aD4RectVSg_AHtF"
         },
         {
+          "declaration": "func resolveLumenCitationURL(_ href: String?) -> URL?",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenCitationURL(_:)"
+          ],
+          "precise": "s:7LumenUI07resolveA11CitationURLy10Foundation0E0VSgSSSgF"
+        },
+        {
           "declaration": "func resolveLumenCommandActive(_ groups: [LumenCommandGroup], query: String, activeId: String?) -> LumenCommandItem?",
           "kind": "swift.func",
           "path": [
@@ -147114,12 +149896,44 @@
           "precise": "s:7LumenUI07resolveA13CommandActive_5query8activeIdAA0aD4ItemVSgSayAA0aD5GroupVG_S2SSgtF"
         },
         {
+          "declaration": "func resolveLumenReasoningOpen(open: Bool, previous: LumenStreamStatus, next: LumenStreamStatus, userToggled: Bool, collapseOnComplete: Bool = true) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "resolveLumenReasoningOpen(open:previous:next:userToggled:collapseOnComplete:)"
+          ],
+          "precise": "s:7LumenUI07resolveA13ReasoningOpen4open8previous4next11userToggled18collapseOnCompleteS2b_AA0A12StreamStatusOAIS2btF"
+        },
+        {
           "declaration": "func resolveLumenTourStep(_ steps: [LumenTourStep], index: Int) -> LumenTourStep?",
           "kind": "swift.func",
           "path": [
             "resolveLumenTourStep(_:index:)"
           ],
           "precise": "s:7LumenUI07resolveA8TourStep_5indexAA0adE0VSgSayAEG_SitF"
+        },
+        {
+          "declaration": "func canSubmitLumenPrompt(_ text: String, limit: Int = 4000) -> Bool",
+          "kind": "swift.func",
+          "path": [
+            "canSubmitLumenPrompt(_:limit:)"
+          ],
+          "precise": "s:7LumenUI09canSubmitA6Prompt_5limitSbSS_SitF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptLimit(_ value: Int) -> Int",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptLimit(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA11PromptLimityS2iF"
+        },
+        {
+          "declaration": "func normalizeLumenPromptSuggestions(_ suggestions: [LumenPromptSuggestion]) -> [LumenResolvedPromptSuggestion]",
+          "kind": "swift.func",
+          "path": [
+            "normalizeLumenPromptSuggestions(_:)"
+          ],
+          "precise": "s:7LumenUI09normalizeA17PromptSuggestionsySayAA0a8ResolvedD10SuggestionVGSayAA0adG0VGF"
         },
         {
           "declaration": "struct LumenAppearance",
@@ -147914,6 +150728,68 @@
             "init(sm:md:lg:)"
           ],
           "precise": "s:7LumenUI0A10ThemeRadiiV2sm2md2lgAC14CoreFoundation7CGFloatV_A2Itcfc"
+        },
+        {
+          "declaration": "enum LumenToolStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToolStatus"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case queued",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "queued"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO6queuedyA2CmF"
+        },
+        {
+          "declaration": "case running",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "running"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7runningyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO7successyA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToolStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToolStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A10ToolStatusO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenTourLayout",
@@ -149714,6 +152590,41 @@
           "precise": "s:7LumenUI0A12AlertVariantO7warningyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenApprovalCard<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenApprovalCard"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:content:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV_9requestId6status0G5Label07approveH006rejectH08disabled10onResponse7contentACyxGSS_SSAA0aC6StatusOS3SSbySS_AA0acM0OtcxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenApprovalCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, requestId: String, status: LumenApprovalStatus = .pending, statusLabel: String, approveLabel: String = \"Approve\", rejectLabel: String = \"Reject\", disabled: Bool = false, onResponse: @escaping (String, LumenApprovalResponse) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalCard",
+            "init(_:requestId:status:statusLabel:approveLabel:rejectLabel:disabled:onResponse:)"
+          ],
+          "precise": "s:7LumenUI0A12ApprovalCardVAA05SwiftB09EmptyViewVRszrlE_9requestId6status0J5Label07approveK006rejectK08disabled10onResponseACyAFGSS_SSAA0aC6StatusOS3SSbySS_AA0acP0Otctcfc"
+        },
+        {
           "declaration": "struct LumenBoxPlotDatum",
           "kind": "swift.struct",
           "path": [
@@ -150529,6 +153440,68 @@
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgAA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
         },
         {
+          "declaration": "enum LumenStreamStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStreamStatus"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case canceled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "canceled"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8canceledyA2CmF"
+        },
+        {
+          "declaration": "case complete",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "complete"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8completeyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case streaming",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStreamStatus",
+            "streaming"
+          ],
+          "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
           "kind": "swift.struct",
           "path": [
@@ -151312,6 +154285,41 @@
           "precise": "s:7LumenUI0A13MentionsValueV9selectionAA0aC9SelectionVvp"
         },
         {
+          "declaration": "enum LumenMessageSender",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageSender"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO"
+        },
+        {
+          "declaration": "case user",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "user"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO4useryA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageSender",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case assistant",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageSender",
+            "assistant"
+          ],
+          "precise": "s:7LumenUI0A13MessageSenderO9assistantyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenNavigationBar<Selection> where Selection : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -151459,6 +154467,59 @@
             "warning"
           ],
           "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenStreamMessage<Content, Actions, Sources> where Content : View, Actions : View, Sources : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStreamMessage"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV_6status0E5Label7content7actions7sourcesACyxq_q0_GSS_AA0aC6StatusOSSxyXEq_yXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStreamMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_AFRs0_rlE_6status0H5Label7contentACyxA2FGSS_AA0aC6StatusOSSxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder sources: () -> Sources)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:sources:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs_rlE_6status0H5Label7content7sourcesACyxAFq0_GSS_AA0aC6StatusOSSxyXEq0_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Assistant\", status: LumenStreamStatus = .idle, statusLabel: String, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStreamMessage",
+            "init(_:status:statusLabel:content:actions:)"
+          ],
+          "precise": "s:7LumenUI0A13StreamMessageVAA05SwiftB09EmptyViewVRs0_rlE_6status0H5Label7content7actionsACyxq_AFGSS_AA0aC6StatusOSSxyXEq_yXEtcfc"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -151687,6 +154748,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A13WaterfallKindO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenApprovalStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalStatus"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case approved",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "approved"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8approvedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalStatus",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case rejected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalStatus",
+            "rejected"
+          ],
+          "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
           "declaration": "enum LumenBarChartLayout",
@@ -152244,6 +155349,41 @@
           "precise": "s:7LumenUI0A14RichTextFormatO9underlineyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenSourceCitation",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSourceCitation"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, url: URL?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:url:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_3urlACSS_10Foundation3URLVSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, href: String?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSourceCitation",
+            "init(_:href:)"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV_4hrefACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSourceCitation",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14SourceCitationV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenSurfacePadding",
           "kind": "swift.enum",
           "path": [
@@ -152534,6 +155674,41 @@
           "precise": "s:7LumenUI0A15IconButtonStyleV8makeBody13configurationQr05SwiftB00dE13ConfigurationV_tF"
         },
         {
+          "declaration": "enum LumenMessageFeedback",
+          "kind": "swift.enum",
+          "path": [
+            "LumenMessageFeedback"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO"
+        },
+        {
+          "declaration": "case negative",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "negative"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8negativeyA2CmF"
+        },
+        {
+          "declaration": "case positive",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenMessageFeedback",
+            "positive"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8positiveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessageFeedback",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A15MessageFeedbackO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenNavigationBadge",
           "kind": "swift.enum",
           "path": [
@@ -152745,6 +155920,41 @@
           "precise": "s:7LumenUI0A15TreeSelectModelV9selecting_7currentSSSgSS_AFtF"
         },
         {
+          "declaration": "enum LumenApprovalResponse",
+          "kind": "swift.enum",
+          "path": [
+            "LumenApprovalResponse"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO"
+        },
+        {
+          "declaration": "case reject",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "reject"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO6rejectyA2CmF"
+        },
+        {
+          "declaration": "case approve",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenApprovalResponse",
+            "approve"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO7approveyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenApprovalResponse",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "enum LumenEmptyStateLayout",
           "kind": "swift.enum",
           "path": [
@@ -152875,6 +156085,41 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A16KanbanColumnDataV8disabledSbvp"
+        },
+        {
+          "declaration": "struct LumenPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenPromptSuggestion",
+            "init(_:value:)"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV_5valueACSS_SSSgtcfc"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
           "declaration": "struct LumenRichTextDocument",
@@ -153908,6 +157153,41 @@
             "automatic"
           ],
           "precise": "s:7LumenUI0A22TabBarMinimizeBehaviorO9automaticyA2CmF"
+        },
+        {
+          "declaration": "struct LumenResolvedPromptSuggestion",
+          "kind": "swift.struct",
+          "path": [
+            "LumenResolvedPromptSuggestion"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenResolvedPromptSuggestion",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -155088,6 +158368,59 @@
             "init(leading:content:)"
           ],
           "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMessage"
+          ],
+          "precise": "s:7LumenUI0A7MessageV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMessage",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content, @ViewBuilder avatar: () -> Avatar)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:avatar:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7content6avatarACyxq_GAA0aC6SenderO_xyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(from sender: LumenMessageSender = .assistant, @ViewBuilder content: () -> Content) where Avatar == EmptyView",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(from:content:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageV4from7contentACyx05SwiftB09EmptyViewVGAA0aC6SenderO_xyXEtcAHRs_rlufc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: LumenTextContent, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGAA0aE7ContentO_AA0aC6SenderOtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ text: String, from sender: LumenMessageSender = .assistant)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMessage",
+            "init(_:from:)"
+          ],
+          "precise": "s:7LumenUI0A7MessageVAA05SwiftB04TextVRszAD9EmptyViewVRs_rlE_4fromACyAfHGSS_AA0aC6SenderOtcfc"
         },
         {
           "declaration": "enum LumenShadows",

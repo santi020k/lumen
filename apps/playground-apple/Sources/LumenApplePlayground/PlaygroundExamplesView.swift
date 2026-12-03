@@ -196,7 +196,7 @@ struct PlaygroundExamplesView: View {
                     LumenBarChart(
                         label: "Components by product category",
                         series: PlaygroundCatalog.categoryChartSeries,
-                        summary: "\(PlaygroundCatalog.componentNames.count) catalog entries grouped across six categories.",
+                        summary: "\(PlaygroundCatalog.componentNames.count) catalog entries grouped across \(productCategories.count) categories.",
                         showData: true
                     )
                 }
@@ -208,6 +208,10 @@ struct PlaygroundExamplesView: View {
                 state: $healthState
             )
         }
+    }
+
+    private var productCategories: [PlaygroundComponentCategory] {
+        PlaygroundComponentCategory.allCases.filter { $0 != .all }
     }
 
     @ViewBuilder
