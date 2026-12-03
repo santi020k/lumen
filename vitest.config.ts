@@ -22,6 +22,7 @@ const alias = {
   '@santi020k/lumen-core/media-viewport': fileURLToPath(
     new URL('./packages/core/src/media-viewport.ts', import.meta.url)
   ),
+  '@santi020k/lumen-core/ai-surfaces': fileURLToPath(new URL('./packages/core/src/ai-surfaces.ts', import.meta.url)),
   '@santi020k/lumen-core/image-comparison': fileURLToPath(
     new URL('./packages/core/src/image-comparison.ts', import.meta.url)
   ),

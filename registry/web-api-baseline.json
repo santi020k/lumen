@@ -800,6 +800,10 @@
           "import": "./dist/index.js",
           "types": "./dist/index.d.ts"
         },
+        "./ai-surfaces": {
+          "import": "./dist/ai-surfaces.js",
+          "types": "./dist/ai-surfaces.d.ts"
+        },
         "./anchor": {
           "import": "./dist/anchor.js",
           "types": "./dist/anchor.d.ts"

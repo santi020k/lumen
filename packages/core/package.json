@@ -129,6 +129,10 @@
       "types": "./dist/media-viewport.d.ts",
       "import": "./dist/media-viewport.js"
     },
+    "./ai-surfaces": {
+      "types": "./dist/ai-surfaces.d.ts",
+      "import": "./dist/ai-surfaces.js"
+    },
     "./styles/foundation.css": "./styles/foundation.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
