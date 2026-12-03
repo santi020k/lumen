@@ -339,6 +339,7 @@ object LumenNamedThemes {
         radii = null, serifHeadings = false, inkActions = true,
         lightChartBrand = Color(0xFF6319BE), darkChartBrand = Color(0xFF945DF4),
         lightOnSuccess = Color(0xFF000000), darkOnSuccess = Color(0xFF0A0A0A),
-        lightStatusText = Color(0xFF171717), darkStatusText = null
+        lightStatusText = Color(0xFF171717), darkStatusText = null,
+        typography = LumenThemeTypography(family = "Inter", fontResource = R.font.lumen_inter, headingWeight = 700, headingTracking = 0f)
     )
 }

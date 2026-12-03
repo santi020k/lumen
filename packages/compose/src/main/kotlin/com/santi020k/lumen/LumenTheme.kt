@@ -518,6 +518,16 @@ fun LumenTheme(
     )
 }
 
+/** Bundled Inter with the foundation heading style: weight 700 and no tracking. */
+internal val LumenFoundationTypography = LumenThemeTypography("Inter", R.font.lumen_inter, 700, 0f)
+
+/**
+ * Every foundation preset, Glass included, uses Inter as on the web. A named theme brings its own
+ * typography; a theme without one, such as Paper, keeps the inherited font.
+ */
+internal fun lumenScopeTypography(theme: LumenNamedTheme?): LumenThemeTypography? =
+    if (theme == null) LumenFoundationTypography else theme.typography
+
 /** Applies a named theme to an application or subtree. A nested scope follows the parent scheme. */
 @Composable
 fun LumenThemeScope(
@@ -545,9 +555,7 @@ fun LumenThemeScope(
     val inheritsTypography = typography === MaterialTheme.typography
     val parentTypography = LocalLumenScopedTypography.current
     val baseTypography = parentTypography?.takeIf { it.resolved === typography }?.base ?: typography
-    val themeTypography = if (theme == null && preset == LumenThemePreset.Default) {
-        LumenThemeTypography("Inter", R.font.lumen_inter, 700, 0f)
-    } else theme?.typography
+    val themeTypography = lumenScopeTypography(theme)
     val resolvedTypography = remember(baseTypography, themeTypography, inheritsTypography) {
         themeTypography?.let {
             baseTypography.withLumenTypography(it, lumenScopedFontFamily(it, inheritsTypography, Build.VERSION.SDK_INT))

@@ -51,5 +51,10 @@ export const santi020kTheme = {
   },
   "statusText": {
     "light": "#171717"
+  },
+  "typography": {
+    "font": "inter",
+    "family": "Inter",
+    "file": "Inter.ttf"
   }
 } as const
