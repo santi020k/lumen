@@ -48,8 +48,8 @@ pub struct BulletChartProps {
     /// Qualitative bands, sorted by their end.
     #[props(default)]
     pub ranges: Vec<BulletChartRange>,
-    /// The scale. It must include zero and every value; defaults to zero through the largest
-    /// value.
+    /// The scale. It must include zero and every value; automatic bounds round outward to
+    /// readable ticks. Explicit bounds are preserved exactly.
     pub domain: Option<ChartDomain>,
     /// The name of the actual value. Defaults to the `value` label.
     #[props(into)]

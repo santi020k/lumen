@@ -8775,15 +8775,15 @@
     },
     "/docs/frameworks/react/hooks/use-theme-toggle": {
       "alt": "useThemeToggle: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Synchronizes a light or dark theme with the document, local storage, and the shared theme-change event, with an optional pointer-origin transition that respects reduced motion. React usage, options, controller return values, and a ThemeToggle component preview.",
+      "description": "Reads the theme from the document root and switches it between a light and a dark theme with the contract the Astro ThemeToggle and lumen-theme-toggle share: the choice is saved under lumen-theme and announced with a bubbling ui:theme-change. On mount it only restores a saved choice, so a theme the page sets is left alone, and toggles from any adapter stay in sync. The optional pointer-origin transition respects reduced motion. React usage, options, controller return values, and a ThemeToggle component preview.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-theme-toggle.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-toggle.webp?v=d1a04d2530bb",
-          "version": "d1a04d2530bb",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-toggle.webp?v=6fd1e6cbf63d",
+          "version": "6fd1e6cbf63d",
           "width": 1200
         }
       ],
@@ -10108,8 +10108,8 @@
           "height": 630,
           "output": "docs--react-native--components--menu.webp",
           "primary": true,
-          "url": "/og/pages/docs--react-native--components--menu.webp?v=e4650c985273",
-          "version": "e4650c985273",
+          "url": "/og/pages/docs--react-native--components--menu.webp?v=8e46b567f7ad",
+          "version": "8e46b567f7ad",
           "width": 1200
         }
       ],
@@ -10482,8 +10482,8 @@
           "height": 630,
           "output": "docs--react-native--components--settings-row.webp",
           "primary": true,
-          "url": "/og/pages/docs--react-native--components--settings-row.webp?v=50517baa4377",
-          "version": "50517baa4377",
+          "url": "/og/pages/docs--react-native--components--settings-row.webp?v=771654d7f9b7",
+          "version": "771654d7f9b7",
           "width": 1200
         }
       ],

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, test as it } from 'vitest'
 
 import registry from '../../../../registry/native-components.json'
@@ -41,6 +43,59 @@ const namedExampleSlugs = [
 ]
 
 describe('native component documentation coverage', () => {
+  it('keeps the SwiftUI sheet close example in public initializer argument order', () => {
+    const sheet = getNativeComponentsForPlatform('apple').find(component => component.slug === 'sheet')
+    const example = sheet?.implementations.apple?.examples.find(candidate => candidate.id === 'basic')?.code
+    if (!example) throw new Error('Missing basic SwiftUI sheet example')
+
+    const source = readFileSync(
+      new URL('../../../../packages/swift/Sources/LumenUI/OverlayComponents.swift', import.meta.url),
+      'utf8'
+    )
+    const signature = source.split('func lumenSheet<SheetContent: View>(')[1]?.split('\n    ) -> some View')[0]
+    if (!signature) throw new Error('Missing public SwiftUI sheet signature')
+
+    const parameterNames = [...signature.matchAll(/^\s+(\w+):/gm)].map(match => match[1] ?? '')
+    const call = example.split('.lumenSheet(')[1]?.split(') {')[0]
+    if (!call) throw new Error('Missing SwiftUI sheet call')
+
+    const argumentNames = [...call.matchAll(/^\s+(\w+):/gm)].map(match => match[1] ?? '')
+    expect(argumentNames).toContain('closeLabel')
+    for (const name of argumentNames) expect(parameterNames).toContain(name)
+    expect(argumentNames).toEqual(parameterNames.filter(name => argumentNames.includes(name)))
+  })
+
+  it.each(documentedAdapters)('puts Kanban metadata in controlled example state for %s', platform => {
+    for (const [slug, state, setter] of [
+      ['kanban-board', 'columns', 'setColumns'],
+      ['kanban-column', 'column', 'setColumn']
+    ] as const) {
+      const implementation = getNativeComponentsForPlatform(platform).find(component => component.slug === slug)
+        ?.implementations[platform]
+      if (!implementation) throw new Error(`Missing ${platform}/${slug} example`)
+
+      const declarations = {
+        apple: `@State private var ${state} =`,
+        android: `var ${state} by remember`,
+        'react-native': `const [${state}, ${setter}] = useState`
+      }
+      const bindings = {
+        apple: `${state}: $${state}`,
+        android: `{ ${state} = it }`,
+        'react-native': `${state}={${state}}`
+      }
+      const { example, exportName } = implementation
+      const declarationIndex = example.indexOf(declarations[platform])
+      const callIndex = example.lastIndexOf(platform === 'react-native' ? `<${exportName}` : `${exportName}(`)
+      expect(declarationIndex).toBeGreaterThanOrEqual(0)
+      expect(callIndex).toBeGreaterThan(declarationIndex)
+      const initialState = example.slice(declarationIndex, callIndex)
+      expect(initialState).toContain('cards')
+      expect(initialState).toContain('Sofia · Due Friday')
+      expect(example.slice(callIndex)).toContain(bindings[platform])
+    }
+  })
+
   it('documents every shared and platform-specific registry contract on its actual adapter', () => {
     for (const [platform, adapter] of adapters) {
       const docs = getNativeComponentsForPlatform(platform)

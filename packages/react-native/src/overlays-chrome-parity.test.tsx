@@ -12,6 +12,7 @@ import { resolveLumenGhostIconButtonAppearance } from './ghost-icon-button-recip
 import { resolveLumenKanbanCardChrome, resolveLumenKanbanColumnChrome } from './kanban-recipes.js'
 import { LumenAlertDialog, LumenMenu, LumenSheet } from './overlay-components.js'
 import {
+  lumenMenuMetrics,
   resolveLumenMenuItemAppearance,
   resolveLumenOverlayDividers,
   resolveLumenScrimColor
@@ -24,6 +25,7 @@ import { resolveLumenScheduleEventChrome, resolveLumenScheduleGridStyle } from '
 import { LumenHouseIconGraphic } from './static-icons/house.generated.js'
 import { LumenSectionHeader } from './structured-components.js'
 import { createLumenTheme } from './theme.js'
+import { LumenThemeContext } from './theme-context.js'
 
 interface TimingConfig {
   duration: number
@@ -621,25 +623,46 @@ describe('optional native overlay chrome', () => {
     expect(onDismiss).not.toHaveBeenCalled()
   })
 
-  it('separates menu actions without adding focusable or named items', async () => {
-    const root = render(
-      <LumenMenu
-        accessibilityLabel="Actions"
-        trigger={<LumenButton>Open</LumenButton>}
-        items={[
-          { label: 'First', separatorBefore: true, onPress: vi.fn() },
-          { label: 'Delete', separatorBefore: true, onPress: vi.fn() }
-        ]}
-      />
-    )
-    await settle()
-    expect(
-      root.container.queryAll(
-        instance => instance.type === 'Pressable' && read(instance, 'accessibilityRole') === 'menuitem'
-      )
-    ).toHaveLength(2)
-    expect(
-      root.container.queryAll(instance => instance.type === 'View' && style(instance).height === 0.5)
-    ).toHaveLength(1)
-  })
+  it.each(['light', 'dark'] as const)(
+    'draws %s menu separators to the surface frame, including Classic, without adding focusable items',
+    async scheme => {
+      for (const flatCards of [false, true]) {
+        const scopedTheme = createLumenTheme(scheme, { definition: { light: {}, dark: {}, flatCards } })
+        const root = render(
+          <LumenThemeContext value={scopedTheme}>
+            <LumenMenu
+              accessibilityLabel="Actions"
+              trigger={<LumenButton>Open</LumenButton>}
+              items={[
+                { label: 'First', separatorBefore: true, onPress: vi.fn() },
+                { label: 'Delete', separatorBefore: true, onPress: vi.fn() }
+              ]}
+            />
+          </LumenThemeContext>
+        )
+        await settle()
+        expect(
+          root.container.queryAll(
+            instance => instance.type === 'Pressable' && read(instance, 'accessibilityRole') === 'menuitem'
+          )
+        ).toHaveLength(2)
+        const separators = root.container.queryAll(
+          instance => instance.type === 'View' && style(instance).height === 0.5
+        )
+        expect(separators).toHaveLength(1)
+        const frame = one(root, instance => instance.type === 'View' && read(instance, 'accessibilityRole') === 'menu')
+        const line = resolveLumenCardBorderColor(scopedTheme)
+        expect(style(frame).borderColor).toBe(line)
+        expect(style(frame).padding).toBe(lumenMenuMetrics.padding)
+        for (const separator of separators) {
+          expect(style(separator)).toMatchObject({
+            backgroundColor: line,
+            marginHorizontal: -lumenMenuMetrics.padding
+          })
+          expect(read(separator, 'accessible')).toBe(false)
+        }
+        expect(line === scopedTheme.colors.line).toBe(flatCards)
+      }
+    }
+  )
 })
