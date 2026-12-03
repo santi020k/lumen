@@ -73129,7 +73129,7 @@
           "Every chart accepts the `Chart` frame props (`heading`, `description`, `value`, `summary`, `caption`, `presentation`, `glass`, `class`) and any `<figure>` attribute.",
           "`BarChart`, `LineChart`, `RangeChart`, and `ComboChart` accept optional `width: f64` and `height: f64` SVG coordinate dimensions. Bar and line default to 640 × 240; range and combo keep 640 × 320. Finite values clamp to at least 240, while non-finite values use the family's default. Bar, line, range, combo, and scatter value gutters measure formatted labels at the compact 22px size, bounded to preserve plot space. This also applies to localized formatter callbacks; line-only combo charts use the same measured frame as mixed combos. CSS still controls the responsive rendered width. Use matching dimensions on neighboring plots; pass `width: 480.0` to preserve the earlier bar-chart proportions.",
           "Renderer notes that apply to every SVG chart:",
-          "Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup. `BarChart`, `PieChart`, and `Sparkline` emit literal paint attributes generated from canonical chart CSS and tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider). Nested themes and theme changes update those paints. These charts include intrinsic SVG dimensions; Bar/Pie also use Native sizing fallbacks. Other SVG charts still use SVG defaults. Custom CSS palettes, responsive SVG rules, and SVG animation effects remain unsupported by this fallback; use the public `ChartTone` values for supported Native colors. SVG marks cannot receive clicks. Legends, summaries, tables, and the datum action buttons still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`, `DumbbellChart`) render fully on Native.",
+          "Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup. `BarChart`, `PieChart`, and `Sparkline` emit literal paint attributes generated from canonical chart CSS and tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider). Nested themes and theme changes update those paints. These charts include intrinsic SVG dimensions; Bar also uses a Native sizing fallback, while Pie keeps its canonical responsive CSS sizing. Other SVG charts still use SVG defaults. Custom CSS palettes, responsive SVG rules, and SVG animation effects remain unsupported by this fallback; use the public `ChartTone` values for supported Native colors. SVG marks cannot receive clicks. Legends, summaries, tables, and the datum action buttons still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`, `DumbbellChart`) render fully on Native.",
           "With `on_datum_activate`, lumen-react marks the figure `data-ui-chart-adapter=\"react\"`; lumen-dioxus writes `\"dioxus\"`, because Rust handles activation. Every mark gets a click handler, and the \"Explore chart data\" menu lists one button per mark for keyboard users.",
           "Where lumen-core throws (an empty, reversed, or non-positive log domain in `ScatterChart`), lumen-dioxus renders the invalid-data status instead of panicking."
         ],
@@ -76461,7 +76461,7 @@
     }
   },
   "meta": {
-    "catalogHash": "3301ccea4fef99e42e6b345651d310e94dbc03678bc99073b503821aa796e458",
+    "catalogHash": "41bb36361f898cc5ebeb1d88936ade97e494b3ca9dde5a91c333b6e0eacccda5",
     "componentCount": 235,
     "nativeComponentCount": 152,
     "packages": [

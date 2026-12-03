@@ -110,6 +110,11 @@ mod tests {
             assert!(svg_tags.iter().any(|tag| tag.contains(&format!("width=\"{width}\""))
                 && tag.contains(&format!("height=\"{height}\""))), "{html}");
         }
+        let pie_tags: Vec<_> = svg_tags.iter()
+            .filter(|tag| tag.contains("viewBox=\"0 0 320 320\""))
+            .collect();
+        assert_eq!(pie_tags.len(), 2);
+        assert!(pie_tags.iter().all(|tag| !tag.contains("style=")), "{html}");
     }
 
     #[test]

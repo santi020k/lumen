@@ -289,7 +289,8 @@ with Dioxus Native 0.7, has these limits:
   VirtualList windowing) take controlled values or settle in a static state.
 - **SVG.** Blitz draws inline SVG as an image, so Lumen's CSS does not reach it. `BarChart`,
   `PieChart`, and `Sparkline` emit generated literal SVG paint attributes when the existing
-  capability probe detects Native, with explicit SVG dimensions and fallback sizing for Bar/Pie.
+  capability probe detects Native, with explicit SVG dimensions and fallback sizing for Bar.
+  Pie keeps its canonical responsive CSS sizing.
   Their colors follow the nearest `LumenTheme`, including scheme/preset changes and nested
   themes; without a provider they use Default/light. The generated paints do not read custom CSS
   palettes, responsive rules, or animation effects. Other SVG charts and generic icons still lack
