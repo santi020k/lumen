@@ -134,7 +134,9 @@ data class LumenNamedTheme(
     val elevation: LumenThemeElevation? = null,
     /** Structural outline width in density-independent pixels, from 1 to 3. */
     val borderWidth: Float? = null,
-    val density: LumenThemeDensity? = null
+    val density: LumenThemeDensity? = null,
+    /** Classic surface borders and flat card depth; overlay depth is unchanged. */
+    val flatCards: Boolean = false
 ) {
     init {
         require(borderWidth == null || borderWidth in 1f..3f)

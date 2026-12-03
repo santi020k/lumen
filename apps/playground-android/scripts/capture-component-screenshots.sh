@@ -7,6 +7,14 @@ set -euo pipefail
 sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
 adb="$sdk_root/platform-tools/adb"
 output_directory="${1:-build/screenshots}"
+capture_dark="${LUMEN_CAPTURE_DARK:-false}"
+capture_theme="${LUMEN_CAPTURE_THEME:-Lumen}"
+capture_settle="${LUMEN_CAPTURE_SETTLE_SECONDS:-1}"
+if [[ "$capture_dark" != true && "$capture_dark" != false ]]; then
+    echo "LUMEN_CAPTURE_DARK must be true or false." >&2
+    exit 1
+fi
+
 phone_activity="com.santi020k.lumen.playground.compose/.MainActivity"
 wear_activity="com.santi020k.lumen.playground.wear/.WearMainActivity"
 
@@ -61,9 +69,9 @@ if $adb shell pm list features | grep -q 'android.hardware.type.watch'; then
     for component in "${wear_components[@]}"; do
         filename="$(printf '%s' "$component" | tr '[:upper:] ' '[:lower:]-')"
         $adb shell am force-stop com.santi020k.lumen.playground.wear
-        $adb shell am start -W -n "$wear_activity" --es component "\"$component\"" >/dev/null
+        $adb shell am start -W -n "$wear_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
         $adb shell input keyevent 224
-        sleep 1
+        sleep "$capture_settle"
         $adb exec-out screencap -p > "$output_directory/wear/$filename.png"
     done
 
@@ -87,23 +95,17 @@ for component in "${components[@]}"; do
     case "$component" in
         "Floating action button") scroll_count=1 ;;
         "Textarea"|"Field group") scroll_count=1 ;;
-        "Toggle"|"Settings row"|"Checkbox") scroll_count=2 ;;
+        "Toggle"|"Checkbox") scroll_count=2 ;;
         "Radio group") scroll_count=3 ;;
         "Segmented control") scroll_count=4 ;;
         "Tabs") scroll_count=5 ;;
-        "Picker") scroll_count=6 ;;
         "Slider") scroll_count=7 ;;
         "Progress"|"Banner") scroll_count=1 ;;
-        "Toast"|"Status bar") scroll_count=2 ;;
-        "Disclosure") scroll_count=1 ;;
+        "Toast"|"Data table") scroll_count=2 ;;
         "Backdrop") scroll_count=1 ;;
         "Illustration") scroll_count=2 ;;
         "Image") scroll_count=2 ;;
-        "Heatmap"|"Lollipop chart"|"Dumbbell chart") scroll_count=4 ;;
-        "Bullet chart") scroll_count=5 ;;
-        "Sparkline"|"Line chart"|"Bar chart"|"Pie chart"|"Scatter chart"|"Waterfall chart"|"Histogram"|"Range chart"|"Combo chart") scroll_count=2 ;;
-        "Card"|"Avatar"|"List row") scroll_count=1 ;;
-        "Empty state") scroll_count=3 ;;
+        "Schedule"|"Kanban board"|"Kanban column") scroll_count=1 ;;
         "Error state") scroll_count=4 ;;
         "Adaptive navigation scaffold") scroll_count=2 ;;
     esac
@@ -115,12 +117,13 @@ for component in "${components[@]}"; do
     $adb shell wm dismiss-keyguard
     sleep 0.5
     $adb shell am force-stop com.santi020k.lumen.playground.compose
-    $adb shell am start -W -n "$phone_activity" --es component "\"$component\"" >/dev/null
+    $adb shell am start -W -n "$phone_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
+    sleep "$capture_settle"
     for ((index = 0; index < scroll_count; index += 1)); do
-        $adb shell input swipe 540 1500 540 650 250
+        $adb shell input swipe 100 1500 100 650 250
         sleep 0.3
     done
-    sleep 1
+    sleep "$capture_settle"
     $adb exec-out screencap -p > "$output_directory/phone/$filename.png"
 done
 

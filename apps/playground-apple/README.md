@@ -41,7 +41,7 @@ primary destinations are Home, Examples, Components, and Settings:
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
 - Components adds the shared six-category discovery structure to the searchable catalog while preserving the
   deterministic launch filters used by screenshot automation.
-- Settings offers Normal, Studio, Glass, santi020k, Paper and Field with System, Light and Dark
+- Settings offers Normal, Studio, Glass, santi020k, Paper, Field and Classic with System, Light and Dark
   appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
   from the sheet. The draft persists while the playground is running. The settings also cover
   accessibility, runtime localization, app information and privacy resources.
@@ -215,16 +215,28 @@ artifacts. Pass a destination directory as the first argument when preparing rel
 Xcode project, disables code signing for the simulator build, and waits for each filtered gallery
 state before capture.
 
+For dark component captures, pass `LUMEN_CAPTURE_APPEARANCE=dark` and a separate output folder.
+The script waits for the SwiftUI playground view to appear before its layout settling delay;
+an app that never renders fails capture instead of publishing a blank launch screen.
+`LUMEN_CAPTURE_THEME=classic` selects Classic for a focused card comparison. For repeated local passes, `LUMEN_CAPTURE_APP=/absolute/path/to/LumenApplePlayground.app`
+reuses a simulator bundle you just built from the intended source; the caller owns that source
+match. CI continues to use its verified `LUMEN_CAPTURE_PRODUCTS` bundle. The script restores
+the simulator appearance after capture; it never writes Store screenshots by default. For example:
+
+```bash
+CI=true LUMEN_CAPTURE_APPEARANCE=dark apps/playground-apple/scripts/capture-component-screenshots.sh apps/playground-apple/Screenshots/dark Stat Sheet Schedule
+```
+
 The macOS gallery supports the same filter. Launch each macOS-only component, then use the standard
 window-capture cursor to select the playground window:
 
 ```bash
-mkdir -p apps/playground-apple/Screenshots
+mkdir -p apps/playground-apple/Screenshots/macOS
 swift run --package-path apps/playground-apple LumenApplePlayground --component "Shortcut recorder"
-screencapture -w apps/playground-apple/Screenshots/shortcut-recorder.png
+screencapture -w apps/playground-apple/Screenshots/macOS/shortcut-recorder.png
 
 swift run --package-path apps/playground-apple LumenApplePlayground --component "Symbol picker"
-screencapture -w apps/playground-apple/Screenshots/symbol-picker.png
+screencapture -w apps/playground-apple/Screenshots/macOS/symbol-picker.png
 ```
 
 macOS requests Screen Recording permission the first time `screencapture` runs. Window selection is

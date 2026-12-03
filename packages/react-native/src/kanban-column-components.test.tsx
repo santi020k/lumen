@@ -277,3 +277,17 @@ test('the column is a muted panel headed by a count pill, with quiet reorder con
   expect(read(button(root, 'Hold to drag A'), 'accessibilityRole')).toBe('button')
   expect(read(button(root, 'Add card'), 'intent')).toBe('quiet')
 })
+
+test('shows optional card metadata and retains it through moves', () => {
+  const card = { id: 'a', label: 'Design', meta: 'Diseño · Mañana' }
+  const { root, change } = render({ column: { id: 'todo', label: 'Todo', cards: [card, { id: 'b', label: 'Test' }] } })
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === card.meta)
+  ).toHaveLength(1)
+  const action = read(button(root, 'Move Design to position 2'), 'onPress')
+  if (typeof action === 'function')
+    act(() => {
+      Reflect.apply(action, undefined, [])
+    })
+  expect(change).toHaveBeenCalledWith(expect.objectContaining({ cards: [{ id: 'b', label: 'Test' }, card] }))
+})

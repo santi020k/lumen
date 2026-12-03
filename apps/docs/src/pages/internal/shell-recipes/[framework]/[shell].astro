@@ -1,0 +1,102 @@
+---
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+
+import '@santi020k/lumen/styles.css'
+import '../../../../../../../packages/lumen/templates/shared/dashboard-shell/src/lumen/dashboard-shell.css'
+import '../../../../../../../packages/lumen/templates/shared/docs-shell/src/lumen/docs-shell.css'
+import '../../../../../../../packages/lumen/templates/shared/marketing-shell/src/lumen/marketing-shell.css'
+
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+
+import AstroDashboardShell from '../../../../../../../packages/lumen/templates/astro/dashboard-shell/src/lumen/dashboard-shell.astro'
+import AstroDocsShell from '../../../../../../../packages/lumen/templates/astro/docs-shell/src/lumen/docs-shell.astro'
+import AstroMarketingShell from '../../../../../../../packages/lumen/templates/astro/marketing-shell/src/lumen/marketing-shell.astro'
+import elementsDashboardShell from '../../../../../../../packages/lumen/templates/elements/dashboard-shell/src/lumen/dashboard-shell.html?raw'
+import elementsDocsShell from '../../../../../../../packages/lumen/templates/elements/docs-shell/src/lumen/docs-shell.html?raw'
+import elementsMarketingShell from '../../../../../../../packages/lumen/templates/elements/marketing-shell/src/lumen/marketing-shell.html?raw'
+import { DashboardShell } from '../../../../../../../packages/lumen/templates/react/dashboard-shell/src/lumen/dashboard-shell'
+import { DocsShell } from '../../../../../../../packages/lumen/templates/react/docs-shell/src/lumen/docs-shell'
+import { MarketingShell } from '../../../../../../../packages/lumen/templates/react/marketing-shell/src/lumen/marketing-shell'
+
+// Astro runs getStaticPaths on its own, so it can't read the module constants below.
+export const getStaticPaths = () =>
+  ['astro', 'react', 'elements'].flatMap(framework =>
+    ['dashboard-shell', 'docs-shell', 'marketing-shell'].map(shell => ({ params: { framework, shell } }))
+  )
+
+const shells = ['dashboard-shell', 'docs-shell', 'marketing-shell'] as const
+
+const { framework, shell } = Astro.params
+
+const astroShells = {
+  'dashboard-shell': AstroDashboardShell,
+  'docs-shell': AstroDocsShell,
+  'marketing-shell': AstroMarketingShell
+}
+const reactShells = { 'dashboard-shell': DashboardShell, 'docs-shell': DocsShell, 'marketing-shell': MarketingShell }
+const elementsShells = {
+  'dashboard-shell': elementsDashboardShell,
+  'docs-shell': elementsDocsShell,
+  'marketing-shell': elementsMarketingShell
+}
+
+const isShell = (value: string | undefined): value is (typeof shells)[number] => shells.some(name => name === value)
+
+if (!isShell(shell)) throw new Error(`Unknown shell: ${shell}`)
+
+const AstroShell = astroShells[shell]
+const elementsSource = elementsShells[shell]
+let markup = ''
+
+if (framework === 'react') {
+  markup = renderToString(createElement(reactShells[shell]))
+} else if (framework === 'elements') {
+  // The installed file loads its stylesheet and registers elements before the markup.
+  markup = elementsSource.slice(elementsSource.indexOf('</script>') + '</script>'.length)
+}
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{`${shell} (${framework}) verification`}</title>
+  </head>
+  <body data-framework={framework}>
+    {framework === 'astro' && <AstroShell />}
+    {framework === 'react' && <div data-react-shell={shell} id="react-shell-root" set:html={markup} />}
+    {framework === 'elements' && <Fragment set:html={markup} />}
+    {framework === 'astro' && <UIPrimitives />}
+    <script>
+      import { defineLumenElements } from '@santi020k/lumen-elements/define'
+      import { createElement } from 'react'
+      import { hydrateRoot } from 'react-dom/client'
+
+      import { DashboardShell } from '../../../../../../../packages/lumen/templates/react/dashboard-shell/src/lumen/dashboard-shell'
+      import { DocsShell } from '../../../../../../../packages/lumen/templates/react/docs-shell/src/lumen/docs-shell'
+      import { MarketingShell } from '../../../../../../../packages/lumen/templates/react/marketing-shell/src/lumen/marketing-shell'
+
+      const reactShells = { 'dashboard-shell': DashboardShell, 'docs-shell': DocsShell, 'marketing-shell': MarketingShell }
+      const root = document.querySelector<HTMLElement>('#react-shell-root')
+      const name = root?.dataset.reactShell
+
+      if (root && (name === 'dashboard-shell' || name === 'docs-shell' || name === 'marketing-shell')) {
+        hydrateRoot(root, createElement(reactShells[name]))
+      } else if (document.body.dataset.framework === 'elements') {
+        defineLumenElements()
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font-family: var(--ui-font);
+  }
+</style>

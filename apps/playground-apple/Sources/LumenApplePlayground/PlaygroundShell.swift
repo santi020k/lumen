@@ -79,6 +79,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     case santi020k
     case paper
     case field
+    case classic
 
     var id: String { rawValue }
 
@@ -98,6 +99,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .santi020k: LumenTheme(.santi020k, scheme: scheme)
         case .paper: LumenTheme(.paper, scheme: scheme)
         case .field: LumenTheme(.field, scheme: scheme)
+        case .classic: LumenTheme(.classic, scheme: scheme)
         }
     }
 }

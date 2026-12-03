@@ -570,6 +570,7 @@ public struct LumenStat: View {
     private let systemName: String?
     private let tone: LumenMetricTone
     private let value: String
+    private let trend: LumenStatTrend?
 
     public init(
         _ label: LocalizedStringKey,
@@ -594,7 +595,8 @@ public struct LumenStat: View {
         detail: LocalizedStringKey? = nil,
         density: LumenStatDensity = .default,
         systemName: String? = nil,
-        tone: LumenMetricTone = .neutral
+        tone: LumenMetricTone = .neutral,
+        trend: LumenStatTrend? = nil
     ) {
         self.label = label
         self.value = value
@@ -602,6 +604,7 @@ public struct LumenStat: View {
         self.density = density
         self.systemName = systemName
         self.tone = tone
+        self.trend = trend
     }
 
     /// A card that reads label, value, then description, on a neutral surface; the tone colors the
@@ -630,7 +633,9 @@ public struct LumenStat: View {
                 .tracking(size * LumenStatMetrics.valueTracking(theme))
                 .monospacedDigit()
                 .foregroundStyle(style.value)
-                .padding(.bottom, detail == nil ? 0 : LumenSpacing.xs)
+                .padding(.bottom, detail == nil && trend == nil ? 0 : LumenSpacing.xs)
+
+            if let trend { LumenStatTrendPill(trend: trend) }
 
             if let detail {
                 Text(detail)

@@ -397,6 +397,10 @@ palette. If a color conveys a fixed meaning in your product, review hardcoded se
 carry brand emphasis. Compare chart legends and summaries with your product's existing meanings,
 including custom theme overrides.
 
+Comparison, bullet, and box plots now use the shared readable tick engine. Automatic bounds round
+outward (for example, 0–83 becomes 0–100); observations and explicit `domain` bounds are unchanged.
+Web tick labels are positioned numerically, including when explicit bounds are not themselves ticks.
+
 ### Native components
 
 React Native, SwiftUI and Compose now follow the same v6 component language as the web in the
@@ -422,6 +426,14 @@ default theme. Named themes with their own elevation keep it.
 - Sheets, dialogs, menus, tooltips, the navigation bar, section headers, skeletons, agenda,
   schedule and kanban follow the web chrome; overlays share one scrim. Kanban move controls are
   icon buttons with the same accessible labels.
+
+Native applications can opt into localized Stat trends, labeled sheet close buttons, framed settings
+groups, schedule current-time markers, and Kanban card metadata. React Native menus can add separators.
+React Native and Compose confirmation dialogs can show a labeled close button; SwiftUI system alerts
+retain their native cancel action. These additions are optional. Hosts retain ownership of clock
+updates, localization, dismissal, and card movement; the visible Kanban move controls remain.
+Defaulted native parameters preserve ordinary source calls. Rebuild Swift and Compose consumers
+against the new package: generated initializer and Kotlin data-class JVM signatures have changed.
 
 ## Keep the Lumen 5 look with Classic
 

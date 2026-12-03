@@ -13,6 +13,10 @@ struct MentionsParityExample: View {
                            .init(id: "archived", label: "Albert — Archived", value: "albert", disabled: true)]
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            LumenMentions(spanish ? "Menciones de ejemplo" : "Example mentions", value: $value, options: options,
+                          disabled: disabled, readOnly: readOnly, status: status,
+                          labels: spanish ? .init(suggestions: "Sugerencias", empty: "Sin coincidencias", loading: "Cargando sugerencias",
+                                                  error: "No se pudieron cargar las sugerencias", invalid: "Selección inválida", readOnly: "Solo lectura") : .init())
             LumenButton("English / Español") { spanish.toggle() }
             LumenButton("\(spanish ? "Deshabilitado" : "Disabled"): \(String(disabled))") { disabled.toggle() }
             LumenButton("\(spanish ? "Solo lectura" : "Read-only"): \(String(readOnly))") { readOnly.toggle() }
@@ -23,10 +27,6 @@ struct MentionsParityExample: View {
                 value = .init(text: "Hello 😀 @al!", selection: .init(start: 12, end: 12))
                 disabled = false; readOnly = false; status = .ready
             }
-            LumenMentions(spanish ? "Menciones de ejemplo" : "Example mentions", value: $value, options: options,
-                          disabled: disabled, readOnly: readOnly, status: status,
-                          labels: spanish ? .init(suggestions: "Sugerencias", empty: "Sin coincidencias", loading: "Cargando sugerencias",
-                                                  error: "No se pudieron cargar las sugerencias", invalid: "Selección inválida", readOnly: "Solo lectura") : .init())
             Text(value.text)
         }
     }

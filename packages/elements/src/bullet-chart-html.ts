@@ -80,7 +80,15 @@ export const bulletChartHtml = (
     value === null
       ? ''
       : `<span class="ui-bullet-chart__bar ${getLumenChartToneClassName(tone)}" style="left:${model.valueStartRatio * 100}%;width:${model.valueWidthRatio * 100}%"></span>`
-  const ticks = model.ticks.map(tick => `<span>${escapeChartHtml(format(tick.value))}</span>`).join('')
+  const ticks = model.ticks
+    .map(tick => {
+      let shift = -50
+      if (tick.position === 0) shift = 0
+      else if (tick.position === 1) shift = -100
+
+      return `<span style="left:${tick.position * 100}%;transform:translateX(${shift}%)">${escapeChartHtml(format(tick.value))}</span>`
+    })
+    .join('')
   const rangeValue = (range: (typeof model.ranges)[number]) => `${format(range.start)}–${format(range.end)}`
   const legend = model.ranges.length
     ? `<ul class="ui-bullet-chart__ranges">${model.ranges.map(range => `<li class="${getLumenChartToneClassName(range.tone ?? 'neutral')}"><span>${escapeChartHtml(range.label)}</span><span>${escapeChartHtml(rangeValue(range))}</span></li>`).join('')}</ul>`

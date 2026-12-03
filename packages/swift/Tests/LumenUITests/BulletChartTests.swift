@@ -35,3 +35,19 @@ import Testing
     #expect(model.position(0) == 0.5)
     #expect(model.ticks.allSatisfy { $0.isFinite })
 }
+
+@Test func bulletBandsStepFromFirstToLast() {
+    #expect(lumenBulletBandWeight(0, count: 1) == 0)
+    #expect([0, 1, 2].map { lumenBulletBandWeight($0, count: 3) } == [0, 0.5, 1])
+    #expect(lumenBulletBandWeight(5, count: 3) == 1)
+}
+
+@Test func bulletRoundsAutomaticDomainsAndKeepsExactRequestedBounds() {
+    let automatic = lumenBulletModel(value: 72, target: 83, ranges: [], domain: nil)
+    #expect(automatic.domain == 0...100)
+    #expect(automatic.ticks == [0, 25, 50, 75, 100])
+    #expect(automatic.position(83) == 0.83)
+    let exact = lumenBulletModel(value: 72, target: 83, ranges: [], domain: 0...83)
+    #expect(exact.domain == 0...83)
+    #expect(exact.position(83) == 1)
+}

@@ -69,7 +69,14 @@ struct LumenBoxPlotModel {
     let valid: Bool
     let domain: ClosedRange<Double>
     func position(_ value: Double) -> Double { lumenChartRatio(value, domain: domain) }
-    var ticks: [Double] { [domain.lowerBound, domain.lowerBound / 2 + domain.upperBound / 2, domain.upperBound] }
+    var ticks: [Double] {
+        LumenChartAxisScale.ticks(LumenChartAxisDomain(lower: domain.lowerBound, upper: domain.upperBound))
+    }
+}
+/// The automatic box-plot domain: every statistic and outlier rounded outward to nice ticks.
+private func lumenBoxPlotAutomaticDomain(_ values: [Double]) -> ClosedRange<Double>? {
+    let domain = LumenChartAxisScale.axisDomain(values.map(Optional.some), includeZero: false)
+    return domain.lower.isFinite && domain.upper.isFinite && domain.lower < domain.upper ? domain.lower...domain.upper : nil
 }
 private func lumenExpandedDomain(_ values: [Double], requested: ClosedRange<Double>?) -> ClosedRange<Double>? {
     let low = values.min() ?? 0
@@ -98,7 +105,7 @@ func lumenBoxPlotModel(_ data: [LumenBoxPlotDatum], domain: ClosedRange<Double>?
               !stats.isEmpty || row.outliers.isEmpty else { return invalid }
         observed.append(contentsOf: stats + row.outliers)
     }
-    guard let resolved = lumenExpandedDomain(observed, requested: domain) else { return invalid }
+    guard let resolved = lumenExpandedDomain(observed, requested: domain ?? lumenBoxPlotAutomaticDomain(observed)) else { return invalid }
     return .init(valid: true, domain: resolved)
 }
 
@@ -130,6 +137,14 @@ struct LumenCalendarCell {
     let value: Double?
     let column: Int
     let row: Int
+}
+/// Cell opacity of the series color: 0.15 at the domain minimum up to 1 at its maximum, as on the web.
+func lumenCalendarHeatmapOpacity(_ ratio: Double) -> Double {
+    0.15 + (ratio.isFinite ? min(1, max(0, ratio)) : 0) * 0.85
+}
+/// The legend's five swatches sample the same ramp in four equal steps.
+func lumenCalendarHeatmapLegendOpacities() -> [Double] {
+    (0..<5).map { lumenCalendarHeatmapOpacity(Double($0) / 4) }
 }
 struct LumenCalendarHeatmapModel {
     let valid: Bool
@@ -190,16 +205,16 @@ public struct LumenFunnelChart: View {
             if !model.valid || data.isEmpty { Text(model.valid ? labels.empty : labels.invalidData).foregroundStyle(theme.colors.inkSoft) }
             else {
                 ForEach(Array(data.enumerated()), id: \.element.id) { index, row in
-                    VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
                         ViewThatFits(in: .horizontal) {
-                            HStack { Text(row.label); Spacer(); Text(format(row.value)).bold().monospacedDigit() }
-                            VStack(alignment: .leading) { Text(row.label); Text(format(row.value)).bold().monospacedDigit() }
-                        }.foregroundStyle(theme.colors.ink)
+                            HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.md) { stageLabel(row); Spacer(minLength: 0); stageValue(row) }
+                            VStack(alignment: .leading, spacing: LumenSpacing.xs) { stageLabel(row); stageValue(row) }
+                        }
                         Canvas { context, size in
-                            context.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 3), with: .color(theme.colors.surfaceMuted))
+                            context.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 4, style: .continuous), with: .color(theme.colors.surfaceMuted))
                             if let value = row.value {
                                 let width = model.ratio(value) * size.width
-                                context.fill(Path(roundedRect: CGRect(x: (size.width - width) / 2, y: 0, width: width, height: size.height), cornerRadius: 3), with: .color(theme.chartColor(row.tone ?? lumenExpandedTone(index))))
+                                context.fill(Path(roundedRect: CGRect(x: (size.width - width) / 2, y: 0, width: width, height: size.height), cornerRadius: 4, style: .continuous), with: .color(theme.chartColor(row.tone ?? lumenExpandedTone(index))))
                                 if value == 0 { context.fill(Path(CGRect(x: size.width / 2 - 1, y: 0, width: 2, height: size.height)), with: .color(theme.colors.ink)) }
                             } else { context.draw(Text("×").foregroundColor(theme.colors.inkSoft), at: CGPoint(x: size.width / 2, y: size.height / 2)) }
                         }.frame(height: 28).accessibilityHidden(true)
@@ -210,10 +225,17 @@ public struct LumenFunnelChart: View {
         }
     }
     private func format(_ value: Double?) -> String { value.map(labels.formatValue) ?? labels.notAvailable }
+    private func stageLabel(_ row: LumenFunnelDatum) -> some View {
+        Text(row.label).font(.footnote).foregroundStyle(theme.colors.inkSoft)
+    }
+    private func stageValue(_ row: LumenFunnelDatum) -> some View {
+        Text(format(row.value)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(theme.colors.ink)
+    }
 }
 
 public struct LumenBoxPlot: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenBoxPlotDatum]
     private let label: String
     private let domain: ClosedRange<Double>?
@@ -237,12 +259,9 @@ public struct LumenBoxPlot: View {
                         plot(row, model: model, tone: row.tone ?? lumenExpandedTone(index))
                     }
                 }
-                HStack {
-                    ForEach(Array(model.ticks.enumerated()), id: \.offset) { index, tick in
-                        Text(labels.formatValue(tick)).font(.caption).monospacedDigit().foregroundStyle(theme.colors.inkSoft)
-                            .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : index == 2 ? .trailing : .center)
-                    }
-                }
+                let ticks = model.ticks
+                let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: ticks, format: labels.formatValue, locale: locale)
+                LumenChartTickRow(labels: ticks.map(tickLabel), positions: ticks.map(model.position), inset: lumenBoxPlotInset)
                 if showData { LumenStructuredChartDataList(labels: labels, rows: data.map { .init(id: $0.id, label: exact($0)) }) }
             }
         }
@@ -252,30 +271,37 @@ public struct LumenBoxPlot: View {
         return "\(row.label). \(stats). \(statisticLabels.outliers): \(row.outliers.isEmpty ? labels.notAvailable : row.outliers.map(labels.formatValue).joined(separator: ", "))."
     }
     private func plot(_ row: LumenBoxPlotDatum, model: LumenBoxPlotModel, tone: LumenChartTone) -> some View {
-        Canvas { context, size in
-            let width = max(0, size.width - 16)
-            let color = theme.chartColor(tone)
-            func x(_ value: Double) -> Double { 8 + model.position(value) * width }
+        let color = theme.chartColor(tone)
+        // The box fill is the series color at 25% over the surface, as CSS color-mix draws it.
+        let fill = lumenColorMix(color, 0.25, theme.colors.surface)
+        return Canvas { context, size in
+            let width = max(0, size.width - lumenBoxPlotInset * 2)
+            func x(_ value: Double) -> Double { lumenBoxPlotInset + model.position(value) * width }
+            context.fill(Path(CGRect(x: lumenBoxPlotInset, y: 19.5, width: width, height: 1)), with: .color(theme.colors.line))
             guard let minimum = row.min, let first = row.q1, let median = row.median, let third = row.q3, let maximum = row.max else {
                 context.draw(Text("×").foregroundColor(theme.colors.inkSoft), at: CGPoint(x: size.width / 2, y: 20)); return
             }
             context.fill(Path(CGRect(x: x(minimum), y: 19, width: max(1, x(maximum) - x(minimum)), height: 2)), with: .color(color))
-            for value in [minimum, maximum] { context.fill(Path(CGRect(x: x(value) - 1, y: 10, width: 2, height: 20)), with: .color(color)) }
-            let box = Path(CGRect(x: x(first), y: 5, width: max(1, x(third) - x(first)), height: 30))
-            context.fill(box, with: .color(color.opacity(0.2))); context.stroke(box, with: .color(color), lineWidth: 2)
-            context.fill(Path(CGRect(x: x(median) - 2, y: 3, width: 4, height: 34)), with: .color(theme.colors.surface))
-            context.fill(Path(CGRect(x: x(median) - 1, y: 3, width: 2, height: 34)), with: .color(theme.colors.ink))
+            for value in [minimum, maximum] { context.fill(Path(CGRect(x: x(value) - 1, y: 8, width: 2, height: 24)), with: .color(color)) }
+            let box = CGRect(x: x(first), y: 4, width: max(2, x(third) - x(first)), height: 32)
+            context.fill(Path(roundedRect: box, cornerRadius: 3), with: .color(fill))
+            context.stroke(Path(roundedRect: box.insetBy(dx: 0.75, dy: 0.75), cornerRadius: 2.25), with: .color(color), lineWidth: 1.5)
+            context.fill(Path(CGRect(x: x(median) - 1, y: 4, width: 2, height: 32)), with: .color(theme.colors.ink))
             for value in row.outliers {
-                let dot = Path(ellipseIn: CGRect(x: x(value) - 3, y: 17, width: 6, height: 6))
+                let dot = Path(ellipseIn: CGRect(x: x(value) - 4, y: 16, width: 8, height: 8))
                 context.fill(dot, with: .color(theme.colors.surface)); context.stroke(dot, with: .color(color), lineWidth: 2)
             }
         }.frame(height: 40).accessibilityHidden(true)
     }
 }
 
+/// Box-plot whiskers, caps and outliers stay this far inside the plot edges.
+private let lumenBoxPlotInset: CGFloat = 8
+
 public struct LumenCalendarHeatmap: View {
     @ScaledMetric(relativeTo: .caption2) private var cellStride: CGFloat = 20
     @ScaledMetric(relativeTo: .caption2) private var weekLabelHeight: CGFloat = 22
+    @ScaledMetric(relativeTo: .caption) private var legendSwatch: CGFloat = 10
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
     private let data: [LumenCalendarHeatmapDatum]
@@ -315,24 +341,41 @@ public struct LumenCalendarHeatmap: View {
                                 for cell in model.cells {
                                     let rect = CGRect(x: CGFloat(cell.column) * cellStride, y: CGFloat(cell.row) * cellStride, width: cellStride - 3, height: cellStride - 3)
                                     let path = Path(roundedRect: rect, cornerRadius: 3)
-                                    let color = cell.value.map { theme.colors.brand.opacity(0.16 + model.intensity($0) * 0.84) } ?? theme.colors.surfaceMuted
-                                    context.fill(path, with: .color(color))
-                                    if cell.value == nil { context.draw(Text("×").font(.caption2).foregroundColor(theme.colors.inkSoft), at: CGPoint(x: rect.midX, y: rect.midY)) }
+                                    if let value = cell.value {
+                                        context.fill(path, with: .color(series.opacity(lumenCalendarHeatmapOpacity(model.intensity(value)))))
+                                    } else {
+                                        // Only days without data carry a hairline, so measured cells read as one ramp.
+                                        context.fill(path, with: .color(theme.colors.surfaceMuted))
+                                        context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 2.5), with: .color(theme.colors.line), lineWidth: 1)
+                                        context.draw(Text("×").font(.caption2).foregroundColor(theme.colors.inkMuted), at: CGPoint(x: rect.midX, y: rect.midY))
+                                    }
                                 }
                             }.frame(width: CGFloat(model.weeks) * cellStride - 3, height: cellStride * 7 - 3)
                         }.frame(minWidth: cellStride * 6, alignment: .leading).accessibilityHidden(true)
                     }
                 }
-                HStack(spacing: LumenSpacing.sm) {
-                    Text(labels.formatValue(model.domain.lowerBound)).font(.caption)
-                    LinearGradient(colors: [theme.colors.brand.opacity(0.16), theme.colors.brand], startPoint: .leading, endPoint: .trailing).frame(width: 64, height: 10).accessibilityHidden(true)
-                    Text(labels.formatValue(model.domain.upperBound)).font(.caption)
-                    Text("× \(labels.notAvailable)").font(.caption)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: LumenSpacing.md) { legendScale(model); legendMissing }
+                    VStack(alignment: .leading, spacing: LumenSpacing.xs) { legendScale(model); legendMissing }
                 }.foregroundStyle(theme.colors.inkSoft)
                 if showData { LumenStructuredChartDataList(labels: labels, rows: model.cells.map { .init(id: $0.date, label: "\(formatDate($0.date)). \(labels.value): \($0.value.map(labels.formatValue) ?? labels.notAvailable).") }) }
             } else { Text(labels.invalidData).foregroundStyle(theme.colors.inkSoft) }
         }
     }
+    private var series: Color { theme.chartColor(.series1) }
+    /// A stepped legend: the domain ends with five swatches from the same ramp as the cells.
+    private func legendScale(_ model: LumenCalendarHeatmapModel) -> some View {
+        HStack(spacing: LumenSpacing.sm) {
+            Text(labels.formatValue(model.domain.lowerBound)).font(.caption.monospacedDigit())
+            HStack(spacing: 3) {
+                ForEach(Array(lumenCalendarHeatmapLegendOpacities().enumerated()), id: \.offset) { _, opacity in
+                    RoundedRectangle(cornerRadius: 2, style: .continuous).fill(series.opacity(opacity)).frame(width: legendSwatch, height: legendSwatch)
+                }
+            }.accessibilityHidden(true)
+            Text(labels.formatValue(model.domain.upperBound)).font(.caption.monospacedDigit())
+        }
+    }
+    private var legendMissing: some View { Text("× \(labels.notAvailable)").font(.caption) }
     private var weekdays: [String] {
         if let weekdayLabels, weekdayLabels.count == 7 { return weekdayLabels }
         let formatter = DateFormatter(); formatter.locale = locale; formatter.calendar = lumenUTCCalendar

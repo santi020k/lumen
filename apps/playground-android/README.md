@@ -228,3 +228,14 @@ extra `darkTheme=true` or `false`. Replace `ready` with `disabled` or `loading`.
 The fixture shows all three hierarchies and both semantic tones, including icon buttons.
 Use Android font scaling for enlarged text. Icon buttons are disabled during loading;
 the current public icon-button API has no loading indicator.
+
+### Documentation capture color scheme
+
+Use `LUMEN_CAPTURE_DARK=true` with `scripts/capture-component-screenshots.sh` to capture dark
+phone examples. The default is explicitly light. Set `LUMEN_CAPTURE_THEME=Classic` for a
+Classic comparison; theme selection defaults to the normal Lumen theme.
+`LUMEN_CAPTURE_SETTLE_SECONDS` adds a settling delay on a busy emulator (default: one second). Write dark evidence to a separate output directory,
+for example `build/screenshots-dark`, to preserve the light captures used by the docs sync. The
+capture script never writes Store screenshots unless that directory is explicitly passed.
+Copy the dark phone PNGs into `build/screenshots/phone/dark` before syncing the docs gallery;
+the sync command associates them with the matching light capture by component filename.

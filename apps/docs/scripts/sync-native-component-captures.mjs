@@ -13,6 +13,7 @@ const manifestPath = join(docsRoot, 'src', 'data', 'native-component-captures.js
 const checkOnly = process.argv.includes('--check')
 const compareOnly = process.argv.includes('--compare')
 const chartsOnly = process.argv.includes('--charts')
+const darkOnly = process.argv.includes('--dark-only')
 const platformArgument = process.argv.find(argument => argument.startsWith('--platform='))
 const sourceArgument = process.argv.find(argument => argument.startsWith('--source='))
 const toleranceArgument = process.argv.find(argument => argument.startsWith('--tolerance='))
@@ -62,6 +63,12 @@ if (selectedComponents) {
 
 if (checkOnly && compareOnly) throw new Error('Choose either --check or --compare.')
 
+if (darkOnly && (!selectedComponents || !selectedPlatform || checkOnly || compareOnly || chartsOnly)) {
+  throw new Error(
+    '--dark-only requires --components and --platform, and cannot be combined with check or compare modes.'
+  )
+}
+
 if (checkOnly && chartsOnly) throw new Error('--charts is available only when syncing or comparing.')
 
 if (selectedPlatform && !knownPlatforms.includes(selectedPlatform)) {
@@ -80,7 +87,7 @@ if (
 }
 
 if (!compareOnly && (selectedSource || (selectedPlatform && !selectedComponents))) {
-  throw new Error('--platform and --source are available only with --compare.')
+  throw new Error('--platform requires --components or --compare; --source requires --compare.')
 }
 
 if (!compareOnly && visualTolerance !== undefined) {
@@ -156,6 +163,28 @@ const sourceFor = (platform, slug) => {
   const [variant, filename, device] = mapping
 
   return { device, path: join(configuration.variants[variant], filename) }
+}
+
+const renderDarkCapture = async (platform, slug, sourcePath) => {
+  const darkSource = join(dirname(sourcePath), 'dark', `${slug}.png`)
+  if (!(await exists(darkSource))) return
+
+  const image = sharp(darkSource)
+  const metadata = await image.metadata()
+  if (!metadata.width || !metadata.height) throw new Error(`Missing dark capture dimensions: ${darkSource}`)
+
+  const width = Math.min(metadata.width, 900)
+  const rendered = await image.resize({ width, withoutEnlargement: true }).webp({ effort: 5, quality: 82 }).toBuffer()
+  const outputPath = join(publicRoot, platform, `${slug}-dark.webp`)
+  await mkdir(dirname(outputPath), { recursive: true })
+  await writeFile(outputPath, rendered)
+
+  return {
+    src: `/native-components/${platform}/${slug}-dark.webp`,
+    sha256: createHash('sha256').update(rendered).digest('hex'),
+    width,
+    height: Math.round(metadata.height * (width / metadata.width))
+  }
 }
 
 const isDefaultSource = (platform, slug) => !platformSources[platform].mappings[slug]
@@ -240,6 +269,19 @@ if (checkOnly) {
       throw new Error(`Native capture dimensions are stale: ${relative(repositoryRoot, outputPath)}`)
     }
 
+    if (capture.dark) {
+      const darkPath = join(docsRoot, 'public', capture.dark.src)
+      const darkContents = await readFile(darkPath)
+      const darkMetadata = await sharp(darkContents).metadata()
+      if (
+        createHash('sha256').update(darkContents).digest('hex') !== capture.dark.sha256 ||
+        darkMetadata.width !== capture.dark.width ||
+        darkMetadata.height !== capture.dark.height
+      ) {
+        throw new Error(`Native dark capture metadata is stale: ${relative(repositoryRoot, darkPath)}`)
+      }
+    }
+
     if (chartSlugs.has(capture.slug)) {
       const digestKey = `${capture.platform}:${digest}`
       const duplicateSlug = chartCaptureDigests.get(digestKey)
@@ -256,7 +298,11 @@ if (checkOnly) {
   }
 
   const publicPlatforms = await readdir(publicRoot, { withFileTypes: true })
-  const expectedPaths = new Set(manifest.captures.map(capture => join(docsRoot, 'public', capture.src)))
+  const expectedPaths = new Set(
+    manifest.captures.flatMap(capture =>
+      [capture.src, ...(capture.dark ? [capture.dark.src] : [])].map(src => join(docsRoot, 'public', src))
+    )
+  )
 
   for (const platformDirectory of publicPlatforms.filter(entry => entry.isDirectory())) {
     const directory = join(publicRoot, platformDirectory.name)
@@ -275,6 +321,9 @@ if (checkOnly) {
 
 const existingManifest =
   (chartsOnly || selectedComponents) && !compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
+const existingCaptures = new Map(
+  existingManifest?.captures.map(capture => [`${capture.platform}:${capture.slug}`, capture]) ?? []
+)
 
 const captureEntries =
   existingManifest?.captures.filter(capture =>
@@ -305,6 +354,18 @@ if (!checkOnly)
 
       const source = sourceFor(platform, component.slug)
       const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
+
+      if (darkOnly) {
+        const previous = existingCaptures.get(`${platform}:${component.slug}`)
+        if (!previous) throw new Error(`Missing light gallery capture: ${platform}:${component.slug}`)
+        const dark = await renderDarkCapture(platform, component.slug, source.path)
+        if (!dark) {
+          missing.push(relative(repositoryRoot, join(dirname(source.path), 'dark', `${component.slug}.png`)))
+          continue
+        }
+        captureEntries.push({ ...previous, dark })
+        continue
+      }
 
       if (!(await exists(source.path))) {
         missing.push(relative(repositoryRoot, source.path))
@@ -341,9 +402,12 @@ if (!checkOnly)
         continue
       }
 
+      const dark = await renderDarkCapture(platform, component.slug, source.path)
+
       captureEntries.push({
         alt: `${component.name} rendered in the ${source.device} Lumen playground`,
         device: source.device,
+        ...(dark ? { dark } : {}),
         height: renderedHeight,
         platform,
         sha256: digest,
@@ -375,7 +439,9 @@ if (!checkOnly && !compareOnly) {
     const directory = join(publicRoot, platform)
 
     const expected = new Set(
-      captureEntries.filter(capture => capture.platform === platform).map(capture => `${capture.slug}.webp`)
+      captureEntries
+        .filter(capture => capture.platform === platform)
+        .flatMap(capture => [`${capture.slug}.webp`, ...(capture.dark ? [`${capture.slug}-dark.webp`] : [])])
     )
 
     if (!(await exists(directory))) continue

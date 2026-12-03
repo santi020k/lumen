@@ -287,6 +287,27 @@ func lumenAvailableRangeData(_ data: [LumenRangeDatum]) -> [LumenRangeDatum] {
     data.filter { datum in datum.low?.isFinite == true && datum.high?.isFinite == true }
 }
 
+/// Values that set a chart's automatic value axis: every plotted y, or for stacked bars each
+/// category's negative and positive totals, as in core's bar geometry.
+func lumenChartAxisValues(_ series: [LumenChartSeries], stacked: Bool = false) -> [Double?] {
+    guard stacked else { return series.flatMap { item in lumenDataWithValidX(item.data).map(\.y) } }
+
+    return lumenChartCategories(series).flatMap { category -> [Double?] in
+        var negative = 0.0
+        var positive = 0.0
+
+        for item in series {
+            for datum in item.data where datum.x == category {
+                guard let value = datum.y, value.isFinite else { continue }
+
+                if value >= 0 { positive += value } else { negative += value }
+            }
+        }
+
+        return [negative, positive]
+    }
+}
+
 public struct LumenChartSummary: Equatable, Sendable {
     public let availablePointCount: Int
     public let maximum: Double?
@@ -382,6 +403,7 @@ private func lumenLineMark(
     series: LumenChartSeries,
     color: Color,
     area: Bool,
+    areaBaseline: Double,
     segmentID: String
 ) -> some ChartContent {
     if let value = point.y, value.isFinite {
@@ -396,7 +418,8 @@ private func lumenLineMark(
             if area {
                 AreaMark(
                     x: .value("Category", x),
-                    y: .value(series.label, value),
+                    yStart: .value(series.label, areaBaseline),
+                    yEnd: .value(series.label, value),
                     series: .value("Segment", segmentID)
                 )
                     .foregroundStyle(color.opacity(LumenChartMetrics.areaOpacity))
@@ -411,7 +434,8 @@ private func lumenLineMark(
             if area {
                 AreaMark(
                     x: .value("X", x),
-                    y: .value(series.label, value),
+                    yStart: .value(series.label, areaBaseline),
+                    yEnd: .value(series.label, value),
                     series: .value("Segment", segmentID)
                 )
                     .foregroundStyle(color.opacity(LumenChartMetrics.areaOpacity))
@@ -426,7 +450,8 @@ private func lumenLineMark(
             if area {
                 AreaMark(
                     x: .value("Time", x),
-                    y: .value(series.label, value),
+                    yStart: .value(series.label, areaBaseline),
+                    yEnd: .value(series.label, value),
                     series: .value("Segment", segmentID)
                 )
                     .foregroundStyle(color.opacity(LumenChartMetrics.areaOpacity))
@@ -678,6 +703,7 @@ struct LumenChartFrame<Content: View>: View {
 
 public struct LumenLineChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
     private let area: Bool
     private let description: String?
@@ -725,6 +751,13 @@ public struct LumenLineChart: View {
 
     public var body: some View {
         let categories = lumenChartCategories(series)
+        // Lines keep their data extent, as in core's line model; the reference stays on the plot.
+        let axis = LumenChartValueAxis(
+            values: lumenChartAxisValues(series) + [reference?.value],
+            includeZero: false,
+            format: labels.formatValue,
+            locale: locale
+        )
 
         LumenChartFrame(
             label: label,
@@ -753,6 +786,7 @@ public struct LumenLineChart: View {
                             series: item,
                             color: color,
                             area: area,
+                            areaBaseline: axis.baseline,
                             segmentID: segmented.segmentID
                         )
                         lumenLineToneMark(
@@ -762,6 +796,8 @@ public struct LumenLineChart: View {
                     }
                 }
             }
+            .lumenChartValueYAxis(axis, theme: theme)
+            .lumenChartCategoryXAxis(theme: theme)
             .frame(height: height)
 
             if showData {
@@ -778,6 +814,7 @@ public enum LumenBarChartLayout: Sendable {
 
 public struct LumenBarChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
     private let bare: Bool
     private let height: CGFloat
@@ -812,6 +849,14 @@ public struct LumenBarChart: View {
     }
 
     public var body: some View {
+        // Bars start at zero, so the axis always includes it.
+        let axis = LumenChartValueAxis(
+            values: lumenChartAxisValues(series, stacked: layout == .stacked),
+            includeZero: true,
+            format: labels.formatValue,
+            locale: locale
+        )
+
         LumenChartFrame(label: label, heading: nil, description: nil, summary: summary, bare: bare) {
             Chart {
                 ForEach(Array(series.enumerated()), id: \.element.id) { index, item in
@@ -827,6 +872,8 @@ public struct LumenBarChart: View {
                     }
                 }
             }
+            .lumenChartValueYAxis(axis, theme: theme)
+            .lumenChartCategoryXAxis(theme: theme)
             .frame(height: height)
 
             if showData {
@@ -863,6 +910,7 @@ public struct LumenSparkline: View {
 
 public struct LumenScatterChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
     private let label: String
     private let labels: LumenChartLabels
@@ -888,8 +936,15 @@ public struct LumenScatterChart: View {
     }
 
     public var body: some View {
+        let axis = LumenChartValueAxis(
+            values: lumenChartAxisValues(series),
+            includeZero: false,
+            format: labels.formatValue,
+            locale: locale
+        )
+
         LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
-            Chart {
+            lumenScatterXAxis(Chart {
                 ForEach(Array(series.enumerated()), id: \.element.id) { index, item in
                     let color = theme.chartColor(resolvedLumenChartTone(item.tone, index: index))
 
@@ -913,6 +968,7 @@ public struct LumenScatterChart: View {
                     }
                 }
             }
+            .lumenChartValueYAxis(axis, theme: theme))
             .frame(minHeight: 220)
 
             if showData {
@@ -920,10 +976,40 @@ public struct LumenScatterChart: View {
             }
         }
     }
+
+    /// A numeric x axis is a second value axis with its own nice extent; category and time
+    /// coordinates keep their native labels.
+    @ViewBuilder
+    private func lumenScatterXAxis<Content: View>(_ chart: Content) -> some View {
+        if let xValues = lumenScatterNumericX(series) {
+            chart.lumenChartValueXAxis(
+                LumenChartValueAxis(values: xValues, includeZero: false, format: labels.formatValue, locale: locale),
+                theme: theme
+            )
+        } else {
+            chart.lumenChartCategoryXAxis(theme: theme)
+        }
+    }
+}
+
+/// The plotted numeric x coordinates, or nil when any plotted point uses a category or time.
+func lumenScatterNumericX(_ series: [LumenChartSeries]) -> [Double?]? {
+    var values: [Double?] = []
+
+    for item in series {
+        for datum in lumenDataWithValidX(item.data) where datum.y?.isFinite == true {
+            guard case .number(let x) = datum.x else { return nil }
+
+            values.append(x)
+        }
+    }
+
+    return values.isEmpty ? nil : values
 }
 
 public struct LumenRangeChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
     private let data: [LumenRangeDatum]
     private let label: String
@@ -951,6 +1037,12 @@ public struct LumenRangeChart: View {
 
     public var body: some View {
         let segmentedData = lumenSegmentedRangeData(data)
+        let axis = LumenChartValueAxis(
+            values: lumenAvailableRangeData(data).flatMap { [$0.low, $0.high] },
+            includeZero: false,
+            format: labels.formatValue,
+            locale: locale
+        )
 
         LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
             if segmentedData.isEmpty {
@@ -989,6 +1081,8 @@ public struct LumenRangeChart: View {
                         }
                     }
                 }
+                .lumenChartValueYAxis(axis, theme: theme)
+                .lumenChartCategoryXAxis(theme: theme)
                 .frame(minHeight: 220)
             }
 
@@ -1181,6 +1275,7 @@ public struct LumenPieChart: View {
 
 public struct LumenComboChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
     private let label: String
     private let labels: LumenChartLabels
@@ -1207,6 +1302,13 @@ public struct LumenComboChart: View {
 
     public var body: some View {
         let categories = lumenChartCategories(series)
+        // Bars share the axis, so it includes zero as core's combo chart does.
+        let axis = LumenChartValueAxis(
+            values: lumenChartAxisValues(series),
+            includeZero: true,
+            format: labels.formatValue,
+            locale: locale
+        )
 
         LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
             Chart {
@@ -1230,6 +1332,7 @@ public struct LumenComboChart: View {
                                 series: item,
                                 color: color,
                                 area: true,
+                                areaBaseline: axis.baseline,
                                 segmentID: segmented.segmentID
                             )
                         }
@@ -1240,12 +1343,15 @@ public struct LumenComboChart: View {
                                 series: item,
                                 color: color,
                                 area: false,
+                                areaBaseline: axis.baseline,
                                 segmentID: segmented.segmentID
                             )
                         }
                     }
                 }
             }
+            .lumenChartValueYAxis(axis, theme: theme)
+            .lumenChartCategoryXAxis(theme: theme)
             .frame(minHeight: 220)
 
             if showData {

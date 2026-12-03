@@ -3,6 +3,8 @@ package com.santi020k.lumen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
@@ -39,8 +41,8 @@ internal data class LumenKanbanChrome(
  * layer: a surface with the card hairline, the small token shadow, and 12 × 14 dp padding, as on
  * the web. Named themes with their own elevation keep the full line color for the card edge.
  */
-internal fun lumenKanbanChrome(colors: LumenColorPalette, elevation: LumenThemeElevation? = null): LumenKanbanChrome {
-    val card = lumenCardPalette(colors, LumenCardVariant.Default, elevation)
+internal fun lumenKanbanChrome(colors: LumenColorPalette, elevation: LumenThemeElevation? = null, flatCards: Boolean = false): LumenKanbanChrome {
+    val card = lumenCardPalette(colors, LumenCardVariant.Default, elevation, flatCards)
     return LumenKanbanChrome(
         columnFill = colors.surfaceMuted,
         columnPadding = LumenSpacing.Md,
@@ -84,7 +86,7 @@ internal class LumenKanbanColumnFrame(
 @Composable
 internal fun lumenKanbanColumnFrame(): LumenKanbanColumnFrame {
     val theme = LocalLumenTheme.current
-    val chrome = lumenKanbanChrome(theme.colors, LocalLumenNamedTheme.current?.elevation)
+    val chrome = lumenKanbanChrome(theme.colors, LocalLumenNamedTheme.current?.elevation, LocalLumenNamedTheme.current?.flatCards == true)
     return LumenKanbanColumnFrame(
         shape = lumenScopedShape(LumenSurfaceRadius.Lg),
         fill = chrome.columnFill,
@@ -123,7 +125,7 @@ internal fun LumenKanbanNote(text: String, modifier: Modifier = Modifier) {
 internal fun LumenKanbanCardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val theme = LocalLumenTheme.current
     val named = LocalLumenNamedTheme.current
-    val chrome = lumenKanbanChrome(theme.colors, named?.elevation)
+    val chrome = lumenKanbanChrome(theme.colors, named?.elevation, named?.flatCards == true)
     val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
     val scale = theme.appearance.spacingScale
     Box(
@@ -142,9 +144,15 @@ internal fun LumenKanbanCardSurface(modifier: Modifier = Modifier, content: @Com
 /** The default kanban card body: the card label in 14 sp medium ink. */
 @Composable
 internal fun LumenKanbanCardLabel(card: LumenKanbanCard) {
-    Text(
-        card.label,
-        color = LocalLumenTheme.current.colors.ink,
-        style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.MediumWeight, 20.sp)
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+        Text(
+            card.label,
+            color = LocalLumenTheme.current.colors.ink,
+            style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.MediumWeight, 20.sp)
+        )
+        card.meta?.let {
+            Text(it, color = LocalLumenTheme.current.colors.inkMuted,
+                style = lumenTextStyle(LumenTypography.XsSize, lineHeight = 16.sp))
+        }
+    }
 }

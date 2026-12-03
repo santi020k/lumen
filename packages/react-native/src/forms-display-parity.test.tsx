@@ -1,18 +1,21 @@
+// cspell:words Subió
 import { act, createElement, type ReactElement } from 'react'
 import type { PressableProps } from 'react-native'
 
 import { createRoot, type Root, type TestInstance, type TestNode } from 'test-renderer'
-import { afterEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { LumenInputOTP } from './advanced-form-components.js'
 import { LumenDisclosure } from './content-components.js'
 import { resolveLumenDisclosureIndicatorRotation, resolveLumenDisclosureState } from './content-recipes.js'
 import { useLumenControlContentColor } from './control-content-context.js'
-import { LumenSearchField } from './form-components.js'
+import { LumenSearchField, LumenSettingsGroup, LumenSettingsRow } from './form-components.js'
 import { resolveLumenListBoxSurfaceStyle, resolveLumenListOptionAppearance } from './list-box-recipes.js'
 import { resolveLumenOTPActiveIndex, resolveLumenOTPCellAppearance, resolveLumenOTPGroups } from './otp-recipes.js'
+import { LumenText } from './primitives.js'
 import { resolveLumenRatingStarColor } from './rating-recipes.js'
 import { resolveLumenCardBorderColor, resolveLumenShadowStyle } from './recipes.js'
+import { LumenCard } from './shared-components.js'
 import { LumenEmptyState, LumenErrorState, LumenStat } from './structured-components.js'
 import {
   type LumenMetricTone,
@@ -23,6 +26,7 @@ import {
   resolveLumenStatColors
 } from './structured-recipes.js'
 import { createLumenTheme } from './theme.js'
+import { LumenThemeContext } from './theme-context.js'
 import { LumenPicker } from './value-components.js'
 
 interface TimingConfig {
@@ -97,6 +101,7 @@ vi.mock('react-native', () => {
       )
     },
     ScrollView: host('ScrollView'),
+    StyleSheet: { hairlineWidth: 0.5 },
     Switch: host('Switch'),
     Text: host('Text'),
     TextInput: host('TextInput'),
@@ -651,4 +656,68 @@ describe('search field', () => {
 
     expect(all(root, instance => instance.type === 'Svg')).toHaveLength(0)
   })
+})
+
+describe('optional native data chrome', () => {
+  it('includes localized trend text in the stat name and renders a decorative arrow', () => {
+    const root = render(
+      <LumenStat label="Revenue" value="$120" trend={{ label: 'Subió 12 %', direction: 'up', tone: 'success' }} />
+    )
+    expect(
+      all(
+        root,
+        instance => instance.type === 'View' && read(instance, 'accessibilityLabel') === 'Revenue, $120, Subió 12 %'
+      )
+    ).toHaveLength(1)
+    expect(texts(root)).toContain('Subió 12 %')
+    expect(all(root, instance => instance.type === 'Svg')).toHaveLength(1)
+  })
+
+  it('frames settings rows with one hairline between them and preserves control labels', () => {
+    const root = render(
+      <LumenSettingsGroup testID="settings">
+        <LumenSettingsRow
+          title="Updates"
+          control={<LumenSearchField accessibilityLabel="Updates" onChangeText={vi.fn()} value="" />}
+        />
+        <LumenSettingsRow
+          title="Language"
+          control={<LumenSearchField accessibilityLabel="Language" onChangeText={vi.fn()} value="" />}
+        />
+      </LumenSettingsGroup>
+    )
+    expect(all(root, instance => instance.type === 'View' && style(instance).borderTopWidth === 0.5)).toHaveLength(1)
+    expect(
+      all(root, instance => instance.type === 'TextInput').map(instance => read(instance, 'accessibilityLabel'))
+    ).toEqual(['Updates', 'Language'])
+  })
+})
+
+test('keeps Classic cards flat while default cards retain token depth', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const flat = createLumenTheme(scheme, { definition: { light: {}, dark: {}, flatCards: true } })
+    const root = render(
+      <LumenThemeContext value={flat}>
+        <LumenCard testID="flat-card">
+          <LumenText>Card content</LumenText>
+        </LumenCard>
+      </LumenThemeContext>
+    )
+    const card = one(root, instance => instance.type === 'View' && read(instance, 'testID') === 'flat-card')
+    expect(style(card).borderColor).toBe(flat.colors.line)
+    expect(style(card).boxShadow).toBeUndefined()
+    const ordinary = createLumenTheme(scheme)
+    act(() => {
+      root.render(
+        <LumenThemeContext value={ordinary}>
+          <LumenCard testID="flat-card">
+            <LumenText>Card content</LumenText>
+          </LumenCard>
+        </LumenThemeContext>
+      )
+    })
+    expect(
+      style(one(root, instance => instance.type === 'View' && read(instance, 'testID') === 'flat-card')).boxShadow
+    ).toEqual(resolveLumenShadowStyle(ordinary, 'sm').boxShadow)
+  }
 })

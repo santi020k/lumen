@@ -8,7 +8,12 @@ import {
   resolveLumenAgendaHeadingStyle,
   resolveLumenAgendaPanelStyle
 } from './agenda-recipes.js'
-import { addLumenCalendarDays, type LumenCalendarDay, lumenCalendarDayKey } from './calendar-recipes.js'
+import {
+  addLumenCalendarDays,
+  isLumenCalendarDay,
+  type LumenCalendarDay,
+  lumenCalendarDayKey
+} from './calendar-recipes.js'
 import { LumenGhostIconButton } from './ghost-icon-button.js'
 import { LumenText } from './primitives.js'
 import {
@@ -25,6 +30,8 @@ import { useLumenTheme } from './theme-context.js'
 
 export interface LumenScheduleProps extends Pick<ViewProps, 'style' | 'testID'> {
   label: string
+  /** Controlled clock marker. Omit to hide; the host updates the minute as time passes. */
+  now?: { day: LumenCalendarDay; minute: number; label: string }
   selectedDay: LumenCalendarDay
   onSelectedDayChange: (day: LumenCalendarDay) => void
   events: readonly LumenAgendaEvent[]
@@ -198,6 +205,16 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
   ]
 
   const timedHeight = (props.endHour - props.startHour) * 60
+  const now =
+    props.now &&
+    isLumenCalendarDay(props.now.day) &&
+    Number.isFinite(props.now.minute) &&
+    props.now.minute >= props.startHour * 60 &&
+    props.now.minute < props.endHour * 60 &&
+    typeof props.now.label === 'string' &&
+    props.now.label.trim()
+      ? props.now
+      : undefined
 
   return (
     <View
@@ -308,6 +325,46 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
                             />
                           </View>
                         ))}
+                        {now && lumenCalendarDayKey(now.day) === lumenCalendarDayKey(day.day) ? (
+                          <View
+                            accessible
+                            accessibilityLabel={now.label}
+                            pointerEvents="none"
+                            style={{
+                              position: 'absolute',
+                              top: now.minute - props.startHour * 60,
+                              left: 0,
+                              right: 0,
+                              borderTopWidth: 1,
+                              borderColor: theme.colors.danger
+                            }}
+                          >
+                            <View
+                              accessible={false}
+                              aria-hidden
+                              style={{
+                                position: 'absolute',
+                                start: 0,
+                                top: -3.5,
+                                width: 6,
+                                height: 6,
+                                borderRadius: theme.radii.full,
+                                backgroundColor: theme.colors.danger
+                              }}
+                            />
+                            <LumenText
+                              style={{
+                                alignSelf: 'flex-start',
+                                backgroundColor: theme.colors.surface,
+                                color: theme.colors.danger,
+                                fontSize: 12,
+                                paddingHorizontal: 4
+                              }}
+                            >
+                              {now.label}
+                            </LumenText>
+                          </View>
+                        ) : null}
                       </View>
                     </View>
                   )

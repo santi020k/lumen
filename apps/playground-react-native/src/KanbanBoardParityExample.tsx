@@ -8,8 +8,8 @@ export const KanbanBoardParityExample = (): ReactElement => {
       id: 'todo',
       label: 'To do',
       cards: [
-        { id: 'design', label: 'Design mobile board' },
-        { id: 'test', label: 'Test keyboard moves' }
+        { id: 'design', label: 'Design mobile board', meta: 'Design · Due tomorrow' },
+        { id: 'test', label: 'Test keyboard moves', meta: 'Accessibility · 2 checks' }
       ]
     },
     { id: 'done', label: 'Done (capacity 1)', cards: [], capacity: 1 }

@@ -230,11 +230,11 @@ class VisualParityTest {
     @Test
     fun materialShapesFollowLumenRadiiInsteadOfMaterialDefaults() {
         val shapes = lumenMaterialShapes(radii = null, scale = 1f)
-        assertEquals(RoundedCornerShape(8.dp), shapes.extraSmall)
-        assertEquals(RoundedCornerShape(8.dp), shapes.small)
-        assertEquals(RoundedCornerShape(12.dp), shapes.medium)
-        assertEquals(RoundedCornerShape(16.dp), shapes.large)
-        assertEquals(RoundedCornerShape(16.dp), shapes.extraLarge)
+        assertEquals(RoundedCornerShape(LumenRadius.Sm), shapes.extraSmall)
+        assertEquals(RoundedCornerShape(LumenRadius.Sm), shapes.small)
+        assertEquals(RoundedCornerShape(LumenRadius.Md), shapes.medium)
+        assertEquals(RoundedCornerShape(LumenRadius.Lg), shapes.large)
+        assertEquals(RoundedCornerShape(LumenRadius.Lg), shapes.extraLarge)
 
         val classic = lumenMaterialShapes(LumenThemeRadii(6f, 10f, 12f), scale = 1f)
         assertEquals(RoundedCornerShape(6.dp), classic.extraSmall)
