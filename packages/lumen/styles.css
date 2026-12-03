@@ -1147,6 +1147,11 @@
     all: revert-layer;
   }
 
+  /* The Elements host adds no box of its own; the authored link it wraps carries the button. */
+  lumen-button-link {
+    display: contents;
+  }
+
   .ui-card--glass.ui-card--interactive:hover,
   .ui-card--glass.card-interactive:hover {
     border-color: hsl(var(--glass-edge));
@@ -5889,6 +5894,15 @@
     border-inline-end: 0;
   }
 
+  /* A start sheet docks to the inline start and keeps its edge line facing the page.
+     Right-to-left pages open it from the right. */
+  .ui-sheet--start {
+    inset-inline: 0 auto;
+    margin-inline: 0 auto;
+    border-inline-start: 0;
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+  }
+
   .ui-popover,
   .ui-hover-card,
   .ui-menu[data-ui-dropdown-menu] {
@@ -7655,6 +7669,11 @@
       }
 
       .ui-sidebar--sheet:not(:popover-open) {
+        display: none;
+      }
+
+      /* An Elements sidebar has no classes until it registers, so keep the drawer out of the flow. */
+      lumen-sidebar[collapse="sheet"]:not(:defined) {
         display: none;
       }
 
@@ -13617,6 +13636,27 @@
   @starting-style {
     .ui-sheet[open]:where(:dir(rtl)) {
       transform: translateX(-100%);
+    }
+  }
+
+  /* A start sheet slides in from the inline start: the left, or the right on right-to-left pages. */
+  .ui-sheet--start:not([open]) {
+    transform: translateX(-100%);
+  }
+
+  @starting-style {
+    .ui-sheet--start[open] {
+      transform: translateX(-100%);
+    }
+  }
+
+  .ui-sheet--start:not([open]):where(:dir(rtl)) {
+    transform: translateX(100%);
+  }
+
+  @starting-style {
+    .ui-sheet--start[open]:where(:dir(rtl)) {
+      transform: translateX(100%);
     }
   }
 

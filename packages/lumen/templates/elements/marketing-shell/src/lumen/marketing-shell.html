@@ -9,7 +9,6 @@
 <div class="lumen-marketing-shell">
   <lumen-skip-link><a href="#main-content">Skip to main content</a></lumen-skip-link>
 
-  <!-- lumen-button-link does not yet render or style an anchor, so call-to-action links use link hosts around native anchors. -->
   <lumen-site-header class="lumen-marketing-shell__header" menu-label="Menu" nav-label="Main">
     <div data-slot="site-header-brand"><a href="/">Atlas</a></div>
     <a aria-current="page" href="/product">Product</a>
@@ -17,8 +16,8 @@
     <a href="/customers">Customers</a>
     <a href="/blog">Blog</a>
     <div data-slot="site-header-actions">
-      <lumen-link><a href="/sign-in">Sign in</a></lumen-link>
-      <lumen-link><a href="/get-started">Get started</a></lumen-link>
+      <lumen-button-link variant="ghost"><a href="/sign-in">Sign in</a></lumen-button-link>
+      <lumen-button-link><a href="/get-started">Get started</a></lumen-button-link>
     </div>
   </lumen-site-header>
 
@@ -33,8 +32,8 @@
             Atlas brings roadmaps, feedback, and releases into one calm workspace, so every team knows what ships next.
           </p>
           <div data-slot="hero-actions">
-            <lumen-link><a href="/get-started">Get started</a></lumen-link>
-            <lumen-link><a href="#features">See how it works</a></lumen-link>
+            <lumen-button-link><a href="/get-started">Get started</a></lumen-button-link>
+            <lumen-button-link variant="secondary"><a href="#features">See how it works</a></lumen-button-link>
           </div>
         </div>
       </lumen-hero>
@@ -94,8 +93,8 @@
               </p>
             </div>
             <div data-slot="section-header-actions">
-              <lumen-link><a href="/get-started">Get started</a></lumen-link>
-              <lumen-link><a href="/contact">Talk to sales</a></lumen-link>
+              <lumen-button-link><a href="/get-started">Get started</a></lumen-button-link>
+              <lumen-button-link variant="secondary"><a href="/contact">Talk to sales</a></lumen-button-link>
             </div>
           </lumen-section-header>
         </lumen-card>
@@ -139,8 +138,8 @@
     <p data-slot="site-footer-legal">© 2026 Atlas, Inc. All rights reserved.</p>
   </lumen-site-footer>
 
-  <!-- lumen-back-to-top has no button semantics of its own, so a native button child carries keyboard access. -->
   <lumen-back-to-top class="lumen-marketing-shell__back-to-top" focus-target="#main-content" reveal-after="480">
-    <button type="button"><lumen-icon decorative name="arrow-up" size="sm"></lumen-icon>Back to top</button>
+    <lumen-icon decorative name="arrow-up" size="sm"></lumen-icon>
+    Back to top
   </lumen-back-to-top>
 </div>

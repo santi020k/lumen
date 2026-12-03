@@ -2,14 +2,13 @@
 import {
   Anchor,
   Breadcrumb,
-  Button,
   Code,
   Icon,
   PageNav,
   Prose,
-  Sheet,
   Sidebar,
   SidebarItem,
+  SidebarTrigger,
   SiteFooter,
   SiteHeader,
   SkipLink,
@@ -101,6 +100,11 @@ const {
 const navigationId = `${id}-navigation`
 const navigationTitleId = `${id}-navigation-title`
 const breadcrumb = [...breadcrumbTrail, { current: true, label: title }]
+
+// The navigation renders once: from 48rem the sidebar sits beside the content, and below it the
+// Browse documentation trigger opens the same sidebar as a sheet. Mount UIPrimitives once in your
+// root layout so the sheet also closes after a link is followed or focus leaves it; without
+// script the native popover still opens and closes.
 ---
 
 <div class="lumen-docs-shell">
@@ -118,7 +122,14 @@ const breadcrumb = [...breadcrumbTrail, { current: true, label: title }]
   </SiteHeader>
 
   <div class="lumen-docs-shell__body">
-    <Sidebar class="lumen-docs-shell__sidebar">
+    <Sidebar aria-labelledby={navigationTitleId} class="lumen-docs-shell__sidebar" collapse="sheet" id={navigationId}>
+      <div class="lumen-docs-shell__sidebar-header">
+        <h2 class="lumen-docs-shell__sidebar-title" id={navigationTitleId}>Documentation</h2>
+        <SidebarTrigger action="close" class="lumen-docs-shell__close" target={navigationId}>
+          <Icon decorative name="x" size="sm" />
+          Close
+        </SidebarTrigger>
+      </div>
       <nav aria-label="Documentation" class="lumen-docs-shell__navigation">
         {navigation.map(group => (
           <div class="lumen-docs-shell__group">
@@ -134,16 +145,10 @@ const breadcrumb = [...breadcrumbTrail, { current: true, label: title }]
     </Sidebar>
 
     <div class="lumen-docs-shell__content">
-      <Button
-        aria-controls={navigationId}
-        aria-haspopup="dialog"
-        class="lumen-docs-shell__browse"
-        data-ui-sheet-trigger={navigationId}
-        variant="outline"
-      >
+      <SidebarTrigger class="lumen-docs-shell__browse" target={navigationId}>
         <Icon decorative name="panel-left" size="sm" />
         Browse documentation
-      </Button>
+      </SidebarTrigger>
 
       <main class="lumen-docs-shell__main" id="main-content" tabindex="-1">
         <Breadcrumb class="lumen-docs-shell__breadcrumb" items={breadcrumb} />
@@ -178,28 +183,6 @@ const breadcrumb = [...breadcrumbTrail, { current: true, label: title }]
       <Anchor class="lumen-docs-shell__toc-nav" items={tableOfContents} />
     </div>
   </div>
-
-  <Sheet aria-labelledby={navigationTitleId} class="lumen-docs-shell__sheet" id={navigationId}>
-    <div class="lumen-docs-shell__sheet-header">
-      <h2 class="lumen-docs-shell__sheet-title" id={navigationTitleId}>Documentation</h2>
-      <Button class="lumen-docs-shell__close" data-ui-sheet-close variant="ghost">
-        <Icon decorative name="x" size="sm" />
-        Close
-      </Button>
-    </div>
-    <nav aria-label="Documentation" class="lumen-docs-shell__navigation">
-      {navigation.map(group => (
-        <div class="lumen-docs-shell__group">
-          <h3 class="lumen-docs-shell__group-title">{group.title}</h3>
-          <ul class="lumen-docs-shell__group-list">
-            {group.links.map(link => (
-              <li><SidebarItem current={link.current === true} href={link.href} label={link.label} /></li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  </Sheet>
 
   <SiteFooter class="lumen-docs-shell__footer">
     <a slot="brand" class="lumen-docs-shell__footer-brand" href="/">Atlas Docs</a>

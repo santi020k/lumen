@@ -139,8 +139,7 @@ for captured browser/native evidence and its limits.
   - `SectionHeader` has no size option for card-level headings.
   - Elements has no data-driven table that emits the records-layout roles, so the Web Components
     recipes scroll their tables on phones instead of stacking records.
-  - `lumen-button-link` has no button styling and does not navigate, and `lumen-stat` ignores the
-    `label`/`value` attributes its README documents.
+  - `lumen-stat` ignores the `label`/`value` attributes its README documents.
     The templates work around these with compact formatters, explicit chart sizes and small local
     rules.
 
@@ -260,10 +259,6 @@ in several of them. The count in each item is how many projects build their own 
 each item against the current catalog before starting, and prefer a recipe when a composition
 of existing primitives covers the need.
 
-- **P2: Shell starters on the collapsible Sidebar.** `Sidebar collapse="sheet"` and `SidebarTrigger`
-  now cover the responsive sidebar. The `dashboard-shell` and `docs-shell` starters still render
-  their navigation twice, in a Sidebar and in a Sheet below 64rem. Move them to the component, and
-  decide whether dashboards need a collapse breakpoint wider than its fixed 48rem.
 - **P2: Native countdown and elapsed timer.** One project needs it on three platforms. Web `Timer`
   covers the browser; React Native, SwiftUI, and Compose have no equivalent. It must announce
   updates politely and respect reduced motion.

@@ -6070,11 +6070,19 @@ export const ListBox = (inputProps: ListBoxProps) => {
   )
 }
 
-export interface SheetProps extends ComponentPropsWithoutRef<'dialog'>, SurfaceProps {}
+export interface SheetProps extends ComponentPropsWithoutRef<'dialog'>, SurfaceProps {
+  /** Inline edge the sheet docks to and slides in from. `start` suits start-edge panels such as filters; RTL pages mirror both. */
+  side?: 'start' | 'end'
+}
 
-export const Sheet = ({ className, glass = false, ...props }: SheetProps) => (
+export const Sheet = ({ className, glass = false, side = 'end', ...props }: SheetProps) => (
   <dialog
-    className={composeClassName('ui-sheet', glassSurfaceClass('ui-sheet', glass), className)}
+    className={composeClassName(
+      'ui-sheet',
+      side === 'start' && 'ui-sheet--start',
+      glassSurfaceClass('ui-sheet', glass),
+      className
+    )}
     data-surface={resolveSurface(glass)}
     data-ui-sheet
     {...props}

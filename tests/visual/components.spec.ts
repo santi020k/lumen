@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { themeStorageKey } from '../../apps/docs/src/data/site-themes.js'
+import { themeStorageKey } from '../../apps/docs/src/data/theme-storage.js'
 import { componentNameToSlug, componentPageNames } from '../a11y/component-coverage.js'
 
 /* cspell:ignore valuenow */
@@ -199,7 +199,8 @@ const interactiveScenarios: VisualScenario[] = [
 
       await firstRow.locator('[data-ui-datatable-row-select]').check()
 
-      await expect(firstRow).toHaveAttribute('aria-selected', 'true')
+      // Table rows mark selection with data-state; aria-selected isn't valid on a plain table row.
+      await expect(firstRow).toHaveAttribute('data-state', 'selected')
       await expect(page.locator('[data-selected-count]')).toHaveText('1')
     }
   },

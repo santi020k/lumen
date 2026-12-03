@@ -462,14 +462,13 @@ export const lumenRegistry = {
       components: [
         'Anchor',
         'Breadcrumb',
-        'Button',
         'Code',
         'Icon',
         'PageNav',
         'Prose',
-        'Sheet',
         'Sidebar',
         'SidebarItem',
+        'SidebarTrigger',
         'SiteFooter',
         'SiteHeader',
         'SkipLink',
@@ -481,7 +480,7 @@ export const lumenRegistry = {
           dependencies: ['@santi020k/lumen-astro'],
           runtime: '@santi020k/lumen-astro/runtime',
           instructions: [
-            'Mount the public Astro runtime once in the root layout; it opens the navigation sheet.',
+            'Mount the public Astro runtime once in the root layout; it closes the navigation sheet after a link is followed.',
             'Import the installed docs-shell.css once in the application layout.',
             'Wrap each documentation page in the shell and edit its navigation and outline arrays.'
           ]
@@ -562,9 +561,9 @@ export const lumenRegistry = {
         'Illustration',
         'PageHeader',
         'SearchField',
-        'Sheet',
         'Sidebar',
         'SidebarItem',
+        'SidebarTrigger',
         'SkipLink'
       ],
       files: ['docs/consumer-ui-recipes.md'],
@@ -573,7 +572,7 @@ export const lumenRegistry = {
           dependencies: ['@santi020k/lumen-astro'],
           runtime: '@santi020k/lumen-astro/runtime',
           instructions: [
-            'Mount the public Astro runtime once in the root layout; it opens the navigation sheet.',
+            'Mount the public Astro runtime once in the root layout; it closes the navigation sheet after a link is followed.',
             'Import the installed dashboard-shell.css once in the application layout.',
             'Wrap each application view in the shell and edit its navigation array.'
           ]
@@ -589,7 +588,7 @@ export const lumenRegistry = {
           dependencies: ['@santi020k/lumen-elements'],
           instructions: [
             'Use a bundler for the installed module imports and load the adapter stylesheet.',
-            'Edit the navigation in both the sidebar and the sheet, then replace the example content inside main.'
+            'Edit the navigation once in the sidebar, then replace the example content inside main.'
           ]
         }
       }
