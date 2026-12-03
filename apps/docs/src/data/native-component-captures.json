@@ -166,13 +166,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "7c15884665a766bd3cb28a55fff6b68796931d7cd976441ca937f0e6b1a1d7a3",
+      "sha256": "fbd4416712d1e58b8a8b30ec6c6e04f58c7a4463b0363ff5889de37534464f1b",
       "slug": "bar-chart",
       "src": "/native-components/android/bar-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/bar-chart-dark.webp",
-        "sha256": "f37371341b57fa29443af698b5022daeb3d76ff6d64ac8a964184d5621df9a9a",
+        "sha256": "96881015e1a647b1d9a17cc3d815f1a309c2ffdda25b2cf5308b62287fa78ca2",
         "width": 900,
         "height": 2004
       }
@@ -182,13 +182,13 @@
       "device": "Android phone emulator",
       "dark": {
         "src": "/native-components/android/box-plot-dark.webp",
-        "sha256": "ac2f518733abbe2acdb3897fd4af046b0b4f18fbc2a42a90d877a2379fe2021e",
+        "sha256": "9a14c8ba50e9ecf6057d2ab553187a36969193b9f062d080ec7be72192dfd83a",
         "width": 900,
         "height": 2004
       },
       "height": 2004,
       "platform": "android",
-      "sha256": "85b3626b7fae8c5ce8c72ab190a37f6cc964d6ee0d9fc6016e4c360929aa872b",
+      "sha256": "de309b0af6a73fa8c6c4c9bdfd8a48eb711032ccf3759aeaf5bc96f337b17dde",
       "slug": "box-plot",
       "src": "/native-components/android/box-plot.webp",
       "width": 900
@@ -214,13 +214,13 @@
       "device": "Android phone emulator",
       "dark": {
         "src": "/native-components/android/bullet-chart-dark.webp",
-        "sha256": "f7797861ae6e0fbe870db7f1838f380aac8631a1c2edccc6c5003265ac025a1e",
+        "sha256": "5f355618db9b3baccc981b6106c1e529c8c180e2bf029568001591d990aba5fd",
         "width": 900,
         "height": 2004
       },
       "height": 2004,
       "platform": "android",
-      "sha256": "d682435368488d6d7d86d157d3f91e098b585c30014acc269e68eed574eec937",
+      "sha256": "75117b9e5d4e03793739ea40aea1172fb34dbcfd149edcf73dd6f4b94775d9ba",
       "slug": "bullet-chart",
       "src": "/native-components/android/bullet-chart.webp",
       "width": 900
@@ -278,13 +278,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "7427a01d65845d8905a0340676102b7eac04fc723bac3667ef96808469d2136a",
+      "sha256": "2000d0a319f7baa69b92ceff4e95b51d95eceb3dabf55157094357f3bfcc7c37",
       "slug": "calendar-heatmap",
       "src": "/native-components/android/calendar-heatmap.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/calendar-heatmap-dark.webp",
-        "sha256": "d0a820712dc3db55f1be0a12e688bf22187a67d8513c2c5006c179896e4ddac7",
+        "sha256": "f5e37413d26e639943b5de2dd113d5e395cf2ecbfd28f6bea95082ee974b8e3c",
         "width": 900,
         "height": 2004
       }
@@ -390,13 +390,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "5ead280f6af7634c5a835a82700c2338a16a6d8cb98be3fe6871bd000dc4d656",
+      "sha256": "c617dc121f73b9626bf6e9e23ef86b4c99f4f1ed545a79bd92238e42e7799f9c",
       "slug": "combo-chart",
       "src": "/native-components/android/combo-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/combo-chart-dark.webp",
-        "sha256": "d822ce7f4c89801018ecdd824fd0d87d0f7b1825e231d7c20038d05da2f943ff",
+        "sha256": "7ae35a0496184c18fe98ae7ad99589f1dd73aa30fb49f0ad2a5f81df53144cbf",
         "width": 900,
         "height": 2004
       }
@@ -502,13 +502,13 @@
       "device": "Android phone emulator",
       "dark": {
         "src": "/native-components/android/dumbbell-chart-dark.webp",
-        "sha256": "a8ec5da05a3287cc3fc5ff399a4fd57881bbdcd2501e6e8218c7e17c136cd91f",
+        "sha256": "8fd68c76920186e40fb0bd34f47c05f5f75830dda034759d2062ad5d9ee1f6f0",
         "width": 900,
         "height": 2004
       },
       "height": 2004,
       "platform": "android",
-      "sha256": "992a94a7df0b1ba97f35cab49ef6227d9eea3386139eb8e391a990845a209176",
+      "sha256": "76fcc6b34f4ecc189c5a7b131223dfaf26041b5d6c9d6174dc7bb8216a21f7fc",
       "slug": "dumbbell-chart",
       "src": "/native-components/android/dumbbell-chart.webp",
       "width": 900
@@ -582,13 +582,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "547f7e92e850241756c8e2e94ab07fe4046b8abdea9940d60efd152779cdce74",
+      "sha256": "778e82d0311029a55a481f0fe37371eb3e7db0789b24d388b9b0f3ddb46f11c7",
       "slug": "funnel-chart",
       "src": "/native-components/android/funnel-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/funnel-chart-dark.webp",
-        "sha256": "3b742f074aab423ec52044e459924ca95e9ac2a827d11bd25b2008cbd6a35bcb",
+        "sha256": "43218f74e4b0a28940830b2bb2775cbd1737aeaa5f9fdd0674f8a9a80b403fea",
         "width": 900,
         "height": 2004
       }
@@ -630,13 +630,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "af9544f2e2d9726e8b344ffb96b4ad56610f26eaf90d37e237b6a9fb81c8678f",
+      "sha256": "b938b0d149cfc53a00b26fc212f593b0e6ba80b7480571cf7bea2570307eded1",
       "slug": "heatmap",
       "src": "/native-components/android/heatmap.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/heatmap-dark.webp",
-        "sha256": "b63a51b88f24a116580adb3b0193876249d67e3bb05d9bf5148eae3da37bd125",
+        "sha256": "de2513080df024bf8ea56c65737db8d665b82d777e509e039f870a8c4d23c777",
         "width": 900,
         "height": 2004
       }
@@ -646,13 +646,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "d52727c9bd846f1aaf703acd27bc47be4b662c97ca500aa16e31a03518c9a784",
+      "sha256": "cbc4fd0dd6bc82e5cd4910c3d4af32cf53fd1a1779f0cec1753d557d72a69be9",
       "slug": "histogram",
       "src": "/native-components/android/histogram.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/histogram-dark.webp",
-        "sha256": "8118efbe3e2d572db301c64ab29266f4665368d9acf8d3fd54b45c8daa93fb91",
+        "sha256": "148d28ee5ed0eb0ef588088aeaa3410814c665d6bf02cf7d5b6856a4bb84f0df",
         "width": 900,
         "height": 2004
       }
@@ -790,13 +790,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "26f20ff2b8af04aa16c14205a3c2128aa61a8526bad547f236fa5dd8b05c9f27",
+      "sha256": "3839890240cfe0ff5a658d895e81cab5f3bac483c3bc390d68c2670c377fd9ec",
       "slug": "line-chart",
       "src": "/native-components/android/line-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/line-chart-dark.webp",
-        "sha256": "bdfbfedf29adfb4c1b6f9dc6dcf22727db92ab0897012239fa9231def573873d",
+        "sha256": "92e7ec4ebec1c6f1235dcada72048c54ffa852066db883e730a667b2c6f51e94",
         "width": 900,
         "height": 2004
       }
@@ -822,13 +822,13 @@
       "device": "Android phone emulator",
       "dark": {
         "src": "/native-components/android/lollipop-chart-dark.webp",
-        "sha256": "956a54cc366391e40e8dac13321b1676a0b8a432a7cf62505edbfa1e859abb6a",
+        "sha256": "8b9b9ca821dd78a039b92903030f22e781b9d789c606693f8186756e2d8a48fc",
         "width": 900,
         "height": 2004
       },
       "height": 2004,
       "platform": "android",
-      "sha256": "215e901800c8214b5e24f412c317e3eb7f55809cfb78bb026f3c356039cbd324",
+      "sha256": "5a5d2a618b9bce0e1dbf1c04f5523531395acef4ddea0ab922a57b33609e79a1",
       "slug": "lollipop-chart",
       "src": "/native-components/android/lollipop-chart.webp",
       "width": 900
@@ -1046,13 +1046,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "99b5ed11ac63bafbb33e4dfaa4e49d3f42904e02d4ae504981a0543f85734187",
+      "sha256": "2d8bd13c5c086807a6833b12212e4a05cbeeca06b487f3aaf319a33b338086fd",
       "slug": "pie-chart",
       "src": "/native-components/android/pie-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/pie-chart-dark.webp",
-        "sha256": "e97a9e126be8022b55932d478e10211306dd8b147f50251a33643236217245d2",
+        "sha256": "00c442d9a2763ba7c4e123e826e32cd57602e7c08f4d91a0934ab3effbfd34d5",
         "width": 900,
         "height": 2004
       }
@@ -1126,13 +1126,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "467f510e05a4b70ca6c0f54529e7039cc066c54759c65acb0626f7187c9a9793",
+      "sha256": "39e7b8ab9a0d265db517325681b0790dc15a30d05534c3959544af7e3f78c8b1",
       "slug": "range-chart",
       "src": "/native-components/android/range-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/range-chart-dark.webp",
-        "sha256": "e8f4ebaa46d5794ce37d013c5d4035f291816030b070539c4bf2b87b7158e950",
+        "sha256": "5fe01d1e5ca620805c0d8eed941ebfe36bd4b2deb89b33463fbaf2d1636c168e",
         "width": 900,
         "height": 2004
       }
@@ -1174,13 +1174,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "057c84c4d6d7a3da7aaa918be96e959d2d3e0a5215cc7a2a48918e4d2fb824e0",
+      "sha256": "851a3b9e6a67f310dd41cf14556ceca49fa5065972730dc100273e248d1704fa",
       "slug": "scatter-chart",
       "src": "/native-components/android/scatter-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/scatter-chart-dark.webp",
-        "sha256": "e025a941f1492a692ff28d49159abf5e2b5d304bf2d03aaf84fe2393b3d98529",
+        "sha256": "00468e253b5c321e534bb187643441f5631479729e90b65878b223363a359e56",
         "width": 900,
         "height": 2004
       }
@@ -1334,13 +1334,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "7ac76cfd5c1b017b8e5c1f54555072311f4aacc1fd833050a4cb6009b37e3974",
+      "sha256": "086e85d8144367e43128a02491cba8d29b0637f89215824c26a45e474f6d5294",
       "slug": "sparkline",
       "src": "/native-components/android/sparkline.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/sparkline-dark.webp",
-        "sha256": "f83ce7be571c6aa5e9e57560ada3e0fafb504591e4abd92add599965e8bdf2bc",
+        "sha256": "7b51a98f112bba4df71873b9cd954ffcc1e5082f7275f8d29df0211f9ef148b8",
         "width": 900,
         "height": 2004
       }
@@ -1718,13 +1718,13 @@
       "device": "Android phone emulator",
       "height": 2004,
       "platform": "android",
-      "sha256": "d56df45b2c45eeeda893fe2d1980a21dc48951f4b295631834da43f98137f242",
+      "sha256": "967c93616f956b5b82ab5fd50edd052c569cb9d379fb55d1a6ac4314bb58d33c",
       "slug": "waterfall-chart",
       "src": "/native-components/android/waterfall-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/android/waterfall-chart-dark.webp",
-        "sha256": "acafc04ec0f3f6564d77e02a10f6001518e537817b56205f4348030665242bbe",
+        "sha256": "08d2a37d6ccdb09dc019de6831d08a1f540107653ae0264a93d91af809ddbdf9",
         "width": 900,
         "height": 2004
       }
@@ -1912,13 +1912,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "101e3dcca28f3220de6b80cd5aa3eeb74900479279edce97b0bf73089b6b4d6e",
+      "sha256": "3132118512293a9635187b2198d6ce9cd2ceaf86ec46eb100e3b4f338351abac",
       "slug": "bar-chart",
       "src": "/native-components/apple/bar-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/bar-chart-dark.webp",
-        "sha256": "6ca0d277051f5a8fa4b40fa51f8013e205a1d7ef40ccf5c045dd2207330dc011",
+        "sha256": "6e3e2e4a2022ed44b7dd56a9da09239e55e5d16ed9970c3340850a258ca94f01",
         "width": 900,
         "height": 1957
       }
@@ -1928,13 +1928,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/box-plot-dark.webp",
-        "sha256": "356dd08f96321d4c905df0f9f7db75dbd43f736185112a9109d21da8b03fbc24",
+        "sha256": "ac557c664f8c49ffe9af05839112b5c3e311e60fdc291616e9d136c32081ccfa",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "fa6b76bebfa82c5f755883bacc5a51e8aa1ee601930ff0b0f40174028da771f4",
+      "sha256": "aec2a5ff5565738c87d6555b365ce5843eee85bdc6d8a677893c34a965a3c6f5",
       "slug": "box-plot",
       "src": "/native-components/apple/box-plot.webp",
       "width": 900
@@ -1960,13 +1960,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/bullet-chart-dark.webp",
-        "sha256": "852d979cb89e52ce1671e0a04a08af846a29e4f5e64c7e4ecbb91150a6523c03",
+        "sha256": "dc1ec95be79e3edd7c3a82ade8f8535068eb9621e61ee11445c44282e0e3a550",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "16db26f6298a3d657045fc3176983009c833df8e614b4c55825c145bdb23082f",
+      "sha256": "6084e073bce4b0e4b471e2ade39caa21bf70939b745d432fbb8134bd33301034",
       "slug": "bullet-chart",
       "src": "/native-components/apple/bullet-chart.webp",
       "width": 900
@@ -2024,13 +2024,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "36907ce28f339edf0ee13f677a68102454e4f3de32bf604e3cc4b728847b9c63",
+      "sha256": "b3e237e35df6c7a075f99fd13b5260020f196441c54feb7572e9150d99db0166",
       "slug": "calendar-heatmap",
       "src": "/native-components/apple/calendar-heatmap.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/calendar-heatmap-dark.webp",
-        "sha256": "8f5a8ba304df4523cf86232ff4dbbd48e6c64dedc2a85c27602ba69ce348fa50",
+        "sha256": "c8d91a13905de2b347e685b484cac347fc90ba462684583c3297ed90c8257b01",
         "width": 900,
         "height": 1957
       }
@@ -2136,13 +2136,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "d2e5a7e5631fb1ccaff4520a42d915a2e16784379c246edf46666f3da65adb6e",
+      "sha256": "c7c77095f0e2e144777937be5176bc292716f6dfcdc15a267bfcf5141fd00bb9",
       "slug": "combo-chart",
       "src": "/native-components/apple/combo-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/combo-chart-dark.webp",
-        "sha256": "f72de585a74766a5a0270aee044434a3590fa2d81b3ccc3e3f1138d2d2f481e3",
+        "sha256": "24dc7667372ce113a731809cb6e5078e93667eefc57ff6b4e93c8a038bffc059",
         "width": 900,
         "height": 1957
       }
@@ -2248,13 +2248,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/dumbbell-chart-dark.webp",
-        "sha256": "28b5d5c1eb7f4c68fd10d8c80bbbeff23dac0d35bf21a1a75f9549bf5907a234",
+        "sha256": "449763a8384767be629364fa9da8920e6c5d62a068ed44a267de675261892d2f",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "594f3b9fbedea6ea1c7ffcc7bd133c62a9af0f4799ccceaf6a5ac02b31fc1b89",
+      "sha256": "05aa82bf97db510ce3ffad6cd9517dac0a40d9d6e3d9f315b6b7964c9a5bc4d3",
       "slug": "dumbbell-chart",
       "src": "/native-components/apple/dumbbell-chart.webp",
       "width": 900
@@ -2312,13 +2312,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "44d97119aef36cf4a18ec433261c0d442d07926c976327b6ab0f17905140cfd6",
+      "sha256": "7ac586b5bd9ecd84af534b148b09dd17c81c2b41cc1eb02710ee4dbf777d08d3",
       "slug": "funnel-chart",
       "src": "/native-components/apple/funnel-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/funnel-chart-dark.webp",
-        "sha256": "bc1f651c193ca21837ae2ca3f1539d900b071d88420d078e816b510f857d5b82",
+        "sha256": "da7b266800c63896fd3541e4bf2c3242c8b14352bc44c678140906c37a4c84f9",
         "width": 900,
         "height": 1957
       }
@@ -2360,13 +2360,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "972bf849a5c9abe0f29fe6dce7b57f7cdbc3f97a911dec1457c5e27d5d644d5c",
+      "sha256": "1ec0e10f123ee54a88aa10c9c1d0087e0760c9a300a3e454fd9e5f25a6f3cea3",
       "slug": "heatmap",
       "src": "/native-components/apple/heatmap.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/heatmap-dark.webp",
-        "sha256": "396863164442e622d90413253eb313e9aae545b316cef706b4a2baae2f8f6f13",
+        "sha256": "003822858e518870397557df44b4bc260c1ad8a0fed885295f361129017ea83f",
         "width": 900,
         "height": 1957
       }
@@ -2376,13 +2376,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "e6727d123ace2a41a89756e011962a33fa8e70404d06ce1967dfad2c8052e4df",
+      "sha256": "329ef27baa3c3ff591969fd46d49e52cf9fc8ab55550ee8ff0d51fbb8c4854f6",
       "slug": "histogram",
       "src": "/native-components/apple/histogram.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/histogram-dark.webp",
-        "sha256": "8c0f2116637a18dd1bbea248687f57aaa420f9631e6e38eb20b665d1c4f0fb87",
+        "sha256": "a67b77d046d124be8dbcb0584852a91d290c5bbd7ae32dbd04bc81cb4951e1cc",
         "width": 900,
         "height": 1957
       }
@@ -2520,13 +2520,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "61094963f5fb27924d3af667717a45823adc4ab6befc0d0b6565e26ffe99e7a1",
+      "sha256": "abd0f7323cc1e8913a36f6849324424e8d96ea4af50024a8abad5e4f1fe37b11",
       "slug": "line-chart",
       "src": "/native-components/apple/line-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/line-chart-dark.webp",
-        "sha256": "0e11a57e4ca5de12e3864f1f291c54f79a2e817b17be2c9ca670f886c8a0ad54",
+        "sha256": "e7923dbd7422b1e627cad70c5c1f99416de77689a38c9a8dc115d48875f02623",
         "width": 900,
         "height": 1957
       }
@@ -2568,13 +2568,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/lollipop-chart-dark.webp",
-        "sha256": "26b5974258ac73e656114eb1b72d2e8c238fb40491556e61043f0a0b82c91ab9",
+        "sha256": "c9f9d3f16d2037f7bb1085df1c9376a7f0b64c6ce1f543be1f5094e3a88e59b1",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "2df9e48ff7c8a98e9de6d41ae0b0924efb5230b31faa7112f48f8055c118c5f0",
+      "sha256": "f2121b2fcbfbc63576f6d418804ba81da8ea2af29636fafa073e38e1b8803b90",
       "slug": "lollipop-chart",
       "src": "/native-components/apple/lollipop-chart.webp",
       "width": 900
@@ -2760,13 +2760,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "30f55d4a1e8033d656ba89a2e963508ab41f0270e8af84fe2b4640712e567dfc",
+      "sha256": "47172a50ab50f86c2f2c9e231bbaa5484b3dbd9c038215a2a6a9384d12bff444",
       "slug": "pie-chart",
       "src": "/native-components/apple/pie-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/pie-chart-dark.webp",
-        "sha256": "c2a27f03010919e03b8c8dfdade273d1976ab833cb919bc4f1254e8488a2fa29",
+        "sha256": "86760d99b73480b022cb0cc45faf4bee64ac6bc61e7e3fd82a65a8ea01986095",
         "width": 900,
         "height": 1957
       }
@@ -2824,13 +2824,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "2234ae01c32b67fcea7e866ded4a82b0e526388ca3f9566d6e68b762c3c09359",
+      "sha256": "594fb1043918fdea5e87a2d560e006776b98e9a55a6cf1d51a56b37d7d4c0647",
       "slug": "range-chart",
       "src": "/native-components/apple/range-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/range-chart-dark.webp",
-        "sha256": "380020c340139ab49399cec9cb12a2e4e33e758bfe1cc796c22a77ee8cd70a96",
+        "sha256": "7aa86275a2be779ce324dba3b39182cae700c810ed6227e86f8db8f29ddb1b9a",
         "width": 900,
         "height": 1957
       }
@@ -2872,13 +2872,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "85014579101db98c6b751f08c7897b1bce7eb4faa259994ae2ed9d96433ff519",
+      "sha256": "055d2bb636fcf70d5db81b403b8421fd3ca2cfe7cf7f072370bcbdedb1501bb5",
       "slug": "scatter-chart",
       "src": "/native-components/apple/scatter-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/scatter-chart-dark.webp",
-        "sha256": "6ac7f5ee5497823ac04944e2d7d27c8509edd52f5465ac6844d3ce56a213f4e2",
+        "sha256": "639f722cdf04b08a70ad9b2313d7e39171c7e273575847061d1bd01d60eb7bd1",
         "width": 900,
         "height": 1957
       }
@@ -3042,13 +3042,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "71f87e65671e4f877be2bbd0deb99cc485fca51b906117a21a040ee091c33160",
+      "sha256": "580c023fb82c12035ef6b2953b83b77725455d5744e1291f2783e303bebd8f68",
       "slug": "sparkline",
       "src": "/native-components/apple/sparkline.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/sparkline-dark.webp",
-        "sha256": "ecb89c2997566607f2e9c1dc2e3a967a7d3c57ca1d353bf64da58f1ca31200dd",
+        "sha256": "6906c59be1a05d01b991f0e5120f734ac5d6c09a3c08b20f4315f116a19e9b3d",
         "width": 900,
         "height": 1957
       }
@@ -3436,13 +3436,13 @@
       "device": "iPhone simulator",
       "height": 1957,
       "platform": "apple",
-      "sha256": "b98e513289aa6bfb61ae11667b383c33935fc0f7ed44321ddf805194dc1c4e66",
+      "sha256": "62542f7add0f6a83110ae643f4abc5435819d9f418dc20b3cf66adcd0c10d43b",
       "slug": "waterfall-chart",
       "src": "/native-components/apple/waterfall-chart.webp",
       "width": 900,
       "dark": {
         "src": "/native-components/apple/waterfall-chart-dark.webp",
-        "sha256": "a7c950f71a0f58152e8227a69da218c5fcd2f27896232349e8b395f536bbc4d3",
+        "sha256": "0ce9115f6afd78daf4ee53773c68ded5b2aa294cbd1f4385d69bf961e479c6fd",
         "width": 900,
         "height": 1957
       }
@@ -3630,19 +3630,19 @@
     {
       "alt": "Bar chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "86d3ea5638a2eee61a8f73d34c2cf2848690843fd82c23528dd72aec5285dd0d",
+      "sha256": "8494891cdd898f105eebfca7be6c4b28c8f40aa2d1859811b89ac96c22d0ac98",
       "slug": "bar-chart",
       "src": "/native-components/react-native/bar-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Box plot rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "fd31022b9044c973a7ff5f74ad555c3f5f82ac23d78f575b51385583246d7da2",
+      "sha256": "79bdd15e2955f84a608a4ccd413972f9618ade97fd1457f03ef45e19233b88b1",
       "slug": "box-plot",
       "src": "/native-components/react-native/box-plot.webp",
       "width": 780
@@ -3662,7 +3662,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "ac190bba293f2a63f43d1d61bf08c13ca721a3eba5fe6ab2d95a4e51ebfbf18d",
+      "sha256": "ed75127661071b9c82c9bf0b05f789d9127c39445561c2b94aa71d4ebdbb97f3",
       "slug": "bullet-chart",
       "src": "/native-components/react-native/bullet-chart.webp",
       "width": 780
@@ -3700,12 +3700,12 @@
     {
       "alt": "Calendar heatmap rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "2955531084d177cd1094b860f5401629358791ea21dbe5d980b6a8ca65ece379",
+      "sha256": "9799c032fb3e8e72d60e0f86e1b6d991bdd045c297735d30013c038567096925",
       "slug": "calendar-heatmap",
       "src": "/native-components/react-native/calendar-heatmap.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Card rendered in the Expo web renderer Lumen playground",
@@ -3780,12 +3780,12 @@
     {
       "alt": "Combo chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "f92a0c5c43e0f93427946d06c2647579f9464c28c7996b4c9114c5ca46f7017f",
+      "sha256": "ae38d7a74515c8df8834564a980c70ccdbd6384bf8aaccfb9d5e293829b4e910",
       "slug": "combo-chart",
       "src": "/native-components/react-native/combo-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Command rendered in the Expo web renderer Lumen playground",
@@ -3852,7 +3852,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "c12e4561fa5e914dbeaad9b7e15f9c615046355aff5e05bc0fab1d87f4e00850",
+      "sha256": "7454945c98d0d10f3b55b8613b85bf303b05d6af7fc63b6f30600c8361463621",
       "slug": "dumbbell-chart",
       "src": "/native-components/react-native/dumbbell-chart.webp",
       "width": 780
@@ -3900,12 +3900,12 @@
     {
       "alt": "Funnel chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "62a1f7da4abb2c092f77dbd46944d7279976a1a52511991822e17d90f48d31ec",
+      "sha256": "e71b00782c582f27b95bc0e67bfe84c5c90947d4e377e82872aea8001180cfb2",
       "slug": "funnel-chart",
       "src": "/native-components/react-native/funnel-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Gauge rendered in the Expo web renderer Lumen playground",
@@ -3930,22 +3930,22 @@
     {
       "alt": "Heatmap rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "7d2a72123ab08fb4d1a2d6fb27bf51a69bbf609b0040345cbfc99f18382c307f",
+      "sha256": "a188e6c8df2f96c6e000892ae16702b1c2a867d9fb1ff21df620f998ed6b7a7c",
       "slug": "heatmap",
       "src": "/native-components/react-native/heatmap.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Histogram rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 463,
+      "height": 926,
       "platform": "react-native",
-      "sha256": "6977abbf6fb4c0a438308f870d937ddead59507756b2fde73a3e2e3657d027af",
+      "sha256": "8a074b8f39302f84de92117055403ab6b115c3bfa6ff82d565eeebac4a7aeea3",
       "slug": "histogram",
       "src": "/native-components/react-native/histogram.webp",
-      "width": 678
+      "width": 648
     },
     {
       "alt": "Icon rendered in the Expo web renderer Lumen playground",
@@ -4030,12 +4030,12 @@
     {
       "alt": "Line chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "c4c1a861e06f47e28f51e979ffbc426348cbfb996c67ac0855bf05a5e47f6b52",
+      "sha256": "ab0f2c830b10043bfc5d63b1b8a380c9c988d7df8a9a5e7bcab1fa9406359ab6",
       "slug": "line-chart",
       "src": "/native-components/react-native/line-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "List row rendered in the Expo web renderer Lumen playground",
@@ -4052,7 +4052,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "eeab3dc00c32907963046fc71ae0ad5401a9510264a9bef1b2a7a2da2e0c5949",
+      "sha256": "e61b07e8e6dd9dda972b9aa383f2ea64a7457e6dcb76594b5207956aa0d9995b",
       "slug": "lollipop-chart",
       "src": "/native-components/react-native/lollipop-chart.webp",
       "width": 780
@@ -4180,12 +4180,12 @@
     {
       "alt": "Pie chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "2f2a64d9f557066307e91e6ed3695af8c32b81e4a03fef1c92ffd31bd3415eee",
+      "sha256": "b684e7c7809491b6cbbe1e9c1bbaf57728ec8caa1718edc760c2b6783b6a0020",
       "slug": "pie-chart",
       "src": "/native-components/react-native/pie-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Progress rendered in the Expo web renderer Lumen playground",
@@ -4220,12 +4220,12 @@
     {
       "alt": "Range chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "295ff4b598adade31ed253c23e25c0a6835265f1f56c97928badbed28d1d899e",
+      "sha256": "a47336bbf2185567780142b65e1c4af93fd99225cbd87fb608fb95def306d913",
       "slug": "range-chart",
       "src": "/native-components/react-native/range-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Range slider rendered in the Expo web renderer Lumen playground",
@@ -4260,12 +4260,12 @@
     {
       "alt": "Scatter chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "1e24a1ea28158202c930d1383769c2876aea8e624c48236a1e990776a7cc3762",
+      "sha256": "819e49f79c3c5758c04e5ea306a4b7e814ac208e38db994279f712a23ecae54e",
       "slug": "scatter-chart",
       "src": "/native-components/react-native/scatter-chart.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Schedule rendered in the Expo web renderer Lumen playground",
@@ -4370,12 +4370,12 @@
     {
       "alt": "Sparkline rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 633,
+      "height": 1800,
       "platform": "react-native",
-      "sha256": "7a3e0daa1fa80d6372fbc1b940d0f6aba4e1fda1f5db1483481426f1566ef65e",
+      "sha256": "542e860d4ea117745e7ecba16be09f0b72a4df95cab3fdcb325607600f7122fa",
       "slug": "sparkline",
       "src": "/native-components/react-native/sparkline.webp",
-      "width": 900
+      "width": 780
     },
     {
       "alt": "Spinner rendered in the Expo web renderer Lumen playground",
@@ -4590,12 +4590,12 @@
     {
       "alt": "Waterfall chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
-      "height": 463,
+      "height": 960,
       "platform": "react-native",
-      "sha256": "1c7232e0cec3381bbc3067784148482b6bfc87a8606de456b8fa8b59c1482c23",
+      "sha256": "ebcf1ea413f9bd9fe832095486f548f537e53d934574eee51a6bed7c21b2dd83",
       "slug": "waterfall-chart",
       "src": "/native-components/react-native/waterfall-chart.webp",
-      "width": 678
+      "width": 648
     }
   ]
 }

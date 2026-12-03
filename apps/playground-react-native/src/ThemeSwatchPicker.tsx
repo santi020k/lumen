@@ -139,7 +139,7 @@ const ThemeSwatch = ({ checked, onPress, option, sample, wide }: ThemeSwatchProp
         <LumenText numberOfLines={1} style={{ flexShrink: 1 }} variant="label">
           {option.label}
         </LumenText>
-        {checked ? <LumenIcon color={theme.colors.brand} decorative name="circle-check" size="sm" /> : null}
+        {checked ? <LumenIcon color={theme.colors.brand} decorative name="check" size="sm" /> : null}
       </View>
     </LumenCard>
   )

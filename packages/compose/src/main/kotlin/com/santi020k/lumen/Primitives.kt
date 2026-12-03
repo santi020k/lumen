@@ -34,8 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -206,12 +208,23 @@ fun LumenIcon(
     tint: Color = if (LocalLumenControlInheritsContentColor.current) LocalContentColor.current else LocalLumenTheme.current.colors.ink
 ) {
     Icon(
-        painter = painterResource(name.resourceId),
+        painter = lumenIconPainter(name),
         contentDescription = contentDescription,
         modifier = modifier.size(size.dimension),
         tint = tint
     )
 }
+
+/**
+ * The painter for a Lumen catalog icon, for slots that take a [Painter], such as [LumenImage] or a
+ * Material `Icon`. The artwork is drawn in black; tint it where it is shown.
+ */
+@Composable
+fun lumenIconPainter(name: LumenIconName): Painter = painterResource(name.resourceId)
+
+/** A catalog icon as an [ImageVector], for models that hold vectors, such as navigation items. */
+@Composable
+internal fun lumenIconVector(name: LumenIconName): ImageVector = ImageVector.vectorResource(name.resourceId)
 
 @Immutable
 data class LumenIconButtonMetrics(

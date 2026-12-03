@@ -74,6 +74,12 @@
 }
 
 @layer lumen.components {
+  .ui-calendar__nav .ui-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+@layer lumen.components {
   :where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar])
     :where(.ui-button, .ui-toggle, button[data-ui-editor-command])
     .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
@@ -85,6 +91,10 @@
   .ui-transfer__controls .ui-icon {
     transform: rotate(90deg);
   }
+}
+
+.ui-cascader__option > .ui-icon:dir(rtl) {
+  transform: scaleX(-1);
 }
 
 @layer lumen.components {

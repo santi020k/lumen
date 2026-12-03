@@ -1,3 +1,5 @@
+import { createLumenIconElement, type LumenIconData } from '@santi020k/lumen-core'
+import { Minus, Plus } from '@santi020k/lumen-core/icon-data'
 import {
   createLumenWorldMapSelectDetail,
   findLumenWorldMapCountry,
@@ -318,23 +320,28 @@ export class LumenWorldMapElement extends LumenElement {
 
     status.value = '100%'
 
-    for (const [action, text, label] of [
-      ['out', '−', labels.zoomOut],
-      ['in', '+', labels.zoomIn],
+    const steps: readonly (readonly [action: string, content: LumenIconData | string, label: string])[] = [
+      ['out', Minus, labels.zoomOut],
+      ['in', Plus, labels.zoomIn],
       ['fit', labels.fit, labels.fit],
       ['reset', labels.reset, labels.reset]
-    ]) {
+    ]
+
+    for (const [action, content, label] of steps) {
       const button = this.ownerDocument.createElement('button')
+      const isText = typeof content === 'string'
 
       button.type = 'button'
 
-      button.className = 'ui-button ui-button--outline ui-world-map__zoom-button'
+      // The same Button sizes as Astro and React: icon zoom steps, then small text actions.
+      button.className = `ui-button ui-button--outline ${isText ? 'ui-button--sm' : 'ui-button--icon'} ui-world-map__zoom-button`
 
       button.dataset.uiWorldMapZoom = action
 
-      button.textContent = text ?? ''
+      if (isText) button.textContent = content
+      else button.append(this.zoomIcon(content))
 
-      button.ariaLabel = label ?? ''
+      button.ariaLabel = label
 
       controls.append(button)
 
@@ -342,6 +349,18 @@ export class LumenWorldMapElement extends LumenElement {
     }
 
     this.prepend(controls)
+  }
+
+  private zoomIcon(icon: LumenIconData): HTMLSpanElement {
+    const wrapper = this.ownerDocument.createElement('span')
+
+    wrapper.className = 'ui-icon'
+
+    wrapper.setAttribute('aria-hidden', 'true')
+
+    wrapper.append(createLumenIconElement(this.ownerDocument, icon))
+
+    return wrapper
   }
 
   private countryPath(country: LumenWorldMapCountryGeometry): SVGPathElement {

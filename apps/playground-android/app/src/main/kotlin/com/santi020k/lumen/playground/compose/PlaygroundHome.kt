@@ -40,11 +40,11 @@ private data class HomeExampleLink(
 )
 
 private val homeExampleLinks = listOf(
-    HomeExampleLink(ExamplePattern.Release, "Checklist, validation and review states", LumenIconName.Rocket),
-    HomeExampleLink(ExamplePattern.Health, "Catalog distribution and outcome states", LumenIconName.Activity),
-    HomeExampleLink(ExamplePattern.Profile, "Fields, preferences and saved feedback", LumenIconName.UserRound),
-    HomeExampleLink(ExamplePattern.Workspace, "200 records with list, detail and editing", LumenIconName.PanelsTopLeft),
-    HomeExampleLink(ExamplePattern.Motion, "Expansion, save feedback and sheets", LumenIconName.WandSparkles)
+    HomeExampleLink(ExamplePattern.Release, "Checklist, validation and review states", LumenIconName.BadgeCheck),
+    HomeExampleLink(ExamplePattern.Health, "Catalog distribution and outcome states", LumenIconName.ChartLine),
+    HomeExampleLink(ExamplePattern.Profile, "Fields, preferences and saved feedback", LumenIconName.CircleUser),
+    HomeExampleLink(ExamplePattern.Workspace, "200 records with list, detail and editing", LumenIconName.LayoutDashboard),
+    HomeExampleLink(ExamplePattern.Motion, "Expansion, save feedback and sheets", LumenIconName.Sparkles)
 )
 
 internal fun catalogCategoryIcon(category: String): LumenIconName = when (category) {

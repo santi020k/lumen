@@ -15,6 +15,23 @@ fn dioxus_markup_matches_lumen_react() {
     support::assert_group(FIXTURES, cases());
 }
 
+/// `useDialog` + `Sheet side="start"` with glass and an extra class in lumen-react.
+#[component]
+fn StartSheetCase() -> Element {
+    let sheet = use_dialog();
+
+    rsx! {
+        Sheet {
+            dialog: sheet,
+            aria_label: "Navigation",
+            class: "extra",
+            glass: Glass::Subtle,
+            side: SheetSide::Start,
+            "Links"
+        }
+    }
+}
+
 /// `useDialog` + `Sheet` with a `Button {...triggerProps}` in lumen-react.
 #[component]
 fn SheetCase() -> Element {
@@ -271,6 +288,7 @@ fn cases() -> Vec<(&'static str, Element)> {
         ),
         ("scroll-progress-default", rsx! { ScrollProgress {} }),
         ("sheet-dialog", rsx! { SheetCase {} }),
+        ("sheet-start-glass", rsx! { StartSheetCase {} }),
         (
             "skeleton-circle-named",
             rsx! {

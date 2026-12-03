@@ -292,7 +292,7 @@ internal fun PlaygroundLinkRow(
         graphic = { PlaygroundIconTile(icon) },
         control = {
             LumenIcon(
-                if (external) LumenIconName.ArrowUpRight else LumenIconName.ChevronRight,
+                if (external) LumenIconName.ExternalLink else LumenIconName.ChevronRight,
                 contentDescription = null,
                 size = LumenIconSize.Md,
                 tint = LocalLumenTheme.current.colors.inkMuted

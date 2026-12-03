@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -30,6 +32,8 @@ import com.santi020k.lumen.LumenSpinner
 import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenFieldGroup
+import com.santi020k.lumen.LumenIcon
+import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenSearchField
 import com.santi020k.lumen.LumenSheet
 import com.santi020k.lumen.LumenSpacing
@@ -69,7 +73,11 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                 LazyColumn(Modifier.fillMaxSize().padding(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                            LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) { Text(text("Back to examples", "Volver a ejemplos")) }
+                            LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) {
+                                LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                                Spacer(Modifier.width(LumenSpacing.Sm))
+                                Text(text("Back to examples", "Volver a ejemplos"))
+                            }
                             LumenButton(onClick = { spanish = !spanish }, intent = LumenButtonIntent.Secondary) { Text(if (spanish) "English" else "Español") }
                             LumenSearchField(value = query, onValueChange = { query = it }, prompt = text("Search records", "Buscar registros"), clearLabel = text("Clear search", "Borrar búsqueda"))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {

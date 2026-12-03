@@ -8,6 +8,7 @@ const axePath = createRequire(new URL('../../packages/elements/package.json', im
 
 const shells = ['dashboard-shell', 'docs-shell', 'marketing-shell'] as const
 const frameworks = ['astro', 'react', 'elements'] as const
+// Each shell's collapsible Sidebar opens from this trigger below 48rem and stays in flow from it.
 const sheetTriggers: Partial<Record<(typeof shells)[number], string>> = {
   'dashboard-shell': 'Open navigation',
   'docs-shell': 'Browse documentation'
@@ -19,7 +20,7 @@ const sidebarNavigation: Partial<Record<(typeof shells)[number], string>> = {
 
 for (const framework of frameworks) {
   for (const shell of shells) {
-    for (const width of [320, 1440]) {
+    for (const width of [320, 900, 1440]) {
       test(`${shell} ${framework} frame at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`/internal/shell-recipes/${framework}/${shell}`)
@@ -36,10 +37,11 @@ for (const framework of frameworks) {
         if (trigger && navigation) {
           const button = page.getByRole('button', { name: trigger, exact: true })
 
-          if (width < 1024) {
+          if (width < 768) {
             await expect(button).toBeVisible()
             await button.click()
-            const sheet = page.getByRole('dialog')
+            const sheet = page.locator(`#${(await button.getAttribute('aria-controls')) ?? ''}`)
+            await expect(sheet).toHaveAttribute('popover', 'auto')
             await expect(sheet).toBeVisible()
             await expect(sheet.getByRole('link', { name: /Overview|Introduction/u }).first()).toBeVisible()
             await page.keyboard.press('Escape')

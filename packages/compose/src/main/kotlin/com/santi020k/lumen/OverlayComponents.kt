@@ -362,13 +362,28 @@ fun LumenSheet(
     }
 }
 
+/**
+ * One menu action. [leadingIconName] shows a Lumen catalog icon before the label; when
+ * [leadingIcon] is also set, the vector wins.
+ */
 class LumenMenuItem(
     val label: String,
     val enabled: Boolean = true,
     val destructive: Boolean = false,
     val leadingIcon: ImageVector? = null,
+    val leadingIconName: LumenIconName? = null,
     val onClick: () -> Unit
-)
+) {
+    // Keep the released constructor for consumers compiled before catalog icon names.
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        label: String,
+        enabled: Boolean = true,
+        destructive: Boolean = false,
+        leadingIcon: ImageVector? = null,
+        onClick: () -> Unit
+    ) : this(label, enabled, destructive, leadingIcon, null, onClick)
+}
 
 /** The inset between a menu panel's edge and its rows. */
 internal val LumenMenuInset: Dp = LumenSpacing.Xs
@@ -466,8 +481,12 @@ fun LumenMenu(
                 contentPadding = LumenMenuItemPadding,
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
             ) {
-                item.leadingIcon?.let { icon ->
-                    LumenIcon(imageVector = icon, size = LumenIconSize.Sm, tint = style.icon)
+                val leadingIcon = item.leadingIcon
+                val leadingIconName = item.leadingIconName
+                if (leadingIcon != null) {
+                    LumenIcon(imageVector = leadingIcon, size = LumenIconSize.Sm, tint = style.icon)
+                } else if (leadingIconName != null) {
+                    LumenIcon(name = leadingIconName, size = LumenIconSize.Sm, tint = style.icon)
                 }
                 Text(
                     text = item.label,

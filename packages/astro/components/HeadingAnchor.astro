@@ -10,6 +10,7 @@ import {
   lumenHeadingAnchorDefaults,
   lumenHeadingAnchorTextFromHtml,
   normalizeLumenHeadingAnchorLevel,
+  renderLumenIconSvg,
   resolveLumenAstroProps,
   resolveLumenHeadingAnchorHref,
   resolveLumenOptionalText
@@ -90,16 +91,9 @@ const resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingA
           value={href}
           variant="ghost"
         >
-          <svg aria-hidden="true" class="ui-heading-anchor__icon" focusable="false" viewBox="0 0 24 24">
-            <rect height="12" rx="2" width="12" x="9" y="9" />
-            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-          </svg>
-          <svg aria-hidden="true" class="ui-heading-anchor__icon" focusable="false" slot="copied" viewBox="0 0 24 24">
-            <path d="m5 12 5 5 9-10" />
-          </svg>
-          <svg aria-hidden="true" class="ui-heading-anchor__icon" focusable="false" slot="error" viewBox="0 0 24 24">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          <Fragment set:html={renderLumenIconSvg('copy', { className: 'ui-heading-anchor__icon' })} />
+          <Fragment slot="copied" set:html={renderLumenIconSvg('check', { className: 'ui-heading-anchor__icon' })} />
+          <Fragment slot="error" set:html={renderLumenIconSvg('x', { className: 'ui-heading-anchor__icon' })} />
         </CopyButton>
       )}
     </span>

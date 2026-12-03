@@ -4,7 +4,8 @@ private struct LumenControlContentColorKey: EnvironmentKey {
     static let defaultValue: Color? = nil
 }
 
-private extension EnvironmentValues {
+/// The foreground a control gives its content; a `LumenIcon` without an explicit color uses it.
+extension EnvironmentValues {
     var lumenControlContentColor: Color? {
         get { self[LumenControlContentColorKey.self] }
         set { self[LumenControlContentColorKey.self] = newValue }
@@ -319,13 +320,38 @@ public struct LumenIcon: View {
 
     @ViewBuilder private var iconImage: some View {
         if let name {
-            Image(name.assetName, bundle: .module)
+            Image(lumenIcon: name)
                 .resizable()
                 .scaledToFit()
         } else if let systemName {
             Image(systemName: systemName)
                 .font(.system(size: size.dimension, weight: .medium))
         }
+    }
+}
+
+/// Where a component's icon comes from: the shared Lumen catalog or an SF Symbol name. Components
+/// that offer both `icon:` and `systemName:` initializers store one source and keep one body.
+enum LumenIconSource: Equatable, Sendable {
+    case catalog(LumenIconName)
+    case system(String)
+}
+
+extension LumenIcon {
+    init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil, label: LocalizedStringKey? = nil) {
+        switch source {
+        case let .catalog(name): self.init(name: name, size: size, color: color, label: label)
+        case let .system(systemName): self.init(systemName: systemName, size: size, color: color, label: label)
+        }
+    }
+}
+
+public extension Image {
+    /// A shared catalog icon for native containers such as `tabItem`, `Menu`, `Label` and toolbars
+    /// that take an `Image`. The asset catalog marks every icon as a template, so it follows the
+    /// surrounding tint or foreground style.
+    init(lumenIcon name: LumenIconName) {
+        self.init(name.assetName, bundle: .module)
     }
 }
 

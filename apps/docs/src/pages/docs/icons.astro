@@ -1,6 +1,5 @@
 ---
 import { CodeTabs, Link } from '@santi020k/lumen-astro'
-import { renderLumenIconSvg } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
@@ -22,7 +21,7 @@ const featuredIcons = [
   'bell',
   'circle-check',
   'settings'
-].map(name => renderLumenIconSvg(name))
+]
 
 const reactUsage = `import { Icon } from '@santi020k/lumen-react'
 

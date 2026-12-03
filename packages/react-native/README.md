@@ -422,9 +422,16 @@ semantics:
 
 Use `LumenNavigationBar` for a small set of peer app destinations. The application still owns the
 router, navigation history, and selected screen. Items support dot, text, and capped count badges;
-`onReselect` handles app-owned scroll-to-top, refresh, or nested-stack behavior:
+`onReselect` handles app-owned scroll-to-top, refresh, or nested-stack behavior. Give each item a
+shared catalog icon with `iconName` (and optionally `selectedIconName`), or a custom graphic
+component with `icon` and `selectedIcon`; an item takes one source for each, not both:
 
 ```tsx
+const destinations = [
+  { iconName: 'house', label: 'Home', value: 'home' },
+  { badge: 3, iconName: 'bell', label: 'Updates', value: 'updates' }
+] as const
+
 ;<LumenNavigationBar
   items={destinations}
   value={destination}

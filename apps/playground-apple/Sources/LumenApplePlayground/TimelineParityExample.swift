@@ -33,7 +33,7 @@ struct TimelineParityExample: View {
             LumenTimeline(spanish ? "Cronología de ejemplo" : "Example timeline") {
                 ForEach(events) { event in
                     if custom {
-                        LumenTimelineItem(isLast: event.id == events.last?.id, dot: { LumenText("✓", variant: .caption) }) { content(event) }
+                        LumenTimelineItem(isLast: event.id == events.last?.id, dot: { LumenIcon(name: .check, size: .sm) }) { content(event) }
                     } else {
                         LumenTimelineItem(isLast: event.id == events.last?.id) { content(event) }
                     }

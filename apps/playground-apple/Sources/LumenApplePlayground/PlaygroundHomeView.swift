@@ -1,4 +1,3 @@
-// cspell:words cursorarrow
 import LumenUI
 import SwiftUI
 #if canImport(UIKit)
@@ -164,7 +163,7 @@ struct PlaygroundHomeView: View {
         let count = PlaygroundCatalog.count(in: category)
         return LumenCard(variant: .muted, padding: .md, radius: .lg, action: { openCategory(category) }) {
             VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenIcon(systemName: category.showcaseSymbol, size: .md, color: theme.colors.brand)
+                LumenIcon(name: category.showcaseIcon, size: .md, color: theme.colors.brand)
                 VStack(alignment: .leading, spacing: 2) {
                     LumenText(LocalizedStringKey(category.title), variant: .label)
                     LumenText("\(count) components", variant: .caption, tone: .muted)
@@ -201,7 +200,7 @@ struct PlaygroundHomeView: View {
         } label: {
             LumenListRow {
                 LumenSurface(tone: .muted, padding: .sm, radius: .sm) {
-                    LumenIcon(systemName: pattern.systemName, size: .sm, color: theme.colors.ink)
+                    LumenIcon(name: pattern.icon, size: .sm, color: theme.colors.ink)
                         .frame(width: 20, height: 20)
                 }
             } content: {
@@ -211,7 +210,7 @@ struct PlaygroundHomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } trailing: {
-                LumenIcon(systemName: "chevron.right", size: .sm, color: theme.colors.inkMuted)
+                LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
             }
         }
         .buttonStyle(.plain)
@@ -262,15 +261,16 @@ private struct PlaygroundLivePreview: View {
 }
 
 extension PlaygroundComponentCategory {
-    var showcaseSymbol: String {
+    /// The category icon shared with the Compose and React Native playground home screens.
+    var showcaseIcon: LumenIconName {
         switch self {
-        case .all: "square.grid.2x2"
-        case .foundations: "square.3.layers.3d"
-        case .actions: "cursorarrow.click"
-        case .forms: "slider.horizontal.3"
-        case .feedback: "bell.badge"
-        case .data: "chart.xyaxis.line"
-        case .navigation: "sidebar.left"
+        case .all: .blocks
+        case .foundations: .palette
+        case .actions: .mousePointerClick
+        case .forms: .textCursorInput
+        case .feedback: .bell
+        case .data: .chartColumn
+        case .navigation: .compass
         }
     }
 }

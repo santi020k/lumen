@@ -98,9 +98,16 @@ describe('lumen-page-nav', () => {
   it('hides decorative arrows from assistive technology', () => {
     const element = mount(both)
 
-    for (const icon of element.querySelectorAll('svg')) {
+    const icons = [...element.querySelectorAll('svg')]
+
+    expect(icons.map(icon => icon.getAttribute('class'))).toEqual([
+      'ui-icon__svg lucide-arrow-left ui-page-nav__icon',
+      'ui-icon__svg lucide-arrow-right ui-page-nav__icon'
+    ])
+
+    for (const icon of icons) {
       expect(icon.getAttribute('aria-hidden')).toBe('true')
-      expect(icon.getAttribute('class')).toBe('ui-page-nav__icon')
+      expect(icon.getAttribute('focusable')).toBe('false')
     }
   })
 })

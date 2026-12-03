@@ -1,5 +1,4 @@
 import {
-  getLumenIconGraphic,
   LumenAlert,
   LumenAlertTitle,
   LumenBadge,
@@ -10,6 +9,7 @@ import {
   LumenEmptyState,
   LumenErrorState,
   LumenIcon,
+  type LumenIconName,
   LumenListRow,
   LumenNavigationBar,
   LumenProvider,
@@ -68,7 +68,7 @@ import {
   type ThemePreset,
   themePresetOptions
 } from './playground-theme'
-import { GroupedList, MetricStrip, ScreenHeader, SectionTitle } from './playground-ui'
+import { GroupedList, IconTile, MetricStrip, ScreenHeader, SectionTitle } from './playground-ui'
 import { useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
@@ -93,29 +93,29 @@ const resolvePlaygroundScheme = (
 }
 
 const appNavigationItems = [
-  { icon: getLumenIconGraphic('house'), label: 'Home', value: 'home' },
-  { icon: getLumenIconGraphic('layers'), label: 'Examples', value: 'examples' },
-  { icon: getLumenIconGraphic('blocks'), label: 'Components', value: 'components' },
-  { icon: getLumenIconGraphic('settings'), label: 'Settings', value: 'settings' }
+  { iconName: 'house', label: 'Home', value: 'home' },
+  { iconName: 'layers', label: 'Examples', value: 'examples' },
+  { iconName: 'blocks', label: 'Components', value: 'components' },
+  { iconName: 'settings', label: 'Settings', value: 'settings' }
 ] as const
 
 // Product patterns in the shared playground order; Home lists the same patterns.
 const examplePatternOptions = [
   {
     description: 'Checklist, validation, and completion states',
-    icon: 'rocket',
+    icon: 'badge-check',
     label: 'Release',
     value: 'release'
   },
   {
     description: 'Catalog metrics, a chart, and recoverable states',
-    icon: 'heart-pulse',
+    icon: 'chart-line',
     label: 'Health',
     value: 'health'
   },
   {
     description: 'Editable contributor details with saved feedback',
-    icon: 'user-round',
+    icon: 'circle-user',
     label: 'Profile',
     value: 'profile'
   },
@@ -381,7 +381,7 @@ const ExampleStatePreview = ({
               </LumenButton>
             }
             description="Add a sample entry to review the completed state."
-            graphic={<LumenIcon decorative name="blocks" size="lg" />}
+            graphic={<LumenIcon decorative name="inbox" size="lg" />}
             title="Nothing needs attention"
           />
         )}
@@ -403,7 +403,7 @@ const ExampleStatePreview = ({
         )}
         {state === 'success' && (
           <LumenListRow
-            leading={<LumenIcon color={theme.colors.success} decorative name="circle-check" size="lg" />}
+            leading={<LumenIcon color={theme.colors.success} decorative name="circle-check" size="md" />}
             style={{ paddingHorizontal: 0 }}
             trailing={<LumenBadge tone="success">Ready</LumenBadge>}
           >
@@ -600,7 +600,8 @@ const ExamplesScreen = ({
   )
 }
 
-type SettingsGroupRow = LumenSettingsRowProps & { key: string }
+// Every row carries a leading icon tile, so settings and resource groups share one text column.
+type SettingsGroupRow = Omit<LumenSettingsRowProps, 'graphic'> & { icon: LumenIconName; key: string }
 
 /** One contained group of settings rows divided by inset hairlines. */
 const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactElement => {
@@ -608,8 +609,14 @@ const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactEl
 
   return (
     <LumenSettingsGroup>
-      {rows.map(({ key, ...row }) => (
-        <LumenSettingsRow {...row} key={key} style={{ paddingVertical: theme.spacing.md }} />
+      {rows.map(({ icon, key, ...row }) => (
+        <LumenSettingsRow
+          {...row}
+          graphic={<IconTile name={icon} />}
+          key={key}
+          // The grouped list rows' icon-to-text gap, so both kinds of group align on screen.
+          style={{ gap: theme.spacing.md, paddingVertical: theme.spacing.md }}
+        />
       ))}
     </LumenSettingsGroup>
   )
@@ -688,6 +695,7 @@ const SettingsScreen = ({
                 </LumenBadge>
               ),
               description: 'VoiceOver, TalkBack, or the active web accessibility bridge',
+              icon: 'ear',
               key: 'screen-reader',
               title: 'Screen reader'
             },
@@ -698,12 +706,14 @@ const SettingsScreen = ({
                 </LumenBadge>
               ),
               description: 'System preference for quieter functional transitions',
+              icon: 'zap-off',
               key: 'reduce-motion',
               title: 'Reduce motion'
             },
             {
               control: <LumenBadge>{`${accessibility.fontScale.toFixed(2)}×`}</LumenBadge>,
               description: 'Current React Native font scale',
+              icon: 'a-large-small',
               key: 'text-scale',
               title: 'Text scale'
             }
@@ -765,24 +775,28 @@ const SettingsScreen = ({
             {
               control: <LumenBadge tone="accent">{platformLabels[Platform.OS] ?? Platform.OS}</LumenBadge>,
               description: 'React Native with Expo',
+              icon: 'smartphone',
               key: 'platform',
               title: 'Platform'
             },
             {
               control: <LumenBadge>{playgroundLumenVersion}</LumenBadge>,
               description: '@santi020k/lumen-react-native',
+              icon: 'hash',
               key: 'adapter',
               title: 'Adapter'
             },
             {
               control: <LumenBadge>{componentNames.length}</LumenBadge>,
               description: 'Generated playground entries',
+              icon: 'blocks',
               key: 'catalog',
               title: 'Catalog'
             },
             {
               control: <LumenBadge tone="success">None</LumenBadge>,
               description: 'No account, analytics, or remote storage',
+              icon: 'shield-check',
               key: 'data-collection',
               title: 'Data collection'
             }
@@ -819,7 +833,7 @@ const SettingsScreen = ({
             {
               accessibilityRole: 'link',
               affordance: 'external',
-              icon: 'message-circle-question-mark',
+              icon: 'life-buoy',
               key: 'support',
               onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/support')

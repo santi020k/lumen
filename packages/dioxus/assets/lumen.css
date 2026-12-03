@@ -2303,6 +2303,10 @@
     all: revert-layer;
   }
 
+lumen-button-link {
+    display: contents;
+  }
+
 .ui-card--glass.ui-card--interactive:hover,
   .ui-card--glass.card-interactive:hover {
     border-color: hsl(var(--glass-edge));
@@ -6976,6 +6980,13 @@ lumen-dialog-close {
     border-inline-end: 0;
   }
 
+.ui-sheet--start {
+    inset-inline: 0 auto;
+    margin-inline: 0 auto;
+    border-inline-start: 0;
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+  }
+
 .ui-popover,
   .ui-hover-card,
   .ui-menu[data-ui-dropdown-menu] {
@@ -8682,6 +8693,11 @@ lumen-dialog-close {
         display: none;
       }
 
+      /* An Elements sidebar has no classes until it registers, so keep the drawer out of the flow. */
+      lumen-sidebar[collapse="sheet"]:not(:defined) {
+        display: none;
+      }
+
       /* The same scrim as Sheet and Dialog. */
       .ui-sidebar--sheet::backdrop {
         background: hsl(240 16% 8% / 0.48);
@@ -9737,10 +9753,6 @@ lumen-sidebar-trigger {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2;
-  }
-
-.ui-reorderable-list__handle svg {
-    stroke-width: 3;
   }
 
 .ui-reorderable-list__moves {
@@ -11499,6 +11511,10 @@ lumen-sidebar-trigger {
 .ui-calendar__nav:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+.ui-calendar__nav .ui-icon:dir(rtl) {
+    transform: scaleX(-1);
   }
 
 .ui-calendar__grid :is(thead, tbody, tr, th, td) {
@@ -14521,6 +14537,27 @@ lumen-sidebar-trigger {
     }
   }
 
+  /* A start sheet slides in from the inline start: the left, or the right on right-to-left pages. */
+  .ui-sheet--start:not([open]) {
+    transform: translateX(-100%);
+  }
+
+  @starting-style {
+    .ui-sheet--start[open] {
+      transform: translateX(-100%);
+    }
+  }
+
+  .ui-sheet--start:not([open]):where(:dir(rtl)) {
+    transform: translateX(100%);
+  }
+
+  @starting-style {
+    .ui-sheet--start[open]:where(:dir(rtl)) {
+      transform: translateX(100%);
+    }
+  }
+
   .ui-dialog::backdrop,
   .ui-alert-dialog::backdrop,
   .ui-drawer::backdrop,
@@ -16735,6 +16772,7 @@ a.ui-pill:focus-visible {
 
 .ui-cascader__option {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
@@ -16755,6 +16793,10 @@ a.ui-pill:focus-visible {
 .ui-cascader__option:is(:disabled, [aria-disabled="true"]) {
   color: hsl(var(--ink-muted));
   cursor: not-allowed;
+}
+
+.ui-cascader__option > .ui-icon:dir(rtl) {
+  transform: scaleX(-1);
 }
 
 .ui-mentions {

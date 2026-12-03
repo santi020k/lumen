@@ -620,15 +620,17 @@ Renderer notes: as `Dialog`. `AlertDialogProps` is an alias of `DialogSurfacePro
 
 ## Sheet
 
-A modal panel that slides in from the inline end, for details and settings.
+A modal panel that slides in from an inline edge: the end for details and settings, or the start
+for panels such as filters. Right-to-left pages mirror both.
 
-| Prop                                               | Type           | Default | Description               |
-| -------------------------------------------------- | -------------- | ------- | ------------------------- |
-| `dialog`, `open`, `default_open`, `on_open_change` |                |         | As in `AlertDialog`       |
-| `dismiss_on_escape`                                | `bool`         | `true`  | Closes on Escape          |
-| `dismiss_on_outside_press`                         | `Option<bool>` | `true`  | Closes on a click outside |
-| `glass`                                            | `Glass`        | `Off`   | Glass intensity           |
-| `children`                                         | `Element`      |         | Panel content             |
+| Prop                                               | Type           | Default | Description                               |
+| -------------------------------------------------- | -------------- | ------- | ----------------------------------------- |
+| `dialog`, `open`, `default_open`, `on_open_change` |                |         | As in `AlertDialog`                       |
+| `dismiss_on_escape`                                | `bool`         | `true`  | Closes on Escape                          |
+| `dismiss_on_outside_press`                         | `Option<bool>` | `true`  | Closes on a click outside                 |
+| `side`                                             | `SheetSide`    | `End`   | Inline edge it docks to: `Start` or `End` |
+| `glass`                                            | `Glass`        | `Off`   | Glass intensity                           |
+| `children`                                         | `Element`      |         | Panel content                             |
 
 ```rust
 let sheet = use_dialog();

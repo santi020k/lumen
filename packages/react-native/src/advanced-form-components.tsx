@@ -24,6 +24,8 @@ import {
 import { resolveLumenControlBorderWidth, resolveLumenFontFamilyStyle, withLumenAlpha } from './recipes.js'
 import { LumenEyeIconGraphic } from './static-icons/eye.generated.js'
 import { LumenEyeOffIconGraphic } from './static-icons/eye-off.generated.js'
+import { LumenMinusIconGraphic } from './static-icons/minus.generated.js'
+import { LumenPlusIconGraphic } from './static-icons/plus.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -422,27 +424,26 @@ export const LumenNumberField = ({
         value={value}
       />
       {showStepper ? (
+        // Quiet minus and plus icon buttons, as in Compose; the step labels stay their accessible names.
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-          <LumenButton
+          <LumenStaticIconButton
             disabled={!editable || !canStep(decrease)}
-            intent="quiet"
-            accessibilityLabel={labels.decrement}
+            icon={LumenMinusIconGraphic}
+            label={labels.decrement}
             onPress={() => {
               if (editable && decrease !== null) onValueChange(decrease)
             }}
-          >
-            {labels.decrement}
-          </LumenButton>
-          <LumenButton
+            size="lg"
+          />
+          <LumenStaticIconButton
             disabled={!editable || !canStep(increase)}
-            intent="quiet"
-            accessibilityLabel={labels.increment}
+            icon={LumenPlusIconGraphic}
+            label={labels.increment}
             onPress={() => {
               if (editable && increase !== null) onValueChange(increase)
             }}
-          >
-            {labels.increment}
-          </LumenButton>
+            size="lg"
+          />
         </View>
       ) : null}
     </LumenFieldGroup>

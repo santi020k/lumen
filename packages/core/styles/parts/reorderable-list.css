@@ -223,12 +223,6 @@
 }
 
 @layer lumen.components {
-  .ui-reorderable-list__handle svg {
-    stroke-width: 3;
-  }
-}
-
-@layer lumen.components {
   .ui-reorderable-list__moves {
     display: inline-flex;
     flex: none;

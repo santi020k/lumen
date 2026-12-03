@@ -37,7 +37,7 @@ internal fun TimelineParityExample() {
         LumenButton(onClick = { empty = false; reverse = false; custom = false; disabled = false; selected = "" }) { LumenText(if (spanish) "Restaurar" else "Restore") }
         LumenTimeline(if (spanish) "Cronología de ejemplo" else "Example timeline") {
             events.forEach { event -> key(event.id) {
-                LumenTimelineItem(isLast = event.id == events.last().id, dot = if (custom) ({ LumenText("✓", variant = LumenTextVariant.Caption) }) else null) {
+                LumenTimelineItem(isLast = event.id == events.last().id, dot = if (custom) ({ LumenIcon(LumenIconName.Check, contentDescription = null, size = LumenIconSize.Sm) }) else null) {
                     LumenText("${event.time} ${event.title}", variant = LumenTextVariant.Title)
                     LumenText(event.detail)
                     LumenButton(onClick = { selected = event.id }, enabled = !disabled) { LumenText("${if (spanish) "Ver detalles" else "View details"} ${event.time}") }

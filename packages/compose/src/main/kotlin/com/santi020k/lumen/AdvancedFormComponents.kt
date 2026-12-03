@@ -126,18 +126,25 @@ fun LumenTimeField(
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) visible = false }
 
+    val displayValue = value?.let { formatLumenTime(it, use24Hour, Locale.getDefault()) }
+
     LumenFieldGroup(label = label, description = description.takeIf { errorMessage == null }, modifier = modifier) {
-        LumenButton(
+        // The select field chrome with a trailing clock, as a web time input shows its picker.
+        LumenFieldTrigger(
+            text = displayValue ?: placeholder,
+            trailingIcon = LumenIconName.Clock,
+            placeholder = displayValue == null,
+            expanded = visible && editable,
+            enabled = enabled,
+            readOnly = readOnly,
+            invalid = errorMessage != null,
+            clickEnabled = editable,
             onClick = { visible = true },
-            enabled = editable,
-            intent = LumenButtonIntent.Secondary,
-            modifier = Modifier.fillMaxWidth().semantics {
-                contentDescription = "$label: ${value?.let { formatLumenTime(it, use24Hour, Locale.getDefault()) } ?: placeholder}"
+            modifier = Modifier.semantics {
+                contentDescription = "$label: ${displayValue ?: placeholder}"
                 if (errorMessage != null) error(errorMessage)
             }
-        ) {
-            Text(value?.let { formatLumenTime(it, use24Hour, Locale.getDefault()) } ?: placeholder)
-        }
+        )
         if (errorMessage != null) LumenText(
             errorMessage,
             modifier = Modifier.semantics { error(errorMessage); liveRegion = LiveRegionMode.Polite }

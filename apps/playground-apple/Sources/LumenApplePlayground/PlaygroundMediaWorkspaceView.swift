@@ -11,7 +11,7 @@ struct PlaygroundMediaWorkspaceView: View {
     @State private var spanish = false
     private func copy(_ english: String, _ translated: String) -> String { spanish ? translated : english }
     private var photo: some View {
-        Rectangle().fill(.blue.gradient).overlay(Image(systemName: "mountain.2.fill").font(.largeTitle))
+        Rectangle().fill(.blue.gradient).overlay { PlaygroundSampleArtwork(icon: .mountainSnow) }
     }
     var body: some View {
         if ["Media viewport", "Media thumbnail", "Media filmstrip"].contains(where: matches) {
@@ -50,6 +50,19 @@ struct PlaygroundMediaWorkspaceView: View {
     private var thumbnail: some View {
         LumenMediaThumbnail(copy("Landscape", "Fotografía ilustrativa del paisaje"), selected: selected, order: 1,
                             onSelectionChange: { selected = $0 }) { photo }
+    }
+}
+
+/// A catalog glyph sized like large-title artwork, standing in for host-supplied photography.
+struct PlaygroundSampleArtwork: View {
+    let icon: LumenIconName
+
+    var body: some View {
+        Image(lumenIcon: icon)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 36, height: 36)
+            .accessibilityHidden(true)
     }
 }
 

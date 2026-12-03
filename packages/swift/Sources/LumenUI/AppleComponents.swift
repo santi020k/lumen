@@ -275,9 +275,9 @@ public struct LumenLink<Label: View>: View {
                 label
 
                 if showsExternalIndicator {
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption2.weight(.semibold))
-                        .accessibilityHidden(true)
+                    // Decorative: LumenGlyph hides itself from assistive technologies. The color is
+                    // explicit because a Link does not pass its foreground style to template images.
+                    LumenGlyph(.arrowUpRight, size: 16, color: theme.linkForeground)
                 }
             }
         }

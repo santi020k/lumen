@@ -1,5 +1,5 @@
 ---
-import { Link } from '@santi020k/lumen-astro'
+import { Icon, Link } from '@santi020k/lumen-astro'
 
 import ChartGuideNavigation from '../components/ChartGuideNavigation.astro'
 
@@ -17,7 +17,7 @@ const { title, description } = Astro.props
     <header><p class="chart-topic-eyebrow">Data visualization / Guide</p><h1>{title}</h1><p>{description}</p></header>
     <ChartGuideNavigation />
     <slot />
-    <p><Link href="/docs/web/data-visualization">Explore all 16 chart guides →</Link></p>
+    <p><Link href="/docs/web/data-visualization">Explore all 16 chart guides <Icon name="arrow-right" decorative size="sm" /></Link></p>
   </div>
 </DocsLayout>
 <style>

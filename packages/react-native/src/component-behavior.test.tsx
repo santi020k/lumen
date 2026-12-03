@@ -2601,13 +2601,17 @@ describe('Static graphic icon accessibility', () => {
       root.container.queryAll(instance => readProp(instance, 'children') === 'Graphic 24 3').length
     ).toBeGreaterThan(0)
     const hidden = root.container.queryAll(
-      instance => readProp(instance, 'importantForAccessibility') === 'no' && readProp(instance, 'accessible') === false
+      instance =>
+        readProp(instance, 'importantForAccessibility') === 'no-hide-descendants' &&
+        readProp(instance, 'accessible') === false
     )
     expect(hidden).toHaveLength(1)
     const decorative = hidden[0]
     if (!decorative) throw new Error('Missing decorative graphic')
     expect(readProp(decorative, 'accessibilityLabel')).toBeUndefined()
     expect(readProp(decorative, 'accessibilityElementsHidden')).toBe(true)
+    expect(readProp(decorative, 'aria-hidden')).toBe(true)
+    expect(readProp(named, 'aria-hidden')).toBeUndefined()
   })
 
   it('preserves named and custom icons through the root entrypoint', async () => {

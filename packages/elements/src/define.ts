@@ -147,6 +147,10 @@ import {
 } from './components/ai-surfaces.js'
 import { LumenBadgeElement as GranularLumenBadgeElement, lumenBadgeElementConfig } from './components/badge.js'
 import { LumenButtonElement as GranularLumenButtonElement, lumenButtonElementConfig } from './components/button.js'
+import {
+  LumenButtonLinkElement as GranularLumenButtonLinkElement,
+  lumenButtonLinkElementConfig
+} from './components/button-link.js'
 import { LumenCardElement as GranularLumenCardElement, lumenCardElementConfig } from './components/card.js'
 import {
   LumenCharacterCountElement as GranularLumenCharacterCountElement,
@@ -611,7 +615,11 @@ const elementConfigs = {
     tagName: 'lumen-autocomplete'
   },
   Avatar: { baseClassName: 'ui-avatar', tagName: 'lumen-avatar' },
-  BackToTop: { baseClassName: 'ui-back-to-top', tagName: 'lumen-back-to-top' },
+  BackToTop: {
+    baseClassName: 'ui-back-to-top',
+    defaults: { role: 'button', tabindex: '0' },
+    tagName: 'lumen-back-to-top'
+  },
   Badge: lumenBadgeElementConfig,
   BarChart: {
     attributeClasses: {
@@ -1240,7 +1248,8 @@ const elementConfigs = {
         strong: 'ui-sheet--glass ui-glass-strong',
         subtle: 'ui-sheet--glass ui-glass-subtle',
         true: 'ui-sheet--glass'
-      }
+      },
+      side: { start: 'ui-sheet--start' }
     },
     baseClassName: 'ui-sheet',
     defaults: { 'data-ui-sheet': '' },
@@ -1511,15 +1520,7 @@ const elementConfigs = {
     baseClassName: 'ui-animated-portrait',
     tagName: 'lumen-animated-portrait'
   },
-  ButtonLink: {
-    attributeClasses: {
-      shape: { icon: 'ui-button-link--icon' },
-      variant: { unstyled: 'ui-button-link--unstyled' }
-    },
-    baseClassName: 'ui-button-link',
-    defaults: { 'data-slot': 'button-link' },
-    tagName: 'lumen-button-link'
-  },
+  ButtonLink: lumenButtonLinkElementConfig,
   CoverImage: {
     attributeClasses: { hover: { true: 'ui-cover-image--hover' } },
     baseClassName: 'ui-cover-image',
@@ -3685,8 +3686,6 @@ const installInputOtpController = (): void => {
   })
 }
 
-/* cspell:ignore lsaquo rsaquo */
-
 const createCalendarDate = (year: number, month: number, day: number): Date => {
   const date = new Date(0)
 
@@ -3842,7 +3841,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     previous.setAttribute('aria-label', 'Previous month')
 
-    previous.innerHTML = '<span aria-hidden="true">&lsaquo;</span>'
+    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-left')}</span>`
 
     label.className = 'ui-calendar__label'
 
@@ -3858,7 +3857,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     next.setAttribute('aria-label', 'Next month')
 
-    next.innerHTML = '<span aria-hidden="true">&rsaquo;</span>'
+    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-right')}</span>`
 
     header.append(previous, label, next)
 
@@ -6376,7 +6375,7 @@ class LumenHeatmapBehaviorElement extends LumenStructuredChartBehaviorElement {
         : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: 640" viewBox="0 0 640 320"><g class="ui-chart__axis-labels">${axis}</g><g class="ui-heatmap__cells">${cells}</g></svg></div>`
     const legend =
       geometry.cells.length > 0 && chartBooleanAttribute(this, 'show-legend', true)
-        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span>× ${escapeChartHtml(labels.notAvailable)}</span></div>`
+        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span><span aria-hidden="true">×</span> ${escapeChartHtml(labels.notAvailable)}</span></div>`
         : ''
     const table = chartBooleanAttribute(this, 'show-table', true)
       ? heatmapDataTableHtml(geometry.cells, labels, this.valueFormatter)
@@ -11147,6 +11146,7 @@ class LumenBackToTopBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
   private frame: number | undefined
   private ownsRevealState = false
+  private spacePressed = false
 
   override connectedCallback() {
     super.connectedCallback()
@@ -11174,6 +11174,49 @@ class LumenBackToTopBehaviorElement extends LumenElement {
     if (this.frame !== undefined) window.cancelAnimationFrame(this.frame)
 
     this.frame = undefined
+  }
+
+  /** Activate like a native button: Enter on press, Space on release, both from the host only. */
+  private bindKeyboard(signal: AbortSignal): void {
+    this.spacePressed = false
+
+    this.addEventListener(
+      'keydown',
+      event => {
+        if (event.target !== this || event.defaultPrevented || event.repeat || event.isComposing) return
+
+        if (event.key === 'Enter') this.click()
+        else if (event.key === ' ') {
+          // Space would otherwise scroll the page before the button activates.
+          event.preventDefault()
+
+          this.spacePressed = true
+        }
+      },
+      { signal }
+    )
+
+    this.addEventListener(
+      'keyup',
+      event => {
+        if (event.key !== ' ') return
+
+        const spacePressed = this.spacePressed
+
+        this.spacePressed = false
+
+        if (event.target === this && spacePressed && !event.defaultPrevented && !event.isComposing) this.click()
+      },
+      { signal }
+    )
+
+    this.addEventListener(
+      'blur',
+      () => {
+        this.spacePressed = false
+      },
+      { signal }
+    )
   }
 
   private bind(): void {
@@ -11204,6 +11247,8 @@ class LumenBackToTopBehaviorElement extends LumenElement {
       },
       { signal }
     )
+
+    this.bindKeyboard(signal)
 
     if (revealAfter === undefined) {
       // Only clear reveal state this element applied, so author or third-party inert survives.
@@ -13851,6 +13896,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Sidebar: GranularLumenSidebarElement,
   SidebarItem: GranularLumenSidebarItemElement,
   SidebarTrigger: GranularLumenSidebarTriggerElement,
+  ButtonLink: GranularLumenButtonLinkElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
   StatusDot: GranularLumenStatusDotElement,

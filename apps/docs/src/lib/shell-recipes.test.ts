@@ -48,17 +48,41 @@ test('React shells render consumer content in place of the example', () => {
   }
 })
 
-test('the React dashboard shell frames an empty example with a navigation sheet', () => {
+test('the React dashboard shell renders its navigation once in a collapsible sidebar', () => {
   document.body.innerHTML = renderToStaticMarkup(createElement(DashboardShell))
   expectFrame('Workspace')
   expect(document.querySelector('h1')?.textContent).toBe('Overview')
   expect(document.body.textContent).toContain('Nothing here yet')
 
-  const trigger = document.querySelector('button[aria-label="Open navigation"]')
-  const sheetId = trigger?.getAttribute('aria-controls') ?? ''
+  const trigger = [...document.querySelectorAll('button[data-slot="sidebar-trigger"][data-action="toggle"]')].find(
+    button => button.textContent === 'Open navigation'
+  )
+  const sidebarId = trigger?.getAttribute('aria-controls') ?? ''
+  const sidebar = document.getElementById(sidebarId)
 
-  expect(sheetId).not.toBe('')
-  expect(document.getElementById(sheetId)?.querySelector('[aria-label="Workspace"]')).not.toBeNull()
+  expect(sidebarId).not.toBe('')
+  expect(sidebar?.getAttribute('popover')).toBe('auto')
+  expect(sidebar?.querySelector('nav[aria-label="Workspace"]')).not.toBeNull()
+  expect(sidebar?.querySelector(`button[data-action="close"][aria-controls="${sidebarId}"]`)).not.toBeNull()
+  expect(document.querySelectorAll('nav[aria-label="Workspace"]')).toHaveLength(1)
+  expect(document.querySelector('dialog')).toBeNull()
+})
+
+test('the React docs shell renders its grouped navigation once in a collapsible sidebar', () => {
+  document.body.innerHTML = renderToStaticMarkup(createElement(DocsShell))
+
+  const trigger = [...document.querySelectorAll('button[data-slot="sidebar-trigger"][data-action="toggle"]')].find(
+    button => button.textContent?.trim() === 'Browse documentation'
+  )
+  const sidebarId = trigger?.getAttribute('aria-controls') ?? ''
+  const sidebar = document.getElementById(sidebarId)
+
+  expect(sidebarId).not.toBe('')
+  expect(sidebar?.getAttribute('popover')).toBe('auto')
+  expect(sidebar?.querySelector('nav[aria-label="Documentation"]')).not.toBeNull()
+  expect(sidebar?.querySelector(`button[data-action="close"][aria-controls="${sidebarId}"]`)).not.toBeNull()
+  expect(document.querySelectorAll('nav[aria-label="Documentation"]')).toHaveLength(1)
+  expect(document.querySelector('dialog')).toBeNull()
 })
 
 test('the React docs shell pairs its outline with the example article sections', () => {

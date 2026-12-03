@@ -12,6 +12,7 @@ use super::calendar::{Calendar, CalendarLabels, ResolvedDateLabels};
 use super::dates::CivilDate;
 use crate::class::{Glass, compose};
 use crate::hooks::{use_controllable, use_id_or};
+use crate::icons::{icon_svg, lucide};
 use crate::overlay::{DismissLayer, focus_element, is_escape};
 
 /// The text value of an attribute the app spread on a component, if it has one.
@@ -371,13 +372,7 @@ pub fn DatePicker(props: DatePickerProps) -> Element {
                     },
                     onmounted: move |event: MountedEvent| trigger.set(Some(event.data())),
                     span { "data-ui-date-picker-value": "true", "{display}" }
-                    svg {
-                        "aria-hidden": "true",
-                        class: "ui-date-picker__icon",
-                        fill: "none",
-                        view_box: "0 0 24 24",
-                        path { d: "M7 2v3M17 2v3M3.5 9h17M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" }
-                    }
+                    {icon_svg(&lucide::CALENDAR, "ui-icon__svg lucide-calendar ui-date-picker__icon")}
                 }
                 if open {
                     DismissLayer { on_dismiss: move |()| requested_open.set(false) }

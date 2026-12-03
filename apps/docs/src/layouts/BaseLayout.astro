@@ -5,6 +5,7 @@ import '../styles/global.css'
 
 import { Link, SkipLink } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 import MetadataHead from '@santi020k/og/astro/head'
 import {
   articleSchema,
@@ -26,6 +27,10 @@ import { figmaCommunityFiles } from '../data/community'
 import { siteThemePreferences, themeStorageKey } from '../data/site-themes'
 import { latinFontUrl } from '../data/web-font'
 import { getSocialImageUrl } from '../lib/social-image'
+
+// The site header and footer render `brand:github`. Registering here runs before either renders on
+// every page; the call replaces the same `brand` pack, so repeated renders are safe.
+registerLumenBrandIcons()
 
 const bootstrapThemePreferences = Object.fromEntries(
   Object.entries(siteThemePreferences).map(([key, theme]) => [

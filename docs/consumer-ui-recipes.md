@@ -728,20 +728,21 @@ In Astro and React, navigation, table-of-contents, feature and footer entries ar
 the top of each file; the Elements starters write the same entries as static markup. Every shell
 starts with a `SkipLink` to `#main-content`, labels each navigation landmark, and marks the current
 page with `aria-current="page"`. Update the current entry per route. Astro shells need the
-`UIPrimitives` runtime mounted once in the root layout to open sheets, collapse the header menu,
-and show `BackToTop`.
+`UIPrimitives` runtime mounted once in the root layout to close the navigation sheet after a link,
+collapse the header menu, and show `BackToTop`; the sheet itself opens and closes without script.
 
 - `dashboard-shell`: a sticky `AppHeader` with search and account, a `Sidebar` of `SidebarItem`
-  links, a `PageHeader`, and an `Empty` example. Below 64rem the sidebar hides and **Open
-  navigation** opens the same links in a `Sheet`.
+  links, a `PageHeader`, and an `Empty` example. The sidebar uses `collapse="sheet"`: below 48rem it
+  leaves the layout and the **Open navigation** `SidebarTrigger` opens it as a sheet.
 - `docs-shell`: a `SiteHeader` with `ThemeToggle`, grouped sidebar navigation, `Breadcrumb`,
-  `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 64rem **Browse
-  documentation** opens the navigation in a `Sheet`.
+  `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
+  and **Browse documentation** opens it as a sheet.
 - `marketing-shell`: a `SiteHeader` that collapses its links behind its own menu, an example `Hero`
-  and feature cards, a `SiteFooter`, and `BackToTop`. In Elements the calls to action render as
-  links, because `lumen-button-link` has no button variants yet.
+  and feature cards, a `SiteFooter`, and `BackToTop`.
 
-The React shells render on the server; only the navigation sheet state runs on the client. Keep the
-breakpoints in the stylesheet and the menu trigger's visibility in step when you change them. Use
+Each shell renders its navigation once. The collapsing sidebar and its trigger share Lumen's fixed
+48rem breakpoint, so the shell stylesheets switch their grid at the same width; keep them in step if
+you edit the layout. The React shells render on the server, and only the sidebar controller runs on
+the client. Use
 the [complete product recipes](../packages/lumen/README.md) when you want finished pages rather
 than a frame.

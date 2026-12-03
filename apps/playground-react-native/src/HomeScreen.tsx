@@ -31,9 +31,9 @@ export interface ExamplePatternOption {
 const categoryIcons: Record<ComponentCategory, LumenIconName> = {
   actions: 'mouse-pointer-click',
   data: 'chart-column',
-  feedback: 'message-square',
+  feedback: 'bell',
   forms: 'text-cursor-input',
-  foundations: 'swatch-book',
+  foundations: 'palette',
   navigation: 'compass'
 }
 

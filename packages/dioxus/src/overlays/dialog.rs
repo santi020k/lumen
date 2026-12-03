@@ -355,7 +355,7 @@ pub fn Dialog(props: DialogProps) -> Element {
     })
 }
 
-/// Props shared by [`AlertDialog`], [`Sheet`], and [`Drawer`].
+/// Props shared by [`AlertDialog`] and [`Drawer`].
 #[derive(Props, Clone, PartialEq)]
 pub struct DialogSurfaceProps {
     /// A controller from [`use_dialog`]. It owns the open state and lets a [`DialogTrigger`] get
@@ -388,10 +388,63 @@ pub struct DialogSurfaceProps {
 
 /// Props for [`AlertDialog`].
 pub type AlertDialogProps = DialogSurfaceProps;
-/// Props for [`Sheet`].
-pub type SheetProps = DialogSurfaceProps;
 /// Props for [`Drawer`].
 pub type DrawerProps = DialogSurfaceProps;
+
+/// The inline edge a [`Sheet`] docks to and slides in from.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SheetSide {
+    /// The inline start: the left, or the right on right-to-left pages. Suits filters.
+    Start,
+    /// The inline end: the right, or the left on right-to-left pages.
+    #[default]
+    End,
+}
+
+impl SheetSide {
+    /// The side name, like lumen-react's `side` prop.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Start => "start",
+            Self::End => "end",
+        }
+    }
+}
+
+/// Props for [`Sheet`].
+#[derive(Props, Clone, PartialEq)]
+pub struct SheetProps {
+    /// A controller from [`use_dialog`]. It owns the open state and lets a [`DialogTrigger`] get
+    /// focus back when the sheet closes.
+    pub dialog: Option<DialogController>,
+    /// Controlled open state.
+    pub open: Option<bool>,
+    /// Initial open state when uncontrolled.
+    #[props(default)]
+    pub default_open: bool,
+    /// Called with the requested open state.
+    pub on_open_change: Option<EventHandler<bool>>,
+    /// Closes on Escape. Defaults to true.
+    #[props(default = true)]
+    pub dismiss_on_escape: bool,
+    /// Closes on a click outside. Defaults to true.
+    pub dismiss_on_outside_press: Option<bool>,
+    /// The inline edge the sheet docks to and slides in from. Defaults to the end.
+    #[props(default)]
+    pub side: SheetSide,
+    /// Glass intensity.
+    #[props(default, into)]
+    pub glass: Glass,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<dialog>` or global attribute. Name the sheet with `aria_labelledby`.
+    #[props(extends = GlobalAttributes, extends = dialog)]
+    pub attributes: Vec<Attribute>,
+    /// Sheet content.
+    pub children: Element,
+}
 
 /// A confirmation dialog with the `alertdialog` role. Outside clicks do not close it.
 #[component]
@@ -423,7 +476,12 @@ pub fn AlertDialog(props: DialogSurfaceProps) -> Element {
     })
 }
 
-fn side_panel(props: DialogSurfaceProps, kind: DialogKind, base: &str) -> Element {
+fn side_panel(
+    props: DialogSurfaceProps,
+    kind: DialogKind,
+    base: &str,
+    modifier: Option<&str>,
+) -> Element {
     let handle = use_dialog_handle(
         props.dialog,
         props.open,
@@ -431,7 +489,12 @@ fn side_panel(props: DialogSurfaceProps, kind: DialogKind, base: &str) -> Elemen
         props.on_open_change,
     );
     let glass = props.glass.class(base);
-    let class = compose([Some(base), glass.as_deref(), props.class.as_deref()]);
+    let class = compose([
+        Some(base),
+        modifier,
+        glass.as_deref(),
+        props.class.as_deref(),
+    ]);
 
     render_dialog(DialogShell {
         handle,
@@ -447,16 +510,47 @@ fn side_panel(props: DialogSurfaceProps, kind: DialogKind, base: &str) -> Elemen
     })
 }
 
-/// A modal panel that slides in from the inline end, for details and settings.
+/// A modal panel that slides in from an inline edge: the end by default, for details and
+/// settings, or the start with [`SheetSide::Start`], for start-edge panels such as filters.
 #[component]
-pub fn Sheet(props: DialogSurfaceProps) -> Element {
-    side_panel(props, DialogKind::Sheet, "ui-sheet")
+pub fn Sheet(props: SheetProps) -> Element {
+    let SheetProps {
+        dialog,
+        open,
+        default_open,
+        on_open_change,
+        dismiss_on_escape,
+        dismiss_on_outside_press,
+        side,
+        glass,
+        class,
+        attributes,
+        children,
+    } = props;
+
+    side_panel(
+        DialogSurfaceProps {
+            dialog,
+            open,
+            default_open,
+            on_open_change,
+            dismiss_on_escape,
+            dismiss_on_outside_press,
+            glass,
+            class,
+            attributes,
+            children,
+        },
+        DialogKind::Sheet,
+        "ui-sheet",
+        (side == SheetSide::Start).then_some("ui-sheet--start"),
+    )
 }
 
 /// A modal panel that slides up from the bottom, for filters and quick actions.
 #[component]
 pub fn Drawer(props: DialogSurfaceProps) -> Element {
-    side_panel(props, DialogKind::Drawer, "ui-drawer")
+    side_panel(props, DialogKind::Drawer, "ui-drawer", None)
 }
 
 /// Props shared by [`DialogHeader`], [`DialogBody`], and [`DialogFooter`].

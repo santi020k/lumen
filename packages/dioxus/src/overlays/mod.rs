@@ -21,7 +21,7 @@ pub use dialog::{
     AlertDialog, AlertDialogProps, Dialog, DialogBody, DialogClose, DialogCloseProps,
     DialogController, DialogFooter, DialogHeader, DialogLayout, DialogPartProps, DialogProps,
     DialogSurfaceProps, DialogTitle, DialogTitleLevel, DialogTitleProps, DialogTrigger,
-    DialogTriggerProps, Drawer, DrawerProps, Sheet, SheetProps, use_dialog,
+    DialogTriggerProps, Drawer, DrawerProps, Sheet, SheetProps, SheetSide, use_dialog,
 };
 pub use menu::{
     ContextMenu, ContextMenuController, ContextMenuItem, ContextMenuProps, ContextMenuTrigger,
