@@ -144,7 +144,7 @@ Image-comparison helpers use `/image-comparison`; DOM windowing uses
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme.
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -222,7 +222,8 @@ const pack = lumenPaletteToThemePack('Brand', palette)
 - Validate seeds or palettes from forms or storage with `parseLumenPaletteSeeds` and `parseLumenPalette`.
 - `auditLumenPalette` reports contrast findings for both schemes.
 - `lumenPaletteStarters` offers Field, Clay, KinJar and Studio seeds, which are starting points based on the
-  color-only themes that Lumen 6 retired.
+  retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. For the dense Lumen 6 Studio
+  look, use the Studio product theme instead.
 - Palettes don't change chart, typography, shape or elevation tokens.
 
 ## Language Helpers

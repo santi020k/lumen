@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic']
+const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio']
 const controlShapes = ['rounded', 'pill']
 const elevations = ['soft', 'ring', 'offset']
 const densities = ['comfortable', 'compact']

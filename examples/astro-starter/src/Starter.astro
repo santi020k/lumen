@@ -5,6 +5,7 @@ import '@santi020k/lumen-astro/styles/themes/santi020k.css'
 import '@santi020k/lumen-astro/styles/themes/paper.css'
 import '@santi020k/lumen-astro/styles/themes/luminous.css'
 import '@santi020k/lumen-astro/styles/themes/voltage.css'
+import '@santi020k/lumen-astro/styles/themes/studio.css'
 import '@santi020k/lumen-astro/styles/themes/signal.css'
 import '@santi020k/lumen-astro/styles/effects/glass.css'
 import './styles/harbor.css'
@@ -68,13 +69,13 @@ const titles = {
 // Each page describes its own template so search results do not repeat one description four times.
 const descriptions = {
   landing:
-    'A free Astro landing page template built with Lumen UI, linking the storefront, dashboard, and portfolio templates, with a picker for ten light and dark themes.',
+    'A free Astro landing page template built with Lumen UI, linking the storefront, dashboard, and portfolio templates, with a picker for eleven themes.',
   ecommerce:
     'A free Astro ecommerce template built with Lumen UI: a sample product collection and a working browser cart, ready for your products and commerce backend.',
   dashboard:
-    'A free Astro dashboard template built with Lumen UI, with key metrics, period comparisons, a revenue chart, and a filterable orders table in ten themes.',
+    'A free Astro dashboard template built with Lumen UI, with key metrics, period comparisons, a revenue chart, and a filterable orders table in eleven themes.',
   portfolio:
-    'A free Astro portfolio template built with Lumen UI, with filterable projects, an about section, and a testimonial, shown in ten light and dark themes.'
+    'A free Astro portfolio template built with Lumen UI, with filterable projects, an about section, and a testimonial, shown in eleven light and dark themes.'
 }
 
 const title = `${titles[page]} · Lumen Astro Starter`
@@ -176,7 +177,7 @@ const structuredData = JSON.stringify({
     </main>
     <SiteFooter class="starter-footer" navLabel="Starter links">
       <strong slot="brand">Make it yours.</strong>
-      <p slot="brand">Four starting points. Fourteen themes. Free for personal and commercial projects.</p>
+      <p slot="brand">Four starting points. Eleven themes. Free for personal and commercial projects.</p>
       {showStarterLinks && (
         <ButtonLink slot="brand" class="starter-footer-action" href="/downloads/lumen-astro-starter.zip" variant="secondary" download>
           Download starter

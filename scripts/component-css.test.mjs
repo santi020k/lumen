@@ -160,7 +160,8 @@ test('all web packages resolve the public appearance styles', async () => {
       'themes/luminous',
       'themes/voltage',
       'themes/signal',
-      'themes/classic'
+      'themes/classic',
+      'themes/studio'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
@@ -168,7 +169,14 @@ test('all web packages resolve the public appearance styles', async () => {
       if (
         adapter === 'core' ||
         (adapter === 'lumen' &&
-          ['themes/paper', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/classic'].includes(entry))
+          [
+            'themes/paper',
+            'themes/luminous',
+            'themes/voltage',
+            'themes/signal',
+            'themes/classic',
+            'themes/studio'
+          ].includes(entry))
       )
         assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
@@ -525,7 +533,7 @@ test('particle animation keyframes travel with particles instead of the foundati
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'classic']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
@@ -716,7 +724,8 @@ test('cards use the surface line and the theme small shadow', async () => {
   const themes = {
     classic: /:scope \{\s*--_ui-surface-border-mix: 100%;\s*\}\s*\.ui-card \{\s*--_ui-card-shadow: none;/u,
     signal: /:scope \{\s*--_ui-surface-border-mix: 100%;/u,
-    voltage: /\.ui-card \{\s*--_ui-card-shadow: none;/u
+    voltage: /\.ui-card \{\s*--_ui-card-shadow: none;/u,
+    studio: /:scope \{\s*--_ui-surface-border-mix: 100%;\s*\}\s*\.ui-card \{\s*--_ui-card-shadow: none;/u
   }
 
   for (const [theme, pattern] of Object.entries(themes)) {

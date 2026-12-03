@@ -65,6 +65,7 @@ const palettes = [
   { label: 'Paper', light: '41 45% 92%', dark: '24 15% 10%' },
   { label: 'Luminous', light: '210 33% 98%', dark: '224 40% 6%' },
   { label: 'Voltage', light: '220 14% 97%', dark: '228 12% 5%' },
+  { label: 'Studio', light: '0 0% 98%', dark: '0 0% 4%' },
   { label: 'Signal', light: '40 50% 97%', dark: '24 14% 7%' },
   { label: 'Lumen Classic', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Glass', light: '240 20% 98%', dark: '240 12% 7%' },
@@ -95,6 +96,8 @@ for (const { label, light, dark } of palettes) {
     await expectCurrentTheme(page, label)
     await expect(root).toHaveCSS('--canvas', dark)
     if (label === 'Glass') await expect(toggle).toHaveCSS('border-top-left-radius', '16.8px')
+    // Studio uses a 6px base radius instead of the default 10px.
+    if (label === 'Studio') await expect(toggle).toHaveCSS('border-top-left-radius', '6px')
   })
 }
 
@@ -122,7 +125,7 @@ test('a stored preset applies before enhancement and survives client navigation'
 test('a stored retired theme falls back to the system Lumen scheme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
   await page.addInitScript(() => {
-    localStorage.setItem('lumen-theme', 'studio-light')
+    localStorage.setItem('lumen-theme', 'field-light')
   })
   await page.goto('/community')
   const root = page.locator('html')

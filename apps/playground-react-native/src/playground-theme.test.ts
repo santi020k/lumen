@@ -1,4 +1,5 @@
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
+import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 import { describe, expect, test as it, test, vi } from 'vitest'
 
 import { createPlaygroundTheme, isThemePreset, themePresetOptions } from './playground-theme'
@@ -20,11 +21,12 @@ describe('playground appearance', () => {
       'Luminous',
       'Voltage',
       'Signal',
+      'Studio',
       'santi020k'
     ])
     for (const option of themePresetOptions) expect(isThemePreset(option.value)).toBe(true)
     expect(isThemePreset('unknown')).toBe(false)
-    expect(isThemePreset('studio')).toBe(false)
+    expect(isThemePreset('studio')).toBe(true)
     expect(isThemePreset('field')).toBe(false)
     expect(isThemePreset('clay')).toBe(false)
     expect(isThemePreset('kinjar')).toBe(false)
@@ -58,5 +60,23 @@ describe('playground appearance', () => {
 test('Classic keeps the named card treatment in both schemes', () => {
   for (const scheme of ['light', 'dark'] as const) {
     expect(createPlaygroundTheme('classic', scheme).appearance?.flatCards).toBe(true)
+  }
+})
+
+test('Studio keeps flat compact cards, ink actions and a blue chart brand in both schemes', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const studio = createPlaygroundTheme('studio', scheme)
+
+    expect(studio.colors).toEqual(studioTheme[scheme])
+    expect(studio.radii).toMatchObject({ sm: 4, md: 6, lg: 8 })
+    expect(studio.appearance).toMatchObject({
+      controlShape: 'rounded',
+      density: 'compact',
+      elevation: 'ring',
+      flatCards: true,
+      fontFamily: 'Inter'
+    })
+    expect(studio.colors.brandSolid).toBe(studio.colors.ink)
+    expect(studio.chartColors.series1).toBe(studioTheme.chartBrand[scheme])
   }
 })

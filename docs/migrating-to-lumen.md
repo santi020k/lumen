@@ -220,7 +220,7 @@ semantics and runtime inside an established visual system. `Sidebar variant="uns
 
 ## V4 appearance configuration
 
-Named Default and Glass presets are opt-in; existing calls preserve their color defaults. Lumen 6 removed the Studio preset; see [Field and Studio themes](migrating-v5-to-v6.md#field-and-studio-themes). See [appearance presets](appearance-presets.md). Rebuild Swift and Compose consumers for defaulted initializer changes. React Native numeric theme scales accept custom values without casts. Keep explicit foreground/background pairs readable and retain opaque material fallbacks. No application data migration is involved.
+Named Default and Glass presets are opt-in; existing calls preserve their color defaults. Lumen 6 replaced the color-only Studio preset with the Studio product theme; see [retired themes and the Studio preset](migrating-v5-to-v6.md#retired-field-clay-and-kinjar-themes-and-the-studio-preset). See [appearance presets](appearance-presets.md). Rebuild Swift and Compose consumers for defaulted initializer changes. React Native numeric theme scales accept custom values without casts. Keep explicit foreground/background pairs readable and retain opaque material fallbacks. No application data migration is involved.
 
 ### Native heatmap color scales
 
