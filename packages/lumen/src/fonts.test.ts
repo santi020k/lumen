@@ -4,9 +4,9 @@ import { createRequire } from 'node:module'
 
 import { describe, expect, test as it } from 'vitest'
 
-import catalog from '../../../fonts/lumen.fonts.json'
-import corePackage from '../../core/package.json'
-import lumenPackage from '../package.json'
+import catalog from '../../../fonts/lumen.fonts.json' with { type: 'json' }
+import corePackage from '../../core/package.json' with { type: 'json' }
+import lumenPackage from '../package.json' with { type: 'json' }
 
 const require = createRequire(import.meta.url)
 

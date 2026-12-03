@@ -1698,8 +1698,9 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.querySelector('[data-ui-theme-preset="custom"]')?.getAttribute('aria-pressed')).toBe('true')
     root.querySelector<HTMLButtonElement>('[data-ui-theme-preset="glass"]')?.click()
     expect(preview.style.getPropertyValue('--brand')).toBe('250 72% 52%')
-    // Glass scales the 12px v6 corner by 1.4.
-    expect(Number.parseFloat(preview.style.getPropertyValue('--ui-radius'))).toBeCloseTo(1.05)
+    // Glass scales the 10px v6 medium corner by 1.4.
+    expect(preview.style.getPropertyValue('--ui-radius')).toBe('0.875rem')
+    expect(output.value).toContain('--ui-radius: 0.875rem;')
     expect(output.value).toContain('--ui-space-lg: 1rem;')
     root.querySelector<HTMLButtonElement>('[data-ui-theme-preset="custom"]')?.click()
     expect(preview.style.getPropertyValue('--brand')).toBe('264 85% 53%')

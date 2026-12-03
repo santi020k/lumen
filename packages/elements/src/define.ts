@@ -11183,14 +11183,14 @@ class LumenBackToTopBehaviorElement extends LumenElement {
     this.addEventListener(
       'keydown',
       event => {
-        if (event.target !== this || event.defaultPrevented || event.repeat || event.isComposing) return
+        if (event.target !== this || event.defaultPrevented || event.isComposing) return
 
-        if (event.key === 'Enter') this.click()
+        if (event.key === 'Enter' && !event.repeat) this.click()
         else if (event.key === ' ') {
           // Space would otherwise scroll the page before the button activates.
           event.preventDefault()
 
-          this.spacePressed = true
+          if (!event.repeat) this.spacePressed = true
         }
       },
       { signal }

@@ -604,9 +604,11 @@ intensity or status encoding is never communicated by color alone.
 Value axes match the web: they round the data outward to 1, 2, 2.5, or 5 × 10ⁿ ticks, and bar,
 combo, waterfall, and histogram axes include zero. Ticks use grouped labels and switch the whole
 axis to compact notation (`15K`, `1.25M`) when a label would pass five characters, in the
-environment locale. A `formatValue` that renders any tick differently from the default
-`formatted()` is treated as your own and labels every tick unchanged. Gridlines are hairlines in
-the theme's `line` color with a full-strength zero baseline; category axes draw none.
+environment locale when `LumenChartLabels.formatValue` is omitted or `nil`. Every explicitly
+supplied formatter labels ticks unchanged, even when its output matches `formatted()`. Histogram
+`formatBoundary` follows the same rule, so custom standard notation and pinned locales remain
+authoritative. The stored `labels.formatValue` closure still formats exact data when the argument
+is omitted. Gridlines are hairlines in the theme's `line` color with a full-strength zero baseline; category axes draw none.
 
 `LumenLineChart` and `LumenBarChart` accept `bare: true` inside an existing surface and an exact
 plot `height` in points. The default is 220; zero, negative, or nonfinite heights fall back to 220.

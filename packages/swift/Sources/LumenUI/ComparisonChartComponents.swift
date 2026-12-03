@@ -69,7 +69,7 @@ private struct LumenComparisonChart: View {
                         plot(row, model: model, tone: row.tone ?? lumenComparisonTone(index))
                     }
                 }
-                let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.formatValue, locale: locale)
+                let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.customFormatValue, locale: locale)
                 LumenChartTickRow(labels: model.ticks.map(tickLabel), positions: model.ticks.map(model.position), inset: 8)
                 if showData {
                     LumenStructuredChartDataList(labels: labels, rows: data.map { row in

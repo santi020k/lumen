@@ -1,10 +1,17 @@
+import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test as it } from 'vitest'
 
 import { Sheet, type SheetProps } from './components.js'
 
 /** Simulates untyped JavaScript or MDX callers that bypass the TypeScript contract. */
-const untypedSide = (value: string): SheetProps['side'] => value as SheetProps['side']
+const renderUntypedSide = (side: unknown): string => {
+  const element: unknown = Reflect.apply(Sheet, undefined, [{ 'aria-label': 'Navigation', children: 'Links', side }])
+
+  if (!isValidElement<unknown>(element)) throw new Error('Expected Sheet to return a React element.')
+
+  return renderToStaticMarkup(element)
+}
 
 const render = (props: SheetProps = {}): string =>
   renderToStaticMarkup(
@@ -41,6 +48,6 @@ describe('Sheet side', () => {
   })
 
   it.each(['left', 'START', ''])('renders unknown side %j at the inline end', value => {
-    expect(render({ side: untypedSide(value) })).not.toContain('ui-sheet--start')
+    expect(renderUntypedSide(value)).not.toContain('ui-sheet--start')
   })
 })

@@ -64,6 +64,60 @@ class ChartTicksTest {
         assertEquals(extreme.size, extreme.toSet().size)
     }
 
+    @Test fun containsEveryTickInsideLargeOffsetExplicitDomains() {
+        // Shared expected values from charts/lumen.chart-conformance.json tickBounds.
+        val fixtures = listOf(
+            domain(1e15 + 0.4, 1e15 + 3.4) to listOf(
+                1e15 + 0.5, 1e15 + 1.0, 1e15 + 1.5, 1e15 + 2.0, 1e15 + 2.5, 1e15 + 3.0
+            ),
+            domain(-1e15 - 3.4, -1e15 - 0.4) to listOf(
+                -1e15 - 3.0, -1e15 - 2.5, -1e15 - 2.0, -1e15 - 1.5, -1e15 - 1.0, -1e15 - 0.5
+            ),
+            domain(1e14 + 0.13, 1e14 + 1.13) to listOf(
+                1e14 + 0.2, 1e14 + 0.4, 1e14 + 0.61, 1e14 + 0.8, 1e14 + 1.0
+            ),
+            domain(-1e14 - 1.13, -1e14 - 0.13) to listOf(
+                -1e14 - 1.0, -1e14 - 0.8, -1e14 - 0.6, -1e14 - 0.4, -1e14 - 0.2
+            )
+        )
+
+        for ((explicit, expected) in fixtures) {
+            assertEquals(expected, lumenChartTicks(explicit))
+            for (count in listOf(2.0, 5.0, 10.0, 100.0, 4_096.0)) {
+                val ticks = lumenChartTicks(explicit, count)
+
+                assertTrue(ticks.size >= 2)
+                assertStrictlyIncreasingFinite(ticks)
+                assertEquals(ticks.size, ticks.toSet().size)
+                for (tick in ticks) {
+                    assertTrue("$tick is outside $explicit", tick >= explicit.minimum && tick <= explicit.maximum)
+                    assertTrue(lumenChartScale(tick, explicit, 0f, 100f) in 0f..100f)
+                }
+            }
+        }
+    }
+
+    @Test fun preservesDecimalEndpointsAndFallsBackToNarrowRepresentableBounds() {
+        assertEquals(listOf(0.1, 0.15, 0.2, 0.25, 0.3), lumenChartTicks(domain(0.1, 0.3)))
+        assertEquals(listOf(0.1 + 0.2, 0.4, 0.5, 0.6), lumenChartTicks(domain(0.1 + 0.2, 0.6)))
+        assertEquals(listOf(-0.6, -0.5, -0.4, -(0.1 + 0.2)), lumenChartTicks(domain(-0.6, -(0.1 + 0.2))))
+
+        val positive = 1e15 + 0.4
+        val negative = -1e15 - 0.4
+        for (explicit in listOf(
+            domain(positive, Math.nextUp(positive)),
+            domain(negative, Math.nextUp(negative)),
+            domain(1e16, 1e16 + 2),
+            domain(-1e16 - 2, -1e16),
+            domain(0.0, Double.MIN_VALUE * 2),
+            domain(-Double.MIN_VALUE * 2, 0.0)
+        )) {
+            val ticks = lumenChartTicks(explicit)
+            assertEquals(listOf(explicit.minimum, explicit.maximum), ticks)
+            assertStrictlyIncreasingFinite(ticks)
+        }
+    }
+
     @Test fun roundsAuditedDocsDomainsOutToTicks() {
         data class Fixture(val values: List<Double>, val includeZero: Boolean, val expected: LumenChartDomain)
 

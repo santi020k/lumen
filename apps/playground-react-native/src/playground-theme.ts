@@ -52,8 +52,6 @@ export const playgroundFontSources: Record<string, LumenFontAsset> = {
   [lumenThemeFonts.inter.family]: lumenThemeFonts.inter.source
 }
 
-export const playgroundThemeDefinitions: readonly LumenThemeDefinition[] = Object.values(namedThemes)
-
 export interface PlaygroundThemeOptions {
   /**
    * Whether the bundled theme fonts are registered. Until they are, text uses the system font, so it

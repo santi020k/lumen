@@ -34,13 +34,16 @@ describe('lumen_get_tokens themes', () => {
     const { tokens } = getTokens().data
     const ids = themes.map(theme => theme.id)
 
-    expect(tokens.presets.names).toEqual(['default', 'studio', 'glass'])
+    expect(tokens.presets.names).toEqual(['default', 'glass'])
     expect(new Set(ids).size).toBe(ids.length)
     expect(themes.filter(theme => theme.kind === 'core-preset').map(theme => theme.id)).toEqual(tokens.presets.names)
 
-    for (const id of ['classic', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'santi020k']) {
-      expect(themes.find(theme => theme.id === id)?.kind).toBe('stylesheet-theme')
-    }
+    expect(
+      themes
+        .filter(theme => theme.kind === 'stylesheet-theme')
+        .map(theme => theme.id)
+        .sort()
+    ).toEqual(['classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'voltage'])
   })
 
   it('matches the theme stylesheets that exist, so a new or removed file fails', async () => {
@@ -72,9 +75,31 @@ describe('lumen_get_tokens themes', () => {
       expect(selectors.length).toBeGreaterThan(0)
 
       for (const selector of selectors) expect(css).toContain(selector)
-
-      expect(theme.fonts.selfHosted).toBe(css.includes('@font-face'))
     }
+  })
+
+  it('reports self-hosted fonts from each theme or its inherited foundation stack', async () => {
+    const foundation = await readText('packages/core/styles/foundation.css')
+    const fontStack = (css: string): string | null => /--ui-font:\s*([^;]+);/u.exec(css)?.[1]?.trim() ?? null
+    const foundationStack = fontStack(foundation)
+
+    expect(foundationStack).not.toBeNull()
+    expect(foundation).toContain('@font-face')
+
+    for (const theme of themes) {
+      const css = await readText(`packages/core/${theme.stylesheet ?? 'styles/foundation.css'}`)
+      const stack = fontStack(css)
+      const inheritsFoundationFaces = stack !== null && stack === foundationStack
+
+      expect(theme.fonts.stack).toBe(stack)
+      expect(theme.fonts.selfHosted).toBe(css.includes('@font-face') || inheritsFoundationFaces)
+    }
+
+    // Glass shares the foundation's Inter faces instead of registering duplicate font resources.
+    expect(await readText('packages/core/styles/effects/glass.css')).not.toContain('@font-face')
+    expect(themes.find(theme => theme.id === 'glass')?.fonts).toEqual(
+      themes.find(theme => theme.id === 'default')?.fonts
+    )
   })
 
   it('imports every stylesheet through a path its web adapter exports', async () => {
@@ -132,7 +157,24 @@ describe('lumen_get_tokens themes', () => {
       })
     )
 
-    expect(declarations.length).toBeGreaterThan(20)
+    for (const [platform, prefix] of [
+      ['swiftui', 'LumenNamedTheme.'],
+      ['compose', 'LumenNamedThemes.']
+    ] as const) {
+      expect(
+        themes
+          .filter(theme => theme.native.some(entry => entry.platform === platform && entry.api.startsWith(prefix)))
+          .map(theme => theme.id)
+          .sort()
+      ).toEqual(reactNativeThemes)
+    }
+
+    expect(
+      themes
+        .filter(theme => theme.native.some(entry => entry.platform === 'dioxus'))
+        .map(theme => theme.id)
+        .sort()
+    ).toEqual(['classic', 'default', 'luminous', 'paper', 'signal', 'voltage'])
 
     for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
 

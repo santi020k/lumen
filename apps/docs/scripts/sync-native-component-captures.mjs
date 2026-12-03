@@ -14,6 +14,7 @@ const checkOnly = process.argv.includes('--check')
 const compareOnly = process.argv.includes('--compare')
 const chartsOnly = process.argv.includes('--charts')
 const darkOnly = process.argv.includes('--dark-only')
+const metadataOnly = process.argv.includes('--metadata-only')
 const platformArgument = process.argv.find(argument => argument.startsWith('--platform='))
 const sourceArgument = process.argv.find(argument => argument.startsWith('--source='))
 const toleranceArgument = process.argv.find(argument => argument.startsWith('--tolerance='))
@@ -25,6 +26,21 @@ const selectedPlatform = platformArgument?.slice('--platform='.length)
 const selectedSource = sourceArgument?.slice('--source='.length)
 const visualTolerance = toleranceArgument ? Number(toleranceArgument.slice('--tolerance='.length)) : undefined
 const knownPlatforms = ['react-native', 'apple', 'android']
+
+if (
+  metadataOnly &&
+  (!selectedPlatform ||
+    !selectedComponents ||
+    checkOnly ||
+    compareOnly ||
+    chartsOnly ||
+    sourceArgument ||
+    toleranceArgument)
+) {
+  throw new Error(
+    '--metadata-only requires --components and --platform, and cannot be combined with check, compare, charts, source, or tolerance modes.'
+  )
+}
 
 const getComponentsWithCapturesForPlatform = platform => getNativeComponentsForPlatform(platform)
 
@@ -229,6 +245,7 @@ const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePa
 }
 
 let checkedCount = 0
+let refreshedMetadataCount = 0
 
 if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
@@ -320,17 +337,21 @@ if (checkOnly) {
 }
 
 const existingManifest =
-  (chartsOnly || selectedComponents) && !compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
+  !checkOnly && !compareOnly && (chartsOnly || selectedComponents || (await exists(manifestPath)))
+    ? JSON.parse(await readFile(manifestPath, 'utf8'))
+    : undefined
 const existingCaptures = new Map(
   existingManifest?.captures.map(capture => [`${capture.platform}:${capture.slug}`, capture]) ?? []
 )
 
 const captureEntries =
-  existingManifest?.captures.filter(capture =>
-    selectedComponents
-      ? !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform)
-      : !chartSlugs.has(capture.slug)
-  ) ?? []
+  chartsOnly || selectedComponents
+    ? (existingManifest?.captures.filter(capture =>
+        selectedComponents
+          ? !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform)
+          : !chartSlugs.has(capture.slug)
+      ) ?? [])
+    : []
 
 const missing = []
 const comparedManifest = compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
@@ -354,6 +375,27 @@ if (!checkOnly)
 
       const source = sourceFor(platform, component.slug)
       const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
+
+      if (metadataOnly) {
+        const previous = existingCaptures.get(`${platform}:${component.slug}`)
+        if (!previous) throw new Error(`Missing light gallery capture: ${platform}:${component.slug}`)
+        const selected = darkOnly ? previous.dark : previous
+        if (!selected) throw new Error(`Missing dark gallery capture: ${platform}:${component.slug}`)
+        const contents = await readFile(join(docsRoot, 'public', selected.src))
+        const metadata = await sharp(contents).metadata()
+        if (!metadata.width || !metadata.height) {
+          throw new Error(`Missing capture dimensions: ${selected.src}`)
+        }
+        const refreshed = {
+          ...selected,
+          sha256: createHash('sha256').update(contents).digest('hex'),
+          width: metadata.width,
+          height: metadata.height
+        }
+        captureEntries.push(darkOnly ? { ...previous, dark: refreshed } : refreshed)
+        refreshedMetadataCount += 1
+        continue
+      }
 
       if (darkOnly) {
         const previous = existingCaptures.get(`${platform}:${component.slug}`)
@@ -402,7 +444,11 @@ if (!checkOnly)
         continue
       }
 
-      const dark = await renderDarkCapture(platform, component.slug, source.path)
+      // Source PNGs are ignored; a fresh worktree can refresh light captures without having
+      // the original dark inputs. Keep the committed companion until a new dark capture exists.
+      const dark =
+        (await renderDarkCapture(platform, component.slug, source.path)) ??
+        existingCaptures.get(`${platform}:${component.slug}`)?.dark
 
       captureEntries.push({
         alt: `${component.name} rendered in the ${source.device} Lumen playground`,
@@ -435,21 +481,22 @@ if (!checkOnly && !compareOnly) {
 
   await writeFile(manifestPath, manifest)
 
-  for (const platform of ['react-native', 'apple', 'android']) {
-    const directory = join(publicRoot, platform)
+  if (!metadataOnly)
+    for (const platform of ['react-native', 'apple', 'android']) {
+      const directory = join(publicRoot, platform)
 
-    const expected = new Set(
-      captureEntries
-        .filter(capture => capture.platform === platform)
-        .flatMap(capture => [`${capture.slug}.webp`, ...(capture.dark ? [`${capture.slug}-dark.webp`] : [])])
-    )
+      const expected = new Set(
+        captureEntries
+          .filter(capture => capture.platform === platform)
+          .flatMap(capture => [`${capture.slug}.webp`, ...(capture.dark ? [`${capture.slug}-dark.webp`] : [])])
+      )
 
-    if (!(await exists(directory))) continue
+      if (!(await exists(directory))) continue
 
-    for (const filename of await readdir(directory)) {
-      if (!expected.has(filename)) await rm(join(directory, filename))
+      for (const filename of await readdir(directory)) {
+        if (!expected.has(filename)) await rm(join(directory, filename))
+      }
     }
-  }
 }
 
 let action = 'Synced'
@@ -463,6 +510,9 @@ if (checkOnly) {
   action = 'Compared'
 
   finalCount = comparedCount
+} else if (metadataOnly) {
+  action = 'Refreshed metadata for'
+  finalCount = refreshedMetadataCount
 }
 
 process.stdout.write(`${action} ${finalCount} native component captures.\n`)

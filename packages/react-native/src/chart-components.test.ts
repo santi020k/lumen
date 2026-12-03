@@ -997,7 +997,15 @@ describe('native compact chart axes', () => {
 
     expect(Math.min(...coordinates)).toBe(lumenBoxPlotInset)
     expect(Math.max(...coordinates)).toBe(640 - lumenBoxPlotInset)
-    expect(axisTicksOf(chart).map(tick => tick.label)).toEqual(['0', '2.5', '5', '7.5', '10'])
+    // The shared axis targets five ticks but prefers six integer labels over needless decimals.
+    expect(axisTicksOf(chart).map(tick => [tick.label, tick.ratio])).toEqual([
+      ['0', 0],
+      ['2', 0.2],
+      ['4', 0.4],
+      ['6', 0.6],
+      ['8', 0.8],
+      ['10', 1]
+    ])
   })
 
   it('tints the box over the surface with a hairline series stroke and a 2px median', () => {
@@ -1011,7 +1019,7 @@ describe('native compact chart axes', () => {
     expect(box).toMatchObject({ fill: '#2463eb', rx: 3, stroke: '#2463eb', strokeWidth: 1.5 })
     expect(props.some(item => item.fill === '#ffffff' && item.rx === 3)).toBe(true)
     expect(props.find(item => item.stroke === '#111827')).toMatchObject({ strokeWidth: 2 })
-    expect(axisTicksOf(chart).map(tick => tick.label)).toEqual(['0', '2.5', '5', '7.5', '10'])
+    expect(axisTicksOf(chart).map(tick => tick.label)).toEqual(['0', '2', '4', '6', '8', '10'])
   })
 })
 

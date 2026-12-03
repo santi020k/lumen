@@ -230,7 +230,7 @@ const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailin
 }
 
 /** One row of a grouped list. Pressable rows expose a single accessible action. */
-export const GroupedRow = (props: GroupedRowProps): ReactElement => {
+const GroupedRow = (props: GroupedRowProps): ReactElement => {
   const theme = useLumenTheme()
   const { accessibilityRole = 'button', onPress, subtitle, title } = props
 

@@ -266,14 +266,10 @@ describe('versioned Astro exports', () => {
       'project',
       'lumen',
       'paper',
-      'field',
       'classic',
-      'clay',
       'luminous',
       'voltage',
       'signal',
-      'kinjar',
-      'studio',
       'glass'
     ] as const) {
       for (const scheme of ['light', 'dark'] as const) {
@@ -378,10 +374,20 @@ describe('versioned Astro exports', () => {
     expect(supportsAppearance('4.4.0', 'field')).toBe(false)
     expect(supportsAppearance('5.0.0', 'field')).toBe(true)
     expect(supportsAppearance('5.0.0', 'studio')).toBe(true)
-    // Lumen 6 retired the Field and Studio color themes.
-    expect(supportsAppearance('6.0.0', 'field')).toBe(false)
-    expect(supportsAppearance('6.0.0', 'studio')).toBe(false)
-    expect(appearancesFor('6.0.0').map(option => option.value)).not.toContain('studio')
+    for (const appearance of ['field', 'clay', 'kinjar', 'studio']) {
+      expect(supportsAppearance('6.0.0', appearance)).toBe(false)
+    }
+    expect(appearancesFor('6.0.0').map(option => option.value)).toEqual([
+      'project',
+      'lumen',
+      'paper',
+      'classic',
+      'luminous',
+      'voltage',
+      'signal',
+      'glass',
+      'santi020k'
+    ])
     expect(supportsAppearance('5.0.0', 'paper')).toBe(true)
     expect(supportsAppearance('5.0.0', 'constructor')).toBe(false)
     expect(layoutFor({ version: '5.0.0', appearance: 'glass' })).toContain('/styles/effects/glass.css')

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -15,13 +14,23 @@ interface CompilerModule {
   transform: (source: string, options: Record<string, unknown>) => { code: string }
 }
 
+interface JsdomModule {
+  JSDOM: new (html: string) => { window: { document: Document } }
+}
+
 const isCompilerModule = (value: unknown): value is CompilerModule =>
   typeof value === 'object' && value !== null && typeof Reflect.get(value, 'transform') === 'function'
+
+const isJsdomModule = (value: unknown): value is JsdomModule =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'JSDOM') === 'function'
 
 const isAstroComponent = (value: unknown): value is AstroComponent =>
   typeof value === 'function' && Reflect.get(value, 'isAstroComponentFactory') === true
 
 const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro/package.json'))
+const jsdom: unknown = createRequire(import.meta.url)('jsdom')
+if (!isJsdomModule(jsdom)) throw new Error('Expected jsdom to export its JSDOM constructor.')
+
 const components = new Map<string, AstroComponent>()
 let directory: string | undefined
 let container: AstroContainer
@@ -95,9 +104,8 @@ afterAll(async () => {
 const render = async (name: string, props: Record<string, unknown>): Promise<HTMLElement> => {
   const component = components.get(name)
   if (!component) throw new Error(`Missing compiled chart ${name}`)
-  const host = document.createElement('div')
-  host.innerHTML = await container.renderToString(component, { props })
-  return host
+  const html = await container.renderToString(component, { props })
+  return new jsdom.JSDOM(html).window.document.body
 }
 
 const ticksOf = (host: HTMLElement): HTMLElement[] => [

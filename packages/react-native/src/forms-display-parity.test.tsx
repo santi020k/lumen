@@ -255,7 +255,7 @@ describe('option list surface', () => {
     expect(resolveLumenListBoxSurfaceStyle(theme)).toEqual({
       backgroundColor: colors.surface,
       borderColor: resolveLumenCardBorderColor(theme),
-      borderRadius: 12,
+      borderRadius: theme.radii.md,
       borderWidth: 1,
       boxShadow: resolveLumenShadowStyle(theme, 'md').boxShadow,
       padding: 6
@@ -299,7 +299,7 @@ describe('option list surface', () => {
     expect(read(reopened, 'accessibilityState')).toEqual({ disabled: false, expanded: true })
     expect(style(reopened).borderColor).toBe(colors.brand)
     expect(style(panel)).toMatchObject(resolveLumenListBoxSurfaceStyle(theme))
-    expect(style(free)).toMatchObject({ backgroundColor: 'transparent', borderRadius: 8, minHeight: 44 })
+    expect(style(free)).toMatchObject({ backgroundColor: 'transparent', borderRadius: theme.radii.sm, minHeight: 44 })
     expect(style(pro)).toMatchObject({ backgroundColor: colors.brandSoft })
     expect(style(team)).toMatchObject({ opacity: 0.55 })
     expect(read(team, 'accessibilityState')).toEqual({ disabled: true, selected: false })
@@ -447,7 +447,7 @@ describe('stat', () => {
   })
 
   it('prefers a theme’s legible status text for status values', () => {
-    const statusTheme = { ...theme, appearance: { statusText: '#111111' } }
+    const statusTheme = createLumenTheme('light', { appearance: { statusText: '#111111' } })
 
     expect(resolveLumenStatColors(statusTheme, 'danger').valueColor).toBe('#111111')
     expect(resolveLumenStatColors(statusTheme, 'brand').valueColor).toBe(colors.brand)
@@ -465,7 +465,7 @@ describe('stat', () => {
     expect(style(card)).toMatchObject({
       backgroundColor: colors.surface,
       borderColor: resolveLumenCardBorderColor(theme),
-      borderRadius: 16,
+      borderRadius: theme.radii.lg,
       padding: 20
     })
     expect(style(value)).toMatchObject({ color: '#752322', fontSize: 28, fontWeight: '600' })
@@ -487,7 +487,7 @@ describe('empty and error states', () => {
     expect(resolveLumenEmptyStatePanel(theme)).toEqual({
       backgroundColor: '#F7F7F9',
       borderColor: '#A8A8B2',
-      borderRadius: 16,
+      borderRadius: theme.radii.lg,
       borderStyle: 'dashed',
       borderWidth: 1,
       gap: 12,
@@ -515,13 +515,17 @@ describe('empty and error states', () => {
     expect(resolveLumenErrorStatePanel(theme, 'default')).toEqual({
       backgroundColor: colors.surface,
       borderColor: resolveLumenCardBorderColor(theme),
-      borderRadius: 16,
+      borderRadius: theme.radii.lg,
       borderStyle: 'solid',
       borderWidth: 1,
       gap: 20,
       padding: 32
     })
-    expect(resolveLumenErrorStatePanel(theme, 'compact')).toMatchObject({ borderRadius: 12, gap: 12, padding: 20 })
+    expect(resolveLumenErrorStatePanel(theme, 'compact')).toMatchObject({
+      borderRadius: theme.radii.md,
+      gap: 12,
+      padding: 20
+    })
     expect(resolveLumenErrorStatePanel(theme, 'page')).toMatchObject({
       backgroundColor: 'transparent',
       borderColor: 'transparent'
@@ -615,7 +619,11 @@ describe('disclosure', () => {
     roots.push(root)
 
     await act(async () => {
-      root.render(<LumenDisclosure expanded={false} onExpandedChange={vi.fn()} title="Details" disabled />)
+      root.render(
+        <LumenDisclosure expanded={false} onExpandedChange={vi.fn()} title="Details" disabled>
+          <LumenText>More details</LumenText>
+        </LumenDisclosure>
+      )
 
       await Promise.resolve()
     })
@@ -623,7 +631,11 @@ describe('disclosure', () => {
     expect(style(one(root, byRole('button')))).toMatchObject({ opacity: 0.55 })
 
     act(() => {
-      root.render(<LumenDisclosure expanded onExpandedChange={vi.fn()} title="Details" />)
+      root.render(
+        <LumenDisclosure expanded onExpandedChange={vi.fn()} title="Details">
+          <LumenText>More details</LumenText>
+        </LumenDisclosure>
+      )
     })
 
     expect(motion.timings).toEqual([])
