@@ -9,6 +9,13 @@ The first stable release, part of Lumen 6.
 
 ### Added
 
+- `SectionHeaderSize::Sm` for compact card headings without changing heading levels, and
+  `DataTableColumn::numeric(bool)` plus the native Table `data-numeric` cell contract for
+  numeric presentation independent of sorting.
+- Align BarChart's default SVG frame with LineChart at 640 × 240, and expose validated `width`
+  and `height` props on BarChart, RangeChart, and ComboChart. Range and combo retain 640 × 320
+  defaults. Pass `width: 480.0` to preserve earlier bar-chart proportions.
+
 - Every component in the Lumen web catalog, rendering the same markup as `@santi020k/lumen-react`,
   with interactions implemented in Rust for web, desktop, mobile, and Dioxus Native.
 - The AI surfaces `Reasoning`, `MessageActions`, and `PromptSuggestions`, with
@@ -23,6 +30,9 @@ The first stable release, part of Lumen 6.
   `SheetSide::End` stays the default. `SheetProps` is now its own struct.
 - `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
   renderer.
+- `LumenPreset::Studio`, a dense and quiet preset for pro tools: pure grays with ink actions and one
+  blue for selection, links, focus, and the first chart series; 4, 6, and 8px radii with flat
+  bordered surfaces; and 32px controls with 13px control text on fine pointers.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
   `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
 - An `icon-names` default feature for runtime icon names; turn it off to link only the icon

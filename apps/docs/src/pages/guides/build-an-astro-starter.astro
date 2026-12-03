@@ -7,6 +7,7 @@ import { starterThemes } from '../../../../../examples/astro-starter/src/scripts
 import { getGuide } from '../../data/guides'
 import { compositionExample } from '../../data/snippets/build-an-astro-starter'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-an-astro-starter')
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
@@ -31,7 +32,7 @@ const runExamples = [
   article={{ author: guide.author, publishedAt: guide.publishedAt }}
   breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
   description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <Container as="main" class="ai-guide" size="md">
     <Stack gap="section">
@@ -68,7 +69,7 @@ const runExamples = [
         </ul>
         <p>
           Use the theme and appearance controls to compare {starterThemes.length} themes, including the Lumen 6
-          default, Lumen Classic, Voltage, Signal, Paper, and the Harbor community example. Your
+          default, Lumen Classic, Voltage, Studio, Signal, Paper, and the Harbor community example. Your
           selection follows you between the starter's pages.
         </p>
       </Prose>

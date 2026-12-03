@@ -7,6 +7,7 @@ import {
   coerceThemeBuilderMode,
   coerceThemeBuilderScheme,
   coerceThemePreset,
+  commitLumenTheme,
   connectLumenFloatingPanel,
   createLumenAttachmentPreviewController,
   createLumenBarGeometry,
@@ -47,6 +48,7 @@ import {
   getLumenRichTextShortcut,
   hasLumenChartData,
   hasLumenPieData,
+  isLumenDarkTheme,
   isLumenDateBoundsValid,
   isLumenRichTextToggleCommand,
   type LumenAttachmentPreviewController,
@@ -83,15 +85,22 @@ import {
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenLocales,
   normalizeThemeBuilderHex,
+  observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
   parseThemeCss,
+  type ResolvedLumenThemeToggleOptions,
+  readLumenRootTheme,
   renderLumenIconSvg,
   renderLumenIllustrationSvg,
+  resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenDateLabels,
   resolveLumenLocale,
+  resolveLumenNextTheme,
   resolveLumenPaginationTemplateHref,
   resolveLumenPhoneNumber,
+  resolveLumenThemeToggleOptions,
+  restoreLumenStoredTheme,
   scaleLumenChartValue,
   scoreThemeContrast,
   scrollLumenTabIntoView,
@@ -308,9 +317,11 @@ import {
 import {
   LumenFormattedNumberElement as GranularLumenFormattedNumberElement,
   LumenMeterElement as GranularLumenMeterElement,
+  LumenStatElement as GranularLumenStatElement,
   LumenStatGroupElement as GranularLumenStatGroupElement,
   lumenFormattedNumberElementConfig,
   lumenMeterElementConfig,
+  lumenStatElementConfig,
   lumenStatGroupElementConfig
 } from './components/status-display.js'
 import {
@@ -1439,24 +1450,7 @@ const elementConfigs = {
     role: 'figure',
     tagName: 'lumen-scatter-chart'
   },
-  Stat: {
-    attributeClasses: {
-      variant: {
-        accent: 'ui-stat--accent',
-        bare: 'ui-stat--bare',
-        glass: 'ui-stat--glass'
-      },
-      tone: {
-        brand: 'ui-stat--tone-brand',
-        danger: 'ui-stat--tone-danger',
-        success: 'ui-stat--tone-success',
-        warning: 'ui-stat--tone-warning'
-      }
-    },
-    baseClassName: 'ui-stat',
-    defaults: { 'data-slot': 'stat', variant: 'default' },
-    tagName: 'lumen-stat'
-  },
+  Stat: lumenStatElementConfig,
   StatGroup: lumenStatGroupElementConfig,
   StatDescription: {
     baseClassName: 'ui-stat-description',
@@ -5635,8 +5629,10 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
     const locale = chartLocaleFor(this)
 
     const geometry = createLumenBarGeometry(series, {
-      width: 480,
-      height: 240,
+      ...resolveLumenChartSize({
+        width: chartNumberAttribute(this, 'width'),
+        height: chartNumberAttribute(this, 'height')
+      }),
       categoryWidth: categoryWidth ?? 160,
       formatCategory: this.categoryFormatter,
       ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
@@ -5779,6 +5775,8 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
     const locale = chartLocaleFor(this)
 
     const model = createLumenLineChartModel(this.series, {
+      width: chartNumberAttribute(this, 'width'),
+      height: chartNumberAttribute(this, 'height'),
       annotations: parseChartAnnotations(this.getAttribute('annotations')),
       xScale,
       domain: chartDomainAttributes(this),
@@ -6134,8 +6132,10 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
       return
     }
 
-    const width = 640
-    const height = 320
+    const { width, height } = resolveLumenChartSize(
+      { width: chartNumberAttribute(this, 'width'), height: chartNumberAttribute(this, 'height') },
+      { height: 320 }
+    )
     const padding = 44
     const categories = getLumenChartCategories(series)
 
@@ -6718,8 +6718,10 @@ class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement
   protected renderChart() {
     const chartLabels = chartLabelsFor(this)
     const data = parseRangeData(this.getAttribute('data'))
-    const width = 640
-    const height = 320
+    const { width, height } = resolveLumenChartSize(
+      { width: chartNumberAttribute(this, 'width'), height: chartNumberAttribute(this, 'height') },
+      { height: 320 }
+    )
     const geometry = createLumenRangeGeometry(data, { height, padding: 44, paddingRight: 24, paddingTop: 16, width })
     const { plot, ticks } = geometry
 
@@ -8436,7 +8438,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
   }
 
   #setupThemeBuilder(signal: AbortSignal): void {
-    const brandHue = this.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue], [data-ui-theme-hue]')
+    const brandHue = this.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]')
 
     const brandHueNumber = this.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue-number]')
 
@@ -8514,12 +8516,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
         spacingScale: this.querySelector<HTMLInputElement>('[data-ui-theme-spacing-scale]')?.value ?? null,
         borderWidth: this.querySelector<HTMLInputElement>('[data-ui-theme-border-width]')?.value ?? null,
         accentHue: accentHue?.value ?? accentHueNumber?.value ?? this.getAttribute('data-ui-theme-accent-hue') ?? null,
-        hue:
-          brandHue?.value ??
-          brandHueNumber?.value ??
-          this.getAttribute('data-ui-theme-brand-hue') ??
-          this.getAttribute('data-ui-theme-hue') ??
-          null,
+        hue: brandHue?.value ?? brandHueNumber?.value ?? this.getAttribute('data-ui-theme-brand-hue') ?? null,
         mode: this.#getButtonValue(modeButtons, 'data-ui-theme-mode', 'generated'),
         primaryColor: primaryHex?.value ?? primaryColor?.value ?? null,
         scheme: this.currentScheme,
@@ -12051,9 +12048,17 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
   }
 }
 
+// `dark-theme` decides which root themes count as dark, so the switch state follows it.
+const themeToggleObservedAttributeNames: string[] = [...new Set([...observedAttributeNames, 'dark-theme'])]
+
 class LumenThemeToggleBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return themeToggleObservedAttributeNames
+  }
+
   #cancelReveal: (() => void) | undefined
   #isAnimating = false
+  #stopObservingRoot: (() => void) | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -12079,7 +12084,17 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
 
     this.setAttribute('role', 'switch')
 
-    this.setAttribute('aria-checked', String(this.#rootInDarkMode()))
+    const root = this.ownerDocument.documentElement
+
+    // Mounting only puts back a choice saved earlier; a theme the page set is left alone.
+    restoreLumenStoredTheme(root, this.#options())
+
+    this.#syncChecked()
+
+    // The root is the source of truth, so changes from React, Astro or any script move the switch.
+    this.#stopObservingRoot?.()
+
+    this.#stopObservingRoot = observeLumenRootTheme(root, this.#syncChecked)
 
     this.removeEventListener('click', this.#handleClick)
 
@@ -12095,9 +12110,34 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
 
     this.removeEventListener('keydown', this.#handleKeyDown)
 
+    this.#stopObservingRoot?.()
+
+    this.#stopObservingRoot = undefined
+
     this.#cancelReveal?.()
 
     super.disconnectedCallback()
+  }
+
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    if (this.isConnected && name === 'dark-theme') this.#syncChecked()
+  }
+
+  #options(): ResolvedLumenThemeToggleOptions {
+    return resolveLumenThemeToggleOptions({
+      darkTheme: this.getAttribute('dark-theme') ?? undefined,
+      lightTheme: this.getAttribute('light-theme') ?? undefined,
+      storageKey: this.getAttribute('storage-key') ?? undefined
+    })
+  }
+
+  #syncChecked = (): void => {
+    const { darkTheme } = this.#options()
+    const theme = readLumenRootTheme(this.ownerDocument.documentElement, darkTheme)
+
+    this.setAttribute('aria-checked', String(isLumenDarkTheme(theme, darkTheme)))
   }
 
   #handleKeyDown = (event: KeyboardEvent): void => {
@@ -12119,53 +12159,36 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
   #handleClick = (): void => {
     if (this.#isAnimating) return
 
-    const isDark = this.#rootInDarkMode()
-    const newTheme = isDark ? 'light' : 'dark'
+    const options = this.#options()
+
+    const newTheme = resolveLumenNextTheme(
+      readLumenRootTheme(this.ownerDocument.documentElement, options.darkTheme),
+      options
+    )
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (prefersReducedMotion) {
-      this.#dispatchChange(newTheme)
+      this.#commitTheme(newTheme, options)
 
       return
     }
 
-    this.#circularReveal(isDark, newTheme)
+    this.#circularReveal(newTheme, options)
   }
 
-  #rootInDarkMode() {
-    const doc = document.documentElement
+  #commitTheme(newTheme: string, options: ResolvedLumenThemeToggleOptions) {
+    // Applies, saves and announces the theme; `ui:theme-change` starts here and bubbles to `window`.
+    commitLumenTheme(this.ownerDocument.documentElement, newTheme, { ...options, source: this })
 
-    return doc.getAttribute('data-theme') === 'dark' || doc.classList.contains('dark')
+    this.#syncChecked()
   }
 
-  #dispatchChange(newTheme: string) {
-    const doc = document.documentElement
-
-    doc.setAttribute('data-theme', newTheme)
-
-    if (newTheme === 'dark') {
-      doc.classList.add('dark')
-    } else {
-      doc.classList.remove('dark')
-    }
-
-    try {
-      localStorage.setItem('theme', newTheme)
-    } catch {
-      /* Storage unavailable */
-    }
-
-    window.dispatchEvent(new CustomEvent('theme-change', { detail: newTheme }))
-
-    this.setAttribute('aria-checked', String(this.#rootInDarkMode()))
-  }
-
-  #circularReveal(isDark: boolean, newTheme: string) {
+  #circularReveal(newTheme: string, options: ResolvedLumenThemeToggleOptions) {
     const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
     if (isTouchDevice) {
-      this.#dispatchChange(newTheme)
+      this.#commitTheme(newTheme, options)
 
       return
     }
@@ -12174,14 +12197,17 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
 
     this.#isAnimating = true
 
+    const doc = this.ownerDocument
     const rect = this.getBoundingClientRect()
     const x = Math.round(rect.left + rect.width / 2)
     const y = Math.round(rect.top + rect.height / 2)
 
     const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
 
-    const oldBg = isDark ? 'hsl(277 20% 10%)' : 'hsl(268 20% 98%)'
-    const overlay = document.createElement('div')
+    // Read before committing, so the overlay keeps the current page color while the new theme is
+    // revealed beneath it, whatever theme or palette the page uses.
+    const backgroundColor = getComputedStyle(doc.body).backgroundColor
+    const overlay = doc.createElement('div')
 
     overlay.setAttribute('aria-hidden', 'true')
 
@@ -12190,12 +12216,12 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
       inset: '0',
       zIndex: '99999',
       pointerEvents: 'none',
-      backgroundColor: oldBg,
+      backgroundColor,
       clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
       willChange: 'clip-path'
     })
 
-    document.body.appendChild(overlay)
+    doc.body.appendChild(overlay)
 
     let raf1 = 0
     let raf2 = 0
@@ -12227,7 +12253,7 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
 
     this.#cancelReveal = cleanup
 
-    this.#dispatchChange(newTheme)
+    this.#commitTheme(newTheme, options)
 
     if (isCleaned() || !this.isConnected) {
       cleanup()
@@ -13841,6 +13867,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   CharacterCount: GranularLumenCharacterCountElement,
   FormattedNumber: GranularLumenFormattedNumberElement,
   Meter: GranularLumenMeterElement,
+  Stat: GranularLumenStatElement,
   StatGroup: GranularLumenStatGroupElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,

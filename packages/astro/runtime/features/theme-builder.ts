@@ -214,7 +214,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
   const exportButton = root.querySelector<HTMLElement>('[data-ui-theme-export]')
   const output = root.querySelector<HTMLTextAreaElement | HTMLOutputElement>('[data-ui-theme-output]')
-  const brandHue = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue], [data-ui-theme-hue]')
+  const brandHue = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]')
   const brandHueNumber = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue-number]')
   const accentHue = root.querySelector<HTMLInputElement>('[data-ui-theme-accent-hue]')
   const accentHueNumber = root.querySelector<HTMLInputElement>('[data-ui-theme-accent-hue-number]')
@@ -253,8 +253,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
     secondaryColor,
     secondaryHex,
     root.hasAttribute('data-ui-theme-brand-hue'),
-    root.hasAttribute('data-ui-theme-accent-hue'),
-    root.hasAttribute('data-ui-theme-hue')
+    root.hasAttribute('data-ui-theme-accent-hue')
   ].some(Boolean)
 
   let currentExportValue = ''
@@ -295,12 +294,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
 
   const readHues = () => {
     const hue = normalizeThemeBuilderHue(
-      firstThemeValue(
-        brandHue?.value,
-        brandHueNumber?.value,
-        root.getAttribute('data-ui-theme-brand-hue'),
-        root.getAttribute('data-ui-theme-hue')
-      )
+      firstThemeValue(brandHue?.value, brandHueNumber?.value, root.getAttribute('data-ui-theme-brand-hue'))
     )
 
     const nextAccentHue = normalizeThemeBuilderHue(

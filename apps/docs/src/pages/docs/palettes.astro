@@ -35,6 +35,7 @@ const styleOptions = [
   { label: 'Paper (editorial)', value: 'paper' },
   { label: 'Luminous (soft, pill)', value: 'luminous' },
   { label: 'Voltage (compact)', value: 'voltage' },
+  { label: 'Studio (dense)', value: 'studio' },
   { label: 'Signal (graphic)', value: 'signal' },
   { label: 'Classic (Lumen 5)', value: 'classic' }
 ]
@@ -50,12 +51,13 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
 ---
 
 <DocsLayout
-  description="Generate an accessible light and dark Lumen palette from one brand color and apply it on top of any style preset."
-  title="Palette generator - Lumen UI"
+  breadcrumbLabel="Palette generator"
+  description="Generate light and dark palettes from one brand color, meet WCAG AA or AAA contrast, and export CSS, theme-pack JSON, SwiftUI, Compose, or React Native code."
+  title="Color Palette Generator for Light & Dark UI Themes - Lumen UI"
 >
   <div class="palette-page">
     <DocsPageHero
-      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, so they combine with any style preset: Paper, Luminous, Voltage, Signal or Classic."
+      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, so they combine with any style preset: Paper, Luminous, Voltage, Studio, Signal or Classic."
       eyebrow="Palettes"
       stats={[
         { label: 'Schemes per palette', value: 2 },
@@ -241,7 +243,8 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
       <h2 id="palette-retired-title">Retired color-only themes</h2>
       <p>
         Lumen 6 keeps style presets that change typography, shape, elevation or density, and generates palettes for
-        everything else. The starters above are starting points based on the retired themes.
+        everything else. The starters above are starting points based on the retired themes. Studio returns as a
+        full product theme, so its attribute still works and now changes density, shape and type as well as color.
       </p>
       <Table>
         <table aria-label="Retired themes and their replacements">
@@ -250,7 +253,7 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
             <tr><td><code>data-lumen-preset="field"</code></td><td>Default style with the Field starter palette</td></tr>
             <tr><td><code>data-lumen-preset="clay"</code></td><td>Default style with the Clay starter palette</td></tr>
             <tr><td><code>data-lumen-preset="kinjar"</code></td><td><code>data-lumen-preset="luminous"</code> with the KinJar starter palette</td></tr>
-            <tr><td><code>data-lumen-preset="studio"</code></td><td>Studio starter palette, plus flat elevation and a 0.6 radius scale from the theme playground</td></tr>
+            <tr><td>Lumen 5 color-only <code>data-lumen-preset="studio"</code></td><td>The Studio product theme, selected by the same attribute. For a look closer to Lumen 5, use the default style with the Studio starter palette, flat elevation and a 0.6 radius scale from the theme playground</td></tr>
           </tbody>
         </table>
       </Table>

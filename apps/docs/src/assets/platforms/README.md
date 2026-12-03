@@ -6,9 +6,10 @@
 
 ## Capture sources
 
-These WebP images show real Lumen interfaces in the root and playground READMEs; the docs site
-itself doesn't render them. Keep each capture at its original aspect ratio, because the READMEs
-display the complete image without a cover crop or a fading overlay.
+These WebP images show real Lumen interfaces in the root and playground READMEs. The generated
+social cards also reuse the web preview; the [homepage card](../og/README.md) has dedicated sources.
+Keep each capture at its original aspect ratio and display the complete image without a cover
+crop or a fading overlay.
 
 - `web.webp`: the homepage `HomeWorkbench` canvas, captured in the Lumen light theme at a
   1440 px viewport. Only the canvas bounds are captured (1184 × 744 px).

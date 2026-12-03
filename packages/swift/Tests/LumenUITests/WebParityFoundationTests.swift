@@ -72,6 +72,8 @@ private func srgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
         #expect(LumenTheme(.voltage, scheme: scheme).depthShadow(.sm) == nil)
         #expect(LumenTheme(.signal, scheme: scheme).depthShadow(.lg) == nil)
         #expect(LumenTheme(.voltage, scheme: scheme).cardShadow(.sm) == nil)
+        #expect(LumenTheme(.studio, scheme: scheme).depthShadow(.sm) == nil)
+        #expect(LumenTheme(.studio, scheme: scheme).cardShadow(.sm) == nil)
     }
 }
 
@@ -98,7 +100,7 @@ private func srgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
         == rgb(lumenColorMix(LumenTheme(.paper, scheme: .light).colors.line, 0.55,
                              LumenTheme(.paper, scheme: .light).colors.surface)))
     // Themes with their own elevation keep the full line.
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio] {
         let theme = LumenTheme(definition, scheme: .light)
         #expect(theme.cardBorder(increasedContrast: false) == theme.colors.line)
     }

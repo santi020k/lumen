@@ -18,7 +18,11 @@ import {
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 ---
-<DocsLayout title="Adaptive overlay" description="Preserve a form draft while a desktop dialog becomes a mobile sheet.">
+<DocsLayout
+  breadcrumbLabel="Adaptive overlay"
+  title="Adaptive Overlay: Dialog to Mobile Sheet - Lumen UI"
+  description="An adaptive overlay recipe for Astro, React, and Web Components: a desktop dialog becomes a mobile bottom sheet while keeping the form draft and focus in place."
+>
   <Typography>
   <DocsPageHero compact title="Adaptive overlay" description="Retain draft state and focus as a desktop dialog becomes a mobile sheet." eyebrow="Responsive composition" />
   <p>Open the editor, change its draft and resize the viewport. The same dialog content becomes a bottom sheet on small screens, retaining the draft and focus.</p>

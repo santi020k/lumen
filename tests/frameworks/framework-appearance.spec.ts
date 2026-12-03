@@ -4,6 +4,7 @@ const themes = [
   { name: 'paper', light: '354 43% 34%', dark: '8 58% 74%' },
   { name: 'luminous', light: '186 94% 26%', dark: '178 76% 56%' },
   { name: 'voltage', light: '236 80% 54%', dark: '234 100% 76%' },
+  { name: 'studio', light: '0 0% 9%', dark: '0 0% 95%' },
   { name: 'signal', light: '12 88% 42%', dark: '16 100% 64%' },
   { name: 'classic', light: '192 72% 24%', dark: '189 66% 30%' }
 ] as const
@@ -42,6 +43,8 @@ for (const adapter of ['react', 'elements'] as const) {
           element.setAttribute('data-lumen-preset', name)
         }, theme.name)
         await expect(host).toHaveCSS('--brand-solid', theme.dark)
+        // Studio's 4/6/8px radii reach both adapters through the preset on the host.
+        if (theme.name === 'studio') await expect(host).toHaveCSS('--ui-radius', '0.375rem')
         for (const scheme of ['light', 'dark'] as const) {
           await host.evaluate((element, mode) => {
             element.setAttribute('data-lumen-scheme', mode)
@@ -58,6 +61,8 @@ for (const adapter of ['react', 'elements'] as const) {
           await expect(dialog).toBeVisible()
           await expect(dialog.getByRole('button', { name: 'Close release details', exact: true })).toBeFocused()
           await expect(dialog).toHaveCSS('--brand-solid', theme[scheme])
+          // Studio keeps surfaces flat but gives overlays a ring so dialogs stand apart from the page.
+          if (theme.name === 'studio') await expect(dialog).toHaveCSS('--ui-shadow-lg', /^0 0 0 1px /u)
           await page.keyboard.press('Escape')
           await expect(dialog).toBeHidden()
           await expect(trigger).toBeFocused()

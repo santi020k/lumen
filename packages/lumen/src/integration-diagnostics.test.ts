@@ -802,6 +802,16 @@ test.each([
     true
   ],
   [
+    'studio-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'studio-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/studio.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
     'signal-missing',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"signal\"><Card>Preview</Card></section>",
     false
@@ -865,6 +875,57 @@ describe('Lumen 6 removed surfaces', () => {
 
     return findings.map(item => item.rule)
   }
+
+  it('reports removed theme imports as errors and static presets as advisory migration findings', async () => {
+    const source =
+      'import "@santi020k/lumen-react/styles/themes/kinjar.css"; const View = () => <main data-lumen-preset="kinjar" />'
+    const findings = (await inspectFile('view.tsx', source)).filter(item => item.rule.startsWith('removed-theme-'))
+
+    expect(findings).toEqual([
+      expect.objectContaining({ file: 'view.tsx', rule: 'removed-theme-import', severity: 'error' }),
+      expect.objectContaining({ file: 'view.tsx', rule: 'removed-theme-preset', severity: 'advisory' })
+    ])
+
+    for (const item of findings) {
+      expect(item.remediation).toContain('lumenPaletteStarters.kinjar.seeds')
+      expect(item.remediation).toContain('over Luminous')
+      expect(item.remediation).toContain('Verify light/dark')
+    }
+  })
+
+  it('checks CSS imports without reporting comments or preserved themes', async () => {
+    const source = [
+      '/* @import "@santi020k/lumen/styles/themes/field.css"; */',
+      '@import "@santi020k/lumen/styles/themes/classic.css";',
+      '@import url("@santi020k/lumen/styles/themes/studio.css");',
+      '@import url("@santi020k/lumen/styles/themes/clay.css");'
+    ].join('\n')
+    const findings = (await inspectFile('theme.css', source)).filter(item => item.rule === 'removed-theme-import')
+
+    expect(findings).toEqual([expect.objectContaining({ file: 'theme.css', severity: 'error' })])
+    expect(findings[0]?.remediation).toContain('lumenPaletteStarters.clay.seeds')
+    expect(findings[0]?.message).toContain('clay')
+  })
+
+  it('accepts the Studio product theme while reporting its retired factory and native provider presets', async () => {
+    const source = [
+      'import "@santi020k/lumen-react/styles/themes/studio.css"',
+      'import { createThemePreset } from "@santi020k/lumen-core"',
+      'import { LumenProvider } from "@santi020k/lumen-react-native"',
+      'const oldPreset = createThemePreset("studio")',
+      'export const View = () => <main data-lumen-preset="studio"><LumenProvider preset="studio" /></main>'
+    ].join('\n')
+    const findings = (await inspectFile('view.tsx', source)).filter(item => item.rule.startsWith('removed-theme-'))
+
+    expect(findings).toHaveLength(2)
+
+    for (const item of findings) {
+      expect(item).toMatchObject({ rule: 'removed-theme-preset', severity: 'advisory' })
+      expect(item.message).toContain('color-only Studio preset removed')
+      expect(item.remediation).toContain('lumenPaletteStarters.studio.seeds')
+      expect(item.remediation).toContain('#retired-field-clay-and-kinjar-themes-and-the-studio-preset')
+    }
+  })
 
   it.each([
     ['page.astro', '---\nimport { Card } from \'@santi020k/lumen-astro\'\n---\n<Card variant="glass">Hi</Card>\n'],

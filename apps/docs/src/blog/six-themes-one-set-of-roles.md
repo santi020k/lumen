@@ -1,4 +1,4 @@
-Paper, Field, Clay, Luminous, Voltage and Signal are six of Lumen 6's named themes, and they look nothing alike on purpose. Every one of them is built from the same seventeen semantic roles, so a component never needs to know which theme it is in. This post covers where the themes are stored, what each one changes and how they stay readable in light and dark.
+Paper, Luminous, Voltage, Signal, Studio and Classic are Lumen 6's six named themes, and they look nothing alike on purpose. Every one of them is built from the same seventeen semantic roles, so a component never needs to know which theme it is in. This post covers where the themes are stored, what each one changes and how they stay readable in light and dark.
 
 ## Roles, not colors
 
@@ -30,21 +30,21 @@ The themes live in the canonical token document, `tokens/lumen.tokens.json`, und
 
 `pnpm run generate:platform-tokens` reads that extension and writes the generated blocks in `packages/lumen/styles/themes/<name>.css`, the SwiftUI `LumenNamedTheme` definitions, the Compose `LumenNamedThemes` object and the React Native theme entries. The generator rejects an unknown theme name, a color that isn't an opaque HSL value, an invalid radius, a font missing from the catalog, or a heading weight outside that font's range. A check mode fails when a generated file has drifted from the source.
 
-Paper and Field arrived in Lumen 5. Clay, Luminous, Voltage and Signal are new in Lumen 6. Kinjar and the opt-in Classic theme live in the same extension and follow the same rules.
+Paper arrived in Lumen 5. Luminous, Voltage and Signal are new in Lumen 6, Studio returns as a full product theme instead of a color-only preset, and Classic keeps the Lumen 5 default look as an opt-in theme. All six follow the same rules.
 
 ## Six characters
 
 **Paper** is for reading: warm ivory surfaces, a burgundy action color and nearly square corners of about 3.5px. Headings in Prose and Typography, card titles and dialog titles switch to a serif stack. Tabs lose their filled track and mark the selected tab with an underline, so the text leads. Dark mode moves to espresso surfaces with a rose action.
-
-**Field** uses sage surfaces and pine actions with soft corners of roughly 10, 14 and 17px. Like Paper, it keeps the system font.
-
-**Clay** is a warm, calm product palette: a cream canvas, white surfaces, terracotta actions and an amber accent. Its 8/12/16px corners retain a softer shape than the Lumen 6 default's 6/10/12px scale.
 
 **Luminous** pairs cool neutrals with a cyan-teal action and a violet accent. Headings use Manrope at weight 700, buttons become pills, corners grow to 10/14/20px, and shadows carry a faint tint of the brand color.
 
 **Voltage** is for dense tools: graphite neutrals, electric indigo actions, a lime accent, Inter headings at 600 and tighter 6/8/12px corners. Shadows become 1px rings, stat values and table cells use tabular numbers, and controls are compact on fine pointers while coarse pointers keep 44px targets.
 
 **Signal** is the expressive one: a warm light canvas, vermilion actions, a cobalt accent, Bricolage Grotesque headings at weight 800, 1.5px ink borders and solid offset shadows. A pressed button settles into its shadow, unless the visitor prefers reduced motion.
+
+**Studio** is the quiet tool theme: pure gray surfaces, ink-black primary actions, and a blue brand kept for links, selection, focus and the first chart series, with a violet accent for the second. Corners tighten to 4/6/8px, cards drop their shadow, elevation becomes a 1px ring and Inter headings sit at weight 600. Like Voltage it is compact on fine pointers and keeps 44px targets on coarse ones, but it stays monochrome, flatter and squarer.
+
+**Classic** is the Lumen 5 default, kept as an opt-in theme: warm paper neutrals, deep teal actions, Montserrat headings at weight 700 and 6/10/12px corners.
 
 The brand guidelines treat three of these as starting points for whole screens: Voltage or the default for product work, Paper for editorial pages and Signal for expressive surfaces. They are directions, not additional theme names.
 
@@ -58,7 +58,7 @@ Shape follows the same pattern. Control shape (rounded or pill), elevation (soft
 
 ## Contrast in both schemes
 
-Each theme defines its own dark palette; none is an automatic inversion. Some decisions only make sense in the dark. All six switch `on-brand` to a dark label in dark mode, because their dark actions are lighter fills. Signal draws its offset shadows in the `line` color, so the same graphic edge becomes a pale offset on charcoal.
+Each theme defines its own dark palette; none is an automatic inversion. Some decisions only make sense in the dark. Five of the six switch `on-brand` to a dark label in dark mode, because their dark actions are lighter fills; Classic keeps the white label Lumen 5 used. Signal draws its offset shadows in the `line` color, so the same graphic edge becomes a pale offset on charcoal.
 
 `scripts/named-themes.test.mjs` checks every named theme in both schemes. It requires 4.5:1 for `ink` on `canvas`, `surface` and `surface-muted`, for `ink-soft` and `ink-muted` on `surface`, for the labels on brand, danger and success fills, and for success, warning and danger text on `surface`. It measures the 8-bit hex values the native adapters receive rather than the HSL source, so rounding can't push a pair below the threshold.
 
@@ -75,7 +75,7 @@ import '@santi020k/lumen-astro/styles/themes/voltage.css'
   <body>
     <article data-lumen-preset="paper">
       <Card>
-        <CardHeader><CardTitle as="h2">Field notes</CardTitle></CardHeader>
+        <CardHeader><CardTitle as="h2">Margin notes</CardTitle></CardHeader>
         <CardContent><Button>Continue reading</Button></CardContent>
       </Card>
     </article>
@@ -93,7 +93,7 @@ To check your own scopes, `inspectLumenTheme` from `@santi020k/lumen-core` runs 
 
 ## Choosing, and keeping Classic
 
-Start from the interface, not the brand color. Voltage suits tables and dashboards where aligned numbers matter. Paper suits long reading, and Field gives reading surfaces and forms a softer, greener frame. Clay suits warm product screens, Luminous is a bright general-purpose look, and Signal suits launches and marketing pages.
+Start from the interface, not the brand color. Voltage suits tables and dashboards where aligned numbers matter, and Studio suits pro tools that want quieter, denser screens. Paper suits long reading, Luminous is a bright general-purpose look, and Signal suits launches and marketing pages.
 
 On native platforms the names carry over. SwiftUI scopes a theme to a view and can pin its scheme:
 

@@ -83,6 +83,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     case luminous
     case voltage
     case signal
+    case studio
     case santi020k
 
     var id: String { rawValue }
@@ -96,6 +97,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .luminous: "Luminous"
         case .voltage: "Voltage"
         case .signal: "Signal"
+        case .studio: "Studio"
         case .santi020k: "santi020k"
         }
     }
@@ -110,6 +112,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .luminous: "Manrope, pill buttons, and soft brand-tinted shadows."
         case .voltage: "Inter, hairline ink rings, and compact button chrome."
         case .signal: "Bricolage Grotesque, 1.5 pt outlines, and offset shadows."
+        case .studio: "Inter, dense pro-tool grays, ink actions, blue selection, and flat cards."
         case .santi020k: "Ink actions with violet links and charts."
         }
     }
@@ -123,6 +126,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .luminous: LumenTheme(.luminous, scheme: scheme)
         case .voltage: LumenTheme(.voltage, scheme: scheme)
         case .signal: LumenTheme(.signal, scheme: scheme)
+        case .studio: LumenTheme(.studio, scheme: scheme)
         case .santi020k: LumenTheme(.santi020k, scheme: scheme)
         }
     }

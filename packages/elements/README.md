@@ -104,7 +104,7 @@ import '@santi020k/lumen-elements/styles/components/button.css'
 import '@santi020k/lumen-elements/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -117,8 +117,8 @@ uses only the essential forms, feedback, tabs, dialogs, calendar, and data-table
 complete stylesheet for the full element catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
-loads its font declarations automatically. Luminous uses bundled Manrope, Voltage uses
-Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
+Studio use Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -259,6 +259,48 @@ languageToggle.addEventListener('ui:language-change', event => {
   document.documentElement.lang = event.detail.value
 })
 ```
+
+## Theme toggle
+
+`lumen-theme-toggle` is a switch that moves the page between a light and a dark theme. It reads and
+writes the theme on the document root: `data-theme`, with the `dark` class kept in step. It follows
+the same contract as the Astro `ThemeToggle` and the React `useThemeToggle` hook.
+
+```html
+<lumen-theme-toggle dark-theme="dark" light-theme="light" storage-key="lumen-theme"></lumen-theme-toggle>
+```
+
+- `light-theme` and `dark-theme` name the two themes. They default to `light` and `dark`. A root
+  theme counts as dark when it is the `dark-theme` value, `dark`, or ends in `-dark`, the same rule
+  Lumen's CSS uses, so `santi020k-dark` switches to the light theme.
+- `storage-key` names the `localStorage` key for the visitor's choice. It defaults to `lumen-theme`.
+  Give it another value, such as `storage-key="site-theme"`, to keep a separate choice.
+
+On mount, the toggle only puts back a choice saved under its key. It never writes a default, so a
+`data-theme` your page sets stays as it is until the visitor clicks. Restoring a choice doesn't fire
+an event or write to storage.
+
+A click, Enter, or Space applies the other theme, saves it, and dispatches `ui:theme-change` with
+`{ previousTheme, storageKey, theme }`. The event starts at the toggle and bubbles to `window`.
+
+```js
+const themeStatus = document.querySelector('#theme-status')
+
+window.addEventListener('ui:theme-change', event => {
+  // lumen-theme-builder also bubbles ui:theme-change, with its generated tokens as the detail.
+  if (!event.detail.storageKey) return
+
+  themeStatus.textContent = `Theme: ${event.detail.theme}`
+})
+```
+
+The switch's `aria-checked` state comes from the root's theme. When a React or Astro toggle, or any
+script, changes the root's `data-theme` or `dark` class, every `lumen-theme-toggle` on the page
+updates to match, so toggles from different adapters stay in sync.
+
+The toggle reveals the new theme with a circular transition that starts at the toggle. The overlay
+uses the page's background from just before the change, so it fits any theme or palette. The theme
+switches at once when the visitor prefers reduced motion or uses a touch screen.
 
 ## Forms
 
@@ -401,7 +443,18 @@ Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 </lumen-stat>
 ```
 
+`label` and `value` create missing `stat-label` and `stat-value` parts as plain text. Attribute
+updates change only those generated parts; removing an attribute removes its generated part.
+Authored `lumen-stat-label`/`lumen-stat-value` children or matching `data-slot` parts take precedence,
+and supporting children retain their identity and event handlers.
+
 ## Data visualization
+
+`lumen-bar-chart` and `lumen-line-chart` share a 640 × 240 SVG coordinate frame. Their `width`
+and `height` attributes update the plot when changed. `lumen-range-chart` and `lumen-combo-chart`
+accept the same attributes and retain a 640 × 320 default. Finite dimensions below 240 clamp to
+240; missing, empty, invalid, or non-finite attributes use the family default. These dimensions
+control the plot aspect ratio; CSS still keeps the chart responsive.
 
 The web visualization milestone adds `WaterfallChart` for signed changes and explicit totals, and
 `Histogram` for precomputed numeric bins (`frequency="density"` for unequal widths). Line charts
@@ -1429,3 +1482,24 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
+
+## Dashboard composition
+
+Use `size="sm"` on `lumen-section-header` for card-level headings, or `size="md"` for the default
+section scale. `heading-level` still controls the document outline independently of visual size.
+
+```html
+<lumen-section-header heading="Revenue" heading-level="3" size="sm"></lumen-section-header>
+<lumen-table>
+  <table>
+    <thead><tr><th scope="col" data-numeric="true">Amount</th></tr></thead>
+    <tbody><tr><td data-numeric="true">COP 24,000</td></tr></tbody>
+  </table>
+</lumen-table>
+```
+
+The native child contract of `lumen-table` and `lumen-data-table` supports `data-numeric="true"`
+on matching `th` and `td` elements for end alignment and tabular figures. It follows the writing
+direction, including RTL, and does not enable sorting. Set `data-numeric="false"` on the header
+and cells to opt out of the legacy numeric-sort presentation. The compact records layout keeps
+its start-aligned labels and values.

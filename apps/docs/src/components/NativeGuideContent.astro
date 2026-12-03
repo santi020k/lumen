@@ -26,9 +26,9 @@ const sectionLabels = {
 
 <DocsLayout
   breadcrumbs={[{ href: guide.href, label: guide.shortLabel }, { href: topic.href, label: topicLabels[topic.id] }]}
-  description={topic.description}
+  description={topic.metaDescription}
   pageNavigation={sectionLabels[topic.id]}
-  title={`${topic.title} - Lumen UI`}
+  title={`${topic.metaTitle} - Lumen UI`}
 >
   <header class="native-guide-header">
     <Badge class="native-guide-package" variant="outline">{guide.packageName}</Badge>

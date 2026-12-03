@@ -6,14 +6,18 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 interface Props {
   description: string
   eyebrow: string
+  /** Search-result description; the header shows the shorter `description`. */
+  metaDescription: string
+  /** Document title before the site suffix; the visible heading uses `title`. */
+  metaTitle: string
   title: string
   updatedAt: string
 }
 
-const { description, eyebrow, title, updatedAt } = Astro.props
+const { description, eyebrow, metaDescription, metaTitle, title, updatedAt } = Astro.props
 ---
 
-<BaseLayout {description} title={`${title} — Lumen UI`}>
+<BaseLayout description={metaDescription} title={`${metaTitle} - Lumen UI`}>
   <main class="legal-page">
     <header class="legal-page__header">
       <Badge variant="outline">{eyebrow}</Badge>

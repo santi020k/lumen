@@ -41,6 +41,7 @@ import {
 } from '../../data/blog'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { countBlogWords, extractCodeFences, splitBlogBlocks, splitBlogSections } from '../../lib/blog-content'
+import { siteTitleSuffix } from '../../lib/seo'
 
 interface Props {
   post: BlogPostMetadata
@@ -84,6 +85,10 @@ const initials = post.author
   .map(part => part.charAt(0))
   .join('')
   .slice(0, 2)
+
+// Search results truncate titles near 60 characters; a long headline keeps its wording without the suffix.
+const headline = post.metaTitle ?? post.title
+const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline : `${headline}${siteTitleSuffix}`
 ---
 
 <BaseLayout
@@ -99,7 +104,7 @@ const initials = post.author
   ]}
   description={post.description}
   noindex={post.draft ?? false}
-  title={`${post.title} — Lumen UI`}
+  title={documentTitle}
 >
   <main class="blog-page blog-article">
     <header class="blog-stage blog-shell">

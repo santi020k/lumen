@@ -666,9 +666,28 @@
   grid-column: 1 / -1;
 }
 
+/* An odd last family sits centered at the same width instead of alone at the start of its row. */
+.starter-landing-theme-card:last-of-type:nth-of-type(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - clamp(0.625rem, 1.5vw, 1rem)) / 2);
+}
+
 @media (min-width: 46rem) {
   .starter-landing-theme-options {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
+  }
+}
+
+@media (min-width: 72rem) {
+  .starter-landing-theme-options {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 

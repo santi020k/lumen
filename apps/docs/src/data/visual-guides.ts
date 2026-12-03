@@ -6,6 +6,9 @@ export const visualGuides = [
     label: 'Motion',
     title: 'Keep changes easy to follow.',
     description: 'Animate list changes, transitions, and feedback while preserving focus and stable item identities.',
+    metaTitle: 'Motion Guide: Animate Lists and View Transitions',
+    metaDescription:
+      'Animate list reorders, view transitions, and feedback with MotionGroup in Astro, React, and Web Components, keeping focus, item keys, and reduced motion intact.',
     components: ['MotionGroup', 'Tabs', 'Collapsible'],
     useCase:
       'Use motion to explain a change: reordered tasks, a new result, or a selected view. Keep routine updates short.',
@@ -37,6 +40,9 @@ export function TaskList() {
     title: 'Give a surface a little character.',
     description:
       'Explore seven token-based treatments, tune their intensity, and compare animated and reduced-motion previews.',
+    metaTitle: 'Visual Effects Guide: Aurora, Mesh and Spotlight',
+    metaDescription:
+      'Preview seven VisualEffect treatments, including aurora, mesh, grain, and spotlight, tune their intensity, and copy the Astro, React, or Web Components code.',
     components: ['VisualEffect'],
     useCase: 'Apply an effect to a featured card or a short hero. Keep long reading surfaces calm and text readable.',
     notes: [
@@ -68,6 +74,9 @@ export function FeaturedCard() {
     title: 'Let the data keep its place.',
     description:
       'Animate line, area, and bar updates. Inspect linked charts and try loading, empty, and reduced-motion states.',
+    metaTitle: 'Chart Animation Guide: Line, Area and Bar Updates',
+    metaDescription:
+      'Animate line, area, and bar chart updates with ChartMotion in Astro, React, and Web Components, and try linked, loading, empty, and reduced-motion states.',
     components: ['ChartMotion', 'LineChart', 'BarChart'],
     useCase:
       'Show how values changed without replacing the whole chart. Keep IDs stable and let accessible data update immediately.',
@@ -103,6 +112,9 @@ export function ProgressChart() {
     title: 'Make every AI state understandable.',
     description:
       'Compose prompts, suggestions, reasoning, response status, message actions, citations, tool activity, and decisions. Try the complete local simulation.',
+    metaTitle: 'AI Interface Guide: Prompts, Reasoning, Citations',
+    metaDescription:
+      'Build AI interfaces with Lumen prompt composers, reasoning, streaming messages, citations, tool activity, and approvals in Astro, React, and Web Components.',
     components: [
       'PromptSuggestions',
       'PromptComposer',
@@ -149,6 +161,9 @@ export function PromptPreview() {
     title: 'Start with an interaction that works.',
     description:
       'Install pricing, onboarding, command search, card details, metric states, and task progress. Adapt their state and callbacks to your product.',
+    metaTitle: 'Product UI Recipes: Pricing, Onboarding, Search',
+    metaDescription:
+      'Install seven Lumen product recipes, including pricing, onboarding, command search, and task progress, for Astro, React, or Web Components with the Lumen CLI.',
     components: ['MotionGroup', 'VisualEffect', 'PromptComposer'],
     useCase:
       'Choose a recipe when you need a complete starting point. Install its source, then connect application behavior.',

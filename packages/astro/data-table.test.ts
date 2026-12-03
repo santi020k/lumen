@@ -168,3 +168,13 @@ test('the component renders record labels and render-scoped detail ids instead o
   expect(source).toContain("createLumenAstroRenderId(Astro.request, 'ui-datatable')")
   expect(source).not.toContain('randomUUID')
 })
+
+test('data-driven headers and cells expose numeric presentation independently of sort behavior', async () => {
+  const source = await readFile(dataTableSource, 'utf8')
+
+  expect(source).toContain('numeric?: boolean')
+  expect(
+    source.match(/data-numeric=\{String\(resolveLumenTableNumeric\(column.numeric, column.sort\)\)\}/gu)
+  ).toHaveLength(2)
+  expect(source).toContain("data-ui-datatable-sortable={column.sortable ? 'true' : undefined}")
+})

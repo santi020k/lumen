@@ -1,8 +1,4 @@
 ---
-"@santi020k/lumen-core": minor
-"@santi020k/lumen-astro": patch
-"@santi020k/lumen-react": patch
-"@santi020k/lumen-elements": patch
 "@santi020k/lumen-react-native": patch
 ---
 

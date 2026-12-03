@@ -60,8 +60,11 @@ test('the default theme toggle exposes decorative icon parts and an accessible n
   expect(toggle.querySelectorAll('[data-slot^="theme-toggle-"]')).toHaveLength(2)
   const changed = vi.fn()
 
-  window.addEventListener('theme-change', changed)
+  window.addEventListener('ui:theme-change', changed)
   toggle.click()
   expect(changed).toHaveBeenCalledOnce()
-  window.removeEventListener('theme-change', changed)
+  window.removeEventListener('ui:theme-change', changed)
+  document.documentElement.removeAttribute('data-theme')
+  document.documentElement.classList.remove('dark')
+  localStorage.clear()
 })

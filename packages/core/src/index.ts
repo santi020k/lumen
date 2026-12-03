@@ -74,6 +74,7 @@ export {
 export * from './chart-interaction.js'
 export * from './chart-models.js'
 export * from './chart-motion.js'
+export { type LumenChartSize, type LumenChartSizeOptions, resolveLumenChartSize } from './chart-size.js'
 export {
   alignLumenChartSeries,
   appendLumenChartDatum,
@@ -327,10 +328,13 @@ export {
 export {
   type LumenHeadingLevel,
   type LumenHeroLayout,
+  type LumenSectionHeaderSize,
   lumenHeadingLevels,
   lumenHeroLayouts,
+  lumenSectionHeaderSizes,
   resolveLumenHeadingLevel,
-  resolveLumenHeroLayout
+  resolveLumenHeroLayout,
+  resolveLumenSectionHeaderSize
 } from './headers.js'
 export {
   enhanceLumenHeadingAnchor,
@@ -534,8 +538,7 @@ export {
   type LumenAstroPropsResult,
   type LumenClassValue,
   type LumenGlass,
-  resolveLumenAstroProps,
-  resolveLumenGlass
+  resolveLumenAstroProps
 } from './props.js'
 export {
   createLumenReorderableListController,
@@ -548,7 +551,6 @@ export {
   type LumenReorderableListMessage,
   type LumenReorderDetail,
   type LumenReorderKeyAction,
-  lumenReorderableListIcons,
   lumenReorderableListLabelAttributes,
   lumenReorderableListLabels,
   lumenReorderDragThreshold,
@@ -785,6 +787,7 @@ export {
   lumenSwipeCardEventName
 } from './swipe-card-controller.js'
 export * from './tab-indicator.js'
+export { resolveLumenTableNumeric } from './table.js'
 export {
   type LumenTabsChangeDetail,
   type LumenTabsChangeEvent,
@@ -913,6 +916,24 @@ export {
   parseLumenPalette,
   parseLumenPaletteSeeds
 } from './theme-palette.js'
+export {
+  applyLumenRootTheme,
+  type CommitLumenThemeOptions,
+  commitLumenTheme,
+  isLumenDarkTheme,
+  type LumenThemeChangeDetail,
+  type LumenThemeChangeEvent,
+  type LumenThemeToggleOptions,
+  lumenThemeChangeEventName,
+  lumenThemeStorageKey,
+  observeLumenRootTheme,
+  type ResolvedLumenThemeToggleOptions,
+  readLumenRootTheme,
+  readLumenStoredTheme,
+  resolveLumenNextTheme,
+  resolveLumenThemeToggleOptions,
+  restoreLumenStoredTheme
+} from './theme-toggle.js'
 export {
   createLumenTimerController,
   createLumenTimerFormatter,

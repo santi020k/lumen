@@ -302,6 +302,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                 th {
                                     key: "{column.key}",
                                     aria_sort: header.aria_sort,
+                                    "data-numeric": column.is_numeric().to_string(),
                                     "data-ui-datatable-sort-bound": "true",
                                     "data-ui-datatable-sort-direction": header.active.map(|sort| sort.direction.as_str()),
                                     "data-ui-datatable-sort-priority": header.priority.map(|priority| priority.to_string()),
@@ -384,6 +385,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                             td {
                                                 key: "{column.key}",
                                                 class: column.wide.then_some("ui-table__cell--wide"),
+                                                "data-numeric": column.is_numeric().to_string(),
                                                 "data-sort-value": cell.and_then(|cell| cell.sort_value.clone()),
                                                 role: "cell",
                                                 if records {

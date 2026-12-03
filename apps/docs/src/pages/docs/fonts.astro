@@ -9,8 +9,8 @@ import { customFontExamples, fontPreloadExample, fontScopeExample, fontSetupExam
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const themeUse = {
-  inter: 'Lumen default · Voltage',
-  manrope: 'Luminous · KinJar',
+  inter: 'Lumen default · Voltage · Studio',
+  manrope: 'Luminous',
   'bricolage-grotesque': 'Signal',
   montserrat: 'Lumen Classic'
 } satisfies Record<keyof typeof fontCatalog.fonts, string>
@@ -22,8 +22,8 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
 
 <DocsLayout
   breadcrumbs={[{ href: '/docs/foundations', label: 'Foundations' }]}
-  description="Use Lumen's self-hosted fonts, compare four variable families, customize typography with one token, and keep web and native setup clear."
-  title="Fonts and typography - Lumen UI"
+  description="Use Lumen's self-hosted Inter, compare four variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts."
+  title="Fonts & Typography: Self-Hosted Variable Fonts - Lumen UI"
 >
   <DocsGuideContent>
     <DocsPageHero
@@ -74,14 +74,14 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
           </Card>
         ))}
       </div>
-      <p>The <code>Lumen …</code> family names isolate these faces from fonts your application already loads. Paper, Field, and Clay keep their system font stacks. Studio and the santi020k appearances retain their own font choices.</p>
+      <p>The <code>Lumen …</code> family names isolate these faces from fonts your application already loads. Paper keeps its system font stack, and the santi020k appearances retain their own font choices.</p>
     </section>
 
     <section aria-labelledby="font-customization">
       <h2 id="font-customization">One token, your choice</h2>
       <p>Import a family stylesheet from <code>@santi020k/lumen/fonts/</code> or <code>@santi020k/lumen-core/fonts/</code> when you want that font independently of its theme. These optional imports register faces only. Set <code>--ui-font</code> in your application CSS to select one; importing a font never changes the active theme.</p>
       <CodeTabs ariaLabel="Choose interface and code fonts" items={customFontExamples} />
-      <p>A theme stylesheet already registers the font it uses. Keep that existing import when choosing Luminous, Voltage, Signal, KinJar, or Classic; a separate family import is unnecessary. To customize only part of a page, put the token on that container.</p>
+      <p>A theme stylesheet already registers the font it uses. Keep that existing import when choosing Luminous, Voltage, Studio, Signal, or Classic; a separate family import is unnecessary. To customize only part of a page, put the token on that container.</p>
       <Code code={fontScopeExample} language="css" variant="block" copy codeLabel="Scope typography to a product region" />
       <p><Link href="/docs/components/typography">Typography</Link> adds heading and paragraph rhythm to semantic HTML. <Link href="/docs/components/prose">Prose</Link> adds a readable measure for articles and rendered content. Keep heading levels meaningful, use relative sizes, and preserve browser zoom. Code surfaces use <code>--ui-font-mono</code> independently; it defaults to a system monospace stack.</p>
     </section>

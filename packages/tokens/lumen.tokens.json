@@ -266,6 +266,66 @@
             "headingWeight": 700,
             "headingTracking": 0
           }
+        },
+        "studio": {
+          "light": {
+            "canvas": "0 0% 98%",
+            "surface": "0 0% 100%",
+            "surface-muted": "0 0% 96%",
+            "surface-strong": "0 0% 91%",
+            "line": "0 0% 80%",
+            "ink": "0 0% 9%",
+            "ink-soft": "0 0% 30%",
+            "ink-muted": "0 0% 40%",
+            "brand": "214 84% 42%",
+            "brand-solid": "0 0% 9%",
+            "brand-soft": "214 90% 96%",
+            "on-brand": "0 0% 100%",
+            "accent": "262 48% 50%",
+            "danger": "0 72% 44%",
+            "on-danger": "0 0% 100%",
+            "success": "142 72% 26%",
+            "warning": "30 95% 32%"
+          },
+          "dark": {
+            "canvas": "0 0% 4%",
+            "surface": "0 0% 7%",
+            "surface-muted": "0 0% 10%",
+            "surface-strong": "0 0% 15%",
+            "line": "0 0% 26%",
+            "ink": "0 0% 95%",
+            "ink-soft": "0 0% 76%",
+            "ink-muted": "0 0% 64%",
+            "brand": "213 94% 70%",
+            "brand-solid": "0 0% 95%",
+            "brand-soft": "215 45% 15%",
+            "on-brand": "0 0% 9%",
+            "accent": "262 70% 76%",
+            "danger": "0 85% 70%",
+            "on-danger": "0 0% 9%",
+            "success": "142 60% 52%",
+            "warning": "38 92% 58%"
+          },
+          "radii": {
+            "sm": 4,
+            "md": 6,
+            "lg": 8
+          },
+          "serifHeadings": false,
+          "flatCards": true,
+          "chartBrand": {
+            "light": "214 84% 42%",
+            "dark": "213 94% 70%"
+          },
+          "typography": {
+            "font": "inter",
+            "headingWeight": 600,
+            "headingTracking": -0.02
+          },
+          "controlShape": "rounded",
+          "elevation": "ring",
+          "borderWidth": 1,
+          "density": "compact"
         }
       },
       "themePresets": {

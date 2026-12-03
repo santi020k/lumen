@@ -9,6 +9,7 @@ import { type ConsumerInventory, inspectLumenConsumer } from './consumer-rollout
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
 import { discoverSourceFiles } from './source-parsing.js'
 import { type LumenV5Contract, loadLumenV5Contract } from './v5-contract.js'
+import { findLumen6BehaviorReviews } from './v6-consumer-review.js'
 
 interface LumenConsumerUpgradeFinding extends LumenDiagnosticFinding {
   classification: 'compatibility-failure' | 'compatibility-review' | 'adoption-opportunity'
@@ -118,6 +119,15 @@ const versionFindings = (
     findings.push({ ...finding, classification: 'compatibility-review' })
   }
 
+  if (major(targetVersion) === 6) {
+    for (const finding of inventory.integration.findings.filter(item => item.rule.startsWith('removed-'))) {
+      findings.push({
+        ...finding,
+        classification: finding.severity === 'error' ? 'compatibility-failure' : 'compatibility-review'
+      })
+    }
+  }
+
   return findings
 }
 
@@ -218,7 +228,8 @@ const migrationHistoryFindings = (
 
 const inspectConsumerSource = async (
   root: string,
-  contract?: LumenV5Contract
+  contract?: LumenV5Contract,
+  reviewV6 = false
 ): Promise<LumenConsumerUpgradeFinding[]> => {
   const findings: LumenConsumerUpgradeFinding[] = []
 
@@ -229,6 +240,7 @@ const inspectConsumerSource = async (
       '.patch',
       '.yaml',
       '.json',
+      ...(reviewV6 ? ['.astro', '.htm', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx'] : []),
       ...(contract ? contract.changes.flatMap(change => change.extensions) : [])
     ])
   )
@@ -240,6 +252,15 @@ const inspectConsumerSource = async (
     findings.push(...sourceFindings(file, source))
 
     if (contract) findings.push(...contractFindings(file, source, contract))
+
+    if (reviewV6 && !['.css', '.patch', '.yaml', '.json'].includes(extname(file))) {
+      findings.push(
+        ...findLumen6BehaviorReviews(source, file).map(finding => ({
+          ...finding,
+          classification: 'compatibility-review' as const
+        }))
+      )
+    }
   }
 
   return findings
@@ -264,7 +285,7 @@ export const inspectLumenConsumerUpgrade = async (
 
   findings.push(...migrationHistoryFindings(inventory, targetVersion))
 
-  findings.push(...(await inspectConsumerSource(root, contract)))
+  findings.push(...(await inspectConsumerSource(root, contract, major(targetVersion) === 6)))
 
   return {
     findings,
@@ -283,6 +304,16 @@ export const inspectLumenConsumerUpgrade = async (
   }
 }
 
+const auditSummary = (report: LumenConsumerUpgradeAudit): string => {
+  if (report.findings.length) return 'These are review signals, not permission to remove consumer code.'
+
+  if (major(report.targetVersion) === 6) {
+    return 'No package-version, patch, CSS or supported component review signals found. Dynamic values and application behavior still need manual review.'
+  }
+
+  return 'No package-version, patch or CSS review signals found.'
+}
+
 export const formatLumenConsumerUpgradeAudit = (report: LumenConsumerUpgradeAudit): string =>
   [
     `Consumer upgrade review for ${report.targetVersion}: ${report.repository}`,
@@ -297,7 +328,5 @@ export const formatLumenConsumerUpgradeAudit = (report: LumenConsumerUpgradeAudi
     ...report.findings.map(
       item => `${item.file} [${item.classification}: ${item.rule}] ${item.message}\n  ${item.remediation}`
     ),
-    report.findings.length
-      ? 'These are review signals, not permission to remove consumer code.'
-      : 'No package-version, patch or CSS review signals found.'
+    auditSummary(report)
   ].join('\n')

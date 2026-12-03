@@ -30,14 +30,6 @@
 }
 
 @layer lumen.components {
-  .ui-toggle--pressed {
-    border-color: hsl(var(--brand) / 0.28);
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
   .ui-toggle[aria-pressed="true"] {
     border-color: hsl(var(--brand) / 0.28);
     background: hsl(var(--brand-soft));

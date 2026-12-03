@@ -60,13 +60,6 @@ const extensions = new Set([
   '.css'
 ])
 
-/** V5 input is already v4: the v5 migration never rewrites source, so every file is returned unchanged. */
-export const migrateLumenVersionSource = (
-  source: string,
-  _file: string,
-  _version: LumenMigrationVersion
-): LumenVersionSourceMigration => ({ changes: [], manualReview: [], source })
-
 const createReport = async (
   options: LumenVersionMigrationOptions,
   root: string,

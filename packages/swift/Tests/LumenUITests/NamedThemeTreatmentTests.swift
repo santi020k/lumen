@@ -10,7 +10,8 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.voltage, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025)),
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", resource: "BricolageGrotesque",
                                    headingWeight: 800, headingTracking: -0.035)),
-    (.classic, LumenThemeTypography(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0))
+    (.classic, LumenThemeTypography(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0)),
+    (.studio, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.02))
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
@@ -54,11 +55,21 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.classic.density == .comfortable)
     #expect(LumenNamedTheme.classic.lightOnSuccess != nil)
     #expect(LumenNamedTheme.classic.darkOnSuccess != nil)
+    #expect(LumenNamedTheme.studio.radii?.sm == 4)
+    #expect(LumenNamedTheme.studio.radii?.md == 6)
+    #expect(LumenNamedTheme.studio.radii?.lg == 8)
+    #expect(LumenNamedTheme.studio.controlShape == .rounded)
+    #expect(LumenNamedTheme.studio.elevation == .ring)
+    #expect(LumenNamedTheme.studio.borderWidth == 1)
+    #expect(LumenNamedTheme.studio.density == .compact)
+    #expect(LumenNamedTheme.studio.flatCards)
+    #expect(!LumenNamedTheme.voltage.flatCards)
 
     for scheme in [LumenColorScheme.light, .dark] {
         let luminous = LumenTheme(.luminous, scheme: scheme)
         let voltage = LumenTheme(.voltage, scheme: scheme)
         let signal = LumenTheme(.signal, scheme: scheme)
+        let studio = LumenTheme(.studio, scheme: scheme)
         #expect(luminous.buttonRadius == LumenTheme.pillRadius)
         #expect(luminous.controlRadius < LumenTheme.pillRadius)
         #expect(voltage.buttonRadius == voltage.controlRadius)
@@ -68,16 +79,21 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
         #expect(luminous.headingTracking == -0.03)
         #expect(signal.headingTracking == -0.035)
         #expect(luminous.actionFill == luminous.colors.brandSolid)
+        #expect(studio.buttonRadius == studio.controlRadius)
+        #expect(studio.controlBorderWidth == 1)
+        #expect(studio.headingTracking == -0.02)
     }
 }
 
 @Test func compactDensityTightensChromeButKeepsTouchTargets() {
     let voltage = LumenTheme(.voltage, scheme: .light)
+    let studio = LumenTheme(.studio, scheme: .light)
     let luminous = LumenTheme(.luminous, scheme: .light)
     let target = LumenButtonMetrics.resolve(.md, density: .regular).minHeight
     #expect(target >= 44)
     #expect(voltage.visibleControlHeight(target) < target)
     #expect(voltage.visibleControlHeight(target) > 0)
+    #expect(studio.visibleControlHeight(target) == voltage.visibleControlHeight(target))
     #expect(luminous.visibleControlHeight(target) == target)
     // Hit targets come from the density metrics, which compact themes do not change.
     #expect(LumenButtonMetrics.resolve(.md, density: .regular).minHeight == 44)
@@ -145,7 +161,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 }
 
 @MainActor @Test func treatedComponentsRenderInEveryNewTheme() {
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio] {
         for scheme in [LumenColorScheme.light, .dark] {
             let content = VStack {
                 LumenText("Heading", variant: .title)
@@ -232,5 +248,51 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
         #expect(theme.controlRadius == 6)
         #expect(theme.actionFill == theme.colors.brandSolid)
         #expect(theme.chartColors.series1 == theme.colors.brand)
+    }
+}
+
+@Test func studioPairsInkActionsWithOneBlueOnFlatCompactSurfaces() throws {
+    for scheme in [LumenColorScheme.light, .dark] {
+        let theme = LumenTheme(.studio, scheme: scheme)
+        #expect(theme.fontFamily == "Inter")
+        #expect(theme.controlRadius == 4)
+        #expect([theme.surfaceRadius(.sm), theme.surfaceRadius(.md), theme.surfaceRadius(.lg)] == [4, 6, 8])
+        #expect(theme.visibleControlHeight(44) < 44)
+
+        // Neutrals are pure grays.
+        let colors = theme.colors
+        for neutral in [colors.canvas, colors.surface, colors.surfaceMuted, colors.surfaceStrong,
+                        colors.line, colors.ink, colors.inkSoft, colors.inkMuted] {
+            let channels = try #require(LumenRGB(neutral))
+            #expect(channels.red == channels.green && channels.green == channels.blue)
+        }
+
+        // Primary actions are ink; one blue carries links, selection and the first chart series.
+        #expect(theme.actionFill == colors.ink)
+        #expect(theme.actionForeground == colors.onBrand)
+        #expect(theme.linkForeground == colors.brand)
+        #expect(colors.brand != colors.ink)
+        #expect(theme.chartColors.series1 == colors.brand)
+
+        // A separate violet accent leads the second chart series.
+        #expect(colors.accent != colors.brand)
+        #expect(theme.chartColors.series2 == colors.accent)
+        #expect(theme.chartColors.series2 != theme.chartColors.series1)
+        let accent = try #require(LumenRGB(colors.accent))
+        let brand = try #require(LumenRGB(colors.brand))
+        #expect(accent.blue > accent.red && accent.red > accent.green, "Violet: blue leads and red exceeds green")
+        #expect(brand.blue > brand.green && brand.green > brand.red, "Blue: green exceeds red")
+
+        // Flat cards keep the full line and no shadow; ring elevation draws no blur.
+        #expect(theme.elevation == .ring)
+        #expect(theme.cardShadow(.sm) == nil)
+        #expect(theme.cardBorder(increasedContrast: false) == colors.line)
+        #expect(theme.depthShadow(.lg) == nil)
+
+        // Color overrides keep the flat, compact treatment.
+        let derived = LumenTheme(LumenNamedTheme.studio.overridingColors { palette, _ in palette }, scheme: scheme)
+        #expect(derived.cardShadow(.sm) == nil)
+        #expect(derived.cardBorder(increasedContrast: false) == derived.colors.line)
+        #expect(derived.visibleControlHeight(44) == theme.visibleControlHeight(44))
     }
 }

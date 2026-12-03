@@ -9,6 +9,7 @@ import {
   type LumenNumberFormatOptions,
   type LumenPageNavLabels,
   type LumenPageNavLink,
+  type LumenSectionHeaderSize,
   type LumenSettingsRowIds,
   type LumenStepsLayout,
   lumenFormattedNumberFallback,
@@ -21,6 +22,7 @@ import {
   resolveLumenOptionalText,
   resolveLumenPageNavLabels,
   resolveLumenPageNavLink,
+  resolveLumenSectionHeaderSize,
   resolveLumenSettingsRowIds,
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink,
@@ -631,6 +633,8 @@ export const PageHeader = ({
 )
 
 export interface SectionHeaderProps extends PageHeaderProps {
+  /** Visual hierarchy independent of headingLevel. Defaults to md. */
+  size?: LumenSectionHeaderSize
   /** Neutral count after the title, read as "Title (count)" by assistive technology. */
   count?: number | string
 }
@@ -645,13 +649,22 @@ export const SectionHeader = ({
   eyebrow,
   headingLevel,
   leading,
+  size,
   title,
   ...props
 }: SectionHeaderProps) => {
   const countText = count === undefined ? '' : String(count).trim()
 
   return (
-    <header className={composeClassName('ui-section-header', className)} data-slot="section-header" {...props}>
+    <header
+      className={composeClassName(
+        'ui-section-header',
+        resolveLumenSectionHeaderSize(size) === 'sm' && 'ui-section-header--sm',
+        className
+      )}
+      data-slot="section-header"
+      {...props}
+    >
       <HeaderLayoutParts
         actions={actions}
         count={

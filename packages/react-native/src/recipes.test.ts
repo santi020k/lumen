@@ -23,6 +23,7 @@ import {
 import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
 import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
+import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
 import { lumenColorMix, lumenControlMetrics, lumenShadows } from './tokens.generated.js'
 
@@ -91,8 +92,10 @@ describe('Lumen React Native color mixing', () => {
     expect(resolveLumenCardBorderColor(lumenDarkTheme)).toBe('#33333B')
 
     const luminous = createLumenTheme('light', { definition: luminousTheme })
+    const studio = createLumenTheme('dark', { definition: studioTheme })
 
     expect(resolveLumenCardBorderColor(luminous)).toBe(luminous.colors.line)
+    expect(resolveLumenCardBorderColor(studio)).toBe(studioTheme.dark.line)
   })
 })
 
@@ -140,6 +143,18 @@ describe('Lumen React Native depth', () => {
 
     expect(resolveLumenOverlayShadowStyle(signal)).toEqual(resolveLumenShadowStyle(signal, 'lg'))
     expect(resolveLumenOverlayShadowStyle(voltage)).toEqual(resolveLumenShadowStyle(voltage, 'lg'))
+  })
+
+  it('keeps Studio overlays ringed and shadowed while its cards stay flat', () => {
+    const studio = createLumenTheme('light', { definition: studioTheme })
+    const overlay = resolveLumenOverlayShadowStyle(studio)
+
+    expect(studio.appearance?.flatCards).toBe(true)
+    expect(overlay).toEqual(resolveLumenShadowStyle(studio, 'lg'))
+    expect(overlay.boxShadow).toEqual([
+      { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: 'rgba(23, 23, 23, 0.08)' },
+      { offsetX: 0, offsetY: 20, blurRadius: 48, spreadDistance: -16, color: 'rgba(0, 0, 0, 0.36)' }
+    ])
   })
 })
 

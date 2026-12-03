@@ -2,7 +2,7 @@
 
 Five free, editable Astro templates built from public [Lumen UI 6](https://lumen.santi020k.com)
 components: a landing page, a storefront, a dashboard, a portfolio, and a blog. Every page works
-in ten theme families, light and dark. Use it for personal or commercial projects under the
+in eleven theme families, light and dark. Use it for personal or commercial projects under the
 included MIT license.
 
 [Live demo](https://lumen.santi020k.com/starters/astro) ·
@@ -106,15 +106,16 @@ Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xm
 
 ## Themes
 
-Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Signal, Glass,
-or Harbor from the header or the landing page's theme gallery. The adjacent control switches
+Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Signal,
+Glass, or Harbor from the header or the landing page's theme gallery. The adjacent control switches
 between light and dark. A first visit follows the system color scheme, and choices persist across
 pages when browser storage is available.
 
-Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage, and
-Signal load their open-licensed fonts only when selected, or when the landing page's theme gallery
-scrolls into view. Harbor is an MIT-licensed community
-example in `src/styles/harbor.css`; copy it to build your own family.
+Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
+Studio, and Signal load their open-licensed fonts only when selected, or when the landing page's
+theme gallery scrolls into view. Studio is the dense, quiet theme for pro tools, with 32px controls
+on desktop and 44px touch targets on phones. Harbor is an MIT-licensed community example in
+`src/styles/harbor.css`; copy it to build your own family.
 
 `src/scripts/themes.ts` is the single list of families. `src/layouts/StarterLayout.astro` renders
 the picker from it and applies the saved choice before the page paints; `src/scripts/theme.ts`

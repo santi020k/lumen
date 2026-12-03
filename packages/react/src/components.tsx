@@ -47,6 +47,7 @@ import {
   type LumenChartOrientation,
   type LumenChartPlotFrame,
   type LumenChartSeries,
+  type LumenChartSizeOptions,
   type LumenChartTone,
   type LumenCodeToken,
   type LumenComboSeries,
@@ -83,6 +84,7 @@ import {
   resolveLumenDateLabels as resolveDateControlLabels,
   resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
@@ -199,7 +201,6 @@ import {
   clampTourStep,
   getTourActiveElement,
   positionAndFocusTourStep,
-  resolveTourHiddenOpen,
   resolveTourStepEntries,
   restoreTourFocus,
   type TourStep,
@@ -931,7 +932,7 @@ export const Sparkline = ({
   )
 }
 
-export interface BarChartProps extends Omit<ChartProps, 'children'> {
+export interface BarChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   categoryWidth?: number
   emptyLabel?: ReactNode
@@ -946,6 +947,8 @@ export interface BarChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const BarChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   categoryWidth,
   className,
   onDatumActivate,
@@ -974,8 +977,7 @@ export const BarChart = ({
   )
 
   const geometry = createLumenBarGeometry(alignedSeries, {
-    width: 480,
-    height: 240,
+    ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
     categoryWidth: categoryWidth ?? 160,
     ...(formatCategory === undefined ? {} : { formatCategory }),
     ...(formatValueProp ? { formatValue: formatValueProp } : {}),
@@ -2000,7 +2002,7 @@ export const Heatmap = ({
   )
 }
 
-export interface RangeChartProps extends Omit<ChartProps, 'children'> {
+export interface RangeChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   data?: readonly LumenRangeDatum[]
   formatValue?: (value: number) => string
@@ -2010,6 +2012,8 @@ export interface RangeChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const RangeChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   className,
   onDatumActivate,
   data = emptyRangeData,
@@ -2022,8 +2026,7 @@ export const RangeChart = ({
 }: RangeChartProps) => {
   const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
-  const width = 640
-  const height = 320
+  const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
   const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
   const { plot, ticks } = geometry
@@ -2164,7 +2167,7 @@ export const RangeChart = ({
   )
 }
 
-export interface ComboChartProps extends Omit<ChartProps, 'children'> {
+export interface ComboChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   formatValue?: (value: number) => string
   labels?: Partial<LumenChartLabels>
@@ -2174,6 +2177,8 @@ export interface ComboChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const ComboChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   className,
   onDatumActivate,
   formatValue: formatValueProp,
@@ -2186,8 +2191,7 @@ export const ComboChart = ({
 }: ComboChartProps) => {
   const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
-  const width = 640
-  const height = 320
+  const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
   const categories = getLumenChartCategories(series)
 
@@ -7711,7 +7715,7 @@ export const FileUpload = ({
 
 export type { TourStep } from './tour-helpers.js'
 
-export interface TourProps extends ComponentPropsWithoutRef<'div'> {
+export interface TourProps extends Omit<ComponentPropsWithoutRef<'div'>, 'hidden'> {
   closeLabel?: string
   defaultOpen?: boolean
   defaultStep?: number
@@ -7737,15 +7741,8 @@ const advanceTourStep = (
   else closeTour()
 }
 
-const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined, hidden: TourProps['hidden']) => {
-  const [prevHiddenProp, setPrevHiddenProp] = useState(hidden)
-  const [localOpen, setLocalOpen] = useState(() => defaultOpen ?? resolveTourHiddenOpen(hidden))
-
-  if (open === undefined && defaultOpen === undefined && prevHiddenProp !== hidden) {
-    setPrevHiddenProp(hidden)
-
-    setLocalOpen(resolveTourHiddenOpen(hidden))
-  }
+const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen === true)
 
   return { isOpen: open ?? localOpen, setLocalOpen }
 }
@@ -7756,7 +7753,6 @@ export const Tour = ({
   closeLabel = 'Done',
   defaultOpen,
   defaultStep = 0,
-  hidden,
   id,
   label = 'Guided tour',
   nextLabel = 'Next',
@@ -7769,7 +7765,7 @@ export const Tour = ({
   steps = emptyTourSteps,
   ...props
 }: TourProps) => {
-  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen, hidden)
+  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen)
   const [localStep, setLocalStep] = useState(() => clampTourStep(defaultStep, steps.length))
   const activeStep = clampTourStep(step ?? localStep, steps.length)
   const activeTarget = steps[activeStep]?.target
@@ -7866,11 +7862,11 @@ export const Tour = ({
       data-ui-bound="true"
       data-ui-owner="react"
       data-ui-tour
-      hidden={!isOpen}
       id={id}
       onClick={composeHandlers(onClick, handleRootClick)}
       ref={rootRef}
       {...props}
+      hidden={!isOpen}
     >
       <div aria-hidden="true" className="ui-tour__backdrop" data-ui-tour-backdrop />
       <div

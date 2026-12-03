@@ -293,25 +293,6 @@ public struct LumenSlider: View {
         in bounds: ClosedRange<Double>,
         step: Double? = nil,
         valueLabel: String? = nil,
-        showsLabel: Bool = true
-    ) {
-        self.init(
-            label,
-            value: value,
-            in: bounds,
-            step: step,
-            valueLabel: valueLabel,
-            showsLabel: showsLabel,
-            onEditingChanged: { _ in }
-        )
-    }
-
-    public init(
-        _ label: LocalizedStringKey,
-        value: Binding<Double>,
-        in bounds: ClosedRange<Double>,
-        step: Double? = nil,
-        valueLabel: String? = nil,
         showsLabel: Bool = true,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
@@ -387,11 +368,7 @@ public struct LumenSearchField: View {
     private let prompt: String
     private let clearLabel: String
 
-    public init(_ prompt: String = "Search", text: Binding<String>) {
-        self.init(prompt, text: text, clearLabel: "Clear search")
-    }
-
-    public init(_ prompt: String = "Search", text: Binding<String>, clearLabel: String) {
+    public init(_ prompt: String = "Search", text: Binding<String>, clearLabel: String = "Clear search") {
         self.prompt = prompt
         self.clearLabel = clearLabel
         _text = text

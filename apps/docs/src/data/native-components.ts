@@ -7398,8 +7398,9 @@ struct ReleaseDetailsSheetExample: View {
         LumenButton("View details") { isPresented = true }
             .lumenSheet(
                 isPresented: $isPresented,
-                title: "Release details", closeLabel: "Close details",
-                description: "Atlas 2.4 · shipped this week"
+                title: "Release details",
+                description: "Atlas 2.4 · shipped this week",
+                closeLabel: "Close details"
             ) {
                 LumenText("Faster sync and a redesigned activity feed.")
             }
@@ -10002,12 +10003,48 @@ export function FilteredProjectTable() {
       'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
     examples: {
-      apple:
-        'let card = LumenKanbanCard(id: "design", label: "Review design", meta: "Sofia · Due Friday")\nLumenKanbanBoard("Project board", columns: $columns)',
-      android:
-        'val card = LumenKanbanCard(id = "design", label = "Review design", meta = "Sofia · Due Friday")\nLumenKanbanBoard("Project board", columns, { columns = it })',
-      'react-native':
-        'const card = { id: "design", label: "Review design", meta: "Sofia · Due Friday" }\n<LumenKanbanBoard label="Project board" columns={columns} onColumnsChange={setColumns} />'
+      apple: `import LumenUI
+import SwiftUI
+
+struct ProjectBoardExample: View {
+    @State private var columns = [
+        LumenKanbanColumnData(id: "todo", label: "To do", cards: [
+            LumenKanbanCard(id: "design", label: "Review design", meta: "Sofia · Due Friday")
+        ]),
+        LumenKanbanColumnData(id: "done", label: "Done", cards: [])
+    ]
+
+    var body: some View {
+        LumenKanbanBoard("Project board", columns: $columns)
+    }
+}`,
+      android: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectBoardExample() {
+    var columns by remember {
+        mutableStateOf(listOf(
+            LumenKanbanColumnData(id = "todo", label = "To do", cards = listOf(
+                LumenKanbanCard(id = "design", label = "Review design", meta = "Sofia · Due Friday")
+            )),
+            LumenKanbanColumnData(id = "done", label = "Done", cards = emptyList())
+        ))
+    }
+    LumenKanbanBoard("Project board", columns, { columns = it })
+}`,
+      'react-native': `import { useState } from 'react'
+import { LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
+
+export function ProjectBoardExample() {
+  const [columns, setColumns] = useState<readonly LumenKanbanColumnData[]>([
+    { id: 'todo', label: 'To do', cards: [
+      { id: 'design', label: 'Review design', meta: 'Sofia · Due Friday' }
+    ] },
+    { id: 'done', label: 'Done', cards: [] }
+  ])
+  return <LumenKanbanBoard label="Project board" columns={columns} onColumnsChange={setColumns} />
+}`
     },
     exports: { apple: 'LumenKanbanBoard', android: 'LumenKanbanBoard', 'react-native': 'LumenKanbanBoard' },
     guidance:
@@ -10035,12 +10072,41 @@ export function FilteredProjectTable() {
       'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
     examples: {
-      apple:
-        'let card = LumenKanbanCard(id: "design", label: "Review design", meta: "Sofia · Due Friday")\nLumenKanbanColumn(column: $column)',
-      android:
-        'val card = LumenKanbanCard(id = "design", label = "Review design", meta = "Sofia · Due Friday")\nLumenKanbanColumn(column, { column = it })',
-      'react-native':
-        'const card = { id: "design", label: "Review design", meta: "Sofia · Due Friday" }\n<LumenKanbanColumn column={column} onColumnChange={setColumn} />'
+      apple: `import LumenUI
+import SwiftUI
+
+struct ProjectColumnExample: View {
+    @State private var column = LumenKanbanColumnData(id: "todo", label: "To do", cards: [
+        LumenKanbanCard(id: "design", label: "Review design", meta: "Sofia · Due Friday")
+    ])
+
+    var body: some View {
+        LumenKanbanColumn(column: $column)
+    }
+}`,
+      android: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectColumnExample() {
+    var column by remember {
+        mutableStateOf(LumenKanbanColumnData(id = "todo", label = "To do", cards = listOf(
+            LumenKanbanCard(id = "design", label = "Review design", meta = "Sofia · Due Friday")
+        )))
+    }
+    LumenKanbanColumn(column, { column = it })
+}`,
+      'react-native': `import { useState } from 'react'
+import { LumenKanbanColumn, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
+
+export function ProjectColumnExample() {
+  const [column, setColumn] = useState<LumenKanbanColumnData>({
+    id: 'todo', label: 'To do', cards: [
+      { id: 'design', label: 'Review design', meta: 'Sofia · Due Friday' }
+    ]
+  })
+  return <LumenKanbanColumn column={column} onColumnChange={setColumn} />
+}`
     },
     exports: { apple: 'LumenKanbanColumn', android: 'LumenKanbanColumn', 'react-native': 'LumenKanbanColumn' },
     guidance:

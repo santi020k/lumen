@@ -41,35 +41,38 @@ export const starterPages = [
     label: 'Landing',
     path: '',
     title: 'Make room for your next idea',
-    description: site.description
+    description: `A free Astro landing page template built with Lumen UI, linking store, dashboard, portfolio, and blog templates, in ${starterThemes.length} themes.`
   },
   {
     id: 'ecommerce',
     label: 'Store',
     path: 'ecommerce',
     title: 'Objects for everyday living',
-    description: 'A sample storefront with a working cart, built with Astro and Lumen UI.'
+    description:
+      'A free Astro ecommerce template built with Lumen UI: product categories, quick views, and a working browser cart, ready for your commerce backend.'
   },
   {
     id: 'dashboard',
     label: 'Dashboard',
     path: 'dashboard',
     title: 'A clearer view of your business',
-    description: 'A sample analytics dashboard with period filters, charts, and orders, built with Astro and Lumen UI.'
+    description: `A free Astro dashboard template built with Lumen UI: key metrics, revenue and category charts, goals, and a filterable orders table in ${starterThemes.length} themes.`
   },
   {
     id: 'portfolio',
     label: 'Portfolio',
     path: 'portfolio',
     title: 'Good design makes space',
-    description: 'A sample portfolio with filterable projects and a testimonial, built with Astro and Lumen UI.'
+    description:
+      'A free Astro portfolio template built with Lumen UI, with filterable projects, services, testimonials, latest writing, and a contact form.'
   },
   {
     id: 'blog',
     label: 'Blog',
     path: 'blog',
     title: 'Notes on making things',
-    description: 'A sample blog powered by Astro content collections and Lumen UI typography.'
+    description:
+      'A free Astro blog template built with Lumen UI and content collections, with tag filters, reading time, a table of contents, and RSS.'
   }
 ] as const satisfies readonly StarterPage[]
 

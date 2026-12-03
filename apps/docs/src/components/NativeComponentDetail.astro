@@ -10,6 +10,7 @@ import {
 } from '../data/native-components'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { getNativeComponentMetadata } from '../lib/component-seo'
 import { toSlug } from '../lib/routes'
 
 import CommunityFeedback from './CommunityFeedback.astro'
@@ -101,11 +102,13 @@ const iconPlatformGuidance: Record<
 
 const iconGuidance = iconPlatformGuidance[guide.id]
 const appleAvailability = implementation.appleAvailability
+const metadata = getNativeComponentMetadata(component, guide.id)
 ---
 
 <DocsLayout
-  description={`${component.name} for ${guide.label}: ${component.summary} Native examples, API reference, and accessibility guidance.`}
-  title={`${component.name} for ${guide.shortLabel} - Lumen UI`}
+  breadcrumbLabel={component.name}
+  description={metadata.description}
+  title={metadata.title}
 >
   <Breadcrumb class="native-detail-breadcrumb">
     <ol>

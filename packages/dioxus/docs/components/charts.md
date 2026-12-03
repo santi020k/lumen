@@ -35,6 +35,12 @@ Shared types:
 Every chart accepts the `Chart` frame props (`heading`, `description`, `value`, `summary`,
 `caption`, `presentation`, `glass`, `class`) and any `<figure>` attribute.
 
+`BarChart`, `LineChart`, `RangeChart`, and `ComboChart` accept optional `width: f64` and
+`height: f64` SVG coordinate dimensions. Bar and line default to 640 × 240; range and combo keep
+640 × 320. Finite values clamp to at least 240, while non-finite values use the family's default.
+CSS still controls the responsive rendered width. Use matching dimensions on neighboring plots;
+pass `width: 480.0` to preserve the earlier bar-chart proportions.
+
 Renderer notes that apply to every SVG chart:
 
 - Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup.

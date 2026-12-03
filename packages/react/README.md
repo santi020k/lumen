@@ -114,7 +114,7 @@ import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -127,8 +127,8 @@ import `@santi020k/lumen-react/styles/critical.css` instead. It is generated fro
 stylesheet and remains materially smaller than the complete catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
-loads its font declarations automatically. Luminous uses bundled Manrope, Voltage uses
-Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
+Studio use Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -519,6 +519,12 @@ recovery. Missing or invalid targets produce error feedback without an empty rec
 
 ## Data visualization
 
+`BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
+`height`; `RangeChart` and `ComboChart` accept the same options and retain their 640 × 320 default.
+Finite dimensions below 240 clamp to 240; missing or non-finite values use the family default.
+These values set the plot aspect ratio, while CSS keeps it responsive. Give neighboring plots
+matching dimensions and matching heading/legend content to align their frames.
+
 The web visualization milestone adds `WaterfallChart` for signed changes and explicit totals, and
 `Histogram` for precomputed numeric bins (`frequency="density"` for unequal widths). Line charts
 support explicit continuous axes, annotations, optional keyboard/pointer/touch inspection, and
@@ -808,6 +814,11 @@ ARIA, keyboard, Escape, dismissal, context menu, form
 validation, calendar grids, OTP segmentation, date range syncing, rich text command, schedule
 drag/drop, controlled Kanban move requests, theme export and switching, resizable pane sizing, and
 toast controller semantics for React applications.
+`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme })` shares the theme contract of
+the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document root, saves
+the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On mount it
+only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark` to the
+toggle's `aria-pressed`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.
@@ -1754,9 +1765,9 @@ or enclosing dialog. A control that your application explicitly focused keeps fo
 ## Guided tours
 
 `Tour` supports controlled `open`/`onOpenChange` and `step`/`onStepChange` alongside uncontrolled
-`defaultOpen`/`defaultStep` (and `hidden={false}` compatibility when `open` and `defaultOpen` are
-omitted). Set `label` for the dialog `aria-label` (default `"Guided tour"`) and `prevLabel` to
-render a Back control on steps after the first. When `id` is provided, matching
+`defaultOpen`/`defaultStep`. The open state sets the root `hidden` attribute, so `Tour` doesn't
+accept a `hidden` prop. Set `label` for the dialog `aria-label` (default `"Guided tour"`) and
+`prevLabel` to render a Back control on steps after the first. When `id` is provided, matching
 `[data-ui-tour-open="#id"]` triggers request opening the tour. Escape, `[data-ui-tour-close]`,
 `[data-ui-tour-backdrop]`, and advancing past the final step request closure. In controlled
 mode these actions call `onOpenChange`, and the tour follows the supplied `open` value. When
@@ -1783,3 +1794,25 @@ direction reversal), skipping native disabled, hidden, and inert controls while 
 `aria-pressed` or emitting toggle activation events; individual `Toggle` controls retain independent
 click, keyboard activation, cancellation, and controlled state. Nested roving groups and foreign
 `[data-ui-owner]` subtrees remain isolated, and `ToggleGroup` forwards React 19 `ref` handles.
+
+## Dashboard composition
+
+`SectionHeader size="sm"` fits headings inside cards; `size="md"` keeps the default section
+scale. Choose `headingLevel` for the document outline independently of visual size.
+
+Set `numeric: true` on a `DataTable` column to end-align its header and cells and use tabular
+figures without enabling sorting. When omitted, numeric presentation follows `sort: 'number'`;
+`numeric: false` explicitly opts out without changing the comparison or sort controls.
+
+The native child contract of `Table` also supports `data-numeric="true"` on matching `th` and
+`td` elements. Use semantic table children, keep `scope="col"` on column headers, and apply the
+marker to each numeric cell. Alignment follows the writing direction, including RTL. The compact
+records layout retains its start-aligned labels and values.
+
+```tsx
+<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<DataTable
+  columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
+  rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
+/>
+```

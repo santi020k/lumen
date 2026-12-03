@@ -248,9 +248,10 @@ export class LumenPageHeaderElement extends LumenHeaderLayoutElement {
 }
 
 export const lumenSectionHeaderElementConfig = {
+  attributeClasses: { size: { sm: 'ui-section-header--sm' } },
   baseClassName: 'ui-section-header',
   defaults: { 'data-slot': 'section-header' },
-  observedAttributes: [...headerTextAttributes, 'count'],
+  observedAttributes: [...headerTextAttributes, 'count', 'size'],
   tagName: 'lumen-section-header'
 } as const satisfies LumenElementConfig
 

@@ -118,12 +118,12 @@ Lumen's foundation self-hosts variable Inter with `font-display: swap`; importin
 stylesheet is enough. There is no font-service request or separate font installation. Browsers fetch
 only the faces and Latin or Latin Extended subsets used by the page.
 
-| Appearance       | Bundled family      |
-| ---------------- | ------------------- |
-| Default, Voltage | Inter               |
-| Luminous         | Manrope             |
-| Signal           | Bricolage Grotesque |
-| Classic          | Montserrat          |
+| Appearance               | Bundled family      |
+| ------------------------ | ------------------- |
+| Default, Voltage, Studio | Inter               |
+| Luminous                 | Manrope             |
+| Signal                   | Bricolage Grotesque |
+| Classic                  | Montserrat          |
 
 The named-theme stylesheets register their own fonts. To use one of these families without adopting
 its palette, import its face stylesheet and set the existing font token:
@@ -208,7 +208,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Luminous, Voltage, Signal, Classic, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe
@@ -374,6 +374,7 @@ baseline and lockfile before retrying when recovery is needed.
 
 ```bash
 lumen audit-consumer ../my-app --json
+lumen audit-consumer ../my-app --version 6.0.0
 lumen audit-theme ./semantic-theme-scopes.json --json
 lumen add validated-form --target react
 lumen add operational-records --target react
@@ -388,6 +389,20 @@ It defaults to the bundled release. Use `--version <version> --manifest <path>` 
 release map. A stale transitive umbrella can require a pnpm resolution update even when direct
 adapter versions already match. Version migration previews report source and customization review.
 Use `rollout` to review adoption of a specific release.
+
+For v6 targets, the audit also includes doctor findings for removed imports, props and themes, plus
+behavior reviews for imported React Select, DataTable and Popconfirm components and web charts/stats.
+Each behavior advisory includes a replacement example, a verification step and a migration-guide
+link. Named aliases and selective component imports are recognized; an import is a review signal,
+not proof of a broken flow. The audit never rewrites source or evaluates application callbacks.
+
+`lumen doctor` detects retired Field, Clay and KinJar stylesheet imports and literal
+`data-lumen-preset` values, and recognizes retired React Native theme imports and the old Studio
+factory/provider presets. Studio product-theme imports and `data-lumen-preset="studio"` remain
+supported. It suggests current theme or palette replacements while retaining the appearance review. Dynamic values,
+namespace imports, custom wrappers and native SwiftUI/Compose members need manual review. See the
+[v6 upgrade checks](../../docs/migrating-v5-to-v6.md#2-run-the-doctor) for detection limits and the
+complete behavior contracts.
 
 The theme file maps scope names to complete semantic-token objects, such as
 `{ "light": { "canvas": "0 0% 100%", "ink": "0 0% 0%", ... } }`. Supply every semantic color

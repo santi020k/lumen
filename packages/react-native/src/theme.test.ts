@@ -2,6 +2,7 @@ import { describe, expect, test as it } from 'vitest'
 import { lumenThemeFontSources, lumenThemeFonts } from './fonts.js'
 import {
   resolveLumenButtonColors,
+  resolveLumenCardBorderColor,
   resolveLumenControlBorderWidth,
   resolveLumenControlPaddingVertical,
   resolveLumenControlRadius,
@@ -14,6 +15,7 @@ import { luminousTheme } from './themes/luminous.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
+import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
 import {
   lumenChartColorTokens,
@@ -130,7 +132,8 @@ describe('product theme appearance', () => {
   const productThemes = [
     { name: 'luminous', definition: luminousTheme },
     { name: 'voltage', definition: voltageTheme },
-    { name: 'signal', definition: signalTheme }
+    { name: 'signal', definition: signalTheme },
+    { name: 'studio', definition: studioTheme }
   ] as const
 
   it.each(['light', 'dark'] as const)(
@@ -312,5 +315,90 @@ describe('Lumen Classic', () => {
     expect(resolveLumenButtonColors(theme.colors, 'primary', theme.appearance).backgroundColor).toBe(
       classicTheme[scheme].brandSolid
     )
+  })
+})
+
+describe('Lumen Studio', () => {
+  const channels = (hex: string): readonly [number, number, number] => [
+    Number.parseInt(hex.slice(1, 3), 16),
+    Number.parseInt(hex.slice(3, 5), 16),
+    Number.parseInt(hex.slice(5, 7), 16)
+  ]
+
+  it.each(['light', 'dark'] as const)('fills primary actions with ink and keeps a blue brand in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: studioTheme })
+    const blue = studioTheme.chartBrand[scheme]
+
+    expect(theme.colors).toEqual(studioTheme[scheme])
+    // Studio inks its actions through the palette, so the primary label keeps the on-brand color.
+    expect(theme.colors.brandSolid).toBe(theme.colors.ink)
+    expect(theme.appearance?.inkActions).toBe(false)
+    expect(resolveLumenButtonColors(theme.colors, 'primary', theme.appearance)).toEqual({
+      backgroundColor: theme.colors.ink,
+      borderColor: theme.colors.ink,
+      color: theme.colors.onBrand
+    })
+    expect(theme.colors.brand).toBe(blue)
+    expect(theme.chartColors).toMatchObject({
+      divergingPositive: blue,
+      sequentialHigh: theme.colors.ink,
+      sequentialMid: blue,
+      series1: blue,
+      series2: theme.colors.accent
+    })
+  })
+
+  it.each(['light', 'dark'] as const)('keeps a violet accent apart from the blue brand in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: studioTheme })
+    const [brandRed, brandGreen, brandBlue] = channels(theme.colors.brand)
+    const [accentRed, accentGreen, accentBlue] = channels(theme.colors.accent)
+
+    expect(theme.colors.accent).toBe(studioTheme[scheme].accent)
+    expect(theme.colors.accent).not.toBe(theme.colors.brand)
+    expect(theme.chartColors.series2).not.toBe(theme.chartColors.series1)
+    // Blue leads both; the accent's red exceeds its green (violet), while the brand's green exceeds its red (blue).
+    expect(brandBlue).toBeGreaterThan(brandGreen)
+    expect(brandGreen).toBeGreaterThan(brandRed)
+    expect(accentBlue).toBeGreaterThan(accentRed)
+    expect(accentRed).toBeGreaterThan(accentGreen)
+  })
+
+  it.each(['light', 'dark'] as const)('keeps flat cards, compact controls and 4/6/8 radii in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: studioTheme })
+
+    expect(theme.radii).toMatchObject({ sm: 4, md: 6, lg: 8 })
+    expect(theme.appearance).toMatchObject({
+      borderWidth: 1,
+      controlBorderWidth: 1,
+      controlShape: 'rounded',
+      density: 'compact',
+      elevation: 'ring',
+      flatCards: true
+    })
+    expect(resolveLumenControlRadius(theme)).toBe(4)
+    expect(resolveLumenControlPaddingVertical(theme)).toBe(theme.spacing.xs)
+    expect(resolveLumenCardBorderColor(theme)).toBe(theme.colors.line)
+  })
+
+  it('draws hairline rings tinted with ink in each scheme', () => {
+    const ring = (color: string) => ({ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color })
+
+    expect(resolveLumenShadowStyle(createLumenTheme('light', { definition: studioTheme }), 'sm')).toEqual({
+      boxShadow: [ring('rgba(23, 23, 23, 0.06)')]
+    })
+    expect(resolveLumenShadowStyle(createLumenTheme('dark', { definition: studioTheme }), 'sm')).toEqual({
+      boxShadow: [ring('rgba(242, 242, 242, 0.06)')]
+    })
+  })
+
+  it('renders Inter with 600 headings and shares the bundled Inter file with Voltage', () => {
+    const theme = createLumenTheme('light', { definition: studioTheme })
+    const title = resolveLumenTextStyle(theme, 'title', 'ios')
+
+    expect(title).toMatchObject({ fontFamily: 'Inter', fontWeight: '600' })
+    expect(title.letterSpacing).toBeCloseTo(-0.02 * theme.fontSizes['2xl'])
+    expect(resolveLumenTextStyle(theme, 'body', 'android')).not.toHaveProperty('fontFamily')
+    expect(lumenThemeFontSources(studioTheme)).toEqual({ Inter: lumenThemeFonts.inter.source })
+    expect(lumenThemeFontSources(voltageTheme, studioTheme)).toEqual({ Inter: lumenThemeFonts.inter.source })
   })
 })

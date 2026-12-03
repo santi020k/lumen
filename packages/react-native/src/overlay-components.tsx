@@ -817,7 +817,8 @@ export const LumenMenu = ({
                     accessible={false}
                     style={{
                       height: StyleSheet.hairlineWidth,
-                      backgroundColor: theme.colors.line,
+                      backgroundColor: resolveLumenCardBorderColor(theme),
+                      marginHorizontal: -lumenMenuMetrics.padding,
                       marginVertical: theme.spacing.xs
                     }}
                   />

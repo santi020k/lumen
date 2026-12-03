@@ -337,8 +337,8 @@ jobs:
           path: |
             test-results/
             playwright-report/
-            packages/motion/test-results/
-            packages/motion/playwright-report/
+            apps/motion/test-results/
+            apps/motion/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
 

@@ -133,15 +133,17 @@ rsx! {
 }
 ```
 
-Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, and `Signal`.
-Glass surfaces are opt-in per component with `glass`.
+Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`, and
+`Studio` (dense and quiet, for pro tools). Glass surfaces are opt-in per component with `glass`.
 
-Lumen 6 retires the `Field`, `Clay`, `KinJar`, and `Studio` presets. To recreate one, generate CSS
-with `@santi020k/lumen-core` in a build step:
+Lumen 6 retires the `Field`, `Clay`, and `KinJar` presets, and `LumenPreset::Studio` replaces the
+color-only Lumen 5 `Studio` preset. To recreate a retired preset, generate CSS with
+`@santi020k/lumen-core` in a build step:
 `exportLumenPaletteCss('clay', createLumenPalette(lumenPaletteStarters.clay.seeds))`. The starters
 are starting points based on the retired themes. Load the CSS after `LumenStyles` and set
 `"data-lumen-palette": "clay"` on `LumenTheme`. For KinJar, pair the `kinjar` palette with
-`LumenPreset::Luminous`. For Studio, pair the `studio` palette with `LumenPreset::Default`.
+`LumenPreset::Luminous`. For a look closer to the Lumen 5 Studio preset, pair the `studio` palette
+with `LumenPreset::Default`.
 On Dioxus Native or another CSS engine without `@scope`, repeat `data-lumen-palette` on each nested
 scheme or preset boundary; the direct palette rule works without scoped CSS support.
 
@@ -174,6 +176,10 @@ lumen-dioxus = { version = "1.0", default-features = false }
 `lumen-dioxus` covers every component in the Lumen catalog. Each group links to its reference, with
 props, a compiled example, and renderer notes. The same examples appear as the **Dioxus** tab on
 every [component page](https://lumen.santi020k.com/docs/components) of the documentation site.
+
+BarChart and LineChart default to matching 640 × 240 plots. Both accept `width` and `height`;
+RangeChart and ComboChart accept the same dimensions with 640 × 320 defaults. These coordinate
+frames scale responsively; pass `width: 480.0` to retain the earlier bar-chart proportions.
 
 <!-- BEGIN:generated-components -->
 

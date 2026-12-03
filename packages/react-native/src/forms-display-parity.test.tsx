@@ -688,24 +688,38 @@ describe('optional native data chrome', () => {
     expect(all(root, instance => instance.type === 'Svg')).toHaveLength(1)
   })
 
-  it('frames settings rows with one hairline between them and preserves control labels', () => {
-    const root = render(
-      <LumenSettingsGroup testID="settings">
-        <LumenSettingsRow
-          title="Updates"
-          control={<LumenSearchField accessibilityLabel="Updates" onChangeText={vi.fn()} value="" />}
-        />
-        <LumenSettingsRow
-          title="Language"
-          control={<LumenSearchField accessibilityLabel="Language" onChangeText={vi.fn()} value="" />}
-        />
-      </LumenSettingsGroup>
-    )
-    expect(all(root, instance => instance.type === 'View' && style(instance).borderTopWidth === 0.5)).toHaveLength(1)
-    expect(
-      all(root, instance => instance.type === 'TextInput').map(instance => read(instance, 'accessibilityLabel'))
-    ).toEqual(['Updates', 'Language'])
-  })
+  it.each(['light', 'dark'] as const)(
+    'matches settings separators to the %s surface frame, including Classic, and preserves control labels',
+    scheme => {
+      for (const flatCards of [false, true]) {
+        const scopedTheme = createLumenTheme(scheme, { definition: { light: {}, dark: {}, flatCards } })
+        const root = render(
+          <LumenThemeContext value={scopedTheme}>
+            <LumenSettingsGroup testID="settings">
+              <LumenSettingsRow
+                title="Updates"
+                control={<LumenSearchField accessibilityLabel="Updates" onChangeText={vi.fn()} value="" />}
+              />
+              <LumenSettingsRow
+                title="Language"
+                control={<LumenSearchField accessibilityLabel="Language" onChangeText={vi.fn()} value="" />}
+              />
+            </LumenSettingsGroup>
+          </LumenThemeContext>
+        )
+        const separators = all(root, instance => instance.type === 'View' && style(instance).borderTopWidth === 0.5)
+        expect(separators).toHaveLength(1)
+        const line = resolveLumenCardBorderColor(scopedTheme)
+        const frame = one(root, instance => instance.type === 'View' && read(instance, 'testID') === 'settings')
+        expect(style(frame).borderColor).toBe(line)
+        for (const separator of separators) expect(style(separator).borderTopColor).toBe(line)
+        expect(line === scopedTheme.colors.line).toBe(flatCards)
+        expect(
+          all(root, instance => instance.type === 'TextInput').map(instance => read(instance, 'accessibilityLabel'))
+        ).toEqual(['Updates', 'Language'])
+      }
+    }
+  )
 })
 
 test('keeps Classic cards flat while default cards retain token depth', () => {

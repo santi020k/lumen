@@ -14,6 +14,7 @@ import {
   LumenElement,
   type LumenElementConfig
 } from '../element-base.js'
+import { readLumenTextAttribute, whenLumenChildrenParsed } from '../parse-ready.js'
 
 export const lumenMeterElementConfig = {
   baseClassName: 'ui-meter',
@@ -224,4 +225,115 @@ export const defineLumenFormattedNumber = (registry?: LumenCustomElementRegistry
 
 export const defineLumenStatGroup = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenStatGroupElementConfig, LumenStatGroupElement, registry)
+}
+
+export const lumenStatElementConfig = {
+  attributeClasses: {
+    variant: {
+      accent: 'ui-stat--accent',
+      bare: 'ui-stat--bare',
+      glass: 'ui-stat--glass'
+    },
+    tone: {
+      brand: 'ui-stat--tone-brand',
+      danger: 'ui-stat--tone-danger',
+      success: 'ui-stat--tone-success',
+      warning: 'ui-stat--tone-warning'
+    }
+  },
+  baseClassName: 'ui-stat',
+  defaults: { 'data-slot': 'stat', variant: 'default' },
+  observedAttributes: ['label', 'value', 'variant', 'tone'],
+  tagName: 'lumen-stat'
+} as const satisfies LumenElementConfig
+
+/** Attribute text fills missing parts; authored parts and supporting children remain application-owned. */
+export class LumenStatElement extends LumenElement {
+  static override config: LumenElementConfig = lumenStatElementConfig
+  private readonly generated = new Map<'label' | 'value', HTMLElement>()
+  private parseWait: AbortController | undefined
+  private parsed = false
+
+  override connectedCallback(): void {
+    super.connectedCallback()
+
+    if (this.parsed) {
+      this.syncParts()
+
+      return
+    }
+
+    this.parseWait?.abort()
+
+    this.parseWait = whenLumenChildrenParsed(this, () => {
+      this.parseWait = undefined
+
+      if (!this.isConnected) return
+
+      this.parsed = true
+
+      this.syncParts()
+    })
+  }
+
+  override disconnectedCallback(): void {
+    this.parseWait?.abort()
+
+    this.parseWait = undefined
+
+    super.disconnectedCallback()
+  }
+
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null): void {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    if (this.parsed && this.isConnected && previousValue !== value) this.syncParts()
+  }
+
+  private syncParts(): void {
+    for (const part of ['label', 'value'] as const) {
+      const previous = this.generated.get(part)
+      const authored = Array.from(
+        this.querySelectorAll<HTMLElement>(`lumen-stat-${part}, [data-slot="stat-${part}"], .ui-stat-${part}`)
+      ).some(node => node !== previous && node.closest('lumen-stat') === this)
+      const text = readLumenTextAttribute(this, part)
+
+      if (authored || text === undefined) {
+        previous?.remove()
+
+        this.generated.delete(part)
+
+        continue
+      }
+
+      const node = previous ?? this.ownerDocument.createElement('div')
+
+      node.className = `ui-stat-${part}`
+
+      node.dataset.slot = `stat-${part}`
+
+      node.textContent = text
+
+      this.generated.set(part, node)
+    }
+
+    // Reinsert only owned parts, in label/value order, ahead of supporting content.
+    const label = this.generated.get('label')
+    const value = this.generated.get('value')
+
+    if (value) {
+      const authoredLabel = this.querySelector(
+        ':scope > :is(lumen-stat-label, [data-slot="stat-label"], .ui-stat-label)'
+      )
+
+      if (authoredLabel && authoredLabel !== label) authoredLabel.after(value)
+      else this.prepend(value)
+    }
+
+    if (label) this.prepend(label)
+  }
+}
+
+export const defineLumenStat = (registry?: LumenCustomElementRegistry): void => {
+  defineLumenElement(lumenStatElementConfig, LumenStatElement, registry)
 }

@@ -70,7 +70,6 @@ import {
   resizeScheduleEvent,
   resizeScheduleEvents,
   resolveLumenAstroProps,
-  resolveLumenGlass,
   resolveLumenIconName,
   saveDataViewState,
   saveScheduleEvents,
@@ -946,12 +945,5 @@ describe('lumen theme tokens', () => {
 
     expect(resolved.classList).toEqual(['ui-chart', 'ui-chart--glass', false, 'custom-class', 'custom-name'])
     expect(resolved.passthrough).toBe(rest)
-  })
-
-  it('resolves the glass prop shape', () => {
-    expect(resolveLumenGlass()).toBe(false)
-    expect(resolveLumenGlass(true)).toBe(true)
-    expect(resolveLumenGlass('subtle')).toBe('subtle')
-    expect(resolveLumenGlass('strong')).toBe('strong')
   })
 })

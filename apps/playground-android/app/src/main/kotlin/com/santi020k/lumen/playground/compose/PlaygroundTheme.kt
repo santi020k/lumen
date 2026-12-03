@@ -61,6 +61,12 @@ internal enum class PlaygroundThemePreset(
         "Vermilion actions, Bricolage Grotesque, offset shadows",
         named = LumenNamedThemes.Signal
     ),
+    Studio(
+        "studio",
+        "Studio",
+        "Dense pro-tool grays, ink actions, blue focus, flat surfaces",
+        named = LumenNamedThemes.Studio
+    ),
     Santi020k(
         "santi020k",
         "santi020k",
