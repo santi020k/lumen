@@ -77,17 +77,23 @@ export const lumenTagItems = (items: LumenTagItem[]): LumenTagItem[] => {
 }
 export const lumenTagRemovable = (item: LumenTagItem, hasHandler: boolean): boolean =>
   hasHandler && item.removable !== false
-/** The next available remove action, then the previous; empty means focus the named container. */
-export const lumenTagRemovalFocus = (items: LumenTagItem[], removedIndex: number): string => {
+/** Restore a surviving prior neighbor after removal; empty means the group, undefined means wait. */
+export const lumenTagRemovalFocus = (
+  items: LumenTagItem[],
+  previous: string[],
+  removedValue: string
+): string | undefined => {
   const tags = lumenTagItems(items)
-  const start = Math.max(0, Math.min(tags.length, Number.isFinite(removedIndex) ? Math.floor(removedIndex) : 0))
-  for (let index = start; index < tags.length; index++) {
-    const tag = tags[index]
-    if (tag !== undefined && tag.removable !== false && tag.disabled !== true) return tag.value
+  const removedIndex = previous.indexOf(removedValue)
+  if (removedIndex < 0 || items.some(tag => tag.value === removedValue)) return undefined
+  const available = new Set(tags.filter(tag => tag.removable !== false && tag.disabled !== true).map(tag => tag.value))
+  for (let index = removedIndex + 1; index < previous.length; index++) {
+    const value = previous[index]
+    if (value !== undefined && available.has(value)) return value
   }
-  for (let index = start - 1; index >= 0; index--) {
-    const tag = tags[index]
-    if (tag !== undefined && tag.removable !== false && tag.disabled !== true) return tag.value
+  for (let index = removedIndex - 1; index >= 0; index--) {
+    const value = previous[index]
+    if (value !== undefined && available.has(value)) return value
   }
   return ''
 }

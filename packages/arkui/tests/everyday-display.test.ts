@@ -42,19 +42,36 @@ describe('ArkUI everyday display controls', () => {
     expect(lumenTagRemovable({ value: 'a', label: 'A' }, true)).toBe(true)
     expect(lumenTagRemovable({ value: 'a', label: 'A', removable: false }, true)).toBe(false)
   })
-  it('recovers tag focus forward, then backward, then to the collection', () => {
+  it('restores surviving tag identities from the order before removal', () => {
+    const previous = ['a', 'b', 'c', 'd']
+    const tags = (values: string[]) => values.map(value => ({ value, label: value.toUpperCase() }))
+    expect(lumenTagRemovalFocus(tags(['c', 'd']), previous, 'b')).toBe('c')
+    expect(lumenTagRemovalFocus(tags(['new', 'd', 'c']), previous, 'b')).toBe('c')
+    expect(lumenTagRemovalFocus(tags(['a', 'b']), previous, 'c')).toBe('b')
+    expect(lumenTagRemovalFocus(tags(['a']), previous, 'c')).toBe('a')
+    expect(lumenTagRemovalFocus(tags(['new']), ['old'], 'old')).toBe('')
+    expect(lumenTagRemovalFocus([], previous, 'b')).toBe('')
+  })
+  it('waits for actual removal and ignores unrelated updates or a restored removed tag', () => {
     const tags = [
       { value: 'a', label: 'A' },
-      { value: 'b', label: 'B', disabled: true },
-      { value: 'c', label: 'C', removable: false },
-      { value: 'd', label: 'D' }
+      { value: 'b', label: 'B', disabled: true, removable: false }
     ]
-    expect(lumenTagRemovalFocus(tags, 1)).toBe('d')
-    expect(lumenTagRemovalFocus(tags, 4)).toBe('d')
-    expect(lumenTagRemovalFocus(tags.slice(0, 3), 1)).toBe('a')
-    expect(lumenTagRemovalFocus(tags.slice(1, 3), 0)).toBe('')
-    expect(lumenTagRemovalFocus([], 0)).toBe('')
-    expect(lumenTagRemovalFocus(tags, Number.NaN)).toBe('a')
+    expect(lumenTagRemovalFocus(tags, ['a', 'b', 'c'], 'b')).toBeUndefined()
+    expect(lumenTagRemovalFocus([{ value: 'b', label: '' }], ['a', 'b'], 'b')).toBeUndefined()
+    expect(lumenTagRemovalFocus(tags, ['a'], 'missing')).toBeUndefined()
+    expect(lumenTagRemovalFocus(tags, [], 'a')).toBeUndefined()
+  })
+  it('rechecks eligibility and never substitutes new tags for unavailable prior neighbors', () => {
+    const tags = [
+      { value: 'new', label: 'New' },
+      { value: 'd', label: 'D', disabled: true },
+      { value: 'c', label: 'C', removable: false },
+      { value: 'a', label: 'A' }
+    ]
+    expect(lumenTagRemovalFocus(tags, ['a', 'b', 'c', 'd'], 'b')).toBe('a')
+    expect(lumenTagRemovalFocus(tags.slice(0, 3), ['a', 'b', 'c', 'd'], 'b')).toBe('')
+    expect(lumenTagRemovalFocus(tags, ['b'], 'b')).toBe('')
   })
   it('keeps descriptions in row-major order with finite meaningful column bounds', () => {
     const items = [

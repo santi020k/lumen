@@ -103,7 +103,9 @@ StatusDot uses `currentColor` for an explicit inherited foreground, falling back
 Its `reducedMotion` default is true because API 12 lacks the newer system motion-preference query;
 a host that has obtained the preference may pass false to enable the requested pulse. Other new
 surfaces use static presentation. ToggleGroup uses native Tab traversal rather than arrow roving.
-TagGroup restores keyboard/accessibility focus only after the host actually removes a tag.
+TagGroup restores keyboard/accessibility focus only after the host actually removes a tag. It uses
+the prior order of enabled remove actions: the next surviving neighbor, then the previous, then
+the named group. Batched removals and inserted/reordered tags do not redirect focus to a new tag.
 
 ## Media, QR and AI surfaces
 
