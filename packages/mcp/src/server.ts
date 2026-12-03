@@ -78,6 +78,7 @@ const nativeComponentSummarySchema = z.strictObject({
   id: z.string().trim(),
   name: z.string().trim(),
   platforms: z.array(nativePlatformSchema),
+  supportedPlatforms: z.array(z.string().trim()).optional(),
   summary: z.string().trim(),
   tier: z.string().trim()
 })
@@ -502,7 +503,7 @@ export const createLumenServer = (): McpServer => {
           }),
         packageManager: z.enum(lumenPackageManagers).default('pnpm').meta({
           description:
-            'npm client for install and CLI commands. Swift Package Manager, Gradle and Cargo targets ignore it.'
+            'npm client for install and CLI commands. Swift Package Manager, Gradle, Cargo and ohpm targets ignore it.'
         }),
         recipe: z
           .string()
@@ -693,7 +694,7 @@ export const createLumenServer = (): McpServer => {
       annotations: { ...readOnlyAnnotations, title: 'Search Lumen icons' },
       description:
         'Find canonical Lumen icon names in the Lucide and brand packs by exact name or keyword, with web, Web Components, ' +
-        'Dioxus, React Native, SwiftUI and Compose usage. Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
+        'Dioxus, React Native, SwiftUI, Compose, Wear OS and ArkUI usage, plus explicit unsupported-catalog guidance for WidgetKit. Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
       inputSchema: z.strictObject({
         limit: z
           .int()

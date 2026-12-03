@@ -45,3 +45,11 @@ When Lumen MCP is connected, call `lumen_search` and `lumen_get_component` with
 `target: "dioxus"` for installation. Confirm names against the installed crate's documentation
 (`cargo doc --open`) when its version differs from the catalog. `lumen_validate` does not check
 Rust. Earlier experimental builds name `ToggleProps` what 6.0 calls `CheckboxProps`.
+
+Preserve the application's crate and renderer pins for ordinary UI work; verify crates.io
+availability before adopting a requested release. Use Cargo compilation/tests with the app's
+selected features and inspect that renderer. An SSR markup check does not prove Native behavior.
+Dioxus Native/Blitz has documented event, focus, SVG, clipboard, native-picker, and rendering
+limits; read the component's renderer notes before promising parity. For example, use `Select`
+instead of `NativeSelect` on Native, and keep clipboard or suggestion behavior in the documented
+application callback when the web API is unavailable.

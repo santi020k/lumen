@@ -64,6 +64,7 @@ describe('lumen_get_tokens themes', () => {
       ['react-native', 'studioTheme'],
       ['swiftui', 'LumenNamedTheme.studio'],
       ['compose', 'LumenNamedThemes.Studio'],
+      ['wearos', 'LumenNamedThemes.Studio'],
       ['dioxus', 'LumenPreset::Studio']
     ])
 

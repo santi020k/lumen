@@ -3,11 +3,34 @@
 Use the consumer's existing checks and representative synthetic data. Select the interactions
 changed by the task; this checklist does not require adding unrelated product states.
 
+## Match Checks to the Target
+
+Use the consumer's established commands and validation policy. `lumen_validate` statically checks
+Astro, React, and Elements only; it does not compile or verify other adapters.
+
+| Target                    | Relevant evidence                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Astro, React, Elements    | Types, lint, build, interaction tests, and browser rendering with the correct runtime or registration               |
+| Dioxus                    | Cargo compilation/tests for selected renderer features and rendering on that renderer; respect Native/Blitz limits  |
+| React Native              | Types, native app compilation, and iOS/Android behavior; Expo web evidence covers web only                          |
+| SwiftUI                   | Compilation for the selected Apple destination and its touch, keyboard, remote, gaze/pointer, or watch interactions |
+| WidgetKit                 | Widget extension compilation and affected families, rendering modes, text scaling, and accessibility                |
+| Compose                   | Consumer Gradle compilation/tests/lint and Android phone/tablet behavior                                            |
+| Wear OS                   | Wear module compilation and round-screen, TalkBack, touch/rotary behavior on a watch target                         |
+| ArkUI                     | DevEco compilation of the consuming ArkTS app and actual HarmonyOS rendering; resolver tests alone are insufficient |
+| React Native on HarmonyOS | Matching RNOH/port bundle, DevEco native build, and target startup/rendering; keep preview limitations explicit     |
+
+Native component `supportedPlatforms`, selected Swift products, and Maven artifacts constrain
+availability. Missing hardware or SDKs leave those checks unverified; do not substitute another
+platform's passing result. Never describe catalog coverage as a successful authenticated agent
+benchmark or a device accessibility pass.
+
 ## Interactions
 
 - Overlays: open from the trigger, confirm initial focus, traverse focus with the keyboard,
   close with Escape and the visible close action, and verify focus returns to the trigger.
-  Check nested dismissal when the changed surface includes nested overlays.
+  Check nested dismissal when the changed surface includes nested overlays. On native targets,
+  use the platform's supported focus and dismissal paths, including system back or remote actions.
 - Forms: verify labels and error associations, invalid submission, pending and successful
   submission, and recovery from failure. Preserve entered values when validation fails or a
   supplemental surface closes, unless the requested product behavior intentionally resets them.

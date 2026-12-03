@@ -13,6 +13,7 @@ import {
   type LumenSetupTargetSnapshot,
   type LumenThemeSnapshot,
   loadLumenData,
+  lumenNativeSetupPlatforms,
   lumenSetupTargets
 } from './data.js'
 import { normalize } from './normalize.js'
@@ -30,7 +31,16 @@ export const maxSetupNameLength = 80
 
 type WebTarget = Extract<LumenSetupTarget, LumenFramework>
 
-type NativeTarget = Extract<LumenSetupTarget, 'compose' | 'react-native' | 'swiftui'>
+type NativeTarget = keyof typeof lumenNativeSetupPlatforms
+
+const nativeImplementation = (component: LumenNativeComponentSnapshot, target: NativeTarget) => {
+  const implementation = component.implementations[lumenNativeSetupPlatforms[target]]
+
+  if (target === 'widgetkit' && implementation?.packageName !== 'LumenWidgetUI') return
+  if (target === 'wearos' && implementation?.packageName !== 'com.santi020k:lumen-compose-wear') return
+
+  return implementation
+}
 
 export interface LumenSetupArgs {
   components?: readonly string[] | undefined
@@ -120,7 +130,7 @@ export const lumenSetupOutputSchema = z.union([
       packageManager: z.enum(lumenPackageManagers),
       packages: z.array(
         z.strictObject({
-          ecosystem: z.enum(['cargo', 'gradle', 'npm', 'swiftpm']),
+          ecosystem: z.enum(['cargo', 'gradle', 'npm', 'ohpm', 'swiftpm']),
           name: textSchema,
           optional: z.boolean(),
           role: z.enum(['adapter', 'cli', 'peer']),
@@ -150,8 +160,7 @@ export const lumenSetupOutputSchema = z.union([
 const isWebTarget = (target: LumenSetupTarget): target is WebTarget =>
   target === 'astro' || target === 'react' || target === 'elements'
 
-const isNativeTarget = (target: LumenSetupTarget): target is NativeTarget =>
-  target === 'react-native' || target === 'swiftui' || target === 'compose'
+const isNativeTarget = (target: LumenSetupTarget): target is NativeTarget => target in lumenNativeSetupPlatforms
 
 const unique = (values: readonly string[]): string[] => [...new Set(values)]
 
@@ -332,7 +341,7 @@ const resolveComponents = (
             data.nativeComponents.map(entry => entry.name)
           )
         })
-      } else if (component.implementations[target]) {
+      } else if (nativeImplementation(component, target)) {
         if (!native.includes(component)) native.push(component)
       } else {
         unavailable.push(component.name)
@@ -466,7 +475,7 @@ const nativeComponentSetup = (
   target: NativeTarget,
   basePackage: string
 ): LumenSetupComponent[] => {
-  const implementation = component.implementations[target]
+  const implementation = nativeImplementation(component, target)
 
   if (!implementation) return []
 
@@ -679,8 +688,11 @@ const webThemeSetup = (
 const nativeLanguages: Record<Exclude<LumenSetupTarget, WebTarget>, string> = {
   compose: 'kotlin',
   dioxus: 'rust',
+  harmonyos: 'arkts',
   'react-native': 'tsx',
-  swiftui: 'swift'
+  swiftui: 'swift',
+  widgetkit: 'swift',
+  wearos: 'kotlin'
 }
 
 const themeSetup = (
@@ -811,6 +823,20 @@ const verificationSteps = (
       'Confirm LumenStyles renders once near the root and that LumenTheme wraps the app.',
       'Run the app with your renderer, for example dx serve --platform web.'
     ],
+    harmonyos: [
+      'Confirm ohpm resolves the local source dependency from the intended checkout; the ArkUI package is an unpublished pilot, not an npm install.',
+      'Compile the consuming ArkTS application with its configured DevEco Studio SDK and validate rendering, interaction, and accessibility on a HarmonyOS device.',
+      'Render one LumenTheme inside a built-in root container; its palette is application-wide, not scoped per subtree.'
+    ],
+    widgetkit: [
+      'Commit Package.resolved and link only LumenWidgetUI to the widget extension target.',
+      'Build the WidgetKit extension for its supported iOS, macOS, or watchOS target; verify full-color, accented, and vibrant rendering, Dynamic Type, and Increase Contrast.',
+      'Keep timelines, App Intents, widget families, privacy, and container backgrounds application-owned; use SF Symbols rather than Lumen application icon names.'
+    ],
+    wearos: [
+      'Resolve lumen-compose-wear with Gradle and wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.',
+      'Compile and run the consuming Wear OS application; verify round-screen layout, TalkBack, rotary input, and touch targets on the selected wearable device.'
+    ],
     elements: [
       'Confirm defineLumenElements() runs once before any lumen-* tag renders.',
       'Confirm every rendered component, including conditional and runtime-inserted content, has its CSS imported.'
@@ -819,7 +845,10 @@ const verificationSteps = (
       'Confirm interactive components use their documented hooks and that no Astro UIPrimitives is mounted.',
       'Confirm every rendered component, including conditional and runtime-inserted content, has its CSS imported.'
     ],
-    'react-native': ['Confirm one LumenProvider wraps the application root.'],
+    'react-native': [
+      'Confirm one LumenProvider wraps the application root.',
+      'For HarmonyOS, follow docs/harmonyos.md and apps/playground-harmony/README.md before using these generic React Native steps. Preserve the pinned RNOH/CLI and third-party port tuple, Metro aliases, native font registration, and SDK; verify native build and phone runtime separately. This preview is not the ArkUI pilot and does not imply unchanged Expo support.'
+    ],
     swiftui: [
       'Commit Package.resolved and confirm it resolves the pinned LumenUI version, with one theme applied near the root.',
       `With the CLI available, run ${exec} lumen doctor-native in the Xcode project to compare the resolved version and theme placement.`

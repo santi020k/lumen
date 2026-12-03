@@ -127,6 +127,7 @@ const nativeComponentSchema = z.strictObject({
   platform: platformNameSchema,
   source: textSchema.optional(),
   platforms: z.array(platformNameSchema),
+  supportedPlatforms: stringsSchema.optional(),
   summary: textSchema,
   tier: textSchema
 })

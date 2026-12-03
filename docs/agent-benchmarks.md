@@ -16,6 +16,10 @@ the [Lumen 4 verification record](archive/lumen-4-ai.md).
 - MCP schemas validate nested component, recipe, and native usage for every catalog entry and detail
   level. Compatibility checks require exact resolved versions, including native platform packages.
 - Search evaluation includes English and Spanish requests, accents, and target platform filters.
+- The deterministic MCP evaluation retrieves setup and all three workflow prompts for every
+  catalog setup target, including WidgetKit, Wear OS, and the ArkUI pilot. Hosted release smoke
+  checks also retrieve representative web, Rust, native, widget and wearable contracts. These
+  checks establish catalog routing and response contracts, not generated-app or device quality.
 
 ```bash
 pnpm run check:v5-migration

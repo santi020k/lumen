@@ -236,7 +236,16 @@ the released snapshot hash. Check all seventeen tools and the three workflow pro
 [release manifest](../registry/release-manifest.json) and an older consumer: the latter must use
 installed contracts without silently upgrading. Every published package shares the Lumen major;
 the coordinated v6 release prepares the web, native, and companion packages at 6.0.0. Use the
-release manifest for exact versions, and keep store-build and plugin versions separate.
+release manifest for exact versions, and keep store-build and plugin versions separate. ArkUI remains an unpublished pilot.
+
+The candidate's shared skills cover Astro, React, Elements, Dioxus, React Native, SwiftUI,
+Compose, WidgetKit, Wear OS and the HarmonyOS pilot/preview paths. Verify setup and build, review,
+and migration prompts for each target, including `widgetkit`, `wearos`, and `harmonyos`. Retrieve
+native contracts under `swiftui`, `compose`, or `harmonyos` as appropriate, and check returned
+operating-system availability. Exercise the ArkUI path without claiming a published package or
+inventing unsupported icons/themes. Native and Rust checks use the consumer's compiler and
+renderer; `lumen_validate` and editable recipe starters remain web-only. Platform contract checks
+do not replace the separate authenticated-agent and native-device evidence.
 
 ## Automated catalog rollout
 
@@ -255,8 +264,9 @@ or copied by this workflow. The existing Worker configuration and verification c
 owned by the deployment environment.
 
 After deployment, `node scripts/check-hosted-mcp.mjs` checks health, server version, the exact catalog
-hash and component counts, compatibility/migration tool discovery, catalog integrity, and usage
-retrieval for existing components and the visualization catalog. Use `--published-only` for the npm
+hash and component counts, compatibility/migration tool discovery, catalog integrity, every setup
+target and workflow prompt, and representative web, Dioxus, native, widget and wearable usage
+contracts, including the visualization catalog. Use `--published-only` for the npm
 preflight. Failed deployment or smoke checks leave the rollout incomplete; diagnose and rerun the
 workflow. Correct faulty released behavior with a new reviewed commit/version rather than moving a
 published tag. This job does not merge the release PR or approve a draft contract.

@@ -48,17 +48,17 @@ export const tools = [
   ],
   [
     'lumen_list_native_components',
-    'List native components with React Native, SwiftUI, and Compose availability, accessibility, category, and contract tier.',
+    'List React Native, SwiftUI, Compose, and ArkUI pilot components with adapter and operating-system availability, accessibility, category, and contract tier.',
     'list'
   ],
   [
     'lumen_get_native_component',
-    'Return native install and setup steps, imports, API rows, examples, accessibility guidance, and optional adapter source.',
+    'Return native install and setup steps, imports, API rows, examples, supported operating systems, accessibility guidance, and optional adapter source.',
     'component'
   ],
   [
     'lumen_get_setup',
-    'Return the install command, style imports, runtime setup, and theme steps for a web framework, Dioxus, or native platform.',
+    'Return installation, runtime, theme, and verification steps for web, Dioxus, React Native, SwiftUI, Compose, WidgetKit, Wear OS, or the ArkUI pilot.',
     'package-plus'
   ],
   [

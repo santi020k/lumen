@@ -31,6 +31,33 @@ community-marketplace submission steps.
 
 Run `pnpm run generate:plugin-package`, then `pnpm run check:plugin-package` after changing canonical skills or portable manifests.
 
+## Platform guidance
+
+Codex and Claude receive the same canonical build, review, and migration skills. The local v6
+catalog and skills cover these targets:
+
+| Target                       | Setup target                 | Scope                                                                          |
+| ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------ |
+| Astro, React, Web Components | `astro`, `react`, `elements` | Web component contracts, recipe starters, and static source validation         |
+| Dioxus                       | `dioxus`                     | Rust contracts for web, desktop, mobile, and Native, with renderer limitations |
+| React Native / Expo          | `react-native`               | Native components; HarmonyOS through RNOH remains a preview                    |
+| SwiftUI                      | `swiftui`                    | Apple application controls with per-component OS availability                  |
+| WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |
+| Jetpack Compose              | `compose`                    | Android phone/tablet components                                                |
+| Wear OS                      | `wearos`                     | Separate `lumen-compose-wear` artifact and focused wearable contracts          |
+| HarmonyOS ArkUI              | `harmonyos`                  | Full phone/tablet source coverage; unpublished pilot                           |
+
+Native lookup uses `swiftui` for WidgetKit, `compose` for Wear OS, and `harmonyos` for ArkUI;
+React Native on HarmonyOS keeps the `react-native` platform. Inspect `supportedPlatforms` and the
+returned product or artifact rather than assuming every adapter component supports every device.
+`lumen_validate` checks only Astro, React, and Elements; Rust and native workflows use their own
+compilers and renderers. Recipe starters remain web-only.
+
+This is source coverage, not proof that the directory bundle, pinned npm package, or hosted MCP
+already contains it. Verify the connected catalog's metadata and the consumer's resolved versions.
+The [agent benchmark fixtures](../../docs/agent-benchmarks.md) provide bounded web evidence;
+they do not establish native agent or device results.
+
 ## Distribution archives
 
 Run `pnpm run package:plugin` to create versioned archives under the ignored `dist/plugins/`

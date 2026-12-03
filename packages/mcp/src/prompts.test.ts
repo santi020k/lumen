@@ -101,19 +101,33 @@ describe('Lumen workflow prompts', () => {
   })
 
   it('asks for project detection when no target is given', () => {
-    expect(buildPromptText({ request: 'A dashboard' })).toContain('detect the framework or native platform')
-    expect(reviewPromptText({ scope: 'src/pages' })).toContain('Run lumen_validate on each reviewed')
+    const prompts = [
+      buildPromptText({ request: 'A dashboard' }),
+      reviewPromptText({ scope: 'src/pages' }),
+      migratePromptText({ targetVersion: '6.0.0' })
+    ]
+
+    for (const prompt of prompts) {
+      expect(prompt).toContain('detect the framework or native platform')
+      expect(prompt).toContain('prompt again with the explicit target')
+      expect(prompt).not.toContain('lumen_get_component at detail')
+      expect(prompt).not.toContain('Run lumen_validate')
+      expect(prompt).not.toContain('lumen doctor --json')
+      expect(prompt).not.toContain('lumen migrate v5 --dry-run')
+    }
   })
 
   it('defaults migration to Lumen 6 and keeps the v5 codemod path', async () => {
     await withClient(async client => {
-      const latest = promptText(await client.getPrompt({ arguments: {}, name: 'lumen-migrate' }))
+      const latest = promptText(await client.getPrompt({ arguments: { target: 'react' }, name: 'lumen-migrate' }))
 
       expect(latest).toContain('targetVersion "6.0.0"')
       expect(latest).toContain('lumen doctor --json')
     })
 
-    expect(migratePromptText({ targetVersion: '5.0.0' })).toContain('lumen migrate v5 --dry-run --json')
+    expect(migratePromptText({ target: 'react', targetVersion: '5.0.0' })).toContain(
+      'lumen migrate v5 --dry-run --json'
+    )
   })
 
   it('completes target and version arguments from their allowed values', async () => {
