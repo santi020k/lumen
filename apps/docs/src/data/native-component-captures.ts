@@ -2,6 +2,7 @@ import manifest from './native-component-captures.json'
 import type { NativePlatformId } from './native-components'
 
 export interface NativeComponentCapture {
+  dark?: { src: string; sha256: string; width: number; height: number }
   alt: string
   device: string
   height: number

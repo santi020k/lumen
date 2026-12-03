@@ -11,11 +11,13 @@ import com.santi020k.lumen.LumenKanbanColumn
 import com.santi020k.lumen.LumenKanbanCard
 import com.santi020k.lumen.LumenKanbanColumnData
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 
 @Composable
 fun KanbanColumnParityExample() {
     var column by remember { mutableStateOf(LumenKanbanColumnData("todo", "To do", listOf(
-        LumenKanbanCard("todo", "Design mobile column"), LumenKanbanCard("test", "Test accessible reorder")
+        LumenKanbanCard("todo", "Design mobile column", meta = "Design · Due today"), LumenKanbanCard("test", "Test accessible reorder")
     ), capacity = 3)) }
     var disabled by remember { mutableStateOf(false) }
     var readOnly by remember { mutableStateOf(false) }
@@ -30,7 +32,12 @@ fun KanbanColumnParityExample() {
         LumenKanbanColumn(column, { column = it }, enabled = !disabled, readOnly = readOnly,
             loading = loading, error = if (error) "Column unavailable" else null,
             onAdd = { if (column.cards.none { it.id == "review" }) column = column.copy(cards = column.cards + LumenKanbanCard("review", "Review results")) },
-            onCardPress = { opened = it }, cardContent = { LumenText("${it.label} · App-owned content") })
+            onCardPress = { opened = it }, cardContent = { card ->
+                Column {
+                    LumenText("${card.label} · App-owned content")
+                    card.meta?.let { LumenText(it, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted) }
+                }
+            })
         LumenText("Opened card: $opened")
     }
 }

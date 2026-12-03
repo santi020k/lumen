@@ -382,7 +382,8 @@ object LumenNamedThemes {
         lightChartBrand = Color(0xFF0E6077), darkChartBrand = Color(0xFF90D9E0),
         lightOnSuccess = Color(0xFFFFFFFF), darkOnSuccess = Color(0xFF121617),
         lightStatusText = null, darkStatusText = null,
-        typography = LumenThemeTypography(family = "Montserrat", fontResource = R.font.lumen_montserrat, headingWeight = 700, headingTracking = 0f)
+        typography = LumenThemeTypography(family = "Montserrat", fontResource = R.font.lumen_montserrat, headingWeight = 700, headingTracking = 0f),
+        flatCards = true
     )
 
     val Santi020k = LumenNamedTheme(

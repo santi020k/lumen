@@ -71,7 +71,7 @@ export const LumenCard = ({
     gap: resolveLumenStackGap(theme),
     padding: resolveLumenSurfacePadding(theme, padding),
     // Muted cards group content tonally and carry no floating edge or depth.
-    ...(variant === 'muted' ? {} : resolveLumenShadowStyle(theme, 'sm'))
+    ...(variant === 'muted' || theme.appearance?.flatCards ? {} : resolveLumenShadowStyle(theme, 'sm'))
   }
 
   if (!interactive) {

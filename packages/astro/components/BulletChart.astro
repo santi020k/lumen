@@ -74,7 +74,13 @@ style={{ left: `${range.startRatio * 100}%`, width: `${(range.endRatio - range.s
           {value !== null && <span class:list={['ui-bullet-chart__bar', getLumenChartToneClassName(tone)]} style={{ left: `${model.valueStartRatio * 100}%`, width: `${model.valueWidthRatio * 100}%` }} />}
           <span class="ui-bullet-chart__target" style={{ left: `${model.targetRatio * 100}%` }} />
         </div>
-        <div class="ui-bullet-chart__ticks">{model.ticks.map(tick => <span>{formatValue(tick.value)}</span>)}</div>
+        <div class="ui-bullet-chart__ticks">{model.ticks.map(tick => {
+          let shift = -50
+          if (tick.position === 0) shift = 0
+          else if (tick.position === 1) shift = -100
+
+          return <span style={{ left: `${tick.position * 100}%`, transform: `translateX(${shift}%)` }}>{formatValue(tick.value)}</span>
+        })}</div>
       </div>
       {model.ranges.length > 0 && <ul class="ui-bullet-chart__ranges">{model.ranges.map(range => <li class={getLumenChartToneClassName(range.tone ?? 'neutral')}><span>{range.label}</span><span>{formatValue(range.start)}–{formatValue(range.end)}</span></li>)}</ul>}
       {showTable && (

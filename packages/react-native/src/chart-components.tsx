@@ -19,7 +19,6 @@ import {
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
-  getLumenChartTicks,
   getLumenHeatmapColorMix,
   hasLumenChartData,
   hasLumenPieData,
@@ -50,10 +49,22 @@ import {
   scaleLumenChartValue
 } from '@santi020k/lumen-core/charts'
 import { Fragment, type ReactElement, type ReactNode, useId, useState } from 'react'
-import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
+import { Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
 import { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Svg, Text as SvgText } from 'react-native-svg'
 
 import { useLumenChartLayout } from './chart-layout.js'
+import {
+  createLumenNativeAxisTicks,
+  formatLumenNativeValueAxis,
+  getLumenBulletBandStep,
+  getLumenCalendarHeatmapOpacity,
+  getLumenNativeGridLine,
+  type LumenNativeAxisTick,
+  type LumenNativeAxisTickAlign,
+  lumenBoxPlotInset,
+  lumenCalendarHeatmapRamp,
+  resolveLumenNativeValueAxis
+} from './chart-recipes.js'
 import { LumenDisclosure } from './content-components.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenChartOpacities, lumenChartStrokeWidths } from './tokens.generated.js'
@@ -124,7 +135,103 @@ const LumenChartFrame = ({
   )
 }
 
-const lumenChartToneColor = (tone: LumenChartTone, theme: ReturnType<typeof useLumenTheme>): string => {
+type LumenNativeChartTheme = ReturnType<typeof useLumenTheme>
+
+interface LumenChartValueGridOptions {
+  labels: readonly string[]
+  theme: LumenNativeChartTheme
+  ticks: readonly number[]
+  x1: number
+  x2: number
+  y: (value: number) => number
+}
+
+/**
+ * Value-axis gridlines and labels for a vertical plot: a hairline in `line` at the token grid opacity
+ * at every tick, and a full-opacity baseline at zero. A plain render helper rather than a component,
+ * so the plot keeps one flat SVG tree.
+ */
+const renderLumenChartValueGrid = ({ labels, theme, ticks, x1, x2, y }: LumenChartValueGridOptions): ReactElement[] =>
+  ticks.map((tick, index) => {
+    const coordinate = y(tick)
+    const line = getLumenNativeGridLine(tick)
+
+    return (
+      <Fragment key={tick}>
+        <Line
+          stroke={theme.colors.line}
+          strokeOpacity={line.opacity}
+          strokeWidth={line.strokeWidth}
+          x1={x1}
+          x2={x2}
+          y1={coordinate}
+          y2={coordinate}
+        />
+        <SvgText
+          fill={theme.colors.inkMuted}
+          fontFamily={theme.fontFamilies.sans.join(', ')}
+          fontSize={12}
+          textAnchor="end"
+          transform={`translate(${x1 - 8} ${coordinate + 4})`}
+        >
+          {labels[index] ?? ''}
+        </SvgText>
+      </Fragment>
+    )
+  })
+
+const lumenAxisTickTextAlign: Record<LumenNativeAxisTickAlign, 'center' | 'left' | 'right'> = {
+  center: 'center',
+  end: 'right',
+  start: 'left'
+}
+
+const lumenAxisTickPosition = (tick: LumenNativeAxisTick): Pick<TextStyle, 'left' | 'marginLeft' | 'right'> => {
+  if (tick.align === 'end') return { right: `${(1 - tick.ratio) * 100}%` }
+
+  if (tick.align === 'start') return { left: `${tick.ratio * 100}%` }
+
+  return { left: `${tick.ratio * 100}%`, marginLeft: -tick.width / 2 }
+}
+
+/**
+ * Decorative value labels under a horizontal plot. Each label sits at its tick, with the end labels
+ * aligned inward; exact values stay in the readable data list.
+ */
+const LumenChartAxisTicks = ({ ticks }: { ticks: readonly LumenNativeAxisTick[] }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      accessibilityElementsHidden
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ height: 16 }}
+    >
+      {ticks.map(tick => (
+        <Text
+          key={tick.value}
+          numberOfLines={1}
+          style={{
+            ...lumenAxisTickPosition(tick),
+            color: theme.colors.inkMuted,
+            fontSize: theme.fontSizes.xs,
+            fontVariant: ['tabular-nums'],
+            lineHeight: 16,
+            position: 'absolute',
+            textAlign: lumenAxisTickTextAlign[tick.align],
+            top: 0,
+            width: tick.width
+          }}
+        >
+          {tick.label}
+        </Text>
+      ))}
+    </View>
+  )
+}
+
+const lumenChartToneColor = (tone: LumenChartTone, theme: LumenNativeChartTheme): string => {
   if (tone === 'brand') return theme.colors.brand
 
   if (tone === 'accent') return theme.colors.accent
@@ -468,8 +575,8 @@ export const LumenLineChart = ({
   const categories = getLumenChartCategories(series)
   const aligned = series.map(item => alignLumenChartSeries(item, categories))
   const domain = getLumenLineChartDomain(aligned, reference)
-  const ticks = getLumenChartTicks(domain)
-  const paddingLeft = getLumenChartAxisPadding(ticks.map(valueFormatter))
+  const axis = resolveLumenNativeValueAxis(domain, formatValue)
+  const paddingLeft = getLumenChartAxisPadding(axis.labels)
 
   const categoryTicks = getLumenChartCategoryTicks(
     categories.map(category => getLumenChartCategoryLabel(aligned, category, formatCategory)),
@@ -487,6 +594,14 @@ export const LumenLineChart = ({
           style={{ alignSelf: 'stretch' }}
         >
           <Svg height={height} viewBox={`0 0 ${width} ${height}`} width={width}>
+            {renderLumenChartValueGrid({
+              labels: axis.labels,
+              theme,
+              ticks: axis.ticks,
+              x1: paddingLeft,
+              x2: width - padding,
+              y: tick => scaleLumenChartValue(tick, domain, height - padding, padding)
+            })}
             <LumenChartReferenceRule
               domain={domain}
               height={height}
@@ -495,32 +610,6 @@ export const LumenLineChart = ({
               {...(reference ? { reference } : {})}
               width={width}
             />
-            {ticks.map(tick => {
-              const y = scaleLumenChartValue(tick, domain, height - padding, padding)
-
-              return (
-                <Fragment key={tick}>
-                  <Line
-                    stroke={theme.chartColors.grid}
-                    strokeOpacity={lumenChartOpacities.grid}
-                    strokeWidth={lumenChartStrokeWidths.grid}
-                    x1={paddingLeft}
-                    x2={width - padding}
-                    y1={y}
-                    y2={y}
-                  />
-                  <SvgText
-                    fill={theme.colors.inkMuted}
-                    fontFamily={theme.fontFamilies.sans.join(', ')}
-                    fontSize={12}
-                    textAnchor="end"
-                    transform={`translate(${paddingLeft - 8} ${y + 4})`}
-                  >
-                    {valueFormatter(tick)}
-                  </SvgText>
-                </Fragment>
-              )
-            })}
             {categoryTicks.map(tick => (
               <SvgText
                 fill={theme.colors.inkMuted}
@@ -612,16 +701,16 @@ export const LumenBarChart = ({
   const categories = getLumenChartCategories(series)
   const aligned = series.map(item => alignLumenChartSeries(item, categories))
 
+  // Only a consumer formatter reaches the geometry, so default value ticks use the core axis format.
   const geometry = createLumenBarGeometry(aligned, {
     ...(formatCategory === undefined ? {} : { formatCategory }),
-    formatValue: valueFormatter,
+    ...(formatValue === undefined ? {} : { formatValue }),
     layout,
     width: chartLayout.width,
     height: chartLayout.height
   })
 
-  const { domain, height, margin, width } = geometry
-  const ticks = getLumenChartTicks(domain)
+  const { domain, height, margin, tickLabels, ticks, width } = geometry
 
   const categoryTicks = getLumenChartCategoryTicks(
     geometry.categories.map(category => String(category.label)),
@@ -644,31 +733,13 @@ export const LumenBarChart = ({
           style={{ alignSelf: 'stretch' }}
         >
           <Svg height={geometry.height} viewBox={`0 0 ${geometry.width} ${geometry.height}`} width={geometry.width}>
-            {ticks.map(tick => {
-              const y = scaleLumenChartValue(tick, domain, height - margin.bottom, margin.top)
-
-              return (
-                <Fragment key={tick}>
-                  <Line
-                    stroke={tick === 0 ? theme.colors.inkMuted : theme.chartColors.grid}
-                    strokeOpacity={tick === 0 ? 1 : lumenChartOpacities.grid}
-                    strokeWidth={lumenChartStrokeWidths.grid}
-                    x1={margin.left}
-                    x2={width - margin.right}
-                    y1={y}
-                    y2={y}
-                  />
-                  <SvgText
-                    fill={theme.colors.inkMuted}
-                    fontFamily={theme.fontFamilies.sans.join(', ')}
-                    fontSize={12}
-                    textAnchor="end"
-                    transform={`translate(${margin.left - 8} ${y + 4})`}
-                  >
-                    {valueFormatter(tick)}
-                  </SvgText>
-                </Fragment>
-              )
+            {renderLumenChartValueGrid({
+              labels: tickLabels,
+              theme,
+              ticks,
+              x1: margin.left,
+              x2: width - margin.right,
+              y: tick => scaleLumenChartValue(tick, domain, height - margin.bottom, margin.top)
             })}
             {categoryTicks.map(tick => (
               <SvgText
@@ -1263,7 +1334,20 @@ export const LumenComboChart = ({
 
   const barSeries = aligned.filter(item => item.mark === 'bar')
   const lineSeries = aligned.filter(item => item.mark !== 'bar')
-  const bars = createLumenBarGeometry(barSeries, { domain, height, width })
+  const hasBars = barSeries.length > 0
+  const axis = resolveLumenNativeValueAxis(domain, formatValue)
+
+  const bars = createLumenBarGeometry(barSeries, {
+    domain,
+    height,
+    width,
+    ...(formatValue === undefined ? {} : { formatValue })
+  })
+
+  const plotTop = hasBars ? bars.margin.top : padding
+  const plotBottom = height - (hasBars ? bars.margin.bottom : padding)
+  const plotLeft = hasBars ? bars.margin.left : getLumenChartAxisPadding(axis.labels, padding)
+  const plotRight = width - (hasBars ? bars.margin.right : padding)
 
   const categoryPositions = new Map(
     bars.categories.map(category => [`${typeof category.category}:${String(category.category)}`, category.x])
@@ -1272,7 +1356,7 @@ export const LumenComboChart = ({
   const drawableWidth = width - padding * 2
 
   const alignComboLineDatum = (datum: LumenChartDatum): LumenChartDatum => {
-    if (barSeries.length === 0) return datum
+    if (!hasBars) return datum
 
     return {
       ...datum,
@@ -1285,15 +1369,25 @@ export const LumenComboChart = ({
     height,
     padding,
     width,
-    ...(barSeries.length === 0
-      ? {}
-      : {
+    ...(hasBars
+      ? {
           paddingBottom: bars.margin.bottom,
           paddingTop: bars.margin.top,
           xDomain: { max: 1, min: 0 },
           xScale: 'linear' as const
-        })
+        }
+      : { paddingLeft: plotLeft })
   }
+
+  const categoryTicks = getLumenChartCategoryTicks(
+    categories.map(category => getLumenChartCategoryLabel(aligned, category, formatCategory)),
+    {
+      bounds: { end: width, start: 0 },
+      end: plotRight,
+      start: plotLeft,
+      ...(hasBars ? { positions: bars.categories.map(category => category.x) } : {})
+    }
+  )
 
   const resolvedSummary = summary ?? formatLumenChartSummary(series, valueFormatter, chartLabels)
 
@@ -1306,6 +1400,26 @@ export const LumenComboChart = ({
           style={{ alignSelf: 'stretch' }}
         >
           <Svg height={height} viewBox={`0 0 ${width} ${height}`} width={width}>
+            {renderLumenChartValueGrid({
+              labels: axis.labels,
+              theme,
+              ticks: axis.ticks,
+              x1: plotLeft,
+              x2: plotRight,
+              y: tick => scaleLumenChartValue(tick, domain, plotBottom, plotTop)
+            })}
+            {categoryTicks.map(tick => (
+              <SvgText
+                fill={theme.colors.inkMuted}
+                fontFamily={theme.fontFamilies.sans.join(', ')}
+                fontSize={12}
+                key={tick.index}
+                textAnchor={tick.textAnchor}
+                transform={`translate(${tick.position} ${height - 16})`}
+              >
+                {tick.label}
+              </SvgText>
+            ))}
             {bars.marks.map(mark => (
               <Rect
                 fill={lumenChartToneColor(mark.tone, theme)}
@@ -1405,41 +1519,20 @@ const nativeIntervalRows = (
     }
   })
 
-const LumenIntervalPlot = ({
-  model,
-  label,
-  formatValue
-}: {
-  model: LumenNativeIntervalModel
-  label: string
-  formatValue: (value: number) => string
-}): ReactElement => {
+const LumenIntervalPlot = ({ model, label }: { model: LumenNativeIntervalModel; label: string }): ReactElement => {
   const theme = useLumenTheme()
 
   return (
     <ScrollView accessibilityLabel={label} horizontal>
       <Svg accessible={false} height={model.height} width={model.width}>
-        {model.ticks.map(tick => (
-          <Fragment key={tick}>
-            <Line
-              stroke={theme.chartColors.grid}
-              strokeDasharray="3 5"
-              x1={model.left}
-              x2={model.right}
-              y1={model.y(tick)}
-              y2={model.y(tick)}
-            />
-            <SvgText
-              fill={theme.colors.inkSoft}
-              fontFamily={theme.fontFamilies.sans.join(', ')}
-              fontSize={12}
-              textAnchor="end"
-              transform={`translate(${model.left - 8} ${model.y(tick) + 4})`}
-            >
-              {formatValue(tick)}
-            </SvgText>
-          </Fragment>
-        ))}
+        {renderLumenChartValueGrid({
+          labels: model.tickLabels,
+          theme,
+          ticks: model.ticks,
+          x1: model.left,
+          x2: model.right,
+          y: model.y
+        })}
         {'connectors' in model &&
           model.connectors.map(connector => (
             <Line
@@ -1464,7 +1557,7 @@ const LumenIntervalPlot = ({
         ))}
         {model.categoryTicks.map(tick => (
           <SvgText
-            fill={theme.colors.inkSoft}
+            fill={theme.colors.inkMuted}
             fontFamily={theme.fontFamilies.sans.join(', ')}
             fontSize={12}
             key={tick.index}
@@ -1480,8 +1573,7 @@ const LumenIntervalPlot = ({
 }
 
 const LumenIntervalChart = ({
-  formatBoundary,
-  formatValue = String,
+  formatValue: formatValueOption,
   labels,
   createModel,
   showData = true,
@@ -1489,13 +1581,16 @@ const LumenIntervalChart = ({
   valueLabel,
   ...props
 }: LumenIntervalChartProps & {
-  formatBoundary: (value: number) => string
   createModel: (width: number) => LumenNativeIntervalModel
 }): ReactElement => {
   const [width, setWidth] = useState(320)
   const model = createModel(width)
   const theme = useLumenTheme()
   const text = resolveLumenChartLabels(labels)
+  // Exact values stay in full; only the axis ticks inside the model use the compact rule.
+  const formatValue = resolveLumenChartValueFormatter(formatValueOption)
+  // Histogram rows name bins with the same boundary format as the axis, as on the web.
+  const formatBoundary = 'formatBoundary' in model ? model.formatBoundary : formatValue
   const valueTitle = valueLabel ?? nativeIntervalValueLabel(model, text)
   const series = [{ id: 'values', label: valueTitle, data: model.marks.map(mark => ({ x: mark.key, y: mark.value })) }]
   const hasData = model.marks.length > 0
@@ -1513,7 +1608,7 @@ const LumenIntervalChart = ({
               if (Number.isFinite(measured) && measured > 0) setWidth(Math.max(240, Math.floor(measured)))
             }}
           >
-            <LumenIntervalPlot model={model} label={text.chartData} formatValue={formatValue} />
+            <LumenIntervalPlot model={model} label={text.chartData} />
           </View>
         </>
       ) : (
@@ -1531,36 +1626,37 @@ const LumenIntervalChart = ({
   )
 }
 
-export const LumenWaterfallChart = ({
-  data,
-  formatValue = String,
-  ...props
-}: LumenWaterfallChartProps): ReactElement => (
+export const LumenWaterfallChart = ({ data, formatValue, ...props }: LumenWaterfallChartProps): ReactElement => (
   <LumenIntervalChart
     {...props}
-    formatBoundary={formatValue}
-    formatValue={formatValue}
-    createModel={width => createLumenWaterfallGeometry(data, { axisFontSize: 12, formatValue, width, height: 260 })}
+    {...(formatValue === undefined ? {} : { formatValue })}
+    createModel={width =>
+      createLumenWaterfallGeometry(data, {
+        axisFontSize: 12,
+        ...(formatValue === undefined ? {} : { formatValue }),
+        width,
+        height: 260
+      })
+    }
   />
 )
 
 export const LumenHistogram = ({
   data,
-  formatBoundary = String,
-  formatValue = String,
+  formatBoundary,
+  formatValue,
   frequency = 'count',
   tone = 'series-1',
   ...props
 }: LumenHistogramProps): ReactElement => (
   <LumenIntervalChart
     {...props}
-    formatBoundary={formatBoundary}
-    formatValue={formatValue}
+    {...(formatValue === undefined ? {} : { formatValue })}
     createModel={width =>
       createLumenHistogramGeometry(data, {
         axisFontSize: 12,
-        formatBoundary,
-        formatValue,
+        ...(formatBoundary === undefined ? {} : { formatBoundary }),
+        ...(formatValue === undefined ? {} : { formatValue }),
         frequency,
         tone,
         width,
@@ -1578,20 +1674,68 @@ export interface LumenBulletChartProps extends LumenIntervalChartProps, LumenBul
 }
 
 type ResolvedNativeBulletProps = LumenBulletChartProps &
-  Required<Pick<LumenBulletChartProps, 'formatValue' | 'showData' | 'targetLabel' | 'tone'>>
+  Required<Pick<LumenBulletChartProps, 'formatValue' | 'showData' | 'targetLabel' | 'tone'>> & {
+    /** Only the consumer formatter, so default axis ticks follow the core compact format. */
+    formatTick: ((value: number) => string) | undefined
+  }
 
 const resolveNativeBulletProps = (props: LumenBulletChartProps): ResolvedNativeBulletProps => ({
   ...props,
+  formatTick: props.formatValue,
   formatValue: props.formatValue ?? String,
   showData: props.showData ?? true,
   targetLabel: props.targetLabel ?? 'Target',
   tone: props.tone ?? 'series-1'
 })
 
-const bulletTickAlignment = (index: number): 'left' | 'right' | 'center' => {
-  if (index === 0) return 'left'
+const isNeutralBulletBand = (tone: LumenChartTone | undefined): boolean => tone === undefined || tone === 'neutral'
 
-  return index === 2 ? 'right' : 'center'
+/**
+ * Web qualitative bands: neutral bands step from `surfaceStrong` toward `line`, so later bands read
+ * stronger; toned bands keep their color at the web's stepped opacity.
+ */
+const LumenBulletBand = ({
+  count,
+  index,
+  range
+}: {
+  count: number
+  index: number
+  range: ReturnType<typeof createLumenBulletGeometry>['ranges'][number]
+}): ReactElement => {
+  const theme = useLumenTheme()
+  const step = getLumenBulletBandStep(index, count)
+  const neutral = isNeutralBulletBand(range.tone)
+
+  return (
+    <View
+      style={{
+        backgroundColor: neutral ? theme.colors.surfaceStrong : lumenChartToneColor(range.tone ?? 'neutral', theme),
+        borderColor: theme.colors.surface,
+        borderRightWidth: 1,
+        bottom: 0,
+        left: `${range.startRatio * 100}%`,
+        opacity: neutral ? 1 : 0.08 + step * 0.14,
+        position: 'absolute',
+        top: 0,
+        width: `${(range.endRatio - range.startRatio) * 100}%`
+      }}
+    >
+      {neutral && step > 0 ? (
+        <View
+          style={{
+            backgroundColor: theme.colors.line,
+            bottom: 0,
+            left: 0,
+            opacity: step,
+            position: 'absolute',
+            right: 0,
+            top: 0
+          }}
+        />
+      ) : null}
+    </View>
+  )
 }
 
 const nativeBulletRows = (
@@ -1615,6 +1759,7 @@ const nativeBulletRows = (
 
 const LumenBulletContent = ({
   domain,
+  formatTick,
   formatValue,
   labels,
   ranges,
@@ -1629,11 +1774,20 @@ const LumenBulletContent = ({
 }: ResolvedNativeBulletProps): ReactElement => {
   const theme = useLumenTheme()
   const text = resolveLumenChartLabels(labels)
+
   const model = createLumenBulletGeometry(value, target, { domain, ranges })
   const title = valueLabel ?? text.value
   const actual = model.valid && value !== null ? formatValue(value) : text.notAvailable
   const factual = model.valid ? `${title}: ${actual}. ${targetLabel}: ${formatValue(target)}.` : text.invalidData
   const rows = nativeBulletRows(model, actual, title, targetLabel, formatValue)
+
+  // As on the web, the core min/mid/max ticks stay; only their labels use the shared axis format.
+  // An invalid model has no ticks, so application formatters never run.
+  const tickValues = model.ticks.map(tick => tick.value)
+
+  const axisTicks = model.valid
+    ? createLumenNativeAxisTicks(formatLumenNativeValueAxis(tickValues, formatTick), model.domain)
+    : []
 
   return (
     <LumenChartFrame {...props} summary={summary ?? factual}>
@@ -1664,88 +1818,47 @@ const LumenBulletContent = ({
             aria-hidden
             style={{ paddingVertical: theme.spacing.sm, gap: theme.spacing.md }}
           >
-            <View style={{ height: 40, backgroundColor: theme.colors.surfaceMuted, borderRadius: theme.radii.sm }}>
-              {model.ranges.map((range, index) => (
-                <View
-                  key={range.end}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    bottom: 0,
-                    left: `${range.startRatio * 100}%`,
-                    width: `${(range.endRatio - range.startRatio) * 100}%`,
-                    backgroundColor: lumenChartToneColor(range.tone ?? 'neutral', theme),
-                    opacity: 0.08 + (index / Math.max(1, model.ranges.length - 1)) * 0.14,
-                    borderRightWidth: 1,
-                    borderColor: theme.colors.surface
-                  }}
-                />
-              ))}
-              {value !== null && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 12,
-                    height: 16,
-                    left: `${model.valueStartRatio * 100}%`,
-                    width: `${model.valueWidthRatio * 100}%`,
-                    borderRadius: 2,
-                    backgroundColor: lumenChartToneColor(tone, theme)
-                  }}
-                />
-              )}
+            <View style={{ height: 40 }}>
+              {/* The rounded track clips the bands and bar; the target marker overhangs it. */}
+              <View
+                style={{
+                  backgroundColor: theme.colors.surfaceMuted,
+                  borderRadius: theme.radii.full,
+                  height: 40,
+                  overflow: 'hidden'
+                }}
+              >
+                {model.ranges.map((range, index) => (
+                  <LumenBulletBand count={model.ranges.length} index={index} key={range.end} range={range} />
+                ))}
+                {value !== null && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 12,
+                      height: 16,
+                      left: `${model.valueStartRatio * 100}%`,
+                      width: `${model.valueWidthRatio * 100}%`,
+                      borderRadius: theme.radii.full,
+                      backgroundColor: lumenChartToneColor(tone, theme)
+                    }}
+                  />
+                )}
+              </View>
               <View
                 style={{
                   position: 'absolute',
                   top: -6,
                   bottom: -6,
                   left: `${model.targetRatio * 100}%`,
-                  width: 5,
-                  marginLeft: -2.5,
-                  borderWidth: 1,
-                  borderColor: theme.colors.surface,
+                  width: 2,
+                  marginLeft: -1,
                   backgroundColor: theme.colors.ink,
                   borderRadius: 1
                 }}
-              >
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: -3,
-                    width: 9,
-                    height: 3,
-                    backgroundColor: theme.colors.ink
-                  }}
-                />
-                <View
-                  style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: -3,
-                    width: 9,
-                    height: 3,
-                    backgroundColor: theme.colors.ink
-                  }}
-                />
-              </View>
+              />
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm }}>
-              {model.ticks.map((tick, index) => (
-                <Text
-                  key={tick.position}
-                  style={{
-                    flex: 1,
-                    textAlign: bulletTickAlignment(index),
-                    color: theme.colors.inkSoft,
-                    fontSize: theme.fontSizes.xs,
-                    fontVariant: ['tabular-nums']
-                  }}
-                >
-                  {formatValue(tick.value)}
-                </Text>
-              ))}
-            </View>
+            <LumenChartAxisTicks ticks={axisTicks} />
           </View>
           {model.ranges.length > 0 && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
@@ -1782,10 +1895,14 @@ export interface LumenComparisonChartProps extends LumenIntervalChartProps, Omit
 }
 
 type ResolvedComparisonProps = LumenComparisonChartProps &
-  Required<Pick<LumenComparisonChartProps, 'formatValue' | 'referenceLabel' | 'showData'>>
+  Required<Pick<LumenComparisonChartProps, 'formatValue' | 'referenceLabel' | 'showData'>> & {
+    /** Only the consumer formatter, so default axis ticks follow the core compact format. */
+    formatTick: ((value: number) => string) | undefined
+  }
 
 const resolveComparisonProps = (props: LumenComparisonChartProps): ResolvedComparisonProps => ({
   ...props,
+  formatTick: props.formatValue,
   formatValue: props.formatValue ?? String,
   referenceLabel: props.referenceLabel ?? 'Before',
   showData: props.showData ?? true
@@ -1795,6 +1912,7 @@ const LumenComparisonChart = ({
   data,
   domain,
   paired,
+  formatTick,
   formatValue,
   labels,
   referenceLabel,
@@ -1808,6 +1926,13 @@ const LumenComparisonChart = ({
   const title = valueLabel ?? text.value
   const model = createLumenComparisonGeometry(data, { domain, paired })
   const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
+
+  // As on the web, the core min/mid/max ticks stay; only their labels use the shared axis format.
+  const axisTicks =
+    model.valid && model.rows.length > 0
+      ? createLumenNativeAxisTicks(formatLumenNativeValueAxis(model.ticks, formatTick), model.domain)
+      : []
+
   const rows = model.rows.map(row => ({
     id: row.id,
     label: `${row.label}. ${paired ? `${referenceLabel}: ${format(row.reference)}. ` : ''}${title}: ${format(row.value)}.`
@@ -1911,20 +2036,9 @@ const LumenComparisonChart = ({
               </View>
             )
           })}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 }}>
-            {model.ticks.map((tick, index) => (
-              <Text
-                key={tick}
-                style={{
-                  flex: 1,
-                  textAlign: bulletTickAlignment(index),
-                  color: theme.colors.inkSoft,
-                  fontSize: theme.fontSizes.xs
-                }}
-              >
-                {formatValue(tick)}
-              </Text>
-            ))}
+          {/* The margin matches the rows' padding so each label sits under its track position. */}
+          <View style={{ marginHorizontal: 8 }}>
+            <LumenChartAxisTicks ticks={axisTicks} />
           </View>
           {showData && <LumenChartStructuredDataList labels={text} rows={rows} />}
         </>
@@ -1962,6 +2076,26 @@ const nativeCalendarWeekdays = Array.from({ length: 7 }, (_, index) =>
 const expandedChartSummary = (valid: boolean, count: number, text: LumenChartLabels): string =>
   valid ? `${text.count}: ${count}.` : text.invalidData
 
+const calendarLegendTextStyle = (theme: LumenNativeChartTheme): TextStyle => ({
+  color: theme.colors.inkSoft,
+  fontSize: theme.fontSizes.xs,
+  fontVariant: ['tabular-nums']
+})
+
+/** Web funnel and box plot rows: a 13pt ink-soft label and a 13pt ink tabular value. */
+const chartRowLabelStyle = (theme: LumenNativeChartTheme): TextStyle => ({
+  color: theme.colors.inkSoft,
+  flexShrink: 1,
+  fontSize: 13
+})
+
+const chartRowValueStyle = (theme: LumenNativeChartTheme): TextStyle => ({
+  color: theme.colors.ink,
+  fontSize: 13,
+  fontVariant: ['tabular-nums'],
+  fontWeight: '600'
+})
+
 /** A UTC calendar with scrollable week columns and an exact date/value disclosure. */
 export const LumenCalendarHeatmap = ({
   data,
@@ -1986,6 +2120,15 @@ export const LumenCalendarHeatmap = ({
     label: `${formatDate(cell.date)}: ${cell.value === null ? text.notAvailable : formatValue(cell.value)}.`
   }))
 
+  // Invalid input never reaches application formatters.
+  const legend = model.valid
+    ? {
+        high: `${text.high}: ${formatValue(model.domain.max)}`,
+        low: `${text.low}: ${formatValue(model.domain.min)}`,
+        missing: `× ${text.notAvailable}`
+      }
+    : { high: '', low: '', missing: '' }
+
   return (
     <LumenChartFrame {...props} summary={summary ?? expandedChartSummary(model.valid, available, text)}>
       {model.valid ? (
@@ -2003,40 +2146,80 @@ export const LumenCalendarHeatmap = ({
               aria-hidden={showData}
             >
               <Svg width={model.weekCount * 18 + 52} height={126}>
+                {/* As in a contribution graph, every other weekday row is labelled. */}
                 {Array.from({ length: 7 }, (_, day) => ({
                   day,
                   label: weekdayLabels[(day + (weekStartsOn ?? 0)) % 7] ?? ''
-                })).map(day => (
-                  <SvgText
-                    key={day.day}
-                    transform={`translate(0 ${day.day * 18 + 13})`}
-                    fill={theme.colors.inkSoft}
-                    fontSize={10}
-                  >
-                    {day.label}
-                  </SvgText>
-                ))}
+                }))
+                  .filter(day => day.day % 2 === 0)
+                  .map(day => (
+                    <SvgText
+                      key={day.day}
+                      transform={`translate(0 ${day.day * 18 + 13})`}
+                      fill={theme.colors.inkMuted}
+                      fontFamily={theme.fontFamilies.sans.join(', ')}
+                      fontSize={11}
+                    >
+                      {day.label}
+                    </SvgText>
+                  ))}
                 {model.cells.map(cell => (
                   <G key={cell.date} transform={`translate(${cell.week * 18 + 53} ${cell.day * 18 + 1})`}>
-                    <Rect
-                      width={15}
-                      height={15}
-                      rx={3}
-                      fill={cell.ratio === null ? theme.colors.surfaceMuted : theme.chartColors.sequentialHigh}
-                      opacity={cell.ratio === null ? 1 : 0.2 + cell.ratio * 0.8}
-                      stroke={theme.colors.line}
-                    />
-                    {cell.ratio === null && (
-                      <Path d="M4,4l7,7m-7,0l7,-7" stroke={theme.colors.inkSoft} strokeWidth={1} />
+                    {cell.ratio === null ? (
+                      <>
+                        <Rect
+                          width={15}
+                          height={15}
+                          rx={3}
+                          fill={theme.colors.surfaceMuted}
+                          stroke={theme.colors.line}
+                          strokeWidth={1}
+                        />
+                        <Path d="M4,4l7,7m-7,0l7,-7" stroke={theme.colors.inkMuted} strokeWidth={1} />
+                      </>
+                    ) : (
+                      <Rect
+                        width={15}
+                        height={15}
+                        rx={3}
+                        fill={theme.chartColors.series1}
+                        fillOpacity={getLumenCalendarHeatmapOpacity(cell.ratio)}
+                      />
                     )}
                   </G>
                 ))}
               </Svg>
             </View>
           </ScrollView>
-          <Text style={{ color: theme.colors.inkSoft }}>
-            {formatValue(model.domain.min)} – {formatValue(model.domain.max)} · × {text.notAvailable}
-          </Text>
+          <View
+            accessible
+            accessibilityLabel={`${text.chartLegend}: ${legend.low}, ${legend.high}. ${legend.missing}`}
+            style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
+          >
+            <Text style={calendarLegendTextStyle(theme)}>{legend.low}</Text>
+            {/* Five discrete swatches that match the cell ramp, instead of a continuous gradient. */}
+            <View
+              accessibilityElementsHidden
+              aria-hidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ flexDirection: 'row', gap: 3 }}
+            >
+              {lumenCalendarHeatmapRamp.map(opacity => (
+                <View
+                  key={opacity}
+                  style={{
+                    backgroundColor: theme.chartColors.series1,
+                    borderRadius: 2,
+                    height: 10,
+                    opacity,
+                    width: 10
+                  }}
+                />
+              ))}
+            </View>
+            <Text style={calendarLegendTextStyle(theme)}>{legend.high}</Text>
+            <Text style={calendarLegendTextStyle(theme)}>{legend.missing}</Text>
+          </View>
           {showData && <LumenChartStructuredDataList labels={text} rows={rows} />}
         </>
       ) : (
@@ -2063,9 +2246,10 @@ export const LumenFunnelChart = ({
   const theme = useLumenTheme()
   const text = resolveLumenChartLabels(labels)
   const model = createLumenFunnelGeometry(data)
+  const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
   const rows = model.rows.map(row => ({
     id: row.id,
-    label: `${row.label}: ${row.value === null ? text.notAvailable : formatValue(row.value)}.`
+    label: `${row.label}: ${format(row.value)}.`
   }))
 
   return (
@@ -2079,9 +2263,20 @@ export const LumenFunnelChart = ({
         <>
           {model.rows.map((row, index) => (
             <View key={row.id} style={{ gap: theme.spacing.xs }}>
-              <Text style={{ color: theme.colors.ink }}>
-                {row.label}: {row.value === null ? text.notAvailable : formatValue(row.value)}
-              </Text>
+              <View
+                accessible
+                accessibilityLabel={`${row.label}: ${format(row.value)}`}
+                style={{
+                  alignItems: 'baseline',
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  gap: theme.spacing.sm,
+                  justifyContent: 'space-between'
+                }}
+              >
+                <Text style={chartRowLabelStyle(theme)}>{row.label}</Text>
+                <Text style={chartRowValueStyle(theme)}>{format(row.value)}</Text>
+              </View>
               <View
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
@@ -2091,18 +2286,20 @@ export const LumenFunnelChart = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: theme.colors.surfaceMuted,
-                  borderRadius: theme.radii.sm
+                  borderRadius: 4,
+                  overflow: 'hidden'
                 }}
               >
                 {row.ratio === null ? (
-                  <Text style={{ color: theme.colors.inkSoft }}>×</Text>
+                  <Text style={{ color: theme.colors.inkMuted }}>×</Text>
                 ) : (
                   <View
                     style={{
                       width: `${row.ratio * 100}%`,
                       height: 28,
+                      // Each stage takes the next series color, cycling through the chart palette.
                       backgroundColor: lumenChartToneColor(resolveLumenChartTone(row.tone, index), theme),
-                      borderRadius: theme.radii.sm
+                      borderRadius: 4
                     }}
                   />
                 )}
@@ -2126,13 +2323,14 @@ export const LumenBoxPlot = ({
   domain,
   labels,
   statisticLabels,
-  formatValue = String,
+  formatValue: formatValueOption,
   showData = true,
   summary,
   ...props
 }: LumenBoxPlotProps): ReactElement => {
   const theme = useLumenTheme()
   const text = resolveLumenChartLabels(labels)
+  const formatValue = resolveLumenChartValueFormatter(formatValueOption)
 
   const names = {
     min: 'Lower whisker',
@@ -2146,8 +2344,14 @@ export const LumenBoxPlot = ({
 
   const model = createLumenBoxPlotGeometry(data, { domain })
   const layout = useLumenChartLayout()
-  const width = Math.max(1, layout.width - 16)
+  // Whiskers, caps, and outlier rings stay inset from both plot edges.
+  const width = Math.max(1, layout.width - lumenBoxPlotInset * 2)
   const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
+
+  const axisTicks =
+    model.valid && model.rows.length > 0
+      ? createLumenNativeAxisTicks(formatLumenNativeValueAxis(model.ticks, formatValueOption), model.domain)
+      : []
 
   const rows = model.rows.map(row => ({
     id: row.id,
@@ -2162,7 +2366,7 @@ export const LumenBoxPlot = ({
     ].join('. ')}.`
   }))
 
-  const x = (position: number) => 8 + position * width
+  const x = (position: number) => lumenBoxPlotInset + position * width
 
   return (
     <LumenChartFrame
@@ -2190,22 +2394,23 @@ export const LumenBoxPlot = ({
                 accessible={!showData}
                 accessibilityLabel={rows[index]?.label}
               >
-                <Text style={{ color: theme.colors.ink }}>
-                  {row.label} · {names.median}: {format(row.median)}
-                </Text>
+                <View
+                  style={{
+                    alignItems: 'baseline',
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: theme.spacing.sm,
+                    justifyContent: 'space-between'
+                  }}
+                >
+                  <Text style={chartRowLabelStyle(theme)}>{row.label}</Text>
+                  <Text style={chartRowValueStyle(theme)}>{`${names.median}: ${format(row.median)}`}</Text>
+                </View>
                 <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
                   <Svg width={layout.width} height={44}>
                     {available ? (
                       <G>
                         <Line x1={x(minimum)} x2={x(maximum)} y1={22} y2={22} stroke={color} strokeWidth={2} />
-                        <Rect
-                          transform={`translate(${x(q1)} 10)`}
-                          width={Math.max(1, (q3 - q1) * width)}
-                          height={24}
-                          fill={theme.colors.surface}
-                          stroke={color}
-                          strokeWidth={2}
-                        />
                         {[
                           { id: 'min', position: minimum },
                           { id: 'max', position: maximum }
@@ -2220,7 +2425,25 @@ export const LumenBoxPlot = ({
                             strokeWidth={2}
                           />
                         ))}
-                        <Line x1={x(median)} x2={x(median)} y1={10} y2={34} stroke={theme.colors.ink} strokeWidth={3} />
+                        {/* An opaque surface under the 25% tint hides the whisker inside the box. */}
+                        <Rect
+                          transform={`translate(${x(q1)} 10)`}
+                          width={Math.max(1, (q3 - q1) * width)}
+                          height={24}
+                          rx={3}
+                          fill={theme.colors.surface}
+                        />
+                        <Rect
+                          transform={`translate(${x(q1)} 10)`}
+                          width={Math.max(1, (q3 - q1) * width)}
+                          height={24}
+                          rx={3}
+                          fill={color}
+                          fillOpacity={0.25}
+                          stroke={color}
+                          strokeWidth={1.5}
+                        />
+                        <Line x1={x(median)} x2={x(median)} y1={10} y2={34} stroke={theme.colors.ink} strokeWidth={2} />
                         {[...new Set(row.outlierPositions)].map(position => (
                           <Circle
                             key={position}
@@ -2234,7 +2457,7 @@ export const LumenBoxPlot = ({
                         ))}
                       </G>
                     ) : (
-                      <SvgText transform="translate(8 28)" fill={theme.colors.inkSoft}>
+                      <SvgText transform={`translate(${lumenBoxPlotInset} 28)`} fill={theme.colors.inkMuted}>
                         ×
                       </SvgText>
                     )}
@@ -2243,14 +2466,9 @@ export const LumenBoxPlot = ({
               </View>
             )
           })}
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: theme.spacing.sm }}
-          >
-            {[model.domain.min, model.domain.max].map(tick => (
-              <Text key={tick} style={{ color: theme.colors.inkSoft }}>
-                {formatValue(tick)}
-              </Text>
-            ))}
+          {/* The margin matches the plot inset so each label sits under its value. */}
+          <View style={{ marginHorizontal: lumenBoxPlotInset }}>
+            <LumenChartAxisTicks ticks={axisTicks} />
           </View>
           {showData && <LumenChartStructuredDataList labels={text} rows={rows} />}
         </>

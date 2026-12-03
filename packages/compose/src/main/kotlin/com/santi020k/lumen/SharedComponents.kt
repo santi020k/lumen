@@ -59,12 +59,13 @@ fun lumenCardPalette(colors: LumenColorPalette, variant: LumenCardVariant): Lume
 internal fun lumenCardPalette(
     colors: LumenColorPalette,
     variant: LumenCardVariant,
-    elevation: LumenThemeElevation?
+    elevation: LumenThemeElevation?,
+    flatCards: Boolean = false
 ): LumenCardPalette {
     val tone = when (variant) {
         LumenCardVariant.Default -> return LumenCardPalette(
             background = colors.surface,
-            border = if (elevation == null) {
+            border = if (elevation == null && !flatCards) {
                 lumenColorMix(colors.line, colors.surface, LumenColorMix.CardBorder)
             } else {
                 colors.line
@@ -82,8 +83,8 @@ internal fun lumenCardPalette(
 }
 
 /** Tonal muted cards have no floating edge; every other card takes the small depth. */
-internal fun lumenCardShadowLevel(variant: LumenCardVariant): LumenShadowLevel? =
-    if (variant == LumenCardVariant.Muted) null else LumenShadowLevel.Sm
+internal fun lumenCardShadowLevel(variant: LumenCardVariant, flatCards: Boolean = false): LumenShadowLevel? =
+    if (flatCards || variant == LumenCardVariant.Muted) null else LumenShadowLevel.Sm
 
 @Composable
 fun LumenCard(
@@ -98,7 +99,7 @@ fun LumenCard(
     val theme = LocalLumenTheme.current
     val colors = theme.colors
     val named = LocalLumenNamedTheme.current
-    val palette = lumenCardPalette(colors, variant, named?.elevation)
+    val palette = lumenCardPalette(colors, variant, named?.elevation, named?.flatCards == true)
     val interactionModifier = if (onClick == null) {
         Modifier
     } else {
@@ -106,7 +107,7 @@ fun LumenCard(
     }
 
     val shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale))
-    val depth = lumenCardShadowLevel(variant)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
+    val depth = lumenCardShadowLevel(variant, named?.flatCards == true)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
 
     Surface(
         modifier = modifier

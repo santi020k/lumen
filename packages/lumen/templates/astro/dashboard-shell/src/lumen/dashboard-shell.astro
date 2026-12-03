@@ -1,0 +1,165 @@
+---
+import {
+  AppHeader,
+  Avatar,
+  Button,
+  Empty,
+  Icon,
+  Illustration,
+  PageHeader,
+  SearchField,
+  Sheet,
+  Sidebar,
+  SidebarItem,
+  SkipLink
+} from '@santi020k/lumen-astro'
+
+interface NavigationItem {
+  badge?: number
+  current?: boolean
+  href: string
+  icon: string
+  label: string
+}
+
+interface Props {
+  /** Supporting sentence under the page title. */
+  description?: string
+  /** Short context label above the page title. */
+  eyebrow?: string
+  /** Prefix for the shell's own ids. Give each shell on one page a different value. */
+  id?: string
+  /** Page title, shown in the header bar and the page header. */
+  title?: string
+}
+
+// One list feeds the sidebar and the small-screen sheet. Point each href at your own routes.
+const navigation: readonly NavigationItem[] = [
+  { current: true, href: '#overview', icon: 'layout-dashboard', label: 'Overview' },
+  { badge: 12, href: '#projects', icon: 'folder-kanban', label: 'Projects' },
+  { href: '#reports', icon: 'chart-column', label: 'Reports' },
+  { href: '#team', icon: 'users', label: 'Team' },
+  { href: '#settings', icon: 'settings', label: 'Settings' }
+]
+
+const account = { initials: 'RC', name: 'Riley Chen', role: 'Workspace admin' }
+
+const {
+  description = 'Projects, reports, and team activity across your workspace.',
+  eyebrow = 'Atlas workspace',
+  id = 'dashboard-shell',
+  title = 'Overview'
+} = Astro.props
+
+const sheetId = `${id}-navigation`
+
+// Mount UIPrimitives once in your root layout: it opens and closes the navigation sheet.
+// The header account button is a placeholder; connect it to your account menu.
+---
+
+<div class="lumen-dashboard-shell" id={id}>
+  <SkipLink href="#main-content">Skip to main content</SkipLink>
+
+  <Sidebar class="lumen-dashboard-shell__sidebar">
+    <p class="lumen-dashboard-shell__brand">
+      <span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>
+      Atlas
+    </p>
+    <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
+      {navigation.map(({ icon, ...item }) => (
+        <SidebarItem {...item}>
+          <Icon name={icon} slot="icon" />
+        </SidebarItem>
+      ))}
+    </nav>
+    <div class="lumen-dashboard-shell__account">
+      <Avatar aria-hidden="true" fallback={account.initials} />
+      <span class="lumen-dashboard-shell__account-text">
+        <strong>{account.name}</strong>
+        <small>{account.role}</small>
+      </span>
+    </div>
+  </Sidebar>
+
+  <div class="lumen-dashboard-shell__frame">
+    <AppHeader class="lumen-dashboard-shell__header" sticky>
+      <Button
+        aria-controls={sheetId}
+        aria-label="Open navigation"
+        class="lumen-dashboard-shell__menu"
+        data-ui-sheet-trigger={sheetId}
+        size="icon"
+        slot="leading"
+        variant="ghost"
+      >
+        <Icon name="menu" />
+      </Button>
+      <p>{title}</p>
+      <Fragment slot="actions">
+        <SearchField aria-label="Search" class="lumen-dashboard-shell__search" placeholder="Search" />
+        <Button aria-label="Account" class="lumen-dashboard-shell__account-button" size="icon" variant="ghost">
+          <Avatar aria-hidden="true" fallback={account.initials} />
+        </Button>
+      </Fragment>
+    </AppHeader>
+
+    <main class="lumen-dashboard-shell__main" id="main-content" tabindex="-1">
+      <PageHeader description={description} eyebrow={eyebrow} title={title}>
+        <Fragment slot="actions">
+          <slot name="actions">
+            <Button>
+              <Icon name="plus" size="sm" />
+              New project
+            </Button>
+          </slot>
+        </Fragment>
+      </PageHeader>
+      <slot>
+        <Empty class="lumen-dashboard-shell__empty">
+          <Illustration size="sm" variant="empty" />
+          <h2>Nothing here yet</h2>
+          <p>Overview fills in as your team creates projects and shares reports.</p>
+          <Button size="sm" variant="outline">
+            <Icon name="user-plus" size="sm" />
+            Invite your team
+          </Button>
+        </Empty>
+      </slot>
+    </main>
+  </div>
+
+  <Sheet aria-label="Workspace navigation" class="lumen-dashboard-shell__sheet" id={sheetId}>
+    <div class="lumen-dashboard-shell__sheet-body">
+      <div class="lumen-dashboard-shell__sheet-header">
+        <p class="lumen-dashboard-shell__brand">
+          <span aria-hidden="true" class="lumen-dashboard-shell__mark">A</span>
+          Atlas
+        </p>
+        <Button
+          aria-label="Close navigation"
+          class="lumen-dashboard-shell__close"
+          data-ui-sheet-close
+          size="icon"
+          variant="ghost"
+        >
+          <Icon name="x" />
+        </Button>
+      </div>
+      <SearchField aria-label="Search" class="lumen-dashboard-shell__sheet-search" placeholder="Search" />
+      <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
+        {navigation.map(({ icon, ...item }) => (
+          <SidebarItem {...item} data-ui-sheet-close>
+            <Icon name={icon} slot="icon" />
+          </SidebarItem>
+        ))}
+      </nav>
+      <div class="lumen-dashboard-shell__account">
+        <Avatar aria-hidden="true" fallback={account.initials} />
+        <span class="lumen-dashboard-shell__account-text">
+          <strong>{account.name}</strong>
+          <small>{account.role}</small>
+        </span>
+      </div>
+    </div>
+  </Sheet>
+</div>

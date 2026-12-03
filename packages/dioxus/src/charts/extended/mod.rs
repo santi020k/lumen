@@ -28,6 +28,7 @@ pub use motion::{ChartMotion, ChartMotionDuration, ChartMotionProps};
 
 use dioxus::prelude::*;
 
+use super::format::{css_percent, js_equals};
 use super::model::ChartLabels;
 
 /// Whether `text` is empty after JavaScript's `String.prototype.trim`.
@@ -84,14 +85,24 @@ pub(crate) fn summary_table(
     }
 }
 
-/// `[domain.min, domain.min / 2 + domain.max / 2, domain.max]`, the three scale ticks.
-pub(crate) fn three_ticks(min: f64, max: f64) -> [f64; 3] {
-    [min, min / 2.0 + max / 2.0, max]
+/// Position a label on the scale; endpoint labels remain inside the chart.
+pub(crate) fn tick_style(position: f64) -> String {
+    let shift = if js_equals(position, 0.0) {
+        0
+    } else if js_equals(position, 1.0) {
+        -100
+    } else {
+        -50
+    };
+    format!(
+        "left:{};transform:translateX({shift}%)",
+        css_percent(position)
+    )
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{is_blank, is_measurement, three_ticks};
+    use super::{is_blank, is_measurement, tick_style};
 
     #[test]
     fn blank_text_follows_javascript_trim() {
@@ -110,9 +121,9 @@ mod tests {
     }
 
     #[test]
-    fn three_ticks_avoid_overflow() {
-        assert_eq!(three_ticks(0.0, 10.0), [0.0, 5.0, 10.0]);
-        let extreme = three_ticks(-f64::MAX, f64::MAX);
-        assert!(extreme[1].abs() < f64::EPSILON);
+    fn labels_stay_on_the_scale_and_inside_endpoints() {
+        assert_eq!(tick_style(0.0), "left:0%;transform:translateX(0%)");
+        assert_eq!(tick_style(0.5), "left:50%;transform:translateX(-50%)");
+        assert_eq!(tick_style(1.0), "left:100%;transform:translateX(-100%)");
     }
 }

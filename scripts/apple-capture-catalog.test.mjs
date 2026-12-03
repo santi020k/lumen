@@ -36,7 +36,25 @@ test('Apple default captures cover phone components and focused arguments overri
       join(bin, 'xcrun'),
       `#!/usr/bin/env bash
 if [[ "$1 $2" == "simctl launch" ]]; then
-  printf '%s\\n' "\${@: -1}" >> "$LUMEN_CAPTURE_TEST_LOG"
+  mkdir -p "$LUMEN_CAPTURE_TEST_CONTAINER/tmp"
+  if [[ "$LUMEN_CAPTURE_TEST_MISSING_READY" != true ]]; then
+    printf 'ready' > "$LUMEN_CAPTURE_TEST_CONTAINER/tmp/lumen-component-capture-ready"
+  fi
+  printf 'launch %s\\n' "$*" >> "$LUMEN_CAPTURE_TEST_BUILD_LOG"
+  while (( $# > 0 )); do
+    if [[ "$1" == --component ]]; then
+      shift
+      printf '%s\\n' "$1" >> "$LUMEN_CAPTURE_TEST_LOG"
+      break
+    fi
+    shift
+  done
+fi
+if [[ "$1 $2" == "simctl get_app_container" ]]; then
+  printf '%s\\n' "$LUMEN_CAPTURE_TEST_CONTAINER"
+fi
+if [[ "$1 $2" == "simctl ui" ]]; then
+  if (( $# == 4 )); then printf 'light\\n'; else printf 'appearance %s\\n' "$5" >> "$LUMEN_CAPTURE_TEST_BUILD_LOG"; fi
 fi
 if [[ "$1 $2 $3" == "xcresulttool export attachments" ]]; then
   directory="\${@: -1}"
@@ -44,10 +62,13 @@ if [[ "$1 $2 $3" == "xcresulttool export attachments" ]]; then
   if [[ "$LUMEN_CAPTURE_TEST_MISSING_ATTACHMENT" == "true" ]]; then
     printf '[]' > "$directory/manifest.json"
   else
-    printf '[{"attachments":[{"suggestedHumanReadableName":"tour-light-ready_0_fixture.png","exportedFileName":"tour-attachment.png"},{"suggestedHumanReadableName":"kanban-board-light-ready_0_fixture.png","exportedFileName":"board-attachment.png"},{"suggestedHumanReadableName":"kanban-column-light-ready_0_fixture.png","exportedFileName":"kanban-attachment.png"}]}]' > "$directory/manifest.json"
+    printf '[{"attachments":[{"suggestedHumanReadableName":"tour-light-ready_0_fixture.png","exportedFileName":"tour-attachment.png"},{"suggestedHumanReadableName":"kanban-board-light-ready_0_fixture.png","exportedFileName":"board-attachment.png"},{"suggestedHumanReadableName":"kanban-column-light-ready_0_fixture.png","exportedFileName":"kanban-attachment.png"},{"suggestedHumanReadableName":"tour-dark-ready_0_fixture.png","exportedFileName":"tour-dark-attachment.png"},{"suggestedHumanReadableName":"kanban-board-dark-ready_0_fixture.png","exportedFileName":"board-dark-attachment.png"},{"suggestedHumanReadableName":"kanban-column-dark-ready_0_fixture.png","exportedFileName":"kanban-dark-attachment.png"}]}]' > "$directory/manifest.json"
     printf 'verified tour' > "$directory/tour-attachment.png"
     printf 'verified kanban' > "$directory/kanban-attachment.png"
     printf 'verified board' > "$directory/board-attachment.png"
+    printf 'verified dark tour' > "$directory/tour-dark-attachment.png"
+    printf 'verified dark kanban' > "$directory/kanban-dark-attachment.png"
+    printf 'verified dark board' > "$directory/board-dark-attachment.png"
   fi
 fi
 `,
@@ -56,7 +77,10 @@ fi
 
     const buildLog = join(directory, 'build.log')
 
-    const capture = async (components, { missingAttachment = false, products } = {}) => {
+    const capture = async (
+      components,
+      { missingAttachment = false, missingReady = false, products, app, appearance = 'light', theme = 'lumen' } = {}
+    ) => {
       await writeFile(log, '')
 
       await writeFile(buildLog, '')
@@ -67,15 +91,28 @@ fi
           ...process.env,
           CI: 'true',
           ...(products ? { LUMEN_CAPTURE_PRODUCTS: products } : {}),
+          ...(app ? { LUMEN_CAPTURE_APP: app } : {}),
           LUMEN_SIMULATOR_UDID: 'fixture-device',
+          LUMEN_CAPTURE_APPEARANCE: appearance,
+          LUMEN_CAPTURE_THEME: theme,
           BASH_ENV: shellSetup,
           LUMEN_CAPTURE_TEST_LOG: log,
           LUMEN_CAPTURE_TEST_BUILD_LOG: buildLog,
+          LUMEN_CAPTURE_TEST_CONTAINER: join(directory, 'container'),
           LUMEN_CAPTURE_TEST_MISSING_ATTACHMENT: String(missingAttachment),
+          LUMEN_CAPTURE_TEST_MISSING_READY: String(missingReady),
           PATH: `${bin}:${process.env.PATH}`
         },
         timeout: 30_000
       })
+
+      if (missingReady) {
+        assert.notEqual(result.status, 0)
+
+        assert.match(result.stderr, /component view did not become ready for capture/)
+
+        return []
+      }
 
       if (missingAttachment) {
         assert.notEqual(result.status, 0)
@@ -152,6 +189,52 @@ fi
     assert.doesNotMatch(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
 
     await capture(['Kanban column'], { missingAttachment: true })
+
+    assert.deepEqual(await capture(['Sheet', 'Kanban board'], { appearance: 'dark' }), ['Sheet', 'Kanban board'])
+
+    const darkLog = await readFile(buildLog, 'utf8')
+
+    assert.match(darkLog, /appearance dark/)
+
+    assert.match(darkLog, /launch .* --dark/)
+
+    assert.match(darkLog, /launch .* --capture-ready/)
+
+    assert.match(darkLog, /appearance light\s*$/u)
+
+    assert.doesNotMatch(darkLog, /testKanbanBoardCaptureMatchesDocumentation/)
+
+    assert.match(darkLog, /testKanbanBoardDarkCaptureMatchesDocumentation/)
+
+    assert.equal(await readFile(join(output, 'kanban-board.png'), 'utf8'), 'verified dark board')
+
+    assert.deepEqual(await capture(['Tour', 'Kanban column'], { appearance: 'dark' }), ['Tour', 'Kanban column'])
+
+    assert.match(await readFile(buildLog, 'utf8'), /testTourDarkCaptureMatchesDocumentation/)
+
+    assert.match(await readFile(buildLog, 'utf8'), /testKanbanColumnDarkCaptureMatchesDocumentation/)
+
+    assert.equal(await readFile(join(output, 'tour.png'), 'utf8'), 'verified dark tour')
+
+    assert.equal(await readFile(join(output, 'kanban-column.png'), 'utf8'), 'verified dark kanban')
+
+    assert.deepEqual(await capture(['Card'], { theme: 'classic' }), ['Card'])
+
+    assert.match(await readFile(buildLog, 'utf8'), /--theme classic/)
+
+    assert.deepEqual(await capture(['Kanban board'], { theme: 'classic' }), ['Kanban board'])
+
+    assert.doesNotMatch(await readFile(buildLog, 'utf8'), /CaptureMatchesDocumentation/)
+
+    const app = join(directory, 'Local.app')
+
+    await mkdir(app)
+
+    assert.deepEqual(await capture(['Stat'], { app }), ['Stat'])
+
+    assert.doesNotMatch(await readFile(buildLog, 'utf8'), /-project/)
+
+    await capture(['Stat'], { app, missingReady: true })
 
     const products = join(directory, 'products')
 

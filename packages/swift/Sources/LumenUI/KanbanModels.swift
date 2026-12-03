@@ -4,8 +4,10 @@ public struct LumenKanbanCard: Identifiable, Equatable, Sendable {
     public let id: String
     public var label: String
     public var disabled: Bool
-    public init(id: String, label: String, disabled: Bool = false) {
-        self.id = id; self.label = label; self.disabled = disabled
+    /// Host-localized supporting text, such as an assignee or due date.
+    public var meta: String?
+    public init(id: String, label: String, disabled: Bool = false, meta: String? = nil) {
+        self.id = id; self.label = label; self.disabled = disabled; self.meta = meta
     }
 }
 public struct LumenKanbanColumnData: Identifiable, Equatable, Sendable {

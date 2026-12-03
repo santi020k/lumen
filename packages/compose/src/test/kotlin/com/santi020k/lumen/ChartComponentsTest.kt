@@ -256,4 +256,18 @@ class ChartComponentsTest {
         assertEquals("No chart data available.", lumenRangeSummary(ranges.drop(1)))
         assertEquals(listOf(2.0, 8.0), lumenRangeDomainValues(ranges))
     }
+
+    @Test
+    fun stackedBarAxesEncloseEachCategoryTotal() {
+        fun datum(id: String, category: String, value: Double?) = LumenChartDatum(id, LumenChartX.Category(category), value)
+        val series = listOf(
+            LumenChartSeries("a", "A", listOf(datum("a1", "Q1", 12.0), datum("a2", "Q2", -4.0))),
+            LumenChartSeries("b", "B", listOf(datum("b1", "Q1", 9.0), datum("b2", "Q2", -7.0), datum("b3", "Q3", null)))
+        )
+        val stacked = lumenBarDomainValues(series, LumenBarChartLayout.Stacked)
+
+        assertEquals(listOf(21.0, 0.0, 0.0, -11.0, 0.0, 0.0), stacked)
+        assertEquals(LumenChartDomain(-20.0, 30.0), lumenChartAxisDomain(stacked))
+        assertEquals(LumenChartDomain(-10.0, 15.0), lumenChartAxisDomain(lumenBarDomainValues(series, LumenBarChartLayout.Grouped)))
+    }
 }

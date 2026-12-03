@@ -1,3 +1,4 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
 import androidx.compose.foundation.Canvas
@@ -5,21 +6,30 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import java.text.DateFormatSymbols
@@ -109,7 +119,26 @@ internal fun lumenBoxPlotModel(data: List<LumenBoxPlotDatum>, domain: ClosedFloa
         if (finite.zipWithNext().any { (left, right) -> left > right }) return invalid
         values += finite; values += row.outliers
     }
-    return lumenExpandedDomain(values, domain)
+    val resolved = lumenExpandedDomain(values, domain)
+    if (domain != null || !resolved.valid) return resolved
+    // An automatic domain rounds out to the shared value axis; a supplied domain stays exact.
+    val nice = lumenChartNiceDomain(LumenChartDomain(resolved.domain.start, resolved.domain.endInclusive), LumenBoxPlotTickCount)
+    return LumenExpandedDomain(true, nice.minimum..nice.maximum)
+}
+
+/** Box plots share the core engine’s five-tick target. */
+internal const val LumenBoxPlotTickCount: Double = LumenChartDefaultTickCount
+
+/** The web calendar ramp: 15 % of the series color at the domain start, rising to full color. */
+internal fun lumenCalendarHeatmapOpacity(ratio: Float): Float = 0.15f + ratio.coerceIn(0f, 1f) * 0.85f
+
+/** The five legend swatches, which sample the same ramp in four equal steps. */
+internal val lumenCalendarHeatmapLegendOpacities: List<Float> = List(5) { step -> lumenCalendarHeatmapOpacity(step / 4f) }
+
+private fun DrawScope.drawLumenMissingMark(center: Offset, color: Color) {
+    val arm = 3.5.dp.toPx()
+    drawLine(color, center - Offset(arm, arm), center + Offset(arm, arm), 1.dp.toPx())
+    drawLine(color, center + Offset(-arm, arm), center + Offset(arm, -arm), 1.dp.toPx())
 }
 
 @Composable
@@ -118,12 +147,13 @@ fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: Strin
     val model = lumenCalendarModel(data, startDate, endDate, weekStartsOn, domain)
     val available = model.cells.count { it.value != null }
     val measurer = rememberTextMeasurer()
-    val weekdayStyle = MaterialTheme.typography.labelSmall.copy(color = theme.colors.inkSoft)
-    val days = (0..6).map { measurer.measure(weekdayLabels.getOrNull((it + weekStartsOn) % 7) ?: "", weekdayStyle) }
+    val axisStyle = lumenChartAxisTextStyle()
+    val days = (0..6).map { measurer.measure(weekdayLabels.getOrNull((it + weekStartsOn) % 7) ?: "", axisStyle) }
     val labelWidth = (days.maxOfOrNull { it.size.width } ?: 0)
     val labelWidthDp = with(LocalDensity.current) { labelWidth.toDp() }
     val cellSize = with(LocalDensity.current) { max(18.dp.toPx(), (days.maxOfOrNull { it.size.height } ?: 0) + 2.dp.toPx()) }
     val cellSizeDp = with(LocalDensity.current) { cellSize.toDp() }
+    val series = theme.chartColors.series1
     LumenChartFrame(label, if (model.valid) "${labels.count}: $available." else labels.invalidData, modifier, heading, description) {
         if (!model.valid) Text(labels.invalidData, color = theme.colors.inkSoft)
         else {
@@ -133,20 +163,42 @@ fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: Strin
                 Canvas(Modifier.width(cellSizeDp * model.weekCount + 8.dp + labelWidthDp).height(cellSizeDp * 7).clearAndSetSemantics {
                     if (!showData) contentDescription = model.cells.joinToString(" ") { "${formatDate(it.date)}: ${it.value?.let(labels.formatValue) ?: labels.notAvailable}." }
                 }) {
-                    days.forEachIndexed { day, text -> drawText(text, topLeft = Offset(0f, day * cellSize)) }
+                    val gap = 4.dp.toPx()
+                    val extent = Size(cellSize - gap, cellSize - gap)
+                    val radius = CornerRadius(3.dp.toPx())
+                    val stroke = 1.dp.toPx()
+                    days.forEachIndexed { day, text -> drawText(text, topLeft = Offset(0f, day * cellSize + (cellSize - text.size.height) / 2)) }
                     model.cells.forEach { cell ->
-                        val origin = Offset(labelWidth + 8.dp.toPx() + cell.week * cellSize + 1.dp.toPx(), cell.day * cellSize + 1.dp.toPx())
+                        val origin = Offset(labelWidth + 8.dp.toPx() + cell.week * cellSize + gap / 2, cell.day * cellSize + gap / 2)
                         val ratio = cell.value?.let { lumenChartRatio(it, model.domain) }
-                        drawRect(if (ratio == null) theme.colors.surfaceMuted else theme.chartColors.sequentialHigh.copy(alpha = 0.2f + ratio * 0.8f), origin, Size(cellSize - 3.dp.toPx(), cellSize - 3.dp.toPx()))
-                        drawRect(theme.colors.line, origin, Size(cellSize - 3.dp.toPx(), cellSize - 3.dp.toPx()), style = Stroke(1.dp.toPx()))
                         if (ratio == null) {
-                            drawLine(theme.colors.inkSoft, origin + Offset(4.dp.toPx(), 4.dp.toPx()), origin + Offset(11.dp.toPx(), 11.dp.toPx()))
-                            drawLine(theme.colors.inkSoft, origin + Offset(4.dp.toPx(), 11.dp.toPx()), origin + Offset(11.dp.toPx(), 4.dp.toPx()))
+                            // Only missing days take the hairline frame and × mark.
+                            drawRoundRect(theme.colors.surfaceMuted, origin, extent, radius)
+                            drawRoundRect(theme.colors.line, origin + Offset(stroke / 2, stroke / 2), Size(extent.width - stroke, extent.height - stroke), radius, style = Stroke(stroke))
+                            drawLumenMissingMark(origin + Offset(extent.width / 2, extent.height / 2), theme.colors.inkMuted)
+                        } else {
+                            drawRoundRect(series.copy(alpha = lumenCalendarHeatmapOpacity(ratio)), origin, extent, radius)
                         }
                     }
                 }
             }
-            Text("${labels.formatValue(model.domain.start)} – ${labels.formatValue(model.domain.endInclusive)} · × ${labels.notAvailable}", color = theme.colors.inkSoft)
+            FlowRow(
+                Modifier.semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(labels.formatValue(model.domain.start), style = axisStyle.copy(color = theme.colors.inkSoft))
+                Canvas(Modifier.size(62.dp, 10.dp)) {
+                    val swatch = 10.dp.toPx()
+                    val step = (size.width - swatch) / (lumenCalendarHeatmapLegendOpacities.size - 1)
+                    lumenCalendarHeatmapLegendOpacities.forEachIndexed { index, opacity ->
+                        drawRoundRect(series.copy(alpha = opacity), Offset(index * step, 0f), Size(swatch, swatch), CornerRadius(2.dp.toPx()))
+                    }
+                }
+                Text(labels.formatValue(model.domain.endInclusive), style = axisStyle.copy(color = theme.colors.inkSoft))
+                Text("× ${labels.notAvailable}", style = axisStyle.copy(color = theme.colors.inkSoft))
+            }
             if (showData) LumenStructuredChartDataList(model.cells.map { LumenStructuredChartDataRow(it.date, "${formatDate(it.date)}: ${it.value?.let(labels.formatValue) ?: labels.notAvailable}") }, labels)
         }
     }
@@ -160,17 +212,26 @@ fun LumenFunnelChart(data: List<LumenFunnelDatum>, label: String, modifier: Modi
     LumenChartFrame(label, if (valid) "${labels.count}: ${data.size}." else labels.invalidData, modifier, heading, description) {
         if (!valid || data.isEmpty()) Text(if (valid) labels.empty else labels.invalidData, color = theme.colors.inkSoft)
         else {
-            data.forEach { row ->
-                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    Text("${row.label}: ${row.value?.let(labels.formatValue) ?: labels.notAvailable}", color = theme.colors.ink)
+            data.forEachIndexed { index, row ->
+                val color = theme.chartColor(resolvedLumenChartTone(row.tone, index))
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                    Row(
+                        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Text(row.label, Modifier.weight(1f), color = theme.colors.inkSoft, style = lumenTextStyle(13.sp))
+                        Text(row.value?.let(labels.formatValue) ?: labels.notAvailable, color = theme.colors.ink, style = lumenTextStyle(13.sp, LumenTypography.SemiboldWeight).copy(fontFeatureSettings = "tnum"))
+                    }
                     Canvas(Modifier.fillMaxWidth().height(28.dp).clearAndSetSemantics {}) {
-                        drawRect(theme.colors.surfaceMuted)
-                        row.value?.let { value ->
+                        val radius = CornerRadius(4.dp.toPx())
+                        drawRoundRect(theme.colors.surfaceMuted, cornerRadius = radius)
+                        val value = row.value
+                        if (value == null) {
+                            drawLumenMissingMark(center, theme.colors.inkMuted)
+                        } else {
                             val width = size.width * (if (maximum == 0.0) 0f else (value / maximum).toFloat())
-                            drawRect(theme.chartColor(row.tone ?: LumenChartTone.Series1), Offset((size.width - width) / 2, 0f), Size(width, size.height))
-                        } ?: run {
-                            drawLine(theme.colors.inkSoft, center - Offset(4.dp.toPx(), 4.dp.toPx()), center + Offset(4.dp.toPx(), 4.dp.toPx()))
-                            drawLine(theme.colors.inkSoft, center + Offset(-4.dp.toPx(), 4.dp.toPx()), center + Offset(4.dp.toPx(), -4.dp.toPx()))
+                            if (width > 0f) drawRoundRect(color, Offset((size.width - width) / 2, 0f), Size(width, size.height), radius)
                         }
                     }
                 }
@@ -184,33 +245,45 @@ fun LumenFunnelChart(data: List<LumenFunnelDatum>, label: String, modifier: Modi
 fun LumenBoxPlot(data: List<LumenBoxPlotDatum>, label: String, modifier: Modifier = Modifier, domain: ClosedFloatingPointRange<Double>? = null, heading: String? = null, description: String? = null, labels: LumenChartLabels = LumenChartLabels(), statisticLabels: LumenBoxPlotStatisticLabels = LumenBoxPlotStatisticLabels(), showData: Boolean = true) {
     val theme = LocalLumenTheme.current
     val model = lumenBoxPlotModel(data, domain)
+    val ticks = lumenChartTicks(LumenChartDomain(model.domain.start, model.domain.endInclusive), LumenBoxPlotTickCount)
+    val tickLabels = labels.formatTicks(ticks)
+    val measurer = rememberTextMeasurer()
+    val axisStyle = lumenChartAxisTextStyle()
+    val axisHeight = with(LocalDensity.current) { lumenChartLabelHeight(measurer, axisStyle).toDp() }
     fun format(value: Double?) = value?.let(labels.formatValue) ?: labels.notAvailable
     fun rowDescription(row: LumenBoxPlotDatum) = "${row.label}. ${statisticLabels.min}: ${format(row.min)}. ${statisticLabels.q1}: ${format(row.q1)}. ${statisticLabels.median}: ${format(row.median)}. ${statisticLabels.q3}: ${format(row.q3)}. ${statisticLabels.max}: ${format(row.max)}. ${statisticLabels.outliers}: ${row.outliers.joinToString(transform = labels.formatValue).ifEmpty { labels.notAvailable }}."
+    // Whiskers, caps, and outliers stay inset from the plot ends, as the web track's margin keeps them.
+    fun DrawScope.x(value: Double) = LumenChartPointInset.toPx() + lumenChartRatio(value, model.domain) * max(0f, size.width - LumenChartPointInset.toPx() * 2)
     LumenChartFrame(label, if (model.valid) "${labels.count}: ${data.size}." else labels.invalidData, modifier, heading, description) {
         if (!model.valid || data.isEmpty()) Text(if (model.valid) labels.empty else labels.invalidData, color = theme.colors.inkSoft)
         else {
             data.forEach { row ->
-                Text("${row.label} · ${statisticLabels.median}: ${format(row.median)}", color = theme.colors.ink, style = MaterialTheme.typography.bodyMedium)
-                Canvas(Modifier.fillMaxWidth().height(44.dp).clearAndSetSemantics { if (!showData) contentDescription = rowDescription(row) }) {
-                    fun x(value: Double) = 8.dp.toPx() + lumenChartRatio(value, model.domain) * max(0f, size.width - 16.dp.toPx())
+                Text("${row.label} · ${statisticLabels.median}: ${format(row.median)}", color = theme.colors.ink, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
+                Canvas(Modifier.fillMaxWidth().height(40.dp).clearAndSetSemantics { if (!showData) contentDescription = rowDescription(row) }) {
                     val color = theme.chartColor(row.tone ?: LumenChartTone.Series1)
+                    val inset = LumenChartPointInset.toPx()
+                    drawLine(theme.colors.line, Offset(inset, center.y), Offset(size.width - inset, center.y), LumenChartMetrics.GridStrokeWidth.toPx())
                     val minimum = row.min; val q1 = row.q1; val median = row.median; val q3 = row.q3; val maximum = row.max
                     if (minimum != null && q1 != null && median != null && q3 != null && maximum != null) {
+                        val stroke = 1.5.dp.toPx()
+                        val boxTop = size.height * 0.1f
+                        val boxHeight = size.height * 0.8f
                         drawLine(color, Offset(x(minimum), center.y), Offset(x(maximum), center.y), 2.dp.toPx())
-                        val box = Size(max(1.dp.toPx(), x(q3) - x(q1)), 24.dp.toPx())
-                        val origin = Offset(x(q1), center.y - 12.dp.toPx())
-                        drawRect(theme.colors.surface, origin, box)
-                        drawRect(color, origin, box, style = Stroke(2.dp.toPx()))
-                        listOf(minimum, maximum).forEach { drawLine(color, Offset(x(it), center.y - 7.dp.toPx()), Offset(x(it), center.y + 7.dp.toPx()), 2.dp.toPx()) }
-                        drawLine(theme.colors.ink, Offset(x(median), center.y - 12.dp.toPx()), Offset(x(median), center.y + 12.dp.toPx()), 3.dp.toPx())
-                        row.outliers.forEach { drawCircle(theme.colors.surface, 3.dp.toPx(), Offset(x(it), center.y)); drawCircle(color, 3.dp.toPx(), Offset(x(it), center.y), style = Stroke(1.5.dp.toPx())) }
+                        listOf(minimum, maximum).forEach { drawLine(color, Offset(x(it), size.height * 0.2f), Offset(x(it), size.height * 0.8f), 2.dp.toPx()) }
+                        val box = Size(max(stroke * 2, x(q3) - x(q1)), boxHeight)
+                        val origin = Offset(x(q1), boxTop)
+                        drawRoundRect(lumenColorMix(color, theme.colors.surface, 0.25f), origin, box, CornerRadius(3.dp.toPx()))
+                        drawRoundRect(color, origin + Offset(stroke / 2, stroke / 2), Size(box.width - stroke, box.height - stroke), CornerRadius(3.dp.toPx()), style = Stroke(stroke))
+                        drawLine(theme.colors.ink, Offset(x(median), boxTop), Offset(x(median), boxTop + boxHeight), 2.dp.toPx())
+                        row.outliers.forEach { drawCircle(theme.colors.surface, 3.dp.toPx(), Offset(x(it), center.y)); drawCircle(color, 3.dp.toPx(), Offset(x(it), center.y), style = Stroke(stroke)) }
                     } else {
-                        drawLine(theme.colors.inkSoft, center - Offset(4.dp.toPx(), 4.dp.toPx()), center + Offset(4.dp.toPx(), 4.dp.toPx()))
-                        drawLine(theme.colors.inkSoft, center + Offset(-4.dp.toPx(), 4.dp.toPx()), center + Offset(4.dp.toPx(), -4.dp.toPx()))
+                        drawLumenMissingMark(center, theme.colors.inkMuted)
                     }
                 }
             }
-            Text("${labels.formatValue(model.domain.start)} – ${labels.formatValue(model.domain.endInclusive)}", color = theme.colors.inkSoft)
+            Canvas(Modifier.fillMaxWidth().height(axisHeight).clearAndSetSemantics {}) {
+                drawLumenCategoryAxis(measurer, axisStyle, tickLabels, ticks.map { x(it) }, 0f)
+            }
             if (showData) LumenStructuredChartDataList(data.map { row -> LumenStructuredChartDataRow(row.id, rowDescription(row)) }, labels)
         }
     }

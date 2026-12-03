@@ -14,7 +14,7 @@ export const KanbanColumnParityExample = (): ReactElement => {
     label: 'To do',
     capacity: 3,
     cards: [
-      { id: 'todo', label: 'Design mobile column' },
+      { id: 'todo', label: 'Design mobile column', meta: 'Design · Due tomorrow' },
       { id: 'test', label: 'Test accessible reorder' }
     ]
   })
@@ -42,7 +42,16 @@ export const KanbanColumnParityExample = (): ReactElement => {
         onAdd={() => {
           setColumn(current => ({ ...current, cards: [...current.cards, { id: 'review', label: 'Review results' }] }))
         }}
-        renderCard={(card: LumenKanbanCard) => <LumenText>{`${card.label} · App-owned content`}</LumenText>}
+        renderCard={(card: LumenKanbanCard) => (
+          <View>
+            <LumenText>{`${card.label} · App-owned content`}</LumenText>
+            {card.meta ? (
+              <LumenText tone="muted" variant="caption">
+                {card.meta}
+              </LumenText>
+            ) : null}
+          </View>
+        )}
       />
       <LumenText>{`Opened card: ${opened}`}</LumenText>
     </View>

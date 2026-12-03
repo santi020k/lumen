@@ -27,7 +27,7 @@ fun ScheduleParityExample() {
         LumenCheckbox("Loading", loading, { loading = it })
         LumenCheckbox("Error", error, { error = it })
         LumenCheckbox("Empty", empty, { empty = it })
-        LumenSchedule("Launch schedule", day, { day = it }, events = if (empty) emptyList() else events, dayCount = if (dayView) 1 else 7,
+        LumenSchedule("Launch schedule", day, { day = it }, events = if (empty) emptyList() else events, now = LumenScheduleNow(start, 615, "Now, 10:15"), dayCount = if (dayView) 1 else 7,
             onEventPress = { event, _ -> message = "Selected ${event.event.label}" }, onEventMove = { event, target ->
                 val duration = event.event.endDay.ordinal - event.event.startDay.ordinal
                 target.addingDays(duration)?.let { end ->

@@ -31,7 +31,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
@@ -89,8 +93,8 @@ data class LumenChartLabels(
     val empty: String = "No chart data available.",
     val notAvailable: String = "Not available",
     val size: String = "Size",
-    val formatX: (LumenChartX) -> String = { it.label },
-    val formatValue: (Double) -> String = { it.toString() },
+    val formatX: (LumenChartX) -> String = lumenDefaultChartXFormat,
+    val formatValue: (Double) -> String = lumenDefaultChartValueFormat,
     val formatHeatmapSummary: (Int) -> String = { count ->
         if (count == 0) "No chart data available." else "$count heatmap ${if (count == 1) "cell" else "cells"}."
     },
@@ -194,8 +198,6 @@ data class LumenChartSummary(
         }
     }
 }
-
-private data class LumenChartDomain(val minimum: Double, val maximum: Double)
 
 internal data class LumenIndexedChartValue(val categoryIndex: Int, val value: Double)
 
@@ -360,43 +362,7 @@ internal fun lumenChartXPosition(
     return ((value / 2 - minimum / 2) / (maximum / 2 - minimum / 2)).toFloat()
 }
 
-private fun lumenChartDomain(values: List<Double?>, includeZero: Boolean = false): LumenChartDomain {
-    val available = values.mapNotNull { it?.takeIf(Double::isFinite) }
-
-    if (available.isEmpty()) return LumenChartDomain(0.0, 1.0)
-
-    var minimum = available.min()
-    var maximum = available.max()
-
-    if (includeZero) {
-        minimum = min(0.0, minimum)
-        maximum = max(0.0, maximum)
-    }
-
-    if (minimum == maximum) {
-        val offset = abs(minimum.takeUnless { it == 0.0 } ?: 1.0) * 0.1
-
-        minimum -= offset
-        maximum += offset
-    }
-
-    return LumenChartDomain(minimum, maximum)
-}
-
-private fun lumenChartScale(
-    value: Double,
-    domain: LumenChartDomain,
-    start: Float,
-    end: Float
-): Float {
-    val span = domain.maximum - domain.minimum
-
-    if (!value.isFinite() || span == 0.0) return start
-
-    return start + (((value - domain.minimum) / span) * (end - start)).toFloat()
-}
-
-private fun resolvedLumenChartTone(tone: LumenChartTone?, index: Int): LumenChartTone {
+internal fun resolvedLumenChartTone(tone: LumenChartTone?, index: Int): LumenChartTone {
     if (tone != null) return tone
 
     val tones = listOf(
@@ -562,18 +528,36 @@ internal fun LumenStructuredChartDataList(
     }
 }
 
-private fun DrawScope.drawLumenChartGrid(domain: LumenChartDomain, padding: Float, color: Color) {
-    repeat(5) { index ->
-        val value = domain.minimum + (domain.maximum - domain.minimum) * index / 4
-        val y = lumenChartScale(value, domain, size.height - padding, padding)
+/** Measured value-axis labels and the plot they leave, shared by the axis charts below. */
+private class LumenChartAxisLayout(
+    val labels: List<TextLayoutResult>,
+    val plot: LumenChartPlot
+)
 
-        drawLine(
-            color = color.copy(alpha = LumenChartMetrics.GridOpacity),
-            start = Offset(padding, y),
-            end = Offset(size.width - padding, y),
-            strokeWidth = LumenChartMetrics.GridStrokeWidth.toPx()
-        )
-    }
+private fun DrawScope.lumenChartAxisLayout(
+    measurer: TextMeasurer,
+    style: TextStyle,
+    axis: LumenChartValueAxis,
+    hasCategoryLabels: Boolean
+): LumenChartAxisLayout {
+    val labels = axis.labels.map { label -> measurer.measure(label, style) }
+    val categoryHeight = if (hasCategoryLabels) lumenChartLabelHeight(measurer, style) else 0f
+
+    return LumenChartAxisLayout(labels, lumenChartPlot(labels, categoryHeight))
+}
+
+/** The x coordinate of a line point: categories or elapsed distance inside the inset plot. */
+private fun lumenChartPointX(
+    categoryIndex: Int,
+    categories: List<LumenChartX>,
+    plot: LumenChartPlot,
+    inset: Float,
+    centerInBands: Boolean
+): Float {
+    val pointInset = if (centerInBands) 0f else min(inset, plot.width / 4)
+
+    return plot.left + pointInset +
+        lumenChartXPosition(categoryIndex, categories, centerInBands) * (plot.width - pointInset * 2)
 }
 
 private fun DrawScope.drawLumenLineSeries(
@@ -581,20 +565,15 @@ private fun DrawScope.drawLumenLineSeries(
     domain: LumenChartDomain,
     color: Color,
     area: Boolean,
-    padding: Float,
+    plot: LumenChartPlot,
+    inset: Float,
     categories: List<LumenChartX> = lumenLineChartCategories(listOf(series)),
     centerInBands: Boolean = false
 ) {
-    val plotWidth = size.width - padding * 2
-
     lumenLineValueSegments(series, categories).forEach { segment ->
         val available = segment.map { point ->
-            val x = padding + lumenChartXPosition(
-                point.categoryIndex,
-                categories,
-                centerInBands
-            ) * plotWidth
-            val y = lumenChartScale(point.value, domain, size.height - padding, padding)
+            val x = lumenChartPointX(point.categoryIndex, categories, plot, inset, centerInBands)
+            val y = lumenChartScale(point.value, domain, plot.bottom, plot.top)
 
             Offset(x, y)
         }
@@ -609,8 +588,8 @@ private fun DrawScope.drawLumenLineSeries(
         if (area) {
             val areaPath = Path().apply {
                 addPath(path)
-                lineTo(available.last().x, size.height - padding)
-                lineTo(available.first().x, size.height - padding)
+                lineTo(available.last().x, plot.bottom)
+                lineTo(available.first().x, plot.bottom)
                 close()
             }
 
@@ -645,7 +624,8 @@ fun LumenSparkline(
         },
         tone = tone
     )
-    val domain = lumenChartDomain(values)
+    // A sparkline has no axis, so it keeps the raw data extent instead of rounding to ticks.
+    val domain = lumenChartDataDomain(values, includeZero = false)
 
     Canvas(
         modifier = modifier
@@ -653,7 +633,10 @@ fun LumenSparkline(
             .height(40.dp)
             .clearAndSetSemantics { contentDescription = label }
     ) {
-        drawLumenLineSeries(series, domain, theme.chartColor(tone), area, 3.dp.toPx())
+        val padding = 3.dp.toPx()
+        val plot = LumenChartPlot(padding, padding, size.width - padding, size.height - padding)
+
+        drawLumenLineSeries(series, domain, theme.chartColor(tone), area, plot, 0f)
     }
 }
 
@@ -673,10 +656,17 @@ fun LumenLineChart(
     onSelectionChange: ((LumenChartSelection) -> Unit)? = null
 ) {
     val theme = LocalLumenTheme.current
-    val domain = lumenChartDomain(
-        series.flatMap { item -> item.data.map { it.y } } + listOf(reference?.value)
+    val axis = lumenChartValueAxis(
+        lumenChartAxisDomain(
+            series.flatMap { item -> item.data.map { it.y } } + listOf(reference?.value),
+            includeZero = false
+        ),
+        labels
     )
     val categories = lumenLineChartCategories(series)
+    val categoryLabels = categories.map(labels.formatX)
+    val measurer = rememberTextMeasurer()
+    val axisStyle = lumenChartAxisTextStyle()
 
     val baseSummary = labels.formatSummary(LumenChartSummary.resolve(series))
     val resolvedSummary = summary ?: reference?.let {
@@ -697,30 +687,30 @@ fun LumenLineChart(
                 .height(240.dp)
                 .clearAndSetSemantics { contentDescription = "$label. $resolvedSummary" }
         ) {
-            val padding = 20.dp.toPx()
+            val layout = lumenChartAxisLayout(measurer, axisStyle, axis, categoryLabels.isNotEmpty())
+            val plot = layout.plot
+            val inset = LumenChartPointInset.toPx()
 
-            drawLumenChartGrid(domain, padding, theme.chartColors.grid)
+            drawLumenValueAxis(axis, layout.labels, plot, theme.colors.line)
             if (reference != null) {
-                val referenceY = lumenChartScale(
-                    reference.value, domain, size.height - padding, padding
-                )
+                val referenceY = lumenChartScale(reference.value, axis.domain, plot.bottom, plot.top)
                 drawLine(
                     color = theme.chartColor(reference.tone),
-                    start = Offset(padding, referenceY),
-                    end = Offset(size.width - padding, referenceY),
+                    start = Offset(plot.left, referenceY),
+                    end = Offset(plot.right, referenceY),
                     strokeWidth = LumenChartMetrics.ReferenceStrokeWidth.toPx()
                 )
             }
             series.forEachIndexed { index, item ->
                 drawLumenLineSeries(
                     item,
-                    domain,
+                    axis.domain,
                     theme.chartColor(resolvedLumenChartTone(item.tone, index)),
                     area || item.mark == LumenComboMark.Area,
-                    padding,
+                    plot,
+                    inset,
                     categories
                 )
-                val plotWidth = size.width - padding * 2
                 item.data.forEach { datum ->
                     val datumTone = datum.tone ?: return@forEach
                     val datumIndex = categories.indexOf(datum.x)
@@ -731,16 +721,19 @@ fun LumenLineChart(
                         color = theme.chartColor(datumTone),
                         radius = 4.dp.toPx(),
                         center = Offset(
-                            padding + lumenChartXPosition(
-                                datumIndex, categories
-                            ) * plotWidth,
-                            lumenChartScale(
-                                datumValue, domain, size.height - padding, padding
-                            )
+                            lumenChartPointX(datumIndex, categories, plot, inset, centerInBands = false),
+                            lumenChartScale(datumValue, axis.domain, plot.bottom, plot.top)
                         )
                     )
                 }
             }
+            drawLumenCategoryAxis(
+                measurer,
+                axisStyle,
+                categoryLabels,
+                categories.indices.map { index -> lumenChartPointX(index, categories, plot, inset, false) },
+                plot.bottom + LumenChartAxisGap.toPx()
+            )
         }
 
         if (showData) LumenChartDataList(series, selection, onSelectionChange, labels)
@@ -752,22 +745,32 @@ enum class LumenBarChartLayout {
     Stacked
 }
 
+/** The values a bar axis must enclose: each bar, or each category's positive and negative stacks. */
+internal fun lumenBarDomainValues(series: List<LumenChartSeries>, layout: LumenBarChartLayout): List<Double?> {
+    if (layout == LumenBarChartLayout.Grouped) return series.flatMap { item -> item.data.map { it.y } }
+
+    return lumenChartCategories(series).flatMap { category ->
+        val values = series.mapNotNull { item -> lumenChartValue(item, category) }
+
+        listOf(values.filter { it >= 0 }.sum(), values.filter { it < 0 }.sum())
+    }
+}
+
 private fun DrawScope.drawLumenBars(
     series: List<LumenChartSeries>,
     domain: LumenChartDomain,
     theme: LumenThemeValues,
     layout: LumenBarChartLayout,
-    padding: Float,
+    plot: LumenChartPlot,
     categories: List<LumenChartX> = lumenChartCategories(series)
 ) {
     val categoryCount = categories.size
 
     if (categoryCount == 0) return
 
-    val plotWidth = size.width - padding * 2
-    val categoryWidth = plotWidth / categoryCount
+    val categoryWidth = plot.width / categoryCount
     val barWidth = categoryWidth * 0.72f / if (layout == LumenBarChartLayout.Grouped) max(1, series.size) else 1
-    val baseline = lumenChartScale(0.0, domain, size.height - padding, padding)
+    val baseline = lumenChartScale(0.0, domain, plot.bottom, plot.top)
 
     categories.forEachIndexed { categoryIndex, category ->
         var positive = 0.0
@@ -782,13 +785,13 @@ private fun DrawScope.drawLumenBars(
             }
             val endValue = startValue + value
             val start = if (layout == LumenBarChartLayout.Stacked) {
-                lumenChartScale(startValue, domain, size.height - padding, padding)
+                lumenChartScale(startValue, domain, plot.bottom, plot.top)
             } else {
                 baseline
             }
-            val end = lumenChartScale(endValue, domain, size.height - padding, padding)
-            val categoryCenter = padding +
-                lumenChartCategoryPosition(categoryIndex, categoryCount, centerInBand = true) * plotWidth
+            val end = lumenChartScale(endValue, domain, plot.bottom, plot.top)
+            val categoryCenter = plot.left +
+                lumenChartCategoryPosition(categoryIndex, categoryCount, centerInBand = true) * plot.width
             val categoryStart = categoryCenter - categoryWidth / 2
             val x = categoryStart + categoryWidth * 0.14f +
                 if (layout == LumenBarChartLayout.Grouped) seriesIndex * barWidth else 0f
@@ -806,6 +809,10 @@ private fun DrawScope.drawLumenBars(
     }
 }
 
+private fun lumenBandCenters(count: Int, plot: LumenChartPlot): List<Float> = List(count) { index ->
+    plot.left + lumenChartCategoryPosition(index, count, centerInBand = true) * plot.width
+}
+
 @Composable
 fun LumenBarChart(
     series: List<LumenChartSeries>,
@@ -819,8 +826,11 @@ fun LumenBarChart(
     onSelectionChange: ((LumenChartSelection) -> Unit)? = null
 ) {
     val theme = LocalLumenTheme.current
-    val values = series.flatMap { item -> item.data.map { it.y } }
-    val domain = lumenChartDomain(values, includeZero = true)
+    val axis = lumenChartValueAxis(lumenChartAxisDomain(lumenBarDomainValues(series, layout), includeZero = true), labels)
+    val categories = lumenChartCategories(series)
+    val categoryLabels = categories.map(labels.formatX)
+    val measurer = rememberTextMeasurer()
+    val axisStyle = lumenChartAxisTextStyle()
 
     val resolvedSummary = summary ?: labels.formatSummary(LumenChartSummary.resolve(series))
 
@@ -831,10 +841,18 @@ fun LumenBarChart(
                 .height(240.dp)
                 .clearAndSetSemantics { contentDescription = "$label. $resolvedSummary" }
         ) {
-            val padding = 20.dp.toPx()
+            val axisLayout = lumenChartAxisLayout(measurer, axisStyle, axis, categoryLabels.isNotEmpty())
+            val plot = axisLayout.plot
 
-            drawLumenChartGrid(domain, padding, theme.chartColors.grid)
-            drawLumenBars(series, domain, theme, layout, padding)
+            drawLumenValueAxis(axis, axisLayout.labels, plot, theme.colors.line)
+            drawLumenBars(series, axis.domain, theme, layout, plot, categories)
+            drawLumenCategoryAxis(
+                measurer,
+                axisStyle,
+                categoryLabels,
+                lumenBandCenters(categories.size, plot),
+                plot.bottom + LumenChartAxisGap.toPx()
+            )
         }
 
         if (showData) LumenChartDataList(series, selection, onSelectionChange, labels)
@@ -936,21 +954,29 @@ fun LumenScatterChart(
     val theme = LocalLumenTheme.current
     val availableSeries = lumenAvailableScatterSeries(series)
     val points = availableSeries.flatMap { it.data }
-    val xDomain = lumenChartDomain(points.map { (it.x as LumenChartX.Number).value })
-    val yDomain = lumenChartDomain(points.map { it.y })
-    val sizeDomain = lumenChartDomain(lumenScatterSizeValues(availableSeries))
+    val xDomain = lumenChartAxisDomain(points.map { (it.x as LumenChartX.Number).value }, includeZero = false)
+    val xTicks = lumenChartTicks(xDomain)
+    val xTickLabels = labels.formatNumericTicks(xTicks)
+    val yAxis = lumenChartValueAxis(lumenChartAxisDomain(points.map { it.y }, includeZero = false), labels)
+    val sizeDomain = lumenChartDataDomain(lumenScatterSizeValues(availableSeries), includeZero = false)
+    val measurer = rememberTextMeasurer()
+    val axisStyle = lumenChartAxisTextStyle()
 
     val resolvedSummary = summary ?: labels.formatSummary(LumenChartSummary.resolve(availableSeries))
 
     LumenChartFrame(label, resolvedSummary, modifier) {
         Canvas(Modifier.fillMaxWidth().height(240.dp)) {
-            val padding = 20.dp.toPx()
+            val layout = lumenChartAxisLayout(measurer, axisStyle, yAxis, hasCategoryLabels = true)
+            val plot = layout.plot
+            val inset = min(LumenChartPointInset.toPx(), plot.width / 4)
 
-            drawLumenChartGrid(yDomain, padding, theme.chartColors.grid)
+            fun xPosition(value: Double): Float = lumenChartScale(value, xDomain, plot.left + inset, plot.right - inset)
+
+            drawLumenValueAxis(yAxis, layout.labels, plot, theme.colors.line)
             availableSeries.forEachIndexed { index, item ->
                 item.data.forEach { datum ->
-                    val x = (datum.x as LumenChartX.Number).value
-                    val y = requireNotNull(datum.y)
+                    val xValue = (datum.x as LumenChartX.Number).value
+                    val yValue = requireNotNull(datum.y)
                     val radius = datum.size?.takeIf { it.isFinite() && it >= 0 }?.let {
                         lumenChartScale(it, sizeDomain, 4.dp.toPx(), 18.dp.toPx())
                     } ?: 4.dp.toPx()
@@ -958,13 +984,17 @@ fun LumenScatterChart(
                     drawCircle(
                         color = theme.chartColor(resolvedLumenChartTone(item.tone, index)),
                         radius = radius,
-                        center = Offset(
-                            lumenChartScale(x, xDomain, padding, size.width - padding),
-                            lumenChartScale(y, yDomain, size.height - padding, padding)
-                        )
+                        center = Offset(xPosition(xValue), lumenChartScale(yValue, yAxis.domain, plot.bottom, plot.top))
                     )
                 }
             }
+            drawLumenCategoryAxis(
+                measurer,
+                axisStyle,
+                xTickLabels,
+                xTicks.map(::xPosition),
+                plot.bottom + LumenChartAxisGap.toPx()
+            )
         }
 
         if (showData) {
@@ -985,7 +1015,10 @@ fun LumenRangeChart(
 ) {
     val theme = LocalLumenTheme.current
     val segments = lumenRangeValueSegments(data)
-    val domain = lumenChartDomain(lumenRangeDomainValues(data))
+    val axis = lumenChartValueAxis(lumenChartAxisDomain(lumenRangeDomainValues(data), includeZero = false), labels)
+    val categoryLabels = data.map { datum -> labels.formatX(datum.x) }
+    val measurer = rememberTextMeasurer()
+    val axisStyle = lumenChartAxisTextStyle()
 
     val resolvedSummary = summary ?: labels.formatRangeSummary(segments.sumOf(List<LumenIndexedRangeValue>::size))
 
@@ -993,17 +1026,20 @@ fun LumenRangeChart(
         if (segments.isEmpty()) {
             Text(labels.empty, color = theme.colors.inkMuted)
         } else Canvas(Modifier.fillMaxWidth().height(240.dp)) {
-            val padding = 20.dp.toPx()
-            val denominator = max(1, data.lastIndex)
+            val layout = lumenChartAxisLayout(measurer, axisStyle, axis, categoryLabels.isNotEmpty())
+            val plot = layout.plot
+            val inset = min(LumenChartPointInset.toPx(), plot.width / 4)
+
+            fun xPosition(categoryIndex: Int): Float = plot.left + inset +
+                lumenChartCategoryPosition(categoryIndex, data.size, centerInBand = false) * (plot.width - inset * 2)
+
+            drawLumenValueAxis(axis, layout.labels, plot, theme.colors.line)
             segments.forEach { segment ->
                 val available = segment.map { point ->
-                    val x = padding + point.categoryIndex.toFloat() / denominator.toFloat() *
-                        (size.width - padding * 2)
-
                     Triple(
-                        x,
-                        lumenChartScale(point.low, domain, size.height - padding, padding),
-                        lumenChartScale(point.high, domain, size.height - padding, padding)
+                        xPosition(point.categoryIndex),
+                        lumenChartScale(point.low, axis.domain, plot.bottom, plot.top),
+                        lumenChartScale(point.high, axis.domain, plot.bottom, plot.top)
                     )
                 }
                 val path = Path().apply {
@@ -1018,6 +1054,13 @@ fun LumenRangeChart(
                     theme.chartColor(tone).copy(alpha = LumenChartMetrics.AreaOpacity)
                 )
             }
+            drawLumenCategoryAxis(
+                measurer,
+                axisStyle,
+                categoryLabels,
+                data.indices.map(::xPosition),
+                plot.bottom + LumenChartAxisGap.toPx()
+            )
         }
 
         if (showData) {
@@ -1068,28 +1111,45 @@ fun LumenComboChart(
     val lineSeries = series.filter { it.mark != LumenComboMark.Bar }
     val barSeries = series.filter { it.mark == LumenComboMark.Bar }
     val theme = LocalLumenTheme.current
-    val domain = lumenChartDomain(series.flatMap { item -> item.data.map { it.y } }, includeZero = true)
+    val axis = lumenChartValueAxis(
+        lumenChartAxisDomain(series.flatMap { item -> item.data.map { it.y } }, includeZero = true),
+        labels
+    )
     val categories = lumenChartCategories(series)
+    val categoryLabels = categories.map(labels.formatX)
+    val centerInBands = barSeries.isNotEmpty()
+    val measurer = rememberTextMeasurer()
+    val axisStyle = lumenChartAxisTextStyle()
 
     val resolvedSummary = summary ?: labels.formatSummary(LumenChartSummary.resolve(series))
 
     LumenChartFrame(label, resolvedSummary, modifier) {
         Canvas(Modifier.fillMaxWidth().height(240.dp)) {
-            val padding = 20.dp.toPx()
+            val layout = lumenChartAxisLayout(measurer, axisStyle, axis, categoryLabels.isNotEmpty())
+            val plot = layout.plot
+            val inset = LumenChartPointInset.toPx()
 
-            drawLumenChartGrid(domain, padding, theme.chartColors.grid)
-            drawLumenBars(barSeries, domain, theme, LumenBarChartLayout.Grouped, padding, categories)
+            drawLumenValueAxis(axis, layout.labels, plot, theme.colors.line)
+            drawLumenBars(barSeries, axis.domain, theme, LumenBarChartLayout.Grouped, plot, categories)
             lineSeries.forEachIndexed { index, item ->
                 drawLumenLineSeries(
                     item,
-                    domain,
+                    axis.domain,
                     theme.chartColor(resolvedLumenChartTone(item.tone, index + barSeries.size)),
                     item.mark == LumenComboMark.Area,
-                    padding,
+                    plot,
+                    inset,
                     categories,
-                    centerInBands = barSeries.isNotEmpty()
+                    centerInBands = centerInBands
                 )
             }
+            drawLumenCategoryAxis(
+                measurer,
+                axisStyle,
+                categoryLabels,
+                categories.indices.map { index -> lumenChartPointX(index, categories, plot, inset, centerInBands) },
+                plot.bottom + LumenChartAxisGap.toPx()
+            )
         }
 
 

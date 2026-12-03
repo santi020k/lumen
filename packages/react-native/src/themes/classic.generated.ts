@@ -60,5 +60,6 @@ export const classicTheme = {
     "file": "Montserrat.ttf",
     "headingWeight": 700,
     "headingTracking": 0
-  }
+  },
+  "flatCards": true
 } as const
