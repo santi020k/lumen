@@ -111,6 +111,8 @@ results open in an anchored option list on the surface color with a hairline bor
 start-aligned rows. The selected option is tinted brand-soft and marked with a check; disabled
 options fade. The multi-select trigger shows the selection count, its options mark every selected
 value with a check, and the chips use an `x` remove control. Mention suggestions use the same rows.
+`LumenDateField`, `LumenDateRangeField` and `LumenTimeField` open their Material pickers from the
+same field trigger, with a trailing calendar or clock icon as the web date picker and time input.
 
 `LumenInputOTP` draws one cell per digit over a single transparent native input. Six- and
 eight-digit codes split into two groups with a dash between them. `LumenRating` draws solid stars,
@@ -256,12 +258,25 @@ Material or product-specific escape hatches. They remain decorative when their c
 is omitted and require a description inside `LumenIconButton`. See `THIRD_PARTY_NOTICES.md` for
 artwork licenses, attribution, and the brand-trademark boundary.
 
+Catalog names work wherever these components take an icon: `lumenNavigationItem` builds a
+navigation item from `iconName` and an optional `selectedIconName`, `LumenMenuItem` takes
+`leadingIconName`, and `LumenFloatingActionButton` has a `name` overload. `lumenIconPainter` returns
+a catalog icon as a `Painter` for `LumenImage` or Material slots. Build navigation items during
+composition, because catalog icons load from resources.
+
 ```kotlin
 LumenFloatingActionButton(
-    imageVector = Icons.Default.Add,
+    name = LumenIconName.Plus,
     contentDescription = "Create project",
     onClick = ::createProject
 )
+
+val destinations = listOf(
+    lumenNavigationItem(Destination.Home, "Home", LumenIconName.House),
+    lumenNavigationItem(Destination.Updates, "Updates", LumenIconName.Bell, badge = LumenNavigationBadge.count(3))
+)
+
+LumenMenuItem("Duplicate", leadingIconName = LumenIconName.Copy, onClick = ::duplicate)
 ```
 
 ```kotlin
@@ -271,7 +286,7 @@ Scaffold(
     modifier = Modifier.lumenNavigationBarScrollBehavior(navigationScrollState),
     floatingActionButton = {
         LumenFloatingActionButton(
-            imageVector = Icons.Default.Add,
+            name = LumenIconName.Plus,
             contentDescription = "Create project",
             onClick = ::createProject,
             scrollState = navigationScrollState,

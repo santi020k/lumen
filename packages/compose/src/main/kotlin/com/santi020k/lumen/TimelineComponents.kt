@@ -57,6 +57,10 @@ fun LumenTimeline(
     Column(modifier.semantics { contentDescription = label }, content = content)
 }
 
+/**
+ * One timeline event. A custom [dot] replaces the ring marker; `LumenIcon` and `LumenText` inside
+ * it take the brand color unless they set their own.
+ */
 @Composable
 fun LumenTimelineItem(
     modifier: Modifier = Modifier,
@@ -87,7 +91,8 @@ fun LumenTimelineItem(
         ) {
             if (dot != null) {
                 Box(Modifier.wrapContentWidth(unbounded = true).background(colors.surface)) {
-                    CompositionLocalProvider(LocalContentColor provides colors.brand) { dot() }
+                    // A Lumen icon or text placed in the dot takes the brand marker color.
+                    LumenTintedSlot(colors.brand, dot)
                 }
             } else {
                 Box(
