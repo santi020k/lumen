@@ -182,6 +182,8 @@ pub struct DataTableColumn {
     pub sort: Option<DataTableSortType>,
     /// Lets users sort by this column.
     pub sortable: bool,
+    /// Numeric presentation independent of sorting; `None` follows numeric sort type.
+    pub numeric: Option<bool>,
     /// Gives the column extra room.
     pub wide: bool,
     /// Rich cell content; sorting still uses the cell value.
@@ -197,9 +199,23 @@ impl DataTableColumn {
             label: None,
             sort: None,
             sortable: false,
+            numeric: None,
             wide: false,
             render: None,
         }
+    }
+
+    /// Chooses end-aligned tabular figures independently of sorting.
+    #[must_use]
+    pub fn numeric(mut self, numeric: bool) -> Self {
+        self.numeric = Some(numeric);
+        self
+    }
+
+    /// Resolved presentation, retaining the legacy numeric-sort default.
+    pub fn is_numeric(&self) -> bool {
+        self.numeric
+            .unwrap_or(self.sort == Some(DataTableSortType::Number))
     }
 
     /// Makes the column sortable with the given comparison.

@@ -1,6 +1,6 @@
 import { describe, expect, test as it } from 'vitest'
 
-import { resolveLumenHeadingLevel, resolveLumenHeroLayout } from './headers.js'
+import { resolveLumenHeadingLevel, resolveLumenHeroLayout, resolveLumenSectionHeaderSize } from './headers.js'
 
 describe('resolveLumenHeadingLevel', () => {
   it('keeps valid levels', () => {
@@ -42,5 +42,15 @@ describe('resolveLumenHeroLayout', () => {
     expect(resolveLumenHeroLayout('split')).toBe('split')
     expect(resolveLumenHeroLayout('stacked')).toBe('split')
     expect(resolveLumenHeroLayout(undefined)).toBe('split')
+  })
+})
+
+describe('resolveLumenSectionHeaderSize', () => {
+  it('chooses compact presentation only when requested', () => {
+    expect(resolveLumenSectionHeaderSize('sm')).toBe('sm')
+    expect(resolveLumenSectionHeaderSize('md')).toBe('md')
+    expect(resolveLumenSectionHeaderSize(undefined)).toBe('md')
+    expect(resolveLumenSectionHeaderSize('lg')).toBe('md')
+    expect(resolveLumenSectionHeaderSize(3)).toBe('md')
   })
 })

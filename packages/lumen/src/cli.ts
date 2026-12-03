@@ -206,7 +206,7 @@ const help = [
   '  lumen audit-tokens     Report incompatible semantic color custom properties',
   '  lumen audit-theme <json>  Check named semantic palettes and text contrast',
   '  lumen audit-rendered <url>  Audit an explicit local route with the project Playwright tool',
-  '  lumen audit-consumer   Review versions, local patches and Lumen CSS overrides',
+  '  lumen audit-consumer   Review versions, v6 upgrade behavior, patches and CSS overrides',
   '  lumen doctor           Inspect styles, adapters, runtime mounts, and selector usage',
   '  lumen doctor-native    Inspect native versions, package pins, and theme placement',
   '  lumen init             Print canonical framework setup without changing files',

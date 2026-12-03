@@ -4,13 +4,21 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/section-header.css'
 
-import { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'
+import {
+  type LumenHeadingLevel,
+  type LumenSectionHeaderSize,
+  resolveLumenAstroProps,
+  resolveLumenHeadingLevel,
+  resolveLumenSectionHeaderSize
+} from '@santi020k/lumen-core'
 
 interface Props extends Omit<HTMLAttributes<'header'>, 'title'> {
   class?: string | null
   className?: string
   /** Neutral count after the title, read as "Title (count)" by assistive technology. */
   count?: number | string
+  /** Compact card heading or default section hierarchy; does not change headingLevel. */
+  size?: LumenSectionHeaderSize
   /** Supporting sentence under the title. The `description` slot replaces it. */
   description?: string
   /** Short context label above the title. The `eyebrow` slot replaces it. */
@@ -21,14 +29,29 @@ interface Props extends Omit<HTMLAttributes<'header'>, 'title'> {
   title?: string
 }
 
-const { class: classProp = '', className = '', count, description, eyebrow, headingLevel, title, ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  count,
+  description,
+  eyebrow,
+  headingLevel,
+  size,
+  title,
+  ...rest
+} = Astro.props
 
 const Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const
 const countText = count === undefined || count === null ? '' : String(count).trim()
 const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
 const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-section-header'], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-section-header', resolveLumenSectionHeaderSize(size) === 'sm' && 'ui-section-header--sm'],
+  classProp,
+  className
+)
 ---
 
 <header

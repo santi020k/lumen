@@ -299,6 +299,12 @@ layouts; messages alone do not change layout direction.
 
 ## Chart Helpers
 
+The package root exports `LumenChartSizeOptions`, `LumenChartSize`, and `resolveLumenChartSize`
+for adapter sizing. The resolver defaults to 640 × 240, clamps finite dimensions to at least 240,
+and falls back for non-finite values. A second options argument supplies family defaults, such as
+`resolveLumenChartSize(options, { height: 320 })` for range and combo charts. This shares the
+existing line-chart minimum and leaves low-level geometry helpers' defaults unchanged.
+
 The package root also exports `createLumenLineChartModel`, `createLumenWaterfallGeometry`,
 `createLumenHistogramGeometry`, and `createLumenHeatmapModel`. These pure models share web geometry,
 validation, ticks, and annotations. The optional `createLumenChartInteractionController` owns only
@@ -840,3 +846,10 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
+
+## Dashboard presentation contracts
+
+`LumenSectionHeaderSize` is `'sm' | 'md'`; `resolveLumenSectionHeaderSize` defaults unknown input
+to `'md'` independently of `resolveLumenHeadingLevel`. `resolveLumenTableNumeric(numeric, sort)`
+honors an explicit boolean and otherwise follows `sort === 'number'`. Adapters use its result for
+the public `data-numeric` cell marker without changing sorting behavior.

@@ -35,6 +35,7 @@ import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
 import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
+import { findLumen6ThemeRemovals, lumen6ThemeRemediation } from './v6-theme-removals.js'
 
 export type LumenDiagnosticSeverity = 'advisory' | 'error'
 
@@ -459,7 +460,20 @@ const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): Lum
   sources.flatMap(item => {
     const file = relative(root, item.file)
 
-    return findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal))
+    return [
+      ...findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal)),
+      ...findLumen6ThemeRemovals(item.source, item.file).map(removal =>
+        finding(
+          file,
+          removal.kind === 'theme-import' ? 'removed-theme-import' : 'removed-theme-preset',
+          removal.removed === 'studio'
+            ? `${removal.source} uses the color-only Studio preset removed in Lumen 6.`
+            : `${removal.source} uses the ${removal.removed} theme removed in Lumen 6.`,
+          lumen6ThemeRemediation(removal),
+          removal.kind === 'theme-import' ? 'error' : 'advisory'
+        )
+      )
+    ]
   })
 
 const hasImportedPrimitive = (sources: SourceEntry[], names: readonly string[]): boolean =>

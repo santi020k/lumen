@@ -1,3 +1,4 @@
+import { type LumenChartSizeOptions, resolveLumenChartSize } from './chart-size.js'
 import {
   alignLumenChartSeries,
   createLumenChartTickFormatter,
@@ -24,18 +25,16 @@ import {
   scaleLumenChartValue
 } from './charts.js'
 
-export interface LumenLineChartOptions {
+export interface LumenLineChartOptions extends LumenChartSizeOptions {
   annotations?: readonly LumenChartAnnotation[]
   /** Finite bounds are kept exactly; omitted bounds round outward to the next tick. */
   domain?: Partial<LumenChartDomain>
   formatCategory?: (value: number | string) => string
   /** Formats value ticks; when omitted ticks use grouped, locale-aware numbers. */
   formatValue?: (value: number) => string
-  height?: number
   /** Locale for automatically formatted value ticks. Defaults to `en-US`. */
   locale?: string | readonly string[]
   referenceValue?: number
-  width?: number
   xDomain?: Partial<LumenChartDomain>
   xScale?: LumenChartScaleType
 }
@@ -62,12 +61,6 @@ const linePlotInset = 8
 const lineMarkerAllowance = 6
 /** Web line, range, and interval charts draw axis text at 1.375rem in compact containers. */
 const compactAxisLabelSize = 22
-
-const chartSize = (value: number | undefined, fallback: number): number => {
-  if (value === undefined || !Number.isFinite(value)) return fallback
-
-  return Math.max(240, value)
-}
 
 const chartKey = (value: number | string): string => `${typeof value}:${String(value)}`
 
@@ -136,8 +129,7 @@ const normalizeLineSeries = (input: unknown): readonly LumenChartSeries[] => {
  */
 export const createLumenLineChartModel = (input: readonly LumenChartSeries[], options: LumenLineChartOptions = {}) => {
   const { annotations = [], formatCategory, formatValue, locale, xScale = 'categorical' } = options
-  const width = chartSize(options.width, 640)
-  const height = chartSize(options.height, 240)
+  const { width, height } = resolveLumenChartSize(options)
   const validInput = normalizeLineSeries(input)
   const categories = getLumenChartCategories(validInput).filter(
     value => xScale === 'categorical' || getLumenChartNumericX(value, xScale) !== null
@@ -354,8 +346,7 @@ const intervalPaddingTop = 16
  * padding (within a fifth of the chart) so that label stays centred at the axis font size.
  */
 const intervalFrame = (values: readonly number[], options: LumenIntervalChartOptions, trailingLabel = '') => {
-  const width = chartSize(options.width, 640)
-  const height = chartSize(options.height, 320)
+  const { width, height } = resolveLumenChartSize(options, { height: 320 })
   const domain = resolveLumenChartAxisDomain(values, undefined)
   const ticks = getLumenChartTicks(domain)
   const tickLabels = formatLumenChartTicks(ticks, { formatValue: options.formatValue, locale: options.locale })

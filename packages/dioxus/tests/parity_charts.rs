@@ -83,6 +83,7 @@ fn cases() -> Vec<(&'static str, Element)> {
     cases.extend(line_cases());
     cases.extend(series_cases());
     cases.extend(extended_cases());
+    cases.extend(sizing_cases());
     cases
 }
 
@@ -983,6 +984,31 @@ fn extended_cases() -> Vec<(&'static str, Element)> {
                     ],
                 }
             },
+        ),
+    ]
+}
+
+fn sizing_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "bar-chart-size",
+            rsx! { BarChart { width: 800.0, height: 360.0, series: vec![revenue()] } },
+        ),
+        (
+            "bar-chart-size-invalid",
+            rsx! { BarChart { width: f64::INFINITY, height: 0.0, series: vec![revenue()] } },
+        ),
+        (
+            "line-chart-size",
+            rsx! { LineChart { width: 800.0, height: 360.0, series: vec![revenue()] } },
+        ),
+        (
+            "range-chart-size",
+            rsx! { RangeChart { width: 800.0, height: 360.0, data: ranges() } },
+        ),
+        (
+            "combo-chart-size",
+            rsx! { ComboChart { width: 800.0, height: 360.0, series: combo() } },
         ),
     ]
 }

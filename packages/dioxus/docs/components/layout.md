@@ -239,6 +239,8 @@ Renderer notes: identical on every renderer.
 ## SectionHeader
 
 A heading row for a section, with an optional neutral count read as "Title (count)".
+Use `size: SectionHeaderSize::Sm` for a compact card title, or `Md` (the default) for a section.
+The `heading_level` remains independent and still controls document semantics.
 
 | Prop                                           | Type              | Default  | Description                                     |
 | ---------------------------------------------- | ----------------- | -------- | ----------------------------------------------- |

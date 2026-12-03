@@ -54,6 +54,14 @@ describe('PageHeader, SectionHeader, and Hero', () => {
     }
   })
 
+  it('SectionHeader offers compact styling without changing its heading resolver', async () => {
+    const source = await read('./components/SectionHeader.astro')
+
+    expect(source).toContain('size?: LumenSectionHeaderSize')
+    expect(source).toContain("resolveLumenSectionHeaderSize(size) === 'sm' && 'ui-section-header--sm'")
+    expect(source).toContain('resolveLumenHeadingLevel(headingLevel, 2)')
+  })
+
   it('SectionHeader reads the count inside the heading', async () => {
     const source = await read('./components/SectionHeader.astro')
 
