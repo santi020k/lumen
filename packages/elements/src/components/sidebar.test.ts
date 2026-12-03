@@ -106,6 +106,20 @@ describe('lumen-sidebar', () => {
     }
   })
 
+  it('exposes a complementary landmark like the aside Astro and React render', () => {
+    for (const attributes of ['', 'collapse="sheet"']) {
+      const sidebar = mount(`<lumen-sidebar id="app-nav" ${attributes}></lumen-sidebar>`)
+
+      expect(sidebar.getAttribute('role')).toBe('complementary')
+    }
+  })
+
+  it('keeps an authored role', () => {
+    const sidebar = mount('<lumen-sidebar id="app-nav" role="navigation" aria-label="Workspace"></lumen-sidebar>')
+
+    expect(sidebar.getAttribute('role')).toBe('navigation')
+  })
+
   it('leaves an authored popover alone when it does not collapse', () => {
     const sidebar = mount('<lumen-sidebar id="app-nav" popover="manual"></lumen-sidebar>')
 

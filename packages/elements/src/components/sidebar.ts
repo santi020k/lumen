@@ -28,6 +28,8 @@ export const lumenSidebarElementConfig = {
   },
   baseClassName: 'ui-sidebar',
   defaults: { 'data-slot': 'sidebar' },
+  // A custom element host has no implicit landmark, so it takes the role Astro and React's `<aside>` has.
+  role: 'complementary',
   tagName: 'lumen-sidebar'
 } as const satisfies LumenElementConfig
 
@@ -37,7 +39,7 @@ type SheetAttributeName = keyof LumenSidebarCollapseAttributes
 const sheetAttributeNames: readonly SheetAttributeName[] = ['data-collapse', 'data-ui-sidebar', 'popover']
 
 /**
- * App navigation rail. With `collapse="sheet"` it stays in the page flow from 48rem and becomes an
+ * App navigation rail, exposed as a `complementary` landmark unless the host sets its own `role`. With `collapse="sheet"` it stays in the page flow from 48rem and becomes an
  * off-canvas native popover below that width: the host gains `ui-sidebar--sheet`, `popover="auto"`,
  * `data-collapse="sheet"`, and `data-ui-sidebar`, and owns a core sidebar controller while it is
  * connected. A `lumen-sidebar-trigger` opens it by `id`, so a collapsible sidebar needs one. Without

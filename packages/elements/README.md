@@ -347,6 +347,9 @@ for any other bar color.
 
 ## Responsive sidebar
 
+`lumen-sidebar` takes `role="complementary"`, the landmark Astro and React get from `<aside>`, unless
+you set another `role`. Name it with `aria-label` or `aria-labelledby` when a page has more than one.
+
 Give `lumen-sidebar` an `id` and `collapse="sheet"` to keep it in the page flow from 48rem and turn
 it into an off-canvas native popover below that width. The element adds `popover="auto"` and runs
 the shared sidebar controller while connected: the sheet closes after a link inside is followed,
