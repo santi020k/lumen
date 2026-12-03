@@ -175,7 +175,15 @@ Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices
 
 ## Generated social images
 
-The documentation uses `@santi020k/og` 1.2 presets and a route manifest with content-versioned
-image URLs. Generation fingerprints include copy, assets, renderer configuration and the
-library version, so regenerated cards invalidate social preview caches. Run the workspace
-build to regenerate cards and verify the built metadata, images and sitemap audit.
+The documentation uses `@santi020k/og` with the project-owned Satori renderer in
+`scripts/social-card-renderer.mjs` and a route manifest with content-versioned image URLs.
+Cards use the canonical Open light logo, Inter, and Lumen's exported theme tokens. The homepage
+uses concise artwork copy and real web/SwiftUI previews; page cards retain their rendered
+metadata, with dedicated theme, chart, and agent illustrations. Native component captures and
+blog cover artwork remain visible at their original aspect ratios.
+
+Generation fingerprints include copy, renderer code, fonts, tokens, and source images so changes
+invalidate social preview caches. `pnpm run generate:og` regenerates cards from an existing docs
+build and synchronizes its image URLs. At the push boundary, the workspace build refreshes the
+HTML first and runs the metadata, image, and sitemap audit. Generated images and the manifest
+are tracked; temporary review contact sheets are not.
