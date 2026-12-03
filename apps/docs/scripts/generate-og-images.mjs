@@ -7,7 +7,7 @@ import { auditSite } from '@santi020k/og/audit'
 
 import nativeCaptureManifest from '../src/data/native-component-captures.json' with { type: 'json' }
 import { getSocialCardMetadata } from '../src/lib/social-cards.ts'
-import { getSocialImageSize } from '../src/lib/social-image.ts'
+import { socialImageSize } from '../src/lib/social-image.ts'
 
 import { decodeMetadataText } from './seo-rules.mjs'
 import { socialCardRenderer, socialCardSources } from './social-card-renderer.mjs'
@@ -67,7 +67,7 @@ export default defineConfig({
       pathname: item.pathname,
       title: item.title
     })
-  }).map(card => ({ ...card, ...getSocialImageSize(card.data.pathname) })),
+  }).map(card => ({ ...card, ...socialImageSize })),
   cache: { manifest: 'apps/docs/.og-cache.json' },
   clean: true,
   concurrency: 4,

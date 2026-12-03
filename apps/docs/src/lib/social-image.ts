@@ -25,9 +25,8 @@ const getSocialImagePath = (pathname: string) => {
 export const getSocialImageUrl = (pathname: string, baseUrl: string | URL | undefined, overridePath?: string) =>
   new URL(overridePath ?? getSocialImagePath(pathname), baseUrl ?? defaultSiteUrl).href
 
-/** Keep generator dimensions, social metadata, and structured data in agreement, including the 404 fallback. */
-export const getSocialImageSize = (pathname: string, overridePath?: string) => {
-  const imagePath = new URL(overridePath ?? getSocialImagePath(pathname), defaultSiteUrl).pathname
-
-  return imagePath === '/og/pages/index.webp' ? { width: 2400, height: 1260 } : { width: 1200, height: 630 }
-}
+/**
+ * Every social card is 1200 × 630, the size feeds display and the build's og audit requires. The
+ * generator, Open Graph metadata, and structured data all read it from here.
+ */
+export const socialImageSize = { height: 630, width: 1200 } as const

@@ -19,8 +19,10 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
 
 <header class:list={['docs-page-hero', { 'docs-page-hero--compact': compact }]}>
   <div class="docs-page-hero__copy">
-    <Badge variant="outline">{eyebrow}</Badge>
-    <h1>{title}</h1>
+    <!-- The eyebrow names the topic, so it belongs to the page heading for readers and search. -->
+    <h1>
+      <Badge variant="outline">{eyebrow}</Badge><span class="ui-sr-only">: </span><span>{title}</span>
+    </h1>
     <p>{description}</p>
     <div class="docs-page-hero__actions">
       <slot name="actions" />
@@ -116,8 +118,10 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero h1 {
+    display: grid;
     max-width: 13ch;
-    margin-top: 1rem;
+    margin: 0;
+    row-gap: 1rem;
     color: hsl(var(--ink));
     /* Size from the hero, not the viewport, so the sidebar and contents rail never squeeze the
        headline into the aside column. */
@@ -126,6 +130,12 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     letter-spacing: -0.04em;
     line-height: 1.02;
     text-wrap: balance;
+  }
+
+  /* The eyebrow keeps its badge typography inside the heading. */
+  .docs-page-hero h1 > :global(.ui-badge) {
+    justify-self: start;
+    letter-spacing: normal;
   }
 
   .docs-page-hero__copy > p {
@@ -253,7 +263,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
       white-space: normal;
     }
 
-    .docs-page-hero__copy > :global(.ui-badge) {
+    .docs-page-hero h1 > :global(.ui-badge) {
       max-inline-size: 100%;
       white-space: normal;
     }

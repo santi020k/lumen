@@ -22,10 +22,11 @@ Use `LUMEN_OG_PREVIEW_URL` for another local server. Both screens retain their c
 bounds and original aspect ratios inside decorative device frames. The visual is labeled
 "Desktop + mobile web" because these are responsive web products.
 
-The homepage card renders its original 1200 × 630 composition as vectors at 2400 × 1260 and
-exports lossless WebP. This avoids enlarging an already rasterized card and preserves small UI
-labels and chart lines. `getSocialImageSize` supplies the same dimensions to the generator,
-Open Graph metadata, and structured data, including pages that reuse the homepage image.
+The homepage card renders its 1200 × 630 vector composition directly and exports lossless
+WebP. This avoids enlarging an already rasterized card and preserves small UI labels and chart
+lines. It stays at 1200 × 630 because the build's og audit requires that size, and feeds show
+cards at about 550 CSS pixels, which 1200 pixels already covers on 2× screens. `socialImageSize`
+supplies the same dimensions to the generator, Open Graph metadata, and structured data.
 
 Other social cards continue using the shared README web preview. After refreshing this asset,
 regenerate the social images from a current docs build.
