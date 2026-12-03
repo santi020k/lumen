@@ -4,6 +4,7 @@ import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon, Marker } from '@santi02
 import { getGuide } from '../../data/guides'
 import { astroScreenExample } from '../../data/snippets/ship-a-settings-screen'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/ship-a-settings-screen')
 
@@ -91,8 +92,8 @@ const verification = [
     { href: '/guides', label: 'Guides' },
     { href: guide.href, label: guide.title }
   ]}
-  description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  description={guide.metaDescription ?? guide.description}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <main class="tutorial-page">
     <header class="tutorial-hero">

@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from 'astro'
+
+import BlogPost from '../../components/BlogPost.astro'
+import { type BlogPost as BlogPostEntry, getPublishedPosts } from '../../lib/posts'
+import Starter from '../../Starter.astro'
+
+export const getStaticPaths = (async () =>
+  (await getPublishedPosts()).map(post => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths
+
+interface Props {
+  post: BlogPostEntry
+}
+
+const { post } = Astro.props
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
+---
+
+<Starter page="post" post={post} basePath={basePath}>
+  <BlogPost basePath={basePath} post={post} />
+</Starter>

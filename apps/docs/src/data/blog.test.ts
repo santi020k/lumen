@@ -42,6 +42,8 @@ describe('blog publishing metadata', () => {
       expect(post.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u)
       expect(post.author.length).toBeGreaterThan(0)
       expect(post.title.length).toBeGreaterThan(10)
+      // Search results truncate document titles beyond about 65 characters.
+      expect((post.metaTitle ?? post.title).length).toBeLessThanOrEqual(65)
       // Search results and social cards truncate longer descriptions.
       expect(post.description.length).toBeGreaterThanOrEqual(50)
       expect(post.description.length).toBeLessThanOrEqual(160)

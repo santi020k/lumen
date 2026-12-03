@@ -212,18 +212,11 @@ private struct LumenThemeEnvironment: ViewModifier {
 }
 
 public extension View {
-    func lumenTheme(
-        _ theme: LumenTheme,
-        enforceColorScheme: Bool = true
-    ) -> some View {
-        lumenTheme(theme, enforceColorScheme: enforceColorScheme, applyTint: true)
-    }
-
     @ViewBuilder
     func lumenTheme(
         _ theme: LumenTheme,
         enforceColorScheme: Bool = true,
-        applyTint: Bool
+        applyTint: Bool = true
     ) -> some View {
         let preferredScheme = theme.resolvedPreferredColorScheme(enforceColorScheme: enforceColorScheme)
         // Emit the optional window preference from a background child so changing enforcement

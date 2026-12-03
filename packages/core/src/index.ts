@@ -538,8 +538,7 @@ export {
   type LumenAstroPropsResult,
   type LumenClassValue,
   type LumenGlass,
-  resolveLumenAstroProps,
-  resolveLumenGlass
+  resolveLumenAstroProps
 } from './props.js'
 export {
   createLumenReorderableListController,
@@ -552,7 +551,6 @@ export {
   type LumenReorderableListMessage,
   type LumenReorderDetail,
   type LumenReorderKeyAction,
-  lumenReorderableListIcons,
   lumenReorderableListLabelAttributes,
   lumenReorderableListLabels,
   lumenReorderDragThreshold,

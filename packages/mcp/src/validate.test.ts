@@ -140,10 +140,10 @@ describe('validateCode', () => {
     expect(issue?.suggestion).toContain('@santi020k/lumen-react')
   })
 
-  it('reports the removed glass surface alias', () => {
+  it('does not run the retired overlay surface="glass" check', () => {
     expect(
       ruleIds('import { Dialog } from \'@santi020k/lumen-react\'\n<Dialog surface="glass">Body</Dialog>')
-    ).toContain('removed-api')
+    ).not.toContain('removed-api')
   })
 
   it('suggests Lumen equivalents for native controls', () => {

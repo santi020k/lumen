@@ -3,6 +3,65 @@ import XCTest
 
 final class AdvancedInputTests: XCTestCase {
     @MainActor
+    func testHomeProjectPreviewCreatesAndReopensAnEditedDraft() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Explore Lumen"].waitForExistence(timeout: 10))
+        let name = app.textFields["Project name"]
+        reveal(name, in: app)
+        XCTAssertEqual(name.value as? String, "My next great idea")
+        let create = app.buttons["Create"]
+        reveal(create, in: app)
+        create.tap()
+        XCTAssertTrue(app.staticTexts["Project ready"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Created"].isEnabled)
+        name.tap()
+        name.typeText(" refined")
+        XCTAssertFalse(app.staticTexts["Project ready"].exists)
+        XCTAssertTrue(app.buttons["Create"].isEnabled)
+    }
+
+    @MainActor
+    func testComponentDirectoryPreservesSearchAfterFocusedExample() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "components"]
+        app.launch()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Button")
+        let entry = app.buttons["component-entry-button"]
+        reveal(entry, in: app)
+        entry.tap()
+        XCTAssertTrue(app.buttons["Back to components"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Primary"].exists)
+        app.buttons["Back to components"].tap()
+        XCTAssertEqual(search.value as? String, "Button")
+        XCTAssertTrue(app.buttons["component-entry-button"].exists)
+        XCTAssertFalse(app.buttons["component-entry-textfield"].exists)
+        app.buttons["Reset filters"].tap()
+        XCTAssertTrue(app.buttons["component-entry-theme"].exists)
+    }
+
+    @MainActor
+    func testFocusedTabsDoNotMountUnrelatedFormControls() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "components"]
+        app.launch()
+        let search = app.textFields["Search components"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Tabs")
+        app.buttons["component-entry-tabs"].tap()
+        XCTAssertTrue(app.buttons["Overview"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Email address"].exists)
+        XCTAssertFalse(app.textFields["Project name"].exists)
+        app.buttons["Activity"].tap()
+        XCTAssertTrue(app.staticTexts["Three components updated today."].exists)
+    }
+
+    @MainActor
     func testPinnedHarborSheetRetainsDraftWhenAppAppearanceChanges() {
         let app = XCUIApplication()
         app.launchArguments = ["--destination", "settings", "--theme", "paper", "--dark"]

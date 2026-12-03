@@ -1,6 +1,7 @@
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,14 +27,17 @@ import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenCard
 import com.santi020k.lumen.LumenCardVariant
+import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenIconSize
+import com.santi020k.lumen.LumenProgress
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenSurfacePadding
 import com.santi020k.lumen.LumenSurfaceRadius
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextField
 import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
 
@@ -65,16 +73,35 @@ internal fun HomeScreen(
     onOpenComponents: (category: String?) -> Unit,
     onOpenExample: (ExamplePattern) -> Unit
 ) {
-    val componentCount = catalog.sumOf { it.componentCount }
     PlaygroundPage { layout ->
         item { HomeHeader() }
-        item {
-            HomeHero(
-                onBrowse = { onOpenComponents(null) },
-                onOpenExamples = { onOpenExample(ExamplePattern.Release) }
-            )
+        if (layout.wide) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        HomeHero(
+                            onBrowse = { onOpenComponents(null) },
+                            onOpenExamples = { onOpenExample(ExamplePattern.Release) }
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        HomeComponentPreview(onOpenExample = { onOpenExample(ExamplePattern.Release) })
+                    }
+                }
+            }
+        } else {
+            item {
+                HomeHero(
+                    onBrowse = { onOpenComponents(null) },
+                    onOpenExamples = { onOpenExample(ExamplePattern.Release) }
+                )
+            }
+            item { HomeComponentPreview(onOpenExample = { onOpenExample(ExamplePattern.Release) }) }
         }
-        item { HomeMetrics(componentCount) }
         item {
             PlaygroundOpenSection(
                 title = "Try a theme",
@@ -123,9 +150,9 @@ private fun HomeHeader() {
 @Composable
 private fun HomeHero(onBrowse: () -> Unit, onOpenExamples: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        PlaygroundDisplayTitle("Lumen 6 on Android", hero = true)
+        PlaygroundDisplayTitle("Explore Lumen", hero = true)
         LumenText(
-            "Every public Jetpack Compose component, in twelve themes, light and dark.",
+            "Native components for Android. Try them, make them yours.",
             tone = LumenTextTone.Soft
         )
         FlowRow(
@@ -139,25 +166,50 @@ private fun HomeHero(onBrowse: () -> Unit, onOpenExamples: () -> Unit) {
     }
 }
 
+/** A small working composition that introduces the controls before catalog navigation. */
 @Composable
-private fun HomeMetrics(componentCount: Int) {
-    val themeCount = PlaygroundThemePreset.entries.size
-    PlaygroundMetricStrip(
-        listOf(
-            PlaygroundMetric("Components", "$componentCount components") {
-                LumenText(componentCount.toString(), variant = LumenTextVariant.Title)
-            },
-            PlaygroundMetric("Themes", "$themeCount themes") {
-                LumenText(themeCount.toString(), variant = LumenTextVariant.Title)
-            },
-            PlaygroundMetric("Light · Dark", "Light and dark schemes") {
-                Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    LumenIcon(LumenIconName.Sun, contentDescription = null, size = LumenIconSize.Lg)
-                    LumenIcon(LumenIconName.Moon, contentDescription = null, size = LumenIconSize.Lg)
+internal fun HomeComponentPreview(onOpenExample: () -> Unit) {
+    var projectName by rememberSaveable { mutableStateOf("Weekend project") }
+    var reviewed by rememberSaveable { mutableStateOf(false) }
+    val completeSteps = (if (projectName.isNotBlank()) 1 else 0) + (if (reviewed) 1 else 0)
+    val ready = completeSteps == 2
+    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+            ) {
+                LumenText("Make something great", variant = LumenTextVariant.Title)
+                LumenBadge(if (ready) "Ready" else "In progress", tone = if (ready) LumenBadgeTone.Success else LumenBadgeTone.Neutral)
+            }
+            LumenTextField(
+                value = projectName,
+                onValueChange = { projectName = it },
+                label = "Project name",
+                modifier = Modifier.fillMaxWidth(),
+                error = projectName.isBlank(),
+                errorMessage = if (projectName.isBlank()) "Give your project a name." else null
+            )
+            LumenCheckbox(
+                label = "Ready for a first look",
+                checked = reviewed,
+                onCheckedChange = { reviewed = it }
+            )
+            LumenProgress(value = completeSteps.toFloat(), max = 2f, label = "Project readiness")
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+            ) {
+                LumenText("$completeSteps of 2 steps complete", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+                LumenButton(onClick = onOpenExample, intent = LumenButtonIntent.Quiet) {
+                    Text("Open example")
+                    LumenIcon(LumenIconName.ArrowUpRight, contentDescription = null)
                 }
             }
-        )
-    )
+        }
+    }
 }
 
 @Composable
@@ -169,7 +221,7 @@ private fun CategorySection(
     PlaygroundOpenSection(
         title = "Browse by category",
         modifier = modifier,
-        subtitle = "${catalog.size} discovery groups, filtered in Components"
+        subtitle = "Find a building block for your next screen."
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val columns = if (maxWidth >= 520.dp) 3 else 2
@@ -222,7 +274,7 @@ private fun ExampleSection(onOpenExample: (ExamplePattern) -> Unit, modifier: Mo
     PlaygroundOpenSection(
         title = "Product examples",
         modifier = modifier,
-        subtitle = "Complete compositions with real state"
+        subtitle = "See the components working together."
     ) {
         PlaygroundGroup {
             homeExampleLinks.forEachIndexed { index, link ->

@@ -1,6 +1,6 @@
 # Lumen HarmonyOS Playground (preview)
 
-<!-- cspell:words rport -->
+<!-- cspell:words DEVECO hvigorw openharmony rawfile rport -->
 
 A HarmonyOS NEXT host for the [React Native playground](../playground-react-native/README.md), built
 with React Native for OpenHarmony (RNOH) 0.86. It renders the same screens from
@@ -35,11 +35,17 @@ with a namespace import and uses the promise-based file extraction API. `pnpm ru
 extraction and codemod ignore patterns alongside the dependency audit. Keep these overrides and
 the patch until the upstream CLI adopts patched dependencies and compatible imports.
 
+The installed CLI with `tar` 8.0.4 also passed extraction of a real SDK 24-built ArkUI HAR and
+rejected missing and corrupt archives on December 3, 2026. Native compilation evidence and its
+limits are recorded in the [SDK 24 compatibility probe](../../docs/harmonyos.md#sdk-24-compatibility-probe).
+
 ## Run on an emulator or device
 
 Prerequisites: DevEco Studio 26 or Command Line Tools 26 with the matching HarmonyOS SDK 26.0.0.
 This RNOH 0.86.1 playground targets SDK 26; DevEco Studio 6.1.1's API 24 SDK cannot build that target.
 Run native CLI builds with a Node version supported by the root `package.json` engines.
+The isolated SDK 24 probe used a precompiled RNOH HAR and different project settings; it does not
+change this checkout's SDK 26 target or qualify the precompiled package for runtime use.
 
 Hvigor installs its native build plugins with npm through the documented
 [`hvigor.dependency.useNpm` setting](https://developer.huawei.com/consumer/en/doc/doccenter-deveco-studio/ide-hvigor-set-options).
@@ -67,6 +73,48 @@ together. Run `pnpm --filter @santi020k/lumen-playground-harmony test` for this 
 4. Sign in, then open **File > Project Structure > Signing Configs** and select
    **Automatically generate signature**.
 5. Select the `entry` run configuration and press **Run**.
+
+Hvigor's automatic RNOH bundler is disabled: its default `index.js` entry and compiler lookup do not
+match this workspace. Run `pnpm run playground:harmony:bundle` before every release build, including
+after JavaScript, theme, or font changes. The script prepares native fonts, uses `index.ts`, and
+selects the Hermes compiler supplied by the pinned React Native package. A native build alone
+does not refresh the bundle.
+
+### Command-line build and device preparation
+
+DevEco Studio includes `ohpm`, `hvigorw`, a Java runtime, and `hdc`; a separate command-line-tools
+download is unnecessary when the installed Studio has the required SDK. On macOS, select the
+repository-supported Node version first, then use the installed tools:
+
+```sh
+export LUMEN_DEVECO_CONTENTS=/Applications/DevEco-Studio.app/Contents
+export DEVECO_SDK_HOME="$LUMEN_DEVECO_CONTENTS/sdk"
+export JAVA_HOME="$LUMEN_DEVECO_CONTENTS/jbr/Contents/Home"
+export PATH="$LUMEN_DEVECO_CONTENTS/tools/ohpm/bin:$LUMEN_DEVECO_CONTENTS/tools/hvigor/bin:$JAVA_HOME/bin:$PATH"
+export PATH="$DEVECO_SDK_HOME/default/openharmony/toolchains:$PATH"
+
+# From the repository root, after preparing build-profile.json5 and the required SDK:
+pnpm --filter @santi020k/lumen-react-native... run build
+pnpm run playground:harmony:bundle
+cd apps/playground-harmony/harmony
+ohpm install --all
+hvigorw assembleHap --mode module -p product=default -p module=entry@default -p buildMode=release --no-daemon
+```
+
+An initial autolinking pass can add native dependencies to the module manifest. If it reports
+missing native packages, rerun `ohpm install --all` after autolinking, then repeat the build.
+Verify that the resulting HAP contains `resources/rawfile/hermes_bundle.hbc`, the native Inter
+font, and the ARM64 libraries before treating it as a complete release build. Signing and running
+the app remain separate steps.
+
+Use Studio's Device Manager to obtain a phone image when one is offered for the account's region.
+The December 3 SDK 24 attempt was refused by the emulator CLI with
+"Currently, this capability is available only in the Chinese mainland." Device Manager offered
+only wearable images for that account. A wearable image does not qualify the phone playground.
+When a supported phone emulator or physical device is available, confirm it appears in
+`hdc list targets`, configure signing, and run the `entry` module. Check startup, safe-area layout,
+fonts, SVG, date fields, navigation, and accessibility; record the device, OS, source revision,
+and observed failures with the [Harmony verification status](../../docs/harmonyos.md#status).
 
 ## Resources
 

@@ -1,0 +1,31 @@
+---
+import { ButtonLink, Container, Graphic, Hero, Icon } from '@santi020k/lumen-astro'
+
+import { starterHref, starterPages } from '../site'
+
+interface Props {
+  basePath: string
+}
+
+const { basePath } = Astro.props
+---
+
+<Container size="md" class="starter-not-found">
+  <Graphic class="starter-not-found-art" size="md" variant="orbit" />
+  <Hero
+    layout="centered"
+    eyebrow="Error 404"
+    title="This page wandered off."
+    description="The page you were looking for has moved or never existed. One of these templates might be what you need."
+  >
+    <ButtonLink slot="actions" href={starterHref(basePath)} showArrow>Back to the start</ButtonLink>
+    <nav slot="footnote" aria-label="Templates" class="starter-not-found-links">
+      {starterPages.map(page => (
+        <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
+          {page.label}
+          <Icon name="arrow-right" size="sm" />
+        </ButtonLink>
+      ))}
+    </nav>
+  </Hero>
+</Container>

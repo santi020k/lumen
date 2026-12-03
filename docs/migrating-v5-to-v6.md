@@ -18,23 +18,25 @@ source preparation; confirm the versions you need are available before running t
 
 ## At a glance
 
-| Area               | What changes                                                                                         | Action                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 6/10/12px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)                       |
-| Card               | `variant="glass"` alias removed                                                                      | Use `glass`, `glass="subtle"` or `glass="strong"`                                                         |
-| PhoneInput         | `countries` removed                                                                                  | Pass `countryOptions`                                                                                     |
-| React Select       | An unselected control no longer submits the first option and fails `required` validation             | Set an explicit initial selection when needed; see [React Select](#react-select)                          |
-| React DataTable    | Selection uses React props; selected table rows no longer expose `aria-selected`                     | Move DOM listeners and seeded attributes to [selection state](#react-datatable-selection)                 |
-| React Popconfirm   | Interactive, with a stricter single-trigger contract                                                 | Review [React Popconfirm](#react-popconfirm)                                                              |
-| Core exports       | Color, date-locale and Figma aliases removed                                                         | Use the [replacements](#core-exports)                                                                     |
-| Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                             | Use the [current names](#icons)                                                                           |
-| Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                    | Use the [current names](#icon-names)                                                                      |
-| Compose            | Hidden 4.1 `LumenNamedTheme` binary overloads removed                                                | Recompile; source is unchanged                                                                            |
-| Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                        | Remove host workarounds that kept space for an always-open panel                                          |
-| Charts and stats   | Default series order changes; `Stat variant="accent"` no longer colors the value                     | Review [chart tones and stat values](#chart-tones-and-stat-values)                                        |
-| Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows          | Review native snapshots; see [native components](#native-components)                                      |
-| Themes             | Field, Clay and KinJar removed; Studio becomes a denser product theme                                | Apply a generated [palette](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) or review Studio |
-| CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                         | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling)           |
+| Area               | What changes                                                                                                | Action                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 6/10/12px corners        | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)                       |
+| Card               | `variant="glass"` alias removed                                                                             | Use `glass`, `glass="subtle"` or `glass="strong"`                                                         |
+| PhoneInput         | `countries` removed                                                                                         | Pass `countryOptions`                                                                                     |
+| React Select       | An unselected control no longer submits the first option and fails `required` validation                    | Set an explicit initial selection when needed; see [React Select](#react-select)                          |
+| React DataTable    | Selection uses React props; selected table rows no longer expose `aria-selected`                            | Move DOM listeners and seeded attributes to [selection state](#react-datatable-selection)                 |
+| React Popconfirm   | Interactive, with a stricter single-trigger contract                                                        | Review [React Popconfirm](#react-popconfirm)                                                              |
+| Core exports       | Color, date-locale and Figma aliases removed                                                                | Use the [replacements](#core-exports)                                                                     |
+| Legacy web hooks   | `resolveLumenGlass`, `migrateLumenVersionSource`, `data-ui-theme-hue`, `.ui-toggle--pressed`, Tour `hidden` | Use the [replacements](#legacy-web-hooks)                                                                 |
+| Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                                    | Use the [current names](#icons)                                                                           |
+| Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                           | Use the [current names](#icon-names)                                                                      |
+| Compose            | Remaining 4.1 binary signatures and forwarding overloads removed                                            | Recompile; name the few [positional trailing arguments](#compose-binaries)                                |
+| SwiftUI            | Initializer overloads that only omitted a defaulted parameter collapsed                                     | Ordinary calls are unchanged; see [SwiftUI initializers](#swiftui-initializers)                           |
+| Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                               | Remove host workarounds that kept space for an always-open panel                                          |
+| Charts and stats   | Default series order changes; `Stat variant="accent"` no longer colors the value                            | Review [chart tones and stat values](#chart-tones-and-stat-values)                                        |
+| Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows                 | Review native snapshots; see [native components](#native-components)                                      |
+| Themes             | Field, Clay and KinJar removed; Studio becomes a denser product theme                                       | Apply a generated [palette](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) or review Studio |
+| CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                                | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling)           |
 
 ## 1. Update packages together
 
@@ -205,6 +207,19 @@ These aliases are removed from `@santi020k/lumen-core`. Each replacement has the
 | `resolveLumenDateLocale`    | `resolveLumenLocale`                                                                                                                                                                                                         |
 | `exportThemeFigmaVariables` | `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core`, which takes a `LumenThemePack` and returns light and dark modes; for single-mode theme builder output use `exportThemeBuilderValue(tokens, scheme, 'figma')` |
 
+### Legacy web hooks
+
+These compatibility hooks are removed. None of them is reported by `lumen doctor`; MCP
+`lumen_validate` reports imports of the two removed exports.
+
+| Removed                                                 | Replacement                                                                                    |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `resolveLumenGlass(value)` from `@santi020k/lumen-core` | `value`; the helper returned its argument unchanged                                            |
+| `migrateLumenVersionSource` from `@santi020k/lumen`     | `lumen migrate v5` or `migrateLumenVersion`; the function never changed source                 |
+| Theme builder `data-ui-theme-hue`                       | `data-ui-theme-brand-hue` on the theme builder root or its hue input                           |
+| `.ui-toggle--pressed` on custom markup                  | `aria-pressed="true"`, or `data-state="on"` on toolbar and rich text editor commands           |
+| React `<Tour hidden={false}>`                           | `<Tour defaultOpen>`, or control it with `open` and `onOpenChange`; `TourProps` omits `hidden` |
+
 ### Icons
 
 Lumen 6 drops the old names kept for icons that Lucide renamed. The artwork is unchanged; only the
@@ -345,9 +360,28 @@ Swift `switch` statements over `LumenIconName`.
 
 Lumen 6 ships Compose and Wear as `com.santi020k:lumen-compose:5.0.0` and
 `com.santi020k:lumen-compose-wear:5.0.0`. The major version covers the removed
-[icon names](#icon-names). Compose consumers compiled against Compose 4.1 must also recompile
-because hidden `LumenNamedTheme` constructor and `copy` overloads were removed; that part needs no
-source change.
+[icon names](#icon-names). Compose 5.0.0 also removes every signature that was kept only for
+binary compatibility with Compose 4.1, so recompile anything built against it:
+
+- The hidden `LumenNamedTheme`, `LumenTableColumn` and `LumenMenuItem` constructor and `copy`
+  overloads and the hidden `LumenCascader` overload without `expandedLabel` and `collapsedLabel`.
+- The forwarding overloads of `LumenButton`, `LumenIconButton`, `LumenSpinner`, `LumenAlertDialog`,
+  `LumenSheet`, `LumenSchedule` and `LumenStat`. Each now has a single signature in which `tone`,
+  `tint`, `closeLabel`, `now` or `trend` defaults to `null`.
+
+Calls that use named arguments or a trailing lambda compile unchanged. Name the argument if you pass
+`LumenButton` `content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick`
+positionally, or `LumenSchedule` `formatTime` as a trailing lambda.
+
+### SwiftUI initializers
+
+SwiftUI initializers and modifiers that differed only by one omitted parameter are now a single
+declaration with that parameter defaulted: `LumenEmptyState`, `LumenStat`, `LumenSlider`,
+`LumenTextarea`, `LumenSearchField`, `LumenSpinner`, `LumenCard`, `LumenButton`, `LumenIconButton`,
+`.lumenTheme` and `.lumenAlertDialog`. The defaults are unchanged, so ordinary calls compile and
+render as before. Only an unapplied reference to a removed overload, such as `LumenSpinner.init(_:)`
+or `lumenTheme(_:enforceColorScheme:)`, needs the full selector (for example
+`LumenSpinner.init(_:tint:)`) or a closure.
 
 ### Retired Field, Clay and KinJar themes and the Studio preset
 

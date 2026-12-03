@@ -23,6 +23,84 @@ const page = await browser.newPage({ viewport: { height: 844, width: 390 } })
 try {
   const url = new URL(baseURL)
 
+  await page.goto(url.href, { waitUntil: 'load' })
+
+  await page.getByRole('textbox', { name: 'Project name' }).fill('A focused preview')
+
+  const review = page.getByRole('checkbox', { name: 'Review the details' })
+
+  await review.focus()
+
+  await page.keyboard.press('Space')
+
+  await expect(review).toHaveAttribute('aria-checked', 'true')
+
+  await expect(page.getByRole('progressbar', { name: 'Project readiness' })).toHaveAttribute('aria-valuenow', '2')
+
+  await page.getByRole('textbox', { name: 'Project name' }).fill('')
+
+  await expect(page.getByText('Give your project a name.', { exact: true })).toBeVisible()
+
+  await expect(page.getByRole('progressbar', { name: 'Project readiness' })).toHaveAttribute('aria-valuenow', '1')
+
+  await page.getByRole('textbox', { name: 'Project name' }).fill('A draft across layouts')
+
+  await page.setViewportSize({ height: 900, width: 1440 })
+
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
+
+  await expect(review).toHaveAttribute('aria-checked', 'true')
+
+  await page.setViewportSize({ height: 844, width: 390 })
+
+  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('A draft across layouts')
+
+  await page.getByRole('button', { name: 'Browse components', exact: true }).click()
+
+  const catalogSearch = page.getByRole('textbox', { name: 'Search components' })
+
+  await catalogSearch.fill('button')
+
+  await expect(page.getByRole('button', { name: 'Primary', exact: true })).toHaveCount(0)
+
+  const buttonRow = page.getByRole('button', { name: 'Button', exact: true })
+
+  await buttonRow.focus()
+
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('button', { name: 'Primary', exact: true })).toBeVisible()
+
+  await expect(page.getByRole('button', { name: 'Back to catalog', exact: true })).toBeFocused()
+
+  await page.getByRole('button', { name: 'Back to catalog', exact: true }).click()
+
+  await expect(catalogSearch).toHaveValue('button')
+
+  await expect(buttonRow).toBeVisible()
+
+  await expect(buttonRow).toBeFocused()
+
+  await catalogSearch.fill('no-such-component')
+
+  await expect(page.getByText('No matching component', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Reset search', exact: true }).click()
+
+  await expect(catalogSearch).toHaveValue('')
+
+  await expect(page.getByRole('button', { name: 'Theme', exact: true })).toBeVisible()
+
+  url.searchParams.set('component', 'Image')
+
+  await page.goto(url.href, { waitUntil: 'load' })
+
+  await expect(page.getByRole('img', { name: 'Blue Lumen sample artwork' })).toBeVisible()
+
+  await expect(page.getByText('Graphic', { exact: true })).toHaveCount(0)
+
+  await expect(page.getByRole('img', { name: 'Empty inbox' })).toHaveCount(0)
+
   url.searchParams.set('component', 'Tabs')
 
   await page.goto(url.href, { waitUntil: 'load' })
@@ -36,6 +114,10 @@ try {
   const panel = page.getByRole('tabpanel')
 
   await tabList.waitFor()
+
+  await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toHaveCount(0)
+
+  await expect(page.getByRole('radiogroup', { name: 'Language / Idioma', exact: true })).toHaveCount(0)
 
   await overview.focus()
 
@@ -58,6 +140,16 @@ try {
   await expect(billing).toHaveAttribute('aria-disabled', 'true')
 
   await expect(panel).toHaveAttribute('aria-labelledby', /.+/)
+
+  url.searchParams.set('embed', 'true')
+
+  await page.goto(url.href, { waitUntil: 'load' })
+
+  await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toBeVisible()
+
+  await expect(page.getByRole('tablist', { name: 'Workspace views' })).toHaveCount(1)
+
+  url.searchParams.delete('embed')
 
   url.searchParams.set('component', 'Segmented control')
 

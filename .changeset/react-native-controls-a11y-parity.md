@@ -1,6 +1,5 @@
 ---
 "@santi020k/lumen-react-native": minor
-"@santi020k/lumen": patch
 ---
 
 Align React Native control accessibility and loading parity:

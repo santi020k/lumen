@@ -44,3 +44,16 @@ test('standalone appearance controls initialize, update preview and export, and 
   elevation.dispatchEvent(new Event('input'))
   expect(preview.style.getPropertyValue('--ui-shadow-md')).toBe(originalShadow)
 })
+
+test('reads the brand hue only from data-ui-theme-brand-hue', () => {
+  document.body.innerHTML = `
+    <div id="hue-preview"></div>
+    <div data-ui-theme-builder data-ui-theme-target="#hue-preview" data-ui-theme-brand-hue="200">
+      <input data-ui-theme-hue type="range" max="360" value="40" />
+    </div>`
+  const preview = document.querySelector<HTMLElement>('#hue-preview')
+  if (!preview) throw new Error('Missing hue fixture')
+
+  initThemeBuilders(document)
+  expect(preview.style.getPropertyValue('--brand')).toMatch(/^200 /u)
+})

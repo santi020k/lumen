@@ -22,24 +22,8 @@ public struct LumenCard<Content: View>: View {
 
     public init(
         variant: LumenCardVariant = .default,
-        action: (() -> Void)? = nil,
-        material: LumenSurfaceMaterial = .solid,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.init(
-            variant: variant,
-            padding: .xl,
-            radius: .lg,
-            action: action,
-            material: material,
-            content: content
-        )
-    }
-
-    public init(
-        variant: LumenCardVariant = .default,
-        padding: LumenSurfacePadding,
-        radius: LumenSurfaceRadius,
+        padding: LumenSurfacePadding = .xl,
+        radius: LumenSurfaceRadius = .lg,
         action: (() -> Void)? = nil,
         material: LumenSurfaceMaterial = .solid,
         @ViewBuilder content: () -> Content

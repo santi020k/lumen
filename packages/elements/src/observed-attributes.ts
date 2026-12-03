@@ -151,7 +151,6 @@ export const observedAttributeNames = [
   'side',
   'size',
   'size-label',
-  'surface',
   'stagger',
   'summary',
   'step',

@@ -80,8 +80,8 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-test('sets React ownership, dialog accessibility attributes, and hidden={false} compatibility', async () => {
-  await render({ hidden: false, label: 'Onboarding tour' }, false)
+test('sets React ownership and dialog accessibility attributes, and opens from defaultOpen', async () => {
+  await render({ defaultOpen: true, label: 'Onboarding tour' }, false)
 
   expect(tourRoot().dataset.uiOwner).toBe('react')
   expect(tourRoot().dataset.uiBound).toBe('true')

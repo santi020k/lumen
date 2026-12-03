@@ -8,7 +8,7 @@ import {
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { Fragment, type ReactElement, type ReactNode } from 'react'
+import { type ComponentRef, Fragment, type ReactElement, type ReactNode, type Ref } from 'react'
 import { type AccessibilityRole, Pressable, StyleSheet, View } from 'react-native'
 
 import playgroundMark from '../assets/favicon.png'
@@ -45,13 +45,15 @@ const styles = StyleSheet.create({
     width: 32
   },
   metric: {
-    flex: 1,
+    flexBasis: 96,
+    flexGrow: 1,
+    flexShrink: 1,
     gap: 2,
-    minWidth: 0,
     paddingVertical: 14
   },
   metricRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 16
   },
   screenHeader: {
@@ -76,7 +78,7 @@ export const AppBar = ({ trailing }: { trailing?: ReactNode }): ReactElement => 
   return (
     <View style={styles.appBar}>
       <LumenImage decorative radius="sm" source={playgroundMark} style={styles.mark} />
-      <LumenText style={{ fontSize: theme.fontSizes.md }} variant="label">
+      <LumenText style={{ flexShrink: 1, fontSize: theme.fontSizes.md }} variant="label">
         Lumen Playground
       </LumenText>
       <View style={styles.appBarSpacer} />
@@ -141,7 +143,7 @@ export interface MetricStripItem {
   value: string
 }
 
-/** Summary metrics in one open strip with hairline separators, rather than a card per metric. */
+/** Summary metrics wrap with large text instead of squeezing values into fixed single lines. */
 export const MetricStrip = ({ items }: { items: readonly MetricStripItem[] }): ReactElement => {
   const theme = useLumenTheme()
 
@@ -149,22 +151,15 @@ export const MetricStrip = ({ items }: { items: readonly MetricStripItem[] }): R
     <View>
       <LumenDivider />
       <View style={styles.metricRow}>
-        {items.map((item, index) => (
-          <Fragment key={item.label}>
-            {index > 0 ? <LumenDivider orientation="vertical" style={{ marginVertical: theme.spacing.md }} /> : null}
-            <View accessible accessibilityLabel={`${item.label}: ${item.value}`} style={styles.metric}>
-              <LumenText
-                numberOfLines={1}
-                style={[headingTextStyle(theme, 22), { fontVariant: ['tabular-nums'] }]}
-                variant="title"
-              >
-                {item.value}
-              </LumenText>
-              <LumenText numberOfLines={1} tone="muted" variant="caption">
-                {item.label}
-              </LumenText>
-            </View>
-          </Fragment>
+        {items.map(item => (
+          <View accessible accessibilityLabel={`${item.label}: ${item.value}`} key={item.label} style={styles.metric}>
+            <LumenText style={[headingTextStyle(theme, 22), { fontVariant: ['tabular-nums'] }]} variant="title">
+              {item.value}
+            </LumenText>
+            <LumenText tone="muted" variant="caption">
+              {item.label}
+            </LumenText>
+          </View>
         ))}
       </View>
       <LumenDivider />
@@ -185,6 +180,7 @@ export const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {
 
 export interface GroupedRowProps {
   accessibilityRole?: AccessibilityRole
+  focusRef?: Ref<ComponentRef<typeof View>>
   icon?: LumenIconName
   onPress?: () => void
   subtitle?: string
@@ -232,12 +228,13 @@ const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailin
 /** One row of a grouped list. Pressable rows expose a single accessible action. */
 const GroupedRow = (props: GroupedRowProps): ReactElement => {
   const theme = useLumenTheme()
-  const { accessibilityRole = 'button', onPress, subtitle, title } = props
+  const { accessibilityRole = 'button', focusRef, onPress, subtitle, title } = props
 
   if (!onPress) return <GroupedRowContent {...props} />
 
   return (
     <Pressable
+      ref={focusRef}
       accessibilityHint={subtitle}
       accessibilityLabel={title}
       accessibilityRole={accessibilityRole}
