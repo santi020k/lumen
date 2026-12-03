@@ -23,11 +23,11 @@ struct TableParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenButton("English / Español") { spanish.toggle() }
-            LumenButton(action: { scroll.toggle() }) { Text(spanish ? (scroll ? "Desplazamiento" : "Registros") : (scroll ? "Scroll" : "Records")) }
-            LumenButton(spanish ? "Vacío" : "Empty") { empty.toggle() }
-            LumenButton(spanish ? "Datos inválidos" : "Invalid data") { invalid.toggle() }
-            LumenButton(spanish ? "Restaurar" : "Restore") { empty = false; invalid = false; scroll = false }
+            LumenCheckbox("Español", isChecked: $spanish)
+            LumenCheckbox(spanish ? "Desplazamiento" : "Horizontal scroll", isChecked: $scroll)
+            LumenCheckbox(spanish ? "Vacío" : "Empty", isChecked: $empty)
+            LumenCheckbox(spanish ? "Datos inválidos" : "Invalid data", isChecked: $invalid)
+            LumenButton(spanish ? "Restaurar" : "Restore", intent: .quiet) { empty = false; invalid = false; scroll = false }
             LumenTable(spanish ? "Registros de ejemplo" : "Example records", columns: columns,
                        rows: invalid ? rows + [rows[0]] : (empty ? [] : rows), layout: scroll ? .scroll : .records,
                        emptyLabel: spanish ? "Sin registros" : "No records",

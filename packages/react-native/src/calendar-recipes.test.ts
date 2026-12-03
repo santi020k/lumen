@@ -3,11 +3,14 @@ import { describe, expect, test as it, test } from 'vitest'
 import {
   addLumenCalendarDays,
   addLumenCalendarMonths,
+  formatLumenCalendarDayLabel,
+  formatLumenCalendarMonth,
   isLumenCalendarDay,
   isLumenCalendarSelectable,
   lumenCalendarDayKey,
   lumenCalendarEventsForDay,
   lumenCalendarGrid,
+  lumenCalendarWeekdayLabels,
   parseLumenCalendarDay,
   resolveLumenCalendarDayAppearance
 } from './calendar-recipes.js'
@@ -138,5 +141,39 @@ describe('calendar day appearance', () => {
     expect(resolveLumenCalendarDayAppearance(theme, { ...rest, hasEvents: true, selected: true }).markerColor).toBe(
       colors.onBrand
     )
+  })
+})
+
+describe('calendar headings', () => {
+  it('formats the localized month and year instead of the ISO month key', () => {
+    expect(formatLumenCalendarMonth({ year: 2026, month: 7, day: 1 }, 'en-US')).toBe('July 2026')
+    expect(formatLumenCalendarMonth({ year: 2026, month: 7, day: 31 }, 'es')).toBe('julio de 2026')
+    // Month boundaries stay in their month in every runtime timezone.
+    expect(formatLumenCalendarMonth({ year: 2026, month: 1, day: 1 }, 'en-US')).toBe('January 2026')
+    expect(formatLumenCalendarMonth({ year: 2026, month: 12, day: 1 }, 'en-US')).toBe('December 2026')
+    expect(formatLumenCalendarMonth({ year: 45, month: 3, day: 1 }, 'en-US')).toContain('45')
+  })
+
+  it('falls back to the runtime locale for an invalid locale tag', () => {
+    expect(formatLumenCalendarMonth({ year: 2026, month: 7, day: 1 }, 'not a locale!')).toMatch(/2026/u)
+  })
+
+  it('localizes short weekday labels Sunday first', () => {
+    expect(lumenCalendarWeekdayLabels('en-US')).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
+    expect(lumenCalendarWeekdayLabels('es')).toHaveLength(7)
+    expect(lumenCalendarWeekdayLabels('es')[1]).toMatch(/^lun/u)
+  })
+})
+
+describe('calendar day labels', () => {
+  it('formats agenda and schedule headings like the web examples, without timezone shifts', () => {
+    const day = { year: 2026, month: 7, day: 14 }
+
+    expect(formatLumenCalendarDayLabel(day, 'long', 'en-US')).toBe('Tuesday, July 14')
+    expect(formatLumenCalendarDayLabel(day, 'short', 'en-US')).toBe('Tue, Jul 14')
+    expect(formatLumenCalendarDayLabel(day, 'long', 'es-CO')).toBe('martes, 14 de julio')
+    // Early years are not remapped to the 1900s, and an invalid locale falls back to the runtime one.
+    expect(formatLumenCalendarDayLabel({ year: 44, month: 3, day: 15 }, 'long', 'en-US')).toBe('Tuesday, March 15')
+    expect(formatLumenCalendarDayLabel(day, 'short', 'not a locale')).toMatch(/14/u)
   })
 })

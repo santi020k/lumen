@@ -67,13 +67,12 @@ extension View {
             }
     }
 
-    /// A numeric Swift Charts x axis with the same ticks, labels, and gridlines as the value axis.
+    /// A numeric Swift Charts x axis with the same ticks and labels as the value axis. It draws no
+    /// vertical gridlines, so a scatter plot keeps the web's horizontal hairlines only.
     func lumenChartValueXAxis(_ axis: LumenChartValueAxis, theme: LumenTheme) -> some View {
         chartXScale(domain: axis.domain.range)
             .chartXAxis {
                 AxisMarks(values: axis.ticks) { value in
-                    AxisGridLine(stroke: StrokeStyle(lineWidth: LumenChartMetrics.gridStrokeWidth))
-                        .foregroundStyle(theme.chartGridColor(baseline: value.as(Double.self) == 0))
                     AxisValueLabel {
                         Text(value.as(Double.self).map(axis.format) ?? "")
                             .font(.caption.monospacedDigit())
@@ -96,9 +95,69 @@ extension View {
     }
 }
 
+/// The leading edge of each label in a row `width` wide: centered on its 0–1 position inside the
+/// insets, then clamped so it never leaves the row.
+func lumenTickLabelOrigins(widths: [CGFloat], positions: [Double], width: CGFloat, inset: CGFloat) -> [CGFloat] {
+    let span = max(0, width - inset * 2)
+
+    return widths.enumerated().map { index, labelWidth in
+        let position = index < positions.count && positions[index].isFinite ? min(1, max(0, positions[index])) : 0
+        let center = inset + span * CGFloat(position)
+
+        return min(max(center - labelWidth / 2, 0), max(0, width - labelWidth))
+    }
+}
+
+/// Whether any two labels in a row `width` wide would touch or sit closer than `spacing`.
+func lumenTickLabelsCollide(
+    widths: [CGFloat],
+    positions: [Double],
+    width: CGFloat,
+    inset: CGFloat,
+    spacing: CGFloat
+) -> Bool {
+    let origins = lumenTickLabelOrigins(widths: widths, positions: positions, width: width, inset: inset)
+    let order = origins.indices.sorted { origins[$0] < origins[$1] }
+
+    return zip(order, order.dropFirst()).contains { current, next in
+        origins[next] < origins[current] + widths[current] + spacing - 0.5
+    }
+}
+
+/// The narrowest row in which every label sits at its position without colliding: at least the
+/// labels side by side, and wider when uneven positions crowd neighbors. Labels that collide at
+/// every width report a very wide row, so `ViewThatFits` falls back to fewer labels.
+func lumenTickRowMinimumWidth(widths: [CGFloat], positions: [Double], inset: CGFloat, spacing: CGFloat) -> CGFloat {
+    let sideBySide = widths.reduce(0, +) + spacing * CGFloat(max(0, widths.count - 1)) + inset * 2
+    let collides = { (width: CGFloat) in
+        lumenTickLabelsCollide(widths: widths, positions: positions, width: width, inset: inset, spacing: spacing)
+    }
+
+    guard collides(sideBySide) else { return sideBySide }
+
+    let unreachable: CGFloat = 1_000_000
+    var lower = sideBySide
+    var upper = max(1, sideBySide * 2)
+
+    while collides(upper) {
+        if upper >= unreachable { return unreachable }
+
+        lower = upper
+        upper *= 2
+    }
+
+    for _ in 0..<24 {
+        let middle = (lower + upper) / 2
+
+        if collides(middle) { lower = middle } else { upper = middle }
+    }
+
+    return upper.rounded(.up)
+}
+
 /// Places each label centered on its 0–1 position inside the row, clamped so the first and last
-/// labels never leave it. Its ideal width is the labels side by side, so `ViewThatFits` can fall
-/// back to fewer labels when they would collide.
+/// labels never leave it. Its ideal width is the narrowest row where no labels collide, so
+/// `ViewThatFits` can fall back to fewer labels when they would.
 struct LumenChartTickLayout: Layout {
     let positions: [Double]
     let inset: CGFloat
@@ -106,22 +165,22 @@ struct LumenChartTickLayout: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let ideal = sizes.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(0, sizes.count - 1)) + inset * 2
+        let ideal = lumenTickRowMinimumWidth(widths: sizes.map(\.width), positions: positions, inset: inset, spacing: spacing)
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? ideal
 
         return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let span = max(0, bounds.width - inset * 2)
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let origins = lumenTickLabelOrigins(widths: sizes.map(\.width), positions: positions, width: bounds.width, inset: inset)
 
         for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
-            let position = index < positions.count && positions[index].isFinite ? min(1, max(0, positions[index])) : 0
-            let center = bounds.minX + inset + span * CGFloat(position)
-            let x = min(max(center - size.width / 2, bounds.minX), max(bounds.minX, bounds.maxX - size.width))
-
-            subview.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(size))
+            subview.place(
+                at: CGPoint(x: bounds.minX + origins[index], y: bounds.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(sizes[index])
+            )
         }
     }
 }

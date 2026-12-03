@@ -317,3 +317,22 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
         LumenChartSeries(id: "s", label: "S", data: [.init(id: "p", x: .number(18), y: 12), .init(id: "q", x: .number(91), y: nil)])
     ]) == [18])
 }
+
+@Test func tickRowsWidenUntilUnevenLabelsNoLongerCollide() {
+    let widths: [CGFloat] = [20, 20, 20]
+    let even = lumenTickRowMinimumWidth(widths: widths, positions: [0, 0.5, 1], inset: 0, spacing: 8)
+
+    // Evenly placed labels need only their side-by-side width.
+    #expect(even == 76)
+    #expect(!lumenTickLabelsCollide(widths: widths, positions: [0, 0.5, 1], width: even, inset: 0, spacing: 8))
+
+    // A midpoint near one end, as on a skewed diverging heatmap scale, needs a wider row.
+    let skewed = lumenTickRowMinimumWidth(widths: widths, positions: [0, 0.1, 1], inset: 0, spacing: 8)
+    #expect(skewed > even)
+    #expect(!lumenTickLabelsCollide(widths: widths, positions: [0, 0.1, 1], width: skewed, inset: 0, spacing: 8))
+    #expect(lumenTickLabelsCollide(widths: widths, positions: [0, 0.1, 1], width: skewed - 4, inset: 0, spacing: 8))
+
+    // Labels that share a position collide at every width, so the row falls back to fewer labels.
+    #expect(lumenTickRowMinimumWidth(widths: [20, 20], positions: [0, 0], inset: 0, spacing: 8) >= 1_000_000)
+    #expect(lumenTickLabelOrigins(widths: [20, 30, 20], positions: [0, 0.5, 1], width: 200, inset: 0) == [0, 85, 180])
+}

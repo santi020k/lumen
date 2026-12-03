@@ -12,7 +12,7 @@ import {
   resolveLumenKanbanCardChrome,
   resolveLumenKanbanColumnChrome
 } from './kanban-recipes.js'
-import { LumenText } from './primitives.js'
+import { LumenBadge, LumenText } from './primitives.js'
 import { LumenCard } from './shared-components.js'
 import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
 import { LumenArrowLeftIconGraphic } from './static-icons/arrow-left.generated.js'
@@ -206,54 +206,63 @@ const BoardCard = ({
       {...responder.panHandlers}
     >
       <LumenCard padding="none" style={chrome.card}>
-        {props.renderCard ? (
-          props.renderCard(card)
-        ) : (
-          <View style={{ gap: theme.spacing.xs }}>
-            <LumenText style={chrome.title}>{card.label}</LumenText>
-            {card.meta ? <LumenText style={chrome.meta}>{card.meta}</LumenText> : null}
+        <View style={chrome.header}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            {props.renderCard ? (
+              props.renderCard(card)
+            ) : (
+              <View style={{ gap: theme.spacing.xs }}>
+                <LumenText style={chrome.title}>{card.label}</LumenText>
+                {card.meta ? <LumenText style={chrome.meta}>{card.meta}</LumenText> : null}
+              </View>
+            )}
           </View>
-        )}
-        <View style={chrome.controls}>
-          <LumenGhostIconButton
-            accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
-            disabled={!movable}
-            icon={LumenGripVerticalIconGraphic}
-            onLongPress={() => {
-              refresh(layout)
+          <View style={chrome.grip}>
+            <LumenGhostIconButton
+              accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
+              disabled={!movable}
+              icon={LumenGripVerticalIconGraphic}
+              onLongPress={() => {
+                refresh(layout)
 
-              setDragActive(true)
-            }}
-            onPressOut={() => {
-              setDragActive(false)
-            }}
-          />
-          {actions.map(({ target, position }) => {
-            const next = model.movingWithDetail(card.id, target.id, position)
-            const actionLabel = formatMove(card.label, target.label, position + 1)
-
-            return (
-              <LumenGhostIconButton
-                key={`${target.id}:${position}`}
-                accessibilityLabel={actionLabel}
-                disabled={blocked || next === null}
-                icon={moveIcon({
-                  columns: props.columns,
-                  fromColumn: column.id,
-                  fromIndex: index,
-                  position,
-                  toColumn: target.id
-                })}
-                onPress={() => {
-                  if (!blocked && next !== null) {
-                    props.onColumnsChange(next.columns)
-                    props.onMove?.(next.detail)
-                  }
-                }}
-              />
-            )
-          })}
+                setDragActive(true)
+              }}
+              onPressOut={() => {
+                setDragActive(false)
+              }}
+            />
+          </View>
         </View>
+        {card.tag && !props.renderCard ? <LumenBadge style={chrome.tag}>{card.tag}</LumenBadge> : null}
+        {actions.length > 0 ? (
+          <View style={chrome.controls}>
+            {actions.map(({ target, position }) => {
+              const next = model.movingWithDetail(card.id, target.id, position)
+              const actionLabel = formatMove(card.label, target.label, position + 1)
+
+              return (
+                <LumenGhostIconButton
+                  key={`${target.id}:${position}`}
+                  accessibilityLabel={actionLabel}
+                  disabled={blocked || next === null}
+                  icon={moveIcon({
+                    columns: props.columns,
+                    fromColumn: column.id,
+                    fromIndex: index,
+                    position,
+                    toColumn: target.id
+                  })}
+                  onPress={() => {
+                    if (!blocked && next !== null) {
+                      props.onColumnsChange(next.columns)
+                      props.onMove?.(next.detail)
+                    }
+                  }}
+                />
+              )
+            })}
+          </View>
+        ) : null}
       </LumenCard>
     </View>
   )

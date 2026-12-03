@@ -65,7 +65,7 @@ Solid success actions now choose readable black or white ink when the default on
 fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
 
 `LumenButton` and `LumenIconButton` accept optional `tone="danger" | "success"` independently
-of `intent`. Choose `primary`, `secondary`, or `quiet` for prominence; tone supplies meaning.
+of `intent`. Choose `primary`, `secondary`, `outline`, or `quiet` for prominence; tone supplies meaning.
 A quiet action keeps its transparent container, while a secondary action fills with an opaque
 tone-tinted surface without a border. Both mix the tone into ink for their label, as on the web.
 Named theme status-text and on-success overrides still apply.
@@ -82,10 +82,20 @@ and `success` intents. Explicit tone wins if paired with either legacy semantic 
 intents retain primary prominence. Accessible labels, button roles and touch targets are
 unchanged. Color does not replace an action label or confirmation flow.
 
-Primary actions rest on the small shadow. Secondary actions keep the muted fill with no line
-border. Disabled buttons and icon buttons switch to a flat neutral palette (muted surface, line
-border, muted label) at full opacity instead of fading their fill; loading actions keep their
-colors and dim. Large buttons and icon buttons are 48pt tall, matching the web control height.
+Primary actions rest on the small shadow. In the default Lumen theme, secondary actions fill with
+`brandSoft` and use a `brand` label, and a press mixes 12% of the brand into the surface, as on the
+web. Named themes and the glass preset keep the muted secondary fill with no line border.
+`intent="outline"` draws a surface fill, a 1pt `line` border and an ink label; a press turns the
+border brand at 48% and the label brand. `quiet` stays the transparent ghost action. Disabled
+buttons and icon buttons switch to a flat neutral palette (muted surface, line border, muted
+label) at full opacity instead of fading their fill; loading actions keep a leading spinner and
+their visible label, keep their colors and dim. Large buttons and icon buttons are 48pt tall,
+matching the web control height.
+
+```tsx
+<LumenButton intent="outline" onPress={preview}>Preview</LumenButton>
+<LumenIconButton intent="outline" label="Settings" name="settings" onPress={openSettings} />
+```
 
 ## Install
 
@@ -739,7 +749,9 @@ app.
 
 `LumenCalendarHeatmap`, `LumenFunnelChart`, and `LumenBoxPlot` extend the chart catalog.
 Calendar heatmaps use inclusive UTC `YYYY-MM-DD` ranges (up to 3,660 days), preserve missing dates,
-and scroll week columns horizontally. Funnels preserve declared stage order and show supplied values;
+and size their cells to the measured width; week columns scroll horizontally only when cells would
+fall below the minimum size. Month labels appear once per month in the optional `locale`, which
+also sets the default weekday, date and value formats. Funnels preserve declared stage order and show supplied values;
 they do not infer conversion percentages. Box plots accept ordered five-number summaries with
 optional supplied outliers, which remain included in the numeric domain and readable disclosure.
 Missing measurements use × marks; exact values remain available through the expandable data list.
@@ -765,8 +777,17 @@ category and value axes even when the readable list is hidden. Dense axes select
 removing data. Line, bar, scatter, range, and combo plots recompute geometry at the measured
 container width, keeping the full dataset visible on phones and resizing with split views or
 orientation changes. Axis text retains its size; chart data remains available in the disclosure.
+Scatter and range charts draw the same gridlines, value axis and category or numeric x ticks.
+Bar, pie, combo, scatter and range charts accept the optional `heading` and `description` that
+the line chart uses. Charts with two or more series, and pie slices, add a compact swatch legend
+below the plot; single-series charts show none. Line and combo lines mark each point with a small
+surface-filled ring, later series use the web dash patterns, and areas fade from the series color
+to transparent. Donut charts accept an optional `centerValue` and `centerLabel`. `LumenSparkline`
+fills its container width by default and marks its last value. "View chart data" is a quiet
+inline toggle under a hairline.
 
-Value axes follow the web charts. Automatic domains round outward to ticks on 1, 2, 2.5, or 5 × 10ⁿ
+Default value labels use the device locale's grouping with at most two decimals, such as `1,200`
+or `35.5`. Value axes follow the web charts. Automatic domains round outward to ticks on 1, 2, 2.5, or 5 × 10ⁿ
 steps, and bar and combo axes include zero. Tick labels group thousands, and the whole axis switches
 to compact notation such as `15K` or `1.2M` when labels grow long. A supplied `formatValue` still
 formats every tick, and the readable data keeps exact values. Every tick draws a hairline gridline
@@ -1220,6 +1241,33 @@ Existing calls keep their controls and layout. Add a localized `trend` to `Lumen
 `LumenSchedule`, and `meta` text to `LumenKanbanCard` when those details are available.
 `LumenSettingsGroup` frames adjacent rows with hairline separators. Menu actions accept
 `separatorBefore`; the first action never receives a leading separator.
+
+Other optional details match the web treatments:
+
+- `LumenBadge` accepts `variant="soft"` (the default), `"solid"` or `"outline"`, like web's default
+  and outline badges.
+- `LumenCheckbox` accepts `indeterminate` for a mixed state. It announces `mixed` and requests
+  `true` when pressed.
+- `LumenAlert` shows a leading status icon for its variant. Pass `icon` to replace it or
+  `icon={false}` to hide it.
+- `LumenBreadcrumb` collapses middle locations into a "…" button when space is short, so the current
+  location is never clipped mid-word. `overflowLabel` names that button.
+- `LumenCalendar` titles the month in the optional `locale`, such as "July 2026".
+- `LumenAgenda` and `LumenSchedule` localize their default day headings with `locale`;
+  `formatDay` still overrides that formatting.
+- `LumenTreeGrid` renders a framed table with a hierarchy column and horizontal scrolling when
+  required. Set `treeColumnLabel` for its header and `badgeTone` for status cells, or supply
+  `renderCell` for custom content.
+- `LumenKanbanCard` accepts a `tag`, shown as a badge under the card title.
+- `LumenMediaThumbnail` overlays a brand check when selected and an order chip, keeps a one-line
+  caption, and replaces a failed image with a placeholder.
+- `LumenShareButton` is an outline action with a leading share icon.
+
+```tsx
+<LumenBadge tone="success" variant="solid">Live</LumenBadge>
+<LumenCheckbox checked={false} indeterminate label="All platforms" onCheckedChange={selectAll} />
+<LumenPieChart label="Issue status" heading="Issue status" centerValue="100" centerLabel="Issues" series={issues} />
+```
 
 ```tsx
 <LumenStat label="Revenue" value="$1,240" trend={{ label: 'Up 12%', direction: 'up', tone: 'success' }} />

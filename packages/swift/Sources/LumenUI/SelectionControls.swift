@@ -42,17 +42,20 @@ public struct LumenCheckbox: View {
 
     private let description: String?
     private let label: String
+    private let isIndeterminate: Bool
 
-    public init(_ label: String, isChecked: Binding<Bool>, description: String? = nil) {
+    public init(_ label: String, isChecked: Binding<Bool>, description: String? = nil,
+                isIndeterminate: Bool = false) {
         self.label = label
         _isChecked = isChecked
         self.description = description
+        self.isIndeterminate = isIndeterminate
     }
 
     public var body: some View {
-        Button { isChecked.toggle() } label: {
+        Button { isChecked = lumenCheckboxNextValue(isChecked: isChecked, isIndeterminate: isIndeterminate) } label: {
             HStack(alignment: .top, spacing: LumenSpacing.md) {
-                LumenCheckIndicator(checked: isChecked)
+                LumenCheckIndicator(checked: isChecked, indeterminate: isIndeterminate)
                     .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
 
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
@@ -75,8 +78,13 @@ public struct LumenCheckbox: View {
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.52)
         .accessibilityLabel(Text(label))
-        .accessibilityValue(Text(isChecked ? "Checked" : "Not checked"))
+        .accessibilityValue(Text(isIndeterminate ? "Mixed" : isChecked ? "Checked" : "Not checked"))
     }
+}
+
+/// Activating a mixed checkbox selects it; the host then clears its controlled mixed state.
+func lumenCheckboxNextValue(isChecked: Bool, isIndeterminate: Bool) -> Bool {
+    isIndeterminate || !isChecked
 }
 
 public struct LumenRadioGroup<Value: Hashable>: View {
@@ -146,11 +154,64 @@ enum LumenSegmentedMetrics {
     static let optionHorizontalPadding: CGFloat = 14
     static let optionMinHeight: CGFloat = 32
     static let hitOutset: CGFloat = 2
+    /// Option labels are `0.875rem` at weight 500.
+    static let labelSize: CGFloat = 14
+    /// How far a label may shrink before it truncates, when options outgrow a narrow track.
+    static let minimumLabelScale: CGFloat = 0.8
 
     /// The selected option's lift: `0 1px 2px` ink at 12%, absent in flat and outline themes.
     static func selectedShadow(theme: LumenTheme) -> LumenResolvedShadow? {
         guard theme.depthShadow(.sm) != nil else { return nil }
         return LumenResolvedShadow(color: theme.colors.ink, opacity: 0.12, radius: 1, x: 0, y: 1)
+    }
+}
+
+/// Places segmented options at their natural widths, as the web's inline-flex `.ui-segmented`
+/// does, so the track hugs its options. When they outgrow the offered width, only the widest
+/// options narrow, down to a shared cap, and their labels scale down before they would truncate.
+struct LumenSegmentedLayout: Layout {
+    let spacing: CGFloat
+
+    /// Option widths for the offered width. Options that fit keep their natural widths; otherwise
+    /// every option wider than a common cap narrows to that cap, which fills the width exactly.
+    static func widths(natural: [CGFloat], available: CGFloat?, spacing: CGFloat) -> [CGFloat] {
+        guard !natural.isEmpty else { return [] }
+        let gaps = spacing * CGFloat(natural.count - 1)
+        guard let available, available.isFinite, natural.reduce(0, +) + gaps > available else { return natural }
+        var remaining = max(0, available - gaps)
+        var open = natural.count
+        for width in natural.sorted() {
+            guard width * CGFloat(open) > remaining else {
+                remaining -= width
+                open -= 1
+                continue
+            }
+            break
+        }
+        let cap = open > 0 ? remaining / CGFloat(open) : 0
+        return natural.map { min($0, cap) }
+    }
+
+    private func widths(_ subviews: Subviews, proposal: ProposedViewSize) -> [CGFloat] {
+        Self.widths(natural: subviews.map { $0.sizeThatFits(.unspecified).width }, available: proposal.width,
+                    spacing: spacing)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let widths = widths(subviews, proposal: proposal)
+        let height = zip(subviews, widths)
+            .map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }
+            .max() ?? 0
+        return CGSize(width: widths.reduce(0, +) + spacing * CGFloat(max(0, widths.count - 1)), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (subview, width) in zip(subviews, widths(subviews, proposal: proposal)) {
+            subview.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
     }
 }
 
@@ -184,9 +245,9 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
 
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             if showsLabel {
-                Text(label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
+                Text(label).lumenFieldLabel()
             }
-            HStack(spacing: LumenSegmentedMetrics.gap) {
+            LumenSegmentedLayout(spacing: LumenSegmentedMetrics.gap) {
                 ForEach(options) { option in
                     segment(option, inset: inset, outset: outset)
                 }
@@ -209,8 +270,9 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
 
         return Button { selection = option.id } label: {
             Text(option.title)
-                .font(theme.font(.callout, weight: .medium))
+                .lumenFont(size: LumenSegmentedMetrics.labelSize, weight: .medium, relativeTo: .subheadline)
                 .lineLimit(1)
+                .minimumScaleFactor(LumenSegmentedMetrics.minimumLabelScale)
                 .foregroundStyle(isSelected ? theme.colors.ink : theme.colors.inkSoft)
                 .padding(.vertical, LumenSegmentedMetrics.optionVerticalPadding)
                 .padding(.horizontal, LumenSegmentedMetrics.optionHorizontalPadding)

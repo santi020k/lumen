@@ -56,7 +56,7 @@ fun LumenTreeSelect(
     val colors = theme.colors
     val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
     Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenText(label)
+        LumenFieldLabel(label)
         if (status != null) LumenText(selection, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         if (status != null) LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         else {

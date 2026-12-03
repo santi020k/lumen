@@ -12,6 +12,7 @@ import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
 export {
   LumenBadge,
   type LumenBadgeProps,
+  type LumenBadgeVariant,
   LumenButton,
   type LumenButtonIntent,
   type LumenButtonProps,

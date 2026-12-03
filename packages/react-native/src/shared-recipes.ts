@@ -1,5 +1,10 @@
 import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
-import { type LumenToneMixTone, resolveLumenCardBorderColor, resolveLumenToneSurface } from './recipes.js'
+import {
+  type LumenToneMixTone,
+  mixLumenColors,
+  resolveLumenCardBorderColor,
+  resolveLumenToneSurface
+} from './recipes.js'
 import type { LumenTheme } from './theme.js'
 
 export type LumenAlertVariant = 'default' | 'destructive' | 'success' | 'warning'
@@ -33,6 +38,32 @@ export const resolveLumenAlertColors = (colors: LumenTheme['colors'], variant: L
 
   return { ...resolveLumenToneSurface(colors, colors[tone], tone), color: colors.ink }
 }
+
+// Inline toned alerts tint one step stronger than toasts (styles.css `.ui-alert.ui-alert--*`).
+const inlineAlertFill = { danger: 0.09, success: 0.09, warning: 0.12 } as const
+
+/**
+ * Inline alert surfaces. The neutral alert keeps the surface and line edge; toned alerts drop the border
+ * and carry a slightly stronger opaque tint than a floating toast, like web inline alerts.
+ */
+export const resolveLumenInlineAlertColors = (
+  colors: LumenTheme['colors'],
+  variant: LumenAlertVariant
+): LumenAlertColors => {
+  if (variant === 'default') return resolveLumenAlertColors(colors, variant)
+
+  const tone = alertTone(variant)
+
+  return {
+    backgroundColor: mixLumenColors(colors[tone], colors.surface, inlineAlertFill[tone]),
+    borderColor: 'transparent',
+    color: colors.ink
+  }
+}
+
+/** The leading status icon color: brand for the neutral alert and the tone for status alerts, like web. */
+export const resolveLumenAlertIconColor = (colors: LumenTheme['colors'], variant: LumenAlertVariant): string =>
+  variant === 'default' ? colors.brand : colors[alertTone(variant)]
 
 export const resolveLumenAvatarSize = (size: LumenAvatarSize): number => {
   if (size === 'sm') return 32

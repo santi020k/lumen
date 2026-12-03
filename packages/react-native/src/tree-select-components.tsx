@@ -320,7 +320,7 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
       accessibilityHint={props.accessibilityHint}
       style={[{ gap: theme.spacing.sm }, props.style]}
     >
-      <LumenText>{props.label}</LumenText>
+      <LumenText variant="label">{props.label}</LumenText>
       {status === null ? null : <LumenText accessibilityLiveRegion="polite">{selection}</LumenText>}
       {status === null ? (
         <View>

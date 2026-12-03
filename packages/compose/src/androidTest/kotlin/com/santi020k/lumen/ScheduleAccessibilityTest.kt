@@ -51,11 +51,30 @@ class ScheduleAccessibilityTest {
                 loading = loading.value, loadingLabel = "Waiting", emptyLabel = "Nothing scheduled")
         } }
         rule.onNodeWithText("Nothing scheduled").assertExists()
-        rule.onNodeWithText("Next range").assertExists()
+        rule.onNodeWithContentDescription("Next range").assertExists()
         rule.runOnIdle { loading.value = true }
         rule.onNodeWithText("Waiting").assertExists()
-        rule.onNodeWithText("Next range").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Next range").assertDoesNotExist()
         rule.runOnIdle { loading.value = false; count.value = 8 }
         rule.onNodeWithText("Invalid schedule").assertExists()
+    }
+    @Test fun agendaAndScheduleRangesPageWithLabeledChevronButtons() {
+        val first = LumenCalendarDay(2026, 3, 8)
+        val agendaDay = mutableStateOf(first)
+        val scheduleDay = mutableStateOf(first)
+        rule.setContent { LumenTheme {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                LumenAgenda("Agenda", agendaDay.value, { agendaDay.value = it }, emptyList(), dayCount = 3,
+                    previousLabel = "Días anteriores", nextLabel = "Días siguientes")
+                LumenSchedule("Week", scheduleDay.value, { scheduleDay.value = it }, emptyList(), dayCount = 1)
+            }
+        } }
+        rule.onNodeWithText("Previous days").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Días siguientes").performClick()
+        rule.onNodeWithContentDescription("Next range").performScrollTo().performClick()
+        rule.runOnIdle {
+            assertEquals(first.addingDays(3), agendaDay.value)
+            assertEquals(first.addingDays(1), scheduleDay.value)
+        }
     }
 }

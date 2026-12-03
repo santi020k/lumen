@@ -1,12 +1,21 @@
 package com.santi020k.lumen
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -14,12 +23,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
+import kotlin.math.round
 
 /** Offline QR result; host state is never rewritten when encoding fails. */
 sealed interface LumenQRCodeResult {
@@ -61,18 +74,56 @@ fun LumenQRCode(
     errorLabel: String = "Unable to generate QR code",
     showValue: Boolean = true
 ) {
+    val theme = LocalLumenTheme.current
     val result = remember(value, correction, quietZone) { encodeLumenQRCode(value, correction, quietZone) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        if (result is LumenQRCodeResult.Ready && size.value.isFinite() && size.value > 0 && size.value <= 4096) {
-            Canvas(Modifier.size(size).semantics { role = Role.Image; contentDescription = "$label: $value" }) {
-                drawRect(Color.White)
-                val side = result.modules.size
-                val unit = this.size.width / side
-                result.modules.forEachIndexed { y, row -> row.forEachIndexed { x, dark ->
-                    if (dark) drawRect(Color.Black, Offset(x * unit, y * unit), Size(unit, unit))
-                } }
+    val ready = (result as? LumenQRCodeResult.Ready)?.takeIf { size.value.isFinite() && size.value > 0 && size.value <= 4096 }
+    val drawable = ready != null
+    val tileWidth = size + LumenQRCodeFramePadding * 2
+    Column(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (ready != null) {
+            // A framed white tile, as the web: modules stay dark on white in every theme so the
+            // code scans, and the padding adds to the encoded quiet zone.
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(LumenRadius.Md))
+                    .background(Color.White)
+                    .border(1.dp, theme.colors.line, RoundedCornerShape(LumenRadius.Md))
+                    .padding(LumenQRCodeFramePadding)
+            ) {
+                Canvas(Modifier.size(size).semantics { role = Role.Image; contentDescription = "$label: $value" }) {
+                    val side = ready.modules.size
+                    val unit = this.size.width / side
+                    // Module edges snap to whole pixels so neighbors meet without hairline seams.
+                    fun edge(index: Int): Float = round(index * unit)
+                    ready.modules.forEachIndexed { y, row -> row.forEachIndexed { x, dark ->
+                        if (dark) drawRect(
+                            Color.Black,
+                            Offset(edge(x), edge(y)),
+                            Size(edge(x + 1) - edge(x), edge(y + 1) - edge(y))
+                        )
+                    } }
+                }
             }
-        } else { LumenText(errorLabel) }
-        if (showValue) LumenText(value)
+        } else {
+            LumenText(errorLabel, tone = LumenTextTone.Danger)
+        }
+        if (showValue && value.isNotEmpty()) {
+            Text(
+                value,
+                modifier = if (drawable) Modifier.widthIn(max = tileWidth) else Modifier,
+                color = theme.colors.inkMuted,
+                style = lumenTextStyle(13.sp).copy(fontFeatureSettings = "tnum"),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
+
+/** The web frame's 0.75rem padding around the code. */
+internal val LumenQRCodeFramePadding = 12.dp

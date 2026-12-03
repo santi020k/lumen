@@ -875,6 +875,51 @@ words:
   - pageswap
   - pagereveal
   - palettechange
+  # Localized native playground fixtures and exact native SDK terms.
+  - prueba
+  - ubicaciones
+  - ocultas
+  - Métricas
+  - filtros
+  - guardadas
+  - Portafolio
+  - Casos
+  - estudio
+  - Tienda
+  - Catálogo
+  - carrito
+  - pago
+  - Plantillas
+  - destacadas
+  - Plantilla
+  - autoupdating
+  - subheadline
+  - Diaz
+  - tratamiento
+  - paisaje
+  - ajustado
+  - ilustrativo
+  - Mueve
+  - encuadre
+  - Investigación
+  - Imagen
+  - desaturated
+  - checksummed
+  - IHDR
+  - IDAT
+  - IEND
+  - Días
+  - anteriores
+  - siguientes
+  - Nivel
+  - Subcompose
+  - placeables
+  - titlecase
+  - tnum
+  - ellipsized
+  - ellipsize
+  - marzo
+  - martes
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
   - c2patool

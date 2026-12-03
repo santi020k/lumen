@@ -1,6 +1,8 @@
-import { LumenBreadcrumb, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
+import { LumenBreadcrumb } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 export const BreadcrumbParityExample = (): ReactElement => {
   const [disabled, setDisabled] = useState(false)
@@ -25,10 +27,7 @@ export const BreadcrumbParityExample = (): ReactElement => {
   ]
 
   return (
-    <View>
-      <LumenCheckbox label="Disable trail" checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label="Long trail" checked={longPath} onCheckedChange={setLongPath} />
-      <LumenCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+    <View style={{ gap: 16 }}>
       <LumenBreadcrumb
         label={spanish ? 'Ubicación' : 'Location'}
         currentLabel={spanish ? 'Página actual' : 'Current page'}
@@ -36,7 +35,12 @@ export const BreadcrumbParityExample = (): ReactElement => {
         disabled={disabled}
         onNavigate={setLastId}
       />
-      <LumenText>{`Host navigation ID: ${lastId}`}</LumenText>
+      <DemoReadout text={`Host navigation ID: ${lastId}`} />
+      <DemoControls>
+        <DemoCheckbox label="Disable trail" checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label="Long trail" checked={longPath} onCheckedChange={setLongPath} />
+        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+      </DemoControls>
     </View>
   )
 }

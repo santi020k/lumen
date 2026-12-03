@@ -5,6 +5,7 @@ import { expect, test, vi } from 'vitest'
 
 import { LumenTable } from './table-components.js'
 import type { LumenTableCell, LumenTableRow } from './table-recipes.js'
+import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => ({
@@ -155,6 +156,37 @@ test('end-aligned columns right-align with tabular digits in the grid and keep d
   })
   expect(textStyle('1,204')).toMatchObject({ fontVariant: ['tabular-nums'] })
   expect(textStyle('1,204')).not.toHaveProperty('textAlign')
+  act(() => {
+    root.unmount()
+  })
+})
+
+test('phone records put muted medium column names above ink values in every column', () => {
+  const root = createRoot()
+  const { colors } = createLumenTheme('light')
+  const columns = [
+    { key: 'item', label: 'Item' },
+    { key: 'owner', label: 'Owner' }
+  ]
+  const records: readonly LumenTableRow[] = [
+    { id: 'one', label: 'One', cells: { item: { text: 'Seats' }, owner: { text: 'Alex' } } }
+  ]
+  const textStyle = (text: string): Record<string, unknown> => {
+    const node = root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === text)[0]
+    const style = node ? read(node, 'style') : undefined
+
+    return typeof style === 'object' && style !== null && !Array.isArray(style) ? { ...style } : {}
+  }
+
+  act(() => {
+    root.render(<LumenTable label="Usage" columns={columns} rows={records} />)
+  })
+  for (const label of ['Item', 'Owner']) {
+    expect(textStyle(label)).toMatchObject({ color: colors.inkMuted, fontSize: 12, fontWeight: '500' })
+  }
+  for (const value of ['Seats', 'Alex']) {
+    expect(textStyle(value)).toMatchObject({ color: colors.ink, fontSize: 14 })
+  }
   act(() => {
     root.unmount()
   })

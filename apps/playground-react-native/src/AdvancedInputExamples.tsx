@@ -17,12 +17,7 @@ import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-const beforeImage = {
-  uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJElEQVR4nGPIy6ugKWIYtWDUglELRi0YtWDUglELRi0YGhYAAMra/C7UGJC5AAAAAElFTkSuQmCC'
-}
-const afterImage = {
-  uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJElEQVR4nGPQSLlEU8QwasGoBaMWjFowasGoBaMWjFowNCwAAFrDGj0TBRDqAAAAAElFTkSuQmCC'
-}
+import { useDemoArt } from './demo-art'
 
 const copies = {
   en: {
@@ -169,6 +164,7 @@ export const AdvancedInputExamples = ({ isVisible }: { isVisible: (name: string)
   const [state, setState] = useState('ready')
   const [time, setTime] = useState<LumenTimeSelection | null>({ hour: 9, minute: 30 })
   const [comparison, setComparison] = useState(0.5)
+  const art = useDemoArt()
   const copy = copies[spanish ? 'es' : 'en']
   const locale = exampleLocale(spanish)
   const results = cityResults(state, query)
@@ -285,18 +281,24 @@ export const AdvancedInputExamples = ({ isVisible }: { isVisible: (name: string)
             onPress={() => {
               setState('error')
             }}
+            size="sm"
+            style={{ alignSelf: 'flex-start' }}
           >
             {copy.reset}
           </LumenButton>
-          <LumenText>{city}</LumenText>
+          {city ? (
+            <LumenText tone="muted" variant="caption">
+              {city}
+            </LumenText>
+          ) : null}
         </>
       ) : null}
       {isVisible('Image comparison') ? (
         <View testID="component-image-comparison">
           <LumenImageComparison
             label={copy.compare}
-            before={beforeImage}
-            after={afterImage}
+            before={art.landscapeMuted}
+            after={art.landscape}
             value={comparison}
             onValueChange={setComparison}
             beforeLabel={copy.before}

@@ -100,7 +100,7 @@ fun LumenMultiSelect(
                 values.forEach { value ->
                     val option = optionsByValue[value]
                     val text = option?.label ?: value
-                    LumenChip(label = text, selected = true, enabled = editable && option?.enabled != false,
+                    LumenChip(label = text, selected = false, enabled = editable && option?.enabled != false,
                         removeLabel = removeLabel(text),
                         onRemove = if (editable && option?.enabled != false) {
                             { onValuesChange(values - value) }

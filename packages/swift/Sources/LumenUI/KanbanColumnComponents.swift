@@ -58,7 +58,7 @@ public struct LumenKanbanColumn<CardContent: View>: View {
                 ForEach(Array(column.cards.enumerated()), id: \.element.id) { index, card in
                     VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                         if interactive && !card.disabled {
-                            LumenKanbanCardView(meta: card.meta) { cardContent(card) }.draggable(card.id)
+                            LumenKanbanCardView(meta: card.meta, showsGrip: true) { cardContent(card) }.draggable(card.id)
                         } else { LumenKanbanCardView(meta: card.meta) { cardContent(card) } }
                         cardControls(card, at: index)
                     }.dropDestination(for: String.self) { ids, _ in
@@ -145,8 +145,11 @@ struct LumenKanbanChrome: Equatable {
     /// `--ui-card-padding: 0.75rem 0.875rem`.
     static let cardVerticalPadding: CGFloat = 12
     static let cardHorizontalPadding: CGFloat = 14
-    /// Card text: `0.875rem` medium.
+    /// Card text: `0.875rem` medium on a `1.25rem` line.
     static let cardTitleSize: CGFloat = 14
+    static let cardTitleLineHeight: CGFloat = 20
+    /// The drag handle glyph.
+    static let gripSize: CGFloat = 16
 
     static func resolve(theme: LumenTheme, increasedContrast: Bool) -> Self {
         Self(columnFill: theme.colors.surfaceMuted, columnRadius: theme.surfaceRadius(.lg),
@@ -220,24 +223,34 @@ struct LumenKanbanEmptyText: View {
 
 /// A kanban card: the shared card surface at the large radius with `0.75rem 0.875rem` padding and
 /// small depth. Card text defaults to the 14-point medium ink title; host content may restyle it.
+/// A draggable card shows the web drag handle, a muted `grip-vertical` glyph in its top trailing
+/// corner; the glyph is decorative because the labelled move buttons carry the accessible moves.
 struct LumenKanbanCardView<Content: View>: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
     let meta: String?
+    var showsGrip = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         let chrome = LumenKanbanChrome.resolve(theme: theme, increasedContrast: contrast == .increased)
         let shape = RoundedRectangle(cornerRadius: chrome.cardRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            content()
-                .lumenFont(size: LumenKanbanChrome.cardTitleSize, weight: .medium, relativeTo: .subheadline)
-                .foregroundStyle(chrome.cardTitle)
-            if let meta {
-                Text(verbatim: meta)
-                    .lumenFont(size: 12, relativeTo: .caption)
-                    .foregroundStyle(theme.colors.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .top, spacing: LumenSpacing.sm) {
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                content()
+                    .lumenFont(size: LumenKanbanChrome.cardTitleSize, weight: .medium, relativeTo: .subheadline)
+                    .foregroundStyle(chrome.cardTitle)
+                if let meta {
+                    Text(verbatim: meta)
+                        .lumenFont(size: 12, relativeTo: .caption)
+                        .foregroundStyle(theme.colors.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if showsGrip {
+                LumenGlyph(.gripVertical, size: LumenKanbanChrome.gripSize, relativeTo: .subheadline, color: theme.colors.inkMuted)
+                    .frame(height: LumenKanbanChrome.cardTitleLineHeight)
             }
         }
             .frame(maxWidth: .infinity, alignment: .leading)

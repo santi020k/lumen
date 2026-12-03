@@ -10,11 +10,19 @@ import {
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
+import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+
 const fixture: readonly LumenCarouselSlide[] = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'portfolio', label: 'Portfolio' },
   { id: 'storefront', label: 'Storefront' }
 ]
+
+const descriptions: Readonly<Record<string, string>> = {
+  dashboard: 'Metrics, filters, and saved views.',
+  portfolio: 'Case studies with editorial layouts.',
+  storefront: 'Product grids, cart, and checkout.'
+}
 
 export const CarouselParityExample = (): ReactElement => {
   const [index, setIndex] = useState(0)
@@ -25,60 +33,7 @@ export const CarouselParityExample = (): ReactElement => {
   const [status, setStatus] = useState<'ready' | 'loading' | 'error'>('ready')
 
   return (
-    <View testID="carousel-parity-example" style={{ gap: 12 }}>
-      <LumenButton
-        onPress={() => {
-          setSpanish(!spanish)
-        }}
-      >
-        English / Español
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setDisabled(!disabled)
-        }}
-      >
-        {spanish ? 'Deshabilitado' : 'Disabled'}: {String(disabled)}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setEmpty(!empty)
-        }}
-      >
-        {spanish ? 'Vacío' : 'Empty'}: {String(empty)}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setStatus(status === 'loading' ? 'ready' : 'loading')
-        }}
-      >
-        {spanish ? 'Cargando' : 'Loading'}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setStatus(status === 'error' ? 'ready' : 'error')
-        }}
-      >
-        Error
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setIndex(99)
-        }}
-      >
-        {spanish ? 'Índice inválido' : 'Invalid index'}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setIndex(0)
-
-          setEmpty(false)
-
-          setStatus('ready')
-        }}
-      >
-        {spanish ? 'Restaurar' : 'Restore'}
-      </LumenButton>
+    <View testID="carousel-parity-example" style={{ gap: 16 }}>
       <LumenCarousel
         label={spanish ? 'Diapositivas de ejemplo' : 'Example slides'}
         slides={empty ? [] : fixture}
@@ -101,20 +56,70 @@ export const CarouselParityExample = (): ReactElement => {
             : undefined
         }
         renderSlide={(slide: LumenCarouselSlide) => (
-          <LumenCard style={{ flex: 1, justifyContent: 'center' }}>
-            <LumenText>{slide.label}</LumenText>
+          <LumenCard style={{ flex: 1, gap: 12, justifyContent: 'center' }}>
+            <LumenText variant="label">{slide.label}</LumenText>
+            {spanish ? null : (
+              <LumenText tone="muted" variant="caption">
+                {descriptions[slide.id] ?? ''}
+              </LumenText>
+            )}
             <LumenButton
+              intent="outline"
               onPress={() => {
                 setLastAction(slide.id)
               }}
+              size="sm"
+              style={{ alignSelf: 'flex-start' }}
             >
               {`Open ${slide.label}`}
             </LumenButton>
           </LumenCard>
         )}
       />
-      <LumenText>{String(index)}</LumenText>
-      <LumenText>{`Slide action: ${lastAction}`}</LumenText>
+      <DemoReadout text={`Index ${String(index)} · Slide action: ${lastAction}`} />
+      <DemoControls>
+        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoCheckbox label={spanish ? 'Deshabilitado' : 'Disabled'} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label={spanish ? 'Vacío' : 'Empty'} checked={empty} onCheckedChange={setEmpty} />
+        <DemoCheckbox
+          label={spanish ? 'Cargando' : 'Loading'}
+          checked={status === 'loading'}
+          onCheckedChange={checked => {
+            setStatus(checked ? 'loading' : 'ready')
+          }}
+        />
+        <DemoCheckbox
+          label="Error"
+          checked={status === 'error'}
+          onCheckedChange={checked => {
+            setStatus(checked ? 'error' : 'ready')
+          }}
+        />
+        <DemoActions>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setIndex(99)
+            }}
+            size="sm"
+          >
+            {spanish ? 'Índice inválido' : 'Invalid index'}
+          </LumenButton>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setIndex(0)
+
+              setEmpty(false)
+
+              setStatus('ready')
+            }}
+            size="sm"
+          >
+            {spanish ? 'Restaurar' : 'Restore'}
+          </LumenButton>
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

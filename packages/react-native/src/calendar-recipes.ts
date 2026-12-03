@@ -41,6 +41,67 @@ export const isLumenCalendarDay = (value: unknown): value is LumenCalendarDay =>
 }
 export const lumenCalendarDayKey = (day: LumenCalendarDay): string =>
   `${String(day.year).padStart(4, '0')}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`
+
+const calendarDateFormat = (locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  try {
+    return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+  } catch {
+    // An invalid locale tag falls back to the runtime locale instead of breaking the header.
+    return new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' })
+  }
+}
+
+/**
+ * The calendar heading: the localized month and year, such as "July 2026" or "julio de 2026", like the
+ * web calendar caption. The day is formatted at noon UTC in UTC, so no timezone can shift the month.
+ * Falls back to the ISO `YYYY-MM` key when the runtime has no `Intl`.
+ */
+export const formatLumenCalendarMonth = (month: LumenCalendarDay, locale?: string): string => {
+  if (typeof Intl === 'undefined' || typeof Intl.DateTimeFormat !== 'function') {
+    return lumenCalendarDayKey(month).slice(0, 7)
+  }
+
+  const date = new Date(Date.UTC(2000, month.month - 1, 1, 12))
+
+  // `Date.UTC` maps years 0–99 to 1900–1999, so the year is set separately.
+  date.setUTCFullYear(month.year)
+
+  return calendarDateFormat(locale, { month: 'long', year: 'numeric' }).format(date)
+}
+
+/**
+ * A localized civil-day label, like the web agenda and schedule headings: `long` reads "Tuesday,
+ * July 14" and `short` reads "Tue, Jul 14". The day is formatted at noon UTC in UTC, so no timezone can
+ * shift it. Falls back to the ISO `YYYY-MM-DD` key when the runtime has no `Intl`.
+ */
+export const formatLumenCalendarDayLabel = (
+  day: LumenCalendarDay,
+  length: 'long' | 'short',
+  locale?: string
+): string => {
+  if (typeof Intl === 'undefined' || typeof Intl.DateTimeFormat !== 'function') return lumenCalendarDayKey(day)
+
+  const date = new Date(Date.UTC(2000, 0, 1, 12))
+
+  // `Date.UTC` maps years 0–99 to 1900–1999, so the full date is set separately.
+  date.setUTCFullYear(day.year, day.month - 1, day.day)
+
+  return calendarDateFormat(locale, { day: 'numeric', month: length, weekday: length }).format(date)
+}
+
+/**
+ * Localized short weekday labels, Sunday first, matching the `weekdayLabels` contract. 2023-01-01 was a
+ * Sunday, so its week supplies every weekday name.
+ */
+export const lumenCalendarWeekdayLabels = (locale?: string): readonly string[] => {
+  if (typeof Intl === 'undefined' || typeof Intl.DateTimeFormat !== 'function') {
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  }
+
+  const format = calendarDateFormat(locale, { weekday: 'short' })
+
+  return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 0, 1 + index, 12))))
+}
 export const parseLumenCalendarDay = (key: string): LumenCalendarDay | null => {
   if (key.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/u.test(key)) return null
 

@@ -31,6 +31,7 @@ vi.mock('react-native-svg', () => {
   return Object.fromEntries(['Svg', 'Path', 'Circle', 'Line', 'Polyline', 'Rect'].map(name => [name, host(name)]))
 })
 vi.mock('./primitives.js', () => ({
+  LumenBadge: (props: Record<string, unknown>): ReactElement => createElement('Badge', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
 vi.mock('./shared-components.js', () => ({
@@ -267,4 +268,31 @@ test('board callbacks report one detailed request after the controlled next stat
   if (!disabled) throw new Error('Missing disabled move')
   press(disabled)
   expect(move).toHaveBeenCalledTimes(1)
+})
+
+test('board cards show their tag badge and keep the column count pill', () => {
+  const { root } = render({
+    columns: [
+      { id: 'todo', label: 'Todo', cards: [{ id: 'a', label: 'A', tag: 'Design' }] },
+      { id: 'done', label: 'Done', cards: [] }
+    ]
+  })
+
+  expect(root.container.queryAll(instance => instance.type === 'Badge').map(badge => read(badge, 'children'))).toEqual([
+    'Design'
+  ])
+  const counts = root.container
+    .queryAll(instance => instance.type === 'Text')
+    .map(text => read(text, 'children'))
+    .filter(text => text === '1' || text === '0')
+
+  expect(counts).toEqual(['1', '0'])
+
+  // A lone card in a lone column has no move alternatives, so no empty controls row is drawn under it.
+  const lone = render({ columns: [{ id: 'todo', label: 'Todo', cards: [{ id: 'a', label: 'A' }] }] })
+  const card = lone.root.container.queryAll(instance => instance.type === 'Card')[0]
+
+  if (!card) throw new Error('Missing card')
+  expect(card.queryAll(instance => instance.type === 'Pressable')).toHaveLength(1)
+  expect(card.children).toHaveLength(1)
 })

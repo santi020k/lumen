@@ -1,6 +1,16 @@
 package com.santi020k.lumen
 
-data class LumenKanbanCard(val id: String, val label: String, val disabled: Boolean = false, val meta: String? = null)
+/**
+ * One kanban card. [meta] is a muted detail line; [tag] is a short localized category, such as a
+ * team, shown as a soft badge under the title by the default card content.
+ */
+data class LumenKanbanCard(
+    val id: String,
+    val label: String,
+    val disabled: Boolean = false,
+    val meta: String? = null,
+    val tag: String? = null
+)
 data class LumenKanbanColumnData(val id: String, val label: String, val cards: List<LumenKanbanCard>, val capacity: Int? = null, val disabled: Boolean = false)
 
 /** A validated move request; the zero-based destination index is measured after removal. */

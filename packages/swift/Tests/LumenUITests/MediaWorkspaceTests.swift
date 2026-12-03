@@ -37,3 +37,27 @@ import SwiftUI
     #expect(resolveMediaThumbnailStateLabel(.error, label: "") == "Unavailable")
     #expect(resolveMediaThumbnailStateLabel(.loading, label: "Cargando") == "Cargando")
 }
+
+@Test func mediaViewportActionsUseCatalogIconsInThreeGroups() {
+    let icons = LumenMediaViewportAction.allCases.map(LumenMediaViewportIcon.resolve)
+    #expect(icons == [.zoomIn, .zoomOut, .scan, .arrowLeft, .arrowRight, .arrowUp, .arrowDown])
+    #expect(Set(icons).count == icons.count)
+    // Hairlines close the zoom group and the fit control, leaving pan as the last group.
+    #expect(LumenMediaViewportAction.allCases.filter(LumenMediaViewportIcon.endsGroup) == [.zoomOut, .fit])
+}
+
+@Test func mediaThumbnailChromeMarksSelectionAndFailure() {
+    let ready = LumenMediaThumbnailChrome.resolve(theme: .light, selected: true, state: .ready)
+    #expect(ready.selected)
+    #expect(ready.ring == LumenTheme.light.colors.brand)
+    #expect(ready.grayscale == 0 && ready.mediaOpacity == 1)
+    let failed = LumenMediaThumbnailChrome.resolve(theme: .dark, selected: false, state: .error)
+    #expect(!failed.selected)
+    #expect(failed.grayscale == 1 && failed.mediaOpacity == LumenMediaThumbnailChrome.failedOpacity)
+    let loading = LumenMediaThumbnailChrome.resolve(theme: .light, selected: false, state: .loading)
+    #expect(loading.grayscale == 0 && loading.mediaOpacity == 1)
+    // The media corner sits inside the tile radius and never drops under four points.
+    #expect(LumenMediaThumbnailChrome.mediaRadius(theme: .light) == LumenTheme.light.surfaceRadius(.md) - 4)
+    #expect(LumenMediaThumbnailChrome.mediaRadius(theme: .light) >= 4)
+    #expect(LumenMediaThumbnailChrome.tileWidth == 144)
+}

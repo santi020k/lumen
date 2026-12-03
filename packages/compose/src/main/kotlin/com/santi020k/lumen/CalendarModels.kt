@@ -1,5 +1,10 @@
 package com.santi020k.lumen
 
+import java.text.SimpleDateFormat
+import java.util.GregorianCalendar
+import java.util.Locale
+import java.util.TimeZone
+
 /** Proleptic Gregorian civil day. No timezone or instant arithmetic. */
 data class LumenCalendarDay(val year: Int, val month: Int, val day: Int) : Comparable<LumenCalendarDay> {
     init { require(year in 1..9999 && month in 1..12 && day in 1..daysInMonth(year, month)) }
@@ -52,3 +57,29 @@ data class LumenCalendarEvent(val id: String, val label: String, val startDay: L
     val endDay: LumenCalendarDay = startDay, val detail: String? = null, val disabled: Boolean = false) {
     fun contains(day: LumenCalendarDay): Boolean = id.isNotEmpty() && day.isSelectable(startDay, endDay)
 }
+
+/**
+ * The best month-and-year pattern for [locale], such as "MMMM y" in English and "MMMM 'de' y" in
+ * Spanish. Outside an Android runtime, such as a JVM unit test, it falls back to "MMMM y".
+ */
+internal fun lumenCalendarMonthPattern(locale: Locale): String =
+    runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMMy") }
+        .getOrNull()?.takeIf { it.isNotBlank() } ?: "MMMM y"
+
+/**
+ * The localized month heading for [day]'s month, such as "July 2026" or "Julio de 2026": the
+ * locale's month-and-year [pattern] with the first letter capitalized, as a calendar title reads.
+ */
+internal fun lumenCalendarMonthLabel(
+    day: LumenCalendarDay,
+    locale: Locale = Locale.getDefault(),
+    pattern: String = lumenCalendarMonthPattern(locale)
+): String {
+    val calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), locale).apply {
+        clear()
+        set(day.year, day.month - 1, 1)
+    }
+    val formatter = SimpleDateFormat(pattern, locale).apply { timeZone = TimeZone.getTimeZone("UTC") }
+    return formatter.format(calendar.time).replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+}
+

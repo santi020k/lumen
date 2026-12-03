@@ -140,3 +140,31 @@ import Testing
     #expect(exact.position(43) == 0)
     #expect(exact.position(187) == 1)
 }
+
+@Test func calendarMonthLabelsNameEachMonthOnceAtItsFirstWeek() {
+    let english = Locale(identifier: "en_US")
+    let quarter = lumenCalendarHeatmapModel([], startDate: "2026-09-01", endDate: "2026-11-30", weekStartsOn: 0, domain: nil)
+    let months = lumenCalendarHeatmapMonthLabels(quarter, locale: english)
+
+    #expect(months.map(\.label) == ["Sep", "Oct", "Nov"])
+    #expect(months.map(\.week) == [0, 4, 9])
+    #expect(months.map(\.date) == ["2026-09-01", "2026-10-01", "2026-11-01"])
+    // A partial last month without two week columns of room gives way.
+    let partial = lumenCalendarHeatmapModel([], startDate: "2026-09-01", endDate: "2026-10-02", weekStartsOn: 0, domain: nil)
+    #expect(lumenCalendarHeatmapMonthLabels(partial, locale: english).map(\.label) == ["Sep"])
+    // A plot too narrow for any name keeps its first month.
+    let narrow = lumenCalendarHeatmapModel([], startDate: "2026-09-29", endDate: "2026-10-01", weekStartsOn: 0, domain: nil)
+    #expect(lumenCalendarHeatmapMonthLabels(narrow, locale: english).map(\.label) == ["Sep"])
+    let spanish = lumenCalendarHeatmapMonthLabels(quarter, locale: Locale(identifier: "es_ES"))
+    #expect(spanish.count == 3)
+    #expect(spanish.allSatisfy { !$0.label.isEmpty && !$0.label.contains("-") && !$0.label.contains("2026") })
+}
+
+@Test func calendarDatesReadAsLocalizedDaysInsteadOfIdentifiers() {
+    let english = Locale(identifier: "en_US")
+
+    #expect(lumenCalendarDateLabel("2026-09-01", locale: english) == "Sep 1, 2026")
+    #expect(lumenCalendarDateLabel("2026-12-31", locale: english) == "Dec 31, 2026")
+    #expect(lumenCalendarDateLabel("2026-13-01", locale: english) == "2026-13-01")
+    #expect(!lumenCalendarDateLabel("2026-09-01", locale: Locale(identifier: "es_ES")).contains("-"))
+}

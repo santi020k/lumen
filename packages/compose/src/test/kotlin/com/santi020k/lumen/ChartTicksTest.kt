@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.pow
@@ -253,7 +254,7 @@ class ChartTicksTest {
     @Test fun keepsApplicationFormattersAndFallsBackSafelyForNonFiniteTicks() {
         assertEquals(listOf("$0", "$15000"), LumenChartLabels(formatValue = { value -> "$" + value.toInt() }).formatTicks(listOf(0.0, 15_000.0)))
         assertEquals(listOf("0", "5K", "10K"), LumenChartLabels().formatTicks(listOf(0.0, 5_000.0, 10_000.0)))
-        assertEquals("72.0", LumenChartLabels().formatValue(72.0))
+        assertEquals("72", lumenFormatChartValue(72.0, Locale.US))
         assertEquals("1,000", lumenChartTickFormatter(listOf(Double.NaN, 1_000.0))(1_000.0))
         assertTrue(lumenChartTickFormatter(emptyList())(5.0).isNotEmpty())
 
@@ -338,5 +339,27 @@ class ChartTicksTest {
         assertEquals(0, ticks.first().index)
         assertTrue(ticks.size in 2 until 40)
         assertTrue(categoryTicks(emptyList(), emptyList()).isEmpty())
+    }
+
+    @Test fun formatsDefaultValuesWithLocaleGroupingAndAtMostTwoTrimmedDecimals() {
+        assertEquals("1,200", lumenFormatChartValue(1_200.0, Locale.US))
+        assertEquals("88", lumenFormatChartValue(88.0, Locale.US))
+        assertEquals("35.5", lumenFormatChartValue(35.5, Locale.US))
+        assertEquals("35.46", lumenFormatChartValue(35.456, Locale.US))
+        assertEquals("0.5", lumenFormatChartValue(0.5, Locale.US))
+        assertEquals("-1,234.5", lumenFormatChartValue(-1_234.5, Locale.US))
+        assertEquals("1,000,000,000", lumenFormatChartValue(1e9, Locale.US))
+        assertEquals("100,000,000,000,000,000,000", lumenFormatChartValue(1e20, Locale.US))
+        // Halves round away from zero, and a value that rounds to zero never shows a sign.
+        assertEquals("0.13", lumenFormatChartValue(0.125, Locale.US))
+        assertEquals("-0.13", lumenFormatChartValue(-0.125, Locale.US))
+        assertEquals("0", lumenFormatChartValue(-0.001, Locale.US))
+        assertEquals("0", lumenFormatChartValue(-0.0, Locale.US))
+        assertEquals("∞", lumenFormatChartValue(Double.POSITIVE_INFINITY, Locale.US))
+        assertEquals("-∞", lumenFormatChartValue(Double.NEGATIVE_INFINITY, Locale.US))
+        assertEquals("NaN", lumenFormatChartValue(Double.NaN, Locale.US))
+        assertEquals("1.200,5", lumenFormatChartValue(1_200.5, Locale.GERMANY))
+        // The default formatter is still the identity value axes replace with the tick formatter.
+        assertTrue(LumenChartLabels().formatValue === lumenDefaultChartValueFormat)
     }
 }

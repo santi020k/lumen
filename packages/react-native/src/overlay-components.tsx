@@ -27,13 +27,16 @@ import {
   View,
   type ViewStyle
 } from 'react-native'
-import { LumenGhostIconButton } from './ghost-icon-button.js'
+import { lumenGhostIconButtonMetrics, resolveLumenGhostIconButtonAppearance } from './ghost-icon-button-recipes.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
+import { LumenStaticIcon } from './icon-primitives.js'
 import {
   type LumenMenuPosition,
   type LumenOverlayDividers,
   type LumenOverlayScrollMetrics,
   lumenMenuMetrics,
   lumenOverlayHeadingMetrics,
+  resolveLumenFocusRingStyle,
   resolveLumenMenuItemAppearance,
   resolveLumenMenuPosition,
   resolveLumenOverlayDividers,
@@ -46,9 +49,69 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenOverlayShadowStyle
 } from './recipes.js'
+import { LumenShareIconGraphic } from './static-icons/share.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+
+/**
+ * Matches the browser's `:focus-visible` heuristic on react-native-web, so a pointer press does not draw
+ * the ring while keyboard and programmatic focus do. Native platforms only focus from a keyboard or
+ * assistive technology, so focus there is always visible.
+ */
+const isFocusVisible = (): boolean => {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return true
+
+  const active = document.activeElement
+
+  if (!active) return true
+
+  try {
+    return active.matches(':focus-visible')
+  } catch {
+    // Browsers without `:focus-visible` keep the ring for every focus.
+    return true
+  }
+}
+
+interface OverlayCloseButtonProps {
+  accessibilityLabel: string
+  disabled: boolean
+  onPress: () => void
+}
+
+/**
+ * The quiet close action in dialog and sheet headings: a 44pt ghost control that draws the Lumen focus
+ * ring instead of the platform's default outline when it receives focus, including the initial focus a
+ * modal moves to its first control.
+ */
+const OverlayCloseButton = ({ accessibilityLabel, disabled, onPress }: OverlayCloseButtonProps): ReactElement => {
+  const theme = useLumenTheme()
+  const [focusVisible, setFocusVisible] = useState(false)
+  const { iconColor } = resolveLumenGhostIconButtonAppearance(theme, { disabled, pressed: false })
+
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onBlur={() => {
+        setFocusVisible(false)
+      }}
+      onFocus={() => {
+        setFocusVisible(isFocusVisible())
+      }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        resolveLumenGhostIconButtonAppearance(theme, { disabled, pressed }).container,
+        resolveLumenFocusRingStyle(theme, focusVisible)
+      ]}
+    >
+      <LumenGlyphIcon color={iconColor} icon={LumenXIconGraphic} size={lumenGhostIconButtonMetrics.iconSize} />
+    </Pressable>
+  )
+}
 
 export interface LumenSafeAreaInsets {
   bottom?: number
@@ -187,12 +250,7 @@ export const LumenAlertDialog = ({
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
                 <Text style={[overlayTitleStyle(theme), { flex: 1 }]}>{title}</Text>
                 {closeLabel ? (
-                  <LumenGhostIconButton
-                    accessibilityLabel={closeLabel}
-                    disabled={false}
-                    icon={LumenXIconGraphic}
-                    onPress={onDismiss}
-                  />
+                  <OverlayCloseButton accessibilityLabel={closeLabel} disabled={false} onPress={onDismiss} />
                 ) : null}
               </View>
               {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
@@ -300,10 +358,9 @@ const SheetHeading = ({
           {description ? <Text style={overlayDescriptionStyle(theme)}>{description}</Text> : null}
         </View>
         {closeLabel ? (
-          <LumenGhostIconButton
+          <OverlayCloseButton
             accessibilityLabel={closeLabel}
             disabled={closeDisabled}
-            icon={LumenXIconGraphic}
             onPress={() => {
               if (!closeDisabled) onClose?.()
             }}
@@ -875,7 +932,7 @@ export interface LumenShareButtonProps {
   options?: ShareOptions
 }
 
-/** A Lumen button that opens the operating system's share sheet. */
+/** A Lumen outline button, led by the share icon, that opens the operating system's share sheet. */
 export const LumenShareButton = ({
   content,
   disabled = false,
@@ -884,6 +941,7 @@ export const LumenShareButton = ({
   onShared,
   options
 }: LumenShareButtonProps): ReactElement => {
+  const theme = useLumenTheme()
   // Calling share() runs Share.share synchronously within the press, which keeps the browser's transient user
   // activation for navigator.share on react-native-web. Synchronous validation errors become rejections.
   const share = async (): Promise<void> => {
@@ -892,16 +950,18 @@ export const LumenShareButton = ({
     if (result.action === Share.sharedAction) onShared?.()
   }
 
+  // Web share actions are outline buttons led by the share icon; the icon follows the label color.
   return (
     <LumenButton
       disabled={disabled}
-      intent="secondary"
+      intent="outline"
       onPress={() => {
         share().catch((error: unknown) => {
           onError?.(error)
         })
       }}
     >
+      <LumenStaticIcon decorative icon={LumenShareIconGraphic} size="sm" style={{ marginEnd: theme.spacing.sm }} />
       {label}
     </LumenButton>
   )

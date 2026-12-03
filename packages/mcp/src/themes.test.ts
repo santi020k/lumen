@@ -1,4 +1,6 @@
+import { execFile } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
+import { promisify } from 'node:util'
 
 import { describe, expect, test as it } from 'vitest'
 
@@ -7,6 +9,7 @@ import { getTokens } from './tools.js'
 
 const repoRoot = new URL('../../../', import.meta.url)
 const readText = (path: string): Promise<string> => readFile(new URL(path, repoRoot), 'utf8')
+const executeFile = promisify(execFile)
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -221,6 +224,27 @@ describe('lumen_get_tokens themes', () => {
     expect(text).toContain('React Native paperTheme')
     expect(text).toContain('data-lumen-preset="voltage"')
     expect(text).toContain('data-lumen-preset="studio"')
+  })
+
+  it('builds theme metadata from the canonical scoped Santi palettes', async () => {
+    const script = `
+      import { readFile } from 'node:fs/promises'
+      import { fileURLToPath } from 'node:url'
+      import { buildThemes } from ${JSON.stringify(new URL('../scripts/themes-setup-data.mjs', import.meta.url).href)}
+
+      const root = new URL(${JSON.stringify(repoRoot.href)})
+      const tokenDocument = JSON.parse(await readFile(new URL('tokens/lumen.tokens.json', root), 'utf8'))
+      const fontCatalog = JSON.parse(await readFile(new URL('fonts/lumen.fonts.json', root), 'utf8'))
+      const themes = await buildThemes({ fontCatalog, repoRoot: fileURLToPath(root), tokenDocument })
+
+      console.log(JSON.stringify(themes.filter(theme => theme.id.startsWith('santi020k')).map(({ id, colors }) => ({ id, colors }))))
+    `
+    const { stdout } = await executeFile(process.execPath, ['--input-type=module', '--eval', script])
+    const generated: unknown = JSON.parse(stdout)
+
+    expect(generated).toEqual(
+      themes.filter(theme => theme.id.startsWith('santi020k')).map(({ id, colors }) => ({ id, colors }))
+    )
   })
 
   it('derives default colors from the token document', () => {

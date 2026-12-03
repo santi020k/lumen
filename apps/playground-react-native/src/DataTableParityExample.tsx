@@ -1,12 +1,15 @@
+// cspell:words Controles prueba
+
 import {
-  LumenCheckbox,
   LumenDataTable,
   type LumenTableColumn,
   type LumenTableRow,
-  type LumenTableSort,
-  LumenText
+  type LumenTableSort
 } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
+import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const english = {
   package: 'Package',
@@ -42,6 +45,7 @@ const english = {
   missing: 'Unavailable',
   selectAll: 'Select visible packages',
   deselectAll: 'Deselect visible packages',
+  testControls: 'Test controls',
   locale: 'en'
 }
 
@@ -79,6 +83,7 @@ const spanish = {
   missing: 'Sin datos',
   selectAll: 'Seleccionar visibles',
   deselectAll: 'Deseleccionar visibles',
+  testControls: 'Controles de prueba',
   locale: 'es'
 }
 
@@ -156,18 +161,7 @@ export const DataTableParityExample = (): ReactElement => {
   const formatSort = (value: LumenTableSort | null): string => sortDescription(copy, value)
 
   return (
-    <>
-      <LumenCheckbox label={copy.localSort} checked={client} onCheckedChange={setClient} />
-      <LumenCheckbox label={copy.horizontal} checked={scroll} onCheckedChange={setScroll} />
-      <LumenCheckbox label={copy.hideReact} checked={hideReact} onCheckedChange={setHideReact} />
-      <LumenCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label={copy.disable} checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label={copy.loading} checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label={copy.error} checked={error} onCheckedChange={setError} />
-      <LumenCheckbox label={copy.empty} checked={empty} onCheckedChange={setEmpty} />
-      <LumenCheckbox label="Español" checked={useSpanish} onCheckedChange={setUseSpanish} />
-      <LumenText>{`${copy.selected}: ${[...selected].sort().join(', ')}`}</LumenText>
-      <LumenText>{`${client ? 'Client' : 'Manual'}: ${sortDescription(copy, sort)}`}</LumenText>
+    <View style={{ gap: 16 }}>
       <LumenDataTable
         label={copy.label}
         columns={columns}
@@ -194,6 +188,21 @@ export const DataTableParityExample = (): ReactElement => {
         formatSort={formatSort}
         locale={copy.locale}
       />
-    </>
+      <DemoControls collapsible title={copy.testControls}>
+        <View style={{ flexBasis: '100%', gap: 4 }}>
+          <DemoReadout text={`${copy.selected}: ${[...selected].sort().join(', ')}`} />
+          <DemoReadout text={`${client ? 'Client' : 'Manual'}: ${sortDescription(copy, sort)}`} />
+        </View>
+        <DemoCheckbox label={copy.localSort} checked={client} onCheckedChange={setClient} />
+        <DemoCheckbox label={copy.horizontal} checked={scroll} onCheckedChange={setScroll} />
+        <DemoCheckbox label={copy.hideReact} checked={hideReact} onCheckedChange={setHideReact} />
+        <DemoCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label={copy.disable} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label={copy.loading} checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label={copy.error} checked={error} onCheckedChange={setError} />
+        <DemoCheckbox label={copy.empty} checked={empty} onCheckedChange={setEmpty} />
+        <DemoCheckbox label="Español" checked={useSpanish} onCheckedChange={setUseSpanish} />
+      </DemoControls>
+    </View>
   )
 }

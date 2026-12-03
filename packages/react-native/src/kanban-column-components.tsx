@@ -11,7 +11,7 @@ import {
   resolveLumenKanbanCardChrome,
   resolveLumenKanbanColumnChrome
 } from './kanban-recipes.js'
-import { LumenButton, LumenText } from './primitives.js'
+import { LumenBadge, LumenButton, LumenText } from './primitives.js'
 import { LumenCard } from './shared-components.js'
 import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
 import { LumenArrowUpIconGraphic } from './static-icons/arrow-up.generated.js'
@@ -132,6 +132,7 @@ const ColumnCard = ({
   const disabled = blockedColumn(props) || card.disabled === true
   const openDisabled = Boolean(props.disabled) || props.column.disabled === true || card.disabled === true
   const model = new LumenKanbanModel([props.column])
+  const moves = [index - 1, index + 1].filter(position => position >= 0 && position < props.column.cards.length)
 
   const responder = PanResponder.create({
     onMoveShouldSetPanResponder: () => dragActive && !disabled,
@@ -157,31 +158,37 @@ const ColumnCard = ({
       {...responder.panHandlers}
     >
       <LumenCard padding="none" style={chrome.card}>
-        {props.renderCard ? (
-          props.renderCard(card)
-        ) : (
-          <View style={{ gap: theme.spacing.xs }}>
-            <LumenText style={chrome.title}>{card.label}</LumenText>
-            {card.meta ? <LumenText style={chrome.meta}>{card.meta}</LumenText> : null}
+        <View style={chrome.header}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            {props.renderCard ? (
+              props.renderCard(card)
+            ) : (
+              <View style={{ gap: theme.spacing.xs }}>
+                <LumenText style={chrome.title}>{card.label}</LumenText>
+                {card.meta ? <LumenText style={chrome.meta}>{card.meta}</LumenText> : null}
+              </View>
+            )}
           </View>
-        )}
-        <View style={chrome.controls}>
-          <LumenGhostIconButton
-            accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
-            disabled={disabled}
-            icon={LumenGripVerticalIconGraphic}
-            onLongPress={() => {
-              for (const update of layout.measure.values()) update()
+          <View style={chrome.grip}>
+            <LumenGhostIconButton
+              accessibilityLabel={(props.formatDrag ?? defaultDrag)(card.label)}
+              disabled={disabled}
+              icon={LumenGripVerticalIconGraphic}
+              onLongPress={() => {
+                for (const update of layout.measure.values()) update()
 
-              setDragActive(true)
-            }}
-            onPressOut={() => {
-              setDragActive(false)
-            }}
-          />
-          {[index - 1, index + 1]
-            .filter(position => position >= 0 && position < props.column.cards.length)
-            .map(position => (
+                setDragActive(true)
+              }}
+              onPressOut={() => {
+                setDragActive(false)
+              }}
+            />
+          </View>
+        </View>
+        {card.tag && !props.renderCard ? <LumenBadge style={chrome.tag}>{card.tag}</LumenBadge> : null}
+        {moves.length > 0 || props.onCardPress ? (
+          <View style={chrome.controls}>
+            {moves.map(position => (
               <LumenGhostIconButton
                 key={position}
                 accessibilityLabel={(props.formatMove ?? defaultMove)(card.label, position + 1)}
@@ -192,21 +199,23 @@ const ColumnCard = ({
                 }}
               />
             ))}
-          {props.onCardPress ? (
-            <View style={{ marginStart: 'auto' }}>
-              <LumenButton
-                intent="quiet"
-                size="sm"
-                disabled={openDisabled}
-                onPress={() => {
-                  if (!props.disabled && !props.column.disabled && !card.disabled) props.onCardPress?.(card.id)
-                }}
-              >
-                {(props.formatOpen ?? defaultOpen)(card.label)}
-              </LumenButton>
-            </View>
-          ) : null}
-        </View>
+            {props.onCardPress ? (
+              // The open action shrinks and wraps its label so it never pushes past the card edge.
+              <View style={{ flexShrink: 1, marginStart: 'auto', minWidth: 0 }}>
+                <LumenButton
+                  intent="quiet"
+                  size="sm"
+                  disabled={openDisabled}
+                  onPress={() => {
+                    if (!props.disabled && !props.column.disabled && !card.disabled) props.onCardPress?.(card.id)
+                  }}
+                >
+                  {(props.formatOpen ?? defaultOpen)(card.label)}
+                </LumenButton>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </LumenCard>
     </View>
   )

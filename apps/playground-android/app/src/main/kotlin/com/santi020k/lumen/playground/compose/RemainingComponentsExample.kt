@@ -2,27 +2,39 @@ package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import com.santi020k.lumen.rememberLumenTooltipState
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenControlSize
 import com.santi020k.lumen.LumenButton
+import com.santi020k.lumen.LumenButtonIntent
+import com.santi020k.lumen.LumenMediaFilmstrip
+import com.santi020k.lumen.LumenMediaThumbnail
+import com.santi020k.lumen.LumenMediaThumbnailState
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenIconButton
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenImageComparison
@@ -47,7 +59,6 @@ internal fun SecureFormsExample(component: String = "") {
     var complete by remember { mutableStateOf(false) }
     val spanish = language == "es"
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        LanguagePicker(language) { language = it }
         if (component.isEmpty() || component == "Password field") {
             LumenPasswordField(
                 if (spanish) "Contraseña" else "Password", password, { password = it },
@@ -66,8 +77,12 @@ internal fun SecureFormsExample(component: String = "") {
                 modifier = Modifier.fillMaxWidth(), onComplete = { complete = true },
                 description = if (spanish) "Introduce o pega seis dígitos" else "Enter or paste six digits"
             )
-            LumenText(if (complete) (if (spanish) "Código completo" else "Code complete") else (if (spanish) "Esperando código" else "Waiting for code"))
+            LumenText(if (complete) (if (spanish) "Código completo" else "Code complete") else (if (spanish) "Esperando código" else "Waiting for code"),
+                variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
             LumenInputOTP(if (spanish) "Código oculto" else "Masked code", "123456", {}, modifier = Modifier.fillMaxWidth(), masked = true, readOnly = true)
+        }
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LanguagePicker(language) { language = it }
         }
     }
 }
@@ -79,27 +94,85 @@ internal fun TooltipExample() {
     val state = rememberLumenTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        LanguagePicker(language) { language = it }
-        LumenText(if (spanish) "Mantén pulsado el icono para mostrar ayuda" else "Long press the icon to show help")
+        LumenText(if (spanish) "Mantén pulsado el icono para mostrar ayuda" else "Long press the icon to show help",
+            variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
         LumenTooltip(if (spanish) "Guardar este proyecto" else "Save this project", state = state) {
             LumenIconButton(LumenIconName.Bookmark, if (spanish) "Guardar" else "Save", onClick = {}, size = LumenControlSize.Lg)
         }
-        LumenButton(onClick = { scope.launch { state.show() } }) {
-            LumenText(if (spanish) "Mostrar ayuda" else "Show help")
+        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            LumenButton(onClick = { scope.launch { state.show() } }, intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm) {
+                LumenText(if (spanish) "Mostrar ayuda" else "Show help")
+            }
+            LumenButton(onClick = { state.dismiss() }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
+                LumenText(if (spanish) "Cerrar ayuda" else "Dismiss help")
+            }
         }
-        LumenButton(onClick = { state.dismiss() }) {
-            LumenText(if (spanish) "Cerrar ayuda" else "Dismiss help")
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LanguagePicker(language) { language = it }
         }
     }
 }
 
-private class ComparisonExamplePainter(private val sky: Color, private val landscape: Color) : Painter() {
-    override val intrinsicSize = Size(640f, 360f)
+/**
+ * Token-based landscape art: a sky that fades from [skyTop] to [skyBottom], a [sun], and two
+ * layered hills in [far] and [near]. Demos pass theme colors, so the art follows light and dark.
+ */
+private class LandscapeArtPainter(
+    private val skyTop: Color,
+    private val skyBottom: Color,
+    private val sun: Color,
+    private val far: Color,
+    private val near: Color
+) : Painter() {
+    override val intrinsicSize = Size(640f, 400f)
     override fun DrawScope.onDraw() {
-        drawRect(sky)
-        drawCircle(landscape, radius = size.minDimension * 0.13f, center = Offset(size.width * 0.75f, size.height * 0.25f))
-        drawRect(landscape, topLeft = Offset(0f, size.height * 0.7f), size = Size(size.width, size.height * 0.3f))
+        drawRect(Brush.verticalGradient(listOf(skyTop, skyBottom)))
+        drawCircle(sun, radius = size.minDimension * 0.1f, center = Offset(size.width * 0.6f, size.height * 0.4f))
+        val farHill = Path().apply {
+            moveTo(0f, size.height * 0.62f)
+            cubicTo(size.width * 0.25f, size.height * 0.42f, size.width * 0.5f, size.height * 0.7f, size.width, size.height * 0.5f)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        drawPath(farHill, far)
+        val nearHill = Path().apply {
+            moveTo(0f, size.height * 0.82f)
+            cubicTo(size.width * 0.35f, size.height * 0.64f, size.width * 0.65f, size.height * 0.92f, size.width, size.height * 0.74f)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        drawPath(nearHill, near)
     }
+}
+
+/** The colored landscape: brand and accent tones over a soft brand sky. */
+@Composable
+private fun rememberBrandLandscape(): Painter {
+    val colors = LocalLumenTheme.current.colors
+    return remember(colors) { LandscapeArtPainter(colors.brandSoft, colors.surface, colors.accent, colors.brand.copy(alpha = 0.55f), colors.brand) }
+}
+
+/** The muted landscape: the same framing in neutral tones. */
+@Composable
+private fun rememberMutedLandscape(): Painter {
+    val colors = LocalLumenTheme.current.colors
+    return remember(colors) { LandscapeArtPainter(colors.surfaceStrong, colors.surfaceMuted, colors.inkMuted, colors.line, colors.inkSoft) }
+}
+
+/** A dawn coast in accent and success tones. */
+@Composable
+private fun rememberCoastLandscape(): Painter {
+    val colors = LocalLumenTheme.current.colors
+    return remember(colors) { LandscapeArtPainter(colors.surfaceMuted, colors.brandSoft, colors.warning, colors.accent.copy(alpha = 0.5f), colors.accent) }
+}
+
+/** A green highland in success tones. */
+@Composable
+private fun rememberHighlandLandscape(): Painter {
+    val colors = LocalLumenTheme.current.colors
+    return remember(colors) { LandscapeArtPainter(colors.brandSoft, colors.surfaceMuted, colors.surface, colors.success.copy(alpha = 0.45f), colors.success) }
 }
 
 @Composable
@@ -107,18 +180,24 @@ internal fun ImageComparisonExample() {
     var language by remember { mutableStateOf("en") }
     var value by remember { mutableFloatStateOf(0.5f) }
     val spanish = language == "es"
-    val colors = LocalLumenTheme.current.colors
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        LanguagePicker(language) { language = it }
         LumenImageComparison(
-            label = if (spanish) "Comparar imágenes" else "Compare images",
-            before = ComparisonExamplePainter(colors.surfaceMuted, colors.inkMuted),
-            after = ComparisonExamplePainter(colors.brandSoft, colors.brand),
+            label = if (spanish) "Comparar el tratamiento del paisaje" else "Compare the landscape treatment",
+            before = rememberMutedLandscape(),
+            after = rememberBrandLandscape(),
             value = value, onValueChange = { value = it },
-            beforeLabel = if (spanish) "Antes" else "Before", afterLabel = if (spanish) "Después" else "After",
+            beforeLabel = if (spanish) "Original" else "Original", afterLabel = if (spanish) "Color ajustado" else "Color adjusted",
+            aspectRatio = 1.5f,
             locale = if (spanish) Locale.forLanguageTag("es") else Locale.ENGLISH
         )
-        LumenText(if (spanish) "Ajusta el control para comparar ambas imágenes" else "Adjust the slider to compare both images")
+        LumenText(
+            if (spanish) "Tratamiento de color ilustrativo. Mueve el control para comparar el mismo encuadre."
+            else "Illustrative color treatment. Move the control to compare the same framing.",
+            variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted
+        )
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LanguagePicker(language) { language = it }
+        }
     }
 }
 
@@ -128,36 +207,72 @@ private fun LanguagePicker(value: String, onValueChange: (String) -> Unit) {
         options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español")))
 }
 
+private data class FilmstripPhoto(val id: String, val label: String, val ready: Boolean = true)
+
 @Composable
 internal fun MediaWorkspaceExample(component: String) {
     var viewport by remember { mutableStateOf(com.santi020k.lumen.LumenMediaViewportValue()) }
-    var selected by remember { mutableStateOf(true) }
-    val colors = LocalLumenTheme.current.colors
-    val painter = ComparisonExamplePainter(colors.brandSoft, colors.brand)
-    val thumbnail: @Composable () -> Unit = {
-        com.santi020k.lumen.LumenMediaThumbnail("Landscape", selected = selected, order = 1,
-            onSelectionChange = { selected = it }, modifier = Modifier.width(160.dp)) {
-            androidx.compose.foundation.Image(painter = painter, contentDescription = null, modifier = Modifier.fillMaxWidth())
-        }
+    var photos by remember { mutableStateOf(listOf(
+        FilmstripPhoto("lake", "Lake at dusk"), FilmstripPhoto("coast", "Coast at sunrise"),
+        FilmstripPhoto("highland", "Highland path"), FilmstripPhoto("missing", "Unavailable photo", ready = false)
+    )) }
+    var selectedIds by remember { mutableStateOf(setOf("lake")) }
+    val art = mapOf(
+        "lake" to rememberBrandLandscape(), "coast" to rememberCoastLandscape(),
+        "highland" to rememberHighlandLandscape(), "missing" to rememberMutedLandscape()
+    )
+    fun move(index: Int, offset: Int) {
+        val target = index + offset
+        if (target !in photos.indices) return
+        photos = photos.toMutableList().also { list -> list.add(target, list.removeAt(index)) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         when (component) {
             "Media viewport" -> com.santi020k.lumen.LumenMediaViewport("Inspect landscape", value = viewport,
                 onValueChange = { viewport = it }, aspectRatio = 1.6f) {
-                androidx.compose.foundation.Image(painter = painter, contentDescription = "Illustrative landscape",
+                androidx.compose.foundation.Image(painter = rememberBrandLandscape(), contentDescription = "Illustrative landscape",
                     modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
             }
-            "Media thumbnail" -> thumbnail()
-            "Media filmstrip" -> com.santi020k.lumen.LumenMediaFilmstrip("Photos", "${if (selected) 1 else 0} selected") {
-                Column { thumbnail(); LumenButton(onClick = {}, enabled = false) { LumenText("Move earlier") } }
-                Column(Modifier.width(160.dp)) {
-                    com.santi020k.lumen.LumenMediaThumbnail("Unavailable photo", selected = false, onSelectionChange = {},
-                        state = com.santi020k.lumen.LumenMediaThumbnailState.Error, stateLabel = "Could not load preview") {
-                        androidx.compose.foundation.Image(painter = painter, contentDescription = null)
+            "Media thumbnail" -> FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                listOf(photos[0], photos[1], photos.last()).forEachIndexed { index, photo ->
+                    LumenMediaThumbnail(photo.label, selected = photo.id in selectedIds, order = if (photo.ready) index + 1 else null,
+                        onSelectionChange = { selected -> selectedIds = if (selected) selectedIds + photo.id else selectedIds - photo.id },
+                        state = if (photo.ready) LumenMediaThumbnailState.Ready else LumenMediaThumbnailState.Error,
+                        stateLabel = "Could not load preview") {
+                        PhotoArt(art.getValue(photo.id))
                     }
-                    LumenButton(onClick = {}, enabled = false) { LumenText("Move later") }
                 }
             }
+            "Media filmstrip" -> LumenMediaFilmstrip("Sample image collection",
+                if (selectedIds.size == 1) "1 image selected" else "${selectedIds.size} images selected") {
+                photos.forEachIndexed { index, photo -> key(photo.id) {
+                    Column(Modifier.width(144.dp), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                        LumenMediaThumbnail(photo.label, selected = photo.id in selectedIds, order = index + 1,
+                            onSelectionChange = { selected -> selectedIds = if (selected) selectedIds + photo.id else selectedIds - photo.id },
+                            modifier = Modifier.fillMaxWidth(),
+                            state = if (photo.ready) LumenMediaThumbnailState.Ready else LumenMediaThumbnailState.Error,
+                            stateLabel = "Could not load preview") {
+                            PhotoArt(art.getValue(photo.id))
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs, Alignment.CenterHorizontally)) {
+                            LumenIconButton(LumenIconName.ChevronLeft, "Move ${photo.label} earlier", onClick = { move(index, -1) },
+                                intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm, enabled = index > 0)
+                            LumenIconButton(LumenIconName.ChevronRight, "Move ${photo.label} later", onClick = { move(index, 1) },
+                                intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm, enabled = index < photos.lastIndex)
+                        }
+                    }
+                } }
+            }
         }
+        if (component == "Media filmstrip") LumenText(
+            "Selection and ordering belong to the application. Move buttons give an accessible reorder path.",
+            variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted
+        )
     }
+}
+
+@Composable
+private fun PhotoArt(painter: Painter) {
+    androidx.compose.foundation.Image(painter = painter, contentDescription = null, modifier = Modifier.fillMaxSize(),
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop)
 }

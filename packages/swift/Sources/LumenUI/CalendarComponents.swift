@@ -6,6 +6,7 @@ public struct LumenCalendar: View {
     @Binding private var selectedDay: LumenCalendarDay?
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .callout) private var cellSize: CGFloat = LumenCalendarMetrics.cellSize
     private let label: String
     private let events: [LumenCalendarEvent]
@@ -25,7 +26,7 @@ public struct LumenCalendar: View {
     private let todayLabel: String
     private let weekdayLabels: [String]
     private let formatDay: (LumenCalendarDay) -> String
-    private let formatMonth: (LumenCalendarDay) -> String
+    private let formatMonth: ((LumenCalendarDay) -> String)?
     public init(_ label: String, visibleMonth: Binding<LumenCalendarDay>, selectedDay: Binding<LumenCalendarDay?>,
                 events: [LumenCalendarEvent] = [], min: LumenCalendarDay? = nil, max: LumenCalendarDay? = nil,
                 today: LumenCalendarDay? = nil, firstWeekday: Int = 1, readOnly: Bool = false,
@@ -34,7 +35,7 @@ public struct LumenCalendar: View {
                 previousMonthLabel: String = "Previous month", nextMonthLabel: String = "Next month", todayLabel: String = "Today",
                 weekdayLabels: [String] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
                 formatDay: @escaping (LumenCalendarDay) -> String = { $0.key },
-                formatMonth: @escaping (LumenCalendarDay) -> String = { String($0.key.prefix(7)) }) {
+                formatMonth: ((LumenCalendarDay) -> String)? = nil) {
         self.label = label; _visibleMonth = visibleMonth; _selectedDay = selectedDay; self.events = events
         self.min = min; self.max = max; self.today = today; self.firstWeekday = firstWeekday; self.readOnly = readOnly
         self.loading = loading; self.error = error; self.empty = empty; self.loadingLabel = loadingLabel
@@ -57,7 +58,7 @@ public struct LumenCalendar: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            LumenText(.verbatim(label))
+            LumenText(.verbatim(label)).lumenFieldLabel()
             if let status { LumenText(.verbatim(status)) }
             else {
                 VStack(spacing: LumenSpacing.sm) {
@@ -76,7 +77,7 @@ public struct LumenCalendar: View {
                 if enabled && !readOnly, let next = destination(-1) { visibleMonth = next }
             }
             .disabled(readOnly || destination(-1) == nil)
-            Text(formatMonth(visibleMonth))
+            Text(formatMonth?(visibleMonth) ?? lumenCalendarMonthLabel(visibleMonth, locale: locale))
                 .font(theme.font(.callout, weight: .semibold))
                 .foregroundStyle(theme.colors.ink)
                 .multilineTextAlignment(.center)

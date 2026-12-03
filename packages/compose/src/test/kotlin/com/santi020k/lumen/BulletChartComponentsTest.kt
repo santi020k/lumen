@@ -50,4 +50,13 @@ class BulletChartComponentsTest {
         assertEquals(0.5f, model.position(0.0), 0f)
         assertTrue(model.ticks.all(Double::isFinite))
     }
+
+    @Test fun rangeRulesMixTheirToneOrSoftInkIntoTheSurface() {
+        val theme = LumenThemeValues.preset(LumenThemePreset.Default, false)
+        assertEquals(lumenColorMix(theme.colors.inkSoft, theme.colors.surface, 0.25f), lumenBulletRangeRuleColor(theme, null))
+        assertEquals(
+            lumenColorMix(theme.chartColors.series2, theme.colors.surface, 0.25f),
+            lumenBulletRangeRuleColor(theme, LumenChartTone.Series2)
+        )
+    }
 }

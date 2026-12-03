@@ -14,7 +14,7 @@ import {
 } from 'react-native'
 
 import { useLumenFieldFocus } from './field-context.js'
-import { resolveLumenSearchFieldState } from './form-recipes.js'
+import { lumenSwitchMetrics, resolveLumenSearchFieldState, resolveLumenSwitchColors } from './form-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenSwitchRef, LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
@@ -23,7 +23,8 @@ import {
   resolveLumenCardBorderColor,
   resolveLumenControlBorderWidth,
   resolveLumenFieldChrome,
-  resolveLumenFontFamilyStyle
+  resolveLumenFontFamilyStyle,
+  resolveLumenShadowStyle
 } from './recipes.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
@@ -43,6 +44,62 @@ export interface LumenToggleProps extends Omit<SwitchProps, 'onValueChange' | 'v
   value: boolean
 }
 
+/**
+ * react-native-web draws its switch thumb taller than the track and grays a disabled thumb, so the
+ * web renderer draws the Lumen switch itself. The row stays the single interactive switch.
+ */
+const LumenWebSwitchVisual = ({
+  disabled,
+  style,
+  value
+}: {
+  disabled: boolean
+  style: SwitchProps['style']
+  value: boolean
+}): ReactElement => {
+  const theme = useLumenTheme()
+  const colors = resolveLumenSwitchColors(theme, value)
+  const borderWidth = resolveLumenControlBorderWidth(theme)
+
+  return (
+    <View
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={[
+        {
+          alignItems: 'center',
+          backgroundColor: colors.track,
+          borderColor: colors.trackBorder,
+          borderRadius: theme.radii.full,
+          borderWidth,
+          flexDirection: 'row',
+          height: lumenSwitchMetrics.trackHeight,
+          // Flex alignment mirrors the knob in right-to-left layouts without reading the direction.
+          justifyContent: value ? 'flex-end' : 'flex-start',
+          opacity: disabled ? lumenControlMetrics.disabledOpacity : 1,
+          paddingHorizontal: (lumenSwitchMetrics.trackHeight - 2 * borderWidth - lumenSwitchMetrics.knob) / 2,
+          width: lumenSwitchMetrics.trackWidth
+        },
+        style
+      ]}
+    >
+      <View
+        style={[
+          {
+            backgroundColor: colors.knob,
+            borderRadius: theme.radii.full,
+            height: lumenSwitchMetrics.knob,
+            width: lumenSwitchMetrics.knob
+          },
+          colors.knobShadow ? resolveLumenShadowStyle(theme, 'sm') : null
+        ]}
+      />
+    </View>
+  )
+}
+
 export const LumenToggle = ({
   accessibilityHint,
   description,
@@ -57,6 +114,28 @@ export const LumenToggle = ({
 }: LumenToggleProps): ReactElement => {
   const theme = useLumenTheme()
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
+  // Keep the real Switch on web for the existing ref and SwitchProps contract. Its custom visual
+  // covers it; the outer Pressable remains the only interactive and accessible control.
+  const control = (
+    <Switch
+      ref={ref}
+      {...props}
+      accessibilityElementsHidden
+      aria-hidden
+      disabled={disabled || Platform.OS === 'web'}
+      importantForAccessibility="no-hide-descendants"
+      ios_backgroundColor={theme.colors.surfaceStrong}
+      pointerEvents="none"
+      style={
+        Platform.OS === 'web'
+          ? { height: '100%', left: 0, opacity: 0, position: 'absolute', top: 0, width: '100%' }
+          : [{ opacity: disabled ? lumenControlMetrics.disabledOpacity : 1 }, style]
+      }
+      thumbColor={value ? theme.colors.onBrand : theme.colors.surface}
+      trackColor={{ false: theme.colors.surfaceStrong, true: theme.colors.brandSolid }}
+      value={value}
+    />
+  )
 
   return (
     <Pressable
@@ -95,20 +174,14 @@ export const LumenToggle = ({
           ) : null}
         </View>
       ) : null}
-      <Switch
-        ref={ref}
-        {...props}
-        accessibilityElementsHidden
-        aria-hidden
-        disabled={disabled || Platform.OS === 'web'}
-        importantForAccessibility="no-hide-descendants"
-        ios_backgroundColor={theme.colors.surfaceStrong}
-        pointerEvents="none"
-        style={[{ opacity: disabled ? lumenControlMetrics.disabledOpacity : 1 }, style]}
-        thumbColor={value ? theme.colors.onBrand : theme.colors.surface}
-        trackColor={{ false: theme.colors.surfaceStrong, true: theme.colors.brandSolid }}
-        value={value}
-      />
+      {Platform.OS === 'web' ? (
+        <View>
+          <LumenWebSwitchVisual disabled={disabled} style={style} value={value} />
+          {control}
+        </View>
+      ) : (
+        control
+      )}
     </Pressable>
   )
 }

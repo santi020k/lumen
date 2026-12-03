@@ -61,6 +61,7 @@ const find = (root: Root, label: string): TestInstance => {
 }
 const props = (): LumenAgendaProps => ({
   label: 'Agenda',
+  locale: 'en-US',
   selectedDay: { year: 2026, month: 3, day: 8 },
   dayCount: 1,
   onSelectedDayChange: vi.fn(),
@@ -78,7 +79,7 @@ test('controlled navigation and event activation emit host values without changi
   const root = render(input)
   press(find(root, 'Next days'))
   expect(input.onSelectedDayChange).toHaveBeenCalledWith({ year: 2026, month: 3, day: 9 })
-  press(find(root, '2026-03-08, 10:00 – 11:00, Review'))
+  press(find(root, 'Sunday, March 8, 10:00 – 11:00, Review'))
   expect(input.onEventPress).toHaveBeenCalledWith(input.events[0], input.selectedDay)
   expect(input.selectedDay.day).toBe(8)
 })
@@ -87,7 +88,7 @@ test('disabled and read-only block navigation and event actions including direct
     const input = props()
     const root = render({ ...input, ...state })
     press(find(root, 'Next days'))
-    press(find(root, '2026-03-08, 10:00 – 11:00, Review'))
+    press(find(root, 'Sunday, March 8, 10:00 – 11:00, Review'))
     expect(input.onSelectedDayChange).not.toHaveBeenCalled()
     expect(input.onEventPress).not.toHaveBeenCalled()
   }
@@ -105,4 +106,20 @@ test('loading error invalid data hide stale actions; empty ranges keep navigatio
   }
   const root = render({ ...props(), events: [] })
   expect(root.container.queryAll(instance => instance.type === 'Pressable')).toHaveLength(2)
+})
+
+test('day headings default to localized labels like web and formatDay still overrides them', () => {
+  const root = render(props())
+
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Sunday, March 8')
+  ).toHaveLength(1)
+
+  const custom = render({ ...props(), formatDay: day => `Day ${day.day}` })
+
+  expect(find(custom, 'Day 8, 10:00 – 11:00, Review')).toBeDefined()
+
+  const spanish = render({ ...props(), locale: 'es-CO' })
+
+  expect(find(spanish, 'domingo, 8 de marzo, 10:00 – 11:00, Review')).toBeDefined()
 })

@@ -3,6 +3,17 @@ package com.santi020k.lumen.playground.compose
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import com.santi020k.lumen.*
+import java.text.SimpleDateFormat
+import java.util.GregorianCalendar
+import java.util.Locale
+import java.util.TimeZone
+
+/** A short localized day heading for planning demos, such as "Sun, Mar 8". */
+internal fun playgroundDayLabel(day: LumenCalendarDay, locale: Locale = Locale.getDefault()): String {
+    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMEd")
+    val calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), locale).apply { clear(); set(day.year, day.month - 1, day.day) }
+    return SimpleDateFormat(pattern, locale).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(calendar.time)
+}
 
 @Composable
 fun ScheduleParityExample() {
@@ -27,7 +38,7 @@ fun ScheduleParityExample() {
         LumenCheckbox("Loading", loading, { loading = it })
         LumenCheckbox("Error", error, { error = it })
         LumenCheckbox("Empty", empty, { empty = it })
-        LumenSchedule("Launch schedule", day, { day = it }, events = if (empty) emptyList() else events, now = LumenScheduleNow(start, 615, "Now, 10:15"), dayCount = if (dayView) 1 else 7,
+        LumenSchedule("Launch schedule", day, { day = it }, events = if (empty) emptyList() else events, now = LumenScheduleNow(start, 615, "Now, 10:15"), dayCount = if (dayView) 1 else 7, formatDay = { playgroundDayLabel(it) },
             onEventPress = { event, _ -> message = "Selected ${event.event.label}" }, onEventMove = { event, target ->
                 val duration = event.event.endDay.ordinal - event.event.startDay.ordinal
                 target.addingDays(duration)?.let { end ->
@@ -35,6 +46,6 @@ fun ScheduleParityExample() {
                     message = "Moved ${event.event.label} to ${target.key}"
                 }
             }, readOnly = readOnly, loading = loading, error = if (error) "Schedule unavailable" else null)
-        LumenText(message)
+        LumenText(message, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
     }
 }

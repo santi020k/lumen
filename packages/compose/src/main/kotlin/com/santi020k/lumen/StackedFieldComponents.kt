@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -52,6 +53,10 @@ internal fun lumenFieldSupportingText(description: String?, errorMessage: String
 internal fun lumenFieldContentPadding(singleLine: Boolean): PaddingValues =
     PaddingValues(horizontal = LumenSpacing.Md, vertical = if (singleLine) LumenSpacing.Md else 10.dp)
 
+/** The shared field label style: 14 sp semibold, as the web's `.ui-label` (weight 550). */
+@Composable
+internal fun lumenFieldLabelStyle(): TextStyle = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 19.6.sp)
+
 /** A field label above its control: 14 sp semibold ink, as the web's `.ui-label`. */
 @Composable
 internal fun LumenFieldLabel(text: String, modifier: Modifier = Modifier) {
@@ -59,7 +64,7 @@ internal fun LumenFieldLabel(text: String, modifier: Modifier = Modifier) {
         text = text,
         modifier = modifier,
         color = LocalLumenTheme.current.colors.ink,
-        style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 19.6.sp)
+        style = lumenFieldLabelStyle()
     )
 }
 

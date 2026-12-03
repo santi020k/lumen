@@ -118,6 +118,41 @@ internal fun LumenPlanningTitle(text: String) {
     )
 }
 
+/**
+ * The header of an agenda or schedule panel: the title at the start and ghost chevron buttons at
+ * the end that page the visible range. The chevrons carry [previousLabel] and [nextLabel] as
+ * their accessible names and mirror in right-to-left layouts. Without a range (a status is
+ * showing) only the title appears.
+ */
+@Composable
+internal fun LumenPlanningHeader(
+    title: String,
+    previousLabel: String,
+    nextLabel: String,
+    showNavigation: Boolean,
+    previousEnabled: Boolean,
+    nextEnabled: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { LumenPlanningTitle(title) }
+        if (showNavigation) {
+            // The 48 dp hit slots overhang the panel padding so the visuals sit on its edge.
+            Row(Modifier.offset(x = LumenPlanningNavigationOverhang)) {
+                LumenGhostIconButton(LumenIconName.ChevronLeft, previousLabel, onPrevious, enabled = previousEnabled, autoMirror = true)
+                LumenGhostIconButton(LumenIconName.ChevronRight, nextLabel, onNext, enabled = nextEnabled, autoMirror = true)
+            }
+        }
+    }
+}
+
+/** How far the trailing navigation slots reach past the panel padding: half the slot inset. */
+internal val LumenPlanningNavigationOverhang: Dp = (LumenMinTouchTarget - LumenControlMetrics.SmHeight) / 2
+
+/** The tallest the schedule grid grows before it scrolls; a working day of hours fits whole. */
+internal val LumenScheduleMaxViewportHeight: Dp = 720.dp
+
 /** A status line inside an agenda or schedule panel, in 14 sp muted ink. */
 @Composable
 internal fun LumenPlanningStatus(text: String) {
@@ -166,19 +201,16 @@ fun LumenSchedule(label: String, selectedDay: LumenCalendarDay, onSelectedDayCha
         if (!locked && !event.event.disabled) { focusedID = event.event.id; focusedDay = day; onEventPress?.invoke(event, day) }
     }
     Column(modifier.semantics { contentDescription = label }.lumenPlanningPanel(panel), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenPlanningTitle(label)
+        LumenPlanningHeader(label, previousLabel, nextLabel, showNavigation = status == null,
+            previousEnabled = !locked && destination(-1) != null, nextEnabled = !locked && destination(1) != null,
+            onPrevious = { if (!locked) destination(-1)?.let(onSelectedDayChange) },
+            onNext = { if (!locked) destination(1)?.let(onSelectedDayChange) })
         if (status != null) LumenPlanningStatus(status) else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LumenButton(onClick = { if (!locked) destination(-1)?.let(onSelectedDayChange) }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm,
-                    enabled = !locked && destination(-1) != null) { Text(previousLabel) }
-                Spacer(Modifier.weight(1f))
-                LumenButton(onClick = { if (!locked) destination(1)?.let(onSelectedDayChange) }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm,
-                    enabled = !locked && destination(1) != null) { Text(nextLabel) }
-            }
             if (days.all { it.allDay.isEmpty() && it.placements.isEmpty() }) LumenPlanningStatus(emptyLabel)
             val allDayHeight = maxOf(1, days.maxOfOrNull { it.allDay.size } ?: 0) * 48
             Row(Modifier.horizontalScroll(rememberScrollState())) {
-                Row(Modifier.height(480.dp).verticalScroll(rememberScrollState())) {
+                // A whole working day fits without an inner scroll, so the last event is never cut mid-block.
+                Row(Modifier.heightIn(max = LumenScheduleMaxViewportHeight).verticalScroll(rememberScrollState())) {
                     Column(Modifier.width(LumenScheduleTimeColumnWidth)) {
                         Box(Modifier.height((44 + allDayHeight).dp), contentAlignment = Alignment.BottomStart) {
                             Text(allDayLabel, modifier = Modifier.padding(bottom = LumenSpacing.Xs), color = colors.inkMuted, style = hourStyle)
@@ -208,13 +240,7 @@ fun LumenSchedule(label: String, selectedDay: LumenCalendarDay, onSelectedDayCha
                                 (startHour until endHour).forEach { hour ->
                                     Box(Modifier.offset(y = ((hour - startHour) * 60).dp).fillMaxWidth().height(ruleWidth).background(rule))
                                 }
-                                day.placements.forEach { item ->
-                                    ScheduleEvent(item.segment, day.day,
-                                        Modifier.offset(x = (item.lane * width.toFloat() / item.laneCount + 2).dp, y = item.top.dp)
-                                            .width((width.toFloat() / item.laneCount - 4).dp).height(item.height.dp),
-                                        locked || item.segment.event.event.disabled || (onEventPress == null && onEventMove == null),
-                                        !enabled || item.segment.event.event.disabled, allDayLabel, formatDay, formatTime, ::focus)
-                                }
+                                // The current-time rule sits behind the events, so it never strikes through a title.
                                 lumenScheduleNowOffset(now, day.day, startHour, endHour)?.let { offset ->
                                     Box(Modifier.offset(y = offset.dp).fillMaxWidth().height(2.dp)
                                         .background(colors.danger)
@@ -224,6 +250,13 @@ fun LumenSchedule(label: String, selectedDay: LumenCalendarDay, onSelectedDayCha
                                             drawCircle(colors.danger, radius, Offset(x, size.height / 2))
                                         }
                                         .semantics { contentDescription = now?.label.orEmpty() })
+                                }
+                                day.placements.forEach { item ->
+                                    ScheduleEvent(item.segment, day.day,
+                                        Modifier.offset(x = (item.lane * width.toFloat() / item.laneCount + 2).dp, y = item.top.dp)
+                                            .width((width.toFloat() / item.laneCount - 4).dp).height(item.height.dp),
+                                        locked || item.segment.event.event.disabled || (onEventPress == null && onEventMove == null),
+                                        !enabled || item.segment.event.event.disabled, allDayLabel, formatDay, formatTime, ::focus)
                                 }
                             }
                         }

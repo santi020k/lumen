@@ -1,8 +1,10 @@
 // cspell:words Menciones sugerencias coincidencias Cargando selección inválida Restaurar lectura Deshabilitado
 
-import { LumenButton, LumenMentions, type LumenMentionsValue, LumenText } from '@santi020k/lumen-react-native'
+import { LumenButton, LumenMentions, type LumenMentionsValue } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const initial: LumenMentionsValue = { text: 'Hello 😀 @al!', selection: { start: 12, end: 12 } }
 
@@ -21,72 +23,7 @@ export const MentionsParityExample = (): ReactElement => {
   const [status, setStatus] = useState<'ready' | 'loading' | 'error'>('ready')
 
   return (
-    <View testID="mentions-parity-example" style={{ gap: 12 }}>
-      <LumenButton
-        onPress={() => {
-          setSpanish(!spanish)
-        }}
-      >
-        English / Español
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setDisabled(!disabled)
-        }}
-      >
-        {spanish ? 'Deshabilitado' : 'Disabled'}:{String(disabled)}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setReadOnly(!readOnly)
-        }}
-      >
-        {spanish ? 'Solo lectura' : 'Read-only'}:{String(readOnly)}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setComposing(!composing)
-        }}
-      >
-        Composition hint:
-        {String(composing)}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setStatus(status === 'loading' ? 'ready' : 'loading')
-        }}
-      >
-        Loading
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setStatus(status === 'error' ? 'ready' : 'error')
-        }}
-      >
-        Error
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setValue({ ...value, selection: { start: -1, end: -1 } })
-        }}
-      >
-        {spanish ? 'Selección inválida' : 'Invalid selection'}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setValue(initial)
-
-          setDisabled(false)
-
-          setReadOnly(false)
-
-          setComposing(false)
-
-          setStatus('ready')
-        }}
-      >
-        {spanish ? 'Restaurar' : 'Restore'}
-      </LumenButton>
+    <View testID="mentions-parity-example" style={{ gap: 16 }}>
       <LumenMentions
         label={spanish ? 'Menciones de ejemplo' : 'Example mentions'}
         value={value}
@@ -109,7 +46,55 @@ export const MentionsParityExample = (): ReactElement => {
             : undefined
         }
       />
-      <LumenText>{value.text}</LumenText>
+      <DemoReadout text={`Text: ${value.text}`} />
+      <DemoControls>
+        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoCheckbox label={spanish ? 'Deshabilitado' : 'Disabled'} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label={spanish ? 'Solo lectura' : 'Read-only'} checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Composition hint" checked={composing} onCheckedChange={setComposing} />
+        <DemoCheckbox
+          label="Loading"
+          checked={status === 'loading'}
+          onCheckedChange={checked => {
+            setStatus(checked ? 'loading' : 'ready')
+          }}
+        />
+        <DemoCheckbox
+          label="Error"
+          checked={status === 'error'}
+          onCheckedChange={checked => {
+            setStatus(checked ? 'error' : 'ready')
+          }}
+        />
+        <DemoActions>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setValue({ ...value, selection: { start: -1, end: -1 } })
+            }}
+            size="sm"
+          >
+            {spanish ? 'Selección inválida' : 'Invalid selection'}
+          </LumenButton>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setValue(initial)
+
+              setDisabled(false)
+
+              setReadOnly(false)
+
+              setComposing(false)
+
+              setStatus('ready')
+            }}
+            size="sm"
+          >
+            {spanish ? 'Restaurar' : 'Restore'}
+          </LumenButton>
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

@@ -206,8 +206,10 @@ export const LumenTransfer = (input: LumenTransferProps): ReactElement => {
   ] as const
 
   return (
-    <View style={props.style} testID={props.testID} accessibilityLabel={props.label}>
-      <LumenText accessibilityRole="header">{props.label}</LumenText>
+    <View style={[{ gap: theme.spacing.sm }, props.style]} testID={props.testID} accessibilityLabel={props.label}>
+      <LumenText accessibilityRole="header" variant="label">
+        {props.label}
+      </LumenText>
       {status === null ? (
         <View style={{ gap: theme.spacing.sm }}>
           {panel('source')}
@@ -216,6 +218,7 @@ export const LumenTransfer = (input: LumenTransferProps): ReactElement => {
               <LumenStaticIconButton
                 key={action.to}
                 icon={action.icon}
+                intent="outline"
                 label={action.label}
                 disabled={locked || moveLumenTransferItems(props.items, props.value, action.to) === null}
                 onPress={() => {

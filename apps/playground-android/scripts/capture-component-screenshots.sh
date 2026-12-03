@@ -110,19 +110,11 @@ fi
 for component in "${components[@]}"; do
     filename="$(printf '%s' "$component" | tr '[:upper:] ' '[:lower:]-')"
     scroll_count=0
+    # A capture launch shows only the named component, so most demos start near the top.
+    # Scroll only past the catalog header for demos taller than one screen.
     case "$component" in
-        "Floating action button") scroll_count=1 ;;
-        "Textarea"|"Field group") scroll_count=1 ;;
-        "Toggle"|"Checkbox") scroll_count=2 ;;
-        "Radio group") scroll_count=3 ;;
-        "Segmented control") scroll_count=4 ;;
-        "Banner") scroll_count=1 ;;
-        "Data table") scroll_count=2 ;;
-        "Backdrop") scroll_count=1 ;;
-        "Illustration") scroll_count=2 ;;
-        "Image") scroll_count=2 ;;
+        "Data table") scroll_count=1 ;;
         "Schedule"|"Kanban board"|"Kanban column") scroll_count=1 ;;
-        "Error state") scroll_count=4 ;;
         "Adaptive navigation scaffold") scroll_count=2 ;;
     esac
 

@@ -5,6 +5,8 @@ import { LumenButton, LumenIcon, LumenText, LumenTimeline, LumenTimelineItem } f
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
+import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+
 const copy = {
   en: {
     label: 'Example timeline',
@@ -60,57 +62,7 @@ export const TimelineParityExample = (): ReactElement => {
   const visible = empty ? [] : ordered
 
   return (
-    <View testID="timeline-parity-example" style={{ gap: 12 }}>
-      <LumenButton
-        onPress={() => {
-          setSpanish(!spanish)
-        }}
-      >
-        English / Español
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setCustom(!custom)
-        }}
-      >
-        {text.custom}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setReverse(!reverse)
-        }}
-      >
-        {text.reverse}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setEmpty(!empty)
-        }}
-      >
-        {text.emptyButton}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setDisabled(!disabled)
-        }}
-      >
-        {text.disabled}
-      </LumenButton>
-      <LumenButton
-        onPress={() => {
-          setEmpty(false)
-
-          setReverse(false)
-
-          setCustom(false)
-
-          setDisabled(false)
-
-          setSelected('')
-        }}
-      >
-        {text.restore}
-      </LumenButton>
+    <View testID="timeline-parity-example" style={{ gap: 16 }}>
       <LumenTimeline label={text.label}>
         {visible.map((event, index) => (
           <LumenTimelineItem
@@ -119,25 +71,55 @@ export const TimelineParityExample = (): ReactElement => {
             isLast={index === visible.length - 1}
             dot={custom ? <LumenIcon decorative name="check" size="sm" /> : undefined}
           >
-            <LumenText variant="title">
-              {event.time} {text.titles[event.slot]}
-            </LumenText>
-            <LumenText>{text.descriptions[event.slot]}</LumenText>
-            <LumenButton
-              disabled={disabled}
-              onPress={() => {
-                setSelected(event.id)
-              }}
-            >
-              {text.action} {event.time}
-            </LumenButton>
+            <View style={{ alignItems: 'flex-start', gap: 4 }}>
+              <LumenText variant="label">{text.titles[event.slot]}</LumenText>
+              <LumenText tone="muted" variant="caption">
+                {event.time}
+              </LumenText>
+              <LumenText tone="soft">{text.descriptions[event.slot]}</LumenText>
+              <LumenButton
+                accessibilityLabel={`${text.action} ${event.time}`}
+                disabled={disabled}
+                intent="quiet"
+                onPress={() => {
+                  setSelected(event.id)
+                }}
+                size="sm"
+              >
+                {text.action}
+              </LumenButton>
+            </View>
           </LumenTimelineItem>
         ))}
-        {empty && <LumenText>{text.empty}</LumenText>}
+        {empty && <LumenText tone="muted">{text.empty}</LumenText>}
       </LumenTimeline>
-      <LumenText>
-        {text.selected}: {selected}
-      </LumenText>
+      <DemoReadout text={`${text.selected}: ${selected || '—'}`} />
+      <DemoControls>
+        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoCheckbox label={text.custom} checked={custom} onCheckedChange={setCustom} />
+        <DemoCheckbox label={text.reverse} checked={reverse} onCheckedChange={setReverse} />
+        <DemoCheckbox label={text.emptyButton} checked={empty} onCheckedChange={setEmpty} />
+        <DemoCheckbox label={text.disabled} checked={disabled} onCheckedChange={setDisabled} />
+        <DemoActions>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setEmpty(false)
+
+              setReverse(false)
+
+              setCustom(false)
+
+              setDisabled(false)
+
+              setSelected('')
+            }}
+            size="sm"
+          >
+            {text.restore}
+          </LumenButton>
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

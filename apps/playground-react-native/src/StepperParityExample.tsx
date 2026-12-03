@@ -1,6 +1,8 @@
-import { LumenButton, LumenCheckbox, LumenStepper, LumenText } from '@santi020k/lumen-react-native'
+import { LumenButton, LumenStepper } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const english = {
   label: 'Example progress',
@@ -37,7 +39,7 @@ const spanish = {
 }
 
 export const StepperParityExample = (): ReactElement => {
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState(1)
   const [horizontal, setHorizontal] = useState(false)
   const [invalid, setInvalid] = useState(false)
   const [localized, setLocalized] = useState(false)
@@ -53,17 +55,7 @@ export const StepperParityExample = (): ReactElement => {
   }
 
   return (
-    <View style={{ gap: 12 }}>
-      <LumenButton
-        intent="secondary"
-        onPress={() => {
-          setLocalized(value => !value)
-        }}
-      >
-        <LumenText>English / Español</LumenText>
-      </LumenButton>
-      <LumenCheckbox label={copy.horizontal} checked={horizontal} onCheckedChange={setHorizontal} />
-      <LumenCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
+    <View style={{ gap: 16 }}>
       <LumenStepper
         label={copy.label}
         steps={steps}
@@ -72,56 +64,69 @@ export const StepperParityExample = (): ReactElement => {
         formatState={state => copy.states[state]}
         invalidText={copy.unavailable}
       />
-      <LumenText>{copy.host(current)}</LumenText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <LumenButton
-          intent="secondary"
+          intent="outline"
           onPress={() => {
             move(-1)
           }}
+          size="sm"
         >
-          <LumenText>{copy.back}</LumenText>
+          {copy.back}
         </LumenButton>
         <LumenButton
           onPress={() => {
             move(1)
           }}
+          size="sm"
         >
-          <LumenText>{copy.next}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(0)
-          }}
-        >
-          <LumenText>{copy.reset}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(99)
-          }}
-        >
-          <LumenText>{copy.past}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(-3)
-          }}
-        >
-          <LumenText>{copy.negative}</LumenText>
-        </LumenButton>
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            setCurrent(Number.NaN)
-          }}
-        >
-          <LumenText>{copy.nonfinite}</LumenText>
+          {copy.next}
         </LumenButton>
       </View>
+      <DemoReadout text={copy.host(current)} />
+      <DemoControls>
+        <DemoCheckbox label="Español" checked={localized} onCheckedChange={setLocalized} />
+        <DemoCheckbox label={copy.horizontal} checked={horizontal} onCheckedChange={setHorizontal} />
+        <DemoCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
+        <DemoActions>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setCurrent(0)
+            }}
+            size="sm"
+          >
+            {copy.reset}
+          </LumenButton>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setCurrent(99)
+            }}
+            size="sm"
+          >
+            {copy.past}
+          </LumenButton>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setCurrent(-3)
+            }}
+            size="sm"
+          >
+            {copy.negative}
+          </LumenButton>
+          <LumenButton
+            intent="quiet"
+            onPress={() => {
+              setCurrent(Number.NaN)
+            }}
+            size="sm"
+          >
+            {copy.nonfinite}
+          </LumenButton>
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

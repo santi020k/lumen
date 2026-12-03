@@ -3,6 +3,7 @@ import { I18nManager, Platform, Pressable, ScrollView, Text, type TextStyle, Vie
 
 import {
   addLumenCalendarMonths,
+  formatLumenCalendarMonth,
   isLumenCalendarSelectable,
   type LumenCalendarDay,
   type LumenCalendarDayState,
@@ -10,6 +11,7 @@ import {
   lumenCalendarDayKey,
   lumenCalendarEventsForDay,
   lumenCalendarGrid,
+  lumenCalendarWeekdayLabels,
   resolveLumenCalendarDayAppearance
 } from './calendar-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
@@ -43,7 +45,13 @@ export interface LumenCalendarProps extends Pick<ViewProps, 'style' | 'testID' |
   nextMonthLabel?: string
   todayLabel?: string
   formatDay?: (day: LumenCalendarDay) => string
+  /** Defaults to the localized month and year, such as "July 2026", in `locale`. */
   formatMonth?: (month: LumenCalendarDay) => string
+  /**
+   * BCP 47 locale for the default month heading and, when set, the default weekday labels. Without it the
+   * heading uses the runtime locale and the weekdays stay in English.
+   */
+  locale?: string
   weekdayLabels?: readonly string[]
 }
 
@@ -186,7 +194,6 @@ const calendarLocked = (status: string | null, disabled = false, readOnly = fals
 
 const todayName = (day: LumenCalendarDay, today?: LumenCalendarDay, label = 'Today'): string =>
   today && lumenCalendarDayKey(day) === lumenCalendarDayKey(today) ? label : ''
-const defaultMonth = (day: LumenCalendarDay): string => lumenCalendarDayKey(day).slice(0, 7)
 
 const statusMessage = (props: LumenCalendarProps, invalid: boolean): string | null => {
   if (props.error != null) return props.error
@@ -205,8 +212,8 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
     events: defaultEvents,
     firstWeekday: 1,
     formatDay: lumenCalendarDayKey,
-    formatMonth: defaultMonth,
-    weekdayLabels: defaultWeekdays,
+    formatMonth: (month: LumenCalendarDay): string => formatLumenCalendarMonth(month, input.locale),
+    weekdayLabels: input.locale === undefined ? defaultWeekdays : lumenCalendarWeekdayLabels(input.locale),
     ...input
   }
 
@@ -229,7 +236,7 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
     style
   } = resolved
 
-  const [gridWidth, setGridWidth] = useState(minimumGridWidth)
+  const [frameWidth, setFrameWidth] = useState<number | null>(null)
   const theme = useLumenTheme()
   const cells = lumenCalendarGrid(visibleMonth, firstWeekday)
   const boundsValid = isLumenCalendarSelectable(min ?? max ?? visibleMonth, min, max)
@@ -250,7 +257,12 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
     return next
   }
 
-  const frameInset = 2 * (calendarPadding + resolveLumenBorderWidth(theme))
+  const frameInner = frameWidth === null ? null : frameWidth - 2 * resolveLumenBorderWidth(theme)
+  // Every weekday keeps a 44pt column. On narrow phones the frame's side padding gives way first, so the
+  // seven columns fit without scrolling; only frames narrower than the columns themselves scroll.
+  const sidePadding =
+    frameInner === null ? calendarPadding : Math.min(calendarPadding, Math.max(0, (frameInner - minimumGridWidth) / 2))
+  const gridWidth = frameInner === null ? minimumGridWidth : Math.max(minimumGridWidth, frameInner - 2 * sidePadding)
   const font = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
   return (
@@ -261,8 +273,7 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
       onLayout={event => {
         const width = event.nativeEvent.layout.width
 
-        // The grid fills the padded frame and keeps at least a 44pt column for every weekday.
-        if (Number.isFinite(width) && width > 0) setGridWidth(Math.max(minimumGridWidth, width - frameInset))
+        if (Number.isFinite(width) && width > 0) setFrameWidth(width)
 
         input.onLayout?.(event)
       }}
@@ -277,12 +288,21 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
               borderRadius: theme.radii.lg,
               borderWidth: resolveLumenBorderWidth(theme),
               gap: theme.spacing.sm,
-              padding: calendarPadding
+              padding: calendarPadding,
+              paddingHorizontal: sidePadding
             },
             resolveLumenShadowStyle(theme, 'sm')
           ]}
         >
-          <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
+          {/* The header keeps the full web inset even when the grid takes the frame's side padding. */}
+          <View
+            style={{
+              alignItems: 'center',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              paddingHorizontal: calendarPadding - sidePadding
+            }}
+          >
             {([-1, 1] as const).map(amount => (
               <CalendarNav
                 key={amount}

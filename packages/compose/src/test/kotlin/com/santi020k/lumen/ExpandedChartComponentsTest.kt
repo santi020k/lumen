@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class ExpandedChartComponentsTest {
     @Test fun calendarKeepsUtcLeapDaysAndMissingDates() {
@@ -73,5 +74,21 @@ class ExpandedChartComponentsTest {
         assertEquals(0.5f, lumenChartRatio(0.0, model.domain), 0f)
         assertTrue(lumenExpandedDomain(listOf(Double.MAX_VALUE), null).valid)
         assertTrue(lumenExpandedDomain(listOf(0.0), null).valid)
+    }
+
+    @Test fun calendarMonthLabelsMarkEachMonthOnceAtItsFirstWeek() {
+        val model = lumenCalendarModel(emptyList(), "2026-01-01", "2026-03-31", 0, null)
+        val labels = lumenCalendarMonthLabels(model, Locale.US)
+        assertEquals(listOf("Jan", "Feb", "Mar"), labels.map { it.text })
+        // 1 January 2026 is a Thursday; 1 February and 1 March are Sundays that open weeks 5 and 9.
+        assertEquals(listOf(0, 5, 9), labels.map { it.week })
+        assertEquals(listOf("ene", "feb", "mar"), lumenCalendarMonthLabels(model, Locale.forLanguageTag("es")).map { it.text.lowercase(Locale.ROOT).trimEnd('.') })
+    }
+
+    @Test fun calendarCellsGrowToFillTheWidthWithinBounds() {
+        assertEquals(20f, lumenCalendarHeatmapCellSize(260f, 13, 12f, 32f))
+        assertEquals(32f, lumenCalendarHeatmapCellSize(400f, 5, 12f, 32f))
+        assertEquals(12f, lumenCalendarHeatmapCellSize(300f, 53, 12f, 32f))
+        assertEquals(12f, lumenCalendarHeatmapCellSize(300f, 0, 12f, 32f))
     }
 }

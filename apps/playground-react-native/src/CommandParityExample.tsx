@@ -1,14 +1,14 @@
 import {
   LumenButton,
-  LumenCheckbox,
   LumenCommand,
   type LumenCommandGroup,
   type LumenCommandItem,
-  LumenSheet,
-  LumenText
+  LumenSheet
 } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const groups: readonly LumenCommandGroup[] = [
   {
@@ -67,17 +67,14 @@ export const CommandParityExample = (): ReactElement => {
   }
 
   return (
-    <View>
-      <LumenCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
-      <LumenCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+    <View style={{ gap: 16 }}>
       <LumenButton
         onPress={() => {
           setOpen(true)
         }}
+        style={{ alignSelf: 'flex-start' }}
       >
-        <LumenText>Open commands</LumenText>
+        Open commands
       </LumenButton>
       <LumenSheet
         visible={open}
@@ -107,8 +104,14 @@ export const CommandParityExample = (): ReactElement => {
           formatCount={count => `${count} commands`}
         />
       </LumenSheet>
-      <LumenText>{message}</LumenText>
-      <LumenText>{preview ? 'Preview enabled' : 'Preview disabled'}</LumenText>
+      <DemoReadout text={message} />
+      <DemoReadout text={preview ? 'Preview enabled' : 'Preview disabled'} />
+      <DemoControls>
+        <DemoCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+        <DemoCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+      </DemoControls>
     </View>
   )
 }

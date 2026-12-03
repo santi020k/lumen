@@ -28,6 +28,31 @@ export const resolveLumenSliderValue = (value: number, min: number, max: number,
   }
 }
 
+/** Sliders draw step ticks only for coarse scales, as on every Lumen platform. */
+export const lumenSliderMaxTickSteps = 10
+
+/**
+ * Interior tick positions, as percentages of the track, for an explicit step grid of at most ten
+ * steps. Finer or continuous scales return no ticks, so the track never becomes a dotted row.
+ */
+export const resolveLumenSliderTicks = (value: LumenSliderValue, explicitStep: boolean): readonly number[] => {
+  const range = value.max - value.min
+
+  if (!explicitStep || !(value.step > 0) || !(range > 0)) return []
+
+  const steps = range / value.step
+
+  if (!Number.isFinite(steps) || Math.ceil(steps - 1e-9) > lumenSliderMaxTickSteps) return []
+
+  const ticks: number[] = []
+
+  for (let index = 1; index * value.step < range - 1e-9; index += 1) {
+    ticks.push(((index * value.step) / range) * 100)
+  }
+
+  return ticks
+}
+
 export const resolveLumenSliderPosition = (position: number, width: number, value: LumenSliderValue): number => {
   if (!Number.isFinite(width) || width <= 0) return value.value
 

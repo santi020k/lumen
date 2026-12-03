@@ -9,7 +9,12 @@ import {
   resolveLumenAgendaPanelStyle,
   resolveLumenAgendaRowStyle
 } from './agenda-recipes.js'
-import { addLumenCalendarDays, type LumenCalendarDay, lumenCalendarDayKey } from './calendar-recipes.js'
+import {
+  addLumenCalendarDays,
+  formatLumenCalendarDayLabel,
+  type LumenCalendarDay,
+  lumenCalendarDayKey
+} from './calendar-recipes.js'
 import { LumenGhostIconButton } from './ghost-icon-button.js'
 import { LumenText } from './primitives.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
@@ -33,6 +38,9 @@ export interface LumenAgendaProps extends Pick<ViewProps, 'style' | 'testID' | '
   previousLabel?: string
   nextLabel?: string
   allDayLabel?: string
+  /** Locale for the default day headings, such as "Tuesday, July 14". Defaults to the runtime locale. */
+  locale?: string
+  /** Formats each day heading; overrides the localized default. */
   formatDay?: (day: LumenCalendarDay) => string
   formatTime?: (minute: number) => string
 }
@@ -104,7 +112,7 @@ const AgendaRow = ({ input, day, time, dayLabel, locked, onEventPress }: AgendaR
 export const LumenAgenda = (input: LumenAgendaProps): ReactElement => {
   const props = {
     dayCount: 7,
-    formatDay: lumenCalendarDayKey,
+    formatDay: (day: LumenCalendarDay): string => formatLumenCalendarDayLabel(day, 'long', input.locale),
     formatTime: formatLumenAgendaMinute,
     allDayLabel: 'All day',
     emptyLabel: 'No events',

@@ -344,7 +344,7 @@ export const LumenColorPicker = ({
 
   return (
     <View {...props} style={[{ gap: theme.spacing.sm }, style]} accessibilityLabel={label}>
-      <LumenText>{label}</LumenText>
+      <LumenText variant="label">{label}</LumenText>
       <ColorPreview color={state.color} value={value} label={text.preview} />
       <LumenTextField
         accessibilityLabel={text.field}

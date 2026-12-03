@@ -363,7 +363,7 @@ export const LumenMentions = ({
 
   return (
     <View {...props} style={[{ gap: theme.spacing.sm }, style]}>
-      <LumenText>{label}</LumenText>
+      <LumenText variant="label">{label}</LumenText>
       <LumenTextField
         ref={inputRef}
         value={displayText(safeValue, state, isComposing)}

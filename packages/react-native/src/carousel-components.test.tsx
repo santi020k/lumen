@@ -10,6 +10,7 @@ import { LumenQRCode, type LumenQRCodeProps } from './qrcode-components.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
 import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { LumenStepper, type LumenStepperProps } from './stepper-components.js'
+import { lumenLightTheme } from './theme.js'
 
 const scrollFixture = vi.hoisted(() => ({ scrollTo: vi.fn() }))
 const direction = vi.hoisted(() => ({ isRTL: false }))
@@ -198,7 +199,7 @@ const graphicPaths = async (graphic: LumenIconGraphic): Promise<string[]> => {
   return result
 }
 
-test('previous and next are ghost chevron icon buttons that keep their labels, guards and navigation', async () => {
+test('previous and next are outline chevron icon buttons that keep their labels, guards and navigation', async () => {
   const root = createRoot()
   const slides = [
     { id: 'a', label: 'A' },
@@ -242,6 +243,18 @@ test('previous and next are ghost chevron icon buttons that keep their labels, g
   const left = await graphicPaths(LumenChevronLeftIconGraphic)
   const right = await graphicPaths(LumenChevronRightIconGraphic)
   await render({})
+  const nextStyle = readProp(control('Next slide'), 'style')
+  if (typeof nextStyle !== 'function') throw new Error('Missing pressable style')
+  // Bordered surface actions, like the web carousel footer's outline icon buttons.
+  expect(Reflect.apply(nextStyle, undefined, [{ pressed: false }])).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        backgroundColor: lumenLightTheme.colors.surface,
+        borderColor: lumenLightTheme.colors.line,
+        borderWidth: 1
+      })
+    ])
+  )
   expect(control('Previous slide').queryAll(node => node.type === 'Text')).toHaveLength(0)
   expect(paths(control('Previous slide'))).toEqual(left)
   expect(paths(control('Next slide'))).toEqual(right)

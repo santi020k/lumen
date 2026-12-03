@@ -40,4 +40,14 @@ class HeatmapComponentsTest {
         assertEquals(0.0..1.0, missing.domain)
         assertEquals(0.0, missing.midpoint, 0.0)
     }
+
+    @Test fun divergingLegendLabelsShareOneRowWithTheMidpointUnderItsStop() {
+        val positions = lumenHeatmapLegendLabelPositions(listOf(20f, 20f, 10f), 300f, 0.5f, 8f)
+        assertEquals(listOf(0f, 280f, 145f), positions)
+
+        // A midpoint that would collide with an end label is dropped rather than wrapped.
+        assertEquals(listOf(0f, 280f, null), lumenHeatmapLegendLabelPositions(listOf(20f, 20f, 10f), 300f, 0.05f, 8f))
+        // A sequential scale has only its two end labels.
+        assertEquals(listOf(0f, 260f), lumenHeatmapLegendLabelPositions(listOf(30f, 40f), 300f, 0.5f, 8f))
+    }
 }

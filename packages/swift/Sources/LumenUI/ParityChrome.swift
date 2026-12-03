@@ -174,14 +174,15 @@ struct LumenCheckIndicator: View {
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
     let checked: Bool
+    var indeterminate = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
         ZStack {
-            shape.fill(checked ? theme.colors.brandSolid : theme.colors.surface)
-            shape.strokeBorder(checked ? theme.colors.brandSolid : theme.colors.line, lineWidth: theme.controlBorderWidth)
-            if checked {
-                LumenGlyph(.check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
+            shape.fill(checked || indeterminate ? theme.colors.brandSolid : theme.colors.surface)
+            shape.strokeBorder(checked || indeterminate ? theme.colors.brandSolid : theme.colors.line, lineWidth: theme.controlBorderWidth)
+            if checked || indeterminate {
+                LumenGlyph(indeterminate ? .minus : .check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
             }
         }
         .frame(width: size, height: size)

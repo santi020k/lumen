@@ -62,6 +62,7 @@ const find = (root: Root, label: string): TestInstance => {
 }
 const props = (): LumenScheduleProps => ({
   label: 'Schedule',
+  locale: 'en-US',
   selectedDay: { year: 2026, month: 3, day: 8 },
   dayCount: 1,
   onSelectedDayChange: vi.fn(),
@@ -80,18 +81,33 @@ test('controlled range and event callbacks; accessible move requests preserve or
   const root = render(input)
   press(find(root, 'Next range'))
   expect(input.onSelectedDayChange).toHaveBeenCalledWith({ year: 2026, month: 3, day: 9 })
-  press(find(root, '2026-03-08, 10:00 – 11:00, Review'))
+  press(find(root, 'Sun, Mar 8, 10:00 – 11:00, Review'))
   expect(input.onEventPress).toHaveBeenCalledWith(input.events[0], input.selectedDay)
   press(find(root, 'Move to next day'))
   expect(input.onEventMove).toHaveBeenCalledWith(input.events[0], { year: 2026, month: 3, day: 9 })
   expect(input.events[0]?.event.startDay.day).toBe(8)
+})
+test('localizes default day headings and preserves explicit formatting', () => {
+  const localized = render({ ...props(), locale: 'es-CO' })
+  expect(
+    localized.container.queryAll(instance => {
+      const label = read(instance, 'accessibilityLabel')
+      return (
+        instance.type === 'Pressable' &&
+        typeof label === 'string' &&
+        /^dom.*8.*mar.*, 10:00 – 11:00, Review$/u.test(label)
+      )
+    })
+  ).toHaveLength(1)
+  const custom = render({ ...props(), locale: 'es-CO', formatDay: () => 'Custom day' })
+  expect(find(custom, 'Custom day, 10:00 – 11:00, Review')).toBeDefined()
 })
 test('disabled and read-only block direct handlers, status states hide stale controls', () => {
   for (const state of [{ disabled: true }, { readOnly: true }]) {
     const input = props()
     const root = render({ ...input, ...state })
     press(find(root, 'Next range'))
-    press(find(root, '2026-03-08, 10:00 – 11:00, Review'))
+    press(find(root, 'Sun, Mar 8, 10:00 – 11:00, Review'))
     expect(input.onSelectedDayChange).not.toHaveBeenCalled()
     expect(input.onEventPress).not.toHaveBeenCalled()
     expect(input.onEventMove).not.toHaveBeenCalled()
@@ -110,7 +126,7 @@ test('disabled and read-only block direct handlers, status states hide stale con
 test('selection becomes stale after host range changes and cannot request moves', () => {
   const input = props()
   const root = render(input)
-  press(find(root, '2026-03-08, 10:00 – 11:00, Review'))
+  press(find(root, 'Sun, Mar 8, 10:00 – 11:00, Review'))
   act(() => {
     root.render(<LumenSchedule {...input} selectedDay={{ year: 2026, month: 3, day: 9 }} />)
   })

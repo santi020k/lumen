@@ -41,8 +41,8 @@ export const LumenRating = ({
   )
 
   return (
-    <View {...props} style={style}>
-      <LumenText>{label}</LumenText>
+    <View {...props} style={[{ gap: theme.spacing.xs }, style]}>
+      <LumenText variant="label">{label}</LumenText>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}

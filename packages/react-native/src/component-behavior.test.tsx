@@ -2257,10 +2257,14 @@ describe('Lumen React Native component behavior', () => {
     nativePlatform.OS = 'web'
     const onValueChange = vi.fn()
     const root = await renderNative(<LumenToggle label="Updates" onValueChange={onValueChange} value={false} />)
-    const control = root.container.queryAll(instance => instance.type === 'Switch')[0]
-    if (!control) throw new Error('Missing decorative switch')
-    expect(readProp(control, 'disabled')).toBe(true)
-    expect(readProp(control, 'aria-hidden')).toBe(true)
+    // The web renderer draws the track itself, so no focusable native input sits inside the row.
+    expect(root.container.queryAll(instance => instance.type === 'Switch')).toHaveLength(0)
+    const track = root.container.queryAll(
+      instance => instance.type === 'View' && readProp(instance, 'pointerEvents') === 'none'
+    )[0]
+    if (!track) throw new Error('Missing decorative switch track')
+    expect(readProp(track, 'aria-hidden')).toBe(true)
+    expect(readProp(track, 'importantForAccessibility')).toBe('no-hide-descendants')
     const row = findByAccessibilityRole(root, 'switch')
     expect(readProp(row, 'disabled')).toBe(false)
     await act(async () => {

@@ -37,6 +37,11 @@ struct ComponentsCatalogView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
     @State private var email = "hello@lumen.dev"
+    @State private var emptyEmail = ""
+    @State private var invalidEmail = "hello"
+    @State private var invalidNotes = ""
+    @State private var checkboxChecked = true
+    @State private var checkboxMixedChecked = false
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
     @State private var focusedComponent: String?
@@ -424,12 +429,25 @@ struct ComponentsCatalogView: View {
                     LumenButtonGroup {
                         LumenButton("Primary") {}
                         LumenButton("Secondary", intent: .secondary) {}
+                        LumenButton("Outline", intent: .outline) {}
+                        LumenButton("Quiet", intent: .quiet) {}
                         LumenButton("Danger", intent: .danger) {}
+                        LumenButton("Quiet danger", intent: .quiet, tone: .danger) {}
+                        LumenButton("Success", intent: .success) {}
                     }
                 }
                 FlowLayout {
                     if showsFocusedDemo("Button") {
-                        LumenButton("Loading", loading: true) {}
+                        LumenButton("Small", size: .sm) {}
+                        LumenButton("Medium", size: .md) {}
+                        LumenButton("Large", size: .lg) {}
+                        LumenButton(intent: .outline, action: {}) {
+                            HStack(spacing: LumenSpacing.sm) {
+                                LumenIcon(name: .plus, size: .sm)
+                                Text("Add project")
+                            }
+                        }
+                        LumenButton("Saving changes", loading: true) {}
                         LumenButton("Disabled", disabled: true) {}
                     }
                     if showsFocusedDemo("Chip") {
@@ -558,6 +576,9 @@ struct ComponentsCatalogView: View {
                             closeLabel: "Close release details"
                         ) {
                             LumenText("All Apple component contracts are represented.", tone: .soft)
+                                #if os(iOS)
+                                .presentationDetents([.medium, .large])
+                                #endif
                         }
                     }
                     if showsFocusedDemo("Menu") {
@@ -568,8 +589,12 @@ struct ComponentsCatalogView: View {
                                 LumenMenuItem("Delete", icon: .trash, role: .destructive, action: {})
                             ]
                         ) {
-                            LumenBadge("More actions", tone: .accent)
+                            HStack(spacing: LumenSpacing.sm) {
+                                LumenIcon(name: .ellipsis, size: .sm)
+                                Text("More actions")
+                            }
                         }
+                        .buttonStyle(LumenButtonStyle(intent: .outline))
                     }
                     if showsFocusedDemo("Share button") {
                         LumenShareButton("Share catalog", item: "Lumen SwiftUI component catalog")
@@ -585,7 +610,24 @@ struct ComponentsCatalogView: View {
             PlaygroundSection("Forms", description: "Edit controls to exercise native focus and input behavior.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     if matches("Text field") {
-                        LumenTextField("Email address", text: $email)
+                        LumenFieldGroup("Email address") {
+                            LumenTextField("you@example.com", text: $email)
+                        }
+                        LumenFieldGroup("Empty email") {
+                            LumenTextField("you@example.com", text: $emptyEmail)
+                        }
+                        LumenFieldGroup("Invalid email") {
+                            LumenTextField("you@example.com", text: $invalidEmail,
+                                           errorMessage: "Enter a complete email address.")
+                        }
+                        LumenFieldGroup("Disabled email") {
+                            LumenTextField("you@example.com", text: .constant("hello@lumen.dev"))
+                                .disabled(true)
+                        }
+                        LumenFieldGroup("Read-only email") {
+                            LumenTextField("you@example.com", text: .constant("hello@lumen.dev"), readOnly: true)
+                                .accessibilityIdentifier("read-only-email")
+                        }
                     }
                     if matches("Textarea") {
                         LumenTextarea(
@@ -593,6 +635,12 @@ struct ComponentsCatalogView: View {
                             text: $notes,
                             description: "Summarize the native release."
                         )
+                        LumenTextarea("Required notes", text: $invalidNotes,
+                                      errorMessage: "Add a short release summary.")
+                        LumenTextarea("Archived notes", text: .constant("Published release notes."))
+                            .disabled(true)
+                        LumenTextarea("Read-only notes", text: .constant("Published release notes."), readOnly: true)
+                            .accessibilityIdentifier("read-only-notes")
                     }
                     if matches("Field group") {
                         LumenFieldGroup(
@@ -608,11 +656,15 @@ struct ComponentsCatalogView: View {
                     }
                     if matches("Phone input") {
                         LumenPhoneInput(
-                            "Hospital or OB phone number",
+                            "Contact phone number",
                             value: $phoneNumber,
                             locale: Locale(identifier: "en_US"),
-                            description: phoneNumber.e164 ?? "Add the full hospital or OB number."
+                            description: phoneNumber.e164 ?? "Add the full contact number."
                         )
+                        LumenPhoneInput("Invalid phone number", value: $phoneNumber,
+                                        errorMessage: "Enter a complete phone number.")
+                        LumenPhoneInput("Disabled phone number", value: .constant(phoneNumber), enabled: false)
+                        LumenPhoneInput("Read-only phone number", value: .constant(phoneNumber), readOnly: true)
                     }
                     if matches("Settings row") {
                       LumenSettingsGroup {
@@ -640,6 +692,10 @@ struct ComponentsCatalogView: View {
                             isChecked: $accessibilityReviewed,
                             description: "Required before publishing this native component set."
                         )
+                        LumenCheckbox("Checked", isChecked: $checkboxChecked)
+                        LumenCheckbox("Indeterminate", isChecked: $checkboxMixedChecked,
+                                      isIndeterminate: !checkboxMixedChecked)
+                        LumenCheckbox("Disabled", isChecked: .constant(false)).disabled(true)
                     }
                     if matches("Radio group") {
                         LumenRadioGroup(
@@ -778,9 +834,9 @@ struct ComponentsCatalogView: View {
                     if matches("Badge", "Spinner") {
                         FlowLayout {
                             if matches("Badge") {
-                                LumenBadge("Ready", tone: .success)
-                                LumenBadge("Review", tone: .warning)
-                                LumenBadge("Blocked", tone: .danger)
+                                LumenBadge("Soft", tone: .success, variant: .soft)
+                                LumenBadge("Solid", tone: .warning, variant: .solid)
+                                LumenBadge("Outline", tone: .danger, variant: .outline)
                             }
                             if matches("Spinner") {
                                 LumenSpinner("Loading component data")
@@ -788,7 +844,9 @@ struct ComponentsCatalogView: View {
                         }
                     }
                     if matches("Divider") {
+                        LumenText("Workspace settings", variant: .label)
                         LumenDivider()
+                        LumenText("Notification preferences", tone: .soft)
                     }
                     if matches("Alert") {
                         LumenAlert(variant: .success) {
@@ -807,7 +865,7 @@ struct ComponentsCatalogView: View {
                                 "Native SwiftUI implementation",
                                 description: "Dismiss this banner to exercise local state.",
                                 icon: .brandSwift,
-                                variant: .accent,
+                                variant: .default,
                                 onDismiss: { showBanner = false }
                             )
                         } else {
@@ -821,6 +879,8 @@ struct ComponentsCatalogView: View {
                             variant: .success,
                             onDismiss: { showToast = false }
                         )
+                        LumenToast("Review needed", description: "Check the release notes.", variant: .warning)
+                        LumenToast("Could not save", description: "Try again in a moment.", variant: .destructive)
                     }
                 }
             }
@@ -835,7 +895,7 @@ struct ComponentsCatalogView: View {
                 description: "Tokenized plots include a factual accessibility summary and readable fallback data."
             ) {
                 if isVisible("Sparkline") {
-                    LumenSparkline(label: "Weekly adoption trend", values: [12, 18, 16, 27, 35])
+                    LumenSparkline(label: "Weekly adoption trend", values: [12, 18, 16, 27, 35], area: true)
                 }
                 if isVisible("Line chart") {
                     LumenLineChart(
@@ -851,7 +911,14 @@ struct ComponentsCatalogView: View {
                                     LumenChartDatum(id: "thu", x: .category("Thu"), y: 41),
                                     LumenChartDatum(id: "fri", x: .category("Fri"), y: 53)
                                 ]
-                            )
+                            ),
+                            LumenChartSeries(id: "teams", label: "Teams", data: [
+                                .init(id: "team-mon", x: .category("Mon"), y: 10),
+                                .init(id: "team-tue", x: .category("Tue"), y: 17),
+                                .init(id: "team-wed", x: .category("Wed"), y: 24),
+                                .init(id: "team-thu", x: .category("Thu"), y: 30),
+                                .init(id: "team-fri", x: .category("Fri"), y: 38)
+                            ])
                         ],
                         heading: "Weekly adoption",
                         area: true
@@ -870,7 +937,8 @@ struct ComponentsCatalogView: View {
                                     LumenChartDatum(id: "android", x: .category("Android"), y: 58)
                                 ]
                             )
-                        ]
+                        ],
+                        heading: "Components by platform"
                     )
                 }
                 if isVisible("Pie chart") {
@@ -884,7 +952,8 @@ struct ComponentsCatalogView: View {
                                 LumenChartDatum(id: "active", x: .category("Active"), y: 22),
                                 LumenChartDatum(id: "blocked", x: .category("Blocked"), y: 10)
                             ]
-                        )
+                        ),
+                        heading: "Issue status distribution"
                     )
                 }
                 if isVisible("Scatter chart") {
@@ -900,7 +969,8 @@ struct ComponentsCatalogView: View {
                                     LumenChartDatum(id: "three", x: .number(31), y: 54, size: 28)
                                 ]
                             )
-                        ]
+                        ],
+                        heading: "Bundle size and render time", description: "Bundle size in kilobytes · render time in milliseconds"
                     )
                 }
 
@@ -928,10 +998,12 @@ struct ComponentsCatalogView: View {
                     ], heading: "On-time delivery", description: "Actual performance against the service target", labels: LumenChartLabels(formatValue: { "\($0.formatted())%" }))
                 }
                 if isVisible("Calendar heatmap") {
-                    let calendarData: [LumenCalendarHeatmapDatum] = (1...30).filter { $0 != 12 }.map { (day: Int) -> LumenCalendarHeatmapDatum in
-                        let date = String(format: "2026-09-%02d", day)
-                        let amount = day == 1 ? 0 : (day * 7) % 18
-                        return LumenCalendarHeatmapDatum(date: date, value: Double(amount))
+                    let calendarData: [LumenCalendarHeatmapDatum] = (9...11).flatMap { month in
+                        (1...LumenCalendarDay.daysInMonth(2026, month)).filter { $0 != 12 }.map { day in
+                            let date = String(format: "2026-%02d-%02d", month, day)
+                            let amount = day == 1 ? 0 : (day * 7 + month) % 18
+                            return LumenCalendarHeatmapDatum(date: date, value: Double(amount))
+                        }
                     }
                     LumenCalendarHeatmap(data: calendarData, label: "Daily activity", startDate: "2026-09-01", endDate: "2026-11-30", heading: "Daily activity", description: "Missing days stay distinct from zero")
                 }
@@ -975,12 +1047,13 @@ struct ComponentsCatalogView: View {
                             LumenRangeDatum(id: "mon", x: .category("Mon"), low: 16, high: 28),
                             LumenRangeDatum(id: "tue", x: .category("Tue"), low: 21, high: 35),
                             LumenRangeDatum(id: "wed", x: .category("Wed"), low: 27, high: 42)
-                        ]
+                        ],
+                        heading: "Daily forecast range"
                     )
                 }
                 if isVisible("Combo chart") {
                     LumenComboChart(
-                        label: "Deployments and reliability",
+                        label: "Deployments and queued releases",
                         series: [
                             LumenChartSeries(
                                 id: "deployments",
@@ -993,15 +1066,16 @@ struct ComponentsCatalogView: View {
                                 mark: .bar
                             ),
                             LumenChartSeries(
-                                id: "reliability",
-                                label: "Reliability",
+                                id: "queued",
+                                label: "Queued",
                                 data: [
-                                    LumenChartDatum(id: "rel-apr", x: .category("Apr"), y: 94),
-                                    LumenChartDatum(id: "rel-may", x: .category("May"), y: 97),
-                                    LumenChartDatum(id: "rel-jun", x: .category("Jun"), y: 99)
+                                    LumenChartDatum(id: "queue-apr", x: .category("Apr"), y: 18),
+                                    LumenChartDatum(id: "queue-may", x: .category("May"), y: 26),
+                                    LumenChartDatum(id: "queue-jun", x: .category("Jun"), y: 32)
                                 ]
                             )
-                        ]
+                        ],
+                        heading: "Deployments and queued releases"
                     )
                 }
             }
@@ -1031,7 +1105,6 @@ struct ComponentsCatalogView: View {
                                     value: String(componentNames.count),
                                     detail: "SwiftUI APIs",
                                     icon: .blocks,
-                                    tone: .brand,
                                     trend: .init("Up 12% this month", direction: .up, tone: .success)
                                 )
                             }
@@ -1050,6 +1123,14 @@ struct ComponentsCatalogView: View {
                         }
                     }
                     if matches("Card") {
+                        LumenCard {
+                            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                                LumenText("Release workspace", variant: .label)
+                                LumenText("Review the components and documentation before publishing.", tone: .soft)
+                                LumenDivider()
+                                LumenButton("Open workspace", intent: .outline) {}
+                            }
+                        }
                         FlowLayout {
                             LumenCard(variant: .accent) {
                                 LumenText("Accent", variant: .label, tone: .default)
@@ -1093,7 +1174,8 @@ struct ComponentsCatalogView: View {
                         LumenEmptyState(
                             "Everything is documented",
                             icon: .circleCheck,
-                            description: "Browse another category or try the native controls above."
+                            description: "Browse another category or try the native controls above.",
+                            illustration: .empty
                         ) {
                             LumenButton("Explore components") {
                                 focusedComponent = nil
@@ -1105,10 +1187,11 @@ struct ComponentsCatalogView: View {
                         LumenErrorState(
                             "Could not load projects",
                             description: "Check your connection and try again.",
-                            kind: .offline,
+                            kind: .error,
                             reference: "REQ-4F82"
                         ) {
-                            LumenButton("Try again", intent: .secondary, action: {})
+                            LumenButton("Try again", action: {})
+                            LumenButton("Open help", intent: .secondary, action: {})
                         }
                     }
                 }

@@ -76,7 +76,7 @@ public struct LumenRangeSlider: View {
     public var body: some View {
         let resolved = model.resolved(value)
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenText(label, variant: .label)
+            Text(label).lumenFieldLabel()
             LumenSlider("\(Text(label)) · \(Text(startLabel))", value: Binding(
                 get: { model.resolved(value).lowerBound },
                 set: { if isEnabled && !readOnly { value = model.replacingStart($0, in: value) } }

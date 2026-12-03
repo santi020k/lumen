@@ -28,3 +28,14 @@ import SwiftUI
     _ = LumenKanbanColumn(column: column, onAdd: {}, onCardPress: { _ in }, formatCount: { count, _ in "\(count) tasks" })
     _ = LumenKanbanColumn(column: column, readOnly: true, cardContent: { card in Text(card.label).bold() })
 }
+@MainActor @Test func kanbanCardsShowTheDragHandleOnlyWhenDraggable() {
+    // The grip glyph is the web `grip-vertical` handle; it sits on one 20-point title line.
+    #expect(LumenKanbanChrome.gripSize == 16)
+    #expect(LumenKanbanChrome.cardTitleLineHeight >= LumenKanbanChrome.cardTitleSize)
+    let draggable = LumenKanbanCardView(meta: "Due today", showsGrip: true) { Text("Release notes") }
+    let fixed = LumenKanbanCardView(meta: nil) { Text("Locked card") }
+    #expect(draggable.showsGrip)
+    #expect(!fixed.showsGrip)
+    _ = draggable.body
+    _ = fixed.body
+}

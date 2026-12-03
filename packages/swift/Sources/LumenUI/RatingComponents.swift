@@ -86,7 +86,7 @@ public struct LumenRating: View {
         // Stars sit edge to edge: each hit target is the only space between them.
         let target = max(LumenQuietControlMetrics.hitTarget, starSize)
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            Text(label).foregroundStyle(theme.colors.ink)
+            Text(verbatim: label).lumenFieldLabel()
             LazyVGrid(columns: [GridItem(.adaptive(minimum: target, maximum: target), spacing: 0)],
                       alignment: .leading, spacing: 0) {
                 ForEach(1...model.maximum, id: \.self) { option in

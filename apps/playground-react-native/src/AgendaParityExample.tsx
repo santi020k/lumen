@@ -1,6 +1,8 @@
-import { LumenAgenda, type LumenCalendarDay, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
+import { LumenAgenda, type LumenCalendarDay } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 export const AgendaParityExample = (): ReactElement => {
   const [day, setDay] = useState<LumenCalendarDay>({ year: 2026, month: 3, day: 8 })
@@ -12,16 +14,13 @@ export const AgendaParityExample = (): ReactElement => {
   const startDay = { year: 2026, month: 3, day: 8 }
 
   return (
-    <View>
-      <LumenCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
-      <LumenCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+    <View style={{ gap: 16 }}>
       <LumenAgenda
         label="Project agenda"
         selectedDay={day}
         onSelectedDayChange={setDay}
         dayCount={3}
+        locale="en-US"
         readOnly={readOnly}
         loading={loading}
         error={error ? 'Agenda unavailable' : null}
@@ -50,7 +49,13 @@ export const AgendaParityExample = (): ReactElement => {
           setMessage(`${input.event.label}: ${date.day}`)
         }}
       />
-      <LumenText>{message}</LumenText>
+      <DemoReadout text={message} />
+      <DemoControls>
+        <DemoCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+        <DemoCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
+      </DemoControls>
     </View>
   )
 }

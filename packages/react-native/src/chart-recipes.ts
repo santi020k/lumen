@@ -1,5 +1,6 @@
 import {
   createLumenChartTickFormatter,
+  createLumenLineGeometry,
   estimateLumenChartLabelWidth,
   getLumenChartTicks,
   getLumenChartValueRatio,
@@ -125,3 +126,229 @@ export const lumenCalendarHeatmapRamp: readonly number[] = Array.from(
  */
 export const getLumenBulletBandStep = (index: number, count: number): number =>
   count <= 1 ? 0 : Math.min(1, Math.max(0, index / (count - 1)))
+
+const nativeChartValueFormats = new Map<string, Intl.NumberFormat>()
+
+// Malformed or unsupported locales fall back to the runtime default rather than throwing mid-render.
+const nativeChartValueFormat = (locale: string | undefined): Intl.NumberFormat => {
+  const key = locale ?? ''
+  const cached = nativeChartValueFormats.get(key)
+
+  if (cached) return cached
+
+  let format: Intl.NumberFormat
+
+  try {
+    format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
+  } catch {
+    format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
+  }
+
+  nativeChartValueFormats.set(key, format)
+
+  return format
+}
+
+/**
+ * The default exact-value format for chart labels, legends and readable data: locale-aware grouping
+ * and at most two decimals with trailing zeros trimmed (`1,200`, `88`, `35.5`). Non-finite values
+ * keep their plain spelling so invalid input stays visible.
+ */
+export const formatLumenNativeChartValue = (value: number, locale?: string): string =>
+  Number.isFinite(value) ? nativeChartValueFormat(locale).format(value) : String(value)
+
+/** Smallest and largest calendar heatmap week column, in points, including the gap between cells. */
+export const lumenCalendarHeatmapPitch = { maximum: 22, minimum: 12 } as const
+
+export interface LumenCalendarHeatmapLayout {
+  /** Side of one day cell. */
+  cell: number
+  /** Total plot height: seven rows and the month label row. */
+  height: number
+  /** Room reserved on the leading edge for weekday labels. */
+  labelWidth: number
+  /** Distance between the starts of two adjacent week columns or day rows. */
+  pitch: number
+  /** True when the weeks cannot fit at the minimum pitch, so the plot scrolls horizontally. */
+  scrolls: boolean
+  /** Total plot width. */
+  width: number
+}
+
+/** Height of the month label row under the calendar grid. */
+const calendarHeatmapMonthRow = 18
+
+/**
+ * Sizes calendar heatmap cells from the measured width: week columns share the room after the
+ * weekday labels, within {@link lumenCalendarHeatmapPitch}. A range too long for the minimum pitch
+ * keeps that pitch and scrolls instead of shrinking cells below a readable size.
+ */
+export const resolveLumenCalendarHeatmapLayout = (
+  availableWidth: number,
+  weekCount: number,
+  labelWidth: number
+): LumenCalendarHeatmapLayout => {
+  const weeks = Number.isFinite(weekCount) && weekCount > 0 ? Math.ceil(weekCount) : 1
+  const labels = Number.isFinite(labelWidth) && labelWidth > 0 ? Math.ceil(labelWidth) : 0
+  const room = Number.isFinite(availableWidth) && availableWidth > 0 ? availableWidth - labels : 0
+  const fitted = Math.floor(room / weeks)
+
+  const pitch = Math.min(lumenCalendarHeatmapPitch.maximum, Math.max(lumenCalendarHeatmapPitch.minimum, fitted))
+
+  const gap = Math.max(2, Math.round(pitch * 0.2))
+  const width = labels + weeks * pitch
+
+  return {
+    cell: pitch - gap,
+    height: pitch * 7 + calendarHeatmapMonthRow,
+    labelWidth: labels,
+    pitch,
+    scrolls: fitted < lumenCalendarHeatmapPitch.minimum,
+    width
+  }
+}
+
+/**
+ * Keeps the month labels whose estimated widths do not collide with the label before them, so a
+ * narrow pitch never overlaps month names. The first label always stays.
+ */
+export const selectLumenCalendarHeatmapMonthLabels = <Label extends { label: string; week: number }>(
+  labels: readonly Label[],
+  pitch: number,
+  fontSize: number
+): Label[] => {
+  const kept: Label[] = []
+  let end = Number.NEGATIVE_INFINITY
+
+  for (const label of labels) {
+    const start = label.week * pitch
+
+    if (kept.length > 0 && start < end) continue
+
+    kept.push(label)
+
+    end = start + estimateLumenChartLabelWidth(label.label, fontSize) + 6
+  }
+
+  return kept
+}
+
+/** Line series dash patterns by series tone, as on the web, so overlapping series do not rely on color. */
+const lumenLineSeriesDashes: Readonly<Record<string, string>> = {
+  'series-2': '8 5',
+  'series-3': '3 4',
+  'series-4': '10 4 2 4',
+  'series-5': '2 5',
+  'series-6': '2 5',
+  'series-7': '2 5',
+  'series-8': '2 5'
+}
+
+/** The web dash pattern for a line series tone; the first series and semantic tones stay solid. */
+export const getLumenLineSeriesDash = (tone: string): string | undefined => lumenLineSeriesDashes[tone]
+
+/** Web line charts draw a marker at every point up to 24 categories, then every nth point. */
+export const getLumenLineMarkerStep = (categoryCount: number): number =>
+  Math.max(1, Math.ceil((Number.isFinite(categoryCount) ? categoryCount : 0) / 24))
+
+export interface LumenNativePlotFrame {
+  bottom: number
+  left: number
+  right: number
+  top: number
+}
+
+/**
+ * Horizontal positions of every range chart interval, including unavailable ones, using the core
+ * range inset so labels for missing days still sit on their column.
+ */
+export const getLumenRangeChartPositions = (count: number, plot: LumenNativePlotFrame, inset = 8): number[] => {
+  const plotWidth = Math.max(0, plot.right - plot.left)
+  const resolvedInset = Number.isFinite(inset) && inset > 0 ? Math.min(inset, plotWidth / 4) : 0
+  const left = plot.left + resolvedInset
+  const right = plot.right - resolvedInset
+  const length = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0
+
+  return Array.from({ length }, (_, index) =>
+    length === 1 ? left + (right - left) / 2 : left + (index / (length - 1)) * (right - left)
+  )
+}
+
+export interface LumenHeatmapLegendLabel {
+  anchor: 'end' | 'middle' | 'start'
+  key: 'maximum' | 'midpoint' | 'minimum'
+  label: string
+  x: number
+}
+
+/**
+ * Places heatmap legend values on one baseline under the gradient: the minimum at the start, the
+ * maximum at the end and a diverging midpoint centred under its gradient stop. A midpoint that would
+ * collide with an end label is dropped from the visible row; the legend's accessible label keeps it.
+ */
+export const placeLumenHeatmapLegendLabels = (
+  labels: readonly { key: LumenHeatmapLegendLabel['key']; label: string; position: number }[],
+  width: number,
+  fontSize = 12
+): LumenHeatmapLegendLabel[] => {
+  const estimate = (label: string) => estimateLumenChartLabelWidth(label, fontSize)
+  const minimum = labels.find(item => item.key === 'minimum')
+  const maximum = labels.find(item => item.key === 'maximum')
+  const midpoint = labels.find(item => item.key === 'midpoint')
+  const placed: LumenHeatmapLegendLabel[] = []
+
+  if (minimum) placed.push({ anchor: 'start', key: 'minimum', label: minimum.label, x: 0 })
+
+  if (midpoint) {
+    const x = Math.min(width, Math.max(0, midpoint.position * width))
+    const half = estimate(midpoint.label) / 2
+    const startEnd = minimum ? estimate(minimum.label) + 8 : 0
+    const endStart = maximum ? width - estimate(maximum.label) - 8 : width
+
+    if (x - half >= startEnd && x + half <= endStart) {
+      placed.push({ anchor: 'middle', key: 'midpoint', label: midpoint.label, x })
+    }
+  }
+
+  if (maximum) placed.push({ anchor: 'end', key: 'maximum', label: maximum.label, x: width })
+
+  return placed
+}
+
+/** Sparkline height and the inset that keeps its endpoint marker inside the drawing. */
+export const lumenSparklineMetrics = { endpointRadius: 2.5, height: 40, inset: 4, minimumWidth: 48 } as const
+
+export interface LumenNativeSparklineGeometry {
+  areaPaths: readonly string[]
+  endpoint: { x: number; y: number } | undefined
+  path: string
+  width: number
+}
+
+/**
+ * A sparkline stretched to the measured width. The endpoint is the last finite value, marked like
+ * the web `.ui-sparkline__endpoint`.
+ */
+export const createLumenNativeSparklineGeometry = (
+  values: readonly number[],
+  measuredWidth: number
+): LumenNativeSparklineGeometry => {
+  const width = Math.max(
+    lumenSparklineMetrics.minimumWidth,
+    Number.isFinite(measuredWidth) ? Math.floor(measuredWidth) : 0
+  )
+
+  const geometry = createLumenLineGeometry(
+    values.map((value, index) => ({ x: index, y: Number.isFinite(value) ? value : null })),
+    { height: lumenSparklineMetrics.height, padding: lumenSparklineMetrics.inset, width }
+  )
+
+  const last = geometry.points.at(-1)
+
+  return {
+    areaPaths: geometry.areaPaths,
+    endpoint: last ? { x: last.xCoordinate, y: last.yCoordinate } : undefined,
+    path: geometry.path,
+    width
+  }
+}

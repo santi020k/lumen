@@ -292,10 +292,12 @@ describe('number field stepper', () => {
 
     for (const button of [decrease, increase]) {
       expect(read(button, 'accessibilityRole')).toBe('button')
-      // Large quiet icon buttons, as in Compose, keep a 48pt target and no visible text.
-      expect(style(button)).toMatchObject({ backgroundColor: 'transparent', height: 48, width: 48 })
+      // Bordered outline icon buttons share the field row at the 44pt field height and show no text.
+      expect(style(button)).toMatchObject({ borderWidth: 1, height: 44, width: 44 })
       expect(all(button, instance => instance.type === 'Text')).toHaveLength(0)
     }
+
+    expect(style(increase).backgroundColor).not.toBe('transparent')
 
     expect(artwork(one(decrease, isSvg))).toBe(await graphicArtwork(LumenMinusIconGraphic))
     expect(artwork(one(increase, isSvg))).toBe(await graphicArtwork(LumenPlusIconGraphic))
@@ -315,19 +317,30 @@ describe('number field stepper', () => {
 })
 
 describe('media thumbnail selection', () => {
-  it('marks a selected thumbnail with a decorative check in the label color', async () => {
+  it('marks a selected thumbnail with a decorative on-brand check in a brand corner badge', async () => {
     const root = await render(
       <LumenMediaThumbnail label="Landscape" onSelectionChange={vi.fn()} selected>
         <LumenText>Photo</LumenText>
       </LumenMediaThumbnail>
     )
     const button = labelled(root, 'Landscape')
-    const svg = one(one(button, isHiddenIcon), isSvg)
-    const label = one(button, instance => instance.type === 'Text' && read(instance, 'children') === 'Landscape')
+    const svg = one(button, isSvg)
+    const badge = one(
+      button,
+      instance =>
+        isHiddenIcon(instance) && style(instance).backgroundColor === colors.brand && all(instance, isSvg).length === 1
+    )
 
     expect(artwork(svg)).toBe(await graphicArtwork(LumenCheckIconGraphic))
-    expect(read(svg, 'width')).toBe(16)
-    expect(read(svg, 'stroke')).toBe(style(label).color)
+    expect(read(svg, 'width')).toBe(14)
+    expect(read(svg, 'stroke')).toBe(colors.onBrand)
+    // Web `.ui-media-thumbnail[aria-pressed="true"]::before`: a 22pt brand circle with a 2pt surface ring.
+    expect(style(badge)).toMatchObject({
+      borderColor: colors.surface,
+      borderWidth: 2,
+      height: 26,
+      position: 'absolute'
+    })
     expect(texts(button)).not.toContain('✓ Landscape')
   })
 

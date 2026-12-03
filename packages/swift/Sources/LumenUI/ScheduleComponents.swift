@@ -71,7 +71,8 @@ public struct LumenSchedule: View {
                 .padding(.horizontal, LumenScheduleEventChrome.horizontalPadding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .background(chrome.fill)
+            // The surface under the tint keeps the block opaque when a theme's brand-soft is translucent.
+            .background { ZStack { theme.colors.surface; chrome.fill } }
             .clipShape(RoundedRectangle(cornerRadius: chrome.cornerRadius, style: .continuous))
             .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(readOnly || item.disabled || (onEventPress == nil && onEventMove == nil))
@@ -183,10 +184,8 @@ public struct LumenSchedule: View {
                             }.frame(height: allDayHeight)
                             ZStack(alignment: .topLeading) {
                                 ForEach(startHour..<endHour, id: \.self) { hour in Rectangle().fill(rule).frame(height: 1).offset(y: CGFloat((hour - startHour) * 60)).accessibilityHidden(true) }
-                                ForEach(day.placements) { item in
-                                    event(item.segment, day: day.day).frame(width: width(day) / CGFloat(item.laneCount) - 4, height: CGFloat(item.height)).clipped()
-                                        .offset(x: CGFloat(item.lane) * width(day) / CGFloat(item.laneCount) + 2, y: CGFloat(item.top))
-                                }
+                                // The now line runs beneath the opaque event blocks, so it never strikes
+                                // through an event title; it shows in the free lanes around them.
                                 if let now, let offset = now.offset(on: day.day, startHour: startHour, endHour: endHour) {
                                     HStack(spacing: 0) {
                                         Circle().fill(theme.colors.danger).frame(width: 6, height: 6)
@@ -196,6 +195,10 @@ public struct LumenSchedule: View {
                                     .accessibilityElement(children: .ignore)
                                     .accessibilityLabel(Text(verbatim: now.label))
                                     .allowsHitTesting(false)
+                                }
+                                ForEach(day.placements) { item in
+                                    event(item.segment, day: day.day).frame(width: width(day) / CGFloat(item.laneCount) - 4, height: CGFloat(item.height)).clipped()
+                                        .offset(x: CGFloat(item.lane) * width(day) / CGFloat(item.laneCount) + 2, y: CGFloat(item.top))
                                 }
                             }.frame(width: width(day), height: height, alignment: .topLeading)
                         }.frame(width: width(day)).overlay(alignment: .leading) { Rectangle().fill(rule).frame(width: 1).accessibilityHidden(true) }

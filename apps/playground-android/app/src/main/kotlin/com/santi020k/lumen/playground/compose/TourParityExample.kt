@@ -30,13 +30,15 @@ fun TourParityExample() {
     LumenTour("Example tour", steps, anchors, open, { open = it }, index, { index = it }, onFinish = { step -> message = "Completed ${step.title}"; open = false },
         readOnly = readOnly, loading = loading, error = if (error) "Tour unavailable" else null, formatProgress = { current, count -> "Step ${current + 1} of $count" }) {
         Column(Modifier.fillMaxWidth().heightIn(min = 520.dp), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-            LumenCheckbox("Read only", readOnly, { readOnly = it })
-            LumenCheckbox("Loading", loading, { loading = it })
-            LumenCheckbox("Error", error, { error = it })
             LumenButton(onClick = { index = 0; open = true }) { LumenText("Start tour") }
-            LumenButton(onClick = { preview = !preview }, modifier = anchor("preview")) { LumenText(if (preview) "Preview enabled" else "Preview disabled") }
-            LumenButton(onClick = { message = "Local example saved" }, modifier = anchor("save")) { LumenText("Save example") }
-            LumenText(message)
+            LumenCheckbox("Preview", preview, { preview = it }, modifier = anchor("preview"))
+            LumenButton(onClick = { message = "Local example saved" }, intent = LumenButtonIntent.Outline, modifier = anchor("save")) { LumenText("Save example") }
+            LumenText(message, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+            PlaygroundTestControls {
+                LumenCheckbox("Read only", readOnly, { readOnly = it })
+                LumenCheckbox("Loading", loading, { loading = it })
+                LumenCheckbox("Error", error, { error = it })
+            }
         }
     }
 }

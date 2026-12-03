@@ -92,3 +92,67 @@ export class LumenTreeGridModel {
     return this.valid ? this.#tree.togglingExpansion(id, expandedIds) : new Set(expandedIds)
   }
 }
+
+/**
+ * Web `.ui-tree-grid` geometry: 0.75rem cell insets, a 1rem indent per level, a 1.375rem disclosure
+ * slot before every hierarchy label, 2.25rem header and 2.5rem body rows.
+ */
+export const lumenTreeGridMetrics = {
+  cellPaddingHorizontal: 12,
+  cellPaddingVertical: 8,
+  chevronSize: 14,
+  chevronSlot: 22,
+  dataMinWidth: 88,
+  headerMinHeight: 36,
+  hierarchyMinWidth: 144,
+  indent: 16,
+  maxBodyHeight: 480,
+  maxIndentLevels: 6,
+  rowMinHeight: 40
+} as const
+
+export interface LumenTreeGridLayout {
+  /** Width of each data column. */
+  cellWidth: number
+  /** Width of the leading hierarchy column. */
+  hierarchyWidth: number
+  /** True when the columns cannot fit, so the table scrolls horizontally at its minimum width. */
+  scrolls: boolean
+  tableWidth: number
+}
+
+/**
+ * Column tracks for the measured table width. Like web, the hierarchy column takes two shares and each
+ * data column one. The hierarchy minimum preserves its root-level label space after the deepest
+ * visible indent. Data columns never drop below their minimum; the table scrolls when these tracks
+ * cannot fit instead of squeezing the labels.
+ */
+export const resolveLumenTreeGridLayout = (
+  availableWidth: number,
+  dataColumnCount: number,
+  deepestVisibleDepth = 0
+): LumenTreeGridLayout => {
+  const { dataMinWidth, hierarchyMinWidth } = lumenTreeGridMetrics
+  const columns = Number.isFinite(dataColumnCount) ? Math.max(0, Math.floor(dataColumnCount)) : 0
+  const hierarchyMinimum =
+    hierarchyMinWidth + resolveLumenTreeGridLabelInset(deepestVisibleDepth) - resolveLumenTreeGridLabelInset(0)
+  const minimum = hierarchyMinimum + columns * dataMinWidth
+
+  if (!Number.isFinite(availableWidth) || availableWidth < minimum) {
+    return { cellWidth: dataMinWidth, hierarchyWidth: hierarchyMinimum, scrolls: true, tableWidth: minimum }
+  }
+
+  const preferredCellWidth = Math.max(dataMinWidth, availableWidth / (2 + columns))
+  const cellWidth =
+    columns > 0 ? Math.min(preferredCellWidth, (availableWidth - hierarchyMinimum) / columns) : dataMinWidth
+
+  return { cellWidth, hierarchyWidth: availableWidth - columns * cellWidth, scrolls: false, tableWidth: availableWidth }
+}
+
+/** Leading inset of a hierarchy label: the cell inset, one indent per level (capped) and the disclosure slot. */
+export const resolveLumenTreeGridLabelInset = (depth: number): number => {
+  const { cellPaddingHorizontal, chevronSlot, indent, maxIndentLevels } = lumenTreeGridMetrics
+  const level = Number.isFinite(depth) ? Math.min(Math.max(0, Math.floor(depth)), maxIndentLevels) : 0
+
+  return cellPaddingHorizontal + level * indent + chevronSlot
+}

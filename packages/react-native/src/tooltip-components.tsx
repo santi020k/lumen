@@ -75,6 +75,8 @@ export const LumenTooltip = (props: LumenTooltipProps): ReactElement => {
           if (visible) dismiss()
           else show()
         }}
+        // The trigger keeps its label width, like web's inline tooltip trigger, instead of stretching.
+        style={{ alignSelf: 'flex-start' }}
       >
         {props.children ?? props.label}
       </LumenButton>

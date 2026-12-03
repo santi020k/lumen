@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -455,7 +457,7 @@ data class LumenSharePayload(
         get() = !text.isNullOrBlank() || uri != null
 }
 
-/** A Lumen button that opens Android's native share sheet for text or a content URI. */
+/** An outline Lumen button with a share icon that opens Android's native share sheet for text or a content URI. */
 @Composable
 fun LumenShareButton(
     payload: LumenSharePayload,
@@ -489,9 +491,12 @@ fun LumenShareButton(
             }
         },
         modifier = modifier,
-        intent = LumenButtonIntent.Secondary,
+        intent = LumenButtonIntent.Outline,
         enabled = enabled && payload.hasContent
     ) {
+        // An outline action with a leading share glyph, as the web share button.
+        LumenIcon(LumenIconName.Share2, contentDescription = null, size = LumenIconSize.Sm)
+        Spacer(Modifier.width(LumenSpacing.Sm))
         Text(label)
     }
 }

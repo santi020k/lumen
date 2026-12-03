@@ -42,15 +42,12 @@ fun LumenAgenda(label: String, selectedDay: LumenCalendarDay, onSelectedDayChang
         return if (day.addingDays(dayCount - 1) == null) null else day
     }
     Column(modifier.semantics { contentDescription = label }.lumenPlanningPanel(panel), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenPlanningTitle(label)
+        LumenPlanningHeader(label, previousLabel, nextLabel, showNavigation = status == null,
+            previousEnabled = enabled && !readOnly && destination(-1) != null,
+            nextEnabled = enabled && !readOnly && destination(1) != null,
+            onPrevious = { if (enabled && !readOnly) destination(-1)?.let(onSelectedDayChange) },
+            onNext = { if (enabled && !readOnly) destination(1)?.let(onSelectedDayChange) })
         if (status != null) LumenPlanningStatus(status) else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LumenButton(onClick = { if (enabled && !readOnly) destination(-1)?.let(onSelectedDayChange) }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm,
-                    enabled = enabled && !readOnly && destination(-1) != null) { Text(previousLabel) }
-                Spacer(Modifier.weight(1f))
-                LumenButton(onClick = { if (enabled && !readOnly) destination(1)?.let(onSelectedDayChange) }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm,
-                    enabled = enabled && !readOnly && destination(1) != null) { Text(nextLabel) }
-            }
             groups.forEach { group ->
                 Column(Modifier.fillMaxWidth()) {
                     Text(formatDay(group.day), modifier = Modifier.padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs).semantics { heading() },

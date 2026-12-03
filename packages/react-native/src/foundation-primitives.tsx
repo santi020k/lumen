@@ -18,6 +18,7 @@ import {
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
 import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
 import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
+import { useLumenPressedContent } from './pressed-content.js'
 import {
   resolveLumenActionAppearance,
   resolveLumenBadgeColors,
@@ -104,7 +105,11 @@ export const LumenSurface = ({
   )
 }
 
-export type LumenButtonIntent = 'danger' | 'primary' | 'quiet' | 'secondary' | 'success'
+/**
+ * Action hierarchy. `outline` is a bordered surface action, like web `.ui-button--outline`; `quiet`
+ * is the borderless ghost action.
+ */
+export type LumenButtonIntent = 'danger' | 'outline' | 'primary' | 'quiet' | 'secondary' | 'success'
 export type LumenButtonTone = 'danger' | 'success'
 export type LumenControlSize = 'lg' | 'md' | 'sm'
 export type LumenIconSize = 'lg' | 'md' | 'sm'
@@ -160,6 +165,8 @@ export const LumenButton = ({
   disabled = false,
   intent = 'primary',
   loading = false,
+  onPressIn,
+  onPressOut,
   ref,
   size = 'md',
   style,
@@ -168,14 +175,18 @@ export const LumenButton = ({
 }: LumenButtonProps): ReactElement => {
   const theme = useLumenTheme()
   const action = { disabled, intent, loading, tone }
-  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: false })
-  const dimensions = resolveLumenButtonSize(theme, size)
+  // The label follows the press so an outline action's label turns brand with its border.
   const isDisabled = disabled || loading
+  const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
+  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
+  const dimensions = resolveLumenButtonSize(theme, size)
 
   return (
     <Pressable
       ref={ref}
       {...props}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       accessibilityRole="button"
       accessibilityState={{
         ...accessibilityState,
@@ -387,15 +398,29 @@ export const LumenAccessoryTextField = (
   props: LumenTextFieldProps & { leading?: ReactNode; trailing?: ReactNode }
 ): ReactElement => <LumenTextFieldControl {...props} />
 
+/**
+ * Badge emphasis. `soft` (the default) tints the surface; `solid` fills with the brand or tone, like
+ * web `.ui-badge--default`; `outline` keeps only the edge and label, like web `.ui-badge--outline`.
+ */
+export type LumenBadgeVariant = 'outline' | 'soft' | 'solid'
+
 export interface LumenBadgeProps extends ViewProps {
   children: ReactNode
   ref?: LumenViewRef
   tone?: 'accent' | 'danger' | 'neutral' | 'success' | 'warning'
+  variant?: LumenBadgeVariant
 }
 
-export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }: LumenBadgeProps): ReactElement => {
+export const LumenBadge = ({
+  children,
+  ref,
+  style,
+  tone = 'neutral',
+  variant = 'soft',
+  ...props
+}: LumenBadgeProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenBadgeColors(theme, tone)
+  const colors = resolveLumenBadgeColors(theme, tone, variant)
   const outline = resolveLumenBadgeOutline(theme)
 
   return (

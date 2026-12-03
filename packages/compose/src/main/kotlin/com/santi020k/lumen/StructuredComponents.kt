@@ -363,6 +363,9 @@ fun LumenErrorState(
     }
 }
 
+/** The list row's vertical inset, as the web item's 0.65rem. */
+internal val LumenListRowVerticalPadding: Dp = 10.dp
+
 @Composable
 fun LumenListRow(
     modifier: Modifier = Modifier,
@@ -370,13 +373,14 @@ fun LumenListRow(
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
+    // A compact transparent row, as the web item: content and slots center on one line.
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md),
+            .heightIn(min = LumenMinTouchTarget)
+            .padding(horizontal = LumenSpacing.Md, vertical = LumenListRowVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         leading?.invoke()
 

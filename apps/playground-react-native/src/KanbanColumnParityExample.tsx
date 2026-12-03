@@ -1,5 +1,5 @@
 import {
-  LumenCheckbox,
+  LumenBadge,
   type LumenKanbanCard,
   LumenKanbanColumn,
   type LumenKanbanColumnData,
@@ -8,14 +8,16 @@ import {
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+
 export const KanbanColumnParityExample = (): ReactElement => {
   const [column, setColumn] = useState<LumenKanbanColumnData>({
     id: 'todo',
     label: 'To do',
     capacity: 3,
     cards: [
-      { id: 'todo', label: 'Design mobile column', meta: 'Design · Due tomorrow' },
-      { id: 'test', label: 'Test accessible reorder' }
+      { id: 'todo', label: 'Design mobile column', meta: 'Due tomorrow', tag: 'Design' },
+      { id: 'test', label: 'Test accessible reorder', tag: 'Accessibility' }
     ]
   })
 
@@ -26,11 +28,7 @@ export const KanbanColumnParityExample = (): ReactElement => {
   const [opened, setOpened] = useState('No card opened')
 
   return (
-    <View>
-      <LumenCheckbox label="Disable column" checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label="Read-only column" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
+    <View style={{ gap: 16 }}>
       <LumenKanbanColumn
         column={column}
         onColumnChange={setColumn}
@@ -40,20 +38,30 @@ export const KanbanColumnParityExample = (): ReactElement => {
         error={error ? 'Column unavailable' : null}
         onCardPress={setOpened}
         onAdd={() => {
-          setColumn(current => ({ ...current, cards: [...current.cards, { id: 'review', label: 'Review results' }] }))
+          setColumn(current => ({
+            ...current,
+            cards: [...current.cards, { id: 'review', label: 'Review results', tag: 'Docs' }]
+          }))
         }}
         renderCard={(card: LumenKanbanCard) => (
-          <View>
-            <LumenText>{`${card.label} · App-owned content`}</LumenText>
+          <View style={{ alignItems: 'flex-start', gap: 6 }}>
+            <LumenText variant="label">{card.label}</LumenText>
             {card.meta ? (
               <LumenText tone="muted" variant="caption">
                 {card.meta}
               </LumenText>
             ) : null}
+            {card.tag ? <LumenBadge>{card.tag}</LumenBadge> : null}
           </View>
         )}
       />
-      <LumenText>{`Opened card: ${opened}`}</LumenText>
+      <DemoReadout text={`Opened card: ${opened}`} />
+      <DemoControls>
+        <DemoCheckbox label="Disable column" checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label="Read-only column" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+      </DemoControls>
     </View>
   )
 }

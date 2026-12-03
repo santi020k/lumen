@@ -413,39 +413,44 @@ export const LumenNumberField = ({
 
   return (
     <LumenFieldGroup {...fieldGroupProps(label, description, message)}>
-      <LumenTextField
-        {...(ref ? { ref } : {})}
-        {...props}
-        {...fieldEditableProps(enabled, readOnly)}
-        keyboardType="decimal-pad"
-        onChangeText={proposal => {
-          if (editable) onValueChange(proposal)
-        }}
-        value={value}
-      />
-      {showStepper ? (
-        // Quiet minus and plus icon buttons, as in Compose; the step labels stay their accessible names.
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-          <LumenStaticIconButton
-            disabled={!editable || !canStep(decrease)}
-            icon={LumenMinusIconGraphic}
-            label={labels.decrement}
-            onPress={() => {
-              if (editable && decrease !== null) onValueChange(decrease)
+      {/* The bordered minus and plus actions sit in the field row at the field height, like the web
+          number field; the step labels stay their accessible names. */}
+      <View style={{ alignItems: 'stretch', flexDirection: 'row', gap: theme.spacing.xs }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <LumenTextField
+            {...(ref ? { ref } : {})}
+            {...props}
+            {...fieldEditableProps(enabled, readOnly)}
+            keyboardType="decimal-pad"
+            onChangeText={proposal => {
+              if (editable) onValueChange(proposal)
             }}
-            size="lg"
-          />
-          <LumenStaticIconButton
-            disabled={!editable || !canStep(increase)}
-            icon={LumenPlusIconGraphic}
-            label={labels.increment}
-            onPress={() => {
-              if (editable && increase !== null) onValueChange(increase)
-            }}
-            size="lg"
+            value={value}
           />
         </View>
-      ) : null}
+        {showStepper ? (
+          <>
+            <LumenStaticIconButton
+              disabled={!editable || !canStep(decrease)}
+              icon={LumenMinusIconGraphic}
+              intent="outline"
+              label={labels.decrement}
+              onPress={() => {
+                if (editable && decrease !== null) onValueChange(decrease)
+              }}
+            />
+            <LumenStaticIconButton
+              disabled={!editable || !canStep(increase)}
+              icon={LumenPlusIconGraphic}
+              intent="outline"
+              label={labels.increment}
+              onPress={() => {
+                if (editable && increase !== null) onValueChange(increase)
+              }}
+            />
+          </>
+        ) : null}
+      </View>
     </LumenFieldGroup>
   )
 }

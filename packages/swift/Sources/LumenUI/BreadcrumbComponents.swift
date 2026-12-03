@@ -36,37 +36,83 @@ public struct LumenBreadcrumb: View {
     private let label: String
     private let items: [LumenBreadcrumbItem]
     private let currentLabel: String
+    private let overflowLabel: String
     private let onNavigate: (String) -> Void
 
     public init(_ label: String, items: [LumenBreadcrumbItem], currentLabel: String = "Current",
+                overflowLabel: String = "Show hidden locations",
                 onNavigate: @escaping (String) -> Void) {
         self.label = label
         self.items = items
         self.currentLabel = currentLabel
+        self.overflowLabel = overflowLabel
         self.onNavigate = onNavigate
     }
 
     public var body: some View {
         let visible = lumenBreadcrumbHasValidIDs(items) ? items : []
-        ScrollView(.horizontal) {
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
                 ForEach(Array(visible.enumerated()), id: \.element.id) { index, item in
                     let isCurrent = index == visible.count - 1
                     if index > 0 { separator(nextIsLink: !isCurrent) }
                     if isCurrent {
-                        Text(item.label)
-                            .font(theme.font(.callout, weight: .semibold))
-                            .foregroundStyle(theme.colors.ink)
-                            .frame(minHeight: LumenQuietControlMetrics.hitTarget)
-                            .accessibilityValue(Text(currentLabel)).accessibilityAddTraits(.isSelected)
+                        current(item)
                     } else {
                         link(item)
                     }
                 }
             }
+            .fixedSize(horizontal: true, vertical: false)
+            if visible.count > 2, let first = visible.first, let last = visible.last {
+                HStack(spacing: 0) {
+                    link(first)
+                    separator(nextIsLink: true)
+                    overflow(Array(visible.dropFirst().dropLast()))
+                    separator(nextIsLink: false)
+                    current(last)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            }
+            if let last = visible.last {
+                HStack(spacing: 0) {
+                    if visible.count > 1 {
+                        overflow(Array(visible.dropLast()))
+                        separator(nextIsLink: false)
+                    }
+                    current(last).layoutPriority(1)
+                }
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(label))
+    }
+
+    private func current(_ item: LumenBreadcrumbItem) -> some View {
+        Text(item.label)
+            .font(theme.font(.callout, weight: .semibold))
+            .foregroundStyle(theme.colors.ink)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(minHeight: LumenQuietControlMetrics.hitTarget)
+            .accessibilityValue(Text(currentLabel)).accessibilityAddTraits(.isSelected)
+    }
+
+    private func overflow(_ hidden: [LumenBreadcrumbItem]) -> some View {
+        Menu {
+            ForEach(hidden) { item in
+                Button(item.label) {
+                    if isEnabled && !item.isDisabled { onNavigate(item.id) }
+                }
+                .disabled(item.isDisabled)
+            }
+        } label: {
+            Text("…")
+                .font(theme.font(.callout, weight: .medium))
+                .foregroundStyle(theme.colors.inkSoft)
+                .frame(minWidth: LumenQuietControlMetrics.hitTarget, minHeight: LumenQuietControlMetrics.hitTarget)
+        }
+        .accessibilityLabel(Text(overflowLabel))
     }
 
     private func separator(nextIsLink: Bool) -> some View {

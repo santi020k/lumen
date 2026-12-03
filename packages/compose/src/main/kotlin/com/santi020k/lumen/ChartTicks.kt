@@ -3,6 +3,8 @@ package com.santi020k.lumen
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
+import java.text.NumberFormat
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -455,8 +457,33 @@ internal fun lumenChartTickFormatter(
     return if (compactIsUsable) compact else standard
 }
 
-/** The default value formatter. Value axes replace only this one with [lumenChartTickFormatter]. */
-internal val lumenDefaultChartValueFormat: (Double) -> String = { value -> value.toString() }
+/** The most fraction digits a default chart value shows; trailing zeros are dropped. */
+internal const val LumenChartValueFractionDigits = 2
+
+/**
+ * A chart value for display: grouped in [locale] with at most two fraction digits and no trailing
+ * zeros ("1,200", "88", "35.5"), rounding halves away from zero as Intl.NumberFormat does. A value
+ * that rounds to zero never shows a minus sign; non-finite values read "∞", "-∞" or "NaN".
+ */
+internal fun lumenFormatChartValue(value: Double, locale: Locale = Locale.getDefault()): String {
+    if (!value.isFinite()) return lumenChartNonFiniteText(value)
+
+    val rounded = BigDecimal(value.toString()).setScale(LumenChartValueFractionDigits, RoundingMode.HALF_UP)
+    val format = NumberFormat.getNumberInstance(locale).apply {
+        isGroupingUsed = true
+        minimumFractionDigits = 0
+        maximumFractionDigits = LumenChartValueFractionDigits
+        roundingMode = RoundingMode.HALF_UP
+    }
+
+    return format.format(if (rounded.signum() == 0) BigDecimal.ZERO else rounded.stripTrailingZeros())
+}
+
+/**
+ * The default value formatter: [lumenFormatChartValue] in the current locale. Value axes replace
+ * only this one with [lumenChartTickFormatter].
+ */
+internal val lumenDefaultChartValueFormat: (Double) -> String = { value -> lumenFormatChartValue(value) }
 
 /** The default coordinate formatter. Numeric axes replace only this one with [lumenChartTickFormatter]. */
 internal val lumenDefaultChartXFormat: (LumenChartX) -> String = { x -> x.label }

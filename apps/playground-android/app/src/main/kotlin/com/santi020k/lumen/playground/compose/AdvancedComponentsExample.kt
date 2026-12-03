@@ -23,6 +23,7 @@ import com.santi020k.lumen.LumenSegmentedControl
 import com.santi020k.lumen.LumenSelectionOption
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenTimeField
 import com.santi020k.lumen.LumenTimeSelection
@@ -49,10 +50,6 @@ internal fun AdvancedFormsExample(component: String = "") {
         LumenAutocompleteOption("archive", if (spanish) "Proyecto archivado" else "Archived project", enabled = false)
     )
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        LumenSegmentedControl(
-            label = "Language / Idioma", value = language, onValueChange = { language = it },
-            options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español"))
-        )
         if (component.isEmpty() || component == "Time field") {
             LumenTimeField(
                 label = if (spanish) "Hora de la reunión" else "Meeting time",
@@ -115,7 +112,14 @@ internal fun AdvancedFormsExample(component: String = "") {
                 emptyLabel = if (spanish) "No hay proyectos coincidentes" else "No matching projects",
                 retryLabel = if (spanish) "Reintentar" else "Retry"
             )
-            LumenText(if (spanish) "Selección: ${selected ?: "ninguna"}" else "Selection: ${selected ?: "none"}")
+            LumenText(if (spanish) "Selección: ${selected ?: "ninguna"}" else "Selection: ${selected ?: "none"}",
+                variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LumenSegmentedControl(
+                label = "Language / Idioma", value = language, onValueChange = { language = it },
+                options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español"))
+            )
         }
     }
 }
@@ -128,10 +132,6 @@ internal fun PullToRefreshExample() {
     val spanish = language == "es"
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        LumenSegmentedControl(
-            label = "Language / Idioma", value = language, onValueChange = { language = it },
-            options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español"))
-        )
         LumenText(if (spanish) "Desliza hacia abajo para actualizar." else "Pull down to refresh.", variant = LumenTextVariant.Label)
         LumenPullToRefresh(
             isRefreshing = refreshing,
@@ -152,6 +152,13 @@ internal fun PullToRefreshExample() {
                 }
             }
         }
-        LumenText(if (spanish) "Actualizaciones completadas: $refreshCount" else "Completed refreshes: $refreshCount")
+        LumenText(if (spanish) "Actualizaciones completadas: $refreshCount" else "Completed refreshes: $refreshCount",
+            variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LumenSegmentedControl(
+                label = "Language / Idioma", value = language, onValueChange = { language = it },
+                options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español"))
+            )
+        }
     }
 }

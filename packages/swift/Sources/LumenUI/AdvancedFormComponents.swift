@@ -189,11 +189,12 @@ public struct LumenInputOTP: View {
         }
     }
 
-    /// The single real editor. Its text and caret are transparent; the cells show the code.
+    /// The single real editor. Its text, caret and prompt are transparent or empty; the cells show
+    /// the code. An empty prompt keeps the label from drawing as a placeholder between the cells.
     private var editor: some View {
         Group {
-            if masked { SecureField(text: codeBinding) { Text(verbatim: label) } }
-            else { TextField(text: codeBinding) { Text(verbatim: label) } }
+            if masked { SecureField(text: codeBinding, prompt: Text(verbatim: "")) { Text(verbatim: label) } }
+            else { TextField(text: codeBinding, prompt: Text(verbatim: "")) { Text(verbatim: label) } }
         }
         #if os(iOS) || os(visionOS)
         .keyboardType(.numberPad)
@@ -315,22 +316,24 @@ public struct LumenNumberField: View {
 
     public var body: some View {
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: message.map(LumenTextContent.verbatim)) {
-            TextField(text: draftBinding) { Text(verbatim: label) }
-                #if os(iOS) || os(visionOS)
-                .keyboardType(.decimalPad)
-                #endif
-                .focused(focused ?? $ownFocus)
-                .disabled(!isEnabled || readOnly)
-                .modifier(LumenAdvancedInputStyle(label: label, error: message,
-                                                  focused: focused?.wrappedValue ?? ownFocus, readOnly: readOnly))
-            if showStepper {
-                // Minus and plus icon buttons named by the step labels, as on Compose.
-                LumenButtonGroup {
-                    LumenIconButton(name: .minus, label: LocalizedStringKey(decrementLabel), intent: .quiet,
+            // The stepper sits in the field row: bordered minus and plus icon buttons after the
+            // editor, named by the step labels, as on Compose.
+            HStack(alignment: .top, spacing: LumenSpacing.sm) {
+                TextField(text: draftBinding) { Text(verbatim: label) }
+                    #if os(iOS) || os(visionOS)
+                    .keyboardType(.decimalPad)
+                    #endif
+                    .focused(focused ?? $ownFocus)
+                    .disabled(!isEnabled || readOnly)
+                    .modifier(LumenAdvancedInputStyle(label: label, error: message,
+                                                      focused: focused?.wrappedValue ?? ownFocus, readOnly: readOnly))
+                    .frame(maxWidth: .infinity)
+                if showStepper {
+                    LumenIconButton(name: .minus, label: LocalizedStringKey(decrementLabel), intent: .outline,
                                     disabled: !canStep(-1)) {
                         if canStep(-1), let value = stepped(-1) { text = value }
                     }
-                    LumenIconButton(name: .plus, label: LocalizedStringKey(incrementLabel), intent: .quiet,
+                    LumenIconButton(name: .plus, label: LocalizedStringKey(incrementLabel), intent: .outline,
                                     disabled: !canStep(1)) {
                         if canStep(1), let value = stepped(1) { text = value }
                     }
@@ -462,6 +465,7 @@ public struct LumenTimeField: View {
     @Binding private var selection: LumenTimeSelection?
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.locale) private var locale
+    @Environment(\.lumenTheme) private var theme
     @State private var presented = false
     @State private var draftSource: LumenTimeSelection?
     @State private var draft = LumenTimeSelection(hour: 0, minute: 0)
@@ -506,12 +510,19 @@ public struct LumenTimeField: View {
     private var dateBinding: Binding<Date> { Binding(get: { draft.date }, set: { draft = LumenTimeSelection(date: $0) }) }
 
     public var body: some View {
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: presented, invalid: errorMessage != nil,
+                                              readOnly: readOnly, disabled: !isEnabled)
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: errorMessage.map(LumenTextContent.verbatim)) {
-            LumenButton(.verbatim(display), intent: .secondary, disabled: !editable) {
+            // A field-styled trigger with a trailing clock opens the native time picker.
+            Button {
                 draftSource = selection
                 draft = selection.flatMap { $0.isInBounds(min: minTime, max: maxTime) ? $0 : nil } ?? minTime ?? LumenTimeSelection(hour: 0, minute: 0)
                 presented = true
+            } label: {
+                LumenFieldTrigger(text: display, isPlaceholder: selection == nil, icon: .clock, chrome: chrome)
             }
+            .buttonStyle(LumenFieldTriggerButtonStyle())
+            .disabled(!editable)
             .accessibilityLabel(Text(verbatim: label))
             .accessibilityValue(Text(verbatim: display))
         }

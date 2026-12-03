@@ -1,13 +1,8 @@
-import {
-  LumenButton,
-  LumenCheckbox,
-  LumenText,
-  LumenTour,
-  type LumenTourRect,
-  type LumenTourStep
-} from '@santi020k/lumen-react-native'
+import { LumenButton, LumenTour, type LumenTourRect, type LumenTourStep } from '@santi020k/lumen-react-native'
 import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const steps: readonly LumenTourStep[] = [
   { id: 'preview-step', targetId: 'preview', title: 'Preview', content: 'This control toggles the local preview.' },
@@ -52,9 +47,6 @@ export const TourParityExample = (): ReactElement => {
       }}
     >
       <View style={{ minHeight: 520, gap: 12, padding: 12 }}>
-        <LumenCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
-        <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-        <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
         <LumenButton
           ref={triggerRef}
           onPress={() => {
@@ -62,8 +54,9 @@ export const TourParityExample = (): ReactElement => {
 
             setOpen(true)
           }}
+          style={{ alignSelf: 'flex-start' }}
         >
-          <LumenText>Start tour</LumenText>
+          Start tour
         </LumenButton>
         <View
           onLayout={event => {
@@ -73,11 +66,12 @@ export const TourParityExample = (): ReactElement => {
           }}
         >
           <LumenButton
+            intent="outline"
             onPress={() => {
               setPreview(current => !current)
             }}
           >
-            <LumenText>{preview ? 'Preview enabled' : 'Preview disabled'}</LumenText>
+            {preview ? 'Preview enabled' : 'Preview disabled'}
           </LumenButton>
         </View>
         <View
@@ -88,14 +82,20 @@ export const TourParityExample = (): ReactElement => {
           }}
         >
           <LumenButton
+            intent="secondary"
             onPress={() => {
               setMessage('Local example saved')
             }}
           >
-            <LumenText>Save example</LumenText>
+            Save example
           </LumenButton>
         </View>
-        <LumenText>{message}</LumenText>
+        <DemoReadout text={message} />
+        <DemoControls>
+          <DemoCheckbox label="Read only" checked={readOnly} onCheckedChange={setReadOnly} />
+          <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+          <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+        </DemoControls>
       </View>
     </LumenTour>
   )

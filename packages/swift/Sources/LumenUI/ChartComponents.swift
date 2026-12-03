@@ -71,14 +71,55 @@ public struct LumenChartLabels: Sendable {
         self.density = density
         self.column = column
         self.row = row
-        self.formatValue = formatValue ?? { $0.formatted() }
+        self.formatValue = formatValue ?? { lumenChartNumber($0) }
         self.customFormatValue = formatValue
         self.formatHeatmapSummary = formatHeatmapSummary
         self.formatRangeSummary = formatRangeSummary
         self.formatSummary = formatSummary
     }
 
+    private init(_ base: LumenChartLabels, formatValue: @escaping @Sendable (Double) -> String) {
+        empty = base.empty
+        notAvailable = base.notAvailable
+        size = base.size
+        viewData = base.viewData
+        invalidData = base.invalidData
+        start = base.start
+        end = base.end
+        value = base.value
+        count = base.count
+        density = base.density
+        column = base.column
+        row = base.row
+        self.formatValue = formatValue
+        customFormatValue = base.customFormatValue
+        formatHeatmapSummary = base.formatHeatmapSummary
+        formatRangeSummary = base.formatRangeSummary
+        formatSummary = base.formatSummary
+    }
+
+    /// These labels with default values formatted for `locale`, such as the view's environment
+    /// locale. A consumer formatter is kept unchanged, so units stay in the consumer's control.
+    func resolvingLocale(_ locale: Locale) -> LumenChartLabels {
+        customFormatValue == nil ? LumenChartLabels(self, formatValue: { lumenChartNumber($0, locale: locale) }) : self
+    }
+
     public static let english = LumenChartLabels()
+}
+
+/// A chart value in readable form: the locale's digit grouping and at most two decimals with
+/// trailing zeros trimmed ("1,200", "88", "35.5"), never raw `Double` text such as "1200.0".
+func lumenChartNumber(_ value: Double, locale: Locale = .autoupdatingCurrent) -> String {
+    guard value.isFinite else { return value.formatted() }
+
+    // A value that rounds to zero prints as "0", never "-0".
+    let shown = abs(value) < 0.005 ? 0 : value
+
+    return shown.formatted(
+        FloatingPointFormatStyle<Double>(locale: locale)
+            .precision(.fractionLength(0...2))
+            .rounded(rule: .toNearestOrAwayFromZero)
+    )
 }
 
 public enum LumenChartX: Hashable, Sendable {
@@ -89,7 +130,7 @@ public enum LumenChartX: Hashable, Sendable {
     public var label: String {
         switch self {
         case .category(let value): value
-        case .number(let value): value.formatted()
+        case .number(let value): lumenChartNumber(value)
         case .time(let value): value.formatted(date: .abbreviated, time: .shortened)
         }
     }
@@ -351,7 +392,7 @@ public struct LumenChartSummary: Equatable, Sendable {
             : " \(missingPointCount) missing \(missingPointCount == 1 ? "value" : "values")."
 
         return "\(seriesCount) series, \(availablePointCount) \(pointLabel). "
-            + "Values range from \(minimum.formatted()) to \(maximum.formatted()).\(missing)"
+            + "Values range from \(lumenChartNumber(minimum)) to \(lumenChartNumber(maximum)).\(missing)"
     }
 }
 
@@ -389,7 +430,7 @@ extension LumenTheme {
     }
 }
 
-private func resolvedLumenChartTone(_ tone: LumenChartTone?, index: Int) -> LumenChartTone {
+func resolvedLumenChartTone(_ tone: LumenChartTone?, index: Int) -> LumenChartTone {
     if let tone { return tone }
 
     let seriesTones: [LumenChartTone] = [
@@ -399,83 +440,204 @@ private func resolvedLumenChartTone(_ tone: LumenChartTone?, index: Int) -> Lume
     return seriesTones[index % seriesTones.count]
 }
 
+/// The web's line dash for a series tone, so overlapping lines differ by more than color: the
+/// first series is solid and later series tones are dashed or dotted.
+func lumenLineDash(_ tone: LumenChartTone) -> [CGFloat] {
+    switch tone {
+    case .series2: [8, 5]
+    case .series3: [3, 4]
+    case .series4: [10, 4, 2, 4]
+    case .series5, .series6, .series7, .series8: [2, 5]
+    default: []
+    }
+}
+
+/// Every nth point of a line carries a marker, so dense series keep about 24 markers, as on the web.
+func lumenLineMarkerStep(_ categoryCount: Int) -> Int {
+    max(1, (categoryCount + 23) / 24)
+}
+
+/// The category names of an all-category x axis, or nil when any coordinate is a number or time.
+/// Charts pin their x domain to these names, so a category whose every value is missing keeps its
+/// label and leaves a gap.
+func lumenChartCategoryNames(_ categories: [LumenChartX]) -> [String]? {
+    var names: [String] = []
+
+    for category in categories {
+        guard case .category(let name) = category else { return nil }
+
+        names.append(name)
+    }
+
+    return names.isEmpty ? nil : names
+}
+
+/// A combo chart colors its bar series first, then its line and area series, as the web does.
+func lumenComboChartTones(_ series: [LumenChartSeries]) -> [LumenChartTone] {
+    let barCount = series.filter { $0.mark == .bar }.count
+    var barIndex = 0
+    var lineIndex = 0
+
+    return series.map { item in
+        if item.mark == .bar {
+            defer { barIndex += 1 }
+
+            return resolvedLumenChartTone(item.tone, index: barIndex)
+        }
+
+        defer { lineIndex += 1 }
+
+        return resolvedLumenChartTone(item.tone, index: barCount + lineIndex)
+    }
+}
+
+struct LumenChartLegendItem: Identifiable, Equatable {
+    let id: String
+    let label: String
+    let tone: LumenChartTone
+}
+
+/// Legend entries for two or more series; a single series needs no legend.
+func lumenChartLegendItems(_ series: [LumenChartSeries], tones: [LumenChartTone]? = nil) -> [LumenChartLegendItem] {
+    guard series.count > 1 else { return [] }
+
+    return series.enumerated().map { index, item in
+        let tone = tones.flatMap { index < $0.count ? $0[index] : nil } ?? resolvedLumenChartTone(item.tone, index: index)
+
+        return LumenChartLegendItem(id: item.id, label: item.label, tone: tone)
+    }
+}
+
+private func lumenSeriesStroke(_ dash: [CGFloat] = []) -> StrokeStyle {
+    StrokeStyle(lineWidth: LumenChartMetrics.seriesStrokeWidth, lineCap: .round, lineJoin: .round, dash: dash)
+}
+
+/// The web's area fill: the series color at the area opacity, fading to transparent at the baseline.
+private func lumenAreaGradient(_ color: Color) -> LinearGradient {
+    LinearGradient(
+        colors: [color.opacity(LumenChartMetrics.areaOpacity), color.opacity(0)],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+}
+
+/// A line marker: a small circle in the surface color with a series-colored ring.
+struct LumenChartMarkerSymbol: View {
+    let fill: Color
+    let stroke: Color
+    let diameter: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(fill)
+            .overlay { Circle().strokeBorder(stroke, lineWidth: LumenChartMetrics.seriesStrokeWidth) }
+            .frame(width: diameter, height: diameter)
+    }
+}
+
+/// A scatter bubble: the series color at 72% with a solid ring, as the web draws it.
+struct LumenChartBubbleSymbol: View {
+    let color: Color
+    let radius: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(color.opacity(0.72))
+            .overlay { Circle().strokeBorder(color, lineWidth: LumenChartMetrics.seriesStrokeWidth) }
+            .frame(width: radius * 2, height: radius * 2)
+    }
+}
+
 @ChartContentBuilder
 private func lumenLineMark(
     point: LumenChartDatum,
     series: LumenChartSeries,
     color: Color,
-    area: Bool,
-    areaBaseline: Double,
+    dash: [CGFloat],
     segmentID: String
 ) -> some ChartContent {
     if let value = point.y, value.isFinite {
         switch point.x {
         case .category(let x):
-            LineMark(
-                x: .value("Category", x),
-                y: .value(series.label, value),
-                series: .value("Segment", segmentID)
-            )
+            LineMark(x: .value("Category", x), y: .value(series.label, value), series: .value("Segment", segmentID))
                 .foregroundStyle(color)
-            if area {
-                AreaMark(
-                    x: .value("Category", x),
-                    yStart: .value(series.label, areaBaseline),
-                    yEnd: .value(series.label, value),
-                    series: .value("Segment", segmentID)
-                )
-                    .foregroundStyle(color.opacity(LumenChartMetrics.areaOpacity))
-            }
+                .lineStyle(lumenSeriesStroke(dash))
         case .number(let x):
-            LineMark(
-                x: .value("X", x),
-                y: .value(series.label, value),
-                series: .value("Segment", segmentID)
-            )
+            LineMark(x: .value("X", x), y: .value(series.label, value), series: .value("Segment", segmentID))
                 .foregroundStyle(color)
-            if area {
-                AreaMark(
-                    x: .value("X", x),
-                    yStart: .value(series.label, areaBaseline),
-                    yEnd: .value(series.label, value),
-                    series: .value("Segment", segmentID)
-                )
-                    .foregroundStyle(color.opacity(LumenChartMetrics.areaOpacity))
-            }
+                .lineStyle(lumenSeriesStroke(dash))
         case .time(let x):
-            LineMark(
-                x: .value("Time", x),
-                y: .value(series.label, value),
-                series: .value("Segment", segmentID)
-            )
+            LineMark(x: .value("Time", x), y: .value(series.label, value), series: .value("Segment", segmentID))
                 .foregroundStyle(color)
-            if area {
-                AreaMark(
-                    x: .value("Time", x),
-                    yStart: .value(series.label, areaBaseline),
-                    yEnd: .value(series.label, value),
-                    series: .value("Segment", segmentID)
-                )
-                    .foregroundStyle(color.opacity(LumenChartMetrics.areaOpacity))
-            }
+                .lineStyle(lumenSeriesStroke(dash))
         }
     }
 }
 
 @ChartContentBuilder
-private func lumenLineToneMark(point: LumenChartDatum, color: Color) -> some ChartContent {
-    if let value = point.y, value.isFinite, point.tone != nil {
+private func lumenAreaMark(
+    point: LumenChartDatum,
+    series: LumenChartSeries,
+    color: Color,
+    baseline: Double,
+    segmentID: String
+) -> some ChartContent {
+    if let value = point.y, value.isFinite {
+        switch point.x {
+        case .category(let x):
+            AreaMark(
+                x: .value("Category", x),
+                yStart: .value(series.label, baseline),
+                yEnd: .value(series.label, value),
+                series: .value("Segment", segmentID)
+            )
+            .foregroundStyle(lumenAreaGradient(color))
+        case .number(let x):
+            AreaMark(
+                x: .value("X", x),
+                yStart: .value(series.label, baseline),
+                yEnd: .value(series.label, value),
+                series: .value("Segment", segmentID)
+            )
+            .foregroundStyle(lumenAreaGradient(color))
+        case .time(let x):
+            AreaMark(
+                x: .value("Time", x),
+                yStart: .value(series.label, baseline),
+                yEnd: .value(series.label, value),
+                series: .value("Segment", segmentID)
+            )
+            .foregroundStyle(lumenAreaGradient(color))
+        }
+    }
+}
+
+@ChartContentBuilder
+private func lumenPointMarker(point: LumenChartDatum, fill: Color, stroke: Color, diameter: CGFloat) -> some ChartContent {
+    if let value = point.y, value.isFinite {
         switch point.x {
         case .category(let x):
             PointMark(x: .value("Category", x), y: .value("Value", value))
-                .foregroundStyle(color)
+                .symbol { LumenChartMarkerSymbol(fill: fill, stroke: stroke, diameter: diameter) }
+                .accessibilityHidden(true)
         case .number(let x):
             PointMark(x: .value("X", x), y: .value("Value", value))
-                .foregroundStyle(color)
+                .symbol { LumenChartMarkerSymbol(fill: fill, stroke: stroke, diameter: diameter) }
+                .accessibilityHidden(true)
         case .time(let x):
             PointMark(x: .value("Time", x), y: .value("Value", value))
-                .foregroundStyle(color)
+                .symbol { LumenChartMarkerSymbol(fill: fill, stroke: stroke, diameter: diameter) }
+                .accessibilityHidden(true)
         }
+    }
+}
+
+/// The x coordinate as an accessibility label: category names verbatim, numbers in chart format.
+private func lumenChartAccessibilityX(_ x: LumenChartX) -> String {
+    switch x {
+    case .category(let value): value
+    case .number(let value): lumenChartNumber(value)
+    case .time(let value): value.formatted()
     }
 }
 
@@ -484,25 +646,229 @@ private func lumenBarMark(
     point: LumenChartDatum,
     series: LumenChartSeries,
     color: Color,
-    stacking: MarkStackingMethod
+    stacking: MarkStackingMethod,
+    group: String?,
+    labels: LumenChartLabels
 ) -> some ChartContent {
     if let value = point.y, value.isFinite {
+        let accessibilityLabel = "\(lumenChartAccessibilityX(point.x)), \(series.label)"
+        let accessibilityValue = labels.formatValue(value)
+
         switch point.x {
         case .category(let x):
-            BarMark(x: .value("Category", x), y: .value(series.label, value), stacking: stacking)
-                .foregroundStyle(color)
-                .accessibilityLabel("\(x), \(series.label)")
-                .accessibilityValue(value.formatted())
+            if let group {
+                // Grouped bars sit side by side inside their category band.
+                BarMark(x: .value("Category", x), y: .value(series.label, value), stacking: stacking)
+                    .foregroundStyle(color)
+                    .position(by: .value("Series", group))
+                    .accessibilityLabel(accessibilityLabel)
+                    .accessibilityValue(accessibilityValue)
+            } else {
+                BarMark(x: .value("Category", x), y: .value(series.label, value), stacking: stacking)
+                    .foregroundStyle(color)
+                    .accessibilityLabel(accessibilityLabel)
+                    .accessibilityValue(accessibilityValue)
+            }
         case .number(let x):
             BarMark(x: .value("X", x), y: .value(series.label, value), stacking: stacking)
                 .foregroundStyle(color)
-                .accessibilityLabel("\(x.formatted()), \(series.label)")
-                .accessibilityValue(value.formatted())
+                .accessibilityLabel(accessibilityLabel)
+                .accessibilityValue(accessibilityValue)
         case .time(let x):
             BarMark(x: .value("Time", x), y: .value(series.label, value), stacking: stacking)
                 .foregroundStyle(color)
-                .accessibilityLabel("\(x.formatted()), \(series.label)")
-                .accessibilityValue(value.formatted())
+                .accessibilityLabel(accessibilityLabel)
+                .accessibilityValue(accessibilityValue)
+        }
+    }
+}
+
+extension View {
+    /// Pins an all-category x axis to every category, including one whose values are all missing.
+    @ViewBuilder
+    func lumenChartCategoryDomain(_ categories: [LumenChartX]) -> some View {
+        if let names = lumenChartCategoryNames(categories) {
+            chartXScale(domain: names)
+        } else {
+            self
+        }
+    }
+}
+
+/// Wraps legend entries onto as many rows as they need, a gap apart in each direction.
+struct LumenChartLegendLayout: Layout {
+    let horizontalSpacing: CGFloat
+    let verticalSpacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        let rows = arrange(width: width, subviews: subviews)
+        let used = rows.map(\.width).max() ?? 0
+        let height = rows.map(\.height).reduce(0, +) + verticalSpacing * CGFloat(max(0, rows.count - 1))
+
+        return CGSize(width: width ?? used, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+
+            for (index, size) in zip(row.indices, row.sizes) {
+                subviews[index].place(
+                    at: CGPoint(x: x, y: y + (row.height - size.height) / 2),
+                    proposal: ProposedViewSize(size)
+                )
+                x += size.width + horizontalSpacing
+            }
+
+            y += row.height + verticalSpacing
+        }
+    }
+
+    private struct Row {
+        var indices: [Int] = []
+        var sizes: [CGSize] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func arrange(width: CGFloat?, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var current = Row()
+
+        for index in subviews.indices {
+            let ideal = subviews[index].sizeThatFits(.unspecified)
+            let itemWidth = width.map { min(ideal.width, $0) } ?? ideal.width
+            let size = itemWidth < ideal.width
+                ? subviews[index].sizeThatFits(ProposedViewSize(width: itemWidth, height: nil))
+                : ideal
+            let proposed = current.indices.isEmpty ? size.width : current.width + horizontalSpacing + size.width
+
+            if let width, !current.indices.isEmpty, proposed > width {
+                rows.append(current)
+                current = Row()
+            }
+
+            current.width = current.indices.isEmpty ? size.width : current.width + horizontalSpacing + size.width
+            current.height = max(current.height, size.height)
+            current.indices.append(index)
+            current.sizes.append(size)
+        }
+
+        if !current.indices.isEmpty { rows.append(current) }
+
+        return rows
+    }
+}
+
+/// A compact series legend under the plot: a small swatch in the series color and its label, in
+/// the web chart legend's muted caption style.
+struct LumenChartLegend: View {
+    @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var swatch: CGFloat = 8
+
+    let items: [LumenChartLegendItem]
+
+    var body: some View {
+        LumenChartLegendLayout(horizontalSpacing: LumenSpacing.lg, verticalSpacing: LumenSpacing.sm) {
+            ForEach(items) { item in
+                HStack(spacing: LumenSpacing.xs + 2) {
+                    RoundedRectangle(cornerRadius: swatch / 4, style: .continuous)
+                        .fill(theme.chartColor(item.tone))
+                        .frame(width: swatch, height: swatch)
+                        .accessibilityHidden(true)
+                    Text(item.label)
+                        .font(theme.font(.caption, weight: .regular))
+                        .foregroundStyle(theme.colors.inkSoft)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Above this many rows, the opened chart data scrolls inside a bounded panel.
+private let lumenChartDataScrollThreshold = 8
+
+/// The "View chart data" disclosure: a quiet inline text toggle with a chevron under a hairline,
+/// as on the web. Opening it lists the readable rows below the toggle.
+struct LumenChartDataDisclosure<Rows: View>: View {
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
+
+    private let rowCount: Int
+    private let rows: Rows
+    private let title: String
+
+    init(_ title: String, rowCount: Int, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.rowCount = rowCount
+        self.rows = rows()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            Rectangle()
+                .fill(theme.colors.line)
+                .frame(height: theme.appearance.borderWidth)
+                .accessibilityHidden(true)
+            #if os(tvOS) || os(watchOS)
+            Text(title)
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(theme.colors.inkSoft)
+            content
+            #else
+            Button {
+                let animation: Animation? = reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration)
+                withAnimation(animation) { expanded.toggle() }
+            } label: {
+                HStack(spacing: LumenSpacing.sm) {
+                    Text(title)
+                        .font(theme.font(.footnote, weight: .medium))
+                        .multilineTextAlignment(.leading)
+                    LumenGlyph(.chevronDown, size: 12, relativeTo: .footnote, rotation: .degrees(expanded ? 180 : 0))
+                }
+                .foregroundStyle(expanded ? theme.colors.ink : theme.colors.inkSoft)
+                .padding(.horizontal, LumenSpacing.sm)
+                .padding(.vertical, LumenSpacing.xs)
+                .background {
+                    if expanded {
+                        RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
+                            .fill(theme.colors.surfaceMuted)
+                    }
+                }
+                // The label's text lines up with the chart content, as the web summary's negative inset does.
+                .padding(.leading, -LumenSpacing.sm)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+
+            if expanded {
+                content
+                    .transition(.opacity)
+            }
+            #endif
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        let list = rows
+            .font(theme.font(.footnote, weight: .regular))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+        if rowCount > lumenChartDataScrollThreshold {
+            ScrollView { list }
+                .frame(height: 280)
+        } else {
+            list
         }
     }
 }
@@ -515,59 +881,41 @@ private struct LumenChartDataList: View {
     let series: [LumenChartSeries]
     var includeSize = false
 
-    @ViewBuilder
-    private var dataRows: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            ForEach(series) { item in
-                ForEach(lumenDataWithValidX(item.data)) { datum in
-                    let label = lumenChartDataLabel(
-                        series: item,
-                        datum: datum,
-                        labels: labels,
-                        includeSize: includeSize
-                    )
-
-                    if let selection, datum.y?.isFinite == true {
-                        Button(label) {
-                            selection.wrappedValue = LumenChartSelection(seriesID: item.id, x: datum.x)
-                        }
-                        .buttonStyle(.plain)
-                        .frame(minHeight: 44, alignment: .leading)
-                        .accessibilityAddTraits(
-                            selection.wrappedValue == LumenChartSelection(seriesID: item.id, x: datum.x)
-                                ? .isSelected
-                                : []
+    var body: some View {
+        LumenChartDataDisclosure(
+            labels.viewData,
+            rowCount: series.reduce(0) { $0 + lumenDataWithValidX($1.data).count }
+        ) {
+            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                ForEach(series) { item in
+                    ForEach(lumenDataWithValidX(item.data)) { datum in
+                        let label = lumenChartDataLabel(
+                            series: item,
+                            datum: datum,
+                            labels: labels,
+                            includeSize: includeSize
                         )
-                    } else {
-                        Text(label)
-                            .foregroundStyle(theme.colors.inkSoft)
+
+                        if let selection, datum.y?.isFinite == true {
+                            Button(label) {
+                                selection.wrappedValue = LumenChartSelection(seriesID: item.id, x: datum.x)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(theme.colors.ink)
+                            .frame(minHeight: 44, alignment: .leading)
+                            .accessibilityAddTraits(
+                                selection.wrappedValue == LumenChartSelection(seriesID: item.id, x: datum.x)
+                                    ? .isSelected
+                                    : []
+                            )
+                        } else {
+                            Text(label)
+                                .foregroundStyle(theme.colors.inkSoft)
+                        }
                     }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, LumenSpacing.sm)
-    }
-
-    @ViewBuilder
-    var body: some View {
-        #if os(tvOS) || os(watchOS)
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(labels.viewData)
-                .font(.headline)
-                .foregroundStyle(theme.colors.brand)
-            dataRows
-        }
-        #else
-        DisclosureGroup(labels.viewData) {
-            ScrollView {
-                dataRows
-                    .padding(LumenSpacing.sm)
-            }
-            .frame(maxHeight: 280)
-        }
-        .tint(theme.colors.brand)
-        #endif
     }
 }
 
@@ -577,15 +925,41 @@ func lumenChartDataLabel(
     labels: LumenChartLabels = .english,
     includeSize: Bool = false
 ) -> String {
-    let value = datum.label ?? datum.y.flatMap { $0.isFinite ? $0.formatted() : nil } ?? labels.notAvailable
+    let value = datum.label ?? datum.y.flatMap { $0.isFinite ? labels.formatValue($0) : nil } ?? labels.notAvailable
     let base = "\(datum.x.label), \(series.label): \(value)\(datum.toneLabel.map { ", \($0)" } ?? "")"
-    let size = datum.size.flatMap { $0.isFinite && $0 >= 0 ? $0.formatted() : nil } ?? labels.notAvailable
+    let size = datum.size.flatMap { $0.isFinite && $0 >= 0 ? lumenChartNumber($0) : nil } ?? labels.notAvailable
 
     return includeSize ? "\(base), \(labels.size): \(size)" : base
 }
 
 func lumenScatterSymbolSize(_ size: Double?) -> Double {
     size.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } ?? 36
+}
+
+/// The bubble radius range in points, from core's scatter geometry.
+let lumenScatterRadiusRange: ClosedRange<CGFloat> = 4...18
+
+/// The extent of usable sizes on plotted points, or nil when no plotted point has one.
+func lumenScatterSizeDomain(_ series: [LumenChartSeries]) -> LumenChartAxisDomain? {
+    let sizes = series.flatMap { item in
+        lumenDataWithValidX(item.data).compactMap { datum -> Double? in
+            guard let value = datum.y, value.isFinite else { return nil }
+            return datum.size.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+        }
+    }
+
+    return sizes.isEmpty ? nil : LumenChartAxisScale.dataDomain(sizes, includeZero: false)
+}
+
+/// A bubble's radius: sizes scale linearly across the size extent from 4 to 18 points, and a point
+/// without a usable size draws at the smallest radius, as in core.
+func lumenScatterRadius(_ size: Double?, domain: LumenChartAxisDomain?) -> CGFloat {
+    guard let domain, let size, size.isFinite, size >= 0 else { return lumenScatterRadiusRange.lowerBound }
+
+    let ratio = lumenChartRatio(size, domain: domain.range)
+    let span = lumenScatterRadiusRange.upperBound - lumenScatterRadiusRange.lowerBound
+
+    return lumenScatterRadiusRange.lowerBound + CGFloat(ratio) * span
 }
 
 struct LumenChartDataRow: Identifiable {
@@ -599,37 +973,15 @@ struct LumenStructuredChartDataList: View {
     let labels: LumenChartLabels
     let rows: [LumenChartDataRow]
 
-    @ViewBuilder
-    private var dataRows: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            ForEach(rows) { row in
-                Text(row.label)
-                    .foregroundStyle(theme.colors.inkSoft)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, LumenSpacing.sm)
-    }
-
-    @ViewBuilder
     var body: some View {
-        #if os(tvOS) || os(watchOS)
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(labels.viewData)
-                .font(.headline)
-                .foregroundStyle(theme.colors.brand)
-            dataRows
-        }
-        #else
-        DisclosureGroup(labels.viewData) {
-            ScrollView {
-                dataRows
-                    .padding(LumenSpacing.sm)
+        LumenChartDataDisclosure(labels.viewData, rowCount: rows.count) {
+            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                ForEach(rows) { row in
+                    Text(row.label)
+                        .foregroundStyle(theme.colors.inkSoft)
+                }
             }
-            .frame(maxHeight: 280)
         }
-        .tint(theme.colors.brand)
-        #endif
     }
 }
 
@@ -660,6 +1012,8 @@ struct LumenChartFrame<Content: View>: View {
     }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
+
         Group {
             if bare {
                 contents
@@ -667,10 +1021,9 @@ struct LumenChartFrame<Content: View>: View {
                 contents
                     .padding(LumenSpacing.lg)
                     .background(theme.colors.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: LumenRadius.lg, style: .continuous))
+                    .clipShape(shape)
                     .overlay {
-                        RoundedRectangle(cornerRadius: LumenRadius.lg, style: .continuous)
-                            .stroke(theme.colors.line, lineWidth: 1)
+                        shape.strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth)
                     }
             }
         }
@@ -686,16 +1039,23 @@ struct LumenChartFrame<Content: View>: View {
 
     private var contents: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            if let heading {
-                Text(heading)
-                    .font(.headline)
-                    .foregroundStyle(theme.colors.ink)
-            }
+            if heading != nil || description != nil {
+                // The web chart header: a compact title with its subtitle close below it.
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    if let heading {
+                        Text(heading)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(theme.colors.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
 
-            if let description {
-                Text(description)
-                    .font(.callout)
-                    .foregroundStyle(theme.colors.inkMuted)
+                    if let description {
+                        Text(description)
+                            .font(theme.font(.caption, weight: .regular))
+                            .foregroundStyle(theme.colors.inkSoft)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             content
@@ -713,7 +1073,7 @@ public struct LumenLineChart: View {
     private let bare: Bool
     private let height: CGFloat
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let reference: LumenChartReference?
     private let selection: Binding<LumenChartSelection?>?
     private let series: [LumenChartSeries]
@@ -737,7 +1097,7 @@ public struct LumenLineChart: View {
         self.bare = bare
         self.height = height.isFinite && height > 0 ? height : 220
         self.label = label
-        self.labels = labels
+        self.suppliedLabels = labels
         self.series = series
         self.heading = heading
         self.description = description
@@ -747,12 +1107,15 @@ public struct LumenLineChart: View {
         self.selection = selection
         let baseSummary = labels.formatSummary(LumenChartSummary.resolve(series: series))
         self.summary = summary ?? reference.map {
-            "\(baseSummary) \($0.label): \($0.value.formatted())."
+            "\(baseSummary) \($0.label): \(labels.formatValue($0.value))."
         } ?? baseSummary
     }
 
     public var body: some View {
+        let labels = suppliedLabels.resolvingLocale(locale)
         let categories = lumenChartCategories(series)
+        let markerStep = lumenLineMarkerStep(categories.count)
+        let legend = lumenChartLegendItems(series)
         // Lines keep their data extent, as in core's line model; the reference stays on the plot.
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series) + [reference?.value],
@@ -772,7 +1135,7 @@ public struct LumenLineChart: View {
                 if let reference {
                     RuleMark(y: .value(reference.label, reference.value))
                         .foregroundStyle(theme.chartColor(reference.tone))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [6, 4]))
+                        .lineStyle(StrokeStyle(lineWidth: LumenChartMetrics.referenceStrokeWidth, dash: [6, 4]))
                         .annotation(position: .top, alignment: .leading) {
                             Text(reference.label)
                                 .font(.caption)
@@ -780,27 +1143,53 @@ public struct LumenLineChart: View {
                         }
                 }
                 ForEach(Array(series.enumerated()), id: \.element.id) { index, item in
-                    let color = theme.chartColor(resolvedLumenChartTone(item.tone, index: index))
+                    let tone = resolvedLumenChartTone(item.tone, index: index)
+                    let color = theme.chartColor(tone)
+                    let segments = lumenSegmentedLineData(series: item, categories: categories)
 
-                    ForEach(lumenSegmentedLineData(series: item, categories: categories)) { segmented in
+                    if area {
+                        ForEach(segments) { segmented in
+                            lumenAreaMark(
+                                point: segmented.point,
+                                series: item,
+                                color: color,
+                                baseline: axis.baseline,
+                                segmentID: segmented.segmentID
+                            )
+                        }
+                    }
+                    ForEach(segments) { segmented in
                         lumenLineMark(
                             point: segmented.point,
                             series: item,
                             color: color,
-                            area: area,
-                            areaBaseline: axis.baseline,
+                            dash: lumenLineDash(tone),
                             segmentID: segmented.segmentID
                         )
-                        lumenLineToneMark(
-                            point: segmented.point,
-                            color: theme.chartColor(segmented.point.tone ?? item.tone ?? .series1)
-                        )
+                    }
+                    ForEach(Array(segments.enumerated()), id: \.element.id) { pointIndex, segmented in
+                        // A point with its own tone always shows, filled in that tone.
+                        if let pointTone = segmented.point.tone {
+                            lumenPointMarker(
+                                point: segmented.point,
+                                fill: theme.chartColor(pointTone),
+                                stroke: theme.colors.surface,
+                                diameter: 9
+                            )
+                        } else if pointIndex % markerStep == 0 {
+                            lumenPointMarker(point: segmented.point, fill: theme.colors.surface, stroke: color, diameter: 8)
+                        }
                     }
                 }
             }
             .lumenChartValueYAxis(axis, theme: theme)
             .lumenChartCategoryXAxis(theme: theme)
+            .lumenChartCategoryDomain(categories)
             .frame(height: height)
+
+            if !legend.isEmpty {
+                LumenChartLegend(items: legend)
+            }
 
             if showData {
                 LumenChartDataList(labels: labels, selection: selection, series: series)
@@ -819,9 +1208,11 @@ public struct LumenBarChart: View {
     @Environment(\.locale) private var locale
 
     private let bare: Bool
+    private let description: String?
+    private let heading: String?
     private let height: CGFloat
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let layout: LumenBarChartLayout
     private let selection: Binding<LumenChartSelection?>?
     private let series: [LumenChartSeries]
@@ -832,6 +1223,8 @@ public struct LumenBarChart: View {
         label: String,
         series: [LumenChartSeries],
         layout: LumenBarChartLayout = .grouped,
+        heading: String? = nil,
+        description: String? = nil,
         summary: String? = nil,
         labels: LumenChartLabels = .english,
         showData: Bool = true,
@@ -842,15 +1235,20 @@ public struct LumenBarChart: View {
         self.bare = bare
         self.height = height.isFinite && height > 0 ? height : 220
         self.label = label
-        self.labels = labels
+        self.suppliedLabels = labels
         self.series = series
         self.layout = layout
+        self.heading = heading
+        self.description = description
         self.showData = showData
         self.selection = selection
         self.summary = summary ?? labels.formatSummary(LumenChartSummary.resolve(series: series))
     }
 
     public var body: some View {
+        let labels = suppliedLabels.resolvingLocale(locale)
+        let legend = lumenChartLegendItems(series)
+        let grouped = layout == .grouped && series.count > 1
         // Bars start at zero, so the axis always includes it.
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series, stacked: layout == .stacked),
@@ -859,7 +1257,7 @@ public struct LumenBarChart: View {
             locale: locale
         )
 
-        LumenChartFrame(label: label, heading: nil, description: nil, summary: summary, bare: bare) {
+        LumenChartFrame(label: label, heading: heading, description: description, summary: summary, bare: bare) {
             Chart {
                 ForEach(Array(series.enumerated()), id: \.element.id) { index, item in
                     let color = theme.chartColor(resolvedLumenChartTone(item.tone, index: index))
@@ -869,14 +1267,21 @@ public struct LumenBarChart: View {
                             point: point,
                             series: item,
                             color: color,
-                            stacking: layout == .stacked ? .standard : .unstacked
+                            stacking: layout == .stacked ? .standard : .unstacked,
+                            group: grouped ? item.id : nil,
+                            labels: labels
                         )
                     }
                 }
             }
             .lumenChartValueYAxis(axis, theme: theme)
             .lumenChartCategoryXAxis(theme: theme)
+            .lumenChartCategoryDomain(lumenChartCategories(series))
             .frame(height: height)
+
+            if !legend.isEmpty {
+                LumenChartLegend(items: legend)
+            }
 
             if showData {
                 LumenChartDataList(labels: labels, selection: selection, series: series)
@@ -885,28 +1290,106 @@ public struct LumenBarChart: View {
     }
 }
 
+/// A sparkline's plotted points in a drawing area: one polyline per run of finite values, the
+/// values' own extent filling the height, and the latest finite value as the endpoint.
+struct LumenSparklineGeometry: Equatable {
+    let segments: [[CGPoint]]
+    let endpoint: CGPoint?
+}
+
+func lumenSparklineGeometry(_ values: [Double], size: CGSize, inset: CGFloat) -> LumenSparklineGeometry {
+    let finite = values.filter(\.isFinite)
+
+    guard let minimum = finite.min(), let maximum = finite.max(), size.width > 0, size.height > 0 else {
+        return LumenSparklineGeometry(segments: [], endpoint: nil)
+    }
+
+    let width = max(0, size.width - inset * 2)
+    let height = max(0, size.height - inset * 2)
+    let domain = minimum...maximum
+    var segments: [[CGPoint]] = []
+    var current: [CGPoint] = []
+
+    for (index, value) in values.enumerated() {
+        guard value.isFinite else {
+            if !current.isEmpty { segments.append(current) }
+            current = []
+            continue
+        }
+
+        let x = values.count > 1 ? inset + width * CGFloat(index) / CGFloat(values.count - 1) : size.width / 2
+        let y = inset + height * CGFloat(1 - lumenChartRatio(value, domain: domain))
+
+        current.append(CGPoint(x: x, y: y))
+    }
+
+    if !current.isEmpty { segments.append(current) }
+
+    return LumenSparklineGeometry(segments: segments, endpoint: segments.last?.last)
+}
+
 public struct LumenSparkline: View {
     @Environment(\.lumenTheme) private var theme
 
+    private let area: Bool
     private let label: String
     private let tone: LumenChartTone
     private let values: [Double]
 
-    public init(label: String, values: [Double], tone: LumenChartTone = .series1) {
+    public init(label: String, values: [Double], tone: LumenChartTone = .series1, area: Bool = false) {
         self.label = label
         self.values = values
         self.tone = tone
+        self.area = area
     }
 
     public var body: some View {
-        Chart(Array(values.enumerated()), id: \.offset) { index, value in
-            LineMark(x: .value("Index", index), y: .value("Value", value))
-                .foregroundStyle(theme.chartColor(tone))
+        let color = theme.chartColor(tone)
+        let surface = theme.colors.surface
+
+        // The trend stretches across the available width; the endpoint stays a circle.
+        Canvas { context, size in
+            let geometry = lumenSparklineGeometry(self.values, size: size, inset: 4)
+
+            for segment in geometry.segments {
+                guard let first = segment.first, let last = segment.last else { continue }
+
+                var line = Path()
+                line.addLines(segment)
+
+                if self.area, segment.count > 1 {
+                    var fill = line
+                    fill.addLine(to: CGPoint(x: last.x, y: size.height))
+                    fill.addLine(to: CGPoint(x: first.x, y: size.height))
+                    fill.closeSubpath()
+                    context.fill(
+                        fill,
+                        with: .linearGradient(
+                            Gradient(colors: [color.opacity(LumenChartMetrics.areaOpacity), color.opacity(0)]),
+                            startPoint: CGPoint(x: 0, y: 0),
+                            endPoint: CGPoint(x: 0, y: size.height)
+                        )
+                    )
+                }
+
+                context.stroke(line, with: .color(color), style: lumenSeriesStroke())
+            }
+
+            if let endpoint = geometry.endpoint {
+                let dot = Path(ellipseIn: CGRect(x: endpoint.x - 3.5, y: endpoint.y - 3.5, width: 7, height: 7))
+                context.fill(dot, with: .color(surface))
+                context.stroke(
+                    Path(ellipseIn: CGRect(x: endpoint.x - 2.5, y: endpoint.y - 2.5, width: 5, height: 5)),
+                    with: .color(color),
+                    lineWidth: LumenChartMetrics.seriesStrokeWidth
+                )
+            }
         }
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .frame(width: 120, height: 40)
+        .frame(maxWidth: .infinity)
+        .frame(height: 40)
+        .accessibilityElement()
         .accessibilityLabel(label)
+        .accessibilityAddTraits(.isImage)
     }
 }
 
@@ -914,8 +1397,10 @@ public struct LumenScatterChart: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
 
+    private let description: String?
+    private let heading: String?
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let selection: Binding<LumenChartSelection?>?
     private let series: [LumenChartSeries]
     private let showData: Bool
@@ -924,20 +1409,27 @@ public struct LumenScatterChart: View {
     public init(
         label: String,
         series: [LumenChartSeries],
+        heading: String? = nil,
+        description: String? = nil,
         summary: String? = nil,
         labels: LumenChartLabels = .english,
         showData: Bool = true,
         selection: Binding<LumenChartSelection?>? = nil
     ) {
         self.label = label
-        self.labels = labels
+        self.suppliedLabels = labels
         self.series = series
+        self.heading = heading
+        self.description = description
         self.showData = showData
         self.selection = selection
         self.summary = summary ?? labels.formatSummary(LumenChartSummary.resolve(series: series))
     }
 
     public var body: some View {
+        let labels = suppliedLabels.resolvingLocale(locale)
+        let legend = lumenChartLegendItems(series)
+        let sizeDomain = lumenScatterSizeDomain(series)
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series),
             includeZero: false,
@@ -945,33 +1437,37 @@ public struct LumenScatterChart: View {
             locale: locale
         )
 
-        LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
+        LumenChartFrame(label: label, heading: heading, description: description, summary: summary) {
             lumenScatterXAxis(Chart {
                 ForEach(Array(series.enumerated()), id: \.element.id) { index, item in
                     let color = theme.chartColor(resolvedLumenChartTone(item.tone, index: index))
 
                     ForEach(lumenDataWithValidX(item.data)) { point in
                         if let value = point.y, value.isFinite {
+                            let pointColor = point.tone.map { theme.chartColor($0) } ?? color
+                            let radius = lumenScatterRadius(point.size, domain: sizeDomain)
+
                             switch point.x {
                             case .category(let x):
                                 PointMark(x: .value("Category", x), y: .value(item.label, value))
-                                    .symbolSize(lumenScatterSymbolSize(point.size))
-                                    .foregroundStyle(color)
+                                    .symbol { LumenChartBubbleSymbol(color: pointColor, radius: radius) }
                             case .number(let x):
                                 PointMark(x: .value("X", x), y: .value(item.label, value))
-                                    .symbolSize(lumenScatterSymbolSize(point.size))
-                                    .foregroundStyle(color)
+                                    .symbol { LumenChartBubbleSymbol(color: pointColor, radius: radius) }
                             case .time(let x):
                                 PointMark(x: .value("Time", x), y: .value(item.label, value))
-                                    .symbolSize(lumenScatterSymbolSize(point.size))
-                                    .foregroundStyle(color)
+                                    .symbol { LumenChartBubbleSymbol(color: pointColor, radius: radius) }
                             }
                         }
                     }
                 }
             }
-            .lumenChartValueYAxis(axis, theme: theme))
+            .lumenChartValueYAxis(axis, theme: theme), labels: labels)
             .frame(minHeight: 220)
+
+            if !legend.isEmpty {
+                LumenChartLegend(items: legend)
+            }
 
             if showData {
                 LumenChartDataList(labels: labels, selection: selection, series: series, includeSize: true)
@@ -980,9 +1476,9 @@ public struct LumenScatterChart: View {
     }
 
     /// A numeric x axis is a second value axis with its own nice extent; category and time
-    /// coordinates keep their native labels.
+    /// coordinates keep their native labels. Only horizontal gridlines are drawn, as on the web.
     @ViewBuilder
-    private func lumenScatterXAxis<Content: View>(_ chart: Content) -> some View {
+    private func lumenScatterXAxis<Content: View>(_ chart: Content, labels: LumenChartLabels) -> some View {
         if let xValues = lumenScatterNumericX(series) {
             chart.lumenChartValueXAxis(
                 LumenChartValueAxis(values: xValues, includeZero: false, format: labels.customFormatValue, locale: locale),
@@ -1009,13 +1505,89 @@ func lumenScatterNumericX(_ series: [LumenChartSeries]) -> [Double?]? {
     return values.isEmpty ? nil : values
 }
 
+@ChartContentBuilder
+private func lumenRangeMarks(_ segmented: LumenRangeSegmentDatum, color: Color) -> some ChartContent {
+    let point = segmented.point
+
+    if let low = point.low, let high = point.high, low.isFinite, high.isFinite {
+        let fill = color.opacity(LumenChartMetrics.areaOpacity)
+        // Each observation's interval is a quiet dashed guide inside the band.
+        let interval = StrokeStyle(lineWidth: 1, dash: [2, 3])
+
+        switch point.x {
+        case .category(let x):
+            AreaMark(
+                x: .value("Category", x),
+                yStart: .value("Low", low),
+                yEnd: .value("High", high),
+                series: .value("Segment", segmented.segmentID)
+            )
+            .foregroundStyle(fill)
+            RuleMark(x: .value("Category", x), yStart: .value("Low", low), yEnd: .value("High", high))
+                .foregroundStyle(color.opacity(0.45))
+                .lineStyle(interval)
+                .accessibilityHidden(true)
+            LineMark(x: .value("Category", x), y: .value("Low", low), series: .value("Edge", "\(segmented.segmentID):low"))
+                .foregroundStyle(color)
+                .lineStyle(lumenSeriesStroke())
+                .accessibilityHidden(true)
+            LineMark(x: .value("Category", x), y: .value("High", high), series: .value("Edge", "\(segmented.segmentID):high"))
+                .foregroundStyle(color)
+                .lineStyle(lumenSeriesStroke())
+                .accessibilityHidden(true)
+        case .number(let x):
+            AreaMark(
+                x: .value("X", x),
+                yStart: .value("Low", low),
+                yEnd: .value("High", high),
+                series: .value("Segment", segmented.segmentID)
+            )
+            .foregroundStyle(fill)
+            RuleMark(x: .value("X", x), yStart: .value("Low", low), yEnd: .value("High", high))
+                .foregroundStyle(color.opacity(0.45))
+                .lineStyle(interval)
+                .accessibilityHidden(true)
+            LineMark(x: .value("X", x), y: .value("Low", low), series: .value("Edge", "\(segmented.segmentID):low"))
+                .foregroundStyle(color)
+                .lineStyle(lumenSeriesStroke())
+                .accessibilityHidden(true)
+            LineMark(x: .value("X", x), y: .value("High", high), series: .value("Edge", "\(segmented.segmentID):high"))
+                .foregroundStyle(color)
+                .lineStyle(lumenSeriesStroke())
+                .accessibilityHidden(true)
+        case .time(let x):
+            AreaMark(
+                x: .value("Time", x),
+                yStart: .value("Low", low),
+                yEnd: .value("High", high),
+                series: .value("Segment", segmented.segmentID)
+            )
+            .foregroundStyle(fill)
+            RuleMark(x: .value("Time", x), yStart: .value("Low", low), yEnd: .value("High", high))
+                .foregroundStyle(color.opacity(0.45))
+                .lineStyle(interval)
+                .accessibilityHidden(true)
+            LineMark(x: .value("Time", x), y: .value("Low", low), series: .value("Edge", "\(segmented.segmentID):low"))
+                .foregroundStyle(color)
+                .lineStyle(lumenSeriesStroke())
+                .accessibilityHidden(true)
+            LineMark(x: .value("Time", x), y: .value("High", high), series: .value("Edge", "\(segmented.segmentID):high"))
+                .foregroundStyle(color)
+                .lineStyle(lumenSeriesStroke())
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 public struct LumenRangeChart: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
 
     private let data: [LumenRangeDatum]
+    private let description: String?
+    private let heading: String?
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let showData: Bool
     private let summary: String
     private let tone: LumenChartTone
@@ -1023,14 +1595,18 @@ public struct LumenRangeChart: View {
     public init(
         label: String,
         data: [LumenRangeDatum],
+        heading: String? = nil,
+        description: String? = nil,
         summary: String? = nil,
         labels: LumenChartLabels = .english,
         tone: LumenChartTone = .series1,
         showData: Bool = true
     ) {
         self.label = label
-        self.labels = labels
+        self.suppliedLabels = labels
         self.data = data
+        self.heading = heading
+        self.description = description
         let availableRangeCount = lumenAvailableRangeData(data).count
         self.summary = summary ?? labels.formatRangeSummary(availableRangeCount)
         self.tone = tone
@@ -1038,7 +1614,12 @@ public struct LumenRangeChart: View {
     }
 
     public var body: some View {
+        let labels = suppliedLabels.resolvingLocale(locale)
         let segmentedData = lumenSegmentedRangeData(data)
+        let color = theme.chartColor(tone)
+        let categories = data.reduce(into: [LumenChartX]()) { result, datum in
+            if isValidLumenChartX(datum.x), !result.contains(datum.x) { result.append(datum.x) }
+        }
         let axis = LumenChartValueAxis(
             values: lumenAvailableRangeData(data).flatMap { [$0.low, $0.high] },
             includeZero: false,
@@ -1046,52 +1627,24 @@ public struct LumenRangeChart: View {
             locale: locale
         )
 
-        LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
+        LumenChartFrame(label: label, heading: heading, description: description, summary: summary) {
             if segmentedData.isEmpty {
                 Text(labels.empty)
                     .foregroundStyle(theme.colors.inkMuted)
             } else {
                 Chart(segmentedData) { segmented in
-                    let point = segmented.point
-
-                    if let low = point.low, let high = point.high, low.isFinite, high.isFinite {
-                        switch point.x {
-                        case .category(let x):
-                            AreaMark(
-                                x: .value("Category", x),
-                                yStart: .value("Low", low),
-                                yEnd: .value("High", high),
-                                series: .value("Segment", segmented.segmentID)
-                            )
-                            .foregroundStyle(theme.chartColor(tone).opacity(LumenChartMetrics.areaOpacity))
-                        case .number(let x):
-                            AreaMark(
-                                x: .value("X", x),
-                                yStart: .value("Low", low),
-                                yEnd: .value("High", high),
-                                series: .value("Segment", segmented.segmentID)
-                            )
-                            .foregroundStyle(theme.chartColor(tone).opacity(LumenChartMetrics.areaOpacity))
-                        case .time(let x):
-                            AreaMark(
-                                x: .value("Time", x),
-                                yStart: .value("Low", low),
-                                yEnd: .value("High", high),
-                                series: .value("Segment", segmented.segmentID)
-                            )
-                            .foregroundStyle(theme.chartColor(tone).opacity(LumenChartMetrics.areaOpacity))
-                        }
-                    }
+                    lumenRangeMarks(segmented, color: color)
                 }
                 .lumenChartValueYAxis(axis, theme: theme)
                 .lumenChartCategoryXAxis(theme: theme)
+                .lumenChartCategoryDomain(categories)
                 .frame(minHeight: 220)
             }
 
             if showData {
                 LumenStructuredChartDataList(labels: labels, rows: data.map { datum in
-                    let low = datum.low?.isFinite == true ? datum.low?.formatted() ?? labels.notAvailable : labels.notAvailable
-                    let high = datum.high?.isFinite == true ? datum.high?.formatted() ?? labels.notAvailable : labels.notAvailable
+                    let low = datum.low.flatMap { $0.isFinite ? labels.formatValue($0) : nil } ?? labels.notAvailable
+                    let high = datum.high.flatMap { $0.isFinite ? labels.formatValue($0) : nil } ?? labels.notAvailable
 
                     return LumenChartDataRow(
                         id: datum.id,
@@ -1108,7 +1661,7 @@ public enum LumenPieChartVariant: Sendable {
     case pie
 }
 
-private struct LumenPieSlice: Identifiable {
+struct LumenPieSlice: Identifiable {
     let endAngle: Angle
     let id: String
     let label: String
@@ -1125,7 +1678,9 @@ func lumenAvailablePieData(_ data: [LumenChartDatum]) -> [LumenChartDatum] {
     }
 }
 
-private func lumenPieSlices(series: LumenChartSeries) -> [LumenPieSlice] {
+/// Slices start at twelve o'clock. A slice takes its own tone, then the series tone, then the
+/// next series color.
+func lumenPieSlices(series: LumenChartSeries) -> [LumenPieSlice] {
     let available = lumenAvailablePieData(series.data)
     let total = available.compactMap(\.y).reduce(0, +)
     var angle = -90.0
@@ -1142,7 +1697,7 @@ private func lumenPieSlices(series: LumenChartSeries) -> [LumenPieSlice] {
             id: datum.id,
             label: datum.label ?? datum.x.label,
             startAngle: .degrees(startAngle),
-            tone: resolvedLumenChartTone(series.tone, index: index),
+            tone: datum.tone ?? resolvedLumenChartTone(series.tone, index: index),
             value: value
         )
     }
@@ -1197,11 +1752,17 @@ private func lumenPiePath(
     return path
 }
 
+/// The largest pie or donut diameter, the web's 15rem.
+let lumenPieMaximumSize: CGFloat = 240
+
 public struct LumenPieChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
+    private let description: String?
+    private let heading: String?
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let selection: Binding<LumenChartSelection?>?
     private let series: LumenChartSeries
     private let showData: Bool
@@ -1212,15 +1773,19 @@ public struct LumenPieChart: View {
         label: String,
         series: LumenChartSeries,
         variant: LumenPieChartVariant = .donut,
+        heading: String? = nil,
+        description: String? = nil,
         summary: String? = nil,
         labels: LumenChartLabels = .english,
         showData: Bool = true,
         selection: Binding<LumenChartSelection?>? = nil
     ) {
         self.label = label
-        self.labels = labels
+        self.suppliedLabels = labels
         self.series = series
         self.variant = variant
+        self.heading = heading
+        self.description = description
         self.showData = showData
         self.selection = selection
         let availableSeries = LumenChartSeries(
@@ -1233,6 +1798,7 @@ public struct LumenPieChart: View {
     }
 
     public var body: some View {
+        let labels = suppliedLabels.resolvingLocale(locale)
         let availableSeries = LumenChartSeries(
             id: series.id,
             label: series.label,
@@ -1240,16 +1806,17 @@ public struct LumenPieChart: View {
             tone: series.tone
         )
         let slices = lumenPieSlices(series: availableSeries)
+        let surface = theme.colors.surface
 
-        LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
+        LumenChartFrame(label: label, heading: heading, description: description, summary: summary) {
             if slices.isEmpty {
                 Text(labels.empty)
                     .foregroundStyle(theme.colors.inkMuted)
             } else {
                 Canvas { context, size in
                     let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                    let outerRadius = max(0, min(size.width, size.height) / 2 - LumenSpacing.sm)
-                    let innerRadius = variant == .donut ? outerRadius * 0.58 : 0
+                    let outerRadius = max(0, min(size.width, size.height) / 2 - LumenSpacing.xs)
+                    let innerRadius = variant == .donut ? outerRadius * 0.62 : 0
 
                     for slice in slices {
                         let path = lumenPiePath(
@@ -1261,11 +1828,19 @@ public struct LumenPieChart: View {
                         )
 
                         context.fill(path, with: .color(theme.chartColor(slice.tone)))
-                        context.stroke(path, with: .color(theme.colors.surface), lineWidth: 2)
+                        // The web separates slices with a surface stroke.
+                        context.stroke(path, with: .color(surface), lineWidth: 3)
                     }
                 }
-                .frame(minHeight: 240)
+                // The plot stays at most the web's 15rem across, centered in the chart.
                 .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: lumenPieMaximumSize)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+
+                if slices.count > 1 {
+                    LumenChartLegend(items: slices.map { LumenChartLegendItem(id: $0.id, label: $0.label, tone: $0.tone) })
+                }
             }
 
             if showData {
@@ -1279,8 +1854,10 @@ public struct LumenComboChart: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
 
+    private let description: String?
+    private let heading: String?
     private let label: String
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let selection: Binding<LumenChartSelection?>?
     private let series: [LumenChartSeries]
     private let showData: Bool
@@ -1289,21 +1866,32 @@ public struct LumenComboChart: View {
     public init(
         label: String,
         series: [LumenChartSeries],
+        heading: String? = nil,
+        description: String? = nil,
         summary: String? = nil,
         labels: LumenChartLabels = .english,
         showData: Bool = true,
         selection: Binding<LumenChartSelection?>? = nil
     ) {
         self.label = label
-        self.labels = labels
+        self.suppliedLabels = labels
         self.series = series
+        self.heading = heading
+        self.description = description
         self.showData = showData
         self.selection = selection
         self.summary = summary ?? labels.formatSummary(LumenChartSummary.resolve(series: series))
     }
 
     public var body: some View {
+        let labels = suppliedLabels.resolvingLocale(locale)
         let categories = lumenChartCategories(series)
+        let tones = lumenComboChartTones(series)
+        let toned = Array(zip(series, tones))
+        let bars = toned.filter { $0.0.mark == .bar }
+        let lines = toned.filter { $0.0.mark != .bar }
+        let legend = lumenChartLegendItems(series, tones: tones)
+        let surface = theme.colors.surface
         // Bars share the axis, so it includes zero as core's combo chart does.
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series),
@@ -1312,49 +1900,63 @@ public struct LumenComboChart: View {
             locale: locale
         )
 
-        LumenChartFrame(label: label, heading: nil, description: nil, summary: summary) {
+        LumenChartFrame(label: label, heading: heading, description: description, summary: summary) {
             Chart {
-                ForEach(Array(series.enumerated()), id: \.element.id) { index, item in
-                    let color = theme.chartColor(resolvedLumenChartTone(item.tone, index: index))
+                // Bars draw first so the overlay lines stay on top of them.
+                ForEach(bars, id: \.0.id) { entry in
+                    let item = entry.0
 
-                    switch item.mark {
-                    case .bar:
-                        ForEach(lumenDataWithValidX(item.data)) { point in
-                            lumenBarMark(
-                                point: point,
-                                series: item,
-                                color: color,
-                                stacking: .unstacked
-                            )
-                        }
-                    case .area:
-                        ForEach(lumenSegmentedLineData(series: item, categories: categories)) { segmented in
-                            lumenLineMark(
+                    ForEach(lumenDataWithValidX(item.data)) { point in
+                        lumenBarMark(
+                            point: point,
+                            series: item,
+                            color: theme.chartColor(entry.1),
+                            stacking: .unstacked,
+                            group: bars.count > 1 ? item.id : nil,
+                            labels: labels
+                        )
+                    }
+                }
+                ForEach(lines, id: \.0.id) { entry in
+                    let item = entry.0
+                    let tone = entry.1
+                    let color = theme.chartColor(tone)
+                    let segments = lumenSegmentedLineData(series: item, categories: categories)
+
+                    if item.mark == .area {
+                        ForEach(segments) { segmented in
+                            lumenAreaMark(
                                 point: segmented.point,
                                 series: item,
                                 color: color,
-                                area: true,
-                                areaBaseline: axis.baseline,
+                                baseline: axis.baseline,
                                 segmentID: segmented.segmentID
                             )
                         }
-                    case .line:
-                        ForEach(lumenSegmentedLineData(series: item, categories: categories)) { segmented in
-                            lumenLineMark(
-                                point: segmented.point,
-                                series: item,
-                                color: color,
-                                area: false,
-                                areaBaseline: axis.baseline,
-                                segmentID: segmented.segmentID
-                            )
-                        }
+                    }
+                    ForEach(segments) { segmented in
+                        lumenLineMark(
+                            point: segmented.point,
+                            series: item,
+                            color: color,
+                            dash: lumenLineDash(tone),
+                            segmentID: segmented.segmentID
+                        )
+                    }
+                    // The overlay marks every observation, as the web combo chart does.
+                    ForEach(segments) { segmented in
+                        lumenPointMarker(point: segmented.point, fill: surface, stroke: color, diameter: 9)
                     }
                 }
             }
             .lumenChartValueYAxis(axis, theme: theme)
             .lumenChartCategoryXAxis(theme: theme)
+            .lumenChartCategoryDomain(categories)
             .frame(minHeight: 220)
+
+            if !legend.isEmpty {
+                LumenChartLegend(items: legend)
+            }
 
             if showData {
                 LumenChartDataList(labels: labels, selection: selection, series: series)

@@ -7,6 +7,8 @@ export interface LumenKanbanCard {
   label: string
   /** Localized supporting text shown below the card title. */
   meta?: string
+  /** A short localized tag, such as a team or category, shown as a badge under the title. */
+  tag?: string
   disabled?: boolean | undefined
 }
 
@@ -39,7 +41,11 @@ const optionalBoolean = (value: unknown): boolean => value === undefined || type
 const validCard = (value: unknown): value is LumenKanbanCard => {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.label !== 'string') return false
 
-  return optionalBoolean(value.disabled) && (value.meta === undefined || typeof value.meta === 'string')
+  return (
+    optionalBoolean(value.disabled) &&
+    (value.meta === undefined || typeof value.meta === 'string') &&
+    (value.tag === undefined || typeof value.tag === 'string')
+  )
 }
 
 const validColumn = (value: unknown): value is LumenKanbanColumnData => {
@@ -203,24 +209,39 @@ export interface LumenKanbanCardChrome {
   meta: TextStyle
   /** Spacing inside the Lumen card that frames each item. */
   card: ViewStyle
-  /** The row of quiet move and drag controls under the card content. */
+  /** The row of quiet move controls under the card content. */
   controls: ViewStyle
+  /** The drag handle beside the title, pulled into the card's top-end corner. */
+  grip: ViewStyle
+  /** The title row: card content beside the drag handle. */
+  header: ViewStyle
+  /** The tag badge under the title. */
+  tag: ViewStyle
   title: TextStyle
 }
 
+// 44pt ghost controls center an 18pt icon: a 13pt bleed lines the icon up with the card's padding edge,
+// and a 12pt vertical bleed centers it on the 20pt title line without growing the row.
+const ghostIconBleed = 13
+const titleLineHeight = 20
+const ghostTitleBleed = (44 - titleLineHeight) / 2
+
 /**
  * Web `.ui-kanban__column > .ui-card`: the default card (surface, card border, large radius and the
- * small token shadow) with 12×14 padding and 8pt gaps, and a 14pt medium ink title on a 20pt line.
+ * small token shadow) with 12×14 padding and 8pt gaps, a 14pt medium ink title on a 20pt line with the
+ * drag handle at its end, and an optional tag badge below. The handle stays inside the card bounds.
  */
 export const resolveLumenKanbanCardChrome = (theme: LumenTheme): LumenKanbanCardChrome => ({
   meta: { color: theme.colors.inkMuted, fontSize: 12, lineHeight: 18 },
   card: { gap: theme.spacing.sm, paddingHorizontal: 14, paddingVertical: theme.spacing.md },
-  // 44pt ghost controls center an 18pt icon, so a 13pt bleed lines the first icon up with the title.
-  controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -13 },
+  controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -ghostIconBleed },
+  grip: { flexShrink: 0, marginEnd: -ghostIconBleed, marginVertical: -ghostTitleBleed },
+  header: { alignItems: 'flex-start', flexDirection: 'row', gap: theme.spacing.sm },
+  tag: { alignSelf: 'flex-start' },
   title: {
     color: theme.colors.ink,
     fontSize: theme.fontSizes.sm,
     fontWeight: fontWeight(theme.fontWeights.medium),
-    lineHeight: 20
+    lineHeight: titleLineHeight
   }
 })

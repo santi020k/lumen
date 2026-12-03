@@ -190,15 +190,17 @@ private func lumenExpandedTone(_ index: Int) -> LumenChartTone { [.series1, .ser
 
 public struct LumenFunnelChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let data: [LumenFunnelDatum]
     private let label: String
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let showData: Bool
     public init(data: [LumenFunnelDatum], label: String, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, showData: Bool = true) {
-        self.data = data; self.label = label; self.heading = heading; self.description = description; self.labels = labels; self.showData = showData
+        self.data = data; self.label = label; self.heading = heading; self.description = description; self.suppliedLabels = labels; self.showData = showData
     }
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
     public var body: some View {
         let model = lumenFunnelModel(data)
         LumenChartFrame(label: label, heading: heading, description: description, summary: model.valid ? "\(labels.count): \(data.count)." : labels.invalidData) {
@@ -241,12 +243,13 @@ public struct LumenBoxPlot: View {
     private let domain: ClosedRange<Double>?
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let statisticLabels: LumenBoxPlotLabels
     private let showData: Bool
     public init(data: [LumenBoxPlotDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, statisticLabels: LumenBoxPlotLabels = .init(), showData: Bool = true) {
-        self.data = data; self.label = label; self.domain = domain; self.heading = heading; self.description = description; self.labels = labels; self.statisticLabels = statisticLabels; self.showData = showData
+        self.data = data; self.label = label; self.domain = domain; self.heading = heading; self.description = description; self.suppliedLabels = labels; self.statisticLabels = statisticLabels; self.showData = showData
     }
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
     public var body: some View {
         let model = lumenBoxPlotModel(data, domain: domain)
         LumenChartFrame(label: label, heading: heading, description: description, summary: model.valid ? (showData ? "\(labels.count): \(data.count)." : data.map(exact).joined(separator: " ")) : labels.invalidData) {
@@ -254,7 +257,7 @@ public struct LumenBoxPlot: View {
             else {
                 ForEach(Array(data.enumerated()), id: \.element.id) { index, row in
                     VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                        Text(row.label).font(.callout.bold()).foregroundStyle(theme.colors.ink)
+                        Text(row.label).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.colors.ink)
                         Text("\(statisticLabels.median): \(row.median.map(labels.formatValue) ?? labels.notAvailable)").font(.caption).foregroundStyle(theme.colors.inkSoft)
                         plot(row, model: model, tone: row.tone ?? lumenExpandedTone(index))
                     }
@@ -298,9 +301,103 @@ public struct LumenBoxPlot: View {
 /// Box-plot whiskers, caps and outliers stay this far inside the plot edges.
 private let lumenBoxPlotInset: CGFloat = 8
 
+private var lumenGregorianUTCCalendar: Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+    return calendar
+}
+
+/// A calendar day as readable text, such as "Sep 1, 2026", in `locale`. Dates are civil days, so
+/// they format in UTC and no time zone moves them; text that is not a valid day stays unchanged.
+func lumenCalendarDateLabel(_ text: String, locale: Locale) -> String {
+    guard let date = lumenCalendarDate(text) else { return text }
+
+    let calendar = lumenGregorianUTCCalendar
+
+    return date.formatted(
+        Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+    )
+}
+
+/// A month name on the calendar heatmap axis, at the week column of the month's first day in range.
+struct LumenCalendarMonthLabel: Equatable {
+    let date: String
+    let week: Int
+    let label: String
+}
+
+/// Week columns a month name needs before the next name or the end of the plot.
+private let lumenCalendarMonthLabelColumns = 2
+
+/// Names each month at the week column of its first day in the range, as core does. A name that
+/// would collide with the next one or run past the plot is dropped, so a partial first or last
+/// month gives way; a plot too narrow for any name keeps its first month. Months come from the
+/// `YYYY-MM-DD` identities, never from local time, and use the locale's short standalone names.
+func lumenCalendarHeatmapMonthLabels(_ model: LumenCalendarHeatmapModel, locale: Locale) -> [LumenCalendarMonthLabel] {
+    var starts: [(date: String, month: Int, week: Int)] = []
+    var previous = ""
+    var lastWeek = -1
+
+    for cell in model.cells {
+        lastWeek = max(lastWeek, cell.column)
+
+        let month = String(cell.date.prefix(7))
+
+        guard month != previous, let number = Int(cell.date.dropFirst(5).prefix(2)) else { continue }
+
+        previous = month
+        starts.append((cell.date, number, cell.column))
+    }
+
+    var kept: [(date: String, month: Int, week: Int)] = []
+    var boundary = max(model.weeks, lastWeek + 1)
+
+    for start in starts.reversed() where boundary - start.week >= lumenCalendarMonthLabelColumns {
+        kept.append(start)
+        boundary = start.week
+    }
+
+    if kept.isEmpty, let first = starts.first { kept.append(first) }
+
+    let formatter = DateFormatter()
+    formatter.locale = locale
+    formatter.calendar = lumenGregorianUTCCalendar
+
+    let names = formatter.shortStandaloneMonthSymbols ?? []
+
+    return kept.reversed().map { start in
+        LumenCalendarMonthLabel(
+            date: start.date,
+            week: start.week,
+            label: names.indices.contains(start.month - 1) ? names[start.month - 1] : ""
+        )
+    }
+}
+
+/// Places each month name at its week offset, clamped so the last name never leaves the plot.
+struct LumenCalendarMonthLayout: Layout {
+    let offsets: [CGFloat]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let ideal = zip(offsets, sizes).map { $0 + $1.width }.max() ?? 0
+
+        return CGSize(width: proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? ideal, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (index, subview) in subviews.enumerated() {
+            let size = subview.sizeThatFits(.unspecified)
+            let offset = index < offsets.count ? offsets[index] : 0
+            let x = max(0, min(offset, bounds.width - size.width))
+
+            subview.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(size))
+        }
+    }
+}
+
 public struct LumenCalendarHeatmap: View {
     @ScaledMetric(relativeTo: .caption2) private var cellStride: CGFloat = 20
-    @ScaledMetric(relativeTo: .caption2) private var weekLabelHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var legendSwatch: CGFloat = 10
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
@@ -312,59 +409,100 @@ public struct LumenCalendarHeatmap: View {
     private let domain: ClosedRange<Double>?
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
-    private let formatDate: @Sendable (String) -> String
+    private let suppliedLabels: LumenChartLabels
+    private let suppliedFormatDate: (@Sendable (String) -> String)?
     private let weekdayLabels: [String]?
     private let showData: Bool
-    public init(data: [LumenCalendarHeatmapDatum], label: String, startDate: String, endDate: String, weekStartsOn: Int = 0, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, weekdayLabels: [String]? = nil, formatDate: @escaping @Sendable (String) -> String = { $0 }, showData: Bool = true) {
-        self.data = data; self.label = label; self.startDate = startDate; self.endDate = endDate; self.weekStartsOn = weekStartsOn; self.domain = domain; self.heading = heading; self.description = description; self.labels = labels; self.weekdayLabels = weekdayLabels; self.formatDate = formatDate; self.showData = showData
+
+    /// `formatDate` writes each `YYYY-MM-DD` day for the range line, summary, and data rows; when
+    /// omitted, days read as localized dates such as "Sep 1, 2026" in the environment locale.
+    public init(data: [LumenCalendarHeatmapDatum], label: String, startDate: String, endDate: String, weekStartsOn: Int = 0, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, weekdayLabels: [String]? = nil, formatDate: (@Sendable (String) -> String)? = nil, showData: Bool = true) {
+        self.data = data; self.label = label; self.startDate = startDate; self.endDate = endDate; self.weekStartsOn = weekStartsOn; self.domain = domain; self.heading = heading; self.description = description; self.suppliedLabels = labels; self.weekdayLabels = weekdayLabels; self.suppliedFormatDate = formatDate; self.showData = showData
     }
+
+    private func formatDate(_ date: String) -> String {
+        suppliedFormatDate?(date) ?? lumenCalendarDateLabel(date, locale: locale)
+    }
+
     public var body: some View {
         let model = lumenCalendarHeatmapModel(data, startDate: startDate, endDate: endDate, weekStartsOn: weekStartsOn, domain: domain, weekdayLabels: weekdayLabels)
-        LumenChartFrame(label: label, heading: heading, description: description, summary: model.valid ? (showData ? "\(formatDate(startDate)) – \(formatDate(endDate)). \(labels.count): \(model.availableValueCount)." : model.cells.map { "\(formatDate($0.date)): \($0.value.map(labels.formatValue) ?? labels.notAvailable)." }.joined(separator: " ")) : labels.invalidData) {
+        let labels = suppliedLabels.resolvingLocale(locale)
+        let range = "\(formatDate(startDate)) – \(formatDate(endDate))"
+        LumenChartFrame(label: label, heading: heading, description: description, summary: model.valid ? (showData ? "\(range). \(labels.count): \(model.availableValueCount)." : model.cells.map { "\(formatDate($0.date)): \($0.value.map(labels.formatValue) ?? labels.notAvailable)." }.joined(separator: " ")) : labels.invalidData) {
             if model.valid {
-                HStack(alignment: .top, spacing: LumenSpacing.sm) {
-                    VStack(alignment: .trailing, spacing: 3) {
-                        Color.clear.frame(height: weekLabelHeight)
-                        ForEach(0..<7, id: \.self) { row in Text(weekdays[(row + weekStartsOn) % 7]).font(.caption2).foregroundStyle(theme.colors.inkSoft).frame(height: cellStride - 3) }
-                    }.fixedSize(horizontal: true, vertical: false).accessibilityHidden(true)
-                    ScrollView(.horizontal) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 3) {
-                                ForEach(0..<model.weeks, id: \.self) { week in
-                                    Color.clear.frame(width: cellStride - 3, height: weekLabelHeight).overlay(alignment: .leading) {
-                                        if week % 6 == 0 { Text(weekLabel(model, week: week)).font(.caption2).foregroundStyle(theme.colors.inkSoft).fixedSize() }
-                                    }
-                                }
-                            }
-                            Canvas { context, _ in
-                                for cell in model.cells {
-                                    let rect = CGRect(x: CGFloat(cell.column) * cellStride, y: CGFloat(cell.row) * cellStride, width: cellStride - 3, height: cellStride - 3)
-                                    let path = Path(roundedRect: rect, cornerRadius: 3)
-                                    if let value = cell.value {
-                                        context.fill(path, with: .color(series.opacity(lumenCalendarHeatmapOpacity(model.intensity(value)))))
-                                    } else {
-                                        // Only days without data carry a hairline, so measured cells read as one ramp.
-                                        context.fill(path, with: .color(theme.colors.surfaceMuted))
-                                        context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 2.5), with: .color(theme.colors.line), lineWidth: 1)
-                                        context.draw(Text("×").font(.caption2).foregroundColor(theme.colors.inkMuted), at: CGPoint(x: rect.midX, y: rect.midY))
-                                    }
-                                }
-                            }.frame(width: CGFloat(model.weeks) * cellStride - 3, height: cellStride * 7 - 3)
-                        }.frame(minWidth: cellStride * 6, alignment: .leading).accessibilityHidden(true)
-                    }
+                Text(range)
+                    .font(theme.font(.footnote, weight: .regular))
+                    .foregroundStyle(theme.colors.inkSoft)
+                if model.availableValueCount == 0 {
+                    Text(labels.empty).font(theme.font(.footnote, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
                 }
+                plot(model)
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: LumenSpacing.md) { legendScale(model); legendMissing }
-                    VStack(alignment: .leading, spacing: LumenSpacing.xs) { legendScale(model); legendMissing }
+                    HStack(spacing: LumenSpacing.md) { legendScale(model, labels: labels); legendMissing(labels) }
+                    VStack(alignment: .leading, spacing: LumenSpacing.xs) { legendScale(model, labels: labels); legendMissing(labels) }
                 }.foregroundStyle(theme.colors.inkSoft)
                 if showData { LumenStructuredChartDataList(labels: labels, rows: model.cells.map { .init(id: $0.date, label: "\(formatDate($0.date)). \(labels.value): \($0.value.map(labels.formatValue) ?? labels.notAvailable).") }) }
             } else { Text(labels.invalidData).foregroundStyle(theme.colors.inkSoft) }
         }
     }
+
+    /// Weekday names on every other row, as in a contribution graph, then the day cells with month
+    /// names under their first week. The calendar reads left to right in every layout direction,
+    /// as the web plot does.
+    private func plot(_ model: LumenCalendarHeatmapModel) -> some View {
+        let gap: CGFloat = 3
+        let cellSize = cellStride - gap
+        let plotWidth = CGFloat(model.weeks) * cellStride - gap
+        let months = lumenCalendarHeatmapMonthLabels(model, locale: locale)
+
+        return HStack(alignment: .top, spacing: LumenSpacing.sm) {
+            VStack(alignment: .trailing, spacing: gap) {
+                ForEach(0..<7, id: \.self) { row in
+                    Text(row.isMultiple(of: 2) ? weekdays[(row + weekStartsOn) % 7] : " ")
+                        .font(.caption2)
+                        .foregroundStyle(theme.colors.inkSoft)
+                        .lineLimit(1)
+                        .frame(height: cellSize)
+                }
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            ScrollView(.horizontal) {
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    Canvas { context, _ in
+                        for cell in model.cells {
+                            let rect = CGRect(x: CGFloat(cell.column) * cellStride, y: CGFloat(cell.row) * cellStride, width: cellSize, height: cellSize)
+                            let path = Path(roundedRect: rect, cornerRadius: 3)
+                            if let value = cell.value {
+                                context.fill(path, with: .color(series.opacity(lumenCalendarHeatmapOpacity(model.intensity(value)))))
+                            } else {
+                                // Only days without data carry a hairline, so measured cells read as one ramp.
+                                context.fill(path, with: .color(theme.colors.surfaceMuted))
+                                context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 2.5), with: .color(theme.colors.line), lineWidth: 1)
+                                context.draw(Text("×").font(.caption2).foregroundColor(theme.colors.inkMuted), at: CGPoint(x: rect.midX, y: rect.midY))
+                            }
+                        }
+                    }.frame(width: plotWidth, height: cellStride * 7 - gap)
+                    LumenCalendarMonthLayout(offsets: months.map { CGFloat($0.week) * cellStride }) {
+                        ForEach(months, id: \.date) { month in
+                            Text(month.label)
+                                .font(.caption2)
+                                .foregroundStyle(theme.colors.inkSoft)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
+                    .frame(width: plotWidth, alignment: .leading)
+                }
+                .frame(minWidth: cellStride * 6, alignment: .leading)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
     private var series: Color { theme.chartColor(.series1) }
     /// A stepped legend: the domain ends with five swatches from the same ramp as the cells.
-    private func legendScale(_ model: LumenCalendarHeatmapModel) -> some View {
+    private func legendScale(_ model: LumenCalendarHeatmapModel, labels: LumenChartLabels) -> some View {
         HStack(spacing: LumenSpacing.sm) {
             Text(labels.formatValue(model.domain.lowerBound)).font(.caption.monospacedDigit())
             HStack(spacing: 3) {
@@ -375,14 +513,10 @@ public struct LumenCalendarHeatmap: View {
             Text(labels.formatValue(model.domain.upperBound)).font(.caption.monospacedDigit())
         }
     }
-    private var legendMissing: some View { Text("× \(labels.notAvailable)").font(.caption) }
+    private func legendMissing(_ labels: LumenChartLabels) -> some View { Text("× \(labels.notAvailable)").font(.caption) }
     private var weekdays: [String] {
         if let weekdayLabels, weekdayLabels.count == 7 { return weekdayLabels }
         let formatter = DateFormatter(); formatter.locale = locale; formatter.calendar = lumenUTCCalendar
         return formatter.shortWeekdaySymbols
-    }
-    private func weekLabel(_ model: LumenCalendarHeatmapModel, week: Int) -> String {
-        guard let cell = model.cells.first(where: { $0.column == week }) else { return "" }
-        return formatDate(cell.date)
     }
 }

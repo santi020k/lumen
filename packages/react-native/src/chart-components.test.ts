@@ -17,21 +17,32 @@ import {
   LumenPieChart,
   LumenRangeChart,
   LumenScatterChart,
+  LumenSparkline,
   LumenWaterfallChart
 } from './chart-components.js'
 import { lumenBoxPlotInset, lumenCalendarHeatmapRamp } from './chart-recipes.js'
 import { lumenChartOpacities } from './tokens.generated.js'
 
 vi.mock('./chart-layout.js', () => ({
+  useLumenChartId: (prefix: string) => `${prefix}-test`,
   useLumenChartLayout: () => ({ width: 640, height: 320, onLayout: () => undefined })
+}))
+
+// Components are called as plain functions here, so local state keeps its initial value.
+vi.mock('react', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useState: (initial: unknown) => [initial, () => undefined]
 }))
 
 vi.mock('react-native-svg', () => ({
   Circle: () => null,
+  Defs: () => null,
   G: () => null,
   Line: () => null,
+  LinearGradient: () => null,
   Path: () => null,
   Rect: () => null,
+  Stop: () => null,
   Svg: () => null,
   Text: () => null
 }))
@@ -78,6 +89,10 @@ vi.mock('./theme-context.js', () => ({
     spacing: { lg: 16, md: 12, sm: 8, xs: 4 }
   })
 }))
+
+// Default chart values follow the runtime locale; the expectations use the same grouping rule.
+const localeValue = (value: number): string =>
+  new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)
 
 interface ChartFrameOutputProps {
   children: ReactNode
@@ -247,7 +262,7 @@ describe('Lumen React Native chart components', () => {
     }) as ReactElement<ChartFrameOutputProps>
     const descendants = descendantsOf(chart)
     const label = descendants.find(element => propsOf(element).children === 'Ana')
-    const point = descendants.find(element => propsOf(element).r === '4')
+    const point = descendants.find(element => propsOf(element).r === 3)
     const position = Number(/translate\(([-\d.]+)/u.exec(String(propsOf(label).transform))?.[1])
 
     expect(propsOf(label).textAnchor).toBe('middle')
@@ -771,6 +786,19 @@ const renderChartContent = (chart: ReactElement): ReactElement => {
   return rendered
 }
 
+/** Renders the first descendant component matching `predicate`, for parts that measure or keep state. */
+const renderDescendant = (node: ReactNode, predicate: (props: Props) => boolean): ReactNode => {
+  const element = descendantsOf(node).find(candidate => predicate(propsOf(candidate)))
+
+  if (!element || typeof element.type !== 'function') throw new Error('Expected a native chart part')
+
+  const rendered: unknown = Reflect.apply(element.type, undefined, [element.props])
+
+  if (!isValidElement(rendered)) throw new Error('Expected a rendered native chart part')
+
+  return rendered
+}
+
 const axisTicksOf = (node: ReactNode): Props[] => {
   const ticks = propsOf(descendantsOf(node).find(element => isChartList(propsOf(element).ticks))).ticks
 
@@ -804,7 +832,7 @@ describe('native value axes', () => {
       ['#d1d5db', lumenChartOpacities.grid],
       ['#d1d5db', lumenChartOpacities.grid]
     ])
-    expect(textsOf(renderDataOutput(chart))).toContain('Q1, Revenue: 12000')
+    expect(textsOf(renderDataOutput(chart))).toContain(`Q1, Revenue: ${localeValue(12_000)}`)
   })
 
   it('labels line axes on the nice domain with a gridline at every tick', () => {
@@ -1036,9 +1064,9 @@ describe('native calendar heatmap and funnel styling', () => {
       showData: false,
       startDate: '2024-02-26'
     })
-    const cells = descendantsOf(chart)
+    const cells = descendantsOf(renderDescendant(chart, props => props.model !== undefined))
       .map(propsOf)
-      .filter(props => props.width === 15)
+      .filter(props => props.rx === 3)
     const swatches = stylesOf(chart).filter(style => style.width === 10 && style.height === 10)
     const opacities = cells.slice(1).map(cell => Number(cell.fillOpacity))
 
@@ -1069,7 +1097,7 @@ describe('native calendar heatmap and funnel styling', () => {
       label: 'Sign-up stages'
     })
     const bars = stylesOf(chart).filter(style => style.height === 28 && typeof style.width === 'string')
-    const value = descendantsOf(chart).find(element => propsOf(element).children === '1200')
+    const value = descendantsOf(chart).find(element => propsOf(element).children === localeValue(1_200))
     const valueStyle = propsOf(value).style
 
     expect(bars.map(style => [style.backgroundColor, style.borderRadius])).toEqual([
@@ -1085,5 +1113,282 @@ describe('native calendar heatmap and funnel styling', () => {
     expect(
       descendantsOf(chart).some(element => propsOf(element).children === 'Visits' && isProps(propsOf(element).style))
     ).toBe(true)
+  })
+})
+
+const legendItemsOf = (node: ReactNode): Props[] => {
+  const items = propsOf(descendantsOf(node).find(element => isChartList(propsOf(element).items))).items
+
+  return isChartList(items) ? items.filter(isProps) : []
+}
+
+const renderLegend = (node: ReactNode): unknown => {
+  const legend = descendantsOf(node).find(element => isChartList(propsOf(element).items))
+
+  if (!legend || typeof legend.type !== 'function') throw new Error('Expected a chart legend')
+
+  return Reflect.apply(legend.type, undefined, [legend.props])
+}
+
+const xTickTextsOf = (node: ReactNode, height: number): unknown[] =>
+  descendantsOf(node)
+    .map(propsOf)
+    .filter(item => String(item.transform).endsWith(` ${height - 16})`))
+    .map(item => item.children)
+
+describe('native chart parity details', () => {
+  const visits = {
+    data: [
+      { x: 'Mon', y: 18 },
+      { x: 'Tue', y: 26 }
+    ],
+    id: 'visits',
+    label: 'Visits'
+  }
+  const registrations = {
+    data: [
+      { x: 'Mon', y: 12 },
+      { x: 'Tue', y: 20 }
+    ],
+    id: 'registrations',
+    label: 'Sign-ups'
+  }
+
+  it('shows a series legend only for two or more series', () => {
+    const single = LumenLineChart({ label: 'Visits', series: [visits], showData: false })
+    const multiple = LumenLineChart({ label: 'Traffic', series: [visits, registrations], showData: false })
+    const rendered = renderLegend(multiple)
+
+    expect(renderLegend(single)).toBeNull()
+    expect(legendItemsOf(multiple).map(item => [item.label, item.color])).toEqual([
+      ['Visits', '#2463eb'],
+      ['Sign-ups', '#854dff']
+    ])
+    expect(isValidElement(rendered) ? textsOf(rendered) : []).toEqual(expect.arrayContaining(['Visits', 'Sign-ups']))
+  })
+
+  it('names pie slices in the legend and shows the supplied donut center', () => {
+    const series = {
+      data: [
+        { label: 'Astro', x: 'astro', y: 46 },
+        { x: 'React', y: 30 },
+        { x: 'Skipped', y: 0 }
+      ],
+      id: 'share',
+      label: 'Share'
+    }
+    const donut = LumenPieChart({ centerLabel: 'Projects', centerValue: '2,480', label: 'Share', series })
+    const pie = LumenPieChart({ centerValue: '2,480', label: 'Share', series, variant: 'pie' })
+
+    expect(legendItemsOf(donut).map(item => item.label)).toEqual(['Astro', 'React'])
+    expect(textsOf(donut)).toEqual(expect.arrayContaining(['2,480', 'Projects']))
+    expect(descendantsOf(donut).some(element => propsOf(element).accessibilityLabel === '2,480 Projects')).toBe(true)
+    // A full pie has no center opening, so the center content stays off.
+    expect(textsOf(pie)).not.toContain('2,480')
+  })
+
+  it.each([
+    ['bar', () => LumenBarChart({ description: 'Weekly', heading: 'Traffic', label: 'Traffic', series: [visits] })],
+    ['pie', () => LumenPieChart({ description: 'Weekly', heading: 'Traffic', label: 'Traffic', series: visits })],
+    [
+      'scatter',
+      () =>
+        LumenScatterChart({
+          description: 'Weekly',
+          heading: 'Traffic',
+          label: 'Traffic',
+          series: [{ data: [{ x: 1, y: 2 }], id: 'points', label: 'Points' }]
+        })
+    ],
+    [
+      'range',
+      () =>
+        LumenRangeChart({
+          data: [{ high: 4, low: 2, x: 'Mon' }],
+          description: 'Weekly',
+          heading: 'Traffic',
+          label: 'Traffic'
+        })
+    ],
+    [
+      'combo',
+      () =>
+        LumenComboChart({
+          description: 'Weekly',
+          heading: 'Traffic',
+          label: 'Traffic',
+          series: [{ ...visits, mark: 'bar' }]
+        })
+    ]
+  ] as const)('passes the %s chart heading and description to the frame', (_name, render) => {
+    const props = propsOf(render())
+
+    expect(props.heading).toBe('Traffic')
+    expect(props.description).toBe('Weekly')
+  })
+
+  it('marks line points as surface-filled rings, dashes later series and fades the area', () => {
+    const chart = LumenLineChart({ area: true, label: 'Traffic', series: [visits, registrations], showData: false })
+    const props = descendantsOf(chart).map(propsOf)
+    const markers = props.filter(item => item.r === 3)
+    const lines = props.filter(item => item.fill === 'none' && typeof item.d === 'string')
+    const stops = props.filter(item => item.stopColor !== undefined)
+
+    expect(markers).toHaveLength(4)
+    expect(markers.every(item => item.fill === '#ffffff' && item.strokeWidth === 2)).toBe(true)
+    expect(lines.map(item => item.strokeDasharray)).toEqual([undefined, '8 5'])
+    expect(props.filter(item => String(item.fill).startsWith('url(#lumen-line-area-test-'))).toHaveLength(2)
+    expect(stops.map(item => item.stopOpacity)).toEqual([lumenChartOpacities.area, 0, lumenChartOpacities.area, 0])
+  })
+
+  it('draws the combo overlay with the web line series styling and a legend', () => {
+    const chart = LumenComboChart({
+      label: 'Orders',
+      series: [
+        { ...visits, label: 'Orders', mark: 'bar' },
+        { ...registrations, label: 'Plan', mark: 'line' }
+      ],
+      showData: false
+    })
+    const props = descendantsOf(chart).map(propsOf)
+    const overlay = props.find(item => item.fill === 'none' && typeof item.d === 'string')
+
+    expect(overlay?.strokeDasharray).toBe('8 5')
+    expect(props.filter(item => item.r === 3.5 && item.stroke === '#854dff')).toHaveLength(2)
+    expect(legendItemsOf(chart).map(item => [item.label, item.color])).toEqual([
+      ['Orders', '#2463eb'],
+      ['Plan', '#854dff']
+    ])
+  })
+
+  it('draws scatter value gridlines, numeric x ticks and translucent bubbles', () => {
+    const chart = LumenScatterChart({
+      label: 'Bundle size and render time',
+      series: [
+        {
+          data: [
+            { size: 12, x: 12, y: 28 },
+            { size: 28, x: 31, y: 54 }
+          ],
+          id: 'releases',
+          label: 'Releases'
+        }
+      ],
+      showData: false
+    })
+    const bubbles = descendantsOf(chart)
+      .map(propsOf)
+      .filter(item => item.r !== undefined)
+
+    expect(gridLinesOf(chart).length).toBeGreaterThanOrEqual(3)
+    expect(xTickTextsOf(chart, 320).length).toBeGreaterThanOrEqual(2)
+    expect(xTickTextsOf(chart, 320)).toContain('20')
+    expect(bubbles.every(item => item.fillOpacity === 0.72 && item.stroke === item.fill)).toBe(true)
+  })
+
+  it('draws range gridlines, interval guides and a label for every day, including unavailable ones', () => {
+    const chart = LumenRangeChart({
+      data: [
+        { high: 28, low: 16, x: 'Mon' },
+        { high: null, low: 21, x: 'Tue' },
+        { high: 42, low: 27, x: 'Wed' }
+      ],
+      label: 'Daily forecast range',
+      showData: false
+    })
+    const guides = descendantsOf(chart)
+      .map(propsOf)
+      .filter(item => item.strokeDasharray === '2 3' && item.x1 === item.x2)
+
+    expect(gridLinesOf(chart).length).toBeGreaterThanOrEqual(3)
+    expect(xTickTextsOf(chart, 320)).toEqual(['Mon', 'Tue', 'Wed'])
+    expect(guides).toHaveLength(2)
+  })
+
+  it('formats default exact values with grouping and at most two decimals', () => {
+    const chart = LumenBarChart({
+      label: 'Revenue',
+      series: [
+        {
+          data: [
+            { x: 'Q1', y: 1_200 },
+            { x: 'Q2', y: 35.456 }
+          ],
+          id: 'revenue',
+          label: 'Revenue'
+        }
+      ]
+    }) as ReactElement<ChartFrameOutputProps>
+
+    expect(textsOf(renderDataOutput(chart))).toEqual(
+      expect.arrayContaining([`Q1, Revenue: ${localeValue(1_200)}`, `Q2, Revenue: ${localeValue(35.46)}`])
+    )
+  })
+
+  it('opens chart data from a quiet inline toggle instead of a nested card', () => {
+    const chart = LumenLineChart({
+      label: 'Traffic',
+      series: [visits, registrations]
+    }) as ReactElement<ChartFrameOutputProps>
+    const disclosure = renderDescendant(renderDataOutput(chart), props => props.labels !== undefined)
+    const toggle = descendantsOf(disclosure).find(element => propsOf(element).accessibilityRole === 'button')
+    const container = isValidElement(disclosure) ? propsOf(disclosure).style : undefined
+
+    expect(propsOf(toggle).accessibilityState).toEqual({ expanded: false })
+    expect(textsOf(toggle)).toContain('View chart data')
+    expect(isProps(container) ? container : {}).toMatchObject({ borderTopColor: '#d1d5db', borderTopWidth: 1 })
+    // Collapsed, the exact values are not mounted.
+    expect(descendantsOf(disclosure).some(element => propsOf(element).accessibilityRole === 'list')).toBe(false)
+  })
+
+  it('squares histogram bins so neighboring bins nearly touch', () => {
+    const histogram = LumenHistogram({
+      data: [
+        { count: 4, end: 10, start: 0 },
+        { count: 9, end: 20, start: 10 }
+      ],
+      label: 'Distribution'
+    })
+    const content = renderDescendant(histogram, props => props.createModel !== undefined)
+    const plot = renderDescendant(content, props => props.model !== undefined)
+    const bins = descendantsOf(plot)
+      .map(propsOf)
+      .filter(item => item.fill === '#2463eb')
+
+    expect(bins).toHaveLength(2)
+    expect(bins.every(item => item.rx === 0)).toBe(true)
+  })
+
+  it('sizes calendar heatmap cells from the measured width and names each month once', () => {
+    const chart = LumenCalendarHeatmap({
+      data: [],
+      endDate: '2026-03-31',
+      label: 'Daily',
+      locale: 'en-US',
+      showData: false,
+      startDate: '2026-01-01'
+    })
+    const grid = renderDescendant(chart, props => props.model !== undefined)
+    const plot = descendantsOf(grid).find(element => typeof propsOf(element).height === 'number')
+    const cells = descendantsOf(grid)
+      .map(propsOf)
+      .filter(item => item.rx === 3)
+    const months = textsOf(grid).filter(text => ['Jan', 'Feb', 'Mar'].includes(String(text)))
+
+    expect(Number(propsOf(plot).width)).toBeLessThanOrEqual(320)
+    expect(descendantsOf(grid).some(element => propsOf(element).horizontal === true)).toBe(false)
+    expect(cells).toHaveLength(90)
+    expect(months).toEqual(['Jan', 'Feb', 'Mar'])
+  })
+
+  it('stretches the sparkline to its container and rings the latest value', () => {
+    const sparkline = LumenSparkline({ label: 'Weekly adoption trend', values: [12, 18, 16, 27, 35] })
+    const style = propsOf(sparkline).style
+    const endpoint = descendantsOf(sparkline)
+      .map(propsOf)
+      .find(item => item.r !== undefined)
+
+    expect(isChartList(style) && isProps(style[0]) ? style[0] : {}).toMatchObject({ width: '100%' })
+    expect(endpoint).toMatchObject({ fill: '#ffffff', stroke: '#2463eb', strokeWidth: 2 })
   })
 })

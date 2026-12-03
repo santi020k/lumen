@@ -188,6 +188,11 @@ extension LumenTheme {
 
     var elevation: LumenThemeElevation? { named?.elevation }
 
+    /// Whether the theme takes the default Lumen theme's v6 component treatments, such as brand-tinted
+    /// secondary actions and semibold field labels. Named themes and the glass preset keep their own,
+    /// as web scopes those rules to the default theme.
+    var usesDefaultActionTreatment: Bool { named == nil && appearance.material == .solid }
+
     /// The visible control height for a hit target, tightened only for compact named themes.
     func visibleControlHeight(_ hitTarget: CGFloat) -> CGFloat {
         named?.density == .compact ? max(hitTarget - LumenSpacing.xs, 0) : hitTarget

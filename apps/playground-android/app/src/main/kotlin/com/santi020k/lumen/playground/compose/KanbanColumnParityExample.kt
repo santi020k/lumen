@@ -11,13 +11,11 @@ import com.santi020k.lumen.LumenKanbanColumn
 import com.santi020k.lumen.LumenKanbanCard
 import com.santi020k.lumen.LumenKanbanColumnData
 import com.santi020k.lumen.LumenText
-import com.santi020k.lumen.LumenTextTone
-import com.santi020k.lumen.LumenTextVariant
 
 @Composable
 fun KanbanColumnParityExample() {
     var column by remember { mutableStateOf(LumenKanbanColumnData("todo", "To do", listOf(
-        LumenKanbanCard("todo", "Design mobile column", meta = "Design · Due today"), LumenKanbanCard("test", "Test accessible reorder")
+        LumenKanbanCard("todo", "Design mobile column", meta = "Due tomorrow", tag = "Design"), LumenKanbanCard("test", "Test accessible reorder", tag = "Accessibility")
     ), capacity = 3)) }
     var disabled by remember { mutableStateOf(false) }
     var readOnly by remember { mutableStateOf(false) }
@@ -31,13 +29,8 @@ fun KanbanColumnParityExample() {
         LumenCheckbox("Error", error, { error = it })
         LumenKanbanColumn(column, { column = it }, enabled = !disabled, readOnly = readOnly,
             loading = loading, error = if (error) "Column unavailable" else null,
-            onAdd = { if (column.cards.none { it.id == "review" }) column = column.copy(cards = column.cards + LumenKanbanCard("review", "Review results")) },
-            onCardPress = { opened = it }, cardContent = { card ->
-                Column {
-                    LumenText("${card.label} · App-owned content")
-                    card.meta?.let { LumenText(it, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted) }
-                }
-            })
-        LumenText("Opened card: $opened")
+            onAdd = { if (column.cards.none { it.id == "review" }) column = column.copy(cards = column.cards + LumenKanbanCard("review", "Review results", tag = "Docs")) },
+            onCardPress = { opened = it })
+        LumenText("Opened card: $opened", variant = com.santi020k.lumen.LumenTextVariant.Caption, tone = com.santi020k.lumen.LumenTextTone.Muted)
     }
 }

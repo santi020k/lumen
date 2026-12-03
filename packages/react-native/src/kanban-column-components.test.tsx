@@ -4,7 +4,7 @@ import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenKanbanColumn, type LumenKanbanColumnProps } from './kanban-column-components.js'
-import { resolveLumenKanbanColumnChrome } from './kanban-recipes.js'
+import { resolveLumenKanbanCardChrome, resolveLumenKanbanColumnChrome } from './kanban-recipes.js'
 import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -22,6 +22,7 @@ vi.mock('react-native-svg', () => {
   return Object.fromEntries(['Svg', 'Path', 'Circle', 'Line', 'Polyline', 'Rect'].map(name => [name, host(name)]))
 })
 vi.mock('./primitives.js', () => ({
+  LumenBadge: (props: Record<string, unknown>): ReactElement => createElement('Badge', props),
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
@@ -307,4 +308,35 @@ test('column reorder reports final zero-based positions and suppresses blocked m
   const blocked = render({ onMove: move, readOnly: true })
   press(button(blocked.root, 'Move A to position 2'))
   expect(move).toHaveBeenCalledTimes(1)
+})
+
+test('cards keep the drag handle in their top-end corner and show an optional tag badge', () => {
+  const theme = createLumenTheme('light')
+  const chrome = resolveLumenKanbanCardChrome(theme)
+  const { root } = render({
+    column: {
+      id: 'todo',
+      label: 'Todo',
+      cards: [
+        { id: 'a', label: 'A', tag: 'Docs' },
+        { id: 'b', label: 'B' }
+      ]
+    }
+  })
+  const handle = button(root, 'Hold to drag A')
+  const corner = root.container.queryAll(
+    instance =>
+      instance.type === 'View' &&
+      JSON.stringify(read(instance, 'style')) === JSON.stringify(chrome.grip) &&
+      instance.queryAll(child => child === handle).length > 0
+  )
+
+  // The handle bleeds only into the card padding, so it stays inside the card bounds.
+  expect(corner).toHaveLength(1)
+  expect(chrome.grip).toMatchObject({ marginEnd: -13, marginVertical: -12 })
+  expect(chrome.card).toMatchObject({ paddingHorizontal: 14, paddingVertical: 12 })
+  const badges = root.container.queryAll(instance => instance.type === 'Badge')
+
+  expect(badges.map(badge => read(badge, 'children'))).toEqual(['Docs'])
+  expect(read(badges[0] ?? handle, 'style')).toEqual(chrome.tag)
 })

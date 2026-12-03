@@ -1,8 +1,10 @@
 import { describe, expect, test as it } from 'vitest'
 
 import {
+  lumenSliderMaxTickSteps,
   resolveLumenRangeValue,
   resolveLumenSliderPosition,
+  resolveLumenSliderTicks,
   resolveLumenSliderValue,
   stepLumenSliderValue
 } from './value-recipes.js'
@@ -37,6 +39,19 @@ describe('Lumen React Native value recipes', () => {
     expect(stepLumenSliderValue(value, 'increment')).toBe(100)
     expect(stepLumenSliderValue(value, 'decrement')).toBe(80)
     expect(stepLumenSliderValue(resolveLumenSliderValue(100, 0, 100, 10), 'increment')).toBe(100)
+  })
+
+  it('draws interior step ticks only for explicit scales of ten steps or fewer', () => {
+    expect(lumenSliderMaxTickSteps).toBe(10)
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(0, 0, 100, 25), true)).toEqual([25, 50, 75])
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(0, 0, 100, 10), true)).toHaveLength(9)
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(0, 1, 5, 1), true)).toEqual([25, 50, 75])
+    // An uneven step keeps its grid and stops before the maximum.
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(0, 0, 10, 4), true)).toEqual([40, 80])
+    // Finer and continuous scales never become a dotted row.
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(0, 0, 100, 5), true)).toEqual([])
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(2_400, 1_000, 5_000, 100), true)).toEqual([])
+    expect(resolveLumenSliderTicks(resolveLumenSliderValue(0, 0, 10), false)).toEqual([])
   })
 })
 

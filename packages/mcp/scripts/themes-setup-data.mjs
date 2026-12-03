@@ -579,7 +579,10 @@ const themeColors = ({ css, family, id, presets, readings, tokenDocument }) =>
       const preset = presets[id]?.colors?.[scheme]
       const rule =
         family.preset === null && id !== 'default'
-          ? ruleDeclarations(css, `:root[data-theme="${family.value}-${scheme}"]`)
+          ? {
+              ...ruleDeclarations(css, `[data-theme="${family.value}-${scheme}"]`),
+              ...ruleDeclarations(css, `:root[data-theme="${family.value}-${scheme}"]`)
+            }
           : null
 
       const pick = role => {

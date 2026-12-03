@@ -129,13 +129,27 @@ public struct LumenAlert<Content: View>: View {
         let surface = LumenStatusSurface.resolve(theme: theme, role: role)
 
         // Text stays in ink on every tone; the opaque tinted surface carries the status.
-        content
+        HStack(alignment: .top, spacing: LumenSpacing.md) {
+            LumenIcon(name: statusIcon, size: .md, color: theme.colors.ink)
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, LumenSpacing.lg)
             .padding(.vertical, LumenSpacing.md)
             .foregroundStyle(theme.colors.ink)
             .background { shape.fill(surface.fill).lumenShadow(surface.shadow) }
-            .overlay { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
+            .overlay {
+                if role == nil { shape.strokeBorder(surface.border, lineWidth: theme.appearance.borderWidth) }
+            }
+    }
+
+    private var statusIcon: LumenIconName {
+        switch variant {
+        case .default: .info
+        case .destructive: .octagonX
+        case .success: .circleCheck
+        case .warning: .triangleExclamationPoint
+        }
     }
 
     private var role: LumenToneRole? {

@@ -3,6 +3,7 @@ package com.santi020k.lumen
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,10 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -30,7 +31,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import java.text.DateFormatSymbols
 import java.text.DateFormat
@@ -141,6 +146,38 @@ private fun DrawScope.drawLumenMissingMark(center: Offset, color: Color) {
     drawLine(color, center + Offset(-arm, arm), center + Offset(arm, -arm), 1.dp.toPx())
 }
 
+/** A month label under the calendar grid: the week column it starts at and its localized name. */
+internal data class LumenCalendarMonthLabel(val week: Int, val text: String)
+
+/**
+ * One label per month in the range, placed at the week column holding the month's first day (the
+ * first month starts at week 0). Names are the localized short stand-alone month, such as "Jan".
+ */
+internal fun lumenCalendarMonthLabels(model: LumenCalendarModel, locale: Locale = Locale.getDefault()): List<LumenCalendarMonthLabel> {
+    val format = SimpleDateFormat("LLL", locale).apply {
+        calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), locale).apply { gregorianChange = Date(Long.MIN_VALUE) }
+    }
+    val labels = mutableListOf<LumenCalendarMonthLabel>()
+    var previousMonth: String? = null
+    model.cells.forEach { cell ->
+        val month = cell.date.substring(0, 7)
+        if (month != previousMonth) {
+            val epoch = lumenParseCalendarDate(cell.date) ?: return@forEach
+            labels += LumenCalendarMonthLabel(if (previousMonth == null) 0 else cell.week, format.format(Date(epoch)))
+            previousMonth = month
+        }
+    }
+    return labels
+}
+
+/** Calendar cells grow to fill the width between these bounds; past the minimum the grid scrolls. */
+internal val LumenCalendarHeatmapMinimumCell = 12.dp
+internal val LumenCalendarHeatmapMaximumCell = 32.dp
+
+/** The cell side that fills [available] with [weeks] columns, kept between the minimum and maximum. */
+internal fun lumenCalendarHeatmapCellSize(available: Float, weeks: Int, minimum: Float, maximum: Float): Float =
+    if (weeks <= 0 || !available.isFinite()) minimum else (available / weeks).coerceIn(minimum, max(minimum, maximum))
+
 @Composable
 fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: String, endDate: String, label: String, modifier: Modifier = Modifier, weekStartsOn: Int = 0, domain: ClosedFloatingPointRange<Double>? = null, heading: String? = null, description: String? = null, labels: LumenChartLabels = LumenChartLabels(), showData: Boolean = true, formatDate: (String) -> String = ::lumenFormatCalendarDate, weekdayLabels: List<String> = DateFormatSymbols.getInstance().shortWeekdays.drop(1)) {
     val theme = LocalLumenTheme.current
@@ -148,36 +185,65 @@ fun LumenCalendarHeatmap(data: List<LumenCalendarHeatmapDatum>, startDate: Strin
     val available = model.cells.count { it.value != null }
     val measurer = rememberTextMeasurer()
     val axisStyle = lumenChartAxisTextStyle()
+    val density = LocalDensity.current
     val days = (0..6).map { measurer.measure(weekdayLabels.getOrNull((it + weekStartsOn) % 7) ?: "", axisStyle) }
-    val labelWidth = (days.maxOfOrNull { it.size.width } ?: 0)
-    val labelWidthDp = with(LocalDensity.current) { labelWidth.toDp() }
-    val cellSize = with(LocalDensity.current) { max(18.dp.toPx(), (days.maxOfOrNull { it.size.height } ?: 0) + 2.dp.toPx()) }
-    val cellSizeDp = with(LocalDensity.current) { cellSize.toDp() }
+    val months = remember(model) { lumenCalendarMonthLabels(model) }
+    val monthTexts = months.map { measurer.measure(it.text, axisStyle) }
+    val labelWidth = (days.maxOfOrNull { it.size.width } ?: 0).toFloat()
+    val labelHeight = (days.maxOfOrNull { it.size.height } ?: 0).toFloat()
     val series = theme.chartColors.series1
     LumenChartFrame(label, if (model.valid) "${labels.count}: $available." else labels.invalidData, modifier, heading, description) {
         if (!model.valid) Text(labels.invalidData, color = theme.colors.inkSoft)
         else {
+            // The range is a muted caption under the heading, smaller than the title.
+            Text("${formatDate(startDate)} – ${formatDate(endDate)}", color = theme.colors.inkSoft, style = lumenTextStyle(13.sp))
             if (available == 0) Text(labels.empty, color = theme.colors.inkSoft)
-            Text("${formatDate(startDate)} – ${formatDate(endDate)}", color = theme.colors.inkSoft)
-            Column(Modifier.horizontalScroll(rememberScrollState())) {
-                Canvas(Modifier.width(cellSizeDp * model.weekCount + 8.dp + labelWidthDp).height(cellSizeDp * 7).clearAndSetSemantics {
-                    if (!showData) contentDescription = model.cells.joinToString(" ") { "${formatDate(it.date)}: ${it.value?.let(labels.formatValue) ?: labels.notAvailable}." }
-                }) {
-                    val gap = 4.dp.toPx()
-                    val extent = Size(cellSize - gap, cellSize - gap)
-                    val radius = CornerRadius(3.dp.toPx())
-                    val stroke = 1.dp.toPx()
-                    days.forEachIndexed { day, text -> drawText(text, topLeft = Offset(0f, day * cellSize + (cellSize - text.size.height) / 2)) }
-                    model.cells.forEach { cell ->
-                        val origin = Offset(labelWidth + 8.dp.toPx() + cell.week * cellSize + gap / 2, cell.day * cellSize + gap / 2)
-                        val ratio = cell.value?.let { lumenChartRatio(it, model.domain) }
-                        if (ratio == null) {
-                            // Only missing days take the hairline frame and × mark.
-                            drawRoundRect(theme.colors.surfaceMuted, origin, extent, radius)
-                            drawRoundRect(theme.colors.line, origin + Offset(stroke / 2, stroke / 2), Size(extent.width - stroke, extent.height - stroke), radius, style = Stroke(stroke))
-                            drawLumenMissingMark(origin + Offset(extent.width / 2, extent.height / 2), theme.colors.inkMuted)
-                        } else {
-                            drawRoundRect(series.copy(alpha = lumenCalendarHeatmapOpacity(ratio)), origin, extent, radius)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gutter = with(density) { labelWidth + 8.dp.toPx() }
+                val cellSize = with(density) {
+                    lumenCalendarHeatmapCellSize(
+                        constraints.maxWidth.toFloat() - gutter,
+                        model.weekCount,
+                        LumenCalendarHeatmapMinimumCell.toPx(),
+                        LumenCalendarHeatmapMaximumCell.toPx()
+                    )
+                }
+                val monthHeight = (monthTexts.maxOfOrNull { it.size.height } ?: 0).toFloat()
+                val gridWidth = with(density) { (gutter + cellSize * model.weekCount).toDp() }
+                val gridHeight = with(density) { (cellSize * 7 + 6.dp.toPx() + monthHeight).toDp() }
+                // Rows too short for every weekday label keep every other one, as the web does.
+                val everyDay = cellSize >= labelHeight + with(density) { 2.dp.toPx() }
+                Column(Modifier.horizontalScroll(rememberScrollState())) {
+                    Canvas(Modifier.width(gridWidth).height(gridHeight).clearAndSetSemantics {
+                        if (!showData) contentDescription = model.cells.joinToString(" ") { "${formatDate(it.date)}: ${it.value?.let(labels.formatValue) ?: labels.notAvailable}." }
+                    }) {
+                        val gap = max(2.dp.toPx(), cellSize * 0.14f)
+                        val extent = Size(cellSize - gap, cellSize - gap)
+                        val radius = CornerRadius(min(3.dp.toPx(), extent.width / 4))
+                        val stroke = 1.dp.toPx()
+                        days.forEachIndexed { day, text ->
+                            if (everyDay || day % 2 == 1) drawText(text, topLeft = Offset(0f, day * cellSize + (cellSize - text.size.height) / 2))
+                        }
+                        model.cells.forEach { cell ->
+                            val origin = Offset(gutter + cell.week * cellSize + gap / 2, cell.day * cellSize + gap / 2)
+                            val ratio = cell.value?.let { lumenChartRatio(it, model.domain) }
+                            if (ratio == null) {
+                                // Only missing days take the hairline frame and × mark.
+                                drawRoundRect(theme.colors.surfaceMuted, origin, extent, radius)
+                                drawRoundRect(theme.colors.line, origin + Offset(stroke / 2, stroke / 2), Size(extent.width - stroke, extent.height - stroke), radius, style = Stroke(stroke))
+                                drawLumenMissingMark(origin + Offset(extent.width / 2, extent.height / 2), theme.colors.inkMuted)
+                            } else {
+                                drawRoundRect(series.copy(alpha = lumenCalendarHeatmapOpacity(ratio)), origin, extent, radius)
+                            }
+                        }
+                        var previousRight = Float.NEGATIVE_INFINITY
+                        months.forEachIndexed { index, month ->
+                            val text = monthTexts[index]
+                            val x = gutter + month.week * cellSize + gap / 2
+                            if (x >= previousRight + 4.dp.toPx() && x + text.size.width <= size.width + 1f) {
+                                drawText(text, topLeft = Offset(x, cellSize * 7 + 6.dp.toPx()))
+                                previousRight = x + text.size.width
+                            }
                         }
                     }
                 }
@@ -224,7 +290,7 @@ fun LumenFunnelChart(data: List<LumenFunnelDatum>, label: String, modifier: Modi
                         Text(row.value?.let(labels.formatValue) ?: labels.notAvailable, color = theme.colors.ink, style = lumenTextStyle(13.sp, LumenTypography.SemiboldWeight).copy(fontFeatureSettings = "tnum"))
                     }
                     Canvas(Modifier.fillMaxWidth().height(28.dp).clearAndSetSemantics {}) {
-                        val radius = CornerRadius(4.dp.toPx())
+                        val radius = CornerRadius(LumenRadius.Sm.toPx())
                         drawRoundRect(theme.colors.surfaceMuted, cornerRadius = radius)
                         val value = row.value
                         if (value == null) {
@@ -257,15 +323,31 @@ fun LumenBoxPlot(data: List<LumenBoxPlotDatum>, label: String, modifier: Modifie
     LumenChartFrame(label, if (model.valid) "${labels.count}: ${data.size}." else labels.invalidData, modifier, heading, description) {
         if (!model.valid || data.isEmpty()) Text(if (model.valid) labels.empty else labels.invalidData, color = theme.colors.inkSoft)
         else {
-            data.forEach { row ->
-                Text("${row.label} · ${statisticLabels.median}: ${format(row.median)}", color = theme.colors.ink, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
+            data.forEachIndexed { index, row ->
+                // The row label: the name on the left and "Median" with its bold value on the right.
+                Row(
+                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Text(row.label, Modifier.weight(1f).alignByBaseline(), color = theme.colors.ink, style = lumenTextStyle(14.sp))
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(color = theme.colors.inkSoft)) { append("${statisticLabels.median}: ") }
+                            withStyle(SpanStyle(color = theme.colors.ink, fontWeight = FontWeight(LumenTypography.SemiboldWeight))) { append(format(row.median)) }
+                        },
+                        Modifier.alignByBaseline(),
+                        style = lumenTextStyle(14.sp).copy(fontFeatureSettings = "tnum")
+                    )
+                }
                 Canvas(Modifier.fillMaxWidth().height(40.dp).clearAndSetSemantics { if (!showData) contentDescription = rowDescription(row) }) {
-                    val color = theme.chartColor(row.tone ?: LumenChartTone.Series1)
+                    // Rows take the series palette in order, as on the web.
+                    val color = theme.chartColor(resolvedLumenChartTone(row.tone, index))
                     val inset = LumenChartPointInset.toPx()
                     drawLine(theme.colors.line, Offset(inset, center.y), Offset(size.width - inset, center.y), LumenChartMetrics.GridStrokeWidth.toPx())
                     val minimum = row.min; val q1 = row.q1; val median = row.median; val q3 = row.q3; val maximum = row.max
                     if (minimum != null && q1 != null && median != null && q3 != null && maximum != null) {
-                        val stroke = 1.5.dp.toPx()
+                        val stroke = 2.dp.toPx()
                         val boxTop = size.height * 0.1f
                         val boxHeight = size.height * 0.8f
                         drawLine(color, Offset(x(minimum), center.y), Offset(x(maximum), center.y), 2.dp.toPx())

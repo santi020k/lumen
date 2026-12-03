@@ -41,6 +41,7 @@ public struct LumenEmptyState<Actions: View>: View {
     private let description: LumenTextContent?
     private let layout: LumenEmptyStateLayout
     private let icon: LumenIconSource
+    private let illustration: AnyView?
     private let title: LumenTextContent
 
     public init(
@@ -51,10 +52,9 @@ public struct LumenEmptyState<Actions: View>: View {
         @ViewBuilder actions: () -> Actions
     ) {
         self.init(.localized(title), source: .system(systemName), description: description.map(LumenTextContent.localized),
-                  layout: layout, actions: actions)
+                  layout: layout, illustration: nil, actions: actions)
     }
 
-    /// An empty state led by a muted icon from the shared Lumen catalog.
     public init(
         _ title: LocalizedStringKey,
         icon: LumenIconName,
@@ -63,7 +63,7 @@ public struct LumenEmptyState<Actions: View>: View {
         @ViewBuilder actions: () -> Actions
     ) {
         self.init(.localized(title), source: .catalog(icon), description: description.map(LumenTextContent.localized),
-                  layout: layout, actions: actions)
+                  layout: layout, illustration: nil, actions: actions)
     }
 
     public init(
@@ -73,7 +73,8 @@ public struct LumenEmptyState<Actions: View>: View {
         layout: LumenEmptyStateLayout = .default,
         @ViewBuilder actions: () -> Actions
     ) {
-        self.init(title, source: .system(systemName), description: description, layout: layout, actions: actions)
+        self.init(title, source: .system(systemName), description: description,
+                  layout: layout, illustration: nil, actions: actions)
     }
 
     public init(
@@ -83,20 +84,82 @@ public struct LumenEmptyState<Actions: View>: View {
         layout: LumenEmptyStateLayout = .default,
         @ViewBuilder actions: () -> Actions
     ) {
-        self.init(title, source: .catalog(icon), description: description, layout: layout, actions: actions)
+        self.init(title, source: .catalog(icon), description: description,
+                  layout: layout, illustration: nil, actions: actions)
     }
+
+    #if os(iOS) || os(macOS) || os(visionOS)
+    /// An illustration replaces the decorative icon on platforms with Lumen illustration support.
+    public init(
+        _ title: LocalizedStringKey,
+        systemName: String,
+        description: LocalizedStringKey? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(.localized(title), source: .system(systemName), description: description.map(LumenTextContent.localized),
+                  layout: layout,
+                  illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
+                  actions: actions)
+    }
+
+    public init(
+        _ title: LocalizedStringKey,
+        icon: LumenIconName,
+        description: LocalizedStringKey? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(.localized(title), source: .catalog(icon), description: description.map(LumenTextContent.localized),
+                  layout: layout,
+                  illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
+                  actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        systemName: String,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(title, source: .system(systemName), description: description,
+                  layout: layout,
+                  illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
+                  actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        icon: LumenIconName,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(title, source: .catalog(icon), description: description,
+                  layout: layout,
+                  illustration: illustration.map { AnyView(LumenIllustration(variant: $0, size: .sm)) },
+                  actions: actions)
+    }
+    #endif
 
     private init(
         _ title: LumenTextContent,
         source: LumenIconSource,
         description: LumenTextContent?,
         layout: LumenEmptyStateLayout,
+        illustration: AnyView?,
         actions: () -> Actions
     ) {
         self.title = title
         icon = source
         self.description = description
         self.layout = layout
+        self.illustration = illustration
         self.actions = actions()
     }
 
@@ -107,7 +170,11 @@ public struct LumenEmptyState<Actions: View>: View {
         let compact = layout == .compact
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(compact ? .md : .lg), style: .continuous)
         VStack(spacing: compact ? LumenSpacing.sm : LumenSpacing.md) {
-            LumenIcon(icon, size: compact ? .md : .lg, color: theme.colors.inkMuted)
+            if let illustration {
+                illustration
+            } else {
+                LumenIcon(icon, size: compact ? .md : .lg, color: theme.colors.inkMuted)
+            }
 
             VStack(spacing: LumenSpacing.xs + 2) {
                 title.text
@@ -165,9 +232,7 @@ public extension LumenEmptyState where Actions == EmptyView {
             EmptyView()
         }
     }
-}
 
-public extension LumenEmptyState where Actions == EmptyView {
     init(
         _ title: LumenTextContent,
         systemName: String,
@@ -190,6 +255,58 @@ public extension LumenEmptyState where Actions == EmptyView {
         }
     }
 }
+
+#if os(iOS) || os(macOS) || os(visionOS)
+public extension LumenEmptyState where Actions == EmptyView {
+    init(
+        _ title: LocalizedStringKey,
+        systemName: String,
+        description: LocalizedStringKey? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?
+    ) {
+        self.init(title, systemName: systemName, description: description, layout: layout, illustration: illustration) {
+            EmptyView()
+        }
+    }
+
+    init(
+        _ title: LocalizedStringKey,
+        icon: LumenIconName,
+        description: LocalizedStringKey? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?
+    ) {
+        self.init(title, icon: icon, description: description, layout: layout, illustration: illustration) {
+            EmptyView()
+        }
+    }
+
+    init(
+        _ title: LumenTextContent,
+        systemName: String,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?
+    ) {
+        self.init(title, systemName: systemName, description: description, layout: layout, illustration: illustration) {
+            EmptyView()
+        }
+    }
+
+    init(
+        _ title: LumenTextContent,
+        icon: LumenIconName,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant?
+    ) {
+        self.init(title, icon: icon, description: description, layout: layout, illustration: illustration) {
+            EmptyView()
+        }
+    }
+}
+#endif
 
 public enum LumenErrorStateKind: Sendable {
     case error
