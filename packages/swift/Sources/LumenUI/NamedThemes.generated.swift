@@ -337,6 +337,7 @@ public extension LumenNamedTheme {
         radii: nil, serifHeadings: false, inkActions: true,
         lightChartBrand: Color(red: 0.388235, green: 0.098039, blue: 0.745098), darkChartBrand: Color(red: 0.580392, green: 0.364706, blue: 0.956863),
         lightOnSuccess: Color(red: 0.000000, green: 0.000000, blue: 0.000000), darkOnSuccess: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
-        lightStatusText: Color(red: 0.090196, green: 0.090196, blue: 0.090196), darkStatusText: nil
+        lightStatusText: Color(red: 0.090196, green: 0.090196, blue: 0.090196), darkStatusText: nil,
+        typography: .init(family: "Inter", resource: "Inter")
     )
 }

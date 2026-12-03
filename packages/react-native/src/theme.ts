@@ -188,8 +188,9 @@ const definitionAppearance = (
   }
 }
 
+// Every foundation preset (default and Glass) uses Inter, as on the web; a definition brings its own typography.
 const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
-  if (options.definition || (options.preset !== undefined && options.preset !== 'default')) return {}
+  if (options.definition) return {}
 
   return { fontFamily: 'Inter' }
 }

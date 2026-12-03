@@ -18,6 +18,8 @@ describe('playground font registration', () => {
   it('keeps registered Inter when other native families need a system fallback', () => {
     const fonts = usePlaygroundFonts()
     expect(isPlaygroundFontLoaded('lumen', fonts)).toBe(true)
+    expect(isPlaygroundFontLoaded('glass', fonts)).toBe(true)
+    expect(isPlaygroundFontLoaded('santi020k', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('voltage', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('studio', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('classic', fonts)).toBe(false)

@@ -121,9 +121,15 @@ test('resolves product-theme typography, shape, elevation, border and density fr
   assert.equal(themes.studio.chartBrand.light, themes.studio.light.brand)
 
   for (const name of ['paper', 'santi020k']) {
-    for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density'])
+    for (const key of ['controlShape', 'elevation', 'borderWidth', 'density'])
       assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)
   }
+
+  // Paper keeps the system body font. santi020k names Inter, like the site, and keeps the foundation
+  // heading style, so it carries no heading weight or tracking of its own.
+  assert.equal(Object.hasOwn(themes.paper, 'typography'), false)
+
+  assert.deepEqual(themes.santi020k.typography, { font: 'inter', family: 'Inter', file: 'Inter.ttf' })
 })
 
 test('rejects unknown fonts and out-of-range product-theme treatments', () => {

@@ -610,7 +610,8 @@ precedence over its other settings.
 
 ### Default typography
 
-The default theme uses bundled Inter on iOS. Register it before rendering, using the optional font
+The default and Glass presets and `santi020kTheme` use bundled Inter on iOS, as on the web.
+`santi020kTheme` keeps the default heading weight and tracking. Register Inter before rendering, using the optional font
 entrypoint with your existing font loader. For Expo, pass this map to `useFonts` and handle both
 its loaded and error states as shown in the named-theme example below:
 

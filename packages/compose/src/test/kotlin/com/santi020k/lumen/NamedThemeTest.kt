@@ -55,7 +55,6 @@ class NamedThemeTest {
             LumenNamedThemes.Santi020k
         )
         for (theme in existing) {
-            assertNull(theme.typography)
             assertNull(theme.controlShape)
             assertNull(theme.elevation)
             assertNull(theme.borderWidth)
@@ -65,6 +64,17 @@ class NamedThemeTest {
         assertEquals(1.dp, lumenStructuralBorderWidth(LumenNamedThemes.Paper, 1.dp))
         assertEquals(LumenButtonMetrics.resolve(LumenControlSize.Md), lumenButtonMetrics(LumenControlSize.Md, null))
         assertEquals(LumenSpacing.Sm, lumenButtonVerticalPadding(null))
+    }
+
+    @Test
+    fun foundationPresetsAndSanti020kUseInterWhilePaperKeepsTheSystemFont() {
+        // The foundation scope (default or Glass) has no named theme and takes bundled Inter, as on the web.
+        assertEquals(LumenFoundationTypography, lumenScopeTypography(null))
+        assertEquals("Inter", LumenFoundationTypography.family)
+        assertEquals(R.font.lumen_inter, LumenFoundationTypography.fontResource)
+        // santi020k names Inter like the site and keeps the foundation heading style.
+        assertEquals(LumenFoundationTypography, lumenScopeTypography(LumenNamedThemes.Santi020k))
+        assertNull(lumenScopeTypography(LumenNamedThemes.Paper))
     }
 
     @Test

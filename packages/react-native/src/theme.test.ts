@@ -43,6 +43,8 @@ describe('native appearance presets', () => {
     expect(theme.radii.md).toBeCloseTo(14)
     expect(theme.elevation.raised).toBe(lumenElevation.raised)
     expect(theme.appearance?.material).toBe('glass')
+    // Glass shares the foundation font, as on the web.
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
   })
 
   it('customizes precise numeric scales and typography after selecting a preset', () => {
@@ -89,6 +91,15 @@ describe('optional theme definitions', () => {
     expect(theme.chartColors.series2).toBe(theme.colors.accent)
     expect(theme.chartColors.series3).toBe(lumenChartColorTokens[scheme].series3)
     expect(theme.appearance?.serifHeadings).toBe(false)
+    // santi020k sets Inter like the site and keeps the foundation heading weight and tracking.
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
+    expect(theme.appearance?.headingWeight).toBeUndefined()
+    expect(theme.appearance?.headingTracking).toBeUndefined()
+    expect(lumenThemeFontSources(santi020kTheme)).toEqual({ Inter: lumenThemeFonts.inter.source })
+    // Paper keeps the system body font beside its serif headings.
+    expect(
+      resolveLumenTextStyle(createLumenTheme(scheme, { definition: paperTheme }), 'body', 'ios').fontFamily
+    ).toBeUndefined()
     expect(createLumenTheme(scheme, { definition: paperTheme }).radii.md).toBe(paperTheme.radii.md)
     expect(createLumenTheme(scheme, { definition: paperTheme }).radii.sm).toBe(paperTheme.radii.sm)
     expect(createLumenTheme(scheme, { definition: paperTheme }).radii.lg).toBe(paperTheme.radii.lg)

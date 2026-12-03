@@ -556,8 +556,8 @@ shadow. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
-The default preset uses bundled Inter through the same automatic registration. No app font-loader
-step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
+The default and Glass presets and the santi020k theme use bundled Inter through the same automatic
+registration, as on the web. No app font-loader step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
 and platform setup differences.
 
 Each named theme uses solid surfaces by default. Pick the Glass preset through
@@ -1004,7 +1004,7 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Glass retains its prior font behavior.
+The v6 default and Glass presets and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. `LumenNamedTheme.santi020k` uses Inter too, with the default heading style. Dynamic Type and explicitly supplied text styles remain supported. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
 
 ## Lumen Classic
 

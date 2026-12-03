@@ -15,8 +15,10 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
-    for definition in [LumenNamedTheme.santi020k, .paper] {
-        #expect(definition.typography == nil)
+    // Paper keeps the system body font; santi020k names Inter like the site and keeps the foundation headings.
+    #expect(LumenNamedTheme.paper.typography == nil)
+    #expect(LumenNamedTheme.santi020k.typography == LumenThemeTypography(family: "Inter", resource: "Inter"))
+    for (definition, fontFamily) in [(LumenNamedTheme.santi020k, Optional("Inter")), (.paper, nil)] {
         #expect(definition.controlShape == .rounded)
         #expect(definition.elevation == nil)
         #expect(definition.borderWidth == nil)
@@ -27,13 +29,13 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
             #expect(theme.controlBorderWidth == 1)
             #expect(theme.appearance.borderWidth == 1)
             #expect(theme.headingTracking == 0)
-            #expect(theme.fontFamily == nil)
+            #expect(theme.fontFamily == fontFamily)
             #expect(theme.visibleControlHeight(44) == 44)
         }
     }
     #expect(LumenTheme.light.elevation == nil)
     #expect(LumenTheme.light.buttonRadius == LumenRadius.sm)
-    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == nil)
+    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == "Inter")
 }
 
 @Test func newNamedThemesCarryTheirTokenTreatments() {
@@ -261,7 +263,12 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenTheme.light.fontFamily == "Inter")
     #expect(LumenTheme.dark.fontFamily == "Inter")
     #expect(LumenTheme(preset: .default, scheme: .dark).fontFamily == "Inter")
-    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == nil)
+    // Glass shares the foundation font, as on the web.
+    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == "Inter")
+    let glass = LumenTheme(preset: .glass, scheme: .dark).textStyles
+    let foundation = LumenTheme(preset: .default, scheme: .dark).textStyles
+    #expect(glass.title == foundation.title)
+    #expect(glass.body == foundation.body)
     let custom = LumenTextStyles(body: .system(.body, design: .monospaced))
     #expect(LumenTheme(preset: .default, scheme: .light, textStyles: custom).textStyles.body == custom.body)
 }

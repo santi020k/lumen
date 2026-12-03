@@ -412,8 +412,8 @@ its typography, they also apply their bundled variable font; a `typography` pass
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
 releases keep the inherited font family. The fonts are redistributed under the SIL Open Font
 License 1.1; see `FONT_NOTICES.md`.
-The default scope uses bundled Inter under the same Android version and typography-inheritance
-rules. No app font-loader step is needed. See the
+The default and Glass scopes and `LumenNamedThemes.Santi020k` use bundled Inter under the same
+Android version and typography-inheritance rules, as on the web. No app font-loader step is needed. See the
 [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog and platform differences.
 The santi020k theme uses ink for a Lumen primary button, violet for emphasis, and its own
 chart accents. Material controls receive the named theme's solid action and paired foreground.
@@ -958,7 +958,7 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. Named themes retain their existing typography; Glass does not opt into the default font.
+The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. The Glass preset and the santi020k theme use Inter too, with the default heading style. Other named themes keep their own typography, and Paper keeps the system body font with serif titles.
 
 ## Lumen Classic
 

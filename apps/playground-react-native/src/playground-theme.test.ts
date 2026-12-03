@@ -54,6 +54,10 @@ describe('playground appearance', () => {
     expect(createPlaygroundTheme('santi020k', scheme).colors).toEqual(santi020kTheme[scheme])
     expect(createPlaygroundTheme('paper', scheme).appearance?.serifHeadings).toBe(true)
     expect(createPlaygroundTheme('paper', scheme).radii.md).toBeLessThan(normal.radii.md)
+    // Glass and santi020k use Inter like the web; Paper keeps the system body font.
+    expect(glass.appearance?.fontFamily).toBe('Inter')
+    expect(createPlaygroundTheme('santi020k', scheme).appearance?.fontFamily).toBe('Inter')
+    expect(createPlaygroundTheme('paper', scheme).appearance?.fontFamily).toBeUndefined()
   })
 })
 

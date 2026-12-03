@@ -73,8 +73,9 @@ public struct LumenTheme: Sendable {
         appearance: LumenAppearance? = nil,
         textStyles: LumenTextStyles = LumenTextStyles()
     ) {
+        // Every foundation preset, Glass included, uses Inter as on the web.
         let typography = LumenThemeTypography(family: "Inter", resource: "Inter")
-        let available = preset == .default && LumenFontRegistry.register(typography)
+        let available = LumenFontRegistry.register(typography)
         let defaults = LumenTextStyles()
         let usesDefaultStyles = textStyles.body == defaults.body && textStyles.caption == defaults.caption
             && textStyles.label == defaults.label && textStyles.title == defaults.title

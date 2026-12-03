@@ -54,6 +54,16 @@ const resolveTypography = (name, typography, fonts) => {
   return { font, family: entry.family, file: entry.variable, headingWeight, headingTracking }
 }
 
+// The santi020k site sets Inter like the Lumen foundation. Naming only the font keeps each
+// adapter's foundation heading weight and tracking, as the web theme does.
+const foundationTypography = fonts => {
+  const entry = fonts?.fonts?.inter
+
+  if (!entry) throw new Error('Unknown santi020k font: inter')
+
+  return { font: 'inter', family: entry.family, file: entry.variable }
+}
+
 const styleRules = {
   controlShape: value => controlShapes.includes(value),
   elevation: value => elevations.includes(value),
@@ -190,7 +200,8 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
     inkActions: true,
     chartBrand,
     onSuccess,
-    statusText: { light: colors.light.ink }
+    statusText: { light: colors.light.ink },
+    typography: foundationTypography(fonts)
   }
 
   return themes
@@ -358,9 +369,15 @@ const swiftStyle = theme => {
   const args = []
   const { typography } = theme
 
+  // A font-only typography leaves the heading style to the initializer's foundation defaults.
+  const heading =
+    typography?.headingWeight === undefined
+      ? ''
+      : `, headingWeight: ${typography.headingWeight}, headingTracking: ${typography.headingTracking}`
+
   if (typography)
     args.push(
-      `typography: .init(family: ${JSON.stringify(typography.family)}, resource: ${JSON.stringify(typography.file.replace(/\.ttf$/u, ''))}, headingWeight: ${typography.headingWeight}, headingTracking: ${typography.headingTracking})`
+      `typography: .init(family: ${JSON.stringify(typography.family)}, resource: ${JSON.stringify(typography.file.replace(/\.ttf$/u, ''))}${heading})`
     )
 
   if (theme.controlShape) args.push(`controlShape: .${theme.controlShape}`)
@@ -380,9 +397,11 @@ const kotlinStyle = theme => {
   const args = []
   const { typography } = theme
 
+  // Compose has no typography defaults, so a font-only typography spells out the foundation
+  // heading style that LumenTheme gives the default scope (weight 700, no tracking).
   if (typography)
     args.push(
-      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, fontResource = R.font.lumen_${typography.font.replaceAll('-', '_')}, headingWeight = ${typography.headingWeight}, headingTracking = ${typography.headingTracking}f)`
+      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, fontResource = R.font.lumen_${typography.font.replaceAll('-', '_')}, headingWeight = ${typography.headingWeight ?? 700}, headingTracking = ${typography.headingTracking ?? 0}f)`
     )
 
   if (theme.controlShape) args.push(`controlShape = LumenControlShape.${pascal(theme.controlShape)}`)
