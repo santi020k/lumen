@@ -46,12 +46,7 @@ public struct LumenRichTextEditor: View {
         .accessibilityAddTraits(isActive(format) ? .isSelected : [])
     }
     private func isActive(_ format: LumenRichTextFormat) -> Bool {
-        guard selection.location >= 0, selection.length > 0,
-              selection.location <= document.text.utf16.count,
-              selection.length <= document.text.utf16.count - selection.location else { return false }
-        return (selection.location..<(selection.location + selection.length)).allSatisfy { index in
-            document.spans.contains { $0.format == format && index >= $0.start && index < $0.end }
-        }
+        document.hasFormat(format, selection: selection)
     }
 }
 
@@ -81,21 +76,17 @@ private struct LumenNativeRichText: UIViewRepresentable {
         let attributed = NSMutableAttributedString(string: document.text,
             attributes: [.font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: foregroundColor])
         let length = document.text.utf16.count
-        for span in document.spans where span.format == .underline {
-            let start = min(length, max(0, span.start)), end = min(length, max(0, span.end))
-            if end > start { attributed.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue,
-                                                   range: NSRange(location: start, length: end - start)) }
-        }
         let font = UIFont.preferredFont(forTextStyle: .body)
-        for index in 0..<length {
-            var traits: UIFontDescriptor.SymbolicTraits = []
-            for span in document.spans where index >= span.start && index < span.end {
-                if span.format == .bold { traits.insert(.traitBold) }
-                if span.format == .italic { traits.insert(.traitItalic) }
+        for run in document.formattingRuns() {
+            let range = NSRange(location: run.start, length: run.end - run.start)
+            if run.underline {
+                attributed.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range)
             }
-            if let descriptor = font.fontDescriptor.withSymbolicTraits(traits) {
-                attributed.addAttribute(.font, value: UIFont(descriptor: descriptor, size: font.pointSize),
-                                        range: NSRange(location: index, length: 1))
+            var traits: UIFontDescriptor.SymbolicTraits = []
+            if run.bold { traits.insert(.traitBold) }
+            if run.italic { traits.insert(.traitItalic) }
+            if !traits.isEmpty, let descriptor = font.fontDescriptor.withSymbolicTraits(traits) {
+                attributed.addAttribute(.font, value: UIFont(descriptor: descriptor, size: font.pointSize), range: range)
             }
         }
         context.coordinator.updating = true

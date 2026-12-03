@@ -200,10 +200,58 @@ LumenButton(
 )
 ```
 
-`LumenText`, `LumenBadge`, `LumenSpinner`, text buttons, `LumenTextField`, `LumenTextarea`, and
-`LumenFieldGroup` accept the contract where runtime bridges are commonly needed. Locale selection,
-translation dictionaries, and persistence remain application-owned; changing the SwiftUI locale
+`LumenText`, `LumenBadge`, `LumenSpinner`, text buttons, `LumenTextField`, `LumenTextarea`,
+`LumenFieldGroup`, `LumenDateField`, `LumenEmptyState`, `LumenErrorState`, `LumenSectionHeader`,
+`LumenToast`, and `LumenIconButton` accept this contract. Date-field descriptions/errors, state
+descriptions/reference labels, section subtitles, and icon-button accessibility labels preserve
+the same localized-versus-verbatim distinction. Existing localized-key initializers remain available.
+Locale selection, translation dictionaries, and persistence remain application-owned; changing the SwiftUI locale
 environment or application copy state updates mounted views normally.
+
+`LumenDateField(selection: ...) { label }` accepts custom native label content while preserving its
+bounds and validation hints. Give an icon-only label an accessible name. A section header can use
+`leading: { LumenIcon(name: .calendar) }` before its `actions` closure; the leading slot is decorative
+and hidden from accessibility, so meaningful information belongs in the title or subtitle.
+`LumenToast(..., dismissLabel: .verbatim(copy.dismiss))` gives its close button application-resolved
+copy without changing the application's dismissal or announcement ownership.
+
+### Character limits
+
+`LumenTextField` and `LumenTextarea` accept `characterLimit` as a validation-only limit. It counts
+user-perceived characters, matching web `CharacterCount`: a composed accent, emoji with skin tone,
+family emoji, or flag counts once. It does not count UTF-16 code units like `PromptComposer.maxLength`.
+The bound text is never truncated or rewritten, including paste, selection replacement and IME
+marked text. The native editor keeps its selection and undo behavior. Zero, negative and limits
+above one billion disable the limit, matching the shared web contract.
+
+The counter shows remaining or excess characters; excess text receives invalid field styling and
+an accessibility hint. An explicit error message takes precedence over that hint. The visible
+counter does not post per-keystroke announcements, including during composition. Its default
+`"\(remaining) characters left"` and `"\(excess) characters over the limit"` keys can be translated
+and pluralized in the host's string catalog. Supply `characterCountLabel` for application-owned copy.
+
+```swift
+let count = LumenCharacterCountSnapshot(text: note, max: 280)
+
+LumenTextarea(
+    .verbatim(copy.noteLabel),
+    text: $note,
+    characterLimit: 280,
+    characterCountLabel: { .verbatim(copy.remainingCharacters($0.remaining ?? 0)) }
+)
+LumenButton("Save", disabled: count.isOverLimit, action: save)
+```
+
+The application owns submission validation. `LumenCharacterCountSnapshot` exposes `count`, `max`,
+optional `remaining` (negative over the limit), and `isOverLimit` for the same decision outside the
+field. A limit does not silently disable unrelated actions or discard an already loaded long value.
+
+`LumenDivider()` preserves the horizontal one-point separator. Use
+`LumenDivider(orientation: .vertical).frame(height: 24)` in a bounded toolbar or split layout.
+Both orientations remain decorative and use the theme's line token. Keep SwiftUI's native `Divider`
+inside `Menu` and `contextMenu`, where the platform owns semantic command grouping.
+
+### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.
 Translate `Checked` and `Not checked` for Checkbox, `Selected` and `Not selected` for
@@ -228,7 +276,7 @@ LumenPicker(selection: $accent, style: .menu) {
     ForEach(Accent.allCases) { option in Text(option.name).tag(option) }
 }
 
-LumenTextarea("Caption", text: $caption, lineLimit: 2...6) {
+LumenTextarea(.localizedKey("Caption"), text: $caption, lineLimit: 2...6) {
     LumenButton("Assist", intent: .quiet, size: .sm, action: suggestCaption)
 }
 ```

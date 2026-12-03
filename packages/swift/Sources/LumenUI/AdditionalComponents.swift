@@ -99,12 +99,15 @@ public struct LumenFieldGroup<Content: View>: View {
 }
 
 #if !os(watchOS) && !os(tvOS)
+/// A native multiline editor. `characterLimit` validates graphemes without modifying paste or marked text.
 public struct LumenTextarea: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
 
+    private let characterLimit: Int?
+    private let characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)?
     private let description: LumenTextContent?
     private let errorMessage: LumenTextContent?
     private let lineLimit: ClosedRange<Int>?
@@ -118,12 +121,16 @@ public struct LumenTextarea: View {
         description: LocalizedStringKey? = nil,
         errorMessage: LocalizedStringKey? = nil,
         minHeight: CGFloat = 112,
-        lineLimit: ClosedRange<Int>? = nil
+        lineLimit: ClosedRange<Int>? = nil,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
         self.title = .localized(title)
         _text = text
         self.description = description.map(LumenTextContent.localized)
         self.errorMessage = errorMessage.map(LumenTextContent.localized)
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.minHeight = minHeight
         self.lineLimit = lineLimit
         trailingAccessory = nil
@@ -135,12 +142,16 @@ public struct LumenTextarea: View {
         description: LumenTextContent? = nil,
         errorMessage: LumenTextContent? = nil,
         minHeight: CGFloat = 112,
-        lineLimit: ClosedRange<Int>? = nil
+        lineLimit: ClosedRange<Int>? = nil,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
         self.title = title
         _text = text
         self.description = description
         self.errorMessage = errorMessage
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.minHeight = minHeight
         self.lineLimit = lineLimit
         trailingAccessory = nil
@@ -153,19 +164,33 @@ public struct LumenTextarea: View {
         errorMessage: LumenTextContent? = nil,
         minHeight: CGFloat = 72,
         lineLimit: ClosedRange<Int>? = 2...6,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil,
         @ViewBuilder trailingAccessory: () -> Accessory
     ) {
         self.title = title
         _text = text
         self.description = description
         self.errorMessage = errorMessage
+        self.characterLimit = characterLimit
+        self.characterCountLabel = characterCountLabel
         self.minHeight = minHeight
         self.lineLimit = lineLimit
         self.trailingAccessory = AnyView(trailingAccessory())
     }
 
+    private var characterCount: LumenCharacterCountSnapshot {
+        LumenCharacterCountSnapshot(text: text, max: characterLimit)
+    }
+
+    private var countLabel: LumenTextContent? { characterCount.label(format: characterCountLabel) }
+
+    private var validationMessage: LumenTextContent? {
+        errorMessage ?? (characterCount.isOverLimit ? countLabel : nil)
+    }
+
     public var body: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: errorMessage != nil,
+        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
                                               readOnly: false, disabled: !isEnabled)
 
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
@@ -189,6 +214,7 @@ public struct LumenTextarea: View {
             } else if let description {
                 description.text.font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkMuted)
             }
+            LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
         }
     }
 
@@ -200,7 +226,7 @@ public struct LumenTextarea: View {
             .foregroundStyle(foreground)
             .focused($focused)
             .frame(minHeight: minHeight)
-            .lumenAccessibilityHint(errorMessage ?? description)
+            .lumenAccessibilityHint(validationMessage ?? description)
             .accessibilityLabel(title.text)
             .accessibilityValue(Text(verbatim: text))
 
@@ -284,9 +310,10 @@ public struct LumenToast<Actions: View>: View {
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
-    private let description: LocalizedStringKey?
+    private let description: LumenTextContent?
     private let onDismiss: (() -> Void)?
-    private let title: LocalizedStringKey
+    private let title: LumenTextContent
+    private let dismissLabel: LumenTextContent
     private let variant: LumenBannerVariant
 
     public init(
@@ -294,8 +321,22 @@ public struct LumenToast<Actions: View>: View {
         description: LocalizedStringKey? = nil,
         variant: LumenBannerVariant = .default,
         onDismiss: (() -> Void)? = nil,
+        dismissLabel: LumenTextContent = .localizedKey("Dismiss"),
         @ViewBuilder actions: () -> Actions
     ) {
+        self.init(.localized(title), description: description.map(LumenTextContent.localized), variant: variant,
+                  onDismiss: onDismiss, dismissLabel: dismissLabel, actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        description: LumenTextContent? = nil,
+        variant: LumenBannerVariant = .default,
+        onDismiss: (() -> Void)? = nil,
+        dismissLabel: LumenTextContent = .localizedKey("Dismiss"),
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.dismissLabel = dismissLabel
         self.title = title
         self.description = description
         self.variant = variant
@@ -310,9 +351,9 @@ public struct LumenToast<Actions: View>: View {
 
         HStack(spacing: LumenSpacing.md) {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                Text(title).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
+                title.text.font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
                 if let description {
-                    Text(description).font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
+                    description.text.font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -320,7 +361,7 @@ public struct LumenToast<Actions: View>: View {
             if let onDismiss {
                 LumenIconButton(
                     name: .x,
-                    label: "Dismiss",
+                    label: dismissLabel,
                     intent: .quiet,
                     size: .sm,
                     action: onDismiss
@@ -354,9 +395,24 @@ public extension LumenToast where Actions == EmptyView {
         _ title: LocalizedStringKey,
         description: LocalizedStringKey? = nil,
         variant: LumenBannerVariant = .default,
-        onDismiss: (() -> Void)? = nil
+        onDismiss: (() -> Void)? = nil,
+        dismissLabel: LumenTextContent = .localizedKey("Dismiss")
     ) {
-        self.init(title, description: description, variant: variant, onDismiss: onDismiss) {
+        self.init(title, description: description, variant: variant, onDismiss: onDismiss, dismissLabel: dismissLabel) {
+            EmptyView()
+        }
+    }
+}
+
+public extension LumenToast where Actions == EmptyView {
+    init(
+        _ title: LumenTextContent,
+        description: LumenTextContent? = nil,
+        variant: LumenBannerVariant = .default,
+        onDismiss: (() -> Void)? = nil,
+        dismissLabel: LumenTextContent = .localizedKey("Dismiss")
+    ) {
+        self.init(title, description: description, variant: variant, onDismiss: onDismiss, dismissLabel: dismissLabel) {
             EmptyView()
         }
     }

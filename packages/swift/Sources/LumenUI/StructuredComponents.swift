@@ -38,10 +38,10 @@ public struct LumenEmptyState<Actions: View>: View {
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
-    private let description: LocalizedStringKey?
+    private let description: LumenTextContent?
     private let layout: LumenEmptyStateLayout
     private let icon: LumenIconSource
-    private let title: LocalizedStringKey
+    private let title: LumenTextContent
 
     public init(
         _ title: LocalizedStringKey,
@@ -50,7 +50,8 @@ public struct LumenEmptyState<Actions: View>: View {
         layout: LumenEmptyStateLayout = .default,
         @ViewBuilder actions: () -> Actions
     ) {
-        self.init(title, source: .system(systemName), description: description, layout: layout, actions: actions)
+        self.init(.localized(title), source: .system(systemName), description: description.map(LumenTextContent.localized),
+                  layout: layout, actions: actions)
     }
 
     /// An empty state led by a muted icon from the shared Lumen catalog.
@@ -61,13 +62,34 @@ public struct LumenEmptyState<Actions: View>: View {
         layout: LumenEmptyStateLayout = .default,
         @ViewBuilder actions: () -> Actions
     ) {
+        self.init(.localized(title), source: .catalog(icon), description: description.map(LumenTextContent.localized),
+                  layout: layout, actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        systemName: String,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(title, source: .system(systemName), description: description, layout: layout, actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        icon: LumenIconName,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default,
+        @ViewBuilder actions: () -> Actions
+    ) {
         self.init(title, source: .catalog(icon), description: description, layout: layout, actions: actions)
     }
 
     private init(
-        _ title: LocalizedStringKey,
+        _ title: LumenTextContent,
         source: LumenIconSource,
-        description: LocalizedStringKey?,
+        description: LumenTextContent?,
         layout: LumenEmptyStateLayout,
         actions: () -> Actions
     ) {
@@ -88,12 +110,12 @@ public struct LumenEmptyState<Actions: View>: View {
             LumenIcon(icon, size: compact ? .md : .lg, color: theme.colors.inkMuted)
 
             VStack(spacing: LumenSpacing.xs + 2) {
-                Text(title)
+                title.text
                     .font(theme.font(.headline, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
 
                 if let description {
-                    Text(description)
+                    description.text
                         .font(theme.font(.callout, weight: .regular))
                         .foregroundStyle(theme.colors.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -145,6 +167,30 @@ public extension LumenEmptyState where Actions == EmptyView {
     }
 }
 
+public extension LumenEmptyState where Actions == EmptyView {
+    init(
+        _ title: LumenTextContent,
+        systemName: String,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default
+    ) {
+        self.init(title, systemName: systemName, description: description, layout: layout) {
+            EmptyView()
+        }
+    }
+
+    init(
+        _ title: LumenTextContent,
+        icon: LumenIconName,
+        description: LumenTextContent? = nil,
+        layout: LumenEmptyStateLayout = .default
+    ) {
+        self.init(title, icon: icon, description: description, layout: layout) {
+            EmptyView()
+        }
+    }
+}
+
 public enum LumenErrorStateKind: Sendable {
     case error
     case offline
@@ -166,13 +212,13 @@ public struct LumenErrorState<Graphic: View, Actions: View>: View {
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
-    private let description: LocalizedStringKey?
+    private let description: LumenTextContent?
     private let graphic: Graphic
     private let kind: LumenErrorStateKind
     private let layout: LumenErrorStateLayout
     private let reference: String?
-    private let referenceLabel: LocalizedStringKey
-    private let title: LocalizedStringKey
+    private let referenceLabel: LumenTextContent
+    private let title: LumenTextContent
 
     public init(
         _ title: LocalizedStringKey,
@@ -181,6 +227,21 @@ public struct LumenErrorState<Graphic: View, Actions: View>: View {
         layout: LumenErrorStateLayout = .default,
         reference: String? = nil,
         referenceLabel: LocalizedStringKey = "Reference",
+        @ViewBuilder graphic: () -> Graphic,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(.localized(title), description: description.map(LumenTextContent.localized), kind: kind,
+                  layout: layout, reference: reference, referenceLabel: .localized(referenceLabel),
+                  graphic: graphic, actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        description: LumenTextContent? = nil,
+        kind: LumenErrorStateKind = .error,
+        layout: LumenErrorStateLayout = .default,
+        reference: String? = nil,
+        referenceLabel: LumenTextContent = .localizedKey("Reference"),
         @ViewBuilder graphic: () -> Graphic,
         @ViewBuilder actions: () -> Actions
     ) {
@@ -204,13 +265,13 @@ public struct LumenErrorState<Graphic: View, Actions: View>: View {
                 .foregroundStyle(toneColor)
 
             VStack(spacing: LumenSpacing.sm) {
-                Text(title)
+                title.text
                     .font(theme.font(.headline, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
                     .accessibilityAddTraits(.isHeader)
 
                 if let description {
-                    Text(description)
+                    description.text
                         .font(theme.font(.callout, weight: .regular))
                         .foregroundStyle(theme.colors.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -218,7 +279,7 @@ public struct LumenErrorState<Graphic: View, Actions: View>: View {
 
                 if let reference {
                     HStack(spacing: LumenSpacing.xs) {
-                        Text(referenceLabel)
+                        referenceLabel.text
                             .foregroundStyle(theme.colors.inkMuted)
                         Text(verbatim: reference)
                             .foregroundStyle(theme.colors.inkSoft)
@@ -302,6 +363,57 @@ public extension LumenErrorState where Graphic == LumenIllustration, Actions == 
         layout: LumenErrorStateLayout = .default,
         reference: String? = nil,
         referenceLabel: LocalizedStringKey = "Reference"
+    ) {
+        self.init(
+            title,
+            description: description,
+            kind: kind,
+            layout: layout,
+            reference: reference,
+            referenceLabel: referenceLabel,
+            actions: { EmptyView() }
+        )
+    }
+}
+#endif
+
+#if os(iOS) || os(macOS) || os(visionOS)
+public extension LumenErrorState where Graphic == LumenIllustration {
+    init(
+        _ title: LumenTextContent,
+        description: LumenTextContent? = nil,
+        kind: LumenErrorStateKind = .error,
+        layout: LumenErrorStateLayout = .default,
+        reference: String? = nil,
+        referenceLabel: LumenTextContent = .localizedKey("Reference"),
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(
+            title,
+            description: description,
+            kind: kind,
+            layout: layout,
+            reference: reference,
+            referenceLabel: referenceLabel,
+            graphic: {
+                LumenIllustration(
+                    variant: kind == .error ? .error : .offline,
+                    size: layout == .compact ? .sm : .md
+                )
+            },
+            actions: actions
+        )
+    }
+}
+
+public extension LumenErrorState where Graphic == LumenIllustration, Actions == EmptyView {
+    init(
+        _ title: LumenTextContent,
+        description: LumenTextContent? = nil,
+        kind: LumenErrorStateKind = .error,
+        layout: LumenErrorStateLayout = .default,
+        reference: String? = nil,
+        referenceLabel: LumenTextContent = .localizedKey("Reference")
     ) {
         self.init(
             title,
@@ -828,8 +940,9 @@ public struct LumenSectionHeader<Actions: View>: View {
 
     private let actions: Actions
     private let count: String?
-    private let subtitle: LocalizedStringKey?
-    private let title: LocalizedStringKey
+    private let subtitle: LumenTextContent?
+    private let title: LumenTextContent
+    private let leading: AnyView?
 
     public init(
         _ title: LocalizedStringKey,
@@ -837,10 +950,46 @@ public struct LumenSectionHeader<Actions: View>: View {
         count: String? = nil,
         @ViewBuilder actions: () -> Actions
     ) {
+        self.init(.localized(title), subtitle: subtitle.map(LumenTextContent.localized), count: count, actions: actions)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        subtitle: LumenTextContent? = nil,
+        count: String? = nil,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.leading = nil
         self.title = title
         self.subtitle = subtitle
         self.count = count
         self.actions = actions()
+    }
+
+    /// Decorative leading content stays outside the accessibility name; the title names the section.
+    public init<Leading: View>(
+        _ title: LumenTextContent,
+        subtitle: LumenTextContent? = nil,
+        count: String? = nil,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.leading = AnyView(leading())
+        self.title = title
+        self.subtitle = subtitle
+        self.count = count
+        self.actions = actions()
+    }
+
+    public init<Leading: View>(
+        _ title: LocalizedStringKey,
+        subtitle: LocalizedStringKey? = nil,
+        count: String? = nil,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.init(.localized(title), subtitle: subtitle.map(LumenTextContent.localized), count: count,
+                  leading: leading, actions: actions)
     }
 
     // `.ui-section-header`: an 18-point bold ink title with tightened tracking, a count pill, a
@@ -853,7 +1002,8 @@ public struct LumenSectionHeader<Actions: View>: View {
         layout {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
-                    Text(title)
+                    if let leading { leading.accessibilityHidden(true) }
+                    title.text
                         .lumenFont(size: LumenSectionHeaderMetrics.titleSize, weight: .bold, relativeTo: .title3,
                                    tracking: LumenSectionHeaderMetrics.titleTracking)
                         .foregroundStyle(theme.colors.ink)
@@ -864,7 +1014,7 @@ public struct LumenSectionHeader<Actions: View>: View {
                 }
 
                 if let subtitle {
-                    Text(subtitle)
+                    subtitle.text
                         .lumenFont(size: LumenSectionHeaderMetrics.descriptionSize, relativeTo: .subheadline)
                         .foregroundStyle(theme.colors.inkMuted)
                 }
@@ -893,6 +1043,18 @@ public extension LumenSectionHeader where Actions == EmptyView {
     init(
         _ title: LocalizedStringKey,
         subtitle: LocalizedStringKey? = nil,
+        count: String? = nil
+    ) {
+        self.init(title, subtitle: subtitle, count: count) {
+            EmptyView()
+        }
+    }
+}
+
+public extension LumenSectionHeader where Actions == EmptyView {
+    init(
+        _ title: LumenTextContent,
+        subtitle: LumenTextContent? = nil,
         count: String? = nil
     ) {
         self.init(title, subtitle: subtitle, count: count) {
