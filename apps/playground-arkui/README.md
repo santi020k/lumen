@@ -4,8 +4,8 @@
 
 A native ArkTS consumer for `packages/arkui`, separate from the React Native
 [HarmonyOS playground](../playground-harmony/README.md). It exercises every public ArkUI component,
-including selection, editable fields, semantic actions, icons, loading, disabled states, errors,
-and changes between system, light, and dark appearance.
+including all 120 phone/tablet catalog examples, selection, editable fields, native overlays, charts,
+media, AI surfaces, bundled fonts, and changes between system, light, and dark appearance.
 
 This is verification infrastructure for a pilot adapter. A successful unsigned build establishes
 compilation only. Rendering, keyboard interaction, touch targets, and screen-reader behavior still
@@ -64,8 +64,8 @@ Numbered logs preserve compiler output, including warnings; inspect them before 
 build. A failed build leaves its evidence and logs available with `status: "failed"`. Compilation
 never changes `deviceVerification: "not-performed"`.
 
-The build uses the retained SDK 24 probe's two-project structure, but these new harness sources
-must receive their own native compilation pass. Earlier probe results do not validate this revision.
+The build uses the retained SDK 24 probe's two-project structure. Each revision requires its own
+source snapshot and compiler evidence; earlier probes do not validate later changes.
 
 ## Verify on a device
 
@@ -108,3 +108,16 @@ node --test apps/playground-arkui/scripts/*.test.mjs
 
 Follow the repository's validation budget: these tests and native builds run at the push boundary
 unless a narrower diagnostic run is explicitly requested.
+
+## Shared catalog examples
+
+Edit `registry/arkui-examples/*.json` and run `pnpm run generate:arkui-examples`. The generator
+creates the native example components, the catalog selector and documentation/MCP snippets from
+the same input. Do not edit generated `.ets` examples or the generated documentation API by hand.
+The app provides one root theme and a picker for all four bundled fonts plus the system font.
+EntryAbility publishes its typed context for the native ShareButton example.
+
+The canonical examples use local SVG resources, deterministic chart/data fixtures and explicit
+stateful host callbacks. Actions such as source opening and approvals visibly report their request
+without pretending to authorize or execute an external operation. The font selector and component
+selector remain available when switching examples.

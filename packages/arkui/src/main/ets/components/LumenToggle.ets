@@ -55,12 +55,14 @@ export struct LumenToggle {
 
       Column({ space: LumenSpacing.xs }) {
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.mediumWeight)
           .fontColor(this.lumenTheme.colors.ink)
           .accessibilityLevel('no')
         if (this.description.length > 0) {
           Text(this.description)
+            .fontFamily(this.lumenTheme.fontFamily)
             .fontSize(LumenTypography.xsSize)
             .fontColor(this.lumenTheme.colors.inkSoft)
             .accessibilityLevel('no')

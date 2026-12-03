@@ -11,6 +11,7 @@ export struct LumenBadge {
 
   build() {
     Text(this.label)
+      .fontFamily(this.lumenTheme.fontFamily)
       .fontSize(LumenTypography.xsSize)
       .fontWeight(LumenTypography.semiboldWeight)
       .fontColor(lumenBadgePalette(this.lumenTheme.colors, this.tone).foreground)

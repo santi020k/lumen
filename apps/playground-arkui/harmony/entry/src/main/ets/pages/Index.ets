@@ -1,4 +1,7 @@
 import {
+  LumenFontFamily,
+  LumenFormOption,
+  LumenPicker,
   LumenAlert,
   LumenAlertVariant,
   LumenBadge,
@@ -28,11 +31,20 @@ import {
   LumenTheme,
   LumenToggle
 } from '@santi020k/lumen-arkui'
+import { ArkUICatalog } from '../examples/ArkUICatalog'
 import { snapshotSha256, sourceRevision, workingTreeDirty } from '../BuildEvidence'
 
 @Entry
 @Component
 struct Index {
+  @State fontFamily: string = LumenFontFamily.Inter
+  private fontOptions: LumenFormOption[] = [
+    {value:LumenFontFamily.Inter,label:'Inter'},
+    {value:LumenFontFamily.Manrope,label:'Manrope'},
+    {value:LumenFontFamily.BricolageGrotesque,label:'Bricolage Grotesque'},
+    {value:LumenFontFamily.Montserrat,label:'Montserrat'},
+    {value:'system',label:'System'}
+  ]
   @State colorScheme: LumenColorSchemePreference = LumenColorSchemePreference.System
   @State textValue: string = 'Ada'
   @State notes: string = 'A native ArkUI example with editable text.'
@@ -57,13 +69,16 @@ struct Index {
 
   build() {
     Column() {
-      LumenTheme({ colorScheme: this.colorScheme }) {
+      LumenTheme({ colorScheme: this.colorScheme, fontFamily: this.fontFamily }) {
         LumenSurface({ tone: LumenSurfaceTone.Canvas, fillsWidth: true }) {
           Scroll() {
             Column({ space: 16 }) {
               LumenText({ text: 'Lumen ArkUI', variant: LumenTextVariant.Title })
               LumenText({ text: 'Native component verification', tone: LumenTextTone.Muted })
               LumenBadge({ label: 'Pilot', tone: LumenBadgeTone.Warning })
+              LumenPicker({ label: 'Font family', value: this.fontFamily || 'system', options: this.fontOptions, onValueChange: (value: string) => { this.fontFamily = value === 'system' ? LumenFontFamily.System : value } })
+              ArkUICatalog()
+              LumenDivider()
               LumenRadioGroup({
                 value: this.colorScheme === LumenColorSchemePreference.Dark
                   ? 'dark'

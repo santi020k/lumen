@@ -5,6 +5,7 @@ import {
   lumenIconButtonCanPress,
   lumenIconButtonLoadingLabel,
   lumenIconButtonMetrics,
+  lumenIconButtonOpacity,
   lumenIconColor,
   lumenIconSize
 } from '../src/main/ets/components/Icon'
@@ -105,6 +106,13 @@ describe('icon-only action contract', () => {
     expect(lumenIconButtonCanPress('Save', true, false)).toBe(false)
     expect(lumenIconButtonCanPress('Save', false, true)).toBe(false)
     expect(lumenIconButtonCanPress('Save', true, true)).toBe(false)
+  })
+
+  it('preserves loading contrast while retaining disabled appearance', () => {
+    expect(lumenIconButtonCanPress('Save', false, true)).toBe(false)
+    expect(lumenIconButtonOpacity('Save', false)).toBe(1)
+    expect(lumenIconButtonOpacity('Save', true)).toBeLessThan(1)
+    expect(lumenIconButtonOpacity(' ', false)).toBeLessThan(1)
   })
 
   it('retains localized loading descriptions and a nonblank fallback', () => {

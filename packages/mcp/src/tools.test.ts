@@ -451,27 +451,21 @@ describe('native component tools', () => {
   it('lists exactly the ArkUI pilot components for harmonyos', () => {
     const result = listNativeComponents({ platform: 'harmonyos' })
 
-    expect(result.data.count).toBe(18)
-    expect(result.data.components.map(component => component.id).sort()).toEqual([
-      'alert',
-      'badge',
-      'button',
-      'card',
-      'checkbox',
-      'divider',
-      'icon',
-      'icon-button',
-      'progress',
-      'radio-group',
-      'skeleton',
-      'spinner',
-      'surface',
-      'text',
-      'text-field',
-      'textarea',
-      'theme',
-      'toggle'
-    ])
+    expect(result.data.count).toBe(120)
+    expect(new Set(result.data.components.map(component => component.id)).size).toBe(120)
+    expect(result.data.components.map(component => component.id)).toEqual(
+      expect.arrayContaining([
+        'theme',
+        'icon',
+        'tour',
+        'mentions',
+        'phone-input',
+        'schedule',
+        'qr-code',
+        'tree-grid',
+        'source-citation'
+      ])
+    )
     expect(result.data.components.every(component => component.platforms.includes('harmonyos'))).toBe(true)
   })
 
@@ -493,7 +487,14 @@ describe('native component tools', () => {
     ['Card', 'LumenCard'],
     ['Alert', 'LumenAlert'],
     ['Progress', 'LumenProgress'],
-    ['Skeleton', 'LumenSkeleton']
+    ['Skeleton', 'LumenSkeleton'],
+    ['date-field', 'LumenDateField'],
+    ['tree-grid', 'LumenTreeGrid'],
+    ['qr-code', 'LumenQRCode'],
+    ['accordion', 'LumenAccordion'],
+    ['popover', 'LumenPopover'],
+    ['timer', 'LumenTimer'],
+    ['descriptions', 'LumenDescriptions']
   ])('returns pilot ArkTS usage and source for %s on harmonyos', (name, symbol) => {
     const result = getNativeComponent({ detail: 'source', name, platform: 'harmonyos' })
     const component = result.data.component
@@ -517,14 +518,45 @@ describe('native component tools', () => {
     expect(result.text).toContain(`export struct ${symbol}`)
   })
 
-  it('reports components outside the ArkUI pilot as unavailable for harmonyos', () => {
-    const result = getNativeComponent({ name: 'tabs', platform: 'harmonyos' })
+  it.each([
+    ['slider', 'formatValue'],
+    ['calendar', 'formatDay'],
+    ['schedule', 'formatTime'],
+    ['carousel', 'formatPosition'],
+    ['media-viewport', 'formatZoom'],
+    ['multi-select', 'selectionLabel'],
+    ['multi-select', 'removeLabel'],
+    ['tag-group', 'removeLabel']
+  ])('includes public %s formatter %s in harmonyos API data', (name, property) => {
+    const component = loadLumenData().nativeComponents.find(entry => entry.id === name)
+
+    expect(component?.implementations.harmonyos?.api.map(entry => entry.name)).toContain(property)
+  })
+
+  it('keeps harmonyos API fields unique and excludes internal theme state', () => {
+    const components = loadLumenData().nativeComponents
+
+    for (const component of components) {
+      const names = component.implementations.harmonyos?.api.map(entry => entry.name) ?? []
+
+      expect(new Set(names).size).toBe(names.length)
+      expect(names).not.toContain('lumenTheme')
+    }
+
+    const theme = components.find(component => component.id === 'theme')
+    const names = theme?.implementations.harmonyos?.api.map(entry => entry.name)
+
+    expect(names).toEqual(expect.arrayContaining(['lightColors', 'darkColors', 'fontFamily']))
+    expect(names).not.toContain('registeredFontFamilies')
+  })
+
+  it('keeps wearable-only components unavailable for harmonyos', () => {
+    const result = getNativeComponent({ name: 'wearable-action', platform: 'harmonyos' })
 
     expect(result.isError).toBe(true)
     expect(result.data.found).toBe(false)
     expect(result.data.component).toBeUndefined()
-    expect(result.text).toContain('Tabs is not available for harmonyos.')
-    expect(result.text).toContain('Available platforms: compose, react-native, swiftui.')
+    expect(result.text).toContain('not available for harmonyos')
   })
 
   it('does not claim a published ArkUI release', () => {
@@ -987,7 +1019,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(18)
+    expect(result.data.nativeCoverage.harmonyos).toBe(120)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -995,7 +1027,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 18'
+        'ArkUI (pilot): 120'
     )
   })
 

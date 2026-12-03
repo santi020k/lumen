@@ -39,6 +39,7 @@ export struct LumenButton {
           })
         }
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.semiboldWeight)
           .fontColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).foreground)

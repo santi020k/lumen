@@ -45,6 +45,7 @@ export struct LumenRadioGroup {
     Column({ space: LumenSpacing.sm }) {
       if (this.label.length > 0) {
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.semiboldWeight)
           .fontColor(this.lumenTheme.colors.ink)
@@ -94,12 +95,14 @@ export struct LumenRadioGroup {
 
             Column({ space: LumenSpacing.xs }) {
               Text(option.label)
+                .fontFamily(this.lumenTheme.fontFamily)
                 .fontSize(LumenTypography.smSize)
                 .fontWeight(LumenTypography.mediumWeight)
                 .fontColor(this.lumenTheme.colors.ink)
                 .accessibilityLevel('no')
               if (option.description !== undefined && option.description.length > 0) {
                 Text(option.description)
+                  .fontFamily(this.lumenTheme.fontFamily)
                   .fontSize(LumenTypography.xsSize)
                   .fontColor(this.lumenTheme.colors.inkSoft)
                   .accessibilityLevel('no')

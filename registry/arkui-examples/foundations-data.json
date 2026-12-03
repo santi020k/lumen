@@ -1,0 +1,254 @@
+[
+  {
+    "id": "theme",
+    "imports": ["LumenTheme", "LumenText", "LumenFontFamily", "LumenColorSchemePreference"],
+    "state": [],
+    "body": "LumenTheme({fontFamily:LumenFontFamily.Inter,colorScheme:LumenColorSchemePreference.System}) { LumenText({text:'Theme follows system appearance.'}) }"
+  },
+  {
+    "id": "text",
+    "imports": ["LumenText", "LumenTextVariant"],
+    "state": [],
+    "body": "LumenText({text:'Native text follows system scaling.',variant:LumenTextVariant.Title})"
+  },
+  {
+    "id": "icon",
+    "imports": ["LumenIcon", "LumenIconName"],
+    "state": [],
+    "body": "LumenIcon({name:LumenIconName.Check,label:'Complete'})"
+  },
+  {
+    "id": "icon-button",
+    "imports": ["LumenIconButton", "LumenIconName", "LumenText"],
+    "state": ["@State count:number=0"],
+    "body": "LumenIconButton({name:LumenIconName.Plus,label:'Add item',onPress:()=>{this.count++}})\nLumenText({text:`${this.count} items`})"
+  },
+  {
+    "id": "button",
+    "imports": ["LumenButton", "LumenText"],
+    "state": ["@State count:number=0"],
+    "body": "LumenButton({label:'Add item',onPress:()=>{this.count++}})\nLumenText({text:`${this.count} items`})"
+  },
+  {
+    "id": "surface",
+    "imports": ["LumenSurface", "LumenSurfaceTone", "LumenText"],
+    "state": [],
+    "body": "LumenSurface({tone:LumenSurfaceTone.Muted,fillsWidth:true}) { LumenText({text:'Semantic surface'}) }"
+  },
+  {
+    "id": "card",
+    "imports": ["LumenCard", "LumenText"],
+    "state": [],
+    "body": "LumenCard() { LumenText({text:'A native card with semantic content.'}) }"
+  },
+  {
+    "id": "divider",
+    "imports": ["LumenDivider", "LumenText"],
+    "state": [],
+    "body": "LumenText({text:'First section'})\nLumenDivider()\nLumenText({text:'Second section'})"
+  },
+  {
+    "id": "spinner",
+    "imports": ["LumenSpinner"],
+    "state": [],
+    "body": "LumenSpinner({label:'Loading results'})"
+  },
+  {
+    "id": "progress",
+    "imports": ["LumenProgress"],
+    "state": [],
+    "body": "LumenProgress({value:65,max:100,label:'Upload progress'})"
+  },
+  {
+    "id": "skeleton",
+    "imports": ["LumenSkeleton"],
+    "state": [],
+    "body": "LumenSkeleton({label:'Loading content'})"
+  },
+  {
+    "id": "badge",
+    "imports": ["LumenBadge", "LumenBadgeTone"],
+    "state": [],
+    "body": "LumenBadge({label:'Ready',tone:LumenBadgeTone.Success})"
+  },
+  {
+    "id": "alert",
+    "imports": ["LumenAlert", "LumenAlertVariant"],
+    "state": [],
+    "body": "LumenAlert({title:'Saved',description:'Your changes are stored locally.',variant:LumenAlertVariant.Success})"
+  },
+  {
+    "id": "text-field",
+    "imports": ["LumenTextField"],
+    "state": ["@State value:string='Ada'"],
+    "body": "LumenTextField({label:'Name',value:this.value,onValueChange:(value:string)=>{this.value=value}})"
+  },
+  {
+    "id": "textarea",
+    "imports": ["LumenTextarea"],
+    "state": ["@State value:string='A native note.'"],
+    "body": "LumenTextarea({label:'Notes',value:this.value,onValueChange:(value:string)=>{this.value=value}})"
+  },
+  {
+    "id": "checkbox",
+    "imports": ["LumenCheckbox"],
+    "state": ["@State checked:boolean=false"],
+    "body": "LumenCheckbox({label:'Receive updates',checked:this.checked,onCheckedChange:(value:boolean)=>{this.checked=value}})"
+  },
+  {
+    "id": "toggle",
+    "imports": ["LumenToggle"],
+    "state": ["@State enabledValue:boolean=true"],
+    "body": "LumenToggle({label:'Notifications',value:this.enabledValue,onValueChange:(value:boolean)=>{this.enabledValue=value}})"
+  },
+  {
+    "id": "radio-group",
+    "imports": ["LumenRadioGroup", "LumenRadioOption"],
+    "state": [
+      "@State value:string='basic'",
+      "private options:LumenRadioOption[]=[{value:'basic',label:'Basic'},{value:'pro',label:'Pro'},{value:'unavailable',label:'Unavailable',disabled:true}]"
+    ],
+    "body": "LumenRadioGroup({label:'Plan',value:this.value,options:this.options,onValueChange:(value:string)=>{this.value=value}})"
+  },
+  {
+    "id": "line-chart",
+    "imports": ["LumenLineChart", "LumenChartSeries"],
+    "state": [
+      "private series:LumenChartSeries[]=[{id:'revenue',label:'Revenue',data:[{id:'jan',x:'Jan',y:32},{id:'feb',x:'Feb',y:47},{id:'mar',x:'Mar',y:41}]}]"
+    ],
+    "body": "LumenLineChart({label:'Monthly revenue',series:this.series})"
+  },
+  {
+    "id": "bar-chart",
+    "imports": ["LumenBarChart", "LumenChartSeries"],
+    "state": [
+      "private series:LumenChartSeries[]=[{id:'revenue',label:'Revenue',data:[{id:'jan',x:'Jan',y:32},{id:'feb',x:'Feb',y:47},{id:'mar',x:'Mar',y:41}]}]"
+    ],
+    "body": "LumenBarChart({label:'Monthly revenue',series:this.series})"
+  },
+  {
+    "id": "combo-chart",
+    "imports": ["LumenComboChart", "LumenChartSeries"],
+    "state": [
+      "private series:LumenChartSeries[]=[{id:'revenue',label:'Revenue',data:[{id:'jan',x:'Jan',y:32},{id:'feb',x:'Feb',y:47},{id:'mar',x:'Mar',y:41}]}]"
+    ],
+    "body": "LumenComboChart({label:'Monthly revenue',series:this.series})"
+  },
+  {
+    "id": "sparkline",
+    "imports": ["LumenSparkline", "LumenChartSeries"],
+    "state": [
+      "private series:LumenChartSeries[]=[{id:'revenue',label:'Revenue',data:[{id:'jan',x:'Jan',y:32},{id:'feb',x:'Feb',y:47},{id:'mar',x:'Mar',y:41}]}]"
+    ],
+    "body": "LumenSparkline({label:'Monthly revenue',series:this.series})"
+  },
+  {
+    "id": "scatter-chart",
+    "imports": ["LumenScatterChart", "LumenChartSeries"],
+    "state": [
+      "private series:LumenChartSeries[]=[{id:'samples',label:'Samples',data:[{id:'a',x:4,y:10},{id:'b',x:7,y:15},{id:'c',x:12,y:12}]}]"
+    ],
+    "body": "LumenScatterChart({label:'Latency and size',series:this.series})"
+  },
+  {
+    "id": "pie-chart",
+    "imports": ["LumenPieChart", "LumenPieDatum"],
+    "state": [
+      "private data:LumenPieDatum[]=[{id:'ready',label:'Ready',value:8},{id:'active',label:'Active',value:5},{id:'blocked',label:'Blocked',value:2}]"
+    ],
+    "body": "LumenPieChart({label:'Projects by status',data:this.data})"
+  },
+  {
+    "id": "table",
+    "imports": ["LumenTable", "LumenTableColumn", "LumenTableRow"],
+    "state": [
+      "private columns:LumenTableColumn[]=[{key:'owner',label:'Owner',sortable:true},{key:'status',label:'Status'}]",
+      "private rows:LumenTableRow[]=[{id:'atlas',label:'Atlas',cells:{owner:{text:'Ada'},status:{text:'Ready'}}},{id:'beacon',label:'Beacon',cells:{owner:{text:'Ben'},status:{text:'In review'}}}]"
+    ],
+    "body": "LumenTable({label:'Projects',columns:this.columns,rows:this.rows})"
+  },
+  {
+    "id": "data-table",
+    "imports": ["LumenDataTable", "LumenTableColumn", "LumenTableRow", "LumenTableSort"],
+    "state": [
+      "private columns:LumenTableColumn[]=[{key:'owner',label:'Owner',sortable:true},{key:'status',label:'Status'}]",
+      "private rows:LumenTableRow[]=[{id:'atlas',label:'Atlas',cells:{owner:{text:'Ada'},status:{text:'Ready'}}},{id:'beacon',label:'Beacon',cells:{owner:{text:'Ben'},status:{text:'In review'}}}]",
+      "@State sort:LumenTableSort|null=null",
+      "@State selected:string[]=[]"
+    ],
+    "body": "LumenDataTable({label:'Projects',columns:this.columns,rows:this.rows,sort:this.sort,selectedIds:this.selected,selectable:true,onSortChange:(sort:LumenTableSort|null)=>{this.sort=sort},onSelectionChange:(ids:string[])=>{this.selected=ids}})"
+  },
+  {
+    "id": "tree",
+    "imports": ["LumenTree", "LumenTreeNode"],
+    "state": [
+      "private nodes:LumenTreeNode[]=[{id:'docs',label:'Documents'},{id:'guide',label:'Guide',parentId:'docs'},{id:'private',label:'Restricted',disabled:true}]",
+      "@State expanded:string[]=['docs']",
+      "@State selected:string[]=[]"
+    ],
+    "body": "LumenTree({label:'Files',nodes:this.nodes,expandedIds:this.expanded,selectedIds:this.selected,onExpandedChange:(ids:string[])=>{this.expanded=ids},onSelectionChange:(ids:string[])=>{this.selected=ids}})"
+  },
+  {
+    "id": "tree-select",
+    "imports": ["LumenTreeSelect", "LumenTreeNode"],
+    "state": [
+      "private nodes:LumenTreeNode[]=[{id:'docs',label:'Documents'},{id:'guide',label:'Guide',parentId:'docs'},{id:'private',label:'Restricted',disabled:true}]",
+      "@State expanded:string[]=['docs']",
+      "@State value:string|null=null"
+    ],
+    "body": "LumenTreeSelect({label:'Destination',nodes:this.nodes,value:this.value,expandedIds:this.expanded,placeholder:'Choose a destination',clearable:true,onExpandedChange:(ids:string[])=>{this.expanded=ids},onValueChange:(value:string|null)=>{this.value=value}})"
+  },
+  {
+    "id": "cascader",
+    "imports": ["LumenCascader", "LumenTreeNode"],
+    "state": [
+      "private nodes:LumenTreeNode[]=[{id:'docs',label:'Documents'},{id:'guide',label:'Guide',parentId:'docs'},{id:'private',label:'Restricted',disabled:true}]",
+      "@State path:string[]=[]"
+    ],
+    "body": "LumenCascader({label:'Destination',nodes:this.nodes,selectedPath:this.path,onSelectionChange:(path:string[])=>{this.path=path}})"
+  },
+  {
+    "id": "tree-grid",
+    "imports": ["LumenTreeGrid", "LumenTreeGridColumn", "LumenTreeGridRecord"],
+    "state": [
+      "@State expanded:string[]=['docs']",
+      "private columns:LumenTreeGridColumn[]=[{key:'status',label:'Status'}]",
+      "private records:LumenTreeGridRecord[]=[{node:{id:'docs',label:'Documents'},cells:{status:{text:'Ready'}}},{node:{id:'guide',label:'Guide',parentId:'docs'},cells:{status:{text:'In review'}}}]"
+    ],
+    "body": "LumenTreeGrid({label:'Project files',columns:this.columns,records:this.records,expandedIds:this.expanded,onExpandedChange:(ids:string[])=>{this.expanded=ids}})"
+  },
+  {
+    "id": "transfer",
+    "imports": ["LumenTransfer", "LumenTransferItem", "LumenTransferValue"],
+    "state": [
+      "private items:LumenTransferItem[]=[{id:'ada',label:'Ada'},{id:'ben',label:'Ben'},{id:'admin',label:'Administrator',disabled:true}]",
+      "@State value:LumenTransferValue={selectedIds:['admin'],checkedIds:[]}"
+    ],
+    "body": "LumenTransfer({label:'Project access',items:this.items,value:this.value,onValueChange:(value:LumenTransferValue)=>{this.value=value}})"
+  },
+  {
+    "id": "kanban-board",
+    "imports": ["LumenKanbanBoard", "LumenKanbanColumnData"],
+    "state": [
+      "@State columns:LumenKanbanColumnData[]=[{id:'todo',label:'To do',cards:[{id:'review',label:'Review design',meta:'Due Friday'},{id:'docs',label:'Update guide'}]},{id:'done',label:'Done',cards:[],capacity:3}]"
+    ],
+    "body": "LumenKanbanBoard({label:'Project board',columns:this.columns,onColumnsChange:(columns:LumenKanbanColumnData[])=>{this.columns=columns}})"
+  },
+  {
+    "id": "kanban-column",
+    "imports": ["LumenKanbanColumn", "LumenKanbanColumnData"],
+    "state": [
+      "@State column:LumenKanbanColumnData={id:'todo',label:'To do',cards:[{id:'review',label:'Review design',meta:'Due Friday'},{id:'docs',label:'Update guide'}]}"
+    ],
+    "body": "LumenKanbanColumn({column:this.column,onColumnChange:(column:LumenKanbanColumnData)=>{this.column=column}})"
+  },
+  {
+    "id": "mentions",
+    "imports": ["LumenMentions", "LumenMentionsValue", "LumenMentionOption"],
+    "state": [
+      "@State value:LumenMentionsValue={text:'Hello @a',selection:{start:8,end:8}}",
+      "private options:LumenMentionOption[]=[{id:'ada',label:'Ada Lovelace',value:'ada'},{id:'alan',label:'Alan Turing',value:'alan'}]"
+    ],
+    "body": "LumenMentions({label:'Mention a teammate',value:this.value,options:this.options,onValueChange:(value:LumenMentionsValue)=>{this.value=value}})"
+  }
+]

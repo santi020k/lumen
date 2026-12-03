@@ -10,11 +10,13 @@ export enum LumenColorSchemePreference {
 export class LumenThemeValues {
   readonly colors: LumenColorPalette
   readonly isDark: boolean
+  readonly fontFamily: string
 
-  constructor(colors: LumenColorPalette, isDark: boolean) {
+  constructor(colors: LumenColorPalette, isDark: boolean, fontFamily = '') {
     this.colors = colors
 
     this.isDark = isDark
+    this.fontFamily = fontFamily
   }
 }
 
@@ -29,5 +31,6 @@ export const resolveLumenIsDark = (preference: LumenColorSchemePreference, syste
 export const lumenThemeValues = (
   isDark: boolean,
   lightColors: LumenColorPalette = LumenColors.light,
-  darkColors: LumenColorPalette = LumenColors.dark
-): LumenThemeValues => new LumenThemeValues(isDark ? darkColors : lightColors, isDark)
+  darkColors: LumenColorPalette = LumenColors.dark,
+  fontFamily = ''
+): LumenThemeValues => new LumenThemeValues(isDark ? darkColors : lightColors, isDark, fontFamily)

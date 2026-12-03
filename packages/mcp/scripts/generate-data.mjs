@@ -496,12 +496,64 @@ const parseElementComponents = (source, componentNames) => {
   )
 }
 
-const loadDocsData = async source => {
+// Documentation data may import generated data modules. Bind only explicitly provided exports;
+// a data URL cannot resolve relative files, and unknown imports must fail before evaluation.
+const loadDocsData = async (source, modules = new Map()) => {
+  const bindImports = context => root => {
+    const visit = node => {
+      if (!ts.isImportDeclaration(node)) return ts.visitEachChild(node, visit, context)
+      if (!ts.isStringLiteral(node.moduleSpecifier)) throw new Error('Invalid documentation data import')
+      const clause = node.importClause
+      if (
+        clause?.isTypeOnly ||
+        (clause?.name === undefined &&
+          clause?.namedBindings !== undefined &&
+          ts.isNamedImports(clause.namedBindings) &&
+          clause.namedBindings.elements.every(entry => entry.isTypeOnly))
+      )
+        return
+      const specifier = node.moduleSpecifier.text
+      const values = modules.get(specifier)
+      if (values === undefined) throw new Error(`Unbound documentation data import: ${specifier}`)
+      if (clause === undefined) return
+      const declarations = []
+      const bind = (local, exported) => {
+        if (!Object.hasOwn(values, exported))
+          throw new Error(`Missing documentation export ${exported} from ${specifier}`)
+        declarations.push(
+          ts.factory.createVariableDeclaration(
+            local,
+            undefined,
+            undefined,
+            ts.factory.createCallExpression(
+              ts.factory.createPropertyAccessExpression(ts.factory.createIdentifier('JSON'), 'parse'),
+              undefined,
+              [ts.factory.createStringLiteral(JSON.stringify(values[exported]))]
+            )
+          )
+        )
+      }
+      if (clause.name !== undefined) bind(clause.name.text, 'default')
+      if (clause.namedBindings !== undefined) {
+        if (!ts.isNamedImports(clause.namedBindings))
+          throw new Error('Namespace documentation data imports are not supported')
+        for (const entry of clause.namedBindings.elements) {
+          if (!entry.isTypeOnly) bind(entry.name.text, entry.propertyName?.text ?? entry.name.text)
+        }
+      }
+      return ts.factory.createVariableStatement(
+        undefined,
+        ts.factory.createVariableDeclarationList(declarations, ts.NodeFlags.Const)
+      )
+    }
+    return ts.visitNode(root, visit)
+  }
   const transpiled = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.ES2022,
       target: ts.ScriptTarget.ES2022
-    }
+    },
+    transformers: { before: [bindImports] }
   }).outputText
 
   const dataUrl = `data:text/javascript;base64,${Buffer.from(transpiled).toString('base64')}`
@@ -1099,6 +1151,7 @@ const loadWorkspaceFiles = async p => ({
   componentsSource: await readIfExists(p('packages/core/src/components.ts')),
   docsSource: await readIfExists(p('apps/docs/src/data/docs.ts')),
   nativeDocsSource: await readIfExists(p('apps/docs/src/data/native-components.ts')),
+  arkuiDocsSource: await readIfExists(p('apps/docs/src/data/arkui-components.generated.ts')),
   elementsSource: [
     await readIfExists(p('packages/elements/src/define.ts')),
     await readIfExists(p('packages/elements/src/editorial-behaviors.ts')),
@@ -1231,7 +1284,7 @@ const nativePlatformConfigs = {
     install: () =>
       'Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
     setup:
-      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. Pilot: an earlier sixteen-component revision compiled with SDK 24, but current-source compilation and device rendering, interaction, and accessibility still require verification. Use apps/playground-arkui for the native consumer build. The API can change in any release.'
+      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. The full phone/tablet catalog and four canonical font families have source implementations. Keep Pilot maturity until exact-release native build, phone rendering, interaction, accessibility, and ohpm delivery evidence are recorded. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
   },
   'react-native': {
     adapter: 'reactNative',
@@ -1366,7 +1419,14 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
 }
 
 const buildNativeComponents = async (repoRoot, files, nativeRegistry, release) => {
-  const docsData = await loadDocsData(files.nativeDocsSource)
+  const arkuiData = await loadDocsData(files.arkuiDocsSource)
+  const docsData = await loadDocsData(
+    files.nativeDocsSource,
+    new Map([
+      ['../../../../registry/native-components.json', { default: nativeRegistry }],
+      ['./arkui-components.generated', { arkuiComponentExamples: arkuiData.arkuiComponentExamples }]
+    ])
+  )
   const sources = await loadNativeSources(repoRoot, nativeRegistry)
   const registryEntries = [...nativeRegistry.components, ...nativeRegistry.platformComponents]
 

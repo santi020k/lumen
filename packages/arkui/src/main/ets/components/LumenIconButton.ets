@@ -1,15 +1,14 @@
 import { LumenIconName } from '../icons/Icons.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius } from '../tokens/Tokens.generated'
-import { lumenIconButtonCanPress, lumenIconButtonLoadingLabel, lumenIconButtonMetrics } from './Icon'
+import { lumenIconButtonCanPress, lumenIconButtonLoadingLabel, lumenIconButtonMetrics, lumenIconButtonOpacity } from './Icon'
 import { LumenIcon } from './LumenIcon'
 import { LumenSpinner } from './LumenSpinner'
 import {
   LumenButtonIntent,
   LumenButtonTone,
   LumenControlSize,
-  lumenButtonPalette,
-  lumenDisabledOpacity
+  lumenButtonPalette
 } from './Styles'
 
 /** Icon-only native action with a required nonblank label and a minimum 44-vp target. */
@@ -47,12 +46,13 @@ export struct LumenIconButton {
     }
     .width(lumenIconButtonMetrics(this.controlSize).targetSize)
     .height(lumenIconButtonMetrics(this.controlSize).targetSize)
+    .padding(0)
     .backgroundColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).background)
     .borderRadius(LumenRadius.sm)
     .borderWidth(1)
     .borderColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).border)
     .enabled(lumenIconButtonCanPress(this.label, this.isDisabled, this.loading))
-    .opacity(lumenIconButtonCanPress(this.label, this.isDisabled, this.loading) ? 1 : lumenDisabledOpacity)
+    .opacity(lumenIconButtonOpacity(this.label, this.isDisabled))
     .accessibilityText(this.label)
     .accessibilityDescription(this.loading ? lumenIconButtonLoadingLabel(this.loadingLabel) : '')
     .onClick(() => {

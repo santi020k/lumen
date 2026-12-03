@@ -1,6 +1,9 @@
 version: "0.2"
 language: en
 words:
+  - rawfile
+  - Nayuki
+  - UIQR
   - automirrored
   - Björn
   - Northwind

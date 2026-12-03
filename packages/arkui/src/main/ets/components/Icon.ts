@@ -1,6 +1,12 @@
 import type { LumenColorPalette } from '../tokens/Tokens.generated'
 
-import { LumenControlSize, type LumenTextTone, lumenControlMetrics, lumenTextColor } from './Styles'
+import {
+  LumenControlSize,
+  type LumenTextTone,
+  lumenControlMetrics,
+  lumenDisabledOpacity,
+  lumenTextColor
+} from './Styles'
 
 export interface LumenIconButtonMetrics {
   readonly iconSize: number
@@ -32,3 +38,7 @@ export const lumenIconButtonCanPress = (label: string, isDisabled: boolean, load
   label.trim().length > 0 && !isDisabled && !loading
 
 export const lumenIconButtonLoadingLabel = (label: string): string => (label.trim().length > 0 ? label : 'Loading')
+
+/** Loading blocks activation without reducing the action foreground contrast. */
+export const lumenIconButtonOpacity = (label: string, isDisabled: boolean): number =>
+  isDisabled || label.trim().length === 0 ? lumenDisabledOpacity : 1

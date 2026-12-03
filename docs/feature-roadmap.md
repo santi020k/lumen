@@ -167,19 +167,17 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
 
 ### ArkUI graduation
 
-The eighteen-component ArkUI pilot now includes the shared icon catalog, labeled icon actions,
-selection contrast fixes, and a [native consumer harness](../apps/playground-arkui/README.md).
-Keep its pilot maturity until the [HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot)
-are met:
+The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
+catalog, four bundled font families, and generated examples shared by documentation and the
+[native consumer harness](../apps/playground-arkui/README.md). Keep pilot maturity until the
+[HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
 
-- **P1: Verify the final revision natively.** Build the HAR and consuming HAP, then record
-  phone rendering, interaction, screen-reader, font-scale, and light/dark evidence. The historical
-  SDK 24 probe covers an earlier sixteen-component revision only.
-- **P1: Establish supported delivery.** Configure an authorized ohpm publisher and a GitHub
-  release workflow with exact-revision native evidence and artifact verification before publication.
-- **P2: Finish the declared catalog and typography.** Icon and IconButton now have source coverage;
-  Tour, Mentions, the remaining shared components, and canonical font registration remain incomplete. The native registry's
-  graduated-adapter contract requires all non-wearable shared components, not just universal ones.
+- **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
+  then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
+  phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
+- **P1: Establish supported delivery.** The owner deferred publishing setup. Configure an authorized
+  ohpm publisher and licensed SDK runner for the GitHub release workflow, with exact-revision
+  evidence and immutable artifact verification before publication.
 
 ### Docs site content
 

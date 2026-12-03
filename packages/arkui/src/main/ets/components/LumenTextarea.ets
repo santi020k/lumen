@@ -46,6 +46,7 @@ export struct LumenTextarea {
     Column({ space: LumenSpacing.xs }) {
       if (this.label.length > 0) {
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.mediumWeight)
           .fontColor(this.lumenTheme.colors.inkSoft)
@@ -61,9 +62,11 @@ export struct LumenTextarea {
           top: LumenSpacing.md,
           bottom: LumenSpacing.md
         })
+        .fontFamily(this.lumenTheme.fontFamily)
         .fontSize(LumenTypography.mdSize)
         .fontColor(this.lumenTheme.colors.ink)
         .placeholderColor(this.lumenTheme.colors.inkMuted)
+        .placeholderFont({ family: this.lumenTheme.fontFamily })
         .caretColor(this.lumenTheme.colors.brand)
         .backgroundColor(this.lumenTheme.colors.surface)
         .borderRadius(LumenRadius.sm)
@@ -84,6 +87,7 @@ export struct LumenTextarea {
 
       if (this.supportingText().length > 0) {
         Text(this.supportingText())
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.xsSize)
           .fontColor(this.supportingColor())
           .accessibilityLevel('no')

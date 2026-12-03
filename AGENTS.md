@@ -68,8 +68,11 @@ and visual guidance.
   Run `pnpm run generate:native-playground-catalogs` after changing it and commit the generated
   React Native, SwiftUI, and Compose catalogs.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
-  Swift phone engine. Run `pnpm run generate:swift-phone-metadata` after upgrading it and commit the
-  generated Swift package resource.
+  Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
+  commit both generated resources and notices.
+- Treat `registry/arkui-examples/` as the canonical ArkUI consumer examples. Run
+  `pnpm run generate:arkui-examples` after changing examples or public ArkUI properties, then
+  regenerate the MCP snapshot. This updates both native examples and documentation API data.
 - Share semantic roles and behavior contracts across native adapters, but use SwiftUI, Compose, and
   React Native conventions instead of reproducing DOM APIs.
 - Treat Astro as the reference surface unless the task explicitly targets another framework.

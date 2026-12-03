@@ -1,0 +1,41 @@
+[
+  {
+    "id": "accordion",
+    "imports": [
+      "LumenAccordion",
+      "LumenAccordionItem",
+      "LumenAccordionType",
+      "LumenAccordionIcon",
+      "LumenText",
+      "LumenButton"
+    ],
+    "state": [
+      "@State expanded:string[]=['overview']",
+      "@State edits:number=0",
+      "private items:LumenAccordionItem[]=[{id:'overview',title:'Overview',description:'Project information'},{id:'activity',title:'Activity'},{id:'locked',title:'Unavailable',disabled:true}]",
+      "@Builder section(item:LumenAccordionItem) { if(item.id==='overview'){LumenText({text:'A controlled native accordion.'})} else {LumenText({text:`${this.edits} updates`});LumenButton({label:'Record update',onPress:()=>{this.edits++}})} }"
+    ],
+    "body": "LumenAccordion({label:'Project details',items:this.items,expandedIds:this.expanded,type:LumenAccordionType.Single,icon:LumenAccordionIcon.Plus,onExpandedChange:(ids:string[])=>{this.expanded=ids},content:this.section})"
+  },
+  {
+    "id": "popover",
+    "imports": ["LumenPopover", "LumenPopoverPlacement", "LumenButton", "LumenText"],
+    "state": [
+      "@State open:boolean=false",
+      "@State count:number=0",
+      "@State error:boolean=false",
+      "@Builder panel() { LumenText({text:`${this.count} selected filters`}); LumenButton({label:'Add filter',onPress:()=>{this.count++}}) }"
+    ],
+    "body": "LumenPopover({label:'Project filters',open:this.open,placement:LumenPopoverPlacement.BottomStart,onOpenChange:(open:boolean)=>{this.open=open},onPresentationError:()=>{this.error=true},content:this.panel})\nif(this.error){LumenText({text:'The native popup could not open in this host window.'})}"
+  },
+  {
+    "id": "timer",
+    "imports": ["LumenTimer", "LumenTimerError", "LumenButton", "LumenText"],
+    "state": [
+      "@State target:number=Date.now()+10000",
+      "@State completions:number=0",
+      "@State status:string='Timer uses the wall clock'"
+    ],
+    "body": "LumenTimer({label:'Demo countdown',to:this.target,units:['minutes','seconds'],announce:'complete',onComplete:()=>{this.completions++},onError:(reason:LumenTimerError)=>{this.status=`Timer error: ${reason}`}})\nLumenButton({label:'Restart 10-second countdown',onPress:()=>{this.target=Date.now()+10000}})\nLumenText({text:`${this.completions} completions. ${this.status}`})"
+  }
+]

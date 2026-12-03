@@ -1,10 +1,12 @@
 // cspell:words vararg
+import nativeRegistry from '../../../../registry/native-components.json'
+import { arkuiComponentExamples } from './arkui-components.generated'
 /** Native platforms that have their own documentation section and component routes. */
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
 /**
  * Every native platform with component usage data. HarmonyOS (ArkUI) is an unpublished pilot that
- * covers part of the catalog and has no documentation routes yet.
+ * covers the phone/tablet catalog and has no dedicated documentation routes yet.
  */
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'
 
@@ -264,9 +266,10 @@ const createComponent = (definition: ComponentDefinition): NativeComponentDoc =>
   const implementations: NativeComponentDoc['implementations'] = {}
 
   for (const platform of ['react-native', 'apple', 'android', 'harmonyos'] as const) {
-    const examples = normalizeExamples(definition.examples[platform])
+    const arkui = platform === 'harmonyos' ? arkuiComponentExamples[definition.slug] : undefined
+    const examples = normalizeExamples(arkui?.code ?? definition.examples[platform])
     const [primaryExample] = examples
-    const exportName = definition.exports[platform]
+    const exportName = arkui?.exportName ?? definition.exports[platform]
 
     if (!primaryExample || !exportName) continue
 
@@ -284,12 +287,14 @@ const createComponent = (definition: ComponentDefinition): NativeComponentDoc =>
     }
 
     implementations[platform] = {
-      api: (definition.platformProperties?.[platform] ?? definition.properties).map(item => ({
-        defaultValue: platformValue(item.defaultValue, platform),
-        description: item.description,
-        name: platformValue(item.name, platform),
-        values: platformValue(item.values, platform)
-      })),
+      api:
+        arkui?.api ??
+        (definition.platformProperties?.[platform] ?? definition.properties).map(item => ({
+          defaultValue: platformValue(item.defaultValue, platform),
+          description: item.description,
+          name: platformValue(item.name, platform),
+          values: platformValue(item.values, platform)
+        })),
       ...appleFields,
       example: primaryExample.code,
       examples,
@@ -11138,7 +11143,7 @@ export function Sources() {
   }
 ]
 
-export const nativeComponentDocs = [
+const nativeDefinitions: ComponentDefinition[] = [
   ...sharedDefinitions,
   ...additionalDefinitions,
   ...advancedInputDefinitions,
@@ -11146,7 +11151,39 @@ export const nativeComponentDocs = [
   ...composeProductDefinitions,
   ...catalogParityDefinitions,
   ...aiDefinitions
-].map(createComponent)
+]
+
+const definedSlugs = new Set(nativeDefinitions.map(definition => definition.slug))
+const arkuiAdditionalCategories: Record<string, NativeComponentCategory> = {
+  accordion: 'Data display',
+  popover: 'Actions',
+  'toggle-button': 'Actions',
+  'toggle-group': 'Actions',
+  'checkbox-group': 'Forms',
+  'checkbox-card': 'Forms',
+  'radio-card': 'Forms',
+  'tag-group': 'Data display',
+  descriptions: 'Data display',
+  'status-dot': 'Feedback',
+  timer: 'Data display'
+}
+// Release integration can add another adapter's definition without duplicating the ArkUI entry.
+for (const contract of nativeRegistry.components) {
+  const example = arkuiComponentExamples[contract.id]
+  if (example === undefined || definedSlugs.has(contract.id)) continue
+  nativeDefinitions.push({
+    accessibility: contract.accessibility,
+    category: arkuiAdditionalCategories[contract.id] ?? 'Data display',
+    examples: { harmonyos: example.code },
+    exports: { harmonyos: example.exportName },
+    guidance: contract.contract,
+    name: example.exportName.slice('Lumen'.length).replace(/([a-z])([A-Z])/g, '$1 $2'),
+    slug: contract.id,
+    summary: contract.contract,
+    properties: []
+  })
+}
+export const nativeComponentDocs = nativeDefinitions.map(createComponent)
 
 export const nativeComponentCategories: NativeComponentCategory[] = [
   'Foundations',

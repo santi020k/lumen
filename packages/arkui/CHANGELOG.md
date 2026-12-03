@@ -16,6 +16,15 @@
 
 ### Minor Changes
 
+- Complete source coverage for all 120 non-wearable native registry components, including
+  date/phone/color controls, charts, tables and trees, navigation, overlays, media, offline QR,
+  Tour, Mentions, and AI surfaces. Add controlled examples shared by documentation and the
+  native HAR consumer.
+- Bundle and register Inter, Manrope, Bricolage Grotesque, and Montserrat from the canonical
+  font catalog, with system fallback and application-owned custom families.
+- Keep ArkUI unpublished and labeled pilot until final-revision native/device verification and
+  supported delivery are established. API 12 remains the compatibility minimum.
+
 - Add the complete generated shared icon catalog with `LumenIcon` and accessible
   `LumenIconButton` actions. Add a dedicated native consumer harness for reproducible SDK 24
   builds and source/artifact evidence. The adapter remains an unpublished pilot pending
