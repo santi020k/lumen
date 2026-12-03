@@ -637,6 +637,7 @@ const reactHookByComponent = {
 }
 
 const elementsExampleOverrides = {
+  ButtonLink: '<lumen-button-link variant="primary"><a href="/docs">Read the docs</a></lumen-button-link>',
   AmountField:
     '<lumen-amount-field name="amount" locale="es-CO" default-value="1234.50" aria-label="Amount COP"></lumen-amount-field>',
   CheckboxCard: `<lumen-checkbox-card variant="soft">
@@ -1106,6 +1107,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/foundations.ts')),
     await readIfExists(p('packages/elements/src/components/badge.ts')),
     await readIfExists(p('packages/elements/src/components/button.ts')),
+    await readIfExists(p('packages/elements/src/components/button-link.ts')),
     await readIfExists(p('packages/elements/src/components/card.ts')),
     await readIfExists(p('packages/elements/src/components/input.ts')),
     await readIfExists(p('packages/elements/src/components/secret-value.ts')),

@@ -1893,7 +1893,10 @@ const apiReferenceByComponent = {
     )
   ],
   ButtonLink: [
-    apiRow('href', 'string', '-', 'Sets the link destination.'),
+    apiRow('href', 'string', '-', 'Sets the link destination. For Elements, put href on the child anchor.', [
+      'astro',
+      'react'
+    ]),
     apiRow(
       'variant',
       '"primary" | "secondary" | "outline" | "ghost" | "inline" | "unstyled"',
@@ -1901,8 +1904,8 @@ const apiReferenceByComponent = {
       'Controls the link emphasis, matching Button variants, or removes presentation for migration use. An unsupported value renders as "primary".'
     ),
     apiRow('shape', '"default" | "icon"', '"default"', 'Renders a round icon-only link when set to "icon".'),
-    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.'),
-    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.')
+    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.', ['astro']),
+    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro'])
   ],
   Card: [
     apiRow(

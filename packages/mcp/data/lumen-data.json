@@ -177,7 +177,7 @@
       "Timer": "242d37d62d54b68adff31e72e3434c04e2b6d1743419c79cb33aa3ba599f82ea",
       "AnimatedLogo": "afa0170b67e5e9dc3f435e70fa3291a7825e5ec1737962169f05dc9c319ec042",
       "AnimatedPortrait": "1c9888763bf40af10747e93b5c5d3d1e2effca2b6f7c5cfda50bf6337ea40148",
-      "ButtonLink": "36806a181f2e077549125a0547237b7cf5c0dba8f6ad0bd11aa4165c54ab9a3a",
+      "ButtonLink": "5ba02e69a9d8ae93e8157d96294d4588acc271adfd306edddf738a905215bece",
       "CoverImage": "ea81be2d76a6c0b876c933ba7c6f7118c276d5035af46214a5aac6b1875f6cc9",
       "GradientDivider": "28d0b1dd9f80be3d65d94d44e2b292ee8830eeee132b1933997df07602ec1d30",
       "Stepper": "0fdf04b870ddb7b9d6a71f02975fdad4d2b5d7df1f8cd584f932120c6d9b58fe",
@@ -53255,9 +53255,13 @@
     {
       "apiReference": [
         {
+          "frameworks": [
+            "astro",
+            "react"
+          ],
           "attribute": "href",
           "defaultValue": "-",
-          "description": "Sets the link destination.",
+          "description": "Sets the link destination. For Elements, put href on the child anchor.",
           "values": "string"
         },
         {
@@ -53273,12 +53277,18 @@
           "values": "\"default\" | \"icon\""
         },
         {
+          "frameworks": [
+            "astro"
+          ],
           "attribute": "showArrow",
           "defaultValue": "false",
           "description": "Appends a directional arrow icon.",
           "values": "boolean"
         },
         {
+          "frameworks": [
+            "astro"
+          ],
           "attribute": "newTab",
           "defaultValue": "false",
           "description": "Opens the link in a new tab with safe rel attributes.",
@@ -53369,27 +53379,24 @@
         },
         "elements": {
           "attributes": [
-            "href",
-            "variant",
             "shape",
-            "showArrow",
-            "newTab",
+            "variant",
             "class, className",
             "...native attributes"
           ],
-          "available": false,
+          "available": true,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
           },
-          "example": "<lumen-button-link href=\"/docs\" showArrow>Read the docs</lumen-button-link>",
+          "example": "<lumen-button-link variant=\"primary\"><a href=\"/docs\">Read the docs</a></lumen-button-link>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "",
+          "source": "lumenButtonLinkElementConfig = {\n  baseClassName: 'ui-button-link',\n  observedAttributes: ['shape', 'variant'],\n  tagName: 'lumen-button-link'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-button-link"
         },
@@ -53423,7 +53430,7 @@
       },
       "frameworks": {
         "astro": true,
-        "elements": false,
+        "elements": true,
         "react": true
       },
       "guidance": {
@@ -76038,7 +76045,7 @@
     }
   },
   "meta": {
-    "catalogHash": "7bedd844c0879324c9c5626ef3e00f660bbf29a9f3ec5a761a5b414858fc446b",
+    "catalogHash": "aeb0d7560f87ca51209d535ff720e5ec65a6af9b44d7874e90c523829b3f355d",
     "componentCount": 235,
     "nativeComponentCount": 128,
     "packages": [

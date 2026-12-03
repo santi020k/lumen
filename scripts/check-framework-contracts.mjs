@@ -28,6 +28,7 @@ const [
       'ai-surfaces',
       'badge',
       'button',
+      'button-link',
       'card',
       'character-count',
       'combobox',

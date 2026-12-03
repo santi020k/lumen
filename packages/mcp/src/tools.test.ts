@@ -65,6 +65,21 @@ describe('lumen-mcp data snapshot', () => {
     ).toBe(true)
   })
 
+  it('discovers Elements ButtonLink and preserves its native anchor child contract', () => {
+    const component = resolveComponent('ButtonLink', loadLumenData())
+    const elements = component?.frameworkDetails.elements
+
+    expect(elements?.available).toBe(true)
+    expect(elements?.source).toContain('lumenButtonLinkElementConfig')
+    expect(elements?.attributes).toEqual(expect.arrayContaining(['shape', 'variant']))
+    expect(elements?.attributes).not.toContain('href')
+    expect(elements?.attributes).not.toContain('showArrow')
+    expect(elements?.attributes).not.toContain('newTab')
+    expect(elements?.example).toBe(
+      '<lumen-button-link variant="primary"><a href="/docs">Read the docs</a></lumen-button-link>'
+    )
+  })
+
   it('discovers attachment previews from their dedicated React module', () => {
     const preview = resolveComponent('AttachmentPreview', loadLumenData())
 
