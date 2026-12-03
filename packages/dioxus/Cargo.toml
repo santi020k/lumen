@@ -1,6 +1,6 @@
 [package]
 name = "lumen-dioxus"
-version = "1.0.0"
+version = "6.0.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI components for Dioxus: web, desktop, mobile, and Dioxus Native (Blitz)."

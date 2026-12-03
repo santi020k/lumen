@@ -70,7 +70,7 @@ Choose your framework, install its adapter, and follow the setup guide for style
 | **React Native**                                | [React Native guide](https://lumen.santi020k.com/docs/react-native)                         |
 | **SwiftUI**                                     | [Apple guide](https://lumen.santi020k.com/docs/apple)                                       |
 | **Jetpack Compose**                             | [Android guide](https://lumen.santi020k.com/docs/android)                                   |
-| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "1.0"` |
+| **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "6.0"` |
 
 Astro requires Astro 5+; React requires React 19+; Dioxus requires Dioxus 0.7 and Rust 1.88+. See each guide for supported toolchains
 and complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)
@@ -78,8 +78,9 @@ for tokens, icons, integrations, and focused native packages.
 
 > **Explore Lumen 6:** [New components, design, and workflows](https://lumen.santi020k.com/docs/whats-new).
 > Upgrading? Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
-> and [selective installation guide](docs/selective-installation.md). Package versions and store
-> builds follow their own release schedules; check availability before upgrading.
+> and [selective installation guide](docs/selective-installation.md). Every published package
+> shares the Lumen 6 major, while store builds follow their own release schedules; check
+> availability before upgrading.
 
 ## Explore the system
 
@@ -150,7 +151,7 @@ npx skills add santi020k/lumen --skill lumen-ui
 Design with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)
 and follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)
 for variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports
-Astro, React and Web Components starters for the Lumen 6.0.0 preview and retained 5.0.0 and 4.4.0 contracts. Native previews use React Native 4.3.0, Compose 5.0.0 and Swift v6.0.0 for iPhone and Mac, with previous targets still available. Bundled preview contracts do not establish public package availability.
+Astro, React and Web Components starters for the Lumen 6.0.0 preview and retained 5.0.0 and 4.4.0 contracts. Native previews use React Native 6.0.0, Compose 6.0.0 and Swift v6.0.0 for iPhone and Mac, with previous targets still available. Bundled preview contracts do not establish public package availability.
 
 ## Contribute and connect
 

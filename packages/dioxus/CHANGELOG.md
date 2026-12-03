@@ -1,11 +1,13 @@
 # Changelog
 
 All notable changes to `lumen-dioxus` are documented here. The crate follows
-[semantic versioning](https://semver.org) independently of the Lumen npm packages.
+[semantic versioning](https://semver.org) and shares the Lumen major version with every other
+published Lumen package.
 
-## 1.0.0
+## 6.0.0
 
-The first stable release, part of Lumen 6.
+The first stable release, part of Lumen 6. It is versioned 6.0.0 rather than 1.0.0 so the crate
+shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Added
 

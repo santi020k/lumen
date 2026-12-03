@@ -1,7 +1,7 @@
 # lumen-dioxus release runbook
 
-`lumen-dioxus` is the Lumen crate for [Dioxus](https://dioxuslabs.com). It versions independently
-of the npm packages, like the Compose artifacts, and publishes to
+`lumen-dioxus` is the Lumen crate for [Dioxus](https://dioxuslabs.com). Like the npm packages and
+the Compose artifacts, it shares the Lumen major version and publishes to
 [crates.io](https://crates.io/crates/lumen-dioxus). This runbook does not authorize publishing,
 tagging, or changing crates.io settings; each of those external actions needs the maintainer's
 explicit approval.
@@ -10,7 +10,7 @@ Consumers depend on it as:
 
 ```toml
 [dependencies]
-lumen-dioxus = "1.0"
+lumen-dioxus = "6.0"
 ```
 
 ## Versioning
@@ -18,11 +18,13 @@ lumen-dioxus = "1.0"
 - The version lives in `packages/dioxus/Cargo.toml`. `node scripts/sync-dioxus-version.mjs`
   rewrites every documented `lumen-dioxus` requirement to its major and minor version, and
   `pnpm run check:dioxus-version` fails on drift.
-- Follow semantic versioning for the public Rust API. Upgrading Dioxus across a breaking line
-  (for example 0.7 to 0.8) is a major crate release.
+- The crate follows the [shared major versions](../CONTRIBUTING.md#shared-major-versions) policy:
+  its major always matches `@santi020k/lumen`, and a Lumen major publishes it at exactly `X.0.0`.
+  Minor and patch releases follow semantic versioning for the public Rust API. A breaking change,
+  such as upgrading Dioxus across a breaking line (for example 0.7 to 0.8), waits for the next
+  Lumen major.
 - `publish-dioxus.yml` checks the approved revision only when the umbrella release is a new major,
-  such as 6.0.0. A new crate major on its own (for example `lumen-dioxus` 2.0.0 in a Lumen 6.x
-  release) needs an explicit maintainer approval of that release commit before its tag is created.
+  such as 6.0.0. The crate never starts a major on its own.
 - Record user-visible changes in `packages/dioxus/CHANGELOG.md` in the same pull request.
 - `registry/release-manifest.json` lists the crate version under `release.dioxus`.
 
@@ -52,7 +54,7 @@ crates.io only allows Trusted Publishing for a crate that already exists, so the
 `lumen-dioxus` is the documented manual exception to the automated release policy. Preparing a
 bootstrap token does not approve publication or replace the release's validation and review gates.
 
-1. Merge the release that contains `lumen-dioxus` 1.0.0 into `main` and let the Release workflow
+1. Merge the release that contains `lumen-dioxus` 6.0.0 into `main` and let the Release workflow
    tag the umbrella release. The Dioxus launch step reports that the crate is not on crates.io yet.
 2. On a clean checkout of the approved, tagged release commit, run the crate checks without
    injecting registry credentials. Keep build output outside the repository, and do not wrap
@@ -99,12 +101,12 @@ bootstrap token does not approve publication or replace the release's validation
    revoked `CARGO_REGISTRY_TOKEN` from the same Infisical project, environment, and path. Deleting
    the Infisical secret alone does not revoke the provider token. If the upload fails, check
    crates.io before retrying because an indexing timeout can follow a successful upload.
-5. Tag the published commit as `dioxus-v1.0.0` and push the tag, so later releases can compare
+5. Tag the published commit as `dioxus-v6.0.0` and push the tag, so later releases can compare
    against it.
 6. In the crate's crates.io settings, add a Trusted Publisher: GitHub, owner `santi020k`,
    repository `lumen`, workflow `publish-dioxus.yml`, no environment. This configuration can only
    be created after the crate exists; storing the bootstrap token does not configure it.
-7. Confirm the release: `cargo add lumen-dioxus@=1.0.0` in a scratch project resolves and renders
+7. Confirm the release: `cargo add lumen-dioxus@=6.0.0` in a scratch project resolves and renders
    (the smoke test in `publish-dioxus.yml` shows the steps).
 
 A rerun for an already published version skips the authentication and upload steps. Its successful

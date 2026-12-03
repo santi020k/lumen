@@ -96,7 +96,7 @@
     "group": "content"
   },
   "CodeTabs": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"1.0\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"6.0\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
     "group": "content"
   },
   "CoverImage": {

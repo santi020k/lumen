@@ -1,10 +1,56 @@
 # @santi020k/lumen-tokens
 
-## 4.3.0
+## 6.0.0
+
+### Major Changes
+
+- Share the Lumen major version. This package moves from 4.x to 6.0.0 with the rest of Lumen 6, and every published Lumen package now keeps the `@santi020k/lumen` major version.
+
+- Replace the default Lumen visual foundation with cool neutral surfaces, graphite primary actions,
+  violet selection accents and bundled Inter typography; the 6/10/12px corner scale is unchanged.
+  Theme exports and native foundations share the new defaults; existing named themes retain their own palettes.
+  Applications using default tokens adopt this appearance automatically on upgrading to v6. Existing
+  custom theme overrides remain authoritative. React Native custom fonts still require host font
+  registration; Android keeps its system fallback unless static font weights are registered.
+
+- Complete the prepared Lumen 6 breaking migration from the Field, Clay and KinJar themes and the Lumen 5 Studio preset to generated palettes. Lumen retains Santi020k Mono and the style presets that change
+  typography, shape, elevation or density (Paper, Luminous, Voltage, Signal, Classic, santi020k, Default and
+  Glass) and generates colors for everything else.
+
+  **Added.** `createLumenPalette(seeds)` in `@santi020k/lumen-core` builds light and dark semantic colors
+  from a brand color. You can also pass an accent, a neutral hue and tint, monochrome ink actions, and an
+  AA or AAA contrast target. Every text and action pair meets that target in both schemes.
+  - `exportLumenPaletteCss(name, palette)` emits CSS that applies with `data-lumen-palette="<name>"`, on its
+    own or with any `data-lumen-preset` style.
+  - `lumenPaletteToThemePack(name, palette)` feeds the Figma and native theme-pack exporters.
+  - `parseLumenPaletteSeeds`, `parseLumenPalette` and `auditLumenPalette` validate and check stored input.
+  - `lumenPaletteStarters` offers Field, Clay, KinJar and Studio starting points based on the retired themes.
+  - The docs add an interactive palette generator at `/docs/palettes`.
+
+  **Removed (breaking).**
+  - The Field, Clay and KinJar reading themes are gone everywhere:
+    - their stylesheets and `data-lumen-preset` values;
+    - React Native `fieldTheme`, `clayTheme` and `kinjarTheme` and their `./themes/*` subpaths;
+    - `LumenNamedTheme.field`, `.clay` and `.kinjar` on SwiftUI;
+    - `LumenNamedThemes.Field`, `.Clay` and `.Kinjar` on Compose;
+    - the Dioxus `LumenPreset` variants.
+  - The Studio appearance preset is gone: `createThemePreset('studio')` and the ThemeBuilder option, plus
+    `LumenThemePreset.studio` and `LumenThemePreset.Studio` on native. `data-lumen-preset="studio"` now selects
+    the new Studio product theme, which has its own changeset.
+
+  **Migration.**
+  - Field or Clay: keep the default style and apply a palette generated from the matching starter.
+  - KinJar: switch to `data-lumen-preset="luminous"` (or the Luminous named theme on native) and apply the
+    KinJar starter palette.
+  - Studio: switch to the Studio product theme (`LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on
+    Compose, `studioTheme` on React Native). For a look closer to Lumen 5, apply the Studio starter palette with
+    flat elevation and a 0.6 radius scale from the theme builder instead.
+  - On native, export the palette with `lumenPaletteToThemePack` and `exportLumenThemePackNative`.
+
+  Starters keep the retired brand and accent colors but use the generator's neutral scale, so surfaces can
+  shift slightly. Copy the old values into your own CSS or theme pack if you need an exact match.
 
 ### Minor Changes
-
-- Add the optional KinJar product theme for family money apps: an oat canvas, sprout-green actions, a honey accent, deep night ink and generous rounded controls, with a matching night-garden dark scheme. Every text and line pair meets WCAG AA in both schemes. Import `styles/themes/kinjar.css` and set `data-lumen-preset="kinjar"` on the web, or use `kinjarTheme`, `LumenNamedTheme.kinjar` and `LumenNamedThemes.Kinjar` on React Native, SwiftUI and Compose. Full CSS includes KinJar.
 
 - Add three optional product themes with bundled open-licensed fonts. Luminous pairs cool neutrals and cyan-teal actions with Manrope, pill buttons and soft brand-tinted shadows. Luminous remains an optional product theme. Voltage is a dense product theme with graphite neutrals, indigo actions, Inter, tabular numbers, ring outlines and compact controls on fine pointers. Signal is a graphic theme with vermilion actions, Bricolage Grotesque display headings, 1.5px ink borders and solid offset shadows. Import `styles/themes/<name>.css` and set `data-lumen-preset="luminous|voltage|signal"` on the web; each stylesheet self-hosts its OFL font from `fonts/` and loads it only when themed text renders. React Native, SwiftUI and Compose expose the same themes with bundled variable fonts. Font licenses ship in `FONT_NOTICES.md`.
 
@@ -20,7 +66,129 @@
   the frame, row headers share the body divider tone, prose table rules no longer restyle Table or
   DataTable markup, and sticky-column tables give the whole header row the pinned cell's fill.
 
-- Add the optional Clay product theme: a cream canvas with white surfaces, terracotta actions, an amber accent, warm neutral text and rounded controls, with a matching warm charcoal dark scheme. Import `styles/themes/clay.css` and set `data-lumen-preset="clay"` on the web, or use `clayTheme`, `LumenNamedTheme.clay` and `LumenNamedThemes.Clay` on React Native, SwiftUI and Compose. Full CSS includes Clay.
+- Add Lumen Classic, an opt-in theme that keeps the Lumen 5 default look on top of the v6 foundation:
+  warm paper neutrals, a deep teal brand, bundled Montserrat typography, 6/10/12px radii, the Lumen 5
+  shadows and teal chart emphasis, with the v6 accessible status colors. The redesigned v6 default is
+  unchanged. Import `styles/themes/classic.css` and set `data-lumen-preset="classic"` on the web, or use
+  `classicTheme` from `@santi020k/lumen-react-native/themes/classic`, `LumenNamedTheme.classic` and
+  `LumenNamedThemes.Classic` on React Native, SwiftUI and Compose. Full CSS includes Classic.
+  Montserrat joins the self-hosted OFL theme fonts in the web, React Native, SwiftUI and Compose packages.
+
+  The docs and template toolbars now offer a searchable gallery of all fourteen web theme families,
+  with light/dark palette swatches, descriptions, persistent selection, and keyboard focus return.
+
+- Add an editorial motion layer shaped by santi020k.com's entrances.
+
+  - Motion tokens gain `entrance` (700ms) and `scene` (1000ms) durations and `in-out` and
+    `accelerate` easings across CSS (`--ui-duration-entrance`, `--ui-duration-scene`,
+    `--ui-ease-in-out`, `--ui-ease-accelerate`), theme tokens, Core `lumenMotion`, and the
+    Swift, Compose, React Native, and ArkUI token adapters.
+  - `ScrollReveal` and `RevealGroup` accept `animation="curtain"`, which uncovers content from
+    its bottom edge while direct media settles from a slight zoom, and `animation="rule"`, which
+    draws a divider from the start edge. Both clip only while they animate and honor reduced
+    motion. A new `distance` prop (`sm`, `md`, `lg`) sets slide-up travel; `md` keeps the
+    previous 1.5rem.
+  - `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNumber` accept the `entrance` and
+    `scene` durations. `animateLumenPresence` accepts them too. `MotionGroup` and `ChartMotion`
+    keep the `fast`, `standard`, and `slow` interaction durations.
+  - The optional Tailwind bridge adds `ease-ui`, `ease-ui-emphasized`, `ease-ui-in-out`, and
+    `ease-ui-accelerate` utilities.
+
+  Fixes:
+
+  - Per-component CSS (`styles/components/scroll-reveal.css`, `reveal-group.css`,
+    `split-text.css`, and `animated-number.css`) now includes the reveal variants and motion
+    durations. Before, selective imports, the Astro default, dropped `slide-up` and `scale`
+    and fell back to the slow duration for every `duration` value.
+  - `lumen-reveal-group` honors `stagger="0"` instead of falling back to 80ms.
+  - `lumen-scroll-reveal` and `lumen-reveal-group` observe `distance` changes after connection.
+
+- Add the v6 surface foundations that native adapters need to match the web design:
+
+  - `shadow.light` and `shadow.dark` (`sm`, `md`, `lg`) mirror `--ui-shadow-sm`, `-md` and `-lg` as
+    design-token shadow values.
+  - `control.height` (`sm` 36, `md` 44, `lg` 48 on touch), `control.focus` (ring width, halo width
+    and halo opacity) and `control.disabled-opacity`.
+  - `mix` weights for sRGB color mixing: `card-border`, `invalid-border`, `tone-surface` and
+    `tone-border`. Adapters mix theme colors at runtime, so custom themes derive matching surfaces.
+
+  The platform generators emit these as `lumenShadows`, `lumenControlHeights`, `lumenControlMetrics`
+  and `lumenColorMix` in TypeScript, and as `LumenShadows`, `LumenControlMetrics` and `LumenColorMix`
+  in SwiftUI, Compose and ArkTS.
+
+- Reorder the default categorical chart series so neighboring series stay distinct.
+
+  - The series now run indigo, green, gold, teal, rose, purple, orange, slate (previously indigo, green,
+    purple, orange, rose, teal, gold, slate). Charts with two to four series no longer put two cool
+    violets next to each other, and the first three colors stay apart under common color vision
+    deficiencies.
+  - Light, dark and santi020k mono themes use the new order. Lumen Classic keeps its Lumen 5 palette.
+  - WaterfallChart decreases default to `series-5` (rose) instead of `series-3`, so they keep a warm
+    decrease color against green increases. A `tone` set on a step still wins.
+
+  Migration: charts that pin a tone by index, such as `tone="series-3"`, now draw gold instead of
+  purple. Use `series-6` to keep purple, `series-7` for orange, `series-4` for teal and `series-3` for gold.
+
+- Give TagGroup tags the control radius and keep the 6/10/12px corner scale under the new foundation.
+
+  - The default radius scale stays 6/10/12px (`--ui-radius-sm`, `--ui-radius`, `--ui-radius-lg`).
+    Buttons and fields use 6px, panels such as alerts, menus and accordion items use 10px, and cards
+    and dialogs use 12px. The token document, generated SwiftUI, Compose, React Native, ArkUI and core
+    values, and the Glass preset that scales from it all follow.
+  - TagGroup tags are 6px rounded rectangles instead of full pills, so selectable and removable tags
+    share the button corner. Read-only Badge, Pill, switches and segmented controls keep their rounded
+    shape, which keeps status labels distinct from actions.
+  - Named themes with their own radii (Paper, Luminous, Voltage, Signal, Studio and Classic) are
+    unchanged.
+
+- Add spring motion, OKLCH color values and a layered material treatment.
+
+  - **Springs.** The token document has a `motion.spring` group (`fast`, `standard`, `slow`, `bouncy`). Each spring is a unit-mass `dampingRatio` and `stiffness`.
+    - The web gets `--ui-spring-<name>` `linear()` easings plus matching `--ui-spring-<name>-duration` values. Browsers without `linear()` fall back to `--ui-ease-emphasized`.
+    - Core and React Native export `lumenSprings`, and `lumenMotion` gains `spring*` strings.
+    - SwiftUI adds `LumenSpring` and `LumenMotion.<name>Spring` with an `animation`. Compose adds `LumenSpring.spec()` and `LumenMotion.<Name>Spring`. ArkUI gains the same values.
+    - Spatial movement now uses springs: button press, interactive cards, menus, popovers, selects, dialogs, sheets, drawers, toasts and the switch thumb. Color and opacity keep the cubic Bézier easings.
+    - Reduced motion still removes the movement.
+  - **OKLCH.** The generator now derives OKLCH values from the canonical sRGB colors.
+    - Core and React Native export `lumenOklchColorTokens` and `lumenChartOklchColorTokens`.
+    - CSS adds `--ui-color-<name>` aliases for every semantic color. They are derived with relative color syntax from the HSL channel tokens, so theme and preset overrides still apply. Browsers without relative color get the sRGB value.
+    - The HSL channel tokens (`--brand`, `--surface` and the rest) remain the source of truth.
+    - Filled actions retain contrast-fitted palette colors during hover; tactile shadows provide state feedback.
+  - **Materials.**
+    - The default theme's `--ui-shadow-sm`, `-md` and `-lg` are now layered contact and ambient shadows.
+    - In dark mode each shadow adds a 1px inset top highlight in place of a heavier drop shadow.
+    - Filled buttons get a 1px tactile edge and an inset pressed state.
+    - `lumenShadow` and the default preset follow the new values. Classic, the reading themes, the santi020k themes and generated themes keep their own shadows.
+
+- Add Studio, a dense and quiet product theme for pro tools such as editors, consoles and admin
+  workspaces. It replaces the color-only Lumen 5 Studio preset with a theme that changes shape, density,
+  elevation and type, as well as color:
+
+  - **Color:** pure grays with ink primary actions, one blue for links, selection, focus and the first chart
+    series, and a violet accent for the second series.
+  - **Shape and elevation:** 4, 6 and 8px radii. Surfaces are flat, with full-strength hairline borders and no
+    card shadows. Menus, popovers and dialogs keep a ring and shadow so they stand apart from the page.
+  - **Density and type:** 32px controls and 13px control text on fine pointers. Touch screens keep 44px
+    targets and 16px field text. Inter is the font, with tabular figures in stats and tables.
+
+  Apply it with `data-lumen-preset="studio"`. Full CSS includes it; selective installs import
+  `styles/themes/studio.css` from the umbrella, Core, Astro, React or Elements package. Native apps use
+  `LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on Compose and `studioTheme` from
+  `@santi020k/lumen-react-native/themes/studio`.
+
+### Patch Changes
+
+- The `glass` appearance preset now uses the bundled Inter foundation font, like the default preset.
+  It previously kept the Lumen 5 `"Montserrat", "Avenir Next", "Segoe UI", sans-serif` stack.
+  Lumen doesn't register the plain `Montserrat` family, so most browsers rendered a system fallback. The
+  canonical tokens, the generated `theme-presets` definitions, `styles/effects/glass.css`, the full
+  and critical stylesheets, and the Dioxus stylesheet all change. To keep the previous glass
+  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. Native
+  presets don't carry a font and are unchanged.
+
+- Add optional localized Stat trends, sheet and dialog close buttons, framed settings groups,
+  schedule current-time markers, Kanban card metadata, and menu separators. Preserve visible
+  Kanban move actions and keep Classic cards flat with full-strength borders.
 
 ## 4.1.0
 

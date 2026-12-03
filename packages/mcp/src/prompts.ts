@@ -117,7 +117,9 @@ export const migratePromptText = (args: {
     args.targetVersion === '5.0.0'
       ? '3. Preview the codemod with lumen migrate v5 --dry-run --json in the consumer before applying it. Projects older than Lumen 4 upgrade step by step.'
       : '3. Upgrade from Lumen 5 first, then run lumen doctor --json in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 first run the Lumen 5 CLI migrations from their version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply).',
-    '4. Update every Lumen package in the family to the versions the release manifest requires; companion packages may keep their own versions.',
+    args.targetVersion === '5.0.0'
+      ? '4. Update every Lumen package in the family to the versions the release manifest requires; Lumen 5 companion packages may keep their own versions.'
+      : '4. Update every Lumen package in the family to the versions the release manifest requires; from Lumen 6 every published package, companions included, shares the Lumen major.',
     '5. Re-run lumen_check_compatibility, run lumen_validate on changed web files, and replace removed icon names using lumen_search_icons.',
     '6. Run the consumer typecheck, tests, lint, and build, and verify the affected rendered or native screens.',
     'Report the changes made, the checks run, and anything left for manual review.'

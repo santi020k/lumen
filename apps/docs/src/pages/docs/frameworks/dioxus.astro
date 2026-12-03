@@ -29,6 +29,7 @@ const registryComponents = lumenRegistry.components ?? []
 const coverageGroups = groupDioxusCoverage(registryComponents)
 const exampleCount = coverageGroups.flatMap(group => group.components).filter(component => component.hasExample).length
 const categoryId = (category: string) => `coverage-${category.toLowerCase().replaceAll(' ', '-')}`
+const crateMajor = dioxusCrate.requirement.split('.')[0]
 ---
 
 <DocsLayout
@@ -82,7 +83,7 @@ const categoryId = (category: string) => `coverage-${category.toLowerCase().repl
 
     <Note>
       <p>
-        Lumen 6 introduces the independently versioned <code>lumen-dioxus</code> 1.0 release line.
+        Lumen 6 introduces the stable <code>lumen-dioxus</code> 6.0 release line, which shares the Lumen major.
         The setup below follows the current release contract; check crates.io for publication before
         installing. Existing experimental consumers should rename <code>ToggleProps</code> to
         <code>CheckboxProps</code> and replace <code>CardVariant::Glass</code> with the
@@ -318,9 +319,9 @@ const categoryId = (category: string) => `coverage-${category.toLowerCase().repl
       </div>
       <ul class="m-0 grid list-disc gap-2 pl-4 text-sm/6 text-ink-soft">
         <li>
-          <code>{dioxusCrate.name}</code> follows semantic versioning on its own release line,
-          separate from the npm packages. <code>{`${dioxusCrate.name} = "${dioxusCrate.requirement}"`}</code>
-          accepts every compatible 1.x release.
+          <code>{dioxusCrate.name}</code> shares the Lumen major with every published package and follows
+          semantic versioning within it. <code>{`${dioxusCrate.name} = "${dioxusCrate.requirement}"`}</code>
+          accepts every compatible {crateMajor}.x release.
         </li>
         <li>It requires Dioxus {dioxusCrate.dioxusMinimum} or a later {dioxusCrate.dioxusVersion} release.</li>
         <li>The minimum supported Rust version is {dioxusCrate.msrv}, and the crate uses the 2024 edition.</li>
