@@ -256,8 +256,9 @@ Recipe need examples and interaction tests, not a new primitive.
 
 A survey of 22 santi020k consumer projects on 2026-11-30 found these components rebuilt locally
 in several of them. The count in each item is how many projects build their own version. Check
-each item against the current catalog before starting, and prefer a recipe when a composition
-of existing primitives covers the need.
+each item against the current catalog before starting. When existing components can compose it,
+apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
+component.
 
 - **P2: Native countdown and elapsed timer.** One project needs it on three platforms. Web `Timer`
   covers the browser; React Native, SwiftUI, and Compose have no equivalent. It must announce

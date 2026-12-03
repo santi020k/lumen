@@ -75,6 +75,8 @@ and visual guidance.
 - Treat Astro as the reference surface unless the task explicitly targets another framework.
 - Keep public APIs small and stable. Add exports intentionally and update the package README when
   the usage story changes.
+- Start a composition of existing components as a recipe. Promote it to a component only when it
+  passes the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
 - Preserve user work. Check `git status --short` before editing and do not overwrite unrelated
   local changes.
 - Add a changeset for user-visible package changes. Documentation-only and internal maintenance
