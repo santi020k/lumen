@@ -1,6 +1,12 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
-import { LumenSelectionKind, LumenSelectionMetrics, lumenSelectionMetrics, lumenSelectionShouldNotify } from './Selection'
+import {
+  LumenSelectionKind,
+  LumenSelectionMetrics,
+  lumenSelectionMetrics,
+  lumenSelectionPalette,
+  lumenSelectionShouldNotify
+} from './Selection'
 import { LumenControlSize, lumenDisabledOpacity } from './Styles'
 
 @Component
@@ -22,9 +28,9 @@ export struct LumenToggle {
     Row({ space: LumenSpacing.sm }) {
       Row() {
         Toggle({ type: ToggleType.Switch, isOn: this.value })
-        .switchPointColor(this.lumenTheme.colors.onBrand)
-        .switchStyle({ unselectedColor: this.lumenTheme.colors.surfaceStrong })
-        .selectedColor(this.lumenTheme.colors.brandSolid)
+        .switchPointColor(lumenSelectionPalette(this.lumenTheme.colors).selectedForeground)
+        .switchStyle({ unselectedColor: lumenSelectionPalette(this.lumenTheme.colors).unselectedBackground })
+        .selectedColor(lumenSelectionPalette(this.lumenTheme.colors).selectedBackground)
         .width(this.metrics().width)
         .height(this.metrics().height)
         .margin(0)
@@ -49,12 +55,14 @@ export struct LumenToggle {
 
       Column({ space: LumenSpacing.xs }) {
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.mediumWeight)
           .fontColor(this.lumenTheme.colors.ink)
           .accessibilityLevel('no')
         if (this.description.length > 0) {
           Text(this.description)
+            .fontFamily(this.lumenTheme.fontFamily)
             .fontSize(LumenTypography.xsSize)
             .fontColor(this.lumenTheme.colors.inkSoft)
             .accessibilityLevel('no')

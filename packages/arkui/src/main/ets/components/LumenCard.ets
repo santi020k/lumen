@@ -3,6 +3,7 @@ import {
   LumenCardVariant,
   LumenSurfacePadding,
   LumenSurfaceRadius,
+  lumenActionShouldNotify,
   lumenCardPalette,
   lumenDisabledOpacity,
   lumenSurfacePadding,
@@ -58,7 +59,9 @@ export struct LumenCard {
       .enabled(!this.isDisabled)
       .opacity(this.isDisabled ? lumenDisabledOpacity : 1)
       .onClick(() => {
-        this.onPress?.()
+        if (lumenActionShouldNotify(this.isDisabled)) {
+          this.onPress?.()
+        }
       })
     }
   }

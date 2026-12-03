@@ -580,6 +580,7 @@ jobs:
           fi
 
           if [[ "${{ needs.classify.outputs.native-contracts }}" == "true" ]]; then
+            pnpm run test:arkui-harness
             pnpm run check:native-contracts
             pnpm run check:native-captures
             pnpm run check:platform-tokens

@@ -120,7 +120,8 @@ for captured browser/native evidence and its limits.
   captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
   new default palette/font. Refresh that matrix against the new foundation. React Native's
   current source compiles, but the available Expo Go host remains blocked at its opening prompt;
-  ArkUI has no DevEco/hdc host. Complete those captures on accessible hosts, and verify icon-only
+  ArkUI has an SDK 24 compile probe and a repository consumer harness, but no phone runtime
+  evidence. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
   palette. Extend it to Paper, Voltage, Signal, Studio and consumer overrides before claiming visual
@@ -163,6 +164,20 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
     `AnimatedNumber` rolls again when a theme font changes its reel height.
   - Docs: `apps/docs/src/pages/blog/[slug].astro` puts `Pill`s straight inside `TagGroup`
     (`role="list"`) without list items.
+
+### ArkUI graduation
+
+The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
+catalog, four bundled font families, and generated examples shared by documentation and the
+[native consumer harness](../apps/playground-arkui/README.md). Keep pilot maturity until the
+[HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
+
+- **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
+  then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
+  phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
+- **P1: Establish supported delivery.** The owner deferred publishing setup. Configure an authorized
+  ohpm publisher and licensed SDK runner for the GitHub release workflow, with exact-revision
+  evidence and immutable artifact verification before publication.
 
 ### Docs site content
 

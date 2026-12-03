@@ -25,6 +25,12 @@ describe('lumenThemeValues', () => {
     expect(lumenThemeValues(false, light, dark).colors.brand).toBe('#123456')
     expect(lumenThemeValues(true, light, dark).colors.brand).toBe('#654321')
   })
+
+  it('keeps resolved typography independent of light and dark palette selection', () => {
+    expect(lumenThemeValues(false).fontFamily).toBe('')
+    expect(lumenThemeValues(false, LumenColors.light, LumenColors.dark, 'Lumen Inter').fontFamily).toBe('Lumen Inter')
+    expect(lumenThemeValues(true, LumenColors.light, LumenColors.dark, 'Company Sans').fontFamily).toBe('Company Sans')
+  })
 })
 
 describe('generated tokens', () => {

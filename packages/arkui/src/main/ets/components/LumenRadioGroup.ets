@@ -7,7 +7,8 @@ import {
   LumenSelectionMetrics,
   lumenRadioGroupName,
   lumenRadioShouldSelect,
-  lumenSelectionMetrics
+  lumenSelectionMetrics,
+  lumenSelectionPalette
 } from './Selection'
 import { LumenControlSize, lumenDisabledOpacity } from './Styles'
 
@@ -44,6 +45,7 @@ export struct LumenRadioGroup {
     Column({ space: LumenSpacing.sm }) {
       if (this.label.length > 0) {
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.semiboldWeight)
           .fontColor(this.lumenTheme.colors.ink)
@@ -57,9 +59,9 @@ export struct LumenRadioGroup {
               Radio({ value: option.value, group: this.resolvedGroupName() })
                 .checked(this.value === option.value)
                 .radioStyle({
-                  checkedBackgroundColor: this.lumenTheme.colors.brandSolid,
-                  uncheckedBorderColor: this.lumenTheme.colors.line,
-                  indicatorColor: this.lumenTheme.colors.onBrand
+                  checkedBackgroundColor: lumenSelectionPalette(this.lumenTheme.colors).selectedBackground,
+                  uncheckedBorderColor: lumenSelectionPalette(this.lumenTheme.colors).unselectedBorder,
+                  indicatorColor: lumenSelectionPalette(this.lumenTheme.colors).selectedForeground
                 })
                 .width(this.metrics().width)
                 .height(this.metrics().height)
@@ -93,12 +95,14 @@ export struct LumenRadioGroup {
 
             Column({ space: LumenSpacing.xs }) {
               Text(option.label)
+                .fontFamily(this.lumenTheme.fontFamily)
                 .fontSize(LumenTypography.smSize)
                 .fontWeight(LumenTypography.mediumWeight)
                 .fontColor(this.lumenTheme.colors.ink)
                 .accessibilityLevel('no')
               if (option.description !== undefined && option.description.length > 0) {
                 Text(option.description)
+                  .fontFamily(this.lumenTheme.fontFamily)
                   .fontSize(LumenTypography.xsSize)
                   .fontColor(this.lumenTheme.colors.inkSoft)
                   .accessibilityLevel('no')

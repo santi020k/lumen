@@ -27,6 +27,8 @@ export const generatedChecks = [
   ['Dioxus phone metadata', 'scripts/generate-dioxus-pickers-phone.mjs'],
   ['Dioxus number formats', 'scripts/generate-dioxus-content-number-data.mjs'],
   ['Dioxus graphemes', 'scripts/generate-dioxus-inputs-graphemes.mjs'],
+  ['ArkUI QR fixtures', 'packages/arkui/scripts/generate-qr-fixtures.mjs'],
+  ['ArkUI examples', 'scripts/generate-arkui-examples.mjs'],
   ['native playground catalogs', 'scripts/generate-native-playground-catalogs.mjs'],
   ['native CLI registry', 'scripts/sync-native-cli-registry.mjs'],
   ['registry', 'scripts/sync-registry.mjs'],

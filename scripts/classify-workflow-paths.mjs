@@ -41,7 +41,7 @@ const appleScopeRules = [
     checks: ['swift', 'captures']
   },
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
-  { pattern: /^(?:apps\/playground-harmony|packages\/arkui)\//u, checks: [] },
+  { pattern: /^(?:apps\/playground-(?:arkui|harmony)|packages\/arkui)\//u, checks: [] },
   {
     pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
     checks: webAppleChecks
@@ -194,6 +194,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const nativeContracts = matchesAny(paths, [
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(arkui|compose|core|react-native|swift|swift-widget|tokens)\//u,
+    /^apps\/playground-arkui\//u,
     /^tokens\//u,
     /^registry\/(compose-api-classification|lumen-6-contract|native-api-baseline|native-components|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
     /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,

@@ -415,24 +415,25 @@ describe('Lumen MCP protocol server', () => {
 
   it('serves the ArkUI pilot catalog for harmonyos over MCP', async () => {
     await withClient(async client => {
-      const [list, button, tabs, diagnostics] = await Promise.all([
+      const [list, button, wearableAction, diagnostics] = await Promise.all([
         client.callTool({ arguments: { platform: 'harmonyos' }, name: 'lumen_list_native_components' }),
         client.callTool({
           arguments: { detail: 'source', name: 'Button', platform: 'harmonyos' },
           name: 'lumen_get_native_component'
         }),
         client.callTool({
-          arguments: { name: 'tabs', platform: 'harmonyos' },
+          arguments: { name: 'wearable-action', platform: 'harmonyos' },
           name: 'lumen_get_native_component'
         }),
         client.callTool({ arguments: {}, name: 'lumen_diagnose' })
       ])
 
       expect(list.isError).toBe(false)
-      expect(resultStructuredContent(list)).toMatchObject({ count: 16 })
+      expect(resultStructuredContent(list)).toMatchObject({ count: 120 })
       expect(resultText(list)).toContain('Text field (text-field)')
       expect(resultText(list)).toContain('Radio group (radio-group)')
-      expect(resultText(list)).not.toContain('Tabs')
+      expect(resultText(list)).toContain('Icon button (icon-button)')
+      expect(resultText(list)).toContain('Tabs (tabs)')
 
       expect(button.isError).toBe(false)
       expect(resultStructuredContent(button)).toMatchObject({
@@ -444,16 +445,16 @@ describe('Lumen MCP protocol server', () => {
       })
       expect(resultText(button)).toContain('export struct LumenButton')
 
-      expect(tabs.isError).toBe(true)
-      expect(resultStructuredContent(tabs)).toMatchObject({ found: false })
-      expect(resultText(tabs)).toContain('Available platforms: compose, react-native, swiftui.')
+      expect(wearableAction.isError).toBe(true)
+      expect(resultStructuredContent(wearableAction)).toMatchObject({ found: false })
+      expect(resultText(wearableAction)).toContain('Available platforms: compose, swiftui.')
 
       expect(diagnostics.isError).toBe(false)
       expect(resultStructuredContent(diagnostics)).toMatchObject({
-        nativeCoverage: { harmonyos: 16 },
+        nativeCoverage: { harmonyos: 120 },
         status: 'healthy'
       })
-      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 16')
+      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 120')
     })
   })
 

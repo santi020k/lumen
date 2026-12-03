@@ -1,4 +1,7 @@
 import { mediaquery } from '@kit.ArkUI'
+import { LumenFontDefinition, LumenFontFamily } from '../fonts/FontCatalog.generated'
+import { lumenFontResource } from '../fonts/FontResources.generated'
+import { lumenRegisteredFontFamily } from '../fonts/Fonts'
 import { LumenColorPalette, LumenColors } from '../tokens/Tokens.generated'
 import {
   LumenColorSchemePreference,
@@ -18,10 +21,16 @@ export struct LumenTheme {
   @Prop @Watch('onColorSchemeChange') colorScheme: LumenColorSchemePreference =
     LumenColorSchemePreference.System
   @Prop fillsParent: boolean = true
+  @Prop @Watch('onFontFamilyChange') fontFamily: string = LumenFontFamily.Inter
+  onFontRegistrationError: (family: LumenFontFamily) => void = (_family: LumenFontFamily) => {
+  }
   lightColors: LumenColorPalette = LumenColors.light
   darkColors: LumenColorPalette = LumenColors.dark
   private systemIsDark: boolean = false
   private schemeListener?: mediaquery.MediaQueryListener
+  private resolvedFontFamily: string = LumenFontFamily.System
+  private registeredFontFamilies: LumenFontFamily[] = []
+  private hasAppeared: boolean = false
 
   @Builder
   emptyContent() {
@@ -30,6 +39,8 @@ export struct LumenTheme {
   @BuilderParam content: () => void = this.emptyContent
 
   aboutToAppear(): void {
+    this.hasAppeared = true
+    this.applyFont()
     const listener = this.getUIContext().getMediaQuery().matchMediaSync('(dark-mode: true)')
 
     this.schemeListener = listener
@@ -43,17 +54,49 @@ export struct LumenTheme {
 
   aboutToDisappear(): void {
     this.schemeListener?.off('change')
+    this.hasAppeared = false
   }
 
   onColorSchemeChange(_propertyName: string): void {
     this.applyTheme()
   }
 
+  onFontFamilyChange(_propertyName: string): void {
+    if (!this.hasAppeared) return
+
+    this.applyFont()
+    this.applyTheme()
+  }
+
+  private applyFont(): void {
+    this.resolvedFontFamily = lumenRegisteredFontFamily(
+      this.fontFamily,
+      (definition: LumenFontDefinition) => {
+        if (this.registeredFontFamilies.includes(definition.family)) return
+
+        const source = lumenFontResource(definition.family)
+
+        if (source === undefined) throw new Error('Missing bundled Lumen font resource')
+
+        this.getUIContext().getFont().registerFont({
+          familyName: definition.family,
+          familySrc: source
+        })
+        this.registeredFontFamilies.push(definition.family)
+      },
+      (family: LumenFontFamily) => {
+        console.warn(`[LumenTheme] Could not register bundled font ${family}; using the system font.`)
+        this.onFontRegistrationError(family)
+      }
+    )
+  }
+
   private applyTheme(): void {
     AppStorage.setOrCreate<LumenThemeValues>('lumenTheme', lumenThemeValues(
       resolveLumenIsDark(this.colorScheme, this.systemIsDark),
       this.lightColors,
-      this.darkColors
+      this.darkColors,
+      this.resolvedFontFamily
     ))
   }
 

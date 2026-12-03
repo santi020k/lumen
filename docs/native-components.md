@@ -212,12 +212,20 @@ owned.
 
 ### ArkUI (pilot)
 
-The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is a pilot. It covers
-`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, `LumenTextarea`,
-`LumenCard`, `LumenAlert`, `LumenBadge`, `LumenDivider`, `LumenSkeleton`, `LumenSpinner`,
-`LumenCheckbox`, `LumenRadioGroup`, `LumenToggle`, and `LumenProgress`.
-It is unpublished and has not been compiled with DevEco Studio yet. The tables below describe the React
-Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) tracks the pilot.
+The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is an unpublished pilot with
+source implementations for all 120 incoming phone/tablet components, including the complete shared
+icon catalog and bundled Inter, Manrope, Bricolage Grotesque, and Montserrat fonts. This includes
+`LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
+`LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`,
+and `LumenTimer`. Wearable components remain outside its scope.
+
+The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 120 consumer
+examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
+or accessibility: Huawei's emulator installer is region-blocked on this machine, and publishing setup
+is deferred. See the [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs
+and interaction limits.
+The tables below describe the React Native, SwiftUI, and Compose adapters;
+[HarmonyOS NEXT (preview)](harmonyos.md) tracks the pilot and its graduation requirements.
 
 ## Supported surface
 

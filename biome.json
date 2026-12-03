@@ -14,6 +14,8 @@
       "!**/.swiftpm",
       "!apps/playground-harmony/harmony",
       "!packages/arkui/hvigorfile.ts",
+      "!apps/playground-arkui/harmony/hvigorfile.ts",
+      "!apps/playground-arkui/harmony/entry/hvigorfile.ts",
       "!flags/svg",
       "!maps/world-map.source.json",
       "!registry/swift-api-baseline.json",
@@ -24,6 +26,7 @@
       "!apps/motion/public/assets",
       "!apps/figma-plugin/.verification",
       "!apps/playground-harmony/.harmony-check",
+      "!apps/playground-arkui/.native-build",
       "!apps/playground-react-native/.expo"
     ]
   },

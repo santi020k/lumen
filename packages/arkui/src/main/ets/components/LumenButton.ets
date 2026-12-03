@@ -5,6 +5,7 @@ import {
   LumenButtonIntent,
   LumenButtonTone,
   LumenControlSize,
+  lumenActionShouldNotify,
   lumenButtonPalette,
   lumenControlMetrics,
   lumenDisabledOpacity
@@ -38,6 +39,7 @@ export struct LumenButton {
           })
         }
         Text(this.label)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.semiboldWeight)
           .fontColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).foreground)
@@ -59,7 +61,9 @@ export struct LumenButton {
     .opacity(this.isDisabled || this.loading ? lumenDisabledOpacity : 1)
     .accessibilityDescription(this.loading ? this.loadingLabel : '')
     .onClick(() => {
-      this.onPress()
+      if (lumenActionShouldNotify(this.isDisabled, this.loading)) {
+        this.onPress()
+      }
     })
   }
 }

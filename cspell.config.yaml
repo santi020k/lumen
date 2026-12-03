@@ -5,6 +5,9 @@ words:
   - retarget
   - retargeted
   - retargets
+  - rawfile
+  - Nayuki
+  - UIQR
   - automirrored
   - Björn
   - Northwind
@@ -920,6 +923,7 @@ overrides:
   - filename:
       - packages/react-native/src/static-icons/*.generated.tsx
       - packages/react-native/src/static-icon-exports.generated.ts
+      - packages/arkui/src/main/ets/icons/*.generated.ts
       - registry/native-api-baseline.json
       - icons/native-icon-words.generated.txt
     dictionaries:

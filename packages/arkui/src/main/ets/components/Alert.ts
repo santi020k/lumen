@@ -46,7 +46,7 @@ export const lumenAlertPalette = (colors: LumenColorPalette, variant: LumenAlert
   return {
     background: lumenColorWithAlpha(accent, isWarning ? 0.1 : 0.08),
     border: lumenColorWithAlpha(accent, isWarning ? 0.42 : 0.36),
-    description: accent,
-    foreground: accent
+    description: isWarning ? colors.inkSoft : accent,
+    foreground: isWarning ? colors.ink : accent
   }
 }

@@ -1,4 +1,4 @@
-import { LumenSpacing } from '../tokens/Tokens.generated'
+import { type LumenColorPalette, LumenSpacing } from '../tokens/Tokens.generated'
 
 import { type LumenControlSize, lumenControlMetrics } from './Styles'
 
@@ -22,6 +22,21 @@ export interface LumenSelectionMetrics {
   readonly targetX: number
   readonly targetY: number
 }
+
+export interface LumenSelectionPalette {
+  readonly selectedBackground: string
+  readonly selectedForeground: string
+  readonly unselectedBackground: string
+  readonly unselectedBorder: string
+}
+
+/** Visible control boundaries use readable ink instead of the decorative separator color. */
+export const lumenSelectionPalette = (colors: LumenColorPalette): LumenSelectionPalette => ({
+  selectedBackground: colors.brandSolid,
+  selectedForeground: colors.onBrand,
+  unselectedBackground: colors.inkMuted,
+  unselectedBorder: colors.inkMuted
+})
 
 /** Reserve the entire native touch target in layout, including compact density. */
 export const lumenSelectionMetrics = (size: LumenControlSize, kind: LumenSelectionKind): LumenSelectionMetrics => {

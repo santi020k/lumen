@@ -16,6 +16,23 @@
 
 ### Minor Changes
 
+- Complete source coverage for all 120 non-wearable native registry components, including
+  date/phone/color controls, charts, tables and trees, navigation, overlays, media, offline QR,
+  Tour, Mentions, and AI surfaces. Add controlled examples shared by documentation and the
+  native HAR consumer.
+- Bundle and register Inter, Manrope, Bricolage Grotesque, and Montserrat from the canonical
+  font catalog, with system fallback and application-owned custom families.
+- Keep ArkUI unpublished and labeled pilot until final-revision native/device verification and
+  supported delivery are established. API 12 remains the compatibility minimum.
+
+- Add the complete generated shared icon catalog with `LumenIcon` and accessible
+  `LumenIconButton` actions. Add a dedicated native consumer harness for reproducible SDK 24
+  builds and source/artifact evidence. The adapter remains an unpublished pilot pending
+  current-revision native, device, and delivery verification.
+
+- Improve warning copy and selection boundary contrast, and guard disabled/loading actions
+  when native callbacks arrive. Custom palettes remain application-owned.
+
 - Add optional danger and success button tone independently of primary, secondary, and quiet action
   hierarchy. Preserve existing intent defaults and accessible loading/disabled behavior. Matching
   SwiftUI and Compose adapters support the same contract. Compose adds an optional `tone` parameter

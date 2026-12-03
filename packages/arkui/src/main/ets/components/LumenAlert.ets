@@ -28,6 +28,7 @@ export struct LumenAlert {
     Column({ space: LumenSpacing.xs }) {
       if (this.title.length > 0) {
         Text(this.title)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.semiboldWeight)
           .fontColor(this.palette().foreground)
@@ -35,6 +36,7 @@ export struct LumenAlert {
 
       if (this.description.length > 0) {
         Text(this.description)
+          .fontFamily(this.lumenTheme.fontFamily)
           .fontSize(LumenTypography.xsSize)
           .fontColor(this.palette().description)
       }

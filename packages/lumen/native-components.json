@@ -65,7 +65,8 @@
       "symbols": {
         "reactNative": "LumenIcon",
         "swiftUI": "LumenIcon",
-        "compose": "LumenIcon"
+        "compose": "LumenIcon",
+        "arkUI": "LumenIcon"
       }
     },
     {
@@ -76,7 +77,8 @@
       "symbols": {
         "reactNative": "LumenIconButton",
         "swiftUI": "LumenIconButton",
-        "compose": "LumenIconButton"
+        "compose": "LumenIconButton",
+        "arkUI": "LumenIconButton"
       }
     },
     {
@@ -135,7 +137,8 @@
       "symbols": {
         "reactNative": "LumenFieldGroup",
         "swiftUI": "LumenFieldGroup",
-        "compose": "LumenFieldGroup"
+        "compose": "LumenFieldGroup",
+        "arkUI": "LumenFieldGroup"
       }
     },
     {
@@ -158,7 +161,8 @@
       "symbols": {
         "reactNative": "LumenSettingsRow",
         "swiftUI": "LumenSettingsRow",
-        "compose": "LumenSettingsRow"
+        "compose": "LumenSettingsRow",
+        "arkUI": "LumenSettingsRow"
       }
     },
     {
@@ -169,7 +173,8 @@
       "symbols": {
         "reactNative": "LumenSearchField",
         "swiftUI": "LumenSearchField",
-        "compose": "LumenSearchField"
+        "compose": "LumenSearchField",
+        "arkUI": "LumenSearchField"
       }
     },
     {
@@ -180,7 +185,8 @@
       "symbols": {
         "reactNative": "LumenDateField",
         "swiftUI": "LumenDateField",
-        "compose": "LumenDateField"
+        "compose": "LumenDateField",
+        "arkUI": "LumenDateField"
       }
     },
     {
@@ -191,7 +197,8 @@
       "symbols": {
         "reactNative": "LumenDateRangeField",
         "swiftUI": "LumenDateRangeField",
-        "compose": "LumenDateRangeField"
+        "compose": "LumenDateRangeField",
+        "arkUI": "LumenDateRangeField"
       }
     },
     {
@@ -202,7 +209,8 @@
       "symbols": {
         "reactNative": "LumenPhoneInput",
         "swiftUI": "LumenPhoneInput",
-        "compose": "LumenPhoneInput"
+        "compose": "LumenPhoneInput",
+        "arkUI": "LumenPhoneInput"
       }
     },
     {
@@ -237,7 +245,8 @@
       "symbols": {
         "reactNative": "LumenSegmentedControl",
         "swiftUI": "LumenSegmentedControl",
-        "compose": "LumenSegmentedControl"
+        "compose": "LumenSegmentedControl",
+        "arkUI": "LumenSegmentedControl"
       }
     },
     {
@@ -248,7 +257,8 @@
       "symbols": {
         "reactNative": "LumenTabs",
         "swiftUI": "LumenTabs",
-        "compose": "LumenTabs"
+        "compose": "LumenTabs",
+        "arkUI": "LumenTabs"
       }
     },
     {
@@ -259,7 +269,8 @@
       "symbols": {
         "reactNative": "LumenChip",
         "swiftUI": "LumenChip",
-        "compose": "LumenChip"
+        "compose": "LumenChip",
+        "arkUI": "LumenChip"
       }
     },
     {
@@ -270,7 +281,8 @@
       "symbols": {
         "reactNative": "LumenButtonGroup",
         "swiftUI": "LumenButtonGroup",
-        "compose": "LumenButtonGroup"
+        "compose": "LumenButtonGroup",
+        "arkUI": "LumenButtonGroup"
       }
     },
     {
@@ -341,7 +353,8 @@
       "symbols": {
         "reactNative": "LumenToast",
         "swiftUI": "LumenToast",
-        "compose": "LumenToast"
+        "compose": "LumenToast",
+        "arkUI": "LumenToast"
       }
     },
     {
@@ -376,7 +389,8 @@
       "symbols": {
         "reactNative": "LumenGraphic",
         "swiftUI": "LumenGraphic",
-        "compose": "LumenGraphic"
+        "compose": "LumenGraphic",
+        "arkUI": "LumenGraphic"
       }
     },
     {
@@ -387,7 +401,8 @@
       "symbols": {
         "reactNative": "LumenBackdrop",
         "swiftUI": "LumenBackdrop",
-        "compose": "LumenBackdrop"
+        "compose": "LumenBackdrop",
+        "arkUI": "LumenBackdrop"
       }
     },
     {
@@ -398,7 +413,8 @@
       "symbols": {
         "reactNative": "LumenIllustration",
         "swiftUI": "LumenIllustration",
-        "compose": "LumenIllustration"
+        "compose": "LumenIllustration",
+        "arkUI": "LumenIllustration"
       }
     },
     {
@@ -409,7 +425,8 @@
       "symbols": {
         "reactNative": "LumenImage",
         "swiftUI": "LumenImage",
-        "compose": "LumenImage"
+        "compose": "LumenImage",
+        "arkUI": "LumenImage"
       }
     },
     {
@@ -420,7 +437,8 @@
       "symbols": {
         "reactNative": "LumenSparkline",
         "swiftUI": "LumenSparkline",
-        "compose": "LumenSparkline"
+        "compose": "LumenSparkline",
+        "arkUI": "LumenSparkline"
       }
     },
     {
@@ -431,7 +449,8 @@
       "symbols": {
         "reactNative": "LumenLineChart",
         "swiftUI": "LumenLineChart",
-        "compose": "LumenLineChart"
+        "compose": "LumenLineChart",
+        "arkUI": "LumenLineChart"
       }
     },
     {
@@ -442,7 +461,8 @@
       "symbols": {
         "reactNative": "LumenBarChart",
         "swiftUI": "LumenBarChart",
-        "compose": "LumenBarChart"
+        "compose": "LumenBarChart",
+        "arkUI": "LumenBarChart"
       }
     },
     {
@@ -453,7 +473,8 @@
       "symbols": {
         "reactNative": "LumenPieChart",
         "swiftUI": "LumenPieChart",
-        "compose": "LumenPieChart"
+        "compose": "LumenPieChart",
+        "arkUI": "LumenPieChart"
       }
     },
     {
@@ -464,7 +485,8 @@
       "symbols": {
         "reactNative": "LumenScatterChart",
         "swiftUI": "LumenScatterChart",
-        "compose": "LumenScatterChart"
+        "compose": "LumenScatterChart",
+        "arkUI": "LumenScatterChart"
       }
     },
     {
@@ -475,7 +497,8 @@
       "symbols": {
         "reactNative": "LumenWaterfallChart",
         "swiftUI": "LumenWaterfallChart",
-        "compose": "LumenWaterfallChart"
+        "compose": "LumenWaterfallChart",
+        "arkUI": "LumenWaterfallChart"
       }
     },
     {
@@ -486,7 +509,8 @@
       "symbols": {
         "reactNative": "LumenBulletChart",
         "swiftUI": "LumenBulletChart",
-        "compose": "LumenBulletChart"
+        "compose": "LumenBulletChart",
+        "arkUI": "LumenBulletChart"
       }
     },
     {
@@ -497,7 +521,8 @@
       "symbols": {
         "reactNative": "LumenLollipopChart",
         "swiftUI": "LumenLollipopChart",
-        "compose": "LumenLollipopChart"
+        "compose": "LumenLollipopChart",
+        "arkUI": "LumenLollipopChart"
       }
     },
     {
@@ -508,7 +533,8 @@
       "symbols": {
         "reactNative": "LumenDumbbellChart",
         "swiftUI": "LumenDumbbellChart",
-        "compose": "LumenDumbbellChart"
+        "compose": "LumenDumbbellChart",
+        "arkUI": "LumenDumbbellChart"
       }
     },
     {
@@ -519,7 +545,8 @@
       "symbols": {
         "reactNative": "LumenHistogram",
         "swiftUI": "LumenHistogram",
-        "compose": "LumenHistogram"
+        "compose": "LumenHistogram",
+        "arkUI": "LumenHistogram"
       }
     },
     {
@@ -530,7 +557,8 @@
       "symbols": {
         "reactNative": "LumenHeatmap",
         "swiftUI": "LumenHeatmap",
-        "compose": "LumenHeatmap"
+        "compose": "LumenHeatmap",
+        "arkUI": "LumenHeatmap"
       }
     },
     {
@@ -541,7 +569,8 @@
       "symbols": {
         "reactNative": "LumenRangeChart",
         "swiftUI": "LumenRangeChart",
-        "compose": "LumenRangeChart"
+        "compose": "LumenRangeChart",
+        "arkUI": "LumenRangeChart"
       }
     },
     {
@@ -552,7 +581,8 @@
       "symbols": {
         "reactNative": "LumenComboChart",
         "swiftUI": "LumenComboChart",
-        "compose": "LumenComboChart"
+        "compose": "LumenComboChart",
+        "arkUI": "LumenComboChart"
       }
     },
     {
@@ -563,7 +593,8 @@
       "symbols": {
         "reactNative": "LumenDisclosure",
         "swiftUI": "LumenDisclosure",
-        "compose": "LumenDisclosure"
+        "compose": "LumenDisclosure",
+        "arkUI": "LumenDisclosure"
       }
     },
     {
@@ -574,7 +605,8 @@
       "symbols": {
         "reactNative": "LumenAvatar",
         "swiftUI": "LumenAvatar",
-        "compose": "LumenAvatar"
+        "compose": "LumenAvatar",
+        "arkUI": "LumenAvatar"
       }
     },
     {
@@ -585,7 +617,8 @@
       "symbols": {
         "reactNative": "LumenEmptyState",
         "swiftUI": "LumenEmptyState",
-        "compose": "LumenEmptyState"
+        "compose": "LumenEmptyState",
+        "arkUI": "LumenEmptyState"
       }
     },
     {
@@ -596,7 +629,8 @@
       "symbols": {
         "reactNative": "LumenErrorState",
         "swiftUI": "LumenErrorState",
-        "compose": "LumenErrorState"
+        "compose": "LumenErrorState",
+        "arkUI": "LumenErrorState"
       }
     },
     {
@@ -607,7 +641,8 @@
       "symbols": {
         "reactNative": "LumenListRow",
         "swiftUI": "LumenListRow",
-        "compose": "LumenListRow"
+        "compose": "LumenListRow",
+        "arkUI": "LumenListRow"
       }
     },
     {
@@ -618,7 +653,8 @@
       "symbols": {
         "reactNative": "LumenBanner",
         "swiftUI": "LumenBanner",
-        "compose": "LumenBanner"
+        "compose": "LumenBanner",
+        "arkUI": "LumenBanner"
       }
     },
     {
@@ -629,7 +665,8 @@
       "symbols": {
         "reactNative": "LumenStat",
         "swiftUI": "LumenStat",
-        "compose": "LumenStat"
+        "compose": "LumenStat",
+        "arkUI": "LumenStat"
       }
     },
     {
@@ -640,7 +677,8 @@
       "symbols": {
         "reactNative": "LumenSectionHeader",
         "swiftUI": "LumenSectionHeader",
-        "compose": "LumenSectionHeader"
+        "compose": "LumenSectionHeader",
+        "arkUI": "LumenSectionHeader"
       }
     },
     {
@@ -651,7 +689,8 @@
       "symbols": {
         "reactNative": "LumenStatusBar",
         "swiftUI": "LumenStatusBar",
-        "compose": "LumenStatusBar"
+        "compose": "LumenStatusBar",
+        "arkUI": "LumenStatusBar"
       }
     },
     {
@@ -662,7 +701,8 @@
       "symbols": {
         "reactNative": "LumenPicker",
         "swiftUI": "LumenPicker",
-        "compose": "LumenPicker"
+        "compose": "LumenPicker",
+        "arkUI": "LumenPicker"
       }
     },
     {
@@ -673,7 +713,8 @@
       "symbols": {
         "reactNative": "LumenSlider",
         "swiftUI": "LumenSlider",
-        "compose": "LumenSlider"
+        "compose": "LumenSlider",
+        "arkUI": "LumenSlider"
       }
     },
     {
@@ -684,7 +725,8 @@
       "symbols": {
         "reactNative": "LumenGauge",
         "swiftUI": "LumenGauge",
-        "compose": "LumenGauge"
+        "compose": "LumenGauge",
+        "arkUI": "LumenGauge"
       }
     },
     {
@@ -695,7 +737,8 @@
       "symbols": {
         "reactNative": "LumenTimer",
         "swiftUI": "LumenTimer",
-        "compose": "LumenTimer"
+        "compose": "LumenTimer",
+        "arkUI": "LumenTimer"
       }
     },
     {
@@ -706,7 +749,8 @@
       "symbols": {
         "reactNative": "LumenAlertDialog",
         "swiftUI": "lumenAlertDialog",
-        "compose": "LumenAlertDialog"
+        "compose": "LumenAlertDialog",
+        "arkUI": "LumenAlertDialog"
       }
     },
     {
@@ -717,7 +761,8 @@
       "symbols": {
         "reactNative": "LumenSheet",
         "swiftUI": "lumenSheet",
-        "compose": "LumenSheet"
+        "compose": "LumenSheet",
+        "arkUI": "LumenSheet"
       }
     },
     {
@@ -728,7 +773,8 @@
       "symbols": {
         "reactNative": "LumenMenu",
         "swiftUI": "LumenMenu",
-        "compose": "LumenMenu"
+        "compose": "LumenMenu",
+        "arkUI": "LumenMenu"
       }
     },
     {
@@ -739,7 +785,8 @@
       "symbols": {
         "reactNative": "LumenShareButton",
         "swiftUI": "LumenShareButton",
-        "compose": "LumenShareButton"
+        "compose": "LumenShareButton",
+        "arkUI": "LumenShareButton"
       }
     },
     {
@@ -750,7 +797,8 @@
       "symbols": {
         "reactNative": "LumenNavigationBar",
         "swiftUI": "LumenNavigationBar",
-        "compose": "LumenNavigationBar"
+        "compose": "LumenNavigationBar",
+        "arkUI": "LumenNavigationBar"
       }
     },
     {
@@ -816,7 +864,8 @@
       "symbols": {
         "reactNative": "LumenTimeField",
         "swiftUI": "LumenTimeField",
-        "compose": "LumenTimeField"
+        "compose": "LumenTimeField",
+        "arkUI": "LumenTimeField"
       }
     },
     {
@@ -827,7 +876,8 @@
       "symbols": {
         "reactNative": "LumenAutocomplete",
         "swiftUI": "LumenAutocomplete",
-        "compose": "LumenAutocomplete"
+        "compose": "LumenAutocomplete",
+        "arkUI": "LumenAutocomplete"
       }
     },
     {
@@ -838,7 +888,8 @@
       "symbols": {
         "reactNative": "LumenNumberField",
         "swiftUI": "LumenNumberField",
-        "compose": "LumenNumberField"
+        "compose": "LumenNumberField",
+        "arkUI": "LumenNumberField"
       }
     },
     {
@@ -849,7 +900,8 @@
       "symbols": {
         "reactNative": "LumenPasswordField",
         "swiftUI": "LumenPasswordField",
-        "compose": "LumenPasswordField"
+        "compose": "LumenPasswordField",
+        "arkUI": "LumenPasswordField"
       }
     },
     {
@@ -860,7 +912,8 @@
       "symbols": {
         "reactNative": "LumenInputOTP",
         "swiftUI": "LumenInputOTP",
-        "compose": "LumenInputOTP"
+        "compose": "LumenInputOTP",
+        "arkUI": "LumenInputOTP"
       }
     },
     {
@@ -871,7 +924,8 @@
       "symbols": {
         "reactNative": "LumenImageComparison",
         "swiftUI": "LumenImageComparison",
-        "compose": "LumenImageComparison"
+        "compose": "LumenImageComparison",
+        "arkUI": "LumenImageComparison"
       }
     },
     {
@@ -882,7 +936,8 @@
       "symbols": {
         "reactNative": "LumenMediaViewport",
         "swiftUI": "LumenMediaViewport",
-        "compose": "LumenMediaViewport"
+        "compose": "LumenMediaViewport",
+        "arkUI": "LumenMediaViewport"
       }
     },
     {
@@ -893,7 +948,8 @@
       "symbols": {
         "reactNative": "LumenMediaThumbnail",
         "swiftUI": "LumenMediaThumbnail",
-        "compose": "LumenMediaThumbnail"
+        "compose": "LumenMediaThumbnail",
+        "arkUI": "LumenMediaThumbnail"
       }
     },
     {
@@ -904,7 +960,8 @@
       "symbols": {
         "reactNative": "LumenMediaFilmstrip",
         "swiftUI": "LumenMediaFilmstrip",
-        "compose": "LumenMediaFilmstrip"
+        "compose": "LumenMediaFilmstrip",
+        "arkUI": "LumenMediaFilmstrip"
       }
     },
     {
@@ -915,7 +972,8 @@
       "symbols": {
         "reactNative": "LumenCalendarHeatmap",
         "swiftUI": "LumenCalendarHeatmap",
-        "compose": "LumenCalendarHeatmap"
+        "compose": "LumenCalendarHeatmap",
+        "arkUI": "LumenCalendarHeatmap"
       }
     },
     {
@@ -926,7 +984,8 @@
       "symbols": {
         "reactNative": "LumenFunnelChart",
         "swiftUI": "LumenFunnelChart",
-        "compose": "LumenFunnelChart"
+        "compose": "LumenFunnelChart",
+        "arkUI": "LumenFunnelChart"
       }
     },
     {
@@ -937,7 +996,8 @@
       "symbols": {
         "reactNative": "LumenBoxPlot",
         "swiftUI": "LumenBoxPlot",
-        "compose": "LumenBoxPlot"
+        "compose": "LumenBoxPlot",
+        "arkUI": "LumenBoxPlot"
       }
     },
     {
@@ -948,7 +1008,8 @@
       "symbols": {
         "reactNative": "LumenRangeSlider",
         "swiftUI": "LumenRangeSlider",
-        "compose": "LumenRangeSlider"
+        "compose": "LumenRangeSlider",
+        "arkUI": "LumenRangeSlider"
       }
     },
     {
@@ -959,7 +1020,8 @@
       "symbols": {
         "reactNative": "LumenMultiSelect",
         "swiftUI": "LumenMultiSelect",
-        "compose": "LumenMultiSelect"
+        "compose": "LumenMultiSelect",
+        "arkUI": "LumenMultiSelect"
       }
     },
     {
@@ -970,7 +1032,8 @@
       "symbols": {
         "reactNative": "LumenRating",
         "swiftUI": "LumenRating",
-        "compose": "LumenRating"
+        "compose": "LumenRating",
+        "arkUI": "LumenRating"
       }
     },
     {
@@ -981,7 +1044,8 @@
       "symbols": {
         "reactNative": "LumenStepper",
         "swiftUI": "LumenStepper",
-        "compose": "LumenStepper"
+        "compose": "LumenStepper",
+        "arkUI": "LumenStepper"
       }
     },
     {
@@ -992,7 +1056,8 @@
       "symbols": {
         "reactNative": "LumenTimeline",
         "swiftUI": "LumenTimeline",
-        "compose": "LumenTimeline"
+        "compose": "LumenTimeline",
+        "arkUI": "LumenTimeline"
       }
     },
     {
@@ -1003,7 +1068,8 @@
       "symbols": {
         "reactNative": "LumenBreadcrumb",
         "swiftUI": "LumenBreadcrumb",
-        "compose": "LumenBreadcrumb"
+        "compose": "LumenBreadcrumb",
+        "arkUI": "LumenBreadcrumb"
       }
     },
     {
@@ -1014,7 +1080,8 @@
       "symbols": {
         "reactNative": "LumenTable",
         "swiftUI": "LumenTable",
-        "compose": "LumenTable"
+        "compose": "LumenTable",
+        "arkUI": "LumenTable"
       }
     },
     {
@@ -1025,7 +1092,8 @@
       "symbols": {
         "reactNative": "LumenDataTable",
         "swiftUI": "LumenDataTable",
-        "compose": "LumenDataTable"
+        "compose": "LumenDataTable",
+        "arkUI": "LumenDataTable"
       }
     },
     {
@@ -1036,7 +1104,8 @@
       "symbols": {
         "reactNative": "LumenTree",
         "swiftUI": "LumenTree",
-        "compose": "LumenTree"
+        "compose": "LumenTree",
+        "arkUI": "LumenTree"
       }
     },
     {
@@ -1047,7 +1116,8 @@
       "symbols": {
         "reactNative": "LumenQRCode",
         "swiftUI": "LumenQRCode",
-        "compose": "LumenQRCode"
+        "compose": "LumenQRCode",
+        "arkUI": "LumenQRCode"
       }
     },
     {
@@ -1058,7 +1128,8 @@
       "symbols": {
         "reactNative": "LumenCascader",
         "swiftUI": "LumenCascader",
-        "compose": "LumenCascader"
+        "compose": "LumenCascader",
+        "arkUI": "LumenCascader"
       }
     },
     {
@@ -1069,7 +1140,8 @@
       "symbols": {
         "reactNative": "LumenCalendar",
         "swiftUI": "LumenCalendar",
-        "compose": "LumenCalendar"
+        "compose": "LumenCalendar",
+        "arkUI": "LumenCalendar"
       }
     },
     {
@@ -1080,7 +1152,8 @@
       "symbols": {
         "reactNative": "LumenAgenda",
         "swiftUI": "LumenAgenda",
-        "compose": "LumenAgenda"
+        "compose": "LumenAgenda",
+        "arkUI": "LumenAgenda"
       }
     },
     {
@@ -1091,7 +1164,8 @@
       "symbols": {
         "reactNative": "LumenKanbanBoard",
         "swiftUI": "LumenKanbanBoard",
-        "compose": "LumenKanbanBoard"
+        "compose": "LumenKanbanBoard",
+        "arkUI": "LumenKanbanBoard"
       }
     },
     {
@@ -1102,7 +1176,8 @@
       "symbols": {
         "reactNative": "LumenKanbanColumn",
         "swiftUI": "LumenKanbanColumn",
-        "compose": "LumenKanbanColumn"
+        "compose": "LumenKanbanColumn",
+        "arkUI": "LumenKanbanColumn"
       }
     },
     {
@@ -1113,7 +1188,8 @@
       "symbols": {
         "reactNative": "LumenSchedule",
         "swiftUI": "LumenSchedule",
-        "compose": "LumenSchedule"
+        "compose": "LumenSchedule",
+        "arkUI": "LumenSchedule"
       }
     },
     {
@@ -1124,7 +1200,8 @@
       "symbols": {
         "reactNative": "LumenColorPicker",
         "swiftUI": "LumenColorPicker",
-        "compose": "LumenColorPicker"
+        "compose": "LumenColorPicker",
+        "arkUI": "LumenColorPicker"
       }
     },
     {
@@ -1135,7 +1212,8 @@
       "symbols": {
         "reactNative": "LumenTreeSelect",
         "swiftUI": "LumenTreeSelect",
-        "compose": "LumenTreeSelect"
+        "compose": "LumenTreeSelect",
+        "arkUI": "LumenTreeSelect"
       }
     },
     {
@@ -1146,7 +1224,8 @@
       "symbols": {
         "reactNative": "LumenTransfer",
         "swiftUI": "LumenTransfer",
-        "compose": "LumenTransfer"
+        "compose": "LumenTransfer",
+        "arkUI": "LumenTransfer"
       }
     },
     {
@@ -1157,7 +1236,8 @@
       "symbols": {
         "reactNative": "LumenCarousel",
         "swiftUI": "LumenCarousel",
-        "compose": "LumenCarousel"
+        "compose": "LumenCarousel",
+        "arkUI": "LumenCarousel"
       }
     },
     {
@@ -1168,7 +1248,8 @@
       "symbols": {
         "reactNative": "LumenTooltip",
         "swiftUI": "LumenTooltip",
-        "compose": "LumenTooltip"
+        "compose": "LumenTooltip",
+        "arkUI": "LumenTooltip"
       }
     },
     {
@@ -1179,7 +1260,8 @@
       "symbols": {
         "reactNative": "LumenCommand",
         "swiftUI": "LumenCommand",
-        "compose": "LumenCommand"
+        "compose": "LumenCommand",
+        "arkUI": "LumenCommand"
       }
     },
     {
@@ -1190,7 +1272,8 @@
       "symbols": {
         "reactNative": "LumenTreeGrid",
         "swiftUI": "LumenTreeGrid",
-        "compose": "LumenTreeGrid"
+        "compose": "LumenTreeGrid",
+        "arkUI": "LumenTreeGrid"
       }
     },
     {
@@ -1201,7 +1284,8 @@
       "symbols": {
         "reactNative": "LumenTour",
         "swiftUI": "LumenTour",
-        "compose": "LumenTour"
+        "compose": "LumenTour",
+        "arkUI": "LumenTour"
       }
     },
     {
@@ -1212,7 +1296,8 @@
       "symbols": {
         "reactNative": "LumenMentions",
         "swiftUI": "LumenMentions",
-        "compose": "LumenMentions"
+        "compose": "LumenMentions",
+        "arkUI": "LumenMentions"
       }
     },
     {
@@ -1223,7 +1308,8 @@
       "symbols": {
         "reactNative": "LumenMessage",
         "swiftUI": "LumenMessage",
-        "compose": "LumenMessage"
+        "compose": "LumenMessage",
+        "arkUI": "LumenMessage"
       }
     },
     {
@@ -1234,7 +1320,8 @@
       "symbols": {
         "reactNative": "LumenStreamMessage",
         "swiftUI": "LumenStreamMessage",
-        "compose": "LumenStreamMessage"
+        "compose": "LumenStreamMessage",
+        "arkUI": "LumenStreamMessage"
       }
     },
     {
@@ -1245,7 +1332,8 @@
       "symbols": {
         "reactNative": "LumenPromptComposer",
         "swiftUI": "LumenPromptComposer",
-        "compose": "LumenPromptComposer"
+        "compose": "LumenPromptComposer",
+        "arkUI": "LumenPromptComposer"
       }
     },
     {
@@ -1256,7 +1344,8 @@
       "symbols": {
         "reactNative": "LumenReasoning",
         "swiftUI": "LumenReasoning",
-        "compose": "LumenReasoning"
+        "compose": "LumenReasoning",
+        "arkUI": "LumenReasoning"
       }
     },
     {
@@ -1267,7 +1356,8 @@
       "symbols": {
         "reactNative": "LumenMessageActions",
         "swiftUI": "LumenMessageActions",
-        "compose": "LumenMessageActions"
+        "compose": "LumenMessageActions",
+        "arkUI": "LumenMessageActions"
       }
     },
     {
@@ -1278,7 +1368,8 @@
       "symbols": {
         "reactNative": "LumenPromptSuggestions",
         "swiftUI": "LumenPromptSuggestions",
-        "compose": "LumenPromptSuggestions"
+        "compose": "LumenPromptSuggestions",
+        "arkUI": "LumenPromptSuggestions"
       }
     },
     {
@@ -1289,7 +1380,8 @@
       "symbols": {
         "reactNative": "LumenToolActivity",
         "swiftUI": "LumenToolActivity",
-        "compose": "LumenToolActivity"
+        "compose": "LumenToolActivity",
+        "arkUI": "LumenToolActivity"
       }
     },
     {
@@ -1300,7 +1392,8 @@
       "symbols": {
         "reactNative": "LumenApprovalCard",
         "swiftUI": "LumenApprovalCard",
-        "compose": "LumenApprovalCard"
+        "compose": "LumenApprovalCard",
+        "arkUI": "LumenApprovalCard"
       }
     },
     {
@@ -1311,7 +1404,98 @@
       "symbols": {
         "reactNative": "LumenSourceCitation",
         "swiftUI": "LumenSourceCitation",
-        "compose": "LumenSourceCitation"
+        "compose": "LumenSourceCitation",
+        "arkUI": "LumenSourceCitation"
+      }
+    },
+    {
+      "id": "accordion",
+      "tier": "shared",
+      "contract": "Stacked disclosure sections with single or multiple expansion in card, flush, or hairline style",
+      "accessibility": "Each header is a button with expanded state; collapsed content stays out of the accessibility tree",
+      "symbols": {
+        "arkUI": "LumenAccordion"
+      }
+    },
+    {
+      "id": "popover",
+      "tier": "shared",
+      "contract": "Non-modal anchored panel with interactive content, placement, and outside-press dismissal",
+      "accessibility": "The trigger reports expanded state; focus moves into the panel on open and returns to the trigger on close",
+      "symbols": {
+        "arkUI": "LumenPopover"
+      }
+    },
+    {
+      "id": "toggle-button",
+      "tier": "shared",
+      "contract": "Pressed-state button that turns one option on or off",
+      "accessibility": "Exposes pressed state with a visible or accessible label",
+      "symbols": {
+        "arkUI": "LumenToggleButton"
+      }
+    },
+    {
+      "id": "toggle-group",
+      "tier": "shared",
+      "contract": "Framed row of independent pressed-state buttons sharing one label",
+      "accessibility": "Named group whose items expose pressed state; disabled items cannot be activated",
+      "symbols": {
+        "arkUI": "LumenToggleGroup"
+      }
+    },
+    {
+      "id": "checkbox-group",
+      "tier": "shared",
+      "contract": "Labeled group of checkboxes with multiple-value selection, orientation, and a group error",
+      "accessibility": "The group name and error reach every option; each option keeps its own checked state",
+      "symbols": {
+        "arkUI": "LumenCheckboxGroup"
+      }
+    },
+    {
+      "id": "checkbox-card",
+      "tier": "shared",
+      "contract": "Checkbox presented as a selectable card with label, description, and optional icon",
+      "accessibility": "The whole card toggles with checkbox semantics and reads its description as the hint",
+      "symbols": {
+        "arkUI": "LumenCheckboxCard"
+      }
+    },
+    {
+      "id": "radio-card",
+      "tier": "shared",
+      "contract": "Single choice from options presented as selectable cards",
+      "accessibility": "Named radio group whose cards expose selected state and position",
+      "symbols": {
+        "arkUI": "LumenRadioCardGroup"
+      }
+    },
+    {
+      "id": "tag-group",
+      "tier": "shared",
+      "contract": "Wrapping list of tags that the host can remove by value",
+      "accessibility": "List semantics, named remove buttons, and focus moved to a neighbor after removal",
+      "symbols": {
+        "arkUI": "LumenTagGroup"
+      }
+    },
+    {
+      "id": "descriptions",
+      "tier": "shared",
+      "contract": "Term and detail pairs in a framed grid of one or more columns",
+      "accessibility": "Each item reads its term before its detail",
+      "symbols": {
+        "arkUI": "LumenDescriptions"
+      }
+    },
+    {
+      "id": "status-dot",
+      "tier": "shared",
+      "contract": "Small toned status dot with an optional pulse",
+      "accessibility": "Decorative unless labeled; a label makes it an image with that name",
+      "symbols": {
+        "arkUI": "LumenStatusDot"
       }
     }
   ],
@@ -1424,7 +1608,7 @@
       "id": "adaptive-navigation-scaffold",
       "adapter": "compose",
       "platforms": ["Android"],
-      "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture",
+      "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture, with an optional explicit bar or rail layout",
       "accessibility": "Uses Material navigation semantics while preserving application-owned destination content and routing",
       "symbol": "LumenAdaptiveNavigationScaffold"
     },

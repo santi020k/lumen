@@ -1,0 +1,203 @@
+[
+  {
+    "id": "waterfall-chart",
+    "imports": ["LumenWaterfallChart", "LumenWaterfallDatum", "LumenWaterfallKind"],
+    "state": [
+      "private data: LumenWaterfallDatum[] = [{id:'start',label:'Opening',value:120,kind:LumenWaterfallKind.Total},{id:'sales',label:'Sales',value:45},{id:'costs',label:'Costs',value:-30},{id:'total',label:'Closing',value:135,kind:LumenWaterfallKind.Total}]"
+    ],
+    "body": "LumenWaterfallChart({label:'Monthly balance',data:this.data})"
+  },
+  {
+    "id": "bullet-chart",
+    "imports": ["LumenBulletChart", "LumenBulletRange"],
+    "state": [
+      "private ranges:LumenBulletRange[]=[{end:60,label:'Developing'},{end:90,label:'On track'},{end:120,label:'Stretch'}]"
+    ],
+    "body": "LumenBulletChart({label:'Quarterly sales',value:82,target:100,ranges:this.ranges})"
+  },
+  {
+    "id": "lollipop-chart",
+    "imports": ["LumenLollipopChart", "LumenComparisonDatum"],
+    "state": [
+      "private data:LumenComparisonDatum[]=[{id:'web',label:'Web',value:48},{id:'native',label:'Native',value:32},{id:'other',label:'Other',value:null}]"
+    ],
+    "body": "LumenLollipopChart({label:'Orders by channel',data:this.data})"
+  },
+  {
+    "id": "dumbbell-chart",
+    "imports": ["LumenDumbbellChart", "LumenComparisonDatum"],
+    "state": [
+      "private data:LumenComparisonDatum[]=[{id:'a',label:'Team A',reference:25,value:40},{id:'b',label:'Team B',reference:45,value:36},{id:'c',label:'Team C',reference:null,value:30}]"
+    ],
+    "body": "LumenDumbbellChart({label:'Before and after',data:this.data})"
+  },
+  {
+    "id": "histogram",
+    "imports": ["LumenHistogram", "LumenHistogramBin", "LumenHistogramFrequency"],
+    "state": [
+      "private data:LumenHistogramBin[]=[{start:0,end:10,count:8},{start:10,end:20,count:20},{start:20,end:40,count:12}]"
+    ],
+    "body": "LumenHistogram({label:'Duration distribution',data:this.data,frequency:LumenHistogramFrequency.Density})"
+  },
+  {
+    "id": "heatmap",
+    "imports": ["LumenHeatmap", "LumenHeatmapDatum", "LumenHeatmapColorScale"],
+    "state": [
+      "private data:LumenHeatmapDatum[]=[{id:'a1',column:'Mon',row:'Morning',value:8},{id:'a2',column:'Tue',row:'Morning',value:3},{id:'b1',column:'Mon',row:'Afternoon',value:-4},{id:'b2',column:'Tue',row:'Afternoon',value:null}]"
+    ],
+    "body": "LumenHeatmap({label:'Change by shift',data:this.data,colorScale:LumenHeatmapColorScale.Diverging,midpoint:0})"
+  },
+  {
+    "id": "range-chart",
+    "imports": ["LumenRangeChart", "LumenRangeDatum"],
+    "state": [
+      "private data:LumenRangeDatum[]=[{id:'mon',x:'Mon',low:14,high:24},{id:'tue',x:'Tue',low:16,high:28},{id:'wed',x:'Wed',low:null,high:null},{id:'thu',x:'Thu',low:15,high:23}]"
+    ],
+    "body": "LumenRangeChart({label:'Daily temperature range',data:this.data})"
+  },
+  {
+    "id": "calendar-heatmap",
+    "imports": ["LumenCalendarHeatmap", "LumenCalendarHeatmapDatum"],
+    "state": [
+      "private data:LumenCalendarHeatmapDatum[]=[{date:'2026-12-01',value:3},{date:'2026-12-02',value:0},{date:'2026-12-03',value:6},{date:'2026-12-05',value:2}]"
+    ],
+    "body": "LumenCalendarHeatmap({label:'Daily contributions',data:this.data,startDate:'2026-12-01',endDate:'2026-12-14',weekStartsOn:1})"
+  },
+  {
+    "id": "funnel-chart",
+    "imports": ["LumenFunnelChart", "LumenFunnelDatum"],
+    "state": [
+      "private data:LumenFunnelDatum[]=[{id:'visit',label:'Visits',value:1000},{id:'cart',label:'Carts',value:300},{id:'order',label:'Orders',value:180}]"
+    ],
+    "body": "LumenFunnelChart({label:'Purchase stages',data:this.data})"
+  },
+  {
+    "id": "box-plot",
+    "imports": ["LumenBoxPlot", "LumenBoxPlotDatum"],
+    "state": [
+      "private data:LumenBoxPlotDatum[]=[{id:'a',label:'Group A',min:10,q1:20,median:30,q3:40,max:50,outliers:[5,60]},{id:'b',label:'Group B',min:15,q1:24,median:29,q3:36,max:45}]"
+    ],
+    "body": "LumenBoxPlot({label:'Response time spread',data:this.data})"
+  },
+  {
+    "id": "gauge",
+    "imports": ["LumenGauge", "LumenButton"],
+    "state": ["@State value:number=64"],
+    "body": "LumenGauge({label:'Storage used',value:this.value,max:100,segments:10,valueLabel:`${this.value}%`})\nLumenButton({label:'Use 10 more units',onPress:()=>{this.value=Math.min(100,this.value+10)}})"
+  },
+  {
+    "id": "tabs",
+    "imports": ["LumenTabs", "LumenTabItem", "LumenText"],
+    "state": [
+      "@State tab:string='overview'",
+      "private items:LumenTabItem[]=[{id:'overview',label:'Overview'},{id:'activity',label:'Activity'},{id:'locked',label:'Unavailable',disabled:true}]",
+      "@Builder tabPanel(id:string) { LumenText({text:id==='overview'?'Overview panel':'Recent activity panel'}) }"
+    ],
+    "body": "LumenTabs({label:'Project sections',items:this.items,value:this.tab,onValueChange:(id:string)=>{this.tab=id},panel:this.tabPanel}).height(240)"
+  },
+  {
+    "id": "alert-dialog",
+    "imports": ["LumenAlertDialog", "LumenButton", "LumenText"],
+    "state": ["@State open:boolean=false", "@State status:string='Draft saved'"],
+    "body": "LumenButton({label:'Delete draft',onPress:()=>{this.open=true}})\nLumenText({text:this.status})\nLumenAlertDialog({title:'Delete this draft?',description:'This demo removes the local draft status.',open:this.open,confirmLabel:'Delete',destructive:true,onOpenChange:(open:boolean)=>{this.open=open},onConfirm:()=>{this.status='Draft deleted';this.open=false}})"
+  },
+  {
+    "id": "sheet",
+    "imports": ["LumenSheet", "LumenButton", "LumenText"],
+    "state": [
+      "@State open:boolean=false",
+      "@State notes:number=0",
+      "@Builder sheetBody() { LumenText({text:`${this.notes} notes added`}); LumenButton({label:'Add note',onPress:()=>{this.notes++}}) }"
+    ],
+    "body": "LumenButton({label:'Open project details',onPress:()=>{this.open=true}})\nLumenSheet({title:'Project details',description:'Supplemental project information',open:this.open,onOpenChange:(open:boolean)=>{this.open=open},content:this.sheetBody})"
+  },
+  {
+    "id": "menu",
+    "imports": ["LumenMenu", "LumenMenuItem", "LumenText"],
+    "state": [
+      "@State open:boolean=false",
+      "@State result:string='No action selected'",
+      "private items:LumenMenuItem[]=[{id:'duplicate',label:'Duplicate'},{id:'archive',label:'Archive',disabled:true},{id:'remove',label:'Remove',destructive:true}]"
+    ],
+    "body": "LumenMenu({label:'Project actions',items:this.items,open:this.open,onOpenChange:(open:boolean)=>{this.open=open},onAction:(id:string)=>{this.result=`Selected: ${id}`}})\nLumenText({text:this.result})"
+  },
+  {
+    "id": "share-button",
+    "imports": ["LumenShareButton", "LumenShareContext", "LumenShareKind", "LumenShareError", "LumenText"],
+    "state": [
+      "private shareContext:LumenShareContext|undefined=AppStorage.get<LumenShareContext>('lumenShareContext')",
+      "@State status:string='Share text through the system panel'"
+    ],
+    "body": "if (this.shareContext !== undefined) {\n  LumenShareButton({context:this.shareContext,label:'Share Lumen',content:{kind:LumenShareKind.Link,content:'https://santi020k.com',title:'Lumen UI'},onError:(reason:LumenShareError)=>{this.status=`Share unavailable: ${reason}`},onDismiss:()=>{this.status='Share panel closed'}})\n} else {\n  LumenText({text:'Provide the host UIAbility context to enable system sharing.'})\n}\nLumenText({text:this.status})"
+  },
+  {
+    "id": "navigation-bar",
+    "imports": ["LumenNavigationBar", "LumenNavigationItem", "LumenNavigationBadgeKind", "LumenIconName", "LumenText"],
+    "state": [
+      "@State destination:string='home'",
+      "@State repeatSelections:number=0",
+      "private items:LumenNavigationItem[]=[{id:'home',label:'Home',icon:LumenIconName.House},{id:'inbox',label:'Inbox',icon:LumenIconName.Inbox,badge:{kind:LumenNavigationBadgeKind.Count,count:120,label:'120 unread messages'}},{id:'settings',label:'Settings',icon:LumenIconName.Settings,disabled:true}]"
+    ],
+    "body": "LumenNavigationBar({label:'Main destinations',items:this.items,value:this.destination,onValueChange:(id:string)=>{this.destination=id},onReselect:(_id:string)=>{this.repeatSelections++}})\nLumenText({text:`${this.destination}; ${this.repeatSelections} repeatSelections`})"
+  },
+  {
+    "id": "tooltip",
+    "imports": ["LumenTooltip"],
+    "state": ["@State open:boolean=false"],
+    "body": "LumenTooltip({label:'Storage help',text:'Storage includes files and project attachments.',open:this.open,onOpenChange:(open:boolean)=>{this.open=open}})"
+  },
+  {
+    "id": "command",
+    "imports": ["LumenCommand", "LumenCommandGroup", "LumenButton", "LumenText"],
+    "state": [
+      "@State open:boolean=false",
+      "@State query:string=''",
+      "@State activeId:string='new'",
+      "@State result:string='No command run'",
+      "private groups:LumenCommandGroup[]=[{id:'project',label:'Project',items:[{id:'new',label:'New project',keywords:['create']},{id:'open',label:'Open project',detail:'Browse saved projects'},{id:'delete',label:'Delete project',disabled:true}]}]"
+    ],
+    "body": "LumenButton({label:'Open commands',onPress:()=>{this.open=true}})\nLumenCommand({label:'Project commands',groups:this.groups,open:this.open,query:this.query,activeId:this.activeId,onOpenChange:(open:boolean)=>{this.open=open},onQueryChange:(query:string)=>{this.query=query},onActiveChange:(id:string)=>{this.activeId=id},onAction:(id:string)=>{this.result=`Ran ${id}`;this.open=false}})\nLumenText({text:this.result})"
+  },
+  {
+    "id": "tour",
+    "imports": ["LumenTour", "LumenTourStep", "LumenTourTarget", "LumenButton", "LumenText"],
+    "state": [
+      "@State open:boolean=false",
+      "@State index:number=0",
+      "@State finished:boolean=false",
+      "@State targets:LumenTourTarget[]=[]",
+      "private steps:LumenTourStep[]=[{id:'start',targetId:'start-button',title:'Start your project',content:'This action starts the project walkthrough.'},{id:'review',targetId:'review-button',title:'Review your work',content:'Review before sharing your project.'}]",
+      "private measure(id:string,area:Area):void { const x=Number(area.globalPosition.x);const y=Number(area.globalPosition.y);const width=Number(area.width);const height=Number(area.height);if([x,y,width,height].every(Number.isFinite)&&width>0&&height>0){this.targets=this.targets.filter((target:LumenTourTarget)=>target.id!==id).concat([{id,rect:{x,y,width,height}}])} }"
+    ],
+    "body": "LumenButton({label:'Start walkthrough',onPress:()=>{this.index=0;this.open=true}}).onAreaChange((_old:Area,area:Area)=>{this.measure('start-button',area)})\nLumenButton({label:'Review project',onPress:()=>{this.index=1;this.open=true}}).onAreaChange((_old:Area,area:Area)=>{this.measure('review-button',area)})\nLumenTour({label:'Project tour',steps:this.steps,targets:this.targets,index:this.index,open:this.open,onOpenChange:(open:boolean)=>{this.open=open},onIndexChange:(index:number)=>{this.index=index},onFinish:()=>{this.finished=true}})\nLumenText({text:this.finished?'Walkthrough completed':'Explore the project controls'})"
+  },
+  {
+    "id": "stepper",
+    "imports": ["LumenStepper", "LumenStepItem", "LumenButton"],
+    "state": [
+      "@State current:number=1",
+      "private steps:LumenStepItem[]=[{id:'details',title:'Details',description:'Name the project'},{id:'review',title:'Review',description:'Check the details'},{id:'done',title:'Complete'}]"
+    ],
+    "body": "LumenStepper({label:'Project setup',items:this.steps,currentStep:this.current,vertical:true})\nLumenButton({label:this.current<3?'Complete current step':'Restart',onPress:()=>{this.current=this.current<3?this.current+1:0}})"
+  },
+  {
+    "id": "timeline",
+    "imports": ["LumenTimeline", "LumenTimelineItem", "LumenText", "LumenButton"],
+    "state": [
+      "@State details:boolean=false",
+      "@Builder firstEvent() { LumenText({text:'09:00 \u2014 Project created'}); LumenButton({label:this.details?'Hide details':'Show details',onPress:()=>{this.details=!this.details}}); if(this.details){LumenText({text:'Created from the native playground.'})} }",
+      "@Builder lastEvent() { LumenText({text:'10:30 \u2014 Review completed'}) }",
+      "@Builder events() { LumenTimelineItem({content:this.firstEvent}); LumenTimelineItem({isLast:true,content:this.lastEvent}) }"
+    ],
+    "body": "LumenTimeline({label:'Project history',content:this.events})"
+  },
+  {
+    "id": "breadcrumb",
+    "imports": ["LumenBreadcrumb", "LumenBreadcrumbItem", "LumenText"],
+    "state": [
+      "@State location:string='Project'",
+      "private items:LumenBreadcrumbItem[]=[{id:'home',label:'Home'},{id:'workspace',label:'Workspace'},{id:'project',label:'Project'}]"
+    ],
+    "body": "LumenBreadcrumb({items:this.items,onNavigate:(id:string)=>{this.location=id}})\nLumenText({text:`Requested destination: ${this.location}`})"
+  }
+]

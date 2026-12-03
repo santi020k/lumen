@@ -30,7 +30,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and sixteen primitives that follow the same
+foundations generated from Lumen's canonical design tokens and all 120 phone/tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Action hierarchy and semantic tone
@@ -59,17 +59,21 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 **Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can
 change in any release.
 
-| Part                                              | State                                                                                                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                                               |
-| ArkUI components (`.ets`)                         | All sixteen pilot components compiled into an unsigned SDK 24 consuming app; device rendering and interaction remain unverified |
+The full non-wearable native registry now has source implementations, including Tour, Mentions,
+complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
+and Montserrat are bundled and registered by `LumenTheme`. Source coverage does not establish
+stable support: native compilation, phone rendering/accessibility, and ohpm delivery are separate gates.
 
-The December 3, 2026 [SDK 24 compatibility probe](../../docs/harmonyos.md#sdk-24-compatibility-probe)
-compiled the HAR and all sixteen components with no ArkTS diagnostics in the consuming app.
-This establishes compilation, not a device or accessibility pass. Everything a component decides,
-such as colors, sizes, and error state, lives in the tested `.ts` resolvers.
-For a HarmonyOS application that needs the complete Lumen catalog today, use the
-[React Native preview](../../docs/harmonyos.md).
+The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
+application with SDK 24 and API 12 compatibility. Its 120 canonical examples also supply the
+HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
+artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
+refused it because that capability is available only in the Chinese mainland. No phone runtime
+or accessibility pass is claimed. Publishing setup is deferred until an authorized publisher and
+licensed SDK runner are available.
+
+See [component contracts](docs/contracts.md) and the
+[graduation requirements](../../docs/harmonyos.md#native-arkui-adapter-pilot).
 
 ## Install
 
@@ -157,26 +161,150 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 `LumenTypography`, `LumenMotion`, `LumenElevation`, `LumenChartColors`, `LumenChartMetrics`, and
 `LumenGraphics`. Lengths are `vp`, and font sizes are `fp`, so text follows the system font scale.
 
+## Fonts
+
+```ts
+import { LumenFontFamily, LumenTheme } from '@santi020k/lumen-arkui'
+
+LumenTheme({ fontFamily: LumenFontFamily.Inter }) {
+  // Application content
+}
+```
+
+Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`, or
+`.System` to select another foundation. The theme registers bundled variable TTF resources before
+publishing the family; changing `fontFamily` updates descendant Lumen text. A registration failure
+uses the system font and calls `onFontRegistrationError` with the family name. A custom family
+string must already be registered by the host. Native system dialogs and the platform Hyperlink
+retain platform typography.
+
+Fonts and licenses come from `fonts/lumen.fonts.json` through `generate:platform-fonts`; do not
+copy font files by hand. See [FONT_NOTICES.md](FONT_NOTICES.md).
+
 ## Components
 
-| Component         | Contract                                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| `LumenTheme`      | Light and dark semantic foundations; follows the system color mode                                 |
-| `LumenText`       | Body, caption, label, and title roles with semantic tones                                          |
-| `LumenSurface`    | Canvas, surface, muted, and strong backgrounds with token padding and radius                       |
-| `LumenButton`     | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
-| `LumenTextField`  | Labeled single-line entry with error and disabled states                                           |
-| `LumenTextarea`   | Labeled multiline entry with line-clamped minimum height, supporting copy, and error state         |
-| `LumenCard`       | Neutral or semantic bordered container; `onPress` renders a native button                          |
-| `LumenAlert`      | Non-live bordered feedback container in default, destructive, success, and warning variants        |
-| `LumenBadge`      | Noninteractive status text; neutral, accent, danger, success, and warning tones                    |
-| `LumenDivider`    | One-vp horizontal semantic separator; decorative for screen readers                                |
-| `LumenSkeleton`   | Static text, rectangle, and circle placeholders; decorative unless labeled                         |
-| `LumenSpinner`    | Native indeterminate activity; brand tint by default, named unless decorative                      |
-| `LumenProgress`   | Native determinate progress bar with a named range and a configurable maximum                      |
-| `LumenCheckbox`   | Native Boolean selection with label, supporting description, and disabled state                    |
-| `LumenRadioGroup` | Named native single selection from labeled options with descriptions and disabled states           |
-| `LumenToggle`     | Native on/off switch with label, supporting description, and disabled state                        |
+| Component                | Contract                                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `LumenTheme`             | Light and dark semantic foundations                                                                                                |
+| `LumenText`              | Body, caption, label, and title roles                                                                                              |
+| `LumenIcon`              | Complete shared Lucide and namespaced brand artwork with native escape hatches at small, medium, and large sizes                   |
+| `LumenIconButton`        | Shared intent and native touch target; React Native and SwiftUI support loading                                                    |
+| `LumenSurface`           | Semantic tone, padding, and radius                                                                                                 |
+| `LumenButton`            | Intent, size, loading, and disabled states; SwiftUI supports semantic button roles                                                 |
+| `LumenTextField`         | Native text entry with error and disabled states                                                                                   |
+| `LumenTextarea`          | Multiline native text entry with supporting and error states                                                                       |
+| `LumenFieldGroup`        | Label, description, required state, control content, and validation message                                                        |
+| `LumenToggle`            | Labeled native switch with supporting text and disabled state; full-row activation in React Native, SwiftUI, and Compose           |
+| `LumenSettingsRow`       | Title, supporting text, optional graphic, trailing control, and 56-unit minimum row height                                         |
+| `LumenSearchField`       | Native search input with semantic surface and a density-aware clear action                                                         |
+| `LumenDateField`         | Native date selection with controlled values, bounds, supporting text, and validation messaging                                    |
+| `LumenDateRangeField`    | Inclusive native start and end date selection with bounds and coordinated range validation                                         |
+| `LumenPhoneInput`        | Searchable localized country selection with calling codes, as-you-type formatting, metadata-backed validation, and E.164 output    |
+| `LumenCheckbox`          | Controlled Boolean selection with visible label, optional supporting text, and density-aware touch target                          |
+| `LumenRadioGroup`        | Single selection from labeled options with optional supporting text and density-aware row targets                                  |
+| `LumenSegmentedControl`  | Compact single selection from a small set of peer options                                                                          |
+| `LumenTabs`              | Controlled tab selection with a named tab list and active native content panel                                                     |
+| `LumenChip`              | Compact display, selection, and removal with semantic states and a 24-unit minimum remove target                                   |
+| `LumenButtonGroup`       | Horizontal or vertical layout for a small set of related actions                                                                   |
+| `LumenBadge`             | Neutral and semantic status tones                                                                                                  |
+| `LumenDivider`           | One-unit semantic separator                                                                                                        |
+| `LumenSpinner`           | Brand-default indeterminate activity with an optional semantic tint                                                                |
+| `LumenCard`              | Neutral or semantic container with optional native action                                                                          |
+| `LumenAlert`             | Default, destructive, success, and warning variants                                                                                |
+| `LumenToast`             | App-controlled transient feedback with semantic tone, optional action, and dismissal                                               |
+| `LumenProgress`          | Determinate normalized value and maximum                                                                                           |
+| `LumenSkeleton`          | Text, rectangle, and circle loading placeholders with normalized dimensions                                                        |
+| `LumenGraphic`           | Token-aware glow, grid, and orbit presets around application-provided artwork                                                      |
+| `LumenBackdrop`          | Ambient aurora, dots, grid, and rays behind application content with semantic tones and intensity                                  |
+| `LumenIllustration`      | Built-in empty, success, error, and offline scenes with shared semantic colors and sizes                                           |
+| `LumenImage`             | Native image source or content with shared contain and cover fitting, aspect ratio, radius, and labeling                           |
+| `LumenSparkline`         | Compact tokenized trend line with optional area fill                                                                               |
+| `LumenLineChart`         | Multi-series categorical, numeric, or temporal line and area visualization                                                         |
+| `LumenBarChart`          | Grouped or stacked categorical magnitude comparison                                                                                |
+| `LumenPieChart`          | Small positive part-to-whole breakdown as a pie or donut                                                                           |
+| `LumenScatterChart`      | Numeric scatter and bubble relationships with tokenized series tones                                                               |
+| `LumenWaterfallChart`    | Signed deltas and explicit total resets with connecting balances; invalid steps fail closed                                        |
+| `LumenBulletChart`       | Actual-versus-target comparison with optional ordered ranges and a domain that includes zero                                       |
+| `LumenLollipopChart`     | Rank categories using a dot and a zero-based stem. Uses a shared zero-inclusive domain and preserves missing measurements.         |
+| `LumenDumbbellChart`     | Compare two measurements per category with connected dots. Uses a shared zero-inclusive domain and preserves missing measurements. |
+| `LumenHistogram`         | Explicit numeric bins preserve widths and gaps; unequal widths require count-per-unit density                                      |
+| `LumenHeatmap`           | Two-dimensional matrix encoded with a canonical sequential color scale                                                             |
+| `LumenRangeChart`        | Ordered low-to-high intervals rendered as a tokenized range band                                                                   |
+| `LumenComboChart`        | Mixed bar, line, and area series on one shared value domain                                                                        |
+| `LumenDisclosure`        | Controlled progressive disclosure with title, supporting text, and native content                                                  |
+| `LumenAvatar`            | Native image, fallback, label, and shared sizes                                                                                    |
+| `LumenEmptyState`        | Title, supporting copy, optional graphic, and recovery actions                                                                     |
+| `LumenErrorState`        | Error or offline context with layouts, safe reference, and recovery actions                                                        |
+| `LumenListRow`           | Leading identity, flexible content, and trailing actions                                                                           |
+| `LumenBanner`            | Semantic notice with optional actions and dismissal                                                                                |
+| `LumenStat`              | Compact semantic metric with label, value, and detail                                                                              |
+| `LumenSectionHeader`     | Section identity, optional count, and trailing actions                                                                             |
+| `LumenStatusBar`         | Compact semantic status that wraps beside fixed optional trailing content                                                          |
+| `LumenPicker`            | Native single-value selection using platform-appropriate menu or picker presentation, disabled when no options are available       |
+| `LumenSlider`            | Continuous or stepped range input with visible formatted value context                                                             |
+| `LumenGauge`             | Clamped circular metric with a formatted accessible value                                                                          |
+| `LumenAlertDialog`       | Controlled confirmation with cancel, confirm, destructive, disabled, and loading states                                            |
+| `LumenSheet`             | Controlled supplemental surface with optional heading, description, actions, and native dismissal                                  |
+| `LumenMenu`              | Anchored action menu with labeled disabled and destructive item states                                                             |
+| `LumenShareButton`       | Token-aware button that presents the operating system share surface for application-owned content                                  |
+| `LumenNavigationBar`     | Controlled selection from peer app destinations with re-selection callbacks and optional dot, text, or count badges                |
+| `LumenTimeField`         | Controlled local wall-clock selection with optional inclusive same-day bounds and native keyboard or clock input                   |
+| `LumenAutocomplete`      | Controlled query and selected value with host-provided results, loading, empty, retry, and disabled option states                  |
+| `LumenNumberField`       | Localized ungrouped decimal drafts with exact BigDecimal steps, inclusive bounds, validation, and read-only state                  |
+| `LumenPasswordField`     | Masked password entry with transient visibility and native autofill hints                                                          |
+| `LumenInputOTP`          | Single native numeric one-time code entry with localized digits and paste normalization                                            |
+| `LumenImageComparison`   | Painter-based before and after comparison with a controlled visible fraction                                                       |
+| `LumenMediaViewport`     | Bounded controlled zoom, pan and fit with native gestures and visible actions                                                      |
+| `LumenMediaThumbnail`    | Host-controlled media selection with order and loading/error presentation                                                          |
+| `LumenMediaFilmstrip`    | Ordered horizontally scrolling media collection with host-formatted selected count                                                 |
+| `LumenCalendarHeatmap`   | Shows daily activity on a date-only calendar with explicit missing observations.                                                   |
+| `LumenFunnelChart`       | Compares ordered conversion stages without inferring conversion rates.                                                             |
+| `LumenBoxPlot`           | Shows precomputed quartiles, whiskers, medians, and outliers on one numeric scale.                                                 |
+| `LumenRangeSlider`       | Controlled bounded numeric interval with independently adjustable endpoints and native step conventions                            |
+| `LumenMultiSelect`       | Controlled multiple selection with caller-owned search results, chips, validation, loading and retry                               |
+| `LumenRating`            | Controlled whole-star selection with zero for unrated and host-localized options                                                   |
+| `LumenStepper`           | Host-owned ordered workflow with current, completed and upcoming step states                                                       |
+| `LumenTimeline`          | Chronological rich content with decorative markers and native child controls                                                       |
+| `LumenBreadcrumb`        | Stable ancestor navigation with a noninteractive current destination                                                               |
+| `LumenTable`             | Stable host-formatted rows and columns in record or horizontal column layouts                                                      |
+| `LumenDataTable`         | Controlled sorting and selection; manual server order or explicit stable client sorting                                            |
+| `LumenTree`              | Controlled expansion and selection over a validated flat graph with stable sibling order and inherited disabled state              |
+| `LumenQRCode`            | Offline UTF-8 QR encoding with correction levels, module quiet zones and safe capacity errors                                      |
+| `LumenCascader`          | Controlled leaf path selection with native branch drill-down over validated stable tree identities                                 |
+| `LumenCalendar`          | Controlled Gregorian visible month and selected civil date, bounded navigation and event indicators                                |
+| `LumenAgenda`            | Controlled civil-day agenda groups with chronological timed and all-day events and host event callbacks                            |
+| `LumenKanbanBoard`       | Controlled stable-ID columns and cards with bounded immutable moves, capacity guards and native dragging                           |
+| `LumenKanbanColumn`      | Standalone controlled column with rich cards, capacity presentation and immutable card reorder requests                            |
+| `LumenSchedule`          | Controlled civil-day time grid with all-day bands, collision-safe overlap lanes and host move requests                             |
+| `LumenColorPicker`       | Controlled RGB/HSV and optional alpha editing with bounded linear color parsing and retained invalid drafts                        |
+| `LumenTreeSelect`        | Controlled stable-ID hierarchical selection through a lazy disclosure panel over the validated Tree graph                          |
+| `LumenTransfer`          | Controlled source/target membership and staged checks with atomic bidirectional moves preserving unavailable IDs                   |
+| `LumenCarousel`          | Controlled stable-ID slide paging through native scrolling, indicators and bounded previous/next requests                          |
+| `LumenTooltip`           | Native contextual help with explicit visibility or platform tooltip state and trigger/dismiss controls                             |
+| `LumenCommand`           | Controlled grouped command filtering, active identity and guarded host activation                                                  |
+| `LumenTreeGrid`          | Controlled hierarchical rows and cells over validated Tree graphs with stable column identities                                    |
+| `LumenTour`              | Controlled native guided steps anchored to host-measured targets                                                                   |
+| `LumenMentions`          | Controlled multiline mention text and UTF-16 selection with literal suggestions                                                    |
+| `LumenMessage`           | Assistant or user chat message aligned to its sender, with an optional avatar                                                      |
+| `LumenStreamMessage`     | Assistant reply with idle, streaming, complete, error, and canceled status plus action and source slots                            |
+| `LumenPromptComposer`    | Controlled multiline prompt with send and stop actions, a length limit, and a pending state                                        |
+| `LumenReasoning`         | Collapsible model reasoning that opens while streaming and closes on completion unless the user toggled it                         |
+| `LumenMessageActions`    | Copy, retry, and positive or negative feedback for one message                                                                     |
+| `LumenPromptSuggestions` | Starter prompts as wrapping pill buttons that report the selected value                                                            |
+| `LumenToolActivity`      | Collapsed disclosure for application-owned tool status and results                                                                 |
+| `LumenApprovalCard`      | Approve or reject decision for an application-owned pending request                                                                |
+| `LumenSourceCitation`    | Named source chip that opens a safe http or https link                                                                             |
+| `LumenAccordion`         | Stacked disclosure sections with single or multiple expansion in card, flush, or hairline style                                    |
+| `LumenPopover`           | Non-modal anchored panel with interactive content, placement, and outside-press dismissal                                          |
+| `LumenToggleButton`      | Pressed-state button that turns one option on or off                                                                               |
+| `LumenToggleGroup`       | Framed row of independent pressed-state buttons sharing one label                                                                  |
+| `LumenCheckboxGroup`     | Labeled group of checkboxes with multiple-value selection, orientation, and a group error                                          |
+| `LumenCheckboxCard`      | Checkbox presented as a selectable card with label, description, and optional icon                                                 |
+| `LumenRadioCardGroup`    | Single choice from options presented as selectable cards                                                                           |
+| `LumenTagGroup`          | Wrapping list of tags that the host can remove by value                                                                            |
+| `LumenDescriptions`      | Term and detail pairs in a framed grid of one or more columns                                                                      |
+| `LumenStatusDot`         | Small toned status dot with an optional pulse                                                                                      |
+| `LumenTimer`             | Countdown or elapsed time from a host-provided instant, with a completion callback                                                 |
 
 Some property names differ from the other adapters because a custom component can't redeclare
 ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead of `padding`,
@@ -185,6 +313,38 @@ ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead o
 Accessibility: `LumenTextField` exposes its label and `errorMessage` as the input's accessibility
 description, so the entered value is still read. A loading `LumenButton` exposes `loadingLabel`
 as its description and ignores activation. An interactive `LumenCard` is a native button.
+
+Warning alerts retain their semantic fill and border while using readable text. Standalone warning
+text falls back to `ink` when the warning token fails 4.5:1 contrast against an opaque hex canvas
+or surface; custom color notations remain application-owned. Checkbox and radio boundaries and
+inactive switch tracks use `inkMuted`, keeping enabled controls visible in both default schemes.
+Replacement palettes still need application-level contrast verification.
+
+### Icons and icon actions
+
+```ts
+LumenIcon({ name: LumenIconName.Search, label: 'Search', iconSize: 20 })
+LumenIcon({ name: LumenIconName.BrandGithub, label: 'GitHub' })
+LumenIconButton({
+  name: LumenIconName.Plus,
+  label: 'Add item',
+  intent: LumenButtonIntent.Primary,
+  onPress: () => this.addItem()
+})
+```
+
+Import `LumenIcon`, `LumenIconButton`, and `LumenIconName` from the package root. Catalog artwork
+is generated from the same canonical Lucide and namespaced brand packs as the other adapters.
+Icons use native vector paths with semantic `tone` or an explicit `tint`; a `source` resource
+provides an application-owned image with its own colors. `iconSize` defaults to 20 vp and invalid
+dimensions fall back to that size. A blank icon `label` makes the artwork decorative.
+
+Icon buttons require a meaningful nonblank action `label`; blank labels disable activation.
+They use `controlSize` for 16/20/24-vp artwork and 44/44/52-vp targets. `intent`, `tone`,
+`loading`, `loadingLabel`, `isDisabled`, and `onPress` follow the text button contract.
+Loading preserves the action name, adds a progress description, and blocks repeat activation.
+The icon components are included in the complete native consumer build. Phone rendering and
+accessibility verification remain required before stable graduation.
 
 ### Status and loading foundations
 
@@ -266,5 +426,9 @@ pnpm run check:native-contracts
 ```
 
 The HAR compiles everything under `src/main`, so tests live in `tests/`. `.ohpmignore` lists the
-tests and the workspace-only `package.json` and `tsconfig.json` for exclusion from a built HAR; a
+tests, maintainer scripts, and workspace-only `package.json` and `tsconfig.json` for exclusion from a built HAR; a
 `file:` dependency uses the directory as it is.
+
+Resolver typechecking caps the standard library at ES2021 so formatting cannot silently introduce
+newer methods such as `Object.hasOwn`. The native SDK build remains the authoritative ArkTS
+compatibility check.

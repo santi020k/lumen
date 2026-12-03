@@ -7,7 +7,7 @@ Lumen's React Native adapter targets HarmonyOS NEXT through
 Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.86.2 or newer, and
 RNOH's 0.86 line is still a release candidate. The latest stable RNOH line, 0.82, is below the
 adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
-[sixteen-component pilot](#native-arkui-adapter-pilot).
+[native ArkUI pilot](#native-arkui-adapter-pilot).
 
 ## Status
 
@@ -127,28 +127,43 @@ pnpm run playground:harmony         # Metro server for debug builds
 
 ## Native ArkUI adapter (pilot)
 
-[`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS. It
-doesn't use React Native. The pilot covers `LumenTheme`, `LumenText`, `LumenSurface`,
-`LumenButton`, `LumenTextField`, `LumenTextarea`, `LumenCard`, `LumenAlert`, `LumenBadge`,
-`LumenDivider`, `LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, `LumenRadioGroup`, `LumenToggle`,
-and `LumenProgress`, plus every foundation token group.
+[`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS.
+It doesn't use React Native. Source coverage now includes all 120 incoming phone/tablet native
+registry components, the complete shared icon catalog, and bundled Inter, Manrope, Bricolage
+Grotesque and Montserrat registration. This includes Tour, Mentions and the additional everyday
+components being integrated into Lumen 6. Wearables are outside its declared scope.
 
-| Layer                            | State                        | Evidence                                                                                                                                            |
-| -------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tokens                           | Generated and verified       | `pnpm run check:platform-tokens` keeps `Tokens.generated.ts` in step with `tokens/lumen.tokens.json`.                                               |
-| Theme values and style resolvers | Automated coverage           | Package `test` and `typecheck` scripts plus repository-root linting cover the `.ts` color, size, and error-state decisions.                         |
-| Registry and MCP catalog         | Automated coverage           | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
-| ArkUI components                 | Compiled; runtime unverified | The SDK 24 probe compiled all sixteen pilot components into a consuming HAP. No device or emulator run has been performed.                          |
+The [native playground](../apps/playground-arkui/README.md) builds a HAR and a consuming app with
+SDK 24 and API 12 compatibility. Its canonical examples also feed the HarmonyOS documentation and
+MCP catalog. Read [component contracts](../packages/arkui/docs/contracts.md) for controlled state,
+localization, native naming, motion and platform limitations.
 
-The package isn't published to ohpm, and its API can change. `registry/native-components.json`
-marks the adapter `"maturity": "pilot"`, which lets it cover part of the catalog. The pilot
-graduates when:
+| Layer                   | State                             | Verification                                                                                                       |
+| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tokens, icons and fonts | Canonical generated sources       | Platform generators preserve shared source and licenses.                                                           |
+| Behavioral decisions    | Focused resolver tests            | Tests cover forms, exact decimal arithmetic, civil dates, phone/color edits, charts, data, QR and lifecycle state. |
+| Public catalog          | Full phone/tablet source coverage | Native registry, exported structs and shared consumer examples identify the implemented API.                       |
+| Native package          | SDK 24 harness                    | Build the final revision and retain source/artifact hashes and compiler diagnostics.                               |
+| Phone runtime           | Blocked locally                   | No connected device; Huawei refuses the API 24 phone image outside the Chinese mainland.                           |
+| Publication             | Deferred by owner                 | Publishing account and licensed SDK runner are not configured.                                                     |
 
-1. A DevEco Studio build of the module and a device or emulator run succeed.
-2. Device rendering, interaction, and accessibility results are recorded with their tested revision.
-3. The package is published to ohpm through a GitHub release workflow.
-4. Coverage reaches the remaining universal primitives: Icon and IconButton.
-   Badge, Divider, Spinner, Checkbox, and Toggle now have pilot sources; device verification remains required.
+The package remains unpublished and marked `"maturity": "pilot"`. Graduation requires:
+
+1. Build the module and all canonical consumer examples from the final release revision, without
+   ArkTS warnings, using the documented SDK. Keep the packaged font, phone and QR notices.
+2. Record phone rendering, touch/keyboard, screen-reader, font-scale, light/dark and reduced-motion
+   results for that revision and device/OS. Exercise enabled, disabled, loading, error and selection
+   states. Compilation is not runtime evidence.
+3. Configure an authorized ohpm publisher and GitHub release workflow using a licensed HarmonyOS
+   SDK runner. Publish the verified immutable HAR and confirm a clean consumer install. Npm
+   publication does not distribute ArkUI. The owner chose to prepare locally and configure delivery later.
+4. Run the repository's final canonical validation and independent release review at the authorized
+   push/PR boundary, including the combined native catalog after parallel release integration.
+
+The December 3 phone-emulator attempt used the official installer with
+`-install -deviceType Phone -osVersion 'HarmonyOS 6.1.1(24)'`. It returned
+“Currently, this capability is available only in the Chinese mainland.” No alternate region or
+identity was used. A supported phone or legitimately available emulator is still needed.
 
 ## Graduating from preview
 
