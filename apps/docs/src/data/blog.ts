@@ -72,7 +72,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     coverAlt:
       'Six cards with the same layout in the Paper, Field, Clay, Luminous, Voltage, and Signal themes, each with its own type, color, and corner radius.',
     description:
-      'How the Lumen 6 Paper, Field, Clay, Luminous, Voltage and Signal themes change type, radius and color temperature while sharing one set of semantic roles.',
+      'How the Lumen 6 Paper, Luminous, Voltage, Signal, Studio and Classic themes change type, radius and color temperature while sharing one set of semantic roles.',
     draft: true,
     publishedAt: '2026-12-10',
     readingTime: '6 min read',
