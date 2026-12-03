@@ -25,7 +25,7 @@ const validCells = (cells: unknown): boolean => {
       typeof cell === 'object' &&
       cell !== null &&
       'text' in cell &&
-      Object.hasOwn(cell, 'text') &&
+      Object.getOwnPropertyDescriptor(cell, 'text') !== undefined &&
       typeof cell.text === 'string'
   )
 }
@@ -98,4 +98,4 @@ export class LumenTreeGridModel {
 }
 
 export const lumenTreeGridCell = (record: LumenTreeGridRecord, key: string): LumenTableCell | undefined =>
-  Object.hasOwn(record.cells, key) ? record.cells[key] : undefined
+  Object.getOwnPropertyDescriptor(record.cells, key) === undefined ? undefined : record.cells[key]

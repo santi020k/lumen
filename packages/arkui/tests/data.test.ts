@@ -8,6 +8,8 @@ import {
   resolveLumenMentionQuery
 } from '../src/main/ets/components/Mentions'
 import {
+  getLumenTableCell,
+  type LumenTableCell,
   type LumenTableRow,
   nextLumenTableSort,
   sortLumenTableRows,
@@ -16,7 +18,7 @@ import {
 } from '../src/main/ets/components/Table'
 import { moveLumenTransferItems, toggleLumenTransferItem } from '../src/main/ets/components/Transfer'
 import { LumenTreeModel, type LumenTreeNode } from '../src/main/ets/components/Tree'
-import { LumenTreeGridModel } from '../src/main/ets/components/TreeGrid'
+import { LumenTreeGridModel, lumenTreeGridCell } from '../src/main/ets/components/TreeGrid'
 import { LumenTreeSelectModel } from '../src/main/ets/components/TreeSelect'
 
 const nodes: LumenTreeNode[] = [
@@ -81,6 +83,40 @@ describe('native hierarchical data', () => {
 })
 
 describe('native table', () => {
+  it('reads only own cells, including non-enumerable entries', () => {
+    const cells: Record<string, LumenTableCell> = { own: { text: 'Own' } }
+    const hidden: LumenTableCell = { text: 'Hidden' }
+    Object.setPrototypeOf(cells, { inherited: { text: 'Inherited' } })
+    Object.defineProperty(cells, 'hidden', { value: hidden, enumerable: false })
+    const row: LumenTableRow = { id: 'row', label: 'Row', cells }
+    const record = { node: { id: 'row', label: 'Row' }, cells }
+
+    expect(getLumenTableCell(row, 'own')).toEqual({ text: 'Own' })
+    expect(lumenTreeGridCell(record, 'own')).toEqual({ text: 'Own' })
+    expect(getLumenTableCell(row, 'hidden')).toBe(hidden)
+    expect(lumenTreeGridCell(record, 'hidden')).toBe(hidden)
+    expect(getLumenTableCell(row, 'inherited')).toBeUndefined()
+    expect(lumenTreeGridCell(record, 'inherited')).toBeUndefined()
+    expect(getLumenTableCell(row, 'missing')).toBeUndefined()
+    expect(lumenTreeGridCell(record, 'missing')).toBeUndefined()
+  })
+  it('rejects inherited cell text in a tree grid', () => {
+    class InheritedText {
+      private readonly value: string
+      constructor(value: string) {
+        this.value = value
+      }
+      get text(): string {
+        return this.value
+      }
+    }
+    const model = new LumenTreeGridModel(
+      [{ key: 'name', label: 'Name' }],
+      [{ node: { id: 'row', label: 'Row' }, cells: { name: new InheritedText('Inherited') } }]
+    )
+
+    expect(model.valid).toBe(false)
+  })
   const columns = [{ key: 'count', label: 'Count', sortable: true }]
   const rows: LumenTableRow[] = [
     { id: 'first', label: 'First', cells: { count: { text: '10', sortValue: 10 } } },

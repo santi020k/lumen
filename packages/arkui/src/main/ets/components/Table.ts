@@ -97,7 +97,7 @@ export const nextLumenTableSort = (sort: LumenTableSort | null, key: string): Lu
 }
 
 export const getLumenTableCell = (row: LumenTableRow, key: string): LumenTableCell | undefined => {
-  if (!Object.hasOwn(row.cells, key)) return undefined
+  if (Object.getOwnPropertyDescriptor(row.cells, key) === undefined) return undefined
 
   return row.cells[key]
 }

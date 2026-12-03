@@ -426,5 +426,9 @@ pnpm run check:native-contracts
 ```
 
 The HAR compiles everything under `src/main`, so tests live in `tests/`. `.ohpmignore` lists the
-tests and the workspace-only `package.json` and `tsconfig.json` for exclusion from a built HAR; a
+tests, maintainer scripts, and workspace-only `package.json` and `tsconfig.json` for exclusion from a built HAR; a
 `file:` dependency uses the directory as it is.
+
+Resolver typechecking caps the standard library at ES2021 so formatting cannot silently introduce
+newer methods such as `Object.hasOwn`. The native SDK build remains the authoritative ArkTS
+compatibility check.
