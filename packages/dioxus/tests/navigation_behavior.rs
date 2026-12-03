@@ -44,7 +44,7 @@ fn tabindexes(html: &str, tag: &str) -> Vec<Option<String>> {
 
 #[test]
 fn owned_components_mark_themselves_as_dioxus() {
-    let builders: [fn() -> Element; 7] = [
+    let builders: [fn() -> Element; 8] = [
         || rsx! { CopyButton { value: "x" } },
         || rsx! { HeadingAnchor { id: "a", "A" } },
         || rsx! { LoadMore {} },
@@ -52,6 +52,7 @@ fn owned_components_mark_themselves_as_dioxus() {
         || rsx! { SwipeCard { "Card" } },
         || rsx! { SiteHeader { a { href: "/", "Home" } } },
         || rsx! { Anchor { items: vec![AnchorLink::new("#a", "A")] } },
+        || rsx! { Sidebar { collapse: SidebarCollapse::Sheet, id: "nav", "Links" } },
     ];
 
     for build in builders {
@@ -91,6 +92,114 @@ fn site_header_collapses_once_mounted() {
     assert_eq!(attribute(root, "data-state"), Some("closed".to_string()));
     // Without a window there is no scroll position, so the header never reports scrolling.
     assert_eq!(attribute(root, "data-scrolled"), None);
+}
+
+#[test]
+fn sidebar_sheet_is_a_native_popover_and_the_default_is_unchanged() {
+    let default = server(|| rsx! { Sidebar { class: "extra", "Links" } });
+    let none =
+        server(|| rsx! { Sidebar { class: "extra", collapse: SidebarCollapse::None, "Links" } });
+    assert_eq!(default, none);
+
+    for name in [
+        "popover",
+        "data-collapse",
+        "data-ui-sidebar",
+        "data-ui-owner",
+        "--sheet",
+    ] {
+        assert!(!default.contains(name), "{default}");
+    }
+
+    let sheet = server(|| {
+        rsx! {
+            Sidebar { class: "extra", collapse: SidebarCollapse::Sheet, glass: Glass::On, id: "app-nav", "Links" }
+        }
+    });
+    let root = &opening_tags(&sheet, "aside")[0];
+    assert_eq!(
+        attribute(root, "class"),
+        Some("ui-sidebar ui-sidebar--sheet ui-sidebar--glass extra".to_string())
+    );
+    assert_eq!(attribute(root, "data-collapse"), Some("sheet".to_string()));
+    assert_eq!(attribute(root, "data-ui-sidebar"), Some(String::new()));
+    assert_eq!(attribute(root, "popover"), Some("auto".to_string()));
+    assert_eq!(attribute(root, "id"), Some("app-nav".to_string()));
+    // The native popover owns the open state, so nothing is mirrored after mount.
+    assert_eq!(attribute(root, "data-state"), None);
+    assert_eq!(
+        server(|| rsx! { Sidebar { collapse: SidebarCollapse::Sheet, id: "app-nav", "Links" } }),
+        settled(|| rsx! { Sidebar { collapse: SidebarCollapse::Sheet, id: "app-nav", "Links" } })
+    );
+}
+
+#[test]
+fn sidebar_triggers_target_the_sheet_through_the_popover_api() {
+    let toggle = server(|| rsx! { SidebarTrigger { target: "app-nav" } });
+    let button = &opening_tags(&toggle, "button")[0];
+    assert_eq!(
+        attribute(button, "class"),
+        Some("ui-button ui-button--ghost ui-button--icon ui-sidebar-trigger".to_string())
+    );
+    assert_eq!(
+        attribute(button, "data-slot"),
+        Some("sidebar-trigger".to_string())
+    );
+    assert_eq!(attribute(button, "data-action"), Some("toggle".to_string()));
+    assert_eq!(
+        attribute(button, "popovertarget"),
+        Some("app-nav".to_string())
+    );
+    assert_eq!(
+        attribute(button, "popovertargetaction"),
+        Some("toggle".to_string())
+    );
+    assert_eq!(
+        attribute(button, "aria-controls"),
+        Some("app-nav".to_string())
+    );
+    assert_eq!(attribute(button, "type"), Some("button".to_string()));
+    assert_eq!(attribute(button, "disabled"), None);
+    assert!(
+        toggle.contains(r#"<span class="ui-sr-only">Menu</span>"#),
+        "{toggle}"
+    );
+
+    let close = server(|| {
+        rsx! {
+            SidebarTrigger { action: SidebarTriggerAction::Close, disabled: true, label: " ", target: "app-nav" }
+        }
+    });
+    let button = &opening_tags(&close, "button")[0];
+    assert_eq!(attribute(button, "data-action"), Some("close".to_string()));
+    assert_eq!(
+        attribute(button, "popovertargetaction"),
+        Some("hide".to_string())
+    );
+    assert_eq!(attribute(button, "disabled"), Some(String::new()));
+    assert!(
+        close.contains(r#"<span class="ui-sr-only">Close menu</span>"#),
+        "{close}"
+    );
+
+    let labelled =
+        server(|| rsx! { SidebarTrigger { label: "  Open navigation ", target: "app-nav" } });
+    assert!(
+        labelled.contains(r#"<span class="ui-sr-only">Open navigation</span>"#),
+        "{labelled}"
+    );
+
+    let content =
+        server(|| rsx! { SidebarTrigger { label: "Ignored", target: "app-nav", "Navigation" } });
+    let button = &opening_tags(&content, "button")[0];
+    assert_eq!(
+        attribute(button, "class"),
+        Some("ui-button ui-button--ghost ui-button--default-size ui-sidebar-trigger".to_string())
+    );
+    assert!(!content.contains("ui-sidebar-trigger__icon"), "{content}");
+    assert!(!content.contains("ui-sr-only"), "{content}");
+    assert!(!content.contains("Ignored"), "{content}");
+    assert!(content.contains("Navigation"), "{content}");
 }
 
 #[test]

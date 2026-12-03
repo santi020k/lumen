@@ -51,15 +51,20 @@ const { classList, passthrough } = resolveLumenAstroProps(
   classProp,
   className
 )
+
+// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser
+// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.
+const { 'data-slot': slotProp, ...attributes } = passthrough
+const slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'
 ---
 
 <button
   aria-busy={loading || undefined}
   class:list={classList}
-  data-slot="button"
+  data-slot={slot}
   disabled={isDisabled || undefined}
   type={type}
-  {...passthrough}
+  {...attributes}
 >
   {loading && <span aria-hidden="true" class="ui-spinner"></span>}
   <span class="ui-button__content"><slot /></span>

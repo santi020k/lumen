@@ -1,8 +1,9 @@
 //! Gallery section: navigation and actions: `AppHeader`, `BackToTop`, `Breadcrumb`, `Command`,
 //! `ContextNavigation`, `HeadingAnchor`, `Link`, `LoadMore`, `Menubar`, `NavigationMenu`,
-//! `PageNav`, `Pagination`, `Sidebar`, `SidebarItem`, `SiteFooter`, `SiteHeader`, `SkipLink`,
-//! `ButtonLink`, `Stepper`, `Anchor`, `SpeedDial`, `ShareLinks`, `ButtonGroup`, `CopyButton`,
-//! `SelectionBar`, `SwipeCard`, `ThemeToggle`, `Toggle`, `ToggleGroup`, and `LanguageToggle`.
+//! `PageNav`, `Pagination`, `Sidebar`, `SidebarItem`, `SidebarTrigger`, `SiteFooter`,
+//! `SiteHeader`, `SkipLink`, `ButtonLink`, `Stepper`, `Anchor`, `SpeedDial`, `ShareLinks`,
+//! `ButtonGroup`, `CopyButton`, `SelectionBar`, `SwipeCard`, `ThemeToggle`, `Toggle`,
+//! `ToggleGroup`, and `LanguageToggle`.
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -25,7 +26,8 @@ pub fn NavigationSection() -> Element {
     }
 }
 
-/// `SiteHeader`, `AppHeader`, `Sidebar`, `ContextNavigation`, `SkipLink`, and `SiteFooter`.
+/// `SiteHeader`, `AppHeader`, `Sidebar`, `SidebarTrigger`, `ContextNavigation`, `SkipLink`, and
+/// `SiteFooter`.
 #[component]
 fn SiteChrome() -> Element {
     let mut theme = use_signal(|| "light".to_string());
@@ -50,7 +52,7 @@ fn SiteChrome() -> Element {
             AppHeader {
                 sticky: false,
                 leading: rsx! {
-                    Button { aria_label: "Toggle sidebar", size: ButtonSize::Icon, variant: ButtonVariant::Ghost, "≡" }
+                    SidebarTrigger { target: "gallery-sidebar" }
                 },
                 status: rsx! {
                     Badge { variant: BadgeVariant::Success, "Live" }
@@ -63,7 +65,10 @@ fn SiteChrome() -> Element {
                 }
             }
             div { style: "display: flex; gap: 16px;",
-                Sidebar { aria_label: "Mail",
+                // Below 48rem the sidebar is a sheet that the header trigger opens. Dioxus Native has
+                // no Popover API, so keep the native gallery window at least 48rem wide.
+                Sidebar { aria_label: "Mail", collapse: SidebarCollapse::Sheet, id: "gallery-sidebar",
+                    SidebarTrigger { action: SidebarTriggerAction::Close, target: "gallery-sidebar" }
                     nav { style: "display: flex; flex-direction: column;",
                         for (key , label , badge) in [("inbox", "Inbox", "12"), ("drafts", "Drafts", ""), ("archive", "Archive", "")] {
                             SidebarItem {
@@ -75,6 +80,11 @@ fn SiteChrome() -> Element {
                                 onclick: move |event: MouseEvent| {
                                     event.prevent_default();
                                     section.set(key.to_string());
+                                    // In-app navigation leaves the sheet open; close it on web and
+                                    // desktop. Dioxus Native runs no scripts, so this does nothing there.
+                                    let _ = dioxus::document::eval(
+                                        "document.getElementById('gallery-sidebar')?.hidePopover?.()",
+                                    );
                                 },
                             }
                         }

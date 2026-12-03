@@ -280,6 +280,12 @@ import {
   lumenShareLinksElementConfig
 } from './components/share-links.js'
 import {
+  LumenSidebarElement as GranularLumenSidebarElement,
+  LumenSidebarTriggerElement as GranularLumenSidebarTriggerElement,
+  lumenSidebarElementConfig,
+  lumenSidebarTriggerElementConfig
+} from './components/sidebar.js'
+import {
   LumenSidebarItemElement as GranularLumenSidebarItemElement,
   lumenSidebarItemElementConfig
 } from './components/sidebar-item.js'
@@ -1240,20 +1246,9 @@ const elementConfigs = {
     defaults: { 'data-ui-sheet': '' },
     tagName: 'lumen-sheet'
   },
-  Sidebar: {
-    attributeClasses: {
-      glass: {
-        strong: 'ui-sidebar--glass ui-glass-strong',
-        subtle: 'ui-sidebar--glass ui-glass-subtle',
-        true: 'ui-sidebar--glass'
-      },
-      variant: { unstyled: 'ui-sidebar--unstyled' }
-    },
-    baseClassName: 'ui-sidebar',
-    defaults: { 'data-slot': 'sidebar' },
-    tagName: 'lumen-sidebar'
-  },
+  Sidebar: lumenSidebarElementConfig,
   SidebarItem: lumenSidebarItemElementConfig,
+  SidebarTrigger: lumenSidebarTriggerElementConfig,
   SiteFooter: lumenSiteFooterElementConfig,
   SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
@@ -13853,7 +13848,9 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
   SettingsRow: GranularLumenSettingsRowElement,
+  Sidebar: GranularLumenSidebarElement,
   SidebarItem: GranularLumenSidebarItemElement,
+  SidebarTrigger: GranularLumenSidebarTriggerElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
   StatusDot: GranularLumenStatusDotElement,
@@ -14115,7 +14112,6 @@ export { LumenSearchFieldElement } from './editorial-behaviors.js'
 export const LumenSelectElement = elementClasses.Select
 export const LumenSeparatorElement = elementClasses.Separator
 export const LumenSheetElement = elementClasses.Sheet
-export const LumenSidebarElement = elementClasses.Sidebar
 export const LumenSkeletonElement = elementClasses.Skeleton
 export const LumenSliderElement = elementClasses.Slider
 export const LumenSparklineElement = elementClasses.Sparkline
@@ -14226,7 +14222,9 @@ export {
   GranularLumenSectionHeaderElement as LumenSectionHeaderElement,
   GranularLumenSelectionBarElement as LumenSelectionBarElement,
   GranularLumenSettingsRowElement as LumenSettingsRowElement,
+  GranularLumenSidebarElement as LumenSidebarElement,
   GranularLumenSidebarItemElement as LumenSidebarItemElement,
+  GranularLumenSidebarTriggerElement as LumenSidebarTriggerElement,
   GranularLumenSiteFooterElement as LumenSiteFooterElement,
   GranularLumenSiteHeaderElement as LumenSiteHeaderElement,
   GranularLumenStatGroupElement as LumenStatGroupElement,
