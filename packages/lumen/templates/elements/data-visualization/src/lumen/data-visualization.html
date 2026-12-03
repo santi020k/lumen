@@ -1,0 +1,91 @@
+<link rel="stylesheet" href="./data-visualization.css" />
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+</script>
+
+<!--
+  Atlas metrics overview with illustrative data. Replace the values in place, or set the charts'
+  `series` and the sparklines' `values` properties from your application; a property takes
+  precedence over its JSON attribute. Chart `x` values are stable identities (ISO dates and ids)
+  and `xLabel` is the short axis text. A null `y` draws as a gap, never as zero. Neighboring
+  charts share one width × height frame so their plots line up. Every chart keeps a "View data"
+  disclosure with each exact value.
+-->
+<section class="lumen-data-visualization">
+  <lumen-section-header
+    description="This week across the Atlas workspace, with eight weeks of context."
+    heading="Workspace metrics"
+  ></lumen-section-header>
+
+  <lumen-stat-group aria-label="Key metrics" class="lumen-data-visualization__metrics" dividers>
+    <lumen-stat>
+      <lumen-stat-label>Active members</lumen-stat-label>
+      <lumen-stat-value>1,284</lumen-stat-value>
+      <lumen-stat-trend tone="success"><lumen-icon label="Up" name="trending-up" size="sm"></lumen-icon> 4.2%</lumen-stat-trend>
+      <lumen-stat-description>vs. last week</lumen-stat-description>
+      <lumen-sparkline
+        class="lumen-data-visualization__sparkline"
+        label="Active members over 8 weeks, rising from 1,108 to 1,284"
+        values="[1108,1132,1150,1167,1189,1205,1232,1284]"
+      ></lumen-sparkline>
+    </lumen-stat>
+    <lumen-stat>
+      <lumen-stat-label>Median cycle time</lumen-stat-label>
+      <lumen-stat-value>3.4 days</lumen-stat-value>
+      <lumen-stat-trend tone="success"><lumen-icon label="Down" name="trending-down" size="sm"></lumen-icon> 0.5 days</lumen-stat-trend>
+      <lumen-stat-description>faster than last week</lumen-stat-description>
+      <lumen-sparkline
+        class="lumen-data-visualization__sparkline"
+        label="Median cycle time over 8 weeks, falling from 4.6 to 3.4 days"
+        values="[4.6,4.4,4.5,4.1,4,3.8,3.9,3.4]"
+      ></lumen-sparkline>
+    </lumen-stat>
+    <lumen-stat>
+      <lumen-stat-label>Overdue tasks</lumen-stat-label>
+      <lumen-stat-value>27</lumen-stat-value>
+      <lumen-stat-trend tone="warning"><lumen-icon label="Up" name="trending-up" size="sm"></lumen-icon> 5</lumen-stat-trend>
+      <lumen-stat-description>more than last week</lumen-stat-description>
+      <lumen-sparkline
+        class="lumen-data-visualization__sparkline"
+        label="Overdue tasks over 8 weeks, down from 31 to 19, now back up to 27"
+        values="[31,28,24,22,25,19,22,27]"
+      ></lumen-sparkline>
+    </lumen-stat>
+    <lumen-stat>
+      <lumen-stat-label>Storage</lumen-stat-label>
+      <lumen-stat-value>412 GB</lumen-stat-value>
+      <lumen-meter aria-label="Storage used" max="500" value="412" value-label="{value} GB of {max} GB"></lumen-meter>
+      <lumen-stat-description>88 GB left of 500 GB</lumen-stat-description>
+    </lumen-stat>
+  </lumen-stat-group>
+
+  <div class="lumen-data-visualization__charts">
+    <lumen-card>
+      <!-- interactive: inspect each week by pointer, tap, or arrow keys. -->
+      <lumen-line-chart
+        aria-label="Tasks completed per week, last 8 weeks"
+        description="Tasks completed each week, last 8 weeks."
+        heading="Weekly throughput"
+        height="280"
+        interactive
+        presentation="bare"
+        series='[{"id":"completed","label":"Tasks completed","data":[{"x":"2026-10-12","xLabel":"Oct 12","y":412},{"x":"2026-10-19","xLabel":"Oct 19","y":438},{"x":"2026-10-26","xLabel":"Oct 26","y":425},{"x":"2026-11-02","xLabel":"Nov 2","y":471},{"x":"2026-11-09","xLabel":"Nov 9","y":502},{"x":"2026-11-16","xLabel":"Nov 16","y":488},{"x":"2026-11-23","xLabel":"Nov 23","y":547},{"x":"2026-11-30","xLabel":"Nov 30","y":583}]}]'
+        width="640"
+      ></lumen-line-chart>
+    </lumen-card>
+    <lumen-card>
+      <lumen-bar-chart
+        aria-label="Tasks completed this week, by team"
+        description="Tasks each team completed this week."
+        heading="Completed by team"
+        height="280"
+        presentation="bare"
+        series='[{"id":"completed","label":"Tasks completed","data":[{"x":"engineering","xLabel":"Engineering","y":214},{"x":"support","xLabel":"Support","y":148},{"x":"design","xLabel":"Design","y":97},{"x":"marketing","xLabel":"Marketing","y":68},{"x":"operations","xLabel":"Operations","y":56}]}]'
+        width="640"
+      ></lumen-bar-chart>
+    </lumen-card>
+  </div>
+</section>

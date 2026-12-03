@@ -16,6 +16,10 @@ words:
   - gridlines
   - biomejs
   - HTMLOListElement
+  - HTMLUListElement
+  - nowrap
+  - prerendered
+  - sparklines
   - oklab
   - oklch
   - listitem
