@@ -119,6 +119,43 @@ fn open_sheet_and_drawer_sit_above_the_dismiss_layer() {
 }
 
 #[test]
+fn sheet_side_picks_the_inline_edge() {
+    let sheet_class = |html: String| attribute(&opening_tags(&html, "dialog")[0], "class");
+
+    assert_eq!(
+        sheet_class(render(rsx! { Sheet { "Details" } })).as_deref(),
+        Some("ui-sheet")
+    );
+    assert_eq!(
+        sheet_class(render(rsx! { Sheet { side: SheetSide::End, "Details" } })).as_deref(),
+        Some("ui-sheet")
+    );
+    assert_eq!(
+        sheet_class(render(
+            rsx! { Sheet { side: SheetSide::Start, "Navigation" } }
+        ))
+        .as_deref(),
+        Some("ui-sheet ui-sheet--start")
+    );
+    assert_eq!(SheetSide::default(), SheetSide::End);
+    assert_eq!(SheetSide::Start.as_str(), "start");
+    assert_eq!(SheetSide::End.as_str(), "end");
+}
+
+#[test]
+fn open_start_sheet_sits_above_the_dismiss_layer() {
+    let html = render(rsx! { Sheet { default_open: true, side: SheetSide::Start, "Navigation" } });
+    let dialog = &opening_tags(&html, "dialog")[0];
+
+    assert!(has(dialog, "open"));
+    assert_eq!(attribute(dialog, "style").as_deref(), Some("z-index:50"));
+    assert_eq!(
+        attribute(dialog, "class").as_deref(),
+        Some("ui-sheet ui-sheet--start")
+    );
+}
+
+#[test]
 fn open_dropdown_menu_shows_its_panel_after_a_dismiss_layer() {
     let html = render(rsx! {
         DropdownMenu { default_open: true,

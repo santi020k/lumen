@@ -29,6 +29,17 @@ export default ({ h, L }) => {
   }
 
   // biome-ignore lint/correctness/noComponentHookFactories: fixture modules receive React's `h` and the lumen-react build at runtime, so cases that call hooks are defined inside the factory.
+  const StartSheetCase = () => {
+    const sheet = L.useDialog()
+
+    return h(
+      L.Sheet,
+      { ...sheet.dialogProps, 'aria-label': 'Navigation', className: 'extra', glass: 'subtle', side: 'start' },
+      'Links'
+    )
+  }
+
+  // biome-ignore lint/correctness/noComponentHookFactories: fixture modules receive React's `h` and the lumen-react build at runtime, so cases that call hooks are defined inside the factory.
   const DrawerCase = () => {
     const drawer = L.useDialog()
 
@@ -157,6 +168,7 @@ export default ({ h, L }) => {
     }),
     'scroll-progress-default': h(L.ScrollProgress),
     'sheet-dialog': h(SheetCase),
+    'sheet-start-glass': h(StartSheetCase),
     'skeleton-circle-named': h(L.Skeleton, {
       'aria-label': 'Loading avatar',
       animation: 'none',

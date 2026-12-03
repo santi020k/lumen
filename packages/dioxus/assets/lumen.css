@@ -2303,6 +2303,10 @@
     all: revert-layer;
   }
 
+lumen-button-link {
+    display: contents;
+  }
+
 .ui-card--glass.ui-card--interactive:hover,
   .ui-card--glass.card-interactive:hover {
     border-color: hsl(var(--glass-edge));
@@ -6974,6 +6978,13 @@ lumen-dialog-close {
     border-radius: 0;
     border-block: 0;
     border-inline-end: 0;
+  }
+
+.ui-sheet--start {
+    inset-inline: 0 auto;
+    margin-inline: 0 auto;
+    border-inline-start: 0;
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
   }
 
 .ui-popover,
@@ -14518,6 +14529,27 @@ lumen-sidebar-trigger {
   @starting-style {
     .ui-sheet[open]:where(:dir(rtl)) {
       transform: translateX(-100%);
+    }
+  }
+
+  /* A start sheet slides in from the inline start: the left, or the right on right-to-left pages. */
+  .ui-sheet--start:not([open]) {
+    transform: translateX(-100%);
+  }
+
+  @starting-style {
+    .ui-sheet--start[open] {
+      transform: translateX(-100%);
+    }
+  }
+
+  .ui-sheet--start:not([open]):where(:dir(rtl)) {
+    transform: translateX(100%);
+  }
+
+  @starting-style {
+    .ui-sheet--start[open]:where(:dir(rtl)) {
+      transform: translateX(100%);
     }
   }
 

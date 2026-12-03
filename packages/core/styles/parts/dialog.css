@@ -449,6 +449,15 @@
 }
 
 @layer lumen.components {
+  .ui-sheet--start {
+    inset-inline: 0 auto;
+    margin-inline: 0 auto;
+    border-inline-start: 0;
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+  }
+}
+
+@layer lumen.components {
   .ui-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
@@ -594,6 +603,34 @@
   @starting-style {
     .ui-sheet[open]:where(:dir(rtl)) {
       transform: translateX(-100%);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet--start:not([open]) {
+    transform: translateX(-100%);
+  }
+}
+
+@layer lumen.components {
+  @starting-style {
+    .ui-sheet--start[open] {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet--start:not([open]):where(:dir(rtl)) {
+    transform: translateX(100%);
+  }
+}
+
+@layer lumen.components {
+  @starting-style {
+    .ui-sheet--start[open]:where(:dir(rtl)) {
+      transform: translateX(100%);
     }
   }
 }
