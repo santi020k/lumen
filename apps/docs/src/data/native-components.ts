@@ -1,6 +1,6 @@
 // cspell:words vararg
-import nativeRegistry from '../../../../registry/native-components.json'
-import { arkuiComponentExamples } from './arkui-components.generated'
+import nativeRegistry from '../../../../registry/native-components.json' with { type: 'json' }
+import { arkuiComponentExamples } from './arkui-components.generated.ts'
 /** Native platforms that have their own documentation section and component routes. */
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
@@ -8092,6 +8092,143 @@ fun TimerHistoryRow() {
   }
 ]
 
+const wearableInputDefinitions: ComponentDefinition[] = [
+  {
+    accessibility: 'Provides one named button target with wrapping text and an exposed disabled state.',
+    category: 'Actions',
+    examples: {
+      apple: `import LumenUI
+import SwiftUI
+
+struct WatchActionExample: View {
+    @State private var saved = false
+
+    var body: some View {
+        LumenWatchActionRow("Save session", enabled: !saved, action: { saved = true })
+    }
+}`,
+      android: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WearActionExample() {
+    var saved by remember { mutableStateOf(false) }
+    LumenWearActionRow("Save session", onClick = { saved = true }, enabled = !saved)
+}`
+    },
+    exports: { apple: 'LumenWatchActionRow', android: 'LumenWearActionRow' },
+    guidance:
+      'Use for a compact text action inside native watch scrolling containers. Keep navigation, persistence, and feedback in the application; leading content must be decorative.',
+    name: 'Wearable action row',
+    properties: [
+      property({ apple: 'title', android: 'label' }, 'Native localized text', 'Required', 'Names the action.'),
+      property({ apple: 'action', android: 'onClick' }, 'Action callback', 'Required', 'Runs when enabled.'),
+      property('detail', 'Optional native text', 'nil / null', 'Adds wrapping supporting text.'),
+      property('enabled', 'Boolean', 'true', 'Disables interaction and exposes disabled state.'),
+      property('leading', 'Optional decorative view', 'EmptyView / null', 'Adds a supporting icon.')
+    ],
+    slug: 'wearable-action-row',
+    summary: 'Trigger a compact, full-width action on watchOS and Wear OS.'
+  },
+  {
+    accessibility: 'Exposes the setting name, checked state, and native toggle semantics in one touch target.',
+    category: 'Forms',
+    examples: {
+      apple: `import LumenUI
+import SwiftUI
+
+struct WatchToggleExample: View {
+    @State private var reminders = true
+
+    var body: some View {
+        LumenWatchToggle("Reminders", isOn: $reminders)
+    }
+}`,
+      android: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WearToggleExample() {
+    var reminders by remember { mutableStateOf(true) }
+    LumenWearToggle("Reminders", checked = reminders, onCheckedChange = { reminders = it })
+}`
+    },
+    exports: { apple: 'LumenWatchToggle', android: 'LumenWearToggle' },
+    guidance:
+      'Use for a boolean setting. Keep its value controlled, and persist or synchronize it in the application. Provide a concise label that remains meaningful in either state.',
+    name: 'Wearable toggle',
+    properties: [
+      property({ apple: 'title', android: 'label' }, 'Native localized text', 'Required', 'Names the setting.'),
+      property(
+        { apple: 'isOn', android: 'checked / onCheckedChange' },
+        'Boolean binding / value and callback',
+        'Required',
+        'Keeps state application-owned.'
+      ),
+      property('detail', 'Optional native text', 'nil / null', 'Adds supporting setting context.'),
+      property('enabled', 'Boolean', 'true', 'Prevents changes while disabled.')
+    ],
+    slug: 'wearable-toggle',
+    summary: 'Change a controlled boolean setting from a wearable-sized row.'
+  },
+  {
+    accessibility:
+      'Names the formatted value and increment/decrement actions, exposes adjustable semantics, and disables unavailable changes.',
+    category: 'Forms',
+    examples: {
+      apple: `import LumenUI
+import SwiftUI
+
+struct WatchCountExample: View {
+    @State private var count = 5
+
+    var body: some View {
+        LumenWatchValueStepper("Count", value: $count, minimum: 1, maximum: 20)
+    }
+}`,
+      android: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WearCountExample() {
+    var count by remember { mutableIntStateOf(5) }
+    LumenWearValueStepper("Count", value = count, onValueChange = { count = it },
+        valueRange = 1..20)
+}`
+    },
+    exports: { apple: 'LumenWatchValueStepper', android: 'LumenWearValueStepper' },
+    guidance:
+      'Use for short integer adjustments such as counts or durations. This is a numeric control; LumenStepper represents workflow progress. Supply localized action labels and a formatter for units. Rotary routing remains host-owned.',
+    name: 'Wearable value stepper',
+    properties: [
+      property({ apple: 'title', android: 'label' }, 'Native localized text', 'Required', 'Names the value.'),
+      property(
+        { apple: 'value', android: 'value / onValueChange' },
+        'Integer binding / value and callback',
+        'Required',
+        'Publishes changes only after an enabled interaction.'
+      ),
+      property(
+        { apple: 'minimum / maximum', android: 'valueRange' },
+        'Inclusive integer bounds',
+        '0..100',
+        'Normalizes reversed bounds and clamps displayed values.'
+      ),
+      property('step', 'Integer', '1', 'Uses 1 for nonpositive input and clamps each adjustment to the bounds.'),
+      property('enabled', 'Boolean', 'true', 'Disables all adjustment paths.'),
+      property(
+        'decrementLabel / incrementLabel',
+        'Native localized text',
+        'Decrease / Increase',
+        'Names the adjustment actions.'
+      ),
+      property('formatValue', 'Integer to String', 'Numeric string', 'Formats the visible and accessible value.')
+    ],
+    slug: 'wearable-value-stepper',
+    summary: 'Adjust a bounded integer safely with large wearable controls.'
+  }
+]
+
 const advancedInputDefinitions: ComponentDefinition[] = [
   {
     accessibility:
@@ -11274,6 +11411,7 @@ export function Sources() {
 const nativeDefinitions: ComponentDefinition[] = [
   ...sharedDefinitions,
   ...additionalDefinitions,
+  ...wearableInputDefinitions,
   ...advancedInputDefinitions,
   ...authenticationAndMediaDefinitions,
   ...composeProductDefinitions,

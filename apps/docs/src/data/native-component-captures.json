@@ -1884,6 +1884,16 @@
       "width": 454
     },
     {
+      "alt": "Wearable action row rendered in the Wear OS emulator Lumen playground",
+      "device": "Wear OS emulator",
+      "height": 454,
+      "platform": "android",
+      "sha256": "d3657ea2deaa914304173ab943219829a9227b8d26a617191fa338454dd309b1",
+      "slug": "wearable-action-row",
+      "src": "/native-components/android/wearable-action-row.webp",
+      "width": 454
+    },
+    {
       "alt": "Wearable list row rendered in the Wear OS emulator Lumen playground",
       "device": "Wear OS emulator",
       "height": 454,
@@ -1921,6 +1931,26 @@
       "sha256": "07b7ff99ce2ca1ac9295e9206cae282d815b28c9a22731f18da25799c47ce748",
       "slug": "wearable-status",
       "src": "/native-components/android/wearable-status.webp",
+      "width": 454
+    },
+    {
+      "alt": "Wearable toggle rendered in the Wear OS emulator Lumen playground",
+      "device": "Wear OS emulator",
+      "height": 454,
+      "platform": "android",
+      "sha256": "aa9f18ec695b64692a3c7de10bc4988e19c289bf4e6aa2ebf849704e00c15378",
+      "slug": "wearable-toggle",
+      "src": "/native-components/android/wearable-toggle.webp",
+      "width": 454
+    },
+    {
+      "alt": "Wearable value stepper rendered in the Wear OS emulator Lumen playground",
+      "device": "Wear OS emulator",
+      "height": 454,
+      "platform": "android",
+      "sha256": "1331929a54a2a1e270dbac41fd29eed4d3dad18eaf48e5726f3d6ec98bdcc252",
+      "slug": "wearable-value-stepper",
+      "src": "/native-components/android/wearable-value-stepper.webp",
       "width": 454
     },
     {
@@ -3746,6 +3776,16 @@
       "width": 374
     },
     {
+      "alt": "Wearable action row rendered in the watchOS simulator Lumen playground",
+      "device": "watchOS simulator",
+      "height": 514,
+      "platform": "apple",
+      "sha256": "a24d092164f8dab714985d6182d85c15cfb38a8a3d1b26f4d09d04c4160c7165",
+      "slug": "wearable-action-row",
+      "src": "/native-components/apple/wearable-action-row.webp",
+      "width": 422
+    },
+    {
       "alt": "Wearable list row rendered in the watchOS simulator Lumen playground",
       "device": "watchOS simulator",
       "height": 446,
@@ -3784,6 +3824,26 @@
       "slug": "wearable-status",
       "src": "/native-components/apple/wearable-status.webp",
       "width": 374
+    },
+    {
+      "alt": "Wearable toggle rendered in the watchOS simulator Lumen playground",
+      "device": "watchOS simulator",
+      "height": 514,
+      "platform": "apple",
+      "sha256": "6b4605308fb3e07ed9ac5d0c47481b325f4fa8deb0dff465fb91682faa5ac8f0",
+      "slug": "wearable-toggle",
+      "src": "/native-components/apple/wearable-toggle.webp",
+      "width": 422
+    },
+    {
+      "alt": "Wearable value stepper rendered in the watchOS simulator Lumen playground",
+      "device": "watchOS simulator",
+      "height": 514,
+      "platform": "apple",
+      "sha256": "fa892dd2f30bd43e3a6708f1510459ead9efdc208421c689b18b94adc4beac24",
+      "slug": "wearable-value-stepper",
+      "src": "/native-components/apple/wearable-value-stepper.webp",
+      "width": 422
     },
     {
       "alt": "Widget badge rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",

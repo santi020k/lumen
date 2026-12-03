@@ -441,6 +441,20 @@ describe('native component tools', () => {
     }
   })
 
+  it.each(['wearable-action-row', 'wearable-toggle', 'wearable-value-stepper'])(
+    'resolves %s to wearable control sources and the dedicated Wear artifact',
+    name => {
+      const component = resolveNativeComponent(name)
+      expect(component?.implementations.compose).toMatchObject({
+        packageName: 'com.santi020k:lumen-compose-wear',
+        sourceFile: 'packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear/WearControls.kt'
+      })
+      expect(component?.implementations.swiftui?.sourceFile).toBe('packages/swift/Sources/LumenUI/WatchControls.swift')
+      expect(component?.implementations['react-native']).toBeUndefined()
+      expect(component?.implementations.harmonyos).toBeUndefined()
+    }
+  )
+
   it('reports unavailable platform implementations clearly', () => {
     const result = getNativeComponent({ name: 'Symbol picker', platform: 'react-native' })
 

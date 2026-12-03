@@ -15,6 +15,9 @@ components=(
   "Wearable status"
   "Wearable metric"
   "Wearable list row"
+  "Wearable action row"
+  "Wearable toggle"
+  "Wearable value stepper"
 )
 
 device_id="${LUMEN_WATCH_SIMULATOR_UDID:-}"
@@ -40,8 +43,14 @@ xcrun simctl install "${device_id}" "${app_path}"
 
 for component in "${components[@]}"; do
   slug="$(printf '%s' "${component}" | tr '[:upper:] ' '[:lower:]-')"
+  launch_args=(--component "${component}")
+  case "${component}" in
+    "Wearable action row" | "Wearable toggle" | "Wearable value stepper")
+      launch_args+=(--controls-only)
+      ;;
+  esac
   xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
-  xcrun simctl launch "${device_id}" "${bundle_id}" --component "${component}"
+  xcrun simctl launch "${device_id}" "${bundle_id}" "${launch_args[@]}"
   sleep 2
   xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
 done

@@ -428,9 +428,10 @@ delegating URL opening, focus, disabled state, and accessibility behavior to Swi
 application-provided SwiftUI image content, so the application retains control of asset catalogs,
 `AsyncImage`, caching, and retry behavior.
 
-watchOS targets use a focused at-a-glance tier instead of the full phone catalog:
-`LumenWatchActionButton`, `LumenWatchProgressRing`, `LumenWatchStatus`, `LumenWatchMetric`, and
-`LumenWatchListRow`. Apply `.lumenTheme(...)` at the watch app root. Keep Digital Crown behavior,
+watchOS targets use a focused wearable tier instead of the full phone catalog:
+`LumenWatchActionButton`, `LumenWatchProgressRing`, `LumenWatchStatus`, `LumenWatchMetric`,
+`LumenWatchListRow`, `LumenWatchActionRow`, `LumenWatchToggle`, and `LumenWatchValueStepper`.
+Apply `.lumenTheme(...)` at the watch app root. Keep Digital Crown behavior,
 Always On policy, complications, WidgetKit timelines, notifications, haptics, synchronization, and
 health or safety decisions in the application.
 
@@ -451,7 +452,46 @@ LumenWatchActionButton(
 }
 ```
 
-The same component APIs work in iOS, macOS, and visionOS targets. Lumen automatically uses
+`LumenWatchActionRow` is one native button with optional detail and decorative leading content.
+It accepts a native `ButtonRole`; keep navigation and secondary actions outside its label.
+`LumenWatchToggle` binds a Boolean value through the native watch toggle. Both allow multiline
+labels and Dynamic Type without a fixed row height. Their `enabled` flag also respects a disabled
+ancestor. Titles and details accept localized keys or `LumenTextContent` for runtime copy.
+
+`LumenWatchValueStepper` adjusts an application-owned integer through separate decrease and increase
+buttons and VoiceOver adjustment. It is distinct from the workflow-progress `LumenStepper`.
+Reversed minimum and maximum values are normalized, a nonpositive step becomes one, and arithmetic
+saturates at the bounds without overflowing. An out-of-range binding is clamped for display; Lumen writes only after a user
+action. Equal bounds disable both buttons. Supply `formatValue` for units or localized numbers and
+`decrementLabel` / `incrementLabel` for localized action labels; each button combines its label with
+the control title for context.
+
+```swift
+#if os(watchOS)
+struct WatchQuickSettings: View {
+    @State private var reminders = true
+    @State private var minutes = 15
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: LumenSpacing.md) {
+                LumenWatchToggle("Reminders", isOn: $reminders)
+                LumenWatchValueStepper(
+                    "Duration", value: $minutes, minimum: 1, maximum: 60, step: 5,
+                    formatValue: { "\($0) min" }
+                )
+                LumenWatchActionRow("Reset duration", action: { minutes = 15 }) {
+                    LumenIcon(name: .rotateCcw, size: .md)
+                }
+            }
+        }
+        .lumenTheme(.dark)
+    }
+}
+#endif
+```
+
+The shared phone component APIs work in iOS, macOS, and visionOS targets. Lumen automatically uses
 touch-friendly dimensions on iPhone and iPad, compact pointer-friendly dimensions on Mac, and
 regular native SwiftUI dimensions for spatial interfaces. Shared views normally need no platform
 checks:

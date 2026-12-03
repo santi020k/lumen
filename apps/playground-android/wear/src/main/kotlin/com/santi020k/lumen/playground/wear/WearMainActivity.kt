@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +50,7 @@ import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenWearActionButton
+import com.santi020k.lumen.LumenWearActionRow
 import com.santi020k.lumen.LumenWearListRow
 import com.santi020k.lumen.LumenWearMetric
 import com.santi020k.lumen.LumenWearProgressRing
@@ -84,7 +84,10 @@ private val wearThemes = listOf(
     WearThemeOption("Signal", LumenNamedThemes.Signal)
 )
 
-private val wearComponents = listOf("Action button", "Progress ring", "Status", "Metric", "List row", "Theme")
+private val wearComponents = listOf(
+    "Action button", "Progress ring", "Status", "Metric", "List row",
+    "Action row", "Toggle", "Value stepper", "Theme"
+)
 
 @Composable
 private fun LumenWearGallery(initialComponent: String, initialDark: Boolean, initialTheme: String) {
@@ -169,6 +172,9 @@ private fun LumenWearGallery(initialComponent: String, initialDark: Boolean, ini
                     "Status" -> WearStatusExample()
                     "Metric" -> WearMetricExample()
                     "List row" -> WearListRowExample()
+                    "Action row" -> WearActionRowExample()
+                    "Toggle" -> WearToggleExample()
+                    "Value stepper" -> WearValueStepperExample()
                     "Theme" -> LumenWearMetric("Theme", theme.name, detail = if (dark) "Dark appearance" else "Light appearance")
                 }
                 WearSectionTitle("Appearance")
@@ -209,13 +215,20 @@ private fun WearNavigationRow(
     selected: Boolean? = null,
     onClick: () -> Unit
 ) {
-    val interaction = if (selected == null) {
-        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-    } else {
-        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    if (selected == null) {
+        LumenWearActionRow(
+            label = title,
+            onClick = onClick,
+            detail = detail,
+            enabled = enabled,
+            leading = {
+                LumenIcon(LumenIconName.ChevronRight, contentDescription = null, size = LumenIconSize.Sm)
+            }
+        )
+        return
     }
     LumenWearListRow(
-        modifier = interaction,
+        modifier = Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         trailing = {
             LumenIcon(
                 if (selected == true) LumenIconName.CircleCheck else LumenIconName.ChevronRight,

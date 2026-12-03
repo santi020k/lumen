@@ -43,6 +43,18 @@ const namedExampleSlugs = [
 ]
 
 describe('native component documentation coverage', () => {
+  it.each(['wearable-action-row', 'wearable-toggle', 'wearable-value-stepper'])(
+    'limits %s to watchOS and Wear OS',
+    slug => {
+      const apple = getNativeComponentsForPlatform('apple').find(component => component.slug === slug)
+      const android = getNativeComponentsForPlatform('android').find(component => component.slug === slug)
+      expect(apple?.implementations.apple?.appleAvailability?.map(target => target.id)).toEqual(['watchos'])
+      expect(android?.implementations.android?.exportName).toMatch(/^LumenWear/)
+      expect(getNativeComponentsForPlatform('react-native').some(component => component.slug === slug)).toBe(false)
+      expect(getNativeComponentsForPlatform('harmonyos').some(component => component.slug === slug)).toBe(false)
+    }
+  )
+
   it('keeps the SwiftUI sheet close example in public initializer argument order', () => {
     const sheet = getNativeComponentsForPlatform('apple').find(component => component.slug === 'sheet')
     const example = sheet?.implementations.apple?.examples.find(candidate => candidate.id === 'basic')?.code

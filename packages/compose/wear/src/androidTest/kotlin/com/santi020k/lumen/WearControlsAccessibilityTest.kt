@@ -1,0 +1,174 @@
+package com.santi020k.lumen
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class WearControlsAccessibilityTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun actionRowWrapsItsLabelAndActivatesOnce() {
+        var clicks = 0
+        val title = "Resume the current focus session"
+        composeRule.setContent {
+            LumenWearTheme {
+                LumenWearActionRow(title, { clicks += 1 }, Modifier.width(160.dp), detail = "Ten minutes remaining")
+            }
+        }
+        composeRule.onNodeWithText(title)
+            .assertHasClickAction()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHeightIsAtLeast(48.dp)
+            .assertTextContains("Ten minutes remaining")
+            .performClick()
+        composeRule.runOnIdle { assertEquals(1, clicks) }
+    }
+
+    @Test
+    fun disabledActionDoesNotInvokeItsCallback() {
+        var clicks = 0
+        composeRule.setContent {
+            LumenWearTheme { LumenWearActionRow("Resume", { clicks += 1 }, enabled = false) }
+        }
+        composeRule.onNodeWithText("Resume").assertIsNotEnabled().performClick()
+        composeRule.runOnIdle { assertEquals(0, clicks) }
+    }
+
+    @Test
+    fun toggleExposesAndUpdatesTheHostControlledState() {
+        composeRule.setContent {
+            var checked by remember { mutableStateOf(false) }
+            LumenWearTheme { LumenWearToggle("Reminders", checked, { checked = it }) }
+        }
+        composeRule.onNodeWithText("Reminders")
+            .assertIsOff()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+            .assertIsOn()
+    }
+
+    @Test
+    fun disabledTogglePreservesStateAndDoesNotInvokeItsCallback() {
+        var changes = 0
+        composeRule.setContent {
+            LumenWearTheme { LumenWearToggle("Reminders", true, { changes += 1 }, enabled = false) }
+        }
+        composeRule.onNodeWithText("Reminders").assertIsOn().assertIsNotEnabled().performClick()
+        composeRule.runOnIdle { assertEquals(0, changes) }
+    }
+
+    @Test
+    fun toggleDoesNotChangeUntilTheHostAcceptsItsRequest() {
+        var requested: Boolean? = null
+        composeRule.setContent {
+            LumenWearTheme { LumenWearToggle("Reminders", false, { requested = it }) }
+        }
+        composeRule.onNodeWithText("Reminders").performClick().assertIsOff()
+        composeRule.runOnIdle { assertEquals(true, requested) }
+    }
+
+    @Test
+    fun stepperButtonsRespectBoundsAndMinimumTargets() {
+        composeRule.setContent {
+            var value by remember { mutableIntStateOf(1) }
+            LumenWearTheme { LumenWearValueStepper("Minutes", value, { value = it }, valueRange = 1..2) }
+        }
+        composeRule.onNodeWithContentDescription("Decrease · Minutes").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Increase · Minutes")
+            .assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
+            .assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Minutes")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "2"))
+        composeRule.onNodeWithContentDescription("Decrease · Minutes").performClick()
+        composeRule.onNodeWithContentDescription("Minutes")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "1"))
+    }
+
+    @Test
+    fun stepperSupportsAccessibleAdjustmentAndHostFormatting() {
+        composeRule.setContent {
+            var value by remember { mutableIntStateOf(5) }
+            LumenWearTheme {
+                LumenWearValueStepper("Duration", value, { value = it }, valueRange = 0..10, step = 2,
+                    formatValue = { "$it min" })
+            }
+        }
+        composeRule.onNodeWithContentDescription("Duration")
+            .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(0.55f) }
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "7 min"))
+    }
+
+    @Test
+    fun disabledStepperHasNoAdjustableSemanticsOrCallbacks() {
+        var changes = 0
+        composeRule.setContent {
+            LumenWearTheme { LumenWearValueStepper("Minutes", 4, { changes += 1 }, enabled = false) }
+        }
+        composeRule.onNodeWithContentDescription("Minutes").assertIsNotEnabled()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
+        composeRule.onNodeWithContentDescription("Increase · Minutes").assertIsNotEnabled().performClick()
+        composeRule.onNodeWithContentDescription("Decrease · Minutes").assertIsNotEnabled().performClick()
+        composeRule.runOnIdle { assertEquals(0, changes) }
+    }
+
+    @Test
+    fun stepperNormalizationDoesNotWriteBackAndSingleValueIsDisabled() {
+        var changes = 0
+        composeRule.setContent {
+            LumenWearTheme {
+                LumenWearValueStepper("Minutes", Int.MAX_VALUE, { changes += 1 }, valueRange = 7..7)
+            }
+        }
+        composeRule.onNodeWithContentDescription("Minutes").assertIsNotEnabled()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "7"))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
+        composeRule.onNodeWithContentDescription("Increase · Minutes").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Decrease · Minutes").assertIsNotEnabled()
+        composeRule.runOnIdle { assertEquals(0, changes) }
+    }
+
+    @Test
+    fun stepperCustomActionsKeepLargeIntegerAdjustmentsExact() {
+        composeRule.setContent {
+            var value by remember { mutableIntStateOf(Int.MAX_VALUE) }
+            LumenWearTheme {
+                LumenWearValueStepper("Count", value, { value = it }, valueRange = Int.MIN_VALUE..Int.MAX_VALUE)
+            }
+        }
+        val action = composeRule.onNodeWithContentDescription("Count")
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .single { it.label == "Decrease · Count" }
+        composeRule.runOnIdle { action.action() }
+        composeRule.onNodeWithContentDescription("Count")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "2147483646"))
+    }
+}

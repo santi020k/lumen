@@ -47,6 +47,9 @@ private enum WatchComponent: String, CaseIterable, Identifiable {
     case status = "Wearable status"
     case metric = "Wearable metric"
     case row = "Wearable list row"
+    case actionRow = "Wearable action row"
+    case toggle = "Wearable toggle"
+    case valueStepper = "Wearable value stepper"
 
     var id: String { rawValue }
     var title: String {
@@ -56,6 +59,9 @@ private enum WatchComponent: String, CaseIterable, Identifiable {
         case .status: "Status"
         case .metric: "Metric"
         case .row: "List row"
+        case .actionRow: "Action row"
+        case .toggle: "Toggle"
+        case .valueStepper: "Value stepper"
         }
     }
     var icon: LumenIconName {
@@ -65,6 +71,9 @@ private enum WatchComponent: String, CaseIterable, Identifiable {
         case .status: .circleCheck
         case .metric: .chartNoAxesColumn
         case .row: .list
+        case .actionRow: .list
+        case .toggle: .check
+        case .valueStepper: .plus
         }
     }
 }
@@ -148,13 +157,13 @@ private struct WatchAppearanceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                // watchOS owns its compact picker and toggle navigation; Lumen has no watch equivalents.
+                // watchOS owns the compact theme picker navigation.
                 Picker("Theme", selection: $appearance) {
                     ForEach(WatchAppearance.allCases) { theme in
                         Text(theme.rawValue).tag(theme)
                     }
                 }
-                Toggle("Dark appearance", isOn: $dark)
+                LumenWatchToggle("Dark appearance", isOn: $dark)
                 LumenWatchStatus("Ready to explore", systemName: "checkmark", tone: .success)
                 LumenWatchMetric("Preview", value: "42", detail: "Every screen uses this theme", tone: .brand)
                 LumenText("Your selection stays while you explore this app.", variant: .caption, tone: .soft)
@@ -240,7 +249,7 @@ private struct WatchComponentView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: LumenSpacing.md) {
-                if capture {
+                if capture && !ProcessInfo.processInfo.arguments.contains("--controls-only") {
                     VStack(spacing: LumenSpacing.xs) {
                         LumenText("Lumen", variant: .caption, tone: .soft)
                         LumenText(.verbatim(WatchComponent(rawValue: component)?.title ?? "Component"), variant: .label)
@@ -294,6 +303,8 @@ private struct WatchComponentView: View {
             } trailing: {
                 LumenIcon(name: .check, size: .sm)
             }
+        case .actionRow?, .toggle?, .valueStepper?:
+            WatchControlsPreview(component: component)
         case nil:
             LumenText("Choose a wearable component", variant: .caption, tone: .soft)
         }
@@ -304,18 +315,84 @@ private struct WatchComponentView: View {
         switch WatchComponent(rawValue: component) {
         case .action?:
             LumenText("Activated \(taps) times", variant: .caption, tone: .soft)
-            Toggle("Loading", isOn: $loading)
-            Toggle("Disabled", isOn: $disabled)
+            LumenWatchToggle("Loading", isOn: $loading)
+            LumenWatchToggle("Disabled", isOn: $disabled)
         case .progress?, .metric?:
             LumenButton("Advance 6 minutes", intent: .secondary, disabled: minutes >= 60) {
                 minutes = min(minutes + 6, 60)
             }
             LumenButton("Reset value", intent: .quiet) { minutes = 0 }
         case .status?:
-            Toggle("Phone connected", isOn: $ready)
+            LumenWatchToggle("Phone connected", isOn: $ready)
         case .row?:
-            Toggle("Long label", isOn: $longText)
-        case nil:
+            LumenWatchToggle("Long label", isOn: $longText)
+        case .actionRow?, .toggle?, .valueStepper?, nil:
+            EmptyView()
+        }
+    }
+}
+
+struct WatchControlsPreview: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let component: String
+    private let enabled: Bool
+    private let longLabels: Bool
+    private let largeText: Bool
+    @State private var started = false
+    @State private var reminders = true
+    @State private var minutes: Int
+
+    init(component: String) {
+        self.component = component
+        let arguments = ProcessInfo.processInfo.arguments
+        enabled = !arguments.contains("--disabled")
+        longLabels = arguments.contains("--long-labels")
+        largeText = arguments.contains("--large-text")
+        let initialMinutes = arguments.contains("--at-minimum") ? 1 : arguments.contains("--at-maximum") ? 60 : 15
+        _minutes = State(initialValue: initialMinutes)
+    }
+
+    var body: some View {
+        content.dynamicTypeSize(largeText ? .xxxLarge : dynamicTypeSize)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch component {
+        case "Wearable action row":
+            LumenWatchActionRow(
+                longLabels ? "Start a guided breathing session" : "Start session",
+                detail: "Five quiet minutes",
+                enabled: enabled,
+                action: { started.toggle() }
+            ) {
+                LumenIcon(name: .play, size: .md)
+            }
+            .accessibilityIdentifier("wearable-action-row")
+            LumenWatchStatus(started ? "Session started" : "Ready to start", tone: started ? .success : .neutral)
+                .accessibilityIdentifier("wearable-action-result")
+        case "Wearable toggle":
+            LumenWatchToggle(
+                longLabels ? "Daily breathing reminders" : "Reminders",
+                isOn: $reminders,
+                detail: "A moment to pause",
+                enabled: enabled
+            )
+            .accessibilityIdentifier("wearable-toggle")
+            LumenWatchStatus(reminders ? "Reminders on" : "Reminders off", tone: reminders ? .success : .neutral)
+                .accessibilityIdentifier("wearable-toggle-result")
+        case "Wearable value stepper":
+            LumenWatchValueStepper(
+                longLabels ? "Breathing session duration" : "Duration",
+                value: $minutes,
+                minimum: 1,
+                maximum: 60,
+                step: 5,
+                enabled: enabled,
+                formatValue: { "\($0) min" }
+            )
+            .accessibilityIdentifier("wearable-value-stepper")
+        default:
             EmptyView()
         }
     }

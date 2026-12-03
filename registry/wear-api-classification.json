@@ -7,14 +7,18 @@
     "LumenWearProgressRing",
     "LumenWearStatus",
     "LumenWearTheme",
-    "LumenWearTone"
+    "LumenWearTone",
+    "LumenWearActionRow",
+    "LumenWearToggle",
+    "LumenWearValueStepper"
   ],
   "experimental": [],
   "internal": [
-    "lumenWearActionForeground",
     "LumenWearActionMetrics",
     "lumenWearColor",
     "LumenWearProgressValue",
-    "lumenWearReadableForeground"
+    "lumenWearActionForeground",
+    "lumenWearReadableForeground",
+    "LumenWearValueStepperState"
   ]
 }
