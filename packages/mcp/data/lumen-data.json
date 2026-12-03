@@ -126,9 +126,9 @@
       "Separator": "64a8014235e4811322f117333a64f9adc3e1d12acb9f495e6c456e43cbfef30c",
       "SettingsRow": "7a3af9b839f3b069c2be0d147821110c9a38a367438d6d1361ac3219098f3483",
       "Sheet": "c2a174e1b260b09d0f5f4916d6113dd648a3f454a9b52a6b3d7a550b6f5a8c0b",
-      "Sidebar": "14f30cf5e4e8390085d4abf0443000d08359d51ee59308d4c7807c3e8fcb80a1",
+      "Sidebar": "6970bea67e80b5f33a0f68102fb9701ebc9d537a2538b24c1a5a89e57105dd3b",
       "SidebarItem": "f2ecc20a3fc5f2c8674e44fbc0b610e27bb267c7aa92ff08f24b6652d38854bf",
-      "SidebarTrigger": "9f87133672fedd2d0210b8815551caad0c13ba6cd089da2e5b478df2bcf45736",
+      "SidebarTrigger": "f372cb605ca2aa70b4ce4afefd1d84a5103863da1a2d0237d0ea1c0339c1af38",
       "SiteFooter": "dd1b0883ec2de0f7c8191a5c297358b4c1863ef89c843905acbf5e72f4acb8a0",
       "SiteHeader": "e1b211e7b74cc9d21426ebfa243c65a420d86bbaa0c07c57f7dcfd27fd41b5ca",
       "Skeleton": "c9b685aca7a674c8f52cda0dc78a33ffef7941f945ca58eb4f194a3f0be66bb7",
@@ -38845,14 +38845,15 @@
         },
         "elements": {
           "attributes": [
-            "glass",
             "collapse",
-            "id",
+            "data-slot",
+            "glass",
             "variant",
+            "id",
             "class, className",
             "...native attributes"
           ],
-          "available": false,
+          "available": true,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
@@ -38864,12 +38865,12 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "",
+          "source": "lumenSidebarElementConfig = {\n  attributeClasses: {\n    collapse: { sheet: 'ui-sidebar--sheet' },\n    glass: {\n      strong: 'ui-sidebar--glass ui-glass-strong',\n      subtle: 'ui-sidebar--glass ui-glass-subtle',\n      true: 'ui-sidebar--glass'\n    },\n    variant: { unstyled: 'ui-sidebar--unstyled' }\n  },\n  baseClassName: 'ui-sidebar',\n  defaults: { 'data-slot': 'sidebar' },\n  tagName: 'lumen-sidebar'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-sidebar"
         },
         "react": {
-          "available": false,
+          "available": true,
           "behavior": {
             "mode": "adapter",
             "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
@@ -38879,15 +38880,15 @@
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [],
-          "propsExtends": null,
-          "source": "",
+          "propsExtends": "SidebarBaseProps & ({ collapse?: Exclude<LumenSidebarCollapse, 'sheet'> } | { collapse: 'sheet'; id: string })",
+          "source": "export type SidebarProps = SidebarBaseProps &\n  ({ collapse?: Exclude<LumenSidebarCollapse, 'sheet'> } | { collapse: 'sheet'; id: string })\n\nexport const Sidebar = ({\n  className,\n  collapse = 'none',\n  glass = false,\n  variant = 'default',\n  ...props\n}: SidebarProps) => {\n  const rootProps = {\n    className: composeClassName(\n      'ui-sidebar',\n      collapse === 'sheet' && 'ui-sidebar--sheet',\n      variant === 'unstyled' && 'ui-sidebar--unstyled',\n      glassSurfaceClass('ui-sidebar', glass),\n      className\n    ),\n    'data-slot': 'sidebar',\n    'data-surface': resolveSurface(glass),\n    'data-variant': variant\n  }\n  const collapseAttributes = resolveLumenSidebarCollapse(collapse)\n\n  // React enhances its own `[data-ui-sidebar]` roots; the owner mark makes the Astro runtime skip them.\n  if ('data-ui-sidebar' in collapseAttributes) {\n    return <CollapsibleSidebar {...rootProps} {...collapseAttributes} data-ui-owner=\"react\" {...props} />\n  }\n\n  return <aside {...rootProps} {...props} />\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
       "frameworks": {
         "astro": true,
-        "elements": false,
-        "react": false
+        "elements": true,
+        "react": true
       },
       "guidance": {
         "when": "Use for app navigation beside the main content. Set collapse=\"sheet\" and an id so a SidebarTrigger opens it as an off-canvas sheet below 48rem.",
@@ -39493,14 +39494,14 @@
         },
         "elements": {
           "attributes": [
-            "target",
             "action",
             "label",
+            "target",
             "children / default slot",
             "class, className",
             "...native attributes"
           ],
-          "available": false,
+          "available": true,
           "behavior": {
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
@@ -39512,26 +39513,42 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "",
+          "source": "lumenSidebarTriggerElementConfig = {\n  baseClassName: '',\n  observedAttributes: ['action', 'label', 'target'],\n  tagName: 'lumen-sidebar-trigger'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-sidebar-trigger"
         },
         "react": {
-          "available": false,
+          "available": true,
           "example": "import { AppHeader, Sidebar, SidebarItem, SidebarTrigger } from '@santi020k/lumen-react'\n\nexport function AppShell() {\n  return (\n    <>\n      <AppHeader leading={<SidebarTrigger target=\"app-nav\" />}>Projects</AppHeader>\n      <Sidebar aria-label=\"App\" collapse=\"sheet\" id=\"app-nav\">\n        <SidebarTrigger action=\"close\" target=\"app-nav\" />\n        <nav aria-label=\"Workspace\">\n          <SidebarItem current href=\"/projects\" label=\"Projects\" />\n          <SidebarItem href=\"/settings\" label=\"Settings\" />\n        </nav>\n      </Sidebar>\n    </>\n  )\n}",
           "importStatement": "import { AppHeader, SidebarTrigger, Sidebar, SidebarItem } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
-          "props": [],
-          "propsExtends": null,
-          "source": "",
+          "props": [
+            {
+              "name": "action",
+              "optional": true,
+              "type": "LumenSidebarTriggerAction"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "target",
+              "optional": false,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'button'>, 'popoverTarget' | 'popoverTargetAction'>",
+          "source": "export interface SidebarTriggerProps\n  extends Omit<ComponentPropsWithRef<'button'>, 'popoverTarget' | 'popoverTargetAction'> {\n  /** `toggle` opens and closes the sheet from outside it; `close` hides it from inside. */\n  action?: LumenSidebarTriggerAction\n  /** Accessible name of the default icon. Ignored when the trigger has its own content. */\n  label?: string\n  /** The `id` of a Sidebar rendered with `collapse=\"sheet\"`. */\n  target: string\n}\n\nexport const SidebarTrigger = ({\n  action = 'toggle',\n  children,\n  className,\n  label,\n  target,\n  ...props\n}: SidebarTriggerProps) => {\n  const hasContent = hasChildren(children)\n\n  return (\n    <Button\n      {...props}\n      aria-controls={target}\n      className={composeClassName('ui-sidebar-trigger', className)}\n      data-action={action}\n      data-slot=\"sidebar-trigger\"\n      popoverTarget={target}\n      popoverTargetAction={resolveLumenSidebarTriggerAction(action)}\n      size={hasContent ? 'default' : 'icon'}\n      variant=\"ghost\"\n    >\n      {hasContent ? (\n        children\n      ) : (\n        <>\n          <span aria-hidden=\"true\" className=\"ui-sidebar-trigger__icon\" />\n          <span className=\"ui-sr-only\">{resolveLumenSidebarTriggerLabel(action, label)}</span>\n        </>\n      )}\n    </Button>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
       "frameworks": {
         "astro": true,
-        "elements": false,
-        "react": false
+        "elements": true,
+        "react": true
       },
       "guidance": {
         "when": "Use in the AppHeader leading slot to open a Sidebar with collapse=\"sheet\" on screens narrower than 48rem. Add a second trigger with action=\"close\" at the top of the Sidebar.",
@@ -75990,7 +76007,7 @@
     }
   },
   "meta": {
-    "catalogHash": "c30dc940942e4a15b63347257854f5e6a773ad70057790b3122249cf6f2e7661",
+    "catalogHash": "6966be228c9aacd4795fa7f8f2582418059163a14f5a5c3f95c74d83043e9abe",
     "componentCount": 235,
     "nativeComponentCount": 128,
     "packages": [

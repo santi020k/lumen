@@ -40,7 +40,9 @@ const compile = async (compiler: CompilerModule, name: string, output: string): 
 
   await writeFile(
     path,
-    code.replaceAll(/^import ['"][^'"]+\.css['"];?$/gmu, '').replaceAll("'./Button.astro'", "'./button.ts'")
+    code
+      .replaceAll(/^import ['"][^'"]+\.css['"];?$/gmu, '')
+      .replaceAll(/\bfrom\s+(['"])\.\/Button\.astro\1/gu, "from './button.ts'")
   )
 
   const compiled: unknown = await import(pathToFileURL(path).href)

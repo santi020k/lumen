@@ -194,17 +194,20 @@ describe('CLI option validation', () => {
     })
   })
 
-  it.skipIf(!existsSync(distCliPath))('points removed v2, v3 and v4 migrations to the Lumen 5 CLI', async () => {
+  it.skipIf(!existsSync(distCliPath))('help lists the current migration without removed migration ranges', async () => {
     const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
 
     expect(stdout).toContain('lumen migrate v5')
     expect(stdout).not.toContain('v2|v3')
     expect(stdout).not.toContain('v4|v5')
+  })
 
-    for (const version of ['v2', 'v3', 'v4']) {
+  it.skipIf(!existsSync(distCliPath)).each(['v2', 'v3', 'v4'])(
+    'points the removed %s migration to the Lumen 5 CLI',
+    async version => {
       await expect(execFileAsync(process.execPath, [binPath, 'migrate', version, '--dry-run'])).rejects.toThrow(
         `npx @santi020k/lumen@5 migrate ${version} --dry-run`
       )
     }
-  })
+  )
 })

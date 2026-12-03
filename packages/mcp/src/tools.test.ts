@@ -80,6 +80,40 @@ describe('lumen-mcp data snapshot', () => {
     )
   })
 
+  it.each(['Sidebar', 'SidebarTrigger'])('discovers %s contracts from the dedicated adapter modules', name => {
+    const component = resolveComponent(name, loadLumenData())
+
+    expect(component?.frameworkDetails.react.available).toBe(true)
+    expect(component?.frameworkDetails.react.source).toContain(`${name}Props`)
+    expect(component?.frameworkDetails.react.source).toContain(`export const ${name} =`)
+    expect(component?.frameworkDetails.elements.available).toBe(true)
+    expect(component?.frameworkDetails.elements.source).toContain(`lumen${name}ElementConfig`)
+  })
+
+  it('describes the required sidebar trigger target and optional controls', () => {
+    const component = resolveComponent('SidebarTrigger', loadLumenData())
+
+    expect(component?.frameworkDetails.react.props).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'target', optional: false }),
+        expect.objectContaining({ name: 'action', optional: true }),
+        expect.objectContaining({ name: 'label', optional: true })
+      ])
+    )
+    expect(component?.frameworkDetails.elements.tagName).toBe('lumen-sidebar-trigger')
+    expect(component?.frameworkDetails.elements.attributes).toEqual(
+      expect.arrayContaining(['target', 'action', 'label'])
+    )
+  })
+
+  it('describes the collapsible sidebar identity and element attribute', () => {
+    const component = resolveComponent('Sidebar', loadLumenData())
+
+    expect(component?.frameworkDetails.react.source).toContain("collapse: 'sheet'; id: string")
+    expect(component?.frameworkDetails.elements.tagName).toBe('lumen-sidebar')
+    expect(component?.frameworkDetails.elements.attributes).toContain('collapse')
+  })
+
   it.each(['CheckboxCard', 'RadioCard'])('discovers %s implementations and shared local prop contracts', name => {
     const card = resolveComponent(name, loadLumenData())
 

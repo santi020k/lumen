@@ -173,7 +173,7 @@ export const MetricStrip = ({ items }: { items: readonly MetricStripItem[] }): R
 }
 
 /** A small tonal tile that carries one decorative icon. */
-export const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {
+const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {
   const theme = useLumenTheme()
 
   return (
@@ -230,7 +230,7 @@ const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailin
 }
 
 /** One row of a grouped list. Pressable rows expose a single accessible action. */
-export const GroupedRow = (props: GroupedRowProps): ReactElement => {
+const GroupedRow = (props: GroupedRowProps): ReactElement => {
   const theme = useLumenTheme()
   const { accessibilityRole = 'button', onPress, subtitle, title } = props
 

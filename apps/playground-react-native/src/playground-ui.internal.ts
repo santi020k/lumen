@@ -2,7 +2,7 @@ import type { LumenTheme } from '@santi020k/lumen-react-native'
 import { type TextStyle, useWindowDimensions } from 'react-native'
 
 /** Widths from which screens use a second column; phones keep one reading column. */
-export const wideLayoutMinWidth = 900
+const wideLayoutMinWidth = 900
 
 export const useWideLayout = (): boolean => useWindowDimensions().width >= wideLayoutMinWidth
 

@@ -1,5 +1,9 @@
 import { readFile } from 'node:fs/promises'
 
+import ts from 'typescript'
+
+import { resolveLumenSidebarCollapse } from '../packages/core/src/sidebar.ts'
+
 const componentSource = await readFile(new URL('../packages/core/src/components.ts', import.meta.url), 'utf8')
 
 const componentCatalogSource =
@@ -218,13 +222,57 @@ const allAstroSource = (
   )
 ).join('\n')
 
+// Sidebar supplies its conditional runtime attributes through the core resolver. Follow only
+// that explicit import and root spread; an unused helper import or a type declaration is not
+// evidence that the rendered component supplies the behavior contract.
+const astroSidebarSource = await readFile(
+  new URL('../packages/astro/components/Sidebar.astro', import.meta.url),
+  'utf8'
+)
+const sidebarFrontmatterEnd = astroSidebarSource.indexOf('\n---', 3)
+const sidebarFrontmatter = ts.createSourceFile(
+  'Sidebar.ts',
+  astroSidebarSource.slice(3, sidebarFrontmatterEnd),
+  ts.ScriptTarget.Latest,
+  true
+)
+const importsSidebarResolver = sidebarFrontmatter.statements.some(statement => {
+  if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) return false
+  if (statement.moduleSpecifier.text !== '@santi020k/lumen-core' || statement.importClause?.isTypeOnly) return false
+
+  const bindings = statement.importClause?.namedBindings
+
+  return (
+    bindings &&
+    ts.isNamedImports(bindings) &&
+    bindings.elements.some(
+      binding =>
+        !binding.isTypeOnly &&
+        binding.name.text === 'resolveLumenSidebarCollapse' &&
+        (binding.propertyName?.text ?? binding.name.text) === 'resolveLumenSidebarCollapse'
+    )
+  )
+})
+const sidebarMarkup = astroSidebarSource.slice(sidebarFrontmatterEnd + 4).replaceAll(/<!--[\s\S]*?-->/gu, '')
+const sidebarRootStart = sidebarMarkup.indexOf('<aside')
+const sidebarRoot = sidebarMarkup.slice(sidebarRootStart, sidebarMarkup.indexOf('>', sidebarRootStart) + 1)
+const spreadsSidebarResolver = /\{\s*\.\.\.resolveLumenSidebarCollapse\(\s*collapse\s*\)\s*\}/u.test(sidebarRoot)
+const helperSuppliesSidebarBehavior =
+  importsSidebarResolver &&
+  spreadsSidebarResolver &&
+  resolveLumenSidebarCollapse('sheet')['data-ui-sidebar'] === '' &&
+  !Object.hasOwn(resolveLumenSidebarCollapse('none'), 'data-ui-sidebar') &&
+  !Object.hasOwn(resolveLumenSidebarCollapse(undefined), 'data-ui-sidebar')
+
 for (const attribute of sharedBehaviorAttributes) {
   for (const [framework, source] of [
     ['Astro', allAstroSource],
     ['React', reactSource],
     ['Elements', elementsSource]
   ]) {
-    if (!source.includes(attribute)) {
+    const suppliedByHelper = framework === 'Astro' && attribute === 'data-ui-sidebar' && helperSuppliesSidebarBehavior
+
+    if (!source.includes(attribute) && !suppliedByHelper) {
       failures.push(`${framework} is missing the shared ${attribute} behavior contract`)
     }
   }

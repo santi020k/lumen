@@ -7294,17 +7294,34 @@
       "pathname": "/docs/components/sidebar-item",
       "title": "Sidebar Item Component - Lumen UI"
     },
+    "/docs/components/sidebar-trigger": {
+      "alt": "Sidebar Trigger Component — Web components social preview from Lumen UI",
+      "description": "SidebarTrigger: Opens a collapsed Sidebar as an off-canvas sheet on narrow screens and closes it from inside. Usage examples for Astro, React, and Elements.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--sidebar-trigger.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--sidebar-trigger.webp?v=27a7fd151ba4",
+          "version": "27a7fd151ba4",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/sidebar-trigger",
+      "title": "Sidebar Trigger Component - Lumen UI"
+    },
     "/docs/components/sidebar": {
       "alt": "Sidebar Component — Web components social preview from Lumen UI",
-      "description": "Sidebar: Builds persistent app navigation. Usage examples for Astro, React, and Elements.",
+      "description": "Sidebar: Builds persistent app navigation that can collapse into an off-canvas sheet below 48rem. Usage examples for Astro, React, and Elements.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--components--sidebar.webp",
           "primary": true,
-          "url": "/og/pages/docs--components--sidebar.webp?v=9b0ba6291344",
-          "version": "9b0ba6291344",
+          "url": "/og/pages/docs--components--sidebar.webp?v=a3eda96eddaf",
+          "version": "a3eda96eddaf",
           "width": 1200
         }
       ],
@@ -9061,6 +9078,23 @@
       ],
       "pathname": "/docs/packages",
       "title": "Packages — Lumen UI"
+    },
+    "/docs/palettes": {
+      "alt": "Palette generator — Documentation social preview from Lumen UI",
+      "description": "Generate an accessible light and dark Lumen palette from one brand color and apply it on top of any style preset.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--palettes.webp",
+          "primary": true,
+          "url": "/og/pages/docs--palettes.webp?v=3e47a9193be6",
+          "version": "3e47a9193be6",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/palettes",
+      "title": "Palette generator - Lumen UI"
     },
     "/docs/parity": {
       "alt": "Cross-platform parity — Documentation social preview from Lumen UI",
@@ -13263,15 +13297,15 @@
     },
     "/guides/build-an-astro-starter": {
       "alt": "Build with the free Lumen Astro starter — Product guides social preview from Lumen UI",
-      "description": "Run a free Astro starter with landing page, ecommerce, dashboard, and portfolio templates. Customize fourteen Lumen themes and verify the interactive examples.",
+      "description": "Run a free Astro starter with landing page, ecommerce, dashboard, and portfolio templates. Customize ten Lumen themes and verify the interactive examples.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "guides--build-an-astro-starter.webp",
           "primary": true,
-          "url": "/og/pages/guides--build-an-astro-starter.webp?v=5ecb1ca54652",
-          "version": "5ecb1ca54652",
+          "url": "/og/pages/guides--build-an-astro-starter.webp?v=33291643f278",
+          "version": "33291643f278",
           "width": 1200
         }
       ],
@@ -13382,15 +13416,15 @@
     },
     "/": {
       "alt": "Lumen UI — Accessible Components for AI Coding Agents — Lumen UI social preview from Lumen UI",
-      "description": "Build with AI using 234 accessible primitives, agent skills, and focused MCP context. One UI library for web and native apps.",
+      "description": "Build with AI using 235 accessible primitives, agent skills, and focused MCP context. One UI library for web and native apps.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/pages/index.webp?v=0e00b8d7bc22",
-          "version": "0e00b8d7bc22",
+          "url": "/og/pages/index.webp?v=dcc78b0f019b",
+          "version": "dcc78b0f019b",
           "width": 1200
         }
       ],
@@ -13416,15 +13450,15 @@
     },
     "/starters/astro/dashboard": {
       "alt": "A clearer view of your business · Lumen Astro Starter — Community & resources social preview from Lumen UI",
-      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in fourteen themes.",
+      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in ten themes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "starters--astro--dashboard.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro--dashboard.webp?v=f0f996c3e43c",
-          "version": "f0f996c3e43c",
+          "url": "/og/pages/starters--astro--dashboard.webp?v=e694347ad956",
+          "version": "e694347ad956",
           "width": 1200
         }
       ],
@@ -13433,15 +13467,15 @@
     },
     "/starters/astro/ecommerce": {
       "alt": "Objects for everyday living · Lumen Astro Starter — Community & resources social preview from Lumen UI",
-      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in fourteen themes.",
+      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in ten themes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "starters--astro--ecommerce.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro--ecommerce.webp?v=c1cad037cbc1",
-          "version": "c1cad037cbc1",
+          "url": "/og/pages/starters--astro--ecommerce.webp?v=345830f25a16",
+          "version": "345830f25a16",
           "width": 1200
         }
       ],
@@ -13450,15 +13484,15 @@
     },
     "/starters/astro": {
       "alt": "Make room for your next idea · Lumen Astro Starter — Community & resources social preview from Lumen UI",
-      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in fourteen themes.",
+      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in ten themes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "starters--astro.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro.webp?v=870b62cd2820",
-          "version": "870b62cd2820",
+          "url": "/og/pages/starters--astro.webp?v=7a18f54ee734",
+          "version": "7a18f54ee734",
           "width": 1200
         }
       ],
@@ -13467,15 +13501,15 @@
     },
     "/starters/astro/portfolio": {
       "alt": "Good design makes space · Lumen Astro Starter — Community & resources social preview from Lumen UI",
-      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in fourteen themes.",
+      "description": "Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in ten themes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "starters--astro--portfolio.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro--portfolio.webp?v=3a219b85fede",
-          "version": "3a219b85fede",
+          "url": "/og/pages/starters--astro--portfolio.webp?v=33f3aed9ab4c",
+          "version": "33f3aed9ab4c",
           "width": 1200
         }
       ],

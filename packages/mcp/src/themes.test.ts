@@ -34,13 +34,16 @@ describe('lumen_get_tokens themes', () => {
     const { tokens } = getTokens().data
     const ids = themes.map(theme => theme.id)
 
-    expect(tokens.presets.names).toEqual(['default', 'studio', 'glass'])
+    expect(tokens.presets.names).toEqual(['default', 'glass'])
     expect(new Set(ids).size).toBe(ids.length)
     expect(themes.filter(theme => theme.kind === 'core-preset').map(theme => theme.id)).toEqual(tokens.presets.names)
 
-    for (const id of ['classic', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'santi020k']) {
-      expect(themes.find(theme => theme.id === id)?.kind).toBe('stylesheet-theme')
-    }
+    expect(
+      themes
+        .filter(theme => theme.kind === 'stylesheet-theme')
+        .map(theme => theme.id)
+        .sort()
+    ).toEqual(['classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'voltage'])
   })
 
   it('matches the theme stylesheets that exist, so a new or removed file fails', async () => {
@@ -154,7 +157,24 @@ describe('lumen_get_tokens themes', () => {
       })
     )
 
-    expect(declarations.length).toBeGreaterThan(20)
+    for (const [platform, prefix] of [
+      ['swiftui', 'LumenNamedTheme.'],
+      ['compose', 'LumenNamedThemes.']
+    ] as const) {
+      expect(
+        themes
+          .filter(theme => theme.native.some(entry => entry.platform === platform && entry.api.startsWith(prefix)))
+          .map(theme => theme.id)
+          .sort()
+      ).toEqual(reactNativeThemes)
+    }
+
+    expect(
+      themes
+        .filter(theme => theme.native.some(entry => entry.platform === 'dioxus'))
+        .map(theme => theme.id)
+        .sort()
+    ).toEqual(['classic', 'default', 'luminous', 'paper', 'signal', 'voltage'])
 
     for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
 
