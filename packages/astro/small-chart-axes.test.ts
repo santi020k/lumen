@@ -57,6 +57,13 @@ beforeAll(async () => {
   directory = outputDirectory
   const files = [
     './components/Chart.astro',
+    './components/Button.astro',
+    './components/ChartDatumActions.astro',
+    './internal/ChartInspection.astro',
+    './components/BarChart.astro',
+    './components/LineChart.astro',
+    './components/RangeChart.astro',
+    './components/ComboChart.astro',
     './internal/ComparisonChart.astro',
     './components/BulletChart.astro',
     './components/BoxPlot.astro',
@@ -162,5 +169,50 @@ describe('small Astro chart axes', () => {
       '187',
       '188'
     ])
+  })
+})
+
+describe('Cartesian chart sizing', () => {
+  const series = [
+    {
+      id: 'sales',
+      label: 'Sales',
+      data: [
+        { x: 'Jan', y: 10 },
+        { x: 'Feb', y: 20 }
+      ]
+    }
+  ]
+  const data = [
+    { x: 'Jan', low: 5, high: 10 },
+    { x: 'Feb', low: 15, high: 20 }
+  ]
+
+  it.each([
+    ['BarChart', 240],
+    ['LineChart', 240],
+    ['RangeChart', 320],
+    ['ComboChart', 320]
+  ] as const)('%s preserves its default frame and accepts validated size props', async (name, defaultHeight) => {
+    const props =
+      name === 'RangeChart'
+        ? { data }
+        : { series: name === 'ComboChart' ? series.map(item => ({ ...item, mark: 'bar' })) : series }
+    const defaultChart = await render(name, props)
+    expect(defaultChart.querySelector('.ui-chart__plot > svg')?.getAttribute('viewBox')).toBe(
+      `0 0 640 ${defaultHeight}`
+    )
+    for (const size of [
+      { width: 800, height: 360, expected: '0 0 800 360' },
+      { width: -1, height: 0, expected: '0 0 240 240' },
+      { width: Number.NaN, height: Number.POSITIVE_INFINITY, expected: `0 0 640 ${defaultHeight}` }
+    ]) {
+      const host = await render(name, { ...props, width: size.width, height: size.height })
+      expect(host.querySelector('.ui-chart__plot > svg')?.getAttribute('viewBox')).toBe(size.expected)
+      expect(host.querySelector('figure')?.hasAttribute('width')).toBe(false)
+      expect(host.querySelector('figure')?.hasAttribute('height')).toBe(false)
+      expect(host.querySelector('table')?.textContent).toContain('Jan')
+      expect(host.innerHTML).not.toMatch(/NaN|Infinity/u)
+    }
   })
 })

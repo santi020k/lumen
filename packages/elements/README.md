@@ -443,7 +443,18 @@ Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 </lumen-stat>
 ```
 
+`label` and `value` create missing `stat-label` and `stat-value` parts as plain text. Attribute
+updates change only those generated parts; removing an attribute removes its generated part.
+Authored `lumen-stat-label`/`lumen-stat-value` children or matching `data-slot` parts take precedence,
+and supporting children retain their identity and event handlers.
+
 ## Data visualization
+
+`lumen-bar-chart` and `lumen-line-chart` share a 640 × 240 SVG coordinate frame. Their `width`
+and `height` attributes update the plot when changed. `lumen-range-chart` and `lumen-combo-chart`
+accept the same attributes and retain a 640 × 320 default. Finite dimensions below 240 clamp to
+240; missing, empty, invalid, or non-finite attributes use the family default. These dimensions
+control the plot aspect ratio; CSS still keeps the chart responsive.
 
 The web visualization milestone adds `WaterfallChart` for signed changes and explicit totals, and
 `Histogram` for precomputed numeric bins (`frequency="density"` for unequal widths). Line charts
@@ -1471,3 +1482,24 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
+
+## Dashboard composition
+
+Use `size="sm"` on `lumen-section-header` for card-level headings, or `size="md"` for the default
+section scale. `heading-level` still controls the document outline independently of visual size.
+
+```html
+<lumen-section-header heading="Revenue" heading-level="3" size="sm"></lumen-section-header>
+<lumen-table>
+  <table>
+    <thead><tr><th scope="col" data-numeric="true">Amount</th></tr></thead>
+    <tbody><tr><td data-numeric="true">COP 24,000</td></tr></tbody>
+  </table>
+</lumen-table>
+```
+
+The native child contract of `lumen-table` and `lumen-data-table` supports `data-numeric="true"`
+on matching `th` and `td` elements for end alignment and tabular figures. It follows the writing
+direction, including RTL, and does not enable sorting. Set `data-numeric="false"` on the header
+and cells to opt out of the legacy numeric-sort presentation. The compact records layout keeps
+its start-aligned labels and values.

@@ -111,6 +111,11 @@ const combo = [
 ]
 
 export default ({ h, L }) => ({
+  'bar-chart-size': h(L.BarChart, { width: 800, height: 360, series: [revenue] }),
+  'bar-chart-size-invalid': h(L.BarChart, { width: Number.POSITIVE_INFINITY, height: 0, series: [revenue] }),
+  'line-chart-size': h(L.LineChart, { width: 800, height: 360, series: [revenue] }),
+  'range-chart-size': h(L.RangeChart, { width: 800, height: 360, data: ranges }),
+  'combo-chart-size': h(L.ComboChart, { width: 800, height: 360, series: combo }),
   'bar-chart': h(L.BarChart, { description: 'Monthly, in thousands', heading: 'Revenue', series: [revenue] }),
   'bar-chart-activation': h(L.BarChart, { onDatumActivate: noop, series: [revenue, costs] }),
   'bar-chart-empty': h(L.BarChart, { emptyLabel: 'Nothing to show', series: [] }),

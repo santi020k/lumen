@@ -74,6 +74,7 @@ export {
 export * from './chart-interaction.js'
 export * from './chart-models.js'
 export * from './chart-motion.js'
+export { type LumenChartSize, type LumenChartSizeOptions, resolveLumenChartSize } from './chart-size.js'
 export {
   alignLumenChartSeries,
   appendLumenChartDatum,
@@ -327,10 +328,13 @@ export {
 export {
   type LumenHeadingLevel,
   type LumenHeroLayout,
+  type LumenSectionHeaderSize,
   lumenHeadingLevels,
   lumenHeroLayouts,
+  lumenSectionHeaderSizes,
   resolveLumenHeadingLevel,
-  resolveLumenHeroLayout
+  resolveLumenHeroLayout,
+  resolveLumenSectionHeaderSize
 } from './headers.js'
 export {
   enhanceLumenHeadingAnchor,
@@ -785,6 +789,7 @@ export {
   lumenSwipeCardEventName
 } from './swipe-card-controller.js'
 export * from './tab-indicator.js'
+export { resolveLumenTableNumeric } from './table.js'
 export {
   type LumenTabsChangeDetail,
   type LumenTabsChangeEvent,

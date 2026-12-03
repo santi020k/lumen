@@ -1695,10 +1695,14 @@ pub(crate) struct RangeGeometry {
 /// `defaultLumenRangeInset`: keeps the first and last intervals and their labels centred.
 const RANGE_INSET: f64 = 8.0;
 
-/// `createLumenRangeGeometry` on a 640 × 320 frame with per-side `padding`: automatic value
-/// bounds round outward to nice ticks.
-pub(crate) fn range_geometry(data: &[RangeChartDatum], padding: Margin) -> RangeGeometry {
-    let (width, height) = (640.0, 320.0);
+/// `createLumenRangeGeometry` with per-side `padding`: automatic value bounds round outward
+/// to nice ticks. The chart adapter validates its coordinate dimensions before calling this.
+pub(crate) fn range_geometry(
+    data: &[RangeChartDatum],
+    padding: Margin,
+    width: f64,
+    height: f64,
+) -> RangeGeometry {
     let plot = PlotFrame::new(width, height, padding);
     let inset = resolve_inset(Some(RANGE_INSET), plot.right - plot.left);
     let (point_left, point_right) = (plot.left + inset, plot.right - inset);
@@ -1917,7 +1921,7 @@ fn same_value_zero(a: &ChartX, b: &ChartX) -> bool {
     }
 }
 
-fn chart_size(value: Option<f64>, fallback: f64) -> f64 {
+pub(crate) fn chart_size(value: Option<f64>, fallback: f64) -> f64 {
     match value {
         Some(value) if value.is_finite() => value.max(240.0),
         _ => fallback,
@@ -2473,12 +2477,15 @@ mod tests {
             RangeChartDatum::new("b", None, 3.0),
             RangeChartDatum::new("c", 2.0, 5.0),
         ];
-        let geometry = range_geometry(&data, uniform(44.0));
+        let geometry = range_geometry(&data, uniform(44.0), 640.0, 320.0);
         assert_eq!(geometry.points.len(), 2);
         assert_eq!(geometry.area_path.matches('Z').count(), 2);
         assert_eq!(geometry.domain, ChartDomain::new(1.0, 5.0));
         assert_eq!(geometry.ticks, vec![1.0, 2.0, 3.0, 4.0, 5.0]);
-        assert_eq!(range_geometry(&[], uniform(44.0)).area_path, "");
+        assert_eq!(
+            range_geometry(&[], uniform(44.0), 640.0, 320.0).area_path,
+            ""
+        );
     }
 
     #[test]
@@ -2488,7 +2495,7 @@ mod tests {
             RangeChartDatum::new("Wed", 19.0, 31.0),
             RangeChartDatum::new("Sun", 12.0, 24.0),
         ];
-        let geometry = range_geometry(&week, uniform(44.0));
+        let geometry = range_geometry(&week, uniform(44.0), 640.0, 320.0);
 
         assert_eq!(geometry.domain, ChartDomain::new(10.0, 35.0));
         assert_eq!(geometry.ticks, vec![10.0, 15.0, 20.0, 25.0, 30.0, 35.0]);
@@ -2503,6 +2510,8 @@ mod tests {
                 top: 16.0,
                 ..uniform(44.0)
             },
+            640.0,
+            320.0,
         );
 
         assert_eq!(
@@ -2524,7 +2533,7 @@ mod tests {
         );
         assert!(geometry.points[0].high >= 16.0);
         assert_eq!(
-            range_geometry(&pair, react_frame()).plot,
+            range_geometry(&pair, react_frame(), 640.0, 320.0).plot,
             PlotFrame {
                 bottom: 276.0,
                 left: 44.0,

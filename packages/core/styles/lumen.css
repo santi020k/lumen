@@ -1766,6 +1766,11 @@
     line-height: 1.25;
   }
 
+  .ui-section-header--sm :is(.ui-section-header__title, [data-slot="section-header-title"]) {
+    font-size: 1rem;
+    line-height: 1.375;
+  }
+
   .ui-section-header__count,
   .ui-section-header [data-slot="section-header-count"] {
     display: inline-flex;
@@ -7263,64 +7268,78 @@
     text-align: var(--ui-table-cell-align, start);
   }
 
-  .ui-data-table th[data-ui-datatable-sort-type="number"] {
+  .ui-data-table th[data-numeric="true"] .ui-data-table__sort {
+    flex-direction: row-reverse;
+  }
+
+  .ui-data-table th[data-ui-datatable-sort-type="number"]:not([data-numeric]) {
     text-align: end;
   }
 
   /* The sort chevron leads a numeric label so the label's end lines up with the figures. */
-  .ui-data-table th[data-ui-datatable-sort-type="number"] .ui-data-table__sort {
+  .ui-data-table th[data-ui-datatable-sort-type="number"]:not([data-numeric]) .ui-data-table__sort {
     flex-direction: row-reverse;
   }
 
   .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(1),
+    > td:nth-child(1):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(2),
+    > td:nth-child(2):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(3),
+    > td:nth-child(3):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(4),
+    > td:nth-child(4):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(5),
+    > td:nth-child(5):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(6),
+    > td:nth-child(6):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(7),
+    > td:nth-child(7):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(8),
+    > td:nth-child(8):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(9),
+    > td:nth-child(9):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(10),
+    > td:nth-child(10):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(11),
+    > td:nth-child(11):not([data-numeric]),
   .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
     tbody
     > tr:not([data-ui-datatable-detail])
-    > td:nth-child(12) {
+    > td:nth-child(12):not([data-numeric]) {
     --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Public Table cell contract. Logical alignment also works in RTL; records keep their
+   * own compact layout alignment. Explicit false disables the legacy numeric-sort styling. */
+  :where(.ui-table-wrap) :is(th, td)[data-numeric="true"],
+  :where(.ui-data-table) :is(th, td)[data-numeric="true"] {
+    --ui-table-cell-align: end;
+
+    text-align: var(--ui-table-cell-align);
     font-variant-numeric: tabular-nums;
   }
 

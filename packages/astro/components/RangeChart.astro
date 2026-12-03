@@ -11,9 +11,11 @@ import {
   getLumenChartCategoryTicks,
   getLumenChartToneClassName,
   type LumenChartLabels,
+  type LumenChartSizeOptions,
   type LumenChartTone,
   type LumenRangeDatum,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   scaleLumenChartValue
 } from '@santi020k/lumen-core'
 
@@ -22,7 +24,7 @@ import { createChartDatumAction } from '../runtime/chart-actions'
 import Chart from './Chart.astro'
 import ChartDatumActions from './ChartDatumActions.astro'
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props extends HTMLAttributes<'figure'>, LumenChartSizeOptions {
   caption?: string
   class?: string | null
   className?: string
@@ -46,14 +48,15 @@ const {
   drilldown = false,
   formatValue = String,
   heading,
+  height: requestedHeight,
+  width: requestedWidth,
   labels,
   showTable = true,
   summary: summaryProp,
   tone = 'series-1',
   ...rest
 } = Astro.props
-const width = 640
-const height = 320
+const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
 const padding = 44
 const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
 const { plot } = geometry

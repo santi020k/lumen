@@ -6,9 +6,62 @@ import { describe, expect, test as it } from 'vitest'
 
 import { bundledReleaseTarget } from './consumer-release-versions.js'
 import { runConsumerRollout } from './consumer-rollout.js'
-import { inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
+import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
 
 describe('consumer upgrade review signals', () => {
+  it('includes v6 behavior guidance and removal diagnostics without changing files or historical reviews', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-v6-upgrade-audit-'))
+    const manifest = JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^5.4.0' } })
+    const source = [
+      'import { Select as Choice, DataTable, Popconfirm, Stat } from "@santi020k/lumen-react"',
+      'import "@santi020k/lumen-react/styles/themes/field.css"',
+      'export const View = () => <main data-lumen-preset="field"><Choice options={[]} /></main>'
+    ].join('\n')
+    const stylesheet = '@import "@santi020k/lumen-react/styles/themes/clay.css";'
+
+    try {
+      await writeFile(join(root, 'package.json'), manifest)
+      await writeFile(join(root, 'view.tsx'), source)
+      await writeFile(join(root, 'theme.css'), stylesheet)
+
+      const report = await inspectLumenConsumerUpgrade(root, '6.0.0')
+      const rules = report.findings.map(finding => finding.rule)
+
+      expect(rules).toEqual(
+        expect.arrayContaining([
+          'v6-select-submission-review',
+          'v6-datatable-selection-review',
+          'v6-popconfirm-callback-review',
+          'v6-chart-tone-review',
+          'removed-theme-import',
+          'removed-theme-preset'
+        ])
+      )
+      expect(report.findings.find(finding => finding.rule === 'removed-theme-import')).toMatchObject({
+        classification: 'compatibility-failure',
+        severity: 'error'
+      })
+      expect(report.findings.find(finding => finding.rule === 'v6-select-submission-review')).toMatchObject({
+        classification: 'compatibility-review',
+        severity: 'advisory',
+        file: 'view.tsx'
+      })
+      expect(formatLumenConsumerUpgradeAudit(report)).toContain('Verify: Submit without a selection')
+      expect(JSON.stringify(report)).toContain('lumenPaletteStarters.field.seeds')
+
+      const historical = await inspectLumenConsumerUpgrade(root, '4.0.0')
+
+      expect(
+        historical.findings.some(finding => finding.rule.startsWith('v6-') || finding.rule.startsWith('removed-'))
+      ).toBe(false)
+      expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest)
+      expect(await readFile(join(root, 'view.tsx'), 'utf8')).toBe(source)
+      expect(await readFile(join(root, 'theme.css'), 'utf8')).toBe(stylesheet)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
   it('reports installed versions, patches and selectors without modifying consumer files', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-upgrade-audit-'))
 

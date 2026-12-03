@@ -8,7 +8,9 @@ use super::frame::{
     ChartFrame, ChartPresentation, activate_on_click, datum_actions, render_frame, serialized,
     table_value,
 };
-use super::geometry::{COMPACT_AXIS_LABEL_SIZE, Margin, RangeChartDatum, range_geometry};
+use super::geometry::{
+    COMPACT_AXIS_LABEL_SIZE, Margin, RangeChartDatum, chart_size, range_geometry,
+};
 use super::model::{ChartLabels, ChartTone, format_with};
 use super::scale::{CategoryTick, CategoryTickOptions, category_ticks, format_ticks, scale_value};
 use crate::class::{Glass, compose};
@@ -16,6 +18,10 @@ use crate::class::{Glass, compose};
 /// Props for [`RangeChart`].
 #[derive(Props, Clone, PartialEq)]
 pub struct RangeChartProps {
+    /// SVG coordinate width, at least 240 (default 640).
+    pub width: Option<f64>,
+    /// SVG coordinate height, at least 240 (default 320).
+    pub height: Option<f64>,
     /// The intervals, in x order. A missing bound breaks the band.
     #[props(default)]
     pub data: Vec<RangeChartDatum>,
@@ -79,7 +85,8 @@ struct IntervalView {
 pub fn RangeChart(props: RangeChartProps) -> Element {
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
-    let width = 640.0;
+    let width = chart_size(props.width, 640.0);
+    let height = chart_size(props.height, 320.0);
     let geometry = range_geometry(
         &props.data,
         Margin {
@@ -88,6 +95,8 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
             right: 24.0,
             top: 16.0,
         },
+        width,
+        height,
     );
     let plot = geometry.plot;
     let on_activate = props.on_datum_activate;
@@ -214,6 +223,10 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
     let left = js_number(plot.left);
     let right = js_number(plot.right);
     let label_x = js_number(plot.left - 8.0);
+    let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
+    let viewbox_width = js_number(width);
+
+    let axis_y = js_number(height - 12.0);
     let body = rsx! {
         if empty {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }
@@ -224,7 +237,7 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: empty,
-            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: 640", "viewBox": "0 0 640 320",
+            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
                 g { class: "ui-chart__grid",
                     for (key, y, text) in grid {
                         g { key: "{key}",
@@ -235,7 +248,7 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
                 }
                 g { class: "ui-chart__axis-labels",
                     for (key, anchor, x, label) in category_ticks {
-                        text { key: "{key}", x: "{x}", y: "308", "text-anchor": anchor, "{label}" }
+                        text { key: "{key}", x: "{x}", y: "{axis_y}", "text-anchor": anchor, "{label}" }
                     }
                 }
                 path { class: "ui-range-chart__area", d: "{geometry.area_path}" }

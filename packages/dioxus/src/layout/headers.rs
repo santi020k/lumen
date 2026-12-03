@@ -136,11 +136,25 @@ pub fn PageHeader(props: PageHeaderProps) -> Element {
     }
 }
 
+/// Visual hierarchy of a section title, independent of its heading level.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SectionHeaderSize {
+    /// A compact heading inside a card.
+    Sm,
+    /// The default section heading.
+    #[default]
+    Md,
+}
+
 /// Props for [`SectionHeader`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SectionHeaderProps {
     /// The section title.
     pub title: Element,
+    /// Visual hierarchy; does not change `heading_level`.
+    #[props(default)]
+    pub size: SectionHeaderSize,
     /// Neutral count after the title, read as "Title (count)" by assistive technology. Blank
     /// values are ignored.
     #[props(into)]
@@ -168,7 +182,11 @@ pub struct SectionHeaderProps {
 /// A heading row for a section inside a page, with an optional neutral count.
 #[component]
 pub fn SectionHeader(props: SectionHeaderProps) -> Element {
-    let class = compose([Some("ui-section-header"), props.class.as_deref()]);
+    let class = compose([
+        Some("ui-section-header"),
+        (props.size == SectionHeaderSize::Sm).then_some("ui-section-header--sm"),
+        props.class.as_deref(),
+    ]);
     let count = props
         .count
         .as_deref()

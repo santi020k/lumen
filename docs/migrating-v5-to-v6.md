@@ -9,8 +9,9 @@ reviewing the new default appearance, or opt into Lumen Classic to keep the Lume
 
 The [release notes](releases/v6.0.0.md), [versioned contract](../registry/lumen-6-contract.json)
 and package changelogs describe the upgrade. Lumen 6 has no `lumen migrate v6` source rewrite.
-`lumen doctor` reports recognized removed imports and props; it does not audit your application
-callbacks, form behavior, chart semantics or native UI tests. Review those changes explicitly.
+`lumen doctor` reports recognized removed imports, props and themes. `lumen audit-consumer`
+adds v6 behavior review signals with replacement examples, verification steps and links to this guide.
+Neither command proves your callbacks, form behavior, chart semantics or native UI tests correct.
 
 This guide describes the v6 release candidate. Package and store publication are separate from
 source preparation; confirm the versions you need are available before running the install commands.
@@ -55,22 +56,39 @@ Keep only the adapters your application already uses. Lumen 1.x and 2.x projects
 
 ```bash
 pnpm exec lumen doctor
+pnpm exec lumen audit-consumer . --version 6.0.0
 ```
 
 The doctor can report these removed surfaces in statically recognizable source:
 
-| Finding                      | Severity | What it finds                                                               | Fix                                           |
-| ---------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------- |
-| `removed-icon-export`        | Error    | Static icon imports that no longer exist; the finding names the replacement | [Static icon exports](#static-icon-exports)   |
-| `removed-icon-name`          | Advisory | String icon names that no longer resolve, including `brand:x`               | [Icon names](#icon-names)                     |
-| `removed-core-export`        | Error    | Imports of removed core aliases                                             | [Core exports](#core-exports)                 |
-| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"`                            | [Card glass](#card-glass)                     |
-| `removed-phone-countries`    | Advisory | A Lumen PhoneInput that still passes `countries`                            | [PhoneInput countries](#phoneinput-countries) |
+| Finding                      | Severity | What it finds                                                                                             | Fix                                                                           |
+| ---------------------------- | -------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `removed-icon-export`        | Error    | Static icon imports that no longer exist; the finding names the replacement                               | [Static icon exports](#static-icon-exports)                                   |
+| `removed-icon-name`          | Advisory | String icon names that no longer resolve, including `brand:x`                                             | [Icon names](#icon-names)                                                     |
+| `removed-core-export`        | Error    | Imports of removed core aliases                                                                           | [Core exports](#core-exports)                                                 |
+| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"`                                                          | [Card glass](#card-glass)                                                     |
+| `removed-phone-countries`    | Advisory | A Lumen PhoneInput that still passes `countries`                                                          | [PhoneInput countries](#phoneinput-countries)                                 |
+| `removed-theme-import`       | Error    | Static imports of retired web theme styles or React Native theme subpaths                                 | [Retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) |
+| `removed-theme-preset`       | Advisory | Literal retired `data-lumen-preset` values, legacy Studio preset helpers or React Native provider presets | [Retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) |
 
 The doctor reads source text. It can't follow dynamic values, spreads or names built at runtime, so
 review those by hand. The Lumen 1.x and 2.x checks `deprecated-surface-glass`,
 `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and
 `removed-root-export` no longer run; remove them from any CI allowlist.
+
+The v6 consumer audit includes these removal findings alongside the existing package, patch and CSS
+checks. It groups imported React Select, DataTable and Popconfirm components by the behavior to
+review, and flags chart and Stat imports across web adapters. Each advisory includes an example,
+a concrete interaction or visual check, and a section link. Imports are review signals, including
+aliased and selective imports; they do not establish that your application is broken. Use `--json`
+to consume the same findings in tooling. Older release targets keep their own review behavior.
+
+Theme detection covers static JavaScript imports, exports and literal dynamic imports; CSS
+`@import`, including `url(...)`; Astro front matter and literal markup presets; and HTML style/script
+blocks. It recognizes named `createThemePreset('studio')` imports and named React Native
+`LumenProvider` imports, including aliases. It leaves files unchanged. Review
+namespace imports, computed values, spreads, custom wrappers and SwiftUI/Compose theme members by
+hand. Palette names such as `data-lumen-palette="field"` and Santi020k Mono remain supported.
 
 ## 3. Replace removed surfaces
 
@@ -450,6 +468,11 @@ including custom theme overrides.
 Comparison, bullet, and box plots now use the shared readable tick engine. Automatic bounds round
 outward (for example, 0–83 becomes 0–100); observations and explicit `domain` bounds are unchanged.
 Web tick labels are positioned numerically, including when explicit bounds are not themselves ticks.
+
+BarChart now defaults to a 640×240 frame, matching LineChart. To keep its earlier 480×240
+proportions, set `width={480}` in Astro/React, `width="480"` in Elements, or `width: 480.0` in Dioxus.
+RangeChart and ComboChart accept explicit width and height while retaining their 640×320 defaults.
+See [chart sizing](data-visualization.md) when composing paired charts or updating visual baselines.
 
 ### Native components
 

@@ -133,15 +133,12 @@ for captured browser/native evidence and its limits.
   - Vertical charts clip y-axis labels when they render narrower than their viewBox:
     `getLumenChartAxisPadding` sizes the margin in viewBox units, while `chart.css` scales labels to
     the container.
-  - LineChart defaults to 640×240 and BarChart to 480×240, so paired charts differ in height.
-  - `Table` has no public numeric (end-aligned, tabular figures) cell part.
-  - `ButtonLink variant="inline"` is styled only through Tailwind utilities.
-  - `SectionHeader` has no size option for card-level headings.
   - Elements has no data-driven table that emits the records-layout roles, so the Web Components
     recipes scroll their tables on phones instead of stacking records.
-  - `lumen-stat` ignores the `label`/`value` attributes its README documents.
-    The templates work around these with compact formatters, explicit chart sizes and small local
-    rules.
+    The templates work around these with compact formatters and small local rules.
+
+Numeric table presentation, compact section headings, paired bar/line chart defaults and
+Elements Stat attribute rendering are covered by the [v6 dashboard additions](releases/v6.0.0.md#upgrade-assistance-and-dashboard-composition).
 
 ### Docs site content
 
@@ -184,8 +181,6 @@ Re-check each one against the v5 CLI before starting work.
   accept `styles/critical.css`, reporting only components that fall outside its coverage.
 - **P2: Cheaper fresh SwiftPM adoption.** Measure cold and warm resolution for a small consumer and
   compare ways to ship only the required sources without changing the public package URL or tags.
-- **P2: Actionable migration findings.** Group manual review findings by behavior and link each one
-  to a documented contract and a concrete verification step.
 
 ### Native components
 

@@ -296,7 +296,9 @@ Renderer notes: identical on every renderer.
 
 ## Table
 
-Styles a native `table` for records and comparisons.
+Styles a native `table` for records and comparisons. Add `"data-numeric": "true"` to matching
+native `th` and `td` children for end-aligned tabular figures, independent of sorting. Alignment
+follows the writing direction; the narrow records layout retains start alignment.
 
 | Prop                  | Type          | Default  | Description                                                  |
 | --------------------- | ------------- | -------- | ------------------------------------------------------------ |
@@ -337,6 +339,11 @@ number column, cells that do not parse as numbers sort after every number in bot
 | `selected_row_ids` / `default_selected_row_ids` | `Vec<String>`                     | `[]`     | Selection                                                |
 | `render_details`                                | `Callback<DataTableRow, Element>` |          | Expandable details row                                   |
 | `layout`                                        | `TableLayout`                     | `Scroll` | `Records` for narrow widths                              |
+
+`DataTableColumn::new("amount", "Amount").numeric(true)` enables numeric presentation without
+sorting. By default the presentation follows `DataTableSortType::Number`; `.numeric(false)`
+opts out without changing numeric comparison. Numeric markers render on each header and cell,
+including when selection or expandable details are enabled.
 
 `DataTableSortControls` offers the same sort as a select and a direction button for toolbars.
 

@@ -134,6 +134,13 @@
 }
 
 @layer lumen.components {
+  .ui-section-header--sm :is(.ui-section-header__title, [data-slot="section-header-title"]) {
+    font-size: 1rem;
+    line-height: 1.375;
+  }
+}
+
+@layer lumen.components {
   .ui-section-header__count {
     display: inline-flex;
     min-height: 1.375rem;

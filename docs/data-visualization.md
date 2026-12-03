@@ -25,6 +25,22 @@ React owns its interaction. Elements requires `defineLumenElements` in a browser
 your bundler; register only the components you use. In React Server Components apps, keep formatter
 functions in a client component rather than passing functions across the server/client boundary.
 
+## Align neighboring plots
+
+`BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
+`height`; `RangeChart` and `ComboChart` accept the same options and retain their 640 × 320 default.
+Finite dimensions below 240 clamp to 240; missing or non-finite values use the family default.
+These values set the plot aspect ratio, while CSS keeps it responsive. Give neighboring plots
+matching dimensions and matching heading/legend content to align their frames.
+
+Astro and React use numeric props, for example `<BarChart width={640} height={320} series={series} />`.
+Elements uses attributes, for example `<lumen-bar-chart width="640" height="320" series="..."></lumen-bar-chart>`.
+Use the same dimensions on the neighboring chart. Dioxus uses `width: 640.0, height: 320.0`.
+
+The v6 BarChart default changes from 480 × 240 to 640 × 240 to match LineChart. To retain a
+previous bar plot's proportions, pass `width={480}` in Astro/React, `width="480"` in Elements,
+or `width: 480.0` in Dioxus. LineChart's custom dimensions and minimum size are unchanged.
+
 ## Choose the lightest chart that answers the question
 
 | Question                                         | Component         | Notes                                                                                   |

@@ -261,6 +261,15 @@
 }
 
 @layer lumen.components {
+  :where(.ui-table-wrap) :is(th, td)[data-numeric="true"] {
+    --ui-table-cell-align: end;
+
+    text-align: var(--ui-table-cell-align);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
   @media (hover: hover) {
     .ui-table-wrap tbody tr:hover > :is(th, td) {
       background: hsl(var(--surface-muted));
