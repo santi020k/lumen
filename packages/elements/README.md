@@ -663,6 +663,15 @@ dedicated button. The board emits the cancellable `ui:kanban-move-request` event
 mouse, and touch movement without moving DOM or application data. Use
 `<lumen-empty variant="compact">` for column-level empty states.
 
+The board inherits `lang` and accepts `requested-message`, `completed-message` and `failed-message`
+attributes with `{column}` and `{item}` placeholders. It announces the request without inferring
+persistence. After the host determines an outcome, call
+`reportLumenKanbanMoveResult(board, { ...move, status: 'completed' })` or use `'failed'`, importing
+the helper from `@santi020k/lumen-core`. It dispatches `ui:kanban-move-result` on that board; nested
+boards keep their own feedback. Optional `columnLabel` and `itemLabel` work even after the record
+leaves the DOM. Disconnecting cancels pending announcements and removes generated status markup.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
+
 ```html
 <p id="invite">Join the Lumen workspace</p>
 <lumen-copy-button target="#invite" toast>Copy invite</lumen-copy-button>
@@ -1541,3 +1550,47 @@ on matching `th` and `td` elements for end alignment and tabular figures. It fol
 direction, including RTL, and does not enable sorting. Set `data-numeric="false"` on the header
 and cells to opt out of the legacy numeric-sort presentation. The compact records layout keeps
 its start-aligned labels and values.
+
+### Ordered table sorting
+
+Use `multi-sort` on `lumen-data-table` for Shift+click and Shift+Enter additions. Plain activation
+selects one column; additive activation appends a new ascending criterion or reverses an existing
+one in place. Multi-sort alternates ascending and descending. Without `multi-sort`, the original
+ascending, descending, unsorted cycle remains. Explicit `sorting` may contain multiple criteria
+even when the Shift gesture is disabled, matching React.
+
+```html
+<lumen-data-table
+  multi-sort
+  sorting='[{"key":"status","direction":"ascending"},{"key":"amount","direction":"descending"}]'
+  sort-priority-label="Orden {priority}, {direction}"
+  sort-ascending-label="ascendente"
+  sort-descending-label="descendente"
+>
+  <table>
+    <thead><tr>
+      <th scope="col" data-ui-datatable-sortable="true" data-ui-datatable-sort-key="status">Status</th>
+      <th scope="col" data-ui-datatable-sortable="true" data-ui-datatable-sort-key="amount" data-ui-datatable-sort-type="number">Amount</th>
+    </tr></thead>
+    <tbody><tr data-value="invoice-1"><td>Paid</td><td>24000</td></tr></tbody>
+  </table>
+</lumen-data-table>
+```
+
+The `sorting` attribute reflects the current ordered array of `{ key, direction }`. The typed
+`LumenDataTableElement.sorting` instance property reads or replaces the same array synchronously;
+assigning the property or attribute is silent. `[]` clears criteria and restores original client
+order. Render the desired fallback row order for pages before custom-element registration.
+Unknown or nonsortable keys, invalid entries and duplicates are ignored; invalid JSON clears
+criteria. Reconnection retains state and does not duplicate controls or event listeners.
+
+`ui:data-table-sort-change` retains the activated column's `key`, `columnIndex`, and `direction`
+and adds the full `sorting` array. With `sort-mode="manual"`, headers and events update while
+supplied row order stays unchanged, including during programmatic synchronization. Import
+`LumenDataTableSort` and `LumenDataTableSortChangeDetail` from this package for application types.
+
+Only the primary header has an active `aria-sort`. Secondary criteria display numbered badges
+with accessible text from `sort-priority-label` (default `Sort priority {priority}, {direction}`).
+The `{priority}` and `{direction}` placeholders use one-based priority and the localized
+`sort-ascending-label`/`sort-descending-label`, which default to `ascending`/`descending`.
+All copy remains text. Selection and expanded detail rows remain attached to their records.

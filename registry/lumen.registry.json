@@ -13,6 +13,97 @@
   ],
   "items": [
     {
+      "name": "notification-bell",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Badge",
+        "Button",
+        "Empty",
+        "FloatingBadge",
+        "FormattedDate",
+        "Icon",
+        "Link",
+        "Popover",
+        "SectionHeader",
+        "Spinner",
+        "Stack",
+        "VisuallyHidden"
+      ],
+      "files": ["apps/docs/src/pages/docs/web/changelog-and-notifications.astro"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the Astro runtime once in the root layout.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the React stylesheet once in the application entry.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the Elements stylesheet and register Lumen Elements once in the application entry.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        }
+      }
+    },
+    {
+      "name": "changelog",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Badge",
+        "Button",
+        "Empty",
+        "FormattedDate",
+        "Link",
+        "SectionHeader",
+        "Spinner",
+        "Stack",
+        "Timeline"
+      ],
+      "files": ["apps/docs/src/pages/docs/web/changelog-and-notifications.astro"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the Astro runtime once in the root layout.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the React stylesheet once in the application entry.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the Elements stylesheet and register Lumen Elements once in the application entry.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        }
+      }
+    },
+    {
       "name": "editorial",
       "type": "recipe",
       "components": [

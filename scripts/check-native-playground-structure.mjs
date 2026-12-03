@@ -17,7 +17,10 @@ const sourcePaths = {
     repositoryRoot,
     'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundSettingsView.swift'
   ),
+  androidWindowDark: join(repositoryRoot, 'apps/playground-android/app/src/main/res/values-night/colors.xml'),
+  androidWindowLight: join(repositoryRoot, 'apps/playground-android/app/src/main/res/values/colors.xml'),
   appleShell: join(repositoryRoot, 'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundShell.swift'),
+  composeTokens: join(repositoryRoot, 'packages/compose/src/main/kotlin/com/santi020k/lumen/Tokens.generated.kt'),
   reactNative: join(repositoryRoot, 'apps/playground-react-native/src/App.tsx'),
   reactNativeModel: join(repositoryRoot, 'apps/playground-react-native/src/playground-model.ts')
 }
@@ -53,7 +56,32 @@ const assertOrdered = (source, values, platform, contract) => {
   }
 }
 
+// The Android window paints before Compose draws, so its launch color must stay on the Lumen canvas.
+const assertAndroidWindowCanvas = sources => {
+  for (const [scheme, palette, resource] of [
+    ['light', 'Light', sources.androidWindowLight],
+    ['dark', 'Dark', sources.androidWindowDark]
+  ]) {
+    const token = new RegExp(
+      `val ${palette} = LumenColorPalette\\(\\s*canvas = Color\\(0xFF([0-9A-F]{6})\\)`,
+      'u'
+    ).exec(sources.composeTokens)?.[1]
+
+    const window = /<color name="lumen_canvas">#([0-9A-Fa-f]{6})<\/color>/u.exec(resource)?.[1]?.toUpperCase()
+
+    if (!token) throw new Error(`Compose tokens are missing the ${scheme} canvas.`)
+
+    if (window !== token) {
+      throw new Error(
+        `Android playground ${scheme} window canvas is ${window ? `#${window}` : 'missing'}; expected #${token}.`
+      )
+    }
+  }
+}
+
 export const checkNativePlaygroundStructure = sources => {
+  assertAndroidWindowCanvas(sources)
+
   assertOrdered(sources.reactNative, destinationLabels, 'React Native', 'destination')
 
   assertOrdered(

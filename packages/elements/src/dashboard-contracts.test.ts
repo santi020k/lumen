@@ -26,7 +26,9 @@ describe('dashboard adapter contracts', () => {
     })
     document.querySelector<HTMLButtonElement>('th button')?.click()
     expect([...document.querySelectorAll('tbody tr')].map(row => row.textContent)).toEqual(['Beta', 'Alpha'])
-    expect(events).toEqual([{ key: 'name', columnIndex: 0, direction: 'ascending' }])
+    expect(events).toEqual([
+      { key: 'name', columnIndex: 0, direction: 'ascending', sorting: [{ key: 'name', direction: 'ascending' }] }
+    ])
     expect(document.querySelector('th')?.getAttribute('aria-sort')).toBe('ascending')
   })
   it('advances an authored sort state without relying on stale root metadata', () => {

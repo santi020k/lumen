@@ -1,0 +1,15 @@
+<div id="release-history-host"></div>
+<script type="module">
+  import '@santi020k/lumen-elements/styles.css'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+  import { renderChangelog } from './changelog.ts'
+
+  defineLumenElements()
+  const root = document.getElementById('release-history-host')
+  const snapshot = { state: 'ready', releases: [{ version: '1.0.0', date: '2026-12-01', notes: [{ id: 'welcome', kind: 'added', text: 'Your first release.' }] }] }
+  const update = () => renderChangelog(root, { id: 'release-history', snapshot })
+
+  // Replace this local retry with the application's fetch lifecycle; no request runs automatically.
+  root.addEventListener('lumen:changelog-retry-request', update)
+  update()
+</script>

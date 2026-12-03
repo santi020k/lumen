@@ -43,12 +43,51 @@ visibility, optimistic data, and rollback stay in the host application.
 
 Left and Right Arrow on a focused handle request a move to the adjacent column in visual order,
 including right-to-left layouts. Edge columns do not wrap, and an item with `aria-busy="true"` cannot
-request another move. When the request is not prevented, Astro and Web Components announce
-`Move requested to <column>.` in a polite live region inside the board. The column name comes from
-its `aria-label`, then its first `h2`, `h3`, or `[data-ui-kanban-column-label]` element, then its
-`value`. That text is English and reports the request, not the result. Announce success or failure
-from the host application. React's `useKanban` adds no live region, so React hosts render their own
-status message.
+request another move. An uncanceled request announces only that a move was requested, never that it
+was saved. The application explicitly reports `completed` or `failed` after deciding the outcome.
+Preventing a request suppresses its requested announcement; the host can still report a failure
+later when it handles that rejected operation asynchronously.
+
+Feedback defaults to the board's nearest `lang`, with English, Spanish, French, Portuguese and
+Arabic translations and English fallback. Locale and overrides are read when feedback is reported.
+Configure the surface you use:
+
+| Adapter  | Configuration                                                              | Outcome reporting                                                        |
+| -------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Astro    | `KanbanBoard locale="es-CO" labels={{ requested, completed, failed }}`     | `reportLumenKanbanMoveResult(board, result)` from core                   |
+| Elements | `lang="es-CO"`, `requested-message`, `completed-message`, `failed-message` | The same core helper, or `ui:kanban-move-result` dispatched on the board |
+| React    | `useKanban({ locale: 'es-CO', labels: { requested, completed, failed } })` | `kanban.reportMoveResult(result)`                                        |
+
+Every label is a text template with `{column}` and `{item}` placeholders. Missing or blank
+overrides use the localized default. Column names use their `aria-label`, first `h2`, `h3` or
+`[data-ui-kanban-column-label]`, then the column value. Item names use `aria-label`,
+`data-ui-kanban-item-label`, then the item ID. Result details can override both labels:
+
+```ts
+import { reportLumenKanbanMoveResult } from '@santi020k/lumen-core'
+
+reportLumenKanbanMoveResult(board, {
+  ...move,
+  status: 'completed',
+  columnLabel: 'Ready for review',
+  itemLabel: 'Update navigation'
+})
+```
+
+A result contains the original `itemId`, `fromColumn`, `toColumn`, `input` and optional `beforeId`,
+plus `status: 'completed' | 'failed'`. Keep these details with the request; late responses are
+announced for their own move, never the most recently requested column. The host still decides
+whether an out-of-order response is relevant and owns rollback. A failed announcement does not
+claim that rollback occurred. Invalid result payloads are ignored. Dispatch DOM results on the
+owning board: nested boards do not announce each other's outcomes.
+
+Astro and Elements maintain a polite, atomic live region. React exposes `announcement` and
+`liveRegionProps`; render `<span {...kanban.liveRegionProps} />` inside `KanbanBoard`. These props
+already contain the message and visually hidden styling. Identical messages are cleared briefly
+before they are repeated. Synchronous result reports take precedence over the requested message.
+Disconnecting Elements, cleaning up the Astro runtime or unmounting React cancels pending updates.
+Neither result reporting nor callback completion moves DOM nodes, saves data or updates application
+state. Assistive-technology behavior still needs verification in the consuming application.
 
 ### Persisting moves on the server
 
@@ -60,16 +99,17 @@ when the request fails:
 import { useKanban } from '@santi020k/lumen-react'
 
 const kanban = useKanban({
-  onMoveRequest: async ({ itemId, toColumn, beforeId }) => {
+  onMoveRequest: async detail => {
+    const { itemId, toColumn, beforeId } = detail
     const previous = cards
     setPending(itemId)
     setCards(moveCard(previous, itemId, toColumn))
     try {
       await api.updateStatus({ beforeId, itemId, status: toColumn })
-      setStatus(`Moved to ${columnLabel(toColumn)}.`)
+      kanban.reportMoveResult({ ...detail, status: 'completed', columnLabel: columnLabel(toColumn) })
     } catch {
       setCards(previous)
-      setStatus('Could not move the card. It is back in its previous column.')
+      kanban.reportMoveResult({ ...detail, status: 'failed', columnLabel: columnLabel(toColumn) })
     } finally {
       setPending(undefined)
     }

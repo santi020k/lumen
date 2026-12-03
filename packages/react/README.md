@@ -861,6 +861,15 @@ requests for keyboard, mouse, and touch input. It never moves application data o
 state, persistence, rollback, and workflow rules in the host. Use `Empty variant="compact"` inside
 columns and card-shaped `Skeleton` blocks while loading.
 
+`useKanban({ locale, labels: { requested, completed, failed }, onMoveRequest })` exposes
+`announcement` and `liveRegionProps`. Render `<span {...kanban.liveRegionProps} />` inside the board
+for polite, atomic announcements. Message templates accept `{column}` and `{item}`; locale defaults
+to the board's inherited `lang`. Identical messages are cleared briefly before being announced again.
+After the host confirms the outcome, call `kanban.reportMoveResult({ ...move, status: 'completed' })`
+or `'failed'`. A callback returning or its promise resolving never implies success. Results can
+include `columnLabel` and `itemLabel`, and always use their own move detail instead of the latest request.
+See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
+
 ## Motion
 
 Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggering, and

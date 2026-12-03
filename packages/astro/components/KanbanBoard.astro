@@ -4,14 +4,16 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/kanban-board.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenKanbanLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'section'> {
   class?: string | null
   className?: string
+  locale?: string
+  labels?: Partial<LumenKanbanLabels>
 }
 
-const { class: classProp = '', className = '', tabindex = '0', ...rest } = Astro.props
+const { class: classProp = '', className = '', tabindex = '0', locale, labels, ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-kanban-board', 'ui-kanban'], classProp, className)
 ---
@@ -20,6 +22,10 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-kanban-boar
   aria-orientation="horizontal"
   class:list={classList}
   data-ui-kanban
+  data-ui-kanban-requested-message={labels?.requested}
+  data-ui-kanban-completed-message={labels?.completed}
+  data-ui-kanban-failed-message={labels?.failed}
+  lang={locale}
   tabindex={tabindex}
   {...passthrough}
 >

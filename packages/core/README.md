@@ -88,6 +88,14 @@ It also publishes shared web behavior contracts such as `LumenTabsChangeDetail` 
 `LumenTabsChangeEvent`. Import them from the root or `@santi020k/lumen-core/tabs` when application
 code listens for `ui:tabs-change`.
 
+`LumenDataTableSort` and `LumenDataTableSortChangeDetail` describe ordered web table criteria and
+the `ui:data-table-sort-change` payload. `createLumenDataTableSortingController(root, table)`
+provides the shared Astro/Elements DOM enhancement, including stable ordering, localized priority
+labels, manual mode, and detail-row cohesion. Its `sorting` getter returns a copy, `setSorting`
+updates silently, and `destroy` releases listeners and attribute observation. Most consumers
+should use their adapter's `DataTable` API. `parseLumenDataTableSorting` validates an array or
+serialized JSON, retaining the first valid occurrence of each key and discarding malformed input.
+
 Loading helpers are available from the root export for custom web adapters:
 `normalizeLumenProgress(max, value)` produces finite, clamped progress values;
 `resolveLumenSkeletonShape`, `resolveLumenSkeletonAnimation`, and `resolveLumenSkeletonSize`
@@ -683,6 +691,18 @@ It emits the bubbling, composed `ui:chart-datum-activate` event and returns `des
 Applications own navigation, filtering, detail views, and server authorization.
 
 ## Dashboard contracts
+
+Kanban feedback uses `LumenKanbanLabels` templates (`requested`, `completed`, `failed`) with
+`{column}` and `{item}` placeholders. `resolveLumenKanbanLabels(locale, overrides)` supports the
+shared English, Spanish, French, Portuguese and Arabic locales, with English fallback;
+`formatLumenKanbanMessage` substitutes values as text in one pass.
+
+`LumenKanbanMoveResultDetail` extends the move request with explicit `status: 'completed' | 'failed'`
+and optional `columnLabel`/`itemLabel`. `createLumenKanbanMoveResultDetail` narrows unknown event
+payloads. `reportLumenKanbanMoveResult(board, result)` reports that outcome to Astro/Elements using
+`ui:kanban-move-result`; its boolean indicates valid connected-board dispatch, not persistence.
+React hosts use `useKanban().reportMoveResult`. The application owns saving, rollback and deciding
+which out-of-order responses are still relevant. See [Kanban](../../docs/kanban.md).
 
 `LumenChangeSummaryItem` carries explicit display values and caller-owned changed state;
 `LumenActiveFilter` identifies an active criterion. `readLumenChangeSummaryItems` and

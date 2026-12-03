@@ -42,6 +42,18 @@
   a loading Lumen Button: `aria-busy`, `aria-disabled`, the loading class and spinner, while it stays
   focusable.
 
+- Localize Kanban requested, completed and failed announcements with shared locale defaults and
+  safe message templates. Astro and Elements accept explicit application-owned move results; React
+  useKanban exposes announcement state, live-region props and a result-reporting method. Accepted
+  requests and callback promises never imply a persisted move. Preserve cancellation and callbacks,
+  scope feedback to its board and move detail, repeat identical messages and clean up pending work.
+
+- Add ordered DataTable multi-sort to Astro and Web Components with Shift pointer/keyboard
+  activation, localized accessible priority labels, and complete criteria in manual sorting events.
+  Share the DOM sorting controller, retain legacy single-column cycles and event fields, and keep
+  selection and expanded details attached to records. Expose initial and programmatic sorting state,
+  including silent resets, and preserve custom-element state across reconnection.
+
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
   a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
   of the home indicator. It stays the same dialog element, so typed values survive a rotation.
