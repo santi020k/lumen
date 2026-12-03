@@ -52,15 +52,20 @@ The source has 303 top-level assets in total, including 61 private dependencies,
 Catalog presence does not imply that every runtime interaction is reproduced in Figma. Motion,
 timers, route loading and platform actions use documented static states.
 
-The v6 team-library update is published, including chart palettes, surface borders, separate
+The December 2 v6 team-library update was published, including chart palettes, surface borders, separate
 Alert/Toast treatments and the latest radius, Badge and native-control alignment. Templates and
 Playgrounds accepted all-page library updates and show no pending updates. All three covers and
 twelve gallery images were exported on December 2, 2026. Community publication is separate: the
-v5 listing above remains the last recorded public release.
+v5 listing above remains the last recorded public release. The December 3 theme reconciliation
+is a newer working-file update: Studio now matches the product theme, Santi020k Mono is available,
+and retired theme specimens are separated into a legacy migration reference. Publishing this
+update and accepting it in the companion files remain pending.
 
-The web references support twelve appearances. The native Playgrounds controls follow their current
-app sources with six presets: Normal, Studio, Glass, santi020k, Paper and Field. This describes the
-playground menus, not the full native adapter theme API. Home and Settings, plus all six Examples
+The working theme sheet supports ten appearances, including Glass as an optional effect.
+The native Playgrounds Figma controls still reflect the earlier six-preset capture: Normal, Studio,
+Glass, santi020k, Paper and Field. They require reconciliation with the final native playground
+menus before publication. This describes the preview controls, not the full native adapter theme API.
+Home and Settings, plus all six Examples
 and Components (Catalog) screens across React Native, SwiftUI and Compose, are rebuilt editable
 source previews, not device captures. Figma Light/Dark preview modes do not execute the app's
 System/Light/Dark preference, accessibility settings or platform interactions. See the
@@ -76,29 +81,31 @@ The native selling previews were exported in the matching Normal/Light default s
 
 The current Figma workspace allows ten modes per collection, so appearances use two selectors:
 
-| Appearance                                                                        | Theme                                     | Theme extension |
-| --------------------------------------------------------------------------------- | ----------------------------------------- | --------------- |
-| Lumen, Studio, Paper, Field, santi020k, Glass, Classic, Clay, Luminous or Voltage | Choose that appearance                    | Inherit         |
-| Signal                                                                            | Keep the underlying Theme, normally Lumen | Signal          |
-| Kinjar                                                                            | Keep the underlying Theme, normally Lumen | Kinjar          |
+| Appearance                                                           | Theme                                     | Theme extension |
+| -------------------------------------------------------------------- | ----------------------------------------- | --------------- |
+| Lumen, Studio, Paper, santi020k, Glass, Classic, Luminous or Voltage | Choose that appearance                    | Inherit         |
+| Signal                                                               | Keep the underlying Theme, normally Lumen | Signal          |
+| santi020k Mono                                                       | Keep the underlying Theme, normally Lumen | santi020k Mono  |
 
 Set **Color** to Light or Dark independently. **Theme extension → Inherit** is the default and
-forwards values from **Theme**. Signal and Kinjar override that underlying appearance. Child
-instances inherit the selectors; when nesting one of the ten main themes inside Signal or Kinjar,
+forwards values from **Theme**. Signal and santi020k Mono override that underlying appearance. Child
+instances inherit the selectors; when nesting a main theme inside Signal or santi020k Mono,
 explicitly set **Theme extension → Inherit** on the nested frame as well as its **Theme**.
 Public Light/Dark colors and shared font and radius variables resolve through this extension.
 
-The **Studio** Theme mode was built for the Lumen 5 Studio preset and predates the Lumen 6 Studio
-product theme (`data-lumen-preset="studio"`). Until the library is updated, compare Studio frames
-with the `studio` reading theme in the canonical token document and `styles/themes/studio.css`:
-pure grays with ink actions, one blue for selection, Inter, 4/6/8px radii and 32px controls.
+The **Studio** Theme mode now follows the Lumen 6 product theme: pure grays, ink actions, blue
+selection, Inter, 4/6/8px radii and 32px desktop controls. Token values were derived from the rendered
+source, including button tone and card treatments. Existing main-variable identities were preserved.
+The retired Field, Clay and KinJar modes are labelled **Legacy** and their specimens live in the
+[legacy migration reference](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=811-604).
+They are not supported v6 named themes; use their palette starters when migrating.
 
 The existing santi020k Light and Dark **Color** modes retain their pinned values for older designs.
 For a new branded frame, use **Theme → santi020k**, **Theme extension → Inherit**, and
 **Color → Light** or **Dark** to change its colors, type and corner treatments together.
 
 The [Themes specimen](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3)
-contains twelve appearance rows, each paired in Light and Dark, with 48 linked Button and Card
+contains ten appearance rows, each paired in Light and Dark, with 40 linked Button and Card
 instances. Use these instances to compare the source update and check inherited or nested modes.
 
 **Button tone** is independent of the appearance and color scheme. Use the
