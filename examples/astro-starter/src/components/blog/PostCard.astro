@@ -16,19 +16,30 @@ const { author, cover, coverTone, description, pubDate, tags, title } = post.dat
 const Heading = featured ? 'h2' : 'h3'
 ---
 
-<!-- One link per card, stretched over it, gives the card a single target and accessible name. -->
+<!--
+  One link per card, stretched over it, gives the card a single target and accessible name. The motion data
+  lets the cover and title morph into the post page (see src/scripts/route-motion.ts).
+-->
 <Card
   as="article"
   class:list={['starter-post-card', featured && 'starter-post-card-featured']}
+  data-starter-motion-key={post.id}
+  data-starter-motion-pair={href}
   variant="interactive"
 >
-  <PostCover class="starter-post-card-cover" cover={cover} size={featured ? 'feature' : 'card'} tone={coverTone} />
+  <PostCover
+    class="starter-post-card-cover"
+    cover={cover}
+    data-starter-motion-part="cover"
+    size={featured ? 'feature' : 'card'}
+    tone={coverTone}
+  />
   <div class="starter-post-card-body">
     <p class="starter-post-card-tags">
       {featured && <Marker variant="success">Featured</Marker>}
       {tags.map(tag => <Badge variant="outline">{tag}</Badge>)}
     </p>
-    <Heading class="starter-post-card-title">
+    <Heading class="starter-post-card-title" data-starter-motion-part="title">
       <Link class="starter-post-card-link" href={href} variant="inherit">{title}</Link>
     </Heading>
     <p class="starter-post-card-summary">{description}</p>

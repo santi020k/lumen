@@ -1,0 +1,231 @@
+---
+import '../../styles/landing-palette.css'
+
+import {
+  Badge,
+  Button,
+  Card,
+  Code,
+  ColorPicker,
+  CopyButton,
+  Field,
+  Icon,
+  Input,
+  Label,
+  Link,
+  ScrollReveal,
+  SectionHeader,
+  Switch,
+  Toggle
+} from '@santi020k/lumen-astro'
+import { hslTokenToHexColor, lumenPaletteStarters } from '@santi020k/lumen-core'
+
+/**
+ * "Bring your brand": pick a brand color, preview the generated light and dark palette, and apply it to every
+ * template. `src/scripts/palette.ts` holds the behavior and the storage contract. The controls need JavaScript,
+ * so they stay hidden until the script runs, and a short note shows instead.
+ */
+
+const generatorHref = 'https://lumen.santi020k.com/docs/palettes'
+const defaultStarter = 'clay'
+const initial = lumenPaletteStarters[defaultStarter]
+const toHex = (channels: string) => hslTokenToHexColor(channels).toLowerCase()
+
+const starters = Object.entries(lumenPaletteStarters).map(([value, { label, seeds }]) => {
+  const accent = 'accent' in seeds ? seeds.accent : seeds.brand
+
+  return {
+    value,
+    label,
+    chipStyle: `--starter-palette-chip-brand: hsl(${seeds.brand}); --starter-palette-chip-accent: hsl(${accent})`
+  }
+})
+
+const modes = [
+  { value: 'light', label: 'Light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', icon: 'moon' }
+] as const
+
+const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', 'ink'] as const
+---
+
+<ScrollReveal>
+  <SectionHeader
+    class="starter-section-header"
+    eyebrow="Your brand"
+    title="Bring your brand color."
+    description="Pick one color. Lumen builds matching light and dark palettes with readable text, on top of the theme family you chose."
+  />
+</ScrollReveal>
+
+<div class="starter-palette" data-starter-palette data-starter-palette-default={defaultStarter}>
+  <p class="starter-muted starter-palette-fallback" data-starter-palette-fallback>
+    The brand preview needs JavaScript. You can also build a palette with the{' '}
+    <Link href={generatorHref}>Lumen palette generator</Link>.
+  </p>
+
+  <div class="starter-palette-layout" data-starter-palette-ui hidden>
+    <Card class="starter-palette-controls" variant="muted">
+      <div class="starter-palette-group">
+        <p class="starter-palette-label" id="starter-palette-starters-label">Start from</p>
+        <div
+          aria-describedby="starter-palette-starter-note"
+          aria-labelledby="starter-palette-starters-label"
+          class="starter-palette-starters"
+          role="group"
+        >
+          {starters.map(starter => (
+            <Toggle
+              class="starter-palette-starter"
+              controlled
+              data-starter-palette-starter={starter.value}
+              pressed={starter.value === defaultStarter}
+            >
+              <span
+                aria-hidden="true"
+                class="starter-palette-chip"
+                style={starter.chipStyle}
+              ></span>
+              {starter.label}
+            </Toggle>
+          ))}
+        </div>
+        <p class="starter-fine" data-starter-palette-starter-note id="starter-palette-starter-note">
+          {initial.description}
+        </p>
+      </div>
+
+      <Field>
+        <Label for="starter-palette-brand">Brand color</Label>
+        <div class="starter-palette-color">
+          <ColorPicker
+            data-starter-palette-color="brand"
+            id="starter-palette-brand"
+            value={toHex(initial.seeds.brand)}
+          />
+          <Input
+            aria-label="Brand color hex code"
+            autocomplete="off"
+            class="starter-palette-hex"
+            data-starter-palette-hex="brand"
+            maxlength={7}
+            spellcheck="false"
+            value={toHex(initial.seeds.brand)}
+          />
+        </div>
+      </Field>
+
+      <Field>
+        <div class="starter-palette-switch">
+          <Switch checked data-starter-palette-accent-toggle id="starter-palette-accent-toggle" />
+          <Label for="starter-palette-accent-toggle">Custom accent color</Label>
+        </div>
+        <div class="starter-palette-color">
+          <ColorPicker
+            aria-describedby="starter-palette-accent-note"
+            aria-label="Accent color"
+            data-starter-palette-color="accent"
+            value={toHex(initial.seeds.accent)}
+          />
+          <Input
+            aria-describedby="starter-palette-accent-note"
+            aria-label="Accent color hex code"
+            autocomplete="off"
+            class="starter-palette-hex"
+            data-starter-palette-hex="accent"
+            maxlength={7}
+            spellcheck="false"
+            value={toHex(initial.seeds.accent)}
+          />
+        </div>
+        <p class="starter-fine" id="starter-palette-accent-note">Turn it off to derive the accent from your brand.</p>
+      </Field>
+
+      <div class="starter-palette-actions">
+        <Button data-starter-palette-apply>Apply to the starter</Button>
+        <Button aria-disabled="true" data-starter-palette-reset variant="ghost">
+          <Icon name="rotate-ccw" size="sm" />
+          Reset
+        </Button>
+      </div>
+
+      <p class="starter-palette-status" data-starter-palette-status role="status"></p>
+
+      <div class="starter-palette-copy">
+        <CopyButton
+          copiedLabel="Palette CSS copied"
+          data-starter-palette-copy
+          label="Copy CSS for your palette"
+          size="sm"
+          value=""
+          variant="outline"
+        >
+          Copy CSS
+        </CopyButton>
+        <p class="starter-fine">
+          Load it after the Lumen styles and add <Code>data-lumen-palette="brand"</Code> to the{' '}
+          <Code>html</Code> element.
+        </p>
+      </div>
+    </Card>
+
+    <figure class="starter-palette-preview">
+      <div class="starter-palette-panes" inert>
+        {modes.map(mode => (
+          <div class="starter-palette-pane" data-lumen-scheme={mode.value} data-starter-palette-pane={mode.value}>
+            <div class="starter-palette-pane-bar">
+              <span class="starter-palette-pane-mark"></span>
+              <span class="starter-palette-pane-name">form studio</span>
+              <span class="starter-palette-pane-mode">
+                <Icon name={mode.icon} size="sm" />
+                {mode.label}
+              </span>
+            </div>
+            <div class="starter-palette-pane-card">
+              <Badge>New</Badge>
+              <p class="starter-palette-pane-title">Launch week starts Monday</p>
+              <p class="starter-palette-pane-text">
+                Plans, notes, and orders in one calm place.{' '}
+                <span class="starter-palette-pane-link">Read the plan</span>
+              </p>
+              <div class="starter-palette-pane-actions">
+                <Button size="sm">Get started</Button>
+                <Button size="sm" variant="outline">Tour</Button>
+              </div>
+            </div>
+            <div class="starter-palette-pane-status">
+              <Badge variant="success">Paid</Badge>
+              <Badge variant="warning">Pending</Badge>
+              <Badge variant="destructive">Overdue</Badge>
+            </div>
+            <div class="starter-palette-pane-swatches">
+              {swatchTokens.map(token => (
+                <span class="starter-palette-pane-swatch" style={`--starter-palette-swatch: var(--${token})`}></span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption class="starter-palette-summary">
+        <span class="starter-palette-audit" data-starter-palette-audit="pass">
+          <span class="starter-palette-audit-icon starter-palette-audit-icon--pass">
+            <Icon name="circle-check" size="sm" />
+          </span>
+          <span class="starter-palette-audit-icon starter-palette-audit-icon--findings">
+            <Icon name="info" size="sm" />
+          </span>
+          <span data-starter-palette-audit-text>Every text pair meets WCAG AA in light and dark.</span>
+        </span>
+        <span class="starter-fine" data-starter-palette-family>Shown with the active family's type and shape.</span>
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+<script>
+  import { initBrandPalette } from '../../scripts/palette'
+
+  const root = document.querySelector('[data-starter-palette]')
+
+  if (root instanceof HTMLElement) initBrandPalette(root)
+</script>

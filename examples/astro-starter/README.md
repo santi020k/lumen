@@ -49,7 +49,7 @@ starter declares.
 
 | Route        | Source                                        | What it shows                                                                                                                               |
 | ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`          | `src/components/Landing.astro`                | Launch page with template previews, a live theme gallery, a feature bento, an FAQ, and a download CTA                                       |
+| `/`          | `src/components/Landing.astro`                | Launch page with template previews, a live theme gallery, a brand palette builder, sample pricing, an FAQ, and a download CTA               |
 | `/ecommerce` | `src/components/Storefront.astro`             | Boutique storefront with a category filter, quick views, toast feedback, a local cart, shipping progress, a demo checkout, and a newsletter |
 | `/dashboard` | `src/components/Dashboard.astro`              | Sheet sidebar, rolling metrics, revenue and category charts for 7, 30, and 90 days, goals, activity, and an order filter                    |
 | `/portfolio` | `src/components/Portfolio.astro`              | Editorial portfolio with project filters, services, experience, testimonials, latest posts, and a demo contact form                         |
@@ -122,9 +122,26 @@ the picker from it and applies the saved choice before the page paints; `src/scr
 handles later changes. To add or remove a family, edit that list and the matching stylesheet import
 in `src/layouts/StarterLayout.astro`.
 
+## Search, brand colors, and motion
+
+Press ⌘K (Ctrl+K on Windows and Linux) or the header's Search button on any page to open the command
+palette. It jumps to templates and posts, switches theme families, toggles light and dark, and resets
+brand colors. `src/components/CommandMenu.astro` builds its groups from `starterPages`, the blog, and
+`starterThemes`, so new pages and families appear there automatically.
+
+The landing page's brand section turns one brand color, and an optional accent, into light and dark
+palettes with `createLumenPalette` from `@santi020k/lumen-core`, checks their contrast, and applies them on
+top of any theme family. Applied colors persist across pages in this browser. **Copy CSS** exports the
+palette for your own stylesheet: load it after the Lumen styles and set `data-lumen-palette` on the
+`html` element.
+
+Pages use cross-document view transitions: the header stays in place, moving between templates slides
+in the direction of travel, and a blog card's cover and title carry over into the post. Browsers
+without view transitions, and visitors who prefer reduced motion, get instant navigation.
+
 ## Sample data
 
-The portfolio identity, posts, products, and dashboard figures are fictional. Replace them before
+The portfolio identity, posts, products, pricing plans, and dashboard figures are fictional. Replace them before
 publishing. The storefront keeps product ids and quantities in this browser only; connect your
 commerce provider for checkout, server-validated prices, inventory, shipping, and tax. Forms are
 demos that never send data. The starter adds no analytics, cookies, or third-party requests.

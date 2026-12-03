@@ -1,9 +1,11 @@
 ---
 import { Graphic, VisualEffect } from '@santi020k/lumen-astro'
+import type { HTMLAttributes } from 'astro/types'
 
 import type { BlogPost } from '../../lib/posts'
 
-interface Props {
+/** Other attributes, such as the `data-starter-motion-part` route motion reads, pass to the surface. */
+interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   class?: string
   /** `card` for grid cards, `feature` for the index lead, `hero` for the post header. */
   size?: 'card' | 'feature' | 'hero'
@@ -11,7 +13,7 @@ interface Props {
   tone: BlogPost['data']['coverTone']
 }
 
-const { class: className, cover, size = 'card', tone } = Astro.props
+const { class: className, cover, size = 'card', tone, ...rest } = Astro.props
 
 // Each tone gets its own surface treatment, so two posts that share a pattern still look distinct.
 const effect = ({ accent: 'aurora', brand: 'mesh', neutral: 'grain' } as const)[tone]
@@ -20,6 +22,7 @@ const intensity = tone === 'neutral' ? 0.9 : { card: 0.45, feature: 0.55, hero: 
 
 <!-- Decorative artwork: original compositions of Lumen graphics, drawn only with theme tokens. -->
 <VisualEffect
+  {...rest}
   aria-hidden="true"
   class:list={['starter-cover', `starter-cover-${cover}`, `starter-cover-${tone}`, `starter-cover-size-${size}`, className]}
   intensity={intensity}

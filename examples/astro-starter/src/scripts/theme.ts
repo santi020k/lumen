@@ -65,6 +65,41 @@ const applyTheme = (theme: StarterTheme, mode: Mode) => {
 /** The active family and mode, for controls outside the header. */
 export const readStarterTheme = (): StarterThemeChangeDetail => ({ family: currentTheme().value, mode: currentMode() })
 
+/** Switches between light and dark in the current family, as the header toggle does. */
+export const toggleStarterMode = () => {
+  applyTheme(currentTheme(), currentMode() === 'dark' ? 'light' : 'dark')
+}
+
+/**
+ * Saved brand palette: JSON `{ "css": string, "brand": string, "accent"?: string }`. The layout's
+ * before-paint script applies it; keep the key and style id there in step with these.
+ */
+export const starterPaletteStorageKey = 'lumen-starter-palette'
+
+/** `id` of the `<style>` element that holds the active brand palette. */
+export const starterPaletteStyleId = 'starter-palette-style'
+
+/** Fired on `document` after the brand palette changes. Its detail is `null` once the palette is reset. */
+export const starterPaletteChangeEvent = 'starter:palettechange'
+
+/** Whether a custom brand palette is applied. */
+export const hasStarterPalette = (): boolean => root.hasAttribute('data-lumen-palette')
+
+/** Removes the custom brand palette, so the family's own colors return. */
+export const resetStarterPalette = () => {
+  document.getElementById(starterPaletteStyleId)?.remove()
+
+  delete root.dataset.lumenPalette
+
+  try {
+    localStorage.removeItem(starterPaletteStorageKey)
+  } catch {
+    /* Resetting the colors does not require persistent storage. */
+  }
+
+  document.dispatchEvent(new CustomEvent<null>(starterPaletteChangeEvent, { detail: null }))
+}
+
 /**
  * Selects a family from anywhere on the page. The header picker stays the single source of truth: it
  * hears the change, applies the family, and saves it.
@@ -100,6 +135,4 @@ themeSelect?.addEventListener('change', () => {
   if (theme && theme.value !== root.dataset.starterFamily) applyTheme(theme, currentMode())
 })
 
-modeToggle?.addEventListener('click', () => {
-  applyTheme(currentTheme(), currentMode() === 'dark' ? 'light' : 'dark')
-})
+modeToggle?.addEventListener('click', toggleStarterMode)
