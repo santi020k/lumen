@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+
+// cspell:words keyevent
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const scriptPath = join(repositoryRoot, 'apps/playground-android/scripts/capture-component-screenshots.sh')
@@ -175,3 +177,130 @@ fi
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+for (const scenario of [
+  { name: 'clear windows', mode: 'clear', dismissals: 0, dumps: 1, error: null },
+  { name: 'recovery on the final attempt', mode: 'recover', dismissals: 5, dumps: 6, error: null },
+  {
+    name: 'a persistent dialog',
+    mode: 'persistent',
+    dismissals: 5,
+    dumps: 6,
+    error: /not-responding dialog still covers Stat/u
+  },
+  {
+    name: 'a failed window inspection',
+    mode: 'dump-failure',
+    dismissals: 0,
+    dumps: 1,
+    error: /Could not inspect Android windows before capturing Stat/u
+  },
+  {
+    name: 'a failed dismissal',
+    mode: 'back-failure',
+    dismissals: 1,
+    dumps: 1,
+    error: /Could not dismiss the not-responding dialog before capturing Stat/u
+  }
+]) {
+  test(`Android phone capture handles ${scenario.name} and restores animation settings`, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'lumen-capture-recovery-'))
+    const sdk = join(directory, 'sdk')
+    const shellSetup = join(directory, 'capture-fixture.bash')
+    const output = join(directory, 'screenshots')
+    const settings = [
+      ['window_animation_scale', '0.5'],
+      ['transition_animation_scale', '1'],
+      ['animator_duration_scale', 'null']
+    ]
+
+    try {
+      await mkdir(join(sdk, 'platform-tools'), { recursive: true })
+      await writeFile(shellSetup, 'sleep() { :; }\n')
+      await writeFile(join(directory, 'dismissals'), '0')
+      await writeFile(join(directory, 'dumps'), '0')
+      await writeFile(join(directory, 'screenshots.log'), '')
+
+      for (const [key, value] of settings) await writeFile(join(directory, key), value)
+
+      await writeFile(
+        join(sdk, 'platform-tools/adb'),
+        `#!/usr/bin/env bash
+set -e
+state="$LUMEN_CAPTURE_RECOVERY_STATE"
+mode="$LUMEN_CAPTURE_RECOVERY_MODE"
+if [[ "$1" == devices ]]; then
+  printf 'List of devices attached\\nfixture-device\\tdevice\\n'
+elif [[ "$1 $2 $3 $4" == 'shell pm list features' ]]; then
+  printf 'feature:android.hardware.camera\\n'
+elif [[ "$1 $2 $3" == 'shell settings get' ]]; then
+  cat "$state/$5"
+elif [[ "$1 $2 $3" == 'shell settings put' ]]; then
+  printf '%s' "$6" > "$state/$5"
+elif [[ "$1 $2 $3" == 'shell settings delete' ]]; then
+  printf 'null' > "$state/$5"
+elif [[ "$1 $2 $3" == 'shell dumpsys window' ]]; then
+  dumps=$(cat "$state/dumps")
+  printf '%s' "$((dumps + 1))" > "$state/dumps"
+  dismissals=$(cat "$state/dismissals")
+  if [[ "$mode" == dump-failure ]]; then
+    printf 'Incomplete window data without a dialog title\\n'
+    echo 'Device window inspection failed' >&2
+    exit 17
+  fi
+  if [[ "$mode" == persistent || "$mode" == back-failure || ( "$mode" == recover && "$dismissals" -lt 5 ) ]]; then
+    printf 'Application Not Responding: fixture-app\\n'
+  else
+    printf 'Window: Lumen playground\\n'
+  fi
+  # A long dump after the dialog title exposes early pipe closure under pipefail.
+  for ((line = 0; line < 2048; line += 1)); do
+    printf 'Window diagnostics continue after the title and must be consumed completely.\\n'
+  done
+elif [[ "$1 $2 $3 $4" == 'shell input keyevent KEYCODE_BACK' ]]; then
+  dismissals=$(cat "$state/dismissals")
+  printf '%s' "$((dismissals + 1))" > "$state/dismissals"
+  if [[ "$mode" == back-failure ]]; then exit 18; fi
+elif [[ "$1" == exec-out ]]; then
+  printf 'capture\\n' >> "$state/screenshots.log"
+  printf 'fixture image'
+fi
+`,
+        { mode: 0o755 }
+      )
+
+      const result = spawnSync('bash', [scriptPath, output, 'Stat'], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          ANDROID_SDK_ROOT: sdk,
+          BASH_ENV: shellSetup,
+          LUMEN_CAPTURE_DARK: 'false',
+          LUMEN_CAPTURE_RECOVERY_STATE: directory,
+          LUMEN_CAPTURE_RECOVERY_MODE: scenario.mode
+        },
+        timeout: 30_000
+      })
+
+      assert.equal(result.error, undefined)
+      assert.equal(result.status, scenario.error === null ? 0 : 1, result.stderr)
+      assert.equal(await readFile(join(directory, 'dismissals'), 'utf8'), String(scenario.dismissals))
+      assert.equal(await readFile(join(directory, 'dumps'), 'utf8'), String(scenario.dumps))
+
+      if (scenario.error === null) {
+        assert.equal(await readFile(join(output, 'phone/stat.png'), 'utf8'), 'fixture image')
+        assert.equal(await readFile(join(directory, 'screenshots.log'), 'utf8'), 'capture\n')
+      } else {
+        assert.match(result.stderr, scenario.error)
+        assert.deepEqual(await readdir(join(output, 'phone')), [])
+        assert.equal(await readFile(join(directory, 'screenshots.log'), 'utf8'), '')
+      }
+
+      for (const [key, value] of settings) {
+        assert.equal(await readFile(join(directory, key), 'utf8'), value)
+      }
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+}

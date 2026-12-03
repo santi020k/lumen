@@ -79,6 +79,30 @@ if $adb shell pm list features | grep -q 'android.hardware.type.watch'; then
     exit 0
 fi
 
+# An overloaded emulator can leave a not-responding dialog over the phone catalog.
+# Read the entire window dump before deciding whether it is safe to capture.
+dismiss_not_responding_dialog() {
+    local attempt window_dump
+    for attempt in 0 1 2 3 4 5; do
+        if ! window_dump="$("$adb" shell dumpsys window)"; then
+            echo "Could not inspect Android windows before capturing $1." >&2
+            return 1
+        fi
+        if [[ "$window_dump" != *"Application Not Responding"* ]]; then
+            return 0
+        fi
+        if [[ "$attempt" == 5 ]]; then
+            echo "A not-responding dialog still covers $1; retry on a less loaded machine." >&2
+            return 1
+        fi
+        if ! "$adb" shell input keyevent KEYCODE_BACK; then
+            echo "Could not dismiss the not-responding dialog before capturing $1." >&2
+            return 1
+        fi
+        sleep 2
+    done
+}
+
 script_directory="$(cd "$(dirname "$0")" && pwd)"
 components=()
 while IFS= read -r component; do
@@ -124,6 +148,7 @@ for component in "${components[@]}"; do
         sleep 0.3
     done
     sleep "$capture_settle"
+    dismiss_not_responding_dialog "$component"
     $adb exec-out screencap -p > "$output_directory/phone/$filename.png"
 done
 
