@@ -458,6 +458,12 @@ import Testing
         let classic = LumenTheme(.classic, scheme: scheme)
         #expect(classic.actionFill == classic.colors.brandSolid)
         #expect(paper.controlRadius < classic.controlRadius)
+
+        // Studio reaches ink actions through its solid brand, so its action text stays on-brand.
+        let studio = LumenTheme(.studio, scheme: scheme)
+        #expect(studio.actionFill == studio.colors.ink)
+        #expect(studio.actionForeground == studio.colors.onBrand)
+        #expect(studio.controlRadius < classic.controlRadius)
     }
 }
 

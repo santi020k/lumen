@@ -133,7 +133,7 @@ test('appearance gallery compares every scoped Lumen 6 theme in light and dark',
   const tiles = gallery.locator('li[data-lumen-preset]')
 
   await expect(gallery).toHaveAttribute('data-ready', 'true')
-  await expect(tiles).toHaveCount(11)
+  await expect(tiles).toHaveCount(8)
   await expect(gallery.getByRole('heading', { level: 3, name: 'Classic' })).toBeVisible()
   await expect(gallery.locator('li[data-lumen-preset="signal"]')).toHaveAttribute('data-lumen-scheme', 'light')
 
@@ -155,4 +155,10 @@ test('appearance gallery compares every scoped Lumen 6 theme in light and dark',
     .evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim())
 
   expect(paperCanvas).not.toBe(voltageCanvas)
+
+  // Studio's dark tile uses its pure grey canvas and the compact 32px control height.
+  const studio = gallery.locator('li[data-lumen-preset="studio"]')
+  await expect(studio.getByRole('heading', { level: 3, name: 'Studio' })).toBeVisible()
+  await expect(studio).toHaveCSS('--canvas', '0 0% 4%')
+  await expect(studio).toHaveCSS('--ui-density-control-height', '2rem')
 })

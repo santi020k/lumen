@@ -1,0 +1,142 @@
+/**
+ * The theme toggle contract every web adapter shares: one storage key, one change event, and the
+ * same rules for which theme is dark, which theme a toggle switches to, and when the page is
+ * written. The document root is the source of truth, so toggles from different adapters on one
+ * page stay in step.
+ */
+
+/** The localStorage key a toggle remembers the visitor's choice under unless it names its own. */
+export const lumenThemeStorageKey = 'lumen-theme'
+
+/** Dispatched from the toggle that changed the theme, or from the root; it bubbles out of shadow roots to `window`. */
+export const lumenThemeChangeEventName = 'ui:theme-change'
+
+export interface LumenThemeToggleOptions {
+  /** Theme a toggle switches to from a light theme. Defaults to `dark`. */
+  darkTheme?: string | undefined
+  /** Theme a toggle switches to from a dark theme. Defaults to `light`. */
+  lightTheme?: string | undefined
+  /** localStorage key for the visitor's choice. Defaults to `lumen-theme`. */
+  storageKey?: string | undefined
+}
+
+export interface ResolvedLumenThemeToggleOptions {
+  darkTheme: string
+  lightTheme: string
+  storageKey: string
+}
+
+export interface LumenThemeChangeDetail {
+  /** The theme the root declared before the change, if any. */
+  previousTheme?: string | undefined
+  storageKey: string
+  theme: string
+}
+
+export type LumenThemeChangeEvent = CustomEvent<LumenThemeChangeDetail>
+
+export const resolveLumenThemeToggleOptions = (
+  options: LumenThemeToggleOptions = {}
+): ResolvedLumenThemeToggleOptions => ({
+  darkTheme: options.darkTheme || 'dark',
+  lightTheme: options.lightTheme || 'light',
+  storageKey: options.storageKey || lumenThemeStorageKey
+})
+
+/**
+ * Whether a theme is dark, using the rule Lumen's CSS uses: `dark`, any theme ending in `-dark`, or
+ * the toggle's own dark theme.
+ */
+export const isLumenDarkTheme = (theme: string | undefined, darkTheme = 'dark'): boolean =>
+  theme !== undefined && theme !== '' && (theme === darkTheme || theme === 'dark' || theme.endsWith('-dark'))
+
+/** The theme the root declares: its `data-theme`, else the dark theme for a `dark` class, else none. */
+export const readLumenRootTheme = (root: HTMLElement, darkTheme = 'dark'): string | undefined =>
+  root.dataset.theme || (root.classList.contains('dark') ? darkTheme : undefined)
+
+/** The theme a toggle switches to: the light theme from any dark theme, otherwise the dark theme. */
+export const resolveLumenNextTheme = (
+  currentTheme: string | undefined,
+  options: Pick<ResolvedLumenThemeToggleOptions, 'darkTheme' | 'lightTheme'>
+): string => (isLumenDarkTheme(currentTheme, options.darkTheme) ? options.lightTheme : options.darkTheme)
+
+/** The stored choice, or `undefined` when there is none or storage is unavailable. */
+export const readLumenStoredTheme = (storageKey: string = lumenThemeStorageKey): string | undefined => {
+  try {
+    return localStorage.getItem(storageKey) || undefined
+  } catch {
+    // Storage is missing on the server and can be blocked in privacy modes; the root still has the theme.
+    return undefined
+  }
+}
+
+/** Sets `data-theme` and keeps the `dark` class in step with it. */
+export const applyLumenRootTheme = (root: HTMLElement, theme: string, darkTheme = 'dark'): void => {
+  root.dataset.theme = theme
+
+  root.classList.toggle('dark', isLumenDarkTheme(theme, darkTheme))
+}
+
+/**
+ * Puts a choice saved by an earlier toggle back on the root. It never writes a default, so a theme
+ * the page set is left alone when nothing was saved. Returns the restored theme.
+ */
+export const restoreLumenStoredTheme = (
+  root: HTMLElement,
+  options: LumenThemeToggleOptions = {}
+): string | undefined => {
+  const { darkTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+  const storedTheme = readLumenStoredTheme(storageKey)
+
+  if (!storedTheme || storedTheme === root.dataset.theme) return undefined
+
+  applyLumenRootTheme(root, storedTheme, darkTheme)
+
+  return storedTheme
+}
+
+export interface CommitLumenThemeOptions extends LumenThemeToggleOptions {
+  /** Where `ui:theme-change` starts; it bubbles from there. Defaults to the root. */
+  source?: EventTarget | undefined
+}
+
+/**
+ * Applies a theme the visitor picked: updates the root, saves the choice, and dispatches
+ * `ui:theme-change`. Does nothing and returns `undefined` when the root already has that theme.
+ */
+export const commitLumenTheme = (
+  root: HTMLElement,
+  theme: string,
+  options: CommitLumenThemeOptions = {}
+): LumenThemeChangeDetail | undefined => {
+  if (root.dataset.theme === theme) return undefined
+
+  const { darkTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+  const previousTheme = readLumenRootTheme(root, darkTheme)
+
+  applyLumenRootTheme(root, theme, darkTheme)
+
+  try {
+    localStorage.setItem(storageKey, theme)
+  } catch {
+    // Storage can be unavailable in privacy modes; switching the theme still works.
+  }
+
+  const detail: LumenThemeChangeDetail = { previousTheme, storageKey, theme }
+  const source = options.source ?? root
+
+  source.dispatchEvent(new CustomEvent(lumenThemeChangeEventName, { bubbles: true, composed: true, detail }))
+
+  return detail
+}
+
+/** Calls `onChange` whenever the root's `data-theme` or `class` changes. Returns a stop function. */
+export const observeLumenRootTheme = (root: HTMLElement, onChange: () => void): (() => void) => {
+  const observer = new MutationObserver(onChange)
+
+  observer.observe(root, { attributeFilter: ['class', 'data-theme'], attributes: true })
+
+  return () => {
+    observer.disconnect()
+  }
+}

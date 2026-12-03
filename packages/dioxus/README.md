@@ -133,15 +133,17 @@ rsx! {
 }
 ```
 
-Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, and `Signal`.
-Glass surfaces are opt-in per component with `glass`.
+Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`, and
+`Studio` (dense and quiet, for pro tools). Glass surfaces are opt-in per component with `glass`.
 
-Lumen 6 retires the `Field`, `Clay`, `KinJar`, and `Studio` presets. To recreate one, generate CSS
-with `@santi020k/lumen-core` in a build step:
+Lumen 6 retires the `Field`, `Clay`, and `KinJar` presets, and `LumenPreset::Studio` replaces the
+color-only Lumen 5 `Studio` preset. To recreate a retired preset, generate CSS with
+`@santi020k/lumen-core` in a build step:
 `exportLumenPaletteCss('clay', createLumenPalette(lumenPaletteStarters.clay.seeds))`. The starters
 are starting points based on the retired themes. Load the CSS after `LumenStyles` and set
 `"data-lumen-palette": "clay"` on `LumenTheme`. For KinJar, pair the `kinjar` palette with
-`LumenPreset::Luminous`. For Studio, pair the `studio` palette with `LumenPreset::Default`.
+`LumenPreset::Luminous`. For a look closer to the Lumen 5 Studio preset, pair the `studio` palette
+with `LumenPreset::Default`.
 On Dioxus Native or another CSS engine without `@scope`, repeat `data-lumen-palette` on each nested
 scheme or preset boundary; the direct palette rule works without scoped CSS support.
 

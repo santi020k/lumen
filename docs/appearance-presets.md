@@ -18,15 +18,16 @@ To generate colors from a brand color, see [custom palettes](#custom-palettes). 
 The selective web foundation provides Lumen light and dark. Import the optional CSS you use from
 your web adapter, Core, or the umbrella package. Each entry works independently.
 
-| Optional import               | How to use it                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `styles/themes/paper.css`     | Use `data-lumen-preset="paper"` for warm ivory surfaces, burgundy actions, and serif headings in Prose and Typography. Dark mode pairs espresso surfaces with a rose action.                                                                                                                                                                                                                                                                                        |
-| `styles/themes/luminous.css`  | Use `data-lumen-preset="luminous"` for cool neutrals, bright cyan-teal actions, a violet accent, Manrope headings, larger radii, pill-shaped buttons and soft brand-tinted shadows. Dark mode uses deep navy surfaces.                                                                                                                                                                                                                                              |
-| `styles/themes/voltage.css`   | Use `data-lumen-preset="voltage"` for dense product UI: graphite neutrals, electric indigo actions, a lime accent, Inter with tabular numbers, tighter radii and 1px ring outlines instead of blurred shadows. Controls are compact on fine pointers; coarse pointers keep 44px targets. Dark mode uses near-black surfaces.                                                                                                                                        |
-| `styles/themes/signal.css`    | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces.                                                                                                                                               |
-| `styles/themes/classic.css`   | Use `data-lumen-preset="classic"` to keep the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat, 6/10/12px radii, the v5 shadows and teal chart palette, and the v6 accessible status colors. Controls use the shared v6 shape: 40px fields and buttons, 44px on touch screens and phones. Dark mode uses teal-tinted charcoal surfaces.                                                                                                     |
-| `styles/effects/glass.css`    | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables.                                                                                                                                                                                                                                                                                                            |
-| `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`. |
+| Optional import               | How to use it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/themes/paper.css`     | Use `data-lumen-preset="paper"` for warm ivory surfaces, burgundy actions, and serif headings in Prose and Typography. Dark mode pairs espresso surfaces with a rose action.                                                                                                                                                                                                                                                                                                                                                                          |
+| `styles/themes/luminous.css`  | Use `data-lumen-preset="luminous"` for cool neutrals, bright cyan-teal actions, a violet accent, Manrope headings, larger radii, pill-shaped buttons and soft brand-tinted shadows. Dark mode uses deep navy surfaces.                                                                                                                                                                                                                                                                                                                                |
+| `styles/themes/voltage.css`   | Use `data-lumen-preset="voltage"` for dense product UI: graphite neutrals, electric indigo actions, a lime accent, Inter with tabular numbers, tighter radii and 1px ring outlines instead of blurred shadows. Controls are compact on fine pointers; coarse pointers keep 44px targets. Dark mode uses near-black surfaces.                                                                                                                                                                                                                          |
+| `styles/themes/signal.css`    | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces.                                                                                                                                                                                                                                 |
+| `styles/themes/classic.css`   | Use `data-lumen-preset="classic"` to keep the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat, 6/10/12px radii, the v5 shadows and teal chart palette, and the v6 accessible status colors. Controls use the shared v6 shape: 40px fields and buttons, 44px on touch screens and phones. Dark mode uses teal-tinted charcoal surfaces.                                                                                                                                                                                       |
+| `styles/themes/studio.css`    | Use `data-lumen-preset="studio"` for dense, quiet pro tools such as editors, consoles and admin workspaces: pure grays, ink primary actions, one blue for links, selection, focus and the first chart series, a violet accent for the second series, Inter with tabular figures, 4/6/8px radii and flat surfaces with full-strength hairline borders. Menus, popovers and dialogs keep a ring and shadow. Controls are 32px with 13px text on fine pointers; touch screens keep 44px targets and 16px field text. Dark mode uses near-black surfaces. |
+| `styles/effects/glass.css`    | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables.                                                                                                                                                                                                                                                                                                                                                                                              |
+| `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`.                                                                                   |
 
 Astro components load the foundation automatically. For React and Elements, import
 `styles/foundation.css` once and the CSS for each component. The full `styles.css` includes
@@ -47,31 +48,33 @@ import '@santi020k/lumen-astro/styles/effects/glass.css'
 </section>
 ```
 
-Paper, Luminous, Voltage, Signal and Classic have optional web stylesheets. Import any of them from the adapter already in the app.
+Paper, Luminous, Voltage, Signal, Classic and Studio have optional web stylesheets. Import any of them from the adapter already in the app.
 For example, import `@santi020k/lumen-react/styles/themes/paper.css` and set
 `data-lumen-preset="paper"` on the article or application root. Switch the surrounding
 `data-theme` between `lumen-light` and `lumen-dark`, or set `data-lumen-scheme="dark"`
 on the preset itself. The same markup works for a form. Paper uses system fonts and solid
 surfaces. The Core preset builder accepts `default` and `glass`. Mobile adapters also expose
-Paper, Luminous, Voltage, Signal, Classic and santi020k as named themes.
+Paper, Luminous, Voltage, Signal, Classic, Studio and santi020k as named themes.
 
 To choose a product theme, start from the interface rather than the brand color. Luminous is an
 optional bright, friendly look; the Lumen 6 default uses cool
 neutrals, graphite primary actions, violet selection accents and Inter. Voltage suits data-heavy
-tools, tables and dashboards where density and aligned numbers matter. Signal suits marketing
+tools, tables and dashboards where density and aligned numbers matter. Studio suits pro tools such
+as editors, consoles and admin workspaces that want a quieter, monochrome interface with one blue for
+selection. Signal suits marketing
 pages, launches and other expressive surfaces. Classic keeps the Lumen 5 default look for apps that want
 to retain the earlier palette and typography while adopting v6 behavior and accessibility updates.
 Each keeps the same components and semantic token roles, so switching is a stylesheet and attribute
 change.
 
-Luminous, Voltage, Signal and Classic each self-host one open-licensed font with `@font-face`
-(Manrope for Luminous, Inter for Voltage, Bricolage Grotesque for Signal and Montserrat
+Luminous, Voltage, Studio, Signal and Classic each self-host one open-licensed font with `@font-face`
+(Manrope for Luminous, Inter for Voltage and Studio, Bricolage Grotesque for Signal and Montserrat
 for Classic, in latin
 and latin-ext WOFF2 subsets with `font-display: swap`). The browser downloads a file only when
 text in that theme renders. The faces use private family names such as `Lumen Manrope`, so they
 never replace a font your app already loads or installs. The files ship in the `fonts/` directory
 of `@santi020k/lumen-core` and `@santi020k/lumen`, where the stylesheets reference them, and their
-licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes these four font themes and the system-font Paper theme. The default foundation also bundles Inter, including with selective component imports.
+licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes these five font themes and the system-font Paper theme. The default foundation also bundles Inter, including with selective component imports.
 A preset nested inside one of these themes starts again from the foundation font, borders,
 shadows and density.
 
@@ -178,7 +181,7 @@ Surfaces, overlays and the dividers inside them, such as cards, tables, dialogs,
 and code blocks, use a line a step lighter than controls: the theme line mixed toward the surface.
 Fields, checkboxes, switches, buttons and chips keep the full line. Override the surface line with
 `--ui-surface-border-color`, or a card's with `--ui-card-border-color` and `--ui-card-shadow`.
-High-contrast mode restores the full line, and Classic and Signal keep it everywhere. Focused fields
+High-contrast mode restores the full line, and Classic, Signal and Studio keep it everywhere. Focused fields
 and open pickers draw a 2px brand edge with a soft halo attached to the field.
 
 Readonly inputs remain focusable and selectable, with a muted surface.
@@ -256,9 +259,10 @@ preset boundary. It works on top of any style preset, so `data-lumen-preset="lum
 Chart colors stay with the theme.
 
 `lumenPaletteStarters` has four starting points, `field`, `clay`, `kinjar` and `studio`, based on
-the color-only themes Lumen 6 retired. They keep each theme's hues and character, not its exact
-values. For Studio's flat, small-radius look, add ThemeBuilder's `elevation: 'flat'` and
-`radiusScale: 0.6` to the `studio` palette. For Figma and native apps, wrap a palette with
+the retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. They keep each theme's hues
+and character, not its exact values. For a dense pro-tool look, use the Studio product theme
+(`data-lumen-preset="studio"`). For a look closer to the Lumen 5 Studio preset, apply the `studio`
+palette with ThemeBuilder's `elevation: 'flat'` and `radiusScale: 0.6`. For Figma and native apps, wrap a palette with
 `lumenPaletteToThemePack(name, palette)` and pass the pack to `exportLumenThemePackFigma` or
 `exportLumenThemePackNative`. See the [palette generator](https://lumen.santi020k.com/docs/palettes/).
 
@@ -271,11 +275,12 @@ returned unsupported-token list before using native output: CSS effects and typo
 translate automatically, and the named SwiftUI/Compose APIs do not accept arbitrary spacing or
 border overrides. Existing single-mode ThemeBuilder export remains compatible.
 
-Paper pairs warm surfaces with serif titles. Luminous, Voltage and Signal match their web themes
-and bundle their variable fonts: import `luminousTheme`, `voltageTheme` or `signalTheme` from
-`@santi020k/lumen-react-native/themes/<name>`, or use `LumenNamedTheme.luminous` in SwiftUI and
-`LumenNamedThemes.Luminous` in Compose. For generated colors on native, see
-[custom palettes](#custom-palettes).
+Paper pairs warm surfaces with serif titles. Luminous, Voltage, Signal and Studio match their web
+themes and bundle their variable fonts: import `luminousTheme`, `voltageTheme`, `signalTheme` or
+`studioTheme` from `@santi020k/lumen-react-native/themes/<name>`, or use `LumenNamedTheme.luminous`
+in SwiftUI and `LumenNamedThemes.Luminous` in Compose. Studio also keeps its compact controls and flat
+bordered cards on native, with `LumenNamedTheme.studio` and `LumenNamedThemes.Studio`. For generated
+colors on native, see [custom palettes](#custom-palettes).
 Classic keeps the Lumen 5 default look with bundled Montserrat: import `classicTheme` from
 `@santi020k/lumen-react-native/themes/classic`, or use `LumenNamedTheme.classic` in SwiftUI and
 `LumenNamedThemes.Classic` in Compose. Its success buttons keep a white label in light mode and a

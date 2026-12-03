@@ -23,6 +23,9 @@ The first stable release, part of Lumen 6.
   `SheetSide::End` stays the default. `SheetProps` is now its own struct.
 - `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
   renderer.
+- `LumenPreset::Studio`, a dense and quiet preset for pro tools: pure grays with ink actions and one
+  blue for selection, links, focus, and the first chart series; 4, 6, and 8px radii with flat
+  bordered surfaces; and 32px controls with 13px control text on fine pointers.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
   `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
 - An `icon-names` default feature for runtime icon names; turn it off to link only the icon

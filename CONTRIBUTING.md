@@ -54,6 +54,49 @@ Changesets skips private workspace packages. Do not mix a private package such a
 Run `pnpm exec changeset status` to confirm the pending release plan. The release-scope tests also
 check that the repository's pending changesets can be resolved.
 
+## Recipe or component
+
+A composition of existing public components starts as a recipe: a documented example, a
+[consumer UI recipe](docs/consumer-ui-recipes.md), or a `lumen add` starter. Consumers own the copy
+and can bend it to their product. Promote a composition to a component only when all four hold:
+
+1. **Repeated need.** At least three consumer projects build their own version. Record the count
+   and its source, such as a consumer survey, in the
+   [open backlog](docs/feature-roadmap.md#open-backlog) item.
+2. **Behavior across parts.** It coordinates something between its parts that every consumer would
+   otherwise wire by hand: shared state, focus handoff, a keyboard model, ARIA relationships, or a
+   change of form at a breakpoint. A composition that only arranges and styles its parts stays a
+   recipe.
+3. **A small API.** A few props plus slots or children describe it. If it needs configuration
+   objects, several render callbacks, or options that differ in every project, keep it a recipe.
+4. **One contract for every web adapter.** Astro, React and Elements can deliver it from a contract
+   in `packages/core`, and Dioxus can port it (`pnpm run check:dioxus-coverage` requires a port for
+   each registry component). Native adapters map it to their platform conventions, or the backlog
+   records the gap.
+
+When a composition qualifies:
+
+- Add a mode to the component that already owns the surface, plus small companion parts, instead of
+  wrapping several components in a new one. Keep every part public and usable on its own.
+- Put shared behavior in a core controller and let each adapter own its lifecycle.
+- Prefer platform features such as popover, dialog and details, so the component keeps its basic
+  behavior without JavaScript.
+- Migrate the recipes and starters that motivated it in the same release, so they don't drift from
+  the component, and remove the backlog item.
+
+Page layouts, flows that carry product rules (domain validation, review workbenches, imports), and
+compositions whose only shared logic is layout remain recipes.
+
+**Worked example: the responsive Sidebar.** The 2026-11-30 consumer survey found six projects
+building their own sidebar items and settings rows, and a sidebar that collapses on narrow screens
+came up with them. The `dashboard-shell` and `docs-shell` starters showed the cost: each rendered its
+navigation twice, in a Sidebar on wide screens and in a Sheet on phones, with hand-written open and
+close code. Lumen 6 added a mode and one part rather than a new component: `Sidebar collapse="sheet"`
+becomes a native popover below 48rem, and `SidebarTrigger` opens and closes it.
+`createLumenSidebarController` in core closes it after a link is chosen, when focus leaves it, and
+when the window widens. Both starters moved to it in the same release and now render their
+navigation once.
+
 ## Validation
 
 The [consumer regression fixtures](docs/consumer-regression-fixtures.md) describe which local

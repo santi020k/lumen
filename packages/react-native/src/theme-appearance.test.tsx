@@ -10,6 +10,7 @@ import { LumenAlert, LumenCard } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
 import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
+import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
 import { lumenColorMix, lumenRadii, lumenSpacing } from './tokens.generated.js'
 
@@ -228,6 +229,41 @@ describe('themed primitives', () => {
     })
     expect(styleOf(button, true)).not.toHaveProperty('boxShadow')
     expect(styleOf(first(root, 'TextInput')).borderWidth).toBe(1.5)
+  })
+
+  it('studio keeps cards flat and bordered, fills actions with ink and stays compact on 44pt targets', () => {
+    const studio = createLumenTheme('light', { definition: studioTheme })
+    const root = render(studioTheme, sample)
+    const title = styleOf(first(root, 'Text'))
+    const card = styleOf(first(root, 'View'))
+
+    expect(title).toMatchObject({ fontFamily: 'Inter', fontWeight: '600' })
+    expect(title.letterSpacing).toBeCloseTo(-0.02 * 24)
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({
+      backgroundColor: studioTheme.light.ink,
+      borderRadius: 4,
+      borderWidth: 1,
+      boxShadow: resolveLumenShadowStyle(studio, 'sm').boxShadow,
+      minHeight: 44
+    })
+    expect(styleOf(first(root, 'TextInput'))).toMatchObject({
+      borderRadius: 4,
+      fontFamily: 'Inter',
+      fontSize: 16,
+      minHeight: 44,
+      paddingVertical: lumenSpacing.xs
+    })
+    expect(card).toMatchObject({
+      borderColor: studioTheme.light.line,
+      borderRadius: 8,
+      borderWidth: 1,
+      gap: studio.spacing.md
+    })
+    expect(card).not.toHaveProperty('boxShadow')
+
+    const action = render(studioTheme, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+
+    expect(styleOf(first(action, 'Text'))).toMatchObject({ color: studioTheme.light.onBrand })
   })
   it('plain appearance border widths keep 1pt controls and widen only cards', () => {
     const root = render(createLumenTheme('light', { appearance: { borderWidth: 2 } }), sample)

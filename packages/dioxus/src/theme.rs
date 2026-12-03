@@ -51,6 +51,9 @@ pub enum LumenPreset {
     Voltage,
     /// Expressive and graphic: vermilion actions, ink borders, and solid offset shadows.
     Signal,
+    /// Dense and quiet pro-tool UI: pure grays with ink actions, one blue for selection, and flat
+    /// bordered surfaces.
+    Studio,
 }
 
 impl LumenPreset {
@@ -63,6 +66,7 @@ impl LumenPreset {
             Self::Luminous => "luminous",
             Self::Voltage => "voltage",
             Self::Signal => "signal",
+            Self::Studio => "studio",
         }
     }
 }
@@ -123,5 +127,6 @@ mod tests {
         assert_eq!(LumenPreset::Luminous.as_str(), "luminous");
         assert_eq!(LumenPreset::Voltage.as_str(), "voltage");
         assert_eq!(LumenPreset::Signal.as_str(), "signal");
+        assert_eq!(LumenPreset::Studio.as_str(), "studio");
     }
 }
