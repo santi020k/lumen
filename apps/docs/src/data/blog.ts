@@ -4,6 +4,11 @@ export interface BlogPostMetadata {
   coverAlt: string
   description: string
   /**
+   * Shorter document title for search results when `title` would be truncated there. The article
+   * heading, feed, and listing keep `title`.
+   */
+  metaTitle?: string
+  /**
    * Drafts render only on the development server. Production builds leave them out of pages,
    * the feed, search, the sitemap, and social cards. Remove the flag to publish a post.
    */
@@ -39,6 +44,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
       'How Lumen shares semantic roles, one token document, and behavior contracts across web, SwiftUI, Compose, and React Native while each stays native.',
     publishedAt: '2026-09-17',
     readingTime: '6 min read',
+    metaTitle: 'One design system, native on web, iOS, and Android',
     slug: 'one-design-native-everywhere',
     tags: ['Design systems', 'Design tokens', 'SwiftUI', 'Jetpack Compose', 'React Native'],
     title: 'One design, native everywhere: web, SwiftUI, Compose, and React Native'
@@ -51,6 +57,7 @@ export const blogPosts: readonly BlogPostMetadata[] = [
       'How Lumen components handle Tab and arrow keys, Escape, focus return, visible focus, target size and reduced motion, and the tests that enforce them.',
     publishedAt: '2026-10-15',
     readingTime: '7 min read',
+    metaTitle: 'Accessible by default: keyboard and focus in every component',
     slug: 'accessible-by-default-keyboard-and-focus',
     tags: ['Accessibility', 'Keyboard', 'Focus management', 'WCAG', 'Testing'],
     title: 'Accessible by default: the keyboard and focus contract behind every component'

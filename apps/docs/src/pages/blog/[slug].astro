@@ -41,6 +41,7 @@ import {
 } from '../../data/blog'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { countBlogWords, extractCodeFences, splitBlogBlocks, splitBlogSections } from '../../lib/blog-content'
+import { siteTitleSuffix } from '../../lib/seo'
 
 interface Props {
   post: BlogPostMetadata
@@ -85,9 +86,9 @@ const initials = post.author
   .join('')
   .slice(0, 2)
 
-// Search results truncate titles near 60 characters; a long article title keeps its wording without the suffix.
-const titleSuffix = ' - Lumen UI'
-const documentTitle = post.title.length + titleSuffix.length > 60 ? post.title : `${post.title}${titleSuffix}`
+// Search results truncate titles near 60 characters; a long headline keeps its wording without the suffix.
+const headline = post.metaTitle ?? post.title
+const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline : `${headline}${siteTitleSuffix}`
 ---
 
 <BaseLayout

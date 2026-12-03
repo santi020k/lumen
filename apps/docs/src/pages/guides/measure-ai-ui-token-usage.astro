@@ -6,6 +6,7 @@ import { Alert, Badge, ButtonLink, Code, Container, Link, Prose, Stack, Table } 
 import report from '../../../public/benchmarks/ai-efficiency-2026-10-04.json'
 import { getGuide } from '../../data/guides'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/measure-ai-ui-token-usage')
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
@@ -49,7 +50,7 @@ pnpm run eval:ai-efficiency --model <model-id> --effort <reasoning-effort> \\
   article={{ author: guide.author, publishedAt: guide.publishedAt }}
   breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
   description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <Container as="main" class="ai-guide" size="md">
     <Stack gap="section">

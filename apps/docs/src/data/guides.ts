@@ -3,6 +3,8 @@ export interface GuideMetadata {
   description: string
   href: string
   icon: string
+  /** Search-result description when the visible card description is too short for metadata. */
+  metaDescription?: string
   publishedAt: string
   readingTime: string
   title: string
@@ -67,6 +69,8 @@ export const publishedGuides = [
       'Evaluate Lumen with a production-shaped account surface that includes forms, states, theming, and accessibility checks.',
     href: '/guides/ship-a-settings-screen',
     icon: 'settings-2',
+    metaDescription:
+      'Build an accessible settings screen in Astro, React, or Web Components with labeled fields, switches, validation, save feedback, and keyboard checks.',
     publishedAt: '2026-08-21',
     readingTime: '20 minute build',
     title: 'Ship an accessible settings screen'

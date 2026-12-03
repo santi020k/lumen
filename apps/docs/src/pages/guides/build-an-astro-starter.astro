@@ -6,6 +6,7 @@ import { Alert, Badge, ButtonLink, Code, CodeTabs, Container, Link, Prose, Stack
 import { getGuide } from '../../data/guides'
 import { compositionExample } from '../../data/snippets/build-an-astro-starter'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
 
 const guide = getGuide('/guides/build-an-astro-starter')
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
@@ -30,7 +31,7 @@ const runExamples = [
   article={{ author: guide.author, publishedAt: guide.publishedAt }}
   breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
   description={guide.description}
-  title={`${guide.title} — Lumen UI`}
+  title={`${guide.title}${siteTitleSuffix}`}
 >
   <Container as="main" class="ai-guide" size="md">
     <Stack gap="section">

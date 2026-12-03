@@ -31,4 +31,14 @@ describe('focused React hook documentation', () => {
       expect(existsSync(fileURLToPath(new URL(`../examples/${guide.componentName}.astro`, import.meta.url)))).toBe(true)
     }
   })
+
+  it('gives every hook a unique search description that fits the result snippet', () => {
+    for (const guide of reactHookGuides) {
+      expect(guide.metadataDescription.startsWith(`${guide.name} React hook`)).toBe(true)
+      expect(guide.metadataDescription.length).toBeGreaterThanOrEqual(120)
+      expect(guide.metadataDescription.length).toBeLessThanOrEqual(160)
+    }
+
+    expect(new Set(reactHookGuides.map(guide => guide.metadataDescription)).size).toBe(reactHookGuides.length)
+  })
 })
