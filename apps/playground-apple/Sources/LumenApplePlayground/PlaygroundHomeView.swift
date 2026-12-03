@@ -1,8 +1,9 @@
-// cspell:words cursorarrow
 import LumenUI
 import SwiftUI
 
 struct PlaygroundHomeView: View {
+    @Environment(\.lumenTheme) private var theme
+
     let openDestination: (PlaygroundDestination) -> Void
 
     var body: some View {
@@ -87,7 +88,7 @@ struct PlaygroundHomeView: View {
                         "Workspace readiness",
                         value: 100,
                         valueLabel: "100%",
-                        systemName: "checkmark.seal",
+                        icon: .badgeCheck,
                         tone: .success
                     )
                     .frame(maxWidth: 150)
@@ -140,19 +141,19 @@ struct PlaygroundHomeView: View {
                 workflowRow(
                     "Release readiness",
                     detail: "Validation, review progress, sync states, and approval",
-                    systemName: "checkmark.seal"
+                    icon: .badgeCheck
                 )
                 LumenDivider()
                 workflowRow(
                     "Catalog health",
                     detail: "Factual category metrics, trend context, and recovery",
-                    systemName: "chart.xyaxis.line"
+                    icon: .chartLine
                 )
                 LumenDivider()
                 workflowRow(
                     "Contributor profile",
                     detail: "Onboarding, preferences, save feedback, and reset",
-                    systemName: "person.crop.circle"
+                    icon: .circleUser
                 )
             }
         }
@@ -161,10 +162,11 @@ struct PlaygroundHomeView: View {
     private func workflowRow(
         _ title: LocalizedStringKey,
         detail: LocalizedStringKey,
-        systemName: String
+        icon: LumenIconName
     ) -> some View {
         LumenListRow {
-            LumenIcon(systemName: systemName, label: title)
+            // Decorative: the visible title already names the row.
+            LumenIcon(name: icon)
         } content: {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 LumenText(title, variant: .label)
@@ -184,21 +186,18 @@ struct PlaygroundHomeView: View {
                 destinationRow(
                     "Explore product patterns",
                     detail: "Three interactive, composed flows",
-                    systemName: "rectangle.stack",
                     destination: .examples
                 )
                 LumenDivider()
                 destinationRow(
                     "Find a component",
                     detail: "Search or filter by category",
-                    systemName: "square.grid.2x2",
                     destination: .components
                 )
                 LumenDivider()
                 destinationRow(
                     "Review environment",
                     detail: "Theme, accessibility, platform, and privacy",
-                    systemName: "gearshape",
                     destination: .settings
                 )
             }
@@ -208,19 +207,20 @@ struct PlaygroundHomeView: View {
     private func destinationRow(
         _ title: LocalizedStringKey,
         detail: LocalizedStringKey,
-        systemName: String,
         destination: PlaygroundDestination
     ) -> some View {
         LumenCard(variant: .muted, action: { openDestination(destination) }) {
             LumenListRow {
-                LumenIcon(systemName: systemName, label: title)
+                // Decorative: the destination's own icon beside its visible title.
+                LumenIcon(name: destination.icon)
             } content: {
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                     LumenText(title, variant: .label)
                     LumenText(detail, variant: .caption, tone: .muted)
                 }
             } trailing: {
-                LumenIcon(systemName: "chevron.right", label: "Open")
+                LumenIcon(name: .chevronRight, color: theme.colors.inkMuted)
+                    .flipsForRightToLeftLayoutDirection(true)
             }
         }
     }
@@ -304,7 +304,7 @@ struct PlaygroundMacHomeView: View {
                 LumenButton("Open examples", intent: .secondary) { openDestination(.examples) }
             }
             HStack(spacing: LumenSpacing.sm) {
-                LumenIcon(systemName: "cursorarrow.click", size: .sm)
+                LumenIcon(name: .mousePointerClick, size: .sm)
                 LumenText("The preview is real. Give it a try.", variant: .caption, tone: .soft)
             }
         }
@@ -315,7 +315,7 @@ struct PlaygroundMacHomeView: View {
             VStack(alignment: .leading, spacing: LumenSpacing.md) {
                 HStack {
                     LumenSurface(tone: .muted, padding: .sm) {
-                        LumenIcon(systemName: "square.stack.3d.up", size: .lg)
+                        LumenIcon(name: .layers, size: .lg)
                     }
                     Spacer()
                     LumenBadge("Live preview", tone: .success)
@@ -349,15 +349,15 @@ struct PlaygroundMacHomeView: View {
             columns: Array(repeating: GridItem(.flexible(), spacing: LumenSpacing.md), count: wide ? 4 : 2),
             spacing: LumenSpacing.md
         ) {
-            metric("Public components", value: "\(PlaygroundCatalog.componentNames.count)", systemName: "square.grid.2x2")
-            metric("Product categories", value: "\(PlaygroundCatalog.categories.count)", systemName: "square.stack")
-            metric("Theme presets", value: "\(PlaygroundThemePreset.allCases.count)", systemName: "paintpalette")
-            metric("Apple adapter", value: "SwiftUI", systemName: "macwindow")
+            metric("Public components", value: "\(PlaygroundCatalog.componentNames.count)", icon: .blocks)
+            metric("Product categories", value: "\(PlaygroundCatalog.categories.count)", icon: .layoutGrid)
+            metric("Theme presets", value: "\(PlaygroundThemePreset.allCases.count)", icon: .palette)
+            metric("Apple adapter", value: "SwiftUI", icon: .appWindowMac)
         }
     }
 
-    private func metric(_ label: LocalizedStringKey, value: String, systemName: String) -> some View {
-        LumenStat(label, value: value, systemName: systemName)
+    private func metric(_ label: LocalizedStringKey, value: String, icon: LumenIconName) -> some View {
+        LumenStat(label, value: value, icon: icon)
     }
 
     private var categoryGallery: some View {
@@ -384,7 +384,7 @@ struct PlaygroundMacHomeView: View {
             VStack(alignment: .leading, spacing: LumenSpacing.md) {
                 HStack {
                     LumenSurface(tone: .muted, padding: .sm) {
-                        LumenIcon(systemName: category.showcaseSymbol, color: theme.colors.brand)
+                        LumenIcon(name: category.showcaseIcon, color: theme.colors.brand)
                     }
                     Spacer()
                     LumenBadge("\(PlaygroundCatalog.count(in: category))", tone: .neutral)
@@ -397,7 +397,7 @@ struct PlaygroundMacHomeView: View {
                 HStack {
                     LumenText("Explore category", variant: .caption, tone: .soft)
                     Spacer()
-                    LumenIcon(systemName: "arrow.up.right", size: .sm)
+                    LumenIcon(name: .arrowUpRight, size: .sm)
                 }
             }
         }
@@ -420,7 +420,7 @@ struct PlaygroundMacHomeView: View {
         LumenCard {
             VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                 LumenGraphic(size: .md, tone: .accent, variant: .grid) {
-                    LumenIcon(systemName: "rectangle.3.group", size: .lg)
+                    LumenIcon(name: .layoutDashboard, size: .lg)
                 }
                 LumenText("See the pieces work together", variant: .title)
                 LumenText("Go beyond individual controls with interactive release, catalog, profile, and editable workspace examples.", tone: .soft)
@@ -436,15 +436,15 @@ struct PlaygroundMacHomeView: View {
 }
 
 private extension PlaygroundComponentCategory {
-    var showcaseSymbol: String {
+    var showcaseIcon: LumenIconName {
         switch self {
-        case .all: "square.grid.2x2"
-        case .foundations: "square.3.layers.3d"
-        case .actions: "cursorarrow.click"
-        case .forms: "slider.horizontal.3"
-        case .feedback: "bell.badge"
-        case .data: "chart.xyaxis.line"
-        case .navigation: "sidebar.left"
+        case .all: .blocks
+        case .foundations: .layers
+        case .actions: .mousePointerClick
+        case .forms: .slidersHorizontal
+        case .feedback: .bellDot
+        case .data: .chartLine
+        case .navigation: .panelLeft
         }
     }
 

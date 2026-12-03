@@ -2,7 +2,6 @@
 
 import {
   createEmptyLumenPhoneNumber,
-  getLumenIconGraphic,
   getLumenPhoneCountry,
   LumenAlert,
   LumenAlertDescription,
@@ -141,11 +140,6 @@ interface ComponentSectionProps {
   title: string
 }
 
-const componentIcon = getLumenIconGraphic('blocks')
-const examplesIcon = getLumenIconGraphic('layers')
-const homeIcon = getLumenIconGraphic('house')
-const settingsIcon = getLumenIconGraphic('settings')
-const updatesIcon = getLumenIconGraphic('bell')
 const defaultPhoneCountry = getLumenPhoneCountry('CO', { locale: 'en-US' })
 
 if (!defaultPhoneCountry) throw new Error('Expected Colombia phone metadata')
@@ -154,17 +148,18 @@ const sampleImage = {
   uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFUlEQVR42mNUSX7NgA0wMeAAg1MCACR8AYLZ4VNSAAAAAElFTkSuQmCC'
 }
 
+// Shared playground icon vocabulary: the Apple and Android playgrounds use the same catalog names.
 const appNavigationItems = [
-  { icon: homeIcon, label: 'Home', value: 'home' },
-  { icon: examplesIcon, label: 'Examples', value: 'examples' },
-  { icon: componentIcon, label: 'Components', value: 'components' },
-  { icon: settingsIcon, label: 'Settings', value: 'settings' }
+  { iconName: 'house', label: 'Home', value: 'home' },
+  { iconName: 'layers', label: 'Examples', value: 'examples' },
+  { iconName: 'blocks', label: 'Components', value: 'components' },
+  { iconName: 'settings', label: 'Settings', value: 'settings' }
 ] as const
 
 const demoNavigationItems = [
-  { badge: 3, icon: componentIcon, label: 'Components', value: 'components' },
-  { badge: true, icon: updatesIcon, label: 'Updates', value: 'updates' },
-  { disabled: true, icon: settingsIcon, label: 'Settings', value: 'settings' }
+  { badge: 3, iconName: 'blocks', label: 'Components', value: 'components' },
+  { badge: true, iconName: 'bell', label: 'Updates', value: 'updates' },
+  { disabled: true, iconName: 'settings', label: 'Settings', value: 'settings' }
 ] as const
 
 const getWebQueryParameter = (name: string): string => {
@@ -605,7 +600,7 @@ const ExampleStatePreview = ({
           </LumenButton>
         }
         description="Add a sample entry to review the completed state."
-        graphic={<LumenIcon decorative name="blocks" size="lg" />}
+        graphic={<LumenIcon decorative name="inbox" size="lg" />}
         title="Nothing needs attention"
       />
     )}
@@ -628,7 +623,7 @@ const ExampleStatePreview = ({
     {state === 'success' && (
       <LumenCard variant="success">
         <LumenListRow
-          leading={<LumenIcon decorative name="circle-check" size="lg" />}
+          leading={<LumenIcon decorative name="circle-check" size="md" />}
           trailing={<LumenBadge tone="success">Ready</LumenBadge>}
         >
           <LumenText variant="label">Reference is current</LumenText>
@@ -928,6 +923,7 @@ const SettingsScreen = ({
               </LumenBadge>
             }
             description="VoiceOver, TalkBack, or the active web accessibility bridge"
+            graphic={<LumenIcon decorative name="ear" size="md" />}
             title="Screen reader"
           />
           <LumenDivider />
@@ -938,12 +934,14 @@ const SettingsScreen = ({
               </LumenBadge>
             }
             description="System preference for quieter functional transitions"
+            graphic={<LumenIcon decorative name="zap-off" size="md" />}
             title="Reduce motion"
           />
           <LumenDivider />
           <LumenSettingsRow
             control={<LumenBadge tone="neutral">{accessibility.fontScale.toFixed(2)}×</LumenBadge>}
             description="Current React Native font scale"
+            graphic={<LumenIcon decorative name="a-large-small" size="md" />}
             title="Text scale"
           />
           <LumenAlert>
@@ -1004,18 +1002,21 @@ const SettingsScreen = ({
           <LumenSettingsRow
             control={<LumenBadge tone="success">Native</LumenBadge>}
             description="React Native with Expo"
+            graphic={<LumenIcon decorative name="smartphone" size="md" />}
             title="Platform"
           />
           <LumenDivider />
           <LumenSettingsRow
             control={<LumenBadge tone="neutral">{componentNames.length}</LumenBadge>}
             description="Generated playground entries"
+            graphic={<LumenIcon decorative name="blocks" size="md" />}
             title="Catalog"
           />
           <LumenDivider />
           <LumenSettingsRow
             control={<LumenBadge tone="success">None</LumenBadge>}
             description="No account, analytics, or remote storage"
+            graphic={<LumenIcon decorative name="shield-check" size="md" />}
             title="Data collection"
           />
         </LumenCard>
@@ -1492,12 +1493,7 @@ const CatalogDiscovery = ({
         />
       </View>
 
-      <LumenSearchField
-        graphic={<LumenIcon decorative name="search" size="sm" />}
-        onChangeText={onQueryChange}
-        prompt="Search components"
-        value={query}
-      />
+      <LumenSearchField onChangeText={onQueryChange} prompt="Search components" value={query} />
 
       <View accessibilityLabel="Component categories" style={styles.categoryRow}>
         <LumenChip label="All" onPress={onClear} selected={selectedCategory === 'all'} />
@@ -1913,7 +1909,7 @@ const Playground = ({ onSchemeChange }: { onSchemeChange: (scheme: ColorScheme) 
                   />
                 }
                 description="Example state only. The playground does not download updates."
-                graphic={<LumenIcon decorative name="check" size="sm" />}
+                graphic={<LumenIcon decorative name="refresh-cw" size="md" />}
                 title="Demo automatic updates"
               />
               <LumenCheckbox
@@ -2191,7 +2187,7 @@ const Playground = ({ onSchemeChange }: { onSchemeChange: (scheme: ColorScheme) 
               </LumenButton>
             }
             description="Try another component name or reset the catalog."
-            graphic={<LumenIcon decorative name="search" size="lg" />}
+            graphic={<LumenIcon decorative name="search-x" size="lg" />}
             title="No matching component"
           />
         </Visibility>
@@ -2218,7 +2214,7 @@ const Playground = ({ onSchemeChange }: { onSchemeChange: (scheme: ColorScheme) 
                 Open sheet
               </LumenButton>
               <LumenMenu
-                accessibilityLabel="Component actions"
+                accessibilityLabel="More actions"
                 items={[
                   {
                     label: 'Duplicate example',

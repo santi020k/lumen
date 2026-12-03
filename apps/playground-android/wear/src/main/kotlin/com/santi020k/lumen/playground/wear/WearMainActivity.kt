@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.santi020k.lumen.LocalLumenTheme
+import com.santi020k.lumen.LumenIcon
+import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenWearActionButton
 import com.santi020k.lumen.LumenWearListRow
 import com.santi020k.lumen.LumenWearMetric
@@ -66,7 +69,7 @@ private fun LumenWearGallery(initialComponent: String) {
             when (initialComponent) {
                 "Action button" -> WearActionExample()
                 "Progress ring" -> WearProgressExample()
-                "Status" -> LumenWearStatus("Candidate ready", tone = LumenWearTone.Success)
+                "Status" -> WearStatusExample()
                 "Metric" -> WearMetricExample()
                 "List row" -> WearListRowExample()
                 else -> WearCatalogExample()
@@ -78,16 +81,22 @@ private fun LumenWearGallery(initialComponent: String) {
 @Composable
 private fun WearActionExample(dimension: Dp = 120.dp) {
     val colors = LocalLumenTheme.current.colors
+    // The button's accessibility label names the action, so the play glyph stays decorative.
     LumenWearActionButton(
         accessibilityLabel = "Start timer",
         dimension = dimension,
         onClick = {}
     ) {
-        BasicText(
-            "Start",
-            style = TextStyle(color = colors.onBrand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        )
+        LumenIcon(LumenIconName.Play, contentDescription = null, size = LumenIconSize.Lg, tint = colors.onBrand)
     }
+}
+
+@Composable
+private fun WearStatusExample() {
+    val colors = LocalLumenTheme.current.colors
+    LumenWearStatus("Candidate ready", tone = LumenWearTone.Success, leading = {
+        LumenIcon(LumenIconName.CircleCheck, contentDescription = null, size = LumenIconSize.Sm, tint = colors.success)
+    })
 }
 
 @Composable
@@ -126,6 +135,7 @@ private fun WearListRowExample() {
             BasicText("88%", style = TextStyle(color = colors.inkSoft, fontSize = 12.sp))
         }
     ) {
+        LumenIcon(LumenIconName.HeartPulse, contentDescription = null, size = LumenIconSize.Sm, tint = colors.danger)
         BasicText(
             "Heart rate",
             modifier = Modifier.weight(1f),
@@ -136,7 +146,7 @@ private fun WearListRowExample() {
 
 @Composable
 private fun WearCatalogExample() {
-    LumenWearStatus("Candidate ready", tone = LumenWearTone.Success)
+    WearStatusExample()
     WearProgressExample()
     WearMetricExample()
     WearListRowExample()

@@ -6,18 +6,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,12 +53,12 @@ import com.santi020k.lumen.LumenGraphicTone
 import com.santi020k.lumen.LumenGraphicVariant
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
 import com.santi020k.lumen.LumenIllustrationVariant
 import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenMetricTone
-import com.santi020k.lumen.LumenNavigationItem
 import com.santi020k.lumen.LumenPicker
 import com.santi020k.lumen.LumenPickerOption
 import com.santi020k.lumen.LumenProgress
@@ -76,6 +73,7 @@ import com.santi020k.lumen.LumenThemeScope
 import com.santi020k.lumen.LumenSettingsRow
 import com.santi020k.lumen.LumenSkeleton
 import com.santi020k.lumen.LumenSkeletonShape
+import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenStat
 import com.santi020k.lumen.LumenStatusBar
 import com.santi020k.lumen.LumenSurface
@@ -90,14 +88,15 @@ import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenTextarea
 import com.santi020k.lumen.LumenToast
 import com.santi020k.lumen.LumenToggle
+import com.santi020k.lumen.lumenNavigationItem
 
 internal data class CatalogCategorySummary(val name: String, val componentCount: Int)
 
-internal enum class PlaygroundDestination {
-    Home,
-    Examples,
-    Components,
-    Settings;
+internal enum class PlaygroundDestination(val label: String, val iconName: LumenIconName) {
+    Home("Home", LumenIconName.House),
+    Examples("Examples", LumenIconName.Layers),
+    Components("Components", LumenIconName.Blocks),
+    Settings("Settings", LumenIconName.Settings);
 
     companion object {
         fun fromLaunchValue(value: String): PlaygroundDestination =
@@ -120,14 +119,7 @@ internal fun LumenReferenceApplication(
     components: @Composable () -> Unit
 ) {
     var destination by rememberSaveable(initialDestination) { mutableStateOf(initialDestination) }
-    val navigationItems = remember {
-        listOf(
-            LumenNavigationItem(PlaygroundDestination.Home, "Home", Icons.Default.Home),
-            LumenNavigationItem(PlaygroundDestination.Examples, "Examples", Icons.Default.Add),
-            LumenNavigationItem(PlaygroundDestination.Components, "Components", Icons.Default.Search),
-            LumenNavigationItem(PlaygroundDestination.Settings, "Settings", Icons.Default.Settings)
-        )
-    }
+    val navigationItems = PlaygroundDestination.entries.map { lumenNavigationItem(it, it.label, it.iconName) }
     LumenAdaptiveNavigationScaffold(
         items = navigationItems,
         selectedValue = destination,
@@ -173,7 +165,7 @@ private fun ResponsiveScreen(content: LazyListScope.(wide: Boolean) -> Unit) {
 }
 
 @Composable
-private fun DestinationHeader(eyebrow: String, title: String, description: String) {
+private fun DestinationHeader(destination: PlaygroundDestination, eyebrow: String, title: String, description: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -185,7 +177,7 @@ private fun DestinationHeader(eyebrow: String, title: String, description: Strin
             tone = LumenGraphicTone.Brand,
             variant = LumenGraphicVariant.Orbit,
             label = "$title destination"
-        ) { LumenIcon(LumenIconName.Sparkles, contentDescription = null) }
+        ) { LumenIcon(destination.iconName, contentDescription = null) }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 // The title yields width so a long title wraps between words instead of the badge.
@@ -207,6 +199,7 @@ private fun HomeScreen(
     ResponsiveScreen { wide ->
         item {
             DestinationHeader(
+                PlaygroundDestination.Home,
                 "Compose",
                 "Release workspace",
                 "Review the current Lumen Android catalog and its product patterns."
@@ -229,7 +222,7 @@ private fun HomeScreen(
                         tone = LumenGraphicTone.Accent,
                         variant = LumenGraphicVariant.Grid,
                         label = "Lumen Android release workspace"
-                    ) { LumenIcon(LumenIconName.Check, contentDescription = null) }
+                    ) { LumenIcon(LumenIconName.CircleCheck, contentDescription = null) }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             LumenBadge("Local", tone = LumenBadgeTone.Success)
@@ -305,11 +298,11 @@ private fun FeaturedWorkflows(onOpenExamples: () -> Unit, modifier: Modifier) {
     LumenSurface(modifier = modifier, tone = LumenSurfaceTone.Muted, padding = LumenSurfacePadding.Lg) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LumenSectionHeader(title = "Featured workflows", subtitle = "Composed patterns to exercise")
-            WorkflowRow(LumenIconName.Check, "Release readiness", "Validation, review, and confirmation")
+            WorkflowRow(LumenIconName.CircleCheck, "Release readiness", "Validation, review, and confirmation")
             LumenDivider()
-            WorkflowRow(LumenIconName.Sparkles, "Catalog health", "Truthful category distribution")
+            WorkflowRow(LumenIconName.Activity, "Catalog health", "Truthful category distribution")
             LumenDivider()
-            WorkflowRow(LumenIconName.Settings, "Profile setup", "Forms, choices, and saved feedback")
+            WorkflowRow(LumenIconName.CircleUser, "Profile setup", "Forms, choices, and saved feedback")
             LumenButton(onClick = onOpenExamples, intent = LumenButtonIntent.Secondary) {
                 Text("Explore workflows")
             }
@@ -358,6 +351,7 @@ private fun ExamplesScreen(catalog: List<CatalogCategorySummary>) {
         ResponsiveScreen { wide ->
             item {
                 DestinationHeader(
+                    PlaygroundDestination.Examples,
                     "6 patterns",
                     "Examples",
                     "Switch tasks, change state, and inspect complete product compositions."
@@ -713,7 +707,12 @@ private fun SettingsScreen(
     val uriHandler = LocalUriHandler.current
     ResponsiveScreen { wide ->
         item {
-            DestinationHeader("Local", "Settings", "Preview theme, accessibility context, and application details.")
+            DestinationHeader(
+                PlaygroundDestination.Settings,
+                "Local",
+                "Settings",
+                "Preview theme, accessibility context, and application details."
+            )
         }
         item {
             if (wide) {
@@ -807,7 +806,7 @@ private fun ThemePreview(
                     tone = if (darkTheme) LumenGraphicTone.Accent else LumenGraphicTone.Brand,
                     variant = LumenGraphicVariant.Glow,
                     label = if (darkTheme) "Dark theme preview" else "Light theme preview"
-                ) { LumenIcon(LumenIconName.Sparkles, contentDescription = null) }
+                ) { LumenIcon(if (darkTheme) LumenIconName.Moon else LumenIconName.Sun, contentDescription = null) }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     LumenText(
                         "${themePreset.label} · ${if (darkTheme) "Dark" else "Light"}",
@@ -894,7 +893,11 @@ private fun AppearanceSettings(
     SettingsGroup("Appearance", "Motion and platform preferences") {
         ThemePreview(darkTheme, themePreset, onThemePresetChange, scheme, onSchemeChange, onStatus)
         LumenDivider()
-        LumenSettingsRow(title = "Reduce decorative motion", description = "Keep transitions quiet and functional") {
+        LumenSettingsRow(
+            title = "Reduce decorative motion",
+            description = "Keep transitions quiet and functional",
+            graphic = { SettingsIcon(LumenIconName.ZapOff) }
+        ) {
             LumenToggle(
                 label = "Reduce decorative motion",
                 checked = reduceMotion,
@@ -903,7 +906,11 @@ private fun AppearanceSettings(
             )
         }
         LumenDivider()
-        LumenSettingsRow(title = "Text and display size", description = "Managed by Android settings") {
+        LumenSettingsRow(
+            title = "Text and display size",
+            description = "Managed by Android settings",
+            graphic = { SettingsIcon(LumenIconName.ALargeSmall) }
+        ) {
             LumenBadge("System", tone = LumenBadgeTone.Neutral)
         }
     }
@@ -912,7 +919,11 @@ private fun AppearanceSettings(
 @Composable
 private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -> Unit) {
     SettingsGroup("Accessibility", "TalkBack, contrast, focus, and scaling") {
-        LumenSettingsRow(title = "Review guidance", description = "Show inclusive design reminders") {
+        LumenSettingsRow(
+            title = "Review guidance",
+            description = "Show inclusive design reminders",
+            graphic = { SettingsIcon(LumenIconName.Ear) }
+        ) {
             LumenToggle(
                 label = "Accessibility guidance",
                 checked = showHints,
@@ -987,15 +998,27 @@ private fun RuntimeLocalizationSettings() {
 @Composable
 private fun ApplicationSettings() {
     SettingsGroup("App and platform", "Platform, build, and privacy") {
-        LumenSettingsRow(title = "Platform", description = "Android · Jetpack Compose") {
+        LumenSettingsRow(
+            title = "Platform",
+            description = "Android · Jetpack Compose",
+            graphic = { SettingsIcon(LumenIconName.Smartphone) }
+        ) {
             LumenBadge("Native", tone = LumenBadgeTone.Success)
         }
         LumenDivider()
-        LumenSettingsRow(title = "Version", description = BuildConfig.VERSION_NAME) {
+        LumenSettingsRow(
+            title = "Version",
+            description = BuildConfig.VERSION_NAME,
+            graphic = { SettingsIcon(LumenIconName.Hash) }
+        ) {
             LumenBadge("${BuildConfig.VERSION_CODE}", tone = LumenBadgeTone.Neutral)
         }
         LumenDivider()
-        LumenSettingsRow(title = "Data collection", description = "No account, analytics, or remote storage") {
+        LumenSettingsRow(
+            title = "Data collection",
+            description = "No account, analytics, or remote storage",
+            graphic = { SettingsIcon(LumenIconName.ShieldCheck) }
+        ) {
             LumenBadge("None", tone = LumenBadgeTone.Success)
         }
     }
@@ -1026,5 +1049,13 @@ private fun SettingsGroup(title: String, description: String, content: @Composab
 private fun ResourceButton(label: String, onClick: () -> Unit) {
     LumenButton(onClick = onClick, intent = LumenButtonIntent.Secondary, modifier = Modifier.fillMaxWidth()) {
         Text(label)
+        Spacer(Modifier.width(LumenSpacing.Sm))
+        LumenIcon(LumenIconName.ExternalLink, contentDescription = null, size = LumenIconSize.Sm)
     }
+}
+
+/** A decorative leading settings icon; the row title names the setting. */
+@Composable
+private fun SettingsIcon(name: LumenIconName) {
+    LumenIcon(name, contentDescription = null)
 }

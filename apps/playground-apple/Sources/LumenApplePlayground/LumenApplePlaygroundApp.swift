@@ -135,7 +135,7 @@ struct ComponentsCatalogView: View {
                 if visibleCount == 0 {
                     LumenEmptyState(
                         "No matching component",
-                        systemName: "magnifyingglass",
+                        icon: .searchX,
                         description: "Try another component name or reset the catalog."
                     ) {
                         LumenButton("Reset filters", intent: .secondary) {
@@ -244,9 +244,7 @@ struct ComponentsCatalogView: View {
                             radius: .md,
                             label: "Photo placeholder"
                         ) {
-                            Image(systemName: "photo.on.rectangle.angled")
-                                .resizable()
-                                .symbolRenderingMode(.hierarchical)
+                            LumenIcon(name: .image, size: .lg)
                         }
                         .frame(width: 96)
                     }
@@ -331,7 +329,7 @@ struct ComponentsCatalogView: View {
                 LumenSurface(tone: .muted, padding: .lg) {
                     VStack(alignment: .leading, spacing: LumenSpacing.sm) {
                         HStack(spacing: LumenSpacing.md) {
-                            LumenIcon(name: .star, label: "Lumen")
+                            LumenIcon(name: .star, label: "Star")
                             LumenIcon(name: .brandGithub, label: "GitHub")
                             LumenText("Shared native foundations", variant: .label)
                             Spacer()
@@ -384,24 +382,9 @@ struct ComponentsCatalogView: View {
                     LumenNavigationBar(
                         selection: $selectedDestination,
                         items: [
-                            LumenNavigationItem(
-                                "Home",
-                                value: "home",
-                                systemName: "house",
-                                selectedSystemName: "house.fill"
-                            ),
-                            LumenNavigationItem(
-                                "Activity",
-                                value: "activity",
-                                systemName: "bell",
-                                badge: .count(12)
-                            ),
-                            LumenNavigationItem(
-                                "Profile",
-                                value: "profile",
-                                systemName: "person",
-                                badge: .dot()
-                            )
+                            LumenNavigationItem("Home", value: "home", icon: .house),
+                            LumenNavigationItem("Activity", value: "activity", icon: .bell, badge: .count(12)),
+                            LumenNavigationItem("Profile", value: "profile", icon: .user, badge: .dot())
                         ]
                     )
                     #if os(iOS)
@@ -421,10 +404,10 @@ struct ComponentsCatalogView: View {
                                 }
                                 .padding(LumenSpacing.md)
                             }
-                            .tabItem { Label("Feed", systemImage: "rectangle.stack") }
+                            .tabItem { Label { Text("Feed") } icon: { Image(lumenIcon: .layers) } }
 
                             LumenText("Profile", variant: .title)
-                                .tabItem { Label("Profile", systemImage: "person") }
+                                .tabItem { Label { Text("Profile") } icon: { Image(lumenIcon: .user) } }
                         }
                         .frame(height: 320)
                         .lumenTabBarMinimizeBehavior(.onScrollDown)
@@ -480,9 +463,9 @@ struct ComponentsCatalogView: View {
 
                     LumenMenu(
                         items: [
-                            LumenMenuItem("Duplicate", systemName: "plus.square.on.square", action: {}),
-                            LumenMenuItem("Archive", systemName: "archivebox", disabled: true, action: {}),
-                            LumenMenuItem("Delete", systemName: "trash", role: .destructive, action: {})
+                            LumenMenuItem("Duplicate", icon: .copyPlus, action: {}),
+                            LumenMenuItem("Archive", icon: .archive, disabled: true, action: {}),
+                            LumenMenuItem("Delete", icon: .trash, role: .destructive, action: {})
                         ]
                     ) {
                         LumenBadge("More actions", tone: .accent)
@@ -550,7 +533,7 @@ struct ComponentsCatalogView: View {
                         LumenSettingsRow(
                             "Demo notification preference",
                             description: "Example state only. The playground does not register for notifications.",
-                            systemName: "bell"
+                            icon: .bell
                         ) {
                             LumenToggle(isOn: $notificationsEnabled) {
                                 Text("Demo notification preference")
@@ -729,7 +712,7 @@ struct ComponentsCatalogView: View {
                             LumenBanner(
                                 "Native SwiftUI implementation",
                                 description: "Dismiss this banner to exercise local state.",
-                                systemName: "swift",
+                                icon: .brandSwift,
                                 variant: .accent,
                                 onDismiss: { showBanner = false }
                             )
@@ -950,7 +933,7 @@ struct ComponentsCatalogView: View {
                                     "Components",
                                     value: String(componentNames.count),
                                     detail: "SwiftUI APIs",
-                                    systemName: "square.grid.2x2",
+                                    icon: .blocks,
                                     tone: .brand
                                 )
                             }
@@ -959,7 +942,7 @@ struct ComponentsCatalogView: View {
                                     "Coverage",
                                     value: progress,
                                     valueLabel: "\(Int(progress))%",
-                                    systemName: "checkmark.seal",
+                                    icon: .badgeCheck,
                                     tone: .success
                                 )
                                 .frame(maxWidth: .infinity)
@@ -1009,7 +992,7 @@ struct ComponentsCatalogView: View {
                     if matches("Empty state") {
                         LumenEmptyState(
                             "Everything is documented",
-                            systemName: "checkmark.circle",
+                            icon: .circleCheck,
                             description: "Browse another category or try the native controls above."
                         ) {
                             LumenButton("Explore components") { query = "" }

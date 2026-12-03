@@ -48,8 +48,7 @@ private struct WatchComponentView: View {
         switch component {
         case "Wearable action":
             LumenWatchActionButton("Start timer", tone: .brand, dimension: 92, action: {}) {
-                Image(systemName: "play.fill")
-                    .font(.title2)
+                LumenIcon(name: .play, size: .lg)
             }
         case "Wearable progress":
             LumenWatchProgressRing(value: 42, maximum: 60, tone: .accent) {

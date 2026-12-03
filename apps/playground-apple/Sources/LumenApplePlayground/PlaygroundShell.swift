@@ -42,12 +42,13 @@ enum PlaygroundDestination: String, CaseIterable, Identifiable {
         }
     }
 
-    var systemName: String {
+    /// The shared playground vocabulary the Android and React Native playgrounds also use.
+    var icon: LumenIconName {
         switch self {
-        case .home: "house"
-        case .examples: "rectangle.stack"
-        case .components: "square.grid.2x2"
-        case .settings: "gearshape"
+        case .home: .house
+        case .examples: .layers
+        case .components: .blocks
+        case .settings: .settings
         }
     }
 }
@@ -221,7 +222,7 @@ struct PlaygroundRootView: View {
                     .background(activeTheme.colors.canvas.ignoresSafeArea())
                     .ignoresSafeArea(.container, edges: .bottom)
                     .tabItem {
-                        Label(item.title, systemImage: item.systemName)
+                        Label { Text(item.title) } icon: { Image(lumenIcon: item.icon) }
                     }
                     .tag(item)
             }
@@ -272,8 +273,7 @@ struct PlaygroundRootView: View {
                 Section("Explore") {
                     ForEach(PlaygroundDestination.allCases) { item in
                         HStack(spacing: LumenSpacing.sm) {
-                            LumenIcon(systemName: item.systemName, size: .sm)
-                                .frame(width: 20)
+                            LumenIcon(name: item.icon, size: .md)
                             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                                 LumenText(LocalizedStringKey(item.title), variant: .label)
                                 LumenText(item.sidebarDetail, variant: .caption, tone: .soft)

@@ -218,19 +218,19 @@ struct PlaygroundSettingsView: View {
                 preferenceRow(
                     "Reduce motion",
                     detail: reduceMotion ? "On" : "Off",
-                    systemName: "figure.walk.motion"
+                    icon: .zapOff
                 )
                 LumenDivider()
                 preferenceRow(
                     "Differentiate without color",
                     detail: differentiateWithoutColor ? "On" : "Off",
-                    systemName: "circle.lefthalf.filled"
+                    icon: .contrast
                 )
                 LumenDivider()
                 preferenceRow(
                     "Dynamic Type",
                     detail: dynamicTypeDescription,
-                    systemName: "textformat.size"
+                    icon: .aLargeSmall
                 )
                 LumenAlert(variant: .success) {
                     VStack(alignment: .leading, spacing: LumenSpacing.xs) {
@@ -251,17 +251,17 @@ struct PlaygroundSettingsView: View {
             description: "Reference build details are grouped for quick support and review checks."
         ) {
             VStack(spacing: LumenSpacing.md) {
-                detailRow("Version", value: appVersion, systemName: "number")
+                detailRow("Version", value: appVersion, icon: .hash)
                 LumenDivider()
-                detailRow("Platform", value: platformName, systemName: "apple.logo")
+                detailRow("Platform", value: platformName, icon: .brandApple)
                 LumenDivider()
                 detailRow(
                     "Catalog",
                     value: "\(PlaygroundCatalog.componentNames.count) entries",
-                    systemName: "square.grid.2x2"
+                    icon: .blocks
                 )
                 LumenDivider()
-                detailRow("Data collection", value: "None", systemName: "hand.raised")
+                detailRow("Data collection", value: "None", icon: .shieldCheck)
                 LumenStatusBar("Local reference app", tone: .success) {
                     LumenBadge("Offline", tone: .success)
                 }
@@ -315,7 +315,8 @@ struct PlaygroundSettingsView: View {
                 LumenCard(variant: .muted) {
                     VStack(alignment: .leading, spacing: LumenSpacing.sm) {
                         HStack {
-                            LumenIcon(systemName: "hand.raised.fill", label: "Privacy")
+                            // Decorative: the visible heading names the privacy promise.
+                            LumenIcon(name: .shieldCheck)
                             LumenText("Private by default", variant: .label)
                             Spacer()
                             LumenBadge("No analytics", tone: .success)
@@ -357,15 +358,15 @@ struct PlaygroundSettingsView: View {
     private func preferenceRow(
         _ title: LocalizedStringKey,
         detail: String,
-        systemName: String
+        icon: LumenIconName
     ) -> some View {
-        LumenSettingsRow(title, description: "System preference", systemName: systemName) {
+        LumenSettingsRow(title, description: "System preference", icon: icon) {
             LumenBadge(LocalizedStringKey(detail), tone: detail == "On" ? .accent : .neutral)
         }
     }
 
-    private func detailRow(_ title: LocalizedStringKey, value: String, systemName: String) -> some View {
-        LumenSettingsRow(title, systemName: systemName) {
+    private func detailRow(_ title: LocalizedStringKey, value: String, icon: LumenIconName) -> some View {
+        LumenSettingsRow(title, icon: icon) {
             LumenBadge(LocalizedStringKey(value), tone: .neutral)
         }
     }
@@ -376,7 +377,8 @@ struct PlaygroundSettingsView: View {
         destination: URL
     ) -> some View {
         LumenListRow {
-            LumenIcon(systemName: "link", label: title)
+            // Decorative: the link beside it carries the same title.
+            LumenIcon(name: .link)
         } content: {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 LumenLink(title, destination: destination, showsExternalIndicator: true)

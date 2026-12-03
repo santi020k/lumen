@@ -23,6 +23,7 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 }
 
 struct PlaygroundExamplesView: View {
+    @Environment(\.lumenTheme) private var theme
     @State private var accessibilityReviewed = true
     @State private var email = "release@lumen.dev"
     @State private var healthState: ReferenceState = .success
@@ -68,7 +69,8 @@ struct PlaygroundExamplesView: View {
     private func patternSummary(_ selection: ExamplePattern) -> some View {
         LumenCard(variant: .accent) {
             LumenListRow {
-                LumenIcon(systemName: patternSystemName(selection), label: LocalizedStringKey(selection.title))
+                // Decorative: the visible pattern title already names the row.
+                LumenIcon(name: patternIcon(selection))
             } content: {
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                     LumenText(LocalizedStringKey(selection.title), variant: .label)
@@ -196,14 +198,14 @@ struct PlaygroundExamplesView: View {
             "Catalog entries",
             value: String(PlaygroundCatalog.componentNames.count),
             detail: "Public examples",
-            systemName: "square.grid.2x2",
+            icon: .blocks,
             tone: .brand
         )
         LumenStat(
             "Categories",
             value: "6",
             detail: "Product intent",
-            systemName: "rectangle.3.group",
+            icon: .layoutGrid,
             tone: .accent
         )
     }
@@ -234,7 +236,7 @@ struct PlaygroundExamplesView: View {
                         LumenSettingsRow(
                             "Review notifications",
                             description: "Example preference stored only for this session.",
-                            systemName: "bell"
+                            icon: .bell
                         ) {
                             LumenToggle(isOn: $notificationsEnabled) { Text("Review notifications") }
                                 .labelsHidden()
@@ -342,7 +344,7 @@ struct PlaygroundExamplesView: View {
         case .empty:
             LumenEmptyState(
                 "Nothing needs attention",
-                systemName: "tray",
+                icon: .inbox,
                 description: "The current reference queue has no pending items."
             ) {
                 LumenButton("Create sample item", intent: .secondary) { state.wrappedValue = .success }
@@ -352,7 +354,6 @@ struct PlaygroundExamplesView: View {
             LumenBanner(
                 "Refresh could not finish",
                 description: "Existing local data remains safe. Retry to restore the successful state.",
-                systemName: "exclamationmark.triangle",
                 variant: .destructive
             ) {
                 LumenButton("Retry", intent: .danger) { state.wrappedValue = .loading }
@@ -361,7 +362,8 @@ struct PlaygroundExamplesView: View {
             LumenCard(variant: .success) {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     LumenListRow {
-                        LumenIcon(systemName: "checkmark.circle.fill", label: "Complete")
+                        // Decorative: the title and the Success badge carry the status.
+                        LumenIcon(name: .circleCheck, color: theme.colors.success)
                     } content: {
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                             LumenText("Reference is current", variant: .label, tone: .success)
@@ -390,13 +392,13 @@ struct PlaygroundExamplesView: View {
         return initials.isEmpty ? "?" : initials.uppercased()
     }
 
-    private func patternSystemName(_ selection: ExamplePattern) -> String {
+    private func patternIcon(_ selection: ExamplePattern) -> LumenIconName {
         switch selection {
-        case .release: "checkmark.seal"
-        case .health: "chart.xyaxis.line"
-        case .profile: "person.crop.circle"
-        case .workspace: "rectangle.split.2x1"
-        case .motion: "sparkles"
+        case .release: .badgeCheck
+        case .health: .chartLine
+        case .profile: .circleUser
+        case .workspace: .columns2
+        case .motion: .sparkles
         }
     }
 

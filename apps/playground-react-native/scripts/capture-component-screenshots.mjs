@@ -92,7 +92,7 @@ try {
     })
 
     if (component.slug === 'menu') {
-      await page.getByLabel('Component actions').click()
+      await page.getByRole('button', { name: 'More actions' }).click()
     }
 
     const focusedExample = page.getByTestId(`component-${component.slug}`)
