@@ -612,7 +612,10 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
             span { "{labels.low}: {low}" }
             span { class: "ui-calendar-heatmap__scale", aria_hidden: "true" }
             span { "{labels.high}: {high}" }
-            span { "× {labels.not_available}" }
+            span {
+                span { aria_hidden: "true", "×" }
+                " {labels.not_available}"
+            }
         }
         {details}
     };

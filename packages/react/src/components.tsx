@@ -662,11 +662,11 @@ export const Calendar = ({
       <input {...calendar.inputProps} />
       <div className="ui-calendar__header">
         <button {...calendar.previousProps} type="button">
-          <span aria-hidden="true">&lsaquo;</span>
+          <Icon name="chevron-left" />
         </button>
         <strong {...calendar.labelProps}>{calendar.label}</strong>
         <button {...calendar.nextProps} type="button">
-          <span aria-hidden="true">&rsaquo;</span>
+          <Icon name="chevron-right" />
         </button>
       </div>
       <table {...calendar.gridProps}>
@@ -1958,7 +1958,9 @@ export const Heatmap = ({
             )}
           </span>
           <span>{formatValue(geometry.domain.max)}</span>
-          <span>×{resolvedLabels.notAvailable}</span>
+          <span>
+            <span aria-hidden="true">×</span> {resolvedLabels.notAvailable}
+          </span>
         </div>
       )}
       {showTable && (
@@ -3318,9 +3320,7 @@ export const DatePicker = ({
           <span data-ui-date-picker-value>
             {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
           </span>
-          <svg aria-hidden="true" className="ui-date-picker__icon" fill="none" viewBox="0 0 24 24">
-            <path d="M7 2v3M17 2v3M3.5 9h17M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-          </svg>
+          {renderLucideIcon('calendar', 'ui-icon__svg lucide-calendar ui-date-picker__icon')}
         </button>
         <div
           aria-label={dateLabels.chooseDate}
@@ -7358,20 +7358,7 @@ export const Rating = ({ className, value = 0, max = 5, readonly = false, ...pro
           disabled={readonly}
           aria-label={`Rate ${star} out of ${max}`}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="ui-icon"
-          >
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-          </svg>
+          <Icon name="star" />
         </button>
       ))}
     </div>
@@ -7718,10 +7705,7 @@ export const FileUpload = ({
         defaultValue={undefined}
         value={undefined}
       />
-      <svg aria-hidden="true" className="ui-file-upload__icon" fill="none" focusable="false" viewBox="0 0 24 24">
-        <path d="M12 16V4m0 0L8 8m4-4 4 4" />
-        <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
-      </svg>
+      {renderLucideIcon('upload', 'ui-icon__svg lucide-upload ui-file-upload__icon')}
       <span className="ui-file-upload__prompt">{children ?? label}</span>
       {hint && <span className="ui-file-upload__hint">{hint}</span>}
       <span aria-live="polite" className="ui-file-upload__files" data-ui-file-upload-files>
@@ -8847,7 +8831,7 @@ const CascaderMenu = ({
                       type="button"
                     >
                       <span>{option.label}</span>
-                      {option.nextId && <span aria-hidden="true">&rsaquo;</span>}
+                      {option.nextId && <Icon name="chevron-right" size="sm" />}
                     </button>
                   </li>
                 )
@@ -9781,11 +9765,7 @@ export const SpeedDial = ({
               role="menuitem"
               type="button"
             >
-              {action.icon && (
-                <span aria-hidden="true" className="ui-speed-dial__action-icon ui-icon">
-                  {renderLucideIcon(action.icon, `ui-icon__svg lucide-${action.icon}`)}
-                </span>
-              )}
+              {action.icon && <Icon className="ui-speed-dial__action-icon" name={action.icon} />}
               <span className="ui-speed-dial__action-label">{action.label}</span>
             </button>
           </li>

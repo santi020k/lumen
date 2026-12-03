@@ -107,5 +107,5 @@ export const comparisonChartHtml = (
       ? ''
       : `<details class="ui-chart__data"><summary>${escapeChartHtml(text.viewData)}</summary><div role="group" tabindex="0" aria-label="${escapeChartHtml(text.chartData)}"><table><thead><tr><th scope="col">${escapeChartHtml(text.category)}</th>${paired ? `<th scope="col">${before}</th>` : ''}<th scope="col">${title}</th></tr></thead><tbody>${tableRows}</tbody></table></div></details>`
 
-  return `<p class="ui-sr-only" data-ui-chart-summary>${summary}</p><div class="ui-comparison-chart__legend"><span>${escapeChartHtml(text.category)}</span><span>${paired ? `${before} → ` : ''}${title}</span></div><ul class="ui-comparison-chart__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${model.ticks.map(tick => `<span>${format(tick)}</span>`).join('')}</div>${table}`
+  return `<p class="ui-sr-only" data-ui-chart-summary>${summary}</p><div class="ui-comparison-chart__legend"><span>${escapeChartHtml(text.category)}</span><span>${paired ? `${before} <span aria-hidden="true">→</span> ` : ''}${title}</span></div><ul class="ui-comparison-chart__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${model.ticks.map(tick => `<span>${format(tick)}</span>`).join('')}</div>${table}`
 }

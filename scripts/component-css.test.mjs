@@ -194,7 +194,19 @@ test('Astro mounts the foundation separately so shared CSS is deduplicated acros
 test('generated SVGs include icon defaults without overriding component state across chunks', async () => {
   const metadata = JSON.parse(await read('registry/web-css.json'))
 
-  for (const name of ['Code', 'SpeedDial', 'Table']) {
+  for (const name of [
+    'Calendar',
+    'Cascader',
+    'Code',
+    'DatePicker',
+    'FileUpload',
+    'HeadingAnchor',
+    'PageNav',
+    'ReorderableList',
+    'SpeedDial',
+    'Table',
+    'WorldMap'
+  ]) {
     assert(metadata.components[name].dependencies.includes('Icon'), `${name} renders shared SVG markup.`)
   }
 

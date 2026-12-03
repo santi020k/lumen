@@ -301,11 +301,6 @@ fn comparison_body(options: &ComparisonOptions<'_>) -> Result<Element, String> {
         .value_label
         .cloned()
         .unwrap_or_else(|| labels.value.clone());
-    let legend = if paired {
-        format!("{} → {title}", options.reference_label)
-    } else {
-        title.clone()
-    };
     let rows: Vec<RowView> = model
         .rows
         .iter()
@@ -337,7 +332,14 @@ fn comparison_body(options: &ComparisonOptions<'_>) -> Result<Element, String> {
     Ok(rsx! {
         div { class: "ui-comparison-chart__legend",
             span { "{labels.category}" }
-            span { "{legend}" }
+            span {
+                if paired {
+                    "{reference_label} "
+                    span { aria_hidden: "true", "→" }
+                    " "
+                }
+                "{title}"
+            }
         }
         ul { class: "ui-comparison-chart__rows",
             for row in rows.iter() {

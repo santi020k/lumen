@@ -52,7 +52,7 @@ class:list={['ui-comparison-chart', classProp, className]}
 <p class="ui-chart__empty" role="status">{model.valid ? text.empty : text.invalidData}</p> :
 (
 <>
-    <div class="ui-comparison-chart__legend"><span>{text.category}</span><span>{paired ? `${referenceLabel} → ${title}` : title}</span></div>
+    <div class="ui-comparison-chart__legend"><span>{text.category}</span><span>{paired && <>{referenceLabel} <span aria-hidden="true">→</span> </>}{title}</span></div>
     <ul class="ui-comparison-chart__rows">
       {model.rows.map((row, index) => (
 <li class={getLumenChartToneClassName(row.tone, index)}>

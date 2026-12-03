@@ -9867,10 +9867,6 @@ lumen-dialog-close {
     stroke-width: 2;
   }
 
-.ui-reorderable-list__handle svg {
-    stroke-width: 3;
-  }
-
 .ui-reorderable-list__moves {
     display: inline-flex;
     flex: none;
@@ -11627,6 +11623,10 @@ lumen-dialog-close {
 .ui-calendar__nav:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+.ui-calendar__nav .ui-icon:dir(rtl) {
+    transform: scaleX(-1);
   }
 
 .ui-calendar__grid :is(thead, tbody, tr, th, td) {
@@ -16865,6 +16865,7 @@ a.ui-pill:focus-visible {
 
 .ui-cascader__option {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
@@ -16885,6 +16886,10 @@ a.ui-pill:focus-visible {
 .ui-cascader__option:is(:disabled, [aria-disabled="true"]) {
   color: hsl(var(--ink-muted));
   cursor: not-allowed;
+}
+
+.ui-cascader__option > .ui-icon:dir(rtl) {
+  transform: scaleX(-1);
 }
 
 .ui-mentions {

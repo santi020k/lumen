@@ -3690,8 +3690,6 @@ const installInputOtpController = (): void => {
   })
 }
 
-/* cspell:ignore lsaquo rsaquo */
-
 const createCalendarDate = (year: number, month: number, day: number): Date => {
   const date = new Date(0)
 
@@ -3847,7 +3845,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     previous.setAttribute('aria-label', 'Previous month')
 
-    previous.innerHTML = '<span aria-hidden="true">&lsaquo;</span>'
+    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-left')}</span>`
 
     label.className = 'ui-calendar__label'
 
@@ -3863,7 +3861,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     next.setAttribute('aria-label', 'Next month')
 
-    next.innerHTML = '<span aria-hidden="true">&rsaquo;</span>'
+    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-right')}</span>`
 
     header.append(previous, label, next)
 
@@ -6381,7 +6379,7 @@ class LumenHeatmapBehaviorElement extends LumenStructuredChartBehaviorElement {
         : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: 640" viewBox="0 0 640 320"><g class="ui-chart__axis-labels">${axis}</g><g class="ui-heatmap__cells">${cells}</g></svg></div>`
     const legend =
       geometry.cells.length > 0 && chartBooleanAttribute(this, 'show-legend', true)
-        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span>× ${escapeChartHtml(labels.notAvailable)}</span></div>`
+        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span><span aria-hidden="true">×</span> ${escapeChartHtml(labels.notAvailable)}</span></div>`
         : ''
     const table = chartBooleanAttribute(this, 'show-table', true)
       ? heatmapDataTableHtml(geometry.cells, labels, this.valueFormatter)

@@ -184,7 +184,9 @@ export const CalendarHeatmap = ({
             <span>
               {text.high}: {formatValue(model.domain.max)}
             </span>
-            <span>× {text.notAvailable}</span>
+            <span>
+              <span aria-hidden="true">×</span> {text.notAvailable}
+            </span>
           </div>
           {!showTable && (
             <ul className="ui-sr-only">

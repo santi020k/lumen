@@ -9,10 +9,12 @@ import {
   resolveLumenHeadingAnchorUrl,
   resolveLumenOptionalText
 } from '@santi020k/lumen-core'
+import { Check, Copy, X } from '@santi020k/lumen-core/icon-data'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import { type ComponentPropsWithRef, isValidElement, type ReactNode, useReducer, useSyncExternalStore } from 'react'
 
 import { CopyButton } from './components.js'
+import { renderCatalogIconSvg } from './icon-svg.js'
 
 export interface HeadingAnchorProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'id'> {
   /** Heading content. */
@@ -66,24 +68,7 @@ const readLocation = (): string => window.location.href
 // No location exists while rendering on the server, so the copy button stays hidden until hydration.
 const readServerLocation = (): undefined => undefined
 
-const CopyIcon = () => (
-  <svg aria-hidden="true" className="ui-heading-anchor__icon" focusable="false" viewBox="0 0 24 24">
-    <rect height="12" rx="2" width="12" x="9" y="9" />
-    <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-  </svg>
-)
-
-const CopiedIcon = () => (
-  <svg aria-hidden="true" className="ui-heading-anchor__icon" focusable="false" viewBox="0 0 24 24">
-    <path d="m5 12 5 5 9-10" />
-  </svg>
-)
-
-const ErrorIcon = () => (
-  <svg aria-hidden="true" className="ui-heading-anchor__icon" focusable="false" viewBox="0 0 24 24">
-    <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-)
+const iconClassName = 'ui-heading-anchor__icon'
 
 /**
  * A section heading with a permalink. The link is a plain fragment link that works without
@@ -140,9 +125,9 @@ export const HeadingAnchor = ({
           {copy && (
             <CopyButton
               className="ui-heading-anchor__copy"
-              copiedContent={<CopiedIcon />}
+              copiedContent={renderCatalogIconSvg(Check, iconClassName)}
               copiedLabel={resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel}
-              errorContent={<ErrorIcon />}
+              errorContent={renderCatalogIconSvg(X, iconClassName)}
               errorLabel={resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel}
               hidden={url === undefined}
               label={formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)}
@@ -152,7 +137,7 @@ export const HeadingAnchor = ({
               value={url ?? href}
               variant="ghost"
             >
-              <CopyIcon />
+              {renderCatalogIconSvg(Copy, iconClassName)}
             </CopyButton>
           )}
         </span>

@@ -173,6 +173,23 @@ describe('createLumenReorderableListController', () => {
     expect(root.dataset.enhanced).toBe('true')
   })
 
+  it('draws generated grips and move buttons with decorative catalog icons', () => {
+    const root = render()
+
+    controller = createLumenReorderableListController(root)
+
+    const iconClass = (slot: string): string | null | undefined =>
+      control(root, 'p2', slot).querySelector('svg')?.getAttribute('class')
+
+    expect(iconClass('reorderable-list-handle')).toBe('ui-icon__svg lucide-grip-vertical')
+    expect(iconClass('reorderable-list-move-up')).toBe('ui-icon__svg lucide-chevron-up')
+    expect(iconClass('reorderable-list-move-down')).toBe('ui-icon__svg lucide-chevron-down')
+    expect(control(root, 'p2', 'reorderable-list-handle').querySelector('svg')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    )
+    expect(control(root, 'p2', 'reorderable-list-handle').querySelectorAll('circle')).toHaveLength(6)
+  })
+
   it('grabs, moves, and drops by keyboard, announcing each step and emitting one event', () => {
     const root = render()
     const events: LumenReorderDetail[] = []

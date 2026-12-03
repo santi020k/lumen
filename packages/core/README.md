@@ -358,6 +358,16 @@ const phone = resolveLumenPhoneNumber(colombia, '6015550123')
 It also exports the Lucide-backed icon map (`lumenIcons`, `lumenIconNames`) and helpers such as
 `renderLumenIconSvg` so framework adapters can render icons by name.
 
+Client code that draws a few known icons can skip the full map: `createLumenIconElement` builds the
+same decorative `<svg>` with DOM APIs from one definition in `@santi020k/lumen-core/icon-data`.
+
+```ts
+import { createLumenIconElement } from '@santi020k/lumen-core'
+import { ChevronDown } from '@santi020k/lumen-core/icon-data'
+
+button.append(createLumenIconElement(document, ChevronDown, { className: 'my-hook__icon' }))
+```
+
 Icon resolution only accepts dictionary-owned names; inherited object properties are rejected.
 
 ## Icon Credits

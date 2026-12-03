@@ -57,7 +57,14 @@ const ComparisonChart = ({
         <>
           <div className="ui-comparison-chart__legend">
             <span>{text.category}</span>
-            <span>{paired ? `${referenceLabel} → ${title}` : title}</span>
+            <span>
+              {paired && (
+                <>
+                  {referenceLabel} <span aria-hidden="true">→</span>{' '}
+                </>
+              )}
+              {title}
+            </span>
           </div>
           <ul className="ui-comparison-chart__rows">
             {model.rows.map((row, index) => (

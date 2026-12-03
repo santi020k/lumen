@@ -7,6 +7,7 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::use_unique_id;
+use crate::icons::{Icon, IconSize, lucide};
 use crate::overlay::{DismissLayer, focus_element, is_escape, wrap_index};
 
 /// One option, with optional sub-options shown in the next column.
@@ -371,7 +372,7 @@ pub fn Cascader(props: CascaderProps) -> Element {
                                     },
                                     span { "{cell.label}" }
                                     if cell.next.is_some() {
-                                        span { aria_hidden: "true", "›" }
+                                        Icon { icon: &lucide::CHEVRON_RIGHT, size: IconSize::Sm }
                                     }
                                 }
                             }
