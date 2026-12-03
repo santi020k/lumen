@@ -291,6 +291,31 @@ describe('component docs snippets', () => {
     )
   })
 
+  it('documents the supported Grid minimum-width contract for each web adapter', () => {
+    const grid = componentDocs.find(component => component.name === 'Grid')
+    const minimumWidth = grid?.apiReference.find(row => row.attribute === 'minItemWidth')
+    const elementsMinimumWidth = grid?.apiReference.find(row => row.attribute === '--ui-grid-min')
+
+    expect(minimumWidth?.frameworks).toEqual(['astro', 'react'])
+    expect(minimumWidth?.defaultValue).toBe('16rem')
+    expect(minimumWidth?.description).toContain('Astro and React:')
+    expect(minimumWidth?.description).toContain('auto mode')
+    expect(elementsMinimumWidth?.frameworks).toEqual(['elements'])
+    expect(elementsMinimumWidth?.description).toContain('style="--ui-grid-min: 12rem"')
+    expect(grid?.adapterNotes?.find(note => note.framework === 'Elements')?.text).toContain(
+      '<lumen-grid columns="auto" style="--ui-grid-min: 12rem">'
+    )
+  })
+
+  it('distinguishes fixed Grid columns from intrinsic responsive columns', () => {
+    const grid = componentDocs.find(component => component.name === 'Grid')
+    const columns = grid?.apiReference.find(row => row.attribute === 'columns')
+
+    expect(columns?.description).toContain('Numeric counts stay fixed at every width')
+    expect(grid?.guidance?.when).toContain('columns="auto"')
+    expect(grid?.guidance?.distinction).toContain('grid-template-columns media or container query')
+  })
+
   it('keeps the canonical logo path-based and consistent across surfaces', () => {
     const logoSources = ['favicon.svg', 'icon.svg', 'logo.svg'].map(fileName =>
       readFileSync(join(publicDirectory, fileName), 'utf8')

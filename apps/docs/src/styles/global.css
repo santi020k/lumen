@@ -356,18 +356,25 @@ body {
 }
 
 .docs-global-search-dialog {
+  container-type: inline-size;
   width: min(calc(100% - 2rem), 44rem);
   max-width: 44rem;
-  overflow: hidden;
+  overflow: auto;
   padding: 1.1rem;
 }
 
+.docs-global-search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .docs-global-search-dialog__header {
-  padding-right: 3rem;
+  flex: none;
 }
 
 .docs-global-search-dialog__header h2 {
   margin: 0;
+  padding-right: 3rem;
   color: hsl(var(--ink));
   font-family: var(--app-font-display), "Montserrat", sans-serif;
   font-size: 1.05rem;
@@ -392,6 +399,12 @@ body {
 
 .docs-global-search-dialog__search .ui-search-field {
   min-height: 3rem;
+}
+
+.docs-global-search-dialog__search {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
 }
 
 .docs-header-github {
@@ -946,10 +959,26 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   box-shadow: 0 1.25rem 3rem hsl(var(--ink) / 0.15);
 }
 
+.docs-global-search-dialog__search .docs-search__control {
+  flex: none;
+}
+
 .docs-global-search-dialog__search .docs-search__results {
   position: static;
-  max-height: min(25rem, calc(100dvh - 12rem));
+  flex: 0 1 auto;
+  min-height: 3rem;
+  max-height: 25rem;
   box-shadow: none;
+}
+
+@container (max-width: 20rem) {
+  .docs-global-search-dialog__search .docs-search__icon {
+    display: none;
+  }
+
+  .docs-global-search-dialog__search .docs-search__control .ui-search-field {
+    padding-left: 0.8rem;
+  }
 }
 
 .docs-search__results > [role="option"][data-active="true"] {

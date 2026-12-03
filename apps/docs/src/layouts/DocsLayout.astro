@@ -120,6 +120,45 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
 
 <script>
   let headerObserver: ResizeObserver | undefined
+  let drawerBreakpointController: AbortController | undefined
+
+  const syncDocsDrawerBreakpoint = (): void => {
+    drawerBreakpointController?.abort()
+
+    const drawer = document.getElementById('docs-mobile-navigation')
+
+    if (!(drawer instanceof HTMLDialogElement)) return
+
+    drawerBreakpointController = new AbortController()
+
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    let focusedHref: string | null = null
+
+    // Remember the destination before the desktop stylesheet hides the focused drawer.
+    drawer.addEventListener('focusin', event => {
+      focusedHref = event.target instanceof HTMLAnchorElement ? event.target.getAttribute('href') : null
+    }, { signal: drawerBreakpointController.signal })
+
+    const closeOnDesktop = (): void => {
+      if (!desktop.matches || !drawer.open) return
+
+      const desktopLink = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-docs-sidebar] a[href]'))
+        .find(link => link.getClientRects().length > 0 && (focusedHref
+          ? link.getAttribute('href') === focusedHref
+          : link.getAttribute('aria-current') === 'page'))
+      const focusTarget = desktopLink ?? document.getElementById('docs-main-content')
+
+      // Hiding a modal with CSS leaves the page inert. Close it before moving focus to the
+      // desktop navigation, because the normal mobile trigger is now hidden.
+      drawer.close()
+
+      focusTarget?.focus({ preventScroll: true })
+    }
+
+    desktop.addEventListener('change', closeOnDesktop, { signal: drawerBreakpointController.signal })
+
+    closeOnDesktop()
+  }
 
   const syncDocsHeaderHeight = (): void => {
     headerObserver?.disconnect()
@@ -160,6 +199,8 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
   }
 
   syncDocsHeaderHeight()
+
+  syncDocsDrawerBreakpoint()
 
   // Phones: hide the site header while reading downward and restore it on any upward scroll.
   let headerScrollController: AbortController | undefined
@@ -202,11 +243,17 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
   document.addEventListener('astro:after-swap', () => {
     syncDocsHeaderHeight()
 
+    syncDocsDrawerBreakpoint()
+
     delete document.documentElement.dataset.docsHeaderHidden
 
     if (document.querySelector('.docs-shell')) syncHeaderVisibility()
     else headerScrollController?.abort()
   })
 
-  document.addEventListener('astro:before-swap', () => headerObserver?.disconnect())
+  document.addEventListener('astro:before-swap', () => {
+    headerObserver?.disconnect()
+
+    drawerBreakpointController?.abort()
+  })
 </script>

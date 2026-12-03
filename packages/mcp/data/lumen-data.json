@@ -200,7 +200,7 @@
       "Watermark": "3a208fd496832665fe8770979f6e8de9dbc6b45a5d2f2d7de1449ca2de309449",
       "Affix": "a985bbd99d0787b66617a9bf0252634d45569de8167435e94a64c7320138c654",
       "SpeedDial": "09982a6665479ae8cf0c2d2b4057ef4793735ee0238cbd8e9018053575e71864",
-      "Grid": "68aa65f31635d5ea73a763c87d8985a0ecd11e7943af9206f02ad8032c218e5c",
+      "Grid": "4999362d50d61fedaea331fb6dde1e0a0ee0cf7975e370980a0308104abd8e21",
       "ScatterChart": "fb610936d863e4a069a009ee695e1a45c54de22cbcd999472edd4429aa5eb41b",
       "Heatmap": "7864c49835614e9eb677b78804a102049673541d1a6d5404ce7603360e926d40",
       "RangeChart": "718cdc5d0bc4b146a64924faf4df1f71013a4a64c1123334d36ef4fc664d2717",
@@ -59877,7 +59877,7 @@
         {
           "attribute": "columns",
           "defaultValue": "\"auto\"",
-          "description": "Controls the preferred column count.",
+          "description": "Auto fits as many columns as the available width allows. Numeric counts stay fixed at every width; use application CSS when they need to change at a breakpoint.",
           "values": "1 | 2 | 3 | 4 | 6 | 12 | \"auto\""
         },
         {
@@ -59887,9 +59887,22 @@
           "values": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"related\" | \"group\" | \"section\""
         },
         {
+          "frameworks": [
+            "astro",
+            "react"
+          ],
           "attribute": "minItemWidth",
-          "defaultValue": "-",
-          "description": "Sets the responsive minimum item width in auto mode.",
+          "defaultValue": "16rem",
+          "description": "Astro and React: sets the minimum item width in auto mode, capped at the available width. It does not change numeric column counts.",
+          "values": "CSS length"
+        },
+        {
+          "frameworks": [
+            "elements"
+          ],
+          "attribute": "--ui-grid-min",
+          "defaultValue": "16rem",
+          "description": "Sets the minimum item width in auto mode through CSS or style=\"--ui-grid-min: 12rem\". Elements has no min-item-width attribute.",
           "values": "CSS length"
         },
         {
@@ -59971,7 +59984,7 @@
             "data-ui-grid",
             "gap",
             "as",
-            "minItemWidth",
+            "--ui-grid-min",
             "class, className",
             "...native attributes"
           ],
@@ -60030,47 +60043,69 @@
         "react": true
       },
       "guidance": {
-        "when": "Use for responsive peer groups in columns. Choose canonical or semantic gaps and a minimum item width based on content.",
-        "distinction": "Use Stack for one sequence. Grid owns direct-child external spacing; keep surface padding inside each Card."
+        "when": "Use for responsive peer groups in columns. Keep columns=\"auto\" and choose a minimum item width based on content so the grid adapts to its container, including narrow cards and sidebars.",
+        "distinction": "Numeric columns stay fixed at every width. For an explicit one-column phone layout and three-column desktop layout, apply a class with your own grid-template-columns media or container query. Use Stack with wrap for wrapping actions. Grid owns sibling gaps; keep surface padding inside each Card."
       },
       "kebab": "grid",
       "keyboardInteractions": [],
       "keywords": [
+        "actions",
+        "adapts",
         "and",
+        "apply",
         "arranges",
+        "auto",
         "based",
-        "canonical",
         "card",
-        "child",
+        "cards",
         "choose",
+        "class",
+        "column",
         "columns",
+        "container",
         "content",
-        "direct",
+        "desktop",
         "each",
-        "external",
+        "every",
+        "explicit",
         "fixed",
         "for",
         "gaps",
         "grid",
         "groups",
+        "including",
         "inside",
         "item",
+        "its",
         "keep",
         "layout",
+        "media",
         "minimum",
+        "narrow",
+        "numeric",
         "one",
+        "own",
         "owns",
         "padding",
         "peer",
+        "phone",
+        "query",
         "responsive",
-        "semantic",
-        "sequence",
-        "spacing",
+        "sibling",
+        "sidebars",
         "stack",
+        "stay",
         "surface",
+        "template",
+        "the",
+        "three",
         "tokenized",
         "use",
-        "width"
+        "width",
+        "with",
+        "wrap",
+        "wrapping",
+        "your"
       ],
       "name": "Grid",
       "props": [
@@ -76374,7 +76409,7 @@
     }
   },
   "meta": {
-    "catalogHash": "1e63df0acf1e22ee3b203e825b37d988e063e074e32841120555271a131a49c7",
+    "catalogHash": "30d685ab8f95cbc3e7cb7f24b1dba1b2184d7ae021fdc3059ec8cd5efc5c04d8",
     "componentCount": 235,
     "nativeComponentCount": 148,
     "packages": [

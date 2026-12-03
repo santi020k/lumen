@@ -53,7 +53,7 @@ const codeTabItems = snippets.map(snippet => ({
       <span>Code target · live preview uses Astro</span>
     </div>
     <div class="framework-example__tools">
-      <ButtonGroup aria-label="Preview width">
+      <ButtonGroup aria-label="Preview container width">
         <Button
           aria-label="Desktop preview width"
           aria-pressed="true"
@@ -137,6 +137,9 @@ const codeTabItems = snippets.map(snippet => ({
         Switch targets to compare the adapter code. This live preview runs the Astro example.
         Before copying an example, complete the matching framework setup; {adapterFrameworks} use
         their own behavior APIs.
+      </span>
+      <span>
+        Width controls resize the preview container. Resize your browser to test viewport breakpoints.
       </span>
     </div>
     <div class="framework-example__code-actions">
@@ -238,6 +241,7 @@ const codeTabItems = snippets.map(snippet => ({
 <style>
   .framework-example {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     min-width: 0;
     overflow: hidden;
@@ -405,7 +409,7 @@ const codeTabItems = snippets.map(snippet => ({
   @media (max-width: 640px) {
     .framework-example__tools {
       width: 100%;
-      overflow-x: auto;
+      flex-wrap: wrap;
       padding-bottom: 0.15rem;
     }
 
