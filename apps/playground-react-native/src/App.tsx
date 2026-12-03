@@ -31,6 +31,7 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
+import { setBackgroundColorAsync } from 'expo-system-ui'
 import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
 import {
   AccessibilityInfo,
@@ -43,7 +44,7 @@ import {
   useColorScheme,
   View
 } from 'react-native'
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ButtonToneAudit } from './ButtonToneAudit'
 import { type ButtonToneAuditState, readButtonToneAuditLink } from './button-tone-audit-link'
@@ -906,6 +907,7 @@ const AppShell = ({
 }): ReactElement => {
   const theme = useLumenTheme()
   const embedded = isEmbeddedPreview()
+  const insets = useSafeAreaInsets()
   const [destination, setDestination] = useState<AppDestination>(getInitialDestination)
   const [examplePattern, setExamplePattern] = useState<ExamplePattern>(getInitialExamplePattern)
   const [componentCategory, setComponentCategory] = useState<ComponentCategory | 'all'>(getInitialComponentCategory)
@@ -933,8 +935,9 @@ const AppShell = ({
   return (
     <>
       <ExpoStatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
+      {/* The navigation bar pads the home-indicator inset itself, so its surface reaches the screen edge. */}
       <SafeAreaView
-        edges={['top', 'right', 'bottom', 'left']}
+        edges={embedded ? ['top', 'right', 'bottom', 'left'] : ['top', 'right', 'left']}
         style={[styles.safeArea, { backgroundColor: theme.colors.canvas }]}
       >
         <LumenSurface padding="none" radius="none" style={styles.app} tone="canvas">
@@ -992,7 +995,7 @@ const AppShell = ({
                   navigate(value)
                 }
               }}
-              style={styles.appNavigation}
+              style={[styles.appNavigation, { paddingBottom: insets.bottom }]}
               value={destination}
             />
           )}
@@ -1040,6 +1043,11 @@ const App = (): ReactElement => {
       }),
     [fontsLoaded, resolvedScheme, themePreset]
   )
+
+  // The native root view shows behind keyboards, rotation and launch; keep it on the active canvas.
+  useEffect(() => {
+    setBackgroundColorAsync(theme.colors.canvas).catch(() => undefined)
+  }, [theme.colors.canvas])
 
   return (
     <SafeAreaProvider>
