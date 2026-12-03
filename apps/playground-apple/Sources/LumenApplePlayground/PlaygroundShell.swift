@@ -388,7 +388,11 @@ struct PlaygroundRootView: View {
         }
     }
 
+    @ViewBuilder
     private var sidebar: some View {
+        #if os(macOS)
+        PlaygroundMacSidebar(selection: navigationSelection)
+        #else
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: LumenSpacing.sm) {
                 PlaygroundAppMark(size: 28)
@@ -440,6 +444,7 @@ struct PlaygroundRootView: View {
         }
         .background(activeTheme.colors.surfaceMuted)
         .accessibilityIdentifier("playground-sidebar")
+        #endif
     }
 
     private var enforcesWindowAppearance: Bool {
@@ -479,6 +484,164 @@ private enum PlaygroundUIKitPresentation {
         guard let controller else { return false }
         return controller.presentedViewController != nil
             || controller.children.contains { hasPresentation($0) }
+    }
+}
+#endif
+
+#if os(macOS)
+/// Keep the background and foreground under one theme owner. Native List selection uses the
+/// system accent fill, which cannot safely be paired with Lumen's explicit semantic text colors.
+struct PlaygroundMacSidebar: View {
+    @Environment(\.lumenTheme) private var theme
+    @Binding var selection: PlaygroundDestination
+    @FocusState private var focusedDestination: PlaygroundDestination?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: LumenSpacing.sm) {
+                PlaygroundAppMark(size: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    LumenText("Lumen Playground", variant: .label)
+                    LumenText(.verbatim(PlaygroundLinks.lumenRelease), variant: .caption, tone: .soft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(LumenSpacing.lg)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    LumenText("Explore", variant: .caption, tone: .soft)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, LumenSpacing.sm)
+                        .padding(.bottom, LumenSpacing.xs)
+
+                    ForEach(PlaygroundDestination.allCases) { item in
+                        PlaygroundSidebarRow(item: item, selected: selection == item) {
+                            activate(item)
+                        }
+                        .focusable()
+                        .focused($focusedDestination, equals: item)
+                        .modifier(PlaygroundSidebarFocusStyle(focused: focusedDestination == item) {
+                            activate(item)
+                        })
+                    }
+                }
+                .padding(.horizontal, LumenSpacing.sm)
+                .padding(.bottom, LumenSpacing.sm)
+            }
+            .onMoveCommand { direction in
+                guard direction == .up || direction == .down, let focusedDestination else { return }
+                let next = PlaygroundSidebarNavigation.destination(after: focusedDestination, direction: direction)
+                self.focusedDestination = next
+                selection = next
+            }
+            .onChange(of: selection) { selected in
+                if focusedDestination != nil { focusedDestination = selected }
+            }
+
+            PlaygroundFooter()
+                .padding(LumenSpacing.lg)
+        }
+        .background(theme.colors.surfaceMuted)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Explore Lumen")
+        .accessibilityIdentifier("playground-sidebar")
+    }
+
+    private func activate(_ item: PlaygroundDestination) {
+        selection = item
+        focusedDestination = item
+    }
+}
+
+private struct PlaygroundSidebarFocusStyle: ViewModifier {
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.controlActiveState) private var controlActiveState
+    let focused: Bool
+    let activate: () -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(macOS 14, *) {
+            // Replace the system accent halo with one theme-owned ring, rather than stacking both.
+            content.focusEffectDisabled()
+                .overlay {
+                    RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
+                        .strokeBorder(focused ? theme.colors.brand : .clear, lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+                .onKeyPress(keys: [.space, .return], phases: .down) { press in
+                    guard focused, press.modifiers.isEmpty else { return .ignored }
+                    activate()
+                    return .handled
+                }
+        } else {
+            // macOS 13 keeps its native halo and routes Space to the contained Lumen button.
+            // Only the focused row in the key window may register this activation shortcut.
+            content.keyboardShortcut(focused && controlActiveState == .key
+                ? KeyboardShortcut(.space, modifiers: []) : nil)
+        }
+    }
+}
+
+struct PlaygroundSidebarRow: View {
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @State private var hovered = false
+
+    let item: PlaygroundDestination
+    let selected: Bool
+    var action: () -> Void = {}
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous)
+        LumenButton(intent: .quiet, size: .sm, action: action) {
+            HStack(spacing: LumenSpacing.sm) {
+                LumenIcon(name: item.icon, size: .sm, color: selected ? theme.colors.brand : theme.colors.inkSoft)
+                    .frame(width: 20)
+                VStack(alignment: .leading, spacing: 2) {
+                    LumenText(LocalizedStringKey(item.title), variant: .label)
+                    LumenText(item.sidebarDetail, variant: .caption, tone: .soft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, LumenSpacing.sm)
+            .frame(minHeight: 44)
+        }
+        .background(shape.fill(selected || hovered ? theme.colors.surface : .clear))
+        .overlay {
+            shape.strokeBorder(selected ? theme.colors.line : .clear, lineWidth: contrast == .increased ? 2 : 1)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .leading) {
+            if selected {
+                Capsule()
+                    .fill(theme.colors.brand)
+                    .frame(width: 3, height: 18)
+                    .padding(.leading, LumenSpacing.xs)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
+        }
+        .onHover { hovered = $0 }
+        .accessibilityLabel(LocalizedStringKey(item.title))
+        .accessibilityHint(item.sidebarDetail)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("destination-" + item.rawValue)
+    }
+}
+
+enum PlaygroundSidebarNavigation {
+    static func destination(after current: PlaygroundDestination, direction: MoveCommandDirection) -> PlaygroundDestination {
+        let items = PlaygroundDestination.allCases
+        guard let index = items.firstIndex(of: current) else { return current }
+        switch direction {
+        case .up: return items[max(items.startIndex, index - 1)]
+        case .down: return items[min(items.endIndex - 1, index + 1)]
+        default: return current
+        }
     }
 }
 #endif

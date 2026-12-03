@@ -75,8 +75,8 @@ swift run --package-path apps/playground-apple LumenApplePlayground
 ```
 
 The home screen presents a live editable project preview and category cards that open the
-corresponding component directory. iPad and Mac use a native sidebar with destination descriptions,
-the adapter version, and author attribution. On iPad, the same split navigation collapses in a narrow
+corresponding component directory. iPad uses a native List sidebar; Mac uses the Lumen sidebar
+described below. Both include destination descriptions, the adapter version, and author attribution. On iPad, the same split navigation collapses in a narrow
 window; selecting a destination opens its detail, with native navigation back to the sidebar.
 iPhone keeps its compact tab navigation. Resizing does not replace the active destination. Visited
 destinations retain their drafts, searches, and focused examples when switching through the sidebar;
@@ -209,6 +209,27 @@ values survive appearance changes, and light/dark chrome matches the preview. In
 1240 × 860 default window and the 760 × 620 minimum content size (plus native window chrome). On iPad, check portrait, landscape,
 and a narrow multitasking window; enter a project draft and a catalog search before resizing,
 then verify the draft, search, and selected example remain intact.
+
+## Mac sidebar selection
+
+The Mac sidebar uses quiet Lumen buttons with a neutral selected surface, a small accent marker,
+and full-strength label colors. Selection, hover, and keyboard focus have distinct treatments;
+the selected destination is also exposed to assistive technology. Descriptions wrap at narrow
+sidebar widths, and the header keeps the release below the app name instead of crowding a badge
+beside it. Up/Down moves between focused destinations; Command-1 through Command-4 still work.
+
+Keep row fill, text, and icon colors under the same owner. Native `List(selection:)` can supply
+an operating-system accent fill while `LumenText` and `LumenIcon` retain their explicit semantic
+foregrounds, creating unreadable selected labels. Use system-inherited labels in native selection
+containers, or own the complete row treatment as the Mac sidebar does.
+
+For a visual regression pass, inspect every destination at the default and minimum Mac window
+sizes in light and dark, with focus both inside the sidebar and in the content. Include a narrow
+sidebar, alternate themes, keyboard navigation, and Increased Contrast. Tab to an unselected row
+and use Space to activate it; focus alone must not navigate. On macOS 14 and later, Return also
+activates the focused row. Keep focus and activation connected: adding keyboard focus alone does
+not activate a nested button. The app's Swift package includes rendered sidebar regressions for
+themes, wrapping, and selection geometry; run them at the repository's validation boundary.
 
 ## Component screenshots
 
