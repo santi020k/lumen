@@ -80,27 +80,21 @@ if $adb shell pm list features | grep -q 'android.hardware.type.watch'; then
 fi
 
 # An overloaded emulator can leave a not-responding dialog over the phone catalog.
-# Read the entire window dump before deciding whether it is safe to capture.
-dismiss_not_responding_dialog() {
-    local attempt window_dump
-    for attempt in 0 1 2 3 4 5; do
-        if ! window_dump="$("$adb" shell dumpsys window)"; then
-            echo "Could not inspect Android windows before capturing $1." >&2
+# Read the complete visible-window dump; auxiliary text can refer to old dialogs.
+ensure_no_not_responding_dialog() {
+    local window_dump line
+    local window_header='^[[:space:]]*Window #[0-9]+ Window\{[^}]*\}:[[:space:]]*$'
+    if ! window_dump="$("$adb" shell dumpsys window visible)"; then
+        echo "Could not inspect Android windows before capturing $1; check the device connection and retry." >&2
+        return 1
+    fi
+    while IFS= read -r line; do
+        if [[ "$line" =~ $window_header && "$line" == *"Application Not Responding"* ]]; then
+            echo "A visible not-responding dialog covers $1. Choose Wait on the emulator, let it recover, then retry the capture." >&2
             return 1
         fi
-        if [[ "$window_dump" != *"Application Not Responding"* ]]; then
-            return 0
-        fi
-        if [[ "$attempt" == 5 ]]; then
-            echo "A not-responding dialog still covers $1; retry on a less loaded machine." >&2
-            return 1
-        fi
-        if ! "$adb" shell input keyevent KEYCODE_BACK; then
-            echo "Could not dismiss the not-responding dialog before capturing $1." >&2
-            return 1
-        fi
-        sleep 2
-    done
+    done <<< "$window_dump"
+    return 0
 }
 
 script_directory="$(cd "$(dirname "$0")" && pwd)"
@@ -148,7 +142,7 @@ for component in "${components[@]}"; do
         sleep 0.3
     done
     sleep "$capture_settle"
-    dismiss_not_responding_dialog "$component"
+    ensure_no_not_responding_dialog "$component"
     $adb exec-out screencap -p > "$output_directory/phone/$filename.png"
 done
 

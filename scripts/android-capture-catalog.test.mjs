@@ -179,32 +179,26 @@ fi
 })
 
 for (const scenario of [
-  { name: 'clear windows', mode: 'clear', dismissals: 0, dumps: 1, error: null },
-  { name: 'recovery on the final attempt', mode: 'recover', dismissals: 5, dumps: 6, error: null },
+  { name: 'clear windows', mode: 'clear', error: null },
+  { name: 'historical and auxiliary dialog titles', mode: 'history', error: null },
   {
-    name: 'a persistent dialog',
-    mode: 'persistent',
-    dismissals: 5,
-    dumps: 6,
-    error: /not-responding dialog still covers Stat/u
+    name: 'a visible dialog',
+    mode: 'visible-dialog',
+    error: /visible not-responding dialog covers Stat\. Choose Wait.*retry/u
   },
   {
     name: 'a failed window inspection',
     mode: 'dump-failure',
-    dismissals: 0,
-    dumps: 1,
     error: /Could not inspect Android windows before capturing Stat/u
   },
   {
-    name: 'a failed dismissal',
-    mode: 'back-failure',
-    dismissals: 1,
-    dumps: 1,
-    error: /Could not dismiss the not-responding dialog before capturing Stat/u
+    name: 'a visible dialog followed by a long dump',
+    mode: 'long-visible-dialog',
+    error: /visible not-responding dialog covers Stat\. Choose Wait.*retry/u
   }
 ]) {
   test(`Android phone capture handles ${scenario.name} and restores animation settings`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'lumen-capture-recovery-'))
+    const directory = await mkdtemp(join(tmpdir(), 'lumen-capture-window-guard-'))
     const sdk = join(directory, 'sdk')
     const shellSetup = join(directory, 'capture-fixture.bash')
     const output = join(directory, 'screenshots')
@@ -217,8 +211,9 @@ for (const scenario of [
     try {
       await mkdir(join(sdk, 'platform-tools'), { recursive: true })
       await writeFile(shellSetup, 'sleep() { :; }\n')
-      await writeFile(join(directory, 'dismissals'), '0')
-      await writeFile(join(directory, 'dumps'), '0')
+      await writeFile(join(directory, 'back.log'), '')
+      await writeFile(join(directory, 'dumps.log'), '')
+      await writeFile(join(directory, 'completed-dumps.log'), '')
       await writeFile(join(directory, 'screenshots.log'), '')
 
       for (const [key, value] of settings) await writeFile(join(directory, key), value)
@@ -227,8 +222,8 @@ for (const scenario of [
         join(sdk, 'platform-tools/adb'),
         `#!/usr/bin/env bash
 set -e
-state="$LUMEN_CAPTURE_RECOVERY_STATE"
-mode="$LUMEN_CAPTURE_RECOVERY_MODE"
+state="$LUMEN_CAPTURE_WINDOW_STATE"
+mode="$LUMEN_CAPTURE_WINDOW_MODE"
 if [[ "$1" == devices ]]; then
   printf 'List of devices attached\\nfixture-device\\tdevice\\n'
 elif [[ "$1 $2 $3 $4" == 'shell pm list features' ]]; then
@@ -240,27 +235,37 @@ elif [[ "$1 $2 $3" == 'shell settings put' ]]; then
 elif [[ "$1 $2 $3" == 'shell settings delete' ]]; then
   printf 'null' > "$state/$5"
 elif [[ "$1 $2 $3" == 'shell dumpsys window' ]]; then
-  dumps=$(cat "$state/dumps")
-  printf '%s' "$((dumps + 1))" > "$state/dumps"
-  dismissals=$(cat "$state/dismissals")
+  printf '%s\\n' "$*" >> "$state/dumps.log"
+  if [[ "$4" != visible ]]; then
+    printf 'WINDOW MANAGER LAST ANR\\n  Window #0 Window{abc u0 Application Not Responding: fixture-app}:\\n'
+    exit 0
+  fi
   if [[ "$mode" == dump-failure ]]; then
-    printf 'Incomplete window data without a dialog title\\n'
+    printf '  Window #0 Window{abc u0 Lumen playground}:\\n'
     echo 'Device window inspection failed' >&2
     exit 17
   fi
-  if [[ "$mode" == persistent || "$mode" == back-failure || ( "$mode" == recover && "$dismissals" -lt 5 ) ]]; then
-    printf 'Application Not Responding: fixture-app\\n'
+  if [[ "$mode" == visible-dialog || "$mode" == long-visible-dialog ]]; then
+    printf '  Window #0 Window{abc u0 Application Not Responding: fixture-app}:\\n'
   else
-    printf 'Window: Lumen playground\\n'
+    printf '  Window #0 Window{abc u0 Lumen playground}:\\n'
   fi
-  # A long dump after the dialog title exposes early pipe closure under pipefail.
-  for ((line = 0; line < 2048; line += 1)); do
-    printf 'Window diagnostics continue after the title and must be consumed completely.\\n'
-  done
+  if [[ "$mode" == history ]]; then
+    printf '  Last ANR: Application Not Responding: fixture-app\\n'
+    printf '  mCurrentFocus=Window{def u0 Application Not Responding: fixture-app}\\n'
+    printf '    savedTitle=Window #1 Window{def u0 Application Not Responding: fixture-app}:\\n'
+  fi
+  if [[ "$mode" == long-visible-dialog ]]; then
+    # An early title match must not close the device-output pipe before it finishes.
+    for ((line = 0; line < 2048; line += 1)); do
+      printf 'Window diagnostics continue after the title and must be consumed completely.\\n'
+    done
+  fi
+  printf 'complete\\n' >> "$state/completed-dumps.log"
 elif [[ "$1 $2 $3 $4" == 'shell input keyevent KEYCODE_BACK' ]]; then
-  dismissals=$(cat "$state/dismissals")
-  printf '%s' "$((dismissals + 1))" > "$state/dismissals"
-  if [[ "$mode" == back-failure ]]; then exit 18; fi
+  printf 'back\\n' >> "$state/back.log"
+  echo 'System dialogs must not be dismissed by the capture script' >&2
+  exit 18
 elif [[ "$1" == exec-out ]]; then
   printf 'capture\\n' >> "$state/screenshots.log"
   printf 'fixture image'
@@ -276,16 +281,20 @@ fi
           ANDROID_SDK_ROOT: sdk,
           BASH_ENV: shellSetup,
           LUMEN_CAPTURE_DARK: 'false',
-          LUMEN_CAPTURE_RECOVERY_STATE: directory,
-          LUMEN_CAPTURE_RECOVERY_MODE: scenario.mode
+          LUMEN_CAPTURE_WINDOW_STATE: directory,
+          LUMEN_CAPTURE_WINDOW_MODE: scenario.mode
         },
         timeout: 30_000
       })
 
       assert.equal(result.error, undefined)
       assert.equal(result.status, scenario.error === null ? 0 : 1, result.stderr)
-      assert.equal(await readFile(join(directory, 'dismissals'), 'utf8'), String(scenario.dismissals))
-      assert.equal(await readFile(join(directory, 'dumps'), 'utf8'), String(scenario.dumps))
+      assert.equal(await readFile(join(directory, 'back.log'), 'utf8'), '')
+      assert.equal(await readFile(join(directory, 'dumps.log'), 'utf8'), 'shell dumpsys window visible\n')
+      assert.equal(
+        await readFile(join(directory, 'completed-dumps.log'), 'utf8'),
+        scenario.mode === 'dump-failure' ? '' : 'complete\n'
+      )
 
       if (scenario.error === null) {
         assert.equal(await readFile(join(output, 'phone/stat.png'), 'utf8'), 'fixture image')
