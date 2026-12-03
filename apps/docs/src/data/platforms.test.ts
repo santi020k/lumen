@@ -56,6 +56,33 @@ describe('platform documentation', () => {
     expect(examples).toContain('com.santi020k:lumen-compose-wear:6.0.0')
     expect(guide.installNote).toContain('only to a Wear OS module')
     expect(guide.prerequisites).toContain('Android Studio with JDK 21 or newer')
+    expect(guide.prerequisites?.some(item => item.includes('minSdk 30'))).toBe(true)
+    expect(guide.codeExamples.find(example => example.value === 'wear-theme')?.code).toContain(
+      'LumenWearTheme(theme = LumenNamedThemes.Classic)'
+    )
+    expect(guide.theme?.examples.find(example => example.value === 'wear')?.code).toContain(
+      'LumenWearTheme(theme = LumenNamedThemes.Classic)'
+    )
+    expect(guide.setupSteps?.find(step => step.title === 'Add the theme provider')?.description).toContain(
+      'androidx.compose.material3 colors, typography, and shapes'
+    )
+    expect(guide.setupSteps?.find(step => step.title === 'Add the theme provider')?.description).toContain(
+      'Separate androidx.wear.compose Material providers remain application-owned'
+    )
+  })
+
+  it('connects both wearable setup paths to their playgrounds and complete guide', () => {
+    const apple = getPlatformGuide('apple')
+    const android = getPlatformGuide('android')
+
+    expect(apple.playgroundCommands?.find(example => example.value === 'watchos')?.code).toContain(
+      'LumenWatchPlayground'
+    )
+    expect(android.playgroundCommands?.find(example => example.value === 'wear')?.code).toContain(
+      'wear/build/outputs/apk/debug/wear-debug.apk'
+    )
+    expect(apple.relatedLinks.some(link => link.href === '/docs/wearables#apple-watch')).toBe(true)
+    expect(android.relatedLinks.some(link => link.href === '/docs/wearables#wear-os')).toBe(true)
   })
 
   it('publishes the verified Apple and Android store listings', () => {

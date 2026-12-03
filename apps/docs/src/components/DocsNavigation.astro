@@ -80,6 +80,9 @@ const platformSectionLinks = activeGuide
       ...(nativePlatform ? [['Run the playground', `${activeGuide.href}/playground`] as const] : []),
       ...(nativePlatform ? [['Use with AI', `${activeGuide.href}/ai`] as const] : []),
       ['Components', nativePlatform ? `${activeGuide.href}/components` : `${activeGuide.href}#components`],
+      ...(nativePlatform === 'apple' || nativePlatform === 'android'
+        ? [['Watch and wearables', '/docs/wearables'] as const]
+        : []),
       ...(nativePlatform === 'react-native' ? [['Hooks', `${activeGuide.href}/hooks`] as const] : []),
       ['Platform contract', `${activeGuide.href}#principles`]
     ] as const)

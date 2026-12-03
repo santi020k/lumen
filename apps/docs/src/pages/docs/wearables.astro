@@ -1,0 +1,131 @@
+---
+import { Card, CodeTabs, Link, Note, Stack } from '@santi020k/lumen-astro'
+
+import DocsActionLink from '../../components/DocsActionLink.astro'
+import DocsGuideContent from '../../components/DocsGuideContent.astro'
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import {
+  wearableComponentLinks,
+  wearablePlaygroundExamples,
+  wearableReleaseNote,
+  wearableScreenExamples,
+  wearableSettingsExamples,
+  wearableSetupExamples
+} from '../../data/wearables-guide'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+---
+
+<DocsLayout
+  breadcrumbLabel="Watch and wearables"
+  description="Set up Lumen for Apple Watch and Wear OS, build complete native watch screens, explore eight wearable primitives, and verify accessibility and Always On behavior."
+  title="Watch and Wearables: SwiftUI and Wear OS - Lumen UI"
+>
+  <DocsGuideContent>
+    <DocsPageHero
+      compact
+      description="Build a focused wrist interface with one essential action, readable progress, short statuses, and compact metrics. Keep navigation and watch lifecycle in your application."
+      eyebrow="Native guide"
+      title="Watch and wearables"
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="#setup">Set up your watch target</DocsActionLink>
+        <DocsActionLink href="#screen" variant="outline">Build a complete screen</DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <section aria-labelledby="setup">
+      <h2 id="setup">Set up a watch target</h2>
+      <Note label="Release availability"><p>{wearableReleaseNote}</p></Note>
+      <div class="docs-resource-grid">
+        <Card>
+          <h3 id="apple-watch">Apple Watch · watchOS 9+</h3>
+          <p>Create or open a SwiftUI watchOS application target in Xcode. Add <code>https://github.com/santi020k/lumen</code> through File → Add Package Dependencies, then attach the <code>LumenUI</code> product to the watch target itself. Linking it only to the iPhone target does not expose it to the watch app.</p>
+          <p>Import <code>LumenUI</code> and apply <code>.lumenTheme(.dark)</code> to the root watch view. The eight <code>LumenWatch*</code> views compile only for watchOS; shared phone source must keep these views in the watch target or behind a platform condition.</p>
+          <Link href="/docs/apple">SwiftUI installation and themes</Link>
+        </Card>
+        <Card>
+          <h3 id="wear-os">Wear OS · Android API 30+</h3>
+          <p>Create or open a Compose-enabled Wear app module. Set <code>minSdk = 30</code>, keep <code>google()</code> and <code>mavenCentral()</code> in the repository configuration, and add <code>lumen-compose-wear</code> only to that module. The artifact brings the shared Lumen foundations transitively.</p>
+          <p>Keep your app's Activity Compose dependency, Compose BOM, launcher activity, and watch manifest configuration. Use <code>android.hardware.type.watch</code>; the standalone-app manifest setting must match whether your app requires a phone companion.</p>
+          <p><code>LumenWearTheme</code> defaults to dark and applies the shared <code>LumenThemeScope</code>: Lumen semantic values plus <code>androidx.compose.material3</code> colors, typography, and shapes. Pass <code>theme = LumenNamedThemes.Classic</code> for a named appearance, <code>darkTheme = false</code> for light, or explicit <code>values</code> to override its palette.</p>
+          <p>Import the APIs from <code>com.santi020k.lumen</code>. Your app still owns any separate <code>androidx.wear.compose.material</code> or <code>androidx.wear.compose.material3</code> provider and its Wear navigation controls; the Lumen scope does not configure those providers.</p>
+          <Link href="/docs/android">Compose installation and themes</Link>
+        </Card>
+      </div>
+      <CodeTabs ariaLabel="Watch package setup" items={wearableSetupExamples} />
+      <p>The Swift dependency fragment belongs in your existing package manifest; Xcode-managed apps can use the package dialog instead. The Gradle fragment belongs in the Wear application module and keeps the versions already selected by its Compose BOM.</p>
+    </section>
+
+    <section aria-labelledby="screen">
+      <h2 id="screen">Build a complete watch screen</h2>
+      <p>This small rounds counter combines five primitives for a primary action and its supporting progress, status, metric, and list row. Tap the central action to complete a round; after five rounds, the next tap resets it. Each example defines its state, imports, and content, with an explicit progress-ring size.</p>
+      <CodeTabs ariaLabel="Complete native watch screen" items={wearableScreenExamples} />
+      <p>For SwiftUI, replace the example app declaration when adding the screen to an existing app. For Android, use your own package name and register <code>RoundsActivity</code> as the Wear module's launcher activity, or move its <code>setContent</code> body into your existing activity.</p>
+      <p>The native scrolling container and content slots belong to the application. On Wear OS, <code>LumenText</code> and <code>LumenIcon</code> inherit the row or action's content color, and text follows the shared theme typography. Explicit text tones and icon tints override that inheritance. Move the example strings into your localization resources, use locale-aware value formatting, and persist real activity data separately from this screen's demonstration state.</p>
+      <p>For asynchronous work, set <code>loading = true</code> on Wear OS or <code>loading: true</code> on watchOS to block repeat activation while showing busy feedback. Localize Wear's <code>loadingLabel</code> string or SwiftUI's <code>loadingAccessibilityValue</code>, which accepts <code>LumenTextContent</code>. SwiftUI action names also accept <code>.verbatim(runtimeLabel)</code> for application-resolved copy or <code>.localized(...)</code> for localized content. The app starts and completes the actual work.</p>
+    </section>
+
+    <section aria-labelledby="settings">
+      <h2 id="settings">Keep compact settings on their own screen</h2>
+      <p>Use a toggle for a boolean preference, a value stepper for a small integer range, and an action row for a secondary command. This separate settings screen owns both values and enables Reset settings only after a value changes.</p>
+      <CodeTabs ariaLabel="Complete native wearable settings screen" items={wearableSettingsExamples} />
+      <p>Use one app entry point when trying these examples: replace the rounds app with <code>WatchSettingsApp</code>, or register <code>WatchSettingsActivity</code> as the Wear launcher. In an existing app, route to the settings view or composition from your native navigation. The reminder toggle changes demonstration state; it does not schedule notifications, and persistence and synchronization remain application-owned.</p>
+      <p>SwiftUI uses bindings through <code>isOn</code> and <code>value</code>. Wear OS publishes changes through <code>onCheckedChange</code> and <code>onValueChange</code>; update your state in those callbacks. The value stepper normalizes reversed bounds, clamps its displayed value, treats a nonpositive step as one, and safely stops at either bound. Rendering an out-of-range input does not rewrite your stored value; only an enabled interaction requests a change.</p>
+      <p><code>ValueStepper</code> adjusts an integer; <code>LumenStepper</code> represents workflow progress. Localize the control titles, <code>decrementLabel</code>, <code>incrementLabel</code>, and <code>formatValue</code> output, including singular/plural units. Leading action-row content is decorative, and the text names the action. Keep rotary routing and screen navigation in the app.</p>
+    </section>
+
+    <section aria-labelledby="components">
+      <h2 id="components">Choose a wearable primitive</h2>
+      <p>These focused APIs complement the shared foundations. Watch targets do not inherit the complete phone component catalog. Each reference includes its platform API, accessibility guidance, and a captured watch example.</p>
+      <div class="docs-resource-grid">
+        {wearableComponentLinks.map(component => (
+          <Card>
+            <h3>{component.name}</h3>
+            <p>{component.summary}</p>
+            <Stack direction="horizontal" wrap gap="group">
+              <Link href={component.appleHref}>Apple Watch {component.name.toLowerCase()}</Link>
+              <Link href={component.androidHref}>Wear OS {component.name.toLowerCase()}</Link>
+            </Stack>
+          </Card>
+        ))}
+      </div>
+      <p>On SwiftUI, a content-only <code>LumenWatchListRow</code> can use its trailing closure. When adding a leading or trailing slot, supply both slot closures; use <code>EmptyView()</code> for the unused slot. On Wear OS, those slots are independently optional.</p>
+    </section>
+
+    <section aria-labelledby="lifecycle">
+      <h2 id="lifecycle">Keep lifecycle and interaction in the app</h2>
+      <p>Lumen supplies semantic presentation. Your app owns scrolling and paging, Digital Crown or rotary input, focus, navigation, haptics, notifications, data synchronization, permissions, background work, and health or safety decisions. A watch action calls your handler; it does not start a workout, timer, or background session automatically.</p>
+      <div class="docs-resource-grid">
+        <Card>
+          <h3>Always On and ambient state</h3>
+          <p>On watchOS, <code>LumenWatchProgressRing</code> hides its decorative rings when <code>isLuminanceReduced</code> is true while retaining center content and its accessibility value. A loading <code>LumenWatchActionButton</code> uses a static hourglass instead of a spinner when Reduce Motion or reduced luminance is active. Keep the essential value readable without the ring.</p>
+          <p>These presentation changes do not schedule refreshes or provide privacy policy. On Wear OS, ambient-mode handling is application-owned; the components do not observe an ambient controller or automatically hide the progress ring.</p>
+        </Card>
+        <Card>
+          <h3>Complications, widgets, and tiles</h3>
+          <p>The application owns WidgetKit timelines, complication families, App Intents, deep links, and Wear tiles. <code>LumenWidgetUI</code> is a separate Swift product for lightweight widget presentation; use it in the widget extension instead of linking the full app catalog solely for text, icons, badges, compact stats, or determinate progress.</p>
+          <Link href="https://github.com/santi020k/lumen/blob/main/docs/widgetkit-foundations.md">WidgetKit foundations and scope</Link>
+        </Card>
+      </div>
+    </section>
+
+    <section aria-labelledby="playgrounds">
+      <h2 id="playgrounds">Run the source examples</h2>
+      <p>These commands use the repository's local source. They do not establish App Store or Google Play availability for a watch app. Install Xcode with a watchOS simulator for Apple, or Android Studio with JDK 21, Android SDK 37, and a Wear emulator for Android.</p>
+      <CodeTabs ariaLabel="Run watch source playgrounds" items={wearablePlaygroundExamples} />
+      <p>In Xcode, choose the <code>LumenWatchPlayground</code> scheme and a watchOS simulator. Normal launch opens the component catalog. For a specific example or a repeatable capture, use Edit Scheme → Run → Arguments to add <code>--component</code> and one of <code>Wearable action</code>, <code>Wearable progress</code>, <code>Wearable status</code>, <code>Wearable metric</code>, <code>Wearable list row</code>, <code>Wearable action row</code>, <code>Wearable toggle</code>, or <code>Wearable value stepper</code>. The capture script launches all eight in sequence.</p>
+      <p>The local Apple playground prepares the watch app as a companion to its iPhone app. Local configuration is separate from signed-device testing, TestFlight qualification, and App Store distribution; follow the playground's release instructions before shipping either target.</p>
+      <p>For Android, select the <code>wear</code> run configuration in Android Studio. Normal launch opens a component directory and a local session with start, pause, manual progress, and reset controls. The <code>component</code> launch extra opens <code>Theme</code>, <code>Action button</code>, <code>Progress ring</code>, <code>Status</code>, <code>Metric</code>, <code>List row</code>, <code>Action row</code>, <code>Toggle</code>, or <code>Value stepper</code> directly. The <code>theme</code> and <code>darkTheme</code> extras select the initial appearance; appearance controls retain the example's state. If multiple devices are connected, choose the intended Wear target in Android Studio or set <code>ANDROID_SERIAL</code> before running the commands. The local session does not run a background timer or collect activity data.</p>
+      <p><Link href="https://github.com/santi020k/lumen/tree/main/apps/playground-apple">Apple playground source</Link> · <Link href="https://github.com/santi020k/lumen/tree/main/apps/playground-android">Android and Wear playground source</Link></p>
+    </section>
+
+    <section aria-labelledby="verification">
+      <h2 id="verification">Verify on the wrist</h2>
+      <p>Use the smallest supported screen as well as a larger watch. Check long translated labels, enlarged text, contrast, disabled actions, scrolling, and focus. Keep a single primary action and enough inset space to avoid clipping on a round display.</p>
+      <p>On Apple Watch, inspect VoiceOver order and labels, Larger Text, Reduce Motion, Increase Contrast, and the transition into Always On. On Wear OS, inspect TalkBack, font scaling, remove-animations settings, rotary focus and scrolling, and ambient transitions. Confirm that the progress value and status remain understandable without color or decoration.</p>
+      <p>The action is a native semantic button, progress values are clamped, and status meaning remains in text. App-authored slots still need appropriate accessibility semantics. Check that a progress ring around a button announces a useful range and a distinct action without duplicated labels.</p>
+      <Note label="Evidence scope"><p>Simulator captures show appearance. They do not prove physical-watch readability, screen-reader announcements, rotary behavior, power use, or Always On usability. Verify those behaviors in your actual app and record the tested revision and device. The repository's older device matrix is historical evidence, not a current release requirement.</p></Note>
+      <p><Link href="/docs/accessibility-evidence">How to record accessibility evidence</Link> · <Link href="https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md">Native device evidence history</Link> · <Link href="/docs/parity">Platform coverage and limits</Link></p>
+    </section>
+  </DocsGuideContent>
+</DocsLayout>

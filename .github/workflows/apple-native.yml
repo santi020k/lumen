@@ -110,6 +110,9 @@ jobs:
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+      - name: Ensure watchOS simulator support
+        if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
+        run: xcodebuild -downloadPlatform watchOS
       - name: Run equivalent Apple gate
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
@@ -122,6 +125,7 @@ jobs:
             test-results
             apps/docs/test-results
             apps/playground-apple/Screenshots
+            apps/playground-apple/.build/watch-tests/Logs/Test
           retention-days: 3
 
   capture-build:

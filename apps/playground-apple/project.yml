@@ -34,6 +34,9 @@ targets:
       - target: LumenWidgetPlayground
         embed: true
         codeSign: true
+      - target: LumenWatchPlayground
+        embed: true
+        codeSign: true
     settings:
       base:
         CURRENT_PROJECT_VERSION: 1
@@ -132,20 +135,41 @@ targets:
     deploymentTarget: "9.0"
     sources:
       - Sources/LumenWatchPlayground
+      - Supporting/WatchAssets.xcassets
     dependencies:
       - package: LumenUI
         product: LumenUI
     settings:
       base:
         CURRENT_PROJECT_VERSION: 1
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: BY4995HQ3J
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Lumen Watch
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: false
         INFOPLIST_KEY_WKApplication: true
-        INFOPLIST_KEY_WKWatchOnly: true
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.santi020k.lumen.playground.apple
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: true
         MARKETING_VERSION: 1.0.4
-        PRODUCT_BUNDLE_IDENTIFIER: com.santi020k.lumen.playground.watch
+        PRODUCT_BUNDLE_IDENTIFIER: com.santi020k.lumen.playground.apple.watch
+        PROVISIONING_PROFILE_SPECIFIER: "$(LUMEN_WATCH_APP_STORE_PROFILE)"
+        SKIP_INSTALL: YES
+        VERSIONING_SYSTEM: apple-generic
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: "4"
+  LumenWatchPlaygroundUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "9.0"
+    sources:
+      - WatchUITests
+    dependencies:
+      - target: LumenWatchPlayground
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.santi020k.lumen.playground.apple.watch.uitests
         SWIFT_VERSION: 6.0
         TARGETED_DEVICE_FAMILY: "4"
 schemes:
@@ -178,6 +202,11 @@ schemes:
     build:
       targets:
         LumenWatchPlayground: all
+        LumenWatchPlaygroundUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - LumenWatchPlaygroundUITests
     run:
       config: Debug
     archive:

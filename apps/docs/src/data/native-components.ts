@@ -7900,7 +7900,7 @@ export function FileMenu() {
   },
   {
     accessibility:
-      'Requires one concise action label, preserves native button semantics, and exposes disabled state without duplicating visible content.',
+      'The supplied action label owns the accessible name; decorative content is hidden from assistive technology. Loading exposes a localized busy value and blocks activation. Explicitly disabled actions remain unavailable.',
     category: 'Actions',
     examples: {
       android: `LumenWearActionButton(
@@ -7916,21 +7916,59 @@ export function FileMenu() {
       apple: 'LumenWatchActionButton'
     },
     guidance:
-      'Use for one essential wrist action. Keep haptics, health or safety policy, synchronization, and command handling in the application.',
+      'Use for one essential wrist action. Loading preserves the action tone and prevents repeat activation. On watchOS, Reduce Motion or isLuminanceReduced replaces the loading spinner with a static hourglass. Wear OS ambient presentation, haptics, health or safety policy, synchronization, and command handling remain application-owned.',
     name: 'Wearable action',
     properties: [
-      property('accessibilityLabel', 'Native localized text', 'Required', 'Names the essential action.'),
-      property({ android: 'onClick', apple: 'action' }, '() -> Unit', 'Required', 'Runs application-owned behavior.'),
-      property('tone', 'brand · accent · success · warning · danger · neutral', 'brand', 'Applies semantic intent.'),
-      property('dimension', 'Native display units', '120', 'Clamps the round target to wearable-safe bounds.'),
-      property('enabled', 'Boolean', 'true', 'Controls action and disabled presentation.')
+      property(
+        { android: 'accessibilityLabel', apple: '_ accessibilityLabel' },
+        { android: 'String', apple: 'LocalizedStringKey or LumenTextContent' },
+        'Required',
+        'Names the essential action. Localize strings on Android; use LumenTextContent.verbatim for resolved runtime text on watchOS.'
+      ),
+      property(
+        { android: 'onClick', apple: 'action' },
+        { android: '() -> Unit', apple: '() -> Void' },
+        'Required',
+        'Runs application-owned behavior.'
+      ),
+      property(
+        'tone',
+        { android: 'LumenWearTone', apple: 'LumenWatchTone' },
+        { android: 'LumenWearTone.Brand', apple: '.brand' },
+        'Applies brand, accent, success, warning, danger, or neutral intent.'
+      ),
+      property(
+        'dimension',
+        { android: 'Dp', apple: 'CGFloat' },
+        { android: '120.dp', apple: '120' },
+        'Clamps the round target to 48–180 dp on Wear OS or 44–180 points on watchOS. Non-finite input uses 120.'
+      ),
+      property('enabled', { android: 'Boolean', apple: 'Bool' }, 'true', 'Controls action and disabled presentation.'),
+      property(
+        'loading',
+        { android: 'Boolean', apple: 'Bool' },
+        'false',
+        'Shows busy feedback and blocks activation. Explicitly disabled actions keep their neutral presentation.'
+      ),
+      property(
+        { android: 'loadingLabel', apple: 'loadingAccessibilityValue' },
+        { android: 'String', apple: 'LumenTextContent' },
+        { android: '"Loading"', apple: '.localizedKey("Loading")' },
+        'Names the busy state using application-localized content.'
+      ),
+      property(
+        { android: 'content', apple: 'label' },
+        { android: '@Composable BoxScope.() -> Unit', apple: '@ViewBuilder () -> Label' },
+        'Required',
+        'Provides the visible action content.'
+      )
     ],
     slug: 'wearable-action',
     summary: 'Present one at-a-glance, round primary action on watchOS or Wear OS.'
   },
   {
     accessibility:
-      'Exposes a normalized progress range while application-owned inner content retains its own readable semantics.',
+      'Wear OS exposes the clamped value and maximum through progressBarRangeInfo and merges center content semantics. watchOS names the element Progress, exposes a percentage value, and preserves the center content as contained children.',
     category: 'Data display',
     examples: {
       android: `LumenWearProgressRing(value = elapsed, maximum = threshold) {
@@ -7945,19 +7983,39 @@ export function FileMenu() {
       apple: 'LumenWatchProgressRing'
     },
     guidance:
-      'Use for short at-a-glance progress. Keep long-running background work, Always On policy, and timeline updates application-owned.',
+      'Use for short at-a-glance progress. On watchOS, isLuminanceReduced hides both ring strokes while preserving center content and its accessibility value. Wear OS ambient presentation, background work, update scheduling, and sensitive-content policy remain application-owned.',
     name: 'Wearable progress',
     properties: [
-      property('value', 'Finite numeric value', 'Required', 'Provides current progress.'),
-      property('maximum', 'Positive numeric value', '1', 'Defines the upper bound.'),
+      property(
+        'value',
+        { android: 'Float', apple: 'Double' },
+        'Required',
+        'Clamps current progress to zero through maximum; non-finite values become zero.'
+      ),
+      property(
+        'maximum',
+        { android: 'Float', apple: 'Double' },
+        { android: '1f', apple: '1' },
+        'Defines the upper bound. Non-positive or non-finite values use 1.'
+      ),
       property(
         'tone',
-        'brand · accent · success · warning · danger · neutral',
-        'brand',
-        'Applies semantic progress color.'
+        { android: 'LumenWearTone', apple: 'LumenWatchTone' },
+        { android: 'LumenWearTone.Brand', apple: '.brand' },
+        'Applies brand, accent, success, warning, danger, or neutral progress color.'
       ),
-      property('lineWidth', 'Native display units', '4', 'Controls the clamped ring stroke.'),
-      property('content', 'Native view slot', 'Required', 'Provides application-owned center content.')
+      property(
+        'lineWidth',
+        { android: 'Dp', apple: 'CGFloat' },
+        { android: '4.dp', apple: '4' },
+        'Clamps the stroke to 2–12 native display units; non-finite values use 4.'
+      ),
+      property(
+        'content',
+        { android: '@Composable BoxScope.() -> Unit', apple: '@ViewBuilder () -> Content' },
+        'Required',
+        'Provides application-owned center content. Give the content or its container a size for the ring.'
+      )
     ],
     slug: 'wearable-progress',
     summary: 'Surround wearable content with clamped semantic circular progress.'
@@ -7975,29 +8033,30 @@ export function FileMenu() {
     name: 'Wearable status',
     properties: [
       property(
-        { android: 'text', apple: 'title' },
-        'Native localized text',
+        { android: 'text', apple: '_ title' },
+        { android: 'String', apple: 'LocalizedStringKey' },
         'Required',
         'Provides concise status meaning.'
       ),
       property(
         'tone',
-        'brand · accent · success · warning · danger · neutral',
-        'neutral',
-        'Applies semantic emphasis.'
+        { android: 'LumenWearTone', apple: 'LumenWatchTone' },
+        { android: 'LumenWearTone.Neutral', apple: '.neutral' },
+        'Applies brand, accent, success, warning, danger, or neutral emphasis.'
       ),
       property(
         { android: 'leading', apple: 'systemName' },
-        'Optional native visual',
-        'nil',
-        'Adds a supporting wearable glyph.'
+        { android: '(@Composable RowScope.() -> Unit)?', apple: 'String?' },
+        { android: 'null', apple: 'nil' },
+        'Adds a supporting visual slot on Wear OS or an SF Symbol name on watchOS.'
       )
     ],
     slug: 'wearable-status',
     summary: 'Show a compact, text-first semantic status on the wrist.'
   },
   {
-    accessibility: 'Combines label, value, and optional detail into one concise readable metric.',
+    accessibility:
+      'Combines label, value, and optional detail into one readable metric on watchOS and Wear OS. Keep the formatted value concise and localize the label and detail.',
     category: 'Data display',
     examples: {
       android: `@Composable
@@ -8012,14 +8071,24 @@ fun DurationMetric(elapsed: String) {
     maturity: { android: 'Supported' },
     name: 'Wearable metric',
     properties: [
-      property('label', 'Native localized text', 'Required', 'Names the metric.'),
+      property(
+        { android: 'label', apple: '_ label' },
+        { android: 'String', apple: 'LocalizedStringKey' },
+        'Required',
+        'Names the metric.'
+      ),
       property('value', 'String', 'Required', 'Provides the formatted value.'),
-      property('detail', 'Optional native localized text', 'nil', 'Adds brief supporting context.'),
+      property(
+        'detail',
+        { android: 'String?', apple: 'LocalizedStringKey?' },
+        { android: 'null', apple: 'nil' },
+        'Adds brief supporting context. Wear OS omits null, empty, or blank detail.'
+      ),
       property(
         'tone',
-        'brand · accent · success · warning · danger · neutral',
-        'neutral',
-        'Applies semantic value color.'
+        { android: 'LumenWearTone', apple: 'LumenWatchTone' },
+        { android: 'LumenWearTone.Neutral', apple: '.neutral' },
+        'Applies brand, accent, success, warning, danger, or neutral value color.'
       )
     ],
     slug: 'wearable-metric',
@@ -8034,17 +8103,54 @@ fun DurationMetric(elapsed: String) {
 fun TimerHistoryRow() {
     LumenWearListRow { TimerHistoryLabel() }
 }`,
-      apple: 'LumenWatchListRow { TimerHistoryLabel() }'
+      apple: [
+        {
+          code: `LumenWatchListRow {
+    Text("Last timer: 42 seconds")
+}`,
+          description: 'The content-only initializer supplies EmptyView for both side slots.',
+          id: 'content',
+          label: 'Content only'
+        },
+        {
+          code: `LumenWatchListRow {
+    LumenIcon(systemName: "timer")
+} content: {
+    Text("Last timer")
+} trailing: {
+    Text("42 seconds")
+}`,
+          description:
+            'The three-slot initializer requires leading, content, and trailing. Supply EmptyView() for either unused side slot.',
+          id: 'slots',
+          label: 'Leading and trailing'
+        }
+      ]
     },
     exports: { android: 'LumenWearListRow', apple: 'LumenWatchListRow' },
     guidance:
-      'Use inside native wearable scrolling containers. Keep list state, selection, navigation, and rotary input in the application.',
+      'Use inside native wearable scrolling containers. Keep list state, selection, navigation, and rotary input in the application. SwiftUI offers content-only and three-slot initializers and stacks slots at accessibility text sizes. Wear OS makes each side slot independently optional and keeps a 48 dp minimum row height.',
     maturity: { android: 'Supported' },
     name: 'Wearable list row',
     properties: [
-      property('leading', 'Optional native view slot', 'nil / EmptyView', 'Provides compact identity.'),
-      property('content', 'Native view slot', 'Required', 'Provides primary row content.'),
-      property('trailing', 'Optional native view slot', 'nil / EmptyView', 'Provides short status or actions.')
+      property(
+        'leading',
+        { android: '(@Composable RowScope.() -> Unit)?', apple: '@ViewBuilder () -> Leading' },
+        { android: 'null', apple: 'Required in three-slot initializer; EmptyView in content-only initializer' },
+        'Provides compact identity.'
+      ),
+      property(
+        'content',
+        { android: '@Composable RowScope.() -> Unit', apple: '@ViewBuilder () -> Content' },
+        'Required',
+        'Provides primary row content.'
+      ),
+      property(
+        'trailing',
+        { android: '(@Composable RowScope.() -> Unit)?', apple: '@ViewBuilder () -> Trailing' },
+        { android: 'null', apple: 'Required in three-slot initializer; EmptyView in content-only initializer' },
+        'Provides short status or actions.'
+      )
     ],
     slug: 'wearable-list-row',
     summary: 'Compose a compact wearable row with flexible content slots.'

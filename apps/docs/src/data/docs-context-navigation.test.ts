@@ -9,6 +9,18 @@ import {
 import { getDocsPlatform } from './platforms'
 
 describe('documentation context navigation', () => {
+  it('makes the wearable guide discoverable from shared, Apple, and Android navigation', () => {
+    expect(getDocsPlatform('/docs/wearables')).toBeUndefined()
+    expect(sharedDocumentationLinks.some(link => link.href === '/docs/wearables')).toBe(true)
+
+    for (const platform of [undefined, 'apple', 'android'] as const) {
+      expect(getCurrentDocsContextLink(getDocsContextLinks(platform), '/docs/wearables')?.label).toBe(
+        'Watch and wearables'
+      )
+    }
+    expect(getDocsContextLinks('react-native').some(link => link.href === '/docs/wearables')).toBe(false)
+  })
+
   it('makes fonts discoverable globally and within shared foundations', () => {
     expect(getDocsPlatform('/docs/fonts')).toBe('foundations')
     expect(sharedDocumentationLinks.some(link => link.href === '/docs/fonts')).toBe(true)

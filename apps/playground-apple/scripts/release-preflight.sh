@@ -17,6 +17,8 @@ cloud_manifest="$project/xcshareddata/xcodecloud/manifest.json"
 mac_entitlements="$apple_root/Supporting/LumenMacPlayground.entitlements"
 mac_info="$apple_root/Supporting/MacInfo.plist"
 archive_root="$(mktemp -d)"
+ios_archive="$archive_root/LumenPhonePlayground.xcarchive"
+ios_archive_app="$ios_archive/Products/Applications/LumenApplePlayground.app"
 mac_archive="$archive_root/LumenPlayground.xcarchive"
 mac_archive_app="$mac_archive/Products/Applications/Lumen Playground.app"
 
@@ -94,6 +96,19 @@ xcodebuild \
     -destination 'generic/platform=iOS Simulator' \
     CODE_SIGNING_ALLOWED=NO \
     build
+
+xcodebuild \
+  -project "$project" \
+  -scheme LumenApplePlayground \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath "$ios_archive" \
+  CODE_SIGNING_ALLOWED=NO \
+  archive
+
+ios_version="$(node -p 'require(process.argv[1]).version' "$apple_root/release.json")"
+ios_build="$(plutil -extract CFBundleVersion raw "$ios_archive_app/Info.plist")"
+node "$apple_root/scripts/check-watch-companion.mjs" "$ios_archive_app" "$ios_version" "$ios_build"
 
 xcodebuild \
     -project "$project" \

@@ -129,8 +129,9 @@ project structure changes.
 
 Run the local preflight from the repository root with
 `pnpm playground:apple:release-preflight`. It checks release metadata, runs Swift tests, and builds
-unsigned iOS Simulator and macOS archive candidates, including a check that every macOS app file
-is readable and every directory is traversable by ordinary users.
+unsigned iOS Simulator, iPhone-with-watch archive, and macOS archive candidates. It verifies the
+watch companion metadata and checks that every macOS app file is readable and every directory is
+traversable by ordinary users.
 
 For this public repository, **Launch Apple playground release** and **Launch Mac playground release**
 route delivery through the [Public Apple store delivery workflow](../../.github/workflows/apple-store-release.yml)
@@ -147,6 +148,40 @@ before export and upload. Mac archives use the validated distribution identity f
 including Swift resource bundles. A second guard verifies the archive signature and checks every
 nested signed bundle against the selected profile certificate before upload. The profile is scoped
 to the app target so resource bundles do not inherit an unsupported provisioning profile.
+
+### Apple Watch companion
+
+The iPhone target embeds `LumenWatchPlayground` under its `Watch` directory. The watch app uses
+`com.santi020k.lumen.playground.apple.watch`, identifies the iPhone application as its companion,
+and supports running without the iPhone app installed. It shares the iPhone release version and
+build number. This packaging is prepared locally; it is not evidence of an uploaded or approved
+watch release.
+
+The iOS delivery job requires distribution profiles for the phone, widget, and watch identifiers.
+It selects all three against the imported distribution certificate and fails before archiving if
+the watch profile is missing or ambiguous. `LUMEN_WATCH_APP_STORE_PROFILE` is written to the
+temporary signing configuration; it is not a new secret to save. Before upload, the archive guard
+requires the embedded watch app, independent-companion flags, matching versions, readable resources,
+and the selected distribution signature on every nested signed bundle.
+
+Before authorizing delivery, register the watch App ID and matching App Store distribution profile
+with the existing team if absent, prepare Apple Watch screenshots and review metadata in App Store
+Connect, and run the final validation and Apple checks. Confirm paired and independent installation
+through TestFlight and check VoiceOver, larger text, reduced motion, and Always On on a physical
+watch before claiming those device behaviors are verified. No account configuration, signing-profile
+creation, TestFlight upload, or store submission is performed by the local preparation.
+
+The watch icon is generated from the existing shared artwork with
+`apps/playground-apple/scripts/generate-app-icons.sh --watch-only`. Xcode derives watch icon sizes
+from the opaque 1024px asset. See the [native release runbook](../../docs/native-release-runbook.md#apple-watch-companion-delivery)
+for the remaining delivery steps and [watch and wearables guide](https://lumen.santi020k.com/docs/wearables)
+for consumer setup.
+
+The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
+runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
+`LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The existing **Apple swift** GitHub check
+installs the watch runtime and runs this scheme as part of its gate. No additional CI provider or
+paid runner is required. Simulator tests do not establish physical-watch or TestFlight behavior.
 
 See [`docs/playgrounds.md`](../../docs/playgrounds.md) for prerequisites and the complete Xcode,
 device, signing, and TestFlight workflow.
@@ -286,7 +321,7 @@ verifying its bundled icons. Use the [release asset capture guide](../../docs/as
 for the exact window size, raw filenames, proportional 16:10 crop, and provenance update command.
 The export removes native window chrome; it does not redraw application content.
 
-The repository also includes a standalone watchOS gallery. Capture every wearable component on a
+The repository also includes an independent watchOS companion gallery. Capture every wearable component on a
 booted watch simulator with:
 
 ```bash

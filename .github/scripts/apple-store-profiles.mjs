@@ -9,7 +9,14 @@ import { pathToFileURL } from 'node:url'
 const origin = 'https://api.appstoreconnect.apple.com'
 const team = 'BY4995HQ3J'
 const app = 'com.santi020k.lumen.playground.apple'
-const targets = { iOS: [app, `${app}.widget`], macOS: [app] }
+const targets = {
+  iOS: {
+    [app]: 'LUMEN_IOS_APP_STORE_PROFILE',
+    [`${app}.widget`]: 'LUMEN_IOS_WIDGET_STORE_PROFILE',
+    [`${app}.watch`]: 'LUMEN_WATCH_APP_STORE_PROFILE'
+  },
+  macOS: { [app]: 'LUMEN_MAC_APP_STORE_PROFILE' }
+}
 
 const readProfiles = async request => {
   const records = []
@@ -42,7 +49,7 @@ export const selectDistributionProfiles = async (platform, request, fingerprints
   const { records, included } = await readProfiles(request)
   const type = platform === 'iOS' ? 'IOS_APP_STORE' : 'MAC_APP_STORE'
 
-  return targets[platform].map(identifier => {
+  return Object.keys(targets[platform]).map(identifier => {
     const matching = records
       .filter(record => {
         const attributes = record.attributes
@@ -90,6 +97,25 @@ export const selectDistributionProfiles = async (platform, request, fingerprints
 
     return profile
   })
+}
+
+export const archiveProfileSettings = (platform, profiles) => {
+  if (!Object.hasOwn(targets, platform)) throw new Error('Unsupported Apple platform')
+
+  return Object.entries(targets[platform])
+    .map(([identifier, setting]) => {
+      const matching = profiles.filter(profile => profile.identifier === identifier)
+
+      if (matching.length !== 1) throw new Error(`Missing or ambiguous archive profile for ${identifier}`)
+
+      const uuid = matching[0].attributes.uuid
+
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(uuid))
+        throw new Error(`Invalid archive profile UUID for ${identifier}`)
+
+      return `${setting} = ${uuid}\n`
+    })
+    .join('')
 }
 
 export const validateProfileMetadata = (metadata, profile, now = Date.now()) => {
@@ -219,10 +245,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
   }
 
-  const archiveProfiles =
-    platform === 'iOS'
-      ? `LUMEN_IOS_APP_STORE_PROFILE = ${profiles[0].attributes.uuid}\nLUMEN_IOS_WIDGET_STORE_PROFILE = ${profiles[1].attributes.uuid}\n`
-      : `LUMEN_MAC_APP_STORE_PROFILE = ${profiles[0].attributes.uuid}\n`
+  const archiveProfiles = archiveProfileSettings(platform, profiles)
 
   writeFileSync(
     join(work, 'ArchiveSigning.xcconfig'),
@@ -230,9 +253,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     { mode: 0o600 }
   )
 
-  if (platform === 'macOS') {
-    writeFileSync(join(work, 'distribution-fingerprint.txt'), fingerprint, { mode: 0o600 })
-  }
+  writeFileSync(join(work, 'distribution-fingerprint.txt'), fingerprint, { mode: 0o600 })
 
   const mapping = profiles
     .map(profile => `<key>${profile.identifier}</key><string>${profile.attributes.uuid}</string>`)

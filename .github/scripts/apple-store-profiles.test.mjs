@@ -6,7 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { identityFingerprint, selectDistributionProfiles, validateProfileMetadata } from './apple-store-profiles.mjs'
+import {
+  archiveProfileSettings,
+  identityFingerprint,
+  selectDistributionProfiles,
+  validateProfileMetadata
+} from './apple-store-profiles.mjs'
 
 // cspell:words swiftc keyout smime outform nodetach noverify
 
@@ -115,7 +120,7 @@ const uuid = '6c37ff35-48de-403b-a5af-0aa35c5f82c6'
 const now = Date.parse('2026-10-07T00:00:00Z')
 
 const page = (platform = 'iOS') => ({
-  data: (platform === 'iOS' ? [app, `${app}.widget`] : [app]).map((identifier, index) => ({
+  data: (platform === 'iOS' ? [app, `${app}.widget`, `${app}.watch`] : [app]).map((identifier, index) => ({
     id: `profile${index}`,
     type: 'profiles',
     attributes: {
@@ -129,7 +134,11 @@ const page = (platform = 'iOS') => ({
   })),
   included: [
     { id: 'certificate', type: 'certificates', attributes: { certificateContent: certificate } },
-    ...[app, `${app}.widget`].map(identifier => ({ id: identifier, type: 'bundleIds', attributes: { identifier } }))
+    ...[app, `${app}.widget`, `${app}.watch`].map(identifier => ({
+      id: identifier,
+      type: 'bundleIds',
+      attributes: { identifier }
+    }))
   ],
   links: {}
 })
@@ -138,7 +147,7 @@ test('selects each iOS target and the separate Mac distribution profile', async 
   for (const platform of ['iOS', 'macOS']) {
     const profiles = await selectDistributionProfiles(platform, async () => page(platform), [fingerprint], now)
 
-    assert.equal(profiles.length, platform === 'iOS' ? 2 : 1)
+    assert.equal(profiles.length, platform === 'iOS' ? 3 : 1)
 
     assert.ok(profiles.every(profile => profile.fingerprint === fingerprint))
   }
@@ -190,13 +199,13 @@ test('profile pagination follows same-origin pages and rejects external hosts an
 
   first.data = [first.data[0]]
 
-  second.data = [second.data[1]]
+  second.data = second.data.slice(1)
 
   first.links.next = '/v1/profiles?page=2'
 
   const pages = [first, second]
 
-  assert.equal((await selectDistributionProfiles('iOS', async () => pages.shift(), [fingerprint], now)).length, 2)
+  assert.equal((await selectDistributionProfiles('iOS', async () => pages.shift(), [fingerprint], now)).length, 3)
 
   for (const next of ['https://example.com/profiles', '/v1/profiles?limit=200&include=bundleId,certificates']) {
     const response = page()
@@ -253,4 +262,32 @@ test('signing preflight requires exactly one valid platform identity', () => {
 
   for (const output of ['', line.replace(name, 'Apple Development: Test'), `${line}\n${line}`])
     assert.throws(() => identityFingerprint(output, name), /Expected one valid/u)
+})
+
+test('watch signing is required and archive settings follow bundle identifiers', async () => {
+  const profiles = await selectDistributionProfiles('iOS', async () => page(), [fingerprint], now)
+
+  assert.deepEqual(
+    profiles.map(profile => profile.identifier),
+    [app, `${app}.widget`, `${app}.watch`]
+  )
+
+  const settings = archiveProfileSettings('iOS', [...profiles].reverse())
+
+  assert.match(settings, new RegExp(`LUMEN_WATCH_APP_STORE_PROFILE = ${uuid}`, 'u'))
+
+  assert.match(settings, /LUMEN_IOS_APP_STORE_PROFILE = /u)
+
+  assert.match(settings, /LUMEN_IOS_WIDGET_STORE_PROFILE = /u)
+
+  assert.throws(() => archiveProfileSettings('iOS', profiles.slice(0, 2)), /archive profile.*apple\.watch/u)
+
+  const response = page()
+
+  response.data.pop()
+
+  await assert.rejects(
+    selectDistributionProfiles('iOS', async () => response, [fingerprint], now),
+    /distribution profile.*apple\.watch; found 0/u
+  )
 })
