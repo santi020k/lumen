@@ -1,0 +1,54 @@
+---
+import { RadioCard, RadioGroup } from '@santi020k/lumen-astro'
+
+import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
+---
+
+<!--
+  One card per family in `src/scripts/themes.ts`. Each swatch sets the family's `data-lumen-preset`, so
+  Lumen resolves that family's tokens inside it and follows the page's light or dark mode. The plain
+  Lumen family uses the `default` preset to reset whatever family the page wears.
+-->
+<RadioGroup class="starter-landing-theme-options" data-starter-theme-gallery>
+  <legend>Theme family</legend>
+  {starterThemes.map(theme => (
+    <RadioCard
+      checked={theme.value === defaultStarterTheme.value}
+      class="starter-landing-theme-card"
+      label={theme.label}
+      name="starter-landing-theme-gallery"
+      value={theme.value}
+    >
+      <span
+        slot="icon"
+        class="starter-landing-swatch"
+        data-lumen-preset={theme.preset ?? 'default'}
+        data-starter-swatch-root={theme.root === 'lumen' ? undefined : theme.root}
+      >
+        <span class="starter-landing-swatch-nav">
+          <span class="starter-landing-swatch-logo"></span>
+          <span class="starter-landing-swatch-line"></span>
+        </span>
+        <span class="starter-landing-swatch-card">
+          <span class="starter-landing-swatch-type">Aa</span>
+          <span class="starter-landing-swatch-line"></span>
+          <span class="starter-landing-swatch-line starter-landing-swatch-line--short"></span>
+          <span class="starter-landing-swatch-actions">
+            <span class="starter-landing-swatch-button"></span>
+            <span class="starter-landing-swatch-chip"></span>
+          </span>
+        </span>
+        <span class="starter-landing-swatch-dots">
+          <span class="starter-landing-swatch-dot starter-landing-swatch-dot--brand"></span>
+          <span class="starter-landing-swatch-dot starter-landing-swatch-dot--accent"></span>
+          <span class="starter-landing-swatch-dot starter-landing-swatch-dot--success"></span>
+          <span class="starter-landing-swatch-dot starter-landing-swatch-dot--warning"></span>
+        </span>
+      </span>
+    </RadioCard>
+  ))}
+</RadioGroup>
+
+<script>
+  import '../../scripts/landing'
+</script>
