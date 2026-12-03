@@ -26,8 +26,8 @@ export const primaryPageMetadata = {
   },
   home: {
     badge: 'Home',
-    description: `Build with AI using ${documentedComponentCount} accessible primitives, agent skills, and focused MCP context. One UI library for web and native apps.`,
+    description: `Build with AI using ${documentedComponentCount} accessible primitives, agent skills, and focused MCP context. One UI library for Astro, React, SwiftUI, Compose, and React Native.`,
     pathname: '/',
-    title: 'Lumen UI — Accessible Components for AI Coding Agents'
+    title: 'Lumen UI - Accessible Components for AI Coding Agents'
   }
 } as const satisfies Record<string, SitePageMetadata>

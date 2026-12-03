@@ -27,7 +27,7 @@ test('uses canonical routes and final descriptions while keeping branding out of
 })
 
 test('uses concise homepage artwork copy without changing canonical page metadata', () => {
-  const home = page('/', 'Lumen UI — Accessible Components for AI Coding Agents')
+  const home = page('/', 'Lumen UI - Accessible Components for AI Coding Agents')
   const metadata = getSocialCardMetadata(home)
 
   expect(metadata.title).toBe(home.title)
@@ -39,7 +39,7 @@ test('uses concise homepage artwork copy without changing canonical page metadat
 })
 
 test.each([
-  ['/', 'Lumen UI — Accessible Components for AI Coding Agents'],
+  ['/', 'Lumen UI - Accessible Components for AI Coding Agents'],
   ['/docs/apple/components/button', 'Button for SwiftUI - Lumen UI'],
   ['/templates/saas-admin', 'SaaS Admin — Lumen templates']
 ])('shares artwork alt text between the layout and manifest for %s', (pathname, title) => {

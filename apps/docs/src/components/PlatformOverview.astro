@@ -5,6 +5,7 @@ import { getNativeComponentsForPlatform } from '../data/native-components'
 import { getNativeGuideTopics } from '../data/native-guide-topics'
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { siteTitleSuffix } from '../lib/seo'
 
 import FoundationVisuals from './FoundationVisuals.astro'
 import NativePlatformPreview from './NativePlatformPreview.astro'
@@ -59,8 +60,8 @@ const nativeGuideLinks = [
 
 <DocsLayout
   breadcrumbs={[{ href: guide.href, label: guide.shortLabel }]}
-  description={guide.summary}
-  title={`${guide.title} - Lumen UI`}
+  description={guide.metaDescription ?? guide.summary}
+  title={`${guide.metaTitle ?? guide.title}${siteTitleSuffix}`}
 >
   <section class:list={['platform-hero', { 'platform-hero--native': hasNativeCatalog }]} aria-labelledby="platform-title">
     <div class="platform-hero__copy">

@@ -15,7 +15,8 @@ export const socialCardSources = [
   '../../registry/figma-theme-tokens.json',
   '../../tokens/lumen.tokens.json',
   'src/assets/platforms/web.webp',
-  'src/assets/platforms/apple.webp',
+  'src/assets/og/home-desktop.webp',
+  'public/native-components/apple/pie-chart.webp',
   ...['Regular', 'Semibold', 'Bold'].map(weight => `${fontDirectory}Inter-${weight}.ttf`)
 ]
 
@@ -81,9 +82,10 @@ const loadImage = source => {
   }
   return imageCache.get(source)
 }
-const [webUrl, appleUrl] = await Promise.all([
+const [webUrl, homeWebUrl, homeAppleUrl] = await Promise.all([
   loadImage('src/assets/platforms/web.webp'),
-  loadImage('src/assets/platforms/apple.webp')
+  loadImage('src/assets/og/home-desktop.webp'),
+  loadImage('public/native-components/apple/pie-chart.webp')
 ])
 
 // Attach image data after parsing so large captures never pass through the HTML parser.
@@ -110,19 +112,28 @@ const themeSwatches = () =>
     )
     .join('')
 
-const productVisual = home => `
+const homeVisual = () => `
+  <div style="display:flex;position:relative;width:468px;height:400px;">
+    <span style="position:absolute;left:-8px;top:0;font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};">WEB + NATIVE</span>
+    <div style="display:flex;position:absolute;left:-8px;top:27px;width:474px;flex-direction:column;padding:4px;border:1px solid ${color('line')};border-radius:14px;background:${color('surface')};box-shadow:0 16px 34px #24203d18;">
+      <div style="display:flex;align-items:center;gap:4px;height:21px;padding-left:7px;">
+        ${[0, 1, 2].map(() => `<div style="display:flex;width:4px;height:4px;border-radius:4px;background:${color('line')};"></div>`).join('')}
+        <span style="font-size:7px;color:${color('ink-muted')};margin-left:9px;">Lumen workspace</span>
+      </div>
+      <img src="home-web" style="width:464px;height:351.06px;object-fit:contain;border-radius:9px;" />
+    </div>
+    <div style="display:flex;position:absolute;right:-4px;top:78px;padding:5px;border:1px solid ${color('ink-soft')};border-radius:23px;background:${color('ink')};box-shadow:0 16px 28px #17132230;">
+      <img src="home-apple" style="width:146px;height:317.47px;object-fit:contain;border-radius:17px;" />
+    </div>
+  </div>`
+
+const productVisual = () => `
   <div style="display:flex;position:relative;width:468px;height:370px;">
     <div style="display:flex;position:absolute;left:0;top:10px;width:440px;flex-direction:column;">
-      <span style="font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};margin-bottom:12px;">WEB${home ? ' + NATIVE' : ' / LUMEN COMPONENTS'}</span>
+      <span style="font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};margin-bottom:12px;">WEB / LUMEN COMPONENTS</span>
       <img src="web" style="width:440px;height:277px;object-fit:contain;border-radius:12px;border:1px solid ${color('line')};" />
     </div>
-    ${
-      home
-        ? `<div style="display:flex;position:absolute;right:0;top:114px;padding:5px;border-radius:17px;background:${color('ink')};box-shadow:0 10px 24px #1a1a2320;">
-      <img src="apple" style="width:111px;height:246px;object-fit:contain;border-radius:12px;" />
-    </div>`
-        : `<div style="display:flex;position:absolute;left:0;bottom:0;gap:10px;">${themeSwatches()}</div>`
-    }
+    <div style="display:flex;position:absolute;left:0;bottom:0;gap:10px;">${themeSwatches()}</div>
   </div>`
 
 const themeVisual = () => `<div style="display:flex;flex-direction:column;gap:14px;width:440px;">
@@ -176,7 +187,7 @@ export const socialCardRenderer = createSatoriRenderer({
   template: async data => {
     const home = data.visual === 'home'
     const image = data.image ? await loadImage(data.image) : undefined
-    let visual = productVisual(home)
+    let visual = home ? homeVisual() : productVisual()
     if (image) {
       visual = `<div style="display:flex;align-items:center;justify-content:center;width:440px;height:370px;background:${color('surface-muted')};border-radius:12px;padding:12px;"><img src="capture" style="width:416px;height:346px;object-fit:contain;" /></div>`
     } else if (data.visual === 'themes') {
@@ -214,7 +225,14 @@ export const socialCardRenderer = createSatoriRenderer({
           <span style="color:${color('ink-muted')};">by santi020k</span>
         </div>
       </div>`,
-      { background: backgroundUrl, logo: logoUrl, web: webUrl, apple: appleUrl, ...(image ? { capture: image } : {}) },
+      {
+        background: backgroundUrl,
+        logo: logoUrl,
+        web: webUrl,
+        'home-web': homeWebUrl,
+        'home-apple': homeAppleUrl,
+        ...(image ? { capture: image } : {})
+      },
       {
         'card-badge': home ? 'ACCESSIBLE WEB & NATIVE UI' : data.badge.toUpperCase(),
         'card-title': data.cardTitle,
