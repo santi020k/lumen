@@ -21,45 +21,29 @@ publication shortcuts do not authorize later store uploads. Any source change re
 exact-source approval before delivery. For patch and minor versions, retain the major milestone
 contract's target version and refresh its reviewed revision to cover the current source.
 
-## Apple Watch companion delivery
+## Local wearable playgrounds
 
-The Apple playground prepares an independent watchOS companion inside the iPhone app archive.
-The bundle identifier is `com.santi020k.lumen.playground.apple.watch`; the companion iPhone app
-remains `com.santi020k.lumen.playground.apple`. Both use the version in
-`apps/playground-apple/release.json` and the same live-resolved build number. Local packaging changes
-do not establish that the next App Store candidate or its signing assets exist.
+Apple Watch and Wear OS playground executables are for local development and automated validation
+only. The public phone playgrounds expose App UI and Wearables sections for discovery and preview;
+those previews do not install watch apps or establish physical-watch behavior.
 
-The public iOS delivery workflow on standard GitHub-hosted macOS includes the embedded watch app
-in its existing archive and upload. It retains merged-main, reviewed-revision approval, required
-checks, protected environment, and Infisical credential gates. No separate watch release job or
-Xcode Cloud pipeline is needed for this public repository.
+The `LumenWatchPlayground` scheme and its simulator tests remain available, but the iPhone target
+has no watch dependency or embedded watch payload. The watch scheme excludes archiving. The iOS
+release resolves distribution profiles only for `com.santi020k.lumen.playground.apple` and its
+`.widget` extension. Both local release preflight and the protected delivery script reject a
+`Watch` payload in the iPhone archive before export or upload. Do not configure watch distribution
+profiles, TestFlight delivery, screenshots, or watch review metadata for this release policy.
 
-Before an authorized upload:
+The Android `:wear` module remains a separate local test application. The Google Play workflow
+builds and uploads only `:app` and its `app-release.aab`, using
+`com.santi020k.lumen.playground.compose`. It does not publish the
+`com.santi020k.lumen.playground.wear` application. Publishing the Lumen wearable library packages
+is independent of publishing a playground application and follows the existing library gates.
 
-1. Confirm the existing Apple team has the watch App ID and one active App Store distribution
-   profile matching the release certificate. Register or create missing Apple resources only with
-   explicit authorization. The delivery resolver now requires phone, widget, and watch profiles;
-   it fails before archiving if any is missing. Profile UUIDs are derived at runtime into temporary
-   target-specific signing settings, including `LUMEN_WATCH_APP_STORE_PROFILE`.
-2. Choose a valid next store version when preparing that release; the local companion preparation
-   does not bump the current candidate version or assert it is available for reuse. Run the full
-   canonical gate and Apple watch tests on the final revision at the authorized push/PR boundary.
-3. Prepare the Apple Watch screenshots, icon and watch functionality/review notes for the existing
-   iOS App Store Connect record. The generated watch icon is bundled locally; screenshots and store
-   metadata must describe the actual candidate. Follow [Apple's watch metadata guidance](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-watchos-app-information/).
-4. Use the existing iOS GitHub release workflow after merge and approval. The pre-upload archive
-   check rejects a missing watch app, incorrect companion identity, dependent/watch-only flags, or
-   a version/build mismatch. Signature and permissions checks cover the phone and nested watch
-   payload. Confirm App Store Connect processing and TestFlight watch availability after upload.
-5. Exercise installation with the paired iPhone and independent installation on Apple Watch, then
-   verify navigation, demo interactions, VoiceOver, larger text, reduced motion, and Always On on
-   the intended hardware before claiming physical-watch verification. This is a direct smoke check
-   of the new product surface, not restoration of the retired device-evidence matrix or stability soak.
-
-Apple allows an independent watch app with an iPhone companion. The companion relationship becomes
-a lasting distribution choice after publication; forward recovery should fix the companion package
-in a new build/version rather than attempting to revert to watch-only distribution. See
-[Apple's companion conversion guidance](https://developer.apple.com/documentation/technotes/tn3157-updating-your-watchos-project-for-swiftui-and-widgetkit).
+Phone and widget delivery retains the merged-main requirement, exact-source approval, required
+checks, protected environments, Infisical credentials, signature checks, and permissions checks.
+Changing the local-only watch policy requires an explicit product and publication decision; a
+phone playground release must not introduce watch distribution implicitly.
 
 ## Historical Lumen 2 release plan
 

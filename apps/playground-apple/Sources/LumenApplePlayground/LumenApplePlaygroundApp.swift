@@ -47,6 +47,8 @@ struct ComponentsCatalogView: View {
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
     @State private var focusedComponent: String?
+    @State private var playgroundSection = PlaygroundCatalogSection.appUI
+    @State private var wearablePreview = PlaygroundWearablePreviewState()
     @State private var disclosureExpanded = true
     @Binding private var themePreference: PlaygroundThemePreference
     @State private var notificationsEnabled = true
@@ -85,9 +87,11 @@ struct ComponentsCatalogView: View {
     init(
         themePreference: Binding<PlaygroundThemePreference>,
         componentFilter: String? = nil,
-        initialCategory: PlaygroundComponentCategory = .all
+        initialCategory: PlaygroundComponentCategory = .all,
+        initialSection: PlaygroundCatalogSection = .appUI
     ) {
         _themePreference = themePreference
+        _playgroundSection = State(initialValue: initialSection)
         _selectedCategory = State(initialValue: componentFilter == nil ? initialCategory : .all)
         _query = State(initialValue: componentFilter ?? "")
         _showAlertDialog = State(initialValue: componentFilter == "Alert dialog")
@@ -105,39 +109,60 @@ struct ComponentsCatalogView: View {
     private func catalogPage(directoryColumns: Int) -> some View {
         PlaygroundScrollPage {
             LazyVStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
-                if isDeterministicFilter {
-                    VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                        hero
-                        LumenSearchField("Search components", text: $query)
-                        catalogCountRow
-                    }
-                } else if let focusedComponent {
-                    focusedHeader(focusedComponent)
-                } else {
-                    catalogHeader
+                if !isDeterministicFilter {
+                    LumenSegmentedControl(
+                        "Playground section",
+                        selection: $playgroundSection,
+                        options: [
+                            LumenSelectionOption("App UI", value: .appUI),
+                            LumenSelectionOption("Wearables", value: .wearables)
+                        ]
+                    )
+                    .accessibilityIdentifier("playground-section")
                 }
 
-                if isDeterministicFilter || focusedComponent != nil {
-                    componentExamples
+                if playgroundSection == .wearables && !isDeterministicFilter {
+                    PlaygroundWearablesView(state: $wearablePreview, columns: directoryColumns)
                 } else {
-                    componentDirectory(columns: directoryColumns)
-                }
-
-                if visibleCount == 0 {
-                    LumenEmptyState(
-                        "No matching component",
-                        icon: .searchX,
-                        description: "Try another component name or reset the catalog."
-                    ) {
-                        LumenButton("Reset filters", intent: .secondary) {
-                            resetFilters()
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
+                    appUICatalog(directoryColumns: directoryColumns)
                 }
             }
         }
         .id(focusedComponent ?? "component-directory")
+    }
+
+    @ViewBuilder
+    private func appUICatalog(directoryColumns: Int) -> some View {
+        if isDeterministicFilter {
+            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                hero
+                LumenSearchField("Search components", text: $query)
+                catalogCountRow
+            }
+        } else if let focusedComponent {
+            focusedHeader(focusedComponent)
+        } else {
+            catalogHeader
+        }
+
+        if isDeterministicFilter || focusedComponent != nil {
+            componentExamples
+        } else {
+            componentDirectory(columns: directoryColumns)
+        }
+
+        if visibleCount == 0 {
+            LumenEmptyState(
+                "No matching component",
+                icon: .searchX,
+                description: "Try another component name or reset the catalog."
+            ) {
+                LumenButton("Reset filters", intent: .secondary) {
+                    resetFilters()
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
     }
 
     @ViewBuilder

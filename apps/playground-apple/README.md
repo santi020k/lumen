@@ -45,6 +45,10 @@ primary destinations are Home, Examples, Components, and Settings:
   columns of component rows; narrow panes retain one. Select a row to try its
   focused example, then return to the same search and category. Deterministic `--component` launches
   continue to render examples directly for screenshot automation.
+  Choose **App UI** for the existing catalog or **Wearables** for eight searchable, watch-sized
+  previews. Each section retains its filters and demo state when switching sections. Wearable
+  previews use public app components and the shared theme; they do not emulate watchOS input or
+  accessibility. Launch with `--destination components --section wearables` to open them directly.
 - Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and santi020k
   with System, Light and Dark
   appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
@@ -71,8 +75,9 @@ The widget's Focus demo adapts to small and medium Home Screen widgets and recta
 and inline accessories. It shows a sample snapshot, with a placeholder supplied by the host;
 it does not run a background timer. The medium composition includes all five WidgetKit primitives.
 
-Select the `LumenWatchPlayground` scheme for the watch app. Normal launch opens a navigable component
-catalog, a local Focus session, and appearance controls. Start, pause, advance, and reset explore
+Select the `LumenWatchPlayground` scheme for local watch testing. The watch app is not included
+in phone store releases. Normal launch opens a navigable component catalog, a local Focus session,
+and appearance controls. Start, pause, advance, and reset explore
 application-owned state without scheduling background work. Component examples include loading and
 disabled actions. Existing `--component "Wearable action"` and other capture names still open the
 focused examples directly.
@@ -139,9 +144,9 @@ project structure changes.
 
 Run the local preflight from the repository root with
 `pnpm playground:apple:release-preflight`. It checks release metadata, runs Swift tests, and builds
-unsigned iOS Simulator, iPhone-with-watch archive, and macOS archive candidates. It verifies the
-watch companion metadata and checks that every macOS app file is readable and every directory is
-traversable by ordinary users.
+unsigned iOS Simulator, iPhone, and macOS archive candidates. It verifies the iPhone release
+metadata, rejects embedded watch payloads, and checks that every macOS app file is readable and
+every directory is traversable by ordinary users.
 
 For this public repository, **Launch Apple playground release** and **Launch Mac playground release**
 route delivery through the [Public Apple store delivery workflow](../../.github/workflows/apple-store-release.yml)
@@ -159,39 +164,31 @@ including Swift resource bundles. A second guard verifies the archive signature 
 nested signed bundle against the selected profile certificate before upload. The profile is scoped
 to the app target so resource bundles do not inherit an unsupported provisioning profile.
 
-### Apple Watch companion
+### Apple Watch local testing
 
-The iPhone target embeds `LumenWatchPlayground` under its `Watch` directory. The watch app uses
-`com.santi020k.lumen.playground.apple.watch`, identifies the iPhone application as its companion,
-and supports running without the iPhone app installed. It shares the iPhone release version and
-build number. This packaging is prepared locally; it is not evidence of an uploaded or approved
-watch release.
+`LumenWatchPlayground` is a separate local testing target using
+`com.santi020k.lumen.playground.apple.watch`. Its scheme remains available for simulator and
+physical-device development. The iPhone target does not depend on or embed it, and the watch
+scheme does not build an archive. The public phone app includes the App UI and Wearables sections;
+wearable previews there do not install an app on Apple Watch.
 
-The iOS delivery job requires distribution profiles for the phone, widget, and watch identifiers.
-It selects all three against the imported distribution certificate and fails before archiving if
-the watch profile is missing or ambiguous. `LUMEN_WATCH_APP_STORE_PROFILE` is written to the
-temporary signing configuration; it is not a new secret to save. Before upload, the archive guard
-requires the embedded watch app, independent-companion flags, matching versions, readable resources,
-and the selected distribution signature on every nested signed bundle.
-
-Before authorizing delivery, register the watch App ID and matching App Store distribution profile
-with the existing team if absent, prepare Apple Watch screenshots and review metadata in App Store
-Connect, and run the final validation and Apple checks. Confirm paired and independent installation
-through TestFlight and check VoiceOver, larger text, reduced motion, and Always On on a physical
-watch before claiming those device behaviors are verified. No account configuration, signing-profile
-creation, TestFlight upload, or store submission is performed by the local preparation.
+The iOS delivery job selects distribution profiles only for the phone and WidgetKit extension.
+The phone archive guard rejects any `Watch` payload before export or upload. Watch App Store
+profiles, screenshots, review metadata, and TestFlight delivery are not part of the playground
+release process. Keep the existing phone and widget signing, review, and approval gates.
 
 The watch icon is generated from the existing shared artwork with
 `apps/playground-apple/scripts/generate-app-icons.sh --watch-only`. Xcode derives watch icon sizes
-from the opaque 1024px asset. See the [native release runbook](../../docs/native-release-runbook.md#apple-watch-companion-delivery)
-for the remaining delivery steps and [watch and wearables guide](https://lumen.santi020k.com/docs/wearables)
+from the opaque 1024px asset. See the [native release runbook](../../docs/native-release-runbook.md#local-wearable-playgrounds)
+for the publication boundary and [watch and wearables guide](https://lumen.santi020k.com/docs/wearables)
 for consumer setup.
 
 The `LumenWatchPlayground` scheme includes watch UI tests. With a watchOS simulator
 runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`; optionally set
 `LUMEN_WATCH_SIMULATOR_UDID` to select a specific watch. The existing **Apple swift** GitHub check
 installs the watch runtime and runs this scheme as part of its gate. No additional CI provider or
-paid runner is required. Simulator tests do not establish physical-watch or TestFlight behavior.
+paid runner is required. Simulator tests do not establish physical-watch behavior. Use local
+development signing for physical-watch testing; no watch store submission is configured.
 
 See [`docs/playgrounds.md`](../../docs/playgrounds.md) for prerequisites and the complete Xcode,
 device, signing, and TestFlight workflow.
@@ -348,7 +345,7 @@ verifying its bundled icons. Use the [release asset capture guide](../../docs/as
 for the exact window size, raw filenames, proportional 16:10 crop, and provenance update command.
 The export removes native window chrome; it does not redraw application content.
 
-The repository also includes an independent watchOS companion gallery. Capture every wearable component on a
+The repository also includes a watchOS gallery for local testing. Capture every wearable component on a
 booted watch simulator with:
 
 ```bash

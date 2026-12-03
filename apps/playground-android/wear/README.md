@@ -4,6 +4,9 @@
 
 A watch-sized explorer for the Lumen 6 Wear package. The default overview combines a session
 example with a component directory. It uses public Lumen components and the shared native theme.
+This app is for local testing and captures only; it is not included in Google Play publishing.
+The existing phone playground offers **Components → Wearables** for compact interactive previews
+without installing a watch app. Use this native gallery to evaluate actual watch interactions.
 
 ## Explore
 
@@ -20,8 +23,8 @@ example with a component directory. It uses public Lumen components and the shar
   to the directory.
 
 The scrolling layout keeps its side insets on compact round displays, uses native font scaling,
-and provides labeled actions of at least 48 dp. TalkBack and physical-watch acceptance remain part
-of the native release qualification.
+and provides labeled actions of at least 48 dp. Check TalkBack and physical-watch behavior locally
+before claiming those interactions are verified; phone previews do not provide that evidence.
 
 ## Local setup and captures
 

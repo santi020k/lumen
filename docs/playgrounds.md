@@ -14,7 +14,18 @@ Components starts with a searchable directory grouped by category. Choose a comp
 live example; Back returns to the directory with the search and category selection preserved.
 Deterministic component launches still open the requested example directly for capture scripts.
 
-Each catalog is generated from `registry/native-playground-catalog.json`, which
+The Apple and Android Components destinations contain two sections: **App UI** keeps the full
+phone, tablet, and desktop catalog, while **Wearables** presents eight interactive watch-sized
+previews. Switch sections without losing App UI filters or preview state. Both sections use the
+playground's appearance settings. Wearable previews use the supported phone components; they do
+not emulate watchOS or Wear OS, Digital Crown or rotary input, or watch accessibility behavior.
+
+The native Apple Watch and Wear OS playgrounds remain available for local development and testing.
+They are not included in the public playground store releases. Use their native targets when
+evaluating actual watch components and device behavior. Adding wearable previews to a phone app
+still follows that app's normal store update process.
+
+The shared App UI catalogs are generated from `registry/native-playground-catalog.json`, which
 maps every shared phone component from the native contract registry into shared discovery
 categories and appends only genuine platform-specific entries. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and

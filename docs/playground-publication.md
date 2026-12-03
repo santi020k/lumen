@@ -5,6 +5,14 @@ ship the SwiftUI gallery, the Android listing ships the Compose gallery, and the
 remains the browser and Expo demonstration. All surfaces use the same name, icon, positioning,
 support URL, and privacy policy while proving the package native to their platform.
 
+Apple and Android expose **App UI** and **Wearables** sections inside their existing playground
+apps. The Wearables section contains interactive previews rendered with phone components. The
+watchOS and Wear OS applications are local development and testing tools only for now: do not
+embed the watchOS app in an iPhone store archive or submit a Wear OS artifact to Google Play.
+The phone app's wearable previews do not establish watch installation, native watch input, or
+watch accessibility behavior. Public wearable distribution requires a separate future decision;
+ordinary phone app updates continue through the existing store workflows.
+
 ## Product contract
 
 - The complete component catalog is available without an account or network connection.
