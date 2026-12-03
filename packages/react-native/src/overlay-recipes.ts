@@ -114,14 +114,15 @@ export const resolveLumenOverlayDividers = ({
 
 /**
  * Web `.ui-menu` geometry: a 4pt panel inset and touch rows at least 44pt tall with 6×8 padding and
- * 20pt lines.
+ * 20pt lines. The trigger keeps the same 44pt minimum touch target around icon-only content.
  */
 export const lumenMenuMetrics = {
   itemLineHeight: 20,
   itemMinHeight: 44,
   itemPaddingHorizontal: 8,
   itemPaddingVertical: 6,
-  padding: 4
+  padding: 4,
+  triggerMinSize: 44
 } as const
 
 export interface LumenMenuItemState {

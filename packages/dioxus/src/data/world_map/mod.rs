@@ -16,7 +16,8 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
-use crate::{Button, ButtonSize, ButtonVariant};
+use crate::icons::lucide;
+use crate::{Button, ButtonSize, ButtonVariant, Icon};
 
 /// Copy for the [`WorldMap`] zoom controls.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -266,7 +267,7 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                             let next = view.peek().zoom_out();
                             view.set(next);
                         },
-                        "−"
+                        Icon { icon: &lucide::MINUS }
                     }
                     output {
                         aria_label: "{zoom_labels.level}",
@@ -284,7 +285,7 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                             let next = view.peek().zoom_in();
                             view.set(next);
                         },
-                        "+"
+                        Icon { icon: &lucide::PLUS }
                     }
                     Button {
                         "data-ui-world-map-zoom": "fit",

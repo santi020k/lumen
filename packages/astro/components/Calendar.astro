@@ -13,6 +13,8 @@ import {
   resolveLumenLocale
 } from '@santi020k/lumen-core'
 
+import Icon from './Icon.astro'
+
 interface Props extends Omit<HTMLAttributes<'div'>, 'value'> {
   class?: string | null
   className?: string
@@ -169,7 +171,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
       disabled={disabled || isBefore(addDays(monthDate, -1), minDate) || undefined}
       type="button"
     >
-      <span aria-hidden="true">&lsaquo;</span>
+      <Icon name="chevron-left" />
     </button>
     <strong class="ui-calendar__label" data-ui-calendar-label id={labelId}>{monthFormatter.format(monthDate)}</strong>
     <button
@@ -179,7 +181,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
       disabled={disabled || isAfter(createDate(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 1), maxDate) || undefined}
       type="button"
     >
-      <span aria-hidden="true">&rsaquo;</span>
+      <Icon name="chevron-right" />
     </button>
   </div>
 

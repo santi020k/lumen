@@ -49,3 +49,14 @@ export const renderIconSvg = (icon: LumenIconData, className: string) => {
     </svg>
   )
 }
+
+/** The classes lumen-core gives catalog artwork: `ui-icon__svg {source}-{name}`, then any hook class. */
+const iconSvgClassName = (icon: LumenIconData, className?: string) =>
+  ['ui-icon__svg', `${icon.source ?? 'lucide'}-${icon.name ?? 'icon'}`, className].filter(Boolean).join(' ')
+
+/**
+ * Renders catalog artwork as a bare decorative `<svg>` with the same classes as `renderLumenIconSvg`
+ * in lumen-core, for components whose CSS hook class sizes the `<svg>` itself.
+ */
+export const renderCatalogIconSvg = (icon: LumenIconData, className?: string) =>
+  renderIconSvg(icon, iconSvgClassName(icon, className))

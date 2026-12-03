@@ -1,7 +1,7 @@
 import type { LumenIconData } from '@santi020k/lumen-core'
 import type { ComponentPropsWithoutRef } from 'react'
 
-import { renderIconSvg } from './icon-svg.js'
+import { renderCatalogIconSvg } from './icon-svg.js'
 
 type IconSize = 'default' | 'lg' | 'sm' | 'xl'
 
@@ -64,7 +64,7 @@ export const IconView = ({
       role={accessibility.role}
       {...props}
     >
-      {icon ? renderIconSvg(icon, `ui-icon__svg ${icon.source ?? 'lucide'}-${icon.name ?? 'icon'}`) : children}
+      {icon ? renderCatalogIconSvg(icon) : children}
     </span>
   )
 }

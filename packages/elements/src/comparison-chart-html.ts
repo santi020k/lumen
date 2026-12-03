@@ -118,5 +118,5 @@ export const comparisonChartHtml = (
     })
     .join('')
 
-  return `<p class="ui-sr-only" data-ui-chart-summary>${summary}</p><div class="ui-comparison-chart__legend"><span>${escapeChartHtml(text.category)}</span><span>${paired ? `${before} → ` : ''}${title}</span></div><ul class="ui-comparison-chart__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${ticks}</div>${table}`
+  return `<p class="ui-sr-only" data-ui-chart-summary>${summary}</p><div class="ui-comparison-chart__legend"><span>${escapeChartHtml(text.category)}</span><span>${paired ? `${before} <span aria-hidden="true">→</span> ` : ''}${title}</span></div><ul class="ui-comparison-chart__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${ticks}</div>${table}`
 }

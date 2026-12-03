@@ -6,6 +6,8 @@ import '../styles/components/cascader.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Icon from './Icon.astro'
+
 interface CascaderOption {
   children?: CascaderOption[]
   label: string
@@ -97,7 +99,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-cascader'],
               type="button"
             >
               <span>{option.label}</span>
-              {option.nextId && <span aria-hidden="true">&rsaquo;</span>}
+              {option.nextId && <Icon name="chevron-right" size="sm" />}
             </button>
           </li>
         ))}

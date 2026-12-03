@@ -1,3 +1,6 @@
+import { ChevronDown, ChevronUp, GripVertical } from './icon-data.generated.js'
+import { createLumenIconElement } from './icon-element.js'
+import type { LumenIconData } from './icons.js'
 import { moveLumenMediaItem } from './media-workspace.js'
 import { formatLumenMessageTemplate, resolveLumenMessageOverrides } from './message-template.js'
 
@@ -195,33 +198,19 @@ const readAttributeLabels = (root: HTMLElement): Partial<LumenReorderableListLab
   return labels
 }
 
-const svgNamespace = 'http://www.w3.org/2000/svg'
-
-const createIcon = (document: Document, path: string): SVGSVGElement => {
-  const svg = document.createElementNS(svgNamespace, 'svg')
-  const shape = document.createElementNS(svgNamespace, 'path')
-
-  svg.setAttribute('viewBox', '0 0 24 24')
-
-  svg.setAttribute('aria-hidden', 'true')
-
-  svg.setAttribute('focusable', 'false')
-
-  shape.setAttribute('d', path)
-
-  svg.append(shape)
-
-  return svg
-}
-
-/** Grip, chevron-up, and chevron-down icon paths shared by every adapter. */
+/**
+ * Path data for the grip and the Move up and Move down arrows that Lumen 5 drew by hand.
+ *
+ * @deprecated Every adapter now draws these controls with the `grip-vertical`, `chevron-up`, and
+ * `chevron-down` catalog icons. Render those names with `Icon` or `renderLumenIconSvg` instead.
+ */
 export const lumenReorderableListIcons = {
   down: 'm6 9 6 6 6-6',
   handle: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   up: 'm18 15-6-6-6 6'
 } as const
 
-const createControl = (document: Document, className: string, slot: string, icon: string): HTMLButtonElement => {
+const createControl = (document: Document, className: string, slot: string, icon: LumenIconData): HTMLButtonElement => {
   const button = document.createElement('button')
 
   button.type = 'button'
@@ -232,7 +221,7 @@ const createControl = (document: Document, className: string, slot: string, icon
 
   button.dataset.ui = 'generated'
 
-  button.append(createIcon(document, icon))
+  button.append(createLumenIconElement(document, icon))
 
   return button
 }
@@ -369,12 +358,7 @@ export const createLumenReorderableListController = (
     let handle = part(item, 'reorderable-list-handle')
 
     if (!handle) {
-      handle = createControl(
-        document,
-        'ui-reorderable-list__handle',
-        'reorderable-list-handle',
-        lumenReorderableListIcons.handle
-      )
+      handle = createControl(document, 'ui-reorderable-list__handle', 'reorderable-list-handle', GripVertical)
 
       generated.add(handle)
 
@@ -391,13 +375,8 @@ export const createLumenReorderableListController = (
       moves.dataset.slot = 'reorderable-list-moves'
 
       moves.append(
-        createControl(document, 'ui-reorderable-list__move', 'reorderable-list-move-up', lumenReorderableListIcons.up),
-        createControl(
-          document,
-          'ui-reorderable-list__move',
-          'reorderable-list-move-down',
-          lumenReorderableListIcons.down
-        )
+        createControl(document, 'ui-reorderable-list__move', 'reorderable-list-move-up', ChevronUp),
+        createControl(document, 'ui-reorderable-list__move', 'reorderable-list-move-down', ChevronDown)
       )
 
       generated.add(moves)

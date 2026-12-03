@@ -320,7 +320,7 @@ fun LumenPhoneInput(
             ) {
                 LumenCountryFlag(displayValue.country.regionCode, contentDescription = null)
                 Text(displayValue.country.callingCode)
-                LumenIcon(name = LumenIconName.ChevronDown, contentDescription = null, modifier = Modifier.size(12.dp))
+                LumenGlyph(LumenIconName.ChevronDown, 12.dp, colors.inkMuted)
             }
             Box(Modifier.width(1.dp).heightIn(min = 56.dp).background(colors.line))
             OutlinedTextField(

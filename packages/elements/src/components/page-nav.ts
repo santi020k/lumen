@@ -1,4 +1,10 @@
-import { resolveLumenPageNavLabels, resolveLumenPageNavLink } from '@santi020k/lumen-core'
+import {
+  createLumenIconElement,
+  type LumenIconData,
+  resolveLumenPageNavLabels,
+  resolveLumenPageNavLink
+} from '@santi020k/lumen-core'
+import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/icon-data'
 
 import {
   defineLumenElement,
@@ -27,12 +33,7 @@ export const lumenPageNavElementConfig = {
 
 type PageNavDirection = 'next' | 'previous'
 
-const svgNamespace = 'http://www.w3.org/2000/svg'
-
-const arrowPaths: Readonly<Record<PageNavDirection, string>> = {
-  next: 'M5 12h14m-7-7 7 7-7 7',
-  previous: 'M19 12H5m7 7-7-7 7-7'
-}
+const arrows: Readonly<Record<PageNavDirection, LumenIconData>> = { next: ArrowRight, previous: ArrowLeft }
 
 /**
  * Previous and next links between pages of a series, built from attributes: `previous-href` with
@@ -81,8 +82,7 @@ export class LumenPageNavElement extends LumenElement {
     const directionText = document.createElement('span')
     const directionLabel = document.createElement('span')
     const title = document.createElement('span')
-    const icon = document.createElementNS(svgNamespace, 'svg')
-    const path = document.createElementNS(svgNamespace, 'path')
+    const icon = createLumenIconElement(document, arrows[direction], { className: 'ui-page-nav__icon' })
 
     anchor.className = 'ui-page-nav__link'
 
@@ -93,18 +93,6 @@ export class LumenPageNavElement extends LumenElement {
     anchor.href = link.href
 
     anchor.rel = direction === 'previous' ? 'prev' : 'next'
-
-    icon.setAttribute('aria-hidden', 'true')
-
-    icon.setAttribute('class', 'ui-page-nav__icon')
-
-    icon.setAttribute('focusable', 'false')
-
-    icon.setAttribute('viewBox', '0 0 24 24')
-
-    path.setAttribute('d', arrowPaths[direction])
-
-    icon.append(path)
 
     directionLabel.textContent = label
 

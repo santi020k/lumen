@@ -59,11 +59,13 @@ export const LumenStaticIcon = ({
     <View
       ref={ref}
       {...props}
+      // A decorative icon hides its whole subtree, as LumenGlyphIcon does, so the SVG never surfaces.
+      aria-hidden={isDecorative ? true : undefined}
       accessible={!isDecorative}
       accessibilityElementsHidden={isDecorative}
       accessibilityLabel={isDecorative ? undefined : label}
       accessibilityRole={isDecorative ? undefined : 'image'}
-      importantForAccessibility={isDecorative ? 'no' : 'yes'}
+      importantForAccessibility={isDecorative ? 'no-hide-descendants' : 'yes'}
       style={[
         {
           alignItems: 'center',

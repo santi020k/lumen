@@ -414,6 +414,11 @@ Review these areas before accepting new visual baselines:
 8. The Transfer empty state is real text instead of a stylesheet `No items`. Authored
    `lumen-transfer` markup needs a `<p class="ui-transfer__empty" data-ui-transfer-empty="source">`
    after the source list, and one with `"target"` after the target list, to show a message.
+9. Calendar and Cascader chevrons, the DatePicker and FileUpload icons, HeadingAnchor states,
+   PageNav arrows, WorldMap zoom buttons and ReorderableList controls render catalog icons instead
+   of text glyphs or hand-drawn paths. Their accessible names are unchanged; update UI tests and
+   snapshots that matched `‹`, `›`, `+` or `−` text or the old SVG paths. Selective stylesheets for
+   these components now include the `Icon` part.
 
 ### Chart tones and stat values
 
@@ -462,6 +467,13 @@ default theme. Named themes with their own elevation keep it.
 - Sheets, dialogs, menus, tooltips, the navigation bar, section headers, skeletons, agenda,
   schedule and kanban follow the web chrome; overlays share one scrim. Kanban move controls are
   icon buttons with the same accessible labels.
+- Component chrome uses the shared icon catalog instead of text glyphs or platform symbols. SwiftUI
+  checkboxes and radios draw the web marks, search, toast and banner dismiss use the catalog `x`,
+  and banner and status-bar tones default to `info`, `circle-check`, `triangle-exclamation-point`
+  and `octagon-x` on every adapter (the SwiftUI accent banner no longer shows `sparkles`). Number
+  fields step with minus and plus icon buttons, and date and time triggers use the field look with
+  a trailing calendar or clock. Accessible labels are unchanged; update UI tests that matched `▾`,
+  `✓` or visible `+`/`−` text.
 
 Native applications can opt into localized Stat trends, labeled sheet close buttons, framed settings
 groups, schedule current-time markers, and Kanban card metadata. React Native menus can add separators.
@@ -522,6 +534,11 @@ None of these is required for the upgrade. Browse the
   the v6 foundation. Existing installed recipes remain yours; review and merge changes instead of
   overwriting local work. Their old `lumen-template--product`, `__metric(s)`, `__eyebrow`, `__table`
   and `__focus-progress` CSS hooks are no longer included in the refreshed template stylesheet.
+- Native apps can pass shared catalog icon names where they previously needed platform symbols:
+  SwiftUI `icon:` initializers on empty states, banners, stats, gauges, status bars, settings rows,
+  navigation items and menu items plus `Image(lumenIcon:)`; Compose `lumenNavigationItem`,
+  `LumenMenuItem(leadingIconName = …)`, a `LumenFloatingActionButton(name = …)` overload and
+  `lumenIconPainter`; React Native `iconName` and `selectedIconName` on navigation items.
 - React Native adds `LumenScreen`, `LumenAdaptiveModal` and `LumenEntrance`. The adaptive modal
   switches at 768 points; it has a different platform contract from the web responsive Dialog.
 - The [Dioxus adapter](https://lumen.santi020k.com/docs/frameworks/dioxus) covers the web catalog

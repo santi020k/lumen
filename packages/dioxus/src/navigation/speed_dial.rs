@@ -7,7 +7,7 @@ use std::time::Duration;
 use dioxus::prelude::*;
 
 use crate::class::compose;
-use crate::icons::{icon_svg, resolve_name};
+use crate::icons::{Icon, resolve_name};
 use crate::overlay::{focus_element, is_escape};
 use crate::time::sleep;
 
@@ -273,9 +273,7 @@ pub fn SpeedDial(props: SpeedDialProps) -> Element {
                                         }
                                     },
                                     if let Some(artwork) = artwork {
-                                        span { aria_hidden: "true", class: "ui-speed-dial__action-icon ui-icon",
-                                            {icon_svg(artwork, &format!("ui-icon__svg lucide-{}", artwork.name))}
-                                        }
+                                        Icon { class: "ui-speed-dial__action-icon", icon: artwork }
                                     }
                                     span { class: "ui-speed-dial__action-label", "{action.label}" }
                                 }

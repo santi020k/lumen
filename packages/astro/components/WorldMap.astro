@@ -20,6 +20,7 @@ import {
 import { type LumenWorldMapZoomLabels, lumenWorldMapZoomLabels } from '@santi020k/lumen-core/world-map-zoom'
 
 import Button from './Button.astro'
+import Icon from './Icon.astro'
 
 interface Props extends HTMLAttributes<'figure'> {
   initialView?: 'world' | 'highlighted'
@@ -98,9 +99,9 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map']
   }
   {zoomable && (
     <div data-slot="world-map-zoom-controls" class="ui-world-map__zoom-controls">
-      <Button aria-label={zoomText.zoomOut} data-ui-world-map-zoom="out" disabled size="icon" variant="outline">−</Button>
+      <Button aria-label={zoomText.zoomOut} data-ui-world-map-zoom="out" disabled size="icon" variant="outline"><Icon name="minus" /></Button>
       <output aria-label={zoomText.level} aria-live="polite" data-ui-world-map-zoom-status>100%</output>
-      <Button aria-label={zoomText.zoomIn} data-ui-world-map-zoom="in" disabled size="icon" variant="outline">+</Button>
+      <Button aria-label={zoomText.zoomIn} data-ui-world-map-zoom="in" disabled size="icon" variant="outline"><Icon name="plus" /></Button>
       <Button data-ui-world-map-zoom="fit" disabled size="sm" variant="outline">{zoomText.fit}</Button>
       <Button data-ui-world-map-zoom="reset" disabled size="sm" variant="outline">{zoomText.reset}</Button>
     </div>

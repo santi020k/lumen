@@ -3172,6 +3172,10 @@
     opacity: 0.5;
   }
 
+  .ui-calendar__nav .ui-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
   .ui-calendar__grid :is(thead, tbody, tr, th, td) {
     margin: 0;
     border: 0;

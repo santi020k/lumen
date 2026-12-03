@@ -64,7 +64,7 @@ public struct LumenSettingsRow<Control: View>: View {
 
     private let control: Control
     private let description: LocalizedStringKey?
-    private let systemName: String?
+    private let icon: LumenIconSource?
     private let title: LocalizedStringKey
 
     public init(
@@ -73,9 +73,28 @@ public struct LumenSettingsRow<Control: View>: View {
         systemName: String? = nil,
         @ViewBuilder control: () -> Control
     ) {
+        self.init(title, description: description, source: systemName.map(LumenIconSource.system), control: control)
+    }
+
+    /// A settings row led by a decorative icon from the shared Lumen catalog.
+    public init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey? = nil,
+        icon: LumenIconName,
+        @ViewBuilder control: () -> Control
+    ) {
+        self.init(title, description: description, source: .catalog(icon), control: control)
+    }
+
+    private init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey?,
+        source: LumenIconSource?,
+        control: () -> Control
+    ) {
         self.title = title
         self.description = description
-        self.systemName = systemName
+        self.icon = source
         self.control = control()
     }
 
@@ -83,8 +102,8 @@ public struct LumenSettingsRow<Control: View>: View {
     // 0.75rem block padding inside a 3.5rem minimum height.
     public var body: some View {
         HStack(alignment: .center, spacing: LumenSpacing.lg) {
-            if let systemName {
-                LumenIcon(systemName: systemName, size: .sm, color: theme.colors.inkSoft)
+            if let icon {
+                LumenIcon(icon, size: .sm, color: theme.colors.inkSoft)
             }
 
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
@@ -381,9 +400,12 @@ public struct LumenSearchField: View {
     public var body: some View {
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: false,
                                               readOnly: false, disabled: !isEnabled)
+        let metrics = LumenSearchFieldMetrics.resolve(fieldHeight: LumenButtonMetrics.resolve(.md, density: density).minHeight)
 
+        // The command palette's search glyph leads, and a ghost x clears the query, as on Compose.
         HStack(spacing: LumenSpacing.sm) {
-            LumenIcon(systemName: "magnifyingglass", size: .sm, color: theme.colors.inkMuted)
+            LumenGlyph(.search, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
+                       color: theme.colors.inkMuted)
 
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
@@ -392,18 +414,31 @@ public struct LumenSearchField: View {
                 .focused($focused)
 
             if !text.isEmpty {
-                LumenIconButton(
-                    systemName: "xmark.circle.fill",
-                    label: LocalizedStringKey(clearLabel),
-                    size: .sm
-                ) {
+                LumenGhostIconButton(icon: .x, label: clearLabel, visualSize: metrics.clearVisualSize) {
                     text = ""
                 }
+                // The 44-point hit target overhangs a compact field instead of making it taller.
+                .padding(.vertical, -metrics.clearOverhang)
             }
         }
-        .frame(minHeight: LumenButtonMetrics.resolve(.md, density: density).minHeight)
-        .padding(.horizontal, LumenSpacing.md)
+        .frame(minHeight: metrics.fieldHeight)
+        .padding(.leading, LumenSpacing.md)
+        .padding(.trailing, text.isEmpty ? LumenSpacing.md : 0)
         .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+    }
+}
+
+/// Search field geometry: the clear button's pressed square keeps a `LumenSpacing.xs` inset inside
+/// the field, and its hit target overhangs fields shorter than 44 points.
+struct LumenSearchFieldMetrics: Equatable, Sendable {
+    let fieldHeight: CGFloat
+    let clearVisualSize: CGFloat
+    let clearOverhang: CGFloat
+
+    static func resolve(fieldHeight: CGFloat) -> Self {
+        Self(fieldHeight: fieldHeight,
+             clearVisualSize: min(LumenQuietControlMetrics.ghostIconSize, fieldHeight - 2 * LumenSpacing.xs),
+             clearOverhang: max(0, LumenQuietControlMetrics.hitTarget - fieldHeight) / 2)
     }
 }
 #endif

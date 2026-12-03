@@ -28,6 +28,7 @@ import {
   resolveLumenStepsLayout,
   resolveLumenStepsStart
 } from '@santi020k/lumen-core'
+import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/icon-data'
 import {
   type LumenSkeletonAnimation,
   type LumenSkeletonShape,
@@ -48,6 +49,8 @@ import {
   type ReactNode,
   useId
 } from 'react'
+
+import { renderCatalogIconSvg } from './icon-svg.js'
 
 export { Label, type LabelProps } from './label.js'
 
@@ -418,10 +421,7 @@ export interface PageNavProps extends Omit<ComponentPropsWithRef<'nav'>, 'childr
   previous?: LumenPageNavLink
 }
 
-const pageNavArrowPaths = {
-  next: 'M5 12h14m-7-7 7 7-7 7',
-  previous: 'M19 12H5m7 7-7-7 7-7'
-} as const
+const pageNavArrows = { next: ArrowRight, previous: ArrowLeft } as const
 
 /** Previous and next links between pages of a series. Pure layout; renders on the server. */
 export const PageNav = ({
@@ -464,9 +464,7 @@ export const PageNav = ({
             rel={side.rel}
           >
             <span className="ui-page-nav__direction">
-              <svg aria-hidden="true" className="ui-page-nav__icon" focusable="false" viewBox="0 0 24 24">
-                <path d={pageNavArrowPaths[side.direction]} />
-              </svg>
+              {renderCatalogIconSvg(pageNavArrows[side.direction], 'ui-page-nav__icon')}
               <span>{side.label}</span>
             </span>
             <span className="ui-page-nav__title">{side.link.title}</span>

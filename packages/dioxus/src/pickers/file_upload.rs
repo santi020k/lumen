@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::use_unique_id;
+use crate::icons::{icon_svg, lucide};
 
 /// The text under the prompt: the file name, or the count template for several files.
 pub(crate) fn selected_files_text(names: &[String], template: &str) -> String {
@@ -136,15 +137,7 @@ pub fn FileUpload(props: FileUploadProps) -> Element {
                 },
                 ..props.attributes,
             }
-            svg {
-                "aria-hidden": "true",
-                class: "ui-file-upload__icon",
-                fill: "none",
-                "focusable": "false",
-                view_box: "0 0 24 24",
-                path { d: "M12 16V4m0 0L8 8m4-4 4 4" }
-                path { d: "M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" }
-            }
+            {icon_svg(&lucide::UPLOAD, "ui-icon__svg lucide-upload ui-file-upload__icon")}
             span { class: "ui-file-upload__prompt",
                 if has_children {
                     {props.children}

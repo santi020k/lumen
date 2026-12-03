@@ -1,10 +1,13 @@
 import {
+  createLumenIconElement,
   enhanceLumenHeadingAnchor,
   formatLumenHeadingAnchorLabel,
+  type LumenIconData,
   lumenHeadingAnchorDefaults,
   normalizeLumenHeadingAnchorLevel,
   resolveLumenHeadingAnchorHref
 } from '@santi020k/lumen-core'
+import { Check, Copy, X } from '@santi020k/lumen-core/icon-data'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
 import { readLumenTextAttribute, whenLumenChildrenParsed } from '../parse-ready.js'
@@ -16,35 +19,8 @@ export const lumenHeadingAnchorElementConfig = {
   tagName: 'lumen-heading-anchor'
 } as const satisfies LumenElementConfig
 
-const svgNamespace = 'http://www.w3.org/2000/svg'
-
-const icons = {
-  copied: ['m5 12 5 5 9-10'],
-  copy: ['M5 15V5a2 2 0 0 1 2-2h10', 'M11 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'],
-  error: ['M6 6l12 12M18 6 6 18']
-} as const
-
-const createIcon = (document: Document, paths: readonly string[]): SVGSVGElement => {
-  const svg = document.createElementNS(svgNamespace, 'svg')
-
-  svg.setAttribute('aria-hidden', 'true')
-
-  svg.setAttribute('class', 'ui-heading-anchor__icon')
-
-  svg.setAttribute('focusable', 'false')
-
-  svg.setAttribute('viewBox', '0 0 24 24')
-
-  for (const data of paths) {
-    const path = document.createElementNS(svgNamespace, 'path')
-
-    path.setAttribute('d', data)
-
-    svg.append(path)
-  }
-
-  return svg
-}
+const createIcon = (document: Document, icon: LumenIconData): SVGSVGElement =>
+  createLumenIconElement(document, icon, { className: 'ui-heading-anchor__icon' })
 
 const headingSelector = ':scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6'
 
@@ -208,7 +184,7 @@ export class LumenHeadingAnchorElement extends LumenElement {
 
       copy.toggleAttribute('hidden', true)
 
-      copy.append(createIcon(this.ownerDocument, icons.copy))
+      copy.append(createIcon(this.ownerDocument, Copy))
     }
 
     copy.setAttribute('aria-label', copyLabel)
@@ -229,13 +205,13 @@ export class LumenHeadingAnchorElement extends LumenElement {
   /** Feedback labels remain the button's accessible name while the visible feedback is an icon. */
   #syncCopyIcons(copy: Element): void {
     // CopyButton generates text feedback; an icon-sized button shows icons instead.
-    for (const [slot, paths] of [
-      ['copy-copied', icons.copied],
-      ['copy-error', icons.error]
+    for (const [slot, icon] of [
+      ['copy-copied', Check],
+      ['copy-error', X]
     ] as const) {
       const part = copy.querySelector(`[data-slot="${slot}"]`)
 
-      if (part) part.replaceChildren(createIcon(this.ownerDocument, paths))
+      if (part) part.replaceChildren(createIcon(this.ownerDocument, icon))
     }
   }
 }
