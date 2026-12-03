@@ -6,7 +6,7 @@ import {
   santiThemeColors
 } from './site-theme-colors'
 
-export const themeStorageKey = 'lumen-theme'
+export { themeStorageKey } from './theme-storage'
 
 export const siteThemeFamilies = [
   {
