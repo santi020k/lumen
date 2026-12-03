@@ -1,5 +1,23 @@
 import Foundation
 
+/// A host-owned current time in the schedule's civil-day and wall-clock coordinates.
+public struct LumenScheduleNow: Equatable, Sendable {
+    public let day: LumenCalendarDay
+    public let minute: Int
+    public let label: String
+
+    public init(day: LumenCalendarDay, minute: Int, label: String) {
+        self.day = day; self.minute = minute; self.label = label
+    }
+
+    func offset(on visibleDay: LumenCalendarDay, startHour: Int, endHour: Int) -> Int? {
+        guard visibleDay == day, (0..<1440).contains(minute),
+              (0..<24).contains(startHour), (1...24).contains(endHour), startHour < endHour,
+              minute >= startHour * 60, minute < endHour * 60 else { return nil }
+        return minute - startHour * 60
+    }
+}
+
 public struct LumenSchedulePlacement: Equatable, Sendable, Identifiable {
     public let segment: LumenAgendaSegment
     public let top: Int

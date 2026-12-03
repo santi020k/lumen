@@ -92,6 +92,7 @@ const fileFacades = new Set([
   'KanbanColumnComponentsKt',
   'MentionsComponentsKt',
   'MentionsModelsKt',
+  'NativeParityComponentsKt',
   'QRCodeComponentsKt',
   'RatingComponentsKt',
   'RichTextComponentsKt',

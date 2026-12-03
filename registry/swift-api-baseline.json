@@ -638,13 +638,13 @@
           "precise": "s:7LumenUI0A10KanbanCardV"
         },
         {
-          "declaration": "init(id: String, label: String, disabled: Bool = false)",
+          "declaration": "init(id: String, label: String, disabled: Bool = false, meta: String? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenKanbanCard",
-            "init(id:label:disabled:)"
+            "init(id:label:disabled:meta:)"
           ],
-          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabledACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabled4metaACSS_SSSbSSSgtcfc"
         },
         {
           "declaration": "let id: String",
@@ -654,6 +654,15 @@
             "id"
           ],
           "precise": "s:7LumenUI0A10KanbanCardV2idSSvp"
+        },
+        {
+          "declaration": "var meta: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenKanbanCard",
+            "meta"
+          ],
+          "precise": "s:7LumenUI0A10KanbanCardV4metaSSSgvp"
         },
         {
           "declaration": "var label: String",
@@ -771,13 +780,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -2778,6 +2787,50 @@
             "day"
           ],
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
+        },
+        {
+          "declaration": "struct LumenScheduleNow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScheduleNow"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV"
+        },
+        {
+          "declaration": "init(day: LumenCalendarDay, minute: Int, label: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScheduleNow",
+            "init(day:minute:label:)"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3day6minute5labelAcA0A11CalendarDayV_SiSStcfc"
+        },
+        {
+          "declaration": "let day: LumenCalendarDay",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "day"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3dayAA0A11CalendarDayVvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV5labelSSvp"
+        },
+        {
+          "declaration": "let minute: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "minute"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV6minuteSivp"
         },
         {
           "declaration": "@MainActor struct LumenSearchField",
@@ -5509,6 +5562,32 @@
           "precise": "s:7LumenUI0A13SectionHeaderVAA05SwiftB09EmptyViewVRszrlE_8subtitle5countACyAFGAD18LocalizedStringKeyV_AKSgSSSgtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsGroup"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(@ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsGroup",
+            "init(content:)"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV7contentACyxGxyXE_tcfc"
+        },
+        {
           "declaration": "enum LumenSkeletonShape",
           "kind": "swift.enum",
           "path": [
@@ -5542,6 +5621,50 @@
             "rectangle"
           ],
           "precise": "s:7LumenUI0A13SkeletonShapeO9rectangleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenStatTrendTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendTone"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO"
+        },
+        {
+          "declaration": "case danger",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "danger"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO6dangeryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7neutralyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7successyA2CmF"
+        },
+        {
+          "declaration": "case warning",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "warning"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -8396,6 +8519,32 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenStatTrendDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendDirection"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO4downyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenSymbolPickerButton",
           "kind": "swift.struct",
           "path": [
@@ -9354,7 +9503,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -9363,13 +9512,13 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
-            "init(_:value:detail:density:systemName:tone:)"
+            "init(_:value:detail:density:systemName:tone:trend:)"
           ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAKSgAA0aC7DensityOSSSgAA0A10MetricToneOtcfc"
+          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4tone5trendAC05SwiftB018LocalizedStringKeyV_SSALSgAA0aC7DensityOSSSgAA0A10MetricToneOAA0aC5TrendVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -35841,13 +35990,13 @@
           "precise": "s:7LumenUI0A8ScheduleV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No events in this time range\", invalidLabel: String = \"Invalid schedule\", previousLabel: String = \"Previous range\", nextLabel: String = \"Next range\", previousDayLabel: String = \"Move to previous day\", nextDayLabel: String = \"Move to next day\", allDayLabel: String = \"All day\", formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute)",
+          "declaration": "@MainActor init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No events in this time range\", invalidLabel: String = \"Invalid schedule\", previousLabel: String = \"Previous range\", nextLabel: String = \"Next range\", previousDayLabel: String = \"Move to previous day\", nextDayLabel: String = \"Move to next day\", allDayLabel: String = \"All day\", formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute, now: LumenScheduleNow? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSchedule",
-            "init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:)"
+            "init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:now:)"
           ],
-          "precise": "s:7LumenUI0A8ScheduleV_11selectedDay6events8dayCount9startHour03endJ012onEventPress0lM4Move8readOnly7loading5error0R5Label05emptyT007invalidT008previousT004nextT00weT00xeT003alleT006formatE00Z4TimeACSS_05SwiftB07BindingVyAA0a8CalendarE0VGSayAA0a6AgendaM0VGS3iyA3__A0_tcSgA5_S2bSSSgS9SA0_cSSSictcfc"
+          "precise": "s:7LumenUI0A8ScheduleV_11selectedDay6events8dayCount9startHour03endJ012onEventPress0lM4Move8readOnly7loading5error0R5Label05emptyT007invalidT008previousT004nextT00weT00xeT003alleT006formatE00Z4Time3nowACSS_05SwiftB07BindingVyAA0a8CalendarE0VGSayAA0a6AgendaM0VGS3iyA4__A1_tcSgA6_S2bSSSgS9SA1_cSSSicAA0aC3NowVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -36810,6 +36959,23 @@
           "precise": "s:7LumenUI0A9SparklineV5label6values4toneACSS_SaySdGAA0A9ChartToneOtcfc"
         },
         {
+          "declaration": "struct LumenStatTrend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatTrend"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV"
+        },
+        {
+          "declaration": "init(_ label: LocalizedStringKey, direction: LumenStatTrendDirection, tone: LumenStatTrendTone = .neutral)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatTrend",
+            "init(_:direction:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV_9direction4toneAC05SwiftB018LocalizedStringKeyV_AA0acD9DirectionOAA0acD4ToneOtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenStatusBar<Trailing> where Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -37266,22 +37432,22 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E08lumenTabC15BottomAccessory9isEnabled7contentQrSb_qd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:actions:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2byycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgATS2bATyycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgARS2byycqd__yXEtAaBRd__lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
@@ -37986,13 +38152,13 @@
           "precise": "s:7LumenUI0A10KanbanCardV"
         },
         {
-          "declaration": "init(id: String, label: String, disabled: Bool = false)",
+          "declaration": "init(id: String, label: String, disabled: Bool = false, meta: String? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenKanbanCard",
-            "init(id:label:disabled:)"
+            "init(id:label:disabled:meta:)"
           ],
-          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabledACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabled4metaACSS_SSSbSSSgtcfc"
         },
         {
           "declaration": "let id: String",
@@ -38002,6 +38168,15 @@
             "id"
           ],
           "precise": "s:7LumenUI0A10KanbanCardV2idSSvp"
+        },
+        {
+          "declaration": "var meta: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenKanbanCard",
+            "meta"
+          ],
+          "precise": "s:7LumenUI0A10KanbanCardV4metaSSSgvp"
         },
         {
           "declaration": "var label: String",
@@ -38119,13 +38294,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -40126,6 +40301,50 @@
             "day"
           ],
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
+        },
+        {
+          "declaration": "struct LumenScheduleNow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScheduleNow"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV"
+        },
+        {
+          "declaration": "init(day: LumenCalendarDay, minute: Int, label: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScheduleNow",
+            "init(day:minute:label:)"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3day6minute5labelAcA0A11CalendarDayV_SiSStcfc"
+        },
+        {
+          "declaration": "let day: LumenCalendarDay",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "day"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3dayAA0A11CalendarDayVvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV5labelSSvp"
+        },
+        {
+          "declaration": "let minute: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "minute"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV6minuteSivp"
         },
         {
           "declaration": "@MainActor struct LumenSearchField",
@@ -42769,6 +42988,32 @@
           "precise": "s:7LumenUI0A13SectionHeaderVAA05SwiftB09EmptyViewVRszrlE_8subtitle5countACyAFGAD18LocalizedStringKeyV_AKSgSSSgtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsGroup"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(@ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsGroup",
+            "init(content:)"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV7contentACyxGxyXE_tcfc"
+        },
+        {
           "declaration": "enum LumenSkeletonShape",
           "kind": "swift.enum",
           "path": [
@@ -42802,6 +43047,50 @@
             "rectangle"
           ],
           "precise": "s:7LumenUI0A13SkeletonShapeO9rectangleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenStatTrendTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendTone"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO"
+        },
+        {
+          "declaration": "case danger",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "danger"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO6dangeryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7neutralyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7successyA2CmF"
+        },
+        {
+          "declaration": "case warning",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "warning"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -45762,6 +46051,32 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenStatTrendDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendDirection"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO4downyA2CmF"
+        },
+        {
           "declaration": "enum LumenTableSortDirection",
           "kind": "swift.enum",
           "path": [
@@ -46694,7 +47009,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -46703,13 +47018,13 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
-            "init(_:value:detail:density:systemName:tone:)"
+            "init(_:value:detail:density:systemName:tone:trend:)"
           ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAKSgAA0aC7DensityOSSSgAA0A10MetricToneOtcfc"
+          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4tone5trendAC05SwiftB018LocalizedStringKeyV_SSALSgAA0aC7DensityOSSSgAA0A10MetricToneOAA0aC5TrendVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -73207,13 +73522,13 @@
           "precise": "s:7LumenUI0A8ScheduleV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No events in this time range\", invalidLabel: String = \"Invalid schedule\", previousLabel: String = \"Previous range\", nextLabel: String = \"Next range\", previousDayLabel: String = \"Move to previous day\", nextDayLabel: String = \"Move to next day\", allDayLabel: String = \"All day\", formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute)",
+          "declaration": "@MainActor init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No events in this time range\", invalidLabel: String = \"Invalid schedule\", previousLabel: String = \"Previous range\", nextLabel: String = \"Next range\", previousDayLabel: String = \"Move to previous day\", nextDayLabel: String = \"Move to next day\", allDayLabel: String = \"All day\", formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute, now: LumenScheduleNow? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSchedule",
-            "init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:)"
+            "init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:now:)"
           ],
-          "precise": "s:7LumenUI0A8ScheduleV_11selectedDay6events8dayCount9startHour03endJ012onEventPress0lM4Move8readOnly7loading5error0R5Label05emptyT007invalidT008previousT004nextT00weT00xeT003alleT006formatE00Z4TimeACSS_05SwiftB07BindingVyAA0a8CalendarE0VGSayAA0a6AgendaM0VGS3iyA3__A0_tcSgA5_S2bSSSgS9SA0_cSSSictcfc"
+          "precise": "s:7LumenUI0A8ScheduleV_11selectedDay6events8dayCount9startHour03endJ012onEventPress0lM4Move8readOnly7loading5error0R5Label05emptyT007invalidT008previousT004nextT00weT00xeT003alleT006formatE00Z4Time3nowACSS_05SwiftB07BindingVyAA0a8CalendarE0VGSayAA0a6AgendaM0VGS3iyA4__A1_tcSgA6_S2bSSSgS9SA1_cSSSicAA0aC3NowVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -74114,6 +74429,23 @@
           "precise": "s:7LumenUI0A9SparklineV5label6values4toneACSS_SaySdGAA0A9ChartToneOtcfc"
         },
         {
+          "declaration": "struct LumenStatTrend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatTrend"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV"
+        },
+        {
+          "declaration": "init(_ label: LocalizedStringKey, direction: LumenStatTrendDirection, tone: LumenStatTrendTone = .neutral)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatTrend",
+            "init(_:direction:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV_9direction4toneAC05SwiftB018LocalizedStringKeyV_AA0acD9DirectionOAA0acD4ToneOtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenStatusBar<Trailing> where Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -74570,22 +74902,22 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E08lumenTabC15BottomAccessory9isEnabled7contentQrSb_qd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:actions:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2byycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgATS2bATyycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgARS2byycqd__yXEtAaBRd__lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
@@ -75177,13 +75509,13 @@
           "precise": "s:7LumenUI0A10KanbanCardV"
         },
         {
-          "declaration": "init(id: String, label: String, disabled: Bool = false)",
+          "declaration": "init(id: String, label: String, disabled: Bool = false, meta: String? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenKanbanCard",
-            "init(id:label:disabled:)"
+            "init(id:label:disabled:meta:)"
           ],
-          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabledACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabled4metaACSS_SSSbSSSgtcfc"
         },
         {
           "declaration": "let id: String",
@@ -75193,6 +75525,15 @@
             "id"
           ],
           "precise": "s:7LumenUI0A10KanbanCardV2idSSvp"
+        },
+        {
+          "declaration": "var meta: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenKanbanCard",
+            "meta"
+          ],
+          "precise": "s:7LumenUI0A10KanbanCardV4metaSSSgvp"
         },
         {
           "declaration": "var label: String",
@@ -75310,13 +75651,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -76793,6 +77134,50 @@
             "day"
           ],
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
+        },
+        {
+          "declaration": "struct LumenScheduleNow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScheduleNow"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV"
+        },
+        {
+          "declaration": "init(day: LumenCalendarDay, minute: Int, label: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScheduleNow",
+            "init(day:minute:label:)"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3day6minute5labelAcA0A11CalendarDayV_SiSStcfc"
+        },
+        {
+          "declaration": "let day: LumenCalendarDay",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "day"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3dayAA0A11CalendarDayVvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV5labelSSvp"
+        },
+        {
+          "declaration": "let minute: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "minute"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV6minuteSivp"
         },
         {
           "declaration": "struct LumenShadowScale",
@@ -78869,6 +79254,50 @@
           "precise": "s:7LumenUI0A13SectionHeaderVAA05SwiftB09EmptyViewVRszrlE_8subtitle5countACyAFGAD18LocalizedStringKeyV_AKSgSSSgtcfc"
         },
         {
+          "declaration": "enum LumenStatTrendTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendTone"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO"
+        },
+        {
+          "declaration": "case danger",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "danger"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO6dangeryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7neutralyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7successyA2CmF"
+        },
+        {
+          "declaration": "case warning",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "warning"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
           "declaration": "enum LumenSurfaceRadius",
           "kind": "swift.enum",
           "path": [
@@ -80825,6 +81254,32 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenStatTrendDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendDirection"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO4downyA2CmF"
+        },
+        {
           "declaration": "struct LumenWatchActionMetrics",
           "kind": "swift.struct",
           "path": [
@@ -81485,7 +81940,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -81494,13 +81949,13 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
-            "init(_:value:detail:density:systemName:tone:)"
+            "init(_:value:detail:density:systemName:tone:trend:)"
           ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAKSgAA0aC7DensityOSSSgAA0A10MetricToneOtcfc"
+          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4tone5trendAC05SwiftB018LocalizedStringKeyV_SSALSgAA0aC7DensityOSSSgAA0A10MetricToneOAA0aC5TrendVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -108026,6 +108481,23 @@
           "precise": "s:7LumenUI0A9SparklineV5label6values4toneACSS_SaySdGAA0A9ChartToneOtcfc"
         },
         {
+          "declaration": "struct LumenStatTrend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatTrend"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV"
+        },
+        {
+          "declaration": "init(_ label: LocalizedStringKey, direction: LumenStatTrendDirection, tone: LumenStatTrendTone = .neutral)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatTrend",
+            "init(_:direction:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV_9direction4toneAC05SwiftB018LocalizedStringKeyV_AA0acD9DirectionOAA0acD4ToneOtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenStatusBar<Trailing> where Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -108324,22 +108796,22 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E08lumenTabC15BottomAccessory9isEnabled7contentQrSb_qd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:actions:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2byycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgATS2bATyycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgARS2byycqd__yXEtAaBRd__lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
@@ -109044,13 +109516,13 @@
           "precise": "s:7LumenUI0A10KanbanCardV"
         },
         {
-          "declaration": "init(id: String, label: String, disabled: Bool = false)",
+          "declaration": "init(id: String, label: String, disabled: Bool = false, meta: String? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenKanbanCard",
-            "init(id:label:disabled:)"
+            "init(id:label:disabled:meta:)"
           ],
-          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabledACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabled4metaACSS_SSSbSSSgtcfc"
         },
         {
           "declaration": "let id: String",
@@ -109060,6 +109532,15 @@
             "id"
           ],
           "precise": "s:7LumenUI0A10KanbanCardV2idSSvp"
+        },
+        {
+          "declaration": "var meta: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenKanbanCard",
+            "meta"
+          ],
+          "precise": "s:7LumenUI0A10KanbanCardV4metaSSSgvp"
         },
         {
           "declaration": "var label: String",
@@ -109177,13 +109658,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -111184,6 +111665,50 @@
             "day"
           ],
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
+        },
+        {
+          "declaration": "struct LumenScheduleNow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScheduleNow"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV"
+        },
+        {
+          "declaration": "init(day: LumenCalendarDay, minute: Int, label: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScheduleNow",
+            "init(day:minute:label:)"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3day6minute5labelAcA0A11CalendarDayV_SiSStcfc"
+        },
+        {
+          "declaration": "let day: LumenCalendarDay",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "day"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3dayAA0A11CalendarDayVvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV5labelSSvp"
+        },
+        {
+          "declaration": "let minute: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "minute"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV6minuteSivp"
         },
         {
           "declaration": "@MainActor struct LumenSearchField",
@@ -113827,6 +114352,32 @@
           "precise": "s:7LumenUI0A13SectionHeaderVAA05SwiftB09EmptyViewVRszrlE_8subtitle5countACyAFGAD18LocalizedStringKeyV_AKSgSSSgtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenSettingsGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSettingsGroup"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSettingsGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(@ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsGroup",
+            "init(content:)"
+          ],
+          "precise": "s:7LumenUI0A13SettingsGroupV7contentACyxGxyXE_tcfc"
+        },
+        {
           "declaration": "enum LumenSkeletonShape",
           "kind": "swift.enum",
           "path": [
@@ -113860,6 +114411,50 @@
             "rectangle"
           ],
           "precise": "s:7LumenUI0A13SkeletonShapeO9rectangleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenStatTrendTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendTone"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO"
+        },
+        {
+          "declaration": "case danger",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "danger"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO6dangeryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7neutralyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7successyA2CmF"
+        },
+        {
+          "declaration": "case warning",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "warning"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
         },
         {
           "declaration": "enum LumenSurfaceRadius",
@@ -116820,6 +117415,32 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenStatTrendDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendDirection"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO4downyA2CmF"
+        },
+        {
           "declaration": "enum LumenTableSortDirection",
           "kind": "swift.enum",
           "path": [
@@ -117752,7 +118373,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -117761,13 +118382,13 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
-            "init(_:value:detail:density:systemName:tone:)"
+            "init(_:value:detail:density:systemName:tone:trend:)"
           ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAKSgAA0aC7DensityOSSSgAA0A10MetricToneOtcfc"
+          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4tone5trendAC05SwiftB018LocalizedStringKeyV_SSALSgAA0aC7DensityOSSSgAA0A10MetricToneOAA0aC5TrendVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -144265,13 +144886,13 @@
           "precise": "s:7LumenUI0A8ScheduleV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No events in this time range\", invalidLabel: String = \"Invalid schedule\", previousLabel: String = \"Previous range\", nextLabel: String = \"Next range\", previousDayLabel: String = \"Move to previous day\", nextDayLabel: String = \"Move to next day\", allDayLabel: String = \"All day\", formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute)",
+          "declaration": "@MainActor init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7, startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No events in this time range\", invalidLabel: String = \"Invalid schedule\", previousLabel: String = \"Previous range\", nextLabel: String = \"Next range\", previousDayLabel: String = \"Move to previous day\", nextDayLabel: String = \"Move to next day\", allDayLabel: String = \"All day\", formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute, now: LumenScheduleNow? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenSchedule",
-            "init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:)"
+            "init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:now:)"
           ],
-          "precise": "s:7LumenUI0A8ScheduleV_11selectedDay6events8dayCount9startHour03endJ012onEventPress0lM4Move8readOnly7loading5error0R5Label05emptyT007invalidT008previousT004nextT00weT00xeT003alleT006formatE00Z4TimeACSS_05SwiftB07BindingVyAA0a8CalendarE0VGSayAA0a6AgendaM0VGS3iyA3__A0_tcSgA5_S2bSSSgS9SA0_cSSSictcfc"
+          "precise": "s:7LumenUI0A8ScheduleV_11selectedDay6events8dayCount9startHour03endJ012onEventPress0lM4Move8readOnly7loading5error0R5Label05emptyT007invalidT008previousT004nextT00weT00xeT003alleT006formatE00Z4Time3nowACSS_05SwiftB07BindingVyAA0a8CalendarE0VGSayAA0a6AgendaM0VGS3iyA4__A1_tcSgA6_S2bSSSgS9SA1_cSSSicAA0aC3NowVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -145172,6 +145793,23 @@
           "precise": "s:7LumenUI0A9SparklineV5label6values4toneACSS_SaySdGAA0A9ChartToneOtcfc"
         },
         {
+          "declaration": "struct LumenStatTrend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatTrend"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV"
+        },
+        {
+          "declaration": "init(_ label: LocalizedStringKey, direction: LumenStatTrendDirection, tone: LumenStatTrendTone = .neutral)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatTrend",
+            "init(_:direction:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV_9direction4toneAC05SwiftB018LocalizedStringKeyV_AA0acD9DirectionOAA0acD4ToneOtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenStatusBar<Trailing> where Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -145628,22 +146266,22 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E08lumenTabC15BottomAccessory9isEnabled7contentQrSb_qd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:actions:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2byycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgATS2bATyycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgARS2byycqd__yXEtAaBRd__lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",
@@ -146235,13 +146873,13 @@
           "precise": "s:7LumenUI0A10KanbanCardV"
         },
         {
-          "declaration": "init(id: String, label: String, disabled: Bool = false)",
+          "declaration": "init(id: String, label: String, disabled: Bool = false, meta: String? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenKanbanCard",
-            "init(id:label:disabled:)"
+            "init(id:label:disabled:meta:)"
           ],
-          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabledACSS_SSSbtcfc"
+          "precise": "s:7LumenUI0A10KanbanCardV2id5label8disabled4metaACSS_SSSbSSSgtcfc"
         },
         {
           "declaration": "let id: String",
@@ -146251,6 +146889,15 @@
             "id"
           ],
           "precise": "s:7LumenUI0A10KanbanCardV2idSSvp"
+        },
+        {
+          "declaration": "var meta: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenKanbanCard",
+            "meta"
+          ],
+          "precise": "s:7LumenUI0A10KanbanCardV4metaSSSgvp"
         },
         {
           "declaration": "var label: String",
@@ -146368,13 +147015,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -147851,6 +148498,50 @@
             "day"
           ],
           "precise": "s:7LumenUI0A11ScheduleDayV3dayAA0a8CalendarD0Vvp"
+        },
+        {
+          "declaration": "struct LumenScheduleNow",
+          "kind": "swift.struct",
+          "path": [
+            "LumenScheduleNow"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV"
+        },
+        {
+          "declaration": "init(day: LumenCalendarDay, minute: Int, label: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenScheduleNow",
+            "init(day:minute:label:)"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3day6minute5labelAcA0A11CalendarDayV_SiSStcfc"
+        },
+        {
+          "declaration": "let day: LumenCalendarDay",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "day"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV3dayAA0A11CalendarDayVvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV5labelSSvp"
+        },
+        {
+          "declaration": "let minute: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenScheduleNow",
+            "minute"
+          ],
+          "precise": "s:7LumenUI0A11ScheduleNowV6minuteSivp"
         },
         {
           "declaration": "struct LumenShadowScale",
@@ -150082,6 +150773,50 @@
           "precise": "s:7LumenUI0A13SectionHeaderVAA05SwiftB09EmptyViewVRszrlE_8subtitle5countACyAFGAD18LocalizedStringKeyV_AKSgSSSgtcfc"
         },
         {
+          "declaration": "enum LumenStatTrendTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendTone"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO"
+        },
+        {
+          "declaration": "case danger",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "danger"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO6dangeryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7neutralyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7successyA2CmF"
+        },
+        {
+          "declaration": "case warning",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendTone",
+            "warning"
+          ],
+          "precise": "s:7LumenUI0A13StatTrendToneO7warningyA2CmF"
+        },
+        {
           "declaration": "enum LumenSurfaceRadius",
           "kind": "swift.enum",
           "path": [
@@ -152090,6 +152825,32 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenStatTrendDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStatTrendDirection"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStatTrendDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18StatTrendDirectionO4downyA2CmF"
+        },
+        {
           "declaration": "struct LumenWatchActionMetrics",
           "kind": "swift.struct",
           "path": [
@@ -152697,7 +153458,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -152706,13 +153467,13 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral, trend: LumenStatTrend? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
-            "init(_:value:detail:density:systemName:tone:)"
+            "init(_:value:detail:density:systemName:tone:trend:)"
           ],
-          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAKSgAA0aC7DensityOSSSgAA0A10MetricToneOtcfc"
+          "precise": "s:7LumenUI0A4StatV_5value6detail7density10systemName4tone5trendAC05SwiftB018LocalizedStringKeyV_SSALSgAA0aC7DensityOSSSgAA0A10MetricToneOAA0aC5TrendVSgtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -179238,6 +179999,23 @@
           "precise": "s:7LumenUI0A9SparklineV5label6values4toneACSS_SaySdGAA0A9ChartToneOtcfc"
         },
         {
+          "declaration": "struct LumenStatTrend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatTrend"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV"
+        },
+        {
+          "declaration": "init(_ label: LocalizedStringKey, direction: LumenStatTrendDirection, tone: LumenStatTrendTone = .neutral)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatTrend",
+            "init(_:direction:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9StatTrendV_9direction4toneAC05SwiftB018LocalizedStringKeyV_AA0acD9DirectionOAA0acD4ToneOtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenStatusBar<Trailing> where Trailing : View",
           "kind": "swift.struct",
           "path": [
@@ -179536,22 +180314,22 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E08lumenTabC15BottomAccessory9isEnabled7contentQrSb_qd__yXEtAaBRd__lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent, Actions>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder actions: () -> Actions, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View, Actions : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:actions:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2byycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7actions7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgATS2bATyycqd_0_yXEqd__yXEtAaBRd__AaBRd_0_r0_lF"
         },
         {
-          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
+          "declaration": "@MainActor func lumenSheet<SheetContent>(isPresented: Binding<Bool>, title: LocalizedStringKey? = nil, description: LocalizedStringKey? = nil, dismissible: Bool = true, scrollable: Bool = true, closeLabel: LocalizedStringKey? = nil, onDismiss: @escaping () -> Void = {}, @ViewBuilder content: () -> SheetContent) -> some View where SheetContent : View\n",
           "kind": "swift.method",
           "path": [
             "View",
-            "lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:content:)"
+            "lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:content:)"
           ],
-          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgARS2byycqd__yXEtAaBRd__lF"
+          "precise": "s:7SwiftUI4ViewP05LumenB0E10lumenSheet11isPresented5title11description11dismissible10scrollable10closeLabel9onDismiss7contentQrAA7BindingVySbG_AA18LocalizedStringKeyVSgASS2bASyycqd__yXEtAaBRd__lF"
         },
         {
           "declaration": "@ViewBuilder @MainActor func lumenTheme(_ theme: LumenTheme, enforceColorScheme: Bool = true, applyTint: Bool) -> some View\n",

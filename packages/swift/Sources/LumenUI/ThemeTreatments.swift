@@ -257,6 +257,7 @@ extension LumenTheme {
     /// Card depth. Soft themes tint light cards with the solid brand; a dark solid brand is near-white
     /// and would glow, so dark soft cards use the shared dark token.
     func cardShadow(_ level: LumenDepthLevel) -> LumenResolvedShadow? {
+        guard named?.flatCards != true else { return nil }
         guard elevation == .soft, scheme == .light else { return depthShadow(level) }
         return LumenResolvedShadow(color: colors.brandSolid, opacity: 0.18, radius: 12, x: 0, y: 4)
     }
@@ -264,7 +265,7 @@ extension LumenTheme {
     /// Cards sit a step lighter than controls: the line mixed toward the surface. Themes with their
     /// own elevation, and increased contrast, keep the full line.
     func cardBorder(increasedContrast: Bool) -> Color {
-        guard elevation == nil, !increasedContrast else { return colors.line }
+        guard elevation == nil, named?.flatCards != true, !increasedContrast else { return colors.line }
         return lumenColorMix(colors.line, LumenColorMix.cardBorder, colors.surface)
     }
 }
@@ -290,7 +291,7 @@ struct LumenElevationEffect: ViewModifier {
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        switch theme.elevation {
+        switch theme.named?.flatCards == true ? nil : theme.elevation {
         case .ring:
             content.overlay {
                 shape.strokeBorder(theme.colors.ink.opacity(0.08), lineWidth: 1)

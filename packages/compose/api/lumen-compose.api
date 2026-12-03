@@ -4240,17 +4240,19 @@ public final class com/santi020k/lumen/LumenImageRadius : java/lang/Enum {
 
 public final class com/santi020k/lumen/LumenKanbanCard {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lcom/santi020k/lumen/LumenKanbanCard;
-	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenKanbanCard;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/santi020k/lumen/LumenKanbanCard;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)Lcom/santi020k/lumen/LumenKanbanCard;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenKanbanCard;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenKanbanCard;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDisabled ()Z
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMeta ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -4514,8 +4516,8 @@ public final class com/santi020k/lumen/LumenMotion {
 
 public final class com/santi020k/lumen/LumenNamedTheme {
 	public static final field $stable I
-	public synthetic fun <init> (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/santi020k/lumen/LumenColorPalette;
 	public final fun component10-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component11-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
@@ -4524,6 +4526,7 @@ public final class com/santi020k/lumen/LumenNamedTheme {
 	public final fun component14 ()Lcom/santi020k/lumen/LumenThemeElevation;
 	public final fun component15 ()Ljava/lang/Float;
 	public final fun component16 ()Lcom/santi020k/lumen/LumenThemeDensity;
+	public final fun component17 ()Z
 	public final fun component2 ()Lcom/santi020k/lumen/LumenColorPalette;
 	public final fun component3 ()Lcom/santi020k/lumen/LumenThemeRadii;
 	public final fun component4 ()Z
@@ -4532,8 +4535,8 @@ public final class com/santi020k/lumen/LumenNamedTheme {
 	public final fun component7-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component8-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component9-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun copy-nNhBWy4 (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;)Lcom/santi020k/lumen/LumenNamedTheme;
-	public static synthetic fun copy-nNhBWy4$default (Lcom/santi020k/lumen/LumenNamedTheme;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenNamedTheme;
+	public final fun copy-cwUgwis (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;Z)Lcom/santi020k/lumen/LumenNamedTheme;
+	public static synthetic fun copy-cwUgwis$default (Lcom/santi020k/lumen/LumenNamedTheme;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenThemeRadii;ZZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lcom/santi020k/lumen/LumenThemeTypography;Lcom/santi020k/lumen/LumenControlShape;Lcom/santi020k/lumen/LumenThemeElevation;Ljava/lang/Float;Lcom/santi020k/lumen/LumenThemeDensity;ZILjava/lang/Object;)Lcom/santi020k/lumen/LumenNamedTheme;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBorderWidth ()Ljava/lang/Float;
 	public final fun getControlShape ()Lcom/santi020k/lumen/LumenControlShape;
@@ -4543,6 +4546,7 @@ public final class com/santi020k/lumen/LumenNamedTheme {
 	public final fun getDarkStatusText-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun getDensity ()Lcom/santi020k/lumen/LumenThemeDensity;
 	public final fun getElevation ()Lcom/santi020k/lumen/LumenThemeElevation;
+	public final fun getFlatCards ()Z
 	public final fun getInkActions ()Z
 	public final fun getLight ()Lcom/santi020k/lumen/LumenColorPalette;
 	public final fun getLightChartBrand-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
@@ -4891,6 +4895,22 @@ public final class com/santi020k/lumen/LumenScheduleDay {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenScheduleNow {
+	public static final field $stable I
+	public fun <init> (Lcom/santi020k/lumen/LumenCalendarDay;ILjava/lang/String;)V
+	public final fun component1 ()Lcom/santi020k/lumen/LumenCalendarDay;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcom/santi020k/lumen/LumenCalendarDay;ILjava/lang/String;)Lcom/santi020k/lumen/LumenScheduleNow;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenScheduleNow;Lcom/santi020k/lumen/LumenCalendarDay;ILjava/lang/String;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenScheduleNow;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDay ()Lcom/santi020k/lumen/LumenCalendarDay;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMinute ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenSchedulePlacement {
 	public static final field $stable I
 	public fun <init> (Lcom/santi020k/lumen/LumenAgendaSegment;IIII)V
@@ -5041,6 +5061,31 @@ public final class com/santi020k/lumen/LumenStatDensity : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenStatDensity;
 	public static fun values ()[Lcom/santi020k/lumen/LumenStatDensity;
+}
+
+public final class com/santi020k/lumen/LumenStatTrend {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/santi020k/lumen/LumenStatTrendDirection;Lcom/santi020k/lumen/LumenMetricTone;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/santi020k/lumen/LumenStatTrendDirection;Lcom/santi020k/lumen/LumenMetricTone;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/santi020k/lumen/LumenStatTrendDirection;
+	public final fun component3 ()Lcom/santi020k/lumen/LumenMetricTone;
+	public final fun copy (Ljava/lang/String;Lcom/santi020k/lumen/LumenStatTrendDirection;Lcom/santi020k/lumen/LumenMetricTone;)Lcom/santi020k/lumen/LumenStatTrend;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenStatTrend;Ljava/lang/String;Lcom/santi020k/lumen/LumenStatTrendDirection;Lcom/santi020k/lumen/LumenMetricTone;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenStatTrend;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDirection ()Lcom/santi020k/lumen/LumenStatTrendDirection;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getTone ()Lcom/santi020k/lumen/LumenMetricTone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenStatTrendDirection : java/lang/Enum {
+	public static final field Down Lcom/santi020k/lumen/LumenStatTrendDirection;
+	public static final field Up Lcom/santi020k/lumen/LumenStatTrendDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenStatTrendDirection;
+	public static fun values ()[Lcom/santi020k/lumen/LumenStatTrendDirection;
 }
 
 public final class com/santi020k/lumen/LumenStepItem {
@@ -5756,10 +5801,16 @@ public final class com/santi020k/lumen/MultiSelectComponentsKt {
 	public static final fun LumenMultiSelect (Ljava/lang/String;Ljava/util/List;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;IIII)V
 }
 
+public final class com/santi020k/lumen/NativeParityComponentsKt {
+	public static final fun LumenSettingsGroup (Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/santi020k/lumen/OverlayComponentsKt {
 	public static final fun LumenAlertDialog (ZLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun LumenAlertDialog (ZLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenMenu (ZLkotlin/jvm/functions/Function0;Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenShareButton (Lcom/santi020k/lumen/LumenSharePayload;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSheet (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSheet (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
@@ -5822,6 +5873,7 @@ public final class com/santi020k/lumen/RichTextComponentsKt {
 
 public final class com/santi020k/lumen/ScheduleComponentsKt {
 	public static final fun LumenSchedule (Ljava/lang/String;Lcom/santi020k/lumen/LumenCalendarDay;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;IIILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun LumenSchedule (Ljava/lang/String;Lcom/santi020k/lumen/LumenCalendarDay;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;IIILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenScheduleNow;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/santi020k/lumen/ScheduleModelsKt {
@@ -5860,6 +5912,7 @@ public final class com/santi020k/lumen/StructuredComponentsKt {
 	public static final fun LumenErrorState (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenErrorStateKind;Lcom/santi020k/lumen/LumenErrorStateLayout;Lcom/santi020k/lumen/LumenErrorStateAnnouncement;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenListRow (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSectionHeader (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenStat (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenStatDensity;Lcom/santi020k/lumen/LumenMetricTone;Lcom/santi020k/lumen/LumenStatTrend;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenStat (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenStatDensity;Lcom/santi020k/lumen/LumenMetricTone;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenStatusBar-BR_IRG0 (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenMetricTone;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun lumenBannerPalette (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenBannerVariant;)Lcom/santi020k/lumen/LumenBannerPalette;

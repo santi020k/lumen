@@ -150,12 +150,13 @@ struct PlaygroundSettingsView: View {
 
     private var themePresetDescription: String {
         switch themePreset {
-        case .lumen: "Normal · The classic Lumen palette, with crisp surfaces and expressive accents."
+        case .lumen: "Normal · The Lumen v6 palette, with crisp surfaces and expressive accents."
         case .studio: "Studio · Neutral surfaces for focused photo and creative workspaces."
         case .glass: "Glass · Rounded supporting surfaces, with accessible material fallbacks."
         case .santi020k: "santi020k · Ink actions and violet accents."
         case .paper: "Paper · Ivory surfaces, burgundy actions and serif titles."
         case .field: "Field · Sage surfaces, pine actions and rounded controls."
+        case .classic: "Classic · Warm neutrals, teal actions, full borders and flat cards."
         }
     }
 

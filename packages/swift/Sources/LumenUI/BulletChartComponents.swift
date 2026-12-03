@@ -23,7 +23,7 @@ struct LumenBulletModel {
     let ranges: [LumenBulletBand]
     let valid: Bool
     func position(_ value: Double) -> Double { lumenChartRatio(value, domain: domain) }
-    var ticks: [Double] { [domain.lowerBound, domain.lowerBound / 2 + domain.upperBound / 2, domain.upperBound] }
+    var ticks: [Double] { LumenChartAxisScale.ticks(.init(lower: domain.lowerBound, upper: domain.upperBound)) }
 }
 
 func lumenBulletModel(value: Double?, target: Double, ranges: [LumenBulletRange], domain: ClosedRange<Double>?) -> LumenBulletModel {
@@ -32,7 +32,8 @@ func lumenBulletModel(value: Double?, target: Double, ranges: [LumenBulletRange]
     guard values.allSatisfy(\.isFinite) else { return invalid }
     let minimum = values.min() ?? 0
     let maximum = values.max() ?? 1
-    let resolved = domain ?? minimum...(minimum == maximum ? minimum + 1 : maximum)
+    let automatic = LumenChartAxisScale.niceDomain(.init(lower: minimum, upper: minimum == maximum ? minimum + 1 : maximum))
+    let resolved = domain ?? automatic.range
     guard resolved.lowerBound.isFinite, resolved.upperBound.isFinite,
           resolved.lowerBound < resolved.upperBound, resolved.contains(0),
           values.allSatisfy({ resolved.contains($0) }) else { return invalid }
@@ -46,8 +47,16 @@ func lumenBulletModel(value: Double?, target: Double, ranges: [LumenBulletRange]
     return LumenBulletModel(domain: resolved, ranges: bands, valid: true)
 }
 
+/// A band's step from 0 (first) to 1 (last). Bands without a tone mix from `surfaceStrong` toward `line`
+/// over the muted track, matching the web's stepped neutral bands; toned bands keep their chart
+/// color at the web's stepped opacity.
+func lumenBulletBandWeight(_ index: Int, count: Int) -> Double {
+    count > 1 ? min(1, max(0, Double(index) / Double(count - 1))) : 0
+}
+
 public struct LumenBulletChart: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
     private let label: String
     private let value: Double?
     private let target: Double
@@ -114,7 +123,7 @@ public struct LumenBulletChart: View {
 
     private var targetView: some View {
         HStack(spacing: LumenSpacing.xs) {
-            Rectangle().fill(theme.colors.ink).frame(width: 3, height: 16).accessibilityHidden(true)
+            Rectangle().fill(theme.colors.ink).frame(width: 2, height: 16).accessibilityHidden(true)
             Text("\(targetLabel): \(labels.formatValue(target))").font(.subheadline).foregroundStyle(theme.colors.inkSoft)
         }
     }
@@ -129,35 +138,44 @@ public struct LumenBulletChart: View {
         }
     }
 
+    private func bandColor(_ index: Int, count: Int, tone: LumenChartTone?) -> Color {
+        let weight = lumenBulletBandWeight(index, count: count)
+
+        guard let tone else { return lumenColorMix(theme.colors.line, weight, theme.colors.surfaceStrong) }
+
+        return theme.chartColor(tone).opacity(0.08 + weight * 0.14)
+    }
+
     private func plot(_ model: LumenBulletModel) -> some View {
-        VStack(spacing: LumenSpacing.md) {
+        let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.formatValue, locale: locale)
+
+        return VStack(spacing: LumenSpacing.md) {
             Canvas { context, size in
                 let top = 6.0
                 let height = 40.0
-                context.fill(Path(roundedRect: CGRect(x: 0, y: top, width: size.width, height: height), cornerRadius: 3), with: .color(theme.colors.surfaceMuted))
+                let track = Path(roundedRect: CGRect(x: 0, y: top, width: size.width, height: height), cornerRadius: height / 2, style: .continuous)
+                context.fill(track, with: .color(theme.colors.surfaceMuted))
+                // Bands and the value bar stay inside the rounded track.
+                var plot = context
+                plot.clip(to: track)
                 for (index, band) in model.ranges.enumerated() {
                     let left = model.position(band.start) * size.width
-                    let width = (model.position(band.range.end) - model.position(band.start)) * size.width
-                    let opacity = 0.08 + Double(index) / Double(max(1, model.ranges.count - 1)) * 0.14
-                    context.fill(Path(CGRect(x: left, y: top, width: max(0, width - 1), height: height)), with: .color(theme.chartColor(band.range.tone ?? .neutral).opacity(opacity)))
+                    let width = max(0, (model.position(band.range.end) - model.position(band.start)) * size.width)
+                    plot.fill(Path(CGRect(x: left, y: top, width: width, height: height)), with: .color(bandColor(index, count: model.ranges.count, tone: band.range.tone)))
+                    plot.fill(Path(CGRect(x: left + width - 1, y: top, width: 1, height: height)), with: .color(theme.colors.surface))
                 }
                 if let value {
                     let zero = model.position(0) * size.width
                     let actual = model.position(value) * size.width
-                    context.fill(Path(roundedRect: CGRect(x: min(zero, actual), y: 18, width: abs(actual - zero), height: 16), cornerRadius: 2), with: .color(theme.chartColor(tone)))
+                    plot.fill(Path(roundedRect: CGRect(x: min(zero, actual), y: top + 12, width: abs(actual - zero), height: 16), cornerRadius: 4), with: .color(theme.chartColor(tone)))
                 }
                 let marker = model.position(target) * size.width
-                context.fill(Path(CGRect(x: marker - 2.5, y: 0, width: 5, height: 52)), with: .color(theme.colors.surface))
-                context.fill(Path(CGRect(x: marker - 1.5, y: 0, width: 3, height: 52)), with: .color(theme.colors.ink))
-                context.fill(Path(CGRect(x: marker - 4.5, y: 0, width: 9, height: 3)), with: .color(theme.colors.ink))
-                context.fill(Path(CGRect(x: marker - 4.5, y: 49, width: 9, height: 3)), with: .color(theme.colors.ink))
+                context.fill(Path(roundedRect: CGRect(x: marker - 3, y: 0, width: 6, height: 52), cornerRadius: 2), with: .color(theme.colors.surface))
+                context.fill(Path(CGRect(x: marker - 1, y: 0, width: 2, height: 52)), with: .color(theme.colors.ink))
+                context.fill(Path(CGRect(x: marker - 4, y: 0, width: 8, height: 2)), with: .color(theme.colors.ink))
+                context.fill(Path(CGRect(x: marker - 4, y: 50, width: 8, height: 2)), with: .color(theme.colors.ink))
             }.frame(height: 52)
-            HStack(alignment: .top, spacing: LumenSpacing.sm) {
-                ForEach(Array(model.ticks.enumerated()), id: \.offset) { index, tick in
-                    Text(labels.formatValue(tick)).font(.caption).monospacedDigit().foregroundStyle(theme.colors.inkSoft)
-                        .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : index == 2 ? .trailing : .center)
-                }
-            }
+            LumenChartTickRow(labels: model.ticks.map(tickLabel), positions: model.ticks.map(model.position))
         }.accessibilityHidden(true)
     }
 }

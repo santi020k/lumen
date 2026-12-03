@@ -3,7 +3,7 @@ import LumenUI
 
 struct KanbanBoardParityExample: View {
     @State private var columns: [LumenKanbanColumnData] = [
-        .init(id: "todo", label: "To do", cards: [.init(id: "design", label: "Design mobile board"), .init(id: "test", label: "Test keyboard moves")]),
+        .init(id: "todo", label: "To do", cards: [.init(id: "design", label: "Design mobile board", meta: "Design team · Today"), .init(id: "test", label: "Test keyboard moves")]),
         .init(id: "done", label: "Done (capacity 1)", cards: [], capacity: 1)
     ]
     @State private var disabled = false

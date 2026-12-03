@@ -1,3 +1,4 @@
+// cspell:words Ahora
 import { act, createElement, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
@@ -114,4 +115,27 @@ test('selection becomes stale after host range changes and cannot request moves'
     root.render(<LumenSchedule {...input} selectedDay={{ year: 2026, month: 3, day: 9 }} />)
   })
   expect(root.container.queryAll(instance => instance.type === 'Pressable')).toHaveLength(2)
+})
+
+test('shows only an in-range controlled current-time marker on its matching day', () => {
+  const input = props()
+  const marker = { day: input.selectedDay, minute: 630, label: 'Ahora, 10:30' }
+  const root = render({ ...input, now: marker })
+  const markers = () =>
+    root.container.queryAll(
+      instance => instance.type === 'View' && Reflect.get(instance.props, 'accessibilityLabel') === marker.label
+    )
+  expect(markers()).toHaveLength(1)
+  for (const now of [
+    { ...marker, label: '  ' },
+    { ...marker, day: { ...marker.day, day: 32 } },
+    { ...marker, minute: Number.NaN },
+    { ...marker, minute: 1440 },
+    { ...marker, day: { ...marker.day, day: 9 } }
+  ]) {
+    act(() => {
+      root.render(<LumenSchedule {...input} now={now} />)
+    })
+    expect(markers()).toHaveLength(0)
+  }
 })

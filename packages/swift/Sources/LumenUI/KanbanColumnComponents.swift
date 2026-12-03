@@ -54,8 +54,8 @@ public struct LumenKanbanColumn<CardContent: View>: View {
                 ForEach(Array(column.cards.enumerated()), id: \.element.id) { index, card in
                     VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                         if interactive && !card.disabled {
-                            LumenKanbanCardView { cardContent(card) }.draggable(card.id)
-                        } else { LumenKanbanCardView { cardContent(card) } }
+                            LumenKanbanCardView(meta: card.meta) { cardContent(card) }.draggable(card.id)
+                        } else { LumenKanbanCardView(meta: card.meta) { cardContent(card) } }
                         cardControls(card, at: index)
                     }.dropDestination(for: String.self) { ids, _ in
                         guard ids.count == 1, let id = ids.first else { return false }
@@ -218,14 +218,23 @@ struct LumenKanbanEmptyText: View {
 struct LumenKanbanCardView<Content: View>: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
+    let meta: String?
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         let chrome = LumenKanbanChrome.resolve(theme: theme, increasedContrast: contrast == .increased)
         let shape = RoundedRectangle(cornerRadius: chrome.cardRadius, style: .continuous)
-        content()
-            .lumenFont(size: LumenKanbanChrome.cardTitleSize, weight: .medium, relativeTo: .subheadline)
-            .foregroundStyle(chrome.cardTitle)
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            content()
+                .lumenFont(size: LumenKanbanChrome.cardTitleSize, weight: .medium, relativeTo: .subheadline)
+                .foregroundStyle(chrome.cardTitle)
+            if let meta {
+                Text(verbatim: meta)
+                    .lumenFont(size: 12, relativeTo: .caption)
+                    .foregroundStyle(theme.colors.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, LumenKanbanChrome.cardVerticalPadding)
             .padding(.horizontal, LumenKanbanChrome.cardHorizontalPadding)

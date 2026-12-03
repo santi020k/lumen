@@ -12415,20 +12415,14 @@ lumen-dialog-close {
   }
 
 .ui-bullet-chart__ticks {
+    position: relative;
     margin-top: 1rem;
+    min-height: 1.5em;
   }
 
 .ui-bullet-chart__ticks > span {
-    flex: 1;
-    min-width: 0;
-  }
-
-.ui-bullet-chart__ticks > span:nth-child(2) {
-    text-align: center;
-  }
-
-.ui-bullet-chart__ticks > span:last-child {
-    text-align: end;
+    position: absolute;
+    white-space: nowrap;
   }
 
 .ui-bullet-chart__ranges {
@@ -12451,6 +12445,10 @@ lumen-dialog-close {
 .ui-bullet-chart__ranges li > span:first-child {
     color: hsl(var(--ink));
     font-weight: 600;
+  }
+
+.ui-comparison-chart__rows + .ui-bullet-chart__ticks {
+    margin-inline: 0.5rem;
   }
 
 .ui-comparison-chart__legend,
@@ -18882,6 +18880,9 @@ a.ui-pill:focus-visible {
     position: relative;
     height: 2.5rem;
     margin: 0.5rem 0.375rem 0;
+  }
+  .ui-box-plot__rows + .ui-bullet-chart__ticks {
+    margin-inline: 0.875rem;
   }
   .ui-box-plot__track::before {
     content: "";

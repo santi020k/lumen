@@ -10,7 +10,7 @@ import { lumenSkeletonPulse, resolveLumenSkeletonMotion } from './content-recipe
 import { resolveLumenCountPillStyle } from './count-pill-recipes.js'
 import { resolveLumenGhostIconButtonAppearance } from './ghost-icon-button-recipes.js'
 import { resolveLumenKanbanCardChrome, resolveLumenKanbanColumnChrome } from './kanban-recipes.js'
-import { LumenAlertDialog, LumenSheet } from './overlay-components.js'
+import { LumenAlertDialog, LumenMenu, LumenSheet } from './overlay-components.js'
 import {
   resolveLumenMenuItemAppearance,
   resolveLumenOverlayDividers,
@@ -103,6 +103,7 @@ vi.mock('react-native', () => {
       )
     },
     ScrollView: host('ScrollView'),
+    StyleSheet: { hairlineWidth: 0.5 },
     Text: host('Text'),
     TextInput: host('TextInput'),
     View: host('View'),
@@ -543,6 +544,7 @@ describe('kanban chrome', () => {
     expect(resolveLumenKanbanCardChrome(dark)).toEqual({
       card: { gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
       controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -13 },
+      meta: { color: dark.colors.inkMuted, fontSize: 12, lineHeight: 18 },
       title: { color: dark.colors.ink, fontSize: 14, fontWeight: '500', lineHeight: 20 }
     })
   })
@@ -567,5 +569,77 @@ describe('kanban chrome', () => {
       container: { backgroundColor: 'transparent', opacity: 0.5 },
       iconColor: light.colors.inkMuted
     })
+  })
+})
+
+describe('optional native overlay chrome', () => {
+  it('adds a localized dialog close action without changing confirmation', async () => {
+    const onDismiss = vi.fn()
+    const onConfirm = vi.fn()
+    const root = render(
+      <LumenAlertDialog
+        visible
+        title="Delete?"
+        closeLabel="Cerrar"
+        confirmLabel="Delete"
+        onConfirm={onConfirm}
+        onDismiss={onDismiss}
+      />
+    )
+    await settle()
+    const close = one(
+      root,
+      instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === 'Cerrar'
+    )
+    const handler = read(close, 'onPress')
+    if (typeof handler === 'function')
+      act(() => {
+        Reflect.apply(handler, undefined, [])
+      })
+    expect(onDismiss).toHaveBeenCalledOnce()
+    expect(onConfirm).not.toHaveBeenCalled()
+  })
+
+  it('blocks the optional sheet close action when dismissal is disabled', async () => {
+    const onDismiss = vi.fn()
+    const root = render(
+      <LumenSheet visible title="Settings" closeLabel="Cerrar" dismissible={false} onDismiss={onDismiss}>
+        <LumenButton>Save</LumenButton>
+      </LumenSheet>
+    )
+    await settle()
+    const close = one(
+      root,
+      instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === 'Cerrar'
+    )
+    expect(read(close, 'disabled')).toBe(true)
+    const handler = read(close, 'onPress')
+    if (typeof handler === 'function')
+      act(() => {
+        Reflect.apply(handler, undefined, [])
+      })
+    expect(onDismiss).not.toHaveBeenCalled()
+  })
+
+  it('separates menu actions without adding focusable or named items', async () => {
+    const root = render(
+      <LumenMenu
+        accessibilityLabel="Actions"
+        trigger={<LumenButton>Open</LumenButton>}
+        items={[
+          { label: 'First', separatorBefore: true, onPress: vi.fn() },
+          { label: 'Delete', separatorBefore: true, onPress: vi.fn() }
+        ]}
+      />
+    )
+    await settle()
+    expect(
+      root.container.queryAll(
+        instance => instance.type === 'Pressable' && read(instance, 'accessibilityRole') === 'menuitem'
+      )
+    ).toHaveLength(2)
+    expect(
+      root.container.queryAll(instance => instance.type === 'View' && style(instance).height === 0.5)
+    ).toHaveLength(1)
   })
 })

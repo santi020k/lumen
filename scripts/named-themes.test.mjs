@@ -206,3 +206,13 @@ test('per-scheme named status overrides require both schemes and resolved colors
 
   assert.throws(() => resolveNamedThemes(changed, site, fonts), /classic onSuccess colors/u)
 })
+
+test('Classic alone opts into flat, fully bordered cards', () => {
+  assert.equal(themes.classic.flatCards, true)
+  for (const [name, theme] of Object.entries(themes)) {
+    if (name !== 'classic') assert.equal(theme.flatCards, undefined)
+  }
+  const changed = structuredClone(source)
+  changed.$extensions['com.santi020k.lumen'].readingThemes.classic.flatCards = 'yes'
+  assert.throws(() => resolveNamedThemes(changed, site, fonts), /Invalid classic flat cards/u)
+})

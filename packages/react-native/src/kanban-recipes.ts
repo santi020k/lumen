@@ -5,6 +5,8 @@ import type { LumenTheme } from './theme.js'
 export interface LumenKanbanCard {
   id: string
   label: string
+  /** Localized supporting text shown below the card title. */
+  meta?: string
   disabled?: boolean | undefined
 }
 
@@ -23,7 +25,7 @@ const optionalBoolean = (value: unknown): boolean => value === undefined || type
 const validCard = (value: unknown): value is LumenKanbanCard => {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.label !== 'string') return false
 
-  return optionalBoolean(value.disabled)
+  return optionalBoolean(value.disabled) && (value.meta === undefined || typeof value.meta === 'string')
 }
 
 const validColumn = (value: unknown): value is LumenKanbanColumnData => {
@@ -169,6 +171,7 @@ export const resolveLumenKanbanColumnChrome = (theme: LumenTheme): LumenKanbanCo
 })
 
 export interface LumenKanbanCardChrome {
+  meta: TextStyle
   /** Spacing inside the Lumen card that frames each item. */
   card: ViewStyle
   /** The row of quiet move and drag controls under the card content. */
@@ -181,6 +184,7 @@ export interface LumenKanbanCardChrome {
  * small token shadow) with 12×14 padding and 8pt gaps, and a 14pt medium ink title on a 20pt line.
  */
 export const resolveLumenKanbanCardChrome = (theme: LumenTheme): LumenKanbanCardChrome => ({
+  meta: { color: theme.colors.inkMuted, fontSize: 12, lineHeight: 18 },
   card: { gap: theme.spacing.sm, paddingHorizontal: 14, paddingVertical: theme.spacing.md },
   // 44pt ghost controls center an 18pt icon, so a 13pt bleed lines the first icon up with the title.
   controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -13 },

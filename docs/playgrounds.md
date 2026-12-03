@@ -361,4 +361,18 @@ specialized targets with their package scripts when their implementations change
 React Native parity examples use a 390-pixel phone viewport and capture the focused example.
 Tooltip captures explicitly open the help text; Tour captures include the open dialog and its
 surrounding page. Keep these states in the capture script so local regeneration and CI reproduce
-the same documentation images. Other React Native examples retain their desktop capture layout.
+the same documentation images. React Native component captures use the phone viewport; explicitly requested desktop comparisons remain separate verification artifacts.
+
+Dark component captures are optional companions to the light gallery. Save Apple PNGs in
+`apps/playground-apple/Screenshots/dark/` and Android PNGs in
+`apps/playground-android/build/screenshots/phone/dark/`, using the same component slug and state.
+The sync command records separate hashes and dimensions and exposes a dark-appearance link on the
+component page. Never synthesize a dark capture by recoloring a light image.
+Add `--dark-only` with `--platform` and `--components` to publish dark companions while preserving
+the existing light captures and their hashes. This mode requires every selected dark PNG to exist.
+
+For a focused refresh, run `node apps/docs/scripts/sync-native-component-captures.mjs
+--components=stat,sheet,settings-row,schedule,kanban-board,kanban-column`. Add `--platform=apple`,
+`--platform=android`, or `--platform=react-native` when refreshing one adapter. Specialized device
+captures retain their declared device provenance; WidgetKit primitive previews do not establish
+widget-host or physical-device qualification. Keep Store screenshots separate from docs refreshes.
