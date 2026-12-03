@@ -19,6 +19,8 @@ import {
   type LayoutChangeEvent,
   PanResponder,
   type PanResponderGestureState,
+  Platform,
+  Text,
   View,
   type ViewProps
 } from 'react-native'
@@ -171,6 +173,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
   const { actions, disabled, duration, onSwipe, reducedMotion, rtl, width } = options
   const [translateX] = useState(() => new Animated.Value(0))
   const [swiped, setSwiped] = useState<LumenSwipeCardDirection | undefined>(undefined)
+  const [announcement, setAnnouncement] = useState('')
 
   const commit = (direction: LumenSwipeCardDirection): void => {
     // Two activations in one frame must still commit once, before React re-renders.
@@ -189,8 +192,12 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
     }
 
     const action = actions[direction]
+    const message = action.announcement?.trim() || action.label
 
-    AccessibilityInfo.announceForAccessibilityWithOptions(action.announcement?.trim() || action.label, { queue: true })
+    // Native announcements run before the host can unmount the card; web uses a live region.
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true })
+    else if (Platform.OS === 'android') AccessibilityInfo.announceForAccessibility(message)
+    else setAnnouncement(message)
 
     onSwipe?.(direction)
   }
@@ -207,7 +214,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
   // Created once per card so a gesture in progress keeps its responder while props and width change.
   const [responder] = useState(() => createSwipeCardResponder(translateX))
 
-  return { commit, responder, swiped, translateX }
+  return { announcement, commit, responder, swiped, translateX }
 }
 
 const childTestID = (testID: string | undefined, part: string): string | undefined =>
@@ -333,7 +340,7 @@ export const LumenSwipeCard = ({
   const [width, setWidth] = useState(0)
   const actions = { end: endAction, start: startAction }
 
-  const { commit, responder, swiped, translateX } = useSwipeCardGesture({
+  const { announcement, commit, responder, swiped, translateX } = useSwipeCardGesture({
     actions,
     disabled,
     duration: theme.durations.slow,
@@ -391,6 +398,14 @@ export const LumenSwipeCard = ({
         ))}
       </Animated.View>
       <SwipeCardButtons actions={actions} disabled={disabled || !active} onChoose={commit} testID={testID} />
+      {Platform.OS === 'web' ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={{ height: 1, opacity: 0, overflow: 'hidden', position: 'absolute', width: 1 }}
+        >
+          {announcement}
+        </Text>
+      ) : null}
     </View>
   )
 }

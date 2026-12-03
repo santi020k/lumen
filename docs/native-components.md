@@ -587,6 +587,11 @@ Reduce Motion commits without the fly-out animation. `start` and `end` follow th
 </LumenSwipeCard>
 ```
 
+On iOS and Android, the announcement runs before `onSwipe`, so removing the card does not discard
+native feedback. React Native Web uses a polite live region inside the mounted card. If `onSwipe`
+removes the card or changes its `key`, keep a persistent live region in the parent and update that
+region with the outcome so browser assistive technology can still announce it.
+
 Apple applications can constrain native date or date-and-time selection and provide supporting or
 validation text without replacing `DatePicker` behavior:
 

@@ -347,6 +347,100 @@ describe('lumen_get_setup components and recipes', () => {
     expect(failureFor({ recipe: 'scheduler', target: 'dioxus' }).message).toContain('web starters')
   })
 
+  it.each([{ components: [] }, { components: ['Button'] }] as const)(
+    'includes the Astro recipe runtime alongside $components',
+    ({ components }) => {
+      const setup = setupFor({ components, recipe: 'scheduler', target: 'astro' })
+
+      expect(setup.components.map(component => component.name)).toEqual([
+        ...components,
+        'Schedule',
+        'Agenda',
+        'Calendar',
+        'DatePicker'
+      ])
+      expect(setup.runtime.code?.code).toContain('<UIPrimitives />')
+      expect(setup.runtime.steps.join(' ')).toContain('Schedule')
+      expect(setup.runtime.steps.join(' ')).toContain('Calendar')
+      expect(setup.runtime.steps.join(' ')).toContain('DatePicker')
+      expect(setup.styles.imports).toEqual([])
+    }
+  )
+
+  it.each([{ components: [] }, { components: ['Button'] }] as const)(
+    'includes React and Elements recipe requirements alongside $components',
+    ({ components }) => {
+      const react = setupFor({ components, recipe: 'scheduler', target: 'react' })
+      const elements = setupFor({ components, recipe: 'scheduler', target: 'elements' })
+
+      for (const setup of [react, elements]) {
+        const { target } = setup
+
+        expect(setup.styles.imports).toEqual([
+          `import '@santi020k/lumen-${target}/styles/foundation.css'`,
+          ...(components.length > 0 ? [`import '@santi020k/lumen-${target}/styles/components/button.css'`] : []),
+          `import '@santi020k/lumen-${target}/styles/components/schedule.css'`,
+          `import '@santi020k/lumen-${target}/styles/components/agenda.css'`,
+          `import '@santi020k/lumen-${target}/styles/components/calendar.css'`,
+          `import '@santi020k/lumen-${target}/styles/components/date-picker.css'`
+        ])
+      }
+
+      const names = [...components, 'Schedule', 'Agenda', 'Calendar', 'DatePicker']
+
+      expect(elements.runtime.code?.code).toContain(
+        `defineLumenElements([${names.map(name => `'${name}'`).join(', ')}])`
+      )
+      expect(react.runtime.code).toBeNull()
+      expect(react.runtime.steps.join(' ')).toContain('useSchedule (Schedule)')
+      expect(react.runtime.steps.join(' ')).toContain('useCalendar (Calendar)')
+    }
+  )
+
+  it('deduplicates recipe and explicit component aliases before composing setup', () => {
+    const setup = setupFor({
+      components: ['calendar', 'CALENDAR', 'Button'],
+      recipe: 'scheduler',
+      target: 'elements'
+    })
+
+    expect(setup.components.map(component => component.name)).toEqual([
+      'Calendar',
+      'Button',
+      'Schedule',
+      'Agenda',
+      'DatePicker'
+    ])
+    expect(setup.runtime.code?.code).toContain(
+      "defineLumenElements(['Calendar', 'Button', 'Schedule', 'Agenda', 'DatePicker'])"
+    )
+    expect(setup.styles.imports.filter(statement => statement.endsWith("/calendar.css'"))).toHaveLength(1)
+  })
+
+  it('rejects recipes whose components are missing or unavailable for the target', () => {
+    const data = loadLumenData()
+    const missing = getSetup(
+      { recipe: 'scheduler', target: 'react' },
+      { ...data, components: data.components.filter(component => component.name !== 'Calendar') }
+    )
+    const unavailable = getSetup(
+      { components: ['Button'], recipe: 'scheduler', target: 'react' },
+      {
+        ...data,
+        components: data.components.map(component =>
+          component.name === 'Calendar'
+            ? { ...component, frameworks: { ...component.frameworks, react: false } }
+            : component
+        )
+      }
+    )
+
+    expect(missing.isError).toBe(true)
+    expect(missing.text).toContain('"Calendar"')
+    expect(unavailable.isError).toBe(true)
+    expect(unavailable.text).toContain('Calendar is not available for React')
+  })
+
   it('bounds suggestion work for adversarial input lengths', () => {
     const names = loadLumenData().components.map(component => component.name)
     const started = performance.now()

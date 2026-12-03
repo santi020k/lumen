@@ -85,6 +85,11 @@ shares the Lumen major version; no earlier version was published to crates.io.
 - A `Tree` branch with `aria-expanded="false"` hides its `role="group"` children, so the app's
   click and key handlers own the expanded state.
 
+### Fixed
+
+- Cancel stale `ReorderableList` interactions when item identities change, preserving newly added
+  entries instead of emitting an outdated list when an item is dropped.
+
 ## 0.1.0
 
 The experimental first wave: buttons, cards, badges, alerts, progress, spinners, avatars,

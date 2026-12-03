@@ -5,7 +5,9 @@
 //! Focus never moves here (there is no renderer to mount elements), which is exactly the Dioxus
 //! Native situation that the keyboard handling must cope with.
 
-// cspell:words keyup
+// cspell:words keyup mousedown mousemove mouseup
+
+mod support;
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -26,17 +28,18 @@ use dioxus::html::{
 };
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
+use support::{attribute, opening_tags};
 
 // ---------------------------------------------------------------------------------------------
 // Synthetic events
 // ---------------------------------------------------------------------------------------------
 
 #[derive(Clone)]
-struct TestPointer;
+struct TestPointer(f64);
 
 impl InteractionLocation for TestPointer {
     fn client_coordinates(&self) -> ClientPoint {
-        ClientPoint::new(0.0, 0.0)
+        ClientPoint::new(0.0, self.0)
     }
 
     fn screen_coordinates(&self) -> ScreenPoint {
@@ -171,8 +174,12 @@ impl HtmlEventConverter for TestConverter {
         unimplemented!("not used by these tests")
     }
 
-    fn convert_mouse_data(&self, _: &PlatformEventData) -> MouseData {
-        TestPointer.into()
+    fn convert_mouse_data(&self, event: &PlatformEventData) -> MouseData {
+        event
+            .downcast::<TestPointer>()
+            .cloned()
+            .expect("mouse events carry a TestPointer")
+            .into()
     }
 
     fn convert_pointer_data(&self, _: &PlatformEventData) -> PointerData {
@@ -297,7 +304,7 @@ impl Harness {
     }
 
     fn click(&mut self, index: usize) -> bool {
-        self.dispatch("click", index, Box::new(TestPointer))
+        self.dispatch("click", index, Box::new(TestPointer(0.0)))
     }
 
     fn key_down(&mut self, index: usize, key: Key) -> bool {
@@ -892,4 +899,138 @@ fn tag_remove_button_responds_once_to_enter_and_space() {
     harness.key_up(1, Key::Enter);
     harness.key_down(1, Key::Character("x".to_string()));
     assert_quiet("nothing changed");
+}
+
+fn reorder_photos() -> Vec<ReorderableListItem> {
+    vec![
+        ReorderableListItem::new("p1", "Photo 1"),
+        ReorderableListItem::new("p2", "Photo 2"),
+        ReorderableListItem::new("p3", "Photo 3"),
+    ]
+}
+
+fn controlled_reorder_app() -> Element {
+    let mut items = use_signal(reorder_photos);
+
+    rsx! {
+        button {
+            onclick: move |_| items.write().push(ReorderableListItem::new("p4", "Photo 4")),
+            "Append"
+        }
+        button { onclick: move |_| items.write().retain(|item| item.id != "p3"), "Remove" }
+        button { onclick: move |_| items.write().retain(|item| item.id != "p1"), "Remove grabbed" }
+        button {
+            onclick: move |_| {
+                items.write()[2] = ReorderableListItem::new("p4", "Photo 4");
+            },
+            "Replace"
+        }
+        button { onclick: move |_| items.write().reverse(), "Reverse" }
+        button {
+            onclick: move |_| {
+                for item in items.write().iter_mut() {
+                    item.label = format!("Updated {}", item.label);
+                }
+            },
+            "Update labels"
+        }
+        ReorderableList {
+            items: items(),
+            label: "Photos",
+            on_reorder: move |detail: ReorderableListDetail| {
+                log(detail.items.iter().map(|item| format!("{}:{}", item.id, item.label)).collect::<Vec<_>>().join(","));
+                items.set(detail.items);
+            },
+        }
+    }
+}
+
+fn rendered_reorder_ids(harness: &Harness) -> Vec<String> {
+    opening_tags(&harness.html(), "li")
+        .iter()
+        .filter_map(|attributes| attribute(attributes, "data-value"))
+        .collect()
+}
+
+#[test]
+fn controlled_reorder_cancels_grabs_when_item_identities_change() {
+    for (update, expected) in [
+        (0, vec!["p1", "p2", "p3", "p4"]),
+        (1, vec!["p1", "p2"]),
+        (2, vec!["p2", "p3"]),
+        (3, vec!["p1", "p2", "p4"]),
+        (4, vec!["p3", "p2", "p1"]),
+    ] {
+        let mut harness = Harness::new(controlled_reorder_app);
+
+        // Six refresh buttons precede the first handle; each row has a handle and two Move buttons.
+        harness.click(6);
+        harness.key_down(0, Key::End);
+        assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
+
+        harness.click(update);
+
+        assert_eq!(rendered_reorder_ids(&harness), expected);
+        assert!(!harness.html().contains("data-state=\"grabbed\""));
+        assert!(!harness.html().contains("aria-pressed=\"true\""));
+        assert_quiet("a refreshed list must not receive a stale reorder");
+
+        // The surviving p2 handle starts a fresh session using every refreshed item.
+        harness.click(9);
+        assert_quiet("the first click after cancellation grabs instead of dropping");
+        let mut reordered = expected.clone();
+        let from = reordered.iter().position(|id| *id == "p2").unwrap();
+        reordered.remove(from);
+
+        if from == 0 {
+            harness.key_down(0, Key::End);
+            reordered.push("p2");
+        } else {
+            harness.key_down(0, Key::Home);
+            reordered.insert(0, "p2");
+        }
+
+        harness.click(9);
+
+        assert_eq!(rendered_reorder_ids(&harness), reordered);
+        assert_eq!(take_log().len(), 1);
+    }
+}
+
+#[test]
+fn controlled_reorder_keeps_content_updates_and_reports_current_items() {
+    let mut harness = Harness::new(controlled_reorder_app);
+
+    harness.click(6);
+    harness.key_down(0, Key::End);
+    harness.click(5);
+
+    assert!(harness.html().contains("data-state=\"grabbed\""));
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
+
+    harness.click(6);
+
+    assert_eq!(take_log(), ["p2:Updated Photo 2,p3:Updated Photo 3,p1:Updated Photo 1"]);
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
+}
+
+#[test]
+fn removing_a_dragged_item_does_not_swallow_the_next_keyboard_grab() {
+    let mut harness = Harness::new(controlled_reorder_app);
+
+    harness.dispatch("mousedown", 0, Box::new(TestPointer(20.0)));
+    harness.dispatch("mousemove", 0, Box::new(TestPointer(80.0)));
+    assert!(harness.html().contains("data-state=\"dragging\""));
+
+    harness.click(2);
+    harness.dispatch("mouseup", 0, Box::new(TestPointer(80.0)));
+
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3"]);
+    assert!(!harness.html().contains("data-state=\"dragging\""));
+
+    // The removed handle receives no click. A keyboard activation on p2 must work immediately.
+    harness.click(9);
+
+    assert!(harness.html().contains("data-state=\"grabbed\""));
+    assert_quiet("cancellation and a fresh grab must not commit a reorder");
 }

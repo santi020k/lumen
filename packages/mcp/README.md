@@ -206,6 +206,10 @@ Every tool returns both readable text and validated `structuredContent`.
 Record keys must match the canonical catalog or package names without surrounding whitespace.
 Malformed keys are rejected instead of trimmed, so distinct entries cannot silently collide.
 
+`lumen_get_setup` includes the selected recipe's components in its runtime, registration, and
+stylesheet requirements. Explicit component selections extend those requirements; overlapping
+components appear only once.
+
 ## Prompts
 
 Clients that support MCP prompts list these as commands. Each mirrors one of the Lumen agent skills,

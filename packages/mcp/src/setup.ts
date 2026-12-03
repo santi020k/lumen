@@ -436,7 +436,7 @@ const resolveInputs = (args: LumenSetupArgs, data: LumenData, label: string): Re
     }
   }
 
-  const resolved = resolveComponents(args.components ?? [], target, data, label)
+  const resolved = resolveComponents([...(args.components ?? []), ...(recipe?.components ?? [])], target, data, label)
 
   if ('error' in resolved) return resolved
 

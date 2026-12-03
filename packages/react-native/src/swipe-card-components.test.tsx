@@ -20,6 +20,7 @@ interface ResponderConfig {
 
 interface NativeState {
   announcements: string[]
+  os: 'android' | 'ios' | 'web'
   responderCreates: number
   reduceMotion: boolean
   reduceMotionListener: ((value: boolean) => void) | undefined
@@ -33,6 +34,7 @@ interface NativeState {
 const native = vi.hoisted(
   (): NativeState => ({
     announcements: [] as string[],
+    os: 'ios',
     responderCreates: 0,
     reduceMotion: false,
     reduceMotionListener: undefined as ((value: boolean) => void) | undefined,
@@ -70,8 +72,16 @@ vi.mock('react-native', () => {
 
         return { remove: () => undefined }
       },
-      announceForAccessibilityWithOptions: (message: string) => {
+      announceForAccessibility: (message: string) => {
         native.announcements.push(message)
+      },
+      get announceForAccessibilityWithOptions(): ((message: string) => void) | undefined {
+        // React Native Web does not implement the native announcement-with-options method.
+        return native.os === 'web'
+          ? undefined
+          : (message: string) => {
+              native.announcements.push(message)
+            }
       },
       isReduceMotionEnabled: () => Promise.resolve(native.reduceMotion)
     },
@@ -103,6 +113,12 @@ vi.mock('react-native', () => {
         return { panHandlers: {} }
       }
     },
+    Platform: {
+      get OS() {
+        return native.os
+      }
+    },
+    Text: (props: Record<string, unknown>): ReactElement => createElement('Text', props),
     View: (props: Record<string, unknown>): ReactElement => createElement('View', props)
   }
 })
@@ -135,6 +151,7 @@ const roots: Root[] = []
 
 beforeEach(() => {
   native.announcements = []
+  native.os = 'ios'
   native.responderCreates = 0
   native.reduceMotion = false
   native.reduceMotionListener = undefined
@@ -261,6 +278,51 @@ test('buttons commit once and announce the outcome politely', async () => {
   expect(native.timings).toEqual([450])
   expect(read(button(root, 'start'), 'disabled')).toBe(true)
   expect(read(cardOf(root), 'accessibilityActions')).toEqual([])
+})
+
+test.each(['button', 'swipe'] as const)('web %s commits once and updates its polite live region', async input => {
+  native.os = 'web'
+
+  const { root, swipe } = await render()
+  const liveRegions = (): TestInstance[] =>
+    root.container.queryAll(
+      instance => instance.type === 'Text' && read(instance, 'accessibilityLiveRegion') === 'polite'
+    )
+
+  expect(liveRegions().map(region => read(region, 'children'))).toEqual([''])
+
+  if (input === 'button') call(button(root, 'end'), 'onPress')
+  else release({ dx: 120, dy: 0, vx: 0 })
+
+  // A second activation in either direction cannot deliver another request or replace the outcome.
+  call(button(root, 'start'), 'onPress')
+  release({ dx: -120, dy: 0, vx: 0 })
+
+  expect(swipe).toHaveBeenCalledTimes(1)
+  expect(swipe).toHaveBeenCalledWith('end')
+  expect(native.announcements).toEqual([])
+  expect(liveRegions().map(region => read(region, 'children'))).toEqual(['Saved'])
+  expect(read(button(root, 'start'), 'disabled')).toBe(true)
+})
+
+test.each(['android', 'ios'] as const)('%s announces before the callback removes the card', async platform => {
+  native.os = platform
+
+  const completed = vi.fn<(direction: 'end' | 'start') => void>()
+  const { root } = await render({ onSwipe: completed })
+
+  completed.mockImplementation(() => {
+    expect(native.announcements).toEqual(['Saved'])
+
+    root.render(null)
+  })
+
+  call(button(root, 'end'), 'onPress')
+
+  expect(completed).toHaveBeenCalledTimes(1)
+  expect(completed).toHaveBeenCalledWith('end')
+  expect(native.announcements).toEqual(['Saved'])
+  expect(root.container.queryAll(instance => read(instance, 'testID') === 'swipe-card')).toEqual([])
 })
 
 test('accessibility actions commit the matching direction', async () => {

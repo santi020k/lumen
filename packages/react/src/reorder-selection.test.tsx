@@ -19,6 +19,14 @@ const photos: ReorderableListItem[] = [
   { id: 'p5', label: 'Photo 5' }
 ]
 
+const refreshedPhotos: { name: string; items: ReorderableListItem[] }[] = [
+  { name: 'an appended item', items: [...photos, { id: 'p6', label: 'Photo 6' }] },
+  { name: 'a removed item', items: photos.filter(item => item.id !== 'p5') },
+  { name: 'the grabbed item being removed', items: photos.filter(item => item.id !== 'p1') },
+  { name: 'a replaced item', items: [...photos.slice(0, 4), { id: 'p6', label: 'Photo 6' }] },
+  { name: 'an external reorder', items: [...photos].reverse() }
+]
+
 /** A parent that accepts every reorder into its own state. */
 const Controlled = () => {
   const [items, setItems] = useState(photos)
@@ -249,6 +257,107 @@ describe('ReorderableList', () => {
 
     expect(order()).toEqual(['p2', 'p3', 'p1', 'p4', 'p5'])
     expect(onReorder).toHaveBeenCalledOnce()
+  })
+
+  it.each(refreshedPhotos)('cancels a keyboard reorder after $name', ({ items }) => {
+    const onReorder = vi.fn<(detail: LumenReorderDetail, items: ReorderableListItem[]) => void>()
+
+    mount(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
+
+    click(control('p1', 'reorderable-list-handle'))
+    press(control('p1', 'reorderable-list-handle'), 'ArrowDown')
+
+    act(() => {
+      root?.render(<ReorderableList items={items} label="Photos" onReorder={onReorder} />)
+    })
+
+    expect(order()).toEqual(items.map(item => item.id))
+    expect(host.querySelector('.ui-reorderable-list')?.hasAttribute('data-state')).toBe(false)
+    expect(host.querySelector('[aria-pressed="true"]')).toBeNull()
+    expect(onReorder).not.toHaveBeenCalled()
+
+    const first = items[0]
+
+    if (!first) throw new Error('Expected a remaining photo')
+
+    // A subsequent grab starts from the refreshed list and can commit all of its current items.
+    click(control(first.id, 'reorderable-list-handle'))
+
+    expect(onReorder).not.toHaveBeenCalled()
+
+    press(control(first.id, 'reorderable-list-handle'), 'End')
+    click(control(first.id, 'reorderable-list-handle'))
+
+    expect(onReorder).toHaveBeenCalledOnce()
+    expect(onReorder.mock.calls[0]?.[1]).toEqual([...items.slice(1), first])
+  })
+
+  it.each(refreshedPhotos)('cancels a pointer reorder after $name', ({ items }) => {
+    const onReorder = vi.fn<(detail: LumenReorderDetail, items: ReorderableListItem[]) => void>()
+
+    mount(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
+
+    for (const item of host.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]')) {
+      item.getBoundingClientRect = () => {
+        const index = Array.from(item.parentElement?.children ?? []).indexOf(item)
+
+        return DOMRect.fromRect({ height: 40, width: 200, x: 0, y: index * 40 })
+      }
+    }
+
+    const handle = control('p1', 'reorderable-list-handle')
+
+    pointer(handle, 'pointerdown', 20)
+    pointer(handle, 'pointermove', 105)
+
+    expect(host.querySelector('.ui-reorderable-list')?.getAttribute('data-state')).toBe('dragging')
+
+    act(() => {
+      root?.render(<ReorderableList items={items} label="Photos" onReorder={onReorder} />)
+    })
+
+    const list = host.querySelector('[data-slot="reorderable-list"]')
+
+    if (!list) throw new Error('Expected a reorderable list')
+
+    pointer(list, 'pointerup', 105)
+    click(handle)
+
+    expect(order()).toEqual(items.map(item => item.id))
+    expect(host.querySelector('.ui-reorderable-list')?.hasAttribute('data-state')).toBe(false)
+    expect(host.querySelector('[aria-pressed="true"]')).toBeNull()
+    expect(onReorder).not.toHaveBeenCalled()
+
+    const first = items[0]
+
+    if (!first) throw new Error('Expected a remaining photo')
+
+    click(control(first.id, 'reorderable-list-handle'))
+
+    expect(control(first.id, 'reorderable-list-handle').getAttribute('aria-pressed')).toBe('true')
+    expect(onReorder).not.toHaveBeenCalled()
+  })
+
+  it('keeps a grab across content updates and commits the latest item content', () => {
+    const onReorder = vi.fn<(detail: LumenReorderDetail, items: ReorderableListItem[]) => void>()
+    const updated = photos.map(item => ({ ...item, label: `${item.label} updated` }))
+
+    mount(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
+
+    click(control('p1', 'reorderable-list-handle'))
+    press(control('p1', 'reorderable-list-handle'), 'End')
+
+    act(() => {
+      root?.render(<ReorderableList items={updated} label="Photos" onReorder={onReorder} />)
+    })
+
+    expect(control('p1', 'reorderable-list-handle').getAttribute('aria-pressed')).toBe('true')
+    expect(order()).toEqual(['p2', 'p3', 'p4', 'p5', 'p1'])
+
+    click(control('p1', 'reorderable-list-handle'))
+
+    expect(onReorder).toHaveBeenCalledOnce()
+    expect(onReorder.mock.calls[0]?.[1]).toEqual([...updated.slice(1), ...updated.slice(0, 1)])
   })
 
   it('disabled items cannot be grabbed and localized labels apply', () => {

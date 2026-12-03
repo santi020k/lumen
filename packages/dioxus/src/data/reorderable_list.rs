@@ -182,6 +182,7 @@ enum Input {
 struct Session {
     id: String,
     input: Input,
+    initial_order: Vec<String>,
     order: Vec<String>,
     origin: usize,
 }
@@ -190,7 +191,47 @@ struct Session {
 struct PointerState {
     active: bool,
     id: String,
+    initial_order: Vec<String>,
     start_y: f64,
+}
+
+fn matches_item_order(order: &[String], items: &[ReorderableListItem]) -> bool {
+    order.len() == items.len() && order.iter().zip(items).all(|(id, item)| *id == item.id)
+}
+
+fn committed_ids(items: &[ReorderableListItem]) -> Vec<String> {
+    items.iter().map(|item| item.id.clone()).collect()
+}
+
+fn reorder_detail(
+    order: Vec<String>,
+    id: &str,
+    origin: usize,
+    initial_order: &[String],
+    committed: &[ReorderableListItem],
+) -> Option<ReorderableListDetail> {
+    if !matches_item_order(initial_order, committed) {
+        return None;
+    }
+
+    let to = order.iter().position(|entry| entry == id)?;
+
+    if to == origin {
+        return None;
+    }
+
+    let items: Option<Vec<ReorderableListItem>> = order
+        .iter()
+        .map(|entry| committed.iter().find(|item| item.id == *entry).cloned())
+        .collect();
+
+    Some(ReorderableListDetail {
+        id: id.to_string(),
+        from: origin,
+        to,
+        order,
+        items: items?,
+    })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -235,7 +276,8 @@ fn format_message(
 /// Props for [`ReorderableList`].
 #[derive(Props, Clone, PartialEq)]
 pub struct ReorderableListProps {
-    /// Items in display order. Pass with `on_reorder` to control the order.
+    /// Items in display order. Pass with `on_reorder` to control the order. Changing their ids or
+    /// order cancels an active grab; updates to labels and descriptions preserve it.
     pub items: Option<Vec<ReorderableListItem>>,
     /// Initial items for an uncontrolled list.
     #[props(default)]
@@ -277,7 +319,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
     let announcement = use_signal(String::new);
     let mut enhanced = use_signal(|| false);
     let mut pointer = use_signal(|| None::<PointerState>);
-    let slots = use_signal(Vec::<f64>::new);
+    let mut slots = use_signal(Vec::<f64>::new);
     let mut suppress_click = use_signal(|| false);
     let mut moving = use_signal(|| false);
     let mut focus_request = use_signal(|| None::<(String, Slot)>);
@@ -305,6 +347,31 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
     );
     let labels = Rc::new(props.labels.clone());
     let on_reorder = props.on_reorder;
+    let stale_session = session
+        .peek()
+        .as_ref()
+        .is_some_and(|active| !matches_item_order(&active.initial_order, &committed));
+
+    // A refresh owns the current membership and order. Clear the old grab before rendering it,
+    // while leaving content-only updates available to the eventual reorder callback.
+    if stale_session {
+        session.set(None);
+        focus_request.set(None);
+        moving.set(false);
+    }
+
+    let stale_pointer = pointer
+        .peek()
+        .as_ref()
+        .filter(|state| !matches_item_order(&state.initial_order, &committed))
+        .map(|state| state.active && committed.iter().any(|item| item.id == state.id));
+
+    if let Some(active) = stale_pointer {
+        suppress_click.set(active);
+        pointer.set(None);
+        slots.set(Vec::new());
+    }
+
     let active = session();
     let by_id: HashMap<&str, &ReorderableListItem> = committed
         .iter()
@@ -350,47 +417,26 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
     let commit = {
         let committed = committed.clone();
 
-        move |order: Vec<String>, id: &str, origin: usize| {
+        move |order: Vec<String>, id: &str, origin: usize, initial_order: &[String]| {
             let mut uncontrolled = uncontrolled;
-            let Some(to) = order.iter().position(|entry| entry == id) else {
+            let Some(detail) = reorder_detail(order, id, origin, initial_order, &committed) else {
                 return;
             };
 
-            if to == origin {
-                return;
-            }
-
-            let items: Vec<ReorderableListItem> = order
-                .iter()
-                .filter_map(|entry| committed.iter().find(|item| item.id == *entry).cloned())
-                .collect();
-
             if !controlled {
-                uncontrolled.set(items.clone());
+                uncontrolled.set(detail.items.clone());
             }
 
             if let Some(handler) = on_reorder {
-                handler.call(ReorderableListDetail {
-                    id: id.to_string(),
-                    from: origin,
-                    to,
-                    order,
-                    items,
-                });
+                handler.call(detail);
             }
         }
-    };
-
-    let committed_ids = move |committed: &[ReorderableListItem]| {
-        committed
-            .iter()
-            .map(|item| item.id.clone())
-            .collect::<Vec<_>>()
     };
 
     let drop_active = {
         let commit = commit.clone();
         let announce = announce.clone();
+        let committed = committed.clone();
 
         move || {
             let mut session = session;
@@ -399,7 +445,12 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
             };
 
             session.set(None);
-            commit(active.order.clone(), &active.id, active.origin);
+
+            if !matches_item_order(&active.initial_order, &committed) {
+                return;
+            }
+
+            commit(active.order.clone(), &active.id, active.origin, &active.initial_order);
             announce(Message::Dropped, &active.id, &active.order);
         }
     };
@@ -512,6 +563,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                 session.set(Some(Session {
                     id: state.id.clone(),
                     input: Input::Pointer,
+                    initial_order: order.clone(),
                     order: order.clone(),
                     origin,
                 }));
@@ -636,6 +688,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                         let click_item = item.clone();
                         let (click_drop, click_cancel, click_announce) = (drop_active.clone(), cancel.clone(), announce.clone());
                         let click_committed = committed.clone();
+                        let pointer_committed = committed.clone();
                         let pointer_id = item.id.clone();
                         let (up_item, down_item) = (item.id.clone(), item.id.clone());
                         let (up_commit, down_commit) = (commit.clone(), commit.clone());
@@ -656,7 +709,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                 }
                             },
                         };
-                        let move_by = move |id: &str, direction: isize, committed: &[ReorderableListItem], commit: &dyn Fn(Vec<String>, &str, usize), announce: &dyn Fn(Message, &str, &[String])| {
+                        let move_by = move |id: &str, direction: isize, committed: &[ReorderableListItem], commit: &dyn Fn(Vec<String>, &str, usize, &[String]), announce: &dyn Fn(Message, &str, &[String])| {
                             let mut focus_request = focus_request;
 
                             if session.peek().is_some() {
@@ -679,7 +732,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                             let slot = if direction < 0 { Slot::MoveUp } else { Slot::MoveDown };
 
                             focus_request.set(Some((id.to_string(), slot)));
-                            commit(next.clone(), id, from);
+                            commit(next.clone(), id, from, &order);
                             announce(Message::Moved, id, &next);
                         };
 
@@ -731,7 +784,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                         let order = committed_ids(&click_committed);
                                         let origin = order.iter().position(|id| *id == click_item.id).unwrap_or(0);
 
-                                        session.set(Some(Session { id: click_item.id.clone(), input: Input::Keyboard, order: order.clone(), origin }));
+                                        session.set(Some(Session { id: click_item.id.clone(), input: Input::Keyboard, initial_order: order.clone(), order: order.clone(), origin }));
                                         click_announce(Message::Grabbed, &click_item.id, &order);
                                     },
                                     onfocusout: move |_| {
@@ -748,9 +801,11 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                             return;
                                         }
 
+                                        suppress_click.set(false);
                                         pointer.set(Some(PointerState {
                                             active: false,
                                             id: pointer_id.clone(),
+                                            initial_order: committed_ids(&pointer_committed),
                                             start_y: event.client_coordinates().y,
                                         }));
                                     },
@@ -812,8 +867,8 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
 #[cfg(test)]
 mod tests {
     use super::{
-        Key, ReorderKey, move_reorderable_list_item, reorder_key, reorder_key_target,
-        reorderable_list_pointer_index,
+        Key, ReorderKey, ReorderableListItem, committed_ids, move_reorderable_list_item,
+        reorder_detail, reorder_key, reorder_key_target, reorderable_list_pointer_index,
     };
 
     #[test]
@@ -848,5 +903,51 @@ mod tests {
             2
         );
         assert_eq!(reorderable_list_pointer_index(&[10.0], f64::NAN, 1), 1);
+    }
+
+    #[test]
+    fn commit_rejects_orders_captured_before_membership_or_order_changes() {
+        let initial = vec![
+            ReorderableListItem::new("a", "Alpha"),
+            ReorderableListItem::new("b", "Beta"),
+            ReorderableListItem::new("c", "Gamma"),
+        ];
+        let initial_order = committed_ids(&initial);
+        let moved = move_reorderable_list_item(&initial_order, 0, 2);
+        let mut appended = initial.clone();
+        appended.push(ReorderableListItem::new("d", "Delta"));
+        let mut replaced = initial.clone();
+        replaced[2] = ReorderableListItem::new("d", "Delta");
+
+        for current in [
+            appended,
+            initial[..2].to_vec(),
+            initial[1..].to_vec(),
+            replaced,
+            move_reorderable_list_item(&initial, 1, 2),
+        ] {
+            assert!(reorder_detail(moved.clone(), "a", 0, &initial_order, &current).is_none());
+        }
+    }
+
+    #[test]
+    fn commit_uses_current_content_when_item_identities_are_unchanged() {
+        let initial = vec![
+            ReorderableListItem::new("a", "Alpha"),
+            ReorderableListItem::new("b", "Beta"),
+        ];
+        let initial_order = committed_ids(&initial);
+        let mut updated = initial;
+        updated[0].label = "Updated alpha".into();
+        let detail = reorder_detail(
+            vec!["b".into(), "a".into()],
+            "a",
+            0,
+            &initial_order,
+            &updated,
+        )
+        .expect("content updates preserve a valid reorder");
+
+        assert_eq!(detail.items, vec![updated[1].clone(), updated[0].clone()]);
     }
 }

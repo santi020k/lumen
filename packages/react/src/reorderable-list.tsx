@@ -46,7 +46,7 @@ export interface ReorderableListProps<Item extends ReorderableListItem = Reorder
   extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'defaultValue' | 'onChange'> {
   /** Initial items for an uncontrolled list. */
   defaultItems?: readonly Item[]
-  /** Items in display order. Pass with `onReorder` to control the order. */
+  /** Items in display order. Changing their IDs or order cancels an active grab; content updates preserve it. */
   items?: readonly Item[]
   /** Accessible name of the list. */
   label?: string
@@ -63,6 +63,7 @@ export interface ReorderableListProps<Item extends ReorderableListItem = Reorder
 interface Session {
   id: string
   input: 'keyboard' | 'pointer'
+  initialOrder: readonly string[]
   order: readonly string[]
   origin: number
 }
@@ -71,11 +72,15 @@ interface PointerState {
   active: boolean
   handle: HTMLButtonElement
   id: string
+  initialOrder: readonly string[]
   pointerId: number
   startY: number
 }
 
 const subscribeNothing = (): (() => void) => () => undefined
+
+const matchesItemOrder = (order: readonly string[], items: readonly ReorderableListItem[]): boolean =>
+  order.length === items.length && order.every((id, index) => id === items[index]?.id)
 
 /**
  * A vertical list whose items reorder by dragging a handle, by keyboard (Space or Enter on a handle
@@ -100,7 +105,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 }: ReorderableListProps<Item>) => {
   const instructionsId = `ui-reorderable-list-${useId().replaceAll(':', '')}-instructions`
   const [uncontrolledItems, setUncontrolledItems] = useState<readonly Item[]>(() => defaultItems ?? [])
-  const [session, setSession] = useState<Session | null>(null)
+  const [storedSession, setSession] = useState<Session | null>(null)
   const [announcement, setAnnouncement] = useState('')
   // False for the server render and hydration, so the markup matches the no-script contract.
   const enhanced = useSyncExternalStore(
@@ -117,6 +122,31 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
   const committed: readonly Item[] = controlledItems ?? uncontrolledItems
   const copy = resolveLumenReorderableListLabels(labelOverrides)
   const byId = new Map(committed.map(item => [item.id, item]))
+  const session = storedSession && matchesItemOrder(storedSession.initialOrder, committed) ? storedSession : null
+
+  // A server refresh can change membership or ordering while a handle is grabbed. Cancel before
+  // rendering the new items so a later drop cannot overwrite that refresh with the old snapshot.
+  if (storedSession !== session) setSession(session)
+
+  useLayoutEffect(() => {
+    const active = sessionRef.current
+
+    if (active && !matchesItemOrder(active.initialOrder, committed)) {
+      sessionRef.current = null
+
+      focusRef.current = null
+
+      movingRef.current = false
+    }
+
+    const pointer = pointerRef.current
+
+    if (pointer && !matchesItemOrder(pointer.initialOrder, committed)) {
+      suppressClickRef.current = pointer.active && byId.has(pointer.id)
+
+      pointerRef.current = null
+    }
+  })
 
   const displayed =
     session?.order.every(id => byId.has(id)) && session.order.length === committed.length
@@ -135,16 +165,20 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
     if (item) setAnnouncement(formatLumenReorderMessage(copy, message, item.label, order.indexOf(id), order.length))
   }
 
-  const commit = (order: readonly string[], id: string, origin: number): void => {
+  const commit = (order: readonly string[], id: string, origin: number, initialOrder: readonly string[]): boolean => {
+    if (!matchesItemOrder(initialOrder, committed)) return false
+
     const detail = createLumenReorderDetail(order, id, origin)
 
-    if (!detail) return
+    if (!detail) return true
 
     const next = order.flatMap(itemId => byId.get(itemId) ?? [])
 
     if (controlledItems === undefined) setUncontrolledItems(next)
 
     onReorder?.(detail, next)
+
+    return true
   }
 
   const requestFocus = (id: string, slot: string): void => {
@@ -179,9 +213,8 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     updateSession(null)
 
-    commit(active.order, active.id, active.origin)
-
-    announce('dropped', active.id, active.order)
+    if (commit(active.order, active.id, active.origin, active.initialOrder))
+      announce('dropped', active.id, active.order)
   }
 
   const cancel = (): void => {
@@ -241,7 +274,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     const order = committed.map(entry => entry.id)
 
-    updateSession({ id: item.id, input: 'keyboard', order, origin: order.indexOf(item.id) })
+    updateSession({ id: item.id, input: 'keyboard', initialOrder: order, order, origin: order.indexOf(item.id) })
 
     announce('grabbed', item.id, order)
   }
@@ -288,10 +321,13 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>, item: Item): void => {
     if (item.disabled || (event.pointerType === 'mouse' && event.button !== 0)) return
 
+    suppressClickRef.current = false
+
     pointerRef.current = {
       active: false,
       handle: event.currentTarget,
       id: item.id,
+      initialOrder: committed.map(entry => entry.id),
       pointerId: event.pointerId,
       startY: event.clientY
     }
@@ -315,7 +351,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     const order = committed.map(entry => entry.id)
 
-    updateSession({ id: state.id, input: 'pointer', order, origin: order.indexOf(state.id) })
+    updateSession({ id: state.id, input: 'pointer', initialOrder: order, order, origin: order.indexOf(state.id) })
 
     return true
   }
@@ -381,7 +417,7 @@ export const ReorderableList = <Item extends ReorderableListItem = ReorderableLi
 
     requestFocus(item.id, direction < 0 ? 'reorderable-list-move-up' : 'reorderable-list-move-down')
 
-    commit(next, item.id, from)
+    commit(next, item.id, from, order)
 
     announce('moved', item.id, next)
   }
