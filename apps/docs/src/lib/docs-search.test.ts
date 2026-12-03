@@ -49,6 +49,10 @@ describe('docs search ranking', () => {
 
   it.each([
     ['tailwind utilities', '/docs/web/tailwind'],
+    ['watch wearables', '/docs/wearables'],
+    ['wear os setup', '/docs/wearables'],
+    ['apple watch simulator', '/docs/wearables'],
+    ['LumenWearTheme', '/docs/wearables'],
     ['ai react', '/guides/build-ui-with-ai'],
     ['ai token usage', '/guides/measure-ai-ui-token-usage']
   ])('finds the practical guide for %s', (query, href) => {

@@ -69,6 +69,7 @@ case "$mode" in
         timed "pnpm run check:swift-source-compatibility" pnpm run check:swift-source-compatibility
         timed "swift build --package-path apps/playground-apple" swift build --package-path apps/playground-apple
         timed "Clean Swift consumer and API baselines" pnpm run check:swift-package-candidate --check-api-baseline
+        timed "Apple Watch companion UI tests" apps/playground-apple/scripts/test-watch-playground.sh
         ;;
     react-native)
         pnpm run check:react-native-native-package:ios

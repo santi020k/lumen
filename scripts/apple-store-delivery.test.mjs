@@ -6,6 +6,10 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 
 import { checkAppStorePermissions } from '../apps/playground-apple/scripts/check-app-store-permissions.mjs'
+import {
+  checkWatchCompanion,
+  validateWatchCompanionMetadata
+} from '../apps/playground-apple/scripts/check-watch-companion.mjs'
 
 // cspell:words xcconfig agvtool iphoneos pkcs12 productbuild productsign codesign xcarchive
 
@@ -44,6 +48,9 @@ test('delivery uses manual distribution signing for iOS and Mac archives', async
   const mocks = {
     node: `if [[ "$1" == *check-app-store-permissions.mjs ]]; then
   exec "$MOCK_REAL_NODE" "$@"
+elif [[ "$1" == *check-watch-companion.mjs ]]; then
+  if [[ "$MOCK_WATCH_FAILURE" == true ]]; then echo "The iPhone archive is missing its embedded Apple Watch companion" >&2; exit 1; fi
+  echo watch-companion >> "$MOCK_LOG"
 elif [[ "$1" == *check-app-store-signatures.mjs ]]; then
   if [[ "$MOCK_SIGNATURE_FAILURE" == true ]]; then echo "App Store bundle uses a different signing certificate" >&2; exit 1; fi
   echo signatures >> "$MOCK_LOG"
@@ -66,7 +73,11 @@ if [[ "$("$MOCK_REAL_NODE" -p 'require("node:fs").statSync(process.env.LUMEN_SIG
   exit 65
 fi
 if [[ "$1" != -exportArchive ]]; then
-  payload="$LUMEN_SIGNING_TEMP/Playground.xcarchive/Products/Applications/Lumen Playground.app/Contents"
+  if [[ "$APPLE_RELEASE_PLATFORM" == iOS ]]; then
+    payload="$LUMEN_SIGNING_TEMP/Playground.xcarchive/Products/Applications/LumenApplePlayground.app/Watch/LumenWatchPlayground.app"
+  else
+    payload="$LUMEN_SIGNING_TEMP/Playground.xcarchive/Products/Applications/Lumen Playground.app/Contents"
+  fi
   /bin/mkdir -p "$payload"
   touch "$payload/resource.json"
   if [[ "$MOCK_PRIVATE_PAYLOAD" == true ]]; then chmod 600 "$payload/resource.json"; fi
@@ -149,7 +160,8 @@ printf "%s\\n" "$@" >> "$MOCK_LOG"`,
 
       assert.ok(!commands.includes('OTHER_CODE_SIGN_FLAGS='))
 
-      if (platform === 'iOS') assert.match(commands, /-xcconfig[\s\S]*archive\n-exportArchive/u)
+      if (platform === 'iOS')
+        assert.match(commands, /-xcconfig[\s\S]*archive\nwatch-companion\nsignatures\n-exportArchive/u)
       else assert.match(commands, /-xcconfig[\s\S]*archive\nsignatures\n-exportArchive/u)
 
       assert.match(commands, /archive\n[\s\S]*-exportArchive/u)
@@ -216,6 +228,33 @@ printf "%s\\n" "$@" >> "$MOCK_LOG"`,
       assert.match(permissionsCommands, /cleanup/u)
     }
 
+    const watchLog = join(root, 'watch-failure.log')
+    const watchFailure = spawnSync('bash', [script, 'iOS'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${bin}:/usr/bin:/bin`,
+        RUNNER_TEMP: root,
+        MOCK_REAL_NODE: process.execPath,
+        MOCK_LOG: watchLog,
+        MOCK_SECURITY_LOG: join(root, 'watch.security.log'),
+        MOCK_WATCH_FAILURE: 'true',
+        APPLE_RELEASE_PLATFORM: 'iOS',
+        GITHUB_REF: 'refs/heads/main',
+        APPLE_DISTRIBUTION_P12_BASE64: 'dGVzdA==',
+        APPLE_DISTRIBUTION_P12_PASSWORD: 'fixture',
+        APP_STORE_CONNECT_API_KEY_P8: 'fixture',
+        APP_STORE_CONNECT_KEY_ID: 'fixture',
+        APP_STORE_CONNECT_ISSUER_ID: 'fixture'
+      }
+    })
+
+    assert.notEqual(watchFailure.status, 0)
+
+    assert.match(watchFailure.stderr, /missing its embedded Apple Watch companion/u)
+
+    assert.doesNotMatch(await readFile(watchLog, 'utf8'), /-exportArchive/u)
+
     const failureLog = join(root, 'preflight-failure.log')
 
     const failure = spawnSync('bash', [script, 'iOS'], {
@@ -242,6 +281,46 @@ printf "%s\\n" "$@" >> "$MOCK_LOG"`,
     assert.match(failure.stderr, /Distribution profile preflight failed/u)
 
     assert.equal((await readFile(failureLog, 'utf8')).trim(), 'cleanup')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('watch archive metadata requires an independent companion with synchronized versions', () => {
+  const phone = {
+    CFBundleIdentifier: 'com.santi020k.lumen.playground.apple',
+    CFBundleShortVersionString: '1.0.4',
+    CFBundleVersion: '55'
+  }
+  const watch = {
+    ...phone,
+    CFBundleIdentifier: `${phone.CFBundleIdentifier}.watch`,
+    WKApplication: true,
+    WKCompanionAppBundleIdentifier: phone.CFBundleIdentifier,
+    WKRunsIndependentlyOfCompanionApp: true
+  }
+
+  validateWatchCompanionMetadata(phone, watch, '1.0.4', '55')
+
+  for (const overrides of [
+    { CFBundleIdentifier: 'com.santi020k.lumen.playground.watch' },
+    { WKApplication: false },
+    { WKCompanionAppBundleIdentifier: 'other.app' },
+    { WKWatchOnly: true },
+    { WKRunsIndependentlyOfCompanionApp: false },
+    { CFBundleShortVersionString: '1.0.3' },
+    { CFBundleVersion: '54' }
+  ])
+    assert.throws(() => validateWatchCompanionMetadata(phone, { ...watch, ...overrides }, '1.0.4', '55'))
+
+  assert.throws(() => validateWatchCompanionMetadata({ ...phone, CFBundleVersion: '54' }, watch, '1.0.4', '55'))
+})
+
+test('watch archive guard rejects an absent companion before invoking platform tools', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-watch-archive-'))
+
+  try {
+    await assert.rejects(checkWatchCompanion(root, '1.0.4', '55'), /missing its embedded Apple Watch companion/u)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

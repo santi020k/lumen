@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lumen.santi020k.com/docs/android">Documentation</a>
+  <a href="https://lumen.santi020k.com/docs/wearables">Documentation</a>
   ·
   <a href="https://github.com/santi020k/lumen/tree/main/packages/compose/wear">Source</a>
   ·
@@ -29,11 +29,14 @@
 **On this page:** [Install](#install) · [Usage](#usage) · [Resources](#resources)
 
 > The Wear theme, tone, actions, progress, status, metric, list-row, toggle, and value-stepper
-> surface is Supported in Lumen 6. Publication and physical-watch evidence remain release gates.
+> surface has Supported API status in Lumen 6. Publication and physical-watch accessibility
+> qualification remain pending; emulator captures do not establish a hardware pass.
 
 ## Install
 
-Install the dedicated artifact alongside the Wear Compose version selected by the application:
+Wear OS targets require Android API 30 or newer. Enable Maven Central, then install the dedicated
+artifact alongside the Wear Compose version selected by the application. The Lumen 6 release plan
+targets the coordinate below; confirm Maven Central availability before upgrading.
 
 ```kotlin
 dependencies {
@@ -45,6 +48,10 @@ dependencies {
 composition without forcing an application to migrate between Wear Compose Material 2.5 and Wear
 Material 3.
 
+See the [watch and wearables guide](https://lumen.santi020k.com/docs/wearables) for complete screens,
+component references, platform requirements, and the boundary between Lumen presentation and watch
+lifecycle behavior.
+
 ## What changes in Lumen 6
 
 Wear now uses the shared theme scope, including bundled Inter, named-theme typography, and
@@ -55,10 +62,10 @@ Explicit `values` still take precedence over a named theme's palette.
 
 Round actions add `loading` and a caller-localized `loadingLabel`. Busy actions keep their tone,
 show a spinner, and block repeat activation. Explicitly disabled actions use neutral opaque colors,
-even while loading. Each tone
-chooses readable action content, including custom palettes. Lumen text, icons, and Material text inherit this content
-color through the shared control scope. Explicit text tones and icon tints remain authoritative. A supplied action
-name owns the accessibility label, so its decorative content does not repeat it.
+even while loading. Each tone chooses readable action content, including custom palettes. Lumen
+text, icons, and Material text inherit this content color through the shared control scope. Explicit
+text tones and icon tints remain authoritative. A supplied action name owns the accessibility label,
+so its decorative content does not repeat it.
 
 Progress values normalize invalid or negative input and clamp to the maximum. A ring smaller than
 its stroke skips drawing instead of passing negative geometry to Canvas; its accessible range is
@@ -71,6 +78,12 @@ content lambda positionally should use `content = ...` or a trailing lambda.
 ## Usage
 
 ```kotlin
+import com.santi020k.lumen.LumenIcon
+import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenWearActionButton
+import com.santi020k.lumen.LumenWearProgressRing
+import com.santi020k.lumen.LumenWearTheme
+
 LumenWearTheme {
     LumenWearProgressRing(value = elapsed, maximum = threshold, tone = LumenWearTone.Accent) {
         LumenWearActionButton(
@@ -79,16 +92,27 @@ LumenWearTheme {
             loadingLabel = "Saving session",
             onClick = ::startSession
         ) {
-            LumenIcon(
-                LumenIconName.Play,
-                contentDescription = null
-            )
+            LumenIcon(LumenIconName.Play, contentDescription = null)
         }
     }
 }
 ```
 
-The public surface includes:
+The example assumes application-owned `elapsed` and `threshold` values of type `Float`, a Boolean
+`saving` state, and a `startSession` callback. Localize both action labels in the application. The
+guide includes a self-contained example.
+
+`LumenWearTheme` defaults to `darkTheme = true`; it does not follow system appearance automatically.
+Pass `darkTheme = false` for light appearance, `theme = LumenNamedThemes.Studio` for a named theme,
+or `values = LumenThemeValues(...)` for explicit semantic values. Explicit `values` take precedence
+over the palette selected by `theme` and `darkTheme`.
+
+The provider delegates to `LumenThemeScope`, which installs `LocalLumenTheme` and maps colors,
+typography, and shapes into `androidx.compose.material3.MaterialTheme`. This includes bundled Inter
+for the default foundation and named-theme typography where defined. The application's separate Wear
+Material provider, navigation, and system chrome remain application-owned.
+
+The supported tier includes:
 
 - Supported: `LumenWearTheme`, `LumenWearTone`, `LumenWearActionButton`,
   `LumenWearProgressRing`, `LumenWearStatus`, `LumenWearMetric`, `LumenWearListRow`,
@@ -135,8 +159,8 @@ large integer endpoints round to the same platform floating-point value.
 No control starts a timer, schedules a reminder, connects to a phone, or requests a permission.
 
 The host application owns round-screen navigation, rotary input, haptics, tiles, complications,
-data synchronization, background work, and domain behavior. Use Lumen for semantic presentation,
-not for watch lifecycle or health and safety policy.
+ambient presentation, data synchronization, background work, and domain behavior. Use Lumen for
+semantic presentation, not for watch lifecycle or health and safety policy.
 
 ## Validation and playground
 

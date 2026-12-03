@@ -1,6 +1,7 @@
 ---
 import { Badge, Breadcrumb, Card, CodeTabs, Descriptions, Icon, Link, Pagination } from '@santi020k/lumen-astro'
 
+import releaseManifest from '../../../../registry/release-manifest.json'
 import { componentDocs } from '../data/docs'
 import { getNativeComponentCapture } from '../data/native-component-captures'
 import {
@@ -68,6 +69,9 @@ const exampleDescriptions = implementation.examples.flatMap(example =>
 )
 
 const isIconComponent = component.slug === 'icon' || component.slug === 'icon-button'
+const isWearableComponent = component.slug.startsWith('wearable-')
+const isWearComponent = isWearableComponent && guide.id === 'android'
+const wearCoordinate = `com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}`
 
 const hasLivePreview = guide.id === 'react-native' && component.implementations['react-native'] !== undefined
 
@@ -123,7 +127,7 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     <div class="native-detail-hero__copy">
       <div class="native-detail-hero__badges">
         <Badge variant="secondary">{component.category}</Badge>
-        <Badge variant="outline">{guide.shortLabel}</Badge>
+        <Badge variant="outline">{isWearComponent ? 'Wear OS' : guide.shortLabel}</Badge>
         {implementation.maturity === 'Experimental' && (
           <Badge variant="destructive">Experimental API</Badge>
         )}
@@ -133,6 +137,9 @@ const metadata = getNativeComponentMetadata(component, guide.id)
       <div class="native-detail-hero__links">
         <Link href="#usage">Usage <Icon decorative name="arrow-down" size="sm" /></Link>
         <Link href="#api">API reference <Icon decorative name="arrow-down" size="sm" /></Link>
+        {isWearableComponent && (
+          <Link href="/docs/wearables">Watch and wearables setup <Icon decorative name="arrow-right" size="sm" /></Link>
+        )}
         {isIconComponent && (
           <Link href="#icon-names">Icon names <Icon decorative name="arrow-down" size="sm" /></Link>
         )}
@@ -141,7 +148,7 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     <Card class="native-detail-hero__meta" variant="muted">
       <span>Public API</span>
       <code>{implementation.exportName}</code>
-      <small>{platformLabels[guide.id]}</small>
+      <small>{isWearComponent ? 'Wear OS / Compose' : platformLabels[guide.id]}</small>
       {implementation.packageName && <small>Swift product: {implementation.packageName}</small>}
     </Card>
   </header>
@@ -153,13 +160,35 @@ const metadata = getNativeComponentMetadata(component, guide.id)
         <h2 id="apple-availability-title">Supported native targets</h2>
         <p>
           Import <code>{implementation.packageName}</code> in the target that uses this component.
-          iPad support follows the iOS package baseline and uses native iPad layout behavior.
+          {!isWearableComponent && ' iPad support follows the iOS package baseline and uses native iPad layout behavior.'}
         </p>
       </div>
       <div class="native-detail-apple__targets">
         {appleAvailability.map(target => (
           <Badge variant="outline">{target.label} · {target.minimumVersion}</Badge>
         ))}
+      </div>
+    </Card>
+  )}
+
+  {isWearComponent && (
+    <Card as="section" class="native-detail-wear" variant="muted" aria-labelledby="wear-availability-title">
+      <div>
+        <p>Wear OS availability</p>
+        <h2 id="wear-availability-title">Use the dedicated Wear artifact</h2>
+        <p>
+          Add <code>{wearCoordinate}</code> to your Wear OS module and import this component from
+          <code>com.santi020k.lumen</code>. Wrap content in <code>LumenWearTheme</code>, which defaults
+          to dark appearance and uses <code>LumenThemeScope</code> for tokens, named themes, typography,
+          shapes, and <code>androidx.compose.material3.MaterialTheme</code> roles. Your separate Wear
+          Material provider remains application-owned. Wear UI primitives accept a Compose
+          <code>modifier</code> with <code>Modifier</code> as its default.
+        </p>
+        <p>The release plan targets this version; confirm Maven Central availability before pinning it.</p>
+      </div>
+      <div class="native-detail-apple__targets" aria-label="Wear OS deployment target">
+        <Badge variant="outline">Wear OS · API 30+</Badge>
+        <Link href="/docs/wearables">Installation, themes, and complete examples</Link>
       </div>
     </Card>
   )}
@@ -435,19 +464,22 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     scroll-margin-top: 10rem;
   }
 
-  :global(.native-detail-apple) {
+  :global(.native-detail-apple),
+  :global(.native-detail-wear) {
     display: grid;
     gap: 1rem;
     margin-top: 1.5rem;
     padding: 1.5rem;
   }
 
-  .native-detail-apple > div:first-child {
+  .native-detail-apple > div:first-child,
+  .native-detail-wear > div:first-child {
     display: grid;
     gap: 0.45rem;
   }
 
-  .native-detail-apple > div:first-child > p:first-child {
+  .native-detail-apple > div:first-child > p:first-child,
+  .native-detail-wear > div:first-child > p:first-child {
     color: hsl(var(--brand));
     font-size: 0.72rem;
     font-weight: 900;
@@ -455,16 +487,22 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     text-transform: uppercase;
   }
 
-  .native-detail-apple h2 {
+  .native-detail-apple h2,
+  .native-detail-wear h2 {
     color: hsl(var(--ink));
     font-size: 1.25rem;
     font-weight: 900;
   }
 
-  .native-detail-apple > div:first-child > p:last-child {
+  .native-detail-apple > div:first-child > p:last-child,
+  .native-detail-wear > div:first-child > p:last-child {
     max-width: 50rem;
     color: hsl(var(--ink-soft));
     line-height: 1.65;
+  }
+
+  .native-detail-wear code {
+    overflow-wrap: anywhere;
   }
 
   .native-detail-usage {

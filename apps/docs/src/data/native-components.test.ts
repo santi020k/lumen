@@ -108,6 +108,56 @@ describe('native component documentation coverage', () => {
     }
   })
 
+  it.each([
+    ['android', 'wearable-action', 'onClick', '() -> Unit', 'Required'],
+    ['apple', 'wearable-action', 'action', '() -> Void', 'Required'],
+    ['android', 'wearable-action', 'dimension', 'Dp', '120.dp'],
+    ['apple', 'wearable-action', 'dimension', 'CGFloat', '120'],
+    ['android', 'wearable-action', 'enabled', 'Boolean', 'true'],
+    ['apple', 'wearable-action', 'enabled', 'Bool', 'true'],
+    ['android', 'wearable-action', 'loading', 'Boolean', 'false'],
+    ['apple', 'wearable-action', 'loading', 'Bool', 'false'],
+    ['android', 'wearable-action', 'loadingLabel', 'String', '"Loading"'],
+    ['apple', 'wearable-action', 'loadingAccessibilityValue', 'LumenTextContent', '.localizedKey("Loading")'],
+    ['apple', 'wearable-action', '_ accessibilityLabel', 'LocalizedStringKey or LumenTextContent', 'Required'],
+    ['android', 'wearable-progress', 'maximum', 'Float', '1f'],
+    ['apple', 'wearable-progress', 'maximum', 'Double', '1'],
+    ['android', 'wearable-progress', 'lineWidth', 'Dp', '4.dp'],
+    ['apple', 'wearable-progress', 'lineWidth', 'CGFloat', '4'],
+    ['android', 'wearable-status', 'leading', '(@Composable RowScope.() -> Unit)?', 'null'],
+    ['apple', 'wearable-status', 'systemName', 'String?', 'nil'],
+    ['android', 'wearable-metric', 'detail', 'String?', 'null'],
+    ['apple', 'wearable-metric', 'detail', 'LocalizedStringKey?', 'nil']
+  ] as const)('documents the native %s/%s %s contract', (platform, slug, name, values, defaultValue) => {
+    const implementation = getNativeComponentsForPlatform(platform).find(component => component.slug === slug)
+      ?.implementations[platform]
+
+    expect(implementation?.api.find(row => row.name === name)).toMatchObject({ values, defaultValue })
+  })
+
+  it('distinguishes optional Wear list slots from the two SwiftUI initializers', () => {
+    const apple = getNativeComponentsForPlatform('apple').find(component => component.slug === 'wearable-list-row')
+      ?.implementations.apple
+    const android = getNativeComponentsForPlatform('android').find(component => component.slug === 'wearable-list-row')
+      ?.implementations.android
+
+    expect(apple?.examples.map(example => example.id)).toEqual(['content', 'slots'])
+    const slotsExample = apple?.examples.find(example => example.id === 'slots')
+    expect(slotsExample?.code).toContain('} content: {')
+    expect(slotsExample?.code).toContain('} trailing: {')
+    expect(slotsExample?.description).toContain('EmptyView()')
+
+    for (const name of ['leading', 'trailing']) {
+      expect(android?.api.find(row => row.name === name)).toMatchObject({
+        defaultValue: 'null',
+        values: '(@Composable RowScope.() -> Unit)?'
+      })
+      expect(apple?.api.find(row => row.name === name)?.defaultValue).toBe(
+        'Required in three-slot initializer; EmptyView in content-only initializer'
+      )
+    }
+  })
+
   it('documents every shared and platform-specific registry contract on its actual adapter', () => {
     for (const [platform, adapter] of adapters) {
       const docs = getNativeComponentsForPlatform(platform)

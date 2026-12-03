@@ -7,7 +7,7 @@ set -euo pipefail
 playground_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 output_dir="${1:-${playground_dir}/Screenshots/watchOS}"
 derived_data="${playground_dir}/.build/watch-screenshots"
-bundle_id="com.santi020k.lumen.playground.watch"
+bundle_id="com.santi020k.lumen.playground.apple.watch"
 
 components=(
   "Wearable action"

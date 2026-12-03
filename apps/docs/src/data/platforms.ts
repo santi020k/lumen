@@ -81,6 +81,17 @@ export interface PlatformGuide {
 const lumenComposeCoordinate = `com.santi020k:lumen-compose:${releaseManifest.release.compose.version}`
 const lumenComposeWearCoordinate = `com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}`
 const lumenSwiftVersion = releaseManifest.release.swift.tag.slice(1)
+const wearThemeExample = `import androidx.compose.runtime.Composable
+import com.santi020k.lumen.LumenNamedThemes
+import com.santi020k.lumen.LumenWearMetric
+import com.santi020k.lumen.LumenWearTheme
+
+@Composable
+fun WatchSummary() {
+    LumenWearTheme(theme = LumenNamedThemes.Classic) {
+        LumenWearMetric(label = "Steps", value = "3200")
+    }
+}`
 const lumenReactNativeVersion = releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version
 const nativeComponentNames = (platform: 'android' | 'apple' | 'react-native'): string[] =>
   getNativeComponentsForPlatform(platform).map(component => component.name)
@@ -436,10 +447,17 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
         label: 'macOS',
         language: 'bash',
         value: 'macos'
+      },
+      {
+        code: `open apps/playground-apple/LumenApplePlayground.xcodeproj
+# Select LumenWatchPlayground and an Apple Watch simulator, then Run.`,
+        label: 'Apple Watch',
+        language: 'bash',
+        value: 'watchos'
       }
     ],
     playgroundNote:
-      'The Apple gallery runs as an iOS app from Xcode and as a macOS Swift Package executable. Choose an iPhone simulator and press Run; signing is not required for the simulator.',
+      'Open the Xcode project and choose LumenApplePlayground with an iPhone simulator or LumenWatchPlayground with an Apple Watch simulator. The Mac gallery also runs as a Swift Package executable. Simulator runs do not require signing.',
     playgroundSource: 'https://github.com/santi020k/lumen/tree/main/apps/playground-apple',
     prerequisites: [
       'macOS with Xcode 16 or newer and the SDK for the Apple platform you target',
@@ -470,6 +488,7 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
       { href: '/docs/foundations', label: 'Shared foundations' },
       { href: '/docs/migrations/v5-to-v6', label: 'Lumen 6 migration' },
       { href: '/docs/parity', label: 'Platform coverage and limits' },
+      { href: '/docs/wearables#apple-watch', label: 'Apple Watch setup and complete example' },
       { href: '/docs/icons#icon-catalog', label: 'Interface icon names' },
       { href: '/docs/brand-icons#brand-icon-catalog', label: 'Brand icon names' },
       { href: '#playground', label: 'Run the playground' },
@@ -588,6 +607,12 @@ dependencies {
         value: 'wear'
       },
       {
+        code: wearThemeExample,
+        label: 'Wear theme',
+        language: 'kotlin',
+        value: 'wear-theme'
+      },
+      {
         code: `import com.santi020k.lumen.LumenTheme
 
 LumenTheme {
@@ -629,6 +654,15 @@ pnpm playground:android:build`,
         label: 'Android Studio',
         language: 'bash',
         value: 'studio'
+      },
+      {
+        code: `pnpm playground:android:build
+adb devices
+# Replace WEAR_DEVICE_ID with the Wear emulator serial from adb devices.
+adb -s WEAR_DEVICE_ID install -r apps/playground-android/wear/build/outputs/apk/debug/wear-debug.apk`,
+        label: 'Wear OS',
+        language: 'bash',
+        value: 'wear'
       }
     ],
     playgroundNote:
@@ -637,6 +671,7 @@ pnpm playground:android:build`,
     prerequisites: [
       'Android Studio with JDK 21 or newer',
       'Android SDK 37 and an emulator or USB-debuggable device',
+      'For Wear OS, use a separate watch application module with minSdk 30 and a Wear emulator or watch',
       'Maven Central enabled in the application repositories'
     ],
     principles: [
@@ -663,6 +698,7 @@ pnpm playground:android:build`,
       { href: '/docs/foundations', label: 'Shared foundations' },
       { href: '/docs/migrations/v5-to-v6', label: 'Lumen 6 migration' },
       { href: '/docs/parity', label: 'Platform coverage and limits' },
+      { href: '/docs/wearables#wear-os', label: 'Wear OS setup and complete example' },
       { href: '/docs/icons#icon-catalog', label: 'Interface icon names' },
       { href: '/docs/brand-icons#brand-icon-catalog', label: 'Brand icon names' },
       { href: '#playground', label: 'Run the playground' },
@@ -682,7 +718,7 @@ pnpm playground:android:build`,
       },
       {
         description:
-          'Wrap application content in LumenTheme. It follows the system appearance by default and keeps Lumen and Material 3 content aligned.',
+          'Use LumenTheme for phone/tablet content. LumenWearTheme defaults to dark and applies the shared LumenThemeScope, including androidx.compose.material3 colors, typography, and shapes. Pass theme for a named appearance or darkTheme for a light/dark choice. Separate androidx.wear.compose Material providers remain application-owned.',
         title: 'Add the theme provider'
       },
       {
@@ -710,8 +746,14 @@ pnpm playground:android:build`,
       'Use the shared Lumen foundations through Jetpack Compose and Material 3 while preserving Android interaction and accessibility conventions.',
     theme: {
       description:
-        'Use a named theme at the app root to follow the device. Inside it, a theme scope inherits the nearest scheme or pins a single screen. LumenTheme also accepts your own Material colors, typography and shapes.',
+        'For phone and tablet apps, a named theme at the root follows the device and a nested scope inherits or pins its scheme. LumenWearTheme defaults to dark, accepts a named theme, and applies the same Lumen and Compose Material 3 foundation. Your app owns separate Wear Material providers.',
       examples: [
+        {
+          code: wearThemeExample,
+          label: 'Wear OS',
+          language: 'kotlin',
+          value: 'wear'
+        },
         {
           code: `import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenThemeScope
@@ -745,7 +787,7 @@ LumenTheme(darkTheme = useDarkTheme) {
           value: 'preference'
         }
       ],
-      note: 'The v6 default uses cool neutrals, graphite actions, violet emphasis and bundled Inter on Android 8.0 or later when inheriting typography. Explicit typography keeps its font families. Use LumenNamedThemes.Classic for the earlier palette and Montserrat. LumenTheme provides both LocalLumenTheme and MaterialTheme so Lumen and Material content stay aligned.',
+      note: 'The v6 default uses cool neutrals, graphite actions, violet emphasis and bundled Inter on Android 8.0 or later when inheriting typography. Explicit typography keeps its font families. Use LumenNamedThemes.Classic for the earlier palette and Montserrat. LumenTheme and LumenWearTheme apply LocalLumenTheme and androidx.compose.material3.MaterialTheme through the shared scope. Wear defaults to dark; explicit values take precedence over its named palette.',
       verification: [
         'Change the emulator or device appearance while the app is running.',
         'Check system bars, dialogs, fields, and disabled or error states in both schemes.',

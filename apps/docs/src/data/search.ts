@@ -101,6 +101,16 @@ const eventItems: DocsSearchItem[] = runtimeEvents.map(event => {
 
 const recipeItems: DocsSearchItem[] = [
   {
+    category: 'Native guides',
+    description:
+      'Set up Apple Watch and Wear OS apps with complete examples, wearable themes, and simulator instructions.',
+    href: '/docs/wearables',
+    keywords:
+      'watch wearables apple watchos wear os swiftui compose LumenWearTheme installation setup simulator rotary always on',
+    title: 'Watch and wearables',
+    type: 'Recipe'
+  },
+  {
     category: 'Packages',
     description: 'Browse published npm packages by purpose.',
     href: '/docs/packages',

@@ -192,8 +192,11 @@ attribution, not permission to use a brand owner's mark.
 
 ### Wear OS
 
+Follow the [Watch and wearables guide](https://lumen.santi020k.com/docs/wearables) for complete
+watchOS and Wear OS screens, target setup, themes, and local playground instructions.
+
 Wear OS uses a separate artifact so phone and tablet applications do not acquire wearable-only
-contracts:
+contracts. Its application module requires Android API 30 or newer:
 
 ```kotlin
 dependencies {
@@ -201,11 +204,19 @@ dependencies {
 }
 ```
 
-`LumenWearTheme` provides canonical Lumen semantic tokens without replacing the application's Wear
-Material theme. This keeps the first wearable tier compatible with existing Wear Compose Material
-2.5 applications and current Wear Material 3 applications. Wear navigation, rotary input, tiles,
-complications, haptics, synchronization, health behavior, and background work remain application-
-owned.
+`LumenWearTheme` defaults to `darkTheme = true` and delegates to the shared `LumenThemeScope`.
+It provides Lumen semantic values and `androidx.compose.material3.MaterialTheme` colors, typography,
+and shapes. Pass `theme = LumenNamedThemes.Classic` for a named appearance or `darkTheme = false`
+for light. Explicit `values` take precedence over the named palette. Separate
+`androidx.wear.compose.material` and `androidx.wear.compose.material3` providers remain owned by the
+application, as do Wear navigation, rotary input, ambient presentation, tiles, complications,
+haptics, synchronization, health behavior, and background work.
+
+Watch and Wear actions expose `loading` to prevent repeat activation. Supply localized busy text
+through SwiftUI's `loadingAccessibilityValue: LumenTextContent` or Compose's `loadingLabel: String`.
+SwiftUI also accepts `LumenTextContent` for the action name, and uses a static loading symbol when
+Reduce Motion or reduced luminance is active. Wear actions supply readable content colors to Lumen
+text and icons and Compose Material text; explicit tints and text tones remain authoritative.
 
 `LumenWearTheme`, `LumenWearTone`, `LumenWearActionButton`, `LumenWearProgressRing`,
 `LumenWearStatus`, `LumenWearMetric`, and `LumenWearListRow` retain their Supported API classification.

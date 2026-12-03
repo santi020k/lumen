@@ -84,8 +84,12 @@ xcrun agvtool new-version -all "$build_number"
 auth=(-allowProvisioningUpdates -authenticationKeyPath "$work/AuthKey.p8" -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID")
 (umask 022; xcodebuild -project LumenApplePlayground.xcodeproj -scheme "$scheme" -configuration Release -destination "$destination" -derivedDataPath "$work/DerivedData" -archivePath "$work/Playground.xcarchive" -xcconfig "$work/ArchiveSigning.xcconfig" DEVELOPMENT_TEAM=BY4995HQ3J archive)
 if [[ "$platform" == macOS ]]; then
-  node "$repository_root/apps/playground-apple/scripts/check-app-store-permissions.mjs" "$work/Playground.xcarchive/Products/Applications/Lumen Playground.app"
-  node "$repository_root/apps/playground-apple/scripts/check-app-store-signatures.mjs" "$work/Playground.xcarchive/Products/Applications/Lumen Playground.app" "$work/distribution-fingerprint.txt"
+  archived_app="$work/Playground.xcarchive/Products/Applications/Lumen Playground.app"
+else
+  archived_app="$work/Playground.xcarchive/Products/Applications/LumenApplePlayground.app"
+  node "$repository_root/apps/playground-apple/scripts/check-watch-companion.mjs" "$archived_app" "$version" "$build_number"
 fi
+node "$repository_root/apps/playground-apple/scripts/check-app-store-permissions.mjs" "$archived_app"
+node "$repository_root/apps/playground-apple/scripts/check-app-store-signatures.mjs" "$archived_app" "$work/distribution-fingerprint.txt"
 (umask 022; xcodebuild -exportArchive -archivePath "$work/Playground.xcarchive" -exportOptionsPlist "$work/ExportOptions.plist" -exportPath "$work/export" "${auth[@]}")
 printf 'Uploaded %s %s (%s) from %s. Store processing/review remains to be verified.\n' "$platform" "$version" "$build_number" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

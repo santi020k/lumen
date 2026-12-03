@@ -324,11 +324,11 @@
       "Sheet": "56ebfcd794121b006ed5513b7a60c5608d31852ccd0b47696f3629be3ac3ffd0",
       "Menu": "d32b131d0825ec50e4db56469996591e9d3795768e3ecaccc8b34247bd461bb2",
       "Share button": "b245cdebff6519b10370fe678c4d13e090f924af3aede1549fae213b1765a920",
-      "Wearable action": "3508a56ffd04981d19846605d7f346b7d7961672273a0be428a64371901d46fc",
-      "Wearable progress": "e8296574475cbce74ac4048c157051c2442e87d2cd1e7982b46bb6eb23d2463d",
-      "Wearable status": "43e8fa32f5cbff912a415104d084a2d89782dbc4e39e9dc21594253132f61c28",
-      "Wearable metric": "dabd443a2321fe9bd574dd6012f39d1bc00fe1f72999f5da877e73cc66570e46",
-      "Wearable list row": "4ab06597b8c8025d4bc6bbd9852d00a07f8682f3b402f0079ce955b0b80c2297",
+      "Wearable action": "fb6e25d88fd882d8535862c86b5c033a5cf491bac3b4281cf76a4ac3e1944165",
+      "Wearable progress": "ed19e2e25f28b460806543f7c2ca91f111b8731c853528ca526600d300d58f3f",
+      "Wearable status": "6eac2a76e8b414643da77af86625091f3f2b77e0ab7ae77a8196302ba128cb11",
+      "Wearable metric": "543e040bfff43eb3de755d12522e1cdc4bd3de2f3d83b9a580e18af31f9cfac4",
+      "Wearable list row": "c97f11e61624753d79e6ab58786dccbba38d0551524aaa45457986a478064262",
       "Wearable action row": "3181a89c075014924c1a119c150c14c243482d1f94d9437797378ba1b2f5b71a",
       "Wearable toggle": "cadc7fb26776cde444d494b8b7e4a1ca9725c87f37efc3e907b17192146adbb1",
       "Wearable value stepper": "5e6cde42254a49558079e14640290fc601aba7734d42c9e741f00c9ccf2946df",
@@ -76461,7 +76461,7 @@
     }
   },
   "meta": {
-    "catalogHash": "9fd3561d7f6738262fdbb096326cacdfa074c77be447fa5dc7d16d35bfb5404b",
+    "catalogHash": "a41e1fbb7b1daca17efec047543715b269b8c9c2d3c04817c34814966cc27f55",
     "componentCount": 235,
     "nativeComponentCount": 152,
     "packages": [
@@ -93555,19 +93555,19 @@
       "tier": "shared"
     },
     {
-      "accessibility": "Requires one concise action label, preserves native button semantics, and exposes disabled state without duplicating visible content.",
+      "accessibility": "The supplied action label owns the accessible name; decorative content is hidden from assistive technology. Loading exposes a localized busy value and blocks activation. Explicitly disabled actions remain unavailable.",
       "category": "Actions",
       "contract": "At-a-glance round primary action with semantic intent, disabled state, and wearable sizing",
-      "guidance": "Use for one essential wrist action. Keep haptics, health or safety policy, synchronization, and command handling in the application.",
+      "guidance": "Use for one essential wrist action. Loading preserves the action tone and prevents repeat activation. On watchOS, Reduce Motion or isLuminanceReduced replaces the loading spinner with a static hourglass. Wear OS ambient presentation, haptics, health or safety policy, synchronization, and command handling remain application-owned.",
       "id": "wearable-action",
       "implementations": {
         "compose": {
           "api": [
             {
               "defaultValue": "Required",
-              "description": "Names the essential action.",
+              "description": "Names the essential action. Localize strings on Android; use LumenTextContent.verbatim for resolved runtime text on watchOS.",
               "name": "accessibilityLabel",
-              "values": "Native localized text"
+              "values": "String"
             },
             {
               "defaultValue": "Required",
@@ -93576,16 +93576,16 @@
               "values": "() -> Unit"
             },
             {
-              "defaultValue": "brand",
-              "description": "Applies semantic intent.",
+              "defaultValue": "LumenWearTone.Brand",
+              "description": "Applies brand, accent, success, warning, danger, or neutral intent.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWearTone"
             },
             {
-              "defaultValue": "120",
-              "description": "Clamps the round target to wearable-safe bounds.",
+              "defaultValue": "120.dp",
+              "description": "Clamps the round target to 48–180 dp on Wear OS or 44–180 points on watchOS. Non-finite input uses 120.",
               "name": "dimension",
-              "values": "Native display units"
+              "values": "Dp"
             },
             {
               "defaultValue": "true",
@@ -93595,15 +93595,21 @@
             },
             {
               "defaultValue": "false",
-              "description": "Shows busy feedback and prevents repeat activation.",
+              "description": "Shows busy feedback and blocks activation. Explicitly disabled actions keep their neutral presentation.",
               "name": "loading",
               "values": "Boolean"
             },
             {
-              "defaultValue": "Loading",
+              "defaultValue": "\"Loading\"",
               "description": "Names the busy state using application-localized content.",
               "name": "loadingLabel",
               "values": "String"
+            },
+            {
+              "defaultValue": "Required",
+              "description": "Provides the visible action content.",
+              "name": "content",
+              "values": "@Composable BoxScope.() -> Unit"
             }
           ],
           "example": "LumenWearActionButton(\n    accessibilityLabel = \"Start contraction\",\n    onClick = ::startContraction\n) { TimerLabel() }",
@@ -93628,45 +93634,51 @@
           "api": [
             {
               "defaultValue": "Required",
-              "description": "Names the essential action.",
-              "name": "accessibilityLabel",
-              "values": "Native localized text"
+              "description": "Names the essential action. Localize strings on Android; use LumenTextContent.verbatim for resolved runtime text on watchOS.",
+              "name": "_ accessibilityLabel",
+              "values": "LocalizedStringKey or LumenTextContent"
             },
             {
               "defaultValue": "Required",
               "description": "Runs application-owned behavior.",
               "name": "action",
-              "values": "() -> Unit"
+              "values": "() -> Void"
             },
             {
-              "defaultValue": "brand",
-              "description": "Applies semantic intent.",
+              "defaultValue": ".brand",
+              "description": "Applies brand, accent, success, warning, danger, or neutral intent.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWatchTone"
             },
             {
               "defaultValue": "120",
-              "description": "Clamps the round target to wearable-safe bounds.",
+              "description": "Clamps the round target to 48–180 dp on Wear OS or 44–180 points on watchOS. Non-finite input uses 120.",
               "name": "dimension",
-              "values": "Native display units"
+              "values": "CGFloat"
             },
             {
               "defaultValue": "true",
               "description": "Controls action and disabled presentation.",
               "name": "enabled",
-              "values": "Boolean"
+              "values": "Bool"
             },
             {
               "defaultValue": "false",
-              "description": "Shows busy feedback and prevents repeat activation.",
+              "description": "Shows busy feedback and blocks activation. Explicitly disabled actions keep their neutral presentation.",
               "name": "loading",
-              "values": "Boolean"
+              "values": "Bool"
             },
             {
-              "defaultValue": "Loading",
+              "defaultValue": ".localizedKey(\"Loading\")",
               "description": "Names the busy state using application-localized content.",
               "name": "loadingAccessibilityValue",
               "values": "LumenTextContent"
+            },
+            {
+              "defaultValue": "Required",
+              "description": "Provides the visible action content.",
+              "name": "label",
+              "values": "@ViewBuilder () -> Label"
             }
           ],
           "example": "LumenWatchActionButton(\"Start contraction\", action: startContraction) {\n    TimerLabel()\n}",
@@ -93693,43 +93705,43 @@
       "tier": "shared"
     },
     {
-      "accessibility": "Exposes a normalized progress range while application-owned inner content retains its own readable semantics.",
+      "accessibility": "Wear OS exposes the clamped value and maximum through progressBarRangeInfo and merges center content semantics. watchOS names the element Progress, exposes a percentage value, and preserves the center content as contained children.",
       "category": "Data display",
       "contract": "Clamped circular progress surrounding app-owned wearable content",
-      "guidance": "Use for short at-a-glance progress. Keep long-running background work, Always On policy, and timeline updates application-owned.",
+      "guidance": "Use for short at-a-glance progress. On watchOS, isLuminanceReduced hides both ring strokes while preserving center content and its accessibility value. Wear OS ambient presentation, background work, update scheduling, and sensitive-content policy remain application-owned.",
       "id": "wearable-progress",
       "implementations": {
         "compose": {
           "api": [
             {
               "defaultValue": "Required",
-              "description": "Provides current progress.",
+              "description": "Clamps current progress to zero through maximum; non-finite values become zero.",
               "name": "value",
-              "values": "Finite numeric value"
+              "values": "Float"
             },
             {
-              "defaultValue": "1",
-              "description": "Defines the upper bound.",
+              "defaultValue": "1f",
+              "description": "Defines the upper bound. Non-positive or non-finite values use 1.",
               "name": "maximum",
-              "values": "Positive numeric value"
+              "values": "Float"
             },
             {
-              "defaultValue": "brand",
-              "description": "Applies semantic progress color.",
+              "defaultValue": "LumenWearTone.Brand",
+              "description": "Applies brand, accent, success, warning, danger, or neutral progress color.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWearTone"
             },
             {
-              "defaultValue": "4",
-              "description": "Controls the clamped ring stroke.",
+              "defaultValue": "4.dp",
+              "description": "Clamps the stroke to 2–12 native display units; non-finite values use 4.",
               "name": "lineWidth",
-              "values": "Native display units"
+              "values": "Dp"
             },
             {
               "defaultValue": "Required",
-              "description": "Provides application-owned center content.",
+              "description": "Provides application-owned center content. Give the content or its container a size for the ring.",
               "name": "content",
-              "values": "Native view slot"
+              "values": "@Composable BoxScope.() -> Unit"
             }
           ],
           "example": "LumenWearProgressRing(value = elapsed, maximum = threshold) {\n    TimerLabel()\n}",
@@ -93754,33 +93766,33 @@
           "api": [
             {
               "defaultValue": "Required",
-              "description": "Provides current progress.",
+              "description": "Clamps current progress to zero through maximum; non-finite values become zero.",
               "name": "value",
-              "values": "Finite numeric value"
+              "values": "Double"
             },
             {
               "defaultValue": "1",
-              "description": "Defines the upper bound.",
+              "description": "Defines the upper bound. Non-positive or non-finite values use 1.",
               "name": "maximum",
-              "values": "Positive numeric value"
+              "values": "Double"
             },
             {
-              "defaultValue": "brand",
-              "description": "Applies semantic progress color.",
+              "defaultValue": ".brand",
+              "description": "Applies brand, accent, success, warning, danger, or neutral progress color.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWatchTone"
             },
             {
               "defaultValue": "4",
-              "description": "Controls the clamped ring stroke.",
+              "description": "Clamps the stroke to 2–12 native display units; non-finite values use 4.",
               "name": "lineWidth",
-              "values": "Native display units"
+              "values": "CGFloat"
             },
             {
               "defaultValue": "Required",
-              "description": "Provides application-owned center content.",
+              "description": "Provides application-owned center content. Give the content or its container a size for the ring.",
               "name": "content",
-              "values": "Native view slot"
+              "values": "@ViewBuilder () -> Content"
             }
           ],
           "example": "LumenWatchProgressRing(value: elapsed, maximum: threshold) {\n    TimerLabel()\n}",
@@ -93819,19 +93831,19 @@
               "defaultValue": "Required",
               "description": "Provides concise status meaning.",
               "name": "text",
-              "values": "Native localized text"
+              "values": "String"
             },
             {
-              "defaultValue": "neutral",
-              "description": "Applies semantic emphasis.",
+              "defaultValue": "LumenWearTone.Neutral",
+              "description": "Applies brand, accent, success, warning, danger, or neutral emphasis.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWearTone"
             },
             {
-              "defaultValue": "nil",
-              "description": "Adds a supporting wearable glyph.",
+              "defaultValue": "null",
+              "description": "Adds a supporting visual slot on Wear OS or an SF Symbol name on watchOS.",
               "name": "leading",
-              "values": "Optional native visual"
+              "values": "(@Composable RowScope.() -> Unit)?"
             }
           ],
           "example": "LumenWearStatus(text = \"Phone unavailable\", tone = LumenWearTone.Warning)",
@@ -93857,20 +93869,20 @@
             {
               "defaultValue": "Required",
               "description": "Provides concise status meaning.",
-              "name": "title",
-              "values": "Native localized text"
+              "name": "_ title",
+              "values": "LocalizedStringKey"
             },
             {
-              "defaultValue": "neutral",
-              "description": "Applies semantic emphasis.",
+              "defaultValue": ".neutral",
+              "description": "Applies brand, accent, success, warning, danger, or neutral emphasis.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWatchTone"
             },
             {
               "defaultValue": "nil",
-              "description": "Adds a supporting wearable glyph.",
+              "description": "Adds a supporting visual slot on Wear OS or an SF Symbol name on watchOS.",
               "name": "systemName",
-              "values": "Optional native visual"
+              "values": "String?"
             }
           ],
           "example": "LumenWatchStatus(\"5-1-1\", systemName: \"cross.case.fill\", tone: .danger)",
@@ -93897,7 +93909,7 @@
       "tier": "shared"
     },
     {
-      "accessibility": "Combines label, value, and optional detail into one concise readable metric.",
+      "accessibility": "Combines label, value, and optional detail into one readable metric on watchOS and Wear OS. Keep the formatted value concise and localize the label and detail.",
       "category": "Data display",
       "contract": "At-a-glance wearable label, value, and optional detail",
       "guidance": "Use for one high-priority value with a short label. Avoid dashboard grids that overload small round screens.",
@@ -93909,7 +93921,7 @@
               "defaultValue": "Required",
               "description": "Names the metric.",
               "name": "label",
-              "values": "Native localized text"
+              "values": "String"
             },
             {
               "defaultValue": "Required",
@@ -93918,16 +93930,16 @@
               "values": "String"
             },
             {
-              "defaultValue": "nil",
-              "description": "Adds brief supporting context.",
+              "defaultValue": "null",
+              "description": "Adds brief supporting context. Wear OS omits null, empty, or blank detail.",
               "name": "detail",
-              "values": "Optional native localized text"
+              "values": "String?"
             },
             {
-              "defaultValue": "neutral",
-              "description": "Applies semantic value color.",
+              "defaultValue": "LumenWearTone.Neutral",
+              "description": "Applies brand, accent, success, warning, danger, or neutral value color.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWearTone"
             }
           ],
           "example": "@Composable\nfun DurationMetric(elapsed: String) {\n    LumenWearMetric(label = \"Duration\", value = elapsed, tone = LumenWearTone.Brand)\n}",
@@ -93953,8 +93965,8 @@
             {
               "defaultValue": "Required",
               "description": "Names the metric.",
-              "name": "label",
-              "values": "Native localized text"
+              "name": "_ label",
+              "values": "LocalizedStringKey"
             },
             {
               "defaultValue": "Required",
@@ -93964,15 +93976,15 @@
             },
             {
               "defaultValue": "nil",
-              "description": "Adds brief supporting context.",
+              "description": "Adds brief supporting context. Wear OS omits null, empty, or blank detail.",
               "name": "detail",
-              "values": "Optional native localized text"
+              "values": "LocalizedStringKey?"
             },
             {
-              "defaultValue": "neutral",
-              "description": "Applies semantic value color.",
+              "defaultValue": ".neutral",
+              "description": "Applies brand, accent, success, warning, danger, or neutral value color.",
               "name": "tone",
-              "values": "brand · accent · success · warning · danger · neutral"
+              "values": "LumenWatchTone"
             }
           ],
           "example": "LumenWatchMetric(\"Duration\", value: elapsed, tone: .brand)",
@@ -94002,28 +94014,28 @@
       "accessibility": "Preserves child actions and content in native traversal order without collapsing distinct controls.",
       "category": "Layout",
       "contract": "Compact wearable row with flexible leading, content, and trailing slots",
-      "guidance": "Use inside native wearable scrolling containers. Keep list state, selection, navigation, and rotary input in the application.",
+      "guidance": "Use inside native wearable scrolling containers. Keep list state, selection, navigation, and rotary input in the application. SwiftUI offers content-only and three-slot initializers and stacks slots at accessibility text sizes. Wear OS makes each side slot independently optional and keeps a 48 dp minimum row height.",
       "id": "wearable-list-row",
       "implementations": {
         "compose": {
           "api": [
             {
-              "defaultValue": "nil / EmptyView",
+              "defaultValue": "null",
               "description": "Provides compact identity.",
               "name": "leading",
-              "values": "Optional native view slot"
+              "values": "(@Composable RowScope.() -> Unit)?"
             },
             {
               "defaultValue": "Required",
               "description": "Provides primary row content.",
               "name": "content",
-              "values": "Native view slot"
+              "values": "@Composable RowScope.() -> Unit"
             },
             {
-              "defaultValue": "nil / EmptyView",
+              "defaultValue": "null",
               "description": "Provides short status or actions.",
               "name": "trailing",
-              "values": "Optional native view slot"
+              "values": "(@Composable RowScope.() -> Unit)?"
             }
           ],
           "example": "@Composable\nfun TimerHistoryRow() {\n    LumenWearListRow { TimerHistoryLabel() }\n}",
@@ -94047,30 +94059,37 @@
         "swiftui": {
           "api": [
             {
-              "defaultValue": "nil / EmptyView",
+              "defaultValue": "Required in three-slot initializer; EmptyView in content-only initializer",
               "description": "Provides compact identity.",
               "name": "leading",
-              "values": "Optional native view slot"
+              "values": "@ViewBuilder () -> Leading"
             },
             {
               "defaultValue": "Required",
               "description": "Provides primary row content.",
               "name": "content",
-              "values": "Native view slot"
+              "values": "@ViewBuilder () -> Content"
             },
             {
-              "defaultValue": "nil / EmptyView",
+              "defaultValue": "Required in three-slot initializer; EmptyView in content-only initializer",
               "description": "Provides short status or actions.",
               "name": "trailing",
-              "values": "Optional native view slot"
+              "values": "@ViewBuilder () -> Trailing"
             }
           ],
-          "example": "LumenWatchListRow { TimerHistoryLabel() }",
+          "example": "LumenWatchListRow {\n    Text(\"Last timer: 42 seconds\")\n}",
           "examples": [
             {
-              "code": "LumenWatchListRow { TimerHistoryLabel() }",
-              "id": "basic",
-              "label": "Basic"
+              "code": "LumenWatchListRow {\n    Text(\"Last timer: 42 seconds\")\n}",
+              "description": "The content-only initializer supplies EmptyView for both side slots.",
+              "id": "content",
+              "label": "Content only"
+            },
+            {
+              "code": "LumenWatchListRow {\n    LumenIcon(systemName: \"timer\")\n} content: {\n    Text(\"Last timer\")\n} trailing: {\n    Text(\"42 seconds\")\n}",
+              "description": "The three-slot initializer requires leading, content, and trailing. Supply EmptyView() for either unused side slot.",
+              "id": "slots",
+              "label": "Leading and trailing"
             }
           ],
           "exportName": "LumenWatchListRow",

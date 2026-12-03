@@ -11,8 +11,10 @@
 		019C3E8E5EF979AF210970BC /* CommandParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CE65254E96890A73A14FCB /* CommandParityExample.swift */; };
 		085D5763C1D14A246C896486 /* TreeGridParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3873A95F16EFE199CF8DE7CC /* TreeGridParityExample.swift */; };
 		0A78480519D1F79BCCB08A2B /* TreeSelectParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B137475D2B5E5290E2B7A32 /* TreeSelectParityExample.swift */; };
+		17CE949482D36DCB0EEAF2F1 /* WatchGalleryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6132A263A51DD8288D679792 /* WatchGalleryUITests.swift */; };
 		18FDAE1D340A6A85241B15B7 /* TableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239C19188D453017567CDF10 /* TableParityExample.swift */; };
 		1AD09D6BAD61D64C9559FF33 /* LumenApplePlaygroundApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE69F938031E87BABC3FCC66 /* LumenApplePlaygroundApp.swift */; };
+		1B22A1A2171CF7C9199DC60B /* TimerParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745DF5A01F58670EC40213D5 /* TimerParityExample.swift */; };
 		1CD3097C0DDE5216F954C852 /* RichTextParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DBEBDBF0FB5D511CFAD7DB /* RichTextParityExample.swift */; };
 		1FD33D9C49CD77D173073503 /* AgendaParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */; };
 		2152E330D2F38DC10E5E5616 /* ScheduleParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF89347B50B6EABEC242B28 /* ScheduleParityExample.swift */; };
@@ -52,6 +54,7 @@
 		79C1AE37F0029B77EC9381F7 /* DataTableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */; };
 		81D7A8F2D08567023C275929 /* TransferParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = C071B6F5EF2E4F4825BC28DC /* TransferParityExample.swift */; };
 		8B9E817F2C9ACF09C187BC6E /* PlaygroundParityExamplesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498DE581FB012C81BFFD8BE6 /* PlaygroundParityExamplesView.swift */; };
+		8F1EF17495320944EED5D043 /* LumenWatchPlayground.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A74CE400BC46C61E435CCDCB /* LumenWatchPlayground.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		91A2AF2E011BA885CFD033FF /* PlaygroundAdvancedInputsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48D0AE883A9D2E8CA87E712A /* PlaygroundAdvancedInputsView.swift */; };
 		98C1AA51CD562EA2E42CD67A /* PlaygroundWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B8880B20E69D9623FBE419 /* PlaygroundWorkspaceView.swift */; };
 		9C0AADAE80963A40CF3F9D3D /* TreeGridParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3873A95F16EFE199CF8DE7CC /* TreeGridParityExample.swift */; };
@@ -86,12 +89,14 @@
 		E8C8495E7FF73558F9242C62 /* AgendaParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */; };
 		EA8330549EDCCDB72343C25B /* PlaygroundCatalog.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665A7EE097F09530030DCF0D /* PlaygroundCatalog.generated.swift */; };
 		EB0BAF57DA9822940D2A710A /* LumenWatchPlaygroundApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB685E8C1D6ED87B7329F1E /* LumenWatchPlaygroundApp.swift */; };
+		F1B106C6455FF693DCAF83D1 /* WatchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 402468E775CD9061A7D4D733 /* WatchAssets.xcassets */; };
 		F6FC73E55CFB20FC5A23B088 /* PlaygroundAdvancedInputsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48D0AE883A9D2E8CA87E712A /* PlaygroundAdvancedInputsView.swift */; };
 		F8E4ABC1A336A6607D841E29 /* PlaygroundShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 581FE601DC8DCCAACDE42246 /* PlaygroundShell.swift */; };
 		FA92D29F3686CB1C24013F88 /* TourParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C5591BD6B49FBACC095C4 /* TourParityExample.swift */; };
 		FA9360479DDD26FC4936D801 /* RichTextParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DBEBDBF0FB5D511CFAD7DB /* RichTextParityExample.swift */; };
 		FD31C446CD8426AD60FE8B03 /* RatingParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D0AB5D763EB5ABEEEA9ECA /* RatingParityExample.swift */; };
 		FEF986FC3BE784755D60F89B /* TableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239C19188D453017567CDF10 /* TableParityExample.swift */; };
+		FF921B8516F8476D8CDA4187 /* TimerParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745DF5A01F58670EC40213D5 /* TimerParityExample.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -101,6 +106,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = B87CA3EC27EB3E2B33212422;
 			remoteInfo = LumenApplePlayground;
+		};
+		210FBE2C64763250FC6643DF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6D32CE28C8DD1B4872E3E316 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AABF2EC4C9D4597976C5AC7B;
+			remoteInfo = LumenWatchPlayground;
+		};
+		42608FCE8B16F4278F1484D0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6D32CE28C8DD1B4872E3E316 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AABF2EC4C9D4597976C5AC7B;
+			remoteInfo = LumenWatchPlayground;
 		};
 		DDA994642B3E72C7C8BD6EF4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -112,6 +131,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		9EC13A05F834764F20385DF1 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				8F1EF17495320944EED5D043 /* LumenWatchPlayground.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BAB02BF0EBD75ECEBF604B36 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -140,17 +170,21 @@
 		3873A95F16EFE199CF8DE7CC /* TreeGridParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeGridParityExample.swift; sourceTree = "<group>"; };
 		399D6F6E9C693782368B32EC /* LumenWidgetPlayground.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LumenWidgetPlayground.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A6EC8792199429B0A3C6F02 /* KanbanColumnParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanbanColumnParityExample.swift; sourceTree = "<group>"; };
+		402468E775CD9061A7D4D733 /* WatchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = WatchAssets.xcassets; sourceTree = "<group>"; };
 		48D0AE883A9D2E8CA87E712A /* PlaygroundAdvancedInputsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundAdvancedInputsView.swift; sourceTree = "<group>"; };
 		498DE581FB012C81BFFD8BE6 /* PlaygroundParityExamplesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundParityExamplesView.swift; sourceTree = "<group>"; };
+		4AC532E1CC3E145B1667F7A6 /* LumenWatchPlaygroundUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LumenWatchPlaygroundUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4C6713B0CADD67BC29E2E936 /* CalendarParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarParityExample.swift; sourceTree = "<group>"; };
 		5128309A5EE62A8C5B16E7CD /* lumen */ = {isa = PBXFileReference; lastKnownFileType = folder; name = lumen; path = ../..; sourceTree = SOURCE_ROOT; };
 		581FE601DC8DCCAACDE42246 /* PlaygroundShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundShell.swift; sourceTree = "<group>"; };
 		589EA975D33D82FDDB65885C /* PlaygroundMacCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundMacCommands.swift; sourceTree = "<group>"; };
 		5DB685E8C1D6ED87B7329F1E /* LumenWatchPlaygroundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenWatchPlaygroundApp.swift; sourceTree = "<group>"; };
+		6132A263A51DD8288D679792 /* WatchGalleryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGalleryUITests.swift; sourceTree = "<group>"; };
 		6293A9464DB168C11DD20B3C /* AIParityExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIParityExamples.swift; sourceTree = "<group>"; };
 		63BB1942FA8B6D286F1A9EBE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		665A7EE097F09530030DCF0D /* PlaygroundCatalog.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundCatalog.generated.swift; sourceTree = "<group>"; };
 		72B8880B20E69D9623FBE419 /* PlaygroundWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundWorkspaceView.swift; sourceTree = "<group>"; };
+		745DF5A01F58670EC40213D5 /* TimerParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerParityExample.swift; sourceTree = "<group>"; };
 		75CE65254E96890A73A14FCB /* CommandParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandParityExample.swift; sourceTree = "<group>"; };
 		7746B4DABCDEEE4EBA0E6C29 /* TooltipParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TooltipParityExample.swift; sourceTree = "<group>"; };
 		7AFA861238EAAF380F337102 /* TimelineParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineParityExample.swift; sourceTree = "<group>"; };
@@ -231,6 +265,7 @@
 				DE258D8D5B5E09B006098DED /* Packages */,
 				DC5232210B3A8BE4F18A8383 /* Supporting */,
 				D34D651DB1AB9B9B1907A9F2 /* UITests */,
+				7561CCC11CEA7805BB7D16F6 /* WatchUITests */,
 				8FF15E17560DC8DEB07592CC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -244,6 +279,14 @@
 			path = Sources/LumenWatchPlayground;
 			sourceTree = "<group>";
 		};
+		7561CCC11CEA7805BB7D16F6 /* WatchUITests */ = {
+			isa = PBXGroup;
+			children = (
+				6132A263A51DD8288D679792 /* WatchGalleryUITests.swift */,
+			);
+			path = WatchUITests;
+			sourceTree = "<group>";
+		};
 		8FF15E17560DC8DEB07592CC /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -251,6 +294,7 @@
 				F3B760A456295F63FEB652B8 /* LumenApplePlaygroundUITests.xctest */,
 				9D8A29BB3FCB9C15B321E3AE /* LumenMacPlayground.app */,
 				A74CE400BC46C61E435CCDCB /* LumenWatchPlayground.app */,
+				4AC532E1CC3E145B1667F7A6 /* LumenWatchPlaygroundUITests.xctest */,
 				399D6F6E9C693782368B32EC /* LumenWidgetPlayground.appex */,
 			);
 			name = Products;
@@ -271,6 +315,7 @@
 			isa = PBXGroup;
 			children = (
 				63BB1942FA8B6D286F1A9EBE /* Assets.xcassets */,
+				402468E775CD9061A7D4D733 /* WatchAssets.xcassets */,
 			);
 			path = Supporting;
 			sourceTree = "<group>";
@@ -316,6 +361,7 @@
 				86F9CA8AF2936CE6EF5B7FEC /* StepperParityExample.swift */,
 				239C19188D453017567CDF10 /* TableParityExample.swift */,
 				7AFA861238EAAF380F337102 /* TimelineParityExample.swift */,
+				745DF5A01F58670EC40213D5 /* TimerParityExample.swift */,
 				7746B4DABCDEEE4EBA0E6C29 /* TooltipParityExample.swift */,
 				A14C5591BD6B49FBACC095C4 /* TourParityExample.swift */,
 				C071B6F5EF2E4F4825BC28DC /* TransferParityExample.swift */,
@@ -330,6 +376,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		48DA764738C78A19EE031422 /* LumenWatchPlaygroundUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9932491D116DA6BF7B0A3D20 /* Build configuration list for PBXNativeTarget "LumenWatchPlaygroundUITests" */;
+			buildPhases = (
+				FE20CE6B8CDD213E5613711B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				93C7694FFD047EC18767F8E5 /* PBXTargetDependency */,
+			);
+			name = LumenWatchPlaygroundUITests;
+			packageProductDependencies = (
+			);
+			productName = LumenWatchPlaygroundUITests;
+			productReference = 4AC532E1CC3E145B1667F7A6 /* LumenWatchPlaygroundUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		547E857C496D57AAF4F20375 /* LumenApplePlaygroundUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1DA9A96844CAED130DFED27 /* Build configuration list for PBXNativeTarget "LumenApplePlaygroundUITests" */;
@@ -392,6 +456,7 @@
 			buildConfigurationList = 7E27A7D1A459A121495BB26E /* Build configuration list for PBXNativeTarget "LumenWatchPlayground" */;
 			buildPhases = (
 				C78337A39B4C1ED8DEDBD490 /* Sources */,
+				FA213395DE7F39E220062494 /* Resources */,
 				1D6DB7F802A3F558048F6CBE /* Frameworks */,
 			);
 			buildRules = (
@@ -414,11 +479,13 @@
 				40510506176E228045152ADF /* Resources */,
 				7A387EC4D9DB93C38042A9C2 /* Frameworks */,
 				BAB02BF0EBD75ECEBF604B36 /* Embed Foundation Extensions */,
+				9EC13A05F834764F20385DF1 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				7257008578C129A7DE6F3007 /* PBXTargetDependency */,
+				D923C81939EC128B640825A6 /* PBXTargetDependency */,
 			);
 			name = LumenApplePlayground;
 			packageProductDependencies = (
@@ -435,8 +502,11 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					48DA764738C78A19EE031422 = {
+						TestTargetID = AABF2EC4C9D4597976C5AC7B;
+					};
 					547E857C496D57AAF4F20375 = {
 						TestTargetID = B87CA3EC27EB3E2B33212422;
 					};
@@ -449,7 +519,8 @@
 						ProvisioningStyle = Automatic;
 					};
 					AABF2EC4C9D4597976C5AC7B = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = BY4995HQ3J;
+						ProvisioningStyle = Automatic;
 					};
 					B87CA3EC27EB3E2B33212422 = {
 						DevelopmentTeam = BY4995HQ3J;
@@ -478,6 +549,7 @@
 				A1744112F1B4A2ED319D9D98 /* LumenMacPlayground */,
 				646E633DD983191F4D179E43 /* LumenWidgetPlayground */,
 				AABF2EC4C9D4597976C5AC7B /* LumenWatchPlayground */,
+				48DA764738C78A19EE031422 /* LumenWatchPlaygroundUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -496,6 +568,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				DB50ECBEE184BDB2D1838CE8 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA213395DE7F39E220062494 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1B106C6455FF693DCAF83D1 /* WatchAssets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -544,6 +624,7 @@
 				B7411FDED7A8E141F59C6454 /* StepperParityExample.swift in Sources */,
 				FEF986FC3BE784755D60F89B /* TableParityExample.swift in Sources */,
 				DA79C0B99783F2C92D9CC68A /* TimelineParityExample.swift in Sources */,
+				1B22A1A2171CF7C9199DC60B /* TimerParityExample.swift in Sources */,
 				BFBEB6E79F2A3F742940B992 /* TooltipParityExample.swift in Sources */,
 				FA92D29F3686CB1C24013F88 /* TourParityExample.swift in Sources */,
 				A3CA82E708CAD60F5C073498 /* TransferParityExample.swift in Sources */,
@@ -587,6 +668,7 @@
 				A14CCFACB71C261EC821F449 /* StepperParityExample.swift in Sources */,
 				18FDAE1D340A6A85241B15B7 /* TableParityExample.swift in Sources */,
 				2554BDCFE0E381C7AADAA3F7 /* TimelineParityExample.swift in Sources */,
+				FF921B8516F8476D8CDA4187 /* TimerParityExample.swift in Sources */,
 				A70BD02D3F462353F61511A6 /* TooltipParityExample.swift in Sources */,
 				E6E58627404A9B46C9CEC582 /* TourParityExample.swift in Sources */,
 				81D7A8F2D08567023C275929 /* TransferParityExample.swift in Sources */,
@@ -615,6 +697,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FE20CE6B8CDD213E5613711B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17CE949482D36DCB0EEAF2F1 /* WatchGalleryUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -627,6 +717,16 @@
 			isa = PBXTargetDependency;
 			target = 646E633DD983191F4D179E43 /* LumenWidgetPlayground */;
 			targetProxy = DDA994642B3E72C7C8BD6EF4 /* PBXContainerItemProxy */;
+		};
+		93C7694FFD047EC18767F8E5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AABF2EC4C9D4597976C5AC7B /* LumenWatchPlayground */;
+			targetProxy = 42608FCE8B16F4278F1484D0 /* PBXContainerItemProxy */;
+		};
+		D923C81939EC128B640825A6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AABF2EC4C9D4597976C5AC7B /* LumenWatchPlayground */;
+			targetProxy = 210FBE2C64763250FC6643DF /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -762,19 +862,23 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BY4995HQ3J;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lumen Watch";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_WKApplication = YES;
-				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.santi020k.lumen.playground.apple;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				MARKETING_VERSION = 1.0.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.watch;
+				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch;
+				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_WATCH_APP_STORE_PROFILE)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
+				VERSIONING_SYSTEM = "apple-generic";
 				WATCHOS_DEPLOYMENT_TARGET = 9.0;
 			};
 			name = Release;
@@ -801,6 +905,46 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
+		};
+		44963D8036BD9DEC10A93535 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch.uitests;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = LumenWatchPlayground;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Debug;
+		};
+		5CA22EFE7DF248026E4FDB07 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch.uitests;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = LumenWatchPlayground;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Release;
 		};
 		AB2F961F47413DC98CD6D80B /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -957,19 +1101,23 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BY4995HQ3J;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lumen Watch";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_WKApplication = YES;
-				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.santi020k.lumen.playground.apple;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				MARKETING_VERSION = 1.0.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.watch;
+				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch;
+				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_WATCH_APP_STORE_PROFILE)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
+				VERSIONING_SYSTEM = "apple-generic";
 				WATCHOS_DEPLOYMENT_TARGET = 9.0;
 			};
 			name = Debug;
@@ -991,6 +1139,15 @@
 			buildConfigurations = (
 				F88F0A850289312DAC393C84 /* Debug */,
 				2BC8DC344C05F3A9E3DC837B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9932491D116DA6BF7B0A3D20 /* Build configuration list for PBXNativeTarget "LumenWatchPlaygroundUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				44963D8036BD9DEC10A93535 /* Debug */,
+				5CA22EFE7DF248026E4FDB07 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

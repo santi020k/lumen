@@ -161,6 +161,26 @@ const appleIcon = join(
 
 await assertPng(appleIcon, 1024, 1024)
 
+const watchIconSet = join(
+  repositoryRoot,
+  'apps',
+  'playground-apple',
+  'Supporting',
+  'WatchAssets.xcassets',
+  'AppIcon.appiconset'
+)
+
+await assertPng(join(watchIconSet, 'AppIcon-1024.png'), 1024, 1024)
+
+const watchIconManifest = JSON.parse(await readFile(join(watchIconSet, 'Contents.json'), 'utf8'))
+
+assert.ok(
+  watchIconManifest.images.some(
+    image => image.filename === 'AppIcon-1024.png' && image.platform === 'watchos' && image.size === '1024x1024'
+  ),
+  'The Apple Watch icon must use its generated 1024px watchOS asset'
+)
+
 for (const [filename, size] of [
   ['AppIcon-Mac-16.png', 16],
   ['AppIcon-Mac-16@2x.png', 32],
