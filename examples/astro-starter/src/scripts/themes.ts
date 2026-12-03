@@ -21,6 +21,7 @@ export const starterThemes = [
   { value: 'paper', label: 'Paper', root: 'lumen', preset: 'paper' },
   { value: 'luminous', label: 'Luminous', root: 'lumen', preset: 'luminous' },
   { value: 'voltage', label: 'Voltage', root: 'lumen', preset: 'voltage' },
+  { value: 'studio', label: 'Studio', root: 'lumen', preset: 'studio' },
   { value: 'signal', label: 'Signal', root: 'lumen', preset: 'signal' },
   { value: 'glass', label: 'Glass', root: 'lumen', preset: 'glass' },
   // Harbor stays last: it is the editable community example in `src/styles/harbor.css`.

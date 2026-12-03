@@ -5,6 +5,7 @@ import '@santi020k/lumen-astro/styles/themes/santi020k.css'
 import '@santi020k/lumen-astro/styles/themes/paper.css'
 import '@santi020k/lumen-astro/styles/themes/luminous.css'
 import '@santi020k/lumen-astro/styles/themes/voltage.css'
+import '@santi020k/lumen-astro/styles/themes/studio.css'
 import '@santi020k/lumen-astro/styles/themes/signal.css'
 import '@santi020k/lumen-astro/styles/effects/glass.css'
 import './styles/harbor.css'
@@ -67,7 +68,7 @@ const titles = {
 
 const title = `${titles[page]} · Lumen Astro Starter`
 const description =
-  'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in ten themes.'
+  'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in eleven themes.'
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
 const imageAlt = `${title} social preview`
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
@@ -165,7 +166,7 @@ const structuredData = JSON.stringify({
     </main>
     <SiteFooter class="starter-footer" navLabel="Starter links">
       <strong slot="brand">Make it yours.</strong>
-      <p slot="brand">Four starting points. Fourteen themes. Free for personal and commercial projects.</p>
+      <p slot="brand">Four starting points. Eleven themes. Free for personal and commercial projects.</p>
       {showStarterLinks && (
         <ButtonLink slot="brand" class="starter-footer-action" href="/downloads/lumen-astro-starter.zip" variant="secondary" download>
           Download starter
