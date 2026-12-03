@@ -1,6 +1,5 @@
 ---
 "@santi020k/lumen-react-native": minor
-"@santi020k/lumen": patch
 ---
 
 Add `LumenScreen`, `LumenAdaptiveModal`, and `LumenEntrance` to React Native for the screen structure
