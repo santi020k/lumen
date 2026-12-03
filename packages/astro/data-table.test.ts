@@ -69,7 +69,9 @@ test('requests manual sorting from the authored header state without moving rows
   initDataTableSorting(root, table)
   initDataTableSorting(root, table)
   control(table).click()
-  expect(events).toEqual([{ key: 'name', columnIndex: 0, direction: 'descending' }])
+  expect(events).toEqual([
+    { key: 'name', columnIndex: 0, direction: 'descending', sorting: [{ key: 'name', direction: 'descending' }] }
+  ])
   expect(labels(table)).toEqual(['Beta', 'Alpha'])
   expect(table.querySelector('th')?.getAttribute('aria-sort')).toBe('descending')
 })
@@ -177,4 +179,60 @@ test('data-driven headers and cells expose numeric presentation independently of
     source.match(/data-numeric=\{String\(resolveLumenTableNumeric\(column.numeric, column.sort\)\)\}/gu)
   ).toHaveLength(2)
   expect(source).toContain("data-ui-datatable-sortable={column.sortable ? 'true' : undefined}")
+})
+
+test('multi-sort stays aligned after selection insertion and moves expanded records with their details', async () => {
+  document.body.innerHTML = `<div data-ui-datatable data-ui-datatable-selectable="true" data-ui-datatable-multi-sort="true"
+    data-ui-datatable-sort-priority-label="Orden {priority}: {direction}"
+    data-ui-datatable-sort-ascending-label="ascendente">
+    <table><thead><tr>
+      <th data-sortable data-ui-datatable-sort-key="team">Team</th>
+      <th data-sortable data-ui-datatable-sort-key="amount" data-ui-datatable-sort-type="number">Amount</th>
+    </tr></thead><tbody>
+      <tr data-value="a"><td>Alpha</td><td>20</td></tr>
+      <tr data-ui-datatable-detail><td colspan="2">Detail A</td></tr>
+      <tr data-value="b"><td>Beta</td><td>5</td></tr>
+      <tr data-value="c"><td>Alpha</td><td>10</td></tr>
+    </tbody></table>
+  </div>`
+  const { initDataTables } = await import('./runtime/features/data-table.js')
+
+  initDataTables(document)
+  const table = document.querySelector('table')
+  const root = document.querySelector<HTMLElement>('[data-ui-datatable]')
+  const team = document.querySelector<HTMLButtonElement>('[data-ui-datatable-sort-key="team"] button')
+  const amount = document.querySelector<HTMLButtonElement>('[data-ui-datatable-sort-key="amount"] button')
+
+  if (!table || !root || !team || !amount) throw new Error('Missing multi-sort fixture')
+
+  const events: unknown[] = []
+
+  root.addEventListener('ui:data-table-sort-change', event => {
+    if (event instanceof CustomEvent) {
+      const detail: unknown = event.detail
+
+      events.push(detail)
+    }
+  })
+  table.querySelector<HTMLInputElement>('[data-value="a"] input')?.click()
+  team.click()
+  amount.dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true }))
+  expect(bodyRows(table)).toEqual(['c', 'a', 'detail:Detail A', 'b'])
+  expect(table.querySelector<HTMLInputElement>('[data-value="a"] input')?.checked).toBe(true)
+  expect(table.querySelector<HTMLTableCellElement>('[data-ui-datatable-detail] td')?.colSpan).toBe(3)
+  expect(amount.querySelector('.ui-sr-only')?.textContent).toBe('Orden 2: ascendente')
+  expect(events.at(-1)).toEqual({
+    key: 'amount',
+    columnIndex: 2,
+    direction: 'ascending',
+    sorting: [
+      { key: 'team', direction: 'ascending' },
+      { key: 'amount', direction: 'ascending' }
+    ]
+  })
+
+  root.dataset.uiDatatableSorting = '[]'
+  await Promise.resolve()
+  expect(bodyRows(table)).toEqual(['a', 'detail:Detail A', 'b', 'c'])
+  expect(events).toHaveLength(2)
 })

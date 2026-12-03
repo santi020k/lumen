@@ -1,5 +1,5 @@
 ---
-import { Code, Link, Typography } from '@santi020k/lumen-astro'
+import { Code, CodeTabs, Link, Typography } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import ChangelogList from '../../../examples/recipes/ChangelogList.astro'
@@ -7,11 +7,29 @@ import changelogSource from '../../../examples/recipes/ChangelogList.astro?raw'
 import NotificationBell from '../../../examples/recipes/NotificationBell.astro'
 import notificationSource from '../../../examples/recipes/NotificationBell.astro?raw'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+
+const installCommands = [
+  { target: 'astro', label: 'Astro' },
+  { target: 'react', label: 'React' },
+  { target: 'elements', label: 'Web Components' }
+].map(({ target, label }) => ({
+  value: target,
+  label,
+  language: 'bash',
+  code: `pnpm exec lumen add notification-bell --target ${target}\npnpm exec lumen add changelog --target ${target}`
+}))
 ---
 
 <DocsLayout title="Changelog and notification recipes" description="Compose a release changelog and a notification bell from Timeline, Badge, FormattedDate, Popover and FloatingBadge." breadcrumbs={[{ href: '/docs/web', label: 'Web' }, { href: '/docs/web/changelog-and-notifications', label: 'Changelog and notifications' }]}>
   <Typography>
     <DocsPageHero compact title="Changelog and notifications" description="Two compositions of public Lumen components. Neither needs a dedicated component or extra CSS." eyebrow="Recipes" />
+
+    <h2 id="install">Install editable starters</h2>
+    <CodeTabs ariaLabel="Recipe framework" items={installCommands} />
+    <p>The starters include ready, loading, empty, and error views. Supply a stable instance id and application-owned snapshots. Notifications keep unread state until the host confirms an explicit mark-as-read request; opening the panel never changes it.</p>
+    <p>React exports <code>NotificationBell</code> and <code>Changelog</code> with <code>onRead(id)</code> and <code>onRetry()</code> callbacks. The notification starter includes a local <code>NotificationBellDemo</code>. Use <code>pendingIds</code>, <code>readError</code>, and a single <code>announcement</code> to reflect the save lifecycle.</p>
+    <p>Astro emits <code>lumen:notification-read-request</code> with an id, <code>lumen:notification-retry-request</code>, and <code>lumen:changelog-retry-request</code>. Elements uses the same events through <code>renderNotificationBell(root, options)</code> and <code>renderChangelog(root, options)</code>. Handle requests in the host and render the confirmed next snapshot; no backend or persistence is installed.</p>
+    <p>Keep global styles and adapter runtime setup at the application entry. The following smaller examples explain the composition; the installed source adds the state and retry contracts.</p>
 
     <h2 id="changelog-list">Changelog list</h2>
     <p>Compose <Link href="/docs/components/timeline">Timeline</Link> for the release order, a heading with a self-link for each version, <Link href="/docs/components/formatted-date">FormattedDate</Link> for the machine-readable release date, and <Link href="/docs/components/badge">Badge</Link> for change kinds and the latest marker.</p>

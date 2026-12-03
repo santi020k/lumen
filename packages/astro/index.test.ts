@@ -959,8 +959,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(column).toContain('data-ui-kanban-column={value}')
     expect(empty).toContain("variant?: 'compact' | 'default'")
     expect(runtime).toContain('const initKanbanBoards = (scope: ParentNode): void =>')
-    expect(runtime).toContain("new CustomEvent('ui:kanban-move-request'")
-    expect(runtime).toContain('cancelable: true')
+    expect(runtime).toContain('createLumenKanbanFeedbackController')
     expect(runtime).toContain("input: 'keyboard' | 'pointer'")
 
     const kanbanRuntime = await readFile(new URL('./runtime/features/kanban.ts', packageRoot), 'utf8')

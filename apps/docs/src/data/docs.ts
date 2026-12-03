@@ -1000,11 +1000,11 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
   DataTable: keyboardRows(
     [
       'Enter, Space on a sortable header',
-      'Sort by that column, cycling ascending, descending, and the original order.'
+      'Sort by that column. Single-sort mode cycles ascending, descending, and original order; multi-sort mode replaces the active criteria with this column.'
     ],
     [
       'Shift+Enter, Shift+click on a sortable header',
-      'With React multiSort, add the column as the next sort criterion or reverse it while keeping earlier criteria. Requires sorting or defaultSorting.'
+      'With multiSort (multi-sort in Elements), add the column as the next criterion or reverse it while preserving earlier criteria. React requires sorting or defaultSorting.'
     ],
     ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']
   ),
@@ -2407,6 +2407,27 @@ const apiReferenceByComponent = {
       ['react']
     ),
     apiRow(
+      'multiSort, defaultSorting, sortPriorityLabel, sortAscendingLabel, sortDescendingLabel',
+      'boolean, LumenDataTableSort[], string templates',
+      'false, []',
+      'Astro initializes ordered criteria. Shift activation adds criteria; sortPriorityLabel supports {priority} and {direction}. Update data-ui-datatable-sorting to synchronize application state.',
+      ['astro']
+    ),
+    apiRow(
+      'multi-sort, sorting, sort-priority-label, sort-ascending-label, sort-descending-label',
+      'attributes; sorting also accepts a typed array property',
+      'single-sort gestures',
+      'Elements exposes ordered criteria as a JSON sorting attribute or array property. Supply data-ui-datatable-sort-key on sortable headers for stable keys.',
+      ['elements']
+    ),
+    apiRow(
+      'ui:data-table-sort-change',
+      'CustomEvent<LumenDataTableSortChangeDetail>',
+      '-',
+      'Includes ordered sorting criteria and the activated key, columnIndex, and direction. Manual sort mode emits state without reordering rows.',
+      ['astro', 'elements']
+    ),
+    apiRow(
       'selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange',
       'string[]',
       '-',
@@ -3268,6 +3289,27 @@ const apiReferenceByComponent = {
     )
   ],
   KanbanBoard: [
+    apiRow(
+      'locale, labels',
+      'string, Partial<LumenKanbanLabels>',
+      'inherited locale',
+      'Localizes requested, completed, and failed messages; templates support {column} and {item}.',
+      ['astro']
+    ),
+    apiRow(
+      'lang, requested-message, completed-message, failed-message',
+      'string attributes',
+      'inherited locale',
+      'Configures localized feedback without owning application state.',
+      ['elements']
+    ),
+    apiRow(
+      'ui:kanban-move-result',
+      'CustomEvent<LumenKanbanMoveResultDetail>',
+      '-',
+      'Dispatch on the board, or call reportLumenKanbanMoveResult, after the application confirms completion or failure. Accepting a request alone never reports success.',
+      ['astro', 'elements']
+    ),
     apiRow(
       'ui:kanban-move-request',
       'CustomEvent<LumenKanbanMoveDetail>',
@@ -9456,8 +9498,14 @@ export function WeekView() {
   {
     name: 'useKanban',
     description:
-      'Provides controlled Kanban move requests and accessible props for boards, columns, items, and dedicated drag handles across keyboard, mouse, and touch input.',
+      'Provides controlled Kanban move requests and accessible props for boards, columns, items, and dedicated drag handles across keyboard, mouse, and touch input, with localized request and application-confirmed result announcements.',
     options: [
+      hookApiRow(
+        'locale, labels',
+        'string, Partial<LumenKanbanLabels>',
+        'inherited locale',
+        'Configures requested, completed, and failed message templates with {column} and {item} placeholders.'
+      ),
       hookApiRow(
         'onMoveRequest',
         '(detail: LumenKanbanMoveDetail) => void',
@@ -9466,6 +9514,24 @@ export function WeekView() {
       )
     ],
     controller: [
+      hookApiRow(
+        'announcement',
+        'string',
+        '""',
+        'Current localized feedback text; repeated messages are cleared and announced again.'
+      ),
+      hookApiRow(
+        'liveRegionProps',
+        'props for VisuallyHidden or span',
+        '-',
+        'Spread on one element inside the board to expose polite, atomic status feedback.'
+      ),
+      hookApiRow(
+        'reportMoveResult',
+        '(detail: LumenKanbanMoveResultDetail) => boolean',
+        '-',
+        'Report the actual completed or failed result with the original move detail. Callback acceptance or resolution never implies successful persistence.'
+      ),
       hookApiRow('rootProps', 'LumenProps<"section">', '-', 'Spread onto the Kanban board root.'),
       hookApiRow(
         'getColumnProps',
@@ -9498,7 +9564,7 @@ export function WeekView() {
         'Ref for the board element used to resolve items and destinations.'
       )
     ],
-    code: `import { Button, Card, KanbanBoard, KanbanColumn, useKanban } from '@santi020k/lumen-react'
+    code: `import { Button, Card, KanbanBoard, KanbanColumn, useKanban, VisuallyHidden } from '@santi020k/lumen-react'
 
 export function EditorialBoard() {
   const kanban = useKanban({
@@ -9517,6 +9583,7 @@ export function EditorialBoard() {
         </Card>
       </KanbanColumn>
       <KanbanColumn value="published" {...kanban.getColumnProps('published')} />
+      <VisuallyHidden {...kanban.liveRegionProps} />
     </KanbanBoard>
   )
 }`

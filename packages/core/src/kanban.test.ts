@@ -1,8 +1,61 @@
+// cspell:words Movimiento solicitado
 import { describe, expect, test as it } from 'vitest'
 
-import { createLumenKanbanMoveDetail, getAdjacentKanbanColumn } from './kanban.js'
+import {
+  createLumenKanbanMoveDetail,
+  createLumenKanbanMoveResultDetail,
+  formatLumenKanbanMessage,
+  getAdjacentKanbanColumn,
+  resolveLumenKanbanLabels
+} from './kanban.js'
 
 describe('kanban contracts', () => {
+  it('localizes distinct request and outcome messages, including regional locales and safe overrides', () => {
+    expect(resolveLumenKanbanLabels('es-CO').requested).toBe('Movimiento solicitado a {column}.')
+    expect(resolveLumenKanbanLabels('not_a_locale').completed).toBe('Moved to {column}.')
+    expect(resolveLumenKanbanLabels('es', { failed: '' }).failed).toBe('No se pudo mover a {column}.')
+    expect(
+      formatLumenKanbanMessage(
+        resolveLumenKanbanLabels('en', {
+          completed: '{item}: {column}; {column}'
+        }),
+        'completed',
+        '<b>{item}</b>',
+        'Card'
+      )
+    ).toBe('Card: <b>{item}</b>; <b>{item}</b>')
+  })
+
+  it.each([null, {}, { status: 'requested' }, { status: 'completed', itemId: 'card' }])(
+    'rejects malformed outcome details: %j',
+    value => {
+      expect(createLumenKanbanMoveResultDetail(value)).toBeNull()
+    }
+  )
+
+  it('validates explicit outcome details without inferring persistence or retaining unknown fields', () => {
+    expect(
+      createLumenKanbanMoveResultDetail({
+        itemId: ' card ',
+        fromColumn: ' inbox ',
+        toColumn: ' done ',
+        input: 'keyboard',
+        status: 'failed',
+        columnLabel: 'Ready',
+        itemLabel: 'Card',
+        extra: 'ignored'
+      })
+    ).toEqual({
+      itemId: 'card',
+      fromColumn: 'inbox',
+      toColumn: 'done',
+      input: 'keyboard',
+      status: 'failed',
+      columnLabel: 'Ready',
+      itemLabel: 'Card'
+    })
+  })
+
   it('normalizes a controlled move request', () => {
     expect(
       createLumenKanbanMoveDetail({

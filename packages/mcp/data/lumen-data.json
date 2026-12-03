@@ -2,7 +2,7 @@
   "catalogManifest": {
     "components": {
       "Accordion": "704615ff77875d747763417ebfbd27d5ae6b800f8db67b31652cedafbe02bb4f",
-      "Alert": "12164d3dd87dd0ab5e7c4a280007ae78cfd56022c873755115f4f7c36560fb48",
+      "Alert": "813617f560e0275bcbee785a146dee6336d678f997dd48adb4b74faacd699852",
       "AlertDialog": "3e955c02a4f086cbc9fd9a805e688d488a3866c74f9d588d3a291ddbb07295a5",
       "Agenda": "0124a33e53f31af84eda87d89ea848b975c5026c716206574f2004e1ad3bc2a9",
       "AppHeader": "6087ea824f4fe03d0a2414e249659983091effed04805168fbdac6ba0cb1dbe7",
@@ -14,11 +14,11 @@
       "Avatar": "223671bdb5f595952f4f1ce5a4c65ac94bbb286a59653daa3d21cdff7f31385e",
       "Backdrop": "c4c8fe80342f0e3f0f320927db8a9dea80dfad4e5f4507e9d06014be154003c5",
       "BackToTop": "9b903f4ba6bc11876c4910c8e0cc8a2a43927fcfd9f0b8fe6bccdf7987eb7a92",
-      "Badge": "78a4e610343addee1f71509b718dd01e7356158f8d39f89b6b962398da4c09d0",
+      "Badge": "f42777629e070b4fed55d34b4712df3db55a185dd047e980ba73d848a26c4759",
       "BarChart": "b36d0af76e686fb6322111e84e0352ded8295aa77ef92bf3ef65babb39948b1a",
       "Breadcrumb": "d91f3a01f41fee970ba875e67d1317cc4413c2c9988a2196120b1e1a2382980d",
       "Bubble": "991bb34385338730c29a0777f31fbbd4c91768652ce4946823aa828b637a6184",
-      "Button": "961ea9a262d8829918f02e93af74febb9a0ecd35c1a6a8ca3368a9eee67f35e1",
+      "Button": "5b148d9abda5b320f970d97f3152168dc9d34f291d1bed120ffb55350b725607",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "8842b369d04e09294eb107fabb3a74460e50e45c0ee0c488c5ef64023f3d370d",
       "Callout": "006db575d4eb91ce9adf5bc1f2e6fc9142357ef4b7734c841867aa3622184224",
@@ -44,7 +44,7 @@
       "ContextNavigation": "1ab4c878a9304e1f435626ec17bdda78c62630bec6df1d907770e8736d4d37e5",
       "ContextMenu": "58ddd4932032dd4441d7223a366b1f7b57b52e584f5509fad62777b111693bb9",
       "ColorPicker": "39b4530a512d502c9db2550122e60296e813b41cc5be8377e730be0e27732e8f",
-      "DataTable": "35d5751d1527bc8be109f1e8facbdd36c941af527133ad03dabe655b2ed89e7a",
+      "DataTable": "fe9f096d99076c48c9b4d6944d8c4c428db827c9f7ce14c742f390333ebb5190",
       "DatePicker": "34b5ee455b532c4cc221dd849897222aa9a9a4a503a231aa4618feea555016db",
       "DateRangePicker": "ec7393f69b9e32af3c7844e71b4f202131a1311e782fecdf67abdae9f8b03b09",
       "Dialog": "2f4073fc8ca046fb86d482dcbee018c703dffc4431182f20eba57f37c4b6cac3",
@@ -56,22 +56,22 @@
       "Direction": "68d65fff750edcd78309e7d6932c3aa22084bd310f150eb50e67387a13ad0e32",
       "Drawer": "fa83c2eff4c9c6ff1b54bf11e05086f0ecf8a883ee001bd8d66fdd1ee5ba42e2",
       "DropdownMenu": "043bf2cd8d31f55cc4ebccc737251d4eec17622c6b3c813a4ef1030ac00b1fe0",
-      "Empty": "b911246452e841d543ed0d0ca3281d084a3c8b79c35d63e8e6fe888a56740e65",
+      "Empty": "1c3a5642ae95943f4a32831d3aebea12e0f2d418de8d47a9c9a1786b1a702be7",
       "ErrorState": "6324d54f36707245ab647dca399999b7799aa5a8d3cb291a7f8af2644c5a0c2e",
       "ErrorSummary": "e1cfe63b7ea05bee83d6eff19b11a0e528a846cbe17c90b89b9db5ffea3c2fa4",
       "Eyebrow": "190f6e60d1791bd1fdf2f657fd6202b9b6f9930687833cbdb2292662b954b1d1",
       "FeatureGrid": "25dc6db884dea185a9e557b4afd578dec6f39cd7402a90b37108e2681ab4c149",
       "Field": "dafd2f099d2a6aa1dd5bf136eddb7b4e93ff4ff5e9b64e5e5211eefb1e93456e",
       "FieldError": "4fb50c5348010dda36f1f41cae0012d962a7b5db28fe3ed1c51567c3c5fd39bd",
-      "FloatingBadge": "e6bd35e058274ab3fddff9b1c6c4d0a2ffdda407f43d1b62d04933ef2c097050",
+      "FloatingBadge": "57bd44c4c0435730fe5f6b4ff9a3ecd355a5e9855c5c86a34bba1d6a1ebf8601",
       "Form": "c6dc18e11cdb2ec10d7d95479f5dd2c23f16b6be085b9f0b9918c0e0d3a361cc",
-      "FormattedDate": "f26a27f8f12bc25d3fbafb55ebd617e9478af851512281d2f16ecb6c9d3db3f0",
+      "FormattedDate": "3f9ef7a4c2e1b08f21380e34f383b6625563fce45a0f9fbe57bb3a6717d8fbf0",
       "FormattedNumber": "a46f129af6eb0d6d4fd17572138dfdbd5364d7dd283f501aa26f8d4d80654a4f",
       "Graphic": "f4dcc29249b5d520fae619bb9e62be68fc4decc4886d257a31dfaa6aecd26a87",
       "HeadingAnchor": "33400ad54bdf40050d405ec1f4aba1297975ede2c8c6a08cc56e531832ed3beb",
       "Hero": "4f8e06d8ed11b3bee20041e484192d960516f6b3cfcd11b1da4c97e4ff18b7b8",
       "HoverCard": "a28f59121bfc7b389e332869c45a2ad13b859f176212907dc4ae674beb285253",
-      "Icon": "3865e61063c949e7fb633a732fab0912afdd2a6c272f240542dc88b8c0099a63",
+      "Icon": "94c27c2ebc342ca36de02049444ed5842ba25936c8201aab14849c46ef79e066",
       "Image": "33d43ec154ae6709d1510156ee92471e10654ce5bed5d7731bf0bf7bd9ff30da",
       "DeviceFrame": "00b4015c7d8f2ac92cb88f84548b3c0c0f27207bae15a79747709830e68476aa",
       "ImageComparison": "a7f8c300d1862b0790137f01af0a46b797f69a931633c3b0d6964a08b6216e98",
@@ -84,11 +84,11 @@
       "InputOTP": "d5f1f3072a8c7827bd39604267a06a53a53a208860392dc945e24e206530eb77",
       "InstallCommand": "83463e93e22b40b74fcaa8d6de422d87f7aababf3f19fdfd3a73915953f34d10",
       "Item": "bdfffaca22911cd5811a07d6de08850f519c376609bffde6fb8b951668b0d90f",
-      "KanbanBoard": "44a132fe2a485a6265e25fb4ab7d3bddbd5fd0f1ee3b713d87a082fab704c1d1",
+      "KanbanBoard": "e38037115e2ba1f850c7a1fc4931b1df41d7be7f59c89bdbd8979fa0251371af",
       "KanbanColumn": "90498b76094135150dd1cd1971ee245a057dee1e36cb19780fbcaae149e81830",
       "Kbd": "bb9e66fb78749327ede339552a92f3ca1425d289ddce97fbb348cd2d468b8a72",
       "Label": "4001ad1c8141b97e73eb9109f0e4b15ee9c008924de772708479fa5b98ffd3b5",
-      "Link": "bb077a3a49c42b8d5b460c91abad73d79e73732798049e0fa73795abd50bdb1a",
+      "Link": "8b6628a896e40b26dd4905a1371d68f9c2bbd59a5423b8b3a41ac6f7017db71a",
       "LineChart": "28d3ffeff2a3b28f7ea07ea5e35b7113d8febb2224dfb4fbe707627d9a1e6c25",
       "ListBox": "c311f51f9417f8c53fcb8b998342d3adbee3797d7fdac7b90d5b82554a40d5ef",
       "LoadMore": "00538b15c6b18eecf45ff58a7ae1c26cdb92c19f83e449626d5566d4112022c7",
@@ -107,7 +107,7 @@
       "PhoneInput": "d358f5ab8581a8205642855eb383c2037f822acee65ccb83977b9f9335529aaf",
       "PieChart": "7cbf24bc3a07fcfeab2ec984d7d6196d1b003af1622970c315dc1e39db323b06",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
-      "Popover": "acd778b67d3597ed15e97dd428bf3710150a4333993dfa43db87092a4203775c",
+      "Popover": "99a836a4e1623f11d72ab4f236c5878cd8e3a7262a41390c626b5e507742ca19",
       "Progress": "fa4932538b77659896b621cf3b744e4ea4cfe28d31d0c04b382767a99064cb73",
       "Prose": "c8a211670102b47a2dd29b7ef151e27ce38b0c698cd5aeb5cedcd2ac22d7bba2",
       "RadioCard": "400f1a7904806454f9f88e5b2100436665d1f35a8c692e43b9aa71986890e9a8",
@@ -120,7 +120,7 @@
       "ScrollProgress": "4cb1f6855c2fecf26acfbae385aa526ed0ae888ec7da8719df76ef2f737234df",
       "Schedule": "177af48b04039b474791698de5ee6e6a8b8b36d7a039f9de9b206b31905ac7f5",
       "SearchField": "854365bb52f2315bedd8645c62194cc125e70ec4940e5407744f1b3099080740",
-      "SectionHeader": "dc2f3d49a1af435702990d9af9d99966fd8c8d09141875a005673d42eab4e408",
+      "SectionHeader": "49a466cb7b0c16cb280b9eba51be476e9dee98c2d352e598450e40b45ec143c5",
       "Select": "ef9c8d9d99cca078e09e7c585977e4f0e332d8aa8d67aa57a8c955833b25535a",
       "SelectionBar": "9ab36ece7bc783897b34a8dbd9c8ab174c1ef980696919a8b79f466f4217769a",
       "Separator": "64a8014235e4811322f117333a64f9adc3e1d12acb9f495e6c456e43cbfef30c",
@@ -135,7 +135,7 @@
       "SkipLink": "8582002ffea0633f31cdcc470225bad1e25f9a6ce69d80686c3e9368dc818d14",
       "Slider": "4ae289740319b8123fbd21181c4802adc10f5cf2e203da3b5ae02253bfb37edc",
       "Sparkline": "bf06835dd566a1d26ed83c43ccff4a19eaa30bdf025051c0ec6f1d60ab150239",
-      "Spinner": "5e10e06e434baf7b6c8e4cb6bdaed42634002a44a93de255cf4e24f0c6318a2e",
+      "Spinner": "e5f5a6cc5dc044026a770da247df9b60d0ae7b6387d26e98c9357804adb9e8a4",
       "StatusDot": "f3783de3a8a94d6bfbf95ba01efe2889bcd9401a65ae53f3592a6f6cfec4e07e",
       "SwipeCard": "0ba3614aa53918d17fb93bb9565ffc80076a7ebc5df51e79c015e70328654301",
       "Switch": "6f13b40e01b9b7594abee99107b23546ba467c5652aa8a67e09975a11ebcddb7",
@@ -169,11 +169,11 @@
       "StatLabel": "45f4348c13c3f7f717121d35781f045f9f0184197d2048dad8b51a48c7fcf553",
       "StatTrend": "dac4a0a0919247a1733a8569b2b77a5f685ad3e431fadbbfb0726697da8e4974",
       "StatValue": "12d3655c4866e47a1d27a739b49aa6ff8e0d8f78d7f6e4926abc530980d768f3",
-      "Stack": "995c4473f169011bee4249b180fffc3ac12575eab72e5fd2e1b5666b3789850d",
+      "Stack": "e7ff3eafa9f4f702542e3ad83db358092ce6bd6b28804d6a3771c8d9d27e5c43",
       "Meter": "f3d5492fa91588c2fb32c2bea6af693c7650eb49d43c5b5117b29b74b88692b8",
       "Note": "6c5ed1b9a7597681c7e6282a8f2089cad3a5bc6b0fa74aeb388a8ba05cdc2923",
       "Rating": "0735479cf9e9dcd2568b422feafa66b26714d6aee7ab711cb121d69738d02784",
-      "Timeline": "f44d1435fae060a3596289e96b6b8d230d0f5fd72926466a3c2e1ffc0b3c509a",
+      "Timeline": "4f023c64410f245e952d0da9d02a31b07b82f2ea5e2333d2626205730f642972",
       "Timer": "242d37d62d54b68adff31e72e3434c04e2b6d1743419c79cb33aa3ba599f82ea",
       "AnimatedLogo": "afa0170b67e5e9dc3f435e70fa3291a7825e5ec1737962169f05dc9c319ec042",
       "AnimatedPortrait": "1c9888763bf40af10747e93b5c5d3d1e2effca2b6f7c5cfda50bf6337ea40148",
@@ -205,7 +205,7 @@
       "Heatmap": "7864c49835614e9eb677b78804a102049673541d1a6d5404ce7603360e926d40",
       "RangeChart": "9bed1bc031f075abf482d3f75ef537490f1129c18943c721d8e377f16bcdd172",
       "ComboChart": "928c55253aeea30d13c557b35efdcf39b707d1bddd21f4492a63c3bf9d0cc956",
-      "VisuallyHidden": "ba439995b0b91d44667905d725f46e487898fb417d09fc0f096de08a45519443",
+      "VisuallyHidden": "28e31719aec008f249834c8f8898396872ebd5e2591230221b9270c89a34634d",
       "CalendarHeatmap": "d23a3e13ba0d7858e25958ca8eea01d9f1543815c1ab75a2d28d3c005d0fba50",
       "FunnelChart": "0ab3a4faca1af199bc955951779f48d51edf32e978b2bce0bbf4ea3d913f988b",
       "BoxPlot": "3ee130d1651e65bd826a9b7caf3f7460b0e252ee196641e69cae2185d21c06b7",
@@ -368,6 +368,8 @@
       "Cascader": "897613e2ce4b3847de0651a313c0379e5ab6247f52d4ae6f7483a0a9b0a11186"
     },
     "recipes": {
+      "notification-bell": "b7012614ad12155d05108679d6170da4b275ca69ddc6ded3a1fca208214ce9fc",
+      "changelog": "852f9275b23343a081459309ef2dda0e9fb019deb0bb2dacba9fb04e92129c88",
       "editorial": "eaea51f53253bd08f2aa0ae8ceef338bff054f391a634eab3bd70a74a8560b61",
       "share": "8815078fa4f2086b98aea867ce5a0ba8d62a1df38959bcd1396ef5d88b459736",
       "code-example": "950a9128dbc96103a051ae4697664788ee269781124fedc643f2f9a81f9422d9",
@@ -917,6 +919,14 @@
       ],
       "propsExtends": "HTMLAttributes<'aside'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "error-handling",
           "type": "recipe"
@@ -3891,6 +3901,14 @@
       "propsExtends": "HTMLAttributes<'span'>",
       "recipes": [
         {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
+        {
           "name": "page-header",
           "type": "recipe"
         },
@@ -5284,6 +5302,14 @@
       ],
       "propsExtends": "HTMLAttributes<'button'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "editorial",
           "type": "recipe"
@@ -12905,6 +12931,34 @@
         },
         {
           "frameworks": [
+            "astro"
+          ],
+          "attribute": "multiSort, defaultSorting, sortPriorityLabel, sortAscendingLabel, sortDescendingLabel",
+          "defaultValue": "false, []",
+          "description": "Astro initializes ordered criteria. Shift activation adds criteria; sortPriorityLabel supports {priority} and {direction}. Update data-ui-datatable-sorting to synchronize application state.",
+          "values": "boolean, LumenDataTableSort[], string templates"
+        },
+        {
+          "frameworks": [
+            "elements"
+          ],
+          "attribute": "multi-sort, sorting, sort-priority-label, sort-ascending-label, sort-descending-label",
+          "defaultValue": "single-sort gestures",
+          "description": "Elements exposes ordered criteria as a JSON sorting attribute or array property. Supply data-ui-datatable-sort-key on sortable headers for stable keys.",
+          "values": "attributes; sorting also accepts a typed array property"
+        },
+        {
+          "frameworks": [
+            "astro",
+            "elements"
+          ],
+          "attribute": "ui:data-table-sort-change",
+          "defaultValue": "-",
+          "description": "Includes ordered sorting criteria and the activated key, columnIndex, and direction. Manual sort mode emits state without reordering rows.",
+          "values": "CustomEvent<LumenDataTableSortChangeDetail>"
+        },
+        {
+          "frameworks": [
             "react"
           ],
           "attribute": "selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange",
@@ -12967,7 +13021,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/data-table.css'\n\nimport { resolveLumenAstroProps, resolveLumenTableNumeric } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Icon from './Icon.astro'\n\ntype DataTableCell =\n  | boolean\n  | null\n  | number\n  | string\n  | undefined\n  | {\n      label?: boolean | null | number | string\n      sortValue?: boolean | null | number | string\n      value?: boolean | null | number | string\n    }\n\ninterface DataTableColumn {\n  header?: string\n  key: string\n  label?: string\n  /** End-aligned tabular figures, independent of sorting. */\n  numeric?: boolean\n  sort?: 'number' | 'string'\n  sortable?: boolean\n}\n\ntype DataTableRow = Record<string, DataTableCell> & {\n  id?: number | string\n  rowValue?: number | string\n  value?: number | string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  columns?: DataTableColumn[]\n  layout?: 'records' | 'scroll'\n  sortMode?: 'client' | 'manual'\n  glass?: boolean | 'subtle' | 'strong'\n  name?: string\n  rows?: DataTableRow[]\n  selectable?: boolean\n  /** Row field whose text renders in a full-width detail row behind a disclosure button. */\n  detailsKey?: string\n  /** Row values whose details start expanded. */\n  expandedRowIds?: readonly string[]\n  expandLabel?: string\n  collapseLabel?: string\n  detailsLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  columns = [],\n  glass = false,\n  layout = 'scroll',\n  sortMode = 'client',\n  name,\n  rows = [],\n  selectable = false,\n  detailsKey,\n  expandedRowIds = [],\n  expandLabel = 'Expand record',\n  collapseLabel = 'Collapse record',\n  detailsLabel = 'Record details',\n  ...rest\n} = Astro.props\n\nconst hasData = columns.length > 0\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-data-table',\n    glass && 'ui-data-table--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong',\n    layout === 'records' && 'ui-table-wrap--records'\n  ],\n  classProp,\n  className\n)\n\nconst isCellObject = (\n  cell: DataTableCell\n): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>\n  typeof cell === 'object' && cell !== null\n\nconst formatCell = (cell: DataTableCell): string => {\n  const value = isCellObject(cell) ? (cell.label ?? cell.value) : cell\n\n  return value === undefined || value === null ? '' : String(value)\n}\n\nconst getSortValue = (cell: DataTableCell): string | undefined => {\n  if (!isCellObject(cell) || cell.sortValue === undefined || cell.sortValue === null) return undefined\n\n  return String(cell.sortValue)\n}\n\nconst getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)\nconst columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key\nconst detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')\nconst tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')\nconst detailId = (rowValue: string): string =>\n  `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`\n\nconst recordLabel = (row: DataTableRow, rowValue: string): string => {\n  const first = columns[0]\n\n  return (first ? formatCell(row[first.key]) : '') || rowValue\n}\n\nconst records = rows.map((row, rowIndex) => {\n  const value = getRowValue(row, rowIndex)\n  const details = detailsFor(row)\n  const label = recordLabel(row, value)\n  const open = details !== '' && expandedRowIds.includes(value)\n\n  return {\n    details,\n    label,\n    open,\n    regionId: detailId(value),\n    row,\n    toggleLabel: `${open ? collapseLabel : expandLabel}: ${label}`,\n    value\n  }\n})\n---\n\n<div\n  class:list={classList}\n  data-ui-datatable\n  data-ui-datatable-name={name}\n  data-ui-datatable-sort-mode={sortMode}\n  data-layout={layout}\n  data-ui-datatable-selectable={selectable ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n  {...passthrough}\n>\n  {hasData ?\n    (\n      <table class=\"ui-table\" data-layout={layout} role=\"table\">\n        <thead role=\"rowgroup\">\n          <tr role=\"row\">\n            {columns.map(column => (\n              <th\n                data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}\n                data-ui-datatable-sort-key={column.key}\n                data-ui-datatable-sort-type={column.sort}\n                data-ui-datatable-sortable={column.sortable ? 'true' : undefined}\n                scope=\"col\"\n              >\n                {column.header ?? column.label ?? column.key}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody role=\"rowgroup\">\n          {records.map(record => (\n            <Fragment>\n              <tr role=\"row\" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>\n                {columns.map((column, columnIndex) => (\n                  <td role=\"cell\" data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))} data-sort-value={getSortValue(record.row[column.key])}>\n                    {layout === 'records' && <span class=\"ui-table__label\" aria-hidden=\"true\">{columnTitle(column)}</span>}\n                    <div class=\"ui-table__value\">\n                      {columnIndex === 0 && record.details !== '' && (\n                        <Button\n                          variant=\"ghost\"\n                          size=\"icon\"\n                          class=\"ui-data-table__expand\"\n                          data-ui-datatable-expand\n                          data-ui-datatable-expand-label={`${expandLabel}: ${record.label}`}\n                          data-ui-datatable-collapse-label={`${collapseLabel}: ${record.label}`}\n                          aria-label={record.toggleLabel}\n                          aria-expanded={record.open ? 'true' : 'false'}\n                          aria-controls={record.regionId}\n                          hidden\n                        >\n                          <Icon name=\"chevron-right\" />\n                        </Button>\n                      )}\n                      {formatCell(record.row[column.key])}\n                    </div>\n                  </td>\n                ))}\n              </tr>\n              {record.details !== '' && (\n                <tr role=\"row\" data-ui-datatable-detail>\n                  <td\nrole=\"cell\"\ncolspan={columns.length}\nclass=\"ui-table__cell--wide\"\n                  >\n                    <section id={record.regionId} aria-label={`${detailsLabel}: ${record.label}`}>{record.details}</section>\n                  </td>\n                </tr>\n              )}\n            </Fragment>\n          ))}\n        </tbody>\n      </table>\n    ) :\n    (\n      <slot />\n    )}\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/data-table.css'\n\nimport {\n  type LumenDataTableSort,\n  parseLumenDataTableSorting,\n  resolveLumenAstroProps,\n  resolveLumenTableNumeric\n} from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Icon from './Icon.astro'\n\ntype DataTableCell =\n  | boolean\n  | null\n  | number\n  | string\n  | undefined\n  | {\n      label?: boolean | null | number | string\n      sortValue?: boolean | null | number | string\n      value?: boolean | null | number | string\n    }\n\ninterface DataTableColumn {\n  header?: string\n  key: string\n  label?: string\n  /** End-aligned tabular figures, independent of sorting. */\n  numeric?: boolean\n  sort?: 'number' | 'string'\n  sortable?: boolean\n}\n\ntype DataTableRow = Record<string, DataTableCell> & {\n  id?: number | string\n  rowValue?: number | string\n  value?: number | string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  columns?: DataTableColumn[]\n  layout?: 'records' | 'scroll'\n  sortMode?: 'client' | 'manual'\n  /** Shift+click or Shift+Enter appends or reverses criteria in priority order. */\n  multiSort?: boolean\n  defaultSorting?: readonly LumenDataTableSort[]\n  /** Accessible priority template with {priority} and {direction} placeholders. */\n  sortPriorityLabel?: string\n  sortAscendingLabel?: string\n  sortDescendingLabel?: string\n  glass?: boolean | 'subtle' | 'strong'\n  name?: string\n  rows?: DataTableRow[]\n  selectable?: boolean\n  /** Row field whose text renders in a full-width detail row behind a disclosure button. */\n  detailsKey?: string\n  /** Row values whose details start expanded. */\n  expandedRowIds?: readonly string[]\n  expandLabel?: string\n  collapseLabel?: string\n  detailsLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  columns = [],\n  glass = false,\n  layout = 'scroll',\n  sortMode = 'client',\n  multiSort = false,\n  defaultSorting,\n  sortPriorityLabel,\n  sortAscendingLabel,\n  sortDescendingLabel,\n  name,\n  rows = [],\n  selectable = false,\n  detailsKey,\n  expandedRowIds = [],\n  expandLabel = 'Expand record',\n  collapseLabel = 'Collapse record',\n  detailsLabel = 'Record details',\n  ...rest\n} = Astro.props\n\nconst hasData = columns.length > 0\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-data-table',\n    glass && 'ui-data-table--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong',\n    layout === 'records' && 'ui-table-wrap--records'\n  ],\n  classProp,\n  className\n)\n\nconst isCellObject = (\n  cell: DataTableCell\n): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>\n  typeof cell === 'object' && cell !== null\n\nconst formatCell = (cell: DataTableCell): string => {\n  const value = isCellObject(cell) ? (cell.label ?? cell.value) : cell\n\n  return value === undefined || value === null ? '' : String(value)\n}\n\nconst getSortValue = (cell: DataTableCell): string | undefined => {\n  if (!isCellObject(cell) || cell.sortValue === undefined || cell.sortValue === null) return undefined\n\n  return String(cell.sortValue)\n}\n\nconst getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)\nconst columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key\nconst detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')\nconst tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')\nconst detailId = (rowValue: string): string =>\n  `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`\n\nconst recordLabel = (row: DataTableRow, rowValue: string): string => {\n  const first = columns[0]\n\n  return (first ? formatCell(row[first.key]) : '') || rowValue\n}\n\nconst records = rows.map((row, rowIndex) => {\n  const value = getRowValue(row, rowIndex)\n  const details = detailsFor(row)\n  const label = recordLabel(row, value)\n  const open = details !== '' && expandedRowIds.includes(value)\n\n  return {\n    details,\n    label,\n    open,\n    regionId: detailId(value),\n    row,\n    toggleLabel: `${open ? collapseLabel : expandLabel}: ${label}`,\n    value\n  }\n})\n---\n\n<div\n  class:list={classList}\n  data-ui-datatable\n  data-ui-datatable-name={name}\n  data-ui-datatable-sort-mode={sortMode}\n  data-ui-datatable-multi-sort={multiSort ? 'true' : undefined}\n  data-ui-datatable-sorting={defaultSorting === undefined ? undefined : JSON.stringify(parseLumenDataTableSorting(defaultSorting))}\n  data-ui-datatable-sort-priority-label={sortPriorityLabel}\n  data-ui-datatable-sort-ascending-label={sortAscendingLabel}\n  data-ui-datatable-sort-descending-label={sortDescendingLabel}\n  data-layout={layout}\n  data-ui-datatable-selectable={selectable ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n  {...passthrough}\n>\n  {hasData ?\n    (\n      <table class=\"ui-table\" data-layout={layout} role=\"table\">\n        <thead role=\"rowgroup\">\n          <tr role=\"row\">\n            {columns.map(column => (\n              <th\n                data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}\n                data-ui-datatable-sort-key={column.key}\n                data-ui-datatable-sort-type={column.sort}\n                data-ui-datatable-sortable={column.sortable ? 'true' : undefined}\n                scope=\"col\"\n              >\n                {column.header ?? column.label ?? column.key}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody role=\"rowgroup\">\n          {records.map(record => (\n            <Fragment>\n              <tr role=\"row\" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>\n                {columns.map((column, columnIndex) => (\n                  <td role=\"cell\" data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))} data-sort-value={getSortValue(record.row[column.key])}>\n                    {layout === 'records' && <span class=\"ui-table__label\" aria-hidden=\"true\">{columnTitle(column)}</span>}\n                    <div class=\"ui-table__value\">\n                      {columnIndex === 0 && record.details !== '' && (\n                        <Button\n                          variant=\"ghost\"\n                          size=\"icon\"\n                          class=\"ui-data-table__expand\"\n                          data-ui-datatable-expand\n                          data-ui-datatable-expand-label={`${expandLabel}: ${record.label}`}\n                          data-ui-datatable-collapse-label={`${collapseLabel}: ${record.label}`}\n                          aria-label={record.toggleLabel}\n                          aria-expanded={record.open ? 'true' : 'false'}\n                          aria-controls={record.regionId}\n                          hidden\n                        >\n                          <Icon name=\"chevron-right\" />\n                        </Button>\n                      )}\n                      {formatCell(record.row[column.key])}\n                    </div>\n                  </td>\n                ))}\n              </tr>\n              {record.details !== '' && (\n                <tr role=\"row\" data-ui-datatable-detail>\n                  <td\nrole=\"cell\"\ncolspan={columns.length}\nclass=\"ui-table__cell--wide\"\n                  >\n                    <section id={record.regionId} aria-label={`${detailsLabel}: ${record.label}`}>{record.details}</section>\n                  </td>\n                </tr>\n              )}\n            </Fragment>\n          ))}\n        </tbody>\n      </table>\n    ) :\n    (\n      <slot />\n    )}\n</div>\n",
       "category": "Data display",
       "collections": [
         "Structured data",
@@ -13027,6 +13081,31 @@
               "type": "'client' | 'manual'"
             },
             {
+              "name": "multiSort",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "defaultSorting",
+              "optional": true,
+              "type": "readonly LumenDataTableSort[]"
+            },
+            {
+              "name": "sortPriorityLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "sortAscendingLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "sortDescendingLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
               "name": "glass",
               "optional": true,
               "type": "boolean | 'subtle' | 'strong'"
@@ -13073,7 +13152,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/data-table.css'\n\nimport { resolveLumenAstroProps, resolveLumenTableNumeric } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Icon from './Icon.astro'\n\ntype DataTableCell =\n  | boolean\n  | null\n  | number\n  | string\n  | undefined\n  | {\n      label?: boolean | null | number | string\n      sortValue?: boolean | null | number | string\n      value?: boolean | null | number | string\n    }\n\ninterface DataTableColumn {\n  header?: string\n  key: string\n  label?: string\n  /** End-aligned tabular figures, independent of sorting. */\n  numeric?: boolean\n  sort?: 'number' | 'string'\n  sortable?: boolean\n}\n\ntype DataTableRow = Record<string, DataTableCell> & {\n  id?: number | string\n  rowValue?: number | string\n  value?: number | string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  columns?: DataTableColumn[]\n  layout?: 'records' | 'scroll'\n  sortMode?: 'client' | 'manual'\n  glass?: boolean | 'subtle' | 'strong'\n  name?: string\n  rows?: DataTableRow[]\n  selectable?: boolean\n  /** Row field whose text renders in a full-width detail row behind a disclosure button. */\n  detailsKey?: string\n  /** Row values whose details start expanded. */\n  expandedRowIds?: readonly string[]\n  expandLabel?: string\n  collapseLabel?: string\n  detailsLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  columns = [],\n  glass = false,\n  layout = 'scroll',\n  sortMode = 'client',\n  name,\n  rows = [],\n  selectable = false,\n  detailsKey,\n  expandedRowIds = [],\n  expandLabel = 'Expand record',\n  collapseLabel = 'Collapse record',\n  detailsLabel = 'Record details',\n  ...rest\n} = Astro.props\n\nconst hasData = columns.length > 0\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-data-table',\n    glass && 'ui-data-table--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong',\n    layout === 'records' && 'ui-table-wrap--records'\n  ],\n  classProp,\n  className\n)\n\nconst isCellObject = (\n  cell: DataTableCell\n): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>\n  typeof cell === 'object' && cell !== null\n\nconst formatCell = (cell: DataTableCell): string => {\n  const value = isCellObject(cell) ? (cell.label ?? cell.value) : cell\n\n  return value === undefined || value === null ? '' : String(value)\n}\n\nconst getSortValue = (cell: DataTableCell): string | undefined => {\n  if (!isCellObject(cell) || cell.sortValue === undefined || cell.sortValue === null) return undefined\n\n  return String(cell.sortValue)\n}\n\nconst getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)\nconst columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key\nconst detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')\nconst tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')\nconst detailId = (rowValue: string): string =>\n  `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`\n\nconst recordLabel = (row: DataTableRow, rowValue: string): string => {\n  const first = columns[0]\n\n  return (first ? formatCell(row[first.key]) : '') || rowValue\n}\n\nconst records = rows.map((row, rowIndex) => {\n  const value = getRowValue(row, rowIndex)\n  const details = detailsFor(row)\n  const label = recordLabel(row, value)\n  const open = details !== '' && expandedRowIds.includes(value)\n\n  return {\n    details,\n    label,\n    open,\n    regionId: detailId(value),\n    row,\n    toggleLabel: `${open ? collapseLabel : expandLabel}: ${label}`,\n    value\n  }\n})\n---\n\n<div\n  class:list={classList}\n  data-ui-datatable\n  data-ui-datatable-name={name}\n  data-ui-datatable-sort-mode={sortMode}\n  data-layout={layout}\n  data-ui-datatable-selectable={selectable ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n  {...passthrough}\n>\n  {hasData ?\n    (\n      <table class=\"ui-table\" data-layout={layout} role=\"table\">\n        <thead role=\"rowgroup\">\n          <tr role=\"row\">\n            {columns.map(column => (\n              <th\n                data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}\n                data-ui-datatable-sort-key={column.key}\n                data-ui-datatable-sort-type={column.sort}\n                data-ui-datatable-sortable={column.sortable ? 'true' : undefined}\n                scope=\"col\"\n              >\n                {column.header ?? column.label ?? column.key}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody role=\"rowgroup\">\n          {records.map(record => (\n            <Fragment>\n              <tr role=\"row\" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>\n                {columns.map((column, columnIndex) => (\n                  <td role=\"cell\" data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))} data-sort-value={getSortValue(record.row[column.key])}>\n                    {layout === 'records' && <span class=\"ui-table__label\" aria-hidden=\"true\">{columnTitle(column)}</span>}\n                    <div class=\"ui-table__value\">\n                      {columnIndex === 0 && record.details !== '' && (\n                        <Button\n                          variant=\"ghost\"\n                          size=\"icon\"\n                          class=\"ui-data-table__expand\"\n                          data-ui-datatable-expand\n                          data-ui-datatable-expand-label={`${expandLabel}: ${record.label}`}\n                          data-ui-datatable-collapse-label={`${collapseLabel}: ${record.label}`}\n                          aria-label={record.toggleLabel}\n                          aria-expanded={record.open ? 'true' : 'false'}\n                          aria-controls={record.regionId}\n                          hidden\n                        >\n                          <Icon name=\"chevron-right\" />\n                        </Button>\n                      )}\n                      {formatCell(record.row[column.key])}\n                    </div>\n                  </td>\n                ))}\n              </tr>\n              {record.details !== '' && (\n                <tr role=\"row\" data-ui-datatable-detail>\n                  <td\nrole=\"cell\"\ncolspan={columns.length}\nclass=\"ui-table__cell--wide\"\n                  >\n                    <section id={record.regionId} aria-label={`${detailsLabel}: ${record.label}`}>{record.details}</section>\n                  </td>\n                </tr>\n              )}\n            </Fragment>\n          ))}\n        </tbody>\n      </table>\n    ) :\n    (\n      <slot />\n    )}\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/data-table.css'\n\nimport {\n  type LumenDataTableSort,\n  parseLumenDataTableSorting,\n  resolveLumenAstroProps,\n  resolveLumenTableNumeric\n} from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Icon from './Icon.astro'\n\ntype DataTableCell =\n  | boolean\n  | null\n  | number\n  | string\n  | undefined\n  | {\n      label?: boolean | null | number | string\n      sortValue?: boolean | null | number | string\n      value?: boolean | null | number | string\n    }\n\ninterface DataTableColumn {\n  header?: string\n  key: string\n  label?: string\n  /** End-aligned tabular figures, independent of sorting. */\n  numeric?: boolean\n  sort?: 'number' | 'string'\n  sortable?: boolean\n}\n\ntype DataTableRow = Record<string, DataTableCell> & {\n  id?: number | string\n  rowValue?: number | string\n  value?: number | string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  columns?: DataTableColumn[]\n  layout?: 'records' | 'scroll'\n  sortMode?: 'client' | 'manual'\n  /** Shift+click or Shift+Enter appends or reverses criteria in priority order. */\n  multiSort?: boolean\n  defaultSorting?: readonly LumenDataTableSort[]\n  /** Accessible priority template with {priority} and {direction} placeholders. */\n  sortPriorityLabel?: string\n  sortAscendingLabel?: string\n  sortDescendingLabel?: string\n  glass?: boolean | 'subtle' | 'strong'\n  name?: string\n  rows?: DataTableRow[]\n  selectable?: boolean\n  /** Row field whose text renders in a full-width detail row behind a disclosure button. */\n  detailsKey?: string\n  /** Row values whose details start expanded. */\n  expandedRowIds?: readonly string[]\n  expandLabel?: string\n  collapseLabel?: string\n  detailsLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  columns = [],\n  glass = false,\n  layout = 'scroll',\n  sortMode = 'client',\n  multiSort = false,\n  defaultSorting,\n  sortPriorityLabel,\n  sortAscendingLabel,\n  sortDescendingLabel,\n  name,\n  rows = [],\n  selectable = false,\n  detailsKey,\n  expandedRowIds = [],\n  expandLabel = 'Expand record',\n  collapseLabel = 'Collapse record',\n  detailsLabel = 'Record details',\n  ...rest\n} = Astro.props\n\nconst hasData = columns.length > 0\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-data-table',\n    glass && 'ui-data-table--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong',\n    layout === 'records' && 'ui-table-wrap--records'\n  ],\n  classProp,\n  className\n)\n\nconst isCellObject = (\n  cell: DataTableCell\n): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>\n  typeof cell === 'object' && cell !== null\n\nconst formatCell = (cell: DataTableCell): string => {\n  const value = isCellObject(cell) ? (cell.label ?? cell.value) : cell\n\n  return value === undefined || value === null ? '' : String(value)\n}\n\nconst getSortValue = (cell: DataTableCell): string | undefined => {\n  if (!isCellObject(cell) || cell.sortValue === undefined || cell.sortValue === null) return undefined\n\n  return String(cell.sortValue)\n}\n\nconst getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)\nconst columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key\nconst detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')\nconst tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')\nconst detailId = (rowValue: string): string =>\n  `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`\n\nconst recordLabel = (row: DataTableRow, rowValue: string): string => {\n  const first = columns[0]\n\n  return (first ? formatCell(row[first.key]) : '') || rowValue\n}\n\nconst records = rows.map((row, rowIndex) => {\n  const value = getRowValue(row, rowIndex)\n  const details = detailsFor(row)\n  const label = recordLabel(row, value)\n  const open = details !== '' && expandedRowIds.includes(value)\n\n  return {\n    details,\n    label,\n    open,\n    regionId: detailId(value),\n    row,\n    toggleLabel: `${open ? collapseLabel : expandLabel}: ${label}`,\n    value\n  }\n})\n---\n\n<div\n  class:list={classList}\n  data-ui-datatable\n  data-ui-datatable-name={name}\n  data-ui-datatable-sort-mode={sortMode}\n  data-ui-datatable-multi-sort={multiSort ? 'true' : undefined}\n  data-ui-datatable-sorting={defaultSorting === undefined ? undefined : JSON.stringify(parseLumenDataTableSorting(defaultSorting))}\n  data-ui-datatable-sort-priority-label={sortPriorityLabel}\n  data-ui-datatable-sort-ascending-label={sortAscendingLabel}\n  data-ui-datatable-sort-descending-label={sortDescendingLabel}\n  data-layout={layout}\n  data-ui-datatable-selectable={selectable ? 'true' : undefined}\n  data-ui-glass-track={glass ? true : undefined}\n  {...passthrough}\n>\n  {hasData ?\n    (\n      <table class=\"ui-table\" data-layout={layout} role=\"table\">\n        <thead role=\"rowgroup\">\n          <tr role=\"row\">\n            {columns.map(column => (\n              <th\n                data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}\n                data-ui-datatable-sort-key={column.key}\n                data-ui-datatable-sort-type={column.sort}\n                data-ui-datatable-sortable={column.sortable ? 'true' : undefined}\n                scope=\"col\"\n              >\n                {column.header ?? column.label ?? column.key}\n              </th>\n            ))}\n          </tr>\n        </thead>\n        <tbody role=\"rowgroup\">\n          {records.map(record => (\n            <Fragment>\n              <tr role=\"row\" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>\n                {columns.map((column, columnIndex) => (\n                  <td role=\"cell\" data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))} data-sort-value={getSortValue(record.row[column.key])}>\n                    {layout === 'records' && <span class=\"ui-table__label\" aria-hidden=\"true\">{columnTitle(column)}</span>}\n                    <div class=\"ui-table__value\">\n                      {columnIndex === 0 && record.details !== '' && (\n                        <Button\n                          variant=\"ghost\"\n                          size=\"icon\"\n                          class=\"ui-data-table__expand\"\n                          data-ui-datatable-expand\n                          data-ui-datatable-expand-label={`${expandLabel}: ${record.label}`}\n                          data-ui-datatable-collapse-label={`${collapseLabel}: ${record.label}`}\n                          aria-label={record.toggleLabel}\n                          aria-expanded={record.open ? 'true' : 'false'}\n                          aria-controls={record.regionId}\n                          hidden\n                        >\n                          <Icon name=\"chevron-right\" />\n                        </Button>\n                      )}\n                      {formatCell(record.row[column.key])}\n                    </div>\n                  </td>\n                ))}\n              </tr>\n              {record.details !== '' && (\n                <tr role=\"row\" data-ui-datatable-detail>\n                  <td\nrole=\"cell\"\ncolspan={columns.length}\nclass=\"ui-table__cell--wide\"\n                  >\n                    <section id={record.regionId} aria-label={`${detailsLabel}: ${record.label}`}>{record.details}</section>\n                  </td>\n                </tr>\n              )}\n            </Fragment>\n          ))}\n        </tbody>\n      </table>\n    ) :\n    (\n      <slot />\n    )}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -13083,6 +13162,8 @@
             "glass",
             "sortMode",
             "data-ui-datatable-expand, data-ui-datatable-detail",
+            "multi-sort, sorting, sort-priority-label, sort-ascending-label, sort-descending-label",
+            "ui:data-table-sort-change",
             "columns",
             "rows",
             "name",
@@ -13275,11 +13356,11 @@
       "kebab": "data-table",
       "keyboardInteractions": [
         {
-          "action": "Sort by that column, cycling ascending, descending, and the original order.",
+          "action": "Sort by that column. Single-sort mode cycles ascending, descending, and original order; multi-sort mode replaces the active criteria with this column.",
           "key": "Enter, Space on a sortable header"
         },
         {
-          "action": "With React multiSort, add the column as the next sort criterion or reverse it while keeping earlier criteria. Requires sorting or defaultSorting.",
+          "action": "With multiSort (multi-sort in Elements), add the column as the next criterion or reverse it while preserving earlier criteria. React requires sorting or defaultSorting.",
           "key": "Shift+Enter, Shift+click on a sortable header"
         },
         {
@@ -13360,6 +13441,31 @@
           "name": "sortMode",
           "optional": true,
           "type": "'client' | 'manual'"
+        },
+        {
+          "name": "multiSort",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "defaultSorting",
+          "optional": true,
+          "type": "readonly LumenDataTableSort[]"
+        },
+        {
+          "name": "sortPriorityLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "sortAscendingLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "sortDescendingLabel",
+          "optional": true,
+          "type": "string"
         },
         {
           "name": "glass",
@@ -16783,6 +16889,14 @@
       "propsExtends": "HTMLAttributes<'section'>",
       "recipes": [
         {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
+        {
           "name": "site-search-dialog",
           "type": "recipe"
         },
@@ -18817,7 +18931,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'span'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -19243,6 +19362,14 @@
       ],
       "propsExtends": "HTMLAttributes<'time'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "record-workspace",
           "type": "recipe"
@@ -21358,6 +21485,10 @@
       ],
       "propsExtends": "HTMLAttributes<'span'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
         {
           "name": "editorial",
           "type": "recipe"
@@ -25293,6 +25424,34 @@
     {
       "apiReference": [
         {
+          "frameworks": [
+            "astro"
+          ],
+          "attribute": "locale, labels",
+          "defaultValue": "inherited locale",
+          "description": "Localizes requested, completed, and failed messages; templates support {column} and {item}.",
+          "values": "string, Partial<LumenKanbanLabels>"
+        },
+        {
+          "frameworks": [
+            "elements"
+          ],
+          "attribute": "lang, requested-message, completed-message, failed-message",
+          "defaultValue": "inherited locale",
+          "description": "Configures localized feedback without owning application state.",
+          "values": "string attributes"
+        },
+        {
+          "frameworks": [
+            "astro",
+            "elements"
+          ],
+          "attribute": "ui:kanban-move-result",
+          "defaultValue": "-",
+          "description": "Dispatch on the board, or call reportLumenKanbanMoveResult, after the application confirms completion or failure. Accepting a request alone never reports success.",
+          "values": "CustomEvent<LumenKanbanMoveResultDetail>"
+        },
+        {
           "attribute": "ui:kanban-move-request",
           "defaultValue": "-",
           "description": "Requests a controlled move without changing item ownership or persistence.",
@@ -25323,7 +25482,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/kanban-board.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'section'> {\n  class?: string | null\n  className?: string\n}\n\nconst { class: classProp = '', className = '', tabindex = '0', ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-kanban-board', 'ui-kanban'], classProp, className)\n---\n\n<section\n  aria-orientation=\"horizontal\"\n  class:list={classList}\n  data-ui-kanban\n  tabindex={tabindex}\n  {...passthrough}\n>\n  <slot />\n</section>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/kanban-board.css'\n\nimport { type LumenKanbanLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'section'> {\n  class?: string | null\n  className?: string\n  locale?: string\n  labels?: Partial<LumenKanbanLabels>\n}\n\nconst { class: classProp = '', className = '', tabindex = '0', locale, labels, ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-kanban-board', 'ui-kanban'], classProp, className)\n---\n\n<section\n  aria-orientation=\"horizontal\"\n  class:list={classList}\n  data-ui-kanban\n  data-ui-kanban-requested-message={labels?.requested}\n  data-ui-kanban-completed-message={labels?.completed}\n  data-ui-kanban-failed-message={labels?.failed}\n  lang={locale}\n  tabindex={tabindex}\n  {...passthrough}\n>\n  <slot />\n</section>\n",
       "category": "Layout",
       "collections": [],
       "contract": null,
@@ -25363,10 +25522,20 @@
               "name": "className",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<LumenKanbanLabels>"
             }
           ],
           "propsExtends": "HTMLAttributes<'section'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/kanban-board.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'section'> {\n  class?: string | null\n  className?: string\n}\n\nconst { class: classProp = '', className = '', tabindex = '0', ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-kanban-board', 'ui-kanban'], classProp, className)\n---\n\n<section\n  aria-orientation=\"horizontal\"\n  class:list={classList}\n  data-ui-kanban\n  tabindex={tabindex}\n  {...passthrough}\n>\n  <slot />\n</section>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/kanban-board.css'\n\nimport { type LumenKanbanLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'section'> {\n  class?: string | null\n  className?: string\n  locale?: string\n  labels?: Partial<LumenKanbanLabels>\n}\n\nconst { class: classProp = '', className = '', tabindex = '0', locale, labels, ...rest } = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-kanban-board', 'ui-kanban'], classProp, className)\n---\n\n<section\n  aria-orientation=\"horizontal\"\n  class:list={classList}\n  data-ui-kanban\n  data-ui-kanban-requested-message={labels?.requested}\n  data-ui-kanban-completed-message={labels?.completed}\n  data-ui-kanban-failed-message={labels?.failed}\n  lang={locale}\n  tabindex={tabindex}\n  {...passthrough}\n>\n  <slot />\n</section>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -25374,6 +25543,8 @@
             "aria-orientation",
             "data-ui-kanban",
             "tabindex",
+            "lang, requested-message, completed-message, failed-message",
+            "ui:kanban-move-result",
             "ui:kanban-move-request",
             "data-ui-kanban-item",
             "data-ui-kanban-handle",
@@ -25446,6 +25617,16 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<LumenKanbanLabels>"
         }
       ],
       "propsExtends": "HTMLAttributes<'section'>",
@@ -26201,6 +26382,14 @@
       ],
       "propsExtends": "HTMLAttributes<'a'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "editorial",
           "type": "recipe"
@@ -33081,7 +33270,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -36853,6 +37047,14 @@
       ],
       "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "error-handling",
           "type": "recipe"
@@ -41684,6 +41886,14 @@
       ],
       "propsExtends": "HTMLAttributes<'span'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "captcha-field",
           "type": "recipe"
@@ -51360,6 +51570,14 @@
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [
         {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
+        {
           "name": "page-header",
           "type": "recipe"
         },
@@ -52365,6 +52583,10 @@
       "props": [],
       "propsExtends": null,
       "recipes": [
+        {
+          "name": "changelog",
+          "type": "recipe"
+        },
         {
           "name": "editorial",
           "type": "recipe"
@@ -61888,6 +62110,10 @@
       ],
       "propsExtends": "HTMLAttributes<'span'>",
       "recipes": [
+        {
+          "name": "notification-bell",
+          "type": "recipe"
+        },
         {
           "name": "review-workflow",
           "type": "recipe"
@@ -76117,7 +76343,7 @@
     }
   },
   "meta": {
-    "catalogHash": "1a5e28ec8515931118e44c4051fce88e33510c88c35bb241d0993f0b9811e716",
+    "catalogHash": "2df76d015fd971d283f3a7baf0d973acee916cfe58a501d166a1adb007a7dbb1",
     "componentCount": 235,
     "nativeComponentCount": 128,
     "packages": [
@@ -95536,6 +95762,160 @@
     }
   },
   "recipes": [
+    {
+      "name": "notification-bell",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Badge",
+        "Button",
+        "Empty",
+        "FloatingBadge",
+        "FormattedDate",
+        "Icon",
+        "Link",
+        "Popover",
+        "SectionHeader",
+        "Spinner",
+        "Stack",
+        "VisuallyHidden"
+      ],
+      "files": [
+        "apps/docs/src/pages/docs/web/changelog-and-notifications.astro"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the Astro runtime once in the root layout.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the React stylesheet once in the application entry.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Import the Elements stylesheet and register Lumen Elements once in the application entry.",
+            "Edit the installed notification-bell source; the application supplies snapshots and owns persistence.",
+            "Handle read and retry requests explicitly; the recipe never fetches or saves automatically."
+          ]
+        }
+      },
+      "categories": [
+        "Actions",
+        "Data display",
+        "Feedback",
+        "Layout",
+        "Navigation",
+        "Overlays"
+      ],
+      "examples": {
+        "astro": "---\nimport {\n  Alert,\n  Badge,\n  Button,\n  Empty,\n  FloatingBadge,\n  FormattedDate,\n  Icon,\n  Link,\n  Popover,\n  PopoverPanel,\n  PopoverTrigger,\n  SectionHeader,\n  Spinner,\n  Stack,\n  VisuallyHidden\n} from '@santi020k/lumen-astro'\n\nimport {\n  type NotificationBellOptions,\n  notificationButtonLabel,\n  notificationCount,\n  notificationDate,\n  notificationHref,\n  notificationItems\n} from './notification-bell-model'\nimport './notification-bell.css'\n\ntype Props = NotificationBellOptions\n\nconst { id, snapshot, pendingIds = [], readError, announcement = '', allHref } = Astro.props\nconst count = notificationCount(snapshot)\nconst items = notificationItems(snapshot)\nconst all = allHref ? notificationHref(allHref) : undefined\n---\n\n<div id={id} data-lumen-notification-recipe data-state={snapshot.state}>\n  <Popover>\n    <PopoverTrigger class=\"lumen-notification-bell__trigger\" aria-haspopup=\"dialog\" aria-label={notificationButtonLabel(count)}>\n      <Icon name=\"bell\" decorative />\n      {count !== undefined && count > 0 && <FloatingBadge class=\"lumen-notification-bell__count\" aria-hidden=\"true\">{count > 9 ? '9+' : count}</FloatingBadge>}\n    </PopoverTrigger>\n    <PopoverPanel class=\"lumen-notification-bell__panel\" role=\"dialog\" aria-labelledby={`${id}-title`}>\n      <Stack gap=\"sm\" aria-busy={snapshot.state === 'loading'}>\n        <SectionHeader id={`${id}-title`} title=\"Notifications\" headingLevel={3} size=\"sm\" />\n        {snapshot.state === 'loading' && <Stack direction=\"horizontal\" gap=\"sm\" role=\"status\"><Spinner aria-hidden=\"true\" /><span>Loading notifications…</span></Stack>}\n        {snapshot.state === 'error' && <Alert role=\"alert\"><p>{snapshot.message}</p><Button variant=\"outline\" data-notification-retry>Try again</Button></Alert>}\n        {snapshot.state === 'ready' && items.length === 0 && <Empty variant=\"compact\"><p>No notifications yet.</p></Empty>}\n        {items.length > 0 && <ul class=\"lumen-notification-bell__list\">\n          {items.map(item => {\n            const href = notificationHref(item.href)\n            const date = notificationDate(item.sentAt)\n            const pending = pendingIds.includes(item.id)\n\n            return <li>\n              <Stack gap=\"xs\">\n                {href ? <Link href={href}>{item.title}</Link> : <span>{item.title}</span>}\n                <FormattedDate datetime={date.dateTime}>{date.label}</FormattedDate>\n                <Stack direction=\"horizontal\" align=\"center\" gap=\"sm\" wrap>\n                  <Badge variant={item.unread ? 'default' : 'outline'}>{item.unread ? 'Unread' : 'Read'}</Badge>\n                  <Button variant=\"ghost\" size=\"sm\" disabled={!item.unread || pending} aria-busy={pending} aria-label={`Mark as read: ${item.title}`} data-notification-read-id={item.id}>\n                    {pending ? 'Saving…' : 'Mark as read'}\n                  </Button>\n                </Stack>\n              </Stack>\n            </li>\n          })}\n        </ul>}\n        {readError && <Alert role=\"alert\">{readError}</Alert>}\n        {all && <Link href={all}>See all notifications</Link>}\n      </Stack>\n    </PopoverPanel>\n  </Popover>\n  <VisuallyHidden aria-live=\"polite\" aria-atomic=\"true\">{announcement}</VisuallyHidden>\n</div>\n\n<script>\n  import { mountNotificationBellRequests } from './notification-bell-events'\n\n  mountNotificationBellRequests(document)\n  document.addEventListener('astro:page-load', () => mountNotificationBellRequests(document))\n</script>\n",
+        "react": "'use client'\n\nimport {\n  Alert,\n  Badge,\n  Button,\n  Empty,\n  FloatingBadge,\n  FormattedDate,\n  Icon,\n  Link,\n  Popover,\n  PopoverPanel,\n  PopoverTrigger,\n  SectionHeader,\n  Spinner,\n  Stack,\n  VisuallyHidden\n} from '@santi020k/lumen-react'\nimport { useLayoutEffect, useRef } from 'react'\n\nimport { restoreNotificationRequestFocus } from './notification-bell-events.js'\n\nimport {\n  type NotificationBellOptions,\n  notificationButtonLabel,\n  notificationCount,\n  notificationDate,\n  notificationHref,\n  notificationItems\n} from './notification-bell-model.js'\nimport './notification-bell.css'\n\nexport interface NotificationBellProps extends NotificationBellOptions {\n  onRead: (id: string) => void\n  onRetry: () => void\n}\n\n/** Controlled recipe: opening the panel never marks items read or saves anything. */\nexport const NotificationBell = ({\n  id,\n  snapshot,\n  pendingIds = [],\n  readError,\n  announcement = '',\n  allHref,\n  onRead,\n  onRetry\n}: NotificationBellProps) => {\n  const rootRef = useRef<HTMLDivElement>(null)\n  const focusedRequest = useRef<HTMLButtonElement | null>(null)\n  const rememberFocus = (button: HTMLButtonElement): void => {\n    focusedRequest.current = button.ownerDocument.activeElement === button ? button : null\n  }\n\n  useLayoutEffect(() => {\n    const previous = focusedRequest.current\n\n    if (!previous || (previous.isConnected && !previous.disabled)) return\n\n    restoreNotificationRequestFocus(\n      previous,\n      rootRef.current?.querySelector<HTMLElement>('[data-notification-focus-target]') ?? null\n    )\n    focusedRequest.current = null\n  })\n\n  const count = notificationCount(snapshot)\n  const items = notificationItems(snapshot)\n  const all = allHref ? notificationHref(allHref) : undefined\n\n  return (\n    <div ref={rootRef} id={id} data-lumen-notification-recipe data-state={snapshot.state}>\n      <Popover>\n        <PopoverTrigger\n          className=\"lumen-notification-bell__trigger\"\n          aria-haspopup=\"dialog\"\n          aria-label={notificationButtonLabel(count)}\n        >\n          <Icon name=\"bell\" aria-hidden=\"true\" />\n          {count !== undefined && count > 0 && (\n            <FloatingBadge className=\"lumen-notification-bell__count\" aria-hidden=\"true\">\n              {count > 9 ? '9+' : count}\n            </FloatingBadge>\n          )}\n        </PopoverTrigger>\n        <PopoverPanel\n          data-notification-focus-target\n          tabIndex={-1}\n          className=\"lumen-notification-bell__panel\"\n          role=\"dialog\"\n          aria-labelledby={`${id}-title`}\n        >\n          <Stack gap=\"sm\" aria-busy={snapshot.state === 'loading'}>\n            <SectionHeader id={`${id}-title`} title=\"Notifications\" headingLevel={3} size=\"sm\" />\n            {snapshot.state === 'loading' && (\n              <Stack direction=\"horizontal\" gap=\"sm\" role=\"status\">\n                <Spinner aria-hidden=\"true\" />\n                <span>Loading notifications…</span>\n              </Stack>\n            )}\n            {snapshot.state === 'error' && (\n              <Alert role=\"alert\">\n                <p>{snapshot.message}</p>\n                <Button\n                  variant=\"outline\"\n                  onClick={event => {\n                    rememberFocus(event.currentTarget)\n                    onRetry()\n                  }}\n                >\n                  Try again\n                </Button>\n              </Alert>\n            )}\n            {snapshot.state === 'ready' && items.length === 0 && (\n              <Empty variant=\"compact\">\n                <p>No notifications yet.</p>\n              </Empty>\n            )}\n            {items.length > 0 && (\n              <ul className=\"lumen-notification-bell__list\">\n                {items.map(item => {\n                  const href = notificationHref(item.href)\n                  const date = notificationDate(item.sentAt)\n                  const pending = pendingIds.includes(item.id)\n\n                  return (\n                    <li key={item.id}>\n                      <Stack gap=\"xs\">\n                        {href ? <Link href={href}>{item.title}</Link> : <span>{item.title}</span>}\n                        <FormattedDate dateTime={date.dateTime}>{date.label}</FormattedDate>\n                        <Stack direction=\"horizontal\" align=\"center\" gap=\"sm\" wrap>\n                          <Badge variant={item.unread ? 'default' : 'outline'}>{item.unread ? 'Unread' : 'Read'}</Badge>\n                          <Button\n                            variant=\"ghost\"\n                            size=\"sm\"\n                            disabled={!item.unread || pending}\n                            aria-busy={pending}\n                            aria-label={`Mark as read: ${item.title}`}\n                            data-notification-read-id={item.id}\n                            onClick={event => {\n                              rememberFocus(event.currentTarget)\n                              onRead(item.id)\n                            }}\n                          >\n                            {pending ? 'Saving…' : 'Mark as read'}\n                          </Button>\n                        </Stack>\n                      </Stack>\n                    </li>\n                  )\n                })}\n              </ul>\n            )}\n            {readError && <Alert role=\"alert\">{readError}</Alert>}\n            {all && <Link href={all}>See all notifications</Link>}\n          </Stack>\n        </PopoverPanel>\n      </Popover>\n      <VisuallyHidden aria-live=\"polite\" aria-atomic=\"true\">\n        {announcement}\n      </VisuallyHidden>\n    </div>\n  )\n}\n",
+        "elements": "<div id=\"workspace-notifications\"></div>\n<script type=\"module\">\n  import '@santi020k/lumen-elements/styles.css'\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n  import { renderNotificationBell } from './notification-bell.ts'\n\n  // Move global styles and registration to the application entry when composing recipes.\n  defineLumenElements()\n  const root = document.getElementById('workspace-notifications')\n  let snapshot = { state: 'ready', items: [{ id: 'invite', title: 'Workspace invitation', href: '/invitations', sentAt: '2026-12-01T09:30:00Z', unread: true }] }\n  const update = (announcement = '') => renderNotificationBell(root, { id: root.id, snapshot, announcement })\n\n  // Illustrative local state only. Confirm a server save before applying this update in production.\n  root.addEventListener('lumen:notification-read-request', event => {\n    snapshot = { state: 'ready', items: snapshot.items.map(item => item.id === event.detail.id ? { ...item, unread: false } : item) }\n    update('Notification marked as read.')\n  })\n  root.addEventListener('lumen:notification-retry-request', () => update())\n  update()\n</script>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A notification bell composition using Alert, Badge, Button, Empty, FloatingBadge, FormattedDate, Icon, Link, Popover, SectionHeader, Spinner, Stack, VisuallyHidden.",
+      "install": {
+        "astro": "lumen add notification-bell --target astro",
+        "elements": "lumen add notification-bell --target elements",
+        "react": "lumen add notification-bell --target react"
+      }
+    },
+    {
+      "name": "changelog",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Badge",
+        "Button",
+        "Empty",
+        "FormattedDate",
+        "Link",
+        "SectionHeader",
+        "Spinner",
+        "Stack",
+        "Timeline"
+      ],
+      "files": [
+        "apps/docs/src/pages/docs/web/changelog-and-notifications.astro"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the Astro runtime once in the root layout.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the React stylesheet once in the application entry.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Import the Elements stylesheet and register Lumen Elements once in the application entry.",
+            "Edit the installed changelog source; the application supplies snapshots and owns persistence.",
+            "Handle retry requests explicitly; release content remains application-owned."
+          ]
+        }
+      },
+      "categories": [
+        "Actions",
+        "Data display",
+        "Feedback",
+        "Layout",
+        "Navigation"
+      ],
+      "examples": {
+        "astro": "---\nimport {\n  Alert,\n  Badge,\n  Button,\n  Empty,\n  FormattedDate,\n  Link,\n  SectionHeader,\n  Spinner,\n  Stack,\n  Timeline,\n  TimelineItem\n} from '@santi020k/lumen-astro'\n\nimport {\n  type ChangelogOptions,\n  changelogAnchor,\n  changelogDate,\n  changelogKinds,\n  changelogReleases\n} from './changelog-model'\nimport './changelog.css'\n\ntype Props = ChangelogOptions\n\nconst { id, snapshot } = Astro.props\nconst releases = changelogReleases(snapshot)\n---\n\n<section class=\"lumen-changelog\" id={id} data-lumen-changelog-recipe aria-labelledby={`${id}-title`} aria-busy={snapshot.state === 'loading'}>\n  <Stack gap=\"group\">\n    <SectionHeader id={`${id}-title`} title=\"What’s new\" />\n    {snapshot.state === 'loading' && <Stack direction=\"horizontal\" gap=\"sm\" role=\"status\"><Spinner aria-hidden=\"true\" /><span>Loading releases…</span></Stack>}\n    {snapshot.state === 'error' && <Alert role=\"alert\"><p>{snapshot.message}</p><Button variant=\"outline\" data-changelog-retry>Try again</Button></Alert>}\n    {snapshot.state === 'ready' && releases.length === 0 && <Empty variant=\"compact\"><p>No releases published yet.</p></Empty>}\n    {releases.length > 0 && <Timeline aria-label=\"Release history\">\n      {releases.map((release, index) => {\n        const anchor = changelogAnchor(id, release.version)\n        const date = changelogDate(release.date)\n\n        return <TimelineItem aria-labelledby={anchor}>\n          <Stack gap=\"sm\">\n            <Stack direction=\"horizontal\" align=\"center\" gap=\"sm\" wrap>\n              <h3 id={anchor}><Link href={`#${anchor}`}>Version {release.version}</Link></h3>\n              {index === 0 && <Badge variant=\"outline\">Latest</Badge>}\n            </Stack>\n            <FormattedDate datetime={date.dateTime}>{date.label}</FormattedDate>\n            <ul class=\"lumen-changelog__notes\">\n              {release.notes.map(note => <li><Badge variant={changelogKinds[note.kind].variant}>{changelogKinds[note.kind].label}</Badge> {note.text}</li>)}\n            </ul>\n          </Stack>\n        </TimelineItem>\n      })}\n    </Timeline>}\n  </Stack>\n</section>\n\n<script>\n  import { mountChangelogRequests } from './changelog-events'\n\n  mountChangelogRequests(document)\n  document.addEventListener('astro:page-load', () => mountChangelogRequests(document))\n</script>\n",
+        "react": "'use client'\n\nimport {\n  Alert,\n  Badge,\n  Button,\n  Empty,\n  FormattedDate,\n  Link,\n  SectionHeader,\n  Spinner,\n  Stack,\n  Timeline,\n  TimelineItem\n} from '@santi020k/lumen-react'\nimport { useLayoutEffect, useRef } from 'react'\n\nimport { restoreChangelogRequestFocus } from './changelog-events.js'\n\nimport {\n  type ChangelogOptions,\n  changelogAnchor,\n  changelogDate,\n  changelogKinds,\n  changelogReleases\n} from './changelog-model.js'\nimport './changelog.css'\n\nexport interface ChangelogProps extends ChangelogOptions {\n  onRetry: () => void\n}\n\n/** Release content and retry requests belong to the application. */\nexport const Changelog = ({ id, snapshot, onRetry }: ChangelogProps) => {\n  const rootRef = useRef<HTMLElement>(null)\n  const focusedRequest = useRef<HTMLButtonElement | null>(null)\n\n  useLayoutEffect(() => {\n    const previous = focusedRequest.current\n\n    if (!previous || (previous.isConnected && !previous.disabled)) return\n\n    restoreChangelogRequestFocus(previous, rootRef.current)\n    focusedRequest.current = null\n  })\n\n  const releases = changelogReleases(snapshot)\n\n  return (\n    <section\n      ref={rootRef}\n      tabIndex={-1}\n      className=\"lumen-changelog\"\n      id={id}\n      aria-labelledby={`${id}-title`}\n      aria-busy={snapshot.state === 'loading'}\n    >\n      <Stack gap=\"group\">\n        <SectionHeader id={`${id}-title`} title=\"What’s new\" />\n        {snapshot.state === 'loading' && (\n          <Stack direction=\"horizontal\" gap=\"sm\" role=\"status\">\n            <Spinner aria-hidden=\"true\" />\n            <span>Loading releases…</span>\n          </Stack>\n        )}\n        {snapshot.state === 'error' && (\n          <Alert role=\"alert\">\n            <p>{snapshot.message}</p>\n            <Button\n              variant=\"outline\"\n              onClick={event => {\n                focusedRequest.current =\n                  event.currentTarget.ownerDocument.activeElement === event.currentTarget ? event.currentTarget : null\n                onRetry()\n              }}\n            >\n              Try again\n            </Button>\n          </Alert>\n        )}\n        {snapshot.state === 'ready' && releases.length === 0 && (\n          <Empty variant=\"compact\">\n            <p>No releases published yet.</p>\n          </Empty>\n        )}\n        {releases.length > 0 && (\n          <Timeline aria-label=\"Release history\">\n            {releases.map((release, index) => {\n              const anchor = changelogAnchor(id, release.version)\n              const date = changelogDate(release.date)\n\n              return (\n                <TimelineItem key={release.version} aria-labelledby={anchor}>\n                  <Stack gap=\"sm\">\n                    <Stack direction=\"horizontal\" align=\"center\" gap=\"sm\" wrap>\n                      <h3 id={anchor}>\n                        <Link href={`#${anchor}`}>Version {release.version}</Link>\n                      </h3>\n                      {index === 0 && <Badge variant=\"outline\">Latest</Badge>}\n                    </Stack>\n                    <FormattedDate dateTime={date.dateTime}>{date.label}</FormattedDate>\n                    <ul className=\"lumen-changelog__notes\">\n                      {release.notes.map(note => (\n                        <li key={note.id}>\n                          <Badge variant={changelogKinds[note.kind].variant}>{changelogKinds[note.kind].label}</Badge>{' '}\n                          {note.text}\n                        </li>\n                      ))}\n                    </ul>\n                  </Stack>\n                </TimelineItem>\n              )\n            })}\n          </Timeline>\n        )}\n      </Stack>\n    </section>\n  )\n}\n",
+        "elements": "<div id=\"release-history-host\"></div>\n<script type=\"module\">\n  import '@santi020k/lumen-elements/styles.css'\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n  import { renderChangelog } from './changelog.ts'\n\n  defineLumenElements()\n  const root = document.getElementById('release-history-host')\n  const snapshot = { state: 'ready', releases: [{ version: '1.0.0', date: '2026-12-01', notes: [{ id: 'welcome', kind: 'added', text: 'Your first release.' }] }] }\n  const update = () => renderChangelog(root, { id: 'release-history', snapshot })\n\n  // Replace this local retry with the application's fetch lifecycle; no request runs automatically.\n  root.addEventListener('lumen:changelog-retry-request', update)\n  update()\n</script>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A changelog composition using Alert, Badge, Button, Empty, FormattedDate, Link, SectionHeader, Spinner, Stack, Timeline.",
+      "install": {
+        "astro": "lumen add changelog --target astro",
+        "elements": "lumen add changelog --target elements",
+        "react": "lumen add changelog --target react"
+      }
+    },
     {
       "name": "editorial",
       "type": "recipe",

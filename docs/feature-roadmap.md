@@ -293,14 +293,12 @@ component.
   `RouteProgress`, `LoadMore`, `FormattedNumber`, `StatGroup`, segmented `Meter`, DataTable
   expandable records, and the form, captcha, changelog, and notification recipes now cover the
   original list. What remains:
-  - DataTable multi-sort is React only; the Astro and Web Components runtime still sorts by one
-    column.
   - Native `gauge` has no segmented mode to match the web `Meter`.
-  - The changelog and notification bell recipes have no `lumen add` starter templates.
-- **P3: Web Kanban announcements.** The Astro and Web Components move announcement is English
-  only and reports the request, not the outcome. React `useKanban` adds no live region. Native
-  boards report moves only as the full next column set. Consider localized announcement copy and a
-  native move callback with the card, target column, and position.
+- **P3: Native Kanban move detail.** Native boards report moves only as the full next column set.
+  Consider a native move callback with the card, target column, and position.
+
+Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
+recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
 
 ### Web delivery
 
