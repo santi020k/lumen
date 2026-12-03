@@ -96,6 +96,15 @@ Kanban column
 Schedule
 Carousel
 Tree grid
+Message
+Stream message
+Prompt composer
+Reasoning
+Message actions
+Prompt suggestions
+Tool activity
+Approval card
+Source citation
 Alert dialog
 Sheet
 Navigation bar

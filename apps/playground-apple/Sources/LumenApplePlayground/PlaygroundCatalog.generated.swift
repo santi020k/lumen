@@ -9,10 +9,23 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
     case forms
     case feedback
     case data
+    case ai
     case navigation
 
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .foundations: return "Foundations"
+        case .actions: return "Actions"
+        case .forms: return "Forms"
+        case .feedback: return "Feedback"
+        case .data: return "Data"
+        case .ai: return "AI"
+        case .navigation: return "Navigation"
+        }
+    }
 
     func contains(_ component: String) -> Bool {
         self == .all || PlaygroundCatalog.category(for: component) == self
@@ -144,6 +157,20 @@ enum PlaygroundCatalog {
                 "Schedule",
                 "Carousel",
                 "Tree grid"
+            ]
+        ),
+        (
+            .ai,
+            [
+                "Message",
+                "Stream message",
+                "Prompt composer",
+                "Reasoning",
+                "Message actions",
+                "Prompt suggestions",
+                "Tool activity",
+                "Approval card",
+                "Source citation"
             ]
         ),
         (

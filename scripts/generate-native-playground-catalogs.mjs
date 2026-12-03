@@ -213,7 +213,13 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
 ${categories.map(category => `    case ${category.id}`).join('\n')}
 
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+
+    var title: String {
+        switch self {
+        case .all: return "All"
+${categories.map(category => `        case .${category.id}: return ${JSON.stringify(category.label)}`).join('\n')}
+        }
+    }
 
     func contains(_ component: String) -> Bool {
         self == .all || PlaygroundCatalog.category(for: component) == self

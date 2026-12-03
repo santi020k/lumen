@@ -140,6 +140,21 @@ internal val playgroundSections = listOf(
         )
     ),
     PlaygroundSection(
+        title = "AI",
+        description = "Chat messages, prompts, reasoning, tool activity, and approvals.",
+        names = setOf(
+            "Message",
+            "Stream message",
+            "Prompt composer",
+            "Reasoning",
+            "Message actions",
+            "Prompt suggestions",
+            "Tool activity",
+            "Approval card",
+            "Source citation"
+        )
+    ),
+    PlaygroundSection(
         title = "Navigation",
         description = "Dialogs, sheets, destination bars, and accessories.",
         names = setOf(

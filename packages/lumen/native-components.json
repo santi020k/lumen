@@ -1203,6 +1203,105 @@
         "swiftUI": "LumenMentions",
         "compose": "LumenMentions"
       }
+    },
+    {
+      "id": "message",
+      "tier": "shared",
+      "contract": "Assistant or user chat message aligned to its sender, with an optional avatar",
+      "accessibility": "Keeps message content in reading order without merging nested links or actions",
+      "symbols": {
+        "reactNative": "LumenMessage",
+        "swiftUI": "LumenMessage",
+        "compose": "LumenMessage"
+      }
+    },
+    {
+      "id": "stream-message",
+      "tier": "shared",
+      "contract": "Assistant reply with idle, streaming, complete, error, and canceled status plus action and source slots",
+      "accessibility": "Announces the status label once per change while streamed text stays out of live announcements",
+      "symbols": {
+        "reactNative": "LumenStreamMessage",
+        "swiftUI": "LumenStreamMessage",
+        "compose": "LumenStreamMessage"
+      }
+    },
+    {
+      "id": "prompt-composer",
+      "tier": "shared",
+      "contract": "Controlled multiline prompt with send and stop actions, a length limit, and a pending state",
+      "accessibility": "Visible label, named send and stop buttons, and send disabled until the trimmed prompt fits the limit",
+      "symbols": {
+        "reactNative": "LumenPromptComposer",
+        "swiftUI": "LumenPromptComposer",
+        "compose": "LumenPromptComposer"
+      }
+    },
+    {
+      "id": "reasoning",
+      "tier": "shared",
+      "contract": "Collapsible model reasoning that opens while streaming and closes on completion unless the user toggled it",
+      "accessibility": "Expanded state on the header button, with reasoning text kept out of live announcements",
+      "symbols": {
+        "reactNative": "LumenReasoning",
+        "swiftUI": "LumenReasoning",
+        "compose": "LumenReasoning"
+      }
+    },
+    {
+      "id": "message-actions",
+      "tier": "shared",
+      "contract": "Copy, retry, and positive or negative feedback for one message",
+      "accessibility": "Named action group with selected feedback state and a polite copy result announcement",
+      "symbols": {
+        "reactNative": "LumenMessageActions",
+        "swiftUI": "LumenMessageActions",
+        "compose": "LumenMessageActions"
+      }
+    },
+    {
+      "id": "prompt-suggestions",
+      "tier": "shared",
+      "contract": "Starter prompts as wrapping pill buttons that report the selected value",
+      "accessibility": "Named group of buttons that renders nothing without suggestions",
+      "symbols": {
+        "reactNative": "LumenPromptSuggestions",
+        "swiftUI": "LumenPromptSuggestions",
+        "compose": "LumenPromptSuggestions"
+      }
+    },
+    {
+      "id": "tool-activity",
+      "tier": "shared",
+      "contract": "Collapsed disclosure for application-owned tool status and results",
+      "accessibility": "Expanded state on the summary button and the status label as a polite status",
+      "symbols": {
+        "reactNative": "LumenToolActivity",
+        "swiftUI": "LumenToolActivity",
+        "compose": "LumenToolActivity"
+      }
+    },
+    {
+      "id": "approval-card",
+      "tier": "shared",
+      "contract": "Approve or reject decision for an application-owned pending request",
+      "accessibility": "Card named by its label, a polite decision status, and both responses disabled once decided",
+      "symbols": {
+        "reactNative": "LumenApprovalCard",
+        "swiftUI": "LumenApprovalCard",
+        "compose": "LumenApprovalCard"
+      }
+    },
+    {
+      "id": "source-citation",
+      "tier": "shared",
+      "contract": "Named source chip that opens a safe http or https link",
+      "accessibility": "Link role only for safe URLs; an unsafe or missing link renders inert text",
+      "symbols": {
+        "reactNative": "LumenSourceCitation",
+        "swiftUI": "LumenSourceCitation",
+        "compose": "LumenSourceCitation"
+      }
     }
   ],
   "platformComponents": [

@@ -124,6 +124,22 @@
       ]
     },
     {
+      "id": "ai",
+      "label": "AI",
+      "description": "Chat messages, prompts, reasoning, tool activity, and approvals.",
+      "componentIds": [
+        "message",
+        "stream-message",
+        "prompt-composer",
+        "reasoning",
+        "message-actions",
+        "prompt-suggestions",
+        "tool-activity",
+        "approval-card",
+        "source-citation"
+      ]
+    },
+    {
       "id": "navigation",
       "label": "Navigation",
       "description": "Dialogs, sheets, destination bars, and accessories.",

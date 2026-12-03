@@ -2,7 +2,7 @@
 
 export const playgroundLumenVersion = "4.3.0"
 
-export type ComponentCategory = 'foundations' | 'actions' | 'forms' | 'feedback' | 'data' | 'navigation'
+export type ComponentCategory = 'foundations' | 'actions' | 'forms' | 'feedback' | 'data' | 'ai' | 'navigation'
 
 export interface ComponentCategoryDefinition {
   description: string
@@ -144,6 +144,22 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Tree grid"
     ],
     value: 'data'
+  },
+  {
+    description: "Chat messages, prompts, reasoning, tool activity, and approvals.",
+    label: "AI",
+    names: [
+      "Message",
+      "Stream message",
+      "Prompt composer",
+      "Reasoning",
+      "Message actions",
+      "Prompt suggestions",
+      "Tool activity",
+      "Approval card",
+      "Source citation"
+    ],
+    value: 'ai'
   },
   {
     description: "Dialogs, sheets, destination bars, and accessories.",
