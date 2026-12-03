@@ -1,0 +1,395 @@
+---
+import { Badge, Icon, Kbd, Skeleton, Sparkline, StatusDot, VisualEffect } from '@santi020k/lumen-astro'
+
+import type { VisualGuideId } from '../data/visual-guide-sections'
+
+interface Props {
+  id: VisualGuideId
+}
+
+const { id } = Astro.props
+
+const chartBars = [38, 52, 46, 64, 58, 72, 88]
+---
+<!-- Decorative previews: real Lumen components with fictional content, hidden from assistive technology. -->
+<div class="vg-preview" data-preview={id} aria-hidden="true" inert>
+  {id === 'motion' && (
+    <div class="vg-preview__tasks">
+      <div class="vg-preview__task">
+        <StatusDot tone="success" />
+        <span class="vg-preview__task-label">Plan</span>
+        <Skeleton animation="none" width="34%" height="0.375rem" />
+      </div>
+      <div class="vg-preview__task vg-preview__task--ghost"></div>
+      <div class="vg-preview__task vg-preview__task--moving">
+        <StatusDot tone="brand" />
+        <span class="vg-preview__task-label">Review</span>
+        <Skeleton animation="none" width="46%" height="0.375rem" />
+        <Icon name="arrow-up" decorative size="sm" />
+      </div>
+      <div class="vg-preview__task">
+        <StatusDot tone="neutral" />
+        <span class="vg-preview__task-label">Ship</span>
+        <Skeleton animation="none" width="28%" height="0.375rem" />
+      </div>
+    </div>
+  )}
+
+  {id === 'effects' && (
+    <VisualEffect class="vg-preview__effect" variant="mesh" intensity={0.9}>
+      <span class="vg-preview__effect-title">Your next idea</span>
+      <span class="vg-preview__effect-copy">Keep important content readable.</span>
+    </VisualEffect>
+  )}
+
+  {id === 'charts' && (
+    <div class="vg-preview__chart">
+      <div class="vg-preview__chart-head">
+        <span>Weekly progress</span>
+        <Badge variant="secondary">+12%</Badge>
+      </div>
+      <div class="vg-preview__bars">
+        {chartBars.map((value, index) => (
+          <span class:list={['vg-preview__bar', { 'vg-preview__bar--current': index === chartBars.length - 1 }]} style={`--bar: ${value}%`}></span>
+        ))}
+        <Sparkline class="vg-preview__line" label="Weekly progress trend" values={[30, 44, 40, 56, 52, 66, 82]} />
+      </div>
+    </div>
+  )}
+
+  {id === 'ai' && (
+    <div class="vg-preview__chat">
+      <span class="vg-preview__prompt">Summarize this release</span>
+      <div class="vg-preview__reply">
+        <span class="vg-preview__reply-status"><Icon name="sparkles" decorative size="sm" /> Response streaming</span>
+        <Skeleton animation="none" width="92%" height="0.375rem" />
+        <Skeleton animation="none" width="68%" height="0.375rem" />
+      </div>
+      <div class="vg-preview__decision">
+        <Badge>Approve</Badge>
+        <Badge variant="outline">Reject</Badge>
+      </div>
+    </div>
+  )}
+
+  {id === 'recipes' && (
+    <div class="vg-preview__recipes">
+      <div class="vg-preview__command">
+        <div class="vg-preview__search">
+          <Icon name="search" decorative size="sm" />
+          <span class="vg-preview__text">Search commands</span>
+          <Kbd>⌘K</Kbd>
+        </div>
+        <div class="vg-preview__result vg-preview__result--active">
+          <Icon name="list-checks" decorative size="sm" />
+          <span class="vg-preview__text">Review pending proposals</span>
+          <Icon name="corner-down-left" decorative size="sm" />
+        </div>
+        <div class="vg-preview__result">
+          <Icon name="book-open" decorative size="sm" />
+          <span class="vg-preview__text">Search documentation</span>
+        </div>
+      </div>
+      <div class="vg-preview__pricing">
+        <div class="vg-preview__billing">
+          <span>Monthly</span>
+          <span class="vg-preview__billing-active">Annual</span>
+        </div>
+        <span class="vg-preview__price">$240<small> / year</small></span>
+        <span class="vg-preview__plan">Team plan</span>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .vg-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 9.5rem;
+    overflow: hidden;
+    padding: 1.25rem;
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Motion: a task lifts out of its slot to show a reorder. */
+  .vg-preview__tasks {
+    position: relative;
+    display: grid;
+    gap: 0.375rem;
+    width: min(100%, 17rem);
+  }
+
+  .vg-preview__task {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    padding-inline: 0.625rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-sm);
+    background: hsl(var(--surface));
+    font-weight: 550;
+  }
+
+  .vg-preview__task-label {
+    min-width: 3.25rem;
+  }
+
+  .vg-preview__task :global(.ui-skeleton) {
+    margin-inline-start: auto;
+  }
+
+  /* The lifted task sits over its original (dashed) slot, on its way up the list. */
+  .vg-preview__task--moving {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(1.75rem + 0.375rem);
+    border-color: hsl(var(--brand) / 0.55);
+    box-shadow: var(--ui-shadow-md);
+    transform: translate(0.625rem, -0.3125rem) rotate(-1.25deg);
+  }
+
+  .vg-preview__task--moving :global(.ui-icon) {
+    color: hsl(var(--brand));
+  }
+
+  .vg-preview__task--ghost {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  /* Effects: the real VisualEffect surface at a featured intensity. */
+  .vg-preview[data-preview="effects"] {
+    padding: 0;
+  }
+
+  .vg-preview :global(.vg-preview__effect) {
+    display: grid;
+    align-content: end;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    min-height: 9.5rem;
+    padding: 1.25rem;
+    border-radius: inherit;
+  }
+
+  .vg-preview__effect-title {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .vg-preview__effect-copy {
+    color: hsl(var(--ink-soft));
+  }
+
+  /* Charts: bars with a highlighted latest value and a trend line. */
+  .vg-preview__chart {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 17rem);
+  }
+
+  .vg-preview__chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: hsl(var(--ink-soft));
+    font-weight: 550;
+  }
+
+  .vg-preview__bars {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.375rem;
+    height: 4.75rem;
+    border-bottom: 1px solid hsl(var(--line));
+  }
+
+  .vg-preview__bar {
+    height: var(--bar);
+    border-radius: 0.25rem 0.25rem 0 0;
+    background: hsl(var(--brand) / 0.18);
+  }
+
+  .vg-preview__bar--current {
+    background: hsl(var(--brand));
+  }
+
+  .vg-preview__bars :global(.vg-preview__line) {
+    position: absolute;
+    inset: 0 0 0.75rem;
+    width: 100%;
+    height: auto;
+  }
+
+  /* AI: a prompt, a streaming reply and a pending decision. */
+  .vg-preview__chat {
+    display: grid;
+    gap: 0.5rem;
+    width: min(100%, 17rem);
+  }
+
+  .vg-preview__prompt {
+    justify-self: end;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0.125rem var(--ui-radius-sm);
+    background: hsl(var(--ink));
+    color: hsl(var(--canvas));
+    font-weight: 550;
+  }
+
+  .vg-preview__reply {
+    display: grid;
+    gap: 0.4375rem;
+    padding: 0.625rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-sm);
+    background: hsl(var(--surface));
+  }
+
+  .vg-preview__reply-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: hsl(var(--brand));
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .vg-preview__decision {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  /* Recipes: command search beside a pricing choice. */
+  .vg-preview__recipes {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    width: min(100%, 34rem);
+  }
+
+  .vg-preview__command,
+  .vg-preview__pricing {
+    display: grid;
+    min-width: 0;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-sm);
+    background: hsl(var(--surface));
+  }
+
+  .vg-preview__search,
+  .vg-preview__result {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.875rem;
+    padding-inline: 0.5rem;
+    border-radius: calc(var(--ui-radius-sm) - 0.125rem);
+    color: hsl(var(--ink-soft));
+  }
+
+  .vg-preview__search {
+    margin-bottom: 0.125rem;
+    border-bottom: 1px solid hsl(var(--line));
+    border-radius: 0;
+  }
+
+  .vg-preview__search :global(.ui-kbd) {
+    flex-shrink: 0;
+  }
+
+  .vg-preview__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vg-preview__search :global(.ui-icon),
+  .vg-preview__result :global(.ui-icon) {
+    flex-shrink: 0;
+  }
+
+  .vg-preview__result--active {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
+    font-weight: 550;
+  }
+
+  .vg-preview__result--active :global(.ui-icon:last-child) {
+    color: hsl(var(--brand));
+  }
+
+  .vg-preview__pricing {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .vg-preview__billing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.1875rem;
+    border-radius: 999px;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-soft));
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .vg-preview__billing > span {
+    padding-block: 0.25rem;
+    border-radius: 999px;
+  }
+
+  .vg-preview__billing-active {
+    background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
+    color: hsl(var(--ink));
+    font-weight: 650;
+  }
+
+  .vg-preview__price {
+    font-size: 1.375rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .vg-preview__price small {
+    color: hsl(var(--ink-muted));
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .vg-preview__plan {
+    color: hsl(var(--ink-soft));
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 36rem) {
+    .vg-preview__recipes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vg-preview__pricing {
+      display: none;
+    }
+  }
+</style>

@@ -52,12 +52,12 @@ Choose **Harbor** in the docs header to preview the example across the site. Use
 2. Keep your adapter's usual component and foundation styles. Import Harbor from your layout or application entry. Astro components already load the foundation. Selective React and Elements setups import the foundation once and the styles for each component they use.
 3. Set `data-lumen-preset="example-harbor"` on a container. For a site-wide theme, put it on `<html>`. For a preview, put it on the section containing the preview.
 
-In an Astro page under `src/pages`, the following example renders two independently themed sections in the same document. Harbor follows the page scheme. Studio stays dark.
+In an Astro page under `src/pages`, the following example renders two independently themed sections in the same document. Harbor follows the page scheme. Voltage stays dark.
 
 ```astro
 ---
 import { Card } from '@santi020k/lumen-astro'
-import '@santi020k/lumen-astro/styles/themes/studio.css'
+import '@santi020k/lumen-astro/styles/themes/voltage.css'
 import '../styles/harbor.css'
 ---
 
@@ -67,8 +67,8 @@ import '../styles/harbor.css'
       <section data-lumen-preset="example-harbor">
         <Card><h2>Harbor workspace</h2></Card>
       </section>
-      <section data-lumen-preset="studio" data-lumen-scheme="dark">
-        <Card><h2>Studio workspace</h2></Card>
+      <section data-lumen-preset="voltage" data-lumen-scheme="dark">
+        <Card><h2>Voltage workspace</h2></Card>
       </section>
     </main>
   </body>
@@ -82,6 +82,8 @@ Use the same attributes in JSX around a Lumen React `Card`, or on an HTML sectio
 Copy Harbor, replace `example-harbor` throughout with an owner-prefixed ID such as `river-press`, and rename the file. The private variables at the top hold the light and dark palettes. The last rule maps them to Lumen roles only within your preset. For instance, changing `--river-press-action` recolors primary buttons and links together. Colors are HSL channels such as `181 78% 23%`, which components wrap in `hsl()`.
 
 Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. Roles you omit can inherit from an outer theme. When a change belongs to one component, use its documented variables from the [styling contract](styling-contract.md).
+
+Starting from one brand color? `createLumenPalette` in `@santi020k/lumen-core` generates contrast-checked light and dark colors, and `exportLumenPaletteCss` emits CSS you apply with `data-lumen-palette` on top of any preset. See the [palette generator](https://lumen.santi020k.com/docs/palettes/).
 
 Prefer to choose your colors visually? In the [theme playground](https://lumen.santi020k.com/docs/theme-playground), pick a preset or choose **Manual**, preview real controls, then export **CSS** once in Light and once in Dark. For sections with a fixed scheme, keep each exported block intact and change only its opening selector:
 
@@ -108,11 +110,11 @@ With this two-block version, set both attributes on each theme boundary. For a t
 | A light preview inside a dark page       | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance.                                   |
 | A visitor-selectable theme               | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
 
-For example, a picker offering Harbor and Studio can call this handler with its selected value:
+For example, a picker offering Harbor and Voltage can call this handler with its selected value:
 
 ```js
 function applyPreset(scope, value) {
-  scope.dataset.lumenPreset = value === 'studio' ? 'studio' : 'example-harbor'
+  scope.dataset.lumenPreset = value === 'voltage' ? 'voltage' : 'example-harbor'
 }
 ```
 

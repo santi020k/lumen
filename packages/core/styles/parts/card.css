@@ -23,7 +23,7 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration) var(--ui-ease);
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
   }
 }
 

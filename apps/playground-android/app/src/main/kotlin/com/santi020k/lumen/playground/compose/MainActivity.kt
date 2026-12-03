@@ -10,11 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -41,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LumenAlert
 import com.santi020k.lumen.LumenAlertDialog
@@ -70,6 +74,7 @@ import com.santi020k.lumen.LumenChartSeries
 import com.santi020k.lumen.LumenChartX
 import com.santi020k.lumen.LumenComboChart
 import com.santi020k.lumen.LumenComboMark
+import com.santi020k.lumen.LumenControlSize
 import com.santi020k.lumen.LumenDateField
 import com.santi020k.lumen.LumenDateRangeField
 import com.santi020k.lumen.LumenDateRangeSelection
@@ -148,6 +153,9 @@ import com.santi020k.lumen.LumenSpinner
 import com.santi020k.lumen.LumenSparkline
 import com.santi020k.lumen.LumenSlider
 import com.santi020k.lumen.LumenStat
+import com.santi020k.lumen.LumenStatTrend
+import com.santi020k.lumen.LumenStatTrendDirection
+import com.santi020k.lumen.LumenSettingsGroup
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenStatusBar
 import com.santi020k.lumen.LumenSurface
@@ -207,26 +215,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-internal enum class PlaygroundScheme { System, Light, Dark }
-
-internal enum class PlaygroundThemePreset(
-    val label: String,
-    val shared: LumenThemePreset = LumenThemePreset.Default,
-    val named: LumenNamedTheme? = null
-) {
-    Lumen("Normal"),
-    Studio("Studio", shared = LumenThemePreset.Studio),
-    Glass("Glass", shared = LumenThemePreset.Glass),
-    Santi020k("santi020k", named = LumenNamedThemes.Santi020k),
-    Paper("Paper", named = LumenNamedThemes.Paper),
-    Field("Field", named = LumenNamedThemes.Field);
-
-    companion object {
-        fun fromId(id: String?): PlaygroundThemePreset =
-            entries.firstOrNull { it.name.equals(id, ignoreCase = true) } ?: Lumen
-    }
-}
-
 @Composable
 private fun LumenAndroidPlayground(
     initialComponent: String,
@@ -267,12 +255,13 @@ private fun LumenAndroidPlayground(
                 catalog = playgroundSections.map { section ->
                     CatalogCategorySummary(section.title, section.names.size)
                 },
-                components = {
+                components = { category ->
                     PlaygroundContent(
                         darkTheme = darkTheme,
                         initialComponent = "",
                         enhancedDiscovery = true,
-                        onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark }
+                        onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
+                        initialCategory = category
                     )
                 }
             )
@@ -285,7 +274,8 @@ private fun PlaygroundContent(
     darkTheme: Boolean,
     initialComponent: String,
     enhancedDiscovery: Boolean,
-    onToggleTheme: () -> Unit
+    onToggleTheme: () -> Unit,
+    initialCategory: String? = null
 ) {
     var email by remember { mutableStateOf("hello@lumen.dev") }
     var notificationsEnabled by remember { mutableStateOf(true) }
@@ -296,8 +286,8 @@ private fun PlaygroundContent(
     var query by remember(initialComponent) { mutableStateOf(initialComponent) }
     var saved by remember { mutableStateOf(false) }
     var showBanner by remember { mutableStateOf(true) }
-    var selectedCategory by remember(enhancedDiscovery) {
-        mutableStateOf(ALL_CATEGORIES)
+    var selectedCategory by remember(enhancedDiscovery, initialCategory) {
+        mutableStateOf(resolveCatalogCategory(initialCategory))
     }
     val visibleSections = playgroundSections.filter { section ->
         (selectedCategory == ALL_CATEGORIES || section.title == selectedCategory) &&
@@ -307,315 +297,321 @@ private fun PlaygroundContent(
         section.names.count { matchesComponentQuery(it, query, exact = !enhancedDiscovery) }
     }
 
-    LumenSurface(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-        tone = LumenSurfaceTone.Canvas,
-        padding = LumenSurfacePadding.None,
-        radius = LumenSurfaceRadius.None
-    ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    val filtered = query.isNotBlank() || selectedCategory != ALL_CATEGORIES
+    val resetFilters = {
+        query = ""
+        selectedCategory = ALL_CATEGORIES
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val gutter = maxOf(20.dp, (maxWidth - 880.dp) / 2)
+        LumenSurface(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(LocalLumenTheme.current.colors.canvas)
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            tone = LumenSurfaceTone.Canvas,
+            padding = LumenSurfacePadding.None,
+            radius = LumenSurfaceRadius.None
         ) {
-            item {
-                if (enhancedDiscovery) {
-                    CatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
-                } else {
-                    CaptureCatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
-                }
-            }
-
-            item {
-                LumenSearchField(
-                    value = query,
-                    onValueChange = { value ->
-                        query = value
-                        if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
-                    },
-                    prompt = "Search components",
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    LumenIcon(LumenIconName.Search, contentDescription = null)
-                }
-            }
-
-            if (enhancedDiscovery) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = gutter,
+                    end = gutter,
+                    top = 16.dp,
+                    bottom = 40.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(ALL_CATEGORIES) + playgroundSections.map { it.title }) { category ->
-                            LumenChip(
-                                label = category,
-                                selected = category == selectedCategory,
-                                onClick = {
-                                    selectedCategory = category
-                                    query = ""
-                                }
-                            )
-                        }
+                    if (enhancedDiscovery) {
+                        CatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
+                    } else {
+                        CaptureCatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
                     }
                 }
-            }
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    LumenText(
-                        "$visibleCount ${if (visibleCount == 1) "component" else "components"}",
-                        variant = LumenTextVariant.Label
-                    )
-                    LumenText(
-                        if (enhancedDiscovery) "$selectedCategory · Lumen $playgroundLumenVersion" else "Android · Compose",
-                        variant = LumenTextVariant.Caption,
-                        tone = LumenTextTone.Muted
-                    )
-                }
-            }
-
-            if (enhancedDiscovery && (query.isNotBlank() || selectedCategory != ALL_CATEGORIES)) {
                 item {
-                    LumenButton(
-                        onClick = {
-                            query = ""
-                            selectedCategory = ALL_CATEGORIES
+                    LumenSearchField(
+                        value = query,
+                        onValueChange = { value ->
+                            query = value
+                            if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
                         },
-                        intent = LumenButtonIntent.Quiet
-                    ) { Text("Reset filters") }
-                }
-            }
-
-            items(visibleSections, key = { it.title }) { section ->
-                ComponentSection(section) {
-                    CatalogParityExamples(section.names.filter {
-                        it in parityExampleNames && (query.isBlank() || it.contains(query, ignoreCase = true))
-                    })
-                    if (query in parityExampleNames) Unit else if (initialComponent in v4AdditionNames) V4AdditionsExample(initialComponent) else when (section.title) {
-                        "Foundations" -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            FoundationsExample()
-                            VisualContentExample()
-                        }
-                        "Actions" -> if (initialComponent == "Tooltip") { TooltipExample() } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            ActionsExample()
-                            SystemActionsExample()
-                            TooltipExample()
-                        }
-                        "Forms" -> if (initialComponent in secureFormNames) {
-                            SecureFormsExample(initialComponent)
-                        } else if (initialComponent in advancedFormNames) {
-                            AdvancedFormsExample(initialComponent)
-                        } else Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                            FormsExample(
-                            email = email,
-                            onEmailChange = { email = it },
-                            notificationsEnabled = notificationsEnabled,
-                            onNotificationsChange = { notificationsEnabled = it },
-                            accessibilityReviewed = accessibilityReviewed,
-                            onAccessibilityReviewedChange = { accessibilityReviewed = it },
-                            profile = profile,
-                            onProfileChange = { profile = it },
-                            density = density,
-                            onDensityChange = { density = it }
-                            )
-                            AdvancedFormsExample()
-                            SecureFormsExample()
-                        }
-                        "Feedback" -> if (initialComponent == "Pull to refresh") {
-                            PullToRefreshExample()
-                        } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            FeedbackExample(
-                                showBanner = showBanner,
-                                onBannerVisibilityChange = { showBanner = it }
-                            )
-                            FeedbackStatesExample()
-                            PullToRefreshExample()
-                        }
-                        "Data" -> if (initialComponent in setOf("Media viewport", "Media thumbnail", "Media filmstrip")) { MediaWorkspaceExample(initialComponent) } else if (initialComponent in setOf("Calendar heatmap", "Funnel chart", "Box plot")) { ChartExample(setOf(initialComponent)) } else if (initialComponent == "Image comparison") { ImageComparisonExample() } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            ImageComparisonExample()
-                            DataExample(saved = saved, onToggleSaved = { saved = !saved })
-                            DisclosureExample(
-                                expanded = disclosureExpanded,
-                                onExpandedChange = { disclosureExpanded = it }
-                            )
-                            ChartExample(
-                                section.names.filterTo(mutableSetOf()) { name ->
-                                    query.isBlank() || matchesComponentQuery(name, query, exact = !enhancedDiscovery)
-                                }
-                            )
-                        }
-                        "Navigation" -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            NavigationOverlaysExample(initialComponent)
-                            NavigationExample(initialComponent)
-                        }
+                        prompt = "Search components",
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        LumenIcon(LumenIconName.Search, contentDescription = null)
                     }
                 }
-            }
 
-            if (visibleSections.isEmpty()) {
-                item {
-                    LumenEmptyState(
-                        title = "No matching component",
-                        description = "Try another component name or reset the catalog.",
-                        graphic = { LumenIcon(LumenIconName.Search, contentDescription = null) },
-                        actions = {
-                            LumenButton(
-                                onClick = {
-                                    query = ""
-                                    selectedCategory = ALL_CATEGORIES
-                                },
-                                intent = LumenButtonIntent.Secondary
-                            ) {
-                                Text("Reset filters")
+                if (enhancedDiscovery) {
+                    item {
+                        LazyRow(
+                            modifier = Modifier.semantics { contentDescription = "Component categories" },
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(listOf(ALL_CATEGORIES) + playgroundSections.map { it.title }) { category ->
+                                LumenChip(
+                                    label = category,
+                                    selected = category == selectedCategory,
+                                    onClick = {
+                                        selectedCategory = category
+                                        query = ""
+                                    }
+                                )
                             }
                         }
-                    )
+                    }
                 }
-            }
 
-            if (query.isBlank()) {
                 item {
-                    AboutPlayground()
-                }
-            }
-
-            item {
-                LumenStatusBar(
-                    message = "Built with lumen-compose",
-                    tone = LumenMetricTone.Success,
-                    trailing = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         LumenText(
-                            "${playgroundSections.flatMap { it.names }.toSet().size} components",
-                            variant = LumenTextVariant.Caption,
-                            tone = LumenTextTone.Muted
+                            "$visibleCount ${if (visibleCount == 1) "component" else "components"}",
+                            modifier = Modifier.weight(1f),
+                            variant = LumenTextVariant.Label
+                        )
+                        if (enhancedDiscovery && filtered) {
+                            LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
+                                Text("Reset filters")
+                            }
+                        } else {
+                            LumenText(
+                                if (enhancedDiscovery) "All categories" else "Android · Compose",
+                                variant = LumenTextVariant.Caption,
+                                tone = LumenTextTone.Muted
+                            )
+                        }
+                    }
+                }
+
+                items(visibleSections, key = { it.title }) { section ->
+                    val sectionCount = section.names.count { matchesComponentQuery(it, query, exact = !enhancedDiscovery) }
+                    ComponentSection(section, sectionCount) {
+                        CatalogParityExamples(section.names.filter {
+                            it in parityExampleNames && matchesComponentQuery(it, query, exact = !enhancedDiscovery)
+                        })
+                        if (query in parityExampleNames) Unit else if (initialComponent in v4AdditionNames) V4AdditionsExample(initialComponent) else when (section.title) {
+                            "Foundations" -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                FoundationsExample()
+                                VisualContentExample()
+                            }
+                            "Actions" -> if (initialComponent == "Tooltip") { TooltipExample() } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                ActionsExample()
+                                SystemActionsExample()
+                                TooltipExample()
+                            }
+                            "Forms" -> if (initialComponent in setOf("Date field", "Date range field", "Picker")) {
+                                FocusedFormsExample(initialComponent)
+                            } else if (initialComponent == "Settings row") {
+                                SettingsGroupExample(notificationsEnabled) { notificationsEnabled = it }
+                            } else if (initialComponent in secureFormNames) {
+                                SecureFormsExample(initialComponent)
+                            } else if (initialComponent in advancedFormNames) {
+                                AdvancedFormsExample(initialComponent)
+                            } else Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                                FormsExample(
+                                email = email,
+                                onEmailChange = { email = it },
+                                notificationsEnabled = notificationsEnabled,
+                                onNotificationsChange = { notificationsEnabled = it },
+                                accessibilityReviewed = accessibilityReviewed,
+                                onAccessibilityReviewedChange = { accessibilityReviewed = it },
+                                profile = profile,
+                                onProfileChange = { profile = it },
+                                density = density,
+                                onDensityChange = { density = it }
+                                )
+                                AdvancedFormsExample()
+                                SecureFormsExample()
+                            }
+                            "Feedback" -> if (initialComponent == "Empty state") {
+                                FeedbackStatesExample(initialComponent)
+                            } else if (initialComponent == "Pull to refresh") {
+                                PullToRefreshExample()
+                            } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                FeedbackExample(
+                                    showBanner = showBanner,
+                                    onBannerVisibilityChange = { showBanner = it }
+                                )
+                                FeedbackStatesExample()
+                                PullToRefreshExample()
+                            }
+                            "Data" -> if (initialComponent in setOf("Media viewport", "Media thumbnail", "Media filmstrip")) { MediaWorkspaceExample(initialComponent) } else if (initialComponent in setOf("Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Lollipop chart", "Dumbbell chart", "Bullet chart", "Histogram", "Calendar heatmap", "Funnel chart", "Box plot", "Heatmap", "Range chart", "Combo chart")) { ChartExample(setOf(initialComponent)) } else if (initialComponent == "Image comparison") { ImageComparisonExample() } else if (initialComponent == "Stat") {
+                                LumenStat("Revenue", "$12,400", modifier = Modifier.fillMaxWidth(), detail = "Compared with last month",
+                                    trend = LumenStatTrend("Increased 12%", LumenStatTrendDirection.Up, LumenMetricTone.Success))
+                            } else if (initialComponent in setOf("Avatar", "List row", "Section header", "Gauge")) {
+                                DataExample(saved = saved, onToggleSaved = { saved = !saved }, visibleName = initialComponent)
+                            } else if (initialComponent == "Disclosure") {
+                                DisclosureExample(expanded = disclosureExpanded, onExpandedChange = { disclosureExpanded = it })
+                            } else if (initialComponent == "Status bar") {
+                                LumenStatusBar(message = "Accessibility and API checks passed", tone = LumenMetricTone.Success)
+                            } else if (initialComponent == "Card") {
+                                LumenCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                                        LumenText("Project workspace", variant = LumenTextVariant.Label)
+                                        LumenText("Shared components and native interactions.", tone = LumenTextTone.Soft)
+                                    }
+                                }
+                            } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                ImageComparisonExample()
+                                DataExample(saved = saved, onToggleSaved = { saved = !saved })
+                                DisclosureExample(
+                                    expanded = disclosureExpanded,
+                                    onExpandedChange = { disclosureExpanded = it }
+                                )
+                                ChartExample(
+                                    section.names.filterTo(mutableSetOf()) { name ->
+                                        query.isBlank() || matchesComponentQuery(name, query, exact = !enhancedDiscovery)
+                                    }
+                                )
+                            }
+                            "Navigation" -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                NavigationOverlaysExample(initialComponent)
+                                NavigationExample(initialComponent)
+                            }
+                        }
+                    }
+                }
+
+                if (visibleSections.isEmpty()) {
+                    item {
+                        LumenEmptyState(
+                            title = "No matching component",
+                            description = "Try another component name or reset the catalog.",
+                            modifier = Modifier.padding(top = 12.dp),
+                            graphic = { LumenIcon(LumenIconName.Search, contentDescription = null) },
+                            actions = {
+                                LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Secondary) {
+                                    Text("Reset filters")
+                                }
+                            }
                         )
                     }
-                )
+                }
+
+                if (query.isBlank()) {
+                    item {
+                        AboutPlayground()
+                    }
+                }
+
+                item {
+                    Column(
+                        modifier = Modifier.padding(top = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        LumenDivider()
+                        PlaygroundFooter()
+                    }
+                }
             }
         }
     }
 }
 
-private const val ALL_CATEGORIES = "All"
-
 @Composable
 private fun CatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
-    LumenSurface(
-        modifier = Modifier.fillMaxWidth(),
-        tone = LumenSurfaceTone.Muted,
-        padding = LumenSurfacePadding.Lg
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LumenGraphic(
-                modifier = Modifier.size(64.dp),
-                size = LumenGraphicSize.Sm,
-                tone = LumenGraphicTone.Brand,
-                variant = LumenGraphicVariant.Grid,
-                label = "Lumen component catalog"
-            ) {
-                LumenIcon(LumenIconName.Search, contentDescription = null)
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LumenText("Component catalog", variant = LumenTextVariant.Title)
-                LumenText(
-                    "Search every public primitive or focus the catalog by category.",
-                    variant = LumenTextVariant.Caption,
-                    tone = LumenTextTone.Muted
-                )
-            }
-            LumenButton(onClick = onToggleTheme, intent = LumenButtonIntent.Secondary) {
-                Text(if (darkTheme) "Light" else "Dark")
-            }
-        }
-    }
+    val componentCount = playgroundSections.sumOf { it.names.size }
+    PlaygroundPageHeader(
+        title = "Components",
+        description = "Search $componentCount components across ${playgroundSections.size} categories.",
+        meta = "lumen-compose $playgroundLumenVersion",
+        trailing = { SchemeToggle(darkTheme, onToggleTheme) }
+    )
 }
 
 @Composable
 private fun CaptureCatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
         verticalAlignment = Alignment.Top
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LumenBadge("Jetpack Compose", tone = LumenBadgeTone.Success)
-            LumenText("Lumen Playground", variant = LumenTextVariant.Title)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LumenBadge("Jetpack Compose", tone = LumenBadgeTone.Neutral)
+            PlaygroundDisplayTitle("Lumen Playground")
             LumenText(
                 "Explore every public Compose primitive with real Android state.",
                 tone = LumenTextTone.Soft
             )
         }
-        LumenButton(onClick = onToggleTheme, intent = LumenButtonIntent.Secondary) {
-            Text(if (darkTheme) "Light" else "Dark")
-        }
+        SchemeToggle(darkTheme, onToggleTheme)
     }
+}
+
+@Composable
+private fun SchemeToggle(darkTheme: Boolean, onToggleTheme: () -> Unit) {
+    LumenIconButton(
+        name = if (darkTheme) LumenIconName.Sun else LumenIconName.Moon,
+        contentDescription = if (darkTheme) "Use light appearance" else "Use dark appearance",
+        onClick = onToggleTheme,
+        intent = LumenButtonIntent.Secondary
+    )
 }
 
 @Composable
 private fun AboutPlayground() {
     val uriHandler = LocalUriHandler.current
 
-    LumenCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LumenText("About Lumen Playground", variant = LumenTextVariant.Label)
-            LumenText(
-                "A living, offline catalog for evaluating Lumen's native Compose components.",
-                variant = LumenTextVariant.Caption,
-                tone = LumenTextTone.Muted
+    PlaygroundOpenSection(
+        title = "About Lumen Playground",
+        modifier = Modifier.padding(top = 12.dp),
+        subtitle = "An offline catalog for evaluating Lumen's native Compose components. " +
+            "No account or data collection."
+    ) {
+        PlaygroundGroup {
+            PlaygroundLinkRow(
+                title = "Documentation",
+                description = "Version ${BuildConfig.VERSION_NAME} · Android guides",
+                icon = LumenIconName.BookOpen,
+                onClick = { uriHandler.openUri("https://lumen.santi020k.com/docs/android") },
+                external = true
             )
             LumenDivider()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LumenBadge("Version ${BuildConfig.VERSION_NAME}", tone = LumenBadgeTone.Accent)
-                LumenBadge("No data collection", tone = LumenBadgeTone.Success)
-            }
-            LumenText(
-                "Search the complete catalog, exercise interactive states, and compare light and dark themes without creating an account.",
-                tone = LumenTextTone.Soft
+            PlaygroundLinkRow(
+                title = "Feedback & support",
+                description = "Questions, ideas and bug reports",
+                icon = LumenIconName.LifeBuoy,
+                onClick = { uriHandler.openUri("https://lumen.santi020k.com/support") },
+                external = true
             )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LumenButton(
-                    onClick = { uriHandler.openUri("https://lumen.santi020k.com/docs/android") },
-                    intent = LumenButtonIntent.Secondary
-                ) {
-                    Text("Documentation")
-                }
-                LumenButton(
-                    onClick = { uriHandler.openUri("https://lumen.santi020k.com/support") },
-                    intent = LumenButtonIntent.Secondary
-                ) {
-                    Text("Feedback & support")
-                }
-                LumenButton(
-                    onClick = { uriHandler.openUri("https://lumen.santi020k.com/privacy") },
-                    intent = LumenButtonIntent.Secondary
-                ) {
-                    Text("Privacy")
-                }
-            }
+            LumenDivider()
+            PlaygroundLinkRow(
+                title = "Privacy",
+                description = "No data leaves this device",
+                icon = LumenIconName.ShieldCheck,
+                onClick = { uriHandler.openUri("https://lumen.santi020k.com/privacy") },
+                external = true
+            )
         }
     }
 }
 
+/** A category heading on the canvas above one contained preview surface. */
 @Composable
 private fun ComponentSection(
     section: PlaygroundSection,
+    visibleCount: Int,
     content: @Composable () -> Unit
 ) {
-    LumenCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                LumenText(section.title, variant = LumenTextVariant.Label)
-                LumenText(section.description, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+    PlaygroundOpenSection(
+        title = section.title,
+        modifier = Modifier.padding(top = 12.dp),
+        subtitle = section.description,
+        count = visibleCount.toString()
+    ) {
+        LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                content()
             }
-            LumenDivider()
-            content()
         }
     }
 }
@@ -686,6 +682,27 @@ private fun ActionsExample() {
 }
 
 @Composable
+private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsChange: (Boolean) -> Unit) {
+    LumenSettingsGroup(rows = listOf(
+        {
+            LumenSettingsRow(
+                title = "Demo automatic updates",
+                description = "Example state only. The playground does not download updates.",
+                graphic = { LumenIcon(LumenIconName.Check, contentDescription = null) }
+            ) {
+                LumenToggle(
+                    label = "Demo automatic updates",
+                    checked = notificationsEnabled,
+                    showLabel = false,
+                    onCheckedChange = onNotificationsChange
+                )
+            }
+        },
+        { LumenSettingsRow(title = "Connection", description = "Local demo workspace") { LumenText("Offline") } }
+    ))
+}
+
+@Composable
 private fun FormsExample(
     email: String,
     onEmailChange: (String) -> Unit,
@@ -699,13 +716,8 @@ private fun FormsExample(
     onDensityChange: (String) -> Unit
 ) {
     var notes by remember { mutableStateOf("Native components now share one documented contract.") }
-    var pickerProfile by remember { mutableStateOf("balanced") }
     var sliderValue by remember { mutableFloatStateOf(72f) }
     var activeTab by remember { mutableStateOf("overview") }
-    var releaseDateMillis by remember { mutableStateOf<Long?>(null) }
-    var releaseRange by remember {
-        mutableStateOf(LumenDateRangeSelection(startDateMillis = null, endDateMillis = null))
-    }
     val defaultPhoneCountry = remember {
         requireNotNull(LumenPhoneCountries.forRegion("CO"))
     }
@@ -751,36 +763,15 @@ private fun FormsExample(
             errorMessage = "Use letters, numbers, and hyphens.",
             modifier = Modifier.fillMaxWidth()
         )
-        LumenDateField(
-            label = "Release date",
-            value = releaseDateMillis,
-            onValueChange = { releaseDateMillis = it },
-            description = "Choose when this component becomes available."
-        )
-        LumenDateRangeField(
-            label = "Release window",
-            value = releaseRange,
-            onValueChange = { releaseRange = it },
-            description = "Choose the inclusive availability window."
-        )
+        FocusedFormsExample("Date field")
+        FocusedFormsExample("Date range field")
         LumenToggle(
             label = "Demo notification preference",
             description = "Example state only. The playground does not register for notifications.",
             checked = notificationsEnabled,
             onCheckedChange = onNotificationsChange
         )
-        LumenSettingsRow(
-            title = "Demo automatic updates",
-            description = "Example state only. The playground does not download updates.",
-            graphic = { LumenIcon(LumenIconName.Check, contentDescription = null) }
-        ) {
-            LumenToggle(
-                label = "Demo automatic updates",
-                checked = notificationsEnabled,
-                showLabel = false,
-                onCheckedChange = onNotificationsChange
-            )
-        }
+        SettingsGroupExample(notificationsEnabled, onNotificationsChange)
         LumenCheckbox(
             label = "Confirm accessibility review",
             description = "Required before publishing this native component set.",
@@ -828,16 +819,7 @@ private fun FormsExample(
                 )
             }
         }
-        LumenPicker(
-            label = "Profile",
-            value = pickerProfile,
-            options = listOf(
-                LumenPickerOption("quiet", "Quiet"),
-                LumenPickerOption("balanced", "Balanced"),
-                LumenPickerOption("performance", "Performance")
-            ),
-            onValueChange = { pickerProfile = it }
-        )
+        FocusedFormsExample("Picker")
         LumenSlider(
             label = "Documentation coverage",
             value = sliderValue,
@@ -850,9 +832,42 @@ private fun FormsExample(
 }
 
 @Composable
-private fun FeedbackStatesExample() {
+private fun FocusedFormsExample(name: String) {
+    var releaseDateMillis by remember { mutableStateOf<Long?>(null) }
+    var releaseRange by remember {
+        mutableStateOf(LumenDateRangeSelection(startDateMillis = null, endDateMillis = null))
+    }
+    var pickerProfile by remember { mutableStateOf("balanced") }
+    when (name) {
+        "Date field" -> LumenDateField(
+            label = "Release date",
+            value = releaseDateMillis,
+            onValueChange = { releaseDateMillis = it },
+            description = "Choose when this component becomes available."
+        )
+        "Date range field" -> LumenDateRangeField(
+            label = "Release window",
+            value = releaseRange,
+            onValueChange = { releaseRange = it },
+            description = "Choose the inclusive availability window."
+        )
+        "Picker" -> LumenPicker(
+            label = "Profile",
+            value = pickerProfile,
+            options = listOf(
+                LumenPickerOption("quiet", "Quiet"),
+                LumenPickerOption("balanced", "Balanced"),
+                LumenPickerOption("performance", "Performance")
+            ),
+            onValueChange = { pickerProfile = it }
+        )
+    }
+}
+
+@Composable
+private fun FeedbackStatesExample(visibleName: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(
+        if (visibleName == null) Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -881,7 +896,7 @@ private fun FeedbackStatesExample() {
                 }
             }
         )
-        LumenErrorState(
+        if (visibleName == null) LumenErrorState(
             title = "Could not load projects",
             description = "Check your connection and try again.",
             kind = LumenErrorStateKind.Offline,
@@ -1028,6 +1043,7 @@ private fun NavigationOverlaysExample(initialComponent: String) {
     }
 
     LumenAlertDialog(
+        closeLabel = "Close confirmation",
         visible = showDialog,
         title = "Delete workspace?",
         description = "This controlled example requires explicit confirmation.",
@@ -1042,6 +1058,7 @@ private fun NavigationOverlaysExample(initialComponent: String) {
     LumenSheet(
         visible = showSheet,
         title = "Publish component",
+        closeLabel = "Close publishing sheet",
         description = "Review the native release before publishing.",
         onDismiss = { showSheet = false },
         actions = {
@@ -1195,9 +1212,9 @@ private fun FeedbackExample(
 }
 
 @Composable
-private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit) {
+private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        LumenSectionHeader(
+        if (visibleName == null || visibleName == "Section header") LumenSectionHeader(
             title = "Workspace",
             subtitle = "Shared native contracts",
             count = "28",
@@ -1210,7 +1227,7 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit) {
                 }
             }
         )
-        Row(
+        if (visibleName == null) Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -1219,6 +1236,7 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit) {
                 value = "28",
                 modifier = Modifier.weight(1f),
                 detail = "Across three adapters",
+                trend = LumenStatTrend("Increased 12%", LumenStatTrendDirection.Up, LumenMetricTone.Success),
                 tone = LumenMetricTone.Accent
             )
             LumenStat(
@@ -1235,7 +1253,13 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit) {
                 tone = LumenMetricTone.Success
             )
         }
-        LumenCard(
+        if (visibleName == "Gauge") {
+            LumenGauge(label = "Coverage", value = 86f, valueLabel = "86%", tone = LumenMetricTone.Success)
+        }
+        if (visibleName == "Avatar") {
+            LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI")
+        }
+        if (visibleName == null || visibleName == "List row") LumenCard(
             modifier = Modifier.fillMaxWidth(),
             variant = if (saved) LumenCardVariant.Success else LumenCardVariant.Muted,
             onClick = onToggleSaved

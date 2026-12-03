@@ -10,12 +10,11 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.voltage, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025)),
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", resource: "BricolageGrotesque",
                                    headingWeight: 800, headingTracking: -0.035)),
-    (.kinjar, LumenThemeTypography(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.02)),
     (.classic, LumenThemeTypography(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0))
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
-    for definition in [LumenNamedTheme.santi020k, .paper, .field, .clay] {
+    for definition in [LumenNamedTheme.santi020k, .paper] {
         #expect(definition.typography == nil)
         #expect(definition.controlShape == .rounded)
         #expect(definition.elevation == nil)
@@ -33,7 +32,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     }
     #expect(LumenTheme.light.elevation == nil)
     #expect(LumenTheme.light.buttonRadius == LumenRadius.sm)
-    #expect(LumenTheme(preset: .studio, scheme: .light).fontFamily == nil)
+    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == nil)
 }
 
 @Test func newNamedThemesCarryTheirTokenTreatments() {
@@ -48,9 +47,6 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.voltage.density == .compact)
     #expect(LumenNamedTheme.signal.elevation == .offset)
     #expect(LumenNamedTheme.signal.borderWidth == 1.5)
-    #expect(LumenNamedTheme.kinjar.controlShape == .pill)
-    #expect(LumenNamedTheme.kinjar.elevation == .soft)
-    #expect(LumenNamedTheme.kinjar.density == .comfortable)
     #expect(LumenNamedTheme.classic.radii?.md == 10)
     #expect(LumenNamedTheme.classic.controlShape == .rounded)
     #expect(LumenNamedTheme.classic.elevation == nil)
@@ -119,8 +115,8 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     for scheme in [LumenColorScheme.light, .dark] {
         let theme = LumenTheme(.signal, scheme: scheme)
         #expect(theme.fontFamily == "Bricolage Grotesque")
-        #expect(theme.textStyles.title != LumenTheme(.clay, scheme: scheme).textStyles.title)
-        #expect(theme.textStyles.body != LumenTheme(.clay, scheme: scheme).textStyles.body)
+        #expect(theme.textStyles.title != LumenTheme(.santi020k, scheme: scheme).textStyles.title)
+        #expect(theme.textStyles.body != LumenTheme(.santi020k, scheme: scheme).textStyles.body)
     }
 }
 
@@ -224,7 +220,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenTheme.light.fontFamily == "Inter")
     #expect(LumenTheme.dark.fontFamily == "Inter")
     #expect(LumenTheme(preset: .default, scheme: .dark).fontFamily == "Inter")
-    #expect(LumenTheme(preset: .studio, scheme: .light).fontFamily == nil)
+    #expect(LumenTheme(preset: .glass, scheme: .light).fontFamily == nil)
     let custom = LumenTextStyles(body: .system(.body, design: .monospaced))
     #expect(LumenTheme(preset: .default, scheme: .light, textStyles: custom).textStyles.body == custom.body)
 }

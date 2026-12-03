@@ -2,6 +2,11 @@ import { type ComponentCategory, componentCategories, componentNames } from './p
 
 export type AppDestination = 'components' | 'examples' | 'home' | 'settings'
 
+export type ExamplePattern = 'health' | 'motion' | 'profile' | 'release' | 'workspace'
+
+/** How the Components destination opens: the searchable catalog or the curated embed showcase. */
+export type ComponentsView = 'catalog' | 'showcase'
+
 export {
   type ComponentCategory,
   componentCategories,
@@ -11,6 +16,13 @@ export {
 
 export const getComponentCategory = (name: string): ComponentCategory | undefined =>
   componentCategories.find(category => category.names.includes(name))?.value
+
+/** Discovery order of the first listed component, so demos follow the category order. */
+export const getComponentCatalogIndex = (names: readonly string[]): number => {
+  const indexes = names.map(name => componentNames.indexOf(name)).filter(index => index >= 0)
+
+  return indexes.length > 0 ? Math.min(...indexes) : componentNames.length
+}
 
 export const normalizeComponentQuery = (value: string): string => value.toLowerCase().replace(/[\s_-]+/g, '')
 
@@ -38,3 +50,21 @@ export const isAppDestination = (value: string): value is AppDestination =>
 
 export const isComponentCategory = (value: string): value is ComponentCategory =>
   componentCategories.some(category => category.value === value)
+
+export const isExamplePattern = (value: string): value is ExamplePattern =>
+  value === 'health' || value === 'motion' || value === 'profile' || value === 'release' || value === 'workspace'
+
+/**
+ * Embedded previews without a deterministic component or category open on a curated showcase
+ * instead of the first catalog fixture. A `component` or `category` launch keeps the catalog.
+ */
+export const getInitialComponentsView = ({
+  category,
+  component,
+  embedded
+}: {
+  category: string
+  component: string
+  embedded: boolean
+}): ComponentsView =>
+  embedded && normalizeComponentQuery(component).length === 0 && !isComponentCategory(category) ? 'showcase' : 'catalog'

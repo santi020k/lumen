@@ -5,7 +5,8 @@ import {
   type LumenChartLabels,
   type LumenComparisonDatum,
   type LumenComparisonOptions,
-  resolveLumenChartLabels
+  resolveLumenChartLabels,
+  scaleLumenChartValue
 } from '@santi020k/lumen-core'
 import type { HTMLAttributes } from 'astro/types'
 
@@ -52,7 +53,7 @@ class:list={['ui-comparison-chart', classProp, className]}
 <p class="ui-chart__empty" role="status">{model.valid ? text.empty : text.invalidData}</p> :
 (
 <>
-    <div class="ui-comparison-chart__legend"><span>{text.category}</span><span>{paired ? `${referenceLabel} → ${title}` : title}</span></div>
+    <div class="ui-comparison-chart__legend"><span>{text.category}</span><span>{paired && <>{referenceLabel} <span aria-hidden="true">→</span> </>}{title}</span></div>
     <ul class="ui-comparison-chart__rows">
       {model.rows.map((row, index) => (
 <li class={getLumenChartToneClassName(row.tone, index)}>
@@ -75,7 +76,13 @@ style={{ left: `${row.referencePosition * 100}%` }}
       </li>
 ))}
     </ul>
-    <div class="ui-bullet-chart__ticks" aria-hidden="true">{model.ticks.map(tick => <span>{formatValue(tick)}</span>)}</div>
+    <div class="ui-bullet-chart__ticks" aria-hidden="true">{model.ticks.map(tick => {
+      let shift = -50
+      if (tick === model.domain.min) shift = 0
+      else if (tick === model.domain.max) shift = -100
+
+      return <span style={{ left: `${scaleLumenChartValue(tick, model.domain, 0, 100)}%`, transform: `translateX(${shift}%)` }}>{formatValue(tick)}</span>
+    })}</div>
     {showTable && (
 <details class="ui-chart__data"><summary>{text.viewData}</summary><div role="group" tabindex="0" aria-label={text.chartData}><table>
       <thead><tr><th scope="col">{text.category}</th>{paired && <th scope="col">{referenceLabel}</th>}<th scope="col">{title}</th></tr></thead>

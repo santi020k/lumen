@@ -19,8 +19,8 @@ const makePack = () =>
     name: 'Design handoff',
     rootFontSize: 20,
     modes: {
-      light: createThemePreset('studio', { scheme: 'light' }),
-      dark: createThemePreset('studio', { scheme: 'dark' })
+      light: createThemePreset('default', { scheme: 'light' }),
+      dark: createThemePreset('default', { scheme: 'dark' })
     }
   })
 
@@ -34,7 +34,7 @@ const variable = (collection: LumenThemePackFigmaCollection, name: string, mode 
 
 describe('paired Figma theme import', () => {
   it('retains selected typography and flat elevation through JSON and paired Figma round trips', () => {
-    const appearance = { preset: 'studio', fontFamily: 'serif', elevation: 'flat' }
+    const appearance = { preset: 'default', fontFamily: 'serif', elevation: 'flat' }
     const pack = createLumenThemePack({
       name: 'Editorial workspace',
       modes: {
@@ -68,7 +68,7 @@ describe('paired Figma theme import', () => {
     }
   })
 
-  it.each(['default', 'studio', 'glass'] as const)(
+  it.each(['default', 'glass'] as const)(
     'round trips both %s modes, original units, CSS effects and the root size',
     preset => {
       const pack = createLumenThemePack({

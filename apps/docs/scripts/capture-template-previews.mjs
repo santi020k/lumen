@@ -61,6 +61,8 @@ try {
 
             if (response?.status() !== 200) throw new Error(`HTTP ${response?.status()}`)
 
+            // Interactive features load after `load`; wait for them so templates show enhanced state.
+            await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => undefined)
             await page.addStyleTag({ content: hiddenChrome })
             await page.evaluate(() => document.fonts.ready)
             await page.evaluate(() => window.scrollTo(0, 0))

@@ -72,7 +72,7 @@ describe('CLI option validation', () => {
       '--framework',
       'react-native',
       '--theme',
-      'studio',
+      'glass',
       '--template',
       'blank',
       '--scheme',
@@ -92,7 +92,7 @@ describe('CLI option validation', () => {
       configPath: 'theme.json',
       choices: {
         framework: 'react-native',
-        theme: 'studio',
+        theme: 'glass',
         template: 'blank',
         scheme: 'dark',
         hue: '180',
@@ -110,8 +110,8 @@ describe('CLI option validation', () => {
   )
 
   it('keeps the first valid Create scalar and leaves omitted config-file overrides absent', () => {
-    expect(parseCliOptions(['create', '--theme', 'studio', '--theme', 'paper']).create.choices).toEqual({
-      theme: 'studio'
+    expect(parseCliOptions(['create', '--theme', 'glass', '--theme', 'paper']).create.choices).toEqual({
+      theme: 'glass'
     })
     expect(parseCliOptions(['create', '--config', 'first.json', '--config', 'second.json']).create).toEqual({
       configPath: 'first.json',
@@ -157,14 +157,14 @@ describe('CLI option validation', () => {
           '--config',
           configPath,
           '--theme',
-          'studio',
+          'glass',
           '--cwd',
           destination
         ])
 
         const saved: unknown = JSON.parse(await readFile(join(destination, 'lumen-create.json'), 'utf8'))
 
-        expect(saved).toMatchObject({ framework: 'react', theme: 'studio', scheme: 'dark' })
+        expect(saved).toMatchObject({ framework: 'react', theme: 'glass', scheme: 'dark' })
         expect(await readFile(join(destination, 'package.json'), 'utf8')).toContain('@santi020k/lumen-react')
 
         for (const flag of ['--force', '--merge']) {

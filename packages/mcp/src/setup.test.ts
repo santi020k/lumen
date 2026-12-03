@@ -210,8 +210,8 @@ describe('lumen_get_setup themes', () => {
     expect(setupFor({ target: 'react-native', theme: 'luminous' }).theme?.steps.join(' ')).toContain(
       'lumenThemeFontSources(luminousTheme)'
     )
-    expect(setupFor({ target: 'react-native', theme: 'studio' }).theme?.code?.code).toContain(
-      '<LumenProvider preset="studio" scheme="system">'
+    expect(setupFor({ target: 'react-native', theme: 'glass' }).theme?.code?.code).toContain(
+      '<LumenProvider preset="glass" scheme="system">'
     )
     expect(setupFor({ target: 'react-native', theme: 'default' }).theme?.steps.join(' ')).toContain(
       'lumenThemeFonts.inter.source'
@@ -220,9 +220,11 @@ describe('lumen_get_setup themes', () => {
     expect(setupFor({ target: 'react-native', theme: 'glass' }).theme?.steps.join(' ')).not.toContain(
       'lumenThemeFonts.inter'
     )
-    expect(setupFor({ target: 'swiftui', theme: 'kinjar' }).theme?.code?.code).toContain('.lumenThemeScope(.kinjar)')
-    expect(setupFor({ target: 'swiftui', theme: 'studio' }).theme?.code?.code).toContain(
-      '.lumenTheme(LumenTheme(preset: .studio, scheme: .light))'
+    expect(setupFor({ target: 'swiftui', theme: 'luminous' }).theme?.code?.code).toContain(
+      '.lumenThemeScope(.luminous)'
+    )
+    expect(setupFor({ target: 'swiftui', theme: 'glass' }).theme?.code?.code).toContain(
+      '.lumenTheme(LumenTheme(preset: .glass, scheme: .light))'
     )
     expect(setupFor({ target: 'compose', theme: 'santi020k' }).theme?.code?.code).toContain(
       'LumenThemeScope(LumenNamedThemes.Santi020k)'
@@ -230,20 +232,20 @@ describe('lumen_get_setup themes', () => {
     expect(setupFor({ target: 'compose', theme: 'glass' }).theme?.code?.code).toContain(
       'LumenTheme(preset = LumenThemePreset.Glass)'
     )
-    expect(setupFor({ target: 'dioxus', theme: 'kinjar' }).theme?.code?.code).toContain(
-      'LumenTheme { preset: LumenPreset::KinJar'
+    expect(setupFor({ target: 'dioxus', theme: 'luminous' }).theme?.code?.code).toContain(
+      'LumenTheme { preset: LumenPreset::Luminous'
     )
   })
 
   it('rejects unknown themes with suggestions and themes a target lacks', () => {
-    const unknown = failureFor({ target: 'react', theme: 'kin-jarr' })
+    const unknown = failureFor({ target: 'react', theme: 'luminous!' })
     const unavailable = failureFor({ target: 'dioxus', theme: 'glass' })
     const webOnly = failureFor({ target: 'swiftui', theme: 'santi020k-mono' })
 
     expect(unknown.found).toBe(false)
-    expect(unknown.message).toContain('Unknown theme "kin-jarr"')
-    expect(unknown.suggestions).toEqual(['kinjar'])
-    expect(unknown.text).toContain('Suggestions: kinjar.')
+    expect(unknown.message).toContain('Unknown theme "luminous!"')
+    expect(unknown.suggestions).toEqual(['luminous'])
+    expect(unknown.text).toContain('Suggestions: luminous.')
     expect(unavailable.message).toContain('not available for Dioxus')
     expect(unavailable.suggestions).not.toContain('glass')
     expect(webOnly.suggestions).toContain('santi020k')

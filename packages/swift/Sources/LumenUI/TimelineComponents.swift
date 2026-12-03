@@ -81,11 +81,16 @@ public struct LumenTimelineItem<Content: View, Dot: View>: View {
                 .overlay { Circle().strokeBorder(theme.colors.brand, lineWidth: LumenTimelineMetrics.ringBorder) }
                 .frame(width: LumenTimelineMetrics.markerTrack, height: LumenTimelineMetrics.markerTrack)
         } else {
+            // A LumenIcon marker reads the control content color, so it takes the same brand tint.
+            // A marker larger than the track stays centered where the ring sits and keeps the
+            // surface behind its whole size, so the rail never shows through it.
             dot
                 .foregroundStyle(theme.colors.brand)
+                .environment(\.lumenControlContentColor, theme.colors.brand)
                 .fixedSize()
-                .frame(width: LumenTimelineMetrics.markerTrack)
+                .frame(minWidth: LumenTimelineMetrics.markerTrack, minHeight: LumenTimelineMetrics.markerTrack)
                 .background(theme.colors.surface)
+                .frame(width: LumenTimelineMetrics.markerTrack, height: LumenTimelineMetrics.markerTrack)
         }
     }
 }

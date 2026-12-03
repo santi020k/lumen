@@ -3,13 +3,11 @@ import SwiftUI
 
 public enum LumenThemePreset: String, CaseIterable, Sendable {
     case `default`
-    case studio
     case glass
 
     public var appearance: LumenAppearance {
         switch self {
         case .`default`: LumenAppearance(radiusScale: 1, spacingScale: 1, borderWidth: 1, elevationScale: 1, material: .solid)
-        case .studio: LumenAppearance(radiusScale: 0.6, spacingScale: 1, borderWidth: 1, elevationScale: 0, material: .solid)
         case .glass: LumenAppearance(radiusScale: 1.4, spacingScale: 1, borderWidth: 1, elevationScale: 1, material: .glass)
         }
     }
@@ -18,8 +16,6 @@ public enum LumenThemePreset: String, CaseIterable, Sendable {
         switch (self, scheme) {
         case (.`default`, .light): LumenPresetColors.defaultLight
         case (.`default`, .dark): LumenPresetColors.defaultDark
-        case (.studio, .light): LumenPresetColors.studioLight
-        case (.studio, .dark): LumenPresetColors.studioDark
         case (.glass, .light): LumenPresetColors.glassLight
         case (.glass, .dark): LumenPresetColors.glassDark
         }
@@ -61,46 +57,6 @@ public enum LumenPresetColors {
         brandSoft: Color(red: 0.160784, green: 0.141176, blue: 0.258824),
         onBrand: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
         accent: Color(red: 0.800000, green: 0.631373, blue: 0.968627),
-        success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
-        warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
-        danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
-        onDanger: Color(red: 0.070588, green: 0.086275, blue: 0.090196)
-    )
-
-    public static let studioLight = LumenColorPalette(
-        canvas: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        surface: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        surfaceMuted: Color(red: 0.956863, green: 0.956863, blue: 0.956863),
-        surfaceStrong: Color(red: 0.909804, green: 0.909804, blue: 0.909804),
-        line: Color(red: 0.898039, green: 0.898039, blue: 0.898039),
-        ink: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
-        inkSoft: Color(red: 0.321569, green: 0.321569, blue: 0.321569),
-        inkMuted: Color(red: 0.450980, green: 0.450980, blue: 0.450980),
-        brand: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
-        brandSolid: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
-        brandSoft: Color(red: 0.921569, green: 0.921569, blue: 0.921569),
-        onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        accent: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
-        success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
-        warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
-        danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
-        onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
-    )
-
-    public static let studioDark = LumenColorPalette(
-        canvas: Color(red: 0.066667, green: 0.066667, blue: 0.066667),
-        surface: Color(red: 0.066667, green: 0.066667, blue: 0.066667),
-        surfaceMuted: Color(red: 0.109804, green: 0.109804, blue: 0.109804),
-        surfaceStrong: Color(red: 0.188235, green: 0.188235, blue: 0.188235),
-        line: Color(red: 0.219608, green: 0.219608, blue: 0.219608),
-        ink: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
-        inkSoft: Color(red: 0.800000, green: 0.800000, blue: 0.800000),
-        inkMuted: Color(red: 0.639216, green: 0.639216, blue: 0.639216),
-        brand: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
-        brandSolid: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
-        brandSoft: Color(red: 0.141176, green: 0.141176, blue: 0.141176),
-        onBrand: Color(red: 0.066667, green: 0.066667, blue: 0.066667),
-        accent: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
         success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
         warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
         danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),

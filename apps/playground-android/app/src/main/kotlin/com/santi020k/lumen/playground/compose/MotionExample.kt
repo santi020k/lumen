@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.santi020k.lumen.LumenButton
+import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenCard
 import com.santi020k.lumen.LumenDisclosure
 import com.santi020k.lumen.LumenMotion
@@ -26,6 +27,8 @@ import com.santi020k.lumen.LumenSheet
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenSpinner
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenToggle
 import kotlinx.coroutines.delay
 
@@ -44,8 +47,13 @@ internal fun MotionExample() {
 
     LumenCard {
         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-            LumenText("Motion playground")
-            LumenText("Brief, optional transitions. This save is simulated; no data is sent.")
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                LumenText("Motion playground", variant = LumenTextVariant.Label)
+                LumenText(
+                    "Brief, optional transitions. This save is simulated; no data is sent.",
+                    tone = LumenTextTone.Soft
+                )
+            }
             LumenToggle("Reduce demo effects", reduceDemo, { reduceDemo = it })
             LumenText(if (reduceDemo) "Demo effects are immediate." else "Demo effects follow the system animation scale.")
             Column(Modifier.animateContentSize(animationSpec = tween(duration))) {
@@ -61,8 +69,12 @@ internal fun MotionExample() {
                 }
             }
             LumenButton(onClick = { saved = false; saving = true }, enabled = !saving) { Text("Simulate save") }
-            LumenButton(onClick = { sheet = true }) { Text("Open sheet") }
-            LumenText("Native sheet motion follows the operating system.")
+            LumenButton(onClick = { sheet = true }, intent = LumenButtonIntent.Secondary) { Text("Open sheet") }
+            LumenText(
+                "Native sheet motion follows the operating system.",
+                variant = LumenTextVariant.Caption,
+                tone = LumenTextTone.Muted
+            )
         }
     }
     LumenSheet(sheet, { sheet = false }, title = "Native sheet motion", actions = {

@@ -59,6 +59,7 @@ export const ScheduleParityExample = (): ReactElement => {
       <LumenCheckbox label="Empty" checked={empty} onCheckedChange={setEmpty} />
       <LumenSchedule
         label="Launch schedule"
+        now={{ day: startDay, minute: 690, label: 'Now, 11:30' }}
         selectedDay={day}
         onSelectedDayChange={setDay}
         events={empty ? [] : events}

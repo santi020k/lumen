@@ -290,7 +290,7 @@ fun LumenErrorState(
             .background(colors.surface, shape)
             .border(
                 lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
-                lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation).border,
+                lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border,
                 shape
             )
     }
@@ -512,6 +512,19 @@ fun LumenStat(
     density: LumenStatDensity = LumenStatDensity.Default,
     tone: LumenMetricTone = LumenMetricTone.Neutral,
     graphic: (@Composable () -> Unit)? = null
+) = LumenStat(label, value, modifier, detail, density, tone, trend = null, graphic = graphic)
+
+/** A stat with an optional localized trend pill. */
+@Composable
+fun LumenStat(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    density: LumenStatDensity = LumenStatDensity.Default,
+    tone: LumenMetricTone = LumenMetricTone.Neutral,
+    trend: LumenStatTrend?,
+    graphic: (@Composable () -> Unit)? = null
 ) {
     val theme = LocalLumenTheme.current
     val colors = theme.colors
@@ -519,10 +532,10 @@ fun LumenStat(
     val compact = density == LumenStatDensity.Compact
     val shape = RoundedCornerShape(LumenSurfaceRadius.Lg.scoped(theme.appearance.radiusScale))
     val borderWidth = lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp)
-    val border = lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation).border
+    val border = lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
     val valueColor = lumenStatValueColor(colors, tone)
     val valueSize = if (compact) 22.sp else 28.sp
-    val accessibleText = listOfNotNull(label, value, detail).joinToString(", ")
+    val accessibleText = listOfNotNull(label, value, trend?.label, detail).joinToString(", ")
     val labelStyle = lumenTextStyle(13.sp, LumenTypography.MediumWeight, 20.sp)
 
     Column(
@@ -575,6 +588,8 @@ fun LumenStat(
                 letterSpacing = (named?.typography?.headingTracking ?: -0.02f).em
             )
         )
+
+        trend?.let { LumenStatTrendPill(it) }
 
         if (detail != null) {
             Text(text = detail, color = colors.inkMuted, style = lumenTextStyle(13.sp, lineHeight = 20.sp))

@@ -1,4 +1,11 @@
-import { type LumenChartDomain, type LumenChartTone, lumenChartTones, scaleLumenChartValue } from './charts.js'
+import {
+  getLumenChartNiceDomain,
+  getLumenChartTicks,
+  type LumenChartDomain,
+  type LumenChartTone,
+  lumenChartTones,
+  scaleLumenChartValue
+} from './charts.js'
 
 export interface LumenCalendarHeatmapDatum {
   date: string
@@ -440,7 +447,7 @@ export const createLumenBoxPlotGeometry = (data: readonly LumenBoxPlotDatum[], o
       )
     : []
 
-  const requested = options.domain ?? automaticDomain(values)
+  const requested = options.domain ?? getLumenChartNiceDomain(automaticDomain(values))
   const valid = validData && validDomain(requested, values)
   const domain = valid ? requested : { min: 0, max: 1 }
   const position = (value: number | null) => (value === null ? null : scaleLumenChartValue(value, domain, 0, 1))
@@ -448,7 +455,7 @@ export const createLumenBoxPlotGeometry = (data: readonly LumenBoxPlotDatum[], o
   return {
     valid,
     domain,
-    ticks: [domain.min, domain.min / 2 + domain.max / 2, domain.max],
+    ticks: getLumenChartTicks(domain),
     rows: valid
       ? data.map(item => ({
           ...item,

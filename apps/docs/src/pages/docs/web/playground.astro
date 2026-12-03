@@ -13,6 +13,8 @@ import {
   Icon,
   Link,
   Progress,
+  Segmented,
+  Select,
   Tabs,
   TabsList,
   TabsPanel,
@@ -22,6 +24,7 @@ import {
 import CommunityFeedback from '../../../components/CommunityFeedback.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import FigmaCommunityCover from '../../../components/FigmaCommunityCover.astro'
+import { playgroundAppearances } from '../../../data/playground-appearances'
 import { documentedComponentCount } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 
@@ -48,6 +51,10 @@ const playgrounds = [
     label: 'Template previews'
   }
 ] as const
+
+const heroThemes = playgroundAppearances.filter(appearance =>
+  ['default', 'classic', 'paper', 'signal'].includes(appearance.preset)
+)
 ---
 
 <DocsLayout
@@ -73,14 +80,17 @@ const playgrounds = [
       <ButtonLink href="#live-preview" showArrow>Try the live demo</ButtonLink>
       <ButtonLink href="/docs/components" variant="secondary">Explore components</ButtonLink>
     </Fragment>
-    <div class="playground-hero-visual" slot="visual" aria-hidden="true">
-      <div class="playground-hero-visual__label"><Icon decorative name="box" /> One design language. Your stack.</div>
-      <div class="playground-hero-visual__frameworks">
-        <Badge variant="secondary">Astro</Badge>
-        <Badge variant="secondary">React</Badge>
-        <Badge variant="secondary">Web Components</Badge>
+    <div class="playground-hero-visual" slot="visual" aria-hidden="true" inert>
+      <p class="playground-hero-visual__label">One component · four Lumen 6 themes</p>
+      <div class="playground-hero-visual__themes">
+        {heroThemes.map(theme => (
+          <div class="playground-hero-visual__theme" data-lumen-preset={theme.preset} data-lumen-scheme="light">
+            <span class="playground-hero-visual__name">{theme.label}</span>
+            <Progress value={72} />
+            <Button size="sm">Publish</Button>
+          </div>
+        ))}
       </div>
-      <div class="playground-hero-visual__swatches"><span></span><span></span><span></span><span></span><span></span></div>
     </div>
   </DocsPageHero>
 
@@ -92,8 +102,8 @@ const playgrounds = [
         <Badge class="web-framework-playground__badge" variant="secondary">Interactive demo</Badge>
         <h2 id="framework-playground-title">One experience. Three ways to build it.</h2>
         <p>
-          Pick your framework and take the controls. Advance a release, explore the tabs,
-          and feel how the same Lumen components work in your stack.
+          Pick your framework and a Lumen 6 theme, then take the controls. Advance a release,
+          explore the tabs, and feel how the same Lumen components work in your stack.
         </p>
       </div>
     </div>
@@ -106,12 +116,32 @@ const playgrounds = [
           <Button aria-pressed="false" data-framework-select="elements" size="sm" variant="ghost">Elements</Button>
         </ButtonGroup>
 
-      <p class="web-framework-playground__status" aria-live="polite" data-framework-status>
-        Rendering with Astro
-      </p>
+        <div class="web-framework-playground__appearance">
+          <Select
+            aria-label="Preview theme"
+            data-playground-appearance
+            id="web-playground-appearance"
+            options={playgroundAppearances.map(appearance => ({ label: appearance.label, value: appearance.preset }))}
+            value="default"
+            visualSize="sm"
+          />
+          <Segmented
+            aria-label="Preview color scheme"
+            data-playground-scheme
+            name="web-playground-scheme"
+            options={[{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]}
+            value="light"
+            visualSize="sm"
+          />
+        </div>
       </div>
 
-      <div class="web-framework-playground__viewport">
+      <div
+        class="web-framework-playground__viewport"
+        data-lumen-preset="default"
+        data-lumen-scheme="light"
+        data-playground-stage
+      >
         <section data-framework-panel="astro">
           <div class="web-framework-preview__surface" data-framework-runtime="astro">
             <div class="web-framework-preview__heading">
@@ -187,7 +217,12 @@ const playgrounds = [
           </div>
         </section>
       </div>
-      <div class="web-framework-playground__hint"><Icon decorative name="arrow-right" size="sm" /> Try Advance, then use the arrow keys to explore the tabs.</div>
+      <div class="web-framework-playground__footer">
+        <p class="web-framework-playground__status" aria-live="polite" data-framework-status>
+          Rendering with Astro
+        </p>
+        <p class="web-framework-playground__hint"><Icon decorative name="keyboard" size="sm" /> Try Advance, then use the arrow keys to explore the tabs.</p>
+      </div>
     </div>
   </section>
 
@@ -367,6 +402,44 @@ const playgrounds = [
       })
     }
 
+    const stage = root.querySelector<HTMLElement>('[data-playground-stage]')
+    const appearanceSelect = root.querySelector<HTMLSelectElement>('select[data-playground-appearance]')
+    const schemeInputs = root.querySelectorAll<HTMLInputElement>('[data-playground-scheme] input[type="radio"]')
+    let schemeChosen = false
+
+    const pageScheme = (): 'dark' | 'light' =>
+      (document.documentElement.dataset.theme ?? '').endsWith('dark') ? 'dark' : 'light'
+
+    const applyScheme = (scheme: 'dark' | 'light') => {
+      if (!stage) return
+
+      stage.dataset.lumenScheme = scheme
+
+      stage.style.colorScheme = scheme
+
+      for (const input of schemeInputs) input.checked = input.value === scheme
+    }
+
+    appearanceSelect?.addEventListener('change', () => {
+      if (stage) stage.dataset.lumenPreset = appearanceSelect.value || 'default'
+    })
+
+    for (const input of schemeInputs) {
+      input.addEventListener('change', () => {
+        if (!input.checked) return
+
+        schemeChosen = true
+
+        applyScheme(input.value === 'dark' ? 'dark' : 'light')
+      })
+    }
+
+    applyScheme(pageScheme())
+
+    new MutationObserver(() => {
+      if (!schemeChosen) applyScheme(pageScheme())
+    }).observe(document.documentElement, { attributeFilter: ['data-theme'], attributes: true })
+
     root.querySelector('[data-astro-advance]')?.addEventListener('click', () => {
       if (!astroProgress || !astroStatus) return
 
@@ -411,96 +484,137 @@ const playgrounds = [
 
   .playground-hero-visual {
     display: grid;
-    gap: 1.2rem;
-    padding: 1.4rem;
-    border: 1px solid hsl(var(--line));
-    border-radius: 1rem;
-    background: hsl(var(--canvas) / 0.75);
+    gap: 0.875rem;
   }
 
   .playground-hero-visual__label {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: hsl(var(--ink-soft));
-    font-size: 0.85rem;
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.02em;
   }
 
-  .playground-hero-visual__frameworks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  .playground-hero-visual__themes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
   }
 
-  .playground-hero-visual__swatches, .playground-path__palette {
+  .playground-hero-visual__theme {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid hsl(var(--line) / 0.7);
+    border-radius: var(--ui-radius-lg, 1rem);
+    background: hsl(var(--surface));
+    color: hsl(var(--ink));
+    font-family: var(--ui-font, inherit);
+  }
+
+  .playground-hero-visual__name {
+    color: hsl(var(--ink));
+    font-family: var(--ui-font, inherit);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .playground-hero-visual__theme :global(.ui-progress) {
+    width: 100%;
+  }
+
+  .playground-path__palette {
     display: flex;
     gap: 0.5rem;
   }
 
-  .playground-hero-visual__swatches span, .playground-path__palette span {
+  .playground-path__palette span {
     flex: 1;
     height: 2rem;
     border-radius: 0.5rem;
     background: hsl(var(--brand-solid));
   }
 
-  .playground-hero-visual__swatches span:nth-child(2), .playground-path__palette span:nth-child(2) {
+  .playground-path__palette span:nth-child(2) {
     background: hsl(var(--accent));
   }
 
-  .playground-hero-visual__swatches span:nth-child(3), .playground-path__palette span:nth-child(3) {
+  .playground-path__palette span:nth-child(3) {
     background: hsl(var(--success));
   }
 
-  .playground-hero-visual__swatches span:nth-child(4), .playground-path__palette span:nth-child(4) {
+  .playground-path__palette span:nth-child(4) {
     background: hsl(var(--warning));
   }
 
-  .playground-hero-visual__swatches span:nth-child(5), .playground-path__palette span:nth-child(5) {
+  .playground-path__palette span:nth-child(5) {
     background: hsl(var(--ink));
   }
 
   .web-framework-playground__workbench {
     overflow: hidden;
     border: 1px solid hsl(var(--line));
-    border-radius: 1.25rem;
-    background: hsl(var(--surface-muted));
+    border-radius: var(--ui-radius-lg, 1rem);
+    background: hsl(var(--surface));
   }
 
   .web-framework-playground__toolbar {
-    padding: 1rem 1.25rem;
+    padding: 0.75rem;
     border-bottom: 1px solid hsl(var(--line));
     background: hsl(var(--surface));
   }
 
+  .web-framework-playground__appearance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .web-framework-playground__appearance :global(.ui-select-field) {
+    flex: 0 0 auto;
+    width: 10rem;
+  }
+
   .web-framework-playground__viewport {
-    padding: clamp(1rem, 3vw, 2rem);
-    background: radial-gradient(ellipse at 50% 0, hsl(var(--brand) / 0.09), transparent 75%);
+    padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font-family: var(--ui-font, inherit);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .web-framework-playground__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid hsl(var(--line));
+    background: hsl(var(--surface));
   }
 
   .web-framework-playground__hint {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 0.5rem;
-    padding: 0 1rem 1.25rem;
+    margin: 0;
     color: hsl(var(--ink-muted));
     font-size: 0.8rem;
     line-height: 1.6;
   }
 
   :global(.web-framework-preview__heading h2) {
-    font-weight: 800;
-    letter-spacing: -0.035em;
+    color: hsl(var(--ink));
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 
   :global(.web-framework-preview__heading p) {
     font-size: 0.9rem;
-  }
-
-  :global(.web-framework-preview__surface > .ui-card) {
-    background: linear-gradient(145deg, hsl(var(--surface)), hsl(var(--brand-soft) / 0.35));
   }
 
   .playground-paths {
@@ -551,8 +665,8 @@ const playgrounds = [
     justify-content: center;
     min-height: 10rem;
     padding: 1.25rem;
-    border-bottom: 1px solid hsl(var(--line));
-    background: radial-gradient(ellipse at top right, hsl(var(--brand) / 0.14), transparent 80%), hsl(var(--surface-muted));
+    border-bottom: 1px solid hsl(var(--line) / 0.7);
+    background: hsl(var(--surface-muted));
   }
 
   .playground-path__copy {
@@ -641,7 +755,8 @@ const playgrounds = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(.playground-path__card) {
+    :global(.playground-path__card),
+    .web-framework-playground__viewport {
       transition: none;
     }
   }
@@ -707,14 +822,9 @@ const playgrounds = [
 
   :global(.web-framework-preview__surface) {
     display: grid;
-    gap: 1rem;
-    max-width: 46rem;
+    gap: 1.25rem;
+    max-width: 44rem;
     margin-inline: auto;
-    border: 1px solid hsl(var(--line));
-    border-radius: 1rem;
-    background: hsl(var(--surface));
-    box-shadow: var(--ui-shadow-md);
-    padding: clamp(1.25rem, 3vw, 2rem);
   }
 
   :global(.web-framework-preview__heading h2) {
@@ -735,8 +845,14 @@ const playgrounds = [
   }
 
   @media (max-width: 640px) {
-    .web-framework-playground__toolbar :global(.ui-button-group) {
+    .web-framework-playground__toolbar :global(.ui-button-group),
+    .web-framework-playground__appearance {
       width: 100%;
+    }
+
+    .web-framework-playground__appearance :global(.ui-select-field) {
+      flex: 1 1 auto;
+      width: auto;
     }
 
     .web-framework-playground__toolbar :global(.ui-button-group .ui-button) {

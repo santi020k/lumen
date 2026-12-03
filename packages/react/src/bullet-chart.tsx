@@ -95,9 +95,20 @@ const BulletContent = ({
               <span className="ui-bullet-chart__target" style={{ left: `${model.targetRatio * 100}%` }} />
             </div>
             <div className="ui-bullet-chart__ticks">
-              {model.ticks.map(tick => (
-                <span key={tick.position}>{formatValue(tick.value)}</span>
-              ))}
+              {model.ticks.map(tick => {
+                let shift = -50
+                if (tick.position === 0) shift = 0
+                else if (tick.position === 1) shift = -100
+
+                return (
+                  <span
+                    key={tick.position}
+                    style={{ left: `${tick.position * 100}%`, transform: `translateX(${shift}%)` }}
+                  >
+                    {formatValue(tick.value)}
+                  </span>
+                )
+              })}
             </div>
           </div>
           {model.ranges.length > 0 && (

@@ -41,5 +41,13 @@ describe('native component captures', () => {
 
       expect(digest).toBe(capture.sha256)
     }
+
+    const darkCaptures = nativeComponentCaptures.flatMap(capture => (capture.dark ? [capture.dark] : []))
+    for (const capture of darkCaptures) {
+      const contents = await readFile(new URL(capture.src.slice(1), publicRoot))
+      expect(createHash('sha256').update(contents).digest('hex')).toBe(capture.sha256)
+      expect(capture.width).toBeGreaterThan(0)
+      expect(capture.height).toBeGreaterThan(0)
+    }
   })
 })

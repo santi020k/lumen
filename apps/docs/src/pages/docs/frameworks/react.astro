@@ -1,5 +1,5 @@
 ---
-import { Breadcrumb, Link, Note } from '@santi020k/lumen-astro'
+import { Breadcrumb, Icon, Link, Note } from '@santi020k/lumen-astro'
 
 import releaseManifest from '../../../../../../registry/release-manifest.json'
 import CodeBlock from '../../../components/CodeBlock.astro'
@@ -132,7 +132,7 @@ if (!guide || !setup) {
       <DocsActionLink href="/docs/frameworks/react/hooks">Browse all {reactHookGuides.length} React hooks</DocsActionLink>
       <nav class="react-hook-shortcuts" aria-label="React hook quick links">
         {reactHookGuides.map(hook => (
-          <Link id={hook.name} href={hook.href}>{hook.name} →</Link>
+          <Link id={hook.name} href={hook.href}>{hook.name} <Icon name="arrow-right" decorative size="sm" /></Link>
         ))}
       </nav>
     </section>

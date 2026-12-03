@@ -36,7 +36,7 @@ class NamedThemeTest {
         assertEquals(Color.Blue, harbor.values(false).chartColors.series2)
         assertEquals(base.lightChartBrand, harbor.values(false).chartColors.series1)
         assertEquals(base.dark, harbor.values(true).colors)
-        assertEquals(LumenChartColors.Light, LumenNamedThemes.Field.values(false).chartColors)
+        assertEquals(LumenChartColors.Light, LumenNamedThemes.Paper.values(false).chartColors)
     }
 
     @Test
@@ -51,8 +51,6 @@ class NamedThemeTest {
     fun existingThemesKeepEveryNewTreatmentUnset() {
         val existing = listOf(
             LumenNamedThemes.Paper,
-            LumenNamedThemes.Field,
-            LumenNamedThemes.Clay,
             LumenNamedThemes.Santi020k
         )
         for (theme in existing) {
@@ -63,7 +61,7 @@ class NamedThemeTest {
             assertNull(theme.density)
         }
         assertEquals(RoundedCornerShape(LumenSurfaceRadius.Sm.value), lumenActionShape(null))
-        assertEquals(1.dp, lumenStructuralBorderWidth(LumenNamedThemes.Clay, 1.dp))
+        assertEquals(1.dp, lumenStructuralBorderWidth(LumenNamedThemes.Paper, 1.dp))
         assertEquals(LumenButtonMetrics.resolve(LumenControlSize.Md), lumenButtonMetrics(LumenControlSize.Md, null))
         assertEquals(LumenSpacing.Sm, lumenButtonVerticalPadding(null))
     }
@@ -76,6 +74,7 @@ class NamedThemeTest {
         assertEquals(700, luminous.typography?.headingWeight)
         assertEquals(LumenControlShape.Pill, luminous.controlShape)
         assertEquals(LumenThemeElevation.Soft, luminous.elevation)
+        assertEquals(LumenThemeDensity.Comfortable, luminous.density)
         assertEquals(CircleShape, lumenActionShape(luminous))
 
         val voltage = LumenNamedThemes.Voltage
@@ -89,14 +88,6 @@ class NamedThemeTest {
         assertEquals(800, signal.typography?.headingWeight)
         assertEquals(LumenThemeElevation.Offset, signal.elevation)
         assertEquals(1.5.dp, lumenStructuralBorderWidth(signal, 1.dp))
-
-        val kinjar = LumenNamedThemes.Kinjar
-        assertEquals("Manrope", kinjar.typography?.family)
-        assertEquals(R.font.lumen_manrope, kinjar.typography?.fontResource)
-        assertEquals(LumenControlShape.Pill, kinjar.controlShape)
-        assertEquals(LumenThemeElevation.Soft, kinjar.elevation)
-        assertEquals(LumenThemeDensity.Comfortable, kinjar.density)
-        assertEquals(CircleShape, lumenActionShape(kinjar))
 
         val classic = LumenNamedThemes.Classic
         assertEquals("Montserrat", classic.typography?.family)
@@ -164,7 +155,7 @@ class NamedThemeTest {
         assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 0, 0f) }
         assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 1001, 0f) }
         assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 700, Float.NaN) }
-        val base = LumenNamedThemes.Field
+        val base = LumenNamedThemes.Paper
         assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = 0.5f) }
         assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = 3.5f) }
         assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = Float.NaN) }

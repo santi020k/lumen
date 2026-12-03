@@ -177,7 +177,6 @@ test('exports either starting mode from one santi020k appearance', async ({ page
     await expect(radio).toBeChecked()
   }
   await appearance.click()
-  await page.getByRole('option', { name: 'Studio', exact: true }).click()
-  await expect(page.getByRole('group', { name: 'Starting mode' })).toBeVisible()
-  await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()
+  await page.getByRole('option', { name: 'Glass', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'Starting mode' })).toHaveCount(0)
 })

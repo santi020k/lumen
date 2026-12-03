@@ -7,7 +7,8 @@ import {
   type LumenChartLabels,
   type LumenComparisonDatum,
   type LumenComparisonOptions,
-  resolveLumenChartLabels
+  resolveLumenChartLabels,
+  scaleLumenChartValue
 } from '@santi020k/lumen-core'
 
 import { Chart, type ChartProps } from './components.js'
@@ -57,7 +58,14 @@ const ComparisonChart = ({
         <>
           <div className="ui-comparison-chart__legend">
             <span>{text.category}</span>
-            <span>{paired ? `${referenceLabel} → ${title}` : title}</span>
+            <span>
+              {paired && (
+                <>
+                  {referenceLabel} <span aria-hidden="true">→</span>{' '}
+                </>
+              )}
+              {title}
+            </span>
           </div>
           <ul className="ui-comparison-chart__rows">
             {model.rows.map((row, index) => (
@@ -94,9 +102,23 @@ const ComparisonChart = ({
             ))}
           </ul>
           <div className="ui-bullet-chart__ticks" aria-hidden="true">
-            {model.ticks.map(tick => (
-              <span key={tick}>{formatValue(tick)}</span>
-            ))}
+            {model.ticks.map(tick => {
+              let shift = -50
+              if (tick === model.domain.min) shift = 0
+              else if (tick === model.domain.max) shift = -100
+
+              return (
+                <span
+                  key={tick}
+                  style={{
+                    left: `${scaleLumenChartValue(tick, model.domain, 0, 100)}%`,
+                    transform: `translateX(${shift}%)`
+                  }}
+                >
+                  {formatValue(tick)}
+                </span>
+              )
+            })}
           </div>
           {showTable && (
             <details className="ui-chart__data">

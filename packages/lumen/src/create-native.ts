@@ -26,14 +26,14 @@ const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 const nativeTheme = (config: LumenCreateConfig): { imports: string; props: string } => {
   const { theme, scheme } = config
 
-  if (theme === 'paper' || theme === 'field' || theme === 'santi020k') {
+  if (theme === 'paper' || theme === 'santi020k') {
     return {
       imports: `import { ${theme}Theme } from '@santi020k/lumen-react-native/themes/${theme}'\n`,
       props: `scheme="${scheme}" definition={${theme}Theme}`
     }
   }
 
-  const preset = theme === 'studio' || theme === 'glass' ? ` preset="${theme}"` : ''
+  const preset = theme === 'glass' ? ` preset="${theme}"` : ''
 
   return { imports: '', props: `scheme="${scheme}"${preset}` }
 }
@@ -108,10 +108,10 @@ export default function App() {
 
 const swiftFiles = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
   const { theme, scheme } = config
-  const preset = theme === 'studio' || theme === 'glass' ? theme : 'default'
+  const preset = theme === 'glass' ? theme : 'default'
 
   const modifier =
-    theme === 'paper' || theme === 'field' || theme === 'santi020k'
+    theme === 'paper' || theme === 'santi020k'
       ? `.lumenThemeScope(.${theme}, scheme: .${scheme})`
       : `.lumenTheme(LumenTheme(preset: .${preset}, scheme: .${scheme}))`
 
@@ -161,14 +161,9 @@ const composeFiles = (config: LumenCreateConfig, release: LumenStarterRelease): 
   const { theme, scheme } = config
   const named = new Map([
     ['paper', 'Paper'],
-    ['field', 'Field'],
     ['santi020k', 'Santi020k']
   ]).get(theme)
-  const preset =
-    new Map([
-      ['studio', 'Studio'],
-      ['glass', 'Glass']
-    ]).get(theme) ?? 'Default'
+  const preset = theme === 'glass' ? 'Glass' : 'Default'
 
   const wrapper = named
     ? `LumenThemeScope(LumenNamedThemes.${named}, darkTheme = ${scheme === 'dark'})`

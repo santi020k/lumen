@@ -72,32 +72,57 @@ enum PlaygroundThemePreference: String, CaseIterable, Identifiable {
     }
 }
 
+/// Every Lumen 6 appearance the SwiftUI adapter ships, in the shared playground order.
+/// Raw values are the stable `--theme` launch-argument ids.
 enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     case lumen
-    case studio
+    case classic
     case glass
-    case santi020k
     case paper
-    case field
+    case luminous
+    case voltage
+    case signal
+    case santi020k
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .lumen: "Normal"
-        case .santi020k: rawValue
-        default: rawValue.capitalized
+        case .lumen: "Lumen"
+        case .classic: "Classic"
+        case .glass: "Glass"
+        case .paper: "Paper"
+        case .luminous: "Luminous"
+        case .voltage: "Voltage"
+        case .signal: "Signal"
+        case .santi020k: "santi020k"
+        }
+    }
+
+    /// One line from the SwiftUI adapter's appearance documentation.
+    var summary: String {
+        switch self {
+        case .lumen: "Lumen 6 default: cool neutrals, ink actions, violet focus, Inter."
+        case .classic: "Lumen 5 look: warm paper, teal actions, Montserrat, full borders, and flat cards."
+        case .glass: "Rounded translucent surfaces with accessible fallbacks."
+        case .paper: "Ivory surfaces, burgundy actions, and serif titles."
+        case .luminous: "Manrope, pill buttons, and soft brand-tinted shadows."
+        case .voltage: "Inter, hairline ink rings, and compact button chrome."
+        case .signal: "Bricolage Grotesque, 1.5 pt outlines, and offset shadows."
+        case .santi020k: "Ink actions with violet links and charts."
         }
     }
 
     func theme(for scheme: LumenColorScheme) -> LumenTheme {
         switch self {
         case .lumen: scheme == .dark ? .dark : .light
-        case .studio: LumenTheme(preset: .studio, scheme: scheme)
+        case .classic: LumenTheme(.classic, scheme: scheme)
         case .glass: LumenTheme(preset: .glass, scheme: scheme)
-        case .santi020k: LumenTheme(.santi020k, scheme: scheme)
         case .paper: LumenTheme(.paper, scheme: scheme)
-        case .field: LumenTheme(.field, scheme: scheme)
+        case .luminous: LumenTheme(.luminous, scheme: scheme)
+        case .voltage: LumenTheme(.voltage, scheme: scheme)
+        case .signal: LumenTheme(.signal, scheme: scheme)
+        case .santi020k: LumenTheme(.santi020k, scheme: scheme)
         }
     }
 }
@@ -140,6 +165,7 @@ struct PlaygroundRootView: View {
     @State private var themePreference: PlaygroundThemePreference
     @State private var themePreset = PlaygroundThemePreset.lumen
     @State private var catalogCategory = PlaygroundComponentCategory.all
+    @State private var examplePattern = PlaygroundExamplePattern.release
 
     private let launchConfiguration: PlaygroundLaunchConfiguration
 
@@ -233,19 +259,20 @@ struct PlaygroundRootView: View {
     private func destinationView(_ item: PlaygroundDestination) -> some View {
         switch item {
         case .home:
-            #if os(macOS)
-            PlaygroundMacHomeView(
+            PlaygroundHomeView(
+                themePreset: $themePreset,
                 openDestination: { destination = $0 },
                 openCategory: { category in
                     catalogCategory = category
                     destination = .components
+                },
+                openExample: { pattern in
+                    examplePattern = pattern
+                    destination = .examples
                 }
             )
-            #else
-            PlaygroundHomeView(openDestination: { destination = $0 })
-            #endif
         case .examples:
-            PlaygroundExamplesView()
+            PlaygroundExamplesView(pattern: $examplePattern)
         case .components:
             ComponentsCatalogView(themePreference: $themePreference, initialCategory: catalogCategory)
                 .id(catalogCategory)
@@ -258,15 +285,14 @@ struct PlaygroundRootView: View {
     private var macSidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: LumenSpacing.sm) {
-                LumenSurface(tone: .surface, padding: .sm) {
-                    LumenIcon(name: .sparkles, size: .lg)
-                }
-                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    LumenText("Lumen UI", variant: .title)
-                    LumenText("APPLE PLAYGROUND", variant: .caption, tone: .muted)
-                }
+                PlaygroundAppMark(size: 28)
+                LumenText("Lumen Playground", variant: .label)
+                Spacer(minLength: LumenSpacing.xs)
+                LumenBadge("Lumen 6", tone: .neutral)
             }
-            .padding(LumenSpacing.lg)
+            .padding(.horizontal, LumenSpacing.lg)
+            .padding(.top, LumenSpacing.lg)
+            .padding(.bottom, LumenSpacing.sm)
 
             List(selection: $destination) {
                 Section("Explore") {
@@ -274,9 +300,9 @@ struct PlaygroundRootView: View {
                         HStack(spacing: LumenSpacing.sm) {
                             LumenIcon(systemName: item.systemName, size: .sm)
                                 .frame(width: 20)
-                            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 LumenText(LocalizedStringKey(item.title), variant: .label)
-                                LumenText(item.sidebarDetail, variant: .caption, tone: .soft)
+                                LumenText(item.sidebarDetail, variant: .caption, tone: .muted)
                             }
                             .padding(.vertical, LumenSpacing.xs)
                         }
@@ -286,22 +312,8 @@ struct PlaygroundRootView: View {
             }
             .listStyle(.sidebar)
 
-            LumenCard(variant: .muted, padding: .md, radius: .lg) {
-                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                    LumenBadge("Lumen \(PlaygroundCatalog.lumenVersion)", tone: .accent)
-                    LumenText("One system. Native possibilities.", variant: .label)
-                    LumenText("Explore real controls, charts, and complete product flows.", variant: .caption, tone: .soft)
-                }
-            }
-            .padding(.horizontal, LumenSpacing.md)
-            .padding(.bottom, LumenSpacing.md)
-
-            if let authorURL = URL(string: "https://santi020k.com") {
-                LumenLink("Made by santi020k", destination: authorURL, showsExternalIndicator: true)
-                    .font(.caption)
-                    .padding(.horizontal, LumenSpacing.lg)
-                    .padding(.bottom, LumenSpacing.lg)
-            }
+            PlaygroundFooter()
+                .padding(LumenSpacing.lg)
         }
         .background(activeTheme.colors.surfaceMuted)
     }
@@ -316,10 +328,14 @@ struct PlaygroundRootView: View {
     }
 
     private var activeTheme: LumenTheme {
+        themePreset.theme(for: resolvedScheme)
+    }
+
+    private var resolvedScheme: LumenColorScheme {
         #if os(macOS)
-        themePreset.theme(for: themePreference.resolvedScheme(systemScheme: systemColorScheme))
+        themePreference.resolvedScheme(systemScheme: systemColorScheme)
         #else
-        themePreset.theme(for: themePreference.resolvedScheme(systemScheme: colorScheme))
+        themePreference.resolvedScheme(systemScheme: colorScheme)
         #endif
     }
 }
@@ -332,8 +348,38 @@ enum PlaygroundMacAppearance {
 }
 #endif
 
-struct PlaygroundPage<Content: View>: View {
+/// Horizontal inset of every destination. Edge-to-edge carousels bleed by the same amount.
+func playgroundPageInset(_ sizeClass: UserInterfaceSizeClass?) -> CGFloat {
+    sizeClass == .compact ? LumenSpacing.lg : LumenSpacing.xl
+}
+
+/// Canvas, scroll view, readable maximum width, and tab-bar clearance shared by destinations.
+struct PlaygroundScrollPage<Content: View>: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.lumenTheme) private var theme
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        LumenSurface(tone: .canvas, padding: .none, radius: .none) {
+            ScrollView {
+                content
+                    .frame(maxWidth: playgroundPageMaximumWidth, alignment: .leading)
+                    .padding(.horizontal, playgroundPageInset(horizontalSizeClass))
+                    .padding(.top, LumenSpacing.lg)
+                    .padding(.bottom, LumenSpacing.size2xl + playgroundBottomScrollClearance)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .background(theme.colors.canvas.ignoresSafeArea())
+    }
+}
+
+/// An open destination: a focal title, one supporting line, then sections on the canvas.
+struct PlaygroundPage<Content: View>: View {
     private let content: Content
     private let subtitle: LocalizedStringKey
     private let title: LocalizedStringKey
@@ -349,30 +395,17 @@ struct PlaygroundPage<Content: View>: View {
     }
 
     var body: some View {
-        LumenSurface(tone: .canvas, padding: .none, radius: .none) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    #if os(macOS)
-                    PlaygroundPageHeading(title, subtitle: subtitle)
-                    #else
-                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                        LumenText(title, variant: .title)
-                        LumenText(subtitle, tone: .soft)
-                    }
-                    #endif
-                    content
-                    LumenStatusBar("Built with LumenUI", tone: .success)
-                }
-                .frame(maxWidth: playgroundPageMaximumWidth)
-                .padding(.horizontal, horizontalSizeClass == .compact ? LumenSpacing.lg : LumenSpacing.xl)
-                .padding(.vertical, LumenSpacing.lg)
-                .padding(.bottom, playgroundBottomScrollClearance)
-                .frame(maxWidth: .infinity)
+        PlaygroundScrollPage {
+            LazyVStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
+                PlaygroundPageHeading(title, subtitle: subtitle)
+                content
             }
         }
     }
 }
 
+/// Two sections side by side when both fit at a readable width, otherwise stacked with the
+/// same rhythm as the rest of the page.
 struct AdaptiveColumns<Primary: View, Secondary: View>: View {
     private let primary: Primary
     private let secondary: Secondary
@@ -386,61 +419,56 @@ struct AdaptiveColumns<Primary: View, Secondary: View>: View {
     }
 
     var body: some View {
-        #if os(macOS)
         PlaygroundColumnLayout {
             primary
             secondary
         }
-        #else
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: LumenSpacing.md) {
-                primary.frame(minWidth: 340, maxWidth: .infinity, alignment: .topLeading)
-                secondary.frame(minWidth: 340, maxWidth: .infinity, alignment: .topLeading)
-            }
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                primary
-                secondary
-            }
-        }
-        #endif
     }
 }
 
-#if os(macOS)
-/// Measure wrapped content at its column width instead of testing its unwrapped ideal width.
-private struct PlaygroundColumnLayout: Layout {
-    private let gap = LumenSpacing.md
-    private let minimumColumnWidth: CGFloat = 360
-
-    private func columnWidth(for width: CGFloat) -> CGFloat {
-        width >= minimumColumnWidth * 2 + gap ? (width - gap) / 2 : width
-    }
+/// Measures wrapped content at its column width instead of testing its unwrapped ideal width.
+/// A child that measures empty (a filtered-out section) takes no column and adds no gap.
+struct PlaygroundColumnLayout: Layout {
+    static let columnGap = LumenSpacing.xl
+    static let rowGap = LumenSpacing.size2xl
+    static let minimumColumnWidth: CGFloat = 340
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? minimumColumnWidth
-        let column = columnWidth(for: width)
-        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }
-        let height = column < width
-            ? heights.max() ?? 0
-            : heights.reduce(0, +) + gap * CGFloat(max(0, heights.count - 1))
-        return CGSize(width: width, height: height)
+        let width = proposal.width ?? Self.minimumColumnWidth
+        let frames = arrange(subviews, width: width)
+        return CGSize(width: width, height: frames.map(\.maxY).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let column = columnWidth(for: bounds.width)
-        var origin = bounds.origin
-        for child in subviews {
-            let size = child.sizeThatFits(ProposedViewSize(width: column, height: nil))
-            child.place(at: origin, anchor: .topLeading, proposal: ProposedViewSize(width: column, height: size.height))
-            if column < bounds.width {
-                origin.x += column + gap
-            } else {
-                origin.y += size.height + gap
-            }
+        for (child, frame) in zip(subviews, arrange(subviews, width: bounds.width)) {
+            child.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: frame.width, height: frame.height)
+            )
         }
     }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
+        let present = subviews.indices.filter {
+            subviews[$0].sizeThatFits(ProposedViewSize(width: width, height: nil)).height > 0
+        }
+        var frames = Array(repeating: CGRect.zero, count: subviews.count)
+        let columns = present.count > 1 && width >= Self.minimumColumnWidth * 2 + Self.columnGap
+        let columnWidth = columns ? (width - Self.columnGap) / 2 : width
+        var origin = CGPoint.zero
+        for index in present {
+            let height = subviews[index].sizeThatFits(ProposedViewSize(width: columnWidth, height: nil)).height
+            frames[index] = CGRect(origin: origin, size: CGSize(width: columnWidth, height: height))
+            if columns {
+                origin.x += columnWidth + Self.columnGap
+            } else {
+                origin.y += height + Self.rowGap
+            }
+        }
+        return frames
+    }
 }
-#endif
 
 /// Search accepts displayed labels and copyable component IDs such as `date-range-field`.
 enum PlaygroundComponentSearch {
@@ -455,8 +483,53 @@ enum PlaygroundComponentSearch {
     }
 }
 
-#if os(macOS)
-/// Shared desktop introduction keeps secondary destinations in the home's visual language.
+enum PlaygroundLinks {
+    static let author = url("https://santi020k.com")
+    static let documentation = url("https://lumen.santi020k.com/docs/apple")
+    static let privacy = url("https://lumen.santi020k.com/privacy")
+    static let support = url("https://lumen.santi020k.com/support")
+
+    static func url(_ value: String) -> URL {
+        URL(string: value) ?? URL(fileURLWithPath: "/")
+    }
+
+    /// The marketing major, such as "Lumen 6", from the generated catalog version.
+    static var lumenRelease: String {
+        let version = PlaygroundCatalog.lumenVersion
+        return "Lumen " + (version.split(separator: ".").first.map(String.init) ?? version)
+    }
+}
+
+/// A focal destination title. LumenText has no display variant, so on iOS this renders the
+/// theme's title style four Dynamic Type steps larger; it keeps the theme font and still
+/// follows the reader's text size.
+struct PlaygroundDisplayTitle: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private let title: LumenTextContent
+
+    init(_ title: LocalizedStringKey) {
+        self.title = .localized(title)
+    }
+
+    init(verbatim title: String) {
+        self.title = .verbatim(title)
+    }
+
+    var body: some View {
+        LumenText(title, variant: .title)
+            .fixedSize(horizontal: false, vertical: true)
+            .environment(\.dynamicTypeSize, displaySize)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var displaySize: DynamicTypeSize {
+        let sizes = DynamicTypeSize.allCases
+        guard let index = sizes.firstIndex(of: dynamicTypeSize) else { return dynamicTypeSize }
+        return sizes[min(index + 4, sizes.count - 1)]
+    }
+}
+
+/// The open heading every secondary destination starts with.
 struct PlaygroundPageHeading: View {
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey
@@ -467,26 +540,271 @@ struct PlaygroundPageHeading: View {
     }
 
     var body: some View {
-        LumenCard(padding: .none, radius: .lg) {
-            LumenBackdrop(intensity: .subtle, variant: .aurora) {
-                VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    FlowLayout {
-                        LumenBadge("APPLE PLAYGROUND", tone: .accent)
-                        LumenBadge("SwiftUI · macOS", tone: .neutral)
-                    }
-                    LumenText(title, variant: .title)
-                        .accessibilityAddTraits(.isHeader)
-                    LumenText(subtitle, tone: .soft)
-                        .frame(maxWidth: 640, alignment: .leading)
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            PlaygroundDisplayTitle(title)
+            LumenText(subtitle, tone: .soft)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 640, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// An open section header: a label, one muted line, and an optional quiet action.
+struct PlaygroundSectionHeader: View {
+    private let action: (() -> Void)?
+    private let actionTitle: LocalizedStringKey?
+    private let description: LocalizedStringKey?
+    private let title: LocalizedStringKey
+
+    init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey? = nil,
+        actionTitle: LocalizedStringKey? = nil,
+        action: (() -> Void)? = nil
+    ) {
+        self.title = title
+        self.description = description
+        self.actionTitle = actionTitle
+        self.action = action
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: LumenSpacing.md) {
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText(title, variant: .label)
+                    .accessibilityAddTraits(.isHeader)
+                if let description {
+                    LumenText(description, variant: .caption, tone: .muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(LumenSpacing.xl)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let actionTitle, let action {
+                LumenButton(actionTitle, intent: .quiet, size: .sm, action: action)
             }
         }
     }
 }
-#endif
 
+/// The installed application icon, reused as the in-app mark instead of redrawing it.
+/// Unbundled `swift run` builds have no icon and fall back to a neutral tile.
+struct PlaygroundAppMark: View {
+    @Environment(\.lumenTheme) private var theme
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if let icon = Self.applicationIcon() {
+                icon
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+            } else {
+                LumenSurface(tone: .strong, padding: .none, radius: .none) {
+                    LumenIcon(name: .sparkles, size: .sm)
+                        .frame(width: size, height: size)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private static func applicationIcon() -> Image? {
+        #if os(macOS)
+        guard Bundle.main.object(forInfoDictionaryKey: "CFBundleIconName") != nil else { return nil }
+        return Image(nsImage: NSApplication.shared.applicationIconImage)
+        #else
+        guard let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any],
+              let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+              let name = (primary["CFBundleIconFiles"] as? [String])?.last,
+              let image = UIImage(named: name) else { return nil }
+        return Image(uiImage: image)
+        #endif
+    }
+}
+
+/// A one-point rule between items of an open metric strip.
+struct PlaygroundVerticalRule: View {
+    @Environment(\.lumenTheme) private var theme
+
+    var body: some View {
+        Rectangle()
+            .fill(theme.colors.line)
+            .frame(width: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Quiet attribution shared by Home and the Mac sidebar.
+struct PlaygroundFooter: View {
+    @Environment(\.lumenTheme) private var theme
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: LumenSpacing.sm) {
+                builtWith
+                Spacer(minLength: LumenSpacing.sm)
+                authorLink
+            }
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                builtWith
+                authorLink
+            }
+        }
+    }
+
+    private var builtWith: some View {
+        LumenText(.verbatim("Built with LumenUI \(PlaygroundCatalog.lumenVersion)"), variant: .caption, tone: .muted)
+    }
+
+    private var authorLink: some View {
+        LumenLink("santi020k", destination: PlaygroundLinks.author, showsExternalIndicator: true)
+            .font(theme.textStyles.caption.weight(.semibold))
+            .accessibilityHint("Opens santi020k.com")
+    }
+}
+
+/// A theme choice drawn with that theme's own canvas, title typeface, and action colors.
+struct PlaygroundThemeSwatch: View {
+    @Environment(\.lumenTheme) private var activeTheme
+    @ScaledMetric(relativeTo: .caption) private var tileWidth: CGFloat = 88
+
+    let preset: PlaygroundThemePreset
+    let scheme: LumenColorScheme
+    let isSelected: Bool
+    let select: () -> Void
+
+    var body: some View {
+        Button(action: select) {
+            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                tile
+                LumenText(.verbatim(preset.title), variant: .caption, tone: isSelected ? .default : .soft)
+                    .lineLimit(1)
+                    .padding(.horizontal, 3)
+            }
+            .frame(width: tileWidth + 6, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: preset.title))
+        .accessibilityHint(Text(verbatim: preset.summary))
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    private var tile: some View {
+        let theme = preset.theme(for: scheme)
+        let radius = LumenRadius.md
+        return VStack(alignment: .leading, spacing: 0) {
+            LumenText(.verbatim("Aa"), variant: .title)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Spacer(minLength: LumenSpacing.xs)
+            HStack(spacing: LumenSpacing.xs) {
+                Capsule().fill(theme.colors.brandSolid).frame(width: 22, height: 8)
+                Circle().fill(theme.colors.brand).frame(width: 8, height: 8)
+                Circle().fill(theme.colors.accent).frame(width: 8, height: 8)
+            }
+        }
+        .padding(LumenSpacing.sm + 2)
+        .frame(width: tileWidth, height: tileWidth * 0.72, alignment: .topLeading)
+        .background(theme.colors.canvas)
+        .overlay(alignment: .topTrailing) {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(theme.colors.surface)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(theme.colors.line.opacity(0.7), lineWidth: 1)
+                }
+                .frame(width: tileWidth * 0.34, height: tileWidth * 0.26)
+                .padding(LumenSpacing.sm)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(theme.colors.line.opacity(0.8), lineWidth: 1)
+        }
+        .lumenTheme(theme, enforceColorScheme: false, applyTint: false)
+        .padding(3)
+        .overlay {
+            if isSelected {
+                RoundedRectangle(cornerRadius: radius + 3, style: .continuous)
+                    .strokeBorder(activeTheme.colors.brand, lineWidth: 2)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if isSelected {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(activeTheme.colors.onBrand, activeTheme.colors.brand)
+                    .background(Circle().fill(activeTheme.colors.canvas).padding(1))
+                    .padding(LumenSpacing.sm)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// Horizontally scrolling theme choices that run to the page edges.
+struct PlaygroundThemeSwatchStrip: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Binding var selection: PlaygroundThemePreset
+    let scheme: LumenColorScheme
+
+    var body: some View {
+        let inset = playgroundPageInset(horizontalSizeClass)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: LumenSpacing.md) {
+                    ForEach(PlaygroundThemePreset.allCases) { preset in
+                        PlaygroundThemeSwatch(
+                            preset: preset,
+                            scheme: scheme,
+                            isSelected: selection == preset,
+                            select: { selection = preset }
+                        )
+                        .id(preset)
+                    }
+                }
+                .padding(.horizontal, inset - 3)
+                .padding(.vertical, 2)
+            }
+            .padding(.horizontal, -inset)
+            .onAppear { proxy.scrollTo(selection, anchor: .center) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Theme")
+    }
+}
+
+/// Every theme at once, wrapping to the available width.
+struct PlaygroundThemeSwatchGrid: View {
+    @ScaledMetric(relativeTo: .caption) private var tileWidth: CGFloat = 88
+    @Binding var selection: PlaygroundThemePreset
+    let scheme: LumenColorScheme
+
+    var body: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: tileWidth + 6), spacing: LumenSpacing.md, alignment: .top)],
+            alignment: .leading,
+            spacing: LumenSpacing.lg
+        ) {
+            ForEach(PlaygroundThemePreset.allCases) { preset in
+                PlaygroundThemeSwatch(
+                    preset: preset,
+                    scheme: scheme,
+                    isSelected: selection == preset,
+                    select: { selection = preset }
+                )
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Theme")
+    }
+}
 
 /// Deterministic native fixture launched with --component button-tone-audit-ready (or disabled/loading).
 private struct ButtonToneAuditView: View {

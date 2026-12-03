@@ -280,6 +280,12 @@ import {
   lumenShareLinksElementConfig
 } from './components/share-links.js'
 import {
+  LumenSidebarElement as GranularLumenSidebarElement,
+  LumenSidebarTriggerElement as GranularLumenSidebarTriggerElement,
+  lumenSidebarElementConfig,
+  lumenSidebarTriggerElementConfig
+} from './components/sidebar.js'
+import {
   LumenSidebarItemElement as GranularLumenSidebarItemElement,
   lumenSidebarItemElementConfig
 } from './components/sidebar-item.js'
@@ -1240,20 +1246,9 @@ const elementConfigs = {
     defaults: { 'data-ui-sheet': '' },
     tagName: 'lumen-sheet'
   },
-  Sidebar: {
-    attributeClasses: {
-      glass: {
-        strong: 'ui-sidebar--glass ui-glass-strong',
-        subtle: 'ui-sidebar--glass ui-glass-subtle',
-        true: 'ui-sidebar--glass'
-      },
-      variant: { unstyled: 'ui-sidebar--unstyled' }
-    },
-    baseClassName: 'ui-sidebar',
-    defaults: { 'data-slot': 'sidebar' },
-    tagName: 'lumen-sidebar'
-  },
+  Sidebar: lumenSidebarElementConfig,
   SidebarItem: lumenSidebarItemElementConfig,
+  SidebarTrigger: lumenSidebarTriggerElementConfig,
   SiteFooter: lumenSiteFooterElementConfig,
   SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
@@ -3690,8 +3685,6 @@ const installInputOtpController = (): void => {
   })
 }
 
-/* cspell:ignore lsaquo rsaquo */
-
 const createCalendarDate = (year: number, month: number, day: number): Date => {
   const date = new Date(0)
 
@@ -3847,7 +3840,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     previous.setAttribute('aria-label', 'Previous month')
 
-    previous.innerHTML = '<span aria-hidden="true">&lsaquo;</span>'
+    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-left')}</span>`
 
     label.className = 'ui-calendar__label'
 
@@ -3863,7 +3856,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     next.setAttribute('aria-label', 'Next month')
 
-    next.innerHTML = '<span aria-hidden="true">&rsaquo;</span>'
+    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-right')}</span>`
 
     header.append(previous, label, next)
 
@@ -6381,7 +6374,7 @@ class LumenHeatmapBehaviorElement extends LumenStructuredChartBehaviorElement {
         : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: 640" viewBox="0 0 640 320"><g class="ui-chart__axis-labels">${axis}</g><g class="ui-heatmap__cells">${cells}</g></svg></div>`
     const legend =
       geometry.cells.length > 0 && chartBooleanAttribute(this, 'show-legend', true)
-        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span>× ${escapeChartHtml(labels.notAvailable)}</span></div>`
+        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span><span aria-hidden="true">×</span> ${escapeChartHtml(labels.notAvailable)}</span></div>`
         : ''
     const table = chartBooleanAttribute(this, 'show-table', true)
       ? heatmapDataTableHtml(geometry.cells, labels, this.valueFormatter)
@@ -13853,7 +13846,9 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
   SettingsRow: GranularLumenSettingsRowElement,
+  Sidebar: GranularLumenSidebarElement,
   SidebarItem: GranularLumenSidebarItemElement,
+  SidebarTrigger: GranularLumenSidebarTriggerElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
   StatusDot: GranularLumenStatusDotElement,
@@ -14115,7 +14110,6 @@ export { LumenSearchFieldElement } from './editorial-behaviors.js'
 export const LumenSelectElement = elementClasses.Select
 export const LumenSeparatorElement = elementClasses.Separator
 export const LumenSheetElement = elementClasses.Sheet
-export const LumenSidebarElement = elementClasses.Sidebar
 export const LumenSkeletonElement = elementClasses.Skeleton
 export const LumenSliderElement = elementClasses.Slider
 export const LumenSparklineElement = elementClasses.Sparkline
@@ -14226,7 +14220,9 @@ export {
   GranularLumenSectionHeaderElement as LumenSectionHeaderElement,
   GranularLumenSelectionBarElement as LumenSelectionBarElement,
   GranularLumenSettingsRowElement as LumenSettingsRowElement,
+  GranularLumenSidebarElement as LumenSidebarElement,
   GranularLumenSidebarItemElement as LumenSidebarItemElement,
+  GranularLumenSidebarTriggerElement as LumenSidebarTriggerElement,
   GranularLumenSiteFooterElement as LumenSiteFooterElement,
   GranularLumenSiteHeaderElement as LumenSiteHeaderElement,
   GranularLumenStatGroupElement as LumenStatGroupElement,

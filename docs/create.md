@@ -34,9 +34,10 @@ larger than 32 KiB are rejected. `lumen init` retains its existing setup-printin
 | Compose        | Editable screen and dependency snippet for an existing Android app                 | Integrate the screen, run `lumen doctor-native`, then `./gradlew assembleDebug` |
 
 Web templates include `blank`, `analytics-dashboard`, `saas-admin`, and `auth-onboarding`. Native
-starters use `blank`. Theme choices are `default`, `studio`, `glass`, `paper`, `field`, and
-`santi020k`, with explicit `light` or `dark` appearance. Web also supports `custom` with `--hue`
-and `--accent-hue` between 0 and 360.
+starters use `blank`. Theme choices are `default`, `glass`, `paper`, and `santi020k`, with
+explicit `light` or `dark` appearance. Web also supports `custom` with `--hue` and `--accent-hue`
+between 0 and 360. For brand colors, add a generated
+[palette](appearance-presets.md#custom-palettes) to the starter.
 
 The starter pins each Lumen adapter from the bundled release manifest rather than assigning the
 umbrella version to every adapter. The Expo toolchain follows the repository's tested Expo catalog.

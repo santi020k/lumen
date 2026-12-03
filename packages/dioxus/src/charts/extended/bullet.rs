@@ -5,8 +5,8 @@ use dioxus::prelude::*;
 use super::super::format::{css_percent, js_number};
 use super::super::frame::{ChartFrame, ChartPresentation, render_frame};
 use super::super::model::{ChartDomain, ChartLabels, ChartTone, format_with};
-use super::super::scale::scale_value;
-use super::{empty_status, is_blank, three_ticks};
+use super::super::scale::{chart_ticks, nice_domain, scale_value};
+use super::{empty_status, is_blank, tick_style};
 use crate::class::{Glass, compose};
 
 /// A qualitative band of a [`BulletChart`], such as "Poor" or "Good", ending at `end`.
@@ -156,7 +156,7 @@ pub(crate) fn bullet_geometry(
     let mut values = vec![0.0, target];
     values.extend(sorted.iter().map(|range| range.end));
     values.extend(value);
-    let requested = domain.unwrap_or_else(|| automatic_domain(&values));
+    let requested = domain.unwrap_or_else(|| nice_domain(automatic_domain(&values)));
     let requested_valid = valid_domain(requested);
     let domain = if requested_valid {
         requested
@@ -204,7 +204,7 @@ pub(crate) fn bullet_geometry(
         ranges: segments,
         target_ratio: if valid { position(target) } else { zero },
         ticks: if valid {
-            three_ticks(domain.min, domain.max)
+            chart_ticks(domain)
                 .into_iter()
                 .map(|tick| (tick, position(tick)))
                 .collect()
@@ -314,7 +314,7 @@ pub fn BulletChart(props: BulletChartProps) -> Element {
     let ticks: Vec<(String, String)> = model
         .ticks
         .iter()
-        .map(|(tick, position)| (js_number(*position), format(*tick)))
+        .map(|(tick, position)| (tick_style(*position), format(*tick)))
         .collect();
     let body = rsx! {
         div { class: "ui-bullet-chart__values",
@@ -340,7 +340,7 @@ pub fn BulletChart(props: BulletChartProps) -> Element {
             }
             div { class: "ui-bullet-chart__ticks",
                 for (key, text) in ticks {
-                    span { key: "{key}", "{text}" }
+                    span { key: "{key}", style: "{key}", "{text}" }
                 }
             }
         }
@@ -412,7 +412,7 @@ mod tests {
         assert_eq!(starts, vec![0.0, 50.0, 75.0]);
         assert!((model.target_ratio - 0.8).abs() < 1e-12);
         assert!((model.value_width_ratio - 0.72).abs() < 1e-12);
-        assert_eq!(model.ticks.len(), 3);
+        assert_eq!(model.ticks.len(), 5);
     }
 
     #[test]
@@ -430,6 +430,24 @@ mod tests {
         assert!(model.valid);
         assert_eq!(model.domain, ChartDomain::new(0.0, 1.0));
         assert!(model.value_width_ratio.abs() < 1e-12);
+    }
+
+    #[test]
+    fn nice_bounds_preserve_measurements_and_explicit_axes() {
+        let automatic = bullet_geometry(Some(67.0), 83.0, &[], None);
+        assert!(automatic.valid);
+        assert_eq!(automatic.domain, ChartDomain::new(0.0, 100.0));
+        assert_eq!(automatic.value_width_ratio, 0.67);
+        assert_eq!(automatic.target_ratio, 0.83);
+
+        let domain = ChartDomain::new(-3.0, 87.0);
+        let exact = bullet_geometry(Some(67.0), 83.0, &[], Some(domain));
+        assert!(exact.valid);
+        assert_eq!(exact.domain, domain);
+        assert_eq!(exact.ticks.len(), 5);
+        for (value, position) in exact.ticks {
+            assert_eq!(position, (value + 3.0) / 90.0);
+        }
     }
 
     #[test]

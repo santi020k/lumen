@@ -105,7 +105,7 @@ test('clipboard denial exposes the requested share URL and preserves the setup c
 })
 
 test('native templates expose their actual output and reject unsupported combinations', async ({ page }) => {
-  await page.goto('/create?framework=compose&theme=field')
+  await page.goto('/create?framework=compose&theme=paper')
 
   await expect(page.locator('[data-create-output-note]')).toContainText('Compose screen and dependency snippet')
 
@@ -122,7 +122,7 @@ for (const width of [390, 1440]) {
   test(`Create remains usable without overflow at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 })
 
-    await page.goto('/create?framework=react-native&theme=studio&scheme=dark')
+    await page.goto('/create?framework=react-native&theme=glass&scheme=dark')
 
     await expect(page.getByRole('textbox', { name: 'Preview command' })).toHaveValue(/--framework react-native/)
 

@@ -7,7 +7,9 @@ import { LumenFieldGroup } from './additional-components.js'
 import { LumenButton, LumenText } from './foundation-primitives.js'
 import { NativeDatePicker } from './native-date-picker.js'
 import { type LumenSafeAreaInsets, LumenSheet } from './overlay-components.js'
+import { LumenClockIconGraphic } from './static-icons/clock.generated.js'
 import { useLumenTheme } from './theme-context.js'
+import { LumenTreeFieldTrigger } from './tree-select-components.js'
 
 export interface LumenTimeFieldProps {
   confirmLabel?: string
@@ -216,15 +218,19 @@ const LumenTimeFieldControl = ({
 
   return (
     <LumenFieldGroup {...supportingProps(description, message)} label={label}>
-      <LumenButton
+      {/* Web TimeField is a field-styled input, so the trigger uses picker field chrome and a muted clock. */}
+      <LumenTreeFieldTrigger
         accessibilityHint={errorMessage ?? description}
         accessibilityLabel={`${label}, ${display}`}
         disabled={!editable}
-        intent="secondary"
+        expanded={expanded}
+        icon={LumenClockIconGraphic}
+        invalid={message !== undefined}
         onPress={open}
-      >
-        {display}
-      </LumenButton>
+        placeholder={value === null}
+        readOnly={readOnly ?? false}
+        text={display}
+      />
       <LumenSheet
         actions={
           <>

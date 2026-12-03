@@ -1,0 +1,194 @@
+/*
+ * Atlas dashboard shell. Lumen components own their surfaces, controls, and type; these rules only
+ * place them. Every color, radius, and space comes from the selected theme. From 64rem the sidebar
+ * stays beside the content; below it, the header menu button opens the same navigation in a sheet.
+ */
+.lumen-dashboard-shell {
+  min-height: 100dvh;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+}
+
+.lumen-dashboard-shell__sidebar {
+  display: none;
+}
+
+.lumen-dashboard-shell__frame {
+  min-width: 0;
+}
+
+/* Brand, navigation, and account blocks are shared by the sidebar and the sheet. */
+.lumen-dashboard-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  min-height: 2.75rem;
+  margin: 0;
+  padding-inline: var(--ui-space-sm);
+  color: hsl(var(--ink));
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lumen-dashboard-shell__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--ui-radius-sm);
+  background: hsl(var(--brand-solid));
+  color: hsl(var(--on-brand));
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.lumen-dashboard-shell__nav {
+  display: grid;
+  gap: var(--ui-space-xs);
+}
+
+.lumen-dashboard-shell__account {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  min-width: 0;
+  margin-block-start: auto;
+  padding: var(--ui-space-md) var(--ui-space-sm) 0;
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+
+.lumen-dashboard-shell__account-text {
+  display: grid;
+  min-width: 0;
+}
+
+.lumen-dashboard-shell__account-text strong {
+  color: hsl(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lumen-dashboard-shell__account-text small {
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+}
+
+/* Header controls. AppHeader shrinks leading icon buttons, so the menu keeps a 44px target. */
+.lumen-dashboard-shell__menu,
+.lumen-dashboard-shell__close {
+  --ui-button-min-height: 2.75rem;
+}
+
+.lumen-dashboard-shell__search {
+  width: clamp(10rem, 30vw, 18rem);
+}
+
+.lumen-dashboard-shell__account-button .ui-avatar {
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+}
+
+.lumen-dashboard-shell__main {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-section);
+  min-width: 0;
+  padding: clamp(var(--ui-space-lg), 4vw, var(--ui-space-3xl));
+}
+
+.lumen-dashboard-shell__empty {
+  min-height: 18rem;
+}
+
+/*
+ * Sheet: Lumen sheets open from the end edge; the shell's navigation opens from the start edge.
+ * The z-index only matters for the Elements sheet, which is not a top-layer dialog.
+ */
+.lumen-dashboard-shell__sheet {
+  z-index: 50;
+  inset-inline: 0 auto;
+  width: min(100% - var(--ui-space-3xl), 20rem);
+  margin-inline: 0 auto;
+  padding: var(--ui-space-lg);
+  overflow-y: auto;
+  border-inline-start: 0;
+  border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+
+.lumen-dashboard-shell__sheet:not([open]) {
+  transform: translateX(-100%);
+}
+
+.lumen-dashboard-shell__sheet:not([open]):dir(rtl) {
+  transform: translateX(100%);
+}
+
+@starting-style {
+  .lumen-dashboard-shell__sheet[open] {
+    transform: translateX(-100%);
+  }
+
+  .lumen-dashboard-shell__sheet[open]:dir(rtl) {
+    transform: translateX(100%);
+  }
+}
+
+/* The wrapper owns the layout so the closed dialog keeps its native `display: none`. */
+.lumen-dashboard-shell__sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-lg);
+  min-height: 100%;
+}
+
+.lumen-dashboard-shell__sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-sm);
+}
+
+/* The header search moves into the sheet where it no longer fits beside the title. */
+@media (width < 30rem) {
+  .lumen-dashboard-shell__search {
+    display: none;
+  }
+}
+
+@media (width >= 30rem) {
+  .lumen-dashboard-shell__sheet-search {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .lumen-dashboard-shell {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .lumen-dashboard-shell__sidebar {
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    align-self: start;
+    gap: var(--ui-space-xl);
+    height: 100dvh;
+    min-height: 0;
+    padding: var(--ui-space-lg) var(--ui-space-md);
+    overflow-y: auto;
+    border: 0;
+    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The persistent sidebar replaces the menu button. */
+  .lumen-dashboard-shell__header [data-slot="app-header-leading"] {
+    display: none;
+  }
+}

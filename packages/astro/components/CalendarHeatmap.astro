@@ -95,7 +95,7 @@ class="ui-calendar-heatmap__month"
       <span>{text.low}: {formatValue(model.domain.min)}</span>
       <span class="ui-calendar-heatmap__scale" aria-hidden="true" />
       <span>{text.high}: {formatValue(model.domain.max)}</span>
-      <span>× {text.notAvailable}</span>
+      <span><span aria-hidden="true">×</span> {text.notAvailable}</span>
     </div>
     {!showTable && <ul class="ui-sr-only">{model.cells.map(cell => <li>{formatDate(cell.date)}: {format(cell.value)}</li>)}</ul>}
     {showTable && <details class="ui-chart__data"><summary>{text.viewData}</summary><div role="group" tabindex="0" aria-label={text.chartData}><table><thead><tr><th scope="col">{text.category}</th><th scope="col">{text.value}</th></tr></thead><tbody>{model.cells.map(cell => <tr><th scope="row">{formatDate(cell.date)}</th><td>{format(cell.value)}</td></tr>)}</tbody></table></div></details>}

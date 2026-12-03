@@ -16,7 +16,7 @@ fun CommandParityExample() {
     var preview by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Choose a command") }
     val groups = listOf(LumenCommandGroup("navigation", "Navigation", listOf(
-        LumenCommandItem("note", "Show documentation note", "Read local guidance", listOf("guide", "manual"), "⌘D")
+        LumenCommandItem("note", "Show documentation note", "Read local guidance", listOf("guide", "manual"), "Ctrl+D")
     )), LumenCommandGroup("actions", "Actions", listOf(
         LumenCommandItem("preview", "Toggle preview"), LumenCommandItem("reset", "Reset example"), LumenCommandItem("unavailable", "Unavailable command", disabled = true)
     )))

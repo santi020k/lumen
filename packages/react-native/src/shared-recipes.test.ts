@@ -1,4 +1,4 @@
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import {
   resolveLumenAlertColors,
@@ -105,4 +105,13 @@ describe('Lumen React Native shared component recipes', () => {
     expect(resolveLumenSurfaceRadius(lumenLightTheme, '2xl')).toBe(lumenLightTheme.radii['2xl'])
     expect(resolveLumenSurfaceRadius(lumenLightTheme, '3xl')).toBe(lumenLightTheme.radii['3xl'])
   })
+})
+
+test('keeps Classic card borders full strength without changing ordinary cards', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const classic = createLumenTheme(scheme, { definition: { light: {}, dark: {}, flatCards: true } })
+    expect(classic.appearance?.flatCards).toBe(true)
+    expect(resolveLumenCardColors(classic, 'default').borderColor).toBe(classic.colors.line)
+    expect(createLumenTheme(scheme).appearance?.flatCards).toBeUndefined()
+  }
 })

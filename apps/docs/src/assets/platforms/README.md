@@ -1,4 +1,4 @@
-# Homepage platform previews
+# README platform previews
 
 <!-- cspell:words prebuild screencapture -->
 
@@ -6,8 +6,9 @@
 
 ## Capture sources
 
-These WebP images show real Lumen interfaces. Keep each capture at its original aspect ratio;
-the homepage displays the complete image without a cover crop or a fading overlay.
+These WebP images show real Lumen interfaces in the root and playground READMEs; the docs site
+itself doesn't render them. Keep each capture at its original aspect ratio, because the READMEs
+display the complete image without a cover crop or a fading overlay.
 
 - `web.webp`: the homepage `HomeWorkbench` canvas, captured in the Lumen light theme at a
   1440 px viewport. Only the canvas bounds are captured (1184 × 744 px).
@@ -22,8 +23,10 @@ the homepage displays the complete image without a cover crop or a fading overla
 
 ## Provenance and refresh
 
-The web screenshot was refreshed for Lumen 6 on December 1, 2026, from the docs dev server with
-the Astro dev toolbar hidden. The React Native and native screenshots were refreshed for Lumen 6 on
+The web screenshot was refreshed for Lumen 6 on December 2, 2026, from the docs dev server at local
+`release/v6.0.0` `b7aa0cfef`, after the radius, badge, font, and surface passes. It was captured in
+Chrome through Playwright at device scale 1 with reduced motion and the Astro dev toolbar hidden. The
+React Native and native screenshots were refreshed for Lumen 6 on
 December 2, 2026, from local `release/v6.0.0` at `4e6cd031a`, with the default foundation in light
 mode:
 

@@ -30,7 +30,8 @@ pub use breadcrumb::{
 };
 pub use chrome::{
     AppHeader, AppHeaderProps, ContextNavigation, ContextNavigationProps, NavigationVariant,
-    Sidebar, SidebarItem, SidebarItemProps, SidebarProps, SiteFooter, SiteFooterProps, SiteHeader,
+    Sidebar, SidebarCollapse, SidebarItem, SidebarItemProps, SidebarProps, SidebarTrigger,
+    SidebarTriggerAction, SidebarTriggerProps, SiteFooter, SiteFooterProps, SiteHeader,
     SiteHeaderProps,
 };
 pub use command::{

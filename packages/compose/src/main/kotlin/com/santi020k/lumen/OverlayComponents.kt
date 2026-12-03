@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -156,6 +157,38 @@ fun LumenAlertDialog(
     confirmEnabled: Boolean = true,
     confirmLoading: Boolean = false,
     confirmLoadingLabel: String = "Loading"
+) = LumenAlertDialog(
+    visible = visible,
+    title = title,
+    confirmLabel = confirmLabel,
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+    modifier = modifier,
+    description = description,
+    cancelLabel = cancelLabel,
+    destructive = destructive,
+    confirmEnabled = confirmEnabled,
+    confirmLoading = confirmLoading,
+    confirmLoadingLabel = confirmLoadingLabel,
+    closeLabel = null
+)
+
+/** A confirmation dialog with an optional localized close control. */
+@Composable
+fun LumenAlertDialog(
+    visible: Boolean,
+    title: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    cancelLabel: String = "Cancel",
+    destructive: Boolean = false,
+    confirmEnabled: Boolean = true,
+    confirmLoading: Boolean = false,
+    confirmLoadingLabel: String = "Loading",
+    closeLabel: String?
 ) {
     if (!visible) return
 
@@ -168,7 +201,10 @@ fun LumenAlertDialog(
         modifier = modifier,
         title = {
             LumenDialogScrim()
-            Text(title, style = titleStyle)
+            Row(verticalAlignment = Alignment.Top) {
+                Text(title, modifier = Modifier.weight(1f), style = titleStyle)
+                closeLabel?.let { LumenDismissButton(it, onDismiss) }
+            }
         },
         text = description?.let { value -> { Text(value, style = descriptionStyle) } },
         confirmButton = {
@@ -202,6 +238,21 @@ fun LumenAlertDialog(
  * sheet is a surface with large top corners over the shared Lumen scrim; while its body scrolls,
  * hairlines separate it from the heading and the actions.
  */
+@Composable
+fun LumenSheet(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    description: String? = null,
+    dismissible: Boolean = true,
+    scrollable: Boolean = true,
+    actions: @Composable () -> Unit = {},
+    content: @Composable () -> Unit
+) = LumenSheet(visible, onDismiss, modifier, title, description, dismissible, scrollable,
+    closeLabel = null, actions = actions, content = content)
+
+/** A sheet with an optional localized close control. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LumenSheet(
@@ -212,6 +263,7 @@ fun LumenSheet(
     description: String? = null,
     dismissible: Boolean = true,
     scrollable: Boolean = true,
+    closeLabel: String?,
     actions: @Composable () -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -245,7 +297,8 @@ fun LumenSheet(
     val divider = lumenSurfaceLine()
     val dividerWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
     val sectionGap = LumenSpacing.Lg
-    val hasHeader = title != null || description != null
+    val showClose = closeLabel != null && dismissible
+    val hasHeader = title != null || description != null || showClose
 
     ModalBottomSheet(
         onDismissRequest = dismiss,
@@ -269,11 +322,14 @@ fun LumenSheet(
                 verticalArrangement = Arrangement.spacedBy(sectionGap)
             ) {
                 if (hasHeader) {
-                    Column(verticalArrangement = Arrangement.spacedBy(LumenOverlayTitleGap)) {
-                        title?.let {
-                            Text(it, modifier = Modifier.semantics { heading() }, color = colors.ink, style = titleStyle)
+                    Row(verticalAlignment = Alignment.Top) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenOverlayTitleGap)) {
+                            title?.let {
+                                Text(it, modifier = Modifier.semantics { heading() }, color = colors.ink, style = titleStyle)
+                            }
+                            description?.let { Text(it, color = colors.inkSoft, style = descriptionStyle) }
                         }
-                        description?.let { Text(it, color = colors.inkSoft, style = descriptionStyle) }
+                        if (showClose) LumenDismissButton(closeLabel, dismiss)
                     }
                 }
 
@@ -306,13 +362,28 @@ fun LumenSheet(
     }
 }
 
+/**
+ * One menu action. [leadingIconName] shows a Lumen catalog icon before the label; when
+ * [leadingIcon] is also set, the vector wins.
+ */
 class LumenMenuItem(
     val label: String,
     val enabled: Boolean = true,
     val destructive: Boolean = false,
     val leadingIcon: ImageVector? = null,
+    val leadingIconName: LumenIconName? = null,
     val onClick: () -> Unit
-)
+) {
+    // Keep the released constructor for consumers compiled before catalog icon names.
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        label: String,
+        enabled: Boolean = true,
+        destructive: Boolean = false,
+        leadingIcon: ImageVector? = null,
+        onClick: () -> Unit
+    ) : this(label, enabled, destructive, leadingIcon, null, onClick)
+}
 
 /** The inset between a menu panel's edge and its rows. */
 internal val LumenMenuInset: Dp = LumenSpacing.Xs
@@ -410,8 +481,12 @@ fun LumenMenu(
                 contentPadding = LumenMenuItemPadding,
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
             ) {
-                item.leadingIcon?.let { icon ->
-                    LumenIcon(imageVector = icon, size = LumenIconSize.Sm, tint = style.icon)
+                val leadingIcon = item.leadingIcon
+                val leadingIconName = item.leadingIconName
+                if (leadingIcon != null) {
+                    LumenIcon(imageVector = leadingIcon, size = LumenIconSize.Sm, tint = style.icon)
+                } else if (leadingIconName != null) {
+                    LumenIcon(name = leadingIconName, size = LumenIconSize.Sm, tint = style.icon)
                 }
                 Text(
                     text = item.label,

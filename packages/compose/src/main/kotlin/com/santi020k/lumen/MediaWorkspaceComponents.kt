@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -155,7 +156,10 @@ fun LumenMediaThumbnail(
             RoundedCornerShape(LumenRadius.Sm)).semantics { this.selected = selected; contentDescription = label }) {
         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
             Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(LumenRadius.Sm))) { content() }
-            Text(if (selected) "✓ $label" else label)
+            Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs), verticalAlignment = Alignment.CenterVertically) {
+                if (selected) LumenGlyph(LumenIconName.Check, LumenIconSize.Sm.dimension, colors.brand)
+                Text(label)
+            }
             if (order != null && order > 0) Text(order.toString())
             if (state != LumenMediaThumbnailState.Ready) Text(stateLabel)
         }

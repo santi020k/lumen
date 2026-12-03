@@ -2,7 +2,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import { BoxPlot, CalendarHeatmap, FunnelChart } from './expanded-charts.js'
 
@@ -139,4 +139,21 @@ describe('expanded React charts', () => {
       expect(host.querySelector('table')).toBeNull()
     }
   })
+})
+
+test('positions nice box-plot ticks and preserves exact data on explicit axes', () => {
+  const host = render(
+    renderToStaticMarkup(
+      createElement(BoxPlot, {
+        data: [{ id: 'a', label: 'A', min: 43, q1: 76, median: 112, q3: 155, max: 187 }],
+        domain: { min: 41, max: 189 }
+      })
+    )
+  )
+  const ticks = [...host.querySelectorAll<HTMLElement>('.ui-bullet-chart__ticks > span')]
+  expect(ticks.length).toBeGreaterThan(3)
+  for (const tick of ticks) {
+    expect(Number.parseFloat(tick.style.left)).toBeCloseTo(((Number(tick.textContent) - 41) / 148) * 100)
+  }
+  expect(host.textContent).toContain('187')
 })

@@ -768,17 +768,17 @@ test.each([
   ],
   [
     'appearance',
-    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card glass>Preview</Card></section>",
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"paper\"><Card glass>Preview</Card></section>",
     false
   ],
   [
-    'clay-missing',
-    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"clay\"><Card>Preview</Card></section>",
+    'paper-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"paper\"><Card>Preview</Card></section>",
     false
   ],
   [
-    'clay-imported',
-    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/clay.css'\nconst View = () => <section data-lumen-preset=\"clay\"><Card>Preview</Card></section>",
+    'paper-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/paper.css'\nconst View = () => <section data-lumen-preset=\"paper\"><Card>Preview</Card></section>",
     true
   ],
   [
@@ -809,16 +809,6 @@ test.each([
   [
     'signal-imported',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/signal.css'\nconst View = () => <section data-lumen-preset=\"signal\"><Card>Preview</Card></section>",
-    true
-  ],
-  [
-    'kinjar-missing',
-    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"kinjar\"><Card>Preview</Card></section>",
-    false
-  ],
-  [
-    'kinjar-imported',
-    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/kinjar.css'\nconst View = () => <section data-lumen-preset=\"kinjar\"><Card>Preview</Card></section>",
     true
   ],
   [

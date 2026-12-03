@@ -11,7 +11,8 @@ import {
   type LumenCalendarHeatmapDatum,
   type LumenChartLabels,
   type LumenFunnelDatum,
-  resolveLumenCalendarHeatmapMonthLabels
+  resolveLumenCalendarHeatmapMonthLabels,
+  scaleLumenChartValue
 } from '@santi020k/lumen-core'
 
 import { bulletNumberAttribute } from './bullet-chart-html.js'
@@ -107,7 +108,7 @@ export const calendarHeatmapHtml = (
   return (
     summary(element, text.formatHeatmapSummary(available)) +
     (available === 0 ? status(text.empty) : '') +
-    `<p class="ui-calendar-heatmap__range">${escapeChartHtml(calendarRange(element, dateFormatter))}</p><div class="ui-calendar-heatmap__plot" role="group" tabindex="0" aria-label="${escapeChartHtml(text.chartData)}"><svg aria-hidden="true" width="${model.weekCount * 18 + 36}" height="146" viewBox="0 0 ${model.weekCount * 18 + 36} 146">${weekdayNames}${cells}${months}</svg></div><div class="ui-calendar-heatmap__legend"><span>${escapeChartHtml(text.low)}: ${escapeChartHtml(formatter(model.domain.min))}</span><span class="ui-calendar-heatmap__scale" aria-hidden="true"></span><span>${escapeChartHtml(text.high)}: ${escapeChartHtml(formatter(model.domain.max))}</span><span>× ${escapeChartHtml(text.notAvailable)}</span></div>` +
+    `<p class="ui-calendar-heatmap__range">${escapeChartHtml(calendarRange(element, dateFormatter))}</p><div class="ui-calendar-heatmap__plot" role="group" tabindex="0" aria-label="${escapeChartHtml(text.chartData)}"><svg aria-hidden="true" width="${model.weekCount * 18 + 36}" height="146" viewBox="0 0 ${model.weekCount * 18 + 36} 146">${weekdayNames}${cells}${months}</svg></div><div class="ui-calendar-heatmap__legend"><span>${escapeChartHtml(text.low)}: ${escapeChartHtml(formatter(model.domain.min))}</span><span class="ui-calendar-heatmap__scale" aria-hidden="true"></span><span>${escapeChartHtml(text.high)}: ${escapeChartHtml(formatter(model.domain.max))}</span><span><span aria-hidden="true">×</span> ${escapeChartHtml(text.notAvailable)}</span></div>` +
     (element.getAttribute('show-table') === 'false'
       ? `<ul class="ui-sr-only">${model.cells.map(cell => `<li>${escapeChartHtml(dateFormatter(cell.date))}: ${escapeChartHtml(format(cell.value))}</li>`).join('')}</ul>`
       : '') +
@@ -207,9 +208,19 @@ export const boxPlotHtml = (
     })
     .join('')
 
+  const ticks = model.ticks
+    .map(tick => {
+      let shift = -50
+      if (tick === model.domain.min) shift = 0
+      else if (tick === model.domain.max) shift = -100
+
+      return `<span style="left:${scaleLumenChartValue(tick, model.domain, 0, 100)}%;transform:translateX(${shift}%)">${escapeChartHtml(formatter(tick))}</span>`
+    })
+    .join('')
+
   return (
     summary(element, exactRows.join('. ')) +
-    `<ul class="ui-box-plot__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${model.ticks.map(tick => `<span>${escapeChartHtml(formatter(tick))}</span>`).join('')}</div>` +
+    `<ul class="ui-box-plot__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${ticks}</div>` +
     (element.getAttribute('show-table') === 'false'
       ? `<ul class="ui-sr-only">${exactRows.map(row => `<li>${escapeChartHtml(row)}</li>`).join('')}</ul>`
       : '') +

@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+import { existsSync } from 'node:fs'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { afterAll, beforeAll, describe, expect, test as it } from 'vitest'
+
+type AstroComponent = Parameters<AstroContainer['renderToString']>[0]
+
+interface CompilerModule {
+  transform: (source: string, options: Record<string, unknown>) => { code: string }
+}
+
+const isCompilerModule = (value: unknown): value is CompilerModule =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'transform') === 'function'
+
+const isAstroComponent = (value: unknown): value is AstroComponent =>
+  typeof value === 'function' && Reflect.get(value, 'isAstroComponentFactory') === true
+
+const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro/package.json'))
+const components = new Map<string, AstroComponent>()
+let directory: string | undefined
+let container: AstroContainer
+
+/** Temporary compiled components still load their dependencies from the repository. */
+const resolveImport = (specifier: string, filename: string, outputs: ReadonlyMap<string, string>): string => {
+  if (specifier.startsWith('file:') || specifier.startsWith('node:') || specifier.endsWith('.css')) return specifier
+  // Resolve public ESM exports, including core's built .js graph, before relocating into /tmp.
+  // The canonical validation gate builds workspace dependencies before running package tests.
+  if (!specifier.startsWith('.') && !specifier.startsWith('/')) return import.meta.resolve(specifier)
+
+  const dependency = resolve(dirname(filename), specifier)
+  const compiled = outputs.get(dependency)
+  if (compiled) return pathToFileURL(compiled).href
+  const source = dependency.endsWith('.js') && !existsSync(dependency) ? `${dependency.slice(0, -3)}.ts` : dependency
+  return pathToFileURL(source).href
+}
+
+beforeAll(async () => {
+  const compiler: unknown = await import(pathToFileURL(astroRequire.resolve('@astrojs/compiler-rs')).href)
+  if (!isCompilerModule(compiler)) throw new Error('Expected the Astro compiler to export transform.')
+
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'lumen-small-chart-axes-'))
+  directory = outputDirectory
+  const files = [
+    './components/Chart.astro',
+    './internal/ComparisonChart.astro',
+    './components/BulletChart.astro',
+    './components/BoxPlot.astro',
+    './components/LollipopChart.astro',
+    './components/DumbbellChart.astro'
+  ]
+  const outputs = new Map(
+    files.map(file => [
+      fileURLToPath(new URL(file, import.meta.url)),
+      join(outputDirectory, `${basename(file, '.astro')}.ts`)
+    ])
+  )
+
+  for (const [filename, output] of outputs) {
+    const source = await readFile(filename, 'utf8')
+    const { code } = compiler.transform(source, {
+      compact: false,
+      filename,
+      internalURL: astroRequire.resolve('@astrojs/runtime/compiler-runtime'),
+      resolvePath: (specifier: string) => resolveImport(specifier, filename, outputs)
+    })
+    const relocated = code.replaceAll(
+      /\b(from\s+)(['"])([^'"\n]+)\2/gu,
+      (_match: string, prefix: string, quote: string, specifier: string) =>
+        `${prefix}${quote}${resolveImport(specifier, filename, outputs)}${quote}`
+    )
+    // Stylesheets do not affect markup, and the temporary files have no matching CSS directory.
+    await writeFile(output, relocated.replaceAll(/^import ['"][^'"]+\.css['"];?$/gmu, ''))
+  }
+
+  for (const [filename, output] of outputs) {
+    const compiled: unknown = await import(pathToFileURL(output).href)
+    const component: unknown =
+      typeof compiled === 'object' && compiled !== null ? Reflect.get(compiled, 'default') : undefined
+    if (!isAstroComponent(component)) throw new Error(`Expected ${filename} to compile to an Astro component.`)
+    components.set(basename(filename, '.astro'), component)
+  }
+  container = await AstroContainer.create()
+})
+
+afterAll(async () => {
+  if (directory) await rm(directory, { force: true, recursive: true })
+})
+
+const render = async (name: string, props: Record<string, unknown>): Promise<HTMLElement> => {
+  const component = components.get(name)
+  if (!component) throw new Error(`Missing compiled chart ${name}`)
+  const host = document.createElement('div')
+  host.innerHTML = await container.renderToString(component, { props })
+  return host
+}
+
+const ticksOf = (host: HTMLElement): HTMLElement[] => [
+  ...host.querySelectorAll<HTMLElement>('.ui-bullet-chart__ticks > span')
+]
+
+describe('small Astro chart axes', () => {
+  it.each(['LollipopChart', 'DumbbellChart'])(
+    'rounds automatic %s bounds while retaining exact observations',
+    async name => {
+      const host = await render(name, { data: [{ id: 'a', label: 'A', value: 83, reference: 67 }] })
+      const ticks = ticksOf(host)
+      expect(ticks.map(tick => tick.textContent)).toEqual(['0', '25', '50', '75', '100'])
+      expect(ticks.map(tick => tick.style.left)).toEqual(['0%', '25%', '50%', '75%', '100%'])
+      expect(ticks.map(tick => tick.style.transform)).toEqual([
+        'translateX(0%)',
+        'translateX(-50%)',
+        'translateX(-50%)',
+        'translateX(-50%)',
+        'translateX(-100%)'
+      ])
+      expect(host.querySelector<HTMLElement>('.ui-comparison-chart__dot')?.style.left).toBe('83%')
+      expect(host.querySelector('tbody')?.textContent).toContain('83')
+    }
+  )
+
+  it('places bullet ticks on the explicit domain and keeps the exact value and target', async () => {
+    const host = await render('BulletChart', { value: 67, target: 83, domain: { min: -3, max: 87 } })
+    const ticks = ticksOf(host)
+    expect(ticks.map(tick => tick.textContent)).toEqual(['0', '20', '40', '60', '80'])
+    for (const tick of ticks) {
+      expect(Number.parseFloat(tick.style.left)).toBeCloseTo(((Number(tick.textContent) + 3) / 90) * 100)
+      expect(tick.style.transform).toBe('translateX(-50%)')
+    }
+    const cells = [...host.querySelectorAll('tbody td')].map(cell => cell.textContent)
+    expect(cells).toEqual(['67', '83'])
+  })
+
+  it('positions box ticks by value while preserving exact whisker and outlier text', async () => {
+    const host = await render('BoxPlot', {
+      data: [{ id: 'a', label: 'A', min: 43, q1: 76, median: 112, q3: 155, max: 187, outliers: [188] }],
+      domain: { min: 41, max: 189 }
+    })
+    const ticks = ticksOf(host)
+    expect(ticks.map(tick => tick.textContent)).toEqual(['50', '75', '100', '125', '150', '175'])
+    for (const tick of ticks) {
+      expect(Number.parseFloat(tick.style.left)).toBeCloseTo(((Number(tick.textContent) - 41) / 148) * 100)
+    }
+    expect([...host.querySelectorAll('tbody td')].map(cell => cell.textContent)).toEqual([
+      '43',
+      '76',
+      '112',
+      '155',
+      '187',
+      '188'
+    ])
+  })
+})

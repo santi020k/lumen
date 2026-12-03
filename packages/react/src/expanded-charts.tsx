@@ -14,7 +14,8 @@ import {
   type LumenChartLabels,
   type LumenFunnelDatum,
   resolveLumenCalendarHeatmapMonthLabels,
-  resolveLumenChartLabels
+  resolveLumenChartLabels,
+  scaleLumenChartValue
 } from '@santi020k/lumen-core'
 import type { ReactNode } from 'react'
 
@@ -184,7 +185,9 @@ export const CalendarHeatmap = ({
             <span>
               {text.high}: {formatValue(model.domain.max)}
             </span>
-            <span>× {text.notAvailable}</span>
+            <span>
+              <span aria-hidden="true">×</span> {text.notAvailable}
+            </span>
           </div>
           {!showTable && (
             <ul className="ui-sr-only">
@@ -366,9 +369,23 @@ export const BoxPlot = ({
             ))}
           </ul>
           <div className="ui-bullet-chart__ticks" aria-hidden="true">
-            {model.ticks.map(tick => (
-              <span key={tick}>{formatValue(tick)}</span>
-            ))}
+            {model.ticks.map(tick => {
+              let shift = -50
+              if (tick === model.domain.min) shift = 0
+              else if (tick === model.domain.max) shift = -100
+
+              return (
+                <span
+                  key={tick}
+                  style={{
+                    left: `${scaleLumenChartValue(tick, model.domain, 0, 100)}%`,
+                    transform: `translateX(${shift}%)`
+                  }}
+                >
+                  {formatValue(tick)}
+                </span>
+              )
+            })}
           </div>
           {!showTable && (
             <ul className="ui-sr-only">

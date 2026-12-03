@@ -45,20 +45,12 @@ pub enum LumenPreset {
     Classic,
     /// Warm ivory surfaces with burgundy actions and serif headings.
     Paper,
-    /// Sage surfaces with pine actions and rounded controls.
-    Field,
-    /// Cream canvas with terracotta actions and an amber accent.
-    Clay,
     /// Cool neutrals with cyan-teal actions and soft brand-tinted shadows.
     Luminous,
     /// Dense product UI: graphite neutrals, electric indigo actions, and a lime accent.
     Voltage,
     /// Expressive and graphic: vermilion actions, ink borders, and solid offset shadows.
     Signal,
-    /// Warm family and education look: oat canvas and sprout-green actions.
-    KinJar,
-    /// Neutral surfaces, monochrome actions, and restrained elevation.
-    Studio,
 }
 
 impl LumenPreset {
@@ -68,13 +60,9 @@ impl LumenPreset {
             Self::Default => "default",
             Self::Classic => "classic",
             Self::Paper => "paper",
-            Self::Field => "field",
-            Self::Clay => "clay",
             Self::Luminous => "luminous",
             Self::Voltage => "voltage",
             Self::Signal => "signal",
-            Self::KinJar => "kinjar",
-            Self::Studio => "studio",
         }
     }
 }
@@ -129,6 +117,11 @@ mod tests {
     fn scheme_toggles_and_serializes() {
         assert_eq!(LumenScheme::Light.toggled(), LumenScheme::Dark);
         assert_eq!(LumenScheme::Dark.as_str(), "dark");
-        assert_eq!(LumenPreset::KinJar.as_str(), "kinjar");
+        assert_eq!(LumenPreset::default().as_str(), "default");
+        assert_eq!(LumenPreset::Classic.as_str(), "classic");
+        assert_eq!(LumenPreset::Paper.as_str(), "paper");
+        assert_eq!(LumenPreset::Luminous.as_str(), "luminous");
+        assert_eq!(LumenPreset::Voltage.as_str(), "voltage");
+        assert_eq!(LumenPreset::Signal.as_str(), "signal");
     }
 }

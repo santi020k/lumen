@@ -5,11 +5,11 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
-use super::super::format::{css_percent, js_number};
+use super::super::format::css_percent;
 use super::super::frame::{ChartPresentation, render_frame};
 use super::super::model::{ChartDomain, ChartLabels, ChartTone, format_with};
-use super::super::scale::scale_value;
-use super::{empty_status, is_blank, is_measurement, three_ticks};
+use super::super::scale::{chart_ticks, nice_domain, scale_value};
+use super::{empty_status, is_blank, is_measurement, tick_style};
 use crate::class::{Glass, compose};
 
 /// One row of a [`LollipopChart`] or [`DumbbellChart`].
@@ -172,7 +172,7 @@ pub(crate) struct ComparisonRow {
 pub(crate) struct ComparisonModel {
     pub(crate) valid: bool,
     pub(crate) domain: ChartDomain,
-    pub(crate) ticks: [f64; 3],
+    pub(crate) ticks: Vec<f64>,
     pub(crate) rows: Vec<ComparisonRow>,
 }
 
@@ -204,10 +204,12 @@ pub(crate) fn comparison_geometry(
 
         true
     });
-    let requested = domain.unwrap_or(ChartDomain::new(
-        min,
-        if max - min == 0.0 { max + 1.0 } else { max },
-    ));
+    let requested = domain.unwrap_or_else(|| {
+        nice_domain(ChartDomain::new(
+            min,
+            if max - min == 0.0 { max + 1.0 } else { max },
+        ))
+    });
     let valid = valid_data
         && requested.min.is_finite()
         && requested.max.is_finite()
@@ -249,7 +251,7 @@ pub(crate) fn comparison_geometry(
     ComparisonModel {
         valid,
         domain,
-        ticks: three_ticks(domain.min, domain.max),
+        ticks: chart_ticks(domain),
         rows,
     }
 }
@@ -301,11 +303,6 @@ fn comparison_body(options: &ComparisonOptions<'_>) -> Result<Element, String> {
         .value_label
         .cloned()
         .unwrap_or_else(|| labels.value.clone());
-    let legend = if paired {
-        format!("{} → {title}", options.reference_label)
-    } else {
-        title.clone()
-    };
     let rows: Vec<RowView> = model
         .rows
         .iter()
@@ -330,14 +327,26 @@ fn comparison_body(options: &ComparisonOptions<'_>) -> Result<Element, String> {
     let ticks: Vec<(String, String)> = model
         .ticks
         .iter()
-        .map(|tick| (js_number(*tick), format_with(format_value.as_ref(), *tick)))
+        .map(|tick| {
+            (
+                tick_style(scale_value(*tick, model.domain, 0.0, 1.0)),
+                format_with(format_value.as_ref(), *tick),
+            )
+        })
         .collect();
     let reference_label = options.reference_label.to_string();
 
     Ok(rsx! {
         div { class: "ui-comparison-chart__legend",
             span { "{labels.category}" }
-            span { "{legend}" }
+            span {
+                if paired {
+                    "{reference_label} "
+                    span { aria_hidden: "true", "→" }
+                    " "
+                }
+                "{title}"
+            }
         }
         ul { class: "ui-comparison-chart__rows",
             for row in rows.iter() {
@@ -369,7 +378,7 @@ fn comparison_body(options: &ComparisonOptions<'_>) -> Result<Element, String> {
         }
         div { class: "ui-bullet-chart__ticks", aria_hidden: "true",
             for (key, text) in ticks {
-                span { key: "{key}", "{text}" }
+                span { key: "{key}", style: "{key}", "{text}" }
             }
         }
         if options.show_table {
@@ -482,10 +491,11 @@ mod tests {
     fn lollipops_measure_from_zero() {
         let model = comparison_geometry(&data(), None, false);
         assert!(model.valid);
-        assert_eq!(model.domain, ChartDomain::new(-12.0, 64.0));
+        assert_eq!(model.domain, ChartDomain::new(-25.0, 75.0));
+        assert_eq!(model.ticks, vec![-25.0, 0.0, 25.0, 50.0, 75.0]);
         let first = &model.rows[0];
         assert_eq!(first.reference, Some(0.0));
-        assert!((first.width - 64.0 / 76.0).abs() < 1e-12);
+        assert!((first.width - 0.64).abs() < 1e-12);
         assert_eq!(model.rows[2].value_position, None);
         assert!(model.rows[2].width.abs() < f64::EPSILON);
     }
@@ -493,9 +503,22 @@ mod tests {
     #[test]
     fn dumbbells_include_references_in_the_domain() {
         let model = comparison_geometry(&data(), None, true);
-        assert_eq!(model.domain, ChartDomain::new(-12.0, 80.0));
+        assert_eq!(model.domain, ChartDomain::new(-20.0, 80.0));
+        assert_eq!(model.ticks, vec![-20.0, 0.0, 20.0, 40.0, 60.0, 80.0]);
         assert_eq!(model.rows[1].reference_position, None);
         assert!(model.rows[1].width.abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn explicit_bounds_and_observations_stay_exact() {
+        let domain = ChartDomain::new(-13.0, 83.0);
+        let model = comparison_geometry(&data(), Some(domain), true);
+        assert!(model.valid);
+        assert_eq!(model.domain, domain);
+        assert_eq!(model.rows[0].datum.value, Some(64.0));
+        assert_eq!(model.rows[0].reference, Some(40.0));
+        assert_eq!(model.rows[0].value_position, Some(77.0 / 96.0));
+        assert_eq!(model.ticks, vec![0.0, 20.0, 40.0, 60.0, 80.0]);
     }
 
     #[test]

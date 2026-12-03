@@ -1,10 +1,10 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +17,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.max
@@ -27,7 +26,7 @@ import kotlin.math.min
 data class LumenComparisonDatum(val id: String, val label: String, val value: Double?, val reference: Double? = null, val tone: LumenChartTone? = null)
 internal data class LumenComparisonModel(val domain: ClosedFloatingPointRange<Double>, val valid: Boolean) {
     fun position(value: Double): Float = lumenChartRatio(value, domain)
-    val ticks: List<Double> get() = listOf(domain.start, domain.start / 2 + domain.endInclusive / 2, domain.endInclusive)
+    val ticks: List<Double> get() = lumenChartTicks(LumenChartDomain(domain.start, domain.endInclusive))
 }
 internal fun lumenComparisonModel(data: List<LumenComparisonDatum>, paired: Boolean, domain: ClosedFloatingPointRange<Double>?): LumenComparisonModel {
     val invalid = LumenComparisonModel(0.0..1.0, false)
@@ -40,7 +39,9 @@ internal fun lumenComparisonModel(data: List<LumenComparisonDatum>, paired: Bool
             minimum = min(minimum, value); maximum = max(maximum, value)
         }
     }
-    val resolved = domain ?: minimum..(if (maximum == minimum) maximum + 1 else maximum)
+    val extent = minimum..(if (maximum == minimum) maximum + 1 else maximum)
+    val nice = lumenChartNiceDomain(LumenChartDomain(extent.start, extent.endInclusive))
+    val resolved = domain ?: nice.minimum..nice.maximum
     if (!resolved.start.isFinite() || !resolved.endInclusive.isFinite() || resolved.start >= resolved.endInclusive || resolved.start > minimum || resolved.endInclusive < maximum) return invalid
     return LumenComparisonModel(resolved, true)
 }
@@ -66,7 +67,7 @@ private fun LumenComparisonChart(data: List<LumenComparisonDatum>, label: String
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(row.label, color = theme.colors.ink, style = MaterialTheme.typography.bodyMedium)
-                        Text((if (paired) "${format(row.reference)} → " else "") + format(row.value), color = theme.colors.ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text((if (paired) "${format(row.reference)} → " else "") + format(row.value), color = theme.colors.ink, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Medium)
                     }
                     val color = theme.chartColor(row.tone ?: listOf(LumenChartTone.Series1, LumenChartTone.Series2, LumenChartTone.Series3, LumenChartTone.Series4, LumenChartTone.Series5, LumenChartTone.Series6, LumenChartTone.Series7, LumenChartTone.Series8)[index % 8])
                     Canvas(Modifier.fillMaxWidth().height(24.dp).clearAndSetSemantics {}) {
@@ -88,9 +89,7 @@ private fun LumenComparisonChart(data: List<LumenComparisonDatum>, label: String
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth()) {
-                model.ticks.forEachIndexed { index, tick -> Text(labels.formatValue(tick), Modifier.weight(1f), color = theme.colors.inkSoft, style = MaterialTheme.typography.labelSmall, textAlign = when(index) { 0 -> TextAlign.Start; 2 -> TextAlign.End; else -> TextAlign.Center }) }
-            }
+            LumenHorizontalValueAxis(LumenChartDomain(model.domain.start, model.domain.endInclusive), labels)
             if (showData) LumenStructuredChartDataList(data.map { row -> LumenStructuredChartDataRow(row.id, "${row.label}. " + (if (paired) "$referenceLabel: ${format(row.reference)}. " else "") + "$valueLabel: ${format(row.value)}.") }, labels)
         }
     }

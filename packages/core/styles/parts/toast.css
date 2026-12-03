@@ -219,8 +219,8 @@
   .ui-tvp .ui-toast {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
+      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
   }
 }
 

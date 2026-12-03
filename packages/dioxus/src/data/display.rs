@@ -4,8 +4,7 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::use_controllable;
-
-const STAR_POINTS: &str = "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2";
+use crate::icons::{Icon, lucide};
 
 /// Props for [`Rating`].
 #[derive(Props, Clone, PartialEq)]
@@ -66,19 +65,7 @@ pub fn Rating(props: RatingProps) -> Element {
                             rating.set(f64::from(star));
                         }
                     },
-                    svg {
-                        "aria-hidden": "true",
-                        class: "ui-icon",
-                        fill: "none",
-                        height: "24",
-                        stroke: "currentColor",
-                        stroke_linecap: "round",
-                        stroke_linejoin: "round",
-                        stroke_width: "2",
-                        view_box: "0 0 24 24",
-                        width: "24",
-                        polygon { points: STAR_POINTS }
-                    }
+                    Icon { icon: &lucide::STAR }
                 }
             }
         }

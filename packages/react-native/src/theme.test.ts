@@ -10,15 +10,19 @@ import {
 } from './recipes.js'
 import { createLumenTheme } from './theme.js'
 import { classicTheme } from './themes/classic.js'
-import { clayTheme } from './themes/clay.js'
-import { fieldTheme } from './themes/field.js'
-import { kinjarTheme } from './themes/kinjar.js'
 import { luminousTheme } from './themes/luminous.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
 import { voltageTheme } from './themes/voltage.js'
-import { lumenChartColorTokens, lumenColorTokens, lumenRadii, lumenShadows, lumenSpacing } from './tokens.generated.js'
+import {
+  lumenChartColorTokens,
+  lumenColorTokens,
+  lumenElevation,
+  lumenRadii,
+  lumenShadows,
+  lumenSpacing
+} from './tokens.generated.js'
 
 describe('native appearance presets', () => {
   it.each(['light', 'dark'] as const)('retains default foundations in %s', scheme => {
@@ -30,18 +34,18 @@ describe('native appearance presets', () => {
     expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
   })
 
-  it.each(['light', 'dark'] as const)('uses studio foundations without changing status colors in %s', scheme => {
-    const theme = createLumenTheme(scheme, { preset: 'studio' })
+  it.each(['light', 'dark'] as const)('uses glass foundations without changing semantic colors in %s', scheme => {
+    const theme = createLumenTheme(scheme, { preset: 'glass' })
 
-    expect(theme.colors.danger).toBe(lumenColorTokens[scheme].danger)
-    expect(theme.colors.brandSolid).toBe(theme.colors.ink)
-    expect(theme.radii.md).toBeCloseTo(6)
-    expect(theme.elevation.raised).toBe(0)
+    expect(theme.colors).toEqual(lumenColorTokens[scheme])
+    expect(theme.radii.md).toBeCloseTo(14)
+    expect(theme.elevation.raised).toBe(lumenElevation.raised)
+    expect(theme.appearance?.material).toBe('glass')
   })
 
   it('customizes precise numeric scales and typography after selecting a preset', () => {
     const theme = createLumenTheme('light', {
-      preset: 'studio',
+      preset: 'glass',
       colors: { brand: '#663399' },
       radii: { md: 14 },
       spacing: { lg: 20 },
@@ -55,8 +59,8 @@ describe('native appearance presets', () => {
     expect(resolveLumenTextStyle(theme, 'body', 'ios').fontSize).toBe(18)
     expect(resolveLumenTextStyle(theme, 'body', 'ios').lineHeight).toBe(27)
     expect(theme.appearance?.borderWidth).toBe(2)
-    // Studio scales the 10px v6 radius by 0.6.
-    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBeCloseTo(6)
+    expect(theme.appearance?.material).toBe('glass')
+    expect(createLumenTheme('light', { preset: 'glass' }).radii.md).toBeCloseTo(14)
   })
 })
 
@@ -82,11 +86,12 @@ describe('optional theme definitions', () => {
     expect(theme.chartColors.series1).toBe(santi020kTheme.chartBrand[scheme])
     expect(theme.chartColors.series2).toBe(theme.colors.accent)
     expect(theme.chartColors.series3).toBe(lumenChartColorTokens[scheme].series3)
+    expect(theme.appearance?.serifHeadings).toBe(false)
     expect(createLumenTheme(scheme, { definition: paperTheme }).radii.md).toBe(paperTheme.radii.md)
-    expect(createLumenTheme(scheme, { definition: fieldTheme }).radii.sm).toBe(fieldTheme.radii.sm)
-    expect(createLumenTheme(scheme, { definition: clayTheme }).radii.lg).toBe(clayTheme.radii.lg)
-    expect(createLumenTheme(scheme, { definition: clayTheme }).colors.brandSolid).toBe(clayTheme[scheme].brandSolid)
-    expect(createLumenTheme(scheme, { definition: clayTheme }).appearance?.serifHeadings).toBe(false)
+    expect(createLumenTheme(scheme, { definition: paperTheme }).radii.sm).toBe(paperTheme.radii.sm)
+    expect(createLumenTheme(scheme, { definition: paperTheme }).radii.lg).toBe(paperTheme.radii.lg)
+    expect(createLumenTheme(scheme, { definition: paperTheme }).colors.brandSolid).toBe(paperTheme[scheme].brandSolid)
+    expect(createLumenTheme(scheme, { definition: paperTheme }).appearance?.serifHeadings).toBe(true)
   })
 
   it('restores the Lumen 5 look through the Classic theme', () => {
@@ -125,8 +130,7 @@ describe('product theme appearance', () => {
   const productThemes = [
     { name: 'luminous', definition: luminousTheme },
     { name: 'voltage', definition: voltageTheme },
-    { name: 'signal', definition: signalTheme },
-    { name: 'kinjar', definition: kinjarTheme }
+    { name: 'signal', definition: signalTheme }
   ] as const
 
   it.each(['light', 'dark'] as const)(
@@ -154,7 +158,7 @@ describe('product theme appearance', () => {
           }
         ]
       })
-      expect(createLumenTheme(scheme, { definition: clayTheme }).appearance).not.toHaveProperty('fontFamily')
+      expect(createLumenTheme(scheme, { definition: paperTheme }).appearance).not.toHaveProperty('fontFamily')
     }
   )
 
@@ -287,7 +291,7 @@ describe('product theme appearance', () => {
   })
 
   it('accepts named themes that keep the system font', () => {
-    const systemThemes = [clayTheme, fieldTheme, paperTheme, santi020kTheme] as const
+    const systemThemes = [paperTheme, santi020kTheme] as const
 
     expect(lumenThemeFontSources(...systemThemes)).toEqual({})
     expect(lumenThemeFontSources(...systemThemes, luminousTheme)).toEqual({

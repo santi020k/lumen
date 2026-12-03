@@ -1,6 +1,42 @@
+// cspell:words XCTNS
 import XCTest
 
 final class CatalogParityInteractionTests: XCTestCase {
+    @MainActor
+    func testSettingsGroupKeepsIndependentControlsInBothSchemes() {
+        for dark in [false, true] {
+            let app = launch("Settings row", dark: dark)
+            let notifications = app.switches["Demo notification preference"]
+            let review = app.switches["Accessibility review"]
+            XCTAssertTrue(notifications.waitForExistence(timeout: 5))
+            XCTAssertTrue(review.waitForExistence(timeout: 5))
+            XCTAssertEqual(notifications.value as? String, "1")
+            XCTAssertEqual(review.value as? String, "0")
+            reveal(notifications, app: app)
+            tapSwitch(notifications, expecting: "0", app: app)
+            XCTAssertEqual(notifications.value as? String, "0")
+            XCTAssertEqual(review.value as? String, "0")
+            reveal(review, app: app)
+            tapSwitch(review, expecting: "1", app: app)
+            XCTAssertEqual(notifications.value as? String, "0")
+            XCTAssertEqual(review.value as? String, "1")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testOptionalSheetCloseButtonDismissesInBothSchemes() {
+        for dark in [false, true] {
+            let app = launch("Sheet", dark: dark)
+            let close = app.buttons["Close release details"]
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            close.tap()
+            XCTAssertTrue(app.buttons["Open release sheet"].waitForExistence(timeout: 5))
+            XCTAssertFalse(close.exists)
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testMotionExampleExpansionFeedbackAndSheet() {
         let app = XCUIApplication()
@@ -158,35 +194,103 @@ final class CatalogParityInteractionTests: XCTestCase {
     }
 
     @MainActor
+    func testFinalParityDocumentationCapturesInBothSchemes() {
+        let examples = [
+            ("Schedule", "Launch schedule"),
+            ("Kanban board", "Project board"),
+            ("Kanban column", "To do"),
+            ("Lollipop chart", "Team performance"),
+            ("Dumbbell chart", "Progress by team"),
+            ("Bullet chart", "On-time delivery"),
+            ("Box plot", "Response times")
+        ]
+        for dark in [false, true] {
+            for (component, label) in examples {
+                let app = launch(component, dark: dark)
+                let content = app.descendants(matching: .any).matching(identifier: label).firstMatch
+                reveal(content, app: app)
+                let slug = component.lowercased().replacingOccurrences(of: " ", with: "-")
+                capture(app, name: "\(slug)-\(dark ? "dark" : "light")-final")
+                app.terminate()
+            }
+        }
+    }
+
+    @MainActor
     func testKanbanBoardCaptureMatchesDocumentation() {
-        let app = launch("Kanban board", dark: false)
+        captureKanbanBoard(dark: false)
+    }
+
+    @MainActor
+    func testKanbanBoardDarkCaptureMatchesDocumentation() {
+        captureKanbanBoard(dark: true)
+    }
+
+    @MainActor private func captureKanbanBoard(dark: Bool) {
+        let app = launch("Kanban board", dark: dark)
         let board = app.descendants(matching: .any).matching(identifier: "Project board").firstMatch
         reveal(board, app: app)
-        capture(app, name: "kanban-board-light-ready")
+        capture(app, name: "kanban-board-\(dark ? "dark" : "light")-ready")
         app.terminate()
     }
 
     @MainActor
     func testKanbanColumnCaptureMatchesDocumentation() {
-        let app = launch("Kanban column", dark: false)
+        captureKanbanColumn(dark: false)
+    }
+
+    @MainActor
+    func testKanbanColumnDarkCaptureMatchesDocumentation() {
+        captureKanbanColumn(dark: true)
+    }
+
+    @MainActor private func captureKanbanColumn(dark: Bool) {
+        let app = launch("Kanban column", dark: dark)
         let column = app.staticTexts["To do"].firstMatch
         reveal(column, app: app)
-        capture(app, name: "kanban-column-light-ready")
+        capture(app, name: "kanban-column-\(dark ? "dark" : "light")-ready")
         app.terminate()
     }
 
     @MainActor
     func testTourCaptureMatchesDocumentation() {
-        let app = launch("Tour", dark: false)
+        captureTour(dark: false)
+    }
+
+    @MainActor
+    func testTourDarkCaptureMatchesDocumentation() {
+        captureTour(dark: true)
+    }
+
+    @MainActor private func captureTour(dark: Bool) {
+        let app = launch("Tour", dark: dark)
         let start = app.buttons["Start tour"]
         reveal(start, app: app)
         start.tap()
         XCTAssertTrue(app.staticTexts["Step 1 of 3"].waitForExistence(timeout: 5))
-        capture(app, name: "tour-light-ready")
+        capture(app, name: "tour-\(dark ? "dark" : "light")-ready")
         app.buttons["Next"].tap()
         XCTAssertTrue(app.staticTexts["Step 2 of 3"].waitForExistence(timeout: 5))
         app.buttons["Close tour"].tap()
         app.terminate()
+    }
+
+    @MainActor private func tapSwitch(_ control: XCUIElement, expecting value: String, app: XCUIApplication) {
+        let frameBeforeTap = control.frame
+        control.tap()
+        let publishedValue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: control)
+        let result = XCTWaiter.wait(for: [publishedValue], timeout: 5)
+        if result != .completed {
+            let details = XCTAttachment(string: "Before tap: \(frameBeforeTap)\nAfter tap: \(control.frame)\n\(app.debugDescription)")
+            details.name = "switch-value-timeout-hierarchy"
+            details.lifetime = .keepAlways
+            add(details)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "switch-value-timeout-screen"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
+        XCTAssertEqual(result, .completed, "Expected \(control.label) to publish value \(value) after one tap.")
     }
 
     @MainActor private func launch(_ component: String, dark: Bool) -> XCUIApplication {

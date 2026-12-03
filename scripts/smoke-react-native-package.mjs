@@ -164,9 +164,7 @@ import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/sear
 import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
 
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
-import { fieldTheme } from '@santi020k/lumen-react-native/themes/field'
-import { clayTheme } from '@santi020k/lumen-react-native/themes/clay'
-import { kinjarTheme } from '@santi020k/lumen-react-native/themes/kinjar'
+import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
 import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
 import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
@@ -184,14 +182,11 @@ export function PackedConsumer(): ReactElement {
 
   return (
     <LumenProvider scheme="light" definition={santi020kTheme}>
-      <LumenThemeScope definition={enabled ? paperTheme : fieldTheme} scheme="dark">
+      <LumenThemeScope definition={enabled ? paperTheme : classicTheme} scheme="dark">
         <LumenText variant="title">Preview</LumenText>
       </LumenThemeScope>
-      <LumenThemeScope definition={clayTheme} scheme="light">
-        <LumenText variant="title">Product preview</LumenText>
-      </LumenThemeScope>
-      <LumenThemeScope definition={kinjarTheme} scheme="dark">
-        <LumenButton onPress={() => setEnabled(true)}>Family record</LumenButton>
+      <LumenThemeScope definition={luminousTheme} scheme="light">
+        <LumenButton onPress={() => setEnabled(true)}>Pill action</LumenButton>
       </LumenThemeScope>
       <LumenThemeScope
         definition={enabled ? luminousTheme : { ...voltageTheme, typography: { ...voltageTheme.typography, androidFamily: 'inter_static' } }}

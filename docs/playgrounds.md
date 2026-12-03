@@ -30,26 +30,25 @@ privacy declarations, signed release candidates, staged testing, and production 
 ## Appearance comparison
 
 In the Apple, Compose and React Native phone playgrounds, open **Settings → Appearance**
-and select **Normal**, **Studio**, **Glass**, **santi020k**, **Paper** or **Field**. Change the
-appearance separately to compare the same screen in light and dark. Try Paper's serif headings
-and small corners, Field's rounded controls, and the ink-colored action in santi020k.
+and select **Lumen**, **Classic**, **Glass**, **Paper**, **Luminous**, **Voltage**, **Signal** or **santi020k**. Change the appearance separately
+to compare the same screen in light and dark. Try Paper's serif headings and small corners and
+the ink-colored action in santi020k.
 Open the scoped preview, enter a draft, then dismiss and reopen the sheet to check the draft.
 
-Studio uses PostLens-inspired neutral surfaces, monochrome actions and compact corners. Glass
-uses the shared rounded appearance. Apple Settings includes an explicit supporting material preview
-with Reduce Transparency and increased-contrast fallbacks; Compose and React Native use opaque
-material fallbacks. Dense content and status surfaces remain legible. See
+Glass uses the shared rounded appearance. Apple Settings includes an explicit supporting material
+preview with Reduce Transparency and increased-contrast fallbacks; Compose and React Native use
+opaque material fallbacks. Dense content and status surfaces remain legible. See
 [appearance presets](appearance-presets.md) for the public theme APIs and customization options.
 
-The React Native web preview also accepts `?destination=settings&theme=studio` or `theme=paper`, `theme=field` and `theme=glass`
+The React Native web preview also accepts `?destination=settings&theme=paper` or `theme=glass`
 for reproducible appearance review. Existing `theme=lumen` and `theme=santi020k` links still work.
 With the React Native web preview running, verify keyboard selection, retained input and responsive
 layouts with `pnpm --filter @santi020k/lumen-playground-react-native test:appearance:web`.
 Set `LUMEN_REACT_NATIVE_URL` when the preview uses a different port.
 
-## Lumen 4 workspace
+## Lumen 6 workspace
 
-The repository playground consumes the current local Lumen 4 adapter; it does not depend on
+The repository playground consumes the current local Lumen adapter; it does not depend on
 a published adapter artifact. The Components header displays the adapter release version generated
 from the workspace manifest. Search accepts labels and component IDs (for example,
 `date-range-field` or `DateRangeField`), ignores surrounding whitespace, and supports
@@ -70,8 +69,12 @@ browser preview for a quick evaluation or install a native gallery to explore de
 | React Native and Expo        | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)                 | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native)  |
 
 The web playground opens with a live release workspace. Switch between Astro, React, and Web
-Components, advance the readiness state, and try keyboard navigation in the detail tabs. The
-illustrated cards below lead to component examples, theme customization, and complete templates.
+Components, choose any of the seven scoped Lumen 6 appearances and a light or dark scheme for the
+preview, advance the readiness state, and try keyboard navigation in the detail tabs. The preview
+applies the theme with `data-lumen-preset` and `data-lumen-scheme`, the same attributes an
+application uses on any container. The illustrated cards below lead to component examples, theme
+customization, and complete templates. The [theme playground](https://lumen.santi020k.com/docs/theme-playground)
+starts with a gallery of the same appearances, in light and dark, before its token workbench.
 
 Use the playgrounds as a practical adoption path:
 
@@ -361,4 +364,18 @@ specialized targets with their package scripts when their implementations change
 React Native parity examples use a 390-pixel phone viewport and capture the focused example.
 Tooltip captures explicitly open the help text; Tour captures include the open dialog and its
 surrounding page. Keep these states in the capture script so local regeneration and CI reproduce
-the same documentation images. Other React Native examples retain their desktop capture layout.
+the same documentation images. React Native component captures use the phone viewport; explicitly requested desktop comparisons remain separate verification artifacts.
+
+Dark component captures are optional companions to the light gallery. Save Apple PNGs in
+`apps/playground-apple/Screenshots/dark/` and Android PNGs in
+`apps/playground-android/build/screenshots/phone/dark/`, using the same component slug and state.
+The sync command records separate hashes and dimensions and exposes a dark-appearance link on the
+component page. Never synthesize a dark capture by recoloring a light image.
+Add `--dark-only` with `--platform` and `--components` to publish dark companions while preserving
+the existing light captures and their hashes. This mode requires every selected dark PNG to exist.
+
+For a focused refresh, run `node apps/docs/scripts/sync-native-component-captures.mjs
+--components=stat,sheet,settings-row,schedule,kanban-board,kanban-column`. Add `--platform=apple`,
+`--platform=android`, or `--platform=react-native` when refreshing one adapter. Specialized device
+captures retain their declared device provenance; WidgetKit primitive previews do not establish
+widget-host or physical-device qualification. Keep Store screenshots separate from docs refreshes.

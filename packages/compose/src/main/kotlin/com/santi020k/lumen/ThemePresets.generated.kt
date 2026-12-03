@@ -4,18 +4,16 @@ package com.santi020k.lumen
 import androidx.compose.ui.graphics.Color
 
 enum class LumenThemePreset {
-    Default, Studio, Glass;
+    Default, Glass;
 
     val appearance: LumenAppearance
         get() = when (this) {
             Default -> LumenAppearance(radiusScale = 1f, spacingScale = 1f, borderWidth = 1f, elevationScale = 1f, material = LumenSurfaceMaterial.Solid)
-            Studio -> LumenAppearance(radiusScale = 0.6f, spacingScale = 1f, borderWidth = 1f, elevationScale = 0f, material = LumenSurfaceMaterial.Solid)
             Glass -> LumenAppearance(radiusScale = 1.4f, spacingScale = 1f, borderWidth = 1f, elevationScale = 1f, material = LumenSurfaceMaterial.Glass)
         }
 
     fun colors(isDark: Boolean): LumenColorPalette = when (this) {
         Default -> if (isDark) LumenPresetColors.DefaultDark else LumenPresetColors.DefaultLight
-        Studio -> if (isDark) LumenPresetColors.StudioDark else LumenPresetColors.StudioLight
         Glass -> if (isDark) LumenPresetColors.GlassDark else LumenPresetColors.GlassLight
     }
 }
@@ -55,46 +53,6 @@ object LumenPresetColors {
         brandSoft = Color(0xFF292442),
         onBrand = Color(0xFF1A1A23),
         accent = Color(0xFFCCA1F7),
-        success = Color(0xFF59C592),
-        warning = Color(0xFFF0B042),
-        danger = Color(0xFFF0736A),
-        onDanger = Color(0xFF121617)
-    )
-
-    val StudioLight = LumenColorPalette(
-        canvas = Color(0xFFFFFFFF),
-        surface = Color(0xFFFFFFFF),
-        surfaceMuted = Color(0xFFF4F4F4),
-        surfaceStrong = Color(0xFFE8E8E8),
-        line = Color(0xFFE5E5E5),
-        ink = Color(0xFF171717),
-        inkSoft = Color(0xFF525252),
-        inkMuted = Color(0xFF737373),
-        brand = Color(0xFF171717),
-        brandSolid = Color(0xFF171717),
-        brandSoft = Color(0xFFEBEBEB),
-        onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF171717),
-        success = Color(0xFF1A704B),
-        warning = Color(0xFFAD640B),
-        danger = Color(0xFFBF2A22),
-        onDanger = Color(0xFFFFFFFF)
-    )
-
-    val StudioDark = LumenColorPalette(
-        canvas = Color(0xFF111111),
-        surface = Color(0xFF111111),
-        surfaceMuted = Color(0xFF1C1C1C),
-        surfaceStrong = Color(0xFF303030),
-        line = Color(0xFF383838),
-        ink = Color(0xFFF5F5F5),
-        inkSoft = Color(0xFFCCCCCC),
-        inkMuted = Color(0xFFA3A3A3),
-        brand = Color(0xFFF5F5F5),
-        brandSolid = Color(0xFFF5F5F5),
-        brandSoft = Color(0xFF242424),
-        onBrand = Color(0xFF111111),
-        accent = Color(0xFFF5F5F5),
         success = Color(0xFF59C592),
         warning = Color(0xFFF0B042),
         danger = Color(0xFFF0736A),

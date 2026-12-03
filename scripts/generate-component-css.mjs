@@ -78,7 +78,7 @@ outputs.set(
   banner + canonical.replaceAll('@import "./styles/', '@import "./').replaceAll('url("./fonts/', 'url("../fonts/')
 )
 
-for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic']) {
+for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic']) {
   const path = `styles/themes/${theme}.css`
 
   outputs.set(`packages/core/${path}`, banner + (await read(`packages/lumen/${path}`)))
@@ -165,6 +165,7 @@ const managedDirectories = [
   'packages/core/styles',
   'packages/astro/styles/parts',
   'packages/astro/styles/runtime',
+  ...['astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/themes`),
   ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/components`)
 ]
 

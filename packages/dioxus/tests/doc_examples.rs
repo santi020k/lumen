@@ -4537,6 +4537,35 @@ mod examples {
         }
     }
 
+    mod navigation_sidebar_trigger {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AppHeader {
+                    leading: rsx! { SidebarTrigger { target: "app-nav" } },
+                    span { "Inbox" }
+                }
+                Sidebar { aria_label: "App", collapse: SidebarCollapse::Sheet, id: "app-nav",
+                    SidebarTrigger { action: SidebarTriggerAction::Close, target: "app-nav" }
+                    nav { aria_label: "Workspace",
+                        SidebarItem { current: true, href: "/inbox", label: "Inbox" }
+                        SidebarItem { href: "/projects", label: "Projects" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SidebarTrigger example rendered nothing");
+        }
+    }
+
     mod navigation_site_footer {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

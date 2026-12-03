@@ -127,6 +127,35 @@ The project-workspace, commerce-dashboard, and editorial templates demonstrate t
 patterns. Copy their public component structure and wire actions to the consuming product; their
 illustrative data is not a persistence or authorization implementation.
 
+## Responsive app shells
+
+Compose an application shell from `AppHeader`, `Sidebar`, `SidebarItem`, and `SidebarTrigger`. Do
+not build a second, mobile-only navigation drawer from `Sheet`, `Drawer`, or `Dialog`.
+
+- Give the `Sidebar` `collapse="sheet"`, an `id`, and an `aria-label`, and put the destinations in a
+  `nav` of `SidebarItem`s. From 48rem it stays in the page flow; below 48rem it stays hidden until
+  a trigger opens it as an off-canvas sheet.
+- Put a `SidebarTrigger` whose `target` is that `id` in the `AppHeader` leading slot (the `leading`
+  prop in React), and a second one with `action="close"` at the top of the sidebar. Both triggers
+  hide from 48rem. Pass `label` only to localize the default `Menu` and `Close menu` names.
+- Escape, outside press, and focus return come from the native Popover API. The Lumen runtime
+  (`UIPrimitives` in Astro) also closes the sheet after a link is followed, when focus leaves it,
+  and when the viewport widens. Routing and the current page stay in the application.
+
+```astro
+<AppHeader>
+  <SidebarTrigger slot="leading" target="app-nav" />
+  <span>Inbox</span>
+</AppHeader>
+<Sidebar aria-label="App" collapse="sheet" id="app-nav">
+  <SidebarTrigger action="close" target="app-nav" />
+  <nav aria-label="Workspace">
+    <SidebarItem current href="/inbox" label="Inbox" />
+    <SidebarItem href="/settings" label="Settings" />
+  </nav>
+</Sidebar>
+```
+
 ## AI conversation surfaces
 
 Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
@@ -245,8 +274,9 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and
   `danger`/`on-danger`. Text-safe colors matter more than matching a decorative swatch.
-- NavigationMenu, Sidebar and Sheet compose a documentation shell. Keep ordinary links in normal
-  Tab order and application routing in the app. Do not rebuild primitives with `ui-*` classes.
+- NavigationMenu and a collapsible Sidebar compose a documentation shell; see
+  [responsive app shells](#responsive-app-shells). Keep ordinary links in normal Tab order and
+  application routing in the app. Do not rebuild primitives with `ui-*` classes.
 
 ### Theme bootstrap and generated command output
 
@@ -601,7 +631,8 @@ The shared catalog includes:
 `Graphic`, `Backdrop`, `Illustration`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
-`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`,
+`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`,
+`SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
 `TimeField`, `Toast`, `Toggle`, `ToggleGroup`, `Tooltip`, `Tree`, `TreeGrid`, `Typography`, and
 `VirtualList`, and `VisuallyHidden`.
@@ -885,7 +916,13 @@ attributes, and accessible markup.
   widths in both light and dark themes.
 - Use the shared token names for custom surfaces: `canvas`, `surface`, `surface-muted`,
   `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`, `brand`, `brand-solid`, `brand-soft`,
-  `accent`, `success`, `warning`, and `danger`.
+  `accent`, `success`, `warning`, and `danger`. Write them as `hsl(var(--surface))`, or use the
+  `--ui-color-<name>` OKLCH alias when you mix or derive a color, for example
+  `color-mix(in oklch, var(--ui-color-brand) 16%, transparent)`.
+- Animate custom movement (position, scale, size) with `--ui-spring-fast`, `--ui-spring-standard`
+  or `--ui-spring-slow` and the matching `--ui-spring-<name>-duration`. Keep color and opacity on
+  `--ui-ease`. Use `--ui-shadow-sm`, `--ui-shadow-md` and `--ui-shadow-lg` for elevation instead of
+  custom shadows.
 - Use `glass` as a boolean prop or attribute for glass surfaces when supported.
 - Preserve semantic labels, keyboard paths, focus states, and native form attributes.
 
@@ -1019,10 +1056,10 @@ are registered and an explicit family override is configured. See the font guide
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"`, `"kinjar"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal, KinJar and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay, KinJar and Studio looks, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Field, Clay, Luminous, Voltage, Signal, KinJar, Classic and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Luminous, Voltage, Signal, Classic and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 

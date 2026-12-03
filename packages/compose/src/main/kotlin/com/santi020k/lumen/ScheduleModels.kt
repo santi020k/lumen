@@ -32,3 +32,14 @@ fun lumenScheduleLayout(events: List<LumenAgendaEvent>, selectedDay: LumenCalend
         LumenScheduleDay(group.day, group.segments.filter { it.startMinute == null }, schedulePlacements(group.segments, startHour * 60, endHour * 60))
     }
 }
+
+/** Caller-supplied current time and localized accessible label; no clock or timezone is inferred. */
+data class LumenScheduleNow(val day: LumenCalendarDay, val minute: Int, val label: String)
+
+/** A now marker belongs only to its day and to the visible half-open time range. */
+internal fun lumenScheduleNowOffset(now: LumenScheduleNow?, day: LumenCalendarDay, startHour: Int, endHour: Int): Int? {
+    if (now == null || now.day != day || now.minute !in 0 until 1440 ||
+        startHour !in 0..23 || endHour !in 1..24 || startHour >= endHour ||
+        now.minute !in startHour * 60 until endHour * 60) return null
+    return now.minute - startHour * 60
+}

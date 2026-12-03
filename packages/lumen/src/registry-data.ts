@@ -460,38 +460,139 @@ export const lumenRegistry = {
       name: 'docs-shell',
       type: 'recipe',
       components: [
-        'SkipLink',
-        'NavigationMenu',
-        'ThemeToggle',
-        'Sidebar',
-        'Sheet',
-        'Prose',
-        'Pagination',
+        'Anchor',
+        'Breadcrumb',
+        'Button',
         'Code',
-        'CodeTabs'
-      ]
+        'Icon',
+        'PageNav',
+        'Prose',
+        'Sheet',
+        'Sidebar',
+        'SidebarItem',
+        'SiteFooter',
+        'SiteHeader',
+        'SkipLink',
+        'ThemeToggle'
+      ],
+      files: ['docs/consumer-ui-recipes.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          runtime: '@santi020k/lumen-astro/runtime',
+          instructions: [
+            'Mount the public Astro runtime once in the root layout; it opens the navigation sheet.',
+            'Import the installed docs-shell.css once in the application layout.',
+            'Wrap each documentation page in the shell and edit its navigation and outline arrays.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            'Import the adapter foundation, the required component styles, and docs-shell.css once in the application.',
+            'Render page content as children of DocsShell and edit its navigation and outline arrays.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            'Use a bundler for the installed module imports and load the adapter stylesheet.',
+            'Replace the example article inside main with page content and keep one shell per page.'
+          ]
+        }
+      }
     },
     {
       name: 'marketing-shell',
       type: 'recipe',
-      components: ['SkipLink', 'NavigationMenu', 'ButtonLink', 'Card', 'ScrollReveal', 'BackToTop']
+      components: [
+        'BackToTop',
+        'ButtonLink',
+        'Card',
+        'CardDescription',
+        'CardHeader',
+        'CardTitle',
+        'Container',
+        'Eyebrow',
+        'Hero',
+        'Icon',
+        'Link',
+        'RevealGroup',
+        'SectionHeader',
+        'SiteFooter',
+        'SiteHeader',
+        'SkipLink'
+      ],
+      files: ['docs/consumer-ui-recipes.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          runtime: '@santi020k/lumen-astro/runtime',
+          instructions: [
+            'Mount the public Astro runtime once in the root layout; it collapses the header menu and shows BackToTop.',
+            'Import the installed marketing-shell.css once in the application layout.',
+            'Wrap each public page in the shell and edit its header, feature and footer arrays.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            'Import the adapter foundation, the required component styles, and marketing-shell.css once in the application.',
+            'Render page content as children of MarketingShell and edit its header, feature and footer arrays.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            'Use a bundler for the installed module imports and load the adapter stylesheet.',
+            'Replace the example landing content inside main with page content and keep one shell per page.'
+          ]
+        }
+      }
     },
     {
       name: 'dashboard-shell',
       type: 'recipe',
       components: [
-        'NavigationMenu',
-        'Sidebar',
-        'Card',
-        'Stat',
-        'StatTrend',
-        'Badge',
-        'SearchField',
-        'DateRangePicker',
+        'AppHeader',
+        'Avatar',
+        'Button',
         'Empty',
-        'Table',
-        'Chart'
-      ]
+        'Icon',
+        'Illustration',
+        'PageHeader',
+        'SearchField',
+        'Sheet',
+        'Sidebar',
+        'SidebarItem',
+        'SkipLink'
+      ],
+      files: ['docs/consumer-ui-recipes.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          runtime: '@santi020k/lumen-astro/runtime',
+          instructions: [
+            'Mount the public Astro runtime once in the root layout; it opens the navigation sheet.',
+            'Import the installed dashboard-shell.css once in the application layout.',
+            'Wrap each application view in the shell and edit its navigation array.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            'Import the adapter foundation, the required component styles, and dashboard-shell.css once in the application.',
+            'Render each view as children of DashboardShell and edit its navigation array.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            'Use a bundler for the installed module imports and load the adapter stylesheet.',
+            'Edit the navigation in both the sidebar and the sheet, then replace the example content inside main.'
+          ]
+        }
+      }
     },
     {
       name: 'validated-form',
@@ -2228,10 +2329,15 @@ export const lumenRegistry = {
     {
       name: 'Sidebar',
       type: 'component',
-      description: 'Builds persistent app navigation.',
+      description: 'Builds persistent app navigation that can collapse into an off-canvas sheet on narrow screens.',
       category: 'Navigation',
-      files: ['packages/astro/components/Sidebar.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['styles']
+      files: [
+        'packages/core/src/sidebar.ts',
+        'packages/astro/components/Sidebar.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['styles', 'runtime']
     },
     {
       name: 'SidebarItem',
@@ -2245,6 +2351,18 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles']
+    },
+    {
+      name: 'SidebarTrigger',
+      type: 'component',
+      description: 'Opens or closes a collapsible Sidebar from an app header or from inside the sheet.',
+      category: 'Navigation',
+      files: [
+        'packages/core/src/sidebar.ts',
+        'packages/astro/components/SidebarTrigger.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['Button', 'styles']
     },
     {
       name: 'SiteFooter',

@@ -159,7 +159,11 @@ private struct LumenLegacyTabAccessorySurface<Content: View>: View {
 public struct LumenNavigationItem<Value: Hashable>: Identifiable {
     public let badge: LumenNavigationBadge?
     public let disabled: Bool
+    /// The shared catalog icon, when the item was created with `icon:`.
+    public let icon: LumenIconName?
     public let label: LocalizedStringKey
+    /// The shared catalog icon shown while the item is selected, when it differs from `icon`.
+    public let selectedIcon: LumenIconName?
     public let selectedSystemName: String?
     public let systemName: String?
     public let value: Value
@@ -176,10 +180,38 @@ public struct LumenNavigationItem<Value: Hashable>: Identifiable {
     ) {
         self.label = label
         self.value = value
+        icon = nil
+        selectedIcon = nil
         self.systemName = systemName
         self.selectedSystemName = selectedSystemName
         self.badge = badge
         self.disabled = disabled
+    }
+
+    /// A destination with icons from the shared Lumen catalog. `selectedIcon` replaces `icon`
+    /// while the item is selected.
+    public init(
+        _ label: LocalizedStringKey,
+        value: Value,
+        icon: LumenIconName,
+        selectedIcon: LumenIconName? = nil,
+        badge: LumenNavigationBadge? = nil,
+        disabled: Bool = false
+    ) {
+        self.label = label
+        self.value = value
+        self.icon = icon
+        self.selectedIcon = selectedIcon
+        systemName = nil
+        selectedSystemName = nil
+        self.badge = badge
+        self.disabled = disabled
+    }
+
+    /// The icon to draw for the item's selection state, catalog icons first.
+    func iconSource(selected: Bool) -> LumenIconSource? {
+        if let name = selected ? selectedIcon ?? icon : icon { return .catalog(name) }
+        return (selected ? selectedSystemName ?? systemName : systemName).map(LumenIconSource.system)
     }
 }
 
@@ -262,9 +294,9 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
                     let style = LumenNavigationItemStyle.resolve(theme: theme, selected: selected)
 
                     VStack(spacing: LumenNavigationItemStyle.contentSpacing) {
-                        if let systemName = selected ? item.selectedSystemName ?? item.systemName : item.systemName {
+                        if let icon = item.iconSource(selected: selected) {
                             ZStack(alignment: .topTrailing) {
-                                LumenIcon(systemName: systemName, size: .md, color: style.icon)
+                                LumenIcon(icon, size: .md, color: style.icon)
 
                                 if let badge = item.badge {
                                     LumenNavigationBadgeView(badge: badge)

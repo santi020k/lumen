@@ -141,7 +141,7 @@ const tokensOutputSchema = z.strictObject({
   tokens: z.strictObject({
     presets: z.strictObject({
       attribute: z.string().trim(),
-      names: z.array(z.enum(['default', 'studio', 'glass'])),
+      names: z.array(z.enum(['default', 'glass'])),
       schemeAttribute: z.string().trim(),
       materialPolicy: z.literal('explicit-surfaces')
     }),

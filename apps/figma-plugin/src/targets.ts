@@ -7,11 +7,9 @@ const appearanceOptions = {
   paper: 'Paper',
   field: 'Field',
   classic: 'Lumen Classic',
-  clay: 'Clay',
   luminous: 'Luminous',
   voltage: 'Voltage',
   signal: 'Signal',
-  kinjar: 'Kinjar',
   studio: 'Studio',
   glass: 'Glass'
 } as const
@@ -125,9 +123,10 @@ export const supportsAppearance = (version: LumenVersion, value: unknown): value
 
   if (typeof value !== 'string' || !Object.hasOwn(appearanceOptions, value)) return false
 
-  if (version === '6.0.0') return true
+  // Field and Studio shipped in Lumen 5; Lumen 6 replaces them with generated palettes.
+  if (version === '6.0.0') return !['field', 'clay', 'kinjar', 'studio'].includes(value)
 
-  if (['lumen', 'classic', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'].includes(value)) return false
+  if (['lumen', 'classic', 'luminous', 'voltage', 'signal'].includes(value)) return false
 
   return version === '5.0.0' || (value !== 'paper' && value !== 'field')
 }
