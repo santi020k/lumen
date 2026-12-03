@@ -146,6 +146,7 @@ export const observedAttributeNames = [
   'drilldown',
   'explore-data-label',
   'datum-action-prefix',
+  'side',
   'size',
   'size-label',
   'surface',
