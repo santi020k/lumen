@@ -914,6 +914,24 @@ export {
   parseLumenPaletteSeeds
 } from './theme-palette.js'
 export {
+  applyLumenRootTheme,
+  type CommitLumenThemeOptions,
+  commitLumenTheme,
+  isLumenDarkTheme,
+  type LumenThemeChangeDetail,
+  type LumenThemeChangeEvent,
+  type LumenThemeToggleOptions,
+  lumenThemeChangeEventName,
+  lumenThemeStorageKey,
+  observeLumenRootTheme,
+  type ResolvedLumenThemeToggleOptions,
+  readLumenRootTheme,
+  readLumenStoredTheme,
+  resolveLumenNextTheme,
+  resolveLumenThemeToggleOptions,
+  restoreLumenStoredTheme
+} from './theme-toggle.js'
+export {
   createLumenTimerController,
   createLumenTimerFormatter,
   createLumenTimerTicker,

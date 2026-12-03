@@ -808,6 +808,11 @@ ARIA, keyboard, Escape, dismissal, context menu, form
 validation, calendar grids, OTP segmentation, date range syncing, rich text command, schedule
 drag/drop, controlled Kanban move requests, theme export and switching, resizable pane sizing, and
 toast controller semantics for React applications.
+`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme })` shares the theme contract of
+the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document root, saves
+the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On mount it
+only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark` to the
+toggle's `aria-pressed`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.

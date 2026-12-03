@@ -260,6 +260,48 @@ languageToggle.addEventListener('ui:language-change', event => {
 })
 ```
 
+## Theme toggle
+
+`lumen-theme-toggle` is a switch that moves the page between a light and a dark theme. It reads and
+writes the theme on the document root: `data-theme`, with the `dark` class kept in step. It follows
+the same contract as the Astro `ThemeToggle` and the React `useThemeToggle` hook.
+
+```html
+<lumen-theme-toggle dark-theme="dark" light-theme="light" storage-key="lumen-theme"></lumen-theme-toggle>
+```
+
+- `light-theme` and `dark-theme` name the two themes. They default to `light` and `dark`. A root
+  theme counts as dark when it is the `dark-theme` value, `dark`, or ends in `-dark`, the same rule
+  Lumen's CSS uses, so `santi020k-dark` switches to the light theme.
+- `storage-key` names the `localStorage` key for the visitor's choice. It defaults to `lumen-theme`.
+  Give it another value, such as `storage-key="site-theme"`, to keep a separate choice.
+
+On mount, the toggle only puts back a choice saved under its key. It never writes a default, so a
+`data-theme` your page sets stays as it is until the visitor clicks. Restoring a choice doesn't fire
+an event or write to storage.
+
+A click, Enter, or Space applies the other theme, saves it, and dispatches `ui:theme-change` with
+`{ previousTheme, storageKey, theme }`. The event starts at the toggle and bubbles to `window`.
+
+```js
+const themeStatus = document.querySelector('#theme-status')
+
+window.addEventListener('ui:theme-change', event => {
+  // lumen-theme-builder also bubbles ui:theme-change, with its generated tokens as the detail.
+  if (!event.detail.storageKey) return
+
+  themeStatus.textContent = `Theme: ${event.detail.theme}`
+})
+```
+
+The switch's `aria-checked` state comes from the root's theme. When a React or Astro toggle, or any
+script, changes the root's `data-theme` or `dark` class, every `lumen-theme-toggle` on the page
+updates to match, so toggles from different adapters stay in sync.
+
+The toggle reveals the new theme with a circular transition that starts at the toggle. The overlay
+uses the page's background from just before the change, so it fits any theme or palette. The theme
+switches at once when the visitor prefers reduced motion or uses a touch screen.
+
 ## Forms
 
 Use a native `<form data-ui-form>` as the container. Scalar Lumen controls are form-associated
