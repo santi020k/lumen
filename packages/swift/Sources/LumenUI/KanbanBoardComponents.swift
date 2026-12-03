@@ -4,6 +4,7 @@ import SwiftUI
 public struct LumenKanbanBoard<CardContent: View>: View {
     @Binding private var columns: [LumenKanbanColumnData]
     @Environment(\.isEnabled) private var enabled
+    private let onMove: ((LumenKanbanMoveDetail) -> Void)?
     private let label: String
     private let readOnly: Bool
     private let loading: Bool
@@ -18,16 +19,18 @@ public struct LumenKanbanBoard<CardContent: View>: View {
                 loading: Bool = false, error: String? = nil, loadingLabel: String = "Loading",
                 emptyLabel: String = "No cards", invalidLabel: String = "Invalid board data",
                 formatMove: @escaping (String, String, Int) -> String = { "Move \($0) to \($1), position \($2)" },
+                onMove: ((LumenKanbanMoveDetail) -> Void)? = nil,
                 @ViewBuilder cardContent: @escaping (LumenKanbanCard) -> CardContent) {
         self.label = label; _columns = columns; self.readOnly = readOnly; self.loading = loading; self.error = error
         self.loadingLabel = loadingLabel; self.emptyLabel = emptyLabel; self.invalidLabel = invalidLabel
-        self.formatMove = formatMove; self.cardContent = cardContent
+        self.formatMove = formatMove; self.cardContent = cardContent; self.onMove = onMove
     }
     private var interactive: Bool { enabled && !readOnly && !loading && error == nil }
     private var model: LumenKanbanModel { LumenKanbanModel(columns: columns) }
     private func move(_ cardId: String, to targetId: String, index: Int) -> Bool {
-        guard interactive, let next = model.moving(cardId, toColumnId: targetId, toIndex: index) else { return false }
-        columns = next
+        guard interactive, let next = model.movingWithDetail(cardId, toColumnId: targetId, toIndex: index) else { return false }
+        columns = next.columns
+        onMove?(next.detail)
         return true
     }
     public var body: some View {
@@ -105,10 +108,11 @@ public extension LumenKanbanBoard where CardContent == Text {
     init(_ label: String, columns: Binding<[LumenKanbanColumnData]>, readOnly: Bool = false,
          loading: Bool = false, error: String? = nil, loadingLabel: String = "Loading",
          emptyLabel: String = "No cards", invalidLabel: String = "Invalid board data",
-         formatMove: @escaping (String, String, Int) -> String = { "Move \($0) to \($1), position \($2)" }) {
+         formatMove: @escaping (String, String, Int) -> String = { "Move \($0) to \($1), position \($2)" },
+         onMove: ((LumenKanbanMoveDetail) -> Void)? = nil) {
         self.init(label, columns: columns, readOnly: readOnly, loading: loading, error: error,
                   loadingLabel: loadingLabel, emptyLabel: emptyLabel, invalidLabel: invalidLabel,
-                  formatMove: formatMove, cardContent: { Text($0.label) })
+                  formatMove: formatMove, onMove: onMove, cardContent: { Text($0.label) })
     }
 }
 #endif

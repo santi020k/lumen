@@ -27,3 +27,15 @@ import Testing
     #expect(model.moving("one", toColumnId: "a", toIndex: 1)?[0].cards.map(\.id) == ["two", "one"])
     #expect(model.moving("one", toColumnId: "unknown", toIndex: 0) == nil)
 }
+
+@Test func kanbanMoveDetailsDescribeValidatedFinalPositions() {
+    let columns: [LumenKanbanColumnData] = [.init(id: "todo", label: "Todo", cards: [.init(id: "a", label: "A"), .init(id: "b", label: "B")]), .init(id: "done", label: "Done", cards: [], capacity: 1)]
+    let model = LumenKanbanModel(columns: columns)
+    let moved = model.movingWithDetail("b", toColumnId: "done", toIndex: 0)
+    #expect(moved?.detail == .init(card: .init(id: "b", label: "B"), fromColumnId: "todo", toColumnId: "done", fromIndex: 1, toIndex: 0))
+    #expect(moved?.columns[1].cards.map(\.id) == ["b"])
+    #expect(model.movingWithDetail("a", toColumnId: "todo", toIndex: 1)?.detail.toIndex == 1)
+    #expect(model.movingWithDetail("a", toColumnId: "todo", toIndex: 0) == nil)
+    #expect(model.movingWithDetail("a", toColumnId: "done", toIndex: 2) == nil)
+    #expect(columns[0].cards.map(\.id) == ["a", "b"])
+}

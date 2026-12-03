@@ -1051,9 +1051,15 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'react-native': 'LumenIconButton'
     },
     guidance:
-      'Use for compact, familiar actions. Prefer a text button when the icon alone would make the action difficult to understand.',
+      'Use for compact, familiar actions. Prefer a text button when the icon alone would make the action difficult to understand. Compose accepts loadingLabel and SwiftUI accepts loadingAccessibilityValue for localized busy copy; React Native exposes its native busy state.',
     name: 'Icon button',
     properties: [
+      property(
+        'loading',
+        'Boolean',
+        'false',
+        'Shows decorative progress while preserving the action name and preventing activation.'
+      ),
       property(
         {
           android: 'name or imageVector',
@@ -5991,6 +5997,12 @@ export function TrialBanner() {
     name: 'Gauge',
     properties: [
       property(
+        'segments',
+        'Optional integer from 2 to 24',
+        'Absent',
+        'Splits the ring into equal sections without rounding the current value. Invalid counts keep the continuous ring.'
+      ),
+      property(
         'label',
         { android: 'String', apple: 'LocalizedStringKey', 'react-native': 'string' },
         'Required',
@@ -9383,6 +9395,69 @@ LumenTopAppBar("Projects", scrollBehavior = behavior,
 
 const catalogParityDefinitions: ComponentDefinition[] = [
   {
+    accessibility:
+      'One named timer exposes its current value. Ticking digits are not a live region; opt into polite completion or minute announcements.',
+    category: 'Feedback',
+    examples: {
+      android: `val deadline = remember { System.currentTimeMillis() + 65_000L }
+LumenTimer(
+    label = "Time remaining",
+    to = deadline,
+    units = listOf(LumenTimerUnit.Minutes, LumenTimerUnit.Seconds),
+    announce = LumenTimerAnnounce.Complete,
+    completeLabel = "Countdown finished"
+)`,
+      apple: `struct CountdownExample: View {
+    @State private var deadline = Date().addingTimeInterval(65)
+    var body: some View {
+        LumenTimer("Time remaining", to: deadline,
+                   units: [.minutes, .seconds], announce: .complete,
+                   completeLabel: "Countdown finished")
+    }
+}`,
+      'react-native': `const [deadline] = useState(() => Date.now() + 65_000)
+return <LumenTimer label="Time remaining" to={deadline}
+  units={['minutes', 'seconds']} announce="complete"
+  completeLabel="Countdown finished" />`
+    },
+    exports: { android: 'LumenTimer', apple: 'LumenTimer', 'react-native': 'LumenTimer' },
+    guidance:
+      'Keep the target instant in host state. Backgrounding pauses updates while absolute time continues. Invalid targets show a placeholder; countdowns stop at zero and report completion once after running. The timer uses no animation.',
+    name: 'Timer',
+    properties: [
+      property('label', 'Localized string', 'Required', 'Names the timer independently of its changing digits.'),
+      property('mode', 'countdown · elapsed', 'countdown', 'Counts toward to or from the elapsed start.'),
+      property(
+        'to / from',
+        { android: 'Long? epoch milliseconds', apple: 'Date?', 'react-native': 'Date | number | string' },
+        'Absent',
+        'Supplies an absolute instant. Missing or invalid targets show --:--.'
+      ),
+      property('format', 'clock · units', 'clock', 'Selects a clock or localized duration units.'),
+      property(
+        'units',
+        'days · hours · minutes · seconds',
+        'Countdown: all; elapsed: hours/minutes/seconds',
+        'The largest selected unit absorbs larger values.'
+      ),
+      property(
+        'announce',
+        'off · complete · minute',
+        'off',
+        'Limits polite announcements to completion or minute changes.'
+      ),
+      property('completeLabel', 'String', 'Timer complete', 'Application-localized completion copy.'),
+      property(
+        'onComplete',
+        'Optional callback',
+        'Absent',
+        'Reports one running-to-complete transition per target; an already-expired target is silent.'
+      )
+    ],
+    slug: 'timer',
+    summary: 'Display absolute-clock countdowns and elapsed time with controlled announcement frequency.'
+  },
+  {
     accessibility: 'Named multiline input and enabled suggestion actions with controlled selection.',
     category: 'Forms',
     examples: {
@@ -10058,6 +10133,12 @@ export function ProjectBoardExample() {
     name: 'Kanban board',
     properties: [
       property(
+        'onMove',
+        'Optional LumenKanbanMoveDetail callback',
+        'Absent',
+        'Reports the card, source/target column IDs and zero-based indices after an accepted local move. Persistence remains application-owned.'
+      ),
+      property(
         'card.meta',
         'Optional localized string',
         'Absent',
@@ -10119,6 +10200,12 @@ export function ProjectColumnExample() {
       'Use stable card identities and capacity. Native dragging and localized reorder actions request host state changes. Read-only blocks mutations while allowing details.',
     name: 'Kanban column',
     properties: [
+      property(
+        'onMove',
+        'Optional LumenKanbanMoveDetail callback',
+        'Absent',
+        'Reports the card, source/target column IDs and zero-based indices after an accepted local move. Persistence remains application-owned.'
+      ),
       property(
         'card.meta',
         'Optional localized string',

@@ -157,6 +157,9 @@ heatmap, histogram, and waterfall helpers. `/native-input` provides decimal, num
 selection helpers without loading the root catalog.
 Image-comparison helpers use `/image-comparison`; DOM windowing uses
 `/virtual-list`, and data-renderer window calculations use `/virtual-window`.
+Countdown and elapsed-time math, formatting, completion transitions, and announcement policies
+use `/timer`; native adapters own their platform clock and application lifecycle.
+Bounded metric normalization and segmented-meter rules use `/status-display`.
 
 ## Shared web styles
 

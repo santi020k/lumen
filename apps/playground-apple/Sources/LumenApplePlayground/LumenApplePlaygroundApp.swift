@@ -1030,6 +1030,8 @@ struct ComponentsCatalogView: View {
                                     tone: .success
                                 )
                                 .frame(maxWidth: .infinity)
+                                LumenGauge("Segmented readiness", value: 62.5, valueLabel: "62.5%", tone: .success, segments: 8)
+                                    .frame(maxWidth: .infinity)
                             }
                         }
                     }

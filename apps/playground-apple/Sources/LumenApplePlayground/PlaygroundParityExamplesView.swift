@@ -5,6 +5,9 @@ struct PlaygroundParityExamplesView: View {
     let matches: (String) -> Bool
 
     var body: some View {
+        if matches("Timer") {
+            PlaygroundSection("Timer", description: "Countdown and elapsed time with quiet completion feedback.") { TimerParityExample() }
+        }
         if matches("Timeline") {
             PlaygroundSection("Timeline", description: "Host-owned chronological content with a terminal connector.") { TimelineParityExample() }
         }

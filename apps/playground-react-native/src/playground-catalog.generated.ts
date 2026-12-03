@@ -95,6 +95,7 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Banner",
       "Stepper",
       "Timeline",
+      "Timer",
       "Refresh control"
     ],
     value: 'feedback'

@@ -21,6 +21,7 @@ export {
   type LumenPhoneNumber,
   resolveLumenPhoneNumber
 } from '@santi020k/lumen-core/phone'
+export type { LumenTimerAnnounce, LumenTimerFormat, LumenTimerMode, LumenTimerUnit } from '@santi020k/lumen-core/timer'
 export {
   LumenButtonGroup,
   type LumenButtonGroupOrientation,
@@ -239,7 +240,12 @@ export {
 } from './icons.generated.js'
 export { LumenKanbanBoard, type LumenKanbanBoardProps } from './kanban-board-components.js'
 export { LumenKanbanColumn, type LumenKanbanColumnProps } from './kanban-column-components.js'
-export { type LumenKanbanCard, type LumenKanbanColumnData, LumenKanbanModel } from './kanban-recipes.js'
+export {
+  type LumenKanbanCard,
+  type LumenKanbanColumnData,
+  LumenKanbanModel,
+  type LumenKanbanMoveDetail
+} from './kanban-recipes.js'
 export {
   LumenImage,
   type LumenImageFit,
@@ -465,6 +471,7 @@ export {
   type LumenTimelineItemProps,
   type LumenTimelineProps
 } from './timeline-components.js'
+export { LumenTimer, type LumenTimerProps } from './timer-components.js'
 export {
   type LumenChartColor,
   type LumenColorScheme,

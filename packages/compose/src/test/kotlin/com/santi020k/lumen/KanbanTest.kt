@@ -31,4 +31,16 @@ class KanbanTest {
         assertEquals(listOf("two", "one"), model.moving("one", "a", 1)?.first()?.cards?.map { it.id })
         assertNull(model.moving("one", "unknown", 0))
     }
+    @Test fun moveDetailsDescribeValidatedFinalPositions() {
+        val columns = listOf(LumenKanbanColumnData("todo", "Todo", listOf(LumenKanbanCard("a", "A"), LumenKanbanCard("b", "B"))), LumenKanbanColumnData("done", "Done", emptyList(), capacity = 1))
+        val model = LumenKanbanModel(columns)
+        val moved = model.movingWithDetail("b", "done", 0)
+        assertEquals(LumenKanbanMoveDetail(LumenKanbanCard("b", "B"), "todo", "done", 1, 0), moved?.detail)
+        assertEquals(listOf("b"), moved?.columns?.last()?.cards?.map { it.id })
+        assertEquals(1, model.movingWithDetail("a", "todo", 1)?.detail?.toIndex)
+        assertNull(model.movingWithDetail("a", "todo", 0))
+        assertNull(model.movingWithDetail("a", "done", 2))
+        assertEquals(listOf("a", "b"), columns[0].cards.map { it.id })
+    }
+
 }

@@ -7,6 +7,7 @@ import {
   type LumenKanbanCard,
   type LumenKanbanColumnData,
   LumenKanbanModel,
+  type LumenKanbanMoveDetail,
   resolveLumenKanbanCardChrome,
   resolveLumenKanbanColumnChrome
 } from './kanban-recipes.js'
@@ -20,6 +21,7 @@ import { useLumenTheme } from './theme-context.js'
 export interface LumenKanbanColumnProps extends Pick<ViewProps, 'style' | 'testID' | 'nativeID' | 'accessibilityHint'> {
   column: LumenKanbanColumnData
   onColumnChange: (column: LumenKanbanColumnData) => void
+  onMove?: (detail: LumenKanbanMoveDetail) => void
   onAdd?: (() => void) | undefined
   onCardPress?: ((cardId: string) => void) | undefined
   renderCard?: ((card: LumenKanbanCard) => ReactNode) | undefined
@@ -69,9 +71,13 @@ const blockedColumn = (props: LumenKanbanColumnProps): boolean => {
 const updateColumn = (props: LumenKanbanColumnProps, cardId: string, position: number): void => {
   if (blockedColumn(props)) return
 
-  const next = new LumenKanbanModel([props.column]).moving(cardId, props.column.id, position)?.[0]
+  const result = new LumenKanbanModel([props.column]).movingWithDetail(cardId, props.column.id, position)
+  const next = result?.columns[0]
 
-  if (next) props.onColumnChange(next)
+  if (result && next) {
+    props.onColumnChange(next)
+    props.onMove?.(result.detail)
+  }
 }
 
 const register = (view: ComponentRef<typeof View> | null, layout: ColumnLayout, id: string): void => {

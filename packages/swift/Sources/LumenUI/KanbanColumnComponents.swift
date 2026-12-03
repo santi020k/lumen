@@ -8,6 +8,7 @@ public struct LumenKanbanColumn<CardContent: View>: View {
     private let readOnly: Bool
     private let loading: Bool
     private let error: String?
+    private let onMove: ((LumenKanbanMoveDetail) -> Void)?
     private let onAdd: (() -> Void)?
     private let onCardPress: ((String) -> Void)?
     private let addLabel: String
@@ -27,18 +28,21 @@ public struct LumenKanbanColumn<CardContent: View>: View {
                 formatCount: @escaping (Int, Int?) -> String = { count, capacity in capacity.map { "\(count) of \($0) cards" } ?? "\(count) cards" },
                 formatMove: @escaping (String, Int) -> String = { "Move \($0) to position \($1)" },
                 formatOpen: @escaping (String) -> String = { "Open \($0)" },
+                onMove: ((LumenKanbanMoveDetail) -> Void)? = nil,
                 @ViewBuilder cardContent: @escaping (LumenKanbanCard) -> CardContent) {
         _column = column; self.readOnly = readOnly; self.loading = loading; self.error = error
         self.onAdd = onAdd; self.onCardPress = onCardPress; self.addLabel = addLabel
         self.loadingLabel = loadingLabel; self.emptyLabel = emptyLabel; self.invalidLabel = invalidLabel
         self.formatCount = formatCount; self.formatMove = formatMove; self.formatOpen = formatOpen
-        self.cardContent = cardContent
+        self.cardContent = cardContent; self.onMove = onMove
     }
     private var interactive: Bool { enabled && !readOnly && !column.disabled && !loading && error == nil }
     private var model: LumenKanbanModel { LumenKanbanModel(columns: [column]) }
     private func move(_ id: String, index: Int) -> Bool {
-        guard interactive, let next = model.moving(id, toColumnId: column.id, toIndex: index)?.first else { return false }
+        guard interactive, let result = model.movingWithDetail(id, toColumnId: column.id, toIndex: index),
+              let next = result.columns.first else { return false }
         column = next
+        onMove?(result.detail)
         return true
     }
     public var body: some View {
@@ -110,11 +114,12 @@ public extension LumenKanbanColumn where CardContent == Text {
          invalidLabel: String = "Invalid column data",
          formatCount: @escaping (Int, Int?) -> String = { count, capacity in capacity.map { "\(count) of \($0) cards" } ?? "\(count) cards" },
          formatMove: @escaping (String, Int) -> String = { "Move \($0) to position \($1)" },
-         formatOpen: @escaping (String) -> String = { "Open \($0)" }) {
+         formatOpen: @escaping (String) -> String = { "Open \($0)" },
+         onMove: ((LumenKanbanMoveDetail) -> Void)? = nil) {
         self.init(column: column, readOnly: readOnly, loading: loading, error: error, onAdd: onAdd,
                   onCardPress: onCardPress, addLabel: addLabel, loadingLabel: loadingLabel,
                   emptyLabel: emptyLabel, invalidLabel: invalidLabel, formatCount: formatCount,
-                  formatMove: formatMove, formatOpen: formatOpen, cardContent: { Text($0.label) })
+                  formatMove: formatMove, formatOpen: formatOpen, onMove: onMove, cardContent: { Text($0.label) })
     }
 }
 

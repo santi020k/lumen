@@ -746,6 +746,7 @@ public struct LumenGauge: View {
     private let icon: LumenIconSource?
     private let tone: LumenMetricTone
     private let valueLabel: String
+    private let segments: Int?
 
     public init(
         _ label: LocalizedStringKey,
@@ -753,10 +754,11 @@ public struct LumenGauge: View {
         max: Double = 100,
         valueLabel: String,
         systemName: String? = nil,
-        tone: LumenMetricTone = .brand
+        tone: LumenMetricTone = .brand,
+        segments: Int? = nil
     ) {
         self.init(label, value: value, max: max, valueLabel: valueLabel, source: systemName.map(LumenIconSource.system),
-                  tone: tone)
+                  tone: tone, segments: segments)
     }
 
     /// A gauge with an icon from the shared Lumen catalog above its value.
@@ -766,9 +768,10 @@ public struct LumenGauge: View {
         max: Double = 100,
         valueLabel: String,
         icon: LumenIconName,
-        tone: LumenMetricTone = .brand
+        tone: LumenMetricTone = .brand,
+        segments: Int? = nil
     ) {
-        self.init(label, value: value, max: max, valueLabel: valueLabel, source: .catalog(icon), tone: tone)
+        self.init(label, value: value, max: max, valueLabel: valueLabel, source: .catalog(icon), tone: tone, segments: segments)
     }
 
     private init(
@@ -777,25 +780,33 @@ public struct LumenGauge: View {
         max: Double,
         valueLabel: String,
         source: LumenIconSource?,
-        tone: LumenMetricTone
+        tone: LumenMetricTone,
+        segments: Int?
     ) {
         self.label = label
         progress = LumenProgressValue.resolve(value: value, max: max)
         self.valueLabel = valueLabel
         icon = source
         self.tone = tone
+        self.segments = segments
     }
 
     public var body: some View {
         VStack(spacing: LumenSpacing.md) {
             ZStack {
-                Circle()
-                    .stroke(theme.colors.surfaceStrong, lineWidth: 10)
-
-                Circle()
-                    .trim(from: 0, to: progress.fraction)
-                    .stroke(accentColor, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                let arcs = lumenGaugeArcs(fraction: progress.fraction, segments: segments)
+                ForEach(Array(arcs.enumerated()), id: \.offset) { _, arc in
+                    Circle()
+                        .trim(from: arc.start, to: arc.end)
+                        .stroke(theme.colors.surfaceStrong, lineWidth: 10)
+                        .rotationEffect(.degrees(-90))
+                    if arc.filledEnd > arc.start {
+                        Circle()
+                            .trim(from: arc.start, to: arc.filledEnd)
+                            .stroke(accentColor, style: StrokeStyle(lineWidth: 10, lineCap: arcs.count == 1 ? .round : .butt))
+                            .rotationEffect(.degrees(-90))
+                    }
+                }
 
                 VStack(spacing: LumenSpacing.xs) {
                     if let icon {

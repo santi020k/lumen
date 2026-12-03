@@ -397,12 +397,13 @@ fun LumenGauge(
     max: Float = 100f,
     valueLabel: String = value.toString(),
     tone: LumenMetricTone = LumenMetricTone.Brand,
+    segments: Int? = null,
     center: (@Composable () -> Unit)? = null
 ) {
     val progress = LumenProgressValue.resolve(value, max)
     val colors = LocalLumenTheme.current.colors
     val arcColor = lumenMetricColor(colors, tone)
-    val sweep = lumenGaugeSweep(progress.fraction)
+    val arcs = lumenGaugeArcs(progress.fraction, segments)
 
     Column(
         modifier = modifier.semantics {
@@ -422,25 +423,23 @@ fun LumenGauge(
                 val stroke = LumenGaugeMetrics.StrokeWidth.toPx()
                 val inset = lumenGaugeArcInset().toPx()
                 val oval = Size(size.width - inset * 2, size.height - inset * 2)
-                drawArc(
-                    color = colors.surfaceStrong,
-                    startAngle = 0f,
-                    sweepAngle = 360f,
-                    useCenter = false,
-                    topLeft = Offset(inset, inset),
-                    size = oval,
-                    style = Stroke(width = stroke)
-                )
-                if (sweep > 0f) {
+                for (arc in arcs) {
                     drawArc(
-                        color = arcColor,
-                        startAngle = LumenGaugeMetrics.StartAngle,
-                        sweepAngle = sweep,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = oval,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round)
+                        color = colors.surfaceStrong,
+                        startAngle = LumenGaugeMetrics.StartAngle + arc.start * 360f,
+                        sweepAngle = (arc.end - arc.start) * 360f,
+                        useCenter = false, topLeft = Offset(inset, inset), size = oval,
+                        style = Stroke(width = stroke)
                     )
+                    if (arc.filledEnd > arc.start) {
+                        drawArc(
+                            color = arcColor,
+                            startAngle = LumenGaugeMetrics.StartAngle + arc.start * 360f,
+                            sweepAngle = (arc.filledEnd - arc.start) * 360f,
+                            useCenter = false, topLeft = Offset(inset, inset), size = oval,
+                            style = Stroke(width = stroke, cap = if (arcs.size == 1) StrokeCap.Round else StrokeCap.Butt)
+                        )
+                    }
                 }
             }
             if (center != null) {

@@ -80,4 +80,23 @@ class KanbanBoardInteractionTest {
         drag("First", destination())
         rule.runOnIdle { assertEquals(1, proposals); assertEquals(listOf("a", "b"), columns.value[0].cards.map { it.id }) }
     }
+    @Test fun detailedMoveCallbackMatchesAccessibleAndDragRequests() {
+        val columns = mutableStateOf(listOf(work))
+        val details = mutableListOf<LumenKanbanMoveDetail>()
+        rule.setContent { LumenTheme {
+            LumenKanbanBoard("Board", columns.value, { columns.value = it }, onMove = { details.add(it) })
+        } }
+        rule.onNodeWithContentDescription("Move First to Work, position 2").performClick()
+        rule.runOnIdle {
+            assertEquals(listOf(LumenKanbanMoveDetail(work.cards[0], "work", "work", 0, 1)), details)
+        }
+        rule.onNodeWithContentDescription("Move First to Work, position 1").performClick()
+        val destination = rule.onNodeWithContentDescription("Move Second to Work, position 1").fetchSemanticsNode().boundsInRoot.center
+        drag("First", destination)
+        rule.runOnIdle {
+            assertEquals(3, details.size)
+            assertEquals(LumenKanbanMoveDetail(work.cards[0], "work", "work", 0, 1), details.last())
+        }
+    }
+
 }

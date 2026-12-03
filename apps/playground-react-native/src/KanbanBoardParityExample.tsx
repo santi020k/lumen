@@ -1,4 +1,10 @@
-import { LumenCheckbox, LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
+import {
+  LumenCheckbox,
+  LumenKanbanBoard,
+  type LumenKanbanColumnData,
+  type LumenKanbanMoveDetail,
+  LumenText
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
@@ -20,6 +26,11 @@ export const KanbanBoardParityExample = (): ReactElement => {
   const [readOnly, setReadOnly] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const [lastMove, setLastMove] = useState('No move requested')
+  const describeMove = (move: LumenKanbanMoveDetail): void => {
+    const { card, fromColumnId, toColumnId, toIndex } = move
+    setLastMove(`${card.label}: ${fromColumnId} → ${toColumnId}, position ${toIndex + 1}`)
+  }
 
   return (
     <View>
@@ -32,11 +43,13 @@ export const KanbanBoardParityExample = (): ReactElement => {
         label="Project board"
         columns={empty ? [] : columns}
         onColumnsChange={setColumns}
+        onMove={describeMove}
         disabled={disabled}
         readOnly={readOnly}
         loading={loading}
         error={error ? 'Board unavailable' : null}
       />
+      <LumenText>{lastMove}</LumenText>
     </View>
   )
 }

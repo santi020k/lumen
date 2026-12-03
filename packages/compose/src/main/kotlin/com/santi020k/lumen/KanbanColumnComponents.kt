@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateMapOf
@@ -48,16 +50,21 @@ fun LumenKanbanColumn(
     formatCount: (Int, Int?) -> String = { count, capacity -> if (capacity == null) "$count cards" else "$count of $capacity cards" },
     formatMove: (String, Int) -> String = { card, position -> "Move $card to position $position" },
     formatOpen: (String) -> String = { "Open $it" },
+    onMove: ((LumenKanbanMoveDetail) -> Unit)? = null,
     cardContent: @Composable (LumenKanbanCard) -> Unit = { LumenKanbanCardLabel(it) }
 ) {
+    val reportMove by rememberUpdatedState(onMove)
+    val reportColumn by rememberUpdatedState(onColumnChange)
     val model = LumenKanbanModel(listOf(column))
     val bounds = remember { mutableStateMapOf<String, Rect>() }
     val interactive = enabled && !readOnly && !column.disabled && !loading && error == null
     val frame = lumenKanbanColumnFrame()
     fun move(id: String, index: Int) {
         if (!interactive) return
-        val next = model.moving(id, column.id, index)?.firstOrNull() ?: return
-        onColumnChange(next)
+        val result = model.movingWithDetail(id, column.id, index) ?: return
+        val next = result.columns.firstOrNull() ?: return
+        reportColumn(next)
+        reportMove?.invoke(result.detail)
     }
     val status = when { loading -> loadingLabel; error != null -> error; !model.valid -> invalidLabel; else -> null }
     Column(modifier.heightIn(min = 88.dp).onGloballyPositioned { bounds["column:${column.id}"] = it.boundsInRoot() }
