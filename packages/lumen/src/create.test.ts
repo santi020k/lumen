@@ -124,7 +124,7 @@ describe('Lumen Create file plans', () => {
     expect(manifest?.source).toContain('"@types/react-dom": "19.3.0"')
   })
 
-  it('keeps native dependency versions independent from the umbrella', async () => {
+  it('pins native dependencies to their release manifest versions', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react-native' }))
     const file = plan.files.find(item => item.path === 'package.json')
 

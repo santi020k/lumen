@@ -234,6 +234,9 @@ export const LumenProgress = ({
       accessibilityLabel={label}
       accessibilityRole="progressbar"
       accessibilityValue={{ max: progress.max, min: 0, now: progress.value }}
+      aria-valuemax={progress.max}
+      aria-valuemin={0}
+      aria-valuenow={progress.value}
       style={[
         {
           backgroundColor: theme.colors.surfaceStrong,

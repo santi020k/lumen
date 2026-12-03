@@ -237,6 +237,78 @@ test('does not require full-family publication after the initial milestone', asy
   assert.match(result.stdout, /not required for 2\.1\.0/)
 })
 
+for (const major of [6, 7]) {
+  const version = `${major}.0.0`
+  const majorPackages = expectedPackages.map(entry => ({ ...entry, version }))
+
+  test(`accepts the complete coordinated Lumen ${major} npm family`, async () => {
+    const result = await withReleaseManifest(manifestPath => runChecker(manifestPath, majorPackages, version), version)
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.ok(result.stdout.includes(`Verified all 3 coordinated npm packages at ${version}.`), result.stdout)
+  })
+
+  test(`rejects partial initial Lumen ${major} publication`, async () => {
+    const result = await withReleaseManifest(
+      manifestPath => runChecker(manifestPath, majorPackages.slice(0, -1), version),
+      version
+    )
+
+    assert.equal(result.status, 1)
+
+    assert.ok(
+      result.stderr.includes(
+        `Initial Lumen ${major} publication must publish the complete coordinated npm package family`
+      ),
+      result.stderr
+    )
+  })
+
+  test(`audits the complete v${major} registry family before any new publication`, async () => {
+    const result = await withReleaseManifest(
+      manifestPath => runChecker(manifestPath, [], version, ['--audit-packages']),
+      version
+    )
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.deepEqual(JSON.parse(result.stdout), majorPackages)
+  })
+
+  test(`rejects a Lumen ${major} release manifest that leaves a package on another major`, async () => {
+    await withReleaseManifest(async manifestPath => {
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+      manifest.release.npm.packages['@santi020k/lumen-react'].version = `${major - 1}.4.0`
+
+      await writeFile(manifestPath, JSON.stringify(manifest))
+
+      const result = runChecker(manifestPath, [], version, ['--audit-packages'])
+
+      assert.equal(result.status, 1)
+
+      assert.ok(
+        result.stderr.includes(`@santi020k/lumen-react must be coordinated at ${version} in the release manifest`),
+        result.stderr
+      )
+    }, version)
+  })
+}
+
+for (const version of ['1.0.0', '6.1.0', '7.0.1', '7.0.0-beta.1']) {
+  test(`does not require full-family publication for ${version}`, async () => {
+    const result = await withReleaseManifest(
+      manifestPath => runChecker(manifestPath, [expectedPackages[0]], version),
+      version
+    )
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.ok(result.stdout.includes(`not required for ${version}.`), result.stdout)
+  })
+}
+
 const v5Contract = JSON.parse(await readFile(new URL('../registry/lumen-5-contract.json', import.meta.url), 'utf8'))
 
 const v5Packages = Object.entries(v5Contract.npmPublicationVersions)

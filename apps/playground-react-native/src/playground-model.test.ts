@@ -4,6 +4,7 @@ import {
   componentCategories,
   componentNames,
   getComponentCategory,
+  getComponentName,
   getVisibleComponentNames,
   isAppDestination,
   isComponentCategory
@@ -80,5 +81,17 @@ describe('React Native playground model', () => {
     expect(isComponentCategory('foundations')).toBe(true)
 
     expect(isComponentCategory('all')).toBe(false)
+  })
+
+  it('opens explicit component links without treating a partial search as a detail selection', () => {
+    expect(getComponentName('  icon-button ')).toBe('Icon button')
+    expect(getComponentName('DateRangeField')).toBe('Date range field')
+    expect(getComponentName('button')).toBe('Button')
+    expect(getComponentName('chart')).toBeUndefined()
+    expect(getComponentName('')).toBeUndefined()
+    expect(getComponentName('unknown-component')).toBeUndefined()
+
+    // Selecting Button opens only that detail; typing it still discovers all matching actions.
+    expect(getVisibleComponentNames('button', 'all', false)).toContain('Button group')
   })
 })

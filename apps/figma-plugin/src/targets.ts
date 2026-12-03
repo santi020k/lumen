@@ -51,8 +51,8 @@ export const platforms = {
 export type Platform = keyof typeof platforms
 export type NativePlatform = Exclude<Platform, WebPlatform>
 const nativeVersions = {
-  'react-native': ['4.3.0', '4.1.0'],
-  compose: ['5.0.0', '4.1.0'],
+  'react-native': ['6.0.0', '4.1.0'],
+  compose: ['6.0.0', '4.1.0'],
   'swiftui-ios': ['6.0.0', '5.0.0'],
   'swiftui-macos': ['6.0.0', '5.0.0']
 } as const satisfies Record<NativePlatform, readonly string[]>
@@ -60,8 +60,7 @@ const nativeVersions = {
 export const nativeVersionsFor = (platform: NativePlatform) => nativeVersions[platform]
 
 export type NativeTarget =
-  | { platform: 'react-native'; version: '4.3.0' | '4.1.0'; appearance: 'project' }
-  | { platform: 'compose'; version: '5.0.0' | '4.1.0'; appearance: 'project' }
+  | { platform: 'react-native' | 'compose'; version: '6.0.0' | '4.1.0'; appearance: 'project' }
   | { platform: 'swiftui-ios' | 'swiftui-macos'; version: '6.0.0' | '5.0.0'; appearance: 'project' }
 export type ExportTarget = WebTarget | NativeTarget
 export const isNativeTarget = (target: ExportTarget): target is NativeTarget => {
@@ -75,20 +74,11 @@ export const isPlatform = (value: unknown): value is Platform =>
 export const defaultFor = (platform: Platform): ExportTarget => {
   if (isWebPlatform(platform)) return { ...defaultTarget, platform }
 
-  if (platform === 'react-native') return { platform, version: '4.3.0', appearance: 'project' }
-
-  if (platform === 'compose') return { platform, version: '5.0.0', appearance: 'project' }
-
   return { platform, version: '6.0.0', appearance: 'project' }
 }
 
-export const isV6Target = (target: ExportTarget) => {
-  if (target.platform === 'react-native') return target.version === '4.3.0'
-
-  if (target.platform === 'compose') return target.version === '5.0.0'
-
-  return target.version === '6.0.0'
-}
+// Every Lumen 6 adapter, web and native, shares the 6.0.0 release version.
+export const isV6Target = (target: ExportTarget) => target.version === '6.0.0'
 
 export const v6ReleaseNotice =
   'Lumen 6 release candidate: this bundled contract does not establish package publication. Confirm the matching package is available or use the release workspace before installing.'
@@ -153,10 +143,8 @@ export const readTarget = (
 
   if (appearance !== 'project' || scheme !== undefined) return null
 
-  if (platform === 'react-native' && (version === '4.3.0' || version === '4.1.0'))
+  if ((platform === 'react-native' || platform === 'compose') && (version === '6.0.0' || version === '4.1.0'))
     return { platform, version, appearance }
-
-  if (platform === 'compose' && (version === '5.0.0' || version === '4.1.0')) return { platform, version, appearance }
 
   if ((platform === 'swiftui-ios' || platform === 'swiftui-macos') && (version === '6.0.0' || version === '5.0.0'))
     return { platform, version, appearance }

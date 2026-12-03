@@ -6,7 +6,7 @@ Native. It covers every web registry component and renders the same markup as `l
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "1.0"
+lumen-dioxus = "6.0"
 ```
 
 Pick the renderer in the application's own `dioxus` dependency: `web`, `desktop`, `mobile`, or
@@ -44,4 +44,4 @@ When Lumen MCP is connected, call `lumen_search` and `lumen_get_component` with
 `framework: "dioxus"` for the Rust props, example, and renderer notes, and `lumen_get_setup` with
 `target: "dioxus"` for installation. Confirm names against the installed crate's documentation
 (`cargo doc --open`) when its version differs from the catalog. `lumen_validate` does not check
-Rust. Earlier experimental builds name `ToggleProps` what 1.0 calls `CheckboxProps`.
+Rust. Earlier experimental builds name `ToggleProps` what 6.0 calls `CheckboxProps`.

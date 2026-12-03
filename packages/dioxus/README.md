@@ -34,7 +34,7 @@ or in `Cargo.toml`:
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "1.0"
+lumen-dioxus = "6.0"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -168,7 +168,7 @@ Runtime names come from the default `icon-names` feature, which links the whole 
 a web bundle small, can drop it:
 
 ```toml
-lumen-dioxus = { version = "1.0", default-features = false }
+lumen-dioxus = { version = "6.0", default-features = false }
 ```
 
 ## Components
@@ -268,9 +268,10 @@ Each component's reference lists its renderer notes.
 
 ## Versioning
 
-`lumen-dioxus` follows semantic versioning independently of the npm packages. 1.x targets Dioxus
-0.7 and Lumen 6 styles; a move to a new Dioxus line is a major release. The minimum supported Rust
-version is 1.88. See the [changelog](https://github.com/santi020k/lumen/blob/main/packages/dioxus/CHANGELOG.md).
+`lumen-dioxus` shares the Lumen major with every published Lumen package and follows semantic
+versioning within it ([shared major versions](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md#shared-major-versions)).
+6.x targets Dioxus 0.7 and Lumen 6 styles; a move to a new Dioxus line waits for the next Lumen
+major. The minimum supported Rust version is 1.88. See the [changelog](https://github.com/santi020k/lumen/blob/main/packages/dioxus/CHANGELOG.md).
 
 ## Development
 

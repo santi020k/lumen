@@ -47,6 +47,10 @@ try {
 
       await expect(option).toHaveAttribute('aria-checked', 'true')
 
+      await expect(
+        page.getByRole('radiogroup', { name: 'Playground theme' }).getByRole('radio', { checked: true })
+      ).toHaveCount(1)
+
       await expect(note).toHaveValue('Keep my appearance review draft')
 
       if (preset === 'santi020k') {

@@ -17,7 +17,7 @@
 
 **Plugin 1.1.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
 
-Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on the **Lumen 6.0.0 preview contract**. Adapter versions follow their own release schedules. Preview labels describe the bundled release contract; verify package availability before installing, or use the matching release workspace.
+Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on the **Lumen 6.0.0 preview contract**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. Preview labels describe the bundled release contract; verify package availability before installing, or use the matching release workspace.
 
 | Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                          |
 | ------------- | ------------- | ------------- | ---------------------- | ----------------------------------------------------------------------------------- |
@@ -68,8 +68,8 @@ older version or native target removes the v6-only scheme choice.
 
 | Export target             | Exact contract                                                | Deployment target and output                                                                                              |
 | ------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| React Native              | `@santi020k/lumen-react-native@4.3.0` preview; 4.1.0 retained | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
-| Android · Jetpack Compose | `com.santi020k:lumen-compose:5.0.0` preview; 4.1.0 retained   | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
+| React Native              | `@santi020k/lumen-react-native@6.0.0` preview; 4.1.0 retained | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
+| Android · Jetpack Compose | `com.santi020k:lumen-compose:6.0.0` preview; 4.1.0 retained   | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
 | iPhone · SwiftUI          | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
 | Mac · SwiftUI             | `LumenUI`, Swift package v6.0.0 preview; v5.0.0 retained      | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
 

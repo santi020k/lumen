@@ -10,7 +10,7 @@ import { defaultFor, readTarget } from './targets.js'
 
 const targets = ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const
 
-test('uses the independent native versions in the Lumen 6 release contract', () => {
+test('uses the shared-major native versions in the Lumen 6 release contract', () => {
   expect(defaultFor('react-native').version).toBe(
     releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version
   )
@@ -20,8 +20,9 @@ test('uses the independent native versions in the Lumen 6 release contract', () 
   }
   for (const [platform, version, appearance] of [
     ['react-native', '4.1.1', 'project'],
+    ['react-native', '4.3.0', 'project'],
     ['compose', '4.1.1', 'project'],
-    ['compose', '6.0.0', 'project'],
+    ['compose', '5.0.0', 'project'],
     ['swiftui-macos', '4.1.0', 'project'],
     ['swiftui-ios', '5.0.0', 'glass'],
     ['watchos', '5.0.0', 'project']

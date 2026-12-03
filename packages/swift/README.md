@@ -70,6 +70,10 @@ product documented in [`packages/swift-widget`](https://github.com/santi020k/lum
 application component catalog and keeps timelines, App Intents, deep links, and backgrounds owned
 by the widget target.
 
+Checkbox, radio-group, and segmented-control labels follow the active theme’s bundled font,
+including their supporting descriptions. Their native target sizes and Dynamic Type scaling remain
+unchanged when switching themes.
+
 ## Action hierarchy and semantic tone
 
 Solid success actions now choose readable black or white ink when the default on-brand color

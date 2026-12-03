@@ -205,7 +205,7 @@ npx react-native start`,
     eyebrow: 'React Native',
     href: '/docs/react-native',
     id: 'react-native',
-    installNote: `The Lumen 6 release plan targets React Native adapter ${lumenReactNativeVersion}; adapters version independently. Check npm availability before upgrading. Install its required react-native-svg peer, mount one LumenProvider near the root, and add the optional date picker only when using /datetime.`,
+    installNote: `The Lumen 6 release plan targets React Native adapter ${lumenReactNativeVersion}, which shares the Lumen major with every other package. Check npm availability before upgrading. Install its required react-native-svg peer, mount one LumenProvider near the root, and add the optional date picker only when using /datetime.`,
     label: 'React Native',
     metaDescription:
       "Build React Native apps with Lumen's native components, shared tokens, and accessible behavior, without depending on CSS, the DOM, or the web runtime.",

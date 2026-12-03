@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -82,7 +83,7 @@ import com.santi020k.lumen.LumenThemeScope
 internal val PlaygroundWideBreakpoint = 720.dp
 
 private val PlaygroundMaxContentWidth = 1080.dp
-private val PlaygroundSectionGap = 28.dp
+private val PlaygroundSectionGap = 24.dp
 
 /** How a destination is laid out: paired columns when [wide], and the horizontal page gutter. */
 internal data class PlaygroundLayout(val wide: Boolean, val gutter: Dp)
@@ -359,7 +360,7 @@ internal fun ThemeSwatchRow(
                 theme = theme,
                 selected = theme == selected,
                 onSelect = { onSelect(theme) },
-                modifier = Modifier.width(112.dp)
+                modifier = Modifier.width((112f * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp)
             )
         }
     }
@@ -375,7 +376,7 @@ internal fun ThemeSwatchGrid(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val gap = LumenSpacing.Sm
-        val columns = ((maxWidth + gap) / (96.dp + gap)).toInt().coerceIn(3, maxColumns)
+        val columns = playgroundThemeColumns(maxWidth.value, LocalDensity.current.fontScale, maxColumns)
         Column(
             modifier = Modifier
                 .fillMaxWidth()

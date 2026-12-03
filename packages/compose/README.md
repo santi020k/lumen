@@ -122,6 +122,9 @@ Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in
 separator before the first destructive action. `LumenTooltip` is an inverted ink bubble with 12 sp
 text. The selected `LumenNavigationBar` destination sits on a brand-soft pill with an ink label, and
 `LumenTopAppBar` is a 56 dp surface whose bottom hairline appears when content scrolls beneath it.
+Navigation labels in `LumenNavigationBar` and `LumenAdaptiveNavigationScaffold` show an ellipsis
+when narrow layouts or enlarged text cannot fit the full label. Their full accessible names remain
+available for TalkBack and selection.
 `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
@@ -131,9 +134,11 @@ quiet muted lanes with framed cards, and each reachable move is a quiet icon but
 
 ## Install
 
-### 5.0.0 release notes
+### 6.0.0 release notes
 
-Compose 5.0.0 ships with Lumen 6. It contains breaking changes, so review these before you update:
+Compose 6.0.0 ships with Lumen 6. Every Lumen package now shares the Lumen major, so Compose moves
+from 4.1 straight to 6.0.0 with no 5.x release. It contains breaking changes, so review these before
+you update:
 
 - The 48 legacy `LumenIconName` values kept for renamed Lucide icons and the brand `X` alias are
   removed. Use the current names, for example `TriangleExclamationPoint` instead of `TriangleAlert`
@@ -156,7 +161,7 @@ Compose 5.0.0 ships with Lumen 6. It contains breaking changes, so review these 
 
 It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
 `tone` on `LumenButton` and `LumenIconButton`.
-Compose and Wear share the 5.0.0 release coordinate. To return to the previous release, restore the
+Compose and Wear share the 6.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 
 Add Maven Central to the application's repositories, then add Lumen to `app/build.gradle.kts`:
@@ -167,7 +172,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:5.0.0")
+    implementation("com.santi020k:lumen-compose:6.0.0")
 }
 ```
 
@@ -515,7 +520,7 @@ See the [native compatibility matrix](https://github.com/santi020k/lumen/blob/ma
 JDK, Gradle, Kotlin, and Compose baselines.
 
 Wear OS applications should use the sibling
-[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:5.0.0`). It provides a
+[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:6.0.0`). It provides a
 deliberately small round-screen tier without
 forcing phone applications to acquire wearable contracts or requiring consumers to migrate their
 selected Wear Material version.

@@ -51,8 +51,6 @@
   separate threads, editable response versions, cancellable uploads and streaming, citations, tool
   activity and explicit approval callbacks without automatic persistence.
 
-- Add the optional KinJar product theme for family money apps: an oat canvas, sprout-green actions, a honey accent, deep night ink and generous rounded controls, with a matching night-garden dark scheme. Every text and line pair meets WCAG AA in both schemes. Import `styles/themes/kinjar.css` and set `data-lumen-preset="kinjar"` on the web, or use `kinjarTheme`, `LumenNamedTheme.kinjar` and `LumenNamedThemes.Kinjar` on React Native, SwiftUI and Compose. Full CSS includes KinJar.
-
 - Add three optional product themes with bundled open-licensed fonts. Luminous pairs cool neutrals and cyan-teal actions with Manrope, pill buttons and soft brand-tinted shadows. Luminous remains an optional product theme. Voltage is a dense product theme with graphite neutrals, indigo actions, Inter, tabular numbers, ring outlines and compact controls on fine pointers. Signal is a graphic theme with vermilion actions, Bricolage Grotesque display headings, 1.5px ink borders and solid offset shadows. Import `styles/themes/<name>.css` and set `data-lumen-preset="luminous|voltage|signal"` on the web; each stylesheet self-hosts its OFL font from `fonts/` and loads it only when themed text renders. React Native, SwiftUI and Compose expose the same themes with bundled variable fonts. Font licenses ship in `FONT_NOTICES.md`.
 
 - Adopt Theme 4 neutral surfaces with violet accents for the santi020k themes and refresh
@@ -61,8 +59,6 @@
 
   Consumers using the santi020k themes should review their visual baselines and custom color
   overrides. Other Lumen theme typography remains unchanged.
-
-- Add the optional Clay product theme: a cream canvas with white surfaces, terracotta actions, an amber accent, warm neutral text and rounded controls, with a matching warm charcoal dark scheme. Import `styles/themes/clay.css` and set `data-lumen-preset="clay"` on the web, or use `clayTheme`, `LumenNamedTheme.clay` and `LumenNamedThemes.Clay` on React Native, SwiftUI and Compose. Full CSS includes Clay.
 
 - Add two components for Astro, React, and Web Components:
 
@@ -659,7 +655,7 @@
 
 ### Patch Changes
 
-- Polish the Luminous, Voltage, Signal and KinJar themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. KinJar also aligns statistic and table numbers with tabular figures. Desktop layouts and the classic themes are unchanged.
+- Polish the Luminous, Voltage and Signal themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. Desktop layouts and the classic themes are unchanged.
 
 - Tune the default Lumen status and chart colors to the brand palette. Danger, success, and warning
   now meet 4.5:1 as text on light surfaces, destructive buttons use white text on a deeper red, and
@@ -672,8 +668,6 @@
   Remove doubled table borders: the last body row and its row header no longer draw a line under
   the frame, row headers share the body divider tone, prose table rules no longer restyle Table or
   DataTable markup, and sticky-column tables give the whole header row the pinned cell's fill.
-- Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
-  - @santi020k/lumen-core@6.0.0
 
 - Select compact bar-chart category labels using their enlarged rendered font size. Responsive
   labels retain endpoint context and readable spacing while every bar, full tooltip, and accessible
@@ -1185,6 +1179,9 @@
   button, and the zoom buttons wrote the scroll position before the map widened and ended at the top
   left corner. The map plot no longer transitions its zoomed width.
 
+- Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
+  - @santi020k/lumen-core@6.0.0
+
 ## 5.3.0
 
 ### Minor Changes
@@ -1495,7 +1492,6 @@ Expose selective Card and Input entries, with packed subscribe-form delivery bud
 ### Patch Changes
 
 - Refine DeviceFrame with MacBook Pro, iMac, and Pixel presets, minimalist matte frames, camera details, side buttons, and simple bases. Reserve hardware space for live HTML and iframe content, and let phone images fill the glass. Refresh the interactive gallery and retain all generic device presets.
-
 
 - Updated dependencies []:
   - @santi020k/lumen-core@4.0.0
